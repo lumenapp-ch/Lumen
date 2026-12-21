@@ -56,6 +56,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     @Published var blocked: BlockReason?
     @Published var toast: String?
     @Published var hasPage = false
+    /// Zuletzt geprüft gespeicherte Datei: «In Dateien sichern …» wählt einen anderen Ort (21.12.)
+    @Published var gesichert: URL?
+    /// Ton dieser Seite aus (21.12.); gilt auch für Videos, die die Seite später startet
+    @Published var stumm = false
     /// Anmeldefenster («Mit Google/Apple/Microsoft anmelden»): echtes kleines Fenster, damit es mit der Seite reden kann
     @Published var popup: WKWebView?
 
@@ -68,6 +72,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     private var bpSeite: URL?
     private var downloads: [ObjectIdentifier: (temp: URL, name: String, isImage: Bool)] = [:]
     private var wallet: [ObjectIdentifier: URL] = [:]
+    private var direkt: [ObjectIdentifier: URL] = [:]
     private var store: AppStore { AppStore.shared }
 
     // MARK: Aufbau
@@ -332,6 +337,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if stumm { tonAnwenden() }
         guard store.settings.enabled, let u = webView.url?.absoluteString, let css = Dienste.css(u) else { return }
         let js = "(() => { const st = document.createElement('style'); st.textContent = \(Self.jsString(css)); (document.head || document.documentElement).appendChild(st); })()"
         webView.evaluateJavaScript(js, in: nil, in: world) { _ in }
@@ -743,22 +749,56 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             return temp
         }
         if !s.enabled || isDoc {
-            return uniqueDestination(Self.downloadsFolder, suggestedFilename)
+            return direktZiel(download, suggestedFilename)
         }
         if isImage {
-            guard s.imageFilter else { return uniqueDestination(Self.downloadsFolder, suggestedFilename) }
+            guard s.imageFilter else { return direktZiel(download, suggestedFilename) }
             let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + (ext.isEmpty ? "img" : ext))
             downloads[ObjectIdentifier(download)] = (temp, suggestedFilename, true)
             return temp
         }
         if !s.blockMediaDownloads {
-            return uniqueDestination(Self.downloadsFolder, suggestedFilename)
+            return direktZiel(download, suggestedFilename)
         }
         showToast("Dieser Download ist gesperrt. Erlaubt sind Dokumente und geprüfte Bilder.")
         return nil
     }
 
+    private func direktZiel(_ download: WKDownload, _ name: String) -> URL? {
+        let u = uniqueDestination(Self.downloadsFolder, name)
+        if let u { direkt[ObjectIdentifier(download)] = u }
+        return u
+    }
+
+    /// «Speichern unter»: erst nach der Prüfung, die Datei liegt dann schon in Lumen › Downloads
+    func gesichertZeigen(_ url: URL) {
+        gesichert = url
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            if self.gesichert == url { self.gesichert = nil }
+        }
+    }
+    func inDateienSichern() {
+        guard let u = gesichert, FileManager.default.fileExists(atPath: u.path) else { gesichert = nil; return }
+        gesichert = nil
+        Task { @MainActor in _ = await FilePicker.export(u) }
+    }
+
+    // MARK: Ton dieser Seite
+    static let stummJs = """
+    (() => { const an = !!window.__lumenStumm; const alle = () => document.querySelectorAll('video,audio').forEach(m => { m.muted = an; });
+      alle(); if (!window.__lumenStummBeob) { window.__lumenStummBeob = 1; document.addEventListener('play', e => { if (window.__lumenStumm && e.target && 'muted' in e.target) e.target.muted = true; }, true); } })()
+    """
+    func tonUmschalten() {
+        stumm.toggle()
+        tonAnwenden()
+    }
+    private func tonAnwenden() {
+        webView.evaluateJavaScript("window.__lumenStumm = \(stumm ? "true" : "false");" + Self.stummJs, in: nil, in: .page) { _ in }
+    }
+
     func downloadDidFinish(_ download: WKDownload) {
+        if let u = direkt.removeValue(forKey: ObjectIdentifier(download)) { gesichertZeigen(u) }
         if let temp = wallet.removeValue(forKey: ObjectIdentifier(download)) {
             Task { @MainActor in await walletZeigen(temp) }
             return
@@ -776,6 +816,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 if r == .ok || (r == .unlesbar && !strict), let dest = uniqueDestination(Self.downloadsFolder, info.name) {
                     try? FileManager.default.moveItem(at: info.temp, to: dest)
                     showToast("Dokument geprüft und gespeichert (Dateien-App › Lumen › Downloads).")
+                    gesichertZeigen(dest)
                 } else {
                     try? FileManager.default.removeItem(at: info.temp)
                     if r == .bild { store.stats.images += 1; Report.count("images") }
@@ -790,6 +831,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             if ok, let dest = uniqueDestination(Self.downloadsFolder, info.name) {
                 try? FileManager.default.moveItem(at: info.temp, to: dest)
                 showToast("Bild geprüft und gespeichert.")
+                gesichertZeigen(dest)
             } else {
                 try? FileManager.default.removeItem(at: info.temp)
                 store.stats.images += 1

@@ -6789,5 +6789,21 @@
 "Beten lernen": "Imparare a pregare",
 "Was Beten bedeutet und wie man anfängt. Auch für alle, die noch suchen.": "Che cosa significa pregare e come iniziare. Anche per chi sta ancora cercando.",
 "Gut beichten": "Confessarsi bene",
-"Ohne Angst zur Beichte, mit Gewissenserforschung.": "Andare a confessarsi senza paura, con l’esame di coscienza."
+"Ohne Angst zur Beichte, mit Gewissenserforschung.": "Andare a confessarsi senza paura, con l’esame di coscienza.",
+"Tab stummschalten": "Disattiva audio della scheda",
+"Ton des Tabs einschalten": "Riattiva audio della scheda",
+"Ton einschalten": "Riattiva audio",
+"Andere Tabs schliessen": "Chiudi le altre schede",
+"Verknüpfte Datei speichern unter …": "Salva file collegato come …",
+"Speichern unter": "Salva come",
+"Sichern unter …": "Salva come …",
+"An einen anderen Ort legen": "Sposta in un altro posto",
+"Jedes Mal fragen, wo gespeichert wird": "Chiedi ogni volta dove salvare",
+"Lumen darf den Bildschirm noch nicht aufnehmen.": "Lumen non ha ancora il permesso di registrare lo schermo.",
+"Erlaube es in den Systemeinstellungen unter Datenschutz und Sicherheit › Bildschirm- und Audioaufnahme, und lade die Seite danach neu.": "Consentilo in Impostazioni di Sistema › Privacy e sicurezza › Registrazione schermo e audio, poi ricarica la pagina.",
+"Bildschirm": "Schermo",
+"Ganzer Bildschirm": "Schermo intero",
+"Was möchtest du teilen?": "Cosa vuoi condividere?",
+"Ein Fenster": "Una finestra",
+"Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».": "La condivisione dello schermo (Mac) funziona solo su siti di videochiamata come Google Meet, Microsoft Teams, Zoom o Webex e nelle app di messaggistica e web app con fotocamera. Lumen ti lascia scegliere se condividere lo schermo intero o una sola finestra; il sito riceve l’immagine solo dopo la tua scelta, e ciò che ne fa è regolato da quel sito. Lumen stesso non registra né salva nulla. La prima volta macOS chiede il permesso «Registrazione schermo»."
 }
