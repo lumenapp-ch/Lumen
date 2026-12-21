@@ -42,6 +42,8 @@ pruefe('Tresor hat neues Format', typeof tresor.encrypt2 === 'function' && typeo
 const ui = path.join(__dirname, '../ui');
 const mitOnclick = fs.readdirSync(ui).filter(f => f.endsWith('.html')).filter(f => / on[a-z]+="/i.test(fs.readFileSync(path.join(ui, f), 'utf8')));
 pruefe('Lumen-Seiten ohne onclick=…', mitOnclick, []);
+// Die Schutzregeln (form-action 'none') blockieren Formulare mit Zieladresse still: so ging das Suchfeld der Startseite in 2.25.2 bis 2.29.0 nicht.
+pruefe('Lumen-Seiten ohne <form action=…>', fs.readdirSync(ui).filter(f => f.endsWith('.html')).filter(f => /<form[^>]* action=/i.test(fs.readFileSync(path.join(ui, f), 'utf8'))), []);
 pruefe('Schutzregeln in main.js', /function lumenCsp\(/.test(fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8')), true);
 
 if (!process.argv.includes('--electron')) { console.log(fehler ? fehler + ' Fehler' : 'Sicherheit: alle Tests ok'); process.exit(fehler ? 1 : 0); }
@@ -81,6 +83,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await app.evaluate(({}, u) => global.__lumenTest.newTab(u), basis + '/app');
     await sleep(2500);
     pruefe('App öffnet sich ohne Klick', await app.evaluate(() => global.__ext), []);
+    // Suchfeld der Startseite: tippen und Enter, wie von Hand
+    // «Internet» im Test: jede https-Adresse antwortet mit einer leeren Seite, so braucht es kein Netz
+    const suchen = async text => {
+      const vorher = await app.evaluate(({ webContents }) => webContents.getAllWebContents().map(x => x.id));
+      await app.evaluate(() => global.__lumenTest.newTab('lumen://app/start.html'));
+      await sleep(2000);
+      const id = await app.evaluate(async ({ webContents }, { text, vorher }) => {
+        const wc = webContents.getAllWebContents().find(x => !vorher.includes(x.id) && x.getURL() === 'lumen://app/start.html');
+        if (!wc.session.protocol.isProtocolHandled('https')) wc.session.protocol.handle('https', () => new Response('<!doctype html><title>Test</title>', { headers: { 'content-type': 'text/html' } }));
+        wc.focus(); await wc.executeJavaScript("document.getElementById('q').focus()");
+        await wc.insertText(text);
+        for (const type of ['keyDown', 'char', 'keyUp']) wc.sendInputEvent({ type, keyCode: type === 'char' ? '\r' : 'Enter' });
+        return wc.id;
+      }, { text, vorher });
+      await sleep(1500);
+      return app.evaluate(({ webContents }, id) => webContents.fromId(id).getURL(), id);
+    };
+    pruefe('Startseite sucht', await suchen('srf wetter'), 'https://www.google.com/search?safe=active&q=srf%20wetter');
+    pruefe('Startseite öffnet Adresse', await suchen('srf.ch'), 'https://srf.ch/');
+    pruefe('Startseite sperrt unpassende Suche', (await suchen('porno')).startsWith('lumen://app/blocked.html'), true);
     const html = fs.readdirSync(ui).filter(f => f.endsWith('.html'));
     const verstoesse = await app.evaluate(async ({ BrowserWindow }, { html, preload }) => {
       const out = [];
