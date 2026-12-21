@@ -7251,5 +7251,13 @@
 "Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.": "Ton journal sur ce Mac n’a pas pu être ouvert. Redémarre Lumen et réessaie.",
 "Gesichert als {0}. Achtung: {1} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Sauvegardé sous {0}. Attention : {1} entrées n’ont pas pu être lues sur ce Mac et manquent dans le fichier.",
 "Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "fichier que tu enregistres toi-même, <strong>chiffré</strong> avec ton mot de passe. Le fichier de transfert contient tes données personnelles de Lumen, y compris les mots de passe, passkeys, comptes mail, ton profil avec photo, les apps web et les signatures enregistrées, mais aucun réglage de protection",
-"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Attention : {0} entrées n’ont pas pu être lues sur ce Mac et manquent dans le fichier."
+"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Attention : {0} entrées n’ont pas pu être lues sur ce Mac et manquent dans le fichier.",
+"Deine Angaben einfüllen?": "Remplir tes informations ?",
+"Name, Adresse, E-Mail und Telefon gehen an diese Seite:": "Nom, adresse, e-mail et téléphone seront transmis à ce site :",
+"Nicht sicher": "Non sécurisé",
+"Die Verbindung zu dieser Seite ist nicht verschlüsselt. Gib hier keine Passwörter ein.": "La connexion à ce site n'est pas chiffrée. N'y saisis aucun mot de passe.",
+"Passwort für den Abgleich (mind. 10 Zeichen)": "Mot de passe de synchronisation (au moins 10 caractères)",
+"Passwort für die Datei (mindestens 10 Zeichen)": "Mot de passe du fichier (au moins 10 caractères)",
+"Passwort für die Sicherung (mind. 10 Zeichen)": "Mot de passe de la sauvegarde (au moins 10 caractères)",
+"Bitte das Passwort eingeben.": "Saisis le mot de passe."
 }

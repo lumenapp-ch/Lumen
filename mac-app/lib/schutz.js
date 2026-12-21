@@ -15,6 +15,7 @@ const schutzAb = require('./schutz-abgleich');
 const WAIT = 24 * 3600 * 1000;           // Bedenkzeit
 const SENT_EXPIRES = 7 * 24 * 3600 * 1000; // ohne Antwort verfällt der Antrag nach 7 Tagen
 const MAX_TRIES = 5;                     // falsche Codes pro Stunde
+const MAX_ANTRAG = 20;                   // falsche Codes pro Antrag, danach verfällt er
 
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const defaultSh = (cmd, args) => new Promise((res, rej) => execFile(cmd, args, { maxBuffer: 1 << 24 }, (e, out, err) => e ? rej(new Error(err || e.message)) : res(out)));
@@ -107,6 +108,27 @@ function create(opts = {}) {
   const ANTWORT = path.join(DIR, 'antwort');
   const PIN_MAX = 10, PIN_FENSTER = 15 * 60000; // höchstens 10 falsche Versuche pro 15 Minuten
   let pinFehl = [];
+  // Freigabe-Codes (6 Ziffern): ein gemeinsamer Zähler für alle Stellen, an denen ein solcher Code gilt.
+  // Neben der Grenze pro Viertelstunde gibt es eine pro Tag, damit Durchprobieren auch über Tage nichts bringt.
+  const CODE_MAX = 10, CODE_TAG = 40, TAG = 24 * 3600000;
+  const CODE_STAND = path.join(DIR, 'code-versuche.json'); // überlebt einen Neustart des Wächters
+  // pruefen gibt bei einem richtigen Code das Ergebnis zurück, sonst ''
+  function codeStimmt(pruefen) {
+    const t = now(), st = readJson(CODE_STAND);
+    let fehl = (Array.isArray(st) ? st : []).filter(x => typeof x === 'number' && x <= t && t - x < TAG);
+    if (fehl.length >= CODE_TAG || fehl.filter(x => t - x < PIN_FENSTER).length >= CODE_MAX) return 'zuviele';
+    const r = pruefen(); if (r) return r;
+    fehl.push(t);
+    try { fs.writeFileSync(CODE_STAND + '.tmp', JSON.stringify(fehl), { mode: 0o600 }); privat(CODE_STAND + '.tmp'); fs.renameSync(CODE_STAND + '.tmp', CODE_STAND); } catch (e) { log('Codes', e.message); return 'zuviele'; }
+    if (fehl.length >= CODE_MAX) melden('umgehung', 'pin', fehl.length);
+    return 'falsch';
+  }
+  function codePruefen(job) {
+    const id = String(job.id || '');
+    if (!/^[0-9a-f]{32}$/.test(id)) return;
+    if (!fs.existsSync(KEY)) return antworten(id, 'keinSchluessel');
+    antworten(id, codeStimmt(() => anfrageDauer(job) || (validCode(String(job.code || '')) ? 'ok' : '')));
+  }
   const echterHash = h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
   // Ältere Einrichtungen: Prüfwert aus der lesbaren settings.json in pin.json (nur root) verschieben
   function pinMigrieren() {
@@ -148,7 +170,8 @@ function create(opts = {}) {
     if (!fs.existsSync(KEY)) return antworten(id, 'keinSchluessel');
     const pin = String(job.pin || '');
     if (pin.length < 4 || pin.length > 200) return antworten(id, 'kurz');
-    if (!validCode(String(job.code || ''))) { pinFehl.push(t); if (pinFehl.length >= 3) melden('umgehung', 'pin', pinFehl.length); return antworten(id, 'falsch'); }
+    const code = codeStimmt(() => validCode(String(job.code || '')) ? 'ok' : '');
+    if (code !== 'ok') { if (code === 'falsch') { pinFehl.push(t); if (pinFehl.length >= 3) melden('umgehung', 'pin', pinFehl.length); } return antworten(id, code); }
     const salt = crypto.randomBytes(16).toString('hex');
     const pinHash = crypto.pbkdf2Sync(pin, salt, 200000, 32, 'sha256').toString('hex');
     fs.writeFileSync(PIN + '.tmp', JSON.stringify({ pinHash, pinSalt: salt }), { mode: 0o600 });
@@ -173,20 +196,18 @@ function create(opts = {}) {
   }
 
   // ---------- Lumen Begleiter: Antwort-Codes für Anfragen und Siegel für den Wochenbericht ----------
-  let anfrageFehl = [];
   const schluessel = () => { try { const hex = fs.readFileSync(KEY, 'utf8').trim(); return /^[0-9a-f]{20,}$/i.test(hex) ? Buffer.from(hex, 'hex') : null; } catch { return null; } };
+  // Antwort-Code für genau eine Anfrage: 'stunde', 'immer' … oder '' (kein passender Code)
+  function anfrageDauer(job) {
+    const key = schluessel(), a = String(job.a || ''), z = String(job.z || '').slice(0, 300), c = String(job.code || '');
+    if (!key || !/^[0-9a-f]{16}$/.test(a) || !/^\d{6}$/.test(c)) return '';
+    return begleiter.DAUERN.find(d => crypto.timingSafeEqual(Buffer.from(begleiter.anfrageCode(key, a, z, d)), Buffer.from(c))) || '';
+  }
   function anfragePruefen(job) {
     const id = String(job.id || '');
     if (!/^[0-9a-f]{32}$/.test(id)) return;
-    const t = now(); anfrageFehl = anfrageFehl.filter(x => t - x < PIN_FENSTER);
-    if (anfrageFehl.length >= PIN_MAX) return antworten(id, 'zuviele');
-    const key = schluessel(), a = String(job.a || ''), z = String(job.z || '').slice(0, 300), c = String(job.code || '');
-    if (!key) return antworten(id, 'keinSchluessel');
-    if (!/^[0-9a-f]{16}$/.test(a) || !/^\d{6}$/.test(c)) { anfrageFehl.push(t); return antworten(id, 'falsch'); }
-    for (const d of begleiter.DAUERN) {
-      if (crypto.timingSafeEqual(Buffer.from(begleiter.anfrageCode(key, a, z, d)), Buffer.from(c))) return antworten(id, d);
-    }
-    anfrageFehl.push(t); antworten(id, 'falsch');
+    if (!schluessel()) return antworten(id, 'keinSchluessel');
+    antworten(id, codeStimmt(() => anfrageDauer(job)));
   }
   // Der Wächter trägt selbst ein, was nur er sicher weiss (Lumen gelöscht, Anträge), und versiegelt den Bericht
   function siegeln(job) {
@@ -264,6 +285,7 @@ function create(opts = {}) {
       if (!job || typeof job.cmd !== 'string') continue;
       if (job.cmd === 'pin') { pinPruefen(job); continue; }
       if (job.cmd === 'pinNeu') { pinNeu(job); continue; }
+      if (job.cmd === 'freigabeCode') { codePruefen(job); continue; }
       if (job.cmd === 'anfrage') { anfragePruefen(job); continue; }
       if (job.cmd === 'siegel') { siegeln(job); continue; }
       if (job.cmd === 'kennung') { kennungNennen(job); continue; }
@@ -280,7 +302,10 @@ function create(opts = {}) {
         if (st.fehlStunde !== hour) { st.fehlStunde = hour; st.fehl = 0; }
         if ((st.fehl || 0) >= MAX_TRIES) { st.antwort = { ergebnis: 'zuviele', at: t }; }
         else if (validCode(String(job.code || ''))) { st = { ...st, status: 'bestaetigt', antwort: { ergebnis: 'ok', at: t } }; saveState(st); await uninstall(); return; }
-        else { st.fehl = (st.fehl || 0) + 1; st.antwort = { ergebnis: 'falsch', at: t }; }
+        else {
+          st.fehl = (st.fehl || 0) + 1; st.fehlGesamt = (st.fehlGesamt || 0) + 1; st.antwort = { ergebnis: 'falsch', at: t };
+          if (st.fehlGesamt >= MAX_ANTRAG) { melden('umgehung', 'pin', st.fehlGesamt); log('Antrag nach zu vielen falschen Codes verfallen'); st = null; }
+        }
       }
       saveState(st);
     }

@@ -251,16 +251,9 @@ async function tick() {
   saveUsage();
 }
 
-// ---------- Freigabe-Codes: nur Hashes der gerade gültigen Codes veröffentlichen ----------
-const totp = require('./totp');
-let lastCodesW = -1;
-function writeCodes() {
-  let hex = ''; try { hex = fs.readFileSync(DIR + '/freigabe.key', 'utf8').trim(); } catch { try { fs.unlinkSync(DIR + '/codes.json'); } catch {} lastCodesW = -1; return; }
-  const w = totp.windowNow(); if (w === lastCodesW) return;
-  const key = Buffer.from(hex, 'hex'), salt = crypto.randomBytes(12).toString('base64');
-  const list = [w - 1, w, w + 1].map(x => ({ w: x, h: totp.hashCode(totp.code(key, x), salt, x) }));
-  try { fs.writeFileSync(DIR + '/codes.json.tmp', JSON.stringify({ salt, list })); fs.chmodSync(DIR + '/codes.json.tmp', 0o644); fs.renameSync(DIR + '/codes.json.tmp', DIR + '/codes.json'); lastCodesW = w; } catch (e) { log('codes', e.message); }
-}
+// ---------- Freigabe-Codes ----------
+// Bis 2.30 lagen hier Prüfwerte der gerade gültigen Codes. Jetzt prüft der Wächter jeden Code selbst (lib/schutz.js).
+function codesAufraeumen() { for (const n of ['codes.json', 'codes.json.tmp']) try { fs.unlinkSync(DIR + '/' + n); } catch {} }
 
 // ---------- Update ohne Absturz: Lumen ankündigen, schliessen lassen, danach wieder öffnen ----------
 const PENDING = DIR + '/update.json';
@@ -298,7 +291,7 @@ if (require.main === module) {
   resolveSafe().then(() => { lastHash = ''; });
   setInterval(() => resolveSafe(), 6 * 3600 * 1000);
   setInterval(() => tick().catch(e => log('Fehler', e.message)), TICK * 1000);
-  setInterval(writeCodes, 3000); writeCodes();
+  codesAufraeumen();
   // Löschschutz: Reserve-Kopie, gelöschte App zurücklegen, Anträge zum Entfernen
   schutz.setupInbox();
   const ownVersion = (() => { try { return require('../package.json').version; } catch { return ''; } })();
