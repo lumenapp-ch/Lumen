@@ -4,7 +4,7 @@ const L = window.lumen;
 const N = window.LUMEN_NAMEN, TON = window.LUMEN_TON;
 const $ = id => document.getElementById(id);
 const tr = s => (window.t ? window.t(s) : s);
-let abschnitt = false, t = null, offen = false, panel = false, msg = [], cur = '', zuletztStand = '', zahl = {}, leiste = null, zuletzt = [];
+let abschnitt = true, t = null, offen = false, panel = false, msg = [], cur = '', zuletztStand = '', zahl = {}, leiste = null, zuletzt = [];
 const auf = v => { if (v === offen) return; offen = v; document.body.classList.toggle('auf', v); if (!panel) L.side(v ? 'auf' : 'zu'); };
 $('col').addEventListener('mouseenter', () => { clearTimeout(t); t = setTimeout(() => auf(true), 120); });
 document.addEventListener('mouseleave', () => { if (panel) return; clearTimeout(t); t = setTimeout(() => auf(false), 200); });
@@ -29,8 +29,8 @@ function binden(root) {
 }
 function zeichnen() {
   const l = (leiste || window.LUMEN_LEISTE_STANDARD).filter(bekannt);
-  // WhatsApp, Telegram, Threema und Zoom sind auch Web-Apps (Wunsch 21.12.). Web-Apps stehen frei zwischen den Werkzeugen
-  // oder, wenn so gewählt (Rechtsklick), in eigenen Abschnitten «Meine Web-Apps» und «Microsoft 365». Ordnen per Ziehen.
+  // WhatsApp, Telegram, Threema und Zoom sind auch Web-Apps (Wunsch 21.12.). Web-Apps stehen in eigenen Abschnitten
+  // «Meine Web-Apps» und «Microsoft 365» (Standard) oder, wenn so gewählt (Rechtsklick), frei zwischen den Werkzeugen. Ordnen per Ziehen.
   const wa = {}; if (abschnitt) { for (const k of ['whatsapp', 'telegram', 'threema', 'zoom']) wa[k] = 'Meine Web-Apps'; for (const w of window.LUMEN_WEBAPPS) wa[w.id] = w.gruppe === 'Microsoft 365' ? 'Microsoft 365' : 'Meine Web-Apps'; }
   const wz = l.filter(k => !wa[k]), abschn = ['Meine Web-Apps', 'Microsoft 365'].map(g => [g, l.filter(k => wa[k] === g)]).filter(([, x]) => x.length);
   const zi = (k, g) => it(k).replace('<button ', `<button draggable="true" data-l="${esc(g)}" `);

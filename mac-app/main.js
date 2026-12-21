@@ -1281,7 +1281,7 @@ function layout() {
     const voll = vollbildWc && !vollbildWc.isDestroyed() && !locked && !overlay && !splash && !palette && !asOffen
       ? (inner && inner.view.webContents === vollbildWc ? inner.view : ((!inner && vorneTabs().find(t => t.view.webContents === vollbildWc)) || {}).view) : null;
     if (voll) { voll.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(voll); sideView.setVisible(false); if (vorView) vorView.setVisible(false); teilerOben = ''; } // Vollbild ändert die Reihenfolge: danach neu legen
-    try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), abschnitt: !!wzLaden().webAppsAbschnitt, zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
+    try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), abschnitt: wzAbschnitt(), zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
   }
 }
 function createSide() {
@@ -1327,6 +1327,8 @@ function wzNeuDazu(k) {
   const d = wzLaden(); if (!Array.isArray(d.leiste) || d.leiste.includes(k)) return; // ohne eigene Wahl zeigt der Vorschlag sie schon
   d.leiste = [...d.leiste, k]; wzSpeichern();
 }
+// Unterteilte Seitenleiste ist der Standard für alle (Wunsch 21.12. spät); nur wer sie per Rechtsklick ausschaltet, hat alles in einem Block
+const wzAbschnitt = () => wzLaden().webAppsAbschnitt !== false;
 function wzZuletzt() { const l = wzLeiste(); return (wzLaden().zuletzt || []).filter(k => wzGueltig(k) && !l.includes(k) && !WZ_PERSOENLICH.includes(k)).slice(0, 3); }
 function wzBenutzt(k) {
   if ((!WZ_ALLE.includes(k) && !istWebApp(k)) || WZ_PERSOENLICH.includes(k)) return; // Einstellungs-Seiten zählen nicht
@@ -1354,9 +1356,9 @@ ipcMain.handle('leiste', (e, cmd, arg) => { // Seitenleiste wählen: «Alle Werk
       { type: 'separator' },
       { label: inL ? 'Aus der Seitenleiste nehmen' : 'In die Seitenleiste', click: () => { wzLeisteSetzen(inL ? wzLeiste().filter(k => k !== arg) : [...wzLeiste(), arg]); wzSeiteNeu(); } },
       { label: inS ? 'Von der Startseite nehmen' : 'Auf die Startseite', enabled: inS || st.length < 10, click: () => { wzCache = inS ? st.filter(k => k !== arg) : [...st, arg]; wzSpeichern(); layout(); startNeuLaden(); wzSeiteNeu(); } },
-      // Wunsch 21.12.: Reihenfolge per Ziehen; Web-Apps wahlweise frei verteilt oder als eigener Abschnitt
+      // Wunsch 21.12.: Reihenfolge per Ziehen; Web-Apps als eigener Abschnitt (Standard) oder frei verteilt
       { type: 'separator' },
-      { label: 'Web-Apps als eigenen Abschnitt zeigen', type: 'checkbox', checked: !!wzLaden().webAppsAbschnitt, click: m => { wzLaden().webAppsAbschnitt = m.checked; wzSpeichern(); layout(); } },
+      { label: 'Web-Apps als eigenen Abschnitt zeigen', type: 'checkbox', checked: wzAbschnitt(), click: m => { wzLaden().webAppsAbschnitt = m.checked; wzSpeichern(); layout(); } },
       { label: 'Zum Ordnen: Einträge in der Seitenleiste mit der Maus ziehen', enabled: false }
     ]).popup({ window: BrowserWindow.fromWebContents(e.sender) || win });
     return true;
