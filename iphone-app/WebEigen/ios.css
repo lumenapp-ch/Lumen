@@ -184,6 +184,14 @@ html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!importan
   .buehne{grid-template-columns:minmax(0,1fr)!important}
   .szene{width:100%!important}
   .satz{font-size:18px!important;padding:0 14px;overflow-wrap:break-word}
+  /* Weiter/Zurück immer sichtbar: am echten iPhone lag der Knopf unter dem Blattrand (21.12.) */
+  #tour{padding:8px 12px 0!important;justify-content:flex-start!important}
+  .buehne{overflow:clip!important;min-height:0!important}
+  .bild{min-height:215px!important}
+  .text{padding:22px 20px 0!important}
+  .unten{flex-wrap:wrap;row-gap:10px!important}
+  .unten .probe:not(.hidden){order:-1;flex:1 1 100%;justify-content:center}
+  .unten{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:14px 20px calc(14px + env(safe-area-inset-bottom))!important;background:linear-gradient(rgba(255,253,249,0),#fffdf9 28%)}
   /* Übersetzer: Sprachen nebeneinander, Knopf darunter */
   .leiste:has(#tausch){flex-wrap:wrap}
   .leiste #von,.leiste #ziel{flex:1 1 30%;min-width:0}
