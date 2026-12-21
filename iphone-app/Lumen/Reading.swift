@@ -258,6 +258,13 @@ enum Reading {
 
 /// Browser-Ansicht mit eigenen Einträgen im Auswahl-Menü (wie das Kontextmenü am Mac)
 final class LumenWebView: WKWebView {
+    /// Letzte Berührung einer Webseite: Links zu anderen Apps gehen nur kurz danach (siehe BrowserModel.andereApp)
+    static var zuletztBeruehrt = Date.distantPast
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if event?.type == .touches { Self.zuletztBeruehrt = Date() }
+        return super.hitTest(point, with: event)
+    }
+
     override func buildMenu(with builder: UIMenuBuilder) {
         super.buildMenu(with: builder)
         let item = { (title: String, image: String, seite: String) in

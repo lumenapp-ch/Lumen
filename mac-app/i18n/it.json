@@ -7235,5 +7235,13 @@
 "Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.": "Al momento non è stato possibile aprire il tuo diario su questo Mac. Riavvia Lumen e riprova.",
 "Gesichert als {0}. Achtung: {1} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Salvato come {0}. Attenzione: {1} voci non sono leggibili su questo Mac e mancano nel file.",
 "Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "file che salvi tu stesso, <strong>crittografato</strong> con la tua password. Il file di trasferimento contiene i tuoi dati personali di Lumen, comprese password, passkey, account mail, il profilo con foto, le web app e le firme salvate, ma nessuna impostazione di protezione",
-"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Attenzione: {0} voci non sono leggibili su questo Mac e mancano nel file."
+"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Attenzione: {0} voci non sono leggibili su questo Mac e mancano nel file.",
+"Deine Angaben einfüllen?": "Inserire i tuoi dati?",
+"Name, Adresse, E-Mail und Telefon gehen an diese Seite:": "Nome, indirizzo, e-mail e telefono vanno a questo sito:",
+"Nicht sicher": "Non sicuro",
+"Die Verbindung zu dieser Seite ist nicht verschlüsselt. Gib hier keine Passwörter ein.": "La connessione a questo sito non è cifrata. Non inserire password qui.",
+"Passwort für den Abgleich (mind. 10 Zeichen)": "Password di sincronizzazione (almeno 10 caratteri)",
+"Passwort für die Datei (mindestens 10 Zeichen)": "Password del file (almeno 10 caratteri)",
+"Passwort für die Sicherung (mind. 10 Zeichen)": "Password del backup (almeno 10 caratteri)",
+"Bitte das Passwort eingeben.": "Inserisci la password."
 }

@@ -7205,5 +7205,13 @@
 "Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.": "Your journal on this Mac couldn’t be opened just now. Please restart Lumen and try again.",
 "Gesichert als {0}. Achtung: {1} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Saved as {0}. Please note: {1} entries couldn’t be read on this Mac and are missing from the file.",
 "Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "a file you save yourself, <strong>encrypted</strong> with your password. The transfer file contains your personal Lumen data, including passwords, passkeys, mail accounts, your profile with picture, web apps and saved signatures, but no protection settings",
-"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Please note: {0} entries couldn’t be read on this Mac and are missing from the file."
+"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Please note: {0} entries couldn’t be read on this Mac and are missing from the file.",
+"Deine Angaben einfüllen?": "Fill in your details?",
+"Name, Adresse, E-Mail und Telefon gehen an diese Seite:": "Name, address, email and phone will go to this site:",
+"Nicht sicher": "Not secure",
+"Die Verbindung zu dieser Seite ist nicht verschlüsselt. Gib hier keine Passwörter ein.": "The connection to this site is not encrypted. Do not enter passwords here.",
+"Passwort für den Abgleich (mind. 10 Zeichen)": "Sync password (at least 10 characters)",
+"Passwort für die Datei (mindestens 10 Zeichen)": "Password for the file (at least 10 characters)",
+"Passwort für die Sicherung (mind. 10 Zeichen)": "Backup password (at least 10 characters)",
+"Bitte das Passwort eingeben.": "Please enter the password."
 }

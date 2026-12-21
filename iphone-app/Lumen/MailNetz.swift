@@ -35,6 +35,7 @@ final class Leitung {
         ein.setProperty(StreamSocketSecurityLevel.negotiatedSSL, forKey: .socketSecurityLevelKey)
         aus.setProperty(StreamSocketSecurityLevel.negotiatedSSL, forKey: .socketSecurityLevelKey)
     }
+    func verwerfen() { puffer.removeAll() }
     var offen: Bool { ein.streamStatus == .open && aus.streamStatus == .open }
 
     func schreiben(_ d: Data) throws {
@@ -223,7 +224,7 @@ final class Smtp {
             if t2.uppercased().contains("STARTTLS") {
                 let (c3, t3) = try befehl("STARTTLS")
                 guard c3 == 220 else { throw MailFehler(t3, stufe: "smtp") }
-                l.tlsEin()
+                l.tlsEin(); l.verwerfen() // nichts verwenden, was vor der Verschlüsselung ankam
                 (c2, t2) = try befehl("EHLO lumen.local")
                 guard c2 == 250 else { throw MailFehler(t2, stufe: "smtp") }
             } else { throw MailFehler("Der Ausgangsserver bietet keine Verschlüsselung an.", stufe: "smtp") }
