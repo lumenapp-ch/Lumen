@@ -1177,7 +1177,7 @@ function layout() {
     const voll = vollbildWc && !vollbildWc.isDestroyed() && !locked && !overlay && !splash && !palette && !asOffen
       ? (inner && inner.view.webContents === vollbildWc ? inner.view : (tabs.find(t => t.id === activeId && !inner && t.view.webContents === vollbildWc) || {}).view) : null;
     if (voll) { voll.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(voll); sideView.setVisible(false); if (vorView) vorView.setVisible(false); }
-    try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
+    try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), abschnitt: !!wzLaden().webAppsAbschnitt, zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
   }
 }
 function createSide() {
@@ -1217,7 +1217,7 @@ function wzLeiste() {
   return wzKappen([...new Set(l)].filter(wzGueltig));
 }
 // Bis 12 Werkzeuge; eigene Web-Apps zählen nicht mit (sie haben in der Seitenleiste einen eigenen Abschnitt, 21.12.)
-const wzKappen = l => { let n = 0; return l.filter(k => istWebApp(k) || ++n <= 12); };
+const wzKappen = l => { let n = 0; return l.filter(k => istWebApp(k) || MESSENGER.includes(k) || ++n <= 12); }; // Messenger sind auch Web-Apps (21.12.)
 // Neu hinzugefügt (Web-App, Messenger): gleich in die Seitenleiste, damit der Abschnitt dafür erscheint (Wunsch 21.12.)
 function wzNeuDazu(k) {
   const d = wzLaden(); if (!Array.isArray(d.leiste) || d.leiste.includes(k)) return; // ohne eigene Wahl zeigt der Vorschlag sie schon
@@ -1248,7 +1248,11 @@ ipcMain.handle('leiste', (e, cmd, arg) => { // Seitenleiste wählen: «Alle Werk
       { label: 'Öffnen', click: () => { sidePanel = false; layout(); seiteOeffnen(arg); } },
       { type: 'separator' },
       { label: inL ? 'Aus der Seitenleiste nehmen' : 'In die Seitenleiste', click: () => { wzLeisteSetzen(inL ? wzLeiste().filter(k => k !== arg) : [...wzLeiste(), arg]); wzSeiteNeu(); } },
-      { label: inS ? 'Von der Startseite nehmen' : 'Auf die Startseite', enabled: inS || st.length < 10, click: () => { wzCache = inS ? st.filter(k => k !== arg) : [...st, arg]; wzSpeichern(); layout(); startNeuLaden(); wzSeiteNeu(); } }
+      { label: inS ? 'Von der Startseite nehmen' : 'Auf die Startseite', enabled: inS || st.length < 10, click: () => { wzCache = inS ? st.filter(k => k !== arg) : [...st, arg]; wzSpeichern(); layout(); startNeuLaden(); wzSeiteNeu(); } },
+      // Wunsch 21.12.: Reihenfolge per Ziehen; Web-Apps wahlweise frei verteilt oder als eigener Abschnitt
+      { type: 'separator' },
+      { label: 'Web-Apps als eigenen Abschnitt zeigen', type: 'checkbox', checked: !!wzLaden().webAppsAbschnitt, click: m => { wzLaden().webAppsAbschnitt = m.checked; wzSpeichern(); layout(); } },
+      { label: 'Zum Ordnen: Einträge in der Seitenleiste mit der Maus ziehen', enabled: false }
     ]).popup({ window: BrowserWindow.fromWebContents(e.sender) || win });
     return true;
   }

@@ -4,7 +4,7 @@ const L = window.lumen;
 const N = window.LUMEN_NAMEN, TON = window.LUMEN_TON;
 const $ = id => document.getElementById(id);
 const tr = s => (window.t ? window.t(s) : s);
-let t = null, offen = false, panel = false, msg = [], cur = '', zuletztStand = '', zahl = {}, leiste = null, zuletzt = [];
+let abschnitt = false, t = null, offen = false, panel = false, msg = [], cur = '', zuletztStand = '', zahl = {}, leiste = null, zuletzt = [];
 const auf = v => { if (v === offen) return; offen = v; document.body.classList.toggle('auf', v); if (!panel) L.side(v ? 'auf' : 'zu'); };
 $('col').addEventListener('mouseenter', () => { clearTimeout(t); t = setTimeout(() => auf(true), 120); });
 document.addEventListener('mouseleave', () => { if (panel) return; clearTimeout(t); t = setTimeout(() => auf(false), 200); });
@@ -29,12 +29,14 @@ function binden(root) {
 }
 function zeichnen() {
   const l = (leiste || window.LUMEN_LEISTE_STANDARD).filter(bekannt);
-  // Eigene Web-Apps bekommen eigene Abschnitte («Meine Web-Apps», «Microsoft 365»); ein Abschnitt erscheint, sobald etwas darin ist (21.12.)
-  const wa = {}; for (const w of window.LUMEN_WEBAPPS) wa[w.id] = w.gruppe === 'Microsoft 365' ? 'Microsoft 365' : 'Meine Web-Apps';
+  // WhatsApp, Telegram, Threema und Zoom sind auch Web-Apps (Wunsch 21.12.). Web-Apps stehen frei zwischen den Werkzeugen
+  // oder, wenn so gewählt (Rechtsklick), in eigenen Abschnitten «Meine Web-Apps» und «Microsoft 365». Ordnen per Ziehen.
+  const wa = {}; if (abschnitt) { for (const k of ['whatsapp', 'telegram', 'threema', 'zoom']) wa[k] = 'Meine Web-Apps'; for (const w of window.LUMEN_WEBAPPS) wa[w.id] = w.gruppe === 'Microsoft 365' ? 'Microsoft 365' : 'Meine Web-Apps'; }
   const wz = l.filter(k => !wa[k]), abschn = ['Meine Web-Apps', 'Microsoft 365'].map(g => [g, l.filter(k => wa[k] === g)]).filter(([, x]) => x.length);
+  const zi = (k, g) => it(k).replace('<button ', `<button draggable="true" data-l="${esc(g)}" `);
   let h = it('home') + lab(tr('Deine Leiste'));
-  h += wz.length || abschn.length ? wz.map(k => it(k)).join('') : `<div class="leer">${tr('Rechtsklick auf ein Werkzeug unter «Alle Werkzeuge»: «In die Seitenleiste».')}</div>`;
-  for (const [g, x] of abschn) h += lab(tr(g)) + x.map(k => it(k)).join('');
+  h += wz.length || abschn.length ? wz.map(k => zi(k, '')).join('') : `<div class="leer">${tr('Rechtsklick auf ein Werkzeug unter «Alle Werkzeuge»: «In die Seitenleiste».')}</div>`;
+  for (const [g, x] of abschn) h += lab(tr(g)) + x.map(k => zi(k, g)).join('');
   const z = zuletzt.filter(k => bekannt(k) && !l.includes(k));
   if (z.length) h += lab(tr('Zuletzt benutzt')) + z.map(k => it(k)).join('');
   $('oben').innerHTML = h;
@@ -42,6 +44,32 @@ function zeichnen() {
   $('unten').innerHTML = (l.includes('anlaufstellen') ? '' : it('anlaufstellen', ' hilfe')) + it('alle', panel || cur === 'alle' ? ' on' : ''); // Einstellungen und Profil oben rechts
   binden($('col'));
 }
+// ---------- Ordnen per Ziehen (Wunsch 21.12.) ----------
+// Jeder Eintrag der eigenen Leiste lässt sich an eine andere Stelle ziehen; mit Abschnitten nur innerhalb des eigenen.
+let ziehK = null;
+const ziel = e => e.target.closest && e.target.closest('#oben .it[data-l]');
+const markWeg = () => { for (const x of document.querySelectorAll('.vor,.nach,.zieht')) x.classList.remove('vor', 'nach', 'zieht'); };
+$('oben').addEventListener('dragstart', e => {
+  const b = ziel(e); if (!b) return e.preventDefault();
+  ziehK = b.dataset.s; b.classList.add('zieht'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ziehK);
+});
+$('oben').addEventListener('dragover', e => {
+  const b = ziel(e), von = ziehK && document.querySelector(`#oben .it[data-s="${ziehK}"]`);
+  if (!b || !von || b === von || b.dataset.l !== von.dataset.l) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  const r = b.getBoundingClientRect(), vor = e.clientY < r.top + r.height / 2;
+  for (const x of document.querySelectorAll('.vor,.nach')) if (x !== b) x.classList.remove('vor', 'nach');
+  b.classList.toggle('vor', vor); b.classList.toggle('nach', !vor);
+});
+$('oben').addEventListener('drop', e => {
+  const b = ziel(e); e.preventDefault();
+  if (!b || !ziehK || b.dataset.s === ziehK || !(b.classList.contains('vor') || b.classList.contains('nach'))) return markWeg();
+  const nach = b.classList.contains('nach'), l = (leiste || window.LUMEN_LEISTE_STANDARD).filter(k => k !== ziehK);
+  let i = l.indexOf(b.dataset.s); if (i < 0) return markWeg(); if (nach) i++;
+  l.splice(i, 0, ziehK); leiste = l; markWeg(); zuletztStand = ''; zeichnen();
+  L.leiste('setzen', l);
+});
+$('oben').addEventListener('dragend', () => { ziehK = null; markWeg(); });
 // ---------- Fenster «Alle Werkzeuge» ----------
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function panelZeichnen() {
@@ -65,9 +93,10 @@ L.on('side', d => {
   if (d.messenger) msg = d.messenger;
   if (d.nachr) zahl = d.nachr;
   if (Array.isArray(d.leiste)) leiste = d.leiste;
+  if ('abschnitt' in d) abschnitt = !!d.abschnitt;
   if (Array.isArray(d.zuletzt)) zuletzt = d.zuletzt;
   if (d.panel === false && panel) { panel = false; document.body.classList.remove('panel'); }
-  const neu = cur + '|' + JSON.stringify([msg, zahl, leiste, zuletzt, panel]);
+  const neu = cur + '|' + JSON.stringify([msg, zahl, leiste, zuletzt, panel, abschnitt]);
   if (neu !== zuletztStand) { zuletztStand = neu; zeichnen(); if (panel) panelZeichnen(); }
 });
 // Neue Nachrichten: Zahl auf Mail-, WhatsApp-, Telegram- und Threema-Symbol (Wunsch 18.12.)
