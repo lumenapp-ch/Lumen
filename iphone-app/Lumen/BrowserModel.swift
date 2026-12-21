@@ -16,6 +16,7 @@ enum BlockReason: Equatable {
     case evening
     case fokus
     case schlaf
+    case ruht(String)     // «Mein Tagesablauf»: ruht nur, kein Schutz
     case dienst(String)   // Schutzregeln für Dienste (Mac 1.73): dienst, dienstzu, dienstteil
     case suche(String)    // Suchbegriff, YouTube-Video oder Livestream gesperrt (wie am Mac): suche, video, live
 
@@ -28,6 +29,7 @@ enum BlockReason: Equatable {
         case .evening: return "abend"
         case .fokus: return "fokus"
         case .schlaf: return "schlaf"
+        case .ruht(let art): return "ruht-" + art
         case .dienst(let art): return art
         case .suche(let art): return art
         }
@@ -424,12 +426,22 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if let u = URL(string: "lumen://app/blocked.html?n=\(Int(Date().timeIntervalSince1970 * 1000))#" + reason.kind) {
             page.webView.load(URLRequest(url: u))
         }
-        if reason != .evening {
+        var ruhe = reason == .evening
+        if case .ruht = reason { ruhe = true }   // zählt nicht als Sperre
+        if !ruhe {
             store.stats.pages += 1
             Report.count("pages")
         }
         webView.stopLoading()
         webView.loadHTMLString("", baseURL: nil)
+    }
+
+    /// Eine Lumen-Seite (Mail) oder ein Messenger ruht: dieselbe Ruheseite im Browser zeigen
+    func zeigeRuhe(_ art: String, seite: String) {
+        Tagesablauf.seitenName = seite
+        hasPage = false
+        showBlocked(.ruht(art))
+        Navigation.shared.tab = .browser
     }
 
     private func showToast(_ text: String) {
@@ -525,6 +537,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         // Feste Fokuszeit: nur gewählte Seiten (oder keine Ablenkungen)
         if isMain, case .block = decision {} else if isMain, let z = FocusTimes.active(), !FocusTimes.allowed(z, url) {
             showBlocked(.fokus, url: url)
+            return .cancel
+        }
+        // Mein Tagesablauf: ruht gerade (öffnen geht auf der Seite selbst, ohne Passwort)
+        if isMain, case .block = decision {} else if isMain, let art = Tagesablauf.ruht(url) {
+            Tagesablauf.seitenName = ""
+            showBlocked(.ruht(art), url: url)
             return .cancel
         }
         switch decision {

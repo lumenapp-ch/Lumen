@@ -117,6 +117,7 @@ final class Navigation: ObservableObject {
     lazy var statistikPage = PageModel(start: "statistik.html")
     lazy var wetterPage = PageModel(start: "wetter.html")
     lazy var fokusPage = PageModel(start: "fokuszeiten.html")
+    var heuteHash = ""   // Sprung auf der Seite «Heute», z. B. «#stille»
     lazy var heutePage = PageModel(start: "heute.html")
     lazy var warumPage = PageModel(start: "warum.html")
     lazy var lookPage = PageModel(start: "darstellung.html")
@@ -161,8 +162,9 @@ final class Navigation: ObservableObject {
         if !ref.isEmpty { bible.load("bibel.html" + ref) }
     }
     /// Seiten aus der Mac-Seitenleiste (ui 'seite')
-    func openSeite(_ name: String) {
+    func openSeite(_ name: String, hash: String = "") {
         closePages()
+        if let art = Tagesablauf.ruhtSeite(name) { BrowserModel.shared.zeigeRuhe(art, seite: name); return }
         switch name {
         case "tagebuch": openJournal()
         case "webapp-neu": seite("werkzeuge").load("werkzeuge.html#neu"); blatt = Blatt(id: "werkzeuge")   // direkt zum Eingabefeld
@@ -170,7 +172,7 @@ final class Navigation: ObservableObject {
         case "nachrichten": openInBrowser("https://www.srf.ch/news")
         case "settings": showSettings = true
         case "programm": showProgramm = true
-        case "heute": showHeute = true
+        case "heute": heuteHash = hash; showHeute = true
         case "kalender": showCalendar = true
         case "statistik": showStatistik = true
         case "karte": showKarte = true
@@ -190,11 +192,11 @@ final class Navigation: ObservableObject {
                 Task { @MainActor in try? await Task.sleep(nanoseconds: 350_000_000); self.blatt = Blatt(id: name) }
                 break
             }
-            let erlaubt = ["mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum"]
+            let erlaubt = ["tagesablauf", "mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum"]
             guard erlaubt.contains(name) else { break }
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 350_000_000)   // erst das alte Blatt schliessen lassen
-                self.seite(name).load(name + ".html")
+                self.seite(name).load(name + ".html" + hash)
                 self.blatt = Blatt(id: name)
             }
         }
@@ -312,7 +314,7 @@ struct ZielSeite: View {
 
     static let titel: [String: String] = [
         "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
-        "statistik": "Meine Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "heute": "Heute", "warum": "Warum es sich lohnt",
+        "statistik": "Meine Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt",
         "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
         "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
@@ -340,7 +342,7 @@ struct ZielSeite: View {
         case "statistik": SeitenInhalt(model: nav.statistikPage, bereich: "statistik").onAppear { nav.statistikPage.load("statistik.html") }
         case "wetter": SeitenInhalt(model: nav.wetterPage)
         case "fokuszeiten": SeitenInhalt(model: nav.fokusPage).onAppear { nav.fokusPage.run("typeof load === 'function' && load()") }
-        case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html") }
+        case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html" + nav.heuteHash); nav.heuteHash = "" }
         case "warum": SeitenInhalt(model: nav.warumPage)
         case "darstellung": SeitenInhalt(model: nav.lookPage)
         case "status": SeitenInhalt(model: nav.statusPage).onAppear { nav.statusPage.run("typeof load === 'function' && load()") }
@@ -418,6 +420,13 @@ enum Vorschau {
                 Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen() }
             case "notfall": nav.tab = .browser; nav.openSOS()
             case "einfuehrung": nav.showHelp = true
+            case let t where t.hasPrefix("tag-"):   // «tag-karte-morgen», «tag-heute-abend», «tag-seite-ruhetag», «tag-ruht»
+                let teile = t.split(separator: "-").map(String.init), wann = teile.count > 2 ? teile[2] : "ruhetag"
+                let tag = wann == "ruhetag" ? 27 : 22, h = ["morgen": 7, "arbeit": 10, "abend": 21, "ruhetag": 9][wann] ?? 9
+                Tagesablauf.vorschauZeit = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: tag, hour: h, minute: 10))
+                _ = Tagesablauf.handle("setzen", ["an": true, "ansicht": teile[1] == "seite" ? "seite" : "karte"], page: "tagesablauf.html")
+                Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) } }
+                if teile[1] == "ruht" { nav.openSeite("mail") } else { nav.tab = teile[1] == "karte" ? .browser : .start; Tagesablauf.melden() }
             default: if v.hasPrefix("https://") { nav.openInBrowser(v) } else { nav.openSeite(v) }
             }
         }

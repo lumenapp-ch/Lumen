@@ -275,7 +275,7 @@ final class Diary {
                 "goal": goal > 0 ? goal : 30, "routine": [rDone, rTotal], "ave": x["ave"] ?? [String: Any](),
                 "tasks": [tasks.filter { $0["d"] as? Bool == true }.count, tasks.count],
                 "open": Array(tasks.filter { $0["d"] as? Bool != true }.compactMap { $0["t"] as? String }.prefix(5)),
-                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "abend": abend]
+                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "abend": abend, "tag": Tagesablauf.ansicht()]
     }
 
     /// Offene Aufgaben, Leitsatz, Warum und Vertrauensperson – für Notfall und Fokus-Fragen.
@@ -518,7 +518,7 @@ final class Diary {
         data["config"] = merged["config"]
         data["milestones"] = merged["milestones"]
         if let p = merged["plaene"] { data["plaene"] = p; data.removeValue(forKey: "programm") }
-        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan"] { if let v = merged[f] { data[f] = v } }
+        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan", "tagesablauf"] { if let v = merged[f] { data[f] = v } }
         if data["days"] as? [String: Any] == nil { data["days"] = [String: Any]() }
         save(sync: false)
     }
@@ -610,6 +610,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "karte" { return (await MapTool.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "programm" { return (Program.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "wetter" { return (await Weather.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "tagesablauf" { return (Tagesablauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "fokus" { return (FocusTimes.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "look" { return (Look.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "calendar" { return (await LumenCalendar.handle(cmd, arg), nil) }
@@ -621,6 +622,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
             case "diary": Navigation.shared.openJournal(); return (true, nil)
             case "schlafPlus":
                 return (FocusTimes.extendSleep(), nil)
+            case "ruhe": return (Tagesablauf.ruheSeite(arg), nil)
             case "fokusEnde":
                 return (FocusTimes.end(), nil)
             case "release":
@@ -641,6 +643,9 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "start" {
             switch cmd {
             case "openDiary": Navigation.shared.openJournal(); return (true, nil)
+            case "tag":
+                let a = arg as? [String: Any] ?? [:]
+                return (Tagesablauf.tun(a["cmd"] as? String ?? "", a["arg"].flatMap { $0 is NSNull ? nil : $0 }), nil)
             case "sos": Guard.shared.startSos(); return (true, nil)
             case "calendar": Navigation.shared.showCalendar = true; return (true, nil)
             case "look": Navigation.shared.showLook = true; return (true, nil)
@@ -827,10 +832,11 @@ extension Diary {
         if let c = m["config"] as? [String: Any] { data["config"] = c }
         data["milestones"] = m["milestones"] as? [Any] ?? []
         if let p = m["plaene"] { data["plaene"] = p; data.removeValue(forKey: "programm") }
-        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan"] where m[f] != nil { data[f] = m[f] }
+        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan", "tagesablauf"] where m[f] != nil { data[f] = m[f] }
         save(sync: false)
         changed()
-        Navigation.shared.seiteNeu("start"); Navigation.shared.seiteNeu("programm"); Navigation.shared.seiteNeu("kurs")
+        Navigation.shared.seiteNeu("start"); Navigation.shared.seiteNeu("programm"); Navigation.shared.seiteNeu("kurs"); Navigation.shared.seiteNeu("tagesablauf")
+        Tagesablauf.melden()
     }
 }
 

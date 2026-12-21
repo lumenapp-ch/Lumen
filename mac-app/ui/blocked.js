@@ -1,10 +1,12 @@
 const $ = id => document.getElementById(id);
-const kind = location.hash.slice(1) || 'explizit';
+const ruhtArt = (/^#ruht-(ablenkung|shopping|mail|chat)$/.exec(location.hash) || [])[1]; // «Mein Tagesablauf»: Ruhe, kein Schutz
+const kind = ruhtArt ? 'ruht' : location.hash.slice(1) || 'explizit';
 const B = window.lumenBlocked;
 // Knopf-Zeilen der Liste: Titel und kleine Zeile darunter setzen, ohne Symbol und Pfeil zu verlieren
 const SVG = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
   zeit: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  offen: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   zurueck: '<path d="M15 6l-6 6 6 6"/>',
   ende: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'
 };
@@ -25,9 +27,10 @@ function zeile(text, icon, sub) {
     abend: ['himmel-abendsee', 'kirche-kerze', 'berge-gipfel-mit-mondsichel'],
     fokus: ['himmel-weite', 'berge-morgendaemmerung', 'himmel-sonnenaufgang'],
     dienst: ['himmel-sommerwolken', 'himmel-weite', 'himmel-wiese-unter-weitem-himmel'],
+    ruht: ['himmel-wiese-unter-weitem-himmel', 'himmel-weizenfeld-im-abendlicht', 'himmel-graeser'],
     warm: ['himmel-weizenfeld-im-abendlicht', 'himmel-kornfeld', 'himmel-graeser', 'meer-goldene-stunde', 'himmel-baum-im-sonnenuntergang', 'himmel-wiese-unter-weitem-himmel', 'himmel-sonnenaufgang', 'himmel-sonnenstrahlen']
   };
-  const gruppe = kind === 'abend' || kind === 'schlaf' ? 'abend' : kind === 'fokus' ? 'fokus' : /^dienst/.test(kind) ? 'dienst' : 'warm';
+  const gruppe = kind === 'abend' || kind === 'schlaf' ? 'abend' : kind === 'fokus' ? 'fokus' : kind === 'ruht' ? 'ruht' : /^dienst/.test(kind) ? 'dienst' : 'warm';
   const liste = BILDER[gruppe], d = new Date();
   const tag = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
   const pic = $('pic'); if (pic) pic.style.backgroundImage = `url("bilder/${liste[tag % liste.length]}.jpg")`;
@@ -79,6 +82,22 @@ if (kind === 'fokus') {
     tick(); t = setInterval(tick, 1000);
   };
 }
+if (kind === 'ruht') {
+  document.body.classList.add('ruht');
+  document.title = 'Ruhe';
+  document.querySelector('.tag span').textContent = 'Mein Tagesablauf';
+  $('title').textContent = { ablenkung: 'Diese Seite ruht gerade', shopping: 'Shopping ruht gerade', mail: 'Mail ruht gerade', chat: 'Chats ruhen gerade' }[ruhtArt];
+  $('lead').textContent = 'Danach ist alles wieder da.';
+  $('sos').classList.add('hidden'); $('diary').classList.add('hidden');
+  $('prayer').textContent = '«Kommet abseits an einen einsamen Ort, und ruhet ein wenig aus.» (Mk 6,31)';
+  label('home', 'In Ruhe lassen', 'Zurück zur Startseite');
+  const auf = async cmd => { const r = B && B.ruhe ? await B.ruhe(cmd, ruhtArt) : null; location.replace(r && r.url || 'lumen://app/start.html'); };
+  const kurz = zeile('15 Minuten öffnen', 'zeit', 'Danach ruht wieder alles von selbst'), heute = zeile('Heute offen lassen', 'offen', 'Morgen gilt dein Tagesablauf wieder.');
+  kurz.onclick = () => auf('kurz'); heute.onclick = () => auf('offen');
+  $('home').after(kurz, heute);
+  $('note').textContent = 'Kein Passwort nötig. Das ist nur deine Ruhe, nicht dein Schutz.';
+  if (B && B.ruhe) B.ruhe('info', ruhtArt).then(i => { if (!i || !i.titel) return; $('title').textContent = i.name ? i.name + ' ruht gerade' : i.titel; $('lead').textContent = i.text; });
+}
 if (kind === 'explizit' || kind === 'text' || kind === 'suche' || kind === 'video' || kind === 'live' || kind === 'kanal') $('note').textContent = 'Lumen hat diesen Moment ohne Adresse in deinem Tagebuch vermerkt. So erkennst du später dein Muster.';
 $('home').onclick = () => location.replace('lumen://app/start.html');
 $('sos').onclick = () => B && B.sos();
@@ -109,7 +128,7 @@ $('fragMail').onclick = () => fragen('mail');
 $('relHour').onclick = () => release('hour');
 $('relAlways').onclick = () => release('always');
 $('relPin').onkeydown = e => { if (e.key === 'Enter') release('hour'); };
-if (B) B.info().then(i => {
+if (B && kind !== 'ruht') B.info().then(i => {
   if (i && kind === 'fokus' && i.fokus) { $('title').textContent = 'Fokuszeit: ' + i.fokus.titel; $('lead').textContent = `Bis ${i.fokus.bis} Uhr bist du bei «${i.fokus.titel}». ` + (i.fokus.art === 'nur' ? 'Diese Seite gehört nicht zu deinen gewählten Seiten.' : 'Diese Seite lenkt eher ab.') + ' Du schaffst das.'; }
   if (i && /^dienst/.test(kind) && i.dienst) {
     if (kind === 'dienst') { $('title').textContent = i.dienst + ' braucht eine Freigabe'; $('lead').textContent = i.dienstText; }

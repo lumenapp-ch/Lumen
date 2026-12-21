@@ -312,6 +312,8 @@ struct BrowserView: View {
                     // Beim Tippen ausgeblendet, sonst schneidet die Tastatur die Kacheln an
                     WebAppKacheln().padding(.top, 38)
                         .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
+                    TagesKarte().padding(.top, 30)   // «Mein Tagesablauf»: eine Sache, die jetzt dran ist
+                        .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
                 }
                 .padding(.horizontal, 28).padding(.vertical, 60)
                 .frame(maxWidth: .infinity, minHeight: g.size.height, alignment: .center)
@@ -415,11 +417,17 @@ struct WebAppKacheln: View {
     @EnvironmentObject var nav: Navigation
     @State private var apps: [[String: Any]] = []
     @State private var alle = false
+    @State private var ruht: Set<String> = []   // «Mein Tagesablauf»: ruht gerade, blass
     /// Ruhig bleiben: eine Reihe mit den drei meistbenutzten, der Rest hinter «Alle»
     private var gezeigt: [[String: Any]] { alle || apps.count <= 3 ? apps : Array(apps.prefix(3)) }
     private let spalten = [GridItem(.adaptive(minimum: 70), spacing: 12)]
     private static let farben: [String: UInt32] = ["gold": 0xc49a45, "sonne": 0xe0a526, "rot": 0xd0584a, "salbei": 0x5e9a62,
                                                    "blau": 0x3a82d6, "lila": 0x8a63c2, "terra": 0xc4703f, "navy": 0x26304f]
+
+    private func laden() {
+        apps = WebApps.kacheln()
+        ruht = Set(apps.compactMap { $0["id"] as? String }.filter { Tagesablauf.ruhtSeite($0) != nil })
+    }
 
     private func bild(_ s: String) -> UIImage? {
         guard s.hasPrefix("data:image/"), !s.hasPrefix("data:image/svg"), let k = s.firstIndex(of: ",") else { return nil }
@@ -465,6 +473,7 @@ struct WebAppKacheln: View {
             let id = w["id"] as? String ?? ""
             Button { nav.openSeite(id) } label: {
                 kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy")
+                    .opacity(ruht.contains(id) ? 0.4 : 1)
             }
             .buttonStyle(.plain)
         }
@@ -484,8 +493,9 @@ struct WebAppKacheln: View {
                 LazyVGrid(columns: spalten, spacing: 16) { felder }
             }
         }
-        .onAppear { apps = WebApps.kacheln() }
-        .onReceive(NotificationCenter.default.publisher(for: WebApps.geaendertNotiz)) { _ in apps = WebApps.kacheln() }
+        .onAppear(perform: laden)
+        .onReceive(NotificationCenter.default.publisher(for: WebApps.geaendertNotiz)) { _ in laden() }
+        .onReceive(NotificationCenter.default.publisher(for: Tagesablauf.geaendert)) { _ in laden() }
     }
 }
 

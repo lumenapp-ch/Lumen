@@ -57,6 +57,11 @@ enum LumenCalendar {
         _ = t("(id => T.loeschen(id))", [id])
         erinnerungenPlanen()
     }
+    /// Eigene Termine von heute (für die Karte «Mein Tagesablauf»)
+    static func termineHeute() -> [Any] {
+        let h = Diary.todayKey(), m = Diary.todayKey(Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date())
+        return t("((v, b) => T.vorkommen(v, b))", [h, m]) as? [Any] ?? []
+    }
     private static func laden() -> [String: Any] { t("(() => T.laden())") as? [String: Any] ?? [:] }
     private static let datumOK = { (s: Any?) -> String? in
         (s as? String).flatMap { $0.range(of: "^\\d{4}-\\d\\d-\\d\\d$", options: .regularExpression) != nil ? $0 : nil }

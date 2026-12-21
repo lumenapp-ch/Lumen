@@ -402,3 +402,15 @@ html.ios-nativ:not(.tf-n) .kgo{background:#a8781f!important}
 html.ios-nativ:not(.tf-n) :is(input[type=email],input[type=tel],input[type=number],input[type=url],input[type=password],input[type=date],input[type=time]){border:0!important;border-radius:10px!important}
 html.ios-nativ:not(.th-dunkel):not(.tf-n) :is(input[type=email],input[type=tel],input[type=number],input[type=url],input[type=password],input[type=date],input[type=time]){background:#e3e3e8!important}
 html.ios-nativ.th-dunkel:not(.tf-n) :is(input[type=email],input[type=tel],input[type=number],input[type=url],input[type=password],input[type=date],input[type=time]){background:#2c2c2e!important}
+
+/* «Mein Tagesablauf»: Karte und ganze Seite im Reiter «Heute» */
+body:has(#openDiary) #ta h3{font-size:22px}
+body:has(#openDiary) #ta .tap{padding:12px 0}
+body:has(#openDiary) #ta .tap b{font-size:16px;white-space:normal}
+body:has(#openDiary) #ta .tap small{font-size:13.5px}
+body:has(#openDiary) #ta .taruhe,body:has(#openDiary) #ta .taruhe button,body:has(#openDiary) #ta .talink{font-size:13.5px}
+body:has(#openDiary) #ganz{padding:64px 24px calc(150px + env(safe-area-inset-bottom))}
+body:has(#openDiary) #ganz form{display:none!important}
+body:has(#openDiary) #ganz .sos{top:auto!important;background:rgba(28,28,30,.55)!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important;position:fixed!important}
+/* Ruheseite («Mein Tagesablauf»): nur das Nötige, ohne grosses Bild */
+body.ruht .pic{min-height:150px}

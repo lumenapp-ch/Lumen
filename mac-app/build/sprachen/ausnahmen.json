@@ -248,6 +248,10 @@
   "mac-app/ui/sprachassistent.html": [
    "Hey"
   ],
+  "mac-app/ui/start.js": [
+   "tap jetzt",
+   "sos nur-kampf"
+  ],
   "mac-app/ui/ui-preload.js": [
    "Android",
    "Gesicht oder Finger",

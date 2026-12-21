@@ -1,11 +1,12 @@
 const $ = id => document.getElementById(id);
 // Suchfeld: Die Schutzregeln der Lumen-Seiten (CSP «form-action 'none'») verbieten Formulare nach aussen, darum hier selbst öffnen.
 // Adressen wie «srf.ch» öffnen direkt, gleich wie oben in der Adresszeile (toUrl in main.js); den Filter prüft main.js beim Laden.
-$('suche').onsubmit = e => {
+const suchen = e => {
   e.preventDefault();
-  const q = $('q').value.trim();
+  const q = e.target.querySelector('input').value.trim();
   if (q) location.href = /^https?:\/\//i.test(q) ? q : /^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(q) ? 'https://' + q : 'https://www.google.com/search?safe=active&q=' + encodeURIComponent(q);
 };
+$('suche').onsubmit = suchen;
 const now = new Date(), h = now.getHours();
 const GRUSS0 = () => h < 11 ? 'Guten Morgen' : h < 14 ? (window.lumenAusrichtung === 'ohne' ? 'Guten Mittag' : 'Gesegneten Mittag') : h < 18 ? 'Guten Nachmittag' : 'Guten Abend';
 window.lumenGruss = name => { $('greet').textContent = (window.t ? window.t(GRUSS0()) : GRUSS0()) + (name ? ', ' + name : ''); };
@@ -62,7 +63,7 @@ $('prg').onclick = e => { e.preventDefault(); L && L.programm && L.programm(); }
 let startZahl = {};
 async function symbole() {
   const l = window.lumenArStart((L && L.symbole && await L.symbole()) || window.LUMEN_START_STANDARD);
-  $('symbole').innerHTML = l.map(k => `<a class="ic" href="#" data-seite="${k}"${k === 'programm' ? ' id="progTile"' : ''}><div class="${window.LUMEN_TON[k]}">${window.lumenSvg(k, 24)}</div>${k === 'programm' ? '<i class="dotp" id="prgDot"></i>' : ''}${startZahl[k] ? `<i class="nz">${startZahl[k] > 99 ? '99+' : startZahl[k]}</i>` : ''}${window.LUMEN_NAMEN[k]}</a>`).join('');
+  $('symbole').innerHTML = l.map(k => `<a class="ic${(window._ruht || []).includes(k) ? ' ruht' : ''}" href="#" data-seite="${k}"${k === 'programm' ? ' id="progTile"' : ''}><div class="${window.LUMEN_TON[k]}">${window.lumenSvg(k, 24)}</div>${k === 'programm' ? '<i class="dotp" id="prgDot"></i>' : ''}${startZahl[k] ? `<i class="nz">${startZahl[k] > 99 ? '99+' : startZahl[k]}</i>` : ''}${window.LUMEN_NAMEN[k]}</a>`).join('');
   if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
   for (const a of document.querySelectorAll('.ic[data-seite]')) a.onclick = e => { e.preventDefault(); L && L.seite && L.seite(a.dataset.seite); };
 }
@@ -105,8 +106,53 @@ function ermutigung() {
 $('ermX').onclick = () => { $('erm').classList.add('hidden'); L && L.ermutigungWeg && L.ermutigungWeg(); };
 ermutigung(); window.addEventListener('focus', ermutigung);
 
+// ---- «Mein Tagesablauf»: die Karte «Dein Tag» zeigt, was gerade dran ist; auf Wunsch wird daraus eine ganze ruhige Seite ----
+const TAG_BILD = { morgen: 'himmel-sonnenaufgang', arbeit: 'himmel-weite', abend: 'meer-ostsee-am-abend', ruhetag: 'himmel-wiese-unter-weitem-himmel' };
+const neu = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const taTun = (cmd, arg) => L && L.tag && Promise.resolve(L.tag(cmd, arg)).then(refresh);
+let taAlt = '';
+function taKnopf(txt, cls, fn) { const b = neu('button', cls, txt); b.type = 'button'; b.onclick = fn; return b; }
+const taRuheKnopf = tag => tag.ausnahme ? taKnopf('Wieder ruhen lassen', 'talink', () => taTun('zu')) : taKnopf('Kurz öffnen', 'talink', () => taTun('kurz'));
+function tagZeigen(tag) {
+  const an = !!(tag && tag.karte), s = JSON.stringify(tag || null) + (window.lumenName || '');
+  if (s === taAlt) return; taAlt = s;
+  const ganz = an && tag.ansicht === 'seite', box = $('ta'), g = $('ganz');
+  $('today').classList.toggle('ta', an); box.classList.toggle('hidden', !an); g.classList.toggle('hidden', !ganz);
+  document.querySelector('.page').inert = ganz;
+  for (const a of document.querySelectorAll('.ic[data-seite]')) a.classList.toggle('ruht', !!(an && tag.ruhtSeiten.includes(a.dataset.seite)));
+  window._ruht = an ? tag.ruhtSeiten : []; // auch für neu gezeichnete Symbole
+  box.textContent = ''; const q2 = g.querySelector('input'), getippt = q2 ? q2.value : '';
+  if (!an) { g.textContent = ''; return; }
+  const k = tag.karte;
+  if (k.teil !== 'ruhetag' && k.balken.length > 1) { const b = neu('div', 'tabalken'); for (const x of k.balken) b.append(neu('i', x === k.teil ? 'on' : '')); box.append(b); }
+  const lab = neu('div', 'label', k.label); lab.append(neu('span', '', k.bis)); box.append(lab, neu('h3', '', k.titel));
+  for (const p of k.punkte) {
+    const z = neu('div', 'tap' + (p.ok ? ' ok' : p.jetzt ? ' jetzt' : '')), kr = taKnopf('', 'kr', () => taTun('haken', p.k)); kr.disabled = !p.hak;
+    kr.innerHTML = '<i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
+    kr.setAttribute('aria-pressed', String(!!p.ok)); kr.setAttribute('aria-label', p.t);
+    const tx = taKnopf('', 'tx', () => taTun('punkt', p.k)), b = neu('b', '', p.t); tx.disabled = !p.ziel; if (p.eigen) b.translate = false; tx.append(b, neu('small', '', p.s)); z.append(kr, tx); box.append(z);
+  }
+  if (k.knopf) box.append(taKnopf(k.knopf.t, 'big', () => taTun('punkt', k.knopf.k)));
+  if (tag.ruhe || tag.ausnahme) { const r = neu('div', 'taruhe'); r.append(neu('span', '', tag.ruhe || 'Für jetzt geöffnet'), taRuheKnopf(tag)); box.append(r); }
+  if (tag.ganz && !ganz) box.append(taKnopf('Ruhige Seite zeigen', 'talink', () => taTun('gewohnt', false)));
+  if (!ganz) { g.textContent = ''; return; }
+  const fokus = g.contains(document.activeElement) || document.activeElement === $('q') || document.activeElement === document.body;
+  g.textContent = ''; g.style.backgroundImage = `url("bilder/${TAG_BILD[k.teil]}.jpg"), url("bilder/${TAG_BILD[k.teil]}-klein.jpg")`;
+  const p = k.punkte.find(x => x.jetzt), name = window.lumenName || '', sos = taKnopf('Hilfe im Moment der Versuchung', 'sos nur-kampf', () => L && L.sos());
+  const gl = neu('div', 'gl'); gl.append(neu('span', '', k.label), ' · ', neu('span', '', k.bis));
+  g.append(sos, gl, neu('h1', '', $('greet').textContent));
+  const h2 = neu('h2', '', p ? p.t : k.titel); if (p && p.eigen) h2.translate = false;
+  g.append(h2, neu('p', '', p ? p.s : ''));
+  if (k.knopf) g.append(taKnopf(k.knopf.t, 'big', () => taTun('punkt', k.knopf.k)));
+  const z = neu('div', 'gz'); if (p && p.hak) z.append(taKnopf('Erledigt', '', () => taTun('haken', p.k)));
+  if (tag.ruht.length || tag.ausnahme) { const b = taRuheKnopf(tag); b.className = ''; if (tag.ruhe) b.title = tag.ruhe; z.append(b); }
+  z.append(taKnopf('Gewohnte Startseite zeigen', '', () => taTun('gewohnt', true))); g.append(z);
+  const f = neu('form'), q = neu('input'); q.placeholder = 'Im Web suchen'; q.setAttribute('aria-label', 'Im Web suchen'); q.value = getippt || $('q').value; f.onsubmit = suchen; f.append(q); g.append(f);
+  if (fokus && !window.lumenIOS) q.focus();
+}
 function refresh() { if (L) L.today().then(t => {
   if (!t) return;
+  tagZeigen(t.tag);
   $('streak').textContent = t.streak;
   const C = 2 * Math.PI * 52; $('ring').style.strokeDasharray = C; $('ring').style.strokeDashoffset = C * (1 - Math.min(1, t.streak / t.goal));
   $('phase').textContent = (PHASES.find(p => t.day >= p[0] && t.day <= p[1]) || PHASES[0])[2];

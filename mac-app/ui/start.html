@@ -85,7 +85,25 @@ body.bild .c{background:rgba(255,253,249,.9);backdrop-filter:blur(6px)}
 body.bild .band{background:rgba(251,242,225,.88);backdrop-filter:blur(6px)}
 .heute{position:relative}.heute .kranz{position:absolute;top:14px;right:16px;pointer-events:none}
 @keyframes lkFl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.08) translateY(-.4px)}}html.anim .lkFl{transform-origin:center bottom;transform-box:fill-box;animation:lkFl 2.6s ease-in-out 3} /* dreimal flackern, dann ruhig: endlos zeichnete der Mac die ganze Seite dauernd neu (Akku, 22.12.) */
-</style></head><body><div class="page"><div class="wrap">
+.today.ta>:not(#ta){display:none!important}
+.tabalken{display:flex;gap:5px;margin-bottom:16px}.tabalken i{flex:1;height:4px;border-radius:3px;background:#efe4cf}.tabalken i.on{background:#b8862b}
+#ta .label{display:flex;justify-content:space-between;gap:10px}#ta .label span{letter-spacing:0;text-transform:none;color:var(--mut);font-weight:500;font-size:12.5px}
+#ta h3{display:block!important;font:600 23px/1.2 Fraunces,Georgia,serif;margin:2px 0 10px}
+.tap{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #f1e7d3}.tap:first-of-type{border-top:0}
+.tap .kr{width:32px;height:32px;margin:-6px;padding:6px;border:0;background:none;flex:none;cursor:pointer;display:grid;place-items:center}.tap .kr:disabled{opacity:1;cursor:default}
+.tap .kr i{width:20px;height:20px;border-radius:50%;border:1.6px solid #d3bf95;box-sizing:border-box;display:grid;place-items:center;color:#fff}.tap.jetzt .kr i{border:5px solid #b8862b}.tap.ok .kr i{background:#5f8a57;border-color:#5f8a57}.tap .kr svg{display:none}.tap.ok .kr svg{display:block}
+.tap .tx{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;color:var(--fg);cursor:pointer;font:inherit}.tap .tx:disabled{opacity:1;cursor:default}
+.tap b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tap small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tap.ok b{color:var(--mut);font-weight:500}
+.taruhe{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--mut);line-height:1.4}.taruhe button,.talink{margin-left:auto;white-space:nowrap;color:var(--acc);font:700 12.5px Nunito,sans-serif;background:none;border:0;padding:4px 0;cursor:pointer}
+.ic.ruht div{opacity:.38;filter:saturate(.4)}
+/* Ganze Seite (Mein Tagesablauf, Ansicht «Eine ruhige Seite») */
+#ganz{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:70px 24px 110px;box-sizing:border-box;background:#4b5574 center/cover no-repeat;overflow:auto}
+#ganz::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(20,24,40,.34),rgba(20,24,40,.5))}#ganz>*{position:relative}
+#ganz .gl{font-weight:700;font-size:15px;margin-bottom:8px}#ganz h1{font:600 clamp(32px,5vw,46px)/1.15 Fraunces,Georgia,serif;margin:0}#ganz h2{font:500 24px/1.3 Fraunces,Georgia,serif;margin:14px 0 4px;max-width:640px;overflow-wrap:anywhere}#ganz p{color:#fff;font-size:16px;margin:0;opacity:.94}
+#ganz .big{width:auto;padding:13px 32px;margin-top:22px}#ganz .gz{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:14px}#ganz .gz button{color:#fff;background:none;border:0;font:700 14px Nunito,sans-serif;padding:6px 0;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:4px}
+#ganz .sos{position:absolute;top:22px;right:26px}#ganz form{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 48px));margin:0}#ganz form input{width:100%;box-sizing:border-box;height:50px;border-radius:25px;border:0;padding:0 24px;font-size:16px;background:#fffdf9;color:#26304f;outline-offset:3px}
+@media (max-height:560px){#ganz{justify-content:flex-start}#ganz form{position:relative;bottom:auto;left:auto;transform:none;margin-top:22px}}
+</style></head><body><section id="ganz" class="hidden tf-bild" aria-label="Mein Tagesablauf"></section><div class="page"><div class="wrap">
 <div class="top"><img class="logo" src="128.png" alt=""><div><h1 id="greet">Willkommen</h1><div class="date" id="date"></div></div><div class="sp"></div><div class="uhr" id="uhr" aria-hidden="true"></div><button class="wx" id="wx" title="Wetter und Karte"><span id="wxIc">⛅</span><b id="wxT"></b><span id="wxOrt">Wetter</span></button><button class="sos" id="sos">Hilfe im Moment der Versuchung</button></div>
 <form id="suche"><input id="q" placeholder="Im Web suchen" autofocus></form>
 <div class="erm hidden" id="erm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.7-7 10-7 10z"/></svg><div><b id="ermV">Von deiner Vertrauensperson</b><p id="ermT"></p></div><button id="ermX" title="Ausblenden">×</button></div>
@@ -97,7 +115,8 @@ body.bild .band{background:rgba(251,242,225,.88);backdrop-filter:blur(6px)}
     <p id="hText"></p>
     <div class="mehr" id="mehr"><b>Heute lesen <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></div>
   </a>
-  <div class="c today">
+  <div class="c today" id="today">
+    <div id="ta" class="hidden"></div>
     <div class="label">Dein Tag</div>
     <h3 id="todayTitle">Heute</h3>
     <div class="prog"><span>Morgenroutine</span><div class="bar"><i id="pR" style="width:0"></i></div><b id="tR"></b></div>

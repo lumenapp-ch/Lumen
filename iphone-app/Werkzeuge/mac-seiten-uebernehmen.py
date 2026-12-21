@@ -354,6 +354,15 @@ def schutz_abgleich_lib():
         '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
         'var SA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
 schutz_abgleich_lib()
+# Mein Tagesablauf: gleiche Regeln wie am Mac (Tagesablauf.swift)
+def tagesablauf_lib():
+    lib = (src.parent / 'lib' / 'tagesablauf.js').read_text(encoding='utf-8')
+    assert 'require(' not in lib, 'lib/tagesablauf.js: unbekannter Aufbau'
+    (dst / 'tagesablauf-lib.js').write_text(
+        '// Mein Tagesablauf am iPhone: gleiche Regeln wie am Mac (lib/tagesablauf.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var TA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
+tagesablauf_lib()
 # Passwörter: gleiche Hauptadressen und gleiches Zusammenführen von Doppelten wie am Mac (Passwoerter.swift, abgleich-werk.js)
 def passwort_lib():
     lib = src.parent / 'lib'

@@ -71,6 +71,7 @@
       <div id="kreis" style="width:120px;height:120px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font:600 28px Fraunces,Georgia,serif;transition:transform 4s ease-in-out">60</div><button id="still">Stille beginnen</button></div>`;
     $('gZ').textContent = '«' + g.zitat + '»'; $('gT').textContent = g.text; $('gF').textContent = g.frage;
     const m = /^(\d? ?[A-ZÄÖÜ][a-zäöü]*) (\d+),(\d+)/.exec(g.ref); $('gR').textContent = 'Bibel, ' + g.ref; if (m) $('gR').href = 'bibel.html#' + encodeURIComponent(m[1]) + '/' + m[2] + '/' + m[3];
+    if (location.hash === '#stille') setTimeout(() => $('still').scrollIntoView({ block: 'center' }), 150); // von der Karte «Mein Tagesablauf»
     let t = null;
     $('still').onclick = () => {
       if (t) return; let n = 60; $('still').disabled = true;
