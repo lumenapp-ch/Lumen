@@ -126,6 +126,8 @@ jobs:
             xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau "$s" -LumenThema '${{ inputs.thema }}'
             sleep 18
             xcrun simctl io "$DEV" screenshot "bilder/$s.png"
+            # Noch das leere Startbild (langsamer Simulator): etwas warten und nochmals aufnehmen
+            for n in 1 2; do [ "$(stat -f %z "bilder/$s.png")" -lt 160000 ] || break; sleep 12; xcrun simctl io "$DEV" screenshot "bilder/$s.png"; done
           done
           if [ '${{ inputs.messen }}' = 'ja' ]; then
             # Speicher (RSS in MB) und Prozessorlast: Startseite 60 s ruhig, dann Browser mit einer Bilderseite

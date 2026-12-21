@@ -55,7 +55,7 @@ enum Anlauf {
             return ["lat": lat, "lon": lon, "name": name]
         case "pos":     // «In meiner Nähe»: Standort einmal über CoreLocation
             guard page == "beichte.html" else { return nil }
-            return await Locator.current()
+            return await Locator.current(still: (arg as? [String: Any])?["still"] as? Bool ?? false)
         default: return false
         }
     }
