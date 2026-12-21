@@ -1,4 +1,11 @@
 const $ = id => document.getElementById(id);
+// Suchfeld: Die Schutzregeln der Lumen-Seiten (CSP «form-action 'none'») verbieten Formulare nach aussen, darum hier selbst öffnen.
+// Adressen wie «srf.ch» öffnen direkt, gleich wie oben in der Adresszeile (toUrl in main.js); den Filter prüft main.js beim Laden.
+$('suche').onsubmit = e => {
+  e.preventDefault();
+  const q = $('q').value.trim();
+  if (q) location.href = /^https?:\/\//i.test(q) ? q : /^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(q) ? 'https://' + q : 'https://www.google.com/search?safe=active&q=' + encodeURIComponent(q);
+};
 const now = new Date(), h = now.getHours();
 const GRUSS0 = () => h < 11 ? 'Guten Morgen' : h < 14 ? (window.lumenAusrichtung === 'ohne' ? 'Guten Mittag' : 'Gesegneten Mittag') : h < 18 ? 'Guten Nachmittag' : 'Guten Abend';
 window.lumenGruss = name => { $('greet').textContent = (window.t ? window.t(GRUSS0()) : GRUSS0()) + (name ? ', ' + name : ''); };
