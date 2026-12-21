@@ -245,6 +245,7 @@ ipcMain.on('seitensprache', (e, lang) => {
 function setupFilter() {
   ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'lumen://*/*'] }, (d, cb) => {
     if (d.url.startsWith('lumen:')) return cb({ cancel: !lumenFuerTab(d) });
+    if (d.resourceType === 'mainFrame' && d.webContents) d.webContents.__lumenPost = d.method === 'POST'; // abgeschicktes Formular: Tab nie schlafen legen (neu laden schickte es nochmals)
     const cu = ohneUebersetzung(d.url); // übersetzte Seiten werden wie das Original geprüft
     const r = filter.check(cu, effS(), DATA);
     if (s.enabled && (/^(mainFrame|subFrame)$/.test(d.resourceType) || (/^(xhr|fetch|other)$/.test(d.resourceType) && /search|suggest|complete|query|such/i.test(d.url.split('?')[0]))) && suchfilter.badUrl(cu) && !hilfeSeite(cu)) {
@@ -487,15 +488,24 @@ function verdictOf(sc) {
 const BP_CSS = 'html body > *:not(#lumen-bp){filter:blur(40px) grayscale(1)!important;pointer-events:none!important}';
 let bpLaeuft = false, bpSig = new WeakMap(), bpTestScores = null;
 const bpUrteil = sc => !!sc && ((sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
-async function bpKachelnPruefen(bild) {
+// Nur Teile prüfen, die sich seit dem letzten Urteil geändert haben (22.12., Akku). Ändert sich ein Viertel, wird auch das ganze Bild
+// nochmals geprüft. Gemerkt wird nur, was wirklich geprüft und unauffällig war; nach einem Fehler kommt der Teil wieder dran.
+const bpFinger = b => require('crypto').createHash('sha1').update(b.resize({ width: 48 }).toBitmap()).digest('hex');
+async function bpKachelnPruefen(bild, sauber = []) {
   const { width: w, height: h } = bild.getSize();
   if (w < 50 || h < 50) return false;
   const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
   const teile = [{ x: 0, y: 0, width: w, height: h }, { x: 0, y: 0, width: hw, height: hh }, { x: hw, y: 0, width: w - hw, height: hh }, { x: 0, y: hh, width: hw, height: h - hh }, { x: hw, y: hh, width: w - hw, height: h - hh }];
-  for (const r of teile) {
-    const jpg = bild.crop(r).resize({ width: 224, height: 224, quality: 'good' }).toJPEG(80);
+  const stuecke = teile.map(r => bild.crop(r)), finger = stuecke.map(bpFinger);
+  const neu = finger.map((f, i) => f !== sauber[i]);
+  if (neu.some(Boolean)) neu[0] = true;
+  for (let i = 0; i < stuecke.length; i++) {
+    if (!neu[i]) continue;
+    sauber[i] = null;
+    const jpg = stuecke[i].resize({ width: 224, height: 224, quality: 'good' }).toJPEG(80);
     const e = bpTestScores ? { ok: true, scores: bpTestScores } : await classifyBytes(jpg, 'image/jpeg', false);
     if (e && e.ok && bpUrteil(e.scores)) return true;
+    if (e && e.ok) sauber[i] = finger[i];
   }
   return false;
 }
@@ -510,19 +520,24 @@ async function bildschirmPruefen(wcTest, tab) {
   const url = wc.getURL();
   let host = ''; try { host = new URL(url).hostname; } catch {}
   if (!/^https?:/.test(url) || eigeneSeite(url) || hostAllowed(host) || wc.__lumenBp === url) return 'frei';
+  // Ganz verdecktes Fenster oder gesperrter Bildschirm: Niemand sieht die Seite, darum nur alle 30 Sekunden statt alle 2 (22.12., Akku)
+  if (!wcTest) {
+    let verdeckt = asGesperrt; try { verdeckt = verdeckt || wc.mainFrame.visibilityState === 'hidden'; } catch {}
+    if (verdeckt && Date.now() - (wc.__lumenBpZeit || 0) < 30000) return 'verdeckt';
+    wc.__lumenBpZeit = Date.now();
+  }
   bpLaeuft = true;
   try {
     let bild = await bpAufnahme(wc);
     if (bild.isEmpty()) return 'leer';
-    const sig = require('crypto').createHash('sha1').update(bild.resize({ width: 48 }).toBitmap()).digest('hex');
-    if (sig === bpSig.get(wc) && !wcTest) return 'gleich';
-    bpSig.set(wc, sig);
-    if (!(await bpKachelnPruefen(bild))) return 'ok';
+    const sauber = wcTest ? [] : bpSig.get(wc) || [];
+    bpSig.set(wc, sauber);
+    if (!(await bpKachelnPruefen(bild, sauber))) return 'ok';
     // Bestätigen: nochmals ein frisches Bild (vermeidet Fehlalarme durch Zwischenzustände beim Laden)
     await new Promise(r => setTimeout(r, 400));
     if (wc.isDestroyed() || wc.getURL() !== url) return 'weg';
     bild = await bpAufnahme(wc);
-    if (!(await bpKachelnPruefen(bild))) return 'ok';
+    if (!(await bpKachelnPruefen(bild))) return 'ok'; // zur Bestätigung alle Teile
     wc.__lumenBp = url;
     await wc.insertCSS(BP_CSS).catch(() => {});
     wc.executeJavaScript(`(() => { if (document.getElementById('lumen-bp')) return; const d = document.createElement('div'); d.id = 'lumen-bp';
@@ -1212,7 +1227,42 @@ const teilungPunkte = () => [
 ];
 // In die andere Seite geklickt: Adressleiste und Befehle gelten jetzt für sie
 function teilungFokus(t) { if (activeId === t.id || !geteilt() || inner || locked || overlay || !vorneTabs().includes(t)) return; activate(t.id); }
-function tabWecken(t) { if (!t.spaeter) return; const u = t.spaeter.u; t.spaeter = null; t.view.webContents.loadURL(u).catch(() => {}); }
+// ---- Lange unbenutzte Tabs schlafen legen (22.12.): Der Prozess der Seite endet und gibt Speicher frei. Tab, Titel, Adresse und Verlauf
+// bleiben; beim Anklicken lädt die Seite neu, durch denselben Filter. Nie bei Ton, Videos mittendrin, Eingaben, Anrufen, Mitteilungen.
+const TAB_SCHLAF_NACH = 60 * 60000;
+const TAB_BESCHAEFTIGT = `(() => { try {
+  if (typeof window.onbeforeunload === 'function') return true;
+  if ([...document.querySelectorAll('video,audio')].some(m => m.srcObject || !m.paused || (m.currentTime > 0 && !m.ended))) return true;
+  return [...document.querySelectorAll('input,textarea')].some(f => f.type === 'file' ? f.files.length > 0 : f.type !== 'hidden' && f.type !== 'checkbox' && f.type !== 'radio' && f.value !== f.defaultValue);
+} catch { return true; } })()`;
+async function tabDarfSchlafen(t) {
+  const wc = t.view.webContents;
+  if (t.spaeter || t.schlaeft || t.schliesst || t.fremd || t.getippt || wc.isDestroyed() || wc.isCrashed() || wc.isLoading() || wc.isCurrentlyAudible() || wc.isAudioMuted() || wc.isBeingCaptured() || wc.__lumenPost) return false;
+  const url = wc.getURL(); if (!/^https?:/.test(url) || anrufSeite(url)) return false;
+  if ((rechteLaden()[rechtUrsprung(url)] || {}).notifications === true) return false;
+  const pid = wc.getOSProcessId(); // teilt sich die Seite den Prozess mit einer anderen, träfe es beide
+  if (!pid || webContents.getAllWebContents().some(x => x !== wc && !x.isDestroyed() && x.getOSProcessId() === pid)) return false;
+  const frei = await Promise.race([Promise.all(wc.mainFrame.framesInSubtree.map(f => f.executeJavaScript(TAB_BESCHAEFTIGT))).then(l => !l.some(Boolean)), new Promise(r => setTimeout(() => r(false), 3000))]).catch(() => false);
+  return frei && !wc.isDestroyed() && wc.getURL() === url && !vorneTabs().includes(t);
+}
+let tabSchlafLaeuft = false;
+async function tabsSchlafen(nach = TAB_SCHLAF_NACH) {
+  if (tabSchlafLaeuft) return; tabSchlafLaeuft = true;
+  try {
+    const jetzt = Date.now(), vorne = vorneTabs();
+    for (const t of vorne) t.gesehen = jetzt;
+    for (const t of tabs.slice()) {
+      if (vorne.includes(t) || jetzt - t.gesehen < nach || t.view.webContents.isDestroyed() || !(await tabDarfSchlafen(t))) continue;
+      t.schlaeft = true;
+      t.view.webContents.forcefullyCrashRenderer();
+    }
+  } finally { tabSchlafLaeuft = false; }
+}
+setInterval(() => tabsSchlafen().catch(() => {}), 60000);
+function tabWecken(t) {
+  t.gesehen = Date.now();
+  if (t.schlaeft) { t.schlaeft = false; if (!t.view.webContents.isDestroyed()) t.view.webContents.reload(); return; }
+  if (!t.spaeter) return; const u = t.spaeter.u; t.spaeter = null; t.view.webContents.loadURL(u).catch(() => {}); }
 // Linkziel unten links, solange die Maus auf einem Link liegt (wie Safari/Chrome, 21.12.). Nur Text, nichts wird geladen.
 let linkView = null, linkText = '', linkTab = null;
 function linkZiel(wc, url) {
@@ -1650,6 +1700,7 @@ function tabFehler(wc, code, text, url, isMain) {
 }
 function tabAbsturz(wc, d) {
   if (!wc || wc.isDestroyed() || !d || d.reason === 'clean-exit') return;
+  if (tabs.some(t => t.schlaeft && t.view.webContents === wc)) return; // absichtlich schlafen gelegt, kein Absturz
   const u = wc.getURL(), url = istFehlerSeite(u) ? fehlerZiel(u) : u;
   if (istFehlerSeite(u) && (wc.__abstuerze = (wc.__abstuerze || 0) + 1) > 2) return; // nie im Kreis
   setTimeout(() => fehlerSeite(wc, { art: d.reason === 'oom' ? 'speicher' : 'absturz', url: /^https?:/i.test(url) ? url : '' }), 300);
@@ -1696,7 +1747,7 @@ const tabPrefs = () => ({ session: ses, preload: path.join(__dirname, 'ui', 'con
 // fremdWc: schon von Chromium angelegter Tab einer Seite (window.open), behält die Verbindung zur öffnenden Seite
 function newTab(url = START, hintergrund, spaeter, fremdWc) {
   const view = new WebContentsView(fremdWc ? { webPreferences: tabPrefs(), webContents: fremdWc } : { webPreferences: tabPrefs() });
-  const t = { id: nextTabId++, view };
+  const t = { id: nextTabId++, view, gesehen: Date.now(), fremd: !!fremdWc };
   tabs.push(t);
   win.contentView.addChildView(view);
   if (splash) win.contentView.addChildView(splash); // Startbild bleibt oben
@@ -1718,6 +1769,9 @@ function newTab(url = START, hintergrund, spaeter, fremdWc) {
   wc.on('did-fail-load', (ev, code, text, u, isMain) => tabFehler(wc, code, text, u, isMain)); // statt leerer Seite: Fehlerseite
   wc.on('render-process-gone', (ev, d) => tabAbsturz(wc, d)); // abgestürzter Tab: Hinweis und «Nochmals versuchen»
   wc.on('did-navigate', tabsMerkenBald);
+  wc.on('did-start-loading', () => { t.schlaeft = false; }); // von anderswo neu geladen (z. B. Rechtsklick)
+  wc.on('before-input-event', (ev, i) => { if (i.type === 'keyDown' && !i.meta && !i.control && (i.key.length === 1 || i.key === 'Backspace')) t.getippt = true; }); // angefangene Eingaben gehen nicht verloren
+  wc.on('did-navigate', () => { t.getippt = false; delete wc.__lumenBp; bpSig.delete(wc); }); // neu geladene Seite: Verwischung ist weg, also frisch prüfen
   wc.on('did-navigate', (e, u) => recordHistory(wc, u));
   for (const ev of ['did-navigate', 'did-navigate-in-page']) wc.on(ev, (e, u) => { ermutigungPruefen(u); meldungLinkPruefen(u); freigabeLinkPruefen(u, wc).catch(() => {}); begleitenLinkPruefen(u, wc); });
   wc.on('did-navigate-in-page', (e, u, main) => { if (main && s.enabled && suchfilter.badUrl(u)) return suchSperre(wc); if (main) recordHistory(wc, u); });
@@ -2613,7 +2667,7 @@ function openOverlay(mode, extra = {}) {
 }
 function closeOverlay() { overlay = null; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
-if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
