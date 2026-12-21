@@ -118,3 +118,4 @@ Unten || En bas || In basso || Bottom
 Oben || En haut || In alto || Top
 Notiz und weitere Schritte || Note et autres étapes || Nota e altri passi || Note and more steps
 Der Text geht erst beim Übersetzen an den Übersetzungsdienst von Google, ohne Konto und ohne deinen Namen. Tagebuch und andere Daten bleiben auf deinem iPhone. || Le texte n’est envoyé au service de traduction de Google qu’au moment de traduire, sans compte et sans ton nom. Le journal et les autres données restent sur ton iPhone. || Il testo va al servizio di traduzione di Google solo quando traduci, senza account e senza il tuo nome. Il diario e gli altri dati restano sul tuo iPhone. || The text only goes to Google’s translation service when you translate, without an account and without your name. Your journal and other data stay on your iPhone.
+Schutz auf dem iPhone || Protection sur l’iPhone || Protezione sull’iPhone || Protection on the iPhone

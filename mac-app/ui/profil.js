@@ -7,7 +7,7 @@ const flash = (el, t) => { $(el).textContent = t; setTimeout(() => { if ($(el).t
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('an'); setTimeout(() => e.classList.remove('an'), 2200); };
 const HAKEN = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const KREIS = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/></svg>';
-let gespeichert = {}, foto = '';
+let gespeichert = {}, foto = '', geladen = false;
 
 function kopf() {
   const v = $('given-name').value.trim(), n = $('family-name').value.trim();
@@ -37,7 +37,7 @@ function ueber(z) {
 const geaendert = () => A.some(k => ($(k).value || '') !== (gespeichert[k] || ''));
 const leiste = () => $('leiste').classList.toggle('an', geaendert());
 async function laden() {
-  const d = await L.profil('get'); if (!d) return;
+  const d = await L.profil('get'); if (!d) return; geladen = true;
   $('noenc').classList.toggle('hidden', d.ok);
   gespeichert = d.adresse || {}; foto = d.foto || '';
   for (const k of A) $(k).value = gespeichert[k] || '';
@@ -45,6 +45,7 @@ async function laden() {
 }
 for (const k of A) $(k).addEventListener('input', () => { kopf(); leiste(); });
 $('aSave').onclick = async () => {
+  if (!geladen) return toast('Konnte nicht speichern');   // ohne geladene Daten nie überschreiben
   const o = {}; for (const k of A) o[k] = $(k).value;
   if (await L.profil('adresse', o)) { toast('Gespeichert'); await laden(); } else toast('Konnte nicht speichern');
 };

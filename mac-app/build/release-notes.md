@@ -1,4 +1,22 @@
-**Lumen für Mac und Windows** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
+**Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
+
+## Neu in Lumen 2.30.0
+
+**Das iPhone, neu gestaltet**
+- Der Browser steht an erster Stelle, mit einer ruhigen Startseite: Zeichen, Gruss, ein Suchfeld und darunter WhatsApp und deine meistbenutzten Web-Apps.
+- Das Suchfeld liegt beim Surfen unten wie in Safari. Unter «Mehr» › «Darstellung» setzt du es nach oben, mit Vorschau.
+- «Mein Tag» und «Kurse» zeigen zuerst, was jetzt dran ist. Unterseiten öffnen als ganze Seiten mit Zurück-Knopf und Wischgeste.
+- Beim Öffnen erscheint eine kurze Animation. Karte und Wetter fragen erst nach dem Standort, wenn du ihn brauchst.
+
+**Mac**
+- Zwei Seiten nebeneinander im gleichen Fenster.
+- Menschen-Prüfungen (Cloudflare) werden nicht mehr gestört.
+- Eigene Passkeys mit Touch ID.
+
+**Mac und iPhone**
+- Das warme Abendlicht ist nur noch an, wenn du es selbst einschaltest.
+- YouTube zeigt als Web-App sein echtes Symbol, und die Einführung erklärt, wie du Web-Apps hinzufügst. «Beichte» hat ein neues Symbol.
+- Rückmeldungen nennen jetzt ehrlich, dass dabei die IP-Adresse sichtbar ist.
 
 ## Neu in Lumen 2.25.2
 

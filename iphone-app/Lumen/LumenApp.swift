@@ -213,7 +213,7 @@ struct SheetPage: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        PrivatTor(bereich: bereich) { PageContainer(model: model) }
+        PrivatTor(bereich: bereich, seite: model) { PageContainer(model: model) }
             .safeAreaInset(edge: .top, spacing: 0) {
                 HStack {
                     Button { dismiss() } label: { Label("Fertig", systemImage: "chevron.left") }
@@ -356,7 +356,7 @@ struct SeitenInhalt: View {
     let model: PageModel
     var bereich: String = ""
     var body: some View {
-        PrivatTor(bereich: bereich) { PageContainer(model: model) }
+        PrivatTor(bereich: bereich, seite: model) { PageContainer(model: model) }
             .background(Theme.bg)
             .background { if bereich == "uebersetzer" { UebersetzerHost(ort: "blatt") } }
     }
@@ -400,8 +400,9 @@ enum Vorschau {
         _ = Look.handle("set", ["sprache": sprache], page: "darstellung.html")
         _ = Look.handle("set", ["name": "Lukas"], page: "wizard.html")
         // Prüfung: «-LumenThema dunkel» zeigt die Seiten im Dunkelmodus
+        // («lumen-weiss»: dazu im Lumen-Stil statt im iPhone-Stil)
         if let t = UserDefaults.standard.string(forKey: "LumenThema"), !t.isEmpty {
-            _ = Look.handle("set", ["thema": t], page: "darstellung.html")
+            _ = Look.handle("set", ["thema": t.replacingOccurrences(of: "lumen-", with: ""), "iphone": t.hasPrefix("lumen-") ? "lumen" : "nativ"], page: "darstellung.html")
         }
         Privat.shared.wahl([])
         Task { @MainActor in

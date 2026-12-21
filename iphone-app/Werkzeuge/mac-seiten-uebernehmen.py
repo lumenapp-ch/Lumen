@@ -246,7 +246,8 @@ IPHONE_TEXTE = {
     ],
     'dateitresor.js': [("t('Datei hierher ziehen')", "t('Datei hinzufügen')")],
     # Am iPhone gibt es Face ID statt Touch ID und keine ⌘-Tasten (App-Store-Prüfung 21.12.)
-    'profil.html': [('Touch ID', 'Face ID')],
+    'profil.html': [('Touch ID', 'Face ID'), ('Lumen prüft dein Foto mit dem Bildfilter auf dem Mac.', 'Lumen prüft dein Foto mit dem Bildfilter auf dem iPhone.')],
+    'status.html': [('Schutz auf dem Mac', 'Schutz auf dem iPhone')],
     'timer.html': [('Lumen muss dafür offen sein.', 'Er kommt als Mitteilung, auch wenn Lumen geschlossen ist.')],
     'darstellung.html#2': [(' Webseiten vergrösserst du mit ⌘+ und ⌘−.', '')],
     'hilfe.html#2': [
