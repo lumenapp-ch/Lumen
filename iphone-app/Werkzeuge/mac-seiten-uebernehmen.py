@@ -241,13 +241,17 @@ IPHONE_TEXTE = {
         ('Schreibe mit Maus oder Trackpad auf der Linie. Sie wird nur auf diesem Mac gespeichert.', 'Schreibe mit dem Finger auf der Linie. Sie wird nur auf diesem iPhone gespeichert.'),
     ],
     'dateitresor.js': [("t('Datei hierher ziehen')", "t('Datei hinzufügen')")],
+    # Am iPhone gibt es Face ID statt Touch ID und keine ⌘-Tasten (App-Store-Prüfung 21.12.)
+    'profil.html': [('Touch ID', 'Face ID')],
+    'timer.html': [('Lumen muss dafür offen sein.', 'Er kommt als Mitteilung, auch wenn Lumen geschlossen ist.')],
+    'darstellung.html#2': [(' Webseiten vergrösserst du mit ⌘+ und ⌘−.', '')],
     'hilfe.html#2': [
         (r'<details><summary>Wie kommen Updates\?</summary>.*?</details>',
          '<details><summary>Wie kommen Updates?</summary><p>Neue Versionen kommen über den App Store, meist von selbst. Unter Einstellungen → Status siehst du, welche Version läuft.</p></details>'),
         (r'<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen\?</summary>.*?</details>',
          '<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen?</summary><p>Auf dem iPhone öffnen sie in Safari. Für Safari gibt es die Lumen-Sperrliste (Einstellungen → Mehr Schutz) und die Bildschirmzeit von Apple.</p></details>'),
         (r'<details><summary>Was bedeutet «Wächter antwortet nicht»\?</summary>.*?</details>\n?', ''),
-        ('(Einstellungen → Apps)', '(Einstellungen → Mehr Schutz → Apps sperren)'),
+        ('Lumen kann sie ganz sperren (Einstellungen → Apps).', 'Sperren kann sie die Bildschirmzeit des iPhones (Mehr → Einstellungen → Ganzes iPhone schützen).'),
     ],
 }
 for name, pairs in IPHONE_TEXTE.items():
@@ -474,3 +478,35 @@ def datenschutz_iphone():
     rest = [x for x in rest if 'Firebase' not in x]  # Handy der Vertrauensperson (Begleiter) darf Android sein
     if rest: print('Hinweis: datenschutz.html nennt noch Windows/Android:', [x.strip()[:80] for x in rest])
 datenschutz_iphone()
+
+# Übersetzungen für Texte, die oben nur «Mac» gegen «iPhone» tauschen (21.12.): sonst fehlen sie in fr/it/en
+# und erscheinen deutsch. Texte mit anderem Inhalt brauchen einen Eintrag in iphone-texte.txt.
+def mac_zu_iphone_uebersetzungen():
+    paare = [('auf diesem Mac', 'auf diesem iPhone'), ('z. B. auf einem USB-Stick', 'z. B. in der Dateien-App oder in iCloud Drive')]
+    for ps in IPHONE_TEXTE.values():
+        paare += ps
+    tausch = {
+        'en': [(r'\bMac\b', 'iPhone')],
+        'fr': [(r'\bce Mac\b', 'cet iPhone'), (r'\bdu Mac\b', 'de l’iPhone'), (r'\ble Mac\b', 'l’iPhone'), (r'\bMac\b', 'iPhone')],
+        'it': [(r'\bquesto Mac\b', 'questo iPhone'), (r'\bsul Mac\b', 'sull’iPhone'), (r'\bil Mac\b', 'l’iPhone'), (r'\bdel Mac\b', 'dell’iPhone'), (r'\bMac\b', 'iPhone')],
+    }
+    mac = {l: _j.loads((src.parent / 'i18n' / (l + '.json')).read_text(encoding='utf-8')) for l in tausch}
+    fehlt = 0
+    seiten = ''.join(f.read_text(encoding='utf-8', errors='ignore') for f in dst.iterdir() if f.suffix in ('.html', '.js'))
+    for l, w in tausch.items():
+        pfad = dst / 'i18n' / (l + '.json'); d = _j.loads(pfad.read_text(encoding='utf-8'))
+        for k, v in mac[l].items():
+            nk = k
+            for a, b in paare:
+                nk = re.sub(a, lambda m: b, nk, flags=re.S) if a.startswith('<details>') else nk.replace(a, b)
+            if nk == k or nk in d:
+                continue
+            if nk == re.sub(r'\bMac\b', 'iPhone', k.replace('Touch ID', 'Face ID')):
+                v = v.replace('Touch ID', 'Face ID')
+                for x, y in w: v = re.sub(x, y, v)
+                d[nk] = v
+            elif l == 'en' and nk in seiten:
+                fehlt += 1
+                print('Hinweis: Übersetzung fehlt (iphone-texte.txt):', nk[:80])
+        pfad.write_text(_j.dumps(d, ensure_ascii=False, indent=0), encoding='utf-8')
+mac_zu_iphone_uebersetzungen()

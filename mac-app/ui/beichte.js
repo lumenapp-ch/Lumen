@@ -30,7 +30,7 @@ const kmText = d => (d < 10 ? d.toFixed(1) : Math.round(d)) + ' km';
 
 // ---------- Karte ----------
 const map = L.map('karte', { zoomControl: true, attributionControl: true, worldCopyJump: false }).setView([48.5, 9.5], 6);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, minZoom: 5, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>' }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, referrerPolicy: 'no-referrer', minZoom: 5, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>' }).addTo(map);
 const ebene = L.layerGroup().addTo(map); let ichPin = null, pins = new Map();
 function pinIcon(o, nr, an) {
   // Ohne Reihenfolge: kleine Punkte, damit die Übersicht ruhig bleibt; gewählt oder nummeriert: Nadel

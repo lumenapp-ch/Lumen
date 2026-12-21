@@ -12,7 +12,7 @@ const gruppe = d => { const x = new Date(d), n = new Date(); const h = new Date(
 async function start() {
   konten = (await M('konten')) || [];
   if (!konten.length) return setupZeigen('', false);
-  document.body.classList.remove('einrichten'); $('setup').classList.add('hidden');
+  document.body.classList.remove('einrichten', 'lesend'); $('setup').classList.add('hidden');
   for (const id of ['konten', 'listeBox', 'lesen']) $(id).classList.remove('hidden');
   if (sel.konto !== 'alle' && !konten.some(k => k.id === sel.konto)) sel = { konto: 'alle', fach: 'INBOX' };
   if (konten.length === 1 && sel.konto === 'alle') sel = { konto: konten[0].id, fach: 'INBOX' };
@@ -148,6 +148,7 @@ const ANBIETER = {
 };
 async function lesen(m, el) {
   cur = m; m.seen = true; offenKonto = null;
+  document.body.classList.add('lesend');
   document.querySelectorAll('.m.an').forEach(x => x.classList.remove('an')); el.classList.add('an'); el.classList.remove('ug');
   const box = $('lesen'); box.innerHTML = '<div class="leer">Öffne und prüfe die Mail …</div>';
   const r = await M('lesen', { konto: m.konto, ordner: m.ordner, uid: m.uid });
@@ -202,6 +203,7 @@ function textMitLinks(el, text, m) {
 // Konto verwalten: Name in der Liste ändern oder von Lumen trennen
 function kontoVerwalten(id) {
   const k = kontoVon(id); offenKonto = id; cur = null;
+  document.body.classList.add('lesend');
   $('lesen').innerHTML = `<div class="kontoKarte card"><h2 class="sh" style="display:flex;align-items:center;gap:10px">${abzeichen(k, 30)} ${esc(k.titel)}</h2><p class="small">${esc(k.user)}</p>
     <label>Name in der Liste</label><input id="kTitel" type="text" value="${esc(k.titel)}"><div style="margin-top:10px;display:flex;gap:8px"><button id="kSave">Speichern</button><button class="sec" id="kNeu">Passwort neu eingeben</button></div>
     <hr style="border:0;border-top:1px solid var(--bd);margin:18px 0"><b>Farbe und Symbol</b>
@@ -256,6 +258,7 @@ $('cSend').onclick = async () => {
   if (r && r.ok) { $('compose').classList.remove('show'); } else $('cErr').textContent = (r && r.error) || 'Senden fehlgeschlagen.';
 };
 $('reload').onclick = () => laden();
+$('zurListe').onclick = () => document.body.classList.remove('lesend');
 $('such').oninput = () => { such = $('such').value.trim(); zeigeListe(); };
 for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => { filter = b.dataset.v; tabsZeigen(); kontenZeigen(); zeigeListe(); };
 setInterval(() => { if (!document.hidden && !document.body.classList.contains('einrichten')) laden(true); }, 2 * 60000);
@@ -296,7 +299,7 @@ $('sZur').onclick = zeigeAnbieter;
 $('sAbbruch').onclick = () => { try { localStorage.removeItem('mailMerk'); } catch {} start(); };
 $('sUser').oninput = merke; $('sName').oninput = merke;
 function setupZeigen(user, weitere) {
-  document.body.classList.add('einrichten'); $('setup').classList.remove('hidden');
+  document.body.classList.add('einrichten'); document.body.classList.remove('lesend'); $('setup').classList.remove('hidden');
   for (const id of ['konten', 'listeBox', 'lesen']) $(id).classList.add('hidden');
   $('sAbbruch').classList.toggle('hidden', !weitere); $('sTitel').textContent = weitere ? 'Weitere Adresse hinzufügen' : 'Mail einrichten';
   let id = null; try { id = user ? null : localStorage.getItem('mailMerk') && localStorage.getItem('mailAnbieter'); } catch {}
