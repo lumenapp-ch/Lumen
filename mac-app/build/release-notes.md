@@ -1,5 +1,24 @@
 **Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
 
+## Neu in Lumen 2.32.0
+
+**Mac und iPhone**
+- Lumen ist jetzt in allen vier Sprachen vollständig: Deutsch, Englisch, Französisch und Italienisch. Rund 1100 fehlende Übersetzungen sind ergänzt, die englischen Texte überarbeitet.
+- Auf dem iPhone erscheinen auch Mitteilungen, Hinweise und Fehlermeldungen in deiner Sprache, am Mac auch die Abfrage für Touch ID und die Kalender-Erinnerungen.
+- Die Bibelstellen auf der Sperrseite stammen aus der Bibelausgabe deiner Sprache.
+- Seiten ohne verschlüsselte Verbindung tragen den Hinweis «Nicht sicher», und Anmeldefenster zeigen ihre Adresse.
+- Neue Passwörter für Sicherung und Abgleich haben mindestens 10 Zeichen. Deine bisherigen gelten weiter.
+- Weitere Verbesserungen für die Sicherheit.
+
+**iPhone**
+- Bevor eine Webseite eine andere App öffnet, fragt Lumen nach.
+
+**Mac**
+- Lumen läuft mit einem neuen Browser-Kern.
+
+**Gut zu wissen**
+- Seit 2.30.1 stellt Lumen aus einer Sicherung alles vollständig wieder her. Hast du eine ältere Sicherung, mach am besten gleich eine neue.
+
 ## Neu in Lumen 2.31.0
 
 **Mac**
