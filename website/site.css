@@ -154,6 +154,8 @@ footer .brand{font-size:20px;margin-bottom:6px}
 .ci img{width:100%;height:100%;object-fit:cover;object-position:top left}
 .ci.warm{display:flex;justify-content:center;align-items:flex-start;gap:18px;padding:26px 20px 0;background:linear-gradient(180deg,#f6ecdb,#efe2c9)}
 .ci.warm img.ph{width:36%;height:auto;object-fit:initial;border-radius:18px 18px 0 0;box-shadow:0 10px 30px rgba(38,48,79,.18)}
+.card.breit{grid-column:1/-1}
+@media (min-width:800px){.card.breit{flex-direction:row}.card.breit .ci{flex:0 0 56%;border-bottom:0}.card.breit .ct{align-self:center;padding:34px 44px}.card.breit h3{font-size:30px}}
 .head h2{text-wrap:balance}
 .ct{padding:24px 26px 26px}
 .ct .eyebrow{margin-bottom:6px}

@@ -144,7 +144,7 @@ function tagZeigen(tag) {
   const h2 = neu('h2', '', p ? p.t : k.titel); if (p && p.eigen) h2.translate = false;
   g.append(h2, neu('p', '', p ? p.s : ''));
   if (k.knopf) g.append(taKnopf(k.knopf.t, 'big', () => taTun('punkt', k.knopf.k)));
-  const z = neu('div', 'gz'); if (p && p.hak) z.append(taKnopf('Erledigt', '', () => taTun('haken', p.k)));
+  const z = neu('div', 'gz'); if (p && p.hak) z.append(taKnopf('Als erledigt abhaken', '', () => taTun('haken', p.k)));
   if (tag.ruht.length || tag.ausnahme) { const b = taRuheKnopf(tag); b.className = ''; if (tag.ruhe) b.title = tag.ruhe; z.append(b); }
   z.append(taKnopf('Gewohnte Startseite zeigen', '', () => taTun('gewohnt', true))); g.append(z);
   const f = neu('form'), q = neu('input'); q.placeholder = 'Im Web suchen'; q.setAttribute('aria-label', 'Im Web suchen'); q.value = getippt || $('q').value; f.onsubmit = suchen; f.append(q); g.append(f);

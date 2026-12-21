@@ -46,7 +46,7 @@ enum Tagesablauf {
     static func ruht(_ url: URL) -> String? { an ? js("ruhtUrl", [roh, url.absoluteString, listen, jetzt]) as? String : nil }
     static func ruhtSeite(_ name: String) -> String? {
         guard an else { return nil }
-        if name.hasPrefix("w_"), let u = WebApps.url(name) { return ruht(u) }
+        if name.hasPrefix("w_"), let u = WebApps.url(name).flatMap({ URL(string: $0) }) { return ruht(u) }
         return js("ruhtSeite", [roh, name, jetzt]) as? String
     }
 
@@ -98,7 +98,7 @@ enum Tagesablauf {
             x["ruhe"] = js("ruheText", [(cfg[t] as? [String: Any])?["ruht"] ?? [String]()]) ?? ""
             karten[t] = x
         }
-        return ["cfg": cfg, "jetzt": ansicht(), "karten": karten, "schlaf": sc["an"] as? Bool == true ? sc["ab"] ?? "" : "", "name": Look.load()["name"] as? String ?? ""] as [String: Any]
+        return ["cfg": cfg, "jetzt": ansicht(), "karten": karten, "schlaf": sc["an"] as? Bool == true ? sc["ab"] ?? "" : "", "name": Look.vorname] as [String: Any]
     }
 
     static func ruheSeite(_ arg: Any?) -> Any? {
