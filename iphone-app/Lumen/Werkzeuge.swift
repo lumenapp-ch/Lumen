@@ -8,7 +8,7 @@ enum Werkzeuge {
                        "passwoerter", "profil", "sicherung", "zuhause", "darstellung", "sprachassistent"]
     static let standard = ["tagebuch", "heute", "bibel", "programm", "kalender", "karte"]
     /// Seiten, die es am iPhone nicht gibt: Umzug (Mac), Sprachassistent (iOS hört nicht im Hintergrund; dafür Siri-Kurzbefehle)
-    static var nichtAmIPhone: Set<String> { ["sicherung", "sprachassistent", "zuhause", "ki"].union(Kinder.shared.versteckt) }
+    static var nichtAmIPhone: Set<String> { Set(["sicherung", "sprachassistent", "zuhause", "ki"]).union(Kinder.shared.versteckt) }
 
     private static let file: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Lumen", isDirectory: true)

@@ -158,6 +158,8 @@ footer .brand{font-size:20px;margin-bottom:6px}
 .ct{padding:24px 26px 26px}
 .ct .eyebrow{margin-bottom:6px}
 .ct p{color:var(--fg2);margin:0;font-size:16px}
+.card.breit{grid-column:1/-1;flex-direction:row;align-items:stretch}.card.breit .ci{flex:1 1 50%;aspect-ratio:auto;height:330px;border-bottom:0;border-right:1px solid var(--line)}.card.breit .ci.warm img.ph{width:200px}.card.breit .ct{flex:1 1 50%;align-self:center;padding:30px 36px}.card.breit .pill{margin-left:6px;letter-spacing:0;text-transform:none}
+@media (max-width:760px){.card.breit{flex-direction:column}.card.breit .ci{height:auto;aspect-ratio:16/10;flex:none;border-right:0;border-bottom:1px solid var(--line)}.card.breit .ci.warm img.ph{width:36%}.card.breit .ct{align-self:auto;padding:24px 26px 26px}}
 /* Datenschutz kompakt */
 .priv{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .priv div{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:4px}
