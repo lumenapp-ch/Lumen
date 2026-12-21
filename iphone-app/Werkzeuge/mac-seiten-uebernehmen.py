@@ -28,7 +28,7 @@ SKIP = {'ui-preload.js', 'content-preload.js', 'classifier-preload.js', 'classif
 NUR_MAC = ('ki', 'assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
            'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'touchid', 'vorschlaege', 'websprache', 'fehler',
-           'wizard', 'wizard-vorschau', 'leiste-wahl', 'privat', 'linkziel')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
+           'wizard', 'wizard-vorschau', 'leiste-wahl', 'privat', 'linkziel', 'teiler')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
 SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'}  # browser.css braucht ueberlagerung.html
 for f in src.iterdir():
     if f.name in SKIP or f.name.startswith('.'):
@@ -251,6 +251,7 @@ IPHONE_TEXTE = {
         (r'<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen\?</summary>.*?</details>',
          '<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen?</summary><p>Auf dem iPhone öffnen sie in Safari. Für Safari gibt es die Lumen-Sperrliste (Einstellungen → Mehr Schutz) und die Bildschirmzeit von Apple.</p></details>'),
         (r'<details><summary>Was bedeutet «Wächter antwortet nicht»\?</summary>.*?</details>\n?', ''),
+        (r'<details><summary>Kann ich zwei Seiten nebeneinander sehen\?</summary>.*?</details>\n?', ''), # nur Mac
         ('Lumen kann sie ganz sperren (Einstellungen → Apps).', 'Sperren kann sie die Bildschirmzeit des iPhones (Mehr → Einstellungen → Ganzes iPhone schützen).'),
     ],
 }

@@ -446,7 +446,7 @@ function verdictOf(sc) {
 // und in vier Teilen. So fallen auch Bilder auf, die eine Seite über Umwege zeigt (Canvas, WebGL, CSS-Tricks, künftige
 // Wege). Bei einem bestätigten Treffer wird die Seite verwischt und ein Hinweis gezeigt. Alles bleibt auf dem Mac.
 const BP_CSS = 'html body > *:not(#lumen-bp){filter:blur(40px) grayscale(1)!important;pointer-events:none!important}';
-let bpLaeuft = false, bpSig = '', bpTestScores = null;
+let bpLaeuft = false, bpSig = new WeakMap(), bpTestScores = null;
 const bpUrteil = sc => !!sc && ((sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
 async function bpKachelnPruefen(bild) {
   const { width: w, height: h } = bild.getSize();
@@ -462,10 +462,10 @@ async function bpKachelnPruefen(bild) {
 }
 // capturePage kann hängen, wenn das Fenster gerade nicht gezeichnet wird: nie länger als 3 s warten
 const bpAufnahme = wc => Promise.race([wc.capturePage(), new Promise((_, nein) => setTimeout(() => nein(new Error('Zeit')), 3000))]);
-async function bildschirmPruefen(wcTest) {
+async function bildschirmPruefen(wcTest, tab) {
   if ((bpLaeuft && !wcTest) || !s.enabled || s.imageFilter === false || s.bildschirmPruefung === false) return 'aus';
   if (!wcTest && (!win || win.isDestroyed() || !win.isVisible() || win.isMinimized() || locked || overlay || inner)) return 'aus';
-  const t = wcTest ? null : tabs.find(x => x.id === activeId);
+  const t = wcTest ? null : tab || active();
   const wc = wcTest || (t && !t.spaeter && t.view.webContents);
   if (!wc || wc.isDestroyed() || wc.isLoadingMainFrame()) return 'laedt';
   const url = wc.getURL();
@@ -476,8 +476,8 @@ async function bildschirmPruefen(wcTest) {
     let bild = await bpAufnahme(wc);
     if (bild.isEmpty()) return 'leer';
     const sig = require('crypto').createHash('sha1').update(bild.resize({ width: 48 }).toBitmap()).digest('hex');
-    if (sig === bpSig && !wcTest) return 'gleich';
-    bpSig = sig;
+    if (sig === bpSig.get(wc) && !wcTest) return 'gleich';
+    bpSig.set(wc, sig);
     if (!(await bpKachelnPruefen(bild))) return 'ok';
     // Bestätigen: nochmals ein frisches Bild (vermeidet Fehlalarme durch Zwischenzustände beim Laden)
     await new Promise(r => setTimeout(r, 400));
@@ -496,7 +496,7 @@ async function bildschirmPruefen(wcTest) {
     return 'treffer';
   } catch { return 'fehler'; } finally { bpLaeuft = false; }
 }
-setInterval(() => { bildschirmPruefen().catch(() => {}); }, 2000);
+setInterval(async () => { if (bpLaeuft) return; for (const t of vorneTabs()) await bildschirmPruefen(null, t).catch(() => {}); }, 2000); // nebeneinander: beide Seiten
 
 async function classify(msg, ref) {
   if (msg.videoUrl) { // Bild eines fremden Videos an der laufenden Stelle
@@ -1024,14 +1024,15 @@ function setupDownloads() {
 }
 
 // ---------- Tabs ----------
+const teilungSeite = id => !teilung ? '' : id === teilung.l ? 'l' : id === teilung.r ? 'r' : ''; // für die Tabs oben
 function tabState(t) {
   const wc = t.view.webContents;
   let url = wc.getURL();
-  if (t.spaeter) return { id: t.id, title: t.spaeter.ti || t.spaeter.u, url: t.spaeter.u, loading: false, canBack: false, canForward: false, active: t.id === activeId, bookmarked: bookmarks.some(b => b.url === t.spaeter.u) };
+  if (t.spaeter) return { id: t.id, title: t.spaeter.ti || t.spaeter.u, url: t.spaeter.u, loading: false, canBack: false, canForward: false, active: t.id === activeId, geteilt: teilungSeite(t.id), bookmarked: bookmarks.some(b => b.url === t.spaeter.u) };
   if (url.startsWith('lumen://app/start')) url = '';
   else if (istFehlerSeite(url)) url = fehlerZiel(url);
   return { id: t.id, title: wc.getTitle() || 'Neuer Tab', url, loading: wc.isLoading(),
-    canBack: wc.navigationHistory.canGoBack(), canForward: wc.navigationHistory.canGoForward(), active: t.id === activeId,
+    canBack: wc.navigationHistory.canGoBack(), canForward: wc.navigationHistory.canGoForward(), active: t.id === activeId, geteilt: teilungSeite(t.id),
     bookmarked: bookmarks.some(b => b.url === wc.getURL()), ton: wc.isCurrentlyAudible(), stumm: wc.isAudioMuted() };
 }
 // Heruntergeladene Dateien als «aus dem Internet» markieren (wie Safari und Chrome), damit macOS beim Öffnen prüft und fragt
@@ -1113,11 +1114,72 @@ function bgUnterlegen(v) {
   try { win.contentView.removeChildView(v); } catch {}
   try { v.setVisible(false); win.contentView.addChildView(v, 0); b.unten = true; } catch { b.unten = false; }
 }
+// ---------- Zwei Seiten nebeneinander (21.12.) ----------
+// Ein Tab-Paar im gleichen Fenster. activeId ist immer die Seite, die man zuletzt benutzt hat (Adressleiste, Zurück, Suchen gelten für sie).
+// Klickt man einen dritten Tab an, bleibt das Paar bestehen und kommt mit einem Klick auf einen der beiden Tabs zurück.
+let teilung = null; // { l, r, anteil }: Tab-IDs links und rechts, Anteil der linken Seite (0–1)
+let teilerView = null, teilerOben = ''; // Rahmen und Griff, liegt hinter den beiden Seiten
+const TEILER_B = 12, TEILER_R = 3; // Breite des Griffs, Platz für den Rahmen
+const geteilt = () => !!teilung && (activeId === teilung.l || activeId === teilung.r);
+// Die Webseiten, die gerade zu sehen sind: beide Seiten oder nur der vordere Tab. Schutz und Zeiten müssen immer alle davon prüfen.
+function vorneTabs() { return (geteilt() ? [teilung.l, teilung.r] : [activeId]).map(id => tabs.find(t => t.id === id)).filter(Boolean); }
+function teilungMasse(w, h) {
+  const x0 = SIDE_W, breite = Math.max(0, w - SIDE_W), hoehe = Math.max(0, h - BAR_HEIGHT), platz = Math.max(0, breite - TEILER_B);
+  const min = Math.min(280, platz / 2), lb = Math.round(Math.max(min, Math.min(platz - min, breite * teilung.anteil - TEILER_B / 2)));
+  const feld = (x, b) => ({ x: x0 + x + TEILER_R, y: BAR_HEIGHT + TEILER_R, width: Math.max(0, b - 2 * TEILER_R), height: Math.max(0, hoehe - 2 * TEILER_R) });
+  const links = activeId === teilung.l;
+  return { ganz: { x: x0, y: BAR_HEIGHT, width: breite, height: hoehe }, l: feld(0, lb), r: feld(lb + TEILER_B, platz - lb),
+    griff: { x: lb, width: TEILER_B }, rahmen: links ? { x: 0, y: 0, width: lb, height: hoehe } : { x: lb + TEILER_B, y: 0, width: platz - lb, height: hoehe }, anteil: breite ? (lb + TEILER_B / 2) / breite : 0.5 };
+}
+function teilerLegen(m) { // m = Masse oder null (keine geteilte Ansicht zu sehen)
+  if (!m) { if (teilerView) teilerView.setVisible(false); return; }
+  if (!teilerView) {
+    teilerView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'ui', 'ui-preload.js'), sandbox: true, devTools: false } });
+    teilerView.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    teilerView.webContents.on('will-navigate', ev => ev.preventDefault());
+    teilerView.webContents.on('did-finish-load', layout);
+    teilerView.webContents.loadURL('lumen://app/teiler.html');
+    teilerOben = '';
+  }
+  // Reihenfolge nur beim Wechsel des Paars neu legen: Griff über die verdeckten Ansichten, darauf die beiden Seiten
+  const paar = teilung.l + ':' + teilung.r;
+  if (teilerOben !== paar) { teilerOben = paar; win.contentView.addChildView(teilerView); for (const t of vorneTabs()) win.contentView.addChildView(t.view); if (splash) win.contentView.addChildView(splash); }
+  teilerView.setBounds(m.ganz); teilerView.setVisible(true);
+  teilerView.webContents.send('teilung', { griff: m.griff, rahmen: m.rahmen, anteil: m.anteil });
+}
+// Beim Ziehen nur die beiden Seiten und den Griff verschieben, nicht das ganze Fenster neu ordnen (bleibt flüssig)
+function teilungZiehen() {
+  if (inner || locked || overlay || (vollbildWc && !vollbildWc.isDestroyed())) return;
+  const m = teilungMasse(...win.getContentSize());
+  for (const t of vorneTabs()) t.view.setBounds(t.id === teilung.l ? m.l : m.r);
+  teilerLegen(m);
+}
+function teilen(l, r) {
+  const a = tabs.find(t => t.id === l), b = tabs.find(t => t.id === r);
+  if (!a || !b || a === b || locked || overlay) return;
+  closeInner(); suchenZu();
+  teilung = { l, r, anteil: teilung ? teilung.anteil : 0.5 }; teilerOben = '';
+  tabs.splice(tabs.indexOf(b), 1); tabs.splice(tabs.indexOf(a) + 1, 0, b); // die beiden Tabs stehen auch oben nebeneinander
+  tabWecken(a); activate(r); b.view.webContents.focus(); tabsMerkenBald();
+}
+function teilungEnde() { if (!teilung) return; teilung = null; teilerOben = ''; layout(); sendTabs(); }
+function teilungTauschen() { if (!teilung) return; const { l, r } = teilung, von = tabs.findIndex(t => t.id === l), nach = tabs.findIndex(t => t.id === r); teilung.l = r; teilung.r = l; teilung.anteil = 1 - teilung.anteil; if (von >= 0 && nach >= 0) [tabs[von], tabs[nach]] = [tabs[nach], tabs[von]]; layout(); sendTabs(); }
+function teilungNeuerTab() { const t = active(); if (!t || locked || overlay) return; closeInner(); const n = newTab(START, true); teilen(t.id, n.id); adresseFokus(); }
+function teilungUmschalten() { if (locked || overlay) return; if (geteilt() && !inner) teilungEnde(); else if (teilung) { closeInner(); activate(teilung.l); } else teilungNeuerTab(); }
+const teilungPunkte = () => [
+  { label: 'Seiten tauschen', click: teilungTauschen },
+  { label: 'Beide gleich breit', click: () => { if (teilung) { teilung.anteil = 0.5; layout(); } } },
+  { label: 'Nebeneinander beenden', click: teilungEnde }
+];
+// In die andere Seite geklickt: Adressleiste und Befehle gelten jetzt für sie
+function teilungFokus(t) { if (activeId === t.id || !geteilt() || inner || locked || overlay || !vorneTabs().includes(t)) return; activate(t.id); }
+function tabWecken(t) { if (!t.spaeter) return; const u = t.spaeter.u; t.spaeter = null; t.view.webContents.loadURL(u).catch(() => {}); }
 // Linkziel unten links, solange die Maus auf einem Link liegt (wie Safari/Chrome, 21.12.). Nur Text, nichts wird geladen.
-let linkView = null, linkText = '';
+let linkView = null, linkText = '', linkTab = null;
 function linkZiel(wc, url) {
-  const t = active();
-  linkText = (t && !inner && t.view.webContents === wc && /^https?:/i.test(url || '')) ? String(url).slice(0, 2000) : '';
+  const t = vorneTabs().find(x => x.view.webContents === wc);
+  linkTab = t || null;
+  linkText = (t && !inner && /^https?:/i.test(url || '')) ? String(url).slice(0, 2000) : '';
   if (linkText && !linkView && win && !win.isDestroyed()) {
     linkView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'ui', 'ui-preload.js'), sandbox: true, devTools: false } });
     linkView.setBackgroundColor('#00000000');
@@ -1146,10 +1208,14 @@ function layout() {
     if (showI) inner.view.setBounds({ x: SIDE_W, y: BAR_HEIGHT, width: Math.max(0, w - SIDE_W), height: Math.max(0, h - BAR_HEIGHT) });
   }
   let gedeckt = !!inner && !overlay;
+  const zwei = geteilt() && !locked && !overlay && !inner ? teilungMasse(w, h) : null;
+  teilerLegen(zwei);
   for (const t of tabs) {
-    const show = t.id === activeId && !locked && !overlay && !inner;
+    const show = (t.id === activeId || (zwei && (t.id === teilung.l || t.id === teilung.r))) && !locked && !overlay && !inner;
+    if (show) gedeckt = true;
+    if (show && zwei) t.view.setBounds(t.id === teilung.l ? zwei.l : zwei.r); // erst Grösse, dann zeigen: sonst kurz über beiden Hälften
     t.view.setVisible(show);
-    if (show) { gedeckt = true; t.view.setBounds({ x: SIDE_W, y: BAR_HEIGHT, width: Math.max(0, w - SIDE_W), height: Math.max(0, h - BAR_HEIGHT) }); }
+    if (show && !zwei) { t.view.setBounds({ x: SIDE_W, y: BAR_HEIGHT, width: Math.max(0, w - SIDE_W), height: Math.max(0, h - BAR_HEIGHT) }); }
   }
   // Messenger im Hintergrund: in voller Grösse unter der offenen Seite, damit sie fertig laden und beim Öffnen sofort da sind.
   // Sichtbar nur, solange eine Seite sie ganz verdeckt (nie bei Sperre, Übersicht oder Startanimation).
@@ -1172,11 +1238,11 @@ function layout() {
     if (linkView) {
       const an = !!linkText && !locked && !overlay && !splash && !palette && !asOffen && !inner && !vorView && !(vollbildWc && !vollbildWc.isDestroyed());
       linkView.setVisible(an);
-      if (an) { const bw = Math.min(520, Math.max(0, w - SIDE_W - 20)); linkView.setBounds({ x: SIDE_W, y: Math.max(BAR_HEIGHT, h - 26), width: bw, height: 26 }); win.contentView.addChildView(linkView); }
+      if (an) { const f = zwei && linkTab ? (linkTab.id === teilung.l ? zwei.l : zwei.r) : { x: SIDE_W, width: w - SIDE_W }, bw = Math.min(520, Math.max(0, f.width - 20)); linkView.setBounds({ x: f.x, y: Math.max(BAR_HEIGHT, h - 26 - (zwei ? TEILER_R : 0)), width: bw, height: 26 }); win.contentView.addChildView(linkView); }
     }
     const voll = vollbildWc && !vollbildWc.isDestroyed() && !locked && !overlay && !splash && !palette && !asOffen
-      ? (inner && inner.view.webContents === vollbildWc ? inner.view : (tabs.find(t => t.id === activeId && !inner && t.view.webContents === vollbildWc) || {}).view) : null;
-    if (voll) { voll.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(voll); sideView.setVisible(false); if (vorView) vorView.setVisible(false); }
+      ? (inner && inner.view.webContents === vollbildWc ? inner.view : ((!inner && vorneTabs().find(t => t.view.webContents === vollbildWc)) || {}).view) : null;
+    if (voll) { voll.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(voll); sideView.setVisible(false); if (vorView) vorView.setVisible(false); teilerOben = ''; } // Vollbild ändert die Reihenfolge: danach neu legen
     try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), abschnitt: !!wzLaden().webAppsAbschnitt, zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
   }
 }
@@ -1389,6 +1455,7 @@ async function kontextMenue(wc, p, art) {
   if (p.linkURL && /^(https?|mailto):/.test(p.linkURL)) {
     const l = p.linkURL, http = /^https?:/.test(l);
     if (http && darf) items.push({ label: 'Link in neuem Tab öffnen', click: () => { closeInner(); newTab(l); } }, { label: 'Link im Hintergrund öffnen', click: () => newTab(l, true) });
+    { const hier = art === 'tab' && tabs.find(x => x.view.webContents === wc); if (http && darf && hier) items.push({ label: 'Link rechts daneben öffnen', click: () => { if (tabs.includes(hier)) teilen(hier.id, newTab(l, true).id); } }); }
     items.push({ label: 'Link kopieren', click: () => clipboard.writeText(l.replace(/^mailto:/, '')) });
     if (http) items.push({ label: 'Verknüpfte Datei speichern unter …', click: () => { dlFragenUrls.add(l); wc.downloadURL(l); } });
     if (http && darf) items.push({ label: 'QR-Code für diesen Link …', click: () => openPageQ('qr', l) });
@@ -1594,7 +1661,8 @@ function newTab(url = START, hintergrund, spaeter, fremdWc) {
   const wc = view.webContents;
   lumenLaedtImmer(wc);
   wc.setVisualZoomLevelLimits(1, 3).catch(() => {}); // Zoomen mit zwei Fingern auf dem Trackpad
-  wc.on('zoom-changed', (ev, dir) => seiteZoom(dir === 'in' ? 1 : -1));
+  wc.on('focus', () => teilungFokus(t));
+  wc.on('zoom-changed', (ev, dir) => { teilungFokus(t); seiteZoom(dir === 'in' ? 1 : -1); });
   wc.on('did-navigate', () => setTimeout(zoomMelden, 300));
   wc.setWindowOpenHandler(d => fensterAufHandler(wc, d)); // ⌘-Klick: neuer Tab im Hintergrund; Anmeldefenster als echtes kleines Fenster
   wc.on('did-create-window', anmeldeFensterEinrichten);
@@ -1626,6 +1694,8 @@ function tabMenue(id) {
     { label: wc.isAudioMuted() ? 'Ton des Tabs einschalten' : 'Tab stummschalten', click: () => { if (!wc.isDestroyed()) { wc.setAudioMuted(!wc.isAudioMuted()); sendTabs(); } } },
     { label: 'Neu laden', enabled: !t.spaeter, click: () => { if (!wc.isDestroyed()) wc.reload(); } },
     { type: 'separator' },
+    ...(teilungSeite(t.id) ? teilungPunkte() : t.id === activeId ? [{ label: 'Neuen Tab rechts daneben öffnen', click: teilungNeuerTab }] : [{ label: 'Rechts daneben zeigen', click: () => teilen(activeId, t.id) }]),
+    { type: 'separator' },
     { label: 'Tab schliessen', click: () => closeTab(t.id) },
     { label: 'Andere Tabs schliessen', enabled: andere.length > 0, click: () => andere.forEach(x => closeTab(x.id)) }
   ]).popup({ window: win });
@@ -1641,7 +1711,7 @@ function lesezeichenUmschalten(t) {
 // Trackpad-Gesten (lib/wischen.js im Preload): Wischen mit zwei Fingern = zurück/vor, Zoom-Anzeige
 ipcMain.on('geste', (e, d) => {
   const wc = e.sender, an = lookLoad().wischen !== false && !locked && !overlay;
-  const istInner = !!(inner && inner.view.webContents === wc), t = tabs.find(x => x.view.webContents === wc), istTab = !!(t && t.id === activeId && !inner);
+  const istInner = !!(inner && inner.view.webContents === wc), t = tabs.find(x => x.view.webContents === wc), istTab = !!(t && vorneTabs().includes(t) && !inner);
   if (d && d.frage) { e.returnValue = !an ? { an: false } : istInner ? { an: true, zurueck: true, vor: false } : istTab ? { an: true, zurueck: wc.navigationHistory.canGoBack(), vor: wc.navigationHistory.canGoForward() } : { an: false }; return; }
   if (!an) return;
   if (istInner && d === 'zurueck') { innerZurueck(); if (win && !win.isDestroyed()) win.webContents.focus(); }
@@ -1649,11 +1719,11 @@ ipcMain.on('geste', (e, d) => {
   else if (istTab && d === 'vor') wc.navigationHistory.goForward();
 });
 ipcMain.on('geste-zoom', (e, scale) => {
-  const t = active(); if (!t || t.view.webContents !== e.sender || !Number.isFinite(+scale)) return;
+  const t = vorneTabs().find(x => x.view.webContents === e.sender); if (!t || !Number.isFinite(+scale)) return;
   zoomHinweis(Math.round(t.view.webContents.getZoomFactor() * Math.max(1, Math.min(5, +scale)) * 100));
 });
 function zoomHinweis(p) { if (win && !win.isDestroyed()) win.webContents.send('zoomHinweis', p); }
-function activate(id) { if (id !== activeId) suchenZu(); activeId = id; linkText = ''; const t = tabs.find(x => x.id === id); if (t && t.spaeter) { const u = t.spaeter.u; t.spaeter = null; t.view.webContents.loadURL(u).catch(() => {}); } layout(); sendTabs(); zoomMelden(); }
+function activate(id) { if (id !== activeId) suchenZu(); activeId = id; linkText = ''; for (const t of vorneTabs()) tabWecken(t); layout(); sendTabs(); zoomMelden(); }
 // ---- Ermutigungen der Vertrauensperson (Link aus dem Lumen Begleiter) → still auf die Startseite ----
 const ermFile = () => path.join(app.getPath('userData'), 'ermutigungen.json');
 function ermutigungen() { try { const l = JSON.parse(fs.readFileSync(ermFile(), 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } }
@@ -1682,13 +1752,15 @@ function closeTab(id, sofort) {
 function tabEntfernen(id) {
   const i = tabs.findIndex(t => t.id === id);
   if (i < 0) return;
+  const partner = teilung && (id === teilung.l ? teilung.r : id === teilung.r ? teilung.l : null);
+  if (partner) { teilung = null; teilerOben = ''; }
   const [t] = tabs.splice(i, 1);
   try { const u = t.letzteUrl || (t.spaeter ? t.spaeter.u : tabUrl(t.view.webContents)); if (merkbar(u)) { zuletztZu.push(u); if (zuletztZu.length > 25) zuletztZu.shift(); } } catch {}
   win.contentView.removeChildView(t.view);
   try { if (!t.view.webContents.isDestroyed()) t.view.webContents.close(); } catch {}
   if (!tabs.length) newTab();
-  else if (activeId === id) activate(tabs[Math.min(i, tabs.length - 1)].id);
-  else sendTabs();
+  else if (activeId === id) activate(partner || tabs[Math.min(i, tabs.length - 1)].id);
+  else { if (partner) layout(); sendTabs(); }
   tabsMerkenBald();
 }
 // «Seite verlassen? Änderungen werden vielleicht nicht gespeichert.» Ohne diese Frage brach Electron das Weggehen still ab:
@@ -1747,6 +1819,8 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'closeTab': closeTab(arg); break;
     case 'tabStumm': { const t = tabs.find(x => x.id === arg); if (t && !t.view.webContents.isDestroyed()) { t.view.webContents.setAudioMuted(!t.view.webContents.isAudioMuted()); sendTabs(); } break; }
     case 'tabMenue': tabMenue(arg); break;
+    case 'teilungAnteil': if (teilerView && e.sender === teilerView.webContents && geteilt() && Number.isFinite(arg)) { teilung.anteil = Math.max(0.05, Math.min(0.95, arg)); teilungZiehen(); } break;
+    case 'teilungMenue': if (teilerView && e.sender === teilerView.webContents && geteilt()) Menu.buildFromTemplate(teilungPunkte()).popup({ window: win }); break;
     case 'moveTab': { const von = tabs.findIndex(x => arg && x.id === arg.id), nach = Math.max(0, Math.min(tabs.length - 1, Number(arg && arg.to) | 0)); if (von < 0 || von === nach) break; const [x] = tabs.splice(von, 1); tabs.splice(nach, 0, x); sendTabs(); try { tabsMerken(); } catch {} break; }
     case 'innerZu': if (inner) { closeInner(false, true); win.webContents.focus(); } break; // × am eigenen Tab der Messenger-/Web-App-Ansicht
     case 'waTab': if (typeof arg === 'string' && waOffen.includes(arg) && webappDef(arg)) openPage(arg); break; // verdeckten Web-App-Tab wieder nach vorne holen
@@ -1839,6 +1913,7 @@ function mehrMenu(t) {
   Menu.buildFromTemplate([
     { label: 'Auf der Seite suchen …', accelerator: 'CmdOrCtrl+F', registerAccelerator: false, enabled: !!t || !!inner, click: () => setTimeout(suchenOeffnen, 60) },
     { label: 'Geschlossenen Tab wieder öffnen', accelerator: 'CmdOrCtrl+Shift+T', registerAccelerator: false, enabled: zuletztZu.length > 0, click: tabWiederOeffnen },
+    { label: 'Zwei Seiten nebeneinander', type: 'checkbox', checked: geteilt() && !inner, accelerator: 'Alt+CmdOrCtrl+S', registerAccelerator: false, enabled: !!t, click: teilungUmschalten },
     { type: 'separator' },
     { label: 'Lesemodus', accelerator: 'Shift+CmdOrCtrl+R', registerAccelerator: false, enabled: web, click: () => { if (t && !locked && !overlay) t.view.webContents.executeJavaScript(readerJs()).catch(() => {}); } },
     { label: t && bookmarks.some(b => b.url === url) ? 'Lesezeichen entfernen' : 'Lesezeichen setzen', accelerator: 'CmdOrCtrl+D', registerAccelerator: false, enabled: web, click: () => lesezeichenUmschalten(t) },
@@ -2496,19 +2571,21 @@ function openOverlay(mode, extra = {}) {
 }
 function closeOverlay() { overlay = null; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
-if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), webAppNeu, webAppsLaden, webAppWeg, openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
+// Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
+function zeitSeiten() {
+  return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
+}
+const ablenkend = x => !hostIn(x.host, CHURCH_SITES) && !CHURCH_WORDS.test(x.title) && hostIn(x.host, DISTRACT.concat(s.focusSites || []));
 function focusTick() {
   if (!s.enabled || !s.focusGuard || locked || overlay || !win || win.isDestroyed()) return;
-  const t = active();
-  const url = t ? t.view.webContents.getURL() : '';
-  const focused = win.isFocused() && !win.isMinimized() && /^https?:/.test(url);
+  const seiten = zeitSeiten(); // nebeneinander: beide Seiten zählen
+  const focused = win.isFocused() && !win.isMinimized() && seiten.length > 0;
   if (!focused) { focus.away += 15; if (focus.away >= 10 * 60) { focus.distract = 0; focus.browse = 0; } return; }
   focus.away = 0;
   focus.browse += 15;
-  let host = ''; try { host = new URL(url).hostname; } catch {}
-  const title = t.view.webContents.getTitle() || '';
-  const church = hostIn(host, CHURCH_SITES) || CHURCH_WORDS.test(title) || CHURCH_WORDS.test(decodeURIComponent(url));
-  if (!church && hostIn(host, DISTRACT.concat(s.focusSites || []))) { focus.distract += 15; focus.lastHost = host.replace(/^www\./, ''); }
+  const ab = seiten.find(x => { let u = x.url; try { u = decodeURIComponent(u); } catch {} return ablenkend(x) && !CHURCH_WORDS.test(u); });
+  if (ab) { focus.distract += 15; focus.lastHost = ab.host.replace(/^www\./, ''); }
   if (Date.now() < focus.graceUntil) return;
   const risky = riskNow(0);
   const mins = Math.max(1, risky ? Math.min(5, s.focusMinutes || 15) : (s.focusMinutes || 15));
@@ -3133,14 +3210,10 @@ async function diaryRestore(sender, pw) {
 const usage = { surf: 0, abl: 0, day: null };
 function usageTick() {
   if (!win || win.isDestroyed() || !win.isFocused() || win.isMinimized() || locked || overlay) return;
-  const t = active(); const url = t ? t.view.webContents.getURL() : '';
-  if (!/^https?:/.test(url)) return;
+  const seiten = zeitSeiten(); if (!seiten.length) return;
   if (usage.day && usage.day !== todayStr()) flushUsage();
   usage.day = todayStr(); usage.surf += 30;
-  let host = ''; try { host = new URL(url).hostname; } catch {}
-  const title = t.view.webContents.getTitle() || '';
-  const church = hostIn(host, CHURCH_SITES) || CHURCH_WORDS.test(title);
-  if (!church && hostIn(host, DISTRACT.concat(s.focusSites || []))) usage.abl += 30;
+  if (seiten.some(ablenkend)) usage.abl += 30;
 }
 function flushUsage() {
   if (!usage.day || (!usage.surf && !usage.abl)) return;
@@ -6595,7 +6668,7 @@ function checkTime() {
 function bereichWechseln(r) {
   if (!win || win.isDestroyed()) return;
   const at = active(), seite = inner ? inner.view.webContents : (at && !locked && !overlay ? at.view.webContents : null);
-  const ziele = [['leiste', win.webContents], ...(sideView && !sideView.webContents.isDestroyed() ? [['seite-l', sideView.webContents]] : []), ...(seite ? [['seite', seite]] : [])];
+  const ziele = [['leiste', win.webContents], ...(sideView && !sideView.webContents.isDestroyed() ? [['seite-l', sideView.webContents]] : []), ...(seite ? (inner ? [seite] : vorneTabs().map(t => t.view.webContents)).map(x => ['seite', x]) : [])];
   const jetzt = ziele.findIndex(([, w]) => w.isFocused());
   const [art, wc] = ziele[((jetzt < 0 ? (r > 0 ? -1 : 0) : jetzt) + r + ziele.length) % ziele.length];
   wc.focus();
@@ -6672,7 +6745,7 @@ function buildMenu() {
       { label: 'Nächster Tab', accelerator: 'Alt+CmdOrCtrl+Right', visible: false, acceleratorWorksWhenHidden: true, click: () => tabWechseln(1) },
       { label: 'Vorheriger Tab', accelerator: 'Alt+CmdOrCtrl+Left', visible: false, acceleratorWorksWhenHidden: true, click: () => tabWechseln(-1) },
       ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ label: 'Tab ' + n, accelerator: 'CmdOrCtrl+' + n, visible: false, acceleratorWorksWhenHidden: true, click: () => tabNummer(n) })),
-      { type: 'separator' }, { role: 'togglefullscreen', label: 'Vollbild' }] },
+      { type: 'separator' }, { label: 'Zwei Seiten nebeneinander ein/aus', accelerator: 'Alt+CmdOrCtrl+S', click: teilungUmschalten }, { role: 'togglefullscreen', label: 'Vollbild' }] },
     { label: 'Tagebuch', submenu: [
       { label: 'Tagebuch öffnen', accelerator: 'CmdOrCtrl+Alt+T', click: openDiary },
       { label: 'Kalender', accelerator: 'CmdOrCtrl+Alt+K', click: () => openPage('kalender', 'Lumen – Kalender', 1040, 820) },
@@ -6704,7 +6777,8 @@ function fensterWeg() {
   for (const n of Object.keys(waPark)) { zu(waPark[n].view); delete waPark[n]; }
   waOffen.length = 0;
   for (const n of Object.keys(msgBg)) { zu(msgBg[n].view); delete msgBg[n]; } // nachrHintergrund() legt sie im neuen Fenster wieder an
-  zu(linkView); linkView = null; linkText = '';
+  zu(linkView); linkView = null; linkText = ''; linkTab = null;
+  zu(teilerView); teilerView = null; teilerOben = ''; teilung = null;
   zu(vorView); vorView = null; vorRect = null; vorListe = [];
   zu(palette); palette = null;
   zu(asView); asView = null; asViewBereit = false; asOffen = false;

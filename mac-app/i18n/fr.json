@@ -6824,5 +6824,18 @@
 "Ganzer Bildschirm": "Écran entier",
 "Was möchtest du teilen?": "Que veux-tu partager ?",
 "Ein Fenster": "Une fenêtre",
-"Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».": "Le partage d’écran (Mac) ne fonctionne que sur les sites d’appel vidéo comme Google Meet, Microsoft Teams, Zoom ou Webex et dans les messageries et web apps avec caméra. Lumen te laisse alors choisir de partager tout l’écran ou une seule fenêtre ; le site ne reçoit l’image qu’après ton choix, et ce qu’il en fait relève de ce site. Lumen lui-même n’enregistre et ne conserve rien. La première fois, macOS demande l’autorisation « Enregistrement de l’écran »."
+"Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».": "Le partage d’écran (Mac) ne fonctionne que sur les sites d’appel vidéo comme Google Meet, Microsoft Teams, Zoom ou Webex et dans les messageries et web apps avec caméra. Lumen te laisse alors choisir de partager tout l’écran ou une seule fenêtre ; le site ne reçoit l’image qu’après ton choix, et ce qu’il en fait relève de ce site. Lumen lui-même n’enregistre et ne conserve rien. La première fois, macOS demande l’autorisation « Enregistrement de l’écran ».",
+"Rechts daneben zeigen": "Afficher à côté, à droite",
+"Neuen Tab rechts daneben öffnen": "Ouvrir un nouvel onglet à côté",
+"Link rechts daneben öffnen": "Ouvrir le lien à côté",
+"Seiten tauschen": "Échanger les pages",
+"Beide gleich breit": "Même largeur pour les deux",
+"Nebeneinander beenden": "Quitter l’affichage côte à côte",
+"Zwei Seiten nebeneinander": "Deux pages côte à côte",
+"Zwei Seiten nebeneinander ein/aus": "Deux pages côte à côte : activer/désactiver",
+"Nebeneinander": "Côte à côte",
+"Breite der beiden Seiten": "Largeur des deux pages",
+"Ziehen: Breite ändern. Klicken: Menü": "Glisser : changer la largeur. Cliquer : menu",
+"Kann ich zwei Seiten nebeneinander sehen?": "Puis-je voir deux pages côte à côte ?",
+"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Oui, sur le Mac. Fais un clic droit sur un onglet et choisis « Afficher à côté, à droite ». Tu peux faire glisser la poignée au milieu ; un clic dessus ouvre le menu pour échanger ou quitter. La barre d’adresse concerne la page au cadre doré. Le filtre vérifie toujours les deux pages."
 }
