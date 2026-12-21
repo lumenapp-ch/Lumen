@@ -111,11 +111,14 @@ window.lumenWebApps = (l, m) => {
   };
   const gr = window.lumenGruppen;
   window.lumenGruppen = an => {
-    const l = gr(an), w = window.LUMEN_WEBAPPS;
-    if (!w.length) return l;
+    // WhatsApp, Telegram, Threema, Zoom gehören zu «Meine Web-Apps» (Wunsch 21.12.: «sind auch Web-Apps»)
+    const MS = ['whatsapp', 'telegram', 'threema', 'zoom'], HOST = { whatsapp: 'web.whatsapp.com', telegram: 'web.telegram.org', threema: 'web.threema.ch', zoom: 'app.zoom.us' };
+    const l = gr(an).map(([g, x]) => [g, x.filter(([k]) => !MS.includes(k))]).filter(([, x]) => x.length), w = window.LUMEN_WEBAPPS;
+    const msg = MS.filter(k => (an || []).includes(k)).map(k => [k, HOST[k]]);
+    if (!w.length && !msg.length) return l;
     const i = l.findIndex(([g]) => g === 'Mail und Chats'), j = i >= 0 ? i + 1 : Math.min(2, l.length);
     const eig = w.filter(x => x.gruppe !== 'Microsoft 365'), ms = w.filter(x => x.gruppe === 'Microsoft 365');
-    const neu = []; if (eig.length) neu.push(['Meine Web-Apps', eig.map(x => [x.id, x.host])]); if (ms.length) neu.push(['Microsoft 365', ms.map(x => [x.id, x.host])]);
+    const neu = []; if (eig.length || msg.length) neu.push(['Meine Web-Apps', [...msg, ...eig.map(x => [x.id, x.host])]]); if (ms.length) neu.push(['Microsoft 365', ms.map(x => [x.id, x.host])]);
     return [...l.slice(0, j), ...neu, ...l.slice(j)];
   };
 })();

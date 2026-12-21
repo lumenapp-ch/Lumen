@@ -38,6 +38,7 @@ h1{font:600 30px Fraunces,Georgia,serif;margin:14px 20px 10px}
 #wahlBox{margin:0 16px}
 #timer{display:none;margin:14px 16px 0;background:#26304f;color:#fff;border-radius:14px;padding:11px 16px;justify-content:space-between;align-items:center;font-size:15px;cursor:pointer}
 #timer.an{display:flex}
+.fav.ordnen .f{touch-action:none;cursor:grab;animation:wackeln .35s ease-in-out infinite alternate}.fav.ordnen .f.zieht{opacity:.45;animation:none}@keyframes wackeln{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@media (prefers-reduced-motion:reduce){.fav.ordnen .f{animation:none}}
 </style><link rel="stylesheet" href="ios.css"></head><body>
 <div class="kopf"><h1>Mehr</h1><button class="av" id="av" aria-label="Mein Profil"></button></div>
 <input id="q" type="search" placeholder="Suchen" autocomplete="off" autocorrect="off">
@@ -55,10 +56,11 @@ const sym = (k, n) => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id ==
 const name = k => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w ? w.name : (window.LUMEN_NAMEN[k] || k); };
 const row = (k, titel, sub) => `<div class="row" data-k="${esc(k)}" role="button"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k)}</div><div class="x"><b>${esc(titel)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><span class="ch" aria-hidden="true">›</span></div>`;
 function bauen() {
-  gruppen = window.lumenGruppen(messenger).map(([g, l]) => [g, l.filter(([k]) => !fehlt.includes(k) && !TABS.includes(k)).map(([k, s]) => [k, name(k), s])]);
+  gruppen = window.lumenGruppen(messenger).filter(([g]) => g !== 'Meine Web-Apps' && g !== 'Microsoft 365').map(([g, l]) => [g, l.filter(([k]) => !fehlt.includes(k) && !TABS.includes(k)).map(([k, s]) => [k, name(k), s])]);
   // «Persönlich» gibt es am Mac nur in ⌘K und den Einstellungen; am iPhone hier, mit Face ID und Code
   for (const g of gruppen) if (g[0] === 'Persönlich') g[1].unshift(['touchid', T('Face ID und Code'), T('Private Bereiche schützen')]);
-  const wa = (window.LUMEN_WEBAPPS || []).map(w => [w.id, w.name, w.host]);
+  // Telegram und Co. sind auch Web-Apps (Wunsch 21.12.)
+  const wa = [...['whatsapp', 'telegram', 'threema', 'zoom'].filter(k => messenger.includes(k) && !fehlt.includes(k)).map(k => [k, name(k), '']), ...(window.LUMEN_WEBAPPS || []).map(w => [w.id, w.name, w.host])];
   gruppen.splice(3, 0, ['Web-Apps', [...wa, ['werkzeuge', 'Web-App hinzufügen', 'Zum Beispiel Notion oder Outlook']]]);
   gruppen.push(['Lumen', [['hilfe', 'Einführung', 'Lumen kennenlernen'], ['status', 'Status', 'Läuft alles?'], ['datenschutz', 'Datenschutz', 'Datenschutz, Bedingungen, Impressum'], ['abgleich', 'Abgleich mit dem Mac', 'Tagebuch, Notizen und mehr auf allen Geräten'], ['rueckmeldung', 'Rückmeldung geben', 'Fehler, Ideen, Dank'], ['settings', 'Einstellungen', 'Schutz, Vertrauensperson, Freigaben']]]);
   zeigen();
@@ -82,17 +84,31 @@ $('q').addEventListener('input', zeigen);
 const oeffnen = e => { const r = e.target.closest('[data-k]'); if (r && !wahl) L.ui('seite', r.dataset.k); };
 $('l').addEventListener('click', oeffnen);
 $('fav').addEventListener('click', oeffnen);
+// Beim Anpassen: Favoriten mit dem Finger an eine andere Stelle ziehen (Wunsch 21.12.)
+{
+  let zieh = null;
+  $('fav').addEventListener('pointerdown', e => { const f = wahl && e.target.closest('.f[data-k]'); if (!f) return; zieh = f; f.classList.add('zieht'); f.setPointerCapture(e.pointerId); e.preventDefault(); });
+  $('fav').addEventListener('pointermove', e => {
+    if (!zieh) return;
+    const unter = document.elementFromPoint(e.clientX, e.clientY), z = unter && unter.closest && unter.closest('#fav .f[data-k]');
+    if (!z || z === zieh) return;
+    const r = z.getBoundingClientRect(); z.parentNode.insertBefore(zieh, e.clientX > r.left + r.width / 2 ? z.nextSibling : z);
+  });
+  const ende = () => { if (zieh) zieh.classList.remove('zieht'); zieh = null; };
+  $('fav').addEventListener('pointerup', ende); $('fav').addEventListener('pointercancel', ende);
+}
 $('av').addEventListener('click', () => L.ui('seite', 'profil'));
 $('timer').addEventListener('click', () => L.ui('seite', 'timer'));
 // Favoriten wählen (gleiche Auswahl wie am Mac in der Einrichtung)
 $('anpassen').addEventListener('click', async () => {
   if (wahl) {
-    const neu = wahl.wahl().filter(k => !TABS.includes(k));
+    const gw = wahl.wahl().filter(k => !TABS.includes(k)), reihe = [...$('fav').querySelectorAll('.f[data-k]')].map(x => x.dataset.k);
+    const neu = [...reihe.filter(k => gw.includes(k)), ...gw.filter(k => !reihe.includes(k))]; // eigene Reihenfolge (Ziehen, 21.12.)
     fav = (await L.werkzeuge('setzen', neu)) || neu;
-    wahl = null; $('wahlBox').hidden = true; $('wahlBox').innerHTML = ''; $('fav').hidden = false; $('anpassen').textContent = T('Anpassen');
+    wahl = null; $('wahlBox').hidden = true; $('wahlBox').innerHTML = ''; $('fav').classList.remove('ordnen'); $('anpassen').textContent = T('Anpassen');
     favZeigen(); return;
   }
-  $('fav').hidden = true; $('wahlBox').hidden = false; $('anpassen').textContent = T('Fertig');
+  $('fav').classList.add('ordnen'); $('wahlBox').hidden = false; $('anpassen').textContent = T('Fertig');
   wahl = window.lumenLeisteWahl($('wahlBox'), { messenger, gewaehlt: fav.filter(k => !TABS.includes(k)) });
   // Tagebuch und Kurse sind unten in der Leiste, Persönliches unter «Alle Werkzeuge»
   for (const b of $('wahlBox').querySelectorAll('.lw-t')) if (TABS.includes(b.dataset.k) || fehlt.includes(b.dataset.k)) b.remove();
