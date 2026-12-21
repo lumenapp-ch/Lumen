@@ -65,7 +65,7 @@ for (const l of Object.keys(WORTE)) {
     text = text.replace(/\s*\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
     if (!text) continue;
     const [j, m, d] = tag.split('-').map(Number), kj = kirchenjahr(new Date(j, m - 1, d, 12));
-    evangelium[tag] = [stelle(ev[1]), kurz(text, 125), kurz(text, 430), t(kj.zeit), kj.farbCode, ev[1].replace(/^((?:\d )?\S+ \d+,\d+).*$/, '$1')];
+    evangelium[tag] = [stelle(ev[1]), kurz(text, 125), kurz(text, 360), t(kj.zeit), kj.farbCode, ev[1].replace(/^((?:\d )?\S+ \d+,\d+).*$/, '$1')];
   }
   const heilige = Object.fromEntries(Object.entries(laden([`heilige${ext}.js`], 'window.LUMEN_HEILIGE')).map(([k, h]) => [k, h[0]]));
   // Gleiche Reihenfolge wie lumenWord() in der App; null = heute lieber ein anderes Wort zeigen
