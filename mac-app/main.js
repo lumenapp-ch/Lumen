@@ -1509,7 +1509,7 @@ let tabsMerkenUhr = null;
 function tabsMerkenBald() { clearTimeout(tabsMerkenUhr); tabsMerkenUhr = setTimeout(tabsMerken, 2500); }
 function tabsMerken() {
   clearTimeout(tabsMerkenUhr); tabsMerkenUhr = null;
-  if (!tabsGeladen) return; // erst nach dem Wiederherstellen schreiben
+  if (!tabsGeladen || !win) return; // erst nach dem Wiederherstellen schreiben; ohne Fenster nicht mit leerer Liste überschreiben
   try { sicher.schreiben(tabsDatei(), JSON.stringify({ at: Date.now(), tabs: tabs.filter(t => !t.view.webContents.isDestroyed()).map(t => ({ u: tabUrl(t.view.webContents), ti: t.spaeter ? t.spaeter.ti : String(t.view.webContents.getTitle() || '').slice(0, 80) })).filter(x => merkbar(x.u)).slice(-15) })); } catch {}
 }
 let tabsGeladen = false;
@@ -6578,6 +6578,25 @@ function titelLeiste() {
   try { const l = lookLoad(); dunkel = l.thema === 'dunkel' || (l.thema === 'system' && require('electron').nativeTheme.shouldUseDarkColors); } catch {}
   return dunkel ? { color: '#1d2233', symbolColor: '#e8e2d6', height: 36 } : { color: '#f7f1e8', symbolColor: '#26304f', height: 36 };
 }
+// Fenster mit × geschlossen, Lumen läuft im Dock weiter: alles vergessen, was zum alten Fenster gehörte.
+// Sonst zeigte das neue Fenster eine alte Lumen-Seite, alte Ansichten oder Messenger, die gar nicht mehr darin liegen (21.12.).
+function fensterWeg() {
+  const zu = v => { try { if (v && v.webContents && !v.webContents.isDestroyed()) v.webContents.close(); } catch {} };
+  for (const t of tabs) zu(t.view);
+  tabs.length = 0; activeId = null;
+  if (inner) { zu(inner.view); inner = null; }
+  for (const n of Object.keys(waPark)) { zu(waPark[n].view); delete waPark[n]; }
+  waOffen.length = 0;
+  for (const n of Object.keys(msgBg)) { zu(msgBg[n].view); delete msgBg[n]; } // nachrHintergrund() legt sie im neuen Fenster wieder an
+  zu(linkView); linkView = null; linkText = '';
+  zu(vorView); vorView = null; vorRect = null; vorListe = [];
+  zu(palette); palette = null;
+  zu(asView); asView = null; asViewBereit = false; asOffen = false;
+  zu(sideView); sideView = null; sidePanel = false;
+  zu(splash); splash = null;
+  vollbildWc = null;
+  win = null;
+}
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 860, minWidth: 600, minHeight: 400, title: 'Lumen',
@@ -6614,7 +6633,13 @@ function createWindow() {
   };
   setTimeout(() => endSplash(true), 7000); // spätestens nach 7 Sekunden
   win.on('resize', layout);
-  win.on('closed', () => { win = null; tabs.length = 0; });
+  win.on('close', () => { if (tabsGeladen && tabs.length) tabsMerken(); }); // offene Tabs fürs nächste Öffnen merken, solange sie noch da sind
+  win.on('closed', fensterWeg);
+  // Wieder geöffnet (Fenster mit × zu, Lumen lief im Dock weiter): keine Startanimation, also unsichtbar bleiben,
+  // bis die Startseite fertig ist, statt sie halb aufgebaut zu zeigen (21.12.)
+  let sichtbar = mitSplash;
+  const zeigen = () => { if (sichtbar || !win || win.isDestroyed()) return; sichtbar = true; try { win.setOpacity(1); } catch {} };
+  if (!mitSplash) { try { win.setOpacity(0); } catch {} setTimeout(zeigen, 1500); }
   win.webContents.once('did-finish-load', () => {
     const nachUpdate = restoreSession();
     const frueher = nachUpdate ? [] : tabsVonFrueher(); // Tabs vom letzten Mal (auch nach einem Absturz) im Hintergrund, vorne die Startseite
@@ -6623,7 +6648,10 @@ function createWindow() {
     for (const u of pendingUrls.splice(0)) newTab(u);
     tabsGeladen = true; tabsMerkenBald();
     const act = tabs.find(t => t.id === activeId);
-    if (act && !act.view.webContents.isDestroyed()) act.view.webContents.once('did-finish-load', () => setTimeout(endSplash, 150)); else endSplash();
+    if (act && !act.view.webContents.isDestroyed()) act.view.webContents.once('did-finish-load', () => { setTimeout(endSplash, 150); setTimeout(zeigen, 60); }); else { endSplash(); zeigen(); }
+    // Sperre oder Notfall/Fokus-Fragen liefen schon vor dem Schliessen: dem neuen Fenster wieder zeigen (sonst leere Fläche)
+    locked = null; // checkTime() gleich unten stellt eine laufende Sperre neu fest und schickt sie dem neuen Fenster
+    if (overlay) { const o = overlay; overlay = null; openOverlay(o); }
     checkTime();
     const nurBegleiten = !s.setupDone && fs.existsSync(path.join(app.getPath('userData'), 'nur-begleiten.json'));
     if ((!s.setupDone && !nurBegleiten) || process.env.LUMEN_WIZARD) openWizard();
