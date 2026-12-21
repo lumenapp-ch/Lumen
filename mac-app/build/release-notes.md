@@ -15,6 +15,7 @@
 - Zwei Seiten nebeneinander im gleichen Fenster.
 - Menschen-Prüfungen (Cloudflare) werden nicht mehr gestört.
 - Eigene Passkeys mit Touch ID.
+- Die Seitenleiste ist klar unterteilt: Deine Leiste, Meine Web-Apps, Microsoft 365.
 - Eigene Web-Apps wie Discord oder Slack fragen beim ersten Anruf nach Mikrofon und Kamera.
 
 **Mac und iPhone**
