@@ -78,7 +78,7 @@ enum Begleiten {
 struct NurBegleitenView: View {
     @EnvironmentObject var nav: Navigation
     var body: some View {
-        PrivatTor(bereich: "begleiten") { PageContainer(model: nav.seite("begleiten")) }
+        PrivatTor(bereich: "begleiten", seite: nav.seite("begleiten")) { PageContainer(model: nav.seite("begleiten")) }
             .background(Theme.background.ignoresSafeArea())
     }
 }

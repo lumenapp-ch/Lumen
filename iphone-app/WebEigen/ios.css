@@ -11,8 +11,8 @@ header .brand img{width:32px;height:32px}
 main{padding:16px 14px 130px}
 .card{padding:16px}
 .hero,.grid2,.grid3{grid-template-columns:1fr!important}
-.ring{width:96px;height:96px}
-.pure{flex-direction:column}
+body:has(#ringfg) .ring{width:96px;height:96px}
+body:has(#ringfg) .pure{flex-direction:column}
 .mood button{font-size:10px}
 .sos{right:14px;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center}
 .sheet{padding:22px 18px;max-height:85vh}
@@ -63,49 +63,49 @@ body:has(#list) main{padding:6px 12px 40px}
 #wkGrid button[data-w="passwoerter"] { display: none !important; }
 /* ---- Startseite am iPhone: ruhig und übersichtlich (Wunsch 18.12.) ----
    Symbolreihe, Balken und Zusatzzeilen weg (alles ist unter «Mehr»); bleiben: Notfall, Suche, Heiliger, Kurse, Tagebuch, Wort für heute */
-body:has(#symbole){overflow:auto!important}
-body:has(#symbole) .icons,body:has(#symbole) #anpassen,body:has(#symbole) .heute .mehr span,body:has(#symbole) .fz,body:has(#symbole) .frage,
-body:has(#symbole) .prog,body:has(#symbole) .today h3,body:has(#symbole) .uhr,body:has(#symbole) .top .sp,body:has(#symbole) .wkpop{display:none!important}
-body:has(#symbole) .wrap{padding:18px 20px 16px}
-body:has(#symbole) .top{flex-wrap:wrap;gap:10px;margin-bottom:16px}
-body:has(#symbole) .logo{width:40px;height:40px}
-body:has(#symbole) .top h1{font-size:25px;white-space:normal}
-body:has(#symbole) .wx{margin:0 0 0 auto;padding:6px 11px}
-body:has(#symbole) .sos{order:9;width:100%;padding:12px;font-size:15px;position:static;left:auto;right:auto;bottom:auto}
-body:has(#symbole) #q{height:46px}
-body:has(#symbole) form{margin-bottom:18px}
-body:has(#symbole) .main{grid-template-columns:1fr!important;gap:18px}
-body:has(#symbole) .c{padding:22px 20px;border-radius:24px}
-body:has(#symbole) .heute h2{font-size:30px;margin:10px 0 8px}
-body:has(#symbole) .heute p{font-size:16px;line-height:1.55;-webkit-line-clamp:2}
-body:has(#symbole) .heute .mehr{padding-top:14px}
-body:has(#symbole) .heute .mehr b{font-size:15px}
-body:has(#symbole) .prg{margin-top:4px;padding:14px 16px}
-body:has(#symbole) .prg .pn{font-size:17px}
-body:has(#symbole) .big{margin-top:16px;padding:15px;font-size:16px}
-body:has(#symbole) .band{padding:18px 24px 20px}
-body:has(#symbole) .band blockquote{font-size:18px}
+body:has(#openDiary){overflow:auto!important}
+body:has(#openDiary) .icons,body:has(#openDiary) #anpassen,body:has(#openDiary) .heute .mehr span,body:has(#openDiary) .fz,body:has(#openDiary) .frage,
+body:has(#openDiary) .prog,body:has(#openDiary) .today h3,body:has(#openDiary) .uhr,body:has(#openDiary) .top .sp,body:has(#openDiary) .wkpop{display:none!important}
+body:has(#openDiary) .wrap{padding:18px 20px 16px}
+body:has(#openDiary) .top{flex-wrap:wrap;gap:10px;margin-bottom:16px}
+body:has(#openDiary) .logo{width:40px;height:40px}
+body:has(#openDiary) .top h1{font-size:25px;white-space:normal}
+body:has(#openDiary) .wx{margin:0 0 0 auto;padding:6px 11px}
+body:has(#openDiary) .sos{order:9;width:100%;padding:12px;font-size:15px;position:static;left:auto;right:auto;bottom:auto}
+body:has(#openDiary) #q{height:46px}
+body:has(#openDiary) form{margin-bottom:18px}
+body:has(#openDiary) .main{grid-template-columns:1fr!important;gap:18px}
+body:has(#openDiary) .c{padding:22px 20px;border-radius:24px}
+body:has(#openDiary) .heute h2{font-size:30px;margin:10px 0 8px}
+body:has(#openDiary) .heute p{font-size:16px;line-height:1.55;-webkit-line-clamp:2}
+body:has(#openDiary) .heute .mehr{padding-top:14px}
+body:has(#openDiary) .heute .mehr b{font-size:15px}
+body:has(#openDiary) .prg{margin-top:4px;padding:14px 16px}
+body:has(#openDiary) .prg .pn{font-size:17px}
+body:has(#openDiary) .big{margin-top:16px;padding:15px;font-size:16px}
+body:has(#openDiary) .band{padding:18px 24px 20px}
+body:has(#openDiary) .band blockquote{font-size:18px}
 /* ---- «Heute» noch ruhiger (echtes iPhone 21.12.: «alles viel zu voll»): Suche nur im Browser, Gruss gross,
    Wetter als Text unter dem Datum, Hilfe-Knopf ruhig und immer unten am selben Ort ---- */
-body:has(#symbole) .logo,body:has(#symbole) form{display:none!important}
-body:has(#symbole) .wrap{padding:44px 24px 96px}
-body:has(#symbole) .top{margin-bottom:30px;align-items:flex-end}
-body:has(#symbole) .top h1{font-size:30px;line-height:1.12}
-body:has(#symbole) .top .date{font-size:15px;margin-top:6px}
-body:has(#symbole) .wx{order:3;flex-basis:100%;margin:-6px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;justify-content:flex-start;gap:6px;font-size:15px;opacity:.75}
-body:has(#symbole) .sos{position:fixed!important;left:22px!important;right:22px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;width:auto!important;z-index:20;
+body:has(#openDiary) .logo,body:has(#openDiary) form{display:none!important}
+body:has(#openDiary) .wrap{padding:44px 24px 96px}
+body:has(#openDiary) .top{margin-bottom:30px;align-items:flex-end}
+body:has(#openDiary) .top h1{font-size:30px;line-height:1.12}
+body:has(#openDiary) .top .date{font-size:15px;margin-top:6px}
+body:has(#openDiary) .wx{order:3;flex-basis:100%;margin:-6px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;justify-content:flex-start;gap:6px;font-size:15px;opacity:.75}
+body:has(#openDiary) .sos{position:fixed!important;left:22px!important;right:22px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;width:auto!important;z-index:20;
   padding:12px!important;font-size:15px!important;font-weight:600;border-radius:22px;background:rgba(242,242,247,.86)!important;color:inherit!important;
   border:1.5px solid rgba(128,128,128,.35)!important;box-shadow:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-html.dunkel body:has(#symbole) .sos,body.dunkel:has(#symbole) .sos{background:rgba(28,28,30,.86)!important}
-@media (prefers-color-scheme:dark){html:not(.hell) body:has(#symbole) .sos{background:rgba(28,28,30,.86)!important}}
-body:has(#symbole) .main{gap:22px}
-body:has(#symbole) .heute h2{font-size:26px;margin:8px 0 6px}
-body:has(#symbole) .heute p{font-size:15px;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2!important;overflow:hidden;opacity:.8}
-body:has(#symbole) .heute .kranz{transform:scale(.75);transform-origin:top right}
-body:has(#symbole) .today .label{margin-bottom:10px}
-body:has(#symbole) #openDiary{background:none!important;box-shadow:none!important;color:inherit!important;border:1.5px solid rgba(128,128,128,.3)!important;padding:11px!important;font-size:15px!important;margin-top:12px}
-body:has(#symbole) .band{background:none!important;border:0!important;padding:8px 24px 0;margin-bottom:calc(84px + env(safe-area-inset-bottom))}
-body:has(#symbole) .band blockquote{font-size:17px}
+html.dunkel body:has(#openDiary) .sos,body.dunkel:has(#openDiary) .sos{background:rgba(28,28,30,.86)!important}
+@media (prefers-color-scheme:dark){html:not(.hell) body:has(#openDiary) .sos{background:rgba(28,28,30,.86)!important}}
+body:has(#openDiary) .main{gap:22px}
+body:has(#openDiary) .heute h2{font-size:26px;margin:8px 0 6px}
+body:has(#openDiary) .heute p{font-size:15px;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2!important;overflow:hidden;opacity:.8}
+body:has(#openDiary) .heute .kranz{transform:scale(.75);transform-origin:top right}
+body:has(#openDiary) .today .label{margin-bottom:10px}
+body:has(#openDiary) #openDiary{background:none!important;box-shadow:none!important;color:inherit!important;border:1.5px solid rgba(128,128,128,.3)!important;padding:11px!important;font-size:15px!important;margin-top:12px}
+body:has(#openDiary) .band{background:none!important;border:0!important;padding:8px 24px 0;margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+body:has(#openDiary) .band blockquote{font-size:17px}
 /* «Alle Werkzeuge» am iPhone: nur zum Hinzufügen von Web-Apps, ohne Startseiten-Häuschen */
 body:has(#g) .star,body:has(#g) p.h,body:has(#g) #zahl{display:none!important}
 /* Darstellung am iPhone: Uhr (Startseite ohne Uhr), Startklang und Trackpad gibt es hier nicht */
@@ -222,19 +222,19 @@ html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!importan
   body:has(#mitte) .links .knoepfe > *{flex:1}
   body:has(#mitte) .mitte{min-height:0}
   /* Einführung (Hilfe): nur das aktuelle Kapitel beschriftet, Satz im Bild ganz sichtbar */
-  .kapitel button:not(.on){color:transparent!important}
-  .kapitel button.on{flex:4}
-  .buehne{grid-template-columns:minmax(0,1fr)!important}
-  .szene{width:100%!important}
-  .satz{font-size:18px!important;padding:0 14px;overflow-wrap:break-word}
+  body:has(#tour) .kapitel button:not(.on){color:transparent!important}
+  body:has(#tour) .kapitel button.on{flex:4}
+  body:has(#tour) .buehne{grid-template-columns:minmax(0,1fr)!important}
+  body:has(#tour) .szene{width:100%!important}
+  body:has(#tour) .satz{font-size:18px!important;padding:0 14px;overflow-wrap:break-word}
   /* Weiter/Zurück immer sichtbar: am echten iPhone lag der Knopf unter dem Blattrand (21.12.) */
   #tour{padding:8px 12px 0!important;justify-content:flex-start!important}
-  .buehne{overflow:clip!important;min-height:0!important}
-  .bild{min-height:215px!important}
-  .text{padding:22px 20px 0!important}
-  .unten{flex-wrap:wrap;row-gap:10px!important}
-  .unten .probe:not(.hidden){order:-1;flex:1 1 100%;justify-content:center}
-  .unten{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:14px 20px calc(14px + env(safe-area-inset-bottom))!important;background:linear-gradient(rgba(255,253,249,0),#fffdf9 28%)}
+  body:has(#tour) .buehne{overflow:clip!important;min-height:0!important}
+  body:has(#tour) .bild{min-height:215px!important}
+  body:has(#tour) .text{padding:22px 20px 0!important}
+  body:has(#tour) .unten{flex-wrap:wrap;row-gap:10px!important}
+  body:has(#tour) .unten .probe:not(.hidden){order:-1;flex:1 1 100%;justify-content:center}
+  body:has(#tour) .unten{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:14px 20px calc(14px + env(safe-area-inset-bottom))!important;background:linear-gradient(rgba(255,253,249,0),#fffdf9 28%)}
   /* Übersetzer: Sprachen nebeneinander, Knopf darunter */
   .leiste:has(#tausch){flex-wrap:wrap}
   .leiste #von,.leiste #ziel{flex:1 1 30%;min-width:0}
@@ -250,7 +250,7 @@ html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!importan
 .upd:has(#updSuchen){display:none!important}                   /* Status: Updates kommen über den App Store */
 body:has(#g) .pin,body:has(#g) #zahlL,body:has(#g) .leistehin{display:none!important}   /* Alle Werkzeuge: Nadel für die Mac-Seitenleiste */
 details#tasten{display:none!important}                         /* Hilfe: Tastenkürzel für Tastatur und Maus */
-.kapitel{min-width:0}
+body:has(#tour) .kapitel{min-width:0}
 /* Akku: Kerzenflackern am Adventskranz nur kurz, nicht endlos (Startseite rechnete im Ruhezustand dauernd mit) */
 html.anim .lkFl{animation-iteration-count:3!important}
 /* App Store (Regel 2.1: keine Platzhalter): Kurse «Bald / In Vorbereitung» am iPhone ausblenden, bis sie fertig sind */
@@ -382,3 +382,23 @@ body:has(> .app #karte) .liste > .hinweis{display:none}
 /* Darstellung und Rechner: volle Breite, Eingabe ohne Balken */
 .ios-nativ .grp:has(> .card){margin:14px 0 0!important;padding:0!important}
 .ios-nativ .anz > input:not(#q):not(.such):not(.x){background:none!important;border-radius:0!important;padding:0!important;min-height:0!important}
+/* Mein Profil: Titel steht in der Kopfleiste, leere Zustands-Kapseln nie zeigen */
+body:has(#ava) .gruss{display:none}
+.chip:empty{display:none!important}
+body:has(#ava) .hero{padding:26px 18px 22px;gap:18px}
+/* Durchsicht aller Seiten am echten iPhone (21.12.): einheitliche Felder, nichts abgeschnitten, nichts doppelt */
+:where(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=number],input[type=tel],input[type=url],input[type=password],input[type=date],input[type=time],select){border:1px solid var(--bd,rgba(128,128,128,.3));border-radius:10px;padding:8px 10px;background-color:rgba(128,128,128,.06);color:inherit;font-family:inherit}
+body:has(.reiter a) .reiter{justify-content:flex-start}
+#det:has(> .leer:only-child),.det:has(> .leer:only-child){display:none}
+.felder:has(> #ein){grid-template-columns:1fr!important}.felder > textarea{min-height:130px}
+.neu > input{min-width:0}
+/* Titelbilder: Schrift überall gut lesbar */
+.khero::before{background:linear-gradient(180deg,rgba(20,26,45,.45),rgba(20,26,45,.78))!important}
+.wrap .hero:has(> .in)::before{background:linear-gradient(180deg,rgba(20,26,45,.38),rgba(20,26,45,.8))!important}
+.held::after{background:linear-gradient(180deg,rgba(28,22,14,.55),rgba(28,22,14,.78))!important}
+.time{flex-wrap:wrap;row-gap:6px}.time input{padding:7px 8px;font-size:15px}
+#aKat{flex:1 1 120px;min-width:120px}
+html.ios-nativ:not(.tf-n) .kgo{background:#a8781f!important}
+html.ios-nativ:not(.tf-n) :is(input[type=email],input[type=tel],input[type=number],input[type=url],input[type=password],input[type=date],input[type=time]){border:0!important;border-radius:10px!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) :is(input[type=email],input[type=tel],input[type=number],input[type=url],input[type=password],input[type=date],input[type=time]){background:#e3e3e8!important}
+html.ios-nativ.th-dunkel:not(.tf-n) :is(input[type=email],input[type=tel],input[type=number],input[type=url],input[type=password],input[type=date],input[type=time]){background:#2c2c2e!important}

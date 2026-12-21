@@ -812,7 +812,7 @@ struct DayView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             ZStack {
-                if nav.dayPage == .journal { PrivatTor(bereich: "tagebuch") { PageContainer(model: nav.journal) } }
+                if nav.dayPage == .journal { PrivatTor(bereich: "tagebuch", seite: nav.journal) { PageContainer(model: nav.journal) } }
                 PageContainer(model: nav.bible).opacity(nav.dayPage == .bible ? 1 : 0)
             }
         }

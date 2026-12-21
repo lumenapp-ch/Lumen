@@ -186,11 +186,21 @@ final class Privat: ObservableObject {
 /// Zeigt den Inhalt erst, wenn der Bereich offen ist.
 struct PrivatTor<Inhalt: View>: View {
     let bereich: String
+    /// Seite dahinter: hat sie schon hinter der Sperre geladen, fehlen ihr die Daten (Mein Profil blieb leer, echtes iPhone 21.12.)
+    var seite: PageModel? = nil
     @ViewBuilder let inhalt: () -> Inhalt
     @ObservedObject private var pv = Privat.shared
+    @State private var gesperrtGeoeffnet = false
 
     var body: some View {
-        if pv.gesperrt(bereich) { PrivatSperre(bereich: bereich) } else { inhalt() }
+        Group {
+            if pv.gesperrt(bereich) { PrivatSperre(bereich: bereich) } else { inhalt() }
+        }
+        .onAppear { gesperrtGeoeffnet = pv.gesperrt(bereich) }
+        .onChange(of: pv.gesperrt(bereich)) { _, zu in
+            // nur beim ersten Entsperren: später könnten ungesicherte Eingaben in der Seite stehen
+            if !zu && gesperrtGeoeffnet { gesperrtGeoeffnet = false; seite?.webView.reload() }
+        }
     }
 }
 
