@@ -80,11 +80,7 @@ var AB = (function () {
       return { obj: { ordner: o.liste, notizen: n.liste }, basis: { o: o.basis, n: n.basis } };
     },
     passwoerter: function (l, f, b, fz) {
-      b = b || {};
-      var id = function (i) { return i && typeof i.host === 'string' ? i.host.toLowerCase().replace(/^www\./, '') + '\n' + String(i.user || '') : null; };
-      var it = dreiWege(l.items, f.items, b.i, id, { fernZuerst: fz, zeit: function (i) { return i.u || i.t || 0; } });
-      var nv = dreiWege(l.never, f.never, b.n, function (x) { return typeof x === 'string' ? x : null; }, { fernZuerst: fz });
-      return { obj: { items: it.liste, never: nv.liste }, basis: { i: it.basis, n: nv.basis } };
+      return PD.zusammen(dreiWege, l, f, b, fz, HA.baseDomain); // Web/passwort-lib.js, gleich wie am Mac
     },
     verlauf: function (l, f, b, fz) {
       var r = dreiWege(l.liste, f.liste, b, function (x) { return x && typeof x.u === 'string' ? x.t + '|' + x.u : null; }, { fernZuerst: fz });

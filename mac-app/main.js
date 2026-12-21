@@ -2,6 +2,7 @@ const { app, BrowserWindow, WebContentsView, webContents, session, protocol, ipc
 const i18n = require('./lib/i18n'); // Lumen in vier Sprachen: übersetzt Menüs, Dialoge und Mitteilungen
 const { Notification } = i18n.einhaengen(require('electron'));
 const pwLib = require('./lib/passwoerter');
+const pwDoppelt = require('./lib/passwort-doppelt');
 const pkLib = require('./lib/passkeys'); // eigene Passkeys (Mac, 21.12.)
 // Mac: eigener Tresor statt Schlüsselbund, damit macOS nach Updates nicht mehr nach dem Passwort fragt (siehe lib/tresor.js).
 // Windows: Datenverschlüsselung von Windows (fragt nie nach).
@@ -3500,18 +3501,20 @@ const AB = {
   passwoerter: {
     lesen() {
       const d = abJson('passwoerter.json') || {}; const items = [];
-      for (const i of d.items || []) { const pw = abDec(i.pw); if (pw == null) throw new Error('Passwörter liessen sich nicht entschlüsseln.'); items.push({ ...i, pw }); }
+      for (const i of d.items || []) { const pw = abDec(i.pw); const alt = (i.alt || []).map(a => ({ pw: abDec(a.pw), t: a.t }));
+        if (pw == null || alt.some(a => a.pw == null)) throw new Error('Passwörter liessen sich nicht entschlüsseln.');
+        const { alt: _weg, ...rest } = i; items.push({ ...rest, pw, ...(alt.length ? { alt } : {}) }); }
       return { items, never: d.never || [] };
     },
     zusammen(key, l, f, b = {}, fernZuerst) {
-      const id = i => i && typeof i.host === 'string' ? i.host.toLowerCase().replace(/^www\./, '') + '\n' + String(i.user || '') : null;
-      const it = abLib.dreiWege(key, l.items, f.items, b.i, id, { zeit: i => i.u || i.t || 0, fernZuerst });
-      const nv = abLib.dreiWege(key, l.never, f.never, b.n, x => typeof x === 'string' ? x : null, { fernZuerst });
-      return { obj: { items: it.liste, never: nv.liste }, basis: { i: it.basis, n: nv.basis } };
+      // Doppelte werden dabei zusammengeführt, kein Passwort geht verloren (lib/passwort-doppelt.js)
+      return pwDoppelt.zusammen((lo, fe, ba, id, opt) => abLib.dreiWege(key, lo, fe, ba, id, opt), l, f, b, fernZuerst, pwLib.baseDomain);
     },
     schreiben(m) {
-      const d = abJson('passwoerter.json') || {};
-      const items = m.items.filter(i => i && typeof i.pw === 'string' && typeof i.host === 'string').map(i => ({ id: String(i.id || nzId()), host: i.host.slice(0, 200), user: String(i.user || '').slice(0, 200), pw: abEnc(i.pw), notiz: String(i.notiz || '').slice(0, 500), t: +i.t || Date.now(), u: +i.u || +i.t || Date.now() }));
+      const d = abJson('passwoerter.json') || {}, ids = new Set();
+      const eigeneId = i => { let x = String(i.id || nzId()); if (ids.has(x)) x = nzId(); ids.add(x); return x; };
+      const items = m.items.filter(i => i && typeof i.pw === 'string' && typeof i.host === 'string').map(i => ({ id: eigeneId(i), host: i.host.slice(0, 200), user: String(i.user || '').slice(0, 200), pw: abEnc(i.pw), notiz: String(i.notiz || '').slice(0, pwDoppelt.NOTIZ_MAX), t: +i.t || Date.now(), u: +i.u || +i.t || Date.now(),
+        ...(Array.isArray(i.alt) && i.alt.length ? { alt: i.alt.filter(a => a && typeof a.pw === 'string' && a.pw).map(a => ({ pw: abEnc(a.pw), t: +a.t || 0 })) } : {}) }));
       abSchreibeJson('passwoerter.json', { ...d, items, never: m.never.filter(x => typeof x === 'string').slice(0, 500) }); pwStore = null;
     }
   },
@@ -4743,7 +4746,7 @@ ipcMain.handle('profil', async (e, cmd, arg) => { // nur die Seite «Mein Profil
 ipcMain.handle('passwoerter', async (e, cmd, arg) => { // nur die Seite «Passwörter»
   if (!(e.sender.getURL() || '').startsWith('lumen://app/passwoerter')) return null;
   const st = pwS();
-  if (cmd === 'list') { const m = new Set(st.mehrfach()); return { ok: st.available(), geschuetzt: pv().geschuetzt('passwoerter'), items: st.list().map(i => ({ ...i, mehrfach: m.has(i.id) })) }; }
+  if (cmd === 'list') { const m = new Set(st.mehrfach()); return { ok: st.available(), geschuetzt: pv().geschuetzt('passwoerter'), vereint: st.vereint(), items: st.list().map(i => ({ ...i, mehrfach: m.has(i.id) })) }; }
   if (cmd === 'passkeys') return process.platform === 'darwin' || process.env.LUMEN_TEST ? pkS().list() : null;
   if (cmd === 'passkeyWeg' && typeof arg === 'string') return pkS().entfernen(arg);
   if (cmd === 'sperren') { privatSperren(); return true; }
@@ -4752,7 +4755,8 @@ ipcMain.handle('passwoerter', async (e, cmd, arg) => { // nur die Seite «Passw�
   if (cmd === 'gen') return pwLib.generate();
   if (cmd === 'reveal' || cmd === 'copy') {
     if (!(await pwUnlock())) return { ok: false };
-    const pw = st.get(String(arg)); if (pw == null) return { ok: false };
+    const fr = /^(.+):(\d+)$/.exec(String(arg)); // «id:nr» = früheres Passwort
+    const pw = fr ? st.getFrueher(fr[1], +fr[2]) : st.get(String(arg)); if (pw == null) return { ok: false };
     if (cmd === 'reveal') return { ok: true, pw };
     clipboard.writeText(pw); clearTimeout(pwClipT);
     pwClipT = setTimeout(() => { if (clipboard.readText() === pw) clipboard.clear(); }, 60000);

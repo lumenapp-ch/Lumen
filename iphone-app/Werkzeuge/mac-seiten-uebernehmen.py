@@ -349,6 +349,20 @@ def schutz_abgleich_lib():
         '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
         'var SA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
 schutz_abgleich_lib()
+# Passwörter: gleiche Hauptadressen und gleiches Zusammenführen von Doppelten wie am Mac (Passwoerter.swift, abgleich-werk.js)
+def passwort_lib():
+    lib = src.parent / 'lib'
+    psl, haupt, dopp = ((lib / n).read_text(encoding='utf-8') for n in ('psl-bundle.js', 'hauptadresse.js', 'passwort-doppelt.js'))
+    a = "require('./psl-bundle')"
+    assert haupt.count(a) == 1, 'lib/hauptadresse.js: unbekannter Aufbau'
+    haupt = haupt.replace(a, 'PSL')
+    assert not any('require(' in x for x in (psl, haupt, dopp)), 'Passwort-Regeln: unbekannter Aufbau'
+    teil = lambda name, js: 'var ' + name + ' = (function () { var module = { exports: {} };\n' + js + '\nreturn module.exports; })();\n'
+    (dst / 'passwort-lib.js').write_text(
+        '// Passwort-Regeln am iPhone: gleich wie am Mac (lib/hauptadresse.js, lib/passwort-doppelt.js, lib/psl-bundle.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        + teil('PSL', psl) + teil('HA', haupt) + teil('PD', dopp), encoding='utf-8')
+passwort_lib()
 # Dateitresor: Prüf- und Suchlogik (lib/dateitresor.js) für JavaScriptCore; Dateien und Schlüssel verwaltet Swift
 def dateitresor_lib():
     lib = (src.parent / 'lib' / 'dateitresor.js').read_text(encoding='utf-8')

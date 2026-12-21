@@ -19,6 +19,7 @@ async function load() {
   $('chk').classList.toggle('hidden', !m);
   $('chk').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b0602e" stroke-width="2.2" style="flex:none;margin-top:1px"><path d="M12 3 3 20h18L12 3z"/><path d="M12 10v4M12 17v.5"/></svg>';
   $('chk').append(el('div', '', m + (m === 1 ? ' Passwort wird' : ' Passwörter werden') + ' mehrfach verwendet. Tipp: Beim Bearbeiten macht «Erzeugen» ein starkes neues.'));
+  if (r && r.vereint) { msg(r.vereint === 1 ? '1 doppelter Eintrag zusammengeführt.' : r.vereint + ' doppelte Einträge zusammengeführt.'); clearTimeout(msg.t); msg.t = setTimeout(() => $('msg').textContent = '', 12000); }
   if (selId && !items.some(i => i.id === selId)) selId = null;
   if (!selId && items.length && modus === 'zeigen') selId = items[0].id;
   render(); detail();
@@ -46,15 +47,25 @@ function detail() {
   const hd = el('div', 'hd'), t = el('div'); t.append(el('h2', '', i.host), el('small', '', 'Zuletzt geändert ' + datum(i.u))); hd.append(av(i), t); d.append(hd);
   const feld = (lab, wert, ...kn) => { const f = el('div', 'f'), g = el('div', 'g'); g.append(el('label', '', lab)); const v = typeof wert === 'string' ? el('div', 'v', wert) : wert; g.append(v); f.append(g, ...kn); d.append(f); return v; };
   feld('Benutzername', i.user || '–', ...(i.user ? [knopf('kopie', 'Benutzername kopieren', async () => { await P('kopieren', i.user); msg('Benutzername kopiert.'); })] : []));
-  const pw = el('div', 'v pw zu2', '••••••••••'); let offen = false, zuT = 0;
-  const auge = knopf('auge', 'Anzeigen', async () => {
-    if (offen) { pw.textContent = '••••••••••'; pw.classList.add('zu2'); auge.innerHTML = '<svg viewBox="0 0 24 24">' + SVG.auge + '</svg>'; offen = false; return; }
-    const r = await P('reveal', i.id); if (!r || !r.ok) return msg('Nicht entsperrt.');
-    pw.textContent = r.pw; pw.classList.remove('zu2'); auge.innerHTML = '<svg viewBox="0 0 24 24">' + SVG.zu + '</svg>'; offen = true;
-    clearTimeout(zuT); zuT = setTimeout(() => { if (offen && pw.isConnected) auge.click(); }, 30000);
-  });
-  feld('Passwort', pw, auge, knopf('kopie', 'Passwort kopieren', async () => { const r = await P('copy', i.id); msg(r && r.ok ? 'Kopiert. Die Zwischenablage wird nach einer Minute geleert.' : 'Nicht entsperrt.'); }));
+  // Verdecktes Passwort mit Auge und Kopieren; schluessel = Eintrag oder «Eintrag:nr» für ein früheres Passwort
+  const pwFeld = (lab, schluessel) => {
+    const pw = el('div', 'v pw zu2', '••••••••••'); let offen = false, zuT = 0;
+    const auge = knopf('auge', 'Anzeigen', async () => {
+      if (offen) { pw.textContent = '••••••••••'; pw.classList.add('zu2'); auge.innerHTML = '<svg viewBox="0 0 24 24">' + SVG.auge + '</svg>'; offen = false; return; }
+      const r = await P('reveal', schluessel); if (!r || !r.ok) return msg('Nicht entsperrt.');
+      pw.textContent = r.pw; pw.classList.remove('zu2'); auge.innerHTML = '<svg viewBox="0 0 24 24">' + SVG.zu + '</svg>'; offen = true;
+      clearTimeout(zuT); zuT = setTimeout(() => { if (offen && pw.isConnected) auge.click(); }, 30000);
+    });
+    feld(lab, pw, auge, knopf('kopie', 'Passwort kopieren', async () => { const r = await P('copy', schluessel); msg(r && r.ok ? 'Kopiert. Die Zwischenablage wird nach einer Minute geleert.' : 'Nicht entsperrt.'); }));
+    return pw.closest('.f');
+  };
+  pwFeld('Passwort', i.id);
   if (i.notiz) feld('Notiz', i.notiz);
+  if (i.frueher && i.frueher.length) {
+    const fr = el('details', 'fr'); fr.append(el('summary', '', i.frueher.length === 1 ? '1 früheres Passwort' : i.frueher.length + ' frühere Passwörter'),
+      el('p', 'small', 'Beim Ändern und beim Zusammenführen von Doppelten hebt Lumen das alte Passwort hier auf.'));
+    d.append(fr); i.frueher.forEach((t, nr) => fr.append(pwFeld('Früheres Passwort vom ' + datum(t), i.id + ':' + nr)));
+  }
   const ft = el('div', 'ft');
   const ed = el('button', 'sec', 'Bearbeiten'); ed.onclick = () => { modus = 'form'; editId = i.id; render(); detail(); };
   const op = el('button', 'sec', 'Seite öffnen'); op.onclick = () => P('oeffnen', i.host);
@@ -90,7 +101,7 @@ $('imp').onclick = () => $('file').click();
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
   const r = await P('import', await f.text()); $('file').value = '';
-  msg(r && r.ok ? `${r.n} Anmeldungen übernommen. Lösche jetzt die CSV-Datei und leere den Papierkorb.` : 'Diese Datei konnte nicht gelesen werden. Bitte die CSV aus der App «Passwörter» verwenden.');
+  msg(r && r.ok ? r.doppelt ? `${r.n} Anmeldungen gelesen, ${r.doppelt} doppelte zusammengeführt. Lösche jetzt die CSV-Datei und leere den Papierkorb.` : `${r.n} Anmeldungen übernommen. Lösche jetzt die CSV-Datei und leere den Papierkorb.` : 'Diese Datei konnte nicht gelesen werden. Bitte die CSV aus der App «Passwörter» verwenden.');
   load();
 };
 if (window.lumenIOS) document.querySelectorAll('.nurmac').forEach(e => e.remove()); // Apple «Passwörter» übernehmen/abgeben geht nur am Mac
