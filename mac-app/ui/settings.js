@@ -323,7 +323,7 @@ async function meldungRender() {
   if (!m.bereit) st.textContent = /Win/.test(navigator.platform) ? 'Sofort-Meldungen gibt es vorerst nur am Mac.' : 'Dafür muss zuerst der geschützte Modus eingerichtet sein (unten bei «Schutz und Passwort»).';
   else if (!m.codes) st.textContent = 'Zuerst die Freigabe-Codes einrichten und den Begleiter damit verbinden.';
   else if (!m.abos.length) st.textContent = m.entfernt ? 'Kein Handy mehr verbunden: Die Mitteilungen wurden auf dem Handy abgeschaltet oder der Begleiter gelöscht.' : 'Noch kein Handy verbunden.';
-  else st.textContent = `✓ ${m.abos.length === 1 ? 'Ein Handy bekommt' : m.abos.length + ' Handys bekommen'} Sofort-Meldungen.` + (m.schlange ? ` ${m.schlange} Meldung${m.schlange === 1 ? '' : 'en'} warten auf Internet.` : '');
+  else st.textContent = `✓ ${m.abos.length === 1 ? 'Ein Handy bekommt' : m.abos.length + ' Handys bekommen'} Sofort-Meldungen.` + (m.schlange ? ` ${m.schlange} ${m.schlange === 1 ? 'Meldung wartet' : 'Meldungen warten'} auf Internet.` : '');
   for (const a of m.abos) {
     const li = document.createElement('li');
     li.textContent = `${a.g || 'Handy'} · verbunden seit ${mlFmt(a.seit)}` + (a.ok ? ` · zuletzt angekommen ${mlFmt(a.ok)}` : '') + (a.fehler ? ` · Problem: ${a.fehler}` : '');

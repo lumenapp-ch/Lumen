@@ -251,7 +251,7 @@ struct PrivatSperre: View {
                         Button { Task { _ = await pv.biometrisch(bereich, mitGeraetecode: true) } } label: { Text("Mit dem Code des iPhones öffnen") }
                             .buttonStyle(LumenButtonStyle(secondary: !bio.isEmpty))
                     }
-                    Text(meldung).font(.footnote).foregroundStyle(Theme.bad).frame(minHeight: 22).padding(.top, 10)
+                    Text(I18n.satz(meldung)).font(.footnote).foregroundStyle(Theme.bad).frame(minHeight: 22).padding(.top, 10)
                     if pv.hatCode {
                         Button("Code vergessen?") { Task { _ = await pv.biometrisch(bereich, mitGeraetecode: true) } }
                             .font(.footnote).foregroundStyle(Theme.accent)
@@ -359,7 +359,7 @@ struct PrivatEinstellungen: View {
                 Toggle(isOn: Binding(get: { pv.an }, set: { pv.setzeAn($0) })) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Private Bereiche schützen").font(.body.weight(.semibold))
-                        Text(info).font(.footnote).foregroundStyle(Theme.muted)
+                        Text(I18n.satz(info)).font(.footnote).foregroundStyle(Theme.muted)
                     }
                 }
                 .tint(Theme.accent)
@@ -382,7 +382,7 @@ struct PrivatEinstellungen: View {
                     Button("Code entfernen", role: .destructive) { pv.codeLoeschen(); zeige("Code entfernt.", gut: true) }
                 }
                 if !meldung.isEmpty {
-                    Text(meldung).font(.footnote).foregroundStyle(gut ? Color(hex: 0x4f7a4a) : Theme.bad)
+                    Text(I18n.satz(meldung)).font(.footnote).foregroundStyle(gut ? Color(hex: 0x4f7a4a) : Theme.bad)
                 }
             } header: { Text("Dein eigener Code") } footer: {
                 Text("Sechs Ziffern, die nur du kennst. Ohne eigenen Code öffnet der Code des iPhones, falls \(pv.biometrie.isEmpty ? "Face ID" : pv.biometrieName) nicht klappt.")

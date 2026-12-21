@@ -21,7 +21,7 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       exists: ${{ steps.v.outputs.exists }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Version lesen
         id: v
         env:
@@ -40,6 +40,12 @@ jobs:
     with:
       runner: macos-15-intel
 
+  # Sprachen: ohne vollständige Texte in allen vier Sprachen kommt nichts heraus
+  sprachen:
+    needs: vorab
+    if: needs.vorab.outputs.exists == 'no'
+    uses: ./.github/workflows/sprachen-pruefen.yml
+
   # Android: APK bauen und im Emulator starten
   android:
     needs: vorab
@@ -48,16 +54,16 @@ jobs:
     secrets: inherit
 
   release:
-    needs: [vorab, iphone, android]
+    needs: [vorab, iphone, sprachen, android]
     # Android darf fehlen, solange Windows/Android pausiert sind
-    if: ${{ !cancelled() && needs.iphone.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.iphone.result == 'success' && needs.sprachen.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
       exists: ${{ steps.v.outputs.exists }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Version lesen
@@ -77,7 +83,7 @@ jobs:
           LUMEN_OUT="$RUNNER_TEMP/out" node build/pack.mjs
       - name: Mac-Übersetzer holen (im iPhone-Lauf auf einem Mac gebaut)
         if: steps.v.outputs.exists == 'no'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: mac-uebersetzer, path: mac-helfer }
       - name: Mac-Übersetzer in Lumen.app legen
         if: steps.v.outputs.exists == 'no'
@@ -96,7 +102,8 @@ jobs:
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
           APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
         run: |
-          curl -sSL -o rc.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL -o rc.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  rc.tgz" | sha256sum -c -
           tar xzf rc.tgz
           RC=$(find . -name rcodesign -type f | head -1)
           mkdir -p "$RUNNER_TEMP/release"
@@ -122,7 +129,7 @@ jobs:
             "$RUNNER_TEMP/release/Lumen-mac-AppleSilicon.zip" "$RUNNER_TEMP/release/Lumen-mac-Intel.zip" "$RUNNER_TEMP/release/latest.json"
       - name: Android-App holen
         if: steps.v.outputs.exists == 'no' && vars.LUMEN_WINDOWS_ANDROID == 'an'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: lumen-apk, path: apk }
       - name: Android-Update veröffentlichen
         if: steps.v.outputs.exists == 'no' && vars.LUMEN_WINDOWS_ANDROID == 'an'
@@ -147,8 +154,8 @@ jobs:
     if: needs.release.outputs.exists == 'no' && vars.LUMEN_WINDOWS_ANDROID == 'an'
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Bauen

@@ -15,7 +15,7 @@ enum Backup {
     // MARK: Sichern
 
     private static func backup(_ pw: String) async -> [String: Any] {
-        guard pw.count >= 6 else { return ["ok": false, "error": "Das Passwort braucht mindestens 6 Zeichen."] }
+        guard pw.count >= 10 else { return ["ok": false, "error": "Das Passwort braucht mindestens 10 Zeichen."] }
         Diary.shared.flushUsage()
         guard let plain = try? JSONSerialization.data(withJSONObject: Diary.shared.data) else { return ["ok": false] }
         let salt = random(16), iv = random(12)

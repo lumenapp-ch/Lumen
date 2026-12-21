@@ -45,6 +45,50 @@
         }
       }
     },
+    "%@ und Code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ et code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ e codice"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ and code"
+          }
+        }
+      }
+    },
+    "%@ und dein Code öffnen nur deine eigenen Sachen. Schutz und Filter, Schutz aufheben und Sperren brauchen weiterhin das Passwort oder einen Freigabe-Code deiner Vertrauensperson.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ et ton code n’ouvrent que tes propres affaires. La protection et le filtre, la levée de la protection et les blocages demandent toujours le mot de passe ou un code de déblocage de ta personne de confiance."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ e il tuo codice aprono solo le tue cose. Protezione e filtro, la rimozione della protezione e i blocchi richiedono ancora la password o un codice di sblocco della tua persona di fiducia."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ and your code only open your own things. Protection and filter, lifting protection and blocks still need the password or an approval code from your trusted person."
+          }
+        }
+      }
+    },
     "%@ öffnen": {
       "localizations": {
         "fr": {
@@ -138,13 +182,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrictions › Apps autorisées** : désactive **Safari**. Ainsi Lumen est le seul navigateur."
+            "value": "**Restrictions › Apps autorisées** : désactive **Safari**. Ainsi Lumen est le seul navigateur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrizioni › App consentite**: disattiva **Safari**. Così Lumen è l'unico browser."
+            "value": "**Restrizioni › App consentite**: disattiva **Safari**. Così Lumen è l’unico browser."
           }
         },
         "en": {
@@ -160,7 +204,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrictions › Restrictions de contenu › Contenu web** : *Limiter les sites web pour adultes*."
+            "value": "**Restrictions › Restrictions de contenu › Contenu web** : *Limiter les sites web pour adultes*."
           }
         },
         "it": {
@@ -182,7 +226,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrictions › Restrictions de contenu** : limite films, séries et apps selon ton choix ; désactive le *langage explicite* pour la musique."
+            "value": "**Restrictions › Restrictions de contenu** : limite films, séries et apps selon ton choix ; désactive le *langage explicite* pour la musique."
           }
         },
         "it": {
@@ -204,7 +248,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrictions › Achats dans l'iTunes Store et l'App Store** : *Suppression d'apps* et *Installation d'apps* sur **Ne pas autoriser**."
+            "value": "**Restrictions › Achats dans l’iTunes Store et l’App Store** : *Suppression d’apps* et *Installation d’apps* sur **Ne pas autoriser**."
           }
         },
         "it": {
@@ -216,7 +260,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrictions › iTunes & App Store Purchases**: set *Deleting Apps* and *Installing Apps* to **Don't Allow**."
+            "value": "**Restrictions › iTunes & App Store Purchases**: set *Deleting Apps* and *Installing Apps* to **Don’t Allow**."
           }
         }
       }
@@ -226,19 +270,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrictions › Autoriser les modifications** : *Modifications du code* et *Modifications du compte* sur **Ne pas autoriser**. Ainsi ni le code ni l'identifiant Apple ne peuvent être contournés."
+            "value": "**Restrictions › Autoriser les modifications** : *Modifications du code* et *Modifications du compte* sur **Ne pas autoriser**. Ainsi ni le code ni l’identifiant Apple ne peuvent être contournés."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrizioni › Consenti modifiche**: *Modifiche codice* e *Modifiche account* su **Non consentire**. Così né il codice né l'ID Apple si possono aggirare."
+            "value": "**Restrizioni › Consenti modifiche**: *Modifiche codice* e *Modifiche account* su **Non consentire**. Così né il codice né l’ID Apple si possono aggirare."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Restrictions › Allow Changes**: set *Passcode Changes* and *Account Changes* to **Don't Allow**. That way neither the passcode nor the Apple Account can be bypassed."
+            "value": "**Restrictions › Allow Changes**: set *Passcode Changes* and *Account Changes* to **Don’t Allow**. That way neither the passcode nor the Apple Account can be bypassed."
           }
         }
       }
@@ -248,7 +292,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Utiliser un code Temps d'écran** – la personne de confiance choisit le code."
+            "value": "**Utiliser un code Temps d’écran** – la personne de confiance choisit le code."
           }
         },
         "it": {
@@ -270,7 +314,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre **Réglages › Apps › Safari › Extensions** (sur les anciens iPhone : *Réglages › Safari › Bloqueurs de contenu*)."
+            "value": "Ouvre **Réglages › Apps › Safari › Extensions** (sur les anciens iPhone : *Réglages › Safari › Bloqueurs de contenu*)."
           }
         },
         "it": {
@@ -314,7 +358,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Réglages › Temps d'écran** avec un code propre à la personne de confiance."
+            "value": "**Réglages › Temps d’écran** avec un code propre à la personne de confiance."
           }
         },
         "it": {
@@ -326,7 +370,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Settings › Screen Time** with the trusted person's own passcode."
+            "value": "**Settings › Screen Time** with the trusted person’s own passcode."
           }
         }
       }
@@ -336,7 +380,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre **Réglages › Temps d'écran** et active-le."
+            "value": "Ouvre **Réglages › Temps d’écran** et active-le."
           }
         },
         "it": {
@@ -358,7 +402,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Apps autorisées** : désactive Safari."
+            "value": "**Apps autorisées** : désactive Safari."
           }
         },
         "it": {
@@ -402,13 +446,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Qui choisir ?** Une personne en qui tu as confiance et qui ne te juge pas : un ami ou une amie du même sexe, un mentor ou un prêtre. **Pas ton conjoint, ni ton petit ami ou ta petite amie.** Quand tu chutes, il ou elle est blessé et ne peut pas t'accompagner sereinement. Les autorisations et les rapports hebdomadaires transforment l'amour en contrôle, et la honte te rend moins sincère. Votre relation en souffre au lieu de grandir."
+            "value": "**Qui choisir ?** Une personne en qui tu as confiance et qui ne te juge pas : un ami ou une amie du même sexe, un mentor ou un prêtre. **Pas ton conjoint, ni ton petit ami ou ta petite amie.** Quand tu chutes, il ou elle est blessé et ne peut pas t’accompagner sereinement. Les autorisations et les rapports hebdomadaires transforment l’amour en contrôle, et la honte te rend moins sincère. Votre relation en souffre au lieu de grandir."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Chi scegliere?** Una persona di cui ti fidi e che non ti giudica: un amico o un'amica dello stesso sesso, un mentore o un sacerdote. **Non il tuo coniuge e non il tuo ragazzo o la tua ragazza.** Quando cadi, è ferito in prima persona e non può accompagnarti con serenità. Sblocchi e resoconti settimanali trasformano l'amore in controllo, e la vergogna ti rende meno sincero. La vostra relazione soffre invece di crescere."
+            "value": "**Chi scegliere?** Una persona di cui ti fidi e che non ti giudica: un amico o un’amica dello stesso sesso, un mentore o un sacerdote. **Non il tuo coniuge e non il tuo ragazzo o la tua ragazza.** Quando cadi, è ferito in prima persona e non può accompagnarti con serenità. Sblocchi e resoconti settimanali trasformano l’amore in controllo, e la vergogna ti rende meno sincero. La vostra relazione soffre invece di crescere."
           }
         },
         "en": {
@@ -424,7 +468,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "*Suppression d'apps* et *Installation d'apps* : **Ne pas autoriser**."
+            "value": "*Suppression d’apps* et *Installation d’apps* : **Ne pas autoriser**."
           }
         },
         "it": {
@@ -436,7 +480,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "*Deleting Apps* and *Installing Apps*: **Don't Allow**."
+            "value": "*Deleting Apps* and *Installing Apps*: **Don’t Allow**."
           }
         }
       }
@@ -490,7 +534,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repos du soir"
+            "value": "Calme du soir"
           }
         },
         "it": {
@@ -534,7 +578,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites distrayants : %lld min"
+            "value": "Sites distrayants : %lld min"
           }
         },
         "it": {
@@ -600,7 +644,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur le Mac : Réglages › Synchronisation entre appareils › « Afficher le code »."
+            "value": "Sur le Mac : Réglages › Synchronisation entre appareils › « Afficher le code »."
           }
         },
         "it": {
@@ -622,19 +666,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple ne permet à aucune app de lister librement toutes les apps. Lumen affiche donc la liste d'Apple."
+            "value": "Apple ne permet à aucune app de lister librement toutes les apps. Lumen affiche donc la liste d’Apple."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple non permette a nessuna app di elencare liberamente tutte le app. Lumen mostra quindi l'elenco di Apple."
+            "value": "Apple non permette a nessuna app di elencare liberamente tutte le app. Lumen mostra quindi l’elenco di Apple."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple doesn't let any app freely list all apps. Lumen shows Apple's own list of your apps instead."
+            "value": "Apple doesn’t let any app freely list all apps. Lumen shows Apple’s own list of your apps instead."
           }
         }
       }
@@ -876,7 +920,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check images"
+            "value": "Check pictures"
           }
         }
       }
@@ -908,7 +952,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jusqu'à"
+            "value": "Jusqu’à"
           }
         },
         "it": {
@@ -930,7 +974,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masqués jusqu'ici : %lld sites, %lld images"
+            "value": "Masqués jusqu’ici : %lld sites, %lld images"
           }
         },
         "it": {
@@ -942,7 +986,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hidden so far: %lld sites, %lld images"
+            "value": "Hidden so far: %lld sites, %lld pictures"
           }
         }
       }
@@ -1008,7 +1052,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Also hides images of scantily dressed people and suggestive texts. Uncertain images stay blurred."
+            "value": "Also hides pictures of scantily dressed people and suggestive texts. Uncertain pictures stay blurred."
           }
         }
       }
@@ -1090,7 +1134,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Codice dal Compagno"
+            "value": "Codice del Compagno"
           }
         },
         "en": {
@@ -1123,12 +1167,34 @@
         }
       }
     },
+    "Code für private Bereiche": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code pour les espaces privés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice per le aree private"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code for private areas"
+          }
+        }
+      }
+    },
     "Code vergessen?": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Code oublié ?"
+            "value": "Code oublié ?"
           }
         },
         "it": {
@@ -1150,13 +1216,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configurer l'app de codes"
+            "value": "Configurer l’app de codes"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configura l'app dei codici"
+            "value": "Configura l’app dei codici"
           }
         },
         "en": {
@@ -1167,18 +1233,40 @@
         }
       }
     },
-    "Damit Lumen Apps wie Bücher oder Apple TV sperren kann, muss das iPhone einmal den Zugriff auf die Bildschirmzeit erlauben.": {
+    "DEIN TAG": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour que Lumen puisse bloquer des apps comme Livres ou Apple TV, l'iPhone doit autoriser une fois l'accès à Temps d'écran."
+            "value": "TA JOURNÉE"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perché Lumen possa bloccare app come Libri o Apple TV, l'iPhone deve consentire una volta l'accesso a Tempo di utilizzo."
+            "value": "LA TUA GIORNATA"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR DAY"
+          }
+        }
+      }
+    },
+    "Damit Lumen Apps wie Bücher oder Apple TV sperren kann, muss das iPhone einmal den Zugriff auf die Bildschirmzeit erlauben.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour que Lumen puisse bloquer des apps comme Livres ou Apple TV, l’iPhone doit autoriser une fois l’accès à Temps d’écran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché Lumen possa bloccare app come Libri o Apple TV, l’iPhone deve consentire una volta l’accesso a Tempo di utilizzo."
           }
         },
         "en": {
@@ -1194,7 +1282,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour que Lumen ne puisse pas être supprimé ou contourné, ta personne de confiance configure une fois Temps d'écran. Elle seule connaît le code."
+            "value": "Pour que Lumen ne puisse pas être supprimé ou contourné, ta personne de confiance configure une fois Temps d’écran. Elle seule connaît le code."
           }
         },
         "it": {
@@ -1206,7 +1294,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "So Lumen can't be deleted or bypassed, your trusted person sets up Screen Time once. Only they know its code."
+            "value": "So Lumen can’t be deleted or bypassed, your trusted person sets up Screen Time once. Only they know its code."
           }
         }
       }
@@ -1216,7 +1304,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour que toi seul puisses le lire, même si quelqu'un tient ton iPhone déverrouillé."
+            "value": "Pour que toi seul puisses le lire, même si quelqu’un tient ton iPhone déverrouillé."
           }
         },
         "it": {
@@ -1228,7 +1316,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "So only you can read it, even if someone is holding your unlocked iPhone."
+            "value": "So that only you can read it, even if someone is holding your unlocked iPhone."
           }
         }
       }
@@ -1304,13 +1392,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'image n'a pas pu être lue."
+            "value": "L’image n’a pas pu être lue."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile leggere l'immagine."
+            "value": "Non è stato possibile leggere l’immagine."
           }
         },
         "en": {
@@ -1326,19 +1414,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le mot de passe de ta personne de confiance n'est pas concerné. Lumen ne voit jamais ton visage, il reste dans l'iPhone."
+            "value": "Le mot de passe de ta personne de confiance n’est pas concerné. Lumen ne voit jamais ton visage, il reste dans l’iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La password della tua persona di fiducia non cambia. Lumen non vede mai il tuo volto, resta nell'iPhone."
+            "value": "La password della tua persona di fiducia non cambia. Lumen non vede mai il tuo volto, resta nell’iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your trusted person's password is not affected. Lumen never sees your face, it stays in the iPhone."
+            "value": "Your trusted person’s password is not affected. Lumen never sees your face, it stays in the iPhone."
           }
         }
       }
@@ -1392,7 +1480,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cela n'a pas fonctionné."
+            "value": "Cela n’a pas marché."
           }
         },
         "it": {
@@ -1404,7 +1492,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That didn't work."
+            "value": "That didn’t work."
           }
         }
       }
@@ -1546,7 +1634,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec en plus compteur de jours, bouton d'urgence, étapes, plan « Liberté » et alertes précoces."
+            "value": "Avec en plus compteur de jours, bouton d’urgence, étapes, plan « Liberté » et alertes précoces."
           }
         },
         "it": {
@@ -1700,7 +1788,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tes espaces privés ne s'ouvrent qu'avec %@. Si tu quittes Lumen plus d'une minute, ils se referment."
+            "value": "Tes espaces privés ne s’ouvrent qu’avec %@. Si tu quittes Lumen plus d’une minute, ils se referment."
           }
         },
         "it": {
@@ -1722,13 +1810,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'accès Temps d'écran de Lumen a été désactivé. Le blocage des apps et la protection contre la suppression ne fonctionnent plus."
+            "value": "L’accès Temps d’écran de Lumen a été désactivé. Le blocage des apps et la protection contre la suppression ne fonctionnent plus."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'accesso a Tempo di utilizzo per Lumen è stato disattivato. Blocco delle app e protezione dall'eliminazione non funzionano più."
+            "value": "L’accesso a Tempo di utilizzo per Lumen è stato disattivato. Blocco delle app e protezione dall’eliminazione non funzionano più."
           }
         },
         "en": {
@@ -1788,7 +1876,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le code n'est pas correct. Prends un nouveau code dans le Compagnon."
+            "value": "Le code n’est pas correct. Prends un nouveau code dans le Compagnon."
           }
         },
         "it": {
@@ -1854,13 +1942,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le rendez-vous n'a pas pu être enregistré."
+            "value": "Le rendez-vous n’a pas pu être enregistré."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile salvare l'appuntamento."
+            "value": "Non è stato possibile salvare l’appuntamento."
           }
         },
         "en": {
@@ -1920,7 +2008,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le fichier n'a pas pu être enregistré."
+            "value": "Le fichier n’a pas pu être enregistré."
           }
         },
         "it": {
@@ -1986,7 +2074,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La vérification se fait entièrement sur cet iPhone. Les sites sérieux sur la foi, l'éducation, la santé ou l'aide restent ouverts."
+            "value": "La vérification se fait entièrement sur cet iPhone. Les sites sérieux sur la foi, l’éducation, la santé ou l’aide restent ouverts."
           }
         },
         "it": {
@@ -2008,7 +2096,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La personne de confiance peut aussi débloquer un site à distance : elle te donne au téléphone un code à 6 chiffres de son app de codes."
+            "value": "La personne de confiance peut aussi débloquer un site à distance : elle te donne au téléphone un code à 6 chiffres de son app de codes."
           }
         },
         "it": {
@@ -2030,7 +2118,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La personne de confiance scanne ce code avec son app de codes (p. ex. Mots de passe d'Apple ou Google Authenticator). Il n'est affiché que maintenant."
+            "value": "La personne de confiance scanne ce code avec son app de codes (p. ex. Mots de passe d’Apple ou Google Authenticator). Il n’est affiché que maintenant."
           }
         },
         "it": {
@@ -2074,13 +2162,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'aperçu montre tout de suite l'effet. Tu peux le changer plus tard sous Apparence."
+            "value": "L’aperçu montre tout de suite l’effet. Tu peux le changer plus tard sous Apparence."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'anteprima mostra subito l'effetto. Puoi cambiarlo più tardi in Aspetto."
+            "value": "L’anteprima mostra subito l’effetto. Puoi cambiarlo più tardi in Aspetto."
           }
         },
         "en": {
@@ -2096,7 +2184,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La page web n'a pas pu être lue."
+            "value": "La page web n’a pas pu être lue."
           }
         },
         "it": {
@@ -2118,7 +2206,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les taux de change n'ont pas pu être récupérés. Vérifie la connexion Internet. Calculs, pourcentages et unités fonctionnent aussi sans Internet."
+            "value": "Les taux de change n’ont pas pu être récupérés. Vérifie la connexion Internet. Calculs, pourcentages et unités fonctionnent aussi sans Internet."
           }
         },
         "it": {
@@ -2140,13 +2228,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le guide détaillé se trouve dans Lumen sous Réglages › Protéger tout l'iPhone."
+            "value": "Le guide détaillé se trouve dans Lumen sous Réglages › Protéger tout l’iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La guida dettagliata è in Lumen sotto Impostazioni › Proteggere tutto l'iPhone."
+            "value": "La guida dettagliata è in Lumen sotto Impostazioni › Proteggere tutto l’iPhone."
           }
         },
         "en": {
@@ -2184,7 +2272,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ces espaces ne s'ouvrent qu'avec %@, pour que personne n'y regarde quand tu montres ton iPhone. Tu peux le changer à tout moment."
+            "value": "Ces espaces ne s’ouvrent qu’avec %@, pour que personne n’y regarde quand tu montres ton iPhone. Tu peux le changer à tout moment."
           }
         },
         "it": {
@@ -2206,19 +2294,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen ne peut pas encore convertir ce fichier en PDF sur l'iPhone."
+            "value": "Lumen ne peut pas encore convertir ce fichier en PDF sur l’iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen non può ancora convertire questo file in PDF sull'iPhone."
+            "value": "Lumen non può ancora convertire questo file in PDF sull’iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen can't convert this file to PDF on the iPhone yet."
+            "value": "Lumen can’t convert this file to PDF on the iPhone yet."
           }
         }
       }
@@ -2328,7 +2416,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trusted person's email"
+            "value": "Trusted person’s email"
           }
         }
       }
@@ -2338,13 +2426,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Préparer l'e-mail maintenant"
+            "value": "Préparer l’e-mail maintenant"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prepara l'e-mail ora"
+            "value": "Prepara l’e-mail ora"
           }
         },
         "en": {
@@ -2360,7 +2448,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Honnêtement : qui connaît le code Temps d'écran peut tout modifier. C'est pourquoi seule la personne de confiance le connaît."
+            "value": "Honnêtement : qui connaît le code Temps d’écran peut tout modifier. C’est pourquoi seule la personne de confiance le connaît."
           }
         },
         "it": {
@@ -2372,7 +2460,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Honestly: whoever knows the Screen Time passcode can change everything back. That's why only the trusted person knows it."
+            "value": "Honestly: whoever knows the Screen Time passcode can change everything back. That’s why only the trusted person knows it."
           }
         }
       }
@@ -2382,19 +2470,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Honnêtement : qui connaît le code Temps d'écran peut tout modifier. C'est pourquoi seule la personne de confiance le connaît. Si l'accès de Lumen est quand même désactivé, Lumen l'affiche clairement et le compte dans le rapport hebdomadaire."
+            "value": "Honnêtement : qui connaît le code Temps d’écran peut tout modifier. C’est pourquoi seule la personne de confiance le connaît. Si l’accès de Lumen est quand même désactivé, Lumen l’affiche clairement et le compte dans le rapport hebdomadaire."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onestamente: chi conosce il codice Tempo di utilizzo può cambiare tutto. Per questo lo conosce solo la persona di fiducia. Se l'accesso di Lumen viene comunque disattivato, Lumen lo mostra chiaramente e lo conta nel rapporto settimanale."
+            "value": "Onestamente: chi conosce il codice Tempo di utilizzo può cambiare tutto. Per questo lo conosce solo la persona di fiducia. Se l’accesso di Lumen viene comunque disattivato, Lumen lo mostra chiaramente e lo conta nel rapporto settimanale."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Honestly: whoever knows the Screen Time passcode can change everything back. That's why only the trusted person knows it. If Lumen's access is turned off anyway, Lumen shows it clearly and counts it in the weekly report."
+            "value": "Honestly: whoever knows the Screen Time passcode can change everything back. That’s why only the trusted person knows it. If Lumen’s access is turned off anyway, Lumen shows it clearly and counts it in the weekly report."
           }
         }
       }
@@ -2470,19 +2558,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuré. Sur une page bloquée, le mot de passe ou un code à 6 chiffres de l'app de la personne de confiance fonctionne."
+            "value": "Configuré. Sur une page bloquée, le mot de passe ou un code à 6 chiffres de l’app de la personne de confiance fonctionne."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configurato. Su una pagina bloccata vale la password o un codice di 6 cifre dall'app della persona di fiducia."
+            "value": "Configurato. Su una pagina bloccata vale la password o un codice di 6 cifre dall’app della persona di fiducia."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up. On a blocked page, the password or a 6-digit code from the trusted person's code app works."
+            "value": "Set up. On a blocked page, the password or a 6-digit code from the trusted person’s code app works."
           }
         }
       }
@@ -2504,7 +2592,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shopping in clothing stores"
+            "value": "Shopping in clothes shops"
           }
         }
       }
@@ -2646,7 +2734,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reconnaît les boutiques en ligne et y autorise photos de produits et mots comme « sous-vêtements », pour que tu puisses faire tes achats normalement. Les photos de mannequins en sous-vêtements restent floutées, le contenu explicite reste bloqué. Dans les moments difficiles et pendant le repos du soir, la pleine sévérité s'applique."
+            "value": "Reconnaît les boutiques en ligne et y autorise photos de produits et mots comme « sous-vêtements », pour que tu puisses faire tes achats normalement. Les photos de mannequins en sous-vêtements restent floutées, le contenu explicite reste bloqué. Dans les moments difficiles et pendant le calme du soir, la pleine sévérité s’applique."
           }
         },
         "it": {
@@ -2658,7 +2746,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recognises online shops and allows product photos and words like \"underwear\" there, so you can shop normally. Photos of models in underwear stay blurred, explicit content stays blocked. In difficult times and during evening rest, full strictness applies again."
+            "value": "Recognises online shops and allows product photos and words like “underwear” there, so you can shop normally. Photos of models in underwear stay blurred, explicit content stays blocked. In difficult times and during evening rest, full strictness applies again."
           }
         }
       }
@@ -2800,7 +2888,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C'est fait, c'est configuré"
+            "value": "C’est fait, c’est configuré"
           }
         },
         "it": {
@@ -2812,7 +2900,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Done, it's set up"
+            "value": "Done, it’s set up"
           }
         }
       }
@@ -2822,7 +2910,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Concentration"
+            "value": "Focus"
           }
         },
         "it": {
@@ -2844,7 +2932,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gardien de concentration"
+            "value": "Gardien du focus"
           }
         },
         "it": {
@@ -2866,7 +2954,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demande-lui avant de continuer. À partir de l'étape suivante, c'est mieux qu'elle continue elle-même."
+            "value": "Demande-lui avant de continuer. À partir de l’étape suivante, c’est mieux qu’elle continue elle-même."
           }
         },
         "it": {
@@ -2878,7 +2966,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask them before you continue. From the next step on, it is best if they take over."
+            "value": "Ask them before you continue. From the next step on, it’s best if they take over."
           }
         }
       }
@@ -2888,7 +2976,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Libre depuis aujourd'hui"
+            "value": "Libre depuis aujourd’hui"
           }
         },
         "it": {
@@ -2922,7 +3010,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remote unlock"
+            "value": "Remote approval"
           }
         }
       }
@@ -2944,7 +3032,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock"
+            "value": "Unblock"
           }
         }
       }
@@ -2976,13 +3064,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protéger tout l'iPhone"
+            "value": "Protéger tout l’iPhone"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Proteggere tutto l'iPhone"
+            "value": "Proteggere tutto l’iPhone"
           }
         },
         "en": {
@@ -3108,13 +3196,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Donne maintenant l'iPhone à ta personne de confiance. Elle choisit un mot de passe et le garde pour elle. Sans ce mot de passe, les réglages ne peuvent plus être modifiés."
+            "value": "Donne maintenant l’iPhone à ta personne de confiance. Elle choisit un mot de passe et le garde pour elle. Sans ce mot de passe, les réglages ne peuvent plus être modifiés."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ora dai l'iPhone alla tua persona di fiducia. Sceglie una password e la tiene per sé. Senza questa password le impostazioni non si possono più cambiare."
+            "value": "Ora dai l’iPhone alla tua persona di fiducia. Sceglie una password e la tiene per sé. Senza questa password le impostazioni non si possono più cambiare."
           }
         },
         "en": {
@@ -3130,19 +3218,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "S'applique aux apps Apple : Livres, Apple TV, Musique, Podcasts, App Store et Safari. Dans les apps d'autres éditeurs, le contenu ne peut pas être vérifié, seule l'app entière peut être bloquée."
+            "value": "S’applique aux apps Apple : Livres, Apple TV, Musique, Podcasts, App Store et Safari. Dans les apps d’autres éditeurs, le contenu ne peut pas être vérifié, seule l’app entière peut être bloquée."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vale nelle app Apple: Libri, Apple TV, Musica, Podcast, App Store e Safari. Nelle app di altri fornitori il contenuto non si può controllare, si può solo bloccare l'intera app."
+            "value": "Vale nelle app Apple: Libri, Apple TV, Musica, Podcast, App Store e Safari. Nelle app di altri fornitori il contenuto non si può controllare, si può solo bloccare l’intera app."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Applies in Apple apps: Books, Apple TV, Music, Podcasts, App Store and Safari. In other companies' apps the content can't be checked, only the whole app can be blocked."
+            "value": "Applies in Apple apps: Books, Apple TV, Music, Podcasts, App Store and Safari. In other companies’ apps the content can’t be checked, only the whole app can be blocked."
           }
         }
       }
@@ -3152,7 +3240,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "S'applique partout dans le navigateur Lumen. « Seulement avec déblocage » ouvre le service pour 30 minutes avec le mot de passe ou le code de la personne de confiance."
+            "value": "S’applique partout dans le navigateur Lumen. « Seulement avec déblocage » ouvre le service pour 30 minutes avec le mot de passe ou le code de la personne de confiance."
           }
         },
         "it": {
@@ -3164,7 +3252,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Applies everywhere in the Lumen browser. \"Only with unlock\" opens the service for 30 minutes with the trusted person's password or code."
+            "value": "Applies everywhere in the Lumen browser. “Only with approval” opens the service for 30 minutes with the trusted person’s password or code."
           }
         }
       }
@@ -3328,7 +3416,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "As-tu déjà Lumen sur un autre appareil ?"
+            "value": "As-tu déjà Lumen sur un autre appareil ?"
           }
         },
         "it": {
@@ -3438,7 +3526,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aujourd'hui"
+            "value": "Aujourd’hui"
           }
         },
         "it": {
@@ -3460,7 +3548,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lire aujourd'hui →"
+            "value": "Lire aujourd’hui →"
           }
         },
         "it": {
@@ -3526,13 +3614,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remarque : ces étapes se font dans les Réglages de l'iPhone, pas dans Lumen. Apple ne permet le blocage d'apps et la protection contre la suppression que de cette façon."
+            "value": "Remarque : ces étapes se font dans les Réglages de l’iPhone, pas dans Lumen. Apple ne permet le blocage d’apps et la protection contre la suppression que de cette façon."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nota: questi passaggi si fanno nelle Impostazioni dell'iPhone, non in Lumen. Apple consente il blocco delle app e la protezione dall'eliminazione solo così."
+            "value": "Nota: questi passaggi si fanno nelle Impostazioni dell’iPhone, non in Lumen. Apple consente il blocco delle app e la protezione dall’eliminazione solo così."
           }
         },
         "en": {
@@ -3565,12 +3653,34 @@
         }
       }
     },
+    "Ich bin das Licht der Welt.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je suis la lumière du monde."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Io sono la luce del mondo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I am the light of the world."
+          }
+        }
+      }
+    },
     "Ich will nur jemanden begleiten": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je veux seulement accompagner quelqu'un"
+            "value": "Je veux seulement accompagner quelqu’un"
           }
         },
         "it": {
@@ -3582,7 +3692,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I only want to accompany someone"
+            "value": "I only want to accompany someone else"
           }
         }
       }
@@ -3724,19 +3834,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrer dans Fichiers …"
+            "value": "Enregistrer dans Fichiers…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salva in File …"
+            "value": "Salva in File…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save to Files …"
+            "value": "Save to Files…"
           }
         }
       }
@@ -3746,13 +3856,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Lumen, sous **Bloquer des apps et les contenus 18+**, autorise l'accès Temps d'écran. Avec le code ci-dessus, il ne peut plus être désactivé ensuite."
+            "value": "Dans Lumen, sous **Bloquer des apps et les contenus 18+**, autorise l’accès Temps d’écran. Avec le code ci-dessus, il ne peut plus être désactivé ensuite."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Lumen, in **Bloccare app e contenuti 18+**, consenti l'accesso a Tempo di utilizzo. Con il codice sopra non si può più disattivare."
+            "value": "In Lumen, in **Bloccare app e contenuti 18+**, consenti l’accesso a Tempo di utilizzo. Con il codice sopra non si può più disattivare."
           }
         },
         "en": {
@@ -3768,19 +3878,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coche dans la liste toutes les apps à bloquer. Lumen lui-même ne peut pas être supprimé tant que c'est actif."
+            "value": "Coche dans la liste toutes les apps à bloquer. Lumen lui-même ne peut pas être supprimé tant que c’est actif."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spunta nell'elenco tutte le app da bloccare. Lumen stesso non può essere eliminato finché è attivo."
+            "value": "Spunta nell’elenco tutte le app da bloccare. Lumen stesso non può essere eliminato finché è attivo."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tick every app in the list that should be blocked. Lumen itself can't be deleted while this is active."
+            "value": "Tick every app in the list that should be blocked. Lumen itself can’t be deleted while this is active."
           }
         }
       }
@@ -3790,7 +3900,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pendant ce temps, seuls le journal, la Bible et les sites d'Église restent ouverts."
+            "value": "Pendant ce temps, seuls le journal, la Bible et les sites d’Église restent ouverts."
           }
         },
         "it": {
@@ -3944,13 +4054,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Combat contre la pornographie et l'impureté"
+            "value": "Combat contre la pornographie et l’impureté"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lotta contro la pornografia e l'impurità"
+            "value": "Lotta contro la pornografia e l’impurità"
           }
         },
         "en": {
@@ -3966,7 +4076,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de recommandations sur l'accueil ni à côté de la vidéo, pas de Shorts, pas de vidéo suivante automatique, pas de commentaires. La recherche, les abonnements et la vidéo restent."
+            "value": "Pas de recommandations sur l’accueil ni à côté de la vidéo, pas de Shorts, pas de vidéo suivante automatique, pas de commentaires. La recherche, les abonnements et la vidéo restent."
           }
         },
         "it": {
@@ -4120,7 +4230,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Favoris"
+            "value": "Signets"
           }
         },
         "it": {
@@ -4142,7 +4252,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer le favori"
+            "value": "Supprimer le signet"
           }
         },
         "it": {
@@ -4208,19 +4318,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen fournit aussi la liste de blocage pour Safari, si Safari n'est pas complètement désactivé."
+            "value": "Lumen fournit aussi la liste de blocage pour Safari, si Safari n’est pas complètement désactivé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen porta l'elenco di blocco anche per Safari, se Safari non è spento del tutto."
+            "value": "Lumen porta l’elenco di blocco anche per Safari, se Safari non è spento del tutto."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen also brings the block list to Safari, in case Safari isn't turned off completely."
+            "value": "Lumen also brings the block list to Safari, in case Safari isn’t turned off completely."
           }
         }
       }
@@ -4230,7 +4340,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen n'a pas encore le droit de lire le calendrier : Réglages → Apps → Lumen → Calendriers → Accès complet."
+            "value": "Lumen n’a pas encore le droit de lire le calendrier : Réglages → Apps → Lumen → Calendriers → Accès complet."
           }
         },
         "it": {
@@ -4252,7 +4362,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen n'a pas encore le droit de modifier le calendrier."
+            "value": "Lumen n’a pas encore le droit de modifier le calendrier."
           }
         },
         "it": {
@@ -4274,7 +4384,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rendre Lumen permanent (code Temps d'écran)"
+            "value": "Rendre Lumen permanent (code Temps d’écran)"
           }
         },
         "it": {
@@ -4296,7 +4406,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen n'a pas repris cette image."
+            "value": "Lumen n’a pas repris cette image."
           }
         },
         "it": {
@@ -4318,13 +4428,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen n'a pas accès à l'appareil photo. Tu peux l'autoriser dans les Réglages de l'iPhone sous Lumen › Appareil photo."
+            "value": "Lumen n’a pas accès à l’appareil photo. Tu peux l’autoriser dans les Réglages de l’iPhone sous Lumen › Appareil photo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen non ha accesso alla fotocamera. Puoi consentirlo nelle Impostazioni dell'iPhone sotto Lumen › Fotocamera."
+            "value": "Lumen non ha accesso alla fotocamera. Puoi consentirlo nelle Impostazioni dell’iPhone sotto Lumen › Fotocamera."
           }
         },
         "en": {
@@ -4340,19 +4450,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen est configuré. Pour qu'il ne puisse pas être supprimé ou contourné avec Safari, ta personne de confiance configure maintenant Temps d'écran sur l'iPhone :"
+            "value": "Lumen est configuré. Pour qu’il ne puisse pas être supprimé ou contourné avec Safari, ta personne de confiance configure maintenant Temps d’écran sur l’iPhone :"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen è configurato. Perché non possa essere eliminato o aggirato con Safari, la tua persona di fiducia configura ora Tempo di utilizzo dell'iPhone:"
+            "value": "Lumen è configurato. Perché non possa essere eliminato o aggirato con Safari, la tua persona di fiducia configura ora Tempo di utilizzo dell’iPhone:"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen is set up. So it can't be deleted or bypassed with Safari, your trusted person now sets up the iPhone's Screen Time:"
+            "value": "Lumen is set up. So it can’t be deleted or bypassed with Safari, your trusted person now sets up the iPhone’s Screen Time:"
           }
         }
       }
@@ -4714,13 +4824,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec %@ ou le code de l'iPhone"
+            "value": "Avec %@ ou le code de l’iPhone"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con %@ o il codice dell'iPhone"
+            "value": "Con %@ o il codice dell’iPhone"
           }
         },
         "en": {
@@ -4758,7 +4868,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec compteur de jours, bouton d'urgence, étapes, plan « Liberté », alertes précoces et chiffres des rechutes dans le rapport hebdomadaire."
+            "value": "Avec compteur de jours, bouton d’urgence, étapes, plan « Liberté », alertes précoces et chiffres des rechutes dans le rapport hebdomadaire."
           }
         },
         "it": {
@@ -4802,13 +4912,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec le code de l'iPhone"
+            "value": "Avec le code de l’iPhone"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con il codice dell'iPhone"
+            "value": "Con il codice dell’iPhone"
           }
         },
         "en": {
@@ -4824,13 +4934,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir avec le code de l'iPhone"
+            "value": "Ouvrir avec le code de l’iPhone"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri con il codice dell'iPhone"
+            "value": "Apri con il codice dell’iPhone"
           }
         },
         "en": {
@@ -4868,7 +4978,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec un code Temps d'écran que seule la personne de confiance connaît, Lumen ne peut plus être supprimé et son accès ne peut plus être désactivé."
+            "value": "Avec un code Temps d’écran que seule la personne de confiance connaît, Lumen ne peut plus être supprimé et son accès ne peut plus être désactivé."
           }
         },
         "it": {
@@ -4912,7 +5022,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Routine du matin, responsabilité pour aujourd'hui et réflexion du soir, comme sur le Mac."
+            "value": "Routine du matin, responsabilité pour aujourd’hui et réflexion du soir, comme sur le Mac."
           }
         },
         "it": {
@@ -4934,7 +5044,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Après ce temps sur les actualités, YouTube, les réseaux sociaux ou le shopping, Lumen pose trois questions. Les sites d'Église ne comptent jamais comme distraction."
+            "value": "Après ce temps sur les actualités, YouTube, les réseaux sociaux ou le shopping, Lumen pose trois questions. Les sites d’Église ne comptent jamais comme distraction."
           }
         },
         "it": {
@@ -4978,7 +5088,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non, c'est mon premier appareil"
+            "value": "Non, c’est mon premier appareil"
           }
         },
         "it": {
@@ -5176,7 +5286,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune app bloquée pour l'instant."
+            "value": "Aucune app bloquée pour l’instant."
           }
         },
         "it": {
@@ -5198,7 +5308,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun moment récurrent détecté pour l'instant."
+            "value": "Aucun moment récurrent détecté pour l’instant."
           }
         },
         "it": {
@@ -5308,13 +5418,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seulement des chiffres, le journal reste privé. Le jour choisi, dès 9 h, Lumen prépare l'e-mail ; tu n'as plus qu'à l'envoyer."
+            "value": "Seulement des chiffres, le journal reste privé. Le jour choisi, dès 9 h, Lumen prépare l’e-mail ; tu n’as plus qu’à l’envoyer."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo numeri, il diario resta privato. Nel giorno scelto, dalle 9, Lumen prepara l'e-mail; devi solo inviarla."
+            "value": "Solo numeri, il diario resta privato. Nel giorno scelto, dalle 9, Lumen prepara l’e-mail; devi solo inviarla."
           }
         },
         "en": {
@@ -5352,7 +5462,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elle seule connaît le mot de passe. Ainsi, tu n'assouplis pas la protection dans un moment de faiblesse."
+            "value": "Elle seule connaît le mot de passe. Ainsi, tu n’assouplis pas la protection dans un moment de faiblesse."
           }
         },
         "it": {
@@ -5396,7 +5506,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans compteur de jours, bouton d'urgence, étapes ni plan « Liberté »."
+            "value": "Sans compteur de jours, bouton d’urgence, étapes ni plan « Liberté »."
           }
         },
         "it": {
@@ -5418,7 +5528,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans compteur de jours, bouton d'urgence, étapes, plan « Liberté » ni alertes précoces."
+            "value": "Sans compteur de jours, bouton d’urgence, étapes, plan « Liberté » ni alertes précoces."
           }
         },
         "it": {
@@ -5496,7 +5606,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trusted person's password"
+            "value": "Trusted person’s password"
           }
         }
       }
@@ -5528,7 +5638,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mot de passe oublié ?"
+            "value": "Mot de passe oublié ?"
           }
         },
         "it": {
@@ -5563,6 +5673,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Change password"
+          }
+        }
+      }
+    },
+    "Pausen-Frage nach %lld Min.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question de pause après %lld min"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domanda di pausa dopo %lld min"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break question after %lld min"
+          }
+        }
+      }
+    },
+    "Pausen-Frage: aus": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question de pause : désactivée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domanda di pausa: disattivata"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break question: off"
           }
         }
       }
@@ -5682,7 +5836,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clé à saisir : %@"
+            "value": "Clé à saisir : %@"
           }
         },
         "it": {
@@ -5792,19 +5946,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Six chiffres que toi seul connais. Sans code personnel, le code de l'iPhone ouvre si %@ ne fonctionne pas."
+            "value": "Six chiffres que toi seul connais. Sans code personnel, le code de l’iPhone ouvre si %@ ne fonctionne pas."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sei cifre che conosci solo tu. Senza codice personale, apre il codice dell'iPhone se %@ non funziona."
+            "value": "Sei cifre che conosci solo tu. Senza codice personale, apre il codice dell’iPhone se %@ non funziona."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Six digits only you know. Without your own code, the iPhone passcode opens if %@ doesn't work."
+            "value": "Six digits only you know. Without your own code, the iPhone passcode opens if %@ doesn’t work."
           }
         }
       }
@@ -5886,7 +6040,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controllare anche l'area visibile"
+            "value": "Controllare anche l’area visibile"
           }
         },
         "en": {
@@ -5924,7 +6078,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elle est la partie la plus importante de Lumen. Un filtre seul ne tient pas longtemps. Ce qui aide vraiment, c'est une personne qui marche avec toi."
+            "value": "Elle est la partie la plus importante de Lumen. Un filtre seul ne tient pas longtemps. Ce qui aide vraiment, c’est une personne qui marche avec toi."
           }
         },
         "it": {
@@ -5946,7 +6100,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elle n'est pas un surveillant, mais un compagnon de route. Partager son combat lui enlève beaucoup de sa force."
+            "value": "Elle n’est pas un surveillant, mais un compagnon de route. Partager son combat lui enlève beaucoup de sa force."
           }
         },
         "it": {
@@ -6222,7 +6376,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Strict also hides lightly clothed images and suggestive text."
+            "value": "Strict also hides pictures of scantily dressed people and suggestive texts."
           }
         }
       }
@@ -6254,19 +6408,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus strict s'applique tout de suite partout. Assouplir n'est possible qu'avec le mot de passe de la personne de confiance."
+            "value": "Plus strict s’applique tout de suite partout. Assouplir n’est possible qu’avec le mot de passe de la personne de confiance."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Più rigoroso vale subito ovunque. Allentare è possibile solo con la password della persona di fiducia."
+            "value": "Più severo vale subito ovunque. Allentare è possibile solo con la password della persona di fiducia."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stricter applies everywhere right away. Loosening only works with the trusted person's password."
+            "value": "Stricter applies everywhere right away. Loosening only works with the trusted person’s password."
           }
         }
       }
@@ -6337,6 +6491,28 @@
         }
       }
     },
+    "TAG 1": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JOUR 1"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GIORNO 1"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DAY 1"
+          }
+        }
+      }
+    },
     "Tagebuch": {
       "localizations": {
         "fr": {
@@ -6398,7 +6574,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gospel of the day"
+            "value": "Today’s Gospel"
           }
         }
       }
@@ -6508,7 +6684,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check text"
+            "value": "Check texts"
           }
         }
       }
@@ -6606,7 +6782,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sous **Limites d'app**, tu peux fixer des limites de temps pour certaines apps."
+            "value": "Sous **Limites d’app**, tu peux fixer des limites de temps pour certaines apps."
           }
         },
         "it": {
@@ -6716,7 +6892,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prénom (pour l'accueil, facultatif)"
+            "value": "Prénom (pour l’accueil, facultatif)"
           }
         },
         "it": {
@@ -6738,7 +6914,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aperçu de la page d'accueil"
+            "value": "Aperçu de la page d’accueil"
           }
         },
         "it": {
@@ -6750,7 +6926,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preview of the home page"
+            "value": "Preview of the start page"
           }
         }
       }
@@ -6760,19 +6936,41 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suggestion pour toi : Strict. Souvent, cela ne commence pas par des images explicites, mais par des personnes peu vêtues. Strict intercepte justement cela tôt."
+            "value": "Suggestion pour toi : Strict. Souvent, cela ne commence pas par des images explicites, mais par des personnes peu vêtues. Strict intercepte justement cela tôt."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suggerimento per te: Rigoroso. Spesso non inizia con immagini esplicite, ma con persone poco vestite. Rigoroso intercetta proprio questo per tempo."
+            "value": "Suggerimento per te: Severo. Spesso non inizia con immagini esplicite, ma con persone poco vestite. Severo intercetta proprio questo per tempo."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suggestion for you: Strict. It often doesn't start with explicit images but with scantily dressed people. Strict catches exactly that early."
+            "value": "Suggestion for you: Strict. It often doesn’t start with explicit images but with scantily dressed people. Strict catches exactly that early."
+          }
+        }
+      }
+    },
+    "Vorschläge": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggerimenti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
           }
         }
       }
@@ -6892,7 +7090,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Que doit protéger %@ ?"
+            "value": "Que doit protéger %@ ?"
           }
         },
         "it": {
@@ -7046,7 +7244,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema et Zoom n'ont pas de version web utilisable sur iPhone. Leurs apps peuvent être bloquées sous « Bloquer des apps »."
+            "value": "WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. Leurs apps peuvent être bloquées sous « Bloquer des apps »."
           }
         },
         "it": {
@@ -7058,7 +7256,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. Their apps can be blocked under \"Block apps\"."
+            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. Their apps can be blocked under “Block apps”."
           }
         }
       }
@@ -7068,19 +7266,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema et Zoom n'ont pas de version web utilisable sur iPhone. La personne de confiance bloque leurs apps dans Temps d'écran de l'iPhone."
+            "value": "WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. La personne de confiance bloque leurs apps dans Temps d’écran de l’iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. La persona di fiducia blocca le loro app in Tempo di utilizzo dell'iPhone."
+            "value": "WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. La persona di fiducia blocca le loro app in Tempo di utilizzo dell’iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. The trusted person blocks their apps in the iPhone's Screen Time."
+            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. The trusted person blocks their apps in the iPhone’s Screen Time."
           }
         }
       }
@@ -7090,13 +7288,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comme l'iPhone"
+            "value": "Comme l’iPhone"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Come l'iPhone"
+            "value": "Come l’iPhone"
           }
         },
         "en": {
@@ -7112,7 +7310,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comment t'appelles-tu ?"
+            "value": "Comment t’appelles-tu ?"
           }
         },
         "it": {
@@ -7124,7 +7322,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What's your name?"
+            "value": "What’s your name?"
           }
         }
       }
@@ -7134,7 +7332,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À quoi Lumen doit-il ressembler ?"
+            "value": "À quoi Lumen doit-il ressembler ?"
           }
         },
         "it": {
@@ -7156,7 +7354,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quelle sévérité ?"
+            "value": "Quelle sévérité ?"
           }
         },
         "it": {
@@ -7288,7 +7486,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À quoi sert Lumen ?"
+            "value": "À quoi sert Lumen ?"
           }
         },
         "it": {
@@ -7310,7 +7508,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Où veux-tu aller ?"
+            "value": "Où veux-tu aller ?"
           }
         },
         "it": {
@@ -7360,7 +7558,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "YouTube in pace"
+            "value": "YouTube in tranquillità"
           }
         },
         "en": {
@@ -7420,7 +7618,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trop d'essais. Patiente %lld minutes."
+            "value": "Trop d’essais. Patiente %lld minutes."
           }
         },
         "it": {
@@ -7464,13 +7662,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autoriser l'accès"
+            "value": "Autoriser l’accès"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Consenti l'accesso"
+            "value": "Consenti l’accesso"
           }
         },
         "en": {
@@ -7508,7 +7706,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrer d'autres sites distrayants"
+            "value": "Enregistrer d’autres sites distrayants"
           }
         },
         "it": {
@@ -7684,7 +7882,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre d'abord la page web avec le code QR dans le navigateur, puis reviens ici."
+            "value": "Ouvre d’abord la page web avec le code QR dans le navigateur, puis reviens ici."
           }
         },
         "it": {

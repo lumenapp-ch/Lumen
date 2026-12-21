@@ -71,6 +71,7 @@ function render() {
         : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
       const tt = laedt ? 'Laden stoppen' : 'Neu laden'; r.title = window.t ? window.t(tt) : tt; r.setAttribute('aria-label', r.title);
     } }
+  $('unsicher').hidden = !!innerPage || !(a && /^http:/.test(a.url));
   $('star').hidden = !!innerPage || !(a && /^https?:/.test(a.url));
   if (innerPage) { $('back').disabled = false; $('forward').disabled = true; if (document.activeElement !== $('addr')) $('addr').value = 'Lumen · ' + innerPage.title + (innerPage.laedt ? ' · ' + (window.t ? window.t('wird geladen …') : 'wird geladen …') : ''); return; }
   if (a) {
@@ -314,7 +315,7 @@ $('fZiel').oninput = checkF; $('fNext').oninput = () => { $('fTasks').querySelec
 document.querySelectorAll('.opt').forEach(b => b.onclick = () => { document.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); b.classList.add('on'); fState.hilft = b.dataset.h === '1'; checkF(); });
 $('fGo').onclick = () => {
   $('fQ').classList.add('hidden'); $('fCalm').classList.remove('hidden');
-  const w = lumenWord(); const q = $('fWord'); q.textContent = '„' + w.text + '“'; const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
+  const w = lumenWord(); const q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
   $('fMine').textContent = 'Dein nächster Schritt: ' + $('fNext').value.trim();
   $('fCont').classList.toggle('hidden', !fState.hilft);
   $('fBack').textContent = fState.info.kind === 'long' && fState.hilft ? 'Pause gemacht, weiter' : 'Zurück zum Fokus';

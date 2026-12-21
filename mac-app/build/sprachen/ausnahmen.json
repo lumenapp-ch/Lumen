@@ -1,0 +1,406 @@
+{
+ "ueberall": [
+  "Arc",
+  "Bluewin",
+  "Chromium",
+  "Contents",
+  "English",
+  "Firefox",
+  "Frameworks",
+  "Français",
+  "Gmail",
+  "Italiano",
+  "Library",
+  "Lumen",
+  "Lumi",
+  "Mac",
+  "Min",
+  "Netflix",
+  "Oggi",
+  "Opera",
+  "Orion",
+  "Proxy",
+  "Resources",
+  "Safari",
+  "Telegram",
+  "Threema",
+  "Today",
+  "Vivaldi",
+  "Windows",
+  "Yahoo",
+  "Zeit",
+  "Zoom",
+  "oeffnen:heute"
+ ],
+ "datei": {
+  "begleiter/app.js": [
+   "Begleiter auf {0} zurücksetzen",
+   "Begleiter auf {1} zurücksetzen",
+   "Begleiter auf {2} zurücksetzen",
+   "Begleiter auf {7} zurücksetzen",
+   "Begleiter auf {8} zurücksetzen",
+   "Begleiter auf {9} zurücksetzen",
+   "{2} möchte {3}:"
+  ],
+  "iphone-app/Lumen/Kinder.swift": [
+   "Unpassende Seite"
+  ],
+  "iphone-app/Lumen/Mail.swift": [
+   "^(inbox|sent|gesendet|sent messages|sent items|sent mail|gesendete objekte|trash|papierkorb|deleted messages|deleted items|gelöschte objekte|drafts|entwürfe|entwurf|junk|spam|junk-e-mail|archive|all mail|alle nachrichten|notes|notizen|outbox|postausgang|\\\\[gmail\\\\]|\\\\[google mail\\\\])$",
+   "^(trash|papierkorb|deleted messages|deleted items|gelöschte objekte)$"
+  ],
+  "iphone-app/Lumen/MailNetz.swift": [
+   "Greeting never received"
+  ],
+  "iphone-app/Lumen/Reading.swift": [
+   "Bedeutungen:\\\\s*\\ ([\\\\s\\\\S]*?)\\ \\\\s*(Abkürzungen|Herkunft|Synonyme|Sinnverwandte|Gegenwörter|Beispiele):"
+  ],
+  "mac-app/build/classifier-src.js": [
+   "Dauer",
+   "Seek"
+  ],
+  "mac-app/lib/abgleich.js": [
+   "Schlüssel ungültig",
+   "kein Tresor"
+  ],
+  "mac-app/lib/dienste.js": [
+   "Duolingo",
+   "Excel",
+   "Facebook",
+   "Instagram",
+   "Notion",
+   "Outlook",
+   "Reddit",
+   "Snapchat",
+   "Spotify",
+   "Teams",
+   "Threads",
+   "Word"
+  ],
+  "mac-app/lib/netzschutz.js": [
+   "Helpers",
+   "Versions"
+  ],
+  "mac-app/lib/schutz.js": [
+   "Schutz vom anderen Gerät mit Passwort übernommen",
+   "Strengeren Schutz vom anderen Gerät übernommen"
+  ],
+  "mac-app/lib/settings.js": [
+   "Label"
+  ],
+  "mac-app/lib/tresor.js": [
+   "zu kurz"
+  ],
+  "mac-app/lib/umzug.js": [
+   "Eintrag"
+  ],
+  "mac-app/main.js": [
+   "Allioli",
+   "Allioli, {0} (Psalmen nach der Zählung der Vulgata, oft eins tiefer als in heutigen Bibeln)",
+   "Allioli, {0}–{1} (Psalmen nach der Zählung der Vulgata, oft eins tiefer als in heutigen Bibeln)",
+   "Applications",
+   "Après-demain",
+   "Crampon",
+   "Danke",
+   "Demain",
+   "Domani",
+   "Dopodomani",
+   "Fonts",
+   "Freeform",
+   "Glass",
+   "Idee",
+   "Martini",
+   "Microsoft",
+   "Moderate",
+   "Rückmeldung",
+   "Tomorrow",
+   "Wiktionary",
+   "alle|{0}",
+   "{0}, {1} (Psalmen nach der Zählung der Vulgata, oft eins tiefer als in heutigen Bibeln)",
+   "{0}, {1}–{2} (Psalmen nach der Zählung der Vulgata, oft eins tiefer als in heutigen Bibeln)",
+   "Übermorgen"
+  ],
+  "mac-app/ui/anlaufstellen-daten.js": [
+   "Catholic in Recovery",
+   "ESCAPE.jetzt",
+   "Gruppenliste Selbsthilfe Zürich 2025",
+   "Rat auf Draht",
+   "Safersurfing",
+   "Virtus",
+   "escape.jetzt, jesus.ch",
+   "free-indeed.de, die-tagespost.de"
+  ],
+  "mac-app/ui/anlaufstellen.js": [
+   "hinweisglaube nur-ohne",
+   "thema an",
+   "zubeichte nur-glaube"
+  ],
+  "mac-app/ui/assistent.js": [
+   "«Lies mir das Evangelium vor»",
+   "«Lies mir den Tagesvers vor»",
+   "«Öffne den Kalender»"
+  ],
+  "mac-app/ui/aufgaben.js": [
+   "a auf",
+   "a done auf"
+  ],
+  "mac-app/ui/bibel.js": [
+   "Evangelium nach {0}",
+   "Hoheslied",
+   "Klagelieder"
+  ],
+  "mac-app/ui/browser.js": [
+   "Lumen · {0} · wird geladen …",
+   "· wird geladen …",
+   "⏱ Zeit ist um",
+   "⏱ Zeit ist um · Ausschalten",
+   "⏱ Zeit ist um · {0}"
+  ],
+  "mac-app/ui/darstellung.js": [
+   "Bonjour",
+   "Buongiorno",
+   "Diario",
+   "Impostazioni",
+   "Réglages",
+   "Settings"
+  ],
+  "mac-app/ui/dokumente.js": [
+   "(neu)",
+   "Annot",
+   "Annots",
+   "Calibri",
+   "Comment",
+   "Courier",
+   "Escape",
+   "Helvetica",
+   "Times"
+  ],
+  "mac-app/ui/gebete-kern.js": [
+   "Car c’est à toi qu’appartiennent le règne, la puissance et la gloire, pour les siècles des siècles. Amen.",
+   "Cinquième",
+   "Denn dein ist das Reich und die Kraft und die Herrlichkeit in Ewigkeit. Amen.",
+   "Deuxième",
+   "Drittes",
+   "Erstes",
+   "Fifth",
+   "First",
+   "Fourth",
+   "Fünftes",
+   "Mystery",
+   "Premier",
+   "Primo",
+   "Quarto",
+   "Quatrième",
+   "Quinto",
+   "Second",
+   "Secondo",
+   "Terzo",
+   "Third",
+   "Troisième",
+   "Viertes",
+   "Zweites"
+  ],
+  "mac-app/ui/haushalt.js": [
+   "tipp {0} nur-glaube",
+   "tipp {0} nur-glaube geld"
+  ],
+  "mac-app/ui/kalender.js": [
+   "ev auf"
+  ],
+  "mac-app/ui/kontakte.js": [
+   "am Tag",
+   "tg heute",
+   "wird {0} ·"
+  ],
+  "mac-app/ui/kurs.js": [
+   "le ok zu",
+   "le ok zu on",
+   "le zu",
+   "le zu on"
+  ],
+  "mac-app/ui/lesungen.js": [
+   "6th day in the Octave of Christmas",
+   "Annunciation",
+   "Christmas",
+   "Epiphany",
+   "Transfiguration"
+  ],
+  "mac-app/ui/lizenzen.js": [
+   "Unlicense"
+  ],
+  "mac-app/ui/mail.js": [
+   "Beim Öffnen geprüft: {9} BilderBeim Öffnen geprüft: {0} Bild ausgeblendet",
+   "Beim Öffnen geprüft: {9} BilderBeim Öffnen geprüft: {0} Bilder ausgeblendet",
+   "Beim Öffnen geprüft: {9} Bilder✓ Beim Öffnen geprüft",
+   "Beim Öffnen geprüft: {9} Bilder✓ Beim Öffnen geprüft: {0} Bild unbedenklich",
+   "Beim Öffnen geprüft: {9} Bilder✓ Beim Öffnen geprüft: {0} Bilder unbedenklich"
+  ],
+  "mac-app/ui/passwoerter.js": [
+   "v pw zu2"
+  ],
+  "mac-app/ui/programm.js": [
+   "neu an"
+  ],
+  "mac-app/ui/rechner.js": [
+   "Euro",
+   "Kelvin"
+  ],
+  "mac-app/ui/sos.js": [
+   "wave-c in"
+  ],
+  "mac-app/ui/sprachassistent.html": [
+   "Hey"
+  ],
+  "mac-app/ui/ui-preload.js": [
+   "Android",
+   "Gesicht oder Finger",
+   "Handy",
+   "Handys",
+   "barre des tâches",
+   "in Esplora file",
+   "in File Explorer"
+  ],
+  "mac-app/ui/vorschlaege.js": [
+   "z an"
+  ],
+  "mac-app/ui/wizard-vorschau.js": [
+   "Chrome"
+  ],
+  "mac-app/ui/wizard.js": [
+   ", und",
+   "Anlaufstellen, damit Hilfe immer nur einen Klick entfernt ist",
+   "Gebete und Tagesheiliger, weil du katholisch gewählt hast",
+   "Infuse",
+   "Kodi",
+   "Movist",
+   "Plex",
+   "die Bibel, weil du christlich gewählt hast"
+  ],
+  "mac-app/ui/zuhause.js": [
+   "Xbox"
+  ]
+ },
+ "ohneDateien": [
+  "mac-app/ui/content-preload.js",
+  "mac-app/ui/assistent-kern.js",
+  "mac-app/ui/assistent-sprachen.js",
+  "mac-app/ui/begleiten-app.js",
+  "mac-app/ui/begleiten-sprachen.js",
+  "mac-app/ui/begleiten-qr.js",
+  "mac-app/ui/begleiten.html",
+  "mac-app/ui/gebete-texte.js",
+  "mac-app/ui/lizenzen-daten.js",
+  "mac-app/ui/qr.js",
+  "mac-app/ui/pdfwerk.js",
+  "mac-app/ui/classifier.js",
+  "mac-app/ui/i18n.js",
+  "mac-app/lib/i18n.js",
+  "mac-app/lib/psl-bundle.js",
+  "mac-app/lib/mail-bundle.js",
+  "mac-app/lib/werbeblocker-bundle.js",
+  "mac-app/lib/textfilter.js",
+  "mac-app/lib/suchfilter.js",
+  "mac-app/lib/ki.js",
+  "iphone-app/WebEigen/classifier.js",
+  "mac-app/ui/beichte-daten.js"
+ ],
+ "mitEszett": [
+  "mac-app/ui/gedanken.js",
+  "mac-app/ui/kirchenweg.json",
+  "mac-app/ui/patrone.js",
+  "mac-app/ui/verses.js",
+  "mac-app/ui/tagebuch.js",
+  "mac-app/ui/beichte-daten.js",
+  "mac-app/ui/dokumente.js",
+  "mac-app/ui/schnellsuche.js",
+  "mac-app/main.js",
+  "mac-app/lib/dateitresor.js"
+ ],
+ "gleich": {
+  "en": [
+   "Acres",
+   "Advent",
+   "Apps",
+   "April",
+   "August",
+   "Budget",
+   "Byte",
+   "Code",
+   "Digital",
+   "Download",
+   "Download:",
+   "Filter",
+   "Format",
+   "Gibibyte",
+   "Gigabyte",
+   "Home",
+   "Journal",
+   "Kibibyte",
+   "Kilobyte",
+   "Link",
+   "Mebibyte",
+   "Megabyte",
+   "Motivation",
+   "Name",
+   "News",
+   "November",
+   "Optional",
+   "Original",
+   "Podcasts",
+   "Router",
+   "Sand",
+   "Scan",
+   "September",
+   "Start",
+   "Status",
+   "Stone",
+   "Tab",
+   "Tabs",
+   "Terabyte",
+   "Terra",
+   "Text",
+   "Update",
+   "Videos",
+   "Winter"
+  ],
+  "fr": [
+   "Acres",
+   "Apps",
+   "Budget",
+   "Code",
+   "Download",
+   "Download:",
+   "Format",
+   "Journal",
+   "Motivation",
+   "News",
+   "Original",
+   "Podcasts",
+   "Scan"
+  ],
+  "it": [
+   "Auto",
+   "Budget",
+   "Byte",
+   "Download",
+   "Download:",
+   "Gibibyte",
+   "Gigabyte",
+   "Joule",
+   "Journal",
+   "Kibibyte",
+   "Kilobyte",
+   "Kilojoule",
+   "Link",
+   "Mebibyte",
+   "Megabyte",
+   "News",
+   "Podcasts",
+   "Rosa",
+   "Router",
+   "Stone",
+   "Terabyte",
+   "Terra"
+  ]
+ }
+}

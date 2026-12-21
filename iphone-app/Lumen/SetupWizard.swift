@@ -105,7 +105,7 @@ struct SetupWizard: View {
             if !abSatz.isEmpty {
                 Button("Mit dem Satz verbinden") { verbinden(abSatz) }.buttonStyle(LumenButtonStyle(secondary: true)).disabled(busy)
             }
-            if !abMsg.isEmpty { Text(abMsg).font(.footnote).foregroundStyle(Theme.bad) }
+            if !abMsg.isEmpty { Text(I18n.satz(abMsg)).font(.footnote).foregroundStyle(Theme.bad) }
             Button("Nein, das ist mein erstes Gerät") { step = 2 }.buttonStyle(LumenButtonStyle(secondary: true))
         }
     }

@@ -108,5 +108,9 @@ function einhaengen(electron) {
   return { Notification: LNotification };
 }
 
+// Anführungszeichen der gewählten Sprache
+const QUOTES = { fr: ['«\u00a0', '\u00a0»'], en: ['“', '”'] };
+const zitat = s => { const q = QUOTES[sprache] || ['«', '»']; return q[0] + s + q[1]; };
+
 const LOCALES = { de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB' };
-module.exports = { SPRACHEN, setzen, sprache: () => sprache, locale: () => LOCALES[sprache] || 'de-CH', systemSprache, t, sprachSkript, lokaleDatei, einhaengen, menuText, dialogText };
+module.exports = { SPRACHEN, setzen, sprache: () => sprache, locale: () => LOCALES[sprache] || 'de-CH', systemSprache, t, zitat, sprachSkript, lokaleDatei, einhaengen, menuText, dialogText };

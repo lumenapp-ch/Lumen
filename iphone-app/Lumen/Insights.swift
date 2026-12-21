@@ -63,8 +63,8 @@ enum Risk {
 
     static func describe(_ p: Profile) -> [String] {
         p.slots.map { x in
-            let days = x.days.count == 7 ? "täglich" : x.days.sorted().map { weekdays[$0] }.joined(separator: ", ")
-            return days + String(format: " %02d–%02d Uhr", x.from, x.to % 24)
+            let days = x.days.count == 7 ? I18n.t("täglich") : x.days.sorted().map { I18n.t(weekdays[$0]) }.joined(separator: ", ")
+            return days + " " + I18n.t("{0} Uhr", String(format: "%02d–%02d", x.from, x.to % 24))
         }
     }
 
@@ -113,8 +113,8 @@ enum Risk {
 
     private static func warningText(active: Bool) -> (String, String) {
         let why = Diary.shared.config["why"] as? String ?? ""
-        return (active ? "Jetzt ist oft eine schwierige Zeit" : "Gleich beginnt oft eine schwierige Zeit",
-                (why.isEmpty ? "" : "Denk an dein Warum: " + why + " ") + "Lumen ist jetzt strenger. Plane etwas Gutes für diese Zeit.")
+        return (active ? I18n.t("Jetzt ist oft eine schwierige Zeit") : I18n.t("Gleich beginnt oft eine schwierige Zeit"),
+                (why.isEmpty ? "" : I18n.t("Denk an dein Warum: {0}", why) + " ") + I18n.t("Lumen ist jetzt strenger. Plane etwas Gutes für diese Zeit."))
     }
 
     /// Alle 15 Sekunden: Anzeige im Browser und einmal pro Zeitfenster eine Mitteilung.
@@ -128,8 +128,8 @@ enum Risk {
         var (title, body) = warningText(active: r.active)
         if r.slot.from == -1 {
             let why = Diary.shared.config["why"] as? String ?? ""
-            title = "Tag \(cache.pat["day"] ?? ""): eine kritische Phase für dich"
-            body = "Bisher wurde es meist nach etwa \(cache.pat["median"] ?? "") Tagen schwer. Lumen ist heute strenger. " + (why.isEmpty ? "" : "Dein Warum: " + why)
+            title = I18n.t("Tag {0}: eine kritische Phase für dich", "\(cache.pat["day"] ?? "")")
+            body = I18n.t("Bisher wurde es meist nach etwa {0} Tagen schwer. Lumen ist heute strenger.", "\(cache.pat["median"] ?? "")") + (why.isEmpty ? "" : " " + I18n.t("Dein Warum: {0}", why))
         }
         let c = UNMutableNotificationContent()
         c.title = title

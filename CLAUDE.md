@@ -14,6 +14,16 @@ Jede neue Funktion kommt gleichzeitig auf **Mac und iPhone** heraus. Eine Funkti
 - **Begleiter:** Quelle ist `begleiter/` (Web-App). Die Lumen-App zeigt denselben Code im Bereich «Ich begleite» (`mac-app/ui/begleiten.html`); nach jeder Änderung in `begleiter/` `node mac-app/build/begleiter-uebernehmen.js` laufen lassen (`test/begleiten-test.js` prüft es). Den eigenen Freigabe-Schlüssel nie im Begleiter-Bereich annehmen (keine Selbstfreigabe).
 - **Gesicht/Finger:** `touchIdDa()` und `bioPruefen()` in `main.js` (Touch ID, Windows Hello, Android); am iPhone Face ID in `Privat.swift`.
 
+## Vier Sprachen (feste Regel)
+Jeder neue oder geänderte Text kommt im selben Update auf Deutsch, Englisch, Französisch und Italienisch, ohne dass die Person danach fragt. Deutsch (Schweiz: ss, « ») und Englisch (britisch, “ ”) zuerst und einwandfrei; Französisch und Italienisch in Du-Form.
+
+- **Prüfen:** `node mac-app/build/sprachen/pruefen.js` (braucht `acorn` und `jsdom` über `NODE_PATH`). `sprachen-pruefen.yml` läuft auf Arbeitszweigen und Pull Requests, und ein Release kommt nur heraus, wenn nichts fehlt. Der deutsche Text ist der Schlüssel: Wer ihn ändert, ändert ihn auch in den drei Wörterbüchern.
+- **Wohin:** Mac-Seiten und `main.js` → `mac-app/i18n/{en,fr,it}.json`; nur-iPhone-Seiten → `iphone-app/Werkzeuge/iphone-texte.txt`; Swift → `iphone-app/Werkzeuge/native-texte.txt`, dann `python3 iphone-app/Werkzeuge/native-texte.py` (nie direkt in `Localizable.xcstrings`); Begleiter → `begleiter/sprachen.js`; Website → `website/src/{en,fr,it}/`.
+- **Swift:** `Text("…")` übersetzt SwiftUI selbst. Meldungen, Fehler und zusammengesetzte Texte brauchen `I18n.t("…")` oder `I18n.satz(…)`.
+- **Grosse Inhalte und Website** (eigene Datei pro Sprache): nach dem Nachführen aller Sprachen `pruefen.js --bestaetigen`, das hält den Stand in `stand.json` fest. Nie bestätigen, ohne übersetzt zu haben.
+- **Ausnahmen** (`mac-app/build/sprachen/ausnahmen.json`) nur für Eigennamen, interne Wörter und Texte, die in der Sprache wirklich gleich heissen.
+- **Bibel, Gebete, Heiligentexte** nie frei übersetzen, sondern aus den gewählten Ausgaben nehmen: Allioli (de), Douay-Rheims (en), Crampon (fr), Martini (it).
+
 ## Prüfen vor dem Merge
 Auf Arbeitszweigen (`claude/**`) laufen automatisch: `iphone-build.yml` (bei `iphone-app/**`; Mac-Runner sind knapp, bei Mac-Seiten-Änderungen von Hand starten). Ein Release (`release.yml`) kommt nur heraus, wenn das iPhone fehlerfrei baut. iPhone-Bauten und TestFlight laufen standardmässig auf `macos-15-intel` (Apple-Silicon-Runner `macos-latest` blieben am 21.12. mehrmals 15 Minuten ohne Rechner und wurden abgebrochen); Apple Silicon nur von Hand über die Eingabe `runner`. `windows-test.yml` und `android.yml` (bei `mac-app/**` bzw. `android-app/**`) laufen nur, solange `LUMEN_WINDOWS_ANDROID = an` ist, oder von Hand.
 
