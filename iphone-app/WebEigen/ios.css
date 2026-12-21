@@ -302,3 +302,26 @@ details.klappblock[open] > summary::after{transform:rotate(90deg)}
 .klappliste .bhead .sun{display:none}
 .klappliste .bhead{opacity:1!important}
 .klappliste .card{box-shadow:none;margin-bottom:14px}
+/* Kurse: laufender Kurs und Auswahl */
+.kurse #heute{border:0;background:none;box-shadow:none;padding:6px 0 0}
+.kurse #aktiv > .kopf{margin-top:4px}
+.kurse #aTag{font-size:28px;white-space:nowrap}
+.kurse:has(#aktiv:not(.hidden)) #tabs .neu,.kurse:has(#aktiv:not(.hidden)) #tabs:not(:has(button:nth-child(3))){display:none}
+.kurse #tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kurse #tabs button{white-space:nowrap;flex-shrink:0}
+.kurse #heute .klappkopf{display:flex;align-items:center;margin:0}
+.kurse #heute .klappbar:not(.klappzu) > .klappkopf{margin-bottom:8px}
+.kurse #hFertig{width:100%;min-height:50px}
+.kurse .klappliste .card{border:0;padding:0;margin:0;background:none}
+.kurse .klappliste .card > .lab{display:none}
+.kurse #aStand{margin:8px 0 4px}.kurse details.klappblock > .small{padding-bottom:12px}
+.klappliste .zeile > a{display:flex;align-items:center;justify-content:space-between;min-height:48px;font:600 16px Nunito,-apple-system,sans-serif;color:inherit!important;text-decoration:none}
+.klappliste .zeile > a::after{content:'›';font-size:22px;opacity:.45}
+.kurse #wahl > .kopf{flex-direction:column;align-items:flex-start;gap:4px}
+.kurse #wahlP,.kurse #wahl .kk ul,.kurse #wahl .kk .fuer{display:none}
+.kurse #wahl .kk:has(.mehr:not(.hidden)) ul,.kurse #wahl .kk:has(.mehr:not(.hidden)) .fuer{display:block}
+.kurse #liste .kk .bild{height:150px;min-height:0!important;padding:0;aspect-ratio:auto}
+.kurse #liste .kk .knopfe{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.kurse #liste .kk .knopfe button:first-child{grid-column:1/-1;min-height:48px}
+.kurse #liste .kk .knopfe .sec{border:0;background:none;min-height:44px}
+.klappliste details.klappblock{margin:0}
+.kurse #hImp{color:inherit}

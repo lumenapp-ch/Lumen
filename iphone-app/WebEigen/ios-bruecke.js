@@ -148,6 +148,20 @@
           hero.after(ks[1], finder);
           einklappen('Warum ein Kurs hilft', [ks[0], ks[0].nextElementSibling, k.querySelector('.vier'), k.querySelector('.zahlen'), k.querySelector('.kvers')]);
         }
+        // Laufender Kurs: nur der heutige Tag steht gross, Bewegung und Abend zum Aufklappen, Übersicht und Nebensachen darunter als Liste
+        const bew = $('hBew'), bewLab = $('hBewLab'); if (bew && bewLab) klappe(bewLab, bew, false);
+        const abend = document.querySelector('#heute .box.abend'), abLab = abend && abend.querySelector(':scope > .lab'); if (abLab) klappe(abLab, abend, new Date().getHours() >= 17);
+        const weg = $('weg'), wk = weg && weg.closest('.card'); if (wk) {
+          const li = document.createElement('div'); li.className = 'klappliste'; wk.before(li);
+          const sek = document.createElement('section'); sek.className = 'block'; li.append(sek); sek.append(wk);
+          const d = einklappen('Dein Weg', [wk]); const st = $('aStand'), an = $('tagAnders') && $('tagAnders').parentElement;
+          if (d) d.append(...[st, an].filter(Boolean));
+          const zeile = ziel => { const z = document.createElement('section'); z.className = 'block zeile'; z.append(ziel); li.append(z); };
+          if ($('spAuf')) zeile($('spAuf'));
+          const ae = $('fAend'); if (ae && ae.firstChild && ae.firstChild.nodeType === 3) ae.firstChild.remove(); // «· » davor
+          const neu = document.createElement('a'); neu.textContent = T('Weiteren Kurs beginnen'); neu.setAttribute('role', 'button');
+          neu.onclick = () => { const n = document.querySelector('#tabs .neu'); if (n) { n.click(); scrollTo(0, 0); } }; zeile(neu);
+        }
         const bald = $('baldListe'); if (bald) { const t = bald.previousElementSibling; const d = einklappen('Bald', [bald]); if (d && t && t.tagName === 'H3') t.remove(); }
       }
     };
