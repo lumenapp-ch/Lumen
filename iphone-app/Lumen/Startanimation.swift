@@ -82,9 +82,9 @@ struct Startanimation: View {
 }
 
 /// Das App-Symbol, gezeichnet im 1024er-Raster von splash.html, damit Strahl und Kreuz einzeln leuchten können
-private struct Zeichen: View {
-    let strahl: Double
-    let leuchten: Double
+struct Zeichen: View {
+    var strahl: Double = 1
+    var leuchten: Double = 0
 
     var body: some View {
         Canvas { k, groesse in

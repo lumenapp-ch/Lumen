@@ -325,3 +325,41 @@ details.klappblock[open] > summary::after{transform:rotate(90deg)}
 .kurse #liste .kk .knopfe .sec{border:0;background:none;min-height:44px}
 .klappliste details.klappblock{margin:0}
 .kurse #hImp{color:inherit}
+/* Titel steht in der iPhone-Kopfleiste */
+.ohne-titel h1:first-of-type{display:none!important}
+.ohne-titel body > .wrap,.ohne-titel body > main{padding-top:10px!important}
+/* Karte: füllt den Bildschirm, oben nur das Suchfeld, Treffer höchstens halb so hoch */
+body:has(> .app #karte) .app{flex-direction:column}
+body:has(> .app #karte) .seite{width:100%;border-right:0}
+body:has(> .app #karte) .oben{padding:8px 14px 10px;border-bottom:0}
+body:has(> .app #karte) .liste{flex:none;max-height:42vh;padding:0 10px}
+body:has(> .app #karte) .liste > .hinweis,body:has(> .app #karte) .liste > p{margin:4px 6px 10px}
+body:has(> .app #karte) .wrapk{min-height:0}
+/* Kalender: ein Monat genügt */
+body:has(#mini) .side > .mini{display:none!important}
+body:has(#mini) .side > .neu{margin-top:8px!important}
+body:has(#g) .zahl{display:none}
+/* Monat wie in Apples Kalender: Zahl und Punkte, der gewählte Tag steht darunter */
+body:has(#mini) .mon{grid-template-rows:auto!important;grid-auto-rows:54px!important;gap:0;min-height:0}
+body:has(#mini) .mon .tag{border:0;border-radius:0;border-top:1px solid var(--line,rgba(128,128,128,.18));background:none;box-shadow:none;align-items:center;padding:5px 0 0;gap:3px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start}
+body:has(#mini) .mon .tag .k{flex:0 0 100%;justify-content:center;font-size:17px;font-weight:600}
+body:has(#mini) .mon .tag .k .lc{display:none}
+body:has(#mini) .mon .tag .k .z{min-width:32px;height:32px;margin:0;display:grid;place-items:center;border-radius:50%}
+body:has(#mini) .mon .tag.s:not(.t) .k .z{background:rgba(168,120,31,.16)}
+body:has(#mini) .mon .fest{display:none}
+body:has(#mini) .mon .ev,body:has(#mini) .mon .fest.F,body:has(#mini) .mon .fest.H{display:block;width:6px;height:6px;padding:0;border:0;border-radius:50%;font-size:0;background:var(--evc,#a8781f)}
+body:has(#mini) .mon .fest.F,body:has(#mini) .mon .fest.H{background:#c0493a}
+body:has(#mini) .mon .mehr-ev{display:none}
+body:has(#mini) .mon .punkte{position:static;margin:0}
+body:has(#mini) .top .sp{display:none}
+body:has(#mini) .top #titel{flex:1;text-align:center}
+body:has(#mini) .top .nav{order:0}
+body:has(#mini) .top .seg{flex:1 0 100%}body:has(#mini) .top .seg button{flex:1}
+body:has(#mini) .top .such{order:9;flex:1 0 100%;width:100%}
+body:has(#mini) .app > .main{border-top:0;margin-top:4px;background:none}
+/* Darstellung: Reiter in einer Zeile zum Schieben; Wetter: Suche in voller Breite */
+.reiter{overflow-x:auto;scrollbar-width:none}.reiter button{flex:1 0 auto!important;white-space:nowrap}
+.wrap .such:has(> #q){flex:1 0 100%;width:100%;max-width:none}.wrap .such > #q{width:100%;max-width:none;box-sizing:border-box}
+.reiter{flex-wrap:nowrap!important}
+body:has(#mini) .app{min-height:0!important}body:has(#mini) .app > .main{flex:none}body:has(#mini) .view:has(> .mon){flex:none;height:auto;min-height:0}
+.wrap .such:has(> #q){margin-bottom:12px}
