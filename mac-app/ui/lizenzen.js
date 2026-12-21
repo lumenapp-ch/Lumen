@@ -78,6 +78,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
   zeile(b, 'Wetter', 'Wetterdaten von Open-Meteo.com.', ['CC BY 4.0'], ['open-meteo.com', 'https://open-meteo.com']);
   zeile(b, 'Fahrplan', 'Fahrplandaten der Schweiz über transport.opendata.ch.', [], ['transport.opendata.ch', 'https://transport.opendata.ch']);
   zeile(b, 'Wechselkurse', 'Referenzkurse der Europäischen Zentralbank.', []);
+  zeile(b, 'Logos der Dienste', 'WhatsApp, Telegram, Threema und Zoom sowie eigene Web-Apps zeigen ihr eigenes Symbol. Lumen holt es direkt von der Seite des Dienstes und zeigt es unverändert. Die Marken gehören ihren Inhabern; Lumen ist mit diesen Diensten nicht verbunden.', []);
   zeile(b, 'Nachschlagen', 'Erklärungen aus Wikipedia und Wiktionary, mit Link zum Artikel.', ['CC BY-SA 4.0']);
 }
 

@@ -125,7 +125,37 @@ enum WebApps {
                     "gruppe": w["gruppe"] as? String == "Microsoft 365" ? "Microsoft 365" : ""]
         }
         let j = (try? JSONSerialization.data(withJSONObject: l)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
-        return "window.lumenWebApps && window.lumenWebApps(" + j.replacingOccurrences(of: "<", with: "\\u003c") + ");"
+        var m: [String: Any] = [:]
+        for (k, v) in msymLaden() where Messenger.alle.contains(k) { if let i = v["icon"] as? String, i.hasPrefix("data:image/") { m[k] = ["icon": i, "voll": v["voll"] as? Bool ?? false] } }
+        let mj = (try? JSONSerialization.data(withJSONObject: m)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        return "window.lumenWebApps && window.lumenWebApps(" + j.replacingOccurrences(of: "<", with: "\\u003c") + ", " + mj.replacingOccurrences(of: "<", with: "\\u003c") + ");"
+    }
+    /// Echtes Logo auch für die Messenger (Mac 21.12.): von der Seite des Dienstes geholt, 30 Tage gemerkt
+    private static let msymFile: URL = file.deletingLastPathComponent().appendingPathComponent("messenger-symbole.json")
+    private static var msymCache: [String: [String: Any]]?
+    private static func msymLaden() -> [String: [String: Any]] {
+        if msymCache == nil { msymCache = (try? Data(contentsOf: msymFile)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: [String: Any]] } ?? [:] }
+        return msymCache ?? [:]
+    }
+    private static var msymLaeuft = false
+    static func messengerSymboleHolen() async {
+        guard !msymLaeuft else { return }
+        msymLaeuft = true; defer { msymLaeuft = false }
+        var d = msymLaden(), neu = false
+        let jetzt = Date().timeIntervalSince1970
+        for k in Messenger.an {
+            guard let url = Messenger.urls[k] else { continue }
+            let alt = d[k], at = alt?["at"] as? Double ?? 0, hat = (alt?["icon"] as? String ?? "").hasPrefix("data:image/")
+            if hat && jetzt - at < 30 * 86400 { continue }
+            if alt != nil && !hat && jetzt - at < 86400 { continue }
+            if let (icon, voll) = await symbol(url) { d[k] = ["icon": icon, "voll": voll, "at": jetzt] }
+            else if !hat { d[k] = ["icon": "", "at": jetzt] } else { continue }
+            neu = true
+        }
+        guard neu else { return }
+        msymCache = d
+        if let data = try? JSONSerialization.data(withJSONObject: d) { try? data.write(to: msymFile, options: .atomic) }
+        geaendert()
     }
     private static func adresse(_ roh: Any?) -> String? {
         var u = (roh as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

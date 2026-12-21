@@ -3954,7 +3954,32 @@ function waGeaendert() { try { if (sideView && !sideView.webContents.isDestroyed
 // Für die Lumen-Seiten (Seitenleiste, Startseite, Alle Werkzeuge, ⌘K): lumen://app/webapps.js
 function webAppsSkript() {
   const l = webAppsLaden().map(w => ({ id: w.id, name: waName(w.name), host: w.host, ton: WA_TOENE.includes(w.ton) ? w.ton : 'navy', icon: WA_ICON.test(w.icon || '') ? w.icon : '', voll: !!w.voll, gruppe: w.gruppe === 'Microsoft 365' ? w.gruppe : '' }));
-  return 'window.lumenWebApps && window.lumenWebApps(' + JSON.stringify(l).replace(/</g, '\\u003c') + ');';
+  const m = {}; for (const [k, v] of Object.entries(msymLaden())) if (MESSENGER.includes(k) && v && WA_ICON.test(v.icon || '')) m[k] = { icon: v.icon, voll: !!v.voll };
+  return 'window.lumenWebApps && window.lumenWebApps(' + JSON.stringify(l).replace(/</g, '\\u003c') + ', ' + JSON.stringify(m).replace(/</g, '\\u003c') + ');';
+}
+// Echtes Logo auch für WhatsApp, Telegram, Threema und Zoom (Wunsch 21.12.: «sind auch Web-Apps»). Wie bei eigenen
+// Web-Apps holt Lumen das Symbol von der Seite des Dienstes selbst, nur für eingeschaltete Dienste, und merkt es sich
+// 30 Tage (messenger-symbole.json). Kein fremdes Logo im App-Paket; ohne Symbol bleibt das Lumen-Linien-Symbol.
+let msymCache = null, msymLaeuft = false;
+const msymFile = () => path.join(app.getPath('userData'), 'messenger-symbole.json');
+function msymLaden() {
+  if (!msymCache) { try { msymCache = sicher.lesenStreng(msymFile()); } catch {} if (!msymCache || typeof msymCache !== 'object' || Array.isArray(msymCache)) msymCache = {}; }
+  return msymCache;
+}
+async function messengerSymboleHolen() {
+  if (msymLaeuft) return; msymLaeuft = true;
+  try {
+    const d = { ...msymLaden() }; let neu = false;
+    for (const k of messengerAn()) {
+      const alt = d[k];
+      if (alt && WA_ICON.test(alt.icon || '') && Date.now() - (alt.at || 0) < 30 * 864e5) continue;
+      if (alt && !alt.icon && Date.now() - (alt.at || 0) < 864e5) continue; // nichts gefunden: höchstens einmal am Tag neu versuchen
+      const sym = await waSymbol(WEBAPPS[k].url);
+      if (sym) d[k] = { icon: sym.icon, voll: !!sym.voll, at: Date.now() }; else if (!alt || !alt.icon) d[k] = { icon: '', at: Date.now() }; else continue;
+      neu = true;
+    }
+    if (neu) { msymCache = d; try { sicher.schreiben(msymFile(), JSON.stringify(d)); } catch {} waGeaendert(); }
+  } finally { msymLaeuft = false; }
 }
 const messengerAn = () => (Array.isArray(s.messenger) ? s.messenger : []).filter(m => MESSENGER.includes(m));
 // Telegram: Gruppen und Kanäle haben negative Kennungen in der Adresse (#-100…). Mit «nur Kontakte» sind sie gesperrt.
@@ -4165,7 +4190,8 @@ function nachrMenu() {
   const zeile = (n, x) => `${NACHR_NAMEN[n]}   ${x ? x + ' neu' : 'nichts Neues'}`;
   const items = [{ label: 'Neue Nachrichten', enabled: false }];
   items.push(mailKonten().length ? { label: zeile('mail', z.mail), click: () => openPage('mail') } : { label: 'Mail einrichten …', click: () => openPage('mail') });
-  for (const n of NACHR_QUELLEN) if (messengerAn().includes(n)) items.push({ label: zeile(n, z[n]), click: () => openPage(n) });
+  const logo = n => { try { const v = msymLaden()[n]; if (!v || !WA_ICON.test(v.icon || '')) return undefined; const im = require('electron').nativeImage.createFromDataURL(v.icon); return im.isEmpty() ? undefined : im.resize({ width: 16, height: 16, quality: 'best' }); } catch { return undefined; } };
+  for (const n of NACHR_QUELLEN) if (messengerAn().includes(n)) items.push({ label: zeile(n, z[n]), icon: logo(n), click: () => openPage(n) });
   if (!messengerAn().some(n => NACHR_QUELLEN.includes(n))) items.push({ label: 'Messenger: unter Einstellungen auswählen', enabled: false });
   items.push({ type: 'separator' },
     { label: 'Mitteilungen am Mac zeigen', type: 'checkbox', checked: e.mitteilungen !== false, click: m => nachrEinstSetzen('mitteilungen', m.checked) },
@@ -6015,7 +6041,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       for (const k of ['quietFrom', 'quietTo', 'eveningFrom', 'eveningTo']) if (k in p) next[k] = /^\d{1,2}:\d{2}$/.test(p[k]) ? p[k] : '';
       if ('reportEmail' in p) next.reportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(p.reportEmail).trim()) ? String(p.reportEmail).trim() : '';
       if ('reportDay' in p) next.reportDay = Math.max(0, Math.min(6, Math.round(+p.reportDay || 0)));
-      if (Array.isArray(p.messenger)) { next.messenger = [...new Set(p.messenger.filter(m => MESSENGER.includes(m)))]; for (const m of next.messenger) if (!messengerAn().includes(m)) wzNeuDazu(m); }
+      if (Array.isArray(p.messenger)) { next.messenger = [...new Set(p.messenger.filter(m => MESSENGER.includes(m)))]; for (const m of next.messenger) if (!messengerAn().includes(m)) wzNeuDazu(m); setTimeout(() => messengerSymboleHolen().catch(() => {}), 3000); }
       if ('telegramNurKontakte' in p) next.telegramNurKontakte = !!p.telegramNurKontakte;
       if (p.dienstRegeln && typeof p.dienstRegeln === 'object') next.dienstRegeln = dienste.regelnSaeubern(p.dienstRegeln);
       if (p.modus === 'glaube' || p.modus === 'kampf') next.modus = p.modus;
@@ -6782,6 +6808,7 @@ app.whenReady().then(() => {
   setInterval(syncNow, 5 * 60000); setTimeout(syncNow, 8000);
   setInterval(() => abJetzt(false).catch(() => {}), 60000); setTimeout(() => abJetzt(false).catch(() => {}), 10000);
   setTimeout(maybeTour, 2500);
+  setTimeout(() => messengerSymboleHolen().catch(() => {}), 25000); // echte Messenger-Logos (21.12.)
   setInterval(() => { flushUsage(); }, 5 * 60000);
   app.on('before-quit', flushUsage);
   app.on('before-quit', () => abKoppelnEnde());

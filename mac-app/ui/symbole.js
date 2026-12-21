@@ -86,7 +86,11 @@ window.lumenGruppen = an => window.LUMEN_GRUPPEN.map(([g, l]) => [g, l.filter(([
 
 // Eigene Web-Apps (Wunsch 18.12.): kommen aus lumen://app/webapps.js, mit dem echten Symbol der Seite
 window.LUMEN_WEBAPPS = [];
-window.lumenWebApps = l => {
+window.LUMEN_MSYM = {};
+window.lumenWebApps = (l, m) => {
+  // Echtes Logo für WhatsApp, Telegram, Threema, Zoom (21.12.), von der Seite des Dienstes geholt
+  window.LUMEN_MSYM = {};
+  for (const [k, v] of Object.entries(m && typeof m === 'object' ? m : {})) if (['whatsapp', 'telegram', 'threema', 'zoom'].includes(k) && v && /^data:image\/[a-z.+-]+;base64,[A-Za-z0-9+/=]+$/.test(v.icon || '')) { window.LUMEN_MSYM[k] = { icon: v.icon, voll: !!v.voll }; window.LUMEN_TON[k] = 'weiss'; }
   const T = ['gold', 'sonne', 'rot', 'salbei', 'blau', 'lila', 'terra', 'navy'];
   window.LUMEN_WEBAPPS = (Array.isArray(l) ? l : []).filter(w => w && /^w_[a-z0-9_]+$/.test(w.id));
   for (const w of window.LUMEN_WEBAPPS) {
@@ -99,7 +103,7 @@ window.lumenWebApps = l => {
 (() => {
   const svg = window.lumenSvg;
   window.lumenSvg = (k, s) => {
-    const w = window.LUMEN_WEBAPPS.find(x => x.id === k);
+    const w = window.LUMEN_WEBAPPS.find(x => x.id === k) || window.LUMEN_MSYM[k];
     if (!w) return svg(k, s);
     if (w.icon) return w.voll ? `<img src="${w.icon}" alt="" style="width:100%;height:100%;border-radius:inherit;object-fit:cover;display:block">`
       : `<img src="${w.icon}" alt="" style="width:${s || 20}px;height:${s || 20}px;object-fit:contain;display:block">`;

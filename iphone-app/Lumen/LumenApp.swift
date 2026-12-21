@@ -268,6 +268,7 @@ struct RootView: View {
             LumenCalendar.erinnerungenPlanen()
             Toene.einrichten()
             Kontakte.erinnerungenPlanen()
+            Task { try? await Task.sleep(nanoseconds: 20_000_000_000); await WebApps.messengerSymboleHolen() }
             Dateitresor.erinnerungenPlanen()
             #if DEBUG
             Vorschau.anwenden(store: store, nav: nav)
