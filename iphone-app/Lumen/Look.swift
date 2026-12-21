@@ -47,6 +47,9 @@ enum Look {
     /// iPhone-Stil (schlicht wie Apples Apps) oder bisheriger Lumen-Stil
     static var nativ: Bool { (load()["iphone"] as? String ?? "nativ") != "lumen" }
 
+    /// Bewegte Übergänge an (Darstellung)
+    static var animationen: Bool { load()["anim"] as? Bool ?? true }
+
     /// Suchfeld im Browser oben statt unten (Standard: unten wie Safari)
     static var suchfeldOben: Bool { (load()["suchfeld"] as? String) == "oben" }
 
