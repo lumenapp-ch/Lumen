@@ -61,26 +61,39 @@ final class Navigation: ObservableObject {
     lazy var startPage = PageModel(start: "start.html")
     lazy var blockedPage = PageModel(start: "blocked.html")
     lazy var historyPage = PageModel(start: "verlauf.html")
-    @Published var showHistory = false
-    @Published var showHelp = false
-    @Published var showStatus = false
-    @Published var showCalendar = false
-    @Published var showLook = false
-    @Published var showWarum = false
-    @Published var showHeute = false
-    @Published var showFokus = false
-    @Published var showWetter = false
-    @Published var showStatistik = false
-    @Published var showKarte = false
-    @Published var showAufgaben = false
-    @Published var showTimer = false
-    @Published var showSettings = false
+    /// Unterseiten öffnen als ganze Seite mit Zurück-Knopf und Wischgeste (wie Apples Apps), je Reiter ein eigener Stapel (echtes iPhone, 21.12.)
+    @Published var pfade: [Tab: [String]] = [:]
+    func pfad(_ t: Tab) -> Binding<[String]> { Binding(get: { self.pfade[t] ?? [] }, set: { self.pfade[t] = $0 }) }
+    func offen(_ id: String) -> Bool { pfade.values.contains { $0.contains(id) } }
+    func zeige(_ id: String) {
+        for k in Array(pfade.keys) { pfade[k]?.removeAll { $0 == id } }   // eine Seite steht nie in zwei Stapeln
+        pfade[tab, default: []].append(id)
+    }
+    func zu(_ id: String) { for k in Array(pfade.keys) { pfade[k]?.removeAll { $0 == id } } }
+    private func schalter(_ id: String) -> (Bool) -> Void { { $0 ? self.zeige(id) : self.zu(id) } }
+    var showHistory: Bool { get { offen("verlauf") } set { schalter("verlauf")(newValue) } }
+    var showHelp: Bool { get { offen("hilfe") } set { schalter("hilfe")(newValue) } }
+    var showStatus: Bool { get { offen("status") } set { schalter("status")(newValue) } }
+    var showCalendar: Bool { get { offen("kalender") } set { schalter("kalender")(newValue) } }
+    var showLook: Bool { get { offen("darstellung") } set { schalter("darstellung")(newValue) } }
+    var showWarum: Bool { get { offen("warum") } set { schalter("warum")(newValue) } }
+    var showHeute: Bool { get { offen("heute") } set { schalter("heute")(newValue) } }
+    var showFokus: Bool { get { offen("fokuszeiten") } set { schalter("fokuszeiten")(newValue) } }
+    var showWetter: Bool { get { offen("wetter") } set { schalter("wetter")(newValue) } }
+    var showStatistik: Bool { get { offen("statistik") } set { schalter("statistik")(newValue) } }
+    var showKarte: Bool { get { offen("karte") } set { schalter("karte")(newValue) } }
+    var showAufgaben: Bool { get { offen("aufgaben") } set { schalter("aufgaben")(newValue) } }
+    var showTimer: Bool { get { offen("timer") } set { schalter("timer")(newValue) } }
+    var showSettings: Bool { get { offen("settings") } set { schalter("settings")(newValue) } }
     @Published var showProgramm = false {
         didSet { if showProgramm { showProgramm = false; tab = .plan; programmPage.load("programm.html") } }
     }
     /// Weitere Lumen-Seiten als Blatt (Patron, Dokumente, Übersetzer, Nachschlagen, Werkzeuge …)
     struct Blatt: Identifiable { let id: String }
-    @Published var blatt: Blatt?
+    var blatt: Blatt? {
+        get { nil }
+        set { if let b = newValue { zeige(b.id) } }
+    }
     private var blattSeiten: [String: PageModel] = [:]
     /// Nach einem Abgleich: offene Seiten dieses Bereichs neu laden
     func seiteNeu(_ name: String) {
@@ -115,21 +128,7 @@ final class Navigation: ObservableObject {
         for p in [startPage, journal, programmPage, mehrPage] { p.webView.reload() }
     }
     func closePages() {
-        showCalendar = false
-        showLook = false
-        showWarum = false
-        showHeute = false
-        showFokus = false
-        showWetter = false
-        showStatistik = false
-        showProgramm = false
-        showKarte = false
-        showAufgaben = false
-        showTimer = false
-        showSettings = false
-        blatt = nil
-        showHelp = false
-        showStatus = false
+        pfade = [:]
     }
     /// Einführung einmal nach der Einrichtung zeigen (wie am Mac).
     func introOnce() {
@@ -239,19 +238,19 @@ struct RootView: View {
             UebersetzerHost(ort: "haupt")   // Apples Übersetzung für «Seite übersetzen» im Browser
             if store.setupDone {
                 TabView(selection: $nav.tab) {
-                    BrowserView()
+                    Stapel(tab: .browser) { BrowserView() }
                         .tabItem { Label("Browser", systemImage: "globe") }
                         .tag(Navigation.Tab.browser)
-                    StartView()
+                    Stapel(tab: .start) { StartView() }
                         .tabItem { Label("Heute", systemImage: "sun.horizon") }
                         .tag(Navigation.Tab.start)
-                    DayView()
+                    Stapel(tab: .day) { DayView() }
                         .tabItem { Label("Mein Tag", systemImage: "sun.max") }
                         .tag(Navigation.Tab.day)
-                    PlanView()
+                    Stapel(tab: .plan) { PlanView() }
                         .tabItem { Label("Kurse", systemImage: "graduationcap") }
                         .tag(Navigation.Tab.plan)
-                    MoreView()
+                    Stapel(tab: .more) { MoreView() }
                         .tabItem { Label("Mehr", systemImage: "square.grid.2x2") }
                         .tag(Navigation.Tab.more)
                 }
@@ -281,63 +280,78 @@ struct RootView: View {
             if p == .active { AppBlocker.shared.pruefeZugriff() }
             #endif
         }
-        .sheet(isPresented: $nav.showHelp) {
-            SheetPage(model: nav.helpPage)
+    }
+}
+
+/// Ein Reiter mit eigenem Seitenstapel: Unterseiten kommen von rechts, oben links «Zurück», Wischen vom Rand geht zurück.
+struct Stapel<Inhalt: View>: View {
+    @EnvironmentObject var nav: Navigation
+    let tab: Navigation.Tab
+    @ViewBuilder let inhalt: () -> Inhalt
+
+    var body: some View {
+        NavigationStack(path: nav.pfad(tab)) {
+            inhalt()
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: String.self) { ZielSeite(id: $0) }
         }
-        .sheet(isPresented: $nav.showCalendar) {
-            SheetPage(model: nav.calendarPage, bereich: "kalender")
-                .onAppear { nav.calendarPage.run("typeof load === 'function' && load()") }
-                .presentationDragIndicator(.visible)
+    }
+}
+
+/// Eine Unterseite als ganze Seite mit Titel oben
+struct ZielSeite: View {
+    @EnvironmentObject var nav: Navigation
+    let id: String
+
+    static let titel: [String: String] = [
+        "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer", "settings": "Einstellungen",
+        "statistik": "Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "heute": "Heute", "warum": "Warum gesperrt?",
+        "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich mit dem Mac",
+        "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",
+        "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
+        "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
+        "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
+        "lizenzen": "Lizenzen", "touchid": "Face ID und Code"]
+
+    var body: some View {
+        inhalt
+            .navigationTitle(Text(LocalizedStringKey(Self.titel[id] ?? "")))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.visible, for: .navigationBar)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
+    }
+
+    @ViewBuilder private var inhalt: some View {
+        switch id {
+        case "settings": SettingsView(eingebettet: true).environmentObject(AppStore.shared)
+        case "touchid": PrivatEinstellungen(eingebettet: true)
+        case "hilfe": SeitenInhalt(model: nav.helpPage)
+        case "kalender": SeitenInhalt(model: nav.calendarPage, bereich: "kalender").onAppear { nav.calendarPage.run("typeof load === 'function' && load()") }
+        case "karte": SeitenInhalt(model: nav.kartePage)
+        case "aufgaben": SeitenInhalt(model: nav.aufgabenPage, bereich: "aufgaben").onAppear { nav.aufgabenPage.load("aufgaben.html") }
+        case "timer": SeitenInhalt(model: nav.timerPage).onAppear { nav.timerPage.run("typeof load === 'function' && load()") }
+        case "statistik": SeitenInhalt(model: nav.statistikPage, bereich: "statistik").onAppear { nav.statistikPage.load("statistik.html") }
+        case "wetter": SeitenInhalt(model: nav.wetterPage)
+        case "fokuszeiten": SeitenInhalt(model: nav.fokusPage).onAppear { nav.fokusPage.run("typeof load === 'function' && load()") }
+        case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html") }
+        case "warum": SeitenInhalt(model: nav.warumPage)
+        case "darstellung": SeitenInhalt(model: nav.lookPage)
+        case "status": SeitenInhalt(model: nav.statusPage).onAppear { nav.statusPage.run("typeof load === 'function' && load()") }
+        case "verlauf": SeitenInhalt(model: nav.historyPage, bereich: "verlauf").onAppear { nav.historyPage.run("typeof load === 'function' && load()") }
+        default:
+            let m = nav.seite(id)
+            SeitenInhalt(model: m, bereich: id).onDisappear { if !nav.offen(id) { nav.seiteFrei(id, m) } }
         }
-        .sheet(isPresented: $nav.showKarte) {
-            SheetPage(model: nav.kartePage)
-        }
-        .sheet(isPresented: $nav.showAufgaben) {
-            SheetPage(model: nav.aufgabenPage, bereich: "aufgaben")
-                .onAppear { nav.aufgabenPage.load("aufgaben.html") }
-        }
-        .sheet(isPresented: $nav.showTimer) {
-            SheetPage(model: nav.timerPage)
-                .onAppear { nav.timerPage.run("typeof load === 'function' && load()") }
-        }
-        .sheet(item: $nav.blatt) { b in
-            if b.id == "touchid" { PrivatEinstellungen() } else {
-                let m = nav.seite(b.id)
-                SheetPage(model: m, bereich: b.id).onDisappear { nav.seiteFrei(b.id, m) }
-            }
-        }
-        .sheet(isPresented: $nav.showSettings) {
-            SettingsView()
-                .environmentObject(AppStore.shared)
-                .environmentObject(nav)
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $nav.showStatistik) {
-            SheetPage(model: nav.statistikPage, bereich: "statistik")
-                .onAppear { nav.statistikPage.load("statistik.html") }
-        }
-        .sheet(isPresented: $nav.showWetter) {
-            SheetPage(model: nav.wetterPage)
-        }
-        .sheet(isPresented: $nav.showFokus) {
-            SheetPage(model: nav.fokusPage)
-                .onAppear { nav.fokusPage.run("typeof load === 'function' && load()") }
-        }
-        .sheet(isPresented: $nav.showHeute) {
-            SheetPage(model: nav.heutePage)
-                .onAppear { nav.heutePage.load("heute.html") }
-        }
-        .sheet(isPresented: $nav.showWarum) {
-            SheetPage(model: nav.warumPage)
-        }
-        .sheet(isPresented: $nav.showLook) {
-            SheetPage(model: nav.lookPage)
-        }
-        .sheet(isPresented: $nav.showStatus) {
-            SheetPage(model: nav.statusPage)
-                .onAppear { nav.statusPage.run("typeof load === 'function' && load()") }
-                .presentationDragIndicator(.visible)
-        }
+    }
+}
+
+struct SeitenInhalt: View {
+    let model: PageModel
+    var bereich: String = ""
+    var body: some View {
+        PrivatTor(bereich: bereich) { PageContainer(model: model) }
+            .background(Theme.bg)
+            .background { if bereich == "uebersetzer" { UebersetzerHost(ort: "blatt") } }
     }
 }
 

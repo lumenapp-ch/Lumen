@@ -6,25 +6,31 @@ struct SettingsView: View {
     @EnvironmentObject var store: AppStore
     @State private var now = Date()
     private let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
+    /// Als ganze Seite im Stapel eines Reiters (ohne eigenen Stapel)
+    var eingebettet = false
 
     var body: some View {
-        NavigationStack {
+        Group {
+            if eingebettet { inhalt } else { NavigationStack { inhalt } }
+        }
+        .onReceive(timer) { now = $0 }   // sperrt nach 5 Minuten von selbst wieder
+        .id(store.isUnlocked)
+    }
+
+    private var inhalt: some View {
             Group {
                 if store.isUnlocked { SettingsForm() } else { PinGate() }
             }
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: eingebettet ? .topBarTrailing : .topBarLeading) {
                     Button { Navigation.shared.showStatus = true } label: { Label("Status", systemImage: "checkmark.shield") }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { Navigation.shared.showHelp = true } label: { Label("Hilfe", systemImage: "questionmark.circle") }
                 }
             }
-        }
-        .onReceive(timer) { now = $0 }   // sperrt nach 5 Minuten von selbst wieder
-        .id(store.isUnlocked)
     }
 }
 

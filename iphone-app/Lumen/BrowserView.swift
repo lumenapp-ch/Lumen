@@ -97,11 +97,6 @@ struct BrowserView: View {
             AnmeldeFenster(model: model)
         }
         .onReceive(guardian.$mode) { if $0 != nil { model.popupSchliessen() } } // Notfall/Fokus sperrt: Anmeldefenster zu
-        .sheet(isPresented: $nav.showHistory) {
-            SheetPage(model: nav.historyPage, bereich: "verlauf")
-                .onAppear { nav.historyPage.run("typeof load === 'function' && load()") }
-                .presentationDragIndicator(.visible)
-        }
         .animation(.easeInOut(duration: 0.2), value: model.toast)
     }
 
