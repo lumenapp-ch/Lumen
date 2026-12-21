@@ -54,13 +54,15 @@
     const karte = { katholisch: ['Tagesheiliger', 'Lesung · Psalm · Evangelium'], christlich: ['Bibellese für heute', 'Ein Kapitel für heute'], ohne: ['Gedanke für heute', 'Ein Moment der Stille'] }[z.ausrichtung] || ['Tagesheiliger', ''];
     const band = z.ausrichtung === 'ohne' ? 'Gedanke für heute' : 'Wort für heute';
     const kampf = z.modus === 'kampf';
-    const leiste = (z.leiste || []).slice(0, 9);
+    // Wie in der echten Seitenleiste: zuerst die Werkzeuge, dann abgetrennt die Web-Apps
+    const istWa = k => ['whatsapp', 'telegram', 'threema', 'zoom'].includes(k), alle = z.leiste || [];
+    const leiste = [...alle.filter(k => !istWa(k)), ...alle.filter(istWa)].slice(0, 9);
     const schutz = new Set(z.privat || []);
     const TON = window.LUMEN_TON || {};
     return `
     <div class="tf-side${z.fokus === 'leiste' || z.fokus === 'privat' || z.fokus === 'messenger' ? ' tf-hl' : ''}">
       <span class="tf-sb tf-home" style="background:${a[2]};color:${a[0]}">${sym('home', 11)}</span><i class="tf-trenn"></i>
-      ${leiste.map(k => `<span class="tf-sb tf-t-${TON[k] || 'gold'}" title="${esc((window.LUMEN_NAMEN || {})[k] || k)}">${sym(k, 11)}${schutz.has(k) ? `<b class="tf-lock">${SCHLOSS(7)}</b>` : ''}</span>`).join('')}
+      ${leiste.map((k, n) => `${n && istWa(k) && !istWa(leiste[n - 1]) ? '<i class="tf-trenn"></i>' : ''}<span class="tf-sb tf-t-${TON[k] || 'gold'}" title="${esc((window.LUMEN_NAMEN || {})[k] || k)}">${sym(k, 11)}${schutz.has(k) ? `<b class="tf-lock">${SCHLOSS(7)}</b>` : ''}</span>`).join('')}
       ${z.leiste && z.leiste.length > 9 ? `<span class="tf-mehr">+${z.leiste.length - 9}</span>` : ''}
     </div>
     <div class="tf-main">
