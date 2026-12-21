@@ -376,3 +376,6 @@ body:has(#mini) .app{min-height:0!important}body:has(#mini) .app > .main{flex:no
 html.ios-nativ:not(.th-dunkel):not(.tf-n){--ios-karte:#fff;--ios-feld:#f2f2f7}html.ios-nativ.th-dunkel:not(.tf-n){--ios-karte:#1c1c1e;--ios-feld:#2c2c2e}
 .ios-nativ .kurse .kk .vers{background:none!important}
 .ios-nativ .kurse #liste .kk .knopfe .sec{background:none!important}
+/* Karte ohne Erklärtext, Kontakte: ein Suchfeld statt Feld im Feld */
+body:has(> .app #karte) .liste > .hinweis{display:none}
+.such > input:not(#q):not(.such){background:none!important;border:0!important}

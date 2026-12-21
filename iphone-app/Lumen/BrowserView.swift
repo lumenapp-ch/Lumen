@@ -18,12 +18,15 @@ struct BrowserView: View {
     @State private var unterHoehe: CGFloat = 104
     /// Suchfeld unten (wie Safari) oder oben, wählbar unter Darstellung
     private var oben: Bool { Look.suchfeldOben }
+    /// Browser-Startseite (keine Seite offen): das Suchfeld steht in der Mitte, die Leisten kommen erst mit dem Tippen (Wunsch 21.12.)
+    @State private var tippen = false
+    private var ruhig: Bool { !model.hasPage && model.blocked == nil && !tippen }
 
     var body: some View {
         ZStack(alignment: .bottom) {
             // Seite: behält ihre Grösse, die Tastatur legt sich darüber (echtes iPhone, 21.12.)
             VStack(spacing: 0) {
-                if oben { addressBar }
+                if oben && !ruhig { addressBar }
                 ZStack {
                     Theme.bg.ignoresSafeArea()
                     WebViewContainer(model: model)
@@ -64,21 +67,21 @@ struct BrowserView: View {
                         .transition(.opacity)
                     }
                 }
-                Color.clear.frame(height: unterHoehe)
+                Color.clear.frame(height: ruhig ? 0 : unterHoehe)
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
             // Leiste unten: Suchfeld (wenn unten) über der Tastatur, Knöpfe nur ohne Tastatur
             VStack(spacing: 0) {
-                if !oben {
+                if !oben && !ruhig {
                     if focused && !vor.isEmpty { vorschlagListe.padding(.bottom, 6) }
                     addressBar
                 }
-                if !focused { toolbar }
+                if !focused && !ruhig { toolbar }
             }
             .background(GeometryReader { g in
                 Color.clear
-                    .onAppear { if !focused { unterHoehe = g.size.height } }
-                    .onChange(of: g.size.height) { _, h in if !focused { unterHoehe = h } }
+                    .onAppear { if !focused && !ruhig { unterHoehe = g.size.height } }
+                    .onChange(of: g.size.height) { _, h in if !focused && !ruhig { unterHoehe = h } }
             })
         }
         .overlay(alignment: .top) {
@@ -140,17 +143,7 @@ struct BrowserView: View {
                 .background(oben ? Theme.card : Theme.bg)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border))
-                if store.settings.modus != "glaube" {
-                    Button { nav.openSOS() } label: {
-                        Circle().fill(Color(hex: 0xe9b44c)).frame(width: 11, height: 11)
-                            .frame(width: 42, height: 42)
-                            .background(risk.state == 2 ? Theme.accent : Theme.knopfDunkel)
-                            .clipShape(Circle())
-                            .scaleEffect(risk.state == 2 ? 1.06 : 1)
-                            .animation(risk.state == 2 ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default, value: risk.state)
-                    }
-                    .accessibilityLabel("Notfall")
-                }
+                if store.settings.modus != "glaube" { notfallKnopf }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -161,8 +154,9 @@ struct BrowserView: View {
         .background(oben ? Theme.bg : Theme.card)
         .onChange(of: focused) { _, isFocused in
             if isFocused { address = model.hasPage ? (model.url?.absoluteString ?? "") : ""; focusWert = address }
-            else { address = displayAddress; vorWeg() }
+            else { address = displayAddress; vorWeg(); tippen = false }
         }
+        .onAppear { if tippen { DispatchQueue.main.async { focused = true } } }   // Antippen des Felds in der Mitte öffnet gleich die Tastatur
         .onChange(of: address) { _, neu in
             guard focused, neu != focusWert else { vorWeg(); return }
             let r = AdressVorschlaege.suchen(neu)
@@ -251,20 +245,7 @@ struct BrowserView: View {
                 .accessibilityLabel("Tagebuch")
             Spacer()
             Menu {
-                Button { showBookmarks = true } label: { Label("Lesezeichen", systemImage: "book") }
-                Button { nav.showHistory = true } label: { Label("Verlauf", systemImage: "clock.arrow.circlepath") }
-                Divider()
-                Button { model.suchen() } label: { Label("Auf der Seite suchen", systemImage: "magnifyingglass") }
-                    .disabled(!seite)
-                Button { model.toggleReader() } label: { Label("Lesemodus", systemImage: "doc.plaintext") }
-                    .disabled(!seite)
-                Button { model.tonUmschalten() } label: { Label(model.stumm ? "Ton der Seite einschalten" : "Ton der Seite aus", systemImage: model.stumm ? "speaker.wave.2" : "speaker.slash") }
-                    .disabled(!seite)
-                Divider()
-                // gleiche Wahl wie unter Darstellung, wirkt sofort
-                Button { _ = Look.handle("set", ["suchfeld": oben ? "unten" : "oben"], page: "darstellung.html") } label: {
-                    Label(oben ? "Suchfeld nach unten" : "Suchfeld nach oben", systemImage: oben ? "arrow.down.to.line" : "arrow.up.to.line")
-                }
+                mehrEintraege
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel("Mehr")
             Spacer()
@@ -278,39 +259,95 @@ struct BrowserView: View {
         .background(Theme.card.shadow(.drop(color: Theme.shadow.opacity(0.08), radius: 6)))
     }
 
-    /// Browser zuerst (Wunsch 21.12.): Web-Apps und Lesezeichen als grosse Kacheln, der Tag nur als eine Zeile
-    private var emptyPage: some View {
-        GeometryReader { g in ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                Zeichen().frame(width: 76, height: 76)   // dasselbe Zeichen wie in der Animation beim Öffnen
-                    .shadow(color: Color(hex: 0xb8862b).opacity(0.18), radius: 12, y: 6)
-                    .frame(maxWidth: .infinity).padding(.bottom, 14).accessibilityHidden(true)
-                WebAppKacheln()
-                if !store.bookmarks.isEmpty {
-                    Text("Lesezeichen").font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(Theme.muted)
-                    BookmarkTiles(showInternal: false)
-                }
-                Button { nav.tab = .start } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "sun.horizon").font(.title3).foregroundStyle(Theme.accent).frame(width: 34)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Heute").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                            Text("Heiliger, Lesungen und dein nächster Schritt").font(.caption).foregroundStyle(Theme.muted)
-                        }
-                        Spacer(minLength: 4)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 12)
-                    .background(Theme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 6)
-            }
-            .padding(.horizontal, 20).padding(.vertical, 24)
-            .frame(maxWidth: .infinity, minHeight: g.size.height * 0.92, alignment: .center)   // wenig Inhalt steht in der Mitte statt an der Decke
+    /// Menü «Mehr»: Lesezeichen, Verlauf, Suchfeld oben oder unten; auf einer offenen Seite dazu Suchen, Lesemodus und Ton
+    @ViewBuilder private var mehrEintraege: some View {
+        let seite = model.hasPage && model.blocked == nil
+        Button { showBookmarks = true } label: { Label("Lesezeichen", systemImage: "book") }
+        Button { nav.showHistory = true } label: { Label("Verlauf", systemImage: "clock.arrow.circlepath") }
+        if !seite { Button { nav.openJournal() } label: { Label("Tagebuch", systemImage: "pencil.line") } }   // auf einer Seite steht es in der Leiste
+        Divider()
+        if seite {
+            Button { model.suchen() } label: { Label("Auf der Seite suchen", systemImage: "magnifyingglass") }
+            Button { model.toggleReader() } label: { Label("Lesemodus", systemImage: "doc.plaintext") }
+            Button { model.tonUmschalten() } label: { Label(model.stumm ? "Ton der Seite einschalten" : "Ton der Seite aus", systemImage: model.stumm ? "speaker.wave.2" : "speaker.slash") }
+            Divider()
         }
-        .scrollDismissesKeyboard(.immediately) }
+        // gleiche Wahl wie unter Darstellung, wirkt sofort
+        Button { _ = Look.handle("set", ["suchfeld": oben ? "unten" : "oben"], page: "darstellung.html") } label: {
+            Label(oben ? "Suchfeld nach unten" : "Suchfeld nach oben", systemImage: oben ? "arrow.down.to.line" : "arrow.up.to.line")
+        }
+    }
+
+    private var gruss: String {
+        let h = Calendar.current.component(.hour, from: Date())
+        return h < 11 ? String(localized: "Guten Morgen") : h < 18 ? String(localized: "Guten Tag") : String(localized: "Guten Abend")
+    }
+
+    /// Entspannte Startseite nach dem Bild der Person (21.12.): Zeichen, Gruss, ein Suchfeld, darunter nur die eigenen Lesezeichen und Web-Apps
+    private var emptyPage: some View {
+        GeometryReader { g in
+            ScrollView {
+                VStack(spacing: 0) {
+                    Zeichen().frame(width: 84, height: 84)   // dasselbe Zeichen wie in der Animation beim Öffnen
+                        .shadow(color: Color(hex: 0xb8862b).opacity(0.2), radius: 14, y: 7)
+                        .accessibilityHidden(true)
+                    Text(gruss).font(.system(size: 30, weight: .bold, design: .serif)).foregroundStyle(Theme.titel)
+                        .padding(.top, 24).accessibilityAddTraits(.isHeader)
+                    Button { tippen = true } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "magnifyingglass").foregroundStyle(Theme.accent)
+                            Text("Im Web suchen").foregroundStyle(Theme.muted)
+                            Spacer(minLength: 0)
+                        }
+                        .font(.body)
+                        .padding(.horizontal, 18).frame(height: 54)
+                        .background(Theme.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(Theme.accent.opacity(0.45)))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 26)
+                    .accessibilityHint("Öffnet die Tastatur")
+                    if !store.bookmarks.isEmpty {
+                        HStack(spacing: 8) {
+                            ForEach(store.bookmarks.prefix(3)) { b in
+                                Button { model.open(b.url) } label: {
+                                    Text(b.title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
+                                        .padding(.horizontal, 14).frame(height: 36)
+                                        .background(Theme.accent.opacity(0.13)).clipShape(Capsule())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.top, 16)
+                    }
+                    WebAppKacheln().padding(.top, 38)
+                }
+                .padding(.horizontal, 28).padding(.vertical, 60)
+                .frame(maxWidth: .infinity, minHeight: g.size.height, alignment: .center)
+            }
+        }
+        .background(Theme.startflaeche.ignoresSafeArea())
+        .overlay(alignment: .topTrailing) {
+            HStack(spacing: 4) {
+                Menu { mehrEintraege } label: { Image(systemName: "ellipsis").font(.system(size: 19)).foregroundStyle(Theme.accent).frame(width: 44, height: 44) }
+                    .accessibilityLabel("Mehr")
+                if store.settings.modus != "glaube" { notfallKnopf }
+            }
+            .padding(.trailing, 14).padding(.top, 4)
+        }
+    }
+
+    private var notfallKnopf: some View {
+        Button { nav.openSOS() } label: {
+            Circle().fill(Color(hex: 0xe9b44c)).frame(width: 11, height: 11)
+                .frame(width: 42, height: 42)
+                .background(risk.state == 2 ? Theme.accent : Theme.knopfDunkel)
+                .clipShape(Circle())
+                .scaleEffect(risk.state == 2 ? 1.06 : 1)
+                .animation(risk.state == 2 ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default, value: risk.state)
+        }
+        .accessibilityLabel("Notfall")
     }
 }
 
@@ -347,8 +384,7 @@ struct WebAppKacheln: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Meine Web-Apps").font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(Theme.muted)
+        VStack(spacing: 14) {
             LazyVGrid(columns: spalten, spacing: 16) {
                 ForEach(Array(apps.enumerated()), id: \.offset) { _, w in
                     let id = w["id"] as? String ?? ""

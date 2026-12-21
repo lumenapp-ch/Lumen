@@ -36,6 +36,11 @@ enum Theme {
     static let text = dyn(0x26304f, weiss: 0x111111, dunkel: 0xece6da, ios: 0x000000, iosDunkel: 0xffffff)
     /// Dunkle Knopffläche mit weisser Schrift (Notfall, Hilfe in der Versuchung): bleibt auch im Dunkelmodus dunkel
     static let knopfDunkel = dyn(0x26304f, weiss: 0x111111, dunkel: 0x3b4262, ios: 0x1c1c1e, iosDunkel: 0x3a3a3c)
+    /// Browser-Startseite: warmes, ruhiges Licht in jedem hellen Stil
+    static let startOben = dyn(0xfdf9f1, weiss: 0xffffff, dunkel: 0x1d1c1a, ios: 0xfdf9f1, iosDunkel: 0x000000)
+    static let startUnten = dyn(0xf3e7d0, weiss: 0xf7f3ea, dunkel: 0x191816, ios: 0xf5ead6, iosDunkel: 0x000000)
+    static let titel = dyn(0x26304f, weiss: 0x26304f, dunkel: 0xece6da, ios: 0x26304f, iosDunkel: 0xffffff)
+    static var startflaeche: LinearGradient { LinearGradient(colors: [startOben, startUnten], startPoint: .top, endPoint: .bottom) }
     static let muted = dyn(0x857a6a, weiss: 0x666666, dunkel: 0xa59b8b, ios: 0x8a8a8e, iosDunkel: 0x8e8e93)
     static let bad = Color(hex: 0xa33b2b)
     static let shadow = Color(red: 0.47, green: 0.35, blue: 0.16)

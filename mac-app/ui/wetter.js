@@ -62,6 +62,7 @@ function standort() {
   }, err => {
     $('hier').textContent = '📍 Mein Standort';
     $('leer').classList.remove('hidden');
+    if (err.code === 0) return;   // iPhone: noch nicht gefragt, die Karte erklärt es schon
     $('geoErr').textContent = err.code === 1 ? 'Der Standort wurde nicht erlaubt. Du kannst ihn in den Systemeinstellungen unter Datenschutz → Ortungsdienste für Lumen einschalten, oder oben einen Ort suchen.' : 'Der Standort konnte nicht bestimmt werden. Bitte oben einen Ort suchen.';
     { const p = $('leer').querySelector('p'); if (p && p.id !== 'geoErr') p.style.display = 'none'; $('geoErr').className = ''; }
   }, { timeout: 15000, maximumAge: 10 * 60000 });
