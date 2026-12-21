@@ -47,6 +47,9 @@ enum Look {
     /// iPhone-Stil (schlicht wie Apples Apps) oder bisheriger Lumen-Stil
     static var nativ: Bool { (load()["iphone"] as? String ?? "nativ") != "lumen" }
 
+    /// Suchfeld im Browser oben statt unten (Standard: unten wie Safari)
+    static var suchfeldOben: Bool { (load()["suchfeld"] as? String) == "oben" }
+
     static var ausrichtung: String { load()["ausrichtung"] as? String ?? "katholisch" }
 
     static func handle(_ cmd: String, _ arg: Any?, page: String) -> Any? {
@@ -76,6 +79,7 @@ enum Look {
         pick("stil", ["warm", "ruhig"])
         pick("thema", ["creme", "weiss", "dunkel", "system"])
         pick("iphone", ["nativ", "lumen"])
+        pick("suchfeld", ["unten", "oben"])
         pick("ausrichtung", ["katholisch", "christlich", "ohne"])
         let idOK = { (v: Any?) -> String? in (v as? String).flatMap { $0.range(of: "^[a-z0-9]{2,20}$", options: .regularExpression) != nil ? $0 : nil } }
         if let j = a["jahresheiliger"] as? [String: Any], let jahr = (j["jahr"] as? NSNumber)?.intValue, (1000...9999).contains(jahr), let id = idOK(j["id"]) { l["jahresheiliger"] = ["jahr": jahr, "id": id] }

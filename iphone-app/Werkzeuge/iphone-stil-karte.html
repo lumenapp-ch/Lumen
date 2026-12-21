@@ -5,6 +5,13 @@
     <div class="tf-iv" id="ivVorschau" aria-hidden="true"><div class="tf-ivk"><i></i><b></b></div><div class="tf-ivk"><i></i><b></b></div><div class="tf-ivk"><i></i><b></b></div></div>
   </div>
 </div>
+<div class="card" id="suchfeldKarte"><h2>Suchfeld im Browser</h2>
+  <p>«Unten» ist wie bei Safari: das Suchfeld liegt über der Leiste und ist gut mit dem Daumen erreichbar. «Oben» setzt es an den oberen Rand.</p>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div class="seg" id="suchfeld"><button data-v="unten">Unten</button><button data-v="oben">Oben</button></div>
+    <div class="tf-sf" id="sfVorschau" aria-hidden="true"><div class="tf-sfl"><i></i><u></u></div><div class="tf-sfs"></div><div class="tf-sfk"><span></span><span></span><span></span><span></span><span></span></div></div>
+  </div>
+</div>
 <style>
 .tf-iv{width:150px;padding:8px;border-radius:12px;display:flex;flex-direction:column;gap:0;transition:background .25s}
 .tf-ivk{display:flex;align-items:center;gap:7px;padding:6px 7px;transition:all .25s}
@@ -15,6 +22,13 @@
 .tf-iv.tf-lumen .tf-ivk i{background:#f7ead0;border-radius:6px}.tf-iv.tf-lumen b{background:#26304f}
 .tf-iv.tf-dunkel.tf-nativ{background:#000}.tf-iv.tf-dunkel.tf-nativ .tf-ivk{background:#1c1c1e;border-color:#38383a}.tf-iv.tf-dunkel b{background:#eee}
 .tf-iv.tf-dunkel.tf-lumen{background:#16181d}.tf-iv.tf-dunkel.tf-lumen .tf-ivk{background:#20232a;border-color:#33363e}
+.tf-sf{width:96px;height:150px;border-radius:16px;border:3px solid #1c1c1e;background:#f2f2f7;display:flex;flex-direction:column;overflow:hidden}
+.tf-sfs{flex:1}
+.tf-sfl{display:flex;align-items:center;gap:4px;padding:5px;background:#fff;transition:all .25s}
+.tf-sfl i{flex:1;height:12px;border-radius:4px;background:#e5e5ea}.tf-sfl u{width:12px;height:12px;border-radius:50%;background:#1c1c1e}
+.tf-sfk{display:flex;justify-content:space-around;padding:5px 4px 8px;background:#fff}.tf-sfk span{width:7px;height:7px;border-radius:2px;background:#c49a45}
+.tf-sf.tf-oben .tf-sfl{order:-1;background:#f2f2f7}.tf-sf.tf-oben .tf-sfl i{background:#fff}
+.tf-sf.tf-dunkel{background:#000}.tf-sf.tf-dunkel .tf-sfl,.tf-sf.tf-dunkel .tf-sfk{background:#1c1c1e}.tf-sf.tf-dunkel .tf-sfl i{background:#3a3a3c}.tf-sf.tf-dunkel .tf-sfl u{background:#e9b44c}
 </style>
 <script>
 (() => {
@@ -30,6 +44,14 @@
       b.onpointerenter = () => zeig(b.dataset.v); b.onpointerleave = () => zeig(v);
     });
     zeig(v);
+    const sf = look.suchfeld === 'oben' ? 'oben' : 'unten', sfBox = document.getElementById('suchfeld'), sfV = document.getElementById('sfVorschau');
+    const sfZeig = w => { sfV.className = 'tf-sf tf-' + w + (dunkel() ? ' tf-dunkel' : ''); };
+    sfBox.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === sf);
+      b.onclick = async () => { look = await L.look('set', { suchfeld: b.dataset.v }) || look; render(); };
+      b.onpointerenter = () => sfZeig(b.dataset.v); b.onpointerleave = () => sfZeig(sf);
+    });
+    sfZeig(sf);
     // Im iPhone-Stil heisst «Creme» einfach «Hell» (Weiss ist dann dasselbe)
     const th = document.getElementById('thema');
     if (th) { const c = th.querySelector('[data-v=creme]'), w = th.querySelector('[data-v=weiss]'); if (c) c.textContent = window.t ? window.t(v === 'nativ' ? 'Hell' : 'Creme') : (v === 'nativ' ? 'Hell' : 'Creme'); if (w) w.style.display = v === 'nativ' ? 'none' : ''; }

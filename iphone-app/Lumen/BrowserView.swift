@@ -15,55 +15,74 @@ struct BrowserView: View {
     @State private var ergaenzt: String?
     @State private var focusWert = ""
 
+    @State private var unterHoehe: CGFloat = 104
+    /// Suchfeld unten (wie Safari) oder oben, wählbar unter Darstellung
+    private var oben: Bool { Look.suchfeldOben }
+
     var body: some View {
-        VStack(spacing: 0) {
-            addressBar
-            ZStack {
-                Theme.bg.ignoresSafeArea()
-                WebViewContainer(model: model)
-                    .opacity(model.hasPage && model.blocked == nil ? 1 : 0)
-                // Sperrseite aus der Mac-App (blocked.html)
-                PageContainer(model: nav.blockedPage)
-                    .opacity(model.blocked == nil ? 0 : 1)
-                    .allowsHitTesting(model.blocked != nil)
-                if model.blocked == nil && !model.hasPage {
-                    emptyPage
-                }
-                if model.gesichert != nil && model.toast == nil {
-                    VStack {
-                        Spacer()
-                        Button { model.inDateienSichern() } label: {
-                            Label("In Dateien sichern …", systemImage: "folder")
-                                .font(.footnote.weight(.semibold))
+        ZStack(alignment: .bottom) {
+            // Seite: behält ihre Grösse, die Tastatur legt sich darüber (echtes iPhone, 21.12.)
+            VStack(spacing: 0) {
+                if oben { addressBar }
+                ZStack {
+                    Theme.bg.ignoresSafeArea()
+                    WebViewContainer(model: model)
+                        .opacity(model.hasPage && model.blocked == nil ? 1 : 0)
+                    // Sperrseite aus der Mac-App (blocked.html)
+                    PageContainer(model: nav.blockedPage)
+                        .opacity(model.blocked == nil ? 0 : 1)
+                        .allowsHitTesting(model.blocked != nil)
+                    if model.blocked == nil && !model.hasPage {
+                        emptyPage
+                    }
+                    if model.gesichert != nil && model.toast == nil {
+                        VStack {
+                            Spacer()
+                            Button { model.inDateienSichern() } label: {
+                                Label("In Dateien sichern …", systemImage: "folder")
+                                    .font(.footnote.weight(.semibold))
+                                    .padding(.horizontal, 16).padding(.vertical, 10)
+                                    .background(Theme.text.opacity(0.92))
+                                    .foregroundStyle(.white)
+                                    .clipShape(Capsule())
+                            }
+                            .padding(.bottom, 14)
+                        }
+                        .transition(.opacity)
+                    }
+                    if let t = model.toast {
+                        VStack {
+                            Spacer()
+                            Text(t)
+                                .font(.footnote)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
                                 .background(Theme.text.opacity(0.92))
                                 .foregroundStyle(.white)
                                 .clipShape(Capsule())
+                                .padding(.bottom, 14)
                         }
-                        .padding(.bottom, 14)
+                        .transition(.opacity)
                     }
-                    .transition(.opacity)
                 }
-                if let t = model.toast {
-                    VStack {
-                        Spacer()
-                        Text(t)
-                            .font(.footnote)
-                            .padding(.horizontal, 16).padding(.vertical, 10)
-                            .background(Theme.text.opacity(0.92))
-                            .foregroundStyle(.white)
-                            .clipShape(Capsule())
-                            .padding(.bottom, 14)
-                    }
-                    .transition(.opacity)
-                }
+                Color.clear.frame(height: unterHoehe)
             }
-            toolbar
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            // Leiste unten: Suchfeld (wenn unten) über der Tastatur, Knöpfe nur ohne Tastatur
+            VStack(spacing: 0) {
+                if !oben {
+                    if focused && !vor.isEmpty { vorschlagListe.padding(.bottom, 6) }
+                    addressBar
+                }
+                if !focused { toolbar }
+            }
+            .background(GeometryReader { g in
+                Color.clear
+                    .onAppear { if !focused { unterHoehe = g.size.height } }
+                    .onChange(of: g.size.height) { _, h in if !focused { unterHoehe = h } }
+            })
         }
-        // Tastatur legt sich über Seite und Leiste, statt alles zusammenzudrücken (echtes iPhone, 21.12.)
-        .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .top) {
-            if focused && !vor.isEmpty { vorschlagListe.padding(.top, 58) }
+            if oben && focused && !vor.isEmpty { vorschlagListe.padding(.top, 58) }
         }
         .background(Theme.bg)
         .overlay {
@@ -104,6 +123,7 @@ struct BrowserView: View {
                         .autocorrectionDisabled()
                         .keyboardType(.webSearch)
                         .submitLabel(.go)
+                        .multilineTextAlignment(focused ? .leading : .center)
                         .onSubmit {
                             // Erkannte Adresse: Enter öffnet die Ergänzung (wie Safari/Chrome)
                             if let e = ergaenzt, let v = vor.first(where: { $0.weg == e }) { model.open(v.url) }
@@ -122,41 +142,28 @@ struct BrowserView: View {
                 .foregroundStyle(Theme.text)
                 .padding(.horizontal, 14)
                 .frame(height: 42)
-                .background(Theme.card)
+                .background(oben ? Theme.card : Theme.bg)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border))
-                Button { nav.openJournal() } label: {
-                    Text("✎ Tagebuch").font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 10)
-                        .frame(height: 34)
-                        .foregroundStyle(.white)
-                        .background(LinearGradient(colors: [Color(hex: 0xc99a3c), Theme.accent], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .clipShape(Capsule())
-                }
                 if store.settings.modus != "glaube" {
-                Button { nav.openSOS() } label: {
-                    HStack(spacing: 6) {
-                        Circle().fill(Color(hex: 0xe9b44c)).frame(width: 8, height: 8)
-                        Text("Notfall").font(.footnote.weight(.semibold))
+                    Button { nav.openSOS() } label: {
+                        Circle().fill(Color(hex: 0xe9b44c)).frame(width: 11, height: 11)
+                            .frame(width: 42, height: 42)
+                            .background(risk.state == 2 ? Theme.accent : Theme.knopfDunkel)
+                            .clipShape(Circle())
+                            .scaleEffect(risk.state == 2 ? 1.06 : 1)
+                            .animation(risk.state == 2 ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default, value: risk.state)
                     }
-                    .padding(.horizontal, 12)
-                    .frame(height: 34)
-                    .foregroundStyle(.white)
-                    .background(risk.state == 2 ? Theme.accent : Theme.knopfDunkel)
-                    .scaleEffect(risk.state == 2 ? 1.06 : 1)
-                    .animation(risk.state == 2 ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default, value: risk.state)
-                    .clipShape(Capsule())
-                }
+                    .accessibilityLabel("Notfall")
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            ProgressView(value: model.isLoading ? max(0.05, model.progress) : 0)
-                .tint(Theme.accent)
-                .opacity(model.isLoading ? 1 : 0)
-                .frame(height: 2)
+            .padding(.top, oben ? 0 : 2)
+            if oben { ladeBalken }
         }
-        .background(Theme.bg)
+        .overlay(alignment: .top) { if !oben { ladeBalken } }
+        .background(oben ? Theme.bg : Theme.card)
         .onChange(of: focused) { _, isFocused in
             if isFocused { address = model.hasPage ? (model.url?.absoluteString ?? "") : ""; focusWert = address }
             else { address = displayAddress; vorWeg() }
@@ -220,8 +227,17 @@ struct BrowserView: View {
         .accessibilityLabel("Vorschläge")
     }
 
+    private var ladeBalken: some View {
+        ProgressView(value: model.isLoading ? max(0.05, model.progress) : 0)
+            .tint(Theme.accent)
+            .opacity(model.isLoading ? 1 : 0)
+            .frame(height: 2)
+    }
+
+    /// Ruhige Leiste: wenige Knöpfe, der Rest unter «Mehr» (echtes iPhone, 21.12.)
     private var toolbar: some View {
-        HStack {
+        let seite = model.hasPage && model.blocked == nil
+        return HStack {
             Button { model.goBack() } label: { Image(systemName: "chevron.backward") }
                 .accessibilityLabel("Zurück")
                 .disabled(!model.canGoBack && model.blocked == nil)
@@ -234,21 +250,23 @@ struct BrowserView: View {
                 Image(systemName: store.isBookmarked(model.url) ? "star.fill" : "star")
             }
             .accessibilityLabel(store.isBookmarked(model.url) ? "Lesezeichen entfernen" : "Als Lesezeichen sichern")
-            .disabled(!model.hasPage || model.blocked != nil)
+            .disabled(!seite)
             Spacer()
-            Button { showBookmarks = true } label: { Image(systemName: "book") }
-                .accessibilityLabel("Lesezeichen")
+            Button { nav.openJournal() } label: { Image(systemName: "pencil.line") }
+                .accessibilityLabel("Tagebuch")
             Spacer()
             Menu {
+                Button { showBookmarks = true } label: { Label("Lesezeichen", systemImage: "book") }
+                Button { nav.showHistory = true } label: { Label("Verlauf", systemImage: "clock.arrow.circlepath") }
+                Divider()
                 Button { model.suchen() } label: { Label("Auf der Seite suchen", systemImage: "magnifyingglass") }
+                    .disabled(!seite)
                 Button { model.toggleReader() } label: { Label("Lesemodus", systemImage: "doc.plaintext") }
+                    .disabled(!seite)
                 Button { model.tonUmschalten() } label: { Label(model.stumm ? "Ton der Seite einschalten" : "Ton der Seite aus", systemImage: model.stumm ? "speaker.wave.2" : "speaker.slash") }
-            } label: { Image(systemName: "doc.text.magnifyingglass") }
-                .disabled(!model.hasPage || model.blocked != nil)
-                .accessibilityLabel("Lesemodus und Suchen")
-            Spacer()
-            Button { nav.showHistory = true } label: { Image(systemName: "clock.arrow.circlepath") }
-                .accessibilityLabel("Verlauf")
+                    .disabled(!seite)
+            } label: { Image(systemName: "ellipsis.circle") }
+                .accessibilityLabel("Mehr")
             Spacer()
             Button { model.goHome(); nav.tab = .start } label: { Image(systemName: "house") }
                 .accessibilityLabel("Startseite")
