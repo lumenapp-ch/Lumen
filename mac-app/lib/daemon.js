@@ -213,7 +213,7 @@ async function tick() {
   for (const p of await nodeLumenProcs()) { kill(p, 'Lumen als Node-Werkzeug gestartet'); try { meldung.melden('umgehung', 'kopie'); } catch {} }
 
   for (const p of await processes()) {
-    if (p.pid === process.pid) continue; // nur der Wächter selbst (früher: jeder Prozess mit «daemon.js» im Aufruf, ließ sich so umgehen)
+    if (p.pid === process.pid) continue; // nur der Wächter selbst (früher: jeder Prozess mit «daemon.js» im Aufruf, liess sich so umgehen)
     const app = appOf(p.args);
     if (!app) continue;
     const key = app.toLowerCase();

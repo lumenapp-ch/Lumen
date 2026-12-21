@@ -1,0 +1,37 @@
+# Prüft, ob jeder Text von Lumen in allen vier Sprachen da ist (Deutsch, Englisch, Französisch, Italienisch):
+# Mac- und iPhone-App, Begleiter und Website, dazu Schreibweise und Anführungszeichen.
+# Meldet nur, was fehlt; übersetzt nichts und schickt keine Texte an fremde Dienste. Regeln: CLAUDE.md, «Vier Sprachen».
+name: Sprachen prüfen
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['mac-app/main.js', 'mac-app/lib/**', 'mac-app/ui/**', 'mac-app/i18n/**', 'mac-app/build/**', 'iphone-app/**', 'begleiter/**', 'website/**', '.github/workflows/sprachen-pruefen.yml']
+  pull_request:
+    paths: ['mac-app/main.js', 'mac-app/lib/**', 'mac-app/ui/**', 'mac-app/i18n/**', 'mac-app/build/**', 'iphone-app/**', 'begleiter/**', 'website/**', '.github/workflows/sprachen-pruefen.yml']
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Werkzeuge
+        run: |
+          mkdir -p "$RUNNER_TEMP/werkzeuge" && cd "$RUNNER_TEMP/werkzeuge"
+          npm init -y >/dev/null
+          npm i --ignore-scripts --no-audit --no-fund acorn@8.19.2 jsdom@26.1.0
+          echo "NODE_PATH=$RUNNER_TEMP/werkzeuge/node_modules" >> "$GITHUB_ENV"
+      - name: Alle vier Sprachen vollständig
+        run: node mac-app/build/sprachen/pruefen.js
+      - name: Erzeugte Dateien aktuell (iPhone-Texte, Begleiter)
+        run: |
+          python3 iphone-app/Werkzeuge/native-texte.py
+          node mac-app/build/begleiter-kurs-sprachen.js
+          node mac-app/build/begleiter-uebernehmen.js
+          git diff --exit-code --stat || { echo "::error::iPhone- oder Begleiter-Texte sind nicht aktuell: python3 iphone-app/Werkzeuge/native-texte.py und node mac-app/build/begleiter-uebernehmen.js laufen lassen."; exit 1; }

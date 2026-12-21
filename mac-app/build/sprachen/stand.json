@@ -1,0 +1,86 @@
+{
+ "mac-app/ui/bewegung.js": {
+  "de": "c081c52616f66f61",
+  "en": "dd394c70f81224fe",
+  "fr": "97b8b5ef59af4180",
+  "it": "911f81bf35920b42"
+ },
+ "mac-app/ui/gedanken.js": {
+  "de": "2d8579be2d4e7d81",
+  "en": "2061135001b6d176",
+  "fr": "59fb2f8c411c95fd",
+  "it": "4ffdee9c478e28e2"
+ },
+ "mac-app/ui/heilige.js": {
+  "de": "c2483f740c57af4c",
+  "en": "7f9f2bdb3564fdbd",
+  "fr": "71c4699b42468de0",
+  "it": "921fc126d39ad216"
+ },
+ "mac-app/ui/impulse.js": {
+  "de": "cacdba34dd19d572",
+  "en": "0f439ddd03807481",
+  "fr": "640e10e56a3f6e50",
+  "it": "182f8694e8850689"
+ },
+ "mac-app/ui/kirchenweg.json": {
+  "de": "8b20348e1708f22e",
+  "en": "899fbd888193431e",
+  "fr": "ed63780c9dd8217b",
+  "it": "ae6d292dd68bf3d0"
+ },
+ "mac-app/ui/motivation.js": {
+  "de": "9e97b1a7efb80d9e",
+  "en": "adc91c7ed8dfc057",
+  "fr": "3010752a2fee1c7f",
+  "it": "4baed22bcf52207f"
+ },
+ "mac-app/ui/patrone.js": {
+  "de": "d09ec05ef8c39e32",
+  "en": "bd38451d6b1c9e02",
+  "fr": "f9d926bc45f362f5",
+  "it": "e4f93119c5c70c16"
+ },
+ "mac-app/ui/programme.json": {
+  "de": "11891a20338dfc83",
+  "en": "832ce62a9dab915b",
+  "fr": "85a7e8c4117c16b9",
+  "it": "d81c9a3694bcf257"
+ },
+ "mac-app/ui/verses.js": {
+  "de": "cf99e4eab629cc0a",
+  "en": "e46b3e2d70ab0c8c",
+  "fr": "f53c26b75aca439e",
+  "it": "52defafc87b3b253"
+ },
+ "mac-app/ui/wege-ausrichtung.json": {
+  "de": "ad0e227f11fe76e2",
+  "en": "7302e9cf74b06b73",
+  "fr": "39bcf892a585f2a6",
+  "it": "ad6c0cc32279611e"
+ },
+ "website/src/anleitung.html": {
+  "de": "6f086fa442b1c183",
+  "en": "fdec8534f3c522d4",
+  "fr": "e3a18200cda187d5",
+  "it": "4fdcc9a5896795be"
+ },
+ "website/src/hilfe.html": {
+  "de": "766bc989607ed23e",
+  "en": "b197f15edeab8249",
+  "fr": "cd82d774785d6388",
+  "it": "735d5e178819aec7"
+ },
+ "website/src/index.html": {
+  "de": "8810bb3a75da7789",
+  "en": "3ed03ec8550b272c",
+  "fr": "4411719ab885a1c1",
+  "it": "e2c3c6320996d796"
+ },
+ "website/src/rueckmeldung.html": {
+  "de": "fcb80723a1c5549c",
+  "en": "38dc923d21c67463",
+  "fr": "19678f69fc3f0a71",
+  "it": "b7e876e7d589abac"
+ }
+}

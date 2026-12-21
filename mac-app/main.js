@@ -47,7 +47,7 @@ const pv = () => privatSt || (privatSt = privatLib.create(app.getPath('userData'
 // Gesicht/Finger je Gerät: Touch ID am Mac, Windows Hello am PC, Android-Entsperrung (global.__lumenBio, von der Android-App gesetzt)
 const helloWin = process.platform === 'win32' ? require('./lib/win/hello') : null;
 function touchIdDa() { try { if (process.platform === 'darwin') return systemPreferences.canPromptTouchID(); if (helloWin) return helloWin.daSync(); if (global.__lumenBio) return !!global.__lumenBio.da(); } catch {} return false; }
-async function bioPruefen(wofuer) { try { if (process.platform === 'darwin') { await systemPreferences.promptTouchID(wofuer); return true; } if (helloWin) return await helloWin.pruefen(wofuer); if (global.__lumenBio) return !!(await global.__lumenBio.pruefen(wofuer)); } catch {} return false; }
+async function bioPruefen(wofuer) { try { if (process.platform === 'darwin') { await systemPreferences.promptTouchID(i18n.t(wofuer)); return true; } if (helloWin) return await helloWin.pruefen(wofuer); if (global.__lumenBio) return !!(await global.__lumenBio.pruefen(wofuer)); } catch {} return false; }
 {
   const ipcHandle = ipcMain.handle.bind(ipcMain);
   ipcMain.handle = (kanal, fn) => ipcHandle(kanal, (e, ...a) => {
@@ -1436,7 +1436,7 @@ function kmVorlesen(wc, text) {
 function kmAufgabe(t) { const a = agLoad(), x = agClean({ t: t.slice(0, 200), datum: todayStr() }); if (x) { a.liste.push(x); agSave(); } }
 function kmTagebuch(t, quelle) {
   const dd = diaryLoad(), d = dd.days[todayStr()] ||= {};
-  d.notizen = ((d.notizen ? d.notizen + '\n\n' : '') + '„' + t.slice(0, 2000) + '“' + (quelle ? ' (' + quelle + ')' : '')).slice(0, 20000);
+  d.notizen = ((d.notizen ? d.notizen + '\n\n' : '') + i18n.zitat(t.slice(0, 2000)) + (quelle ? ' (' + quelle + ')' : '')).slice(0, 20000);
   diarySave(); broadcastDiary();
 }
 const kmWortFile = () => path.join(app.getPath('userData'), 'meinwort.json');
@@ -1489,7 +1489,7 @@ async function kontextMenue(wc, p, art) {
     items.push({ label: 'Ins Tagebuch übernehmen', click: () => kmTagebuch(selK, quelle) });
     if (bm) {
       sep();
-      items.push({ label: 'Bibelvers kopieren mit Stellenangabe', click: () => clipboard.writeText('„' + selK + '“ (' + quelle + ')') },
+      items.push({ label: 'Bibelvers kopieren mit Stellenangabe', click: () => clipboard.writeText(i18n.zitat(selK) + ' (' + quelle + ')') },
         { label: 'Vers als Wort für heute merken', click: () => { try { sicher.schreiben(kmWortFile(), JSON.stringify({ tag: todayStr(), text: selK.slice(0, 400), ref: quelle, bible: '#' + bm[1] + '/' + bm[2] })); } catch {} for (const w of require('electron').webContents.getAllWebContents()) if ((w.getURL() || '').startsWith('lumen://app/start')) w.reload(); } });
     }
     sep();
@@ -4399,7 +4399,7 @@ function termineTick() {
     if (!Notification.isSupported()) break;
     const zeit = t.ganz ? 'Ganztägig' : t.start.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
     const vor = t.erin === 1440 ? 'Morgen' : t.erin ? 'In ' + (t.erin === 60 ? '1 Stunde' : t.erin + ' Minuten') : 'Jetzt';
-    const n = new Notification({ title: t.t, body: vor + ' · ' + zeit + (t.ort ? ' · ' + t.ort : '') });
+    const n = new Notification({ title: t.t, body: i18n.t(vor) + ' · ' + i18n.t(zeit) + (t.ort ? ' · ' + t.ort : '') });
     n.on('click', () => { if (!locked && !overlay) openPage('kalender', 'Lumen – Kalender', 1040, 820); }); n.show();
   }
 }
@@ -6294,7 +6294,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if (!plattform.SCHUTZ) return { ok: false, error: 'Nur auf dem Mac und unter Windows möglich.' };
       if (!s.pinHash) return { ok: false, error: 'Bitte zuerst ein Passwort festlegen.' };
       const appPath = plattform.appAusExe(process.execPath);
-      if (!plattform.amRichtigenOrt(appPath)) return { ok: false, error: plattform.WIN ? 'Bitte Lumen zuerst mit dem Installationsprogramm (Lumen-Windows-Setup.exe) installieren.' : 'Bitte Lumen zuerst in den Ordner „Programme" verschieben.' };
+      if (!plattform.amRichtigenOrt(appPath)) return { ok: false, error: plattform.WIN ? 'Bitte Lumen zuerst mit dem Installationsprogramm (Lumen-Windows-Setup.exe) installieren.' : 'Bitte Lumen zuerst in den Ordner «Programme» verschieben.' };
       try { await settings.protect(s, appPath); } catch (err) { return { ok: false, error: 'Nicht eingerichtet: ' + err.message }; }
       s = settings.load();
       return { ok: true };

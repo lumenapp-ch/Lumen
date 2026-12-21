@@ -57,7 +57,7 @@ struct BrowserView: View {
                     if let t = model.toast {
                         VStack {
                             Spacer()
-                            Text(t)
+                            Text(I18n.satz(t))
                                 .font(.footnote)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
                                 .background(Theme.text.opacity(0.92))

@@ -40,6 +40,12 @@ jobs:
     with:
       runner: macos-15-intel
 
+  # Sprachen: ohne vollständige Texte in allen vier Sprachen kommt nichts heraus
+  sprachen:
+    needs: vorab
+    if: needs.vorab.outputs.exists == 'no'
+    uses: ./.github/workflows/sprachen-pruefen.yml
+
   # Android: APK bauen und im Emulator starten
   android:
     needs: vorab
@@ -48,9 +54,9 @@ jobs:
     secrets: inherit
 
   release:
-    needs: [vorab, iphone, android]
+    needs: [vorab, iphone, sprachen, android]
     # Android darf fehlen, solange Windows/Android pausiert sind
-    if: ${{ !cancelled() && needs.iphone.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.iphone.result == 'success' && needs.sprachen.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}

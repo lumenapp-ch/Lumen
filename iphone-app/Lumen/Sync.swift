@@ -68,7 +68,7 @@ enum Sync {
         // Ordner wählen: iCloud Drive (oder dort den Ordner „Lumen“)
         if st.folder.isEmpty || folderURL(st) == nil {
             guard let dir = await FilePicker.folder() else {
-                return ["ok": false, "error": "Bitte in der Dateien-Auswahl den Ordner „iCloud Drive“ wählen und auf „Öffnen“ tippen."]
+                return ["ok": false, "error": "Bitte in der Dateien-Auswahl den Ordner «iCloud Drive» wählen und auf «Öffnen» tippen."]
             }
             let access = dir.startAccessingSecurityScopedResource()
             defer { if access { dir.stopAccessingSecurityScopedResource() } }

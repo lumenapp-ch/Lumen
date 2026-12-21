@@ -167,8 +167,8 @@ enum FocusTimes {
         if sc["an"] as? Bool == true, let ab = sc["ab"] as? String {
             let m = (mins(ab) - 15 + 1440) % 1440
             let content = UNMutableNotificationContent()
-            content.title = "Bald Schlafenszeit"
-            content.body = "Um \(ab) Uhr ist Schlafenszeit. Schliess den Tag im Tagebuch ab und leg den Bildschirm weg."
+            content.title = I18n.t("Bald Schlafenszeit")
+            content.body = I18n.t("Um {0} Uhr ist Schlafenszeit. Schliess den Tag im Tagebuch ab und leg den Bildschirm weg.", ab)
             var dc = DateComponents()
             dc.hour = m / 60
             dc.minute = m % 60
@@ -179,9 +179,9 @@ enum FocusTimes {
             guard let von = hm(z["von"]), let bis = hm(z["bis"]) else { continue }
             let titel = z["titel"] as? String ?? "Fokus"
             let content = UNMutableNotificationContent()
-            content.title = "Fokuszeit: " + titel
-            content.body = "Bis \(bis) Uhr ist Lumen auf \(titel) ausgerichtet. "
-                + (z["art"] as? String == "ablenkung" ? "Ablenkungen sind gesperrt." : "Nur deine gewählten Seiten sind offen.")
+            content.title = I18n.t("Fokuszeit: {0}", titel)
+            content.body = I18n.t("Bis {0} Uhr ist Lumen auf {1} ausgerichtet.", bis, titel) + " "
+                + (z["art"] as? String == "ablenkung" ? I18n.t("Ablenkungen sind gesperrt.") : I18n.t("Nur deine gewählten Seiten sind offen."))
             for t in tage(z) {
                 var dc = DateComponents()
                 dc.weekday = t + 1

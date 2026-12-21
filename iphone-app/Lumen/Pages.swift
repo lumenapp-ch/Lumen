@@ -545,6 +545,7 @@ final class Diary {
             ("lumen.woche", cfg["weekReview"] as? String ?? "18:00", "Wochenrückblick",
              "Nimm dir fünf Minuten: Was war gut, wofür bist du dankbar, was nimmst du dir vor?", 1)
         ]
+        let texte = items.map { ($0.0, $0.1, I18n.satz($0.2), I18n.satz($0.3), $0.4) }
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: items.map { $0.0 })
         #if DEBUG
@@ -552,7 +553,7 @@ final class Diary {
         #endif
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
-            for (id, time, title, body, weekday) in items {
+            for (id, time, title, body, weekday) in texte {
                 let parts = time.split(separator: ":").compactMap { Int($0) }
                 guard parts.count == 2 else { continue }
                 let content = UNMutableNotificationContent()
