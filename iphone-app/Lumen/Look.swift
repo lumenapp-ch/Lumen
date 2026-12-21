@@ -4,7 +4,7 @@ import Foundation
 @MainActor
 enum Look {
     private static let defaults: [String: Any] = ["ausrichtung": "katholisch", "thema": "creme", "stil": "warm", "startklang": true, "farbe": "gold", "dichte": "normal",
-                                                   "glas": false, "illu": true, "uhr": "digital", "abend": "auto", "abendAb": "20:00", "schrift": "normal",
+                                                   "glas": false, "illu": true, "uhr": "digital", "abend": "aus", "abendAb": "20:00", "schrift": "normal",
                                                    "anim": true, "bild": "", "sprache": "de", "wischen": true, "iphone": "nativ"]
     private static let file: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -26,6 +26,8 @@ enum Look {
         if let d = try? Data(contentsOf: file), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
             for (k, v) in o { l[k] = v }
         }
+        // Abendmodus standardmässig aus (wie am Mac, 21.12.): «auto» gilt nur, wenn es selbst gewählt wurde
+        if l["abend"] as? String == "auto", l["abendWahl"] as? Bool != true { l["abend"] = "aus" }
         // Neue Installationen: Sprache vom iPhone (wie am Mac nur beim ersten Start; bestehende bleiben Deutsch)
         if !FileManager.default.fileExists(atPath: file.path) {
             let sys = String((Locale.preferredLanguages.first ?? "de").prefix(2))
@@ -56,7 +58,10 @@ enum Look {
         guard ["darstellung.html", "wizard.html", "patron.html"].contains(page) else { return nil }
         var l = load()
         let pick = { (k: String, ok: [String]) in if let v = a[k] as? String, ok.contains(v) { l[k] = v } }
+        // «auto» ohne abendWahl ist die alte Voreinstellung (z. B. Abgleich mit einem Gerät auf älterem Stand)
+        if a["abend"] as? String == "auto", a["abendWahl"] as? Bool != true { a["abend"] = "aus" }
         pick("abend", ["auto", "immer", "aus"])
+        if l["abend"] as? String == "auto" { l["abendWahl"] = true }
         if let v = a["abendAb"] as? String, v.range(of: "^\\d{1,2}:\\d{2}$", options: .regularExpression) != nil { l["abendAb"] = v }
         pick("schrift", ["normal", "gross", "sehrgross"])
         pick("uhr", ["digital", "analog", "aus"])
