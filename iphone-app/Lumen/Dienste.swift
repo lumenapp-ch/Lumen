@@ -196,6 +196,18 @@ enum WebApps {
         var r = pruefenURL(u); r["url"] = u; return r
     }
     /// Das echte Symbol der Seite holen (Apple-Touch-Symbol oder Favicon)
+    // Bildart aus den ersten Bytes, wenn der Server keine richtige angibt
+    private static func bildTyp(_ d: Data) -> String {
+        let b = [UInt8](d.prefix(12))
+        guard b.count >= 4 else { return "" }
+        if b[0] == 0x89, b[1] == 0x50, b[2] == 0x4E, b[3] == 0x47 { return "image/png" }
+        if b[0] == 0xFF, b[1] == 0xD8 { return "image/jpeg" }
+        if b[0] == 0x47, b[1] == 0x49, b[2] == 0x46 { return "image/gif" }
+        if b.count >= 12, b[0] == 0x52, b[1] == 0x49, b[8] == 0x57, b[9] == 0x45, b[10] == 0x42, b[11] == 0x50 { return "image/webp" }
+        if b[0] == 0, b[1] == 0, b[2] == 1, b[3] == 0 { return "image/x-icon" }
+        if let t = String(data: d.prefix(1000), encoding: .utf8), t.range(of: "<svg", options: .caseInsensitive) != nil { return "image/svg+xml" }
+        return ""
+    }
     private static func symbol(_ url: String, _ extra: [String] = []) async -> (String, Bool)? {
         guard let base = URL(string: url), let origin = URL(string: "/", relativeTo: base)?.absoluteURL else { return nil }
         var kand: [(URL, Bool)] = []
@@ -221,7 +233,8 @@ enum WebApps {
         kand += [(origin.appendingPathComponent("apple-touch-icon.png"), true), (origin.appendingPathComponent("favicon.ico"), false)]
         for (u, voll) in kand {
             guard let (d, r) = try? await URLSession.shared.data(from: u), (r as? HTTPURLResponse)?.statusCode == 200, !d.isEmpty, d.count <= 300_000 else { continue }
-            let typ = (r.mimeType ?? "").lowercased()
+            var typ = (r.mimeType ?? "").lowercased()
+            if !typ.hasPrefix("image/") { typ = bildTyp(d) } // Microsoft-CDN liefert Symbole als «application/octet-stream» (21.12.)
             guard ["image/png", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml", "image/jpeg", "image/webp", "image/gif"].contains(typ) else { continue }
             return ("data:\(typ);base64," + d.base64EncodedString(), voll)
         }

@@ -1281,7 +1281,7 @@ function layout() {
     const voll = vollbildWc && !vollbildWc.isDestroyed() && !locked && !overlay && !splash && !palette && !asOffen
       ? (inner && inner.view.webContents === vollbildWc ? inner.view : ((!inner && vorneTabs().find(t => t.view.webContents === vollbildWc)) || {}).view) : null;
     if (voll) { voll.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(voll); sideView.setVisible(false); if (vorView) vorView.setVisible(false); teilerOben = ''; } // Vollbild ändert die Reihenfolge: danach neu legen
-    try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), abschnitt: !!wzLaden().webAppsAbschnitt, zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
+    try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), abschnitt: wzLaden().webAppsAbschnitt !== false, zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
   }
 }
 function createSide() {
@@ -1356,7 +1356,7 @@ ipcMain.handle('leiste', (e, cmd, arg) => { // Seitenleiste wählen: «Alle Werk
       { label: inS ? 'Von der Startseite nehmen' : 'Auf die Startseite', enabled: inS || st.length < 10, click: () => { wzCache = inS ? st.filter(k => k !== arg) : [...st, arg]; wzSpeichern(); layout(); startNeuLaden(); wzSeiteNeu(); } },
       // Wunsch 21.12.: Reihenfolge per Ziehen; Web-Apps wahlweise frei verteilt oder als eigener Abschnitt
       { type: 'separator' },
-      { label: 'Web-Apps als eigenen Abschnitt zeigen', type: 'checkbox', checked: !!wzLaden().webAppsAbschnitt, click: m => { wzLaden().webAppsAbschnitt = m.checked; wzSpeichern(); layout(); } },
+      { label: 'Web-Apps als eigenen Abschnitt zeigen', type: 'checkbox', checked: wzLaden().webAppsAbschnitt !== false, click: m => { wzLaden().webAppsAbschnitt = m.checked; wzSpeichern(); layout(); } },
       { label: 'Zum Ordnen: Einträge in der Seitenleiste mit der Maus ziehen', enabled: false }
     ]).popup({ window: BrowserWindow.fromWebContents(e.sender) || win });
     return true;
@@ -4017,6 +4017,16 @@ function waPruefen(url) {
   if (st === 'zu') return { ok: false, fehler: dienste.regelText(url, s) };
   return { ok: true, name: dienste.name(url), stufe: st, text: dienste.regelText(url, s) };
 }
+// Bildart aus den ersten Bytes, wenn der Server keine richtige angibt
+function bildTyp(b) {
+  if (b[0] === 0x89 && b.toString('latin1', 1, 4) === 'PNG') return 'image/png';
+  if (b[0] === 0xff && b[1] === 0xd8) return 'image/jpeg';
+  if (b.toString('latin1', 0, 4) === 'GIF8') return 'image/gif';
+  if (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
+  if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return 'image/x-icon';
+  if (/<svg[\s>]/i.test(b.toString('utf8', 0, 1000))) return 'image/svg+xml';
+  return '';
+}
 // Das echte Symbol der Seite holen (Apple-Touch-Symbol oder Favicon), direkt von der Seite selbst
 async function waSymbol(url, extra) {
   const ua = normalUA(ses.getUserAgent());
@@ -4042,9 +4052,10 @@ async function waSymbol(url, extra) {
   for (const k of [...vorne, ...kand.slice(0, 6)]) {
     try {
       const r = await ses.fetch(k.u, { headers: { 'User-Agent': ua }, signal: AbortSignal.timeout(8000) });
-      const typ = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      let typ = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
       if (!r.ok) continue;
       const buf = Buffer.from(await r.arrayBuffer()); if (!buf.length || buf.length > 300000) continue;
+      if (!/^image\//.test(typ)) typ = bildTyp(buf); // Microsoft-CDN liefert Symbole als «application/octet-stream»: Outlook blieb beim «O» (21.12.)
       const icon = `data:${typ};base64,${buf.toString('base64')}`;
       if (WA_ICON.test(icon)) return { icon, voll: k.voll };
     } catch {}
