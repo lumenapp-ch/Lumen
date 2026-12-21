@@ -260,10 +260,15 @@ struct BrowserView: View {
                     .disabled(!seite)
                 Button { model.tonUmschalten() } label: { Label(model.stumm ? "Ton der Seite einschalten" : "Ton der Seite aus", systemImage: model.stumm ? "speaker.wave.2" : "speaker.slash") }
                     .disabled(!seite)
+                Divider()
+                // gleiche Wahl wie unter Darstellung, wirkt sofort
+                Button { _ = Look.handle("set", ["suchfeld": oben ? "unten" : "oben"], page: "darstellung.html") } label: {
+                    Label(oben ? "Suchfeld nach unten" : "Suchfeld nach oben", systemImage: oben ? "arrow.down.to.line" : "arrow.up.to.line")
+                }
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel("Mehr")
             Spacer()
-            Button { model.goHome(); nav.tab = .start } label: { Image(systemName: "house") }
+            Button { model.goHome() } label: { Image(systemName: "house") }
                 .accessibilityLabel("Startseite")
         }
         .font(.system(size: 19))
