@@ -6447,28 +6447,6 @@
         }
       }
     },
-    "Öffnet die Tastatur": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opens the keyboard"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvre le clavier"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apre la tastiera"
-          }
-        }
-      }
-    },
     "Alle": {
       "localizations": {
         "fr": {
