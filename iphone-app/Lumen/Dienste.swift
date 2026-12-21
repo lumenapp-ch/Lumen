@@ -1,5 +1,6 @@
 import Foundation
 import JavaScriptCore
+import UIKit
 
 /// Schutzregeln für Dienste wie Instagram oder TikTok: gleicher Code wie am Mac (mac-app/lib/dienste.js).
 @MainActor
@@ -76,6 +77,19 @@ enum Messenger {
     static let alle = ["whatsapp", "telegram", "threema", "zoom"]
     static let urls = ["telegram": "https://web.telegram.org/k/"]
     static var an: [String] { AppStore.shared.settings.messenger.filter { urls[$0] != nil } }
+    /// WhatsApp hat am iPhone keine Webversion: ist die App installiert, öffnet die Kachel auf der Browser-Startseite direkt sie
+    static let whatsappApp = URL(string: "whatsapp://")!
+    #if DEBUG
+    static var vorschau = false
+    static var whatsappDa: Bool { vorschau || UIApplication.shared.canOpenURL(whatsappApp) }
+    #else
+    static var whatsappDa: Bool { UIApplication.shared.canOpenURL(whatsappApp) }
+    #endif
+    static var symbolSeiten: [String: String] {
+        var s = urls.filter { an.contains($0.key) }
+        if whatsappDa { s["whatsapp"] = "https://web.whatsapp.com/" }
+        return s
+    }
 }
 
 /// Eigene Web-Apps (Mac 1.73/1.74): Liste in webapps.json, geöffnet im Lumen-Browser mit Filter und Schutzregeln.
@@ -159,8 +173,7 @@ enum WebApps {
         msymLaeuft = true; defer { msymLaeuft = false }
         var d = msymLaden(), neu = false
         let jetzt = Date().timeIntervalSince1970
-        for k in Messenger.an {
-            guard let url = Messenger.urls[k] else { continue }
+        for (k, url) in Messenger.symbolSeiten {
             let alt = d[k], at = alt?["at"] as? Double ?? 0, hat = (alt?["icon"] as? String ?? "").hasPrefix("data:image/")
             if hat && jetzt - at < 30 * 86400 { continue }
             if alt != nil && !hat && jetzt - at < 86400 { continue }
@@ -303,16 +316,26 @@ enum WebApps {
         for p in PageModel.all.allObjects where ["start.html", "mehr.html", "werkzeuge.html"].contains(p.webView.url?.lastPathComponent ?? "") { p.webView.reload() }
         NotificationCenter.default.post(name: geaendertNotiz, object: nil)
     }
-    /// Für die Kacheln auf der Browser-Startseite: Messenger (wenn gewählt) und eigene Web-Apps, mit echtem Logo
+    /// Für die Kacheln auf der Browser-Startseite: WhatsApp (wenn installiert), Messenger und eigene Web-Apps mit echtem Logo,
+    /// die am häufigsten benutzten zuerst (gezählt nur auf diesem iPhone)
     static func kacheln() -> [[String: Any]] {
-        let ms = msymLaden()
-        var l: [[String: Any]] = Messenger.an.map { k in
+        let ms = msymLaden(), oft = zaehler
+        var l: [[String: Any]] = Messenger.whatsappDa ? [["id": "whatsapp", "name": "WhatsApp", "icon": ms["whatsapp"]?["icon"] as? String ?? "", "ton": "salbei"]] : []
+        l += Messenger.an.map { k in
             ["id": k, "name": k.prefix(1).uppercased() + k.dropFirst(), "icon": ms[k]?["icon"] as? String ?? "", "ton": "blau"]
         }
         l += laden().map { w in
             ["id": w["id"] ?? "", "name": name(w["name"]), "icon": (w["icon"] as? String) ?? "", "ton": w["ton"] as? String ?? "navy"]
         }
-        return l
+        return l.enumerated().sorted { a, b in
+            let x = oft[a.element["id"] as? String ?? ""] ?? 0, y = oft[b.element["id"] as? String ?? ""] ?? 0
+            return x == y ? a.offset < b.offset : x > y
+        }.map { $0.element }
+    }
+    private static var zaehler: [String: Int] { UserDefaults.standard.dictionary(forKey: "webAppsBenutzt") as? [String: Int] ?? [:] }
+    static func benutzt(_ id: String) {
+        var z = zaehler; z[id, default: 0] += 1
+        UserDefaults.standard.set(z, forKey: "webAppsBenutzt")
     }
 }
 

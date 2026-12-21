@@ -183,8 +183,9 @@ final class Navigation: ObservableObject {
         case "status": showStatus = true
         case "home": tab = .start
         default:
-            if name.hasPrefix("w_"), let u = WebApps.url(name) { openInBrowser(u); break }
-            if let u = Messenger.urls[name], Messenger.an.contains(name) { openInBrowser(u); break }
+            if name.hasPrefix("w_"), let u = WebApps.url(name) { WebApps.benutzt(name); openInBrowser(u); break }
+            if let u = Messenger.urls[name], Messenger.an.contains(name) { WebApps.benutzt(name); openInBrowser(u); break }
+            if name == "whatsapp", Messenger.whatsappDa { WebApps.benutzt(name); UIApplication.shared.open(Messenger.whatsappApp); break }
             if name == "touchid" {
                 Task { @MainActor in try? await Task.sleep(nanoseconds: 350_000_000); self.blatt = Blatt(id: name) }
                 break
@@ -410,7 +411,10 @@ enum Vorschau {
             case "mehr": nav.tab = .more
             case "tagebuch": nav.openJournal()
             case "plan": nav.tab = .plan
-            case "browser": nav.tab = .browser
+            case "browser":
+                nav.tab = .browser
+                Messenger.vorschau = true
+                Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen() }
             case "notfall": nav.tab = .browser; nav.openSOS()
             case "einfuehrung": nav.showHelp = true
             default: if v.hasPrefix("https://") { nav.openInBrowser(v) } else { nav.openSeite(v) }
