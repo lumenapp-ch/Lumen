@@ -3,7 +3,7 @@ $('sichern').onclick = async () => {
   if ($('pw1').value !== $('pw2').value) { $('m1').textContent = 'Die beiden Passwörter sind nicht gleich.'; return; }
   $('m1').textContent = 'Wird gesichert …';
   const r = await U('sichern', $('pw1').value);
-  $('m1').textContent = r && r.ok ? `Gesichert als ${r.file}.` : (r && r.error) || '';
+  $('m1').textContent = r && r.ok ? `Gesichert als ${r.file}.` + (r.fehlt ? ' ' + `Achtung: ${r.fehlt} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.` : '') : (r && r.error) || '';
   if (r && r.ok) { $('pw1').value = ''; $('pw2').value = ''; }
 };
 $('laden').onclick = async () => {

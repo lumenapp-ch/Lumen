@@ -260,6 +260,77 @@ enum Sync {
         out["milestones"] = ((a["milestones"] as? [Any] ?? []) + (b["milestones"] as? [Any] ?? [])).filter { seen.insert("\($0)").inserted }
         return out
     }
+
+    // MARK: Sicherung zurückspielen (wie wiederherstellen in mac-app/lib/tagebuch-zusammen.js)
+
+    /// Leer heisst: noch nichts eingetragen. «Nein» (false) ist eine Antwort, nicht leer.
+    static func leer(_ v: Any?) -> Bool {
+        guard let v, !(v is NSNull) else { return true }
+        if let s = v as? String { return s.isEmpty }
+        if let a = v as? [Any] { return a.allSatisfy { leer($0) } }
+        if let d = v as? [String: Any] { return d.values.allSatisfy { istNein($0) || leer($0) } }
+        return false
+    }
+    private static func istNein(_ v: Any) -> Bool {
+        guard let n = v as? NSNumber, CFGetTypeID(n) == CFBooleanGetTypeID() else { return false }
+        return !n.boolValue
+    }
+    /// Was in a steht, bleibt; wo a nichts hat, kommt der Wert aus b
+    static func ergaenzen(_ a: [String: Any], _ b: [String: Any]) -> [String: Any] {
+        var out = a
+        for (k, v) in b where leer(out[k]) && !leer(v) { out[k] = v }
+        return out
+    }
+    /// Sicherung in das Tagebuch dieses iPhones einfügen: Ein frisch eingerichtetes Gerät hat für heute oft schon einen Eintrag
+    /// (nur Bildschirmzeit) und leere Einstellungen. Die dürfen den gesicherten Tag oder das Warum nicht verdrängen.
+    static func wiederherstellen(_ a: [String: Any], _ b: [String: Any]) -> [String: Any] {
+        let jetzt = (Date().timeIntervalSince1970 * 1000).rounded()
+        var out = merge(a, b)
+        let da = a["days"] as? [String: Any] ?? [:]
+        var tage = out["days"] as? [String: Any] ?? [:]
+        for (k, v) in b["days"] as? [String: Any] ?? [:] {
+            guard let hier = da[k] as? [String: Any], let alt = v as? [String: Any], let m = tage[k] as? [String: Any] else { continue }
+            var neu = ergaenzen(ergaenzen(m, hier), alt)
+            if !NSDictionary(dictionary: neu).isEqual(to: m) { neu["_t"] = jetzt; tage[k] = neu }
+        }
+        out["days"] = tage
+        // Beim Einrichten neu begonnen, aber noch nichts erledigt: der Weg aus der Sicherung mit seinem Fortschritt gilt
+        func n(_ x: [String: Any]) -> Int { (x["done"] as? [String: Any])?.count ?? 0 }
+        func beendet(_ x: [String: Any]) -> Bool { !(x["beendet"] == nil || x["beendet"] is NSNull || istNein(x["beendet"]!)) }
+        func frisch(_ x: [String: Any], _ y: [String: Any]) -> Bool { !leer(x["start"]) && !beendet(x) && n(x) == 0 && n(y) > 0 }
+        let pa = Program.plaeneVon(a), pb = Program.plaeneVon(b)
+        var pl = out["plaene"] as? [String: Any] ?? [:]
+        for (id, v) in pb {
+            guard var y = v as? [String: Any], let x = pa[id] as? [String: Any], frisch(x, y), !beendet(y) else { continue }
+            y["_t"] = jetzt; pl[id] = y
+        }
+        out["plaene"] = pl
+        if let x = a["kurs"] as? [String: Any], var y = b["kurs"] as? [String: Any], frisch(x, y) { y["_t"] = jetzt; out["kurs"] = y }
+        // Hier Geändertes vor dem gesicherten Stand
+        for f in ["zeitweg", "zeitwegAufgabe"] {
+            guard let hier = a[f] as? [String: Any], var o = out[f] as? [String: Any] else { continue }
+            for (i, x) in hier {
+                guard let x = x as? [String: Any] else { continue }
+                var y = o[i] as? [String: Any] ?? [:]
+                for (k, v) in x { y[k] = v }
+                o[i] = y
+            }
+            out[f] = o
+        }
+        if var o = out["zeitwegAus"] as? [String: Any] {
+            for (k, v) in a["zeitwegAus"] as? [String: Any] ?? [:] { o[k] = v }
+            out["zeitwegAus"] = o
+        }
+        if let x = a["programmeFrueher"] as? [[String: Any]], let y = b["programmeFrueher"] as? [[String: Any]] {
+            out["programmeFrueher"] = x + y.filter { z in !x.contains { NSDictionary(dictionary: $0).isEqual(to: z) } }
+        }
+        var ca = a["config"] as? [String: Any] ?? [:], cb = b["config"] as? [String: Any] ?? [:]
+        ca.removeValue(forKey: "_t"); cb.removeValue(forKey: "_t")
+        var c = ergaenzen(ca, cb); c["_t"] = jetzt
+        out["config"] = c
+        for (k, v) in b where !["days", "config", "programm", "sosUntil", "sosEntry"].contains(k) && out[k] == nil { out[k] = v }
+        return out
+    }
 }
 
 extension Data {

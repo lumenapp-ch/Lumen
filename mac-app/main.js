@@ -14,6 +14,7 @@ const safeStorage = process.platform === 'darwin'
   : schluesselbundSpeicher;
 const profilLib = require('./lib/profil');
 const umzugLib = require('./lib/umzug');
+const tagebuchZusammen = require('./lib/tagebuch-zusammen');
 const privatLib = require('./lib/privat'); // Touch ID / eigener Code für private Bereiche (1.87)
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -2809,7 +2810,7 @@ function progDefs() {
 }
 function dayDiff(a, b) { const p = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 864e5); }
 // Mehrere Pläne gleichzeitig: dd.plaene[id] (alter Einzelplan dd.programm wird übernommen; beendete bleiben als Grabstein für den Abgleich)
-function plaeneVon(x) { return x.plaene || (x.programm && x.programm.id ? { [x.programm.id]: x.programm } : {}); }
+const { plaeneVon } = tagebuchZusammen;
 function plaene(dd) { if (!dd.plaene) { dd.plaene = plaeneVon(dd); delete dd.programm; } return dd.plaene; }
 function progState(dd, id) {
   const pr = plaene(dd)[id], def = pr && !pr.beendet && progDefs()[id];
@@ -3180,6 +3181,14 @@ ipcMain.handle('diary', (e, cmd, arg) => {
   return null;
 });
 
+// Was noch auf das verzögerte Speichern wartet, jetzt in die Dateien schreiben
+function umzugSpeichern() {
+  flushUsage(); diarySave();
+  if (nz) nzSave(true);
+  if (hb && !hbFehler) hbSave(true);
+  if (kt && !ktFehler) ktSave(true);
+  if (hist && histFile) { clearTimeout(histT); try { sicher.schreiben(histFile, JSON.stringify(hist)); } catch {} }
+}
 // ---- Umzug und Sicherung: alles in einer verschlüsselten Datei (Seite «Sicherung») ----
 ipcMain.handle('umzug', async (e, cmd, pw) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/sicherung')) return null;
@@ -3187,21 +3196,32 @@ ipcMain.handle('umzug', async (e, cmd, pw) => {
   if (typeof pw !== 'string' || pw.length < 8) return { ok: false, error: 'Das Passwort braucht mindestens 8 Zeichen.' };
   if (cmd === 'sichern') {
     if (!(await pfBestaetigen(e.sender, 'alle Lumen-Daten mit Passwörtern und Profil sichern'))) return { ok: false, error: 'Nicht bestätigt.' };
-    flushUsage(); diarySave();
     const r = await dialog.showSaveDialog(w, { title: 'Lumen sichern', defaultPath: path.join(app.getPath('documents'), 'Lumen-Umzug-' + todayStr() + '.lumenumzug'), filters: [{ name: 'Lumen-Umzug', extensions: ['lumenumzug'] }] });
     if (r.canceled || !r.filePath) return { ok: false };
-    try { const out = umzugLib.packen(dir, safeStorage, pw); fs.writeFileSync(r.filePath, JSON.stringify(out), { mode: 0o600 }); return { ok: true, file: path.basename(r.filePath), anzahl: out.anzahl }; }
-    catch (err) { return { ok: false, error: 'Konnte nicht speichern: ' + err.message }; }
+    try {
+      umzugSpeichern();
+      const fehlt = [], out = umzugLib.packen(dir, safeStorage, pw, { fehlt });
+      sicher.schreiben(r.filePath, JSON.stringify(out), 0o600);
+      umzugLib.oeffnen(JSON.parse(fs.readFileSync(r.filePath, 'utf8')), pw); // gleich nachlesen: lässt sie sich wirklich öffnen?
+      return { ok: true, file: path.basename(r.filePath), anzahl: out.anzahl, fehlt: fehlt.length };
+    } catch (err) { return { ok: false, error: 'Konnte nicht speichern: ' + err.message }; }
   }
   if (cmd === 'laden') {
     if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: 'Die Verschlüsselung des Macs ist gerade nicht verfügbar.' };
     const r = await dialog.showOpenDialog(w, { title: 'Lumen-Umzug laden', properties: ['openFile'], filters: [{ name: 'Lumen-Umzug', extensions: ['lumenumzug'] }] });
     if (r.canceled || !r.filePaths[0]) return { ok: false };
     let inhalt; try { inhalt = umzugLib.oeffnen(JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8')), pw); } catch { return { ok: false, error: 'Die Datei liess sich nicht öffnen. Stimmt das Passwort?' }; }
-    const q = await dialog.showMessageBox(w, { type: 'question', buttons: ['Übernehmen und neu starten', 'Abbrechen'], defaultId: 0, cancelId: 1, message: 'Daten übernehmen?', detail: 'Tagebuch-Tage werden ergänzt. Profil, Passwörter, Lesezeichen, Aufgaben und Darstellung werden durch die Sicherung ersetzt. Lumen startet danach neu.' });
+    const q = await dialog.showMessageBox(w, { type: 'question', buttons: ['Übernehmen und neu starten', 'Abbrechen'], defaultId: 0, cancelId: 1, message: 'Daten übernehmen?', detail: 'Was auf diesem Mac schon steht, bleibt. Alles aus der Sicherung kommt dazu. Nur Einstellungen wie Darstellung und Seitenleiste werden ersetzt. Lumen startet danach neu.' });
     if (q.response !== 0) return { ok: false };
-    try { umzugLib.einspielen(dir, safeStorage, inhalt); dtObj = null; pkStore = null; dtKalenderAlle(); } catch (err) { return { ok: false, error: 'Fehler beim Übernehmen: ' + err.message }; }
-    setTimeout(() => { app.relaunch(); app.exit(0); }, 800);
+    const fehler = [];
+    try {
+      umzugSpeichern();
+      umzugLib.einspielen(dir, safeStorage, inhalt, { fehler, webApps: waVonAussen });
+      dtObj = null; termineObj = null; dtKalenderAlle(); // frisch aus den Dateien, nicht aus dem alten Stand im Speicher
+    } catch (err) { fehler.push(err.message); }
+    if (fehler.length) dialog.showMessageBoxSync({ type: 'warning', message: 'Nicht alles liess sich übernehmen', detail: 'Lumen hat alles andere übernommen und startet jetzt neu. Behalte die Sicherung und versuche es danach nochmals.\n\n' + fehler.join('\n').slice(0, 600) });
+    // Sofort neu starten, ohne zu warten: Sonst könnte Lumen den alten Stand aus dem Speicher über das Übernommene schreiben
+    app.relaunch(); app.exit(0);
     return { ok: true };
   }
   return null;
@@ -3238,11 +3258,10 @@ async function diaryRestore(sender, pw) {
     if (!restored || typeof restored.days !== 'object') throw new Error();
   } catch { return { ok: false, error: 'Die Sicherung liess sich nicht öffnen. Stimmt das Passwort?' }; }
   const cur = diaryLoad();
-  // Zusammenführen: Tage aus der Sicherung ergänzen, vorhandene Tage hier bleiben
-  let added = 0;
-  for (const [k, v] of Object.entries(restored.days)) if (!cur.days[k]) { cur.days[k] = v; added++; }
-  if (!cur.config || !Object.keys(cur.config).length) cur.config = restored.config || {};
-  cur.milestones = [...new Set([...(cur.milestones || []), ...(restored.milestones || [])])];
+  if (diaryFehler) return { ok: false, error: 'Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.' };
+  // Zusammenführen: hier Geschriebenes bleibt, alles Fehlende (Tage, Kurse, Pläne, Einstellungen) kommt aus der Sicherung
+  const added = Object.keys(restored.days || {}).filter(k => !cur.days[k]).length;
+  Object.assign(cur, tagebuchZusammen.wiederherstellen(cur, restored)); delete cur.programm;
   diarySave(); broadcastDiary();
   return { ok: true, added };
 }
@@ -3286,32 +3305,7 @@ function decryptDiary(f, key) {
   dc.setAuthTag(Buffer.from(f.tag, 'base64'));
   return JSON.parse(Buffer.concat([dc.update(Buffer.from(f.data, 'base64')), dc.final()]).toString('utf8'));
 }
-const MERGE_LISTS = ['notfall', 'fokus', 'sperren', 'lernzeit'];
-function mergeDiary(a, b) {
-  const out = { ...a, days: { ...a.days } };
-  for (const [k, rd] of Object.entries(b.days || {})) {
-    const ld = out.days[k];
-    if (!ld) { out.days[k] = rd; continue; }
-    const newer = (rd._t || 0) > (ld._t || 0) ? rd : ld, older = newer === rd ? ld : rd;
-    const m = { ...newer };
-    for (const key of MERGE_LISTS) {
-      const seen = new Map();
-      for (const e of [...(newer[key] || []), ...(older[key] || [])]) { const id = (e && (e.zeit + '|' + (e.art || ''))) || JSON.stringify(e); if (!seen.has(id)) seen.set(id, e); }
-      if (seen.size) m[key] = [...seen.values()].sort((x, y) => String(x.zeit).localeCompare(String(y.zeit)));
-    }
-    if (ld.siege != null || rd.siege != null) m.siege = Math.max(+ld.siege || 0, +rd.siege || 0);
-    if (ld.zeit || rd.zeit) m.zeit = { surf: Math.max((ld.zeit || {}).surf || 0, (rd.zeit || {}).surf || 0), ablenkung: Math.max((ld.zeit || {}).ablenkung || 0, (rd.zeit || {}).ablenkung || 0) };
-    out.days[k] = m;
-  }
-  if (b.config && ((b.config._t || 0) > ((a.config || {})._t || 0))) out.config = b.config;
-  out.milestones = [...new Set([...(a.milestones || []), ...(b.milestones || [])])];
-  { const pa = plaeneVon(a), pb = plaeneVon(b); out.plaene = { ...pa }; for (const [i, p] of Object.entries(pb)) if (!pa[i] || (p._t || 0) > (pa[i]._t || 0)) out.plaene[i] = p; delete out.programm; }
-  for (const f of ['zeitweg', 'zeitwegAufgabe']) if (a[f] || b[f]) { out[f] = { ...(a[f] || {}) }; for (const [i, m] of Object.entries(b[f] || {})) out[f][i] = { ...(out[f][i] || {}), ...m }; }
-  if (a.zeitwegAus || b.zeitwegAus) out.zeitwegAus = { ...(a.zeitwegAus || {}), ...(b.zeitwegAus || {}) };
-  if (a.schwerePlan || b.schwerePlan) { out.schwerePlan = { ...(a.schwerePlan || {}) }; for (const [i, v] of Object.entries(b.schwerePlan || {})) if (!out.schwerePlan[i] || ((v || {})._t || 0) > (out.schwerePlan[i]._t || 0)) out.schwerePlan[i] = v; }
-  if (a.kurs || b.kurs) out.kurs = ((b.kurs || {})._t || 0) > ((a.kurs || {})._t || 0) ? b.kurs : a.kurs;
-  return out;
-}
+const { mergeDiary } = tagebuchZusammen; // Regeln in lib/tagebuch-zusammen.js (auch für Sicherung und Umzug)
 function syncSoon() { const st = syncState(); if (!st.on || syncing) return; clearTimeout(syncT); syncT = setTimeout(syncNow, 15000); }
 function syncNow() {
   const st = syncState(); if (!st.on || syncing) return;
@@ -3580,10 +3574,7 @@ const AB = {
     lesen() { return { liste: webAppsLaden() }; },
     zusammen(key, l, f, b, fernZuerst) { const r = abLib.dreiWege(key, l.liste, f.liste, b, x => x && x.id, { fernZuerst }); return { obj: { liste: r.liste }, basis: r.basis }; },
     schreiben(m, l) {
-      const hier = new Set(l.liste.map(w => w.id));
-      // Neue Web-Apps vom anderen Gerät durchlaufen dieselbe Prüfung wie beim Hinzufügen hier
-      const liste = m.liste.filter(w => w && /^w_[a-z0-9_]{1,60}$/.test(w.id) && typeof w.url === 'string' && /^https:\/\/[^\s]+$/.test(w.url) && typeof w.host === 'string' && (hier.has(w.id) || (waPruefen(w.url).ok && !Object.values(WEBAPPS).some(W => W.ok(w.url)))))
-        .slice(0, 30).map(w => ({ ...w, name: waName(w.name), icon: WA_ICON.test(w.icon || '') ? w.icon : '', ton: WA_TOENE.includes(w.ton) ? w.ton : 'navy' }));
+      const liste = waVonAussen(m.liste, l.liste);
       webAppsSpeichern(liste); waGeaendert();
     }
   },
@@ -4018,6 +4009,12 @@ function waPruefen(url) {
   const st = dienste.stufe(url, s);
   if (st === 'zu') return { ok: false, fehler: dienste.regelText(url, s) };
   return { ok: true, name: dienste.name(url), stufe: st, text: dienste.regelText(url, s) };
+}
+// Web-Apps von einem anderen Gerät oder aus einer Sicherung: neue durchlaufen dieselbe Prüfung wie beim Hinzufügen hier
+function waVonAussen(liste, vorhanden) {
+  const hier = new Set(vorhanden.map(w => w.id));
+  return (Array.isArray(liste) ? liste : []).filter(w => w && /^w_[a-z0-9_]{1,60}$/.test(w.id) && typeof w.url === 'string' && /^https:\/\/[^\s]+$/.test(w.url) && typeof w.host === 'string' && (hier.has(w.id) || (waPruefen(w.url).ok && !Object.values(WEBAPPS).some(W => W.ok(w.url)))))
+    .slice(0, 30).map(w => ({ ...w, name: waName(w.name), icon: WA_ICON.test(w.icon || '') ? w.icon : '', ton: WA_TOENE.includes(w.ton) ? w.ton : 'navy' }));
 }
 // Das echte Symbol der Seite holen (Apple-Touch-Symbol oder Favicon), direkt von der Seite selbst
 async function waSymbol(url, extra) {
