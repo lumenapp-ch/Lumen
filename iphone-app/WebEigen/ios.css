@@ -1,5 +1,7 @@
 /* Anpassungen fürs iPhone (die Seiten kommen unverändert aus der Mac-App) */
 html{-webkit-text-size-adjust:100%}
+/* Nie breiter als der Bildschirm (echtes iPhone 21.12.: Seite rutschte beim Tippen nach rechts) */
+html,body{max-width:100%;overflow-x:hidden}
 body{padding-bottom:env(safe-area-inset-bottom)}
 header{flex-wrap:wrap;gap:10px;padding:10px 14px}
 header .brand small{display:none}
@@ -86,8 +88,8 @@ body:has(#symbole) .band blockquote{font-size:18px}
 /* ---- «Heute» noch ruhiger (echtes iPhone 21.12.: «alles viel zu voll»): Suche nur im Browser, Gruss gross,
    Wetter als Text unter dem Datum, Hilfe-Knopf ruhig und immer unten am selben Ort ---- */
 body:has(#symbole) .logo,body:has(#symbole) form{display:none!important}
-body:has(#symbole) .wrap{padding:26px 22px 96px}
-body:has(#symbole) .top{margin-bottom:22px;align-items:flex-end}
+body:has(#symbole) .wrap{padding:44px 24px 96px}
+body:has(#symbole) .top{margin-bottom:30px;align-items:flex-end}
 body:has(#symbole) .top h1{font-size:30px;line-height:1.12}
 body:has(#symbole) .top .date{font-size:15px;margin-top:6px}
 body:has(#symbole) .wx{order:3;flex-basis:100%;margin:-6px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;justify-content:flex-start;gap:6px;font-size:15px;opacity:.75}
@@ -96,7 +98,7 @@ body:has(#symbole) .sos{position:fixed!important;left:22px!important;right:22px!
   border:1.5px solid rgba(128,128,128,.35)!important;box-shadow:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 html.dunkel body:has(#symbole) .sos,body.dunkel:has(#symbole) .sos{background:rgba(28,28,30,.86)!important}
 @media (prefers-color-scheme:dark){html:not(.hell) body:has(#symbole) .sos{background:rgba(28,28,30,.86)!important}}
-body:has(#symbole) .main{gap:16px}
+body:has(#symbole) .main{gap:22px}
 body:has(#symbole) .heute h2{font-size:26px;margin:8px 0 6px}
 body:has(#symbole) .heute p{font-size:15px;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2!important;overflow:hidden;opacity:.8}
 body:has(#symbole) .heute .kranz{transform:scale(.75);transform-origin:top right}
