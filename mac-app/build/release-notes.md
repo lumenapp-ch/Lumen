@@ -4,8 +4,10 @@
 
 **Das iPhone, neu gestaltet**
 - Der Browser steht an erster Stelle, mit einer ruhigen Startseite: Zeichen, Gruss, ein Suchfeld und darunter WhatsApp und deine meistbenutzten Web-Apps.
+- Getippt wird direkt im Suchfeld der Startseite, ohne zweites Feld darunter.
 - Das Suchfeld liegt beim Surfen unten wie in Safari. Unter «Mehr» › «Darstellung» setzt du es nach oben, mit Vorschau.
 - «Mein Tag» und «Kurse» zeigen zuerst, was jetzt dran ist. Unterseiten öffnen als ganze Seiten mit Zurück-Knopf und Wischgeste.
+- «Mein Profil» ist repariert, und alle Seiten sind für die Bildschirmgrösse des iPhones durchgesehen: Felder, Titelbilder und Knöpfe passen.
 - Beim Öffnen erscheint eine kurze Animation. Karte und Wetter fragen erst nach dem Standort, wenn du ihn brauchst.
 
 **Mac**

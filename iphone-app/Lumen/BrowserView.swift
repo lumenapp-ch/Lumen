@@ -18,9 +18,10 @@ struct BrowserView: View {
     @State private var unterHoehe: CGFloat = 104
     /// Suchfeld unten (wie Safari) oder oben, wählbar unter Darstellung
     private var oben: Bool { Look.suchfeldOben }
-    /// Browser-Startseite (keine Seite offen): das Suchfeld steht in der Mitte, die Leisten kommen erst mit dem Tippen (Wunsch 21.12.)
-    @State private var tippen = false
-    private var ruhig: Bool { !model.hasPage && model.blocked == nil && !tippen }
+    /// Browser-Startseite (keine Seite offen): getippt wird direkt im Feld in der Mitte, keine zweite Leiste (echtes iPhone, 21.12.)
+    @FocusState private var mitte: Bool
+    @State private var eingabe = ""
+    private var ruhig: Bool { !model.hasPage && model.blocked == nil }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -101,6 +102,7 @@ struct BrowserView: View {
         }
         .onReceive(guardian.$mode) { if $0 != nil { model.popupSchliessen() } } // Notfall/Fokus sperrt: Anmeldefenster zu
         .animation(.easeInOut(duration: 0.2), value: model.toast)
+        .onChange(of: ruhig) { _, zu in if !zu { eingabe = ""; mitte = false } }
     }
 
     private var displayAddress: String {
@@ -154,9 +156,9 @@ struct BrowserView: View {
         .background(oben ? Theme.bg : Theme.card)
         .onChange(of: focused) { _, isFocused in
             if isFocused { address = model.hasPage ? (model.url?.absoluteString ?? "") : ""; focusWert = address }
-            else { address = displayAddress; vorWeg(); tippen = false }
+            else { address = displayAddress; vorWeg() }
         }
-        .onAppear { if tippen { DispatchQueue.main.async { focused = true } } }   // Antippen des Felds in der Mitte öffnet gleich die Tastatur
+        .onAppear { address = displayAddress }   // die Leiste kommt erst mit der offenen Seite
         .onChange(of: address) { _, neu in
             guard focused, neu != focusWert else { vorWeg(); return }
             let r = AdressVorschlaege.suchen(neu)
@@ -170,13 +172,16 @@ struct BrowserView: View {
     private func vorWeg() { vor = []; ergaenzt = nil }
 
     /// Liste unter der Adressleiste: zuerst die erkannte Adresse (Enter öffnet sie).
-    private var vorschlagListe: some View {
+    private var vorschlagListe: some View { vorschlaege(vor) }
+
+    private func vorschlaege(_ liste: [AdressVorschlag]) -> some View {
         VStack(spacing: 0) {
-            ForEach(vor) { v in
+            ForEach(liste) { v in
                 Button {
                     model.open(v.url)
                     vorWeg()
                     focused = false
+                    mitte = false
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: v.lesezeichen ? "star" : "clock")
@@ -205,7 +210,7 @@ struct BrowserView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(v.weg == ergaenzt ? Text("Mit Öffnen auf der Tastatur") : Text(""))
-                if v.id != vor.last?.id { Divider().padding(.leading, 44) }
+                if v.id != liste.last?.id { Divider().padding(.leading, 44) }
             }
         }
         .background(Theme.card)
@@ -293,21 +298,7 @@ struct BrowserView: View {
                         .accessibilityHidden(true)
                     Text(gruss).font(.system(size: 30, weight: .bold, design: .serif)).foregroundStyle(Theme.titel)
                         .padding(.top, 24).accessibilityAddTraits(.isHeader)
-                    Button { tippen = true } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(Theme.accent)
-                            Text("Im Web suchen").foregroundStyle(Theme.muted)
-                            Spacer(minLength: 0)
-                        }
-                        .font(.body)
-                        .padding(.horizontal, 18).frame(height: 54)
-                        .background(Theme.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(Theme.accent.opacity(0.45)))
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 26)
-                    .accessibilityHint("Öffnet die Tastatur")
+                    suchfeldMitte.padding(.top, 26).zIndex(1)
                     if !store.bookmarks.isEmpty {
                         // so viele, wie ganz in eine Zeile passen (keine abgeschnittenen Namen)
                         ViewThatFits(in: .horizontal) {
@@ -316,11 +307,17 @@ struct BrowserView: View {
                             lesezeichenZeile(1, ganz: false)
                         }
                         .padding(.top, 16)
+                        .opacity(mitte && !vor.isEmpty ? 0 : 1)   // dort stehen dann die Vorschläge
                     }
+                    // Beim Tippen ausgeblendet, sonst schneidet die Tastatur die Kacheln an
                     WebAppKacheln().padding(.top, 38)
+                        .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
                 }
                 .padding(.horizontal, 28).padding(.vertical, 60)
                 .frame(maxWidth: .infinity, minHeight: g.size.height, alignment: .center)
+                .contentShape(Rectangle())
+                .onTapGesture { mitte = false }   // daneben tippen schliesst die Tastatur
+                .animation(.easeInOut(duration: 0.2), value: mitte)
             }
         }
         .background(Theme.startflaeche.ignoresSafeArea())
@@ -332,6 +329,58 @@ struct BrowserView: View {
             }
             .padding(.trailing, 14).padding(.top, 4)
         }
+    }
+
+    /// Das Suchfeld der Startseite: bleibt beim Tippen an seinem Platz, Vorschläge erscheinen direkt darunter
+    private var suchfeldMitte: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Theme.accent).accessibilityHidden(true)
+            TextField("", text: $eingabe, prompt: Text("Im Web suchen").foregroundStyle(Theme.muted))
+                .focused($mitte)
+                .foregroundStyle(Theme.text)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.webSearch)
+                .submitLabel(.go)
+                .accessibilityLabel("Im Web suchen")
+                .onSubmit {
+                    if let e = ergaenzt, let v = vor.first(where: { $0.weg == e }) { model.open(v.url) }
+                    else { model.open(eingabe) }
+                    vorWeg()
+                    mitte = false
+                }
+            if !eingabe.isEmpty {
+                Button { eingabe = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted.opacity(0.7)) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Löschen")
+            }
+        }
+        .font(.body)
+        .padding(.horizontal, 18).frame(height: 54)
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(Theme.accent.opacity(mitte ? 0.9 : 0.45), lineWidth: mitte ? 1.5 : 1))
+        .contentShape(Rectangle())
+        .onTapGesture { mitte = true }   // auch Lupe und Rand öffnen die Tastatur
+        .overlay(alignment: .top) {
+            // höchstens drei, damit alle über der Tastatur stehen
+            if mitte && !vor.isEmpty { vorschlaege(Array(vor.prefix(3))).padding(.horizontal, -12).offset(y: 62) }
+        }
+        .onChange(of: eingabe) { _, neu in
+            let r = AdressVorschlaege.suchen(neu)
+            vor = r.liste
+            ergaenzt = r.ergaenzt
+        }
+        .onChange(of: mitte) { _, an in if !an { vorWeg() } }
+        #if DEBUG
+        .task {
+            // Bauprüfung: «-LumenVorschau suchen» und «suchen-text» zeigen das Feld mit offener Tastatur
+            guard let v = UserDefaults.standard.string(forKey: "LumenVorschau"), v.hasPrefix("suchen") else { return }
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            mitte = true
+            if v == "suchen-text" { eingabe = "cat" }
+        }
+        #endif
     }
 
     private func lesezeichenZeile(_ zahl: Int, ganz: Bool) -> some View {

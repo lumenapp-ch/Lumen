@@ -412,7 +412,7 @@ enum Vorschau {
             case "mehr": nav.tab = .more
             case "tagebuch": nav.openJournal()
             case "plan": nav.tab = .plan
-            case "browser":
+            case "browser", "suchen", "suchen-text":
                 nav.tab = .browser
                 Messenger.vorschau = true
                 Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen() }

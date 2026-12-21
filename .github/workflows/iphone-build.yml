@@ -106,6 +106,7 @@ jobs:
           SP='${{ inputs.sprache || 'de' }}'
           case "$SP" in de) LOC=de_CH;; fr) LOC=fr_CH;; it) LOC=it_CH;; *) LOC=en_US;; esac
           # Sprache des ganzen Simulators setzen (auch Systemtexte)
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false || true   # Tastatur am Bildschirm zeigen
           xcrun simctl boot "$DEV" || true
           for i in $(seq 1 60); do xcrun simctl list devices | grep "$DEV" | grep -q Booted && break; sleep 5; done
           sleep 20
