@@ -127,7 +127,7 @@ enum Kurs {
     }
 }
 
-/// Rückmeldung (Mac 2.3/2.4): anonym über Web3Forms (die Seite sendet selbst) oder als vorbereitete Mail.
+/// Rückmeldung (Mac 2.3/2.4): ohne Namen über Web3Forms (die Seite sendet selbst; der Dienst sieht die IP-Adresse) oder als vorbereitete Mail.
 @MainActor
 enum Rueckmeldung {
     static let schluessel = "c7b02241-4b90-4a6a-b662-910b9a53db4c"

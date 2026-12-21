@@ -1,11 +1,11 @@
-<!-- titel: Feedback – Lumen | beschreibung: Report a problem, send an idea or say thanks: anonymous and without an account. | seite: rueckmeldung -->
+<!-- titel: Feedback – Lumen | beschreibung: Report a problem, send an idea or say thanks: without an account and without your name. | seite: rueckmeldung -->
 <main class="page" id="inhalt">
   <div class="wrap">
     <div class="eyebrow">Feedback</div>
     <h1>Write to us</h1>
     <p class="lead">Did something not work, or do you have an idea for Lumen? Every message is read.</p>
 
-    <form class="rm" id="rm" novalidate data-ph-fehler="What happened? What did you expect?" data-ph-idee="What would you like Lumen to do?" data-ph-lob="What do you like about Lumen?" data-sendet="Sending …" data-kurz="Please write a few words." data-mail-falsch="The email address doesn’t look right. Leave the field empty if you want to stay anonymous." data-fehler="Sending didn’t work just now. Try again later or write to kontakt.lumen@icloud.com.">
+    <form class="rm" id="rm" novalidate data-ph-fehler="What happened? What did you expect?" data-ph-idee="What would you like Lumen to do?" data-ph-lob="What do you like about Lumen?" data-sendet="Sending …" data-kurz="Please write a few words." data-mail-falsch="The email address doesn’t look right. Leave the field empty if you don’t need a reply." data-fehler="Sending didn’t work just now. Try again later or write to kontakt.lumen@icloud.com.">
       <fieldset><legend>What is it about?</legend><div class="rmart">
         <label><input type="radio" name="art" value="fehler" checked><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><b>Something doesn’t work</b><small>A bug or something odd</small></label>
         <label><input type="radio" name="art" value="idee"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>An idea</b><small>What would make Lumen better</small></label>
@@ -17,10 +17,10 @@
         <div><label class="feld" for="rmGeraet">Device <small>(optional)</small></label>
         <select id="rmGeraet" name="geraet"><option value="">Not specified</option><option value="Mac">Mac</option><option value="iPhone">iPhone</option><option value="nicht installiert">Not installed yet</option></select></div>
         <div><label class="feld" for="rmMail">Your email address <small>(optional, only if you would like a reply)</small></label>
-        <input type="email" id="rmMail" name="email" autocomplete="off" placeholder="leave empty = anonymous"></div>
+        <input type="email" id="rmMail" name="email" autocomplete="off" placeholder="leave empty = no reply"></div>
       </div>
       <input type="checkbox" name="botcheck" class="honig" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="info">Only when you click “Send” are your text and, if filled in, device and email address sent to Lumen through the form service Web3Forms. Without an email address your feedback stays anonymous. Please don’t include anything personal you don’t want to share. More in the <a href="datenschutz.html">privacy policy</a>.</p>
+      <p class="info">Only when you click “Send” are your text and, if filled in, device and email address sent to Lumen through the form service Web3Forms. The service learns your IP address and writes it into the message to us. We don’t use it. Please don’t include anything personal you don’t want to share. More in the <a href="datenschutz.html">privacy policy</a>.</p>
       <div class="zeile"><button class="btn pri" type="submit">Send</button></div>
       <div class="rmok" id="rmOk" role="status"></div>
     </form>
