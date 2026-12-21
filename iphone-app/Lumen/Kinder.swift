@@ -250,7 +250,7 @@ final class Kinder: ObservableObject {
     func dienstRegeln(_ r: [String: String]) -> [String: String] {
         guard aktiv, !freiJetzt.isEmpty else { return r }
         var r = r
-        for d in Self.sozial where r[d.key] == "zu" && d.hosts.contains(where: geoeffnet) { r[d.key] = "schutz" }
+        for d in Self.sozial where r[d.key] == "zu" && d.hosts.contains(where: { geoeffnet($0) }) { r[d.key] = "schutz" }
         if r["youtube.com"] == "zu", geoeffnet("youtube.com") { r["youtube.com"] = nil }
         return r
     }
