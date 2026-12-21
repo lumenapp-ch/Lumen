@@ -365,6 +365,9 @@ struct BrowserView: View {
 struct WebAppKacheln: View {
     @EnvironmentObject var nav: Navigation
     @State private var apps: [[String: Any]] = []
+    @State private var alle = false
+    /// Ruhig bleiben: eine Reihe mit den drei meistbenutzten, der Rest hinter «Alle»
+    private var gezeigt: [[String: Any]] { alle || apps.count <= 3 ? apps : Array(apps.prefix(3)) }
     private let spalten = [GridItem(.adaptive(minimum: 70), spacing: 12)]
     private static let farben: [String: UInt32] = ["gold": 0xc49a45, "sonne": 0xe0a526, "rot": 0xd0584a, "salbei": 0x5e9a62,
                                                    "blau": 0x3a82d6, "lila": 0x8a63c2, "terra": 0xc4703f, "navy": 0x26304f]
@@ -393,32 +396,39 @@ struct WebAppKacheln: View {
         .frame(maxWidth: .infinity)
     }
 
+    private func knopf(_ symbol: String, _ text: LocalizedStringKey, _ tun: @escaping () -> Void) -> some View {
+        Button(action: tun) {
+            VStack(spacing: 6) {
+                Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.accent)
+                    .frame(width: 58, height: 58)
+                    .background(Theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border))
+                Text(text).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+    }
+
     @ViewBuilder private var felder: some View {
-        ForEach(Array(apps.enumerated()), id: \.offset) { _, w in
+        ForEach(Array(gezeigt.enumerated()), id: \.offset) { _, w in
             let id = w["id"] as? String ?? ""
             Button { nav.openSeite(id) } label: {
                 kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy")
             }
             .buttonStyle(.plain)
         }
-        Button { nav.openSeite("webapp-neu") } label: {
-            VStack(spacing: 6) {
-                Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.accent)
-                    .frame(width: 58, height: 58)
-                    .background(Theme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border))
-                Text("Hinzufügen").font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
-            }
-            .frame(maxWidth: .infinity)
+        if gezeigt.count < apps.count {
+            knopf("square.grid.2x2", "Alle") { withAnimation(.easeInOut(duration: 0.25)) { alle = true } }
+        } else {
+            knopf("plus", "Hinzufügen") { nav.openSeite("webapp-neu") }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Web-App hinzufügen")
     }
 
     var body: some View {
         VStack(spacing: 14) {
-            if apps.count < 4 {
+            if gezeigt.count < 4 {
                 // wenige Kacheln stehen in der Mitte statt links am Rand
                 HStack(alignment: .top, spacing: 14) { felder.frame(width: 72) }
             } else {
