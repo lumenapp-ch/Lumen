@@ -31,7 +31,7 @@ const hostSperre = H ? !!(await H.gesichert().catch(() => false)) : false;
 const nurBegleiten = H && H.nurBegleiten ? !!(await H.nurBegleiten().catch(() => false)) : false;
 // Mehrere begleitete Personen: jede mit eigenem Schlüssel, eigenen Berichten, Anfragen und Ermutigungen.
 // P ist die gerade gewählte Person. Eine neue Person kommt erst in die Liste, wenn sie einen Schlüssel hat.
-function personNeu(o = {}) { return { id: o.id || bytesToB64u(crypto.getRandomValues(new Uint8Array(6))), key: o.key || '', name: o.name || '', berichte: o.berichte || [], anfragen: o.anfragen || [], erm: o.erm || [] }; }
+function personNeu(o = {}) { return { id: o.id || bytesToB64u(crypto.getRandomValues(new Uint8Array(6))), key: o.key || '', name: o.name || '', berichte: o.berichte || [], anfragen: o.anfragen || [], erm: o.erm || [], ...(o.kind ? { kind: o.kind } : {}) }; }
 if (!Array.isArray(S.personen)) { // ältere Version mit nur einer Person übernehmen
   S.personen = S.key ? [personNeu(S)] : []; S.aktiv = S.personen[0] && S.personen[0].id;
   for (const k of ['key', 'name', 'berichte', 'anfragen', 'erm']) delete S[k];
@@ -123,6 +123,11 @@ async function hmac(hash, keyBytes, data) {
   const k = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash }, false, ['sign']);
   return new Uint8Array(await crypto.subtle.sign('HMAC', k, data));
 }
+function bytesToBase32(u) {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = 0, val = 0, out = '';
+  for (const b of u) { val = ((val << 8) | b) & 0xffff; bits += 8; while (bits >= 5) { out += A[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+  return bits ? out + A[(val << (5 - bits)) & 31] : out;
+}
 function kuerzen(h) { const o = h[h.length - 1] & 15; const v = ((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]; return String(v % 1e6).padStart(6, '0'); }
 const schluessel = () => P.key ? base32ToBytes(P.key) : null;
 async function totpJetzt(t = Date.now()) {
@@ -168,7 +173,7 @@ const kopf = (titel, unter) => `<div class="hd"><img src="${ICON}" alt=""><div><
 // ---------- Ankommende Links verarbeiten (#k= Einrichtung, #a= Anfrage, #b= Bericht, #e= Ermutigung, #x= Antrag) ----------
 let ziel = location.hash.slice(1) || 'heute', angekommen = null;
 function eingang() {
-  const h = location.hash.slice(1); if (!/^[kabexmf]=/.test(h)) return;
+  const h = location.hash.slice(1); if (!/^[kabexmfi]=/.test(h)) return;
   const q = new URLSearchParams(h);
   if (q.get('k')) {
     const key = q.get('k').toUpperCase().replace(/[^A-Z2-7]/g, '');
@@ -178,6 +183,8 @@ function eingang() {
     ziel = 'mlink';
   } else if (q.get('f')) {
     ziel = 'freigabelink';
+  } else if (q.get('i')) { // Einrichtungs-Code für das iPhone eines Kindes: enthält den Schlüssel, hier nichts speichern
+    ziel = 'kindcode';
   } else if (q.get('a')) {
     const a = decJson(q.get('a'));
     if (a && /^[0-9a-f]{16}$/.test(a.a) && typeof a.z === 'string') {
@@ -209,7 +216,7 @@ function anfrageAufnehmen(a, person) {
   if (!a || !/^[0-9a-f]{16}$/.test(a.a) || typeof a.z !== 'string') return false;
   const zu = person || personNachName(a.n) || P;
   if (zu.anfragen.some(x => x.a === a.a)) return false;
-  zu.anfragen.unshift({ a: a.a, z: a.z.slice(0, 300), u: String(a.u || '').slice(0, 120), k: String(a.k || '').slice(0, 80), g: String(a.g || '').slice(0, 200), n: String(a.n || '').slice(0, 40), t: +a.t || Date.now(), at: Date.now() });
+  zu.anfragen.unshift({ a: a.a, z: a.z.slice(0, 300), u: String(a.u || '').slice(0, 120), k: String(a.k || '').slice(0, 80), g: String(a.g || '').slice(0, 200), n: String(a.n || '').slice(0, 40), t: +a.t || Date.now(), at: Date.now(), ...(a.kd ? { kd: 1, p: (Array.isArray(a.p) ? a.p : []).filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 11)) } : {}) });
   zu.anfragen = zu.anfragen.slice(0, 30);
   return true;
 }
@@ -270,6 +277,7 @@ const letzterBericht = () => P.berichte[0] && P.berichte[0].d;
 
 function heute() {
   if (!P.key) return einrichtenLeer();
+  if (P.kind) return heuteKind();
   const b = letzterBericht();
   const offen = P.anfragen.find(x => !x.antwort && Date.now() - x.at < 3 * 86400000);
   const erm = P.erm[0];
@@ -302,6 +310,114 @@ function heute() {
 
 // Alle Verbindungen als Links (zum Übertragen in die Home-Bildschirm-App, in die Lumen-App oder zurück in die Web-App)
 const verbindungen = () => S.personen.filter(x => x.key).map(x => `${BASE}#k=${x.key}&n=${encodeURIComponent(x.name || '')}`).join('\n');
+
+// ---------- iPhone eines Kindes ----------
+// Eltern legen hier ein Kind an. Der QR-Code trägt Schlüssel, Namen und Regeln direkt aufs iPhone des Kindes (Kinder.swift);
+// nichts davon geht über einen Server. Jeder Elternteil hat einen eigenen Schlüssel.
+const KIND_ALTER = [['9', 'bis 9'], ['12', '10 bis 12'], ['15', '13 bis 15'], ['16', 'ab 16']];
+const KIND_VORSCHLAG = {
+  9: { nur: 1, sm: 1, yt: 1, ab: '19:30', bis: '07:00' }, 12: { nur: 1, sm: 1, yt: 1, ab: '20:30', bis: '06:30' },
+  15: { nur: 0, sm: 1, yt: 0, ab: '21:30', bis: '06:00' }, 16: { nur: 0, sm: 0, yt: 0, ab: '', bis: '06:00' }
+};
+// Erste erlaubte Seiten: nur ein Vorschlag, die Eltern sehen und ändern die Liste vor dem Einrichten
+const KIND_SEITEN = {
+  de: ['klexikon.zum.de', 'fragfinn.de', 'blinde-kuh.de', 'wdrmaus.de', 'anton.app'], fr: ['fr.vikidia.org', 'lumni.fr', '1jour1actu.com', 'anton.app'],
+  it: ['it.vikidia.org', 'focusjunior.it', 'anton.app'], en: ['kids.britannica.com', 'natgeokids.com', 'dkfindout.com', 'anton.app']
+};
+const KIND_GILT = 10 * 60000;
+const kindVorschlag = alter => ({ ...KIND_VORSCHLAG[alter], s: KIND_VORSCHLAG[alter].nur ? [...(KIND_SEITEN[SPRACHE] || KIND_SEITEN.de)] : [] });
+const kindSeiten = t => [...new Set(String(t).split(/[\s,;]+/).map(x => x.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/:?#].*$/, '')).filter(x => /^[a-z0-9.-]+\.[a-z0-9-]+$/.test(x)))].slice(0, 40);
+let kindForm = null; // { n, a, r } bis zum Speichern
+function kind(arg) {
+  if (arg === 'neu' || !kindForm) kindForm = arg !== 'neu' && P.key && P.kind ? { n: P.name, a: P.kind.a, r: JSON.parse(JSON.stringify(P.kind.r)) } : { n: '', a: '12', r: kindVorschlag('12'), neu: true };
+  const F = kindForm, R = F.r;
+  const an = (k, t, u) => `<label class="wahlz"><input type="checkbox" data-r="${k}"${R[k] ? ' checked' : ''}><span>${t}<em>${u}</em></span></label>`;
+  app.innerHTML = (S.personen.length ? `<a class="back" href="#heute">‹ Heute</a>` : `<a class="back" href="#einrichten">‹ Zurück</a>`) + kopf(F.neu ? 'Kind schützen' : 'Regeln ändern', F.neu ? 'iPhone deines Kindes' : F.n) +
+    `<div class="card"><label for="kN" style="margin-top:0">Vorname deines Kindes</label><input type="text" id="kN" maxlength="25" value="${esc(F.n)}" placeholder="z. B. Mia" autocomplete="off">
+      <label>Alter</label><div class="alter">${KIND_ALTER.map(([k, t]) => `<button class="chip${k === F.a ? ' on' : ''}" data-alter="${k}" aria-pressed="${k === F.a}">${t}</button>`).join('')}</div></div>
+     <div class="card"><div class="lbl">Unser Vorschlag für dieses Alter</div>
+      ${an('nur', 'Nur erlaubte Seiten', 'Jede neue Seite fragt dein Kind bei dir an')}
+      ${an('sm', 'Soziale Medien sperren', 'Instagram, TikTok, Snapchat, Facebook, X, Threads und Reddit')}
+      ${an('yt', 'YouTube sperren', 'Sonst läuft es im eingeschränkten Modus und mit Prüfung')}
+      <label class="wahlz"><input type="checkbox" id="kAb"${R.ab ? ' checked' : ''}><span>Abendruhe<em>Dann bleibt der Browser zu, Tagebuch und Bibel gehen weiter</em></span></label>
+      <div class="row zeiten${R.ab ? '' : ' hidden'}"><label>Ab <input type="time" id="kVon" value="${esc(R.ab || '21:00')}"></label><label>Bis <input type="time" id="kBis" value="${esc(R.bis)}"></label></div>
+      <p class="small" style="margin:10px 0 0">Bilder, Videos und Texte prüft Lumen immer streng. Hilfsangebote für Kinder sind immer offen.</p></div>
+     <div class="card${R.nur ? '' : ' hidden'}" id="kSeitenK"><div class="lbl">Erlaubte Seiten am Anfang</div><p class="small">Das ist nur ein Vorschlag. Schau dir die Seiten kurz selbst an und nimm weg, was du nicht willst. Eine Adresse pro Zeile.</p>
+      <textarea id="kS" rows="6" autocapitalize="none" autocorrect="off" spellcheck="false" translate="no">${esc((R.s || []).join('\n'))}</textarea></div>
+     <div class="err" id="kF"></div><button class="btn pri" id="kW">Weiter zum QR-Code</button>`;
+  const lesen = () => {
+    F.n = $('kN').value.trim().slice(0, 25); app.querySelectorAll('[data-r]').forEach(x => { R[x.dataset.r] = x.checked ? 1 : 0; });
+    R.ab = $('kAb').checked ? ($('kVon').value || '21:00') : ''; R.bis = $('kBis').value || '06:00'; R.s = kindSeiten($('kS').value);
+  };
+  app.querySelectorAll('[data-alter]').forEach(b => b.onclick = () => { lesen(); F.a = b.dataset.alter; F.r = kindVorschlag(F.a); kind(); });
+  app.querySelector('[data-r="nur"]').onchange = e => { lesen(); if (e.target.checked && !R.s.length) R.s = kindVorschlag('12').s; kind(); };
+  $('kAb').onchange = () => { lesen(); kind(); };
+  $('kW').onclick = () => {
+    lesen();
+    if (!F.n) { $('kF').textContent = 'Bitte gib den Vornamen ein.'; $('kN').focus(); return; }
+    if (R.ab && R.ab === R.bis) { $('kF').textContent = 'Anfang und Ende der Abendruhe sind gleich.'; return; }
+    if (F.neu) P = personNeu({ key: bytesToBase32(crypto.getRandomValues(new Uint8Array(20))) });
+    P.name = F.n; P.kind = { a: F.a, r: R }; save(); waehle(P.id); save(); kindForm = null; kindGezeigt = 0;
+    location.hash = 'kindqr';
+  };
+}
+// QR-Code fürs iPhone des Kindes: gilt 10 Minuten, danach zeichnet «Neuen Code zeigen» einen neuen
+let kindGezeigt = 0, kindTimer = null;
+function kindqr() {
+  if (!P.kind || !P.key) { location.hash = 'heute'; return; }
+  if (!kindGezeigt || Date.now() - kindGezeigt > KIND_GILT) kindGezeigt = Date.now();
+  const r = P.kind.r, daten = { v: 1, k: P.key, n: P.name, t: Math.floor(kindGezeigt / 1000), a: P.kind.a, r: { nur: r.nur, sm: r.sm, yt: r.yt, ab: r.ab, bis: r.bis, ...(r.nur ? { s: r.s } : {}) } };
+  if (S.ich) daten.e = S.ich;
+  app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('QR-Code zeigen', tr('für {a}', P.name)) +
+    `<div class="card center" id="kQ">${self.lumenQrSvg(BASE + '#i=' + encJson(daten))}<p class="small" style="margin:8px 0 0">Gilt 10 Minuten</p></div>
+     <div class="card"><div class="lbl">Auf dem iPhone deines Kindes</div><ol style="padding-left:20px;margin:0"><li>Lumen öffnen</li><li>«iPhone eines Kindes» antippen</li><li>Diesen Code scannen</li></ol>
+      <p class="small" style="margin:10px 0 0">Ist Lumen dort schon eingerichtet? Dann öffne in Lumen die Einstellungen und tippe auf «QR-Code der Eltern scannen».</p></div>
+     <div class="tip">Scanne den Code selbst und lass ihn von niemandem fotografieren. Er enthält deinen Schlüssel.</div>
+     <a class="btn pri" href="#heute">Fertig</a>`;
+  clearTimeout(kindTimer);
+  kindTimer = setTimeout(() => {
+    if (!$('kQ')) return;
+    $('kQ').innerHTML = '<p>Dieser Code ist abgelaufen.</p><button class="btn pri" id="kNeu">Neuen Code zeigen</button>';
+    $('kNeu').onclick = () => { kindGezeigt = 0; kindqr(); };
+  }, KIND_GILT - (Date.now() - kindGezeigt));
+}
+// Einrichtungs-Code mit der Kamera statt in Lumen gescannt
+function kindcode() {
+  app.innerHTML = kopf('Code für Lumen') + `<div class="card"><p>Dieser Code gehört in die Lumen-App auf dem iPhone deines Kindes. Öffne dort Lumen, tippe auf «iPhone eines Kindes» und scanne ihn noch einmal.</p><p class="small">Hier wurde nichts gespeichert.</p><a class="btn" href="#heute">Weiter</a></div>`;
+}
+// Anfrage eines Kindes, aber ohne passenden Schlüssel hier (z. B. Link in Safari geöffnet, das Kind ist in der Lumen-App angelegt)
+let fremd = null;
+function fremdeAnfrage(a) {
+  fremd = a; P.anfragen = P.anfragen.filter(x => x !== a); save(); // nicht bei einer anderen Person liegen lassen
+  const { a: id, z, u, k, g, n, t, p } = a;
+  app.innerHTML = kopf(tr('Anfrage von {a}', n || tr('deinem Kind'))) + `<div class="card"><p>Du hast dein Kind in der Lumen-App angelegt? Dann beantworte die Anfrage dort.</p>
+    ${!H && ios() ? `<a class="btn pri" href="lumenapp://begleiten#a=${encJson({ a: id, z, u, k, g, n, t, p, kd: 1 })}">In Lumen öffnen</a>` : ''}
+    <p class="small" style="margin-top:10px">${H ? 'Der Schlüssel für diese Anfrage ist auf diesem Gerät nicht vorhanden.' : 'Oder kopiere den Link aus der Nachricht und füge ihn in Lumen unter «Ich begleite» ein.'}</p><a class="btn" href="#heute">Weiter</a></div>`;
+}
+function heuteKind() {
+  const r = P.kind.r, offen = P.anfragen.filter(x => !x.antwort && Date.now() - x.at < 7 * 86400000);
+  const z = (an, t, u) => `<div class="li">${an ? SVG.schild : SVG.uhr}<div>${t}<em>${u}</em></div></div>`;
+  app.innerHTML = kopf(H ? 'Ich begleite' : 'Begleiter', tr('für {a}', name())) + personenLeiste() +
+    `<div class="card"><div class="lbl">Anfragen</div>${offen.length ? offen.map(x => `<a class="li" href="#anfrage/${x.a}" style="text-decoration:none;color:inherit">${SVG.uhr}<div><span translate="no">${esc(x.z)}</span>${x.g ? `<em translate="no">«${esc(x.g)}»</em>` : ''}</div>${SVG.pfeil}</a>`).join('') : '<p class="small" style="margin:0">Keine offene Anfrage. Dein Kind schickt dir den Link per Nachricht.</p>'}
+      <label for="lIn">Link aus einer Nachricht einfügen</label><input type="text" id="lIn" placeholder="https://…" autocomplete="off"><button class="btn" id="lOk">Öffnen</button></div>
+     <div class="card"><div class="lbl">Eltern-Code</div><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div>
+      <p class="small center" style="margin:8px 0 0">Er öffnet auf dem iPhone deines Kindes eine gesperrte Seite für 1 Stunde oder die Einstellungen. Gib ihn am besten selbst ein.</p></div>
+     <div class="card"><div class="lbl">Regeln, die du gewählt hast</div>${z(1, r.nur ? 'Nur erlaubte Seiten' : 'Alle Seiten mit Filter', r.nur ? 'Jede neue Seite fragt dein Kind bei dir an' : 'Bilder, Videos und Texte werden streng geprüft')}
+      ${z(1, r.sm ? 'Soziale Medien gesperrt' : 'Soziale Medien mit Schutzregeln', r.yt ? 'YouTube gesperrt' : 'YouTube im eingeschränkten Modus')}${z(0, r.ab ? tr('Abendruhe von {a} bis {b}', r.ab, r.bis) : 'Keine Abendruhe', 'im Lumen-Browser')}
+      <a class="btn" href="#kind">Regeln ändern</a><a class="btn" href="#kindqr">QR-Code zeigen</a><p class="small" style="margin:10px 0 0">Geänderte Regeln gelten, sobald das iPhone deines Kindes den neuen Code gescannt hat.</p></div>
+     <div class="card"><div class="lbl">Gut zu wissen</div>
+      <details><summary>Was du siehst und was nicht</summary><p>Du siehst nur, welche Seite dein Kind anfragt und was es dazu schreibt. Tagebuch, Nachrichten, Suchen und besuchte Seiten siehst du nicht. Dein Kind sieht dieselbe Liste auf seinem iPhone.</p></details>
+      <details><summary>Zweiter Elternteil</summary><p>Er legt das Kind in seinem eigenen Lumen genauso an. Dann öffnest du auf dem iPhone deines Kindes die Einstellungen in Lumen und tippst auf «Weitere Begleitperson». So könnt ihr beide freigeben, auch wenn ein Handy verloren geht.</p></details>
+      <details><summary>Damit Lumen nicht gelöscht wird</summary><p>Lumen kann sich nicht selbst vor dem Löschen schützen und keine anderen Apps sperren. Das stellst du in Apples Bildschirmzeit ein. Lumen zeigt die Schritte auf dem iPhone deines Kindes unter Einstellungen › Ganzes iPhone schützen.</p></details></div>
+     <button class="btn nein" id="kWeg">Kind entfernen</button>`;
+  codeLaufen($('c'), $('cb'), $('cr'));
+  $('lOk').onclick = () => linkOeffnen($('lIn').value);
+  let scharf = false;
+  $('kWeg').onclick = () => {
+    if (!scharf) { scharf = true; $('kWeg').textContent = 'Wirklich entfernen? Dann kannst du hier keine Codes mehr machen.'; return; }
+    S.personen = S.personen.filter(x => x !== P); waehle(); save(); toast('Entfernt'); zeige();
+  };
+}
 
 // ---------- Mehrere Personen ----------
 function personenLeiste() {
@@ -411,6 +527,7 @@ function einrichtenLeer() {
     `<div class="card"><h2>${weitere ? 'Noch jemanden begleiten' : 'Willkommen'}</h2><p>${H ? 'Hier begleitest du jemanden, der Lumen nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Das ist ganz getrennt von deinem eigenen Schutz: Was du hier tust, ändert nichts an Lumen auf diesem Gerät.' : 'Mit dieser kleinen App begleitest du jemanden, der Lumen auf dem Mac nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Es braucht kein Konto, und alles bleibt auf deinem Handy.'}</p>
      <p><b>So richtest du sie ein:</b></p><ol style="padding-left:20px;margin:0 0 6px"><li>Öffne auf dem Mac in Lumen die Einstellungen (mit deinem Passwort).</li><li>Unter «Vertrauensperson» bei «Freigabe aus der Ferne» den QR-Code anzeigen.</li><li>${H ? (H.qrDa ? 'Tippe unten auf «QR-Code scannen».' : 'Scanne ihn mit der Handy-Kamera, kopiere den Link und füge ihn unten ein.') : 'Scanne ihn mit der Kamera dieses Handys und öffne den Link.'}</li></ol></div>
      ${H && H.qrDa ? `<button class="btn pri" id="qrOk">QR-Code scannen</button>` : ''}
+     <div class="card" style="margin-top:12px"><h2>iPhone deines Kindes schützen</h2><p>Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.</p><a class="btn" href="#kind">Kind hinzufügen</a></div>
 ${weitere ? '' : `<div class="card"><h2>Deine Rolle</h2><p>Du bist extrem wichtig. Ein Filter allein hält nicht lange. Was wirklich trägt, ist ein Mensch, der treu dranbleibt. Dass dich jemand gefragt hat, ist ein grosser Vertrauensbeweis.</p><div class="lbl">Was hilft</div><ul style="padding-left:20px;margin:4px 0 10px"><li>Bleib erreichbar und frag regelmässig nach, zum Beispiel einmal pro Woche.</li><li>Wenn er oder sie fällt: ruhig bleiben, zuhören, fragen, was geholfen hätte, und zum Weitermachen ermutigen.</li><li>Gib Seiten nur frei, wenn du dir sicher bist. Im Zweifel lieber nachfragen.</li></ul><div class="lbl">Was du lassen solltest</div><ul style="padding-left:20px;margin:4px 0 0"><li>Nicht verurteilen, nicht beschämen, keine Einzelheiten verlangen.</li><li>Das Passwort für dich behalten und nie weitergeben, auch nicht auf Bitten in einem schweren Moment.</li></ul></div>`}
      ${istApp() || H ? `<div class="card"><div class="lbl">Link einfügen</div><p class="small">${H ? 'Hast du einen Link aus Lumen bekommen oder kommst du aus der Begleiter-Web-App («Verbindung kopieren»)? Füge ihn hier ein.' : 'Hast du den QR-Code mit der Kamera gescannt? Halte den gelben Link gedrückt, wähle «Kopieren» und füge ihn hier ein.'}</p><textarea id="lIn" rows="2" placeholder="https://…" autocomplete="off" spellcheck="false"></textarea><button class="btn${H && H.qrDa ? '' : ' pri'}" id="lOk">Link öffnen</button></div>` : ''}
      <div class="card"><div class="lbl">Oder Schlüssel eintippen</div><input type="text" id="kIn" placeholder="z. B. ABCD EFGH …" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -465,7 +582,13 @@ async function anfrage(id) {
     const pn = S.personen.find(x => x.anfragen.some(y => y.a === id));
     if (pn) { waehle(pn.id); a = P.anfragen.find(x => x.a === id); }
   }
+  if (!a && fremd && fremd.a === id) return fremdeAnfrage(fremd);
   if (!a) { location.hash = 'heute'; return; }
+  if (a.kd && a.p) { // Anfrage eines Kindes: am Schlüssel erkennen, von welchem Kind sie kommt
+    let zu = null; for (const x of S.personen) if (x.key && a.p.includes(await kennung(x.key))) { zu = x; break; }
+    if (zu && zu !== P) { P.anfragen = P.anfragen.filter(x => x !== a); if (!zu.anfragen.some(x => x.a === a.a)) zu.anfragen.unshift(a); waehle(zu.id); save(); }
+    if (!zu) return fremdeAnfrage(a);
+  }
   if (H && await H.eigeneAnfrage(a.a).catch(() => false)) { // Anfrage vom Schutz auf diesem Gerät: nie hier beantworten
     for (const x of S.personen) x.anfragen = x.anfragen.filter(y => y.a !== a.a);
     P.anfragen = P.anfragen.filter(y => y.a !== a.a); save();
@@ -487,6 +610,13 @@ async function anfrage(id) {
     if (dauer) {
       const c = await anfrageCode(a.a, a.z, a.antwort);
       const link = freigabeLink(a.a, a.antwort, c);
+      if (a.kd) {
+        const tx = tr(a.antwort === 'immer' ? 'Du darfst {a} immer öffnen. Dein Code: {b}' : 'Du darfst {a} für 1 Stunde öffnen. Dein Code: {b}', zielName, zeigCode(c)) + '\n' + tr('Öffne die Seite in Lumen und gib den Code ein.');
+        app.innerHTML = html + `<div class="card"><div class="lbl">Dein Code für ${esc(wer)}</div><div class="code">${zeigCode(c)}</div><p class="small center">Er gilt nur für diese Seite und nur einmal.</p>${teilenKnoepfe(tx, tr('Lumen: Freigabe'))}
+          <button class="btn" id="neu">Antwort ändern</button></div><div class="tip">Seid ihr gerade zusammen? Dann tippe den Code direkt auf dem iPhone deines Kindes ein.</div>`;
+        $('neu').onclick = () => { delete a.antwort; save(); anfrage(id); };
+        return;
+      }
       const text = datei ? tr('Ich gebe {a} frei. Tippe auf diesen Link, dann liegt die Datei in deinem Ordner Downloads:', zielName) + `\n${link}\n\n` + tr('(Oder gib den Code {a} in Lumen ein.)', zeigCode(c))
         : tr('Ich gebe {a} frei ({b}). Tippe auf diesen Link, dann öffnet sich die Seite in Lumen:', zielName, tr(dauer)) + `\n${link}\n\n` + tr('(Oder gib den Code {a} auf der gesperrten Seite ein.)', zeigCode(c));
       html += `<div class="card"><div class="lbl">Deine Antwort: ${datei ? 'freigeben' : dauer + ' erlauben'}</div>
@@ -507,8 +637,8 @@ async function anfrage(id) {
       <p class="small" style="margin:12px 0 0">Du schickst ${esc(wer)} danach einen Freigabe-Link. Er gilt nur für diese eine Datei.</p></div>
       <div class="tip">Gib nur Programme frei, die du kennst. Ein anderer Browser, ein VPN oder ein «Cleaner» kann den Schutz umgehen. Im Zweifel frag nach, wofür es ist.</div>`
     : `<div class="card"><div class="lbl">Deine Antwort</div><button class="btn pri" data-d="stunde">1 Stunde erlauben</button><button class="btn" data-d="immer">Immer erlauben</button><button class="btn nein" data-d="nein">Lieber nicht</button>
-      <p class="small" style="margin:12px 0 0">Du schickst ${esc(wer)} danach einen Freigabe-Link. Er gilt nur für diese eine Seite.</p></div>
-      <div class="tip">Im Zweifel lieber nur für 1 Stunde. Wenn dir die Seite unklar ist, frag nach, bevor du antwortest.</div>`;
+      <p class="small" style="margin:12px 0 0">${a.kd ? 'Du bekommst danach einen Code für dein Kind. Er gilt nur für diese eine Seite.' : `Du schickst ${esc(wer)} danach einen Freigabe-Link. Er gilt nur für diese eine Seite.`}</p></div>
+      ${a.kd ? '<div class="tip">Auch auf erlaubten Seiten prüft Lumen Bilder und Videos weiter.</div>' : ''}<div class="tip">Im Zweifel lieber nur für 1 Stunde. Wenn dir die Seite unklar ist, frag nach, bevor du antwortest.</div>`;
   app.innerHTML = html;
   app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { a.antwort = b.dataset.d; save(); anfrage(id); });
 }
@@ -699,11 +829,13 @@ function zeige() {
   if (!entsperrt()) return sperrBild();
   const r = location.hash.slice(1) || 'heute';
   const [seite, arg] = r.split('/');
-  if (!S.personen.includes(P) && S.personen.length && !['neu', 'einrichten'].includes(seite)) waehle(S.aktiv); // «Weitere Person» abgebrochen
+  if (!S.personen.includes(P) && S.personen.length && !['neu', 'einrichten', 'kind'].includes(seite)) waehle(S.aktiv); // «Weitere Person» abgebrochen
   $('tab').classList.remove('hidden');
-  document.querySelectorAll('.tab a').forEach(a => a.classList.toggle('on', a.dataset.r === (seite === 'bericht' ? 'berichte' : ['anfrage', 'entfernen', 'meldungen', 'neu'].includes(seite) ? 'heute' : seite === 'kurs' ? 'hilfe' : seite)));
+  document.querySelectorAll('.tab a').forEach(a => a.classList.toggle('on', a.dataset.r === (seite === 'bericht' ? 'berichte' : ['anfrage', 'entfernen', 'meldungen', 'neu', 'kind', 'kindqr'].includes(seite) ? 'heute' : seite === 'kurs' ? 'hilfe' : seite)));
+  // Für ein Kind gibt es keine Wochenberichte und keine Ermutigung über Lumen
+  document.querySelectorAll('.tab a[data-r="berichte"],.tab a[data-r="ermutigen"]').forEach(a => a.classList.toggle('hidden', !!P.kind));
   clearInterval(codeTimer); window.scrollTo(0, 0);
-  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: neuePerson, kurs: () => kurs(arg), anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
+  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: neuePerson, kind: () => kind(arg), kindqr, kindcode, kurs: () => kurs(arg), anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
 }
 window.addEventListener('hashchange', () => { eingang(); zeige(); });
 eingang(); zeige();

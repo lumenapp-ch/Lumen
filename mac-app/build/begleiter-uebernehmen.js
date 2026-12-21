@@ -12,7 +12,9 @@ function kopien() {
   const css = fs.readFileSync(path.join(QUELLE, 'style.css'), 'utf8').replace(/url\((fraunces|nunito)-latin-wght-normal\.woff2\)/g, 'url(fonts/$1-latin-wght-normal.woff2)');
   // Wörterbuch fr/it/en des Begleiters (in der App ergänzt es das Wörterbuch von Lumen)
   const sprachen = fs.readFileSync(path.join(QUELLE, 'sprachen.js'), 'utf8');
-  return { 'begleiten-app.js': app, 'begleiten.css': css, 'begleiten-sprachen.js': sprachen };
+  // QR-Code für das iPhone eines Kindes
+  const qr = fs.readFileSync(path.join(QUELLE, 'qr.js'), 'utf8');
+  return { 'begleiten-app.js': app, 'begleiten-qr.js': qr, 'begleiten.css': css, 'begleiten-sprachen.js': sprachen };
 }
 // Umgekehrt: Der Übersetzer selbst (ui/i18n.js) kommt aus Lumen in die Web-App
 const i18nFuerWeb = () => fs.readFileSync(path.join(UI, 'i18n.js'), 'utf8');

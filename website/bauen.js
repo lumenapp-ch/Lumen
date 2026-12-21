@@ -122,7 +122,7 @@ ${id === 'start' ? `<script type="application/ld+json">${strukturdaten(l, beschr
 <link rel="stylesheet" href="${pre}site.css">
 ${id === 'start' && l === 'de' ? `<script>
 // Lumen-Begleiter-Links und Home-Bildschirm-Symbole von früher (Begleiter lag bis Dez. 2026 hier) weiterleiten
-if (/^#([kabexmf]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
+if (/^#([kabexmfi]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
 </script>` : ''}
 </head>
 <body>
@@ -197,7 +197,7 @@ function bald() {
 <link rel="stylesheet" href="site.css">
 <script>
 // Lumen-Begleiter-Links von früher weiterleiten
-if (/^#([kabexmf]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
+if (/^#([kabexmfi]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
 </script>
 </head>
 <body>
