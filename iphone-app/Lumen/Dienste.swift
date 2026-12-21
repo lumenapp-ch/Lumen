@@ -298,8 +298,21 @@ enum WebApps {
         speichern(laden().filter { $0["id"] as? String != id })
         return true
     }
+    static let geaendertNotiz = Notification.Name("LumenWebAppsGeaendert")
     private static func geaendert() {
         for p in PageModel.all.allObjects where ["start.html", "mehr.html", "werkzeuge.html"].contains(p.webView.url?.lastPathComponent ?? "") { p.webView.reload() }
+        NotificationCenter.default.post(name: geaendertNotiz, object: nil)
+    }
+    /// Für die Kacheln auf der Browser-Startseite: Messenger (wenn gewählt) und eigene Web-Apps, mit echtem Logo
+    static func kacheln() -> [[String: Any]] {
+        let ms = msymLaden()
+        var l: [[String: Any]] = Messenger.an.map { k in
+            ["id": k, "name": k.prefix(1).uppercased() + k.dropFirst(), "icon": ms[k]?["icon"] as? String ?? "", "ton": "blau"]
+        }
+        l += laden().map { w in
+            ["id": w["id"] ?? "", "name": name(w["name"]), "icon": (w["icon"] as? String) ?? "", "ton": w["ton"] as? String ?? "navy"]
+        }
+        return l
     }
 }
 

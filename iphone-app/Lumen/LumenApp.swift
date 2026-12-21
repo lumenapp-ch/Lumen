@@ -51,7 +51,7 @@ final class Navigation: ObservableObject {
     enum Tab: Hashable { case start, browser, day, plan, more }
     enum DayPage: Hashable { case journal, bible }
 
-    @Published var tab: Tab = .start
+    @Published var tab: Tab = .browser   // Browser zuerst (Wunsch 21.12.): am iPhone ist Browsen das Wichtigste
     /// Hell oder dunkel (Darstellung): creme, weiss, dunkel oder system
     @Published var thema: String = Look.thema { didSet { Theme.thema = thema } }
     @Published var sprache: String = Look.sprache
@@ -239,12 +239,12 @@ struct RootView: View {
             UebersetzerHost(ort: "haupt")   // Apples Übersetzung für «Seite übersetzen» im Browser
             if store.setupDone {
                 TabView(selection: $nav.tab) {
-                    StartView()
-                        .tabItem { Label("Start", systemImage: "house") }
-                        .tag(Navigation.Tab.start)
                     BrowserView()
                         .tabItem { Label("Browser", systemImage: "globe") }
                         .tag(Navigation.Tab.browser)
+                    StartView()
+                        .tabItem { Label("Heute", systemImage: "sun.horizon") }
+                        .tag(Navigation.Tab.start)
                     DayView()
                         .tabItem { Label("Mein Tag", systemImage: "sun.max") }
                         .tag(Navigation.Tab.day)
