@@ -278,16 +278,98 @@ struct BrowserView: View {
         .background(Theme.card.shadow(.drop(color: Theme.shadow.opacity(0.08), radius: 6)))
     }
 
+    /// Browser zuerst (Wunsch 21.12.): Web-Apps und Lesezeichen als grosse Kacheln, der Tag nur als eine Zeile
     private var emptyPage: some View {
         ScrollView {
-            VStack(spacing: 22) {
-                LumenLogo(size: 64).padding(.top, 40)
-                Text("Wohin möchtest du?").foregroundStyle(Theme.muted)
-                BookmarkTiles()
-                SOSButton().padding(.top, 10)
+            VStack(alignment: .leading, spacing: 22) {
+                WebAppKacheln()
+                if !store.bookmarks.isEmpty {
+                    Text("Lesezeichen").font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(Theme.muted)
+                    BookmarkTiles(showInternal: false)
+                }
+                Button { nav.tab = .start } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "sun.horizon").font(.title3).foregroundStyle(Theme.accent).frame(width: 34)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Heute").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                            Text("Heiliger, Lesungen und dein nächster Schritt").font(.caption).foregroundStyle(Theme.muted)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .background(Theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 6)
             }
-            .padding(20)
+            .padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 20)
         }
+        .scrollDismissesKeyboard(.immediately)
+    }
+}
+
+/// Eigene Web-Apps und gewählte Messenger als App-Kacheln (wie der Home-Bildschirm des iPhones)
+struct WebAppKacheln: View {
+    @EnvironmentObject var nav: Navigation
+    @State private var apps: [[String: Any]] = []
+    private let spalten = [GridItem(.adaptive(minimum: 70), spacing: 12)]
+    private static let farben: [String: UInt32] = ["gold": 0xc49a45, "sonne": 0xe0a526, "rot": 0xd0584a, "salbei": 0x5e9a62,
+                                                   "blau": 0x3a82d6, "lila": 0x8a63c2, "terra": 0xc4703f, "navy": 0x26304f]
+
+    private func bild(_ s: String) -> UIImage? {
+        guard s.hasPrefix("data:image/"), !s.hasPrefix("data:image/svg"), let k = s.firstIndex(of: ",") else { return nil }
+        return Data(base64Encoded: String(s[s.index(after: k)...])).flatMap { UIImage(data: $0) }
+    }
+
+    private func kachel(_ name: String, icon: String, ton: String) -> some View {
+        VStack(spacing: 6) {
+            Group {
+                if let i = bild(icon) {
+                    Image(uiImage: i).resizable().scaledToFit().padding(8).background(Color.white)
+                } else {
+                    Text(String(name.prefix(1)).uppercased()).font(.system(size: 24, weight: .bold)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color(hex: Self.farben[ton] ?? 0x26304f))
+                }
+            }
+            .frame(width: 58, height: 58)
+            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border.opacity(0.6)))
+            Text(name).font(.caption).foregroundStyle(Theme.text).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Meine Web-Apps").font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(Theme.muted)
+            LazyVGrid(columns: spalten, spacing: 16) {
+                ForEach(Array(apps.enumerated()), id: \.offset) { _, w in
+                    let id = w["id"] as? String ?? ""
+                    Button { nav.openSeite(id) } label: {
+                        kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy")
+                    }
+                    .buttonStyle(.plain)
+                }
+                Button { nav.openSeite("werkzeuge") } label: {
+                    VStack(spacing: 6) {
+                        Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.accent)
+                            .frame(width: 58, height: 58)
+                            .background(Theme.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border))
+                        Text("Hinzufügen").font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Web-App hinzufügen")
+            }
+        }
+        .onAppear { apps = WebApps.kacheln() }
+        .onReceive(NotificationCenter.default.publisher(for: WebApps.geaendertNotiz)) { _ in apps = WebApps.kacheln() }
     }
 }
 
