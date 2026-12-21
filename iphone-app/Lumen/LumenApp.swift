@@ -165,6 +165,7 @@ final class Navigation: ObservableObject {
         closePages()
         switch name {
         case "tagebuch": openJournal()
+        case "webapp-neu": seite("werkzeuge").load("werkzeuge.html#neu"); blatt = Blatt(id: "werkzeuge")   // direkt zum Eingabefeld
         case "bibel": openBible("")
         case "nachrichten": openInBrowser("https://www.srf.ch/news")
         case "settings": showSettings = true
@@ -309,9 +310,9 @@ struct ZielSeite: View {
     let id: String
 
     static let titel: [String: String] = [
-        "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer", "settings": "Einstellungen",
-        "statistik": "Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "heute": "Heute", "warum": "Warum gesperrt?",
-        "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich mit dem Mac",
+        "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
+        "statistik": "Meine Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "heute": "Heute", "warum": "Warum es sich lohnt",
+        "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
         "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",

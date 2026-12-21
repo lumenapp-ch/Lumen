@@ -275,8 +275,11 @@ struct BrowserView: View {
 
     /// Browser zuerst (Wunsch 21.12.): Web-Apps und Lesezeichen als grosse Kacheln, der Tag nur als eine Zeile
     private var emptyPage: some View {
-        ScrollView {
+        GeometryReader { g in ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                Zeichen().frame(width: 76, height: 76)   // dasselbe Zeichen wie in der Animation beim Öffnen
+                    .shadow(color: Color(hex: 0xb8862b).opacity(0.18), radius: 12, y: 6)
+                    .frame(maxWidth: .infinity).padding(.bottom, 14).accessibilityHidden(true)
                 WebAppKacheln()
                 if !store.bookmarks.isEmpty {
                     Text("Lesezeichen").font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(Theme.muted)
@@ -299,9 +302,10 @@ struct BrowserView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 6)
             }
-            .padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 20)
+            .padding(.horizontal, 20).padding(.vertical, 24)
+            .frame(maxWidth: .infinity, minHeight: g.size.height * 0.92, alignment: .center)   // wenig Inhalt steht in der Mitte statt an der Decke
         }
-        .scrollDismissesKeyboard(.immediately)
+        .scrollDismissesKeyboard(.immediately) }
     }
 }
 
@@ -348,7 +352,7 @@ struct WebAppKacheln: View {
                     }
                     .buttonStyle(.plain)
                 }
-                Button { nav.openSeite("werkzeuge") } label: {
+                Button { nav.openSeite("webapp-neu") } label: {
                     VStack(spacing: 6) {
                         Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.accent)
                             .frame(width: 58, height: 58)

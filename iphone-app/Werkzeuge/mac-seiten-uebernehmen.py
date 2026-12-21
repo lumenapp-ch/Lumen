@@ -118,6 +118,10 @@ for f in ['content.js', 'content.css', 'schatten.js']:
     if (ext / f).exists():
         shutil.copy2(ext / f, dst / f)
 
+# Übersetzer: der Satz ist am Mac mit «PC» geschrieben
+_ue = dst / 'uebersetzer.js'
+_ue.write_text(_ue.read_text(encoding='utf-8').replace('bleiben auf deinem PC.', 'bleiben auf deinem iPhone.'), encoding='utf-8')
+
 HEAD = ('<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">'
         '<script src="ios-bruecke.js"></script>')
 for page in sorted(x.name for x in src.glob('*.html') if x.name not in SKIP):
