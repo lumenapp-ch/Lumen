@@ -46,14 +46,14 @@ if (kind === 'abend') {
   $('lead').textContent = 'Am Abend sind nur noch Tagebuch, Bibel und kirchliche Seiten offen. Zeit, den Tag in Ruhe abzuschliessen.';
   $('abendLinks').classList.remove('hidden'); $('sos').classList.add('hidden');
   label('diary', 'Abendreflexion schreiben', '');
-  $('prayer').textContent = '„Herr, bleibe bei uns, denn es will Abend werden.“ (Lk 24,29)';
+  $('prayer').textContent = '«Bleibe bei uns, denn es wird Abend.» (Lk 24,29)';
 }
 if (kind === 'schlaf') {
   $('title').textContent = 'Zeit zu schlafen';
   $('lead').textContent = 'Deine Schlafenszeit hat begonnen. Leg den Bildschirm weg, sprich ein kurzes Abendgebet und gönn dir Ruhe. Bibel und Tagebuch bleiben offen.';
   $('abendLinks').classList.remove('hidden'); $('sos').classList.add('hidden');
   label('diary', 'Tag im Tagebuch abschliessen', '');
-  $('prayer').textContent = '„In Frieden leg ich mich nieder und schlafe ein; denn du allein, Herr, lässt mich sorglos ruhen.“ (Ps 4,9)';
+  $('prayer').textContent = '«In Frieden zumal lege ich mich nieder und ruhe.» (Ps 4,9)';
   const more = zeile('30 Minuten verlängern', 'zeit');
   $('home').after(more);
   let armed = 0;
@@ -67,7 +67,7 @@ if (kind === 'fokus') {
   $('title').textContent = 'Fokuszeit';
   $('lead').textContent = 'Gerade ist deine Fokuszeit. Diese Seite gehört nicht zu den Seiten, die du dafür gewählt hast.';
   $('sos').classList.add('hidden'); $('diary').classList.add('hidden');
-  $('prayer').textContent = '„Was ihr auch tut, tut es von Herzen, als für den Herrn.“ (Kol 3,23)';
+  $('prayer').textContent = '«Was ihr immer tun möget, das tuet von Herzen, als für den Herrn.» (Kol 3,23)';
   const end = zeile('Fokuszeit heute beenden', 'ende'); end.id = 'fzEnd';
   $('home').after(end);
   let armed = 0, t = null;

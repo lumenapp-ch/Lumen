@@ -128,7 +128,7 @@ struct AppsView: View {
                         .foregroundStyle(Theme.text)
                     Button("Zugriff erlauben") { Task { await blocker.authorize() } }
                     if !blocker.message.isEmpty {
-                        Text(blocker.message).font(.footnote).foregroundStyle(Theme.bad)
+                        Text(I18n.satz(blocker.message)).font(.footnote).foregroundStyle(Theme.bad)
                     }
                 } footer: {
                     Text("Apple lässt keine App frei alle Apps auflisten. Lumen zeigt dafür Apples eigene Liste deiner Apps.")

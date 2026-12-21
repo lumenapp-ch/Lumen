@@ -53,7 +53,7 @@ function renderDate() {
   $('next').disabled = cur >= todayKey();
   $('today').classList.toggle('hidden', cur === todayKey());
   const w = lumenWord(d);
-  const q = $('word'); q.textContent = '„' + w.text + '“';
+  const q = $('word'); q.textContent = window.zitat(w.text);
   const c = document.createElement('cite');
   if (w.bible) { const a = document.createElement('a'); a.href = '#'; a.textContent = w.ref + ((window.LUMEN_LANG || 'de') === 'de' ? ' (Allioli)' : ''); a.style.color = 'inherit';
     a.onclick = e => { e.preventDefault(); L.diary('openBible', w.bible); }; c.append(a); } else c.textContent = w.ref;
@@ -129,7 +129,7 @@ function renderMilestones(n) {
 function showMilestone(m, title, [text, ref]) {
   $('msN').textContent = m === 365 ? '1' : m; document.querySelector('.medal span').textContent = m === 365 ? 'Jahr' : 'Tage';
   $('msTitle').textContent = title + ' in Reinheit';
-  $('msQuote').innerHTML = ''; $('msQuote').append('„' + text + '“'); const c = document.createElement('cite'); c.textContent = ref; $('msQuote').append(c);
+  $('msQuote').innerHTML = ''; $('msQuote').append(window.zitat(text)); const c = document.createElement('cite'); c.textContent = ref; $('msQuote').append(c);
   let won = 0, ave = 0, tasks = 0;
   for (let i = 0; i < m; i++) {
     const x = data.days[addDays(todayKey(), -i)]; if (!x) continue;
@@ -449,7 +449,7 @@ function renderMoments() {
     const el = document.createElement('div'); el.className = 'moment';
     const h = document.createElement('div'); h.className = 'mh';
     h.innerHTML = `<b>${e.zeit}</b><span class="tag blk">${e.art === 'suche' ? 'Gesperrt' : 'Gesperrte Seite'}</span><span class="tag">${e.art === 'text' ? 'unangemessener Text' : e.art === 'abend' ? 'Abendruhe' : e.art === 'suche' ? 'gesperrte Suche' : e.art === 'video' ? 'gesperrtes Video' : e.art === 'live' ? 'angehaltener Livestream' : e.art === 'kanal' ? 'Telegram-Kanal' : 'explizite Seite'}</span>`;
-    const p = document.createElement('p'); p.className = 'fk'; p.textContent = 'Lumen hat eine Seite gesperrt. Was war in diesem Moment los? Schreib es oben unter „Welt der Gefühle“ oder drück beim nächsten Mal früher den Notfall-Knopf.';
+    const p = document.createElement('p'); p.className = 'fk'; p.textContent = 'Lumen hat eine Seite gesperrt. Was war in diesem Moment los? Schreib es oben unter «Welt der Gefühle» oder drück beim nächsten Mal früher den Notfall-Knopf.';
     el.append(h, p); box.append(el);
   }
   for (const f of fk) {

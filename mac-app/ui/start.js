@@ -80,7 +80,7 @@ function wortBand() {
   if (ar === 'ohne' && window.LUMEN_GEDANKEN) { const G = window.LUMEN_GEDANKEN, n = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 0, 1)) / 864e5) + 35, g = G[((n % G.length) + G.length) % G.length], m = /^(\d? ?[A-ZÄÖÜ][a-zäöü]*) (\d+),(\d+)/.exec(g[2]); w = { text: g[1], ref: g[2], bible: m ? '#' + encodeURIComponent(m[1]) + '/' + m[2] + '/' + m[3] : null }; }
   if (window._meinWort) w = window._meinWort; // selbst gewählter Vers (Zwei-Finger-Klick in der Bibel)
   document.querySelector('.band .label').textContent = { katholisch: 'Wort für heute', christlich: 'Bibelwort für heute', ohne: 'Weisheit für heute' }[ar];
-  const q = $('verse'); q.textContent = '„' + w.text + '“';
+  const q = $('verse'); q.textContent = window.zitat(w.text);
   const c = document.createElement('cite');
   if (w.bible) { const a = document.createElement('a'); a.href = 'lumen://app/bibel.html' + w.bible; a.textContent = (ar === 'ohne' ? 'Bibel, ' : '') + w.ref + (ar === 'katholisch' && (window.LUMEN_LANG || 'de') === 'de' ? ' (Allioli)' : ''); c.append(a); } else c.textContent = w.ref;
   q.append(c);

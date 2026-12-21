@@ -314,7 +314,7 @@ $('fZiel').oninput = checkF; $('fNext').oninput = () => { $('fTasks').querySelec
 document.querySelectorAll('.opt').forEach(b => b.onclick = () => { document.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); b.classList.add('on'); fState.hilft = b.dataset.h === '1'; checkF(); });
 $('fGo').onclick = () => {
   $('fQ').classList.add('hidden'); $('fCalm').classList.remove('hidden');
-  const w = lumenWord(); const q = $('fWord'); q.textContent = '„' + w.text + '“'; const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
+  const w = lumenWord(); const q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
   $('fMine').textContent = 'Dein nächster Schritt: ' + $('fNext').value.trim();
   $('fCont').classList.toggle('hidden', !fState.hilft);
   $('fBack').textContent = fState.info.kind === 'long' && fState.hilft ? 'Pause gemacht, weiter' : 'Zurück zum Fokus';

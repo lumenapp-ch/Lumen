@@ -170,7 +170,7 @@ async function baueHome() {
       const vers = ch ? ch[1].filter(([n]) => n >= v1 && (c1 !== c2 || n <= v2)) : [];
       // ein Satz mit wörtlicher Rede, sonst der erste Vers
       const gut = vers.find(([, s]) => /[:«„"]/.test(s) && s.length < 220) || vers[0];
-      if (gut) { let x = gut[1].trim().replace(/[,;:]$/, ''); if (x.length > 200) x = x.slice(0, 190).replace(/\s\S*$/, '') + ' …'; $('evText').textContent = '«' + x + '»'; }
+      if (gut) { let x = gut[1].trim().replace(/[,;:]$/, ''); if (x.length > 200) x = x.slice(0, 190).replace(/\s\S*$/, '') + ' …'; $('evText').textContent = window.zitat(x); }
     } catch {}
     $('evangelium').hidden = false;
     $('evangelium').onclick = () => show(b, c1, v1, c1 === c2 ? v2 : 0, 'push');

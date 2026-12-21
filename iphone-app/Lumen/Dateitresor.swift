@@ -268,7 +268,11 @@ enum Dateitresor {
     }
     static func erinnerungenPlanen() {
         guard FileManager.default.fileExists(atPath: indexFile.path) else { return }
-        let liste = werk("geplant") as? [[String: Any]] ?? []
+        let liste = (werk("geplant") as? [[String: Any]] ?? []).map { x -> [String: Any] in
+            var y = x // in der Sprache von Lumen
+            for k in ["title", "body"] { if let s = x[k] as? String { y[k] = I18n.satz(s) } }
+            return y
+        }
         let center = UNUserNotificationCenter.current()
         center.getPendingNotificationRequests { reqs in
             center.removePendingNotificationRequests(withIdentifiers: reqs.map(\.identifier).filter { $0.hasPrefix("lumen.dt.") })

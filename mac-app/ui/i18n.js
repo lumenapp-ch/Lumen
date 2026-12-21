@@ -10,6 +10,9 @@
   const LOCALES = { de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB' };
   window.LUMEN_LOCALE = LOCALES[L] || 'de-CH';
   window.LUMEN_BIBEL = ({ de: 'Allioli', fr: 'Crampon', it: 'Martini', en: 'Douay-Rheims' })[L] || 'Allioli';
+  // Zitate stehen in jeder Sprache in den dort üblichen Anführungszeichen
+  const Q = { fr: ['«\u00a0', '\u00a0»'], en: ['“', '”'] }[L] || ['«', '»'];
+  window.zitat = s => Q[0] + s + Q[1];
   const de = document.documentElement;
   if (de) de.lang = L;
   const sammeln = window.LUMEN_SAMMELN; // nur für das Werkzeug, das Texte zum Übersetzen sammelt

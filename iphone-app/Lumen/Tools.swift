@@ -40,10 +40,11 @@ enum Toene {
     }
 }
 
+@MainActor
 private func notify(_ id: String, _ title: String, _ body: String, at date: Date? = nil, repeating dc: DateComponents? = nil, ton: String? = nil) {
     let c = UNMutableNotificationContent()
-    c.title = title
-    c.body = body
+    c.title = I18n.satz(title)
+    c.body = I18n.satz(body)
     c.sound = Toene.ton(ton)
     let trigger: UNNotificationTrigger?
     if let dc { trigger = UNCalendarNotificationTrigger(dateMatching: dc, repeats: true) }
@@ -276,7 +277,7 @@ enum TimerTool {
                 for w in list where w["an"] as? Bool == true {
                     guard let z = hmOK(w["zeit"]) else { continue }
                     let p = z.split(separator: ":").compactMap { Int($0) }
-                    let titel = "⏰ " + ((w["titel"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "Wecker")
+                    let titel = "⏰ " + ((w["titel"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? I18n.t("Wecker"))
                     let tage = w["tage"] as? [Int] ?? []
                     let ton = w["ton"] as? String ?? "dreiklang"
                     if tage.isEmpty {

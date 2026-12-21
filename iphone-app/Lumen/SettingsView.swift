@@ -79,7 +79,7 @@ struct PinGate: View {
                             .padding(12).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
                         SecureField("Neues Passwort wiederholen", text: $neu2)
                             .padding(12).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
-                        if !resetMsg.isEmpty { Text(resetMsg).font(.footnote).foregroundStyle(Theme.bad) }
+                        if !resetMsg.isEmpty { Text(I18n.satz(resetMsg)).font(.footnote).foregroundStyle(Theme.bad) }
                         Button(busy ? "Prüfe …" : "Neues Passwort setzen", action: reset)
                             .buttonStyle(LumenButtonStyle())
                             .disabled(code.isEmpty || neu.isEmpty || busy)
@@ -470,7 +470,7 @@ struct SchutzregelnSection: View {
             ForEach(dienste.indices, id: \.self) { i in
                 let d = dienste[i]
                 Picker(selection: binding(d)) {
-                    ForEach(Self.stufen.filter { $0.0 != "schutz" || (d["schutz"] as? Bool ?? false) }, id: \.0) { Text($0.1).tag($0.0) }
+                    ForEach(Self.stufen.filter { $0.0 != "schutz" || (d["schutz"] as? Bool ?? false) }, id: \.0) { Text(I18n.satz($0.1)).tag($0.0) }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(d["name"] as? String ?? "")
