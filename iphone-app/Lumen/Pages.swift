@@ -347,18 +347,11 @@ final class Diary {
         save()
     }
 
-    /// Verschlüsselte Sicherung zurückspielen: nur fehlende Tage ergänzen (wie am Mac).
+    /// Verschlüsselte Sicherung zurückspielen: hier Geschriebenes bleibt, alles Fehlende (Tage, Kurse, Pläne, Einstellungen) kommt dazu (wie am Mac).
     func merge(_ restored: [String: Any]) -> Int {
         guard let rd = restored["days"] as? [String: Any] else { return 0 }
-        var added = 0
-        for (k, v) in rd where days[k] == nil {
-            setDay(k, v as? [String: Any])
-            added += 1
-        }
-        if config.isEmpty, let c = restored["config"] as? [String: Any] { data["config"] = c }
-        let ms = (data["milestones"] as? [Any] ?? []) + (restored["milestones"] as? [Any] ?? [])
-        var seen = Set<String>()
-        data["milestones"] = ms.filter { seen.insert("\($0)").inserted }
+        let added = rd.keys.filter { days[$0] == nil }.count
+        data = Sync.wiederherstellen(data, restored)
         save()
         changed()
         return added
@@ -833,7 +826,7 @@ extension Diary {
         if let c = m["config"] as? [String: Any] { data["config"] = c }
         data["milestones"] = m["milestones"] as? [Any] ?? []
         if let p = m["plaene"] { data["plaene"] = p; data.removeValue(forKey: "programm") }
-        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs"] where m[f] != nil { data[f] = m[f] }
+        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan"] where m[f] != nil { data[f] = m[f] }
         save(sync: false)
         changed()
         Navigation.shared.seiteNeu("start"); Navigation.shared.seiteNeu("programm"); Navigation.shared.seiteNeu("kurs")
