@@ -60,6 +60,7 @@ enum Look {
         if let v = a["abendAb"] as? String, v.range(of: "^\\d{1,2}:\\d{2}$", options: .regularExpression) != nil { l["abendAb"] = v }
         pick("schrift", ["normal", "gross", "sehrgross"])
         pick("uhr", ["digital", "analog", "aus"])
+        pick("symbole", ["app", "linie"]) // App- oder Linien-Symbole (Mac 2.29, 21.12.)
         if let v = a["name"] as? String { l["name"] = String(v.replacingOccurrences(of: "[<>\\n\\r]", with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces).prefix(30)) }
         for k in ["anim", "wischen", "glas", "illu", "bildKlar", "startklang", "sekunden", "kontrast"] where a[k] != nil { l[k] = (a[k] as? Bool) ?? ((a[k] as? NSNumber)?.boolValue ?? false) }
         if let v = a["bild"] as? String, v.isEmpty || bilder.contains(v) { l["bild"] = v }
