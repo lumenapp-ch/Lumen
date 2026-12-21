@@ -108,7 +108,51 @@
       const s = document.createElement('summary'); s.textContent = window.t ? window.t('Notiz und weitere Schritte') : 'Notiz und weitere Schritte';
       d.appendChild(s); const w = k.querySelector(':scope > .wavebox'); if (w) w.after(d); else teile[0].before(d); teile.forEach(x => d.appendChild(x));
     };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', falten); else falten();
+    // «Mein Tag» und «Kurse» ruhig (Wunsch 21.12.: «alles viel zu voll»): nur der Teil, der jetzt dran ist, steht offen
+    const T = x => window.t ? window.t(x) : x;
+    const klappe = (kopf, teil, offen) => {
+      teil.classList.add('klappbar'); teil.classList.toggle('klappzu', !offen);
+      kopf.classList.add('klappkopf'); kopf.setAttribute('role', 'button'); kopf.tabIndex = 0; kopf.setAttribute('aria-expanded', String(!!offen));
+      const um = () => { const zu = teil.classList.toggle('klappzu'); kopf.setAttribute('aria-expanded', String(!zu)); };
+      kopf.addEventListener('click', e => { if (!e.target.closest('button,a,input')) um(); });
+      kopf.addEventListener('keydown', e => { if (e.target === kopf && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); um(); } });
+    };
+    const einklappen = (titel, teile) => {
+      teile = teile.filter(Boolean); if (!teile.length) return;
+      const d = document.createElement('details'); d.className = 'klappblock';
+      const s = document.createElement('summary'); s.textContent = T(titel); d.appendChild(s);
+      teile[0].before(d); teile.forEach(x => d.appendChild(x)); return d;
+    };
+    const ruhig = () => {
+      const $ = id => document.getElementById(id);
+      if ($('pureYes') && $('ownBlock')) { // Mein Tag
+        document.body.classList.add('meintag');
+        const h = new Date().getHours(), jetzt = h >= 4 && h < 11 ? 'routinePct' : h >= 11 && h < 17 ? 'taskPct' : 'abend';
+        for (const b of document.querySelectorAll('main > section.block')) {
+          const kopf = b.querySelector(':scope > .bhead');
+          if (!kopf || b.id === 'ownBlock') continue;
+          klappe(kopf, b, jetzt === 'abend' ? !!b.querySelector('#pureYes') : !!b.querySelector('#' + jetzt));
+        }
+        const phase = $('phase'); if (phase) einklappen('Dein Weg', [phase]);
+        // Zuoberst, was jetzt dran ist; alles andere darunter als ruhige Liste
+        const bl = [...document.querySelectorAll('main > section.block')], auf = bl.find(b => b.classList.contains('klappbar') && !b.classList.contains('klappzu'));
+        if (auf && bl.length) { const li = document.createElement('div'); li.className = 'klappliste'; bl[0].before(auf, li); bl.filter(b => b !== auf).forEach(b => li.append(b)); }
+        for (const id of ['moveCard', 'zeitCard']) { const k = $(id), h3 = k && k.querySelector(':scope > h3'); if (h3) klappe(h3, k, false); }
+        const vor = $('prior'), b = vor && vor.querySelector(':scope > b');
+        if (b) { for (const n of [...vor.childNodes]) if (n.nodeType === 3 && n.textContent.trim()) { const p = document.createElement('p'); n.replaceWith(p); p.append(n); } klappe(b, vor, false); }
+      }
+      const k = $('kstart'); if (k) { // Kurse
+        document.body.classList.add('kurse');
+        const finder = k.querySelector('.finder'), hero = k.querySelector('.khero'), ks = [...k.querySelectorAll(':scope > h2.ks')];
+        if (finder && hero && ks.length > 1) {
+          hero.after(ks[1], finder);
+          einklappen('Warum ein Kurs hilft', [ks[0], ks[0].nextElementSibling, k.querySelector('.vier'), k.querySelector('.zahlen'), k.querySelector('.kvers')]);
+        }
+        const bald = $('baldListe'); if (bald) { const t = bald.previousElementSibling; const d = einklappen('Bald', [bald]); if (d && t && t.tagName === 'H3') t.remove(); }
+      }
+    };
+    const alles = () => { falten(); ruhig(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alles); else alles();
   }
   window.__lumenEmit = (ch, data) => (listeners[ch] || []).forEach(fn => { try { fn(data); } catch (e) {} });
 })();

@@ -269,3 +269,36 @@ body:has(.sofort) .sos .t{font-size:15px}
 body:has(.sofort) .sos .s{font-size:13px}
 body:has(.sofort) .zeile{align-items:flex-end}
 body:has(.sofort) .eilt{padding:18px 16px}
+
+/* «Mein Tag» und «Kurse» ruhig (21.12.): offen steht nur, was jetzt dran ist, der Rest ist eine Zeile zum Antippen */
+.klappkopf{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.klappkopf::after{content:'›';margin-left:auto;font-size:22px;line-height:1;opacity:.45;transform:rotate(90deg);transition:transform .2s}
+.klappzu > .klappkopf::after{transform:none}
+.klappbar.klappzu > :not(.klappkopf){display:none!important}
+.meintag section.klappzu .bhead .link{display:none}
+.meintag .card > .klappkopf,.meintag .prior > .klappkopf{display:flex;align-items:center;gap:10px}
+.meintag .card.klappzu > h3{margin:0}
+.meintag main > section.block{margin-top:14px}
+.meintag .bhead h2{font-size:20px}
+.meintag header .brand img,.meintag header .brand small,.meintag #saved,.meintag #dots,.meintag #badges{display:none}
+.meintag .streak .best{display:none}
+details.klappblock{margin:18px 0}
+details.klappblock > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 4px;font:600 20px Fraunces,Georgia,serif}
+details.klappblock > summary::-webkit-details-marker{display:none}
+details.klappblock > summary::after{content:'›';font-size:22px;line-height:1;opacity:.45;transition:transform .2s}
+details.klappblock[open] > summary::after{transform:rotate(90deg)}
+.kurse details.klappblock h2.ks{display:none}
+.kurse #kstart .kcta{display:none}
+.kurse .khero p{display:none}
+.meintag .bhead .pill,.meintag .ownZu{white-space:nowrap;flex-shrink:0}
+.meintag .hero{margin-bottom:0}
+.meintag details.klappblock{margin:0}
+.klappliste{margin-top:26px;border:1px solid rgba(128,128,128,.18);border-radius:18px;padding:0 14px;background:var(--card,rgba(255,255,255,.6))}
+.klappliste > section.block{margin:0;padding:4px 0}
+.klappliste > section.block + section.block{border-top:1px solid rgba(128,128,128,.16)}
+.klappliste .bhead{margin:0;min-height:48px;padding:0;flex-wrap:nowrap}
+.meintag .klappliste .bhead h2,.klappliste details.klappblock > summary{font:600 16px Nunito,-apple-system,sans-serif}
+.klappliste details.klappblock > summary{padding:13px 0}
+.klappliste .bhead .sun{display:none}
+.klappliste .bhead{opacity:1!important}
+.klappliste .card{box-shadow:none;margin-bottom:14px}
