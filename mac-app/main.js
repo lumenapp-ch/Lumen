@@ -6643,6 +6643,12 @@ app.whenReady().then(() => {
   serveUi(session.defaultSession);
   // Standort nur für die Lumen-Seite «Wetter und Karte»
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) => cb(perm !== 'geolocation' || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/wetter') || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/karte') || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/beichte')));
+  // OpenStreetMap-Kacheln (Karte, Wetter, Beichte): eigene Kennung statt Browser-Kennung, kein Referer (Regel der OSM-Kachelserver)
+  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://tile.openstreetmap.org/*'] }, (d, cb) => {
+    d.requestHeaders['User-Agent'] = 'Lumen/' + app.getVersion() + (process.platform === 'win32' ? ' (Windows-App' : ' (Mac-App') + '; +https://lumenapp-ch.github.io/Lumen/)';
+    delete d.requestHeaders.Referer;
+    cb({ requestHeaders: d.requestHeaders });
+  });
   session.defaultSession.setPermissionCheckHandler((wc, perm, origin, d) => perm !== 'geolocation' || String((d && d.requestingUrl) || (wc && wc.getURL()) || '').startsWith('lumen://app/wetter') || String((d && d.requestingUrl) || (wc && wc.getURL()) || '').startsWith('lumen://app/karte') || String((d && d.requestingUrl) || (wc && wc.getURL()) || '').startsWith('lumen://app/beichte'));
   serveUi(ses);
   werbe.setup({ app, ipcMain, aus: wc => webappIds.has(wc.id) });

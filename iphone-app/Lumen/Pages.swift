@@ -691,7 +691,7 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
         // Eigene Kennung für Anfragen der eingebauten Seiten (z. B. Kartenkacheln von OpenStreetMap):
         // deren Regeln verlangen eine eindeutige App-Kennung statt der gewöhnlichen Safari-Kennung.
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        config.applicationNameForUserAgent = "Lumen/\(version) (iPhone-App)"
+        config.applicationNameForUserAgent = "Lumen/\(version) (iPhone-App; +https://lumenapp-ch.github.io/Lumen/)"
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
         stilSkript()

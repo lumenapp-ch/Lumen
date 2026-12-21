@@ -385,12 +385,22 @@ struct PhoneProtectionGuide: View {
                 GuideStep(n: 5, text: "**Beschränkungen › Inhaltsbeschränkungen › Webinhalt**: *Websites für Erwachsene beschränken*.")
                 GuideStep(n: 6, text: "**Beschränkungen › Inhaltsbeschränkungen**: Filme, TV-Sendungen und Apps nach Wunsch beschränken; *Explizite Sprache* bei Musik ausschalten.")
                 GuideStep(n: 7, text: "**Beschränkungen › Änderungen erlauben**: *Code-Änderungen* und *Accountänderungen* auf **Nicht erlauben**. So lässt sich weder der Code noch die Apple-ID umgehen.")
+                // «Apps sperren» gibt es nur mit Apples Family-Controls-Erlaubnis; ohne sie darf die Anleitung nicht darauf verweisen (Regel 2.5.19)
+                #if FAMILY_CONTROLS || DEBUG
                 GuideStep(n: 8, text: "In Lumen unter **Apps sperren und Inhalte ab 18** den Bildschirmzeit-Zugriff erlauben. Mit dem Code oben lässt er sich danach nicht mehr ausschalten.")
                 GuideStep(n: 9, text: "Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.")
+                #else
+                GuideStep(n: 8, text: "Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.")
+                #endif
                 Text("Hinweis: Diese Schritte macht man in den iPhone-Einstellungen, nicht in Lumen. Apple lässt App-Sperren und den Löschschutz nur so zu.")
                     .font(.footnote).foregroundStyle(Theme.muted)
+                #if FAMILY_CONTROLS || DEBUG
                 Text("Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson. Wird der Zugriff für Lumen trotzdem ausgeschaltet, zeigt Lumen das deutlich an und zählt es im Wochenbericht.")
                     .font(.footnote).foregroundStyle(Theme.muted)
+                #else
+                Text("Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson.")
+                    .font(.footnote).foregroundStyle(Theme.muted)
+                #endif
             }
             .padding(20)
         }
@@ -483,7 +493,11 @@ struct MessengerSection: View {
                 }
             }
         } header: { Text("Messenger") } footer: {
+            #if FAMILY_CONTROLS || DEBUG
             Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps lassen sich unter «Apps sperren» sperren.")
+            #else
+            Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps sperrt die Vertrauensperson in der Bildschirmzeit des iPhones.")
+            #endif
         }
     }
 }

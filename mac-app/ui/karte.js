@@ -7,7 +7,7 @@ let map, ebeneLayer, ich = null, ichMarker = null, ziel = null, zielMarker = nul
 // Nachweise nach den Regeln von OpenStreetMap und FOSSGIS (Routen): «© OpenStreetMap-Mitwirkende» mit Link, «Karte verbessern».
 const OSM_NACHWEIS = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Routen: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap">Karte verbessern</a>';
 const EBENEN = {
-  karte: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_NACHWEIS })
+  karte: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'no-referrer', attribution: OSM_NACHWEIS })
 };
 const km = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1).replace('.', ',') + ' km' : Math.round(m / 10) * 10 + ' m';
 const dauer = s => { const m = Math.round(s / 60); return m < 60 ? m + ' Min.' : Math.floor(m / 60) + ' Std. ' + (m % 60 ? m % 60 + ' Min.' : ''); };

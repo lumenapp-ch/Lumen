@@ -19,7 +19,8 @@
   const NUM = /\d+(?:[.,'’:]\d+)*/g;
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const muster = [];
-  for (const k in T) if (/\{\d\}/.test(k)) muster.push([new RegExp('^' + esc(k).replace(/\\\{(\d)\\\}/g, '(.*?)') + '$'), T[k], k.replace(/\{\d\}/g, '').length]);
+  for (const k in T) if (/\{\d\}/.test(k)) muster.push([new RegExp('^' + esc(k).replace(/\\\{(\d)\\\}/g, '(.*?)') + '$'), T[k], k.replace(/\{\d\}/g, '').length, k]);
+  const rand = new Set(muster.filter(([, , , k]) => /^\{\d\}/.test(k) && /\{\d\}$/.test(k)).map(([re]) => re));
   muster.sort((a, b) => b[2] - a[2]); // genauere Muster (mehr fester Text) zuerst, sonst schnappt «{0} von {1}» ganze Sätze weg
 
   function such(k) {
@@ -33,6 +34,8 @@
     if (zahlen.length && T[kn] !== undefined) { let i = 0; return T[kn].replace(/#/g, () => zahlen[i++] ?? '#'); }
     for (const [re, val] of muster) {
       const m = re.exec(k);
+      // «{0} von {1}» und ähnliche Muster nur mit Zahlen, sonst wird «von» mitten in Namen übersetzt («Frau of der …»)
+      if (m && rand.has(re) && !m.slice(1).some(x => /\d/.test(x))) continue;
       if (m) return val.replace(/\{(\d)\}/g, (_, i) => { const x = m[+i + 1]; const y = such(norm(x)); return y === undefined ? x : y; });
     }
     return undefined;

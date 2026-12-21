@@ -6,7 +6,7 @@ function karte(lat, lon) {
   if (!window.L) return;
   if (!map) {
     map = L.map('karte', { zoomControl: true }).setView([lat, lon], 12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>' }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'no-referrer', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>' }).addTo(map);
     L.Icon.Default.imagePath = 'karte/images/';
   } else map.setView([lat, lon], 12);
   if (marker) marker.remove();

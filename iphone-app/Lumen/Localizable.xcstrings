@@ -1805,6 +1805,28 @@
         }
       }
     },
+    "Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Honnêtement : qui connaît le code Temps d'écran peut tout modifier. C'est pourquoi seule la personne de confiance le connaît."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onestamente: chi conosce il codice Tempo di utilizzo può cambiare tutto. Per questo lo conosce solo la persona di fiducia."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Honestly: whoever knows the Screen Time passcode can change everything back. That's why only the trusted person knows it."
+          }
+        }
+      }
+    },
     "Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson. Wird der Zugriff für Lumen trotzdem ausgeschaltet, zeigt Lumen das deutlich an und zählt es im Wochenbericht.": {
       "localizations": {
         "fr": {
@@ -5629,6 +5651,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. Their apps can be blocked under \"Block apps\"."
+          }
+        }
+      }
+    },
+    "WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps sperrt die Vertrauensperson in der Bildschirmzeit des iPhones.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema et Zoom n'ont pas de version web utilisable sur iPhone. La personne de confiance bloque leurs apps dans Temps d'écran de l'iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. La persona di fiducia blocca le loro app in Tempo di utilizzo dell'iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. The trusted person blocks their apps in the iPhone's Screen Time."
           }
         }
       }
