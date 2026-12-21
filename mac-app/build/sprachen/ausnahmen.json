@@ -45,6 +45,10 @@
   "iphone-app/Lumen/AllesFinden.swift": [
    "alles-finden-lib.js"
   ],
+  "iphone-app/Lumen/LumenApp.swift": [
+   "Alte Police kündigen",
+   "<p>Die neue Police liegt im blauen Ordner.</p>"
+  ],
   "iphone-app/Lumen/Mail.swift": [
    "^(inbox|sent|gesendet|sent messages|sent items|sent mail|gesendete objekte|trash|papierkorb|deleted messages|deleted items|gelöschte objekte|drafts|entwürfe|entwurf|junk|spam|junk-e-mail|archive|all mail|alle nachrichten|notes|notizen|outbox|postausgang|\\\\[gmail\\\\]|\\\\[google mail\\\\])$",
    "^(trash|papierkorb|deleted messages|deleted items|gelöschte objekte)$"
