@@ -1,4 +1,7 @@
 {
+"was diese Dienste bei jeder Web-Anmeldung erfahren. Ist ein Dienst in Lumen eingeschaltet, holt Lumen etwa einmal im Monat sein Symbol (Logo) direkt von dieser Seite, damit es in Lumen erscheint": "what these services learn with every web login. If a service is switched on in Lumen, Lumen fetches its icon (logo) directly from that site about once a month so that it appears in Lumen",
+"Logos der Dienste": "Service logos",
+"WhatsApp, Telegram, Threema und Zoom sowie eigene Web-Apps zeigen ihr eigenes Symbol. Lumen holt es direkt von der Seite des Dienstes und zeigt es unverändert. Die Marken gehören ihren Inhabern; Lumen ist mit diesen Diensten nicht verbunden.": "WhatsApp, Telegram, Threema and Zoom as well as your own web apps show their own icon. Lumen fetches it directly from the service’s site and shows it unchanged. The trademarks belong to their owners; Lumen is not affiliated with these services.",
 "‹ Alle Mails": "‹ All mail",
 "Deine Vertrauensperson": "Your trusted person",
 "Sie ist der wichtigste Teil von Lumen. Ein Filter allein hält nicht lange. Was wirklich hilft, ist ein Mensch, der mit dir geht.": "They are the most important part of Lumen. A filter alone does not hold for long. What really helps is a person who walks with you.",

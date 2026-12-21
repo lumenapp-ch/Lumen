@@ -486,7 +486,7 @@ struct MessengerSection: View {
             Toggle(isOn: Binding(get: { store.settings.messenger.contains("telegram") },
                                  set: { v in store.updateSettings { s in
                                      s.messenger.removeAll { $0 == "telegram" }
-                                     if v { s.messenger.append("telegram") } } })) {
+                                     if v { s.messenger.append("telegram"); Task { await WebApps.messengerSymboleHolen() } } } })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Telegram in Lumen")
                     Text("web.telegram.org, Fotos und Videos laufen durch den Filter").font(.caption).foregroundStyle(Theme.muted)
