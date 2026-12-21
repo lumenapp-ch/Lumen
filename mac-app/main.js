@@ -1213,8 +1213,15 @@ function wzLaden() { if (!wzDaten) { try { wzDaten = sicher.lesenStreng(wzFile()
 function wzSpeichern() { try { sicher.schreiben(wzFile(), JSON.stringify({ ...wzLaden(), start: wzCache || wzLaden().start })); } catch {} }
 const wzGueltig = k => (WZ_ALLE.includes(k) || istWebApp(k)) && (!MESSENGER.includes(k) || messengerAn().includes(k)) && (k !== 'zuhause' || s.zuhauseSchutz);
 function wzLeiste() {
-  const d = wzLaden(), l = Array.isArray(d.leiste) ? d.leiste : [...WZ_LEISTE_STANDARD, ...messengerAn()];
-  return [...new Set(l)].filter(wzGueltig).slice(0, 12);
+  const d = wzLaden(), l = Array.isArray(d.leiste) ? d.leiste : [...WZ_LEISTE_STANDARD, ...messengerAn(), ...webAppsLaden().map(w => w.id)];
+  return wzKappen([...new Set(l)].filter(wzGueltig));
+}
+// Bis 12 Werkzeuge; eigene Web-Apps zählen nicht mit (sie haben in der Seitenleiste einen eigenen Abschnitt, 21.12.)
+const wzKappen = l => { let n = 0; return l.filter(k => istWebApp(k) || ++n <= 12); };
+// Neu hinzugefügt (Web-App, Messenger): gleich in die Seitenleiste, damit der Abschnitt dafür erscheint (Wunsch 21.12.)
+function wzNeuDazu(k) {
+  const d = wzLaden(); if (!Array.isArray(d.leiste) || d.leiste.includes(k)) return; // ohne eigene Wahl zeigt der Vorschlag sie schon
+  d.leiste = [...d.leiste, k]; wzSpeichern();
 }
 function wzZuletzt() { const l = wzLeiste(); return (wzLaden().zuletzt || []).filter(k => wzGueltig(k) && !l.includes(k) && !WZ_PERSOENLICH.includes(k)).slice(0, 3); }
 function wzBenutzt(k) {
@@ -1225,7 +1232,7 @@ function wzBenutzt(k) {
 }
 function wzLeisteSetzen(l) {
   if (!Array.isArray(l)) return wzLeiste();
-  const d = wzLaden(); d.leiste = [...new Set(l.filter(k => typeof k === 'string' && (WZ_ALLE.includes(k) || istWebApp(k))))].slice(0, 12); d.leisteGewaehlt = true;
+  const d = wzLaden(); d.leiste = wzKappen([...new Set(l.filter(k => typeof k === 'string' && (WZ_ALLE.includes(k) || istWebApp(k))))]); d.leisteGewaehlt = true;
   wzSpeichern(); layout(); return wzLeiste();
 }
 ipcMain.handle('leiste', (e, cmd, arg) => { // Seitenleiste wählen: «Alle Werkzeuge», Seitenleiste, Einrichtung, Einstellungen
@@ -3929,6 +3936,7 @@ async function webAppNeu(arg, still) {
   const w = { id, url: bel ? bel.url : url, host: bel ? new URL(bel.url).hostname : host, name: (!bel || !arg.name ? '' : waName(arg.name)) || (bel ? bel.name : waName(arg.name) || pr.name),
     ton: WA_TOENE.includes(arg.ton) ? arg.ton : 'navy', icon: sym ? sym.icon : '', voll: !!(sym && sym.voll), gruppe: bel && bel.gruppe || '', kamera: !!(bel && bel.kamera), at: Date.now() };
   webAppsSpeichern([...webAppsLaden(), w]);
+  wzNeuDazu(w.id);
   if (!still) waGeaendert();
   return { ok: true, id: w.id, icon: !!w.icon };
 }
@@ -3937,7 +3945,9 @@ function webAppWeg(id) {
   if (inner && inner.name === id) closeInner(false, true);
   if (waPark[id]) waTabZu(id);
   webAppsSpeichern(webAppsLaden().filter(w => w.id !== id));
-  if (Array.isArray(wzCache) && wzCache.includes(id)) { wzCache = wzCache.filter(k => k !== id); try { sicher.schreiben(path.join(app.getPath('userData'), 'werkzeuge.json'), JSON.stringify({ start: wzCache })); } catch {} }
+  // Startseite und Seitenleiste nachführen, ohne den Rest von werkzeuge.json zu verlieren (vorher blieb nur «start» übrig)
+  const d = wzLaden(); if (Array.isArray(wzCache)) wzCache = wzCache.filter(k => k !== id); else if (Array.isArray(d.start)) d.start = d.start.filter(k => k !== id); if (Array.isArray(d.leiste)) d.leiste = d.leiste.filter(k => k !== id); if (Array.isArray(d.zuletzt)) d.zuletzt = d.zuletzt.filter(k => k !== id);
+  wzSpeichern();
   waGeaendert(); return true;
 }
 function waGeaendert() { try { if (sideView && !sideView.webContents.isDestroyed()) sideView.webContents.reload(); } catch {} startNeuLaden(); layout(); }
@@ -6005,7 +6015,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       for (const k of ['quietFrom', 'quietTo', 'eveningFrom', 'eveningTo']) if (k in p) next[k] = /^\d{1,2}:\d{2}$/.test(p[k]) ? p[k] : '';
       if ('reportEmail' in p) next.reportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(p.reportEmail).trim()) ? String(p.reportEmail).trim() : '';
       if ('reportDay' in p) next.reportDay = Math.max(0, Math.min(6, Math.round(+p.reportDay || 0)));
-      if (Array.isArray(p.messenger)) next.messenger = [...new Set(p.messenger.filter(m => MESSENGER.includes(m)))];
+      if (Array.isArray(p.messenger)) { next.messenger = [...new Set(p.messenger.filter(m => MESSENGER.includes(m)))]; for (const m of next.messenger) if (!messengerAn().includes(m)) wzNeuDazu(m); }
       if ('telegramNurKontakte' in p) next.telegramNurKontakte = !!p.telegramNurKontakte;
       if (p.dienstRegeln && typeof p.dienstRegeln === 'object') next.dienstRegeln = dienste.regelnSaeubern(p.dienstRegeln);
       if (p.modus === 'glaube' || p.modus === 'kampf') next.modus = p.modus;

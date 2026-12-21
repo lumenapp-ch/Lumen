@@ -29,8 +29,12 @@ function binden(root) {
 }
 function zeichnen() {
   const l = (leiste || window.LUMEN_LEISTE_STANDARD).filter(bekannt);
+  // Eigene Web-Apps bekommen eigene Abschnitte («Meine Web-Apps», «Microsoft 365»); ein Abschnitt erscheint, sobald etwas darin ist (21.12.)
+  const wa = {}; for (const w of window.LUMEN_WEBAPPS) wa[w.id] = w.gruppe === 'Microsoft 365' ? 'Microsoft 365' : 'Meine Web-Apps';
+  const wz = l.filter(k => !wa[k]), abschn = ['Meine Web-Apps', 'Microsoft 365'].map(g => [g, l.filter(k => wa[k] === g)]).filter(([, x]) => x.length);
   let h = it('home') + lab(tr('Deine Leiste'));
-  h += l.length ? l.map(k => it(k)).join('') : `<div class="leer">${tr('Rechtsklick auf ein Werkzeug unter «Alle Werkzeuge»: «In die Seitenleiste».')}</div>`;
+  h += wz.length || abschn.length ? wz.map(k => it(k)).join('') : `<div class="leer">${tr('Rechtsklick auf ein Werkzeug unter «Alle Werkzeuge»: «In die Seitenleiste».')}</div>`;
+  for (const [g, x] of abschn) h += lab(tr(g)) + x.map(k => it(k)).join('');
   const z = zuletzt.filter(k => bekannt(k) && !l.includes(k));
   if (z.length) h += lab(tr('Zuletzt benutzt')) + z.map(k => it(k)).join('');
   $('oben').innerHTML = h;
