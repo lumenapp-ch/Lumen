@@ -249,7 +249,7 @@ struct RootView: View {
                         .tabItem { Label("Mein Tag", systemImage: "sun.max") }
                         .tag(Navigation.Tab.day)
                     PlanView()
-                        .tabItem { Label("Kurse", systemImage: "flag") }
+                        .tabItem { Label("Kurse", systemImage: "graduationcap") }
                         .tag(Navigation.Tab.plan)
                     MoreView()
                         .tabItem { Label("Mehr", systemImage: "square.grid.2x2") }
