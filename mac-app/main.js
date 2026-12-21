@@ -3886,6 +3886,17 @@ function waAdresse(roh) {
     x.hash = ''; return x.toString();
   } catch { return null; }
 }
+// Gibt es die Adresse? Nur «gibt es nicht» zählt; ohne Netz oder bei anderen Fehlern lieber hinzufügen
+async function waGibtEs(host) {
+  try { await ses.resolveHost(host); return true; } catch (e) { return !/NAME_NOT_RESOLVED|NAME_RESOLUTION_FAILED/.test(String(e && e.message)); }
+}
+// Ähnlichster bekannter Dienst bei einem Tippfehler (höchstens 2 Buchstaben anders)
+function waAehnlich(b) {
+  const a = String(b || '').split('.')[0], ab = (x, y) => { const d = Array.from({ length: y.length + 1 }, (_, j) => j); for (let i = 1; i <= x.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= y.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (x[i - 1] === y[j - 1] ? 0 : 1)); p = t; } } return d[y.length]; };
+  let best = null, bd = 3;
+  for (const x of dienste.BELIEBT) { const k = dienste.basis(new URL(x.url).hostname).split('.')[0], d = ab(a, k); if (a.length >= 4 && d < bd) { bd = d; best = x; } }
+  return best;
+}
 function waPruefen(url) {
   if (s.enabled && (filter.check(url, s, DATA) === 'block' || suchfilter.badUrl(url))) return { ok: false, fehler: 'Diese Seite ist in Lumen gesperrt und lässt sich nicht hinzufügen.' };
   const st = dienste.stufe(url, s);
@@ -3936,6 +3947,10 @@ async function webAppNeu(arg, still) {
   const host = new URL(url).hostname.toLowerCase(), b = dienste.basis(host), l = webAppsLaden();
   if (!bel) { const g = dienste.BELIEBT.filter(x => dienste.basis(new URL(x.url).hostname) === b); if (g.length === 1 && new URL(url).pathname.length <= 1) bel = g[0]; } // instagram.com getippt = Instagram aus der Liste
   if (l.length >= 30) return { ok: false, fehler: 'Du hast schon 30 Web-Apps. Entferne zuerst eine.' };
+  if (!bel && !(await waGibtEs(host))) { // vertippte Adresse (z. B. «youtoube.com») lud sonst endlos (21.12.)
+    const v = waAehnlich(b);
+    return { ok: false, fehler: v ? `Die Adresse ${host} gibt es nicht. Meintest du ${v.name}? Dann ${new URL(v.url).hostname.replace(/^www\./, '')} eingeben.` : `Die Adresse ${host} gibt es nicht. Bitte die Schreibweise prüfen.` };
+  }
   let id = bel ? 'w_' + bel.k : 'w_' + b.replace(/[^a-z0-9]/g, '_').slice(0, 50);
   if (l.some(w => w.id === id || (!bel && w.url === url))) return { ok: false, fehler: 'Diese Web-App ist schon da.' };
   const sym = await waSymbol(bel ? bel.url : url, bel && bel.icons);
@@ -4096,6 +4111,9 @@ function webappView(name) {
     }
     const n = vwc.__waVersuche = (vwc.__waVersuche || 0) + 1;
     clearTimeout(vwc.__waTimer);
+    if ([-105, -137].includes(code) && n >= 2 && /^https:/i.test(String(url || ''))) { // Adresse gibt es nicht (z. B. vertippt): sagen statt endlos laden (21.12.)
+      vwc.__waTimer = null; fehlerSeite(vwc, { art: fehlerArt(code), code, text: String(text || '').slice(0, 80), url: String(url).slice(0, 4000) }); return;
+    }
     vwc.__waTimer = setTimeout(() => waNeuLaden(vwc, name), Math.min(30000, 1500 * 2 ** Math.min(n - 1, 5))); // 1.5 s, 3 s, 6 s … höchstens alle 30 s
   });
   vwc.on('render-process-gone', (ev, d) => {

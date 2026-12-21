@@ -227,6 +227,34 @@ enum WebApps {
         }
         return nil
     }
+    // Gibt es die Adresse? Nur «Server nicht gefunden» zählt; ohne Netz oder bei anderen Fehlern lieber hinzufügen
+    static func gibtEs(_ url: String) async -> Bool {
+        guard let u = URL(string: url) else { return false }
+        var r = URLRequest(url: u, timeoutInterval: 8); r.httpMethod = "HEAD"
+        do { _ = try await URLSession.shared.data(for: r); return true }
+        catch let e as URLError { return !(e.code == .cannotFindHost || e.code == .dnsLookupFailed) }
+        catch { return true }
+    }
+    // Ähnlichster bekannter Dienst bei einem Tippfehler (höchstens 2 Buchstaben anders)
+    static func aehnlich(_ b: String) -> [String: Any]? {
+        let a = Array(b.split(separator: ".").first.map(String.init) ?? "")
+        guard a.count >= 4 else { return nil }
+        func ab(_ x: [Character], _ y: [Character]) -> Int {
+            var d = Array(0...y.count)
+            for i in 1...max(1, x.count) where i <= x.count {
+                var p = d[0]; d[0] = i
+                for j in stride(from: 1, through: y.count, by: 1) { let t = d[j]; d[j] = min(d[j] + 1, d[j - 1] + 1, p + (x[i - 1] == y[j - 1] ? 0 : 1)); p = t }
+            }
+            return d[y.count]
+        }
+        var best: [String: Any]? = nil, bd = 3
+        for x in Dienste.beliebt() {
+            let k = Array(Dienste.basis(URL(string: x["url"] as? String ?? "")?.host ?? "").split(separator: ".").first.map(String.init) ?? "")
+            guard !k.isEmpty else { continue }
+            let d = ab(a, k); if d < bd { bd = d; best = x }
+        }
+        return best
+    }
     static func neu(_ arg: Any?, still: Bool = false) async -> Any? {
         let a = arg as? [String: Any] ?? [:]
         var bel = (a["k"] as? String).flatMap { k in Dienste.beliebt().first { $0["k"] as? String == k } }
@@ -241,6 +269,12 @@ enum WebApps {
             if g.count == 1 { bel = g[0] }
         }
         if l.count >= 30 { return ["ok": false, "fehler": "Du hast schon 30 Web-Apps. Entferne zuerst eine."] }
+        if bel == nil, !(await gibtEs(url)) { // vertippte Adresse (z. B. «youtoube.com») lud sonst endlos (21.12.)
+            if let v = aehnlich(b), let n = v["name"] as? String, let h = URL(string: v["url"] as? String ?? "")?.host {
+                return ["ok": false, "fehler": "Die Adresse \(host) gibt es nicht. Meintest du \(n)? Dann \(h.replacingOccurrences(of: "www.", with: "")) eingeben."]
+            }
+            return ["ok": false, "fehler": "Die Adresse \(host) gibt es nicht. Bitte die Schreibweise prüfen."]
+        }
         let id = bel != nil ? "w_\(bel!["k"]!)" : "w_" + String(b.replacingOccurrences(of: "[^a-z0-9]", with: "_", options: .regularExpression).prefix(50))
         if l.contains(where: { $0["id"] as? String == id || (bel == nil && $0["url"] as? String == url) }) { return ["ok": false, "fehler": "Diese Web-App ist schon da."] }
         let wurl = (bel?["url"] as? String) ?? url
