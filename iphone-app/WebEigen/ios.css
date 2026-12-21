@@ -255,3 +255,17 @@ details#tasten{display:none!important}                         /* Hilfe: Tastenk
 html.anim .lkFl{animation-iteration-count:3!important}
 /* App Store (Regel 2.1: keine Platzhalter): Kurse «Bald / In Vorbereitung» am iPhone ausblenden, bis sie fertig sind */
 #baldListe,h3:has(+ #baldListe),.finder .o.bald{display:none!important}
+
+/* Anlaufstellen am iPhone (echtes iPhone 21.12.): Hinweise als ruhige Liste statt ungleicher Pillen,
+   Notrufe einspaltig mit vollem Symbol, Text links (die allgemeine .sos-Regel für das Tagebuch gilt hier nicht) */
+body:has(.sofort) .mut{flex-direction:column;gap:10px;margin:20px 4px 30px}
+body:has(.sofort) .mut span{background:none;border:0;padding:0;font-weight:600;font-size:15px}
+body:has(.sofort) .sofort{grid-template-columns:1fr!important;gap:10px}
+body:has(.sofort) .sos{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;text-align:left!important;padding:14px 16px!important}
+body:has(.sofort) .sos .rund{width:44px;height:44px;background:#a33b2b!important;color:#fff!important}
+body:has(.sofort) .sos .rund .ico{width:20px;height:20px}
+body:has(.sofort) .sos .nr{font-size:24px}
+body:has(.sofort) .sos .t{font-size:15px}
+body:has(.sofort) .sos .s{font-size:13px}
+body:has(.sofort) .zeile{align-items:flex-end}
+body:has(.sofort) .eilt{padding:18px 16px}
