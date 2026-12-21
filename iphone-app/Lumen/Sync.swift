@@ -63,7 +63,7 @@ enum Sync {
     // MARK: Einrichten
 
     private static func setup(_ pw: String) async -> [String: Any] {
-        guard pw.count >= 6 else { return ["ok": false, "error": "Das Passwort braucht mindestens 6 Zeichen."] }
+        guard !pw.isEmpty else { return ["ok": false, "error": "Bitte das Passwort eingeben."] }
         var st = state
         // Ordner wählen: iCloud Drive (oder dort den Ordner „Lumen“)
         if st.folder.isEmpty || folderURL(st) == nil {
@@ -86,6 +86,8 @@ enum Sync {
             if decrypt(f, key) == nil {
                 return ["ok": false, "error": "In iCloud liegt schon ein Tagebuch mit einem anderen Passwort. Bitte dasselbe Passwort wie auf dem anderen Gerät verwenden."]
             }
+        } else if pw.count < 10 { // nur für ein neues Passwort; ein bestehender Abgleich darf ein kürzeres haben
+            return ["ok": false, "error": "Das Passwort braucht mindestens 10 Zeichen."]
         }
         let key = await Backup.deriveKey(pw, salt: salt)
         st = state

@@ -258,6 +258,5 @@ async function removeRemoteKey() {
   if (plattform.WIN) return require('./win/schutz-admin').schluesselEntfernen(REMOTE_KEY, REMOTE_CODES);
   await runAsAdmin(`/bin/rm -f ${shQuote(REMOTE_KEY)} ${shQuote(REMOTE_CODES)}`, 'Lumen: Zum Entfernen der Freigabe-Codes ist das Passwort der Vertrauensperson (Administrator) nötig.');
 }
-function readRemoteCodes() { return readJson(REMOTE_CODES); }
 
-module.exports = { runAsAdmin, adminBestaetigen, waechterFrage, readRemoteKey, saveRemoteKey, removeRemoteKey, readRemoteCodes, REMOTE_KEY, REMOTE_CODES, DEFAULTS, init, load, save, protect, unprotect, isProtected, daemonInstalled, readUsage, checkPin, checkPinAsync, withPin, teilen, WAECHTER, PIN_FILE, SYSTEM_DIR, USAGE_FILE };
+module.exports = { runAsAdmin, adminBestaetigen, waechterFrage, readRemoteKey, saveRemoteKey, removeRemoteKey, REMOTE_KEY, REMOTE_CODES, DEFAULTS, init, load, save, protect, unprotect, isProtected, daemonInstalled, readUsage, checkPin, checkPinAsync, withPin, teilen, WAECHTER, PIN_FILE, SYSTEM_DIR, USAGE_FILE };

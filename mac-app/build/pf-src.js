@@ -86,10 +86,24 @@ function ui() {
   document.documentElement.append(h); return root;
 }
 function felder(scope) { return [...(scope || document).querySelectorAll('input,select')].filter(visible).map(el => [el, art(el)]).filter(([, a]) => a && a !== 'cc-csc'); }
+// Ist der Knopf wirklich zu sehen? Der Browser prüft selbst, ob die Seite ihn durchsichtig macht, verschiebt oder etwas
+// darüber legt. War er nicht mindestens eine halbe Sekunde lang ganz sichtbar, fragt Lumen beim Klick zuerst nach.
+const SICHTBAR_AB = 500;
+let sichtbarSeit = 0, waechter = null;
+function beobachten(b) {
+  if (waechter) waechter.disconnect();
+  sichtbarSeit = 0;
+  waechter = new IntersectionObserver(l => {
+    const e = l[l.length - 1], da = e.isVisible && e.intersectionRatio > 0.95;
+    sichtbarSeit = da ? sichtbarSeit || performance.now() : 0;
+  }, { threshold: [0, 0.5, 0.96, 1], trackVisibility: true, delay: 100 });
+  waechter.observe(b);
+}
+const gutSichtbar = () => sichtbarSeit > 0 && performance.now() - sichtbarSeit >= SICHTBAR_AB;
 async function ausfuellen(el, zahlung) {
   const scope = el.form || document;
   const f = felder(scope).filter(([x, a]) => zahlung ? ZAHLUNG.includes(a) : !ZAHLUNG.includes(a));
-  const d = await call(zahlung ? 'zahlung' : 'adresse');
+  const d = await call(zahlung ? 'zahlung' : 'adresse', { sichtbar: gutSichtbar() });
   if (!d) return;
   for (const [x, a] of f) {
     if (x.value && x !== el) continue; // schon Ausgefülltes nicht überschreiben
@@ -109,8 +123,8 @@ async function zeigen(el) {
   const r = ui(); if (chip) chip.remove();
   chip = document.createElement('button'); chip.className = 'chip';
   chip.textContent = lt(zahlung ? '💳 Zahlungsangaben einfüllen' : '👤 Mit meinem Profil ausfüllen');
-  chip.onmousedown = ev => { ev.preventDefault(); ev.stopPropagation(); ausfuellen(el, zahlung); };
-  r.append(chip);
+  chip.onmousedown = ev => { ev.preventDefault(); ev.stopPropagation(); if (ev.isTrusted) ausfuellen(el, zahlung); };
+  r.append(chip); beobachten(chip);
   const rc = el.getBoundingClientRect();
   chip.style.left = Math.max(4, rc.left + scrollX) + 'px'; chip.style.top = (rc.bottom + scrollY + 4) + 'px';
 }

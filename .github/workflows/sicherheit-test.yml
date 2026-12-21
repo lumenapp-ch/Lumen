@@ -4,7 +4,7 @@ name: Sicherheit prüfen
 on:
   push:
     branches: ['claude/**']
-    paths: ['mac-app/main.js', 'mac-app/lib/anmeldung.js', 'mac-app/lib/passwoerter.js', 'mac-app/lib/mail-bundle.js', 'mac-app/test/mail-ausgang-test.js', 'mac-app/lib/passwort-doppelt.js', 'mac-app/lib/hauptadresse.js', 'mac-app/lib/abgleich.js', 'iphone-app/WebEigen/abgleich-werk.js', 'mac-app/test/passwort-doppelt-test.js', 'mac-app/lib/daemon.js', 'mac-app/lib/tresor.js', 'mac-app/ui/*.html', 'mac-app/test/sicherheit-test.js', '.github/workflows/sicherheit-test.yml']
+    paths: ['mac-app/main.js', 'mac-app/lib/anmeldung.js', 'mac-app/lib/passwoerter.js', 'mac-app/lib/mail-bundle.js', 'mac-app/lib/schutz.js', 'mac-app/lib/daemon.js', 'mac-app/lib/totp.js', 'mac-app/build/pf-src.js', 'mac-app/test/**', 'mac-app/lib/passwort-doppelt.js', 'mac-app/lib/hauptadresse.js', 'mac-app/lib/abgleich.js', 'iphone-app/WebEigen/abgleich-werk.js', 'mac-app/test/passwort-doppelt-test.js', 'mac-app/lib/daemon.js', 'mac-app/lib/tresor.js', 'mac-app/ui/*.html', 'mac-app/test/sicherheit-test.js', '.github/workflows/sicherheit-test.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,13 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Regeln
         working-directory: mac-app
-        run: node test/sicherheit-test.js
+        run: node test/sicherheit-test.js && node test/freigabe-code-test.js
       - name: Mail-Ausgang
         working-directory: mac-app
         run: node test/mail-ausgang-test.js
@@ -32,3 +32,4 @@ jobs:
           npm ci --no-audit --no-fund
           npm i --no-save --no-audit --no-fund playwright
           xvfb-run -a node test/sicherheit-test.js --electron
+          node test/ausfuell-knopf-test.js

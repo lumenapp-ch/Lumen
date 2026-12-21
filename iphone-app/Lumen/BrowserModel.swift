@@ -500,9 +500,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         // Keine anderen Apps öffnen (App Store, Telefon, andere Browser …). Ausnahme: nach dem Anmelden
         // zurück in die App, die das Anmelden verlangt hat (z. B. claude://, msauth.…), nie in einen anderen Browser.
         guard scheme == "http" || scheme == "https" else {
-            if navigationAction.targetFrame?.isMainFrame ?? true, Self.appRueckweg(scheme) {
-                _ = await UIApplication.shared.open(url)
-            }
+            if navigationAction.targetFrame?.isMainFrame ?? true { Task { await self.andereApp(url, scheme, von: webView.url?.host ?? "") } }
             return .cancel
         }
         if navigationAction.shouldPerformDownload { return .download }
@@ -622,6 +620,29 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func popupSchliessen() {
         popup?.stopLoading()
         popup = nil
+    }
+
+    private var appFrage = Date.distantPast
+    /// Wie am Mac (main.js appLinkOeffnen): Rückwege nach einer Anmeldung gehen direkt, alles andere nur kurz nach
+    /// einem Tippen auf die Seite und nach der Rückfrage «Andere App öffnen?».
+    private func andereApp(_ url: URL, _ scheme: String, von host: String) async {
+        guard Self.appRueckweg(scheme) else { return }
+        if !Self.appDirekt(scheme) {
+            let jetzt = Date()
+            guard jetzt.timeIntervalSince(LumenWebView.zuletztBeruehrt) < 5, jetzt.timeIntervalSince(appFrage) > 4 else { return }
+            appFrage = jetzt
+            let seite = host.replacingOccurrences(of: "^www\\.", with: "", options: .regularExpression)
+            let (i, _) = await frageZeigen(I18n.t("Andere App öffnen?"),
+                                           (seite.isEmpty ? "" : seite + ": ") + I18n.t("Diese Seite möchte eine andere App öffnen") + " (" + String(scheme.prefix(40)) + ":).",
+                                           knoepfe: [(I18n.t("Abbrechen"), .cancel), (I18n.t("Öffnen"), .default)])
+            appFrage = Date()
+            guard i == 1 else { return }
+        }
+        _ = await UIApplication.shared.open(url)
+    }
+    /// Gleiche Liste wie DIREKT in mac-app/lib/anmeldung.js
+    static func appDirekt(_ scheme: String) -> Bool {
+        scheme.range(of: "^(claude|claude-dev|msauth(\\.[a-z0-9.-]+)?|com\\.googleusercontent\\.apps\\.[a-z0-9.-]+|com\\.anthropic\\.[a-z0-9.-]+)$", options: .regularExpression) != nil
     }
 
     /// Rückweg in eine App nach dem Anmelden. Andere Browser, App Store, Telefon und Systemteile bleiben zu.

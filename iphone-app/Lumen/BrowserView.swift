@@ -110,13 +110,20 @@ struct BrowserView: View {
         return u.host?.replacingOccurrences(of: "www.", with: "") ?? u.absoluteString
     }
 
+    /// Seite ohne Verschlüsselung (http): deutlich zeigen, wie am Mac
+    private var unverschluesselt: Bool { model.hasPage && model.blocked == nil && !focused && model.url?.scheme?.lowercased() == "http" }
+
     private var addressBar: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 HStack {
-                    Image(systemName: model.blocked == nil ? "lock.fill" : "hand.raised.fill")
+                    Image(systemName: model.blocked != nil ? "hand.raised.fill" : unverschluesselt ? "exclamationmark.triangle.fill" : "lock.fill")
                         .font(.caption)
                         .foregroundStyle(Theme.accent)
+                    if unverschluesselt {
+                        Text(verbatim: I18n.t("Nicht sicher")).font(.caption.weight(.semibold)).foregroundStyle(.red).fixedSize()
+                            .accessibilityHint(Text(verbatim: I18n.t("Die Verbindung zu dieser Seite ist nicht verschlüsselt. Gib hier keine Passwörter ein.")))
+                    }
                     TextField("Suchen oder Adresse eingeben", text: $address)
                         .focused($focused)
                         .textInputAutocapitalization(.never)
