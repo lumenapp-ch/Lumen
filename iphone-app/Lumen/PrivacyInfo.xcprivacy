@@ -2,7 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Datenschutz-Manifest für den App Store: Lumen verfolgt niemanden (kein Tracking).
      Erfasst wird nur, was jemand selbst mit «Rückmeldung geben» abschickt (über Web3Forms an kontakt.lumen@icloud.com):
-     der Text, auf Wunsch eine Mail-Adresse für die Antwort und der Gerätetyp. Muss zum App-Datenschutz-Label in
+     der Text, auf Wunsch eine Mail-Adresse für die Antwort und der Gerätetyp. Der Dienst speichert die IP-Adresse dazu,
+     darum gilt alles als «mit der Person verknüpft». Muss zum App-Datenschutz-Label in
      App Store Connect passen (/mnt/project-files/lumen/appstore/angaben-fuer-apple.md, entschieden 21.12.).
      Dazu die Gründe für die «Required Reason»-Schnittstellen, die Lumen benutzt. -->
 <plist version="1.0">
@@ -29,7 +30,7 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeCustomerSupport</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
@@ -41,7 +42,7 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>

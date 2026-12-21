@@ -13,11 +13,11 @@
   $('technik').onchange = () => { $('techText').style.opacity = $('technik').checked ? '1' : '.4'; };
   const daten = () => ({ art, text: $('text').value, technik: $('technik').checked, antwort: $('antwort').value.trim() });
   const meld = (x, gut) => { $('ok').textContent = tt(x); $('ok').className = 'ok' + (gut ? '' : ' err'); };
-  // Anonym: direkt aus dieser Seite an den Formular-Dienst (der Dienst nimmt nur Anfragen aus einer Seite an, nicht vom Server)
+  // Ohne Namen (der Dienst sieht aber die IP-Adresse und schreibt sie in die Mail): direkt aus dieser Seite an den Formular-Dienst (der Dienst nimmt nur Anfragen aus einer Seite an, nicht vom Server)
   $('senden').onclick = async () => {
     const d = daten();
     if (d.text.trim().length < 3) return meld('Schreib bitte ein paar Worte.');
-    if (d.antwort && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.antwort)) return meld('Die Mail-Adresse sieht nicht richtig aus. Lass das Feld leer, wenn du anonym bleiben möchtest.');
+    if (d.antwort && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.antwort)) return meld('Die Mail-Adresse sieht nicht richtig aus. Lass das Feld leer, wenn du keine Antwort brauchst.');
     $('senden').disabled = true; meld('Wird gesendet …', true);
     let ok = false;
     try {
