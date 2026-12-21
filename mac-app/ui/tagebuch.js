@@ -119,7 +119,7 @@ function renderMilestones(n) {
   for (const [m, title, q] of MILESTONES) {
     const reached = got.includes(m) || n >= m;
     if (!reached && ++upcoming > 2) continue;
-    const b = document.createElement('span'); b.className = 'badge-m' + (reached ? ' got' : ''); b.innerHTML = `<i>${m}</i>${m === 365 ? '1 Jahr' : m + ' Tage'}`;
+    const b = document.createElement('span'); b.className = 'badge-m' + (reached ? ' got' : ''); b.innerHTML = `<i>${m}</i>${m === 365 ? '1 Jahr' : m === 1 ? '1 Tag' : m + ' Tage'}`;
     if (reached) b.onclick = () => showMilestone(m, title, q);
     box.append(b);
   }
@@ -127,7 +127,7 @@ function renderMilestones(n) {
   if (pending.length) { data.milestones = got.concat(pending.map(([m]) => m)); pending.forEach(([m]) => L.diary('milestone', m)); showMilestone(...pending[pending.length - 1]); }
 }
 function showMilestone(m, title, [text, ref]) {
-  $('msN').textContent = m === 365 ? '1' : m; document.querySelector('.medal span').textContent = m === 365 ? 'Jahr' : 'Tage';
+  $('msN').textContent = m === 365 ? '1' : m; document.querySelector('.medal span').textContent = m === 365 ? 'Jahr' : m === 1 ? 'Tag' : 'Tage';
   $('msTitle').textContent = title + ' in Reinheit';
   $('msQuote').innerHTML = ''; $('msQuote').append(window.zitat(text)); const c = document.createElement('cite'); c.textContent = ref; $('msQuote').append(c);
   let won = 0, ave = 0, tasks = 0;

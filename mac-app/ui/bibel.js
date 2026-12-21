@@ -135,12 +135,12 @@ async function baueHome() {
     $('weiterBalken').style.width = Math.max(4, Math.round(z.c / info[3] * 100)) + '%';
     $('weiterKlein').textContent = tr(`${info[0] === 21 ? 'Psalm' : 'Kapitel'} ${z.c} / ${info[3]}`);
     $('weiter').onclick = e => { if (e.target.closest('.pille')) return; show(z.b, z.c, 0, 0, 'push'); };
-    try { const d = await book(z.b); const ch = d.find(x => x[0] === z.c); const v1 = ch && ch[1][0]; $('weiterText').textContent = v1 ? '«' + v1[1].split(/(?<=[,;:.!?])\s/).slice(0, 1).join(' ').replace(/[,;:]$/, '') + ' …»' : ''; } catch {}
+    try { const d = await book(z.b); const ch = d.find(x => x[0] === z.c); const v1 = ch && ch[1][0]; $('weiterText').textContent = v1 ? window.zitat(v1[1].split(/(?<=[,;:.!?])\s/).slice(0, 1).join(' ').replace(/[,;:]$/, '') + ' …') : ''; } catch {}
   } else {
     $('weiter').hidden = true; $('anfang').hidden = false;
     const j = IDX[49];
     $('anfangTitel').textContent = `${kurz(j[1])} 1`;
-    try { const d = await book(50); $('anfangText').textContent = '«' + d[0][1][0][1] + '»'; } catch {}
+    try { const d = await book(50); $('anfangText').textContent = window.zitat(d[0][1][0][1]); } catch {}
     $('anfang').onclick = () => show(50, 1, 0, 0, 'push');
   }
   // Gemerkte Kapitel als kleine Pillen
