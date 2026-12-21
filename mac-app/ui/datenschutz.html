@@ -85,6 +85,10 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <td>lokal, <strong>verschlüsselt</strong> auf dem Mac mit einem eigenen Schlüssel, der in einer nur für dein Benutzerkonto lesbaren Datei im Lumen-Ordner liegt (früher im Schlüsselbund von macOS, siehe unten), bzw. mit der Datenverschlüsselung von Windows. Ein Profilbild prüft der Bildfilter auf dem Gerät, bevor Lumen es speichert; es wird verkleinert und nie hochgeladen. Nur wenn du «Zu Apple Passwörter …» wählst, schreibt Lumen alle Passwörter in eine <strong>unverschlüsselte</strong> Datei an den Ort, den du wählst, damit du sie in die App «Passwörter» von Apple importieren kannst; lösche sie danach.</td>
 </tr>
 <tr>
+<td>Passkeys, die du in Lumen anlegst (nur Mac)</td>
+<td>lokal, der geheime Schlüssel <strong>verschlüsselt</strong> wie die gespeicherten Passwörter, dazu Adresse der Webseite, Benutzername und Zeitpunkt. Die Webseite bekommt nur den öffentlichen Schlüssel und bei jeder Anmeldung eine Unterschrift, und zwar erst nach Touch ID oder deiner Bestätigung und nur für ihre eigene Adresse. Passkeys gehen nicht in den Abgleich zwischen Geräten, aber verschlüsselt in die Umzugsdatei. Löschen kannst du sie auf der Seite «Passwörter»</td>
+</tr>
+<tr>
 <td>Haushaltsbuch (Einnahmen, Ausgaben, Kategorien, Budgets, Sparziele, wiederkehrende Buchungen)</td>
 <td>lokal, als Datei im Benutzerordner, <strong>verschlüsselt</strong> (am Mac mit dem eigenen Lumen-Schlüssel, siehe unten, unter Windows mit der Datenverschlüsselung von Windows). Einen Kontoauszug (CSV), den du importierst, liest Lumen nur auf dem Gerät; übernommen werden Datum, Betrag und Buchungstext, die Datei selbst wird nicht kopiert. Kategorie-Vorschläge lernt Lumen nur aus deinen eigenen Einträgen auf dem Gerät. «Als Tabelle sichern» schreibt eine unverschlüsselte CSV-Datei an den Ort, den du wählst. Es gibt keine Verbindung zu deiner Bank.</td>
 </tr>

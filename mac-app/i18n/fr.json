@@ -6839,5 +6839,21 @@
 "Breite der beiden Seiten": "Largeur des deux pages",
 "Ziehen: Breite ändern. Klicken: Menü": "Glisser : changer la largeur. Cliquer : menu",
 "Kann ich zwei Seiten nebeneinander sehen?": "Puis-je voir deux pages côte à côte ?",
-"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Oui, sur le Mac. Fais un clic droit sur un onglet et choisis « Afficher à côté, à droite ». Tu peux faire glisser la poignée au milieu ; un clic dessus ouvre le menu pour échanger ou quitter. La barre d’adresse concerne la page au cadre doré. Le filtre vérifie toujours les deux pages."
+"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Oui, sur le Mac. Fais un clic droit sur un onglet et choisis « Afficher à côté, à droite ». Tu peux faire glisser la poignée au milieu ; un clic dessus ouvre le menu pour échanger ou quitter. La barre d’adresse concerne la page au cadre doré. Le filtre vérifie toujours les deux pages.",
+"Passkeys, die du in Lumen anlegst (nur Mac)": "Clés d’accès (passkeys) que tu crées dans Lumen (Mac uniquement)",
+"lokal, der geheime Schlüssel <strong>verschlüsselt</strong> wie die gespeicherten Passwörter, dazu Adresse der Webseite, Benutzername und Zeitpunkt. Die Webseite bekommt nur den öffentlichen Schlüssel und bei jeder Anmeldung eine Unterschrift, und zwar erst nach Touch ID oder deiner Bestätigung und nur für ihre eigene Adresse. Passkeys gehen nicht in den Abgleich zwischen Geräten, aber verschlüsselt in die Umzugsdatei. Löschen kannst du sie auf der Seite «Passwörter»": "en local, la clé secrète est <strong>chiffrée</strong> comme les mots de passe enregistrés, avec l’adresse du site, le nom d’utilisateur et la date. Le site ne reçoit que la clé publique et, à chaque connexion, une signature, seulement après Touch ID ou ta confirmation et seulement pour sa propre adresse. Les clés d’accès ne sont pas synchronisées entre appareils, mais figurent, chiffrées, dans le fichier de transfert. Tu peux les supprimer sur la page « Mots de passe »",
+"Passkeys in Lumen": "Clés d’accès dans Lumen",
+"Noch keine Passkeys.": "Pas encore de clés d’accès.",
+"Mit einem Passkey meldest du dich mit Touch ID statt mit einem Passwort an. Einen neuen legst du in den Kontoeinstellungen der jeweiligen Webseite an. Löschst du ihn hier, entferne ihn auch dort. Passkeys aus Apple «Passwörter» kann Lumen noch nicht benutzen.": "Avec une clé d’accès, tu te connectes avec Touch ID au lieu d’un mot de passe. Tu en crées une dans les réglages du compte du site concerné. Si tu la supprimes ici, retire-la aussi là-bas. Lumen ne peut pas encore utiliser les clés d’accès d’Apple « Mots de passe ».",
+"einen Passkey für {0} in Lumen sichern": "enregistrer une clé d’accès pour {0} dans Lumen",
+"Passkey für {0} ({1}) in Lumen sichern?": "Enregistrer la clé d’accès pour {0} ({1}) dans Lumen ?",
+"Dafür braucht es Touch ID": "Touch ID est nécessaire",
+"{0} verlangt eine Prüfung mit dem Finger. Öffne den Deckel des Mac oder schliesse eine Tastatur mit Touch ID an.": "{0} exige une vérification par empreinte. Ouvre l’écran du Mac ou connecte un clavier avec Touch ID.",
+"In Lumen ist noch kein Passkey für {0}": "Lumen n’a pas encore de clé d’accès pour {0}",
+"Passkeys aus Apple «Passwörter» oder vom iPhone darf Lumen noch nicht benutzen, dafür fehlt die Freigabe von Apple.": "Lumen n’a pas encore le droit d’utiliser les clés d’accès d’Apple « Mots de passe » ou de l’iPhone : l’autorisation d’Apple manque.",
+"Melde dich hier mit Passwort oder Code an. In den Kontoeinstellungen der Seite kannst du danach einen Passkey anlegen, den Lumen sichert.": "Connecte-toi ici avec un mot de passe ou un code. Ensuite, tu peux créer dans les réglages du compte une clé d’accès que Lumen enregistre.",
+"Sicherheitsschlüssel (USB) benutzen": "Utiliser une clé de sécurité (USB)",
+"Mit welchem Passkey bei {0} anmelden?": "Avec quelle clé d’accès te connecter à {0} ?",
+"dich mit dem Passkey bei {0} anmelden": "te connecter à {0} avec ta clé d’accès",
+"Mit dem Passkey bei {0} anmelden? ({1})": "Te connecter à {0} avec ta clé d’accès ? ({1})"
 }

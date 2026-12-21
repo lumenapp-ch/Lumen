@@ -22,7 +22,10 @@ module.exports = function lumenSchatten(CSS) {
   Object.defineProperty(Element.prototype, 'attachShadow', {
     configurable: true, writable: true,
     value: function attachShadow(init) {
-      const r = orig.call(this, Object.assign({}, init, { mode: 'open' }));
+      // Menschen-Prüfung (Cloudflare Turnstile, hCaptcha): ihr Prüffeld bleibt geschlossen, sonst lässt sie nicht durch (21.12.).
+      // Keine Lücke: Das Verwisch-CSS gilt auch dort, und was Lumen nicht prüfen kann, bleibt für immer unscharf.
+      const zu = init && init.mode === 'closed' && /https:\/\/(challenges\.cloudflare\.com|js\.hcaptcha\.com)\//.test(String(new Error().stack));
+      const r = orig.call(this, zu ? init : Object.assign({}, init, { mode: 'open' }));
       if (blatt && d && d.set) { try { d.set.call(r, [blatt]); } catch (e) {} }
       return r;
     }

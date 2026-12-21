@@ -2,19 +2,28 @@ const { ipcRenderer, webFrame } = require('electron');
 const css = require('../../chrome-erweiterung/src/content.css');
 // Bot-Prüfungen (reCAPTCHA, hCaptcha, Turnstile, DataDome, Arkose): keine Bildprüfung und kein Verwischen, die Bilder kommen
 // vom Prüfdienst. Verwischt oder leer gelassen waren die Rätsel nicht lösbar (20.12.).
-const captchaRahmen = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha|geo\.captcha-delivery\.com|([a-z0-9-]+\.)*arkoselabs\.com|([a-z0-9-]+\.)*funcaptcha\.com)(\/|$)/i.test(location.href);
+const bot = require('../lib/bot-pruefung.js');
+const captchaRahmen = bot.pruefRahmen(location.href, self.origin);
+// Ganze Prüfseite von Cloudflare: nichts an der Seite verändern, dafür alle Bilder ausblenden (21.12.)
+const pruefStand = !captchaRahmen && /^https:$/.test(location.protocol) ? ipcRenderer.sendSync('pruefseite') : '';
+const pruefseite = pruefStand === 'seite';
+if (pruefseite) webFrame.insertCSS(bot.PRUEFSEITE_CSS, { cssOrigin: 'user' });
+const unberuehrt = captchaRahmen || pruefseite;
 if (!captchaRahmen) webFrame.insertCSS(css);
 // Schattenbereiche (Shadow DOM): Hilfsskript in der Welt der Seite, bevor deren Skripte laufen (chrome-erweiterung/src/schatten.js)
 const schattenCss = css.replace(/html:not\(\[data-kf-(?:off|novideo)\]\)\s*/g, '');
-if (!captchaRahmen && /^https?:/.test(location.href) && !require('../lib/eigene-seite.js').eigeneSeite(location.href)) {
+if (!unberuehrt && /^https?:/.test(location.href) && !require('../lib/eigene-seite.js').eigeneSeite(location.href)) {
   try { webFrame.executeJavaScript('(' + require('../../chrome-erweiterung/src/schatten.js').toString() + ')(' + JSON.stringify(schattenCss) + ')'); } catch {}
 }
 // Eigene Lumen-Website: Bilder und Film sofort ohne Unschärfe zeigen (Lumen selbst prüft sie dort nicht, siehe lib/eigene-seite.js)
 if (require('../lib/eigene-seite.js').eigeneSeite(location.href) && document.documentElement) { document.documentElement.setAttribute('data-kf-off', ''); document.documentElement.setAttribute('data-kf-novideo', ''); }
-require('../lib/wischen.js')(ipcRenderer);
-require('./seitenrechte-src.js')(ipcRenderer);
-require('./kennung-src.js')();
-require('./websprache-src.js')(ipcRenderer); // Wischen zurück/vor und Zoom-Anzeige
+require('../lib/wischen.js')(ipcRenderer); // Wischen zurück/vor und Zoom-Anzeige
+if (!unberuehrt) { // greifen in die Welt der Seite ein: nie in Menschen-Prüfungen
+  require('./seitenrechte-src.js')(ipcRenderer);
+  if (pruefStand !== 'echt') require('./kennung-src.js')();
+  require('./websprache-src.js')(ipcRenderer);
+  require('./passkeys-src.js')(ipcRenderer);
+}
 // Messenger im Web (WhatsApp, Telegram, Threema): Mitteilungen gehen an Lumen statt direkt an den Mac.
 // Lumen prüft den Text, zählt neue Nachrichten (Zahl oben rechts) und zeigt dann selbst die Mitteilung.
 if (/^(web\.whatsapp\.com|web\.telegram\.org|web\.threema\.ch)$/.test(location.host)) webFrame.executeJavaScript(require('../lib/nachrichten-hook.js')).catch(() => {});
@@ -73,10 +82,9 @@ if (/^https:$/.test(location.protocol) && window.top === window) window.addEvent
 require('./yt-src.js');
 // Werbeblocker (Werbeflächen ausblenden) und Cookie-Banner ablehnen; Lumen entscheidet im Hauptprozess, ob er für diese Seite gilt
 // Bot-Prüfungen (Turnstile, hCaptcha, reCAPTCHA) bleiben unberührt, sonst lassen sie nicht durch (19.12.)
-const botPruefung = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha)(\/|$)/i.test(location.href);
 // Anmelde- und Konto-Seiten (Google, Apple, Microsoft, Mail-Dienste) ebenso: dort sonst kein Konto erstellen/Anmelden möglich (20.12.)
 const anmeldung = require('../lib/anmeldung.js').anmeldeSeite(location.href);
-if (/^https?:/.test(location.href) && !botPruefung && !anmeldung) { require('@ghostery/adblocker-electron-preload'); require('./cookies-src.js'); }
+if (/^https?:/.test(location.href) && !unberuehrt && !anmeldung) { require('@ghostery/adblocker-electron-preload'); require('./cookies-src.js'); }
 // Suchfelder auf Webseiten: unpassende Begriffe gar nicht erst absenden
 if (/^https?:/.test(location.href)) {
   const suchfeld = el => el && el.tagName && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(search|text|)$/i.test(el.type || ''))) && (el.type === 'search' || /such|search|query|^q$|keyword|term|find/i.test((el.name || '') + ' ' + (el.id || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.placeholder || '') + ' ' + (el.getAttribute('role') || '')) || (el.form && /search|such/i.test((el.form.action || '') + ' ' + (el.form.getAttribute('role') || ''))));

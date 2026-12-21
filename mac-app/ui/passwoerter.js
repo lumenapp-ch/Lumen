@@ -98,5 +98,17 @@ else $('exp').onclick = async () => {
   const r = await P('export');
   if (r && r.ok) { msg(`${r.n} Passwörter gesichert. Jetzt in «Passwörter» importieren und die Datei löschen.`); clearTimeout(msg.t); msg.t = setTimeout(() => $('msg').textContent = '', 12000); }
 };
-load();
+// Passkeys, die Lumen für Webseiten gesichert hat (nur Mac)
+async function passkeys() {
+  const l = window.lumenIOS ? null : await P('passkeys'), box = $('pkListe'); if (!l || !box) return;
+  $('pkBox').classList.remove('hidden'); box.innerHTML = '';
+  if (!l.length) return box.append(el('p', 'small', 'Noch keine Passkeys.'));
+  for (const i of l) {
+    const f = el('div', 'f'), g = el('div', 'g'); g.append(el('div', 'v', i.rpId), el('label', '', (i.name || i.anzeige || '–') + ' · ' + datum(i.t)));
+    const rm = el('button', 'sec', 'Löschen');
+    rm.onclick = async () => { if (rm.dataset.sure) { await P('passkeyWeg', i.id); msg('Gelöscht.'); passkeys(); } else { rm.dataset.sure = 1; rm.textContent = 'Wirklich löschen?'; setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.textContent = 'Löschen'; } }, 4000); } };
+    f.append(g, rm); box.append(f);
+  }
+}
+load(); passkeys();
 window.lumen.on('abgleich', d => { if (d && (d.geaendert || []).includes('passwoerter')) load(); });

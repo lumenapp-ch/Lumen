@@ -32,6 +32,8 @@ assert.ok(/googleAnmeldung\(location\.href\)/.test(fs.readFileSync(path.join(__d
 
 // Captcha-Rahmen bekommen keine Bildprüfung (sonst laden die Rätselbilder nie)
 const pre = fs.readFileSync(path.join(__dirname, '..', 'build', 'content-preload-src.js'), 'utf8');
-assert.ok(/captchaRahmen/.test(pre) && /challenges\\\.cloudflare\\\.com/.test(pre), 'Captcha-Ausnahme fehlt');
-assert.ok(!/cdn-cgi/.test(pre), 'Pfad-Ausnahme wäre fälschbar');
+const { pruefRahmen } = require('../lib/bot-pruefung.js');
+assert.ok(/bot\.pruefRahmen\(location\.href, self\.origin\)/.test(pre) && pruefRahmen('https://challenges.cloudflare.com/x'), 'Captcha-Ausnahme fehlt');
+assert.ok(!pruefRahmen('https://evil.com/cdn-cgi/challenge-platform/x'), 'Pfad-Ausnahme wäre fälschbar');
+assert.ok(/if \(!unberuehrt\) \{[^}]*seitenrechte-src[^}]*kennung-src[^}]*websprache-src[^}]*passkeys-src/.test(pre), 'Eingriffe in Menschen-Prüfungen');
 console.log('website-test: ok');

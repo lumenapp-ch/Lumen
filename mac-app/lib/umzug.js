@@ -7,7 +7,7 @@ const sicher = require('./sicher-schreiben');
 const path = require('path');
 const crypto = require('crypto');
 
-const DATEIEN = ['tagebuch.json', 'darstellung.json', 'werkzeuge.json', 'aufgaben.json', 'notizen.json', 'haushalt.json', 'bookmarks.json', 'fokuszeiten.json', 'karte.json', 'timer.json', 'wetter.json', 'uebersetzen.json', 'verlauf.json', 'bericht.json', 'mail.json', 'passwoerter.json', 'profil.json', 'privat.json', 'termine.json', 'kontakte.json'];
+const DATEIEN = ['tagebuch.json', 'darstellung.json', 'werkzeuge.json', 'aufgaben.json', 'notizen.json', 'haushalt.json', 'bookmarks.json', 'fokuszeiten.json', 'karte.json', 'timer.json', 'wetter.json', 'uebersetzen.json', 'verlauf.json', 'bericht.json', 'mail.json', 'passwoerter.json', 'passkeys.json', 'profil.json', 'privat.json', 'termine.json', 'kontakte.json'];
 const KDF = { N: 1 << 15, maxmem: 64 << 20 };
 
 const tagebuchDatei = require('./tagebuch-datei');
@@ -31,6 +31,7 @@ function packen(dir, safeStorage, pw) {
   }
   // Schlüsselbund-Geheimnisse im Klartext nur innerhalb der verschlüsselten Datei
   if (files['passwoerter.json'] && Array.isArray(files['passwoerter.json'].items)) files['passwoerter.json'] = { ...files['passwoerter.json'], items: files['passwoerter.json'].items.map(i => ({ ...i, pw: dec(i.pw), klar: true })).filter(i => i.pw != null) };
+  if (files['passkeys.json'] && Array.isArray(files['passkeys.json'].items)) files['passkeys.json'] = { items: files['passkeys.json'].items.map(i => ({ ...i, key: dec(i.key) })).filter(i => i.key != null) };
   if (files['profil.json']) { const p = files['profil.json']; files['profil.json'] = { klar: true, a: p.a ? dec(p.a) : null, z: p.z ? dec(p.z) : null }; }
   if (files['mail.json'] && files['mail.json'].pass) files['mail.json'] = { ...files['mail.json'], pass: dec(files['mail.json'].pass) };
   if (files['mail.json'] && Array.isArray(files['mail.json'].konten)) files['mail.json'] = { konten: files['mail.json'].konten.map(k => ({ ...k, pass: k.pass ? dec(k.pass) : null })).filter(k => k.pass != null) };
@@ -76,6 +77,10 @@ function einspielen(dir, safeStorage, inhalt) {
       tagebuchDatei.schreiben(path.join(dir, n), k, safeStorage); fertig.push(n); continue;
     }
     if (n === 'passwoerter.json') { schreiben(n, { ...j, items: (j.items || []).filter(i => i.pw != null).map(({ klar, ...i }) => ({ ...i, pw: enc(i.pw) })) }); continue; }
+    if (n === 'passkeys.json') { // dazunehmen, nichts Vorhandenes ersetzen
+      const cur = lesen(dir, n, safeStorage), da = cur && Array.isArray(cur.items) ? cur.items : [];
+      schreiben(n, { items: [...da, ...(j.items || []).filter(i => i && i.key != null && !da.some(x => x.id === i.id)).map(i => ({ ...i, key: enc(i.key) }))] }); continue;
+    }
     if (n === 'profil.json') { schreiben(n, { a: j.a ? enc(j.a) : undefined, z: j.z ? enc(j.z) : undefined, u: Date.now() }); continue; }
     if (n === 'mail.json') { schreiben(n, Array.isArray(j.konten) ? { konten: j.konten.map(k => ({ ...k, pass: enc(k.pass) })) } : j.pass ? { ...j, pass: enc(j.pass) } : j); continue; }
     schreiben(n, j);
