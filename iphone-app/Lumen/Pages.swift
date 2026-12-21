@@ -697,6 +697,9 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
         stilSkript()
         webView.navigationDelegate = self
         webView.allowsLinkPreview = false
+        webView.scrollView.minimumZoomScale = 1
+        webView.scrollView.maximumZoomScale = 1
+        webView.ohneEingabeLeiste()
         webView.isOpaque = false
         webView.backgroundColor = UIColor(Theme.bg)
         _ = Self.textBeobachter
@@ -834,5 +837,24 @@ extension Diary {
         save(sync: false)
         changed()
         Navigation.shared.seiteNeu("start"); Navigation.shared.seiteNeu("programm"); Navigation.shared.seiteNeu("kurs")
+    }
+}
+
+
+/// Lumen-eigene Seiten sollen wie die App wirken: ohne die Web-Leiste (↑ ↓ ✓) über der Tastatur (echtes iPhone, 21.12.).
+/// Nur für die eingebauten Seiten, nicht für den Browser (dort hilft die Leiste beim Ausfüllen fremder Formulare).
+extension WKWebView {
+    func ohneEingabeLeiste() {
+        guard let inhalt = scrollView.subviews.first(where: { String(describing: type(of: $0)).hasPrefix("WKContent") }) else { return }
+        let basis: AnyClass = type(of: inhalt)
+        let name = NSStringFromClass(basis) + "_LumenOhneLeiste"
+        var klasse: AnyClass? = NSClassFromString(name)
+        if klasse == nil, let neu = objc_allocateClassPair(basis, name, 0) {
+            let ohne: @convention(block) (AnyObject) -> AnyObject? = { _ in nil }
+            class_addMethod(neu, #selector(getter: UIResponder.inputAccessoryView), imp_implementationWithBlock(ohne), "@@:")
+            objc_registerClassPair(neu)
+            klasse = neu
+        }
+        if let k = klasse { object_setClass(inhalt, k) }
     }
 }

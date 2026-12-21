@@ -118,7 +118,7 @@ for f in ['content.js', 'content.css', 'schatten.js']:
     if (ext / f).exists():
         shutil.copy2(ext / f, dst / f)
 
-HEAD = ('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+HEAD = ('<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">'
         '<script src="ios-bruecke.js"></script>')
 for page in sorted(x.name for x in src.glob('*.html') if x.name not in SKIP):
     p = dst / page
