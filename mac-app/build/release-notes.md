@@ -1,5 +1,15 @@
 **Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
 
+## Neu in Lumen 2.31.0
+
+**Mac**
+- Lumen braucht weniger Strom: Die Kerzen auf der Startseite flackern nur kurz und stehen dann still. Ist das Fenster ganz verdeckt, prüft Lumen den Bildschirm seltener.
+- Lumen braucht weniger Speicher: Tabs, die du eine Stunde nicht benutzt hast, schlafen und laden beim Anklicken neu. Tabs mit Ton, angefangenem Video, Eingaben, Anruf oder erlaubten Mitteilungen bleiben wach.
+
+**Mac und iPhone**
+- Die Bildprüfung des Bildschirms prüft nur noch die Teile, die sich geändert haben.
+- Eine verwischte Seite wird nach dem Neuladen wieder geprüft und verwischt.
+
 ## Neu in Lumen 2.30.1
 
 **Mac**
