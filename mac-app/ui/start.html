@@ -86,12 +86,12 @@ body.bild .band{background:rgba(251,242,225,.88);backdrop-filter:blur(6px)}
 .heute{position:relative}.heute .kranz{position:absolute;top:14px;right:16px;pointer-events:none}
 @keyframes lkFl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.08) translateY(-.4px)}}html.anim .lkFl{transform-origin:center bottom;transform-box:fill-box;animation:lkFl 2.6s ease-in-out 3} /* dreimal flackern, dann ruhig: endlos zeichnete der Mac die ganze Seite dauernd neu (Akku, 22.12.) */
 .today.ta>:not(#ta){display:none!important}
-.tabalken{display:flex;gap:5px;margin-bottom:16px}.tabalken i{flex:1;height:4px;border-radius:3px;background:#efe4cf}.tabalken i.on{background:#b8862b}
+.tabalken{display:flex;gap:5px;margin-bottom:16px}.tabalken i{flex:1;height:4px;border-radius:3px;background:#efe4cf}.tabalken i.on{background:#b8862b!important}
 #ta .label{display:flex;justify-content:space-between;gap:10px}#ta .label span{letter-spacing:0;text-transform:none;color:var(--mut);font-weight:500;font-size:12.5px}
 #ta h3{display:block!important;font:600 23px/1.2 Fraunces,Georgia,serif;margin:2px 0 10px}
 .tap{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #f1e7d3}.tap:first-of-type{border-top:0}
 .tap .kr{width:32px;height:32px;margin:-6px;padding:6px;border:0;background:none;flex:none;cursor:pointer;display:grid;place-items:center}.tap .kr:disabled{opacity:1;cursor:default}
-.tap .kr i{width:20px;height:20px;border-radius:50%;border:1.6px solid #d3bf95;box-sizing:border-box;display:grid;place-items:center;color:#fff}.tap.jetzt .kr i{border:5px solid #b8862b}.tap.ok .kr i{background:#5f8a57;border-color:#5f8a57}.tap .kr svg{display:none}.tap.ok .kr svg{display:block}
+.tap .kr i{width:20px;height:20px;border-radius:50%;border:1.6px solid #d3bf95;box-sizing:border-box;display:grid;place-items:center;color:#fff}.tap.jetzt .kr i{border:5px solid #b8862b!important}.tap.ok .kr i{background:#5f8a57;border-color:#5f8a57!important}.tap .kr svg{display:none}.tap.ok .kr svg{display:block}
 .tap .tx{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;color:var(--fg);cursor:pointer;font:inherit}.tap .tx:disabled{opacity:1;cursor:default}
 .tap b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tap small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tap.ok b{color:var(--mut);font-weight:500}
 .taruhe{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--mut);line-height:1.4}.taruhe button,.talink{margin-left:auto;white-space:nowrap;color:var(--acc);font:700 12.5px Nunito,sans-serif;background:none;border:0;padding:4px 0;cursor:pointer}

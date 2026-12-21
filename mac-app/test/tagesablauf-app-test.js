@@ -14,7 +14,7 @@ const DIR = path.join(__dirname, '..'), BILDER = process.argv[2], SPRACHE = proc
   const uhr = t => app.evaluate((e, ziel) => { const R = global.__RD || (global.__RD = Date), ab = new R(ziel).getTime() - R.now(); global.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + ab); } static now() { return R.now() + ab; } }; }, t);
   const js = async (teil, code) => { for (let i = 0; i < 40; i++) { const r = await app.evaluate(async ({ webContents }, [t, c]) => { const x = webContents.getAllWebContents().filter(z => z.getURL().includes(t)).pop(); return x ? { r: await x.executeJavaScript(c) } : null; }, [teil, code]); if (r) return r.r; await w(150); } throw new Error('Seite fehlt: ' + teil); };
   const bis = async (teil, code, was) => { for (let i = 0; i < 40; i++) { if (await js(teil, code).catch(() => false)) return; await w(150); } throw new Error('nicht eingetroffen: ' + was); };
-  const bild = async (teil, n) => { if (!BILDER) return; await w(1500); const b = await app.evaluate(async ({ webContents }, t) => { const x = webContents.getAllWebContents().filter(z => z.getURL().includes(t)).pop(); return (await x.capturePage()).toJPEG(90).toString('base64'); }, teil); fs.writeFileSync(path.join(BILDER, n + '.jpg'), Buffer.from(b, 'base64')); };
+  const bild = async (teil, n) => { if (!BILDER) return; await w(1500); const b = await app.evaluate(async ({ webContents }, t) => { const x = webContents.getAllWebContents().filter(z => z.getURL().includes(t)).pop(); await x.capturePage(); await new Promise(r => setTimeout(r, 400)); return (await x.capturePage()).toJPEG(90).toString('base64'); }, teil); fs.writeFileSync(path.join(BILDER, n + '.jpg'), Buffer.from(b, 'base64')); };
   const start = 'app/start.html', seite = 'app/tagesablauf.html', zu = 'app/blocked.html';
   const seitenstart = n => js(start, `lumenStart.seite(${JSON.stringify(n)})`);
   try {
@@ -43,12 +43,12 @@ const DIR = path.join(__dirname, '..'), BILDER = process.argv[2], SPRACHE = proc
     await tab('https://www.143.ch/'); await w(700); assert.ok(!(await urls()).some(u => u.includes('blocked')), 'Anlaufstellen ruhen nie');
     // Abend: Mail ruht, heute offen lassen öffnet sie
     await uhr('2026-12-22T21:10:00'); await js(start, 'refresh()'); await w(400); await bild(start, '6-abend');
-    await seitenstart('mail'); await bis(zu, 'document.body.classList.contains("ruht")', 'Mail ruht');
+    await seitenstart('mail'); await bis(zu, 'document.body.classList.contains("ruht")', 'Mail ruht'); await bild(zu, '6-mail-ruht');
     await js(zu, 'document.querySelector("#home + button + button").click()'); await w(1200);
     assert.ok((await urls()).some(u => u.includes('app/mail.html')), 'Mail geöffnet');
     // Ruhetag und ganze Seite
     await uhr('2026-12-27T09:30:00'); await seitenstart('tagesablauf'); await bis(seite, 'document.querySelectorAll("#wahl .w").length === 2', 'Seite');
-    await js(start, 'refresh()'); await w(300); await bild(start, '7-sonntag');
+    await js(start, 'refresh()'); await bis(start, 'document.querySelector("#ta").textContent.includes("Heute darf es ruhig sein") || document.documentElement.lang !== "de"', 'Sonntag'); await bild(start, '7-sonntag');
     await js(seite, `document.querySelector('.w[data-k="seite"]').click()`); await bis(start, '!document.getElementById("ganz").classList.contains("hidden")', 'ganze Seite'); await bild(start, '8-ganze-seite-sonntag');
     await js(start, '[...document.querySelectorAll("#ganz .gz button")].pop().click()'); await bis(start, 'document.getElementById("ganz").classList.contains("hidden") && document.getElementById("today").classList.contains("ta")', 'gewohnte Seite');
     await uhr('2026-12-28T21:30:00'); await js(start, 'refresh()'); await bis(start, '!document.getElementById("ganz").classList.contains("hidden")', 'nächster Teil wieder ganz'); await bild(start, '9-ganze-seite-abend');
