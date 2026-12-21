@@ -60,6 +60,8 @@ struct BrowserView: View {
             }
             toolbar
         }
+        // Tastatur legt sich über Seite und Leiste, statt alles zusammenzudrücken (echtes iPhone, 21.12.)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .top) {
             if focused && !vor.isEmpty { vorschlagListe.padding(.top, 58) }
         }
