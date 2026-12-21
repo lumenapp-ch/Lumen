@@ -7251,5 +7251,18 @@
 "Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.": "Ton journal sur ce Mac n’a pas pu être ouvert. Redémarre Lumen et réessaie.",
 "Gesichert als {0}. Achtung: {1} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Sauvegardé sous {0}. Attention : {1} entrées n’ont pas pu être lues sur ce Mac et manquent dans le fichier.",
 "Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "fichier que tu enregistres toi-même, <strong>chiffré</strong> avec ton mot de passe. Le fichier de transfert contient tes données personnelles de Lumen, y compris les mots de passe, passkeys, comptes mail, ton profil avec photo, les apps web et les signatures enregistrées, mais aucun réglage de protection",
-"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Attention : {0} entrées n’ont pas pu être lues sur ce Mac et manquent dans le fichier."
+"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Attention : {0} entrées n’ont pas pu être lues sur ce Mac et manquent dans le fichier.",
+"Suche «Alles finden» (Schnellsuche am Mac, Suchfeld unter «Mehr» am iPhone): dein Suchwort und die Texte aus Dateitresor, Notizen, Kalender, Aufgaben, Mail, Tagebuch und Kontakten": "Recherche «Tout trouver» (recherche rapide sur le Mac, champ de recherche sous «Plus» sur l’iPhone): ton mot recherché et les textes du coffre à documents, des notes, du calendrier, des tâches, du courrier, du journal et des contacts",
+"Gesucht wird nur <strong>auf deinem Gerät</strong> und nur im Arbeitsspeicher. Lumen speichert kein Suchverzeichnis und keine Suchwörter; nach dem Schliessen der Suche ist alles wieder weg. Geschützte Bereiche werden erst durchsucht, wenn du sie entsperrt hast. Passwörter, Zahlungsdaten und die Schlüssel aus «Ich begleite» werden nie durchsucht. Bei Mail zählen nur die Nachrichten, die Lumen schon geladen hat; dein Mail-Anbieter erfährt nichts von der Suche. Deine Vertrauensperson sieht weder Suchwörter noch Treffer.": "La recherche se fait uniquement <strong>sur ton appareil</strong> et uniquement en mémoire vive. Lumen n’enregistre ni index de recherche ni mots recherchés; dès que tu fermes la recherche, tout disparaît. Les espaces protégés ne sont parcourus qu’une fois que tu les as déverrouillés. Les mots de passe, les données de paiement et les clés de «J’accompagne» ne sont jamais parcourus. Pour le courrier, seuls comptent les messages que Lumen a déjà chargés; ton fournisseur de messagerie n’apprend rien de la recherche. Ta personne de confiance ne voit ni les mots recherchés ni les résultats.",
+"Schnellsuche: Funktionen, Dokumente, Notizen, Termine und Mails finden": "Recherche rapide: trouver fonctions, documents, notes, rendez-vous et e-mails",
+"Was suchst du? Dokument, Notiz, Mail, Werkzeug …": "Que cherches-tu? Document, note, e-mail, outil …",
+"Alles bleibt auf deinem Mac": "Tout reste sur ton Mac",
+"Auch in deinen privaten Sachen suchen": "Chercher aussi dans tes affaires privées",
+"Entsperre deine privaten Sachen mit dem Passwort deines Mac-Benutzerkontos.": "Déverrouille tes affaires privées avec le mot de passe de ton compte utilisateur Mac.",
+"Entsperre deine privaten Sachen mit deinem eigenen Code.": "Déverrouille tes affaires privées avec ton propre code.",
+"Passwort des Macs": "Mot de passe du Mac",
+"mit Touch ID öffnen": "ouvrir avec Touch ID",
+"mit deinem Code öffnen": "ouvrir avec ton code",
+"mit dem Passwort des Macs öffnen": "ouvrir avec le mot de passe du Mac",
+"Alle # anzeigen": "Tout afficher (#)"
 }

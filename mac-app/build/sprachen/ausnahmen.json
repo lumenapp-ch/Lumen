@@ -42,6 +42,9 @@
    "Begleiter auf {9} zurücksetzen",
    "{2} möchte {3}:"
   ],
+  "iphone-app/Lumen/AllesFinden.swift": [
+   "alles-finden-lib.js"
+  ],
   "iphone-app/Lumen/Mail.swift": [
    "^(inbox|sent|gesendet|sent messages|sent items|sent mail|gesendete objekte|trash|papierkorb|deleted messages|deleted items|gelöschte objekte|drafts|entwürfe|entwurf|junk|spam|junk-e-mail|archive|all mail|alle nachrichten|notes|notizen|outbox|postausgang|\\\\[gmail\\\\]|\\\\[google mail\\\\])$",
    "^(trash|papierkorb|deleted messages|deleted items|gelöschte objekte)$"
@@ -278,6 +281,7 @@
   ]
  },
  "ohneDateien": [
+  "mac-app/lib/alles-finden.js",
   "mac-app/ui/content-preload.js",
   "mac-app/ui/assistent-kern.js",
   "mac-app/ui/assistent-sprachen.js",

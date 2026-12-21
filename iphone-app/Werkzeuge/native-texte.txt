@@ -303,3 +303,5 @@ Suchfeld nach unten|Champ de recherche en bas|Campo di ricerca in basso|Search b
 Suchfeld nach oben|Champ de recherche en haut|Campo di ricerca in alto|Search bar at the top
 Alle|Toutes|Tutte|All
 Vorschläge|Suggestions|Suggerimenti|Suggestions
+Deine privaten Sachen|Tes affaires privées|Le tue cose private|Your private things
+Deine privaten Sachen durchsuchen|Chercher dans tes affaires privées|Cerca tra le tue cose private|Search your private things

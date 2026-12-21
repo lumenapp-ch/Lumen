@@ -7205,5 +7205,18 @@
 "Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.": "Your journal on this Mac couldn’t be opened just now. Please restart Lumen and try again.",
 "Gesichert als {0}. Achtung: {1} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Saved as {0}. Please note: {1} entries couldn’t be read on this Mac and are missing from the file.",
 "Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "a file you save yourself, <strong>encrypted</strong> with your password. The transfer file contains your personal Lumen data, including passwords, passkeys, mail accounts, your profile with picture, web apps and saved signatures, but no protection settings",
-"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Please note: {0} entries couldn’t be read on this Mac and are missing from the file."
+"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Please note: {0} entries couldn’t be read on this Mac and are missing from the file.",
+"Suche «Alles finden» (Schnellsuche am Mac, Suchfeld unter «Mehr» am iPhone): dein Suchwort und die Texte aus Dateitresor, Notizen, Kalender, Aufgaben, Mail, Tagebuch und Kontakten": "“Find everything” search (quick search on the Mac, search field under “More” on the iPhone): your search term and the texts from the document vault, notes, calendar, tasks, mail, journal and contacts",
+"Gesucht wird nur <strong>auf deinem Gerät</strong> und nur im Arbeitsspeicher. Lumen speichert kein Suchverzeichnis und keine Suchwörter; nach dem Schliessen der Suche ist alles wieder weg. Geschützte Bereiche werden erst durchsucht, wenn du sie entsperrt hast. Passwörter, Zahlungsdaten und die Schlüssel aus «Ich begleite» werden nie durchsucht. Bei Mail zählen nur die Nachrichten, die Lumen schon geladen hat; dein Mail-Anbieter erfährt nichts von der Suche. Deine Vertrauensperson sieht weder Suchwörter noch Treffer.": "The search runs only <strong>on your device</strong> and only in memory. Lumen stores no search index and no search terms; once you close the search, everything is gone. Protected areas are only searched after you have unlocked them. Passwords, payment details and the keys from “I accompany” are never searched. For mail, only messages Lumen has already loaded are included; your mail provider learns nothing about the search. Your trusted person sees neither search terms nor results.",
+"Schnellsuche: Funktionen, Dokumente, Notizen, Termine und Mails finden": "Quick search: find features, documents, notes, events and emails",
+"Was suchst du? Dokument, Notiz, Mail, Werkzeug …": "What are you looking for? Document, note, email, tool …",
+"Alles bleibt auf deinem Mac": "Everything stays on your Mac",
+"Auch in deinen privaten Sachen suchen": "Search your private things too",
+"Entsperre deine privaten Sachen mit dem Passwort deines Mac-Benutzerkontos.": "Unlock your private things with your Mac user account password.",
+"Entsperre deine privaten Sachen mit deinem eigenen Code.": "Unlock your private things with your own code.",
+"Passwort des Macs": "Mac password",
+"mit Touch ID öffnen": "open with Touch ID",
+"mit deinem Code öffnen": "open with your code",
+"mit dem Passwort des Macs öffnen": "open with your Mac password",
+"Alle # anzeigen": "Show all #"
 }

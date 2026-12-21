@@ -16,7 +16,7 @@ final class Privat: ObservableObject {
         ("kontakte", "Kontakte"), ("mail", "Mail"), ("profil", "Mein Profil"), ("aufgaben", "Aufgaben"),
         ("kalender", "Kalender"), ("statistik", "Meine Statistik"), ("verlauf", "Verlauf")
     ]
-    static func titel(_ k: String) -> String { k == "__einst" ? String(localized: "Face ID und Code") : k == "begleiten" ? I18n.t("Ich begleite") : k == "passwoerter" ? I18n.t("Passwörter") : I18n.t(bereiche.first { $0.0 == k }?.1 ?? "Privat") }
+    static func titel(_ k: String) -> String { k == "__einst" ? String(localized: "Face ID und Code") : k == AllesFinden.bereich ? String(localized: "Deine privaten Sachen") : k == "begleiten" ? I18n.t("Ich begleite") : k == "passwoerter" ? I18n.t("Passwörter") : I18n.t(bereiche.first { $0.0 == k }?.1 ?? "Privat") }
 
     @Published private(set) var an = true
     @Published private(set) var aktiv: [String: Bool] = [:]
@@ -126,7 +126,7 @@ final class Privat: ObservableObject {
 
     private func oeffnen() { offen = true; fehler = [] }
 
-    func sperren() { offen = false }
+    func sperren() { offen = false; AllesFinden.weg() }
 
     // MARK: Hintergrund: nach einer Minute ausserhalb von Lumen wieder zu
 
@@ -230,7 +230,7 @@ struct PrivatSperre: View {
                     .frame(width: 96, height: 96)
                     .padding(.bottom, 26)
                     .accessibilityHidden(true)
-                    Text("\(Privat.titel(bereich)) ist geschützt")
+                    (bereich == AllesFinden.bereich ? Text("Deine privaten Sachen durchsuchen") : Text("\(Privat.titel(bereich)) ist geschützt"))
                         .font(.custom("Fraunces", size: 28, relativeTo: .title).weight(.semibold))
                         .foregroundStyle(Theme.text).multilineTextAlignment(.center)
                         .padding(.bottom, 10)

@@ -58,6 +58,8 @@ for _l, _w in _extra.items():
 shutil.copy2(src.parent / 'lib' / 'textfilter.js', dst / 'textfilter.js')
 # Lumen-Termine des Kalenders (lib/termine.js, läuft in JavaScriptCore)
 shutil.copy2(src.parent / 'lib' / 'termine.js', dst / 'termine.js')
+# «Alles finden»: Suche über die eigenen Sachen (AllesFinden.swift, JavaScriptCore)
+shutil.copy2(src.parent / 'lib' / 'alles-finden.js', dst / 'alles-finden-lib.js')
 # Schutzregeln für Dienste (Instagram, TikTok …)
 shutil.copy2(src.parent / 'lib' / 'dienste.js', dst / 'dienste.js')
 # Suchfilter und Umwege/Jugendschutz-Suche des Adressfilters (Suche.swift, JavaScriptCore; Suchfilter auch in YouTube-Seiten)

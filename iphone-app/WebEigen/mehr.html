@@ -40,13 +40,22 @@ h1{font:600 30px Fraunces,Georgia,serif;margin:14px 20px 10px}
 #timer{display:none;margin:14px 16px 0;background:#26304f;color:#fff;border-radius:14px;padding:11px 16px;justify-content:space-between;align-items:center;font-size:15px;cursor:pointer}
 #timer.an{display:flex}
 .fav.ordnen .f{touch-action:none;cursor:grab;animation:wackeln .35s ease-in-out infinite alternate}.fav.ordnen .f.zieht{opacity:.45;animation:none}@keyframes wackeln{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@media (prefers-reduced-motion:reduce){.fav.ordnen .f{animation:none}}
+/* Alles finden: Treffer aus den eigenen Sachen */
+.row mark{background:none;color:var(--acc,#a8781f);font-weight:700}
+#funde .row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#funde .row small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;margin-top:1px}
+#funde .wann{color:var(--mut,#857a6a);font-size:12.5px;flex:none}
+#funde .fertig b{text-decoration:line-through;opacity:.6}
+#funde .alle{justify-content:center;color:var(--acc,#a8781f);font-weight:600;font-size:15px}
+#funde .fuss{margin:14px 36px 0;color:var(--mut,#857a6a);font-size:12.5px;text-align:center}
 </style><link rel="stylesheet" href="ios.css"></head><body>
 <div class="kopf"><h1>Mehr</h1><button class="av" id="av" aria-label="Mein Profil"></button></div>
-<input id="q" type="search" placeholder="Suchen" autocomplete="off" autocorrect="off">
+<input id="q" type="search" placeholder="Alles finden" autocomplete="off" autocorrect="off">
 <div id="favTeil"><div class="grp">Deine Favoriten <a id="anpassen">Anpassen</a></div><div class="fav" id="fav"></div><div id="wahlBox" hidden></div></div>
 <div id="timer"><span id="tTitel">Timer</span><b id="tRest"></b></div>
 <div id="l"></div>
-<script src="symbole.js"></script><script src="webapps.js"></script><script src="leiste-wahl.js"></script>
+<div id="funde"></div>
+<script src="symbole.js"></script><script src="webapps.js"></script><script src="leiste-wahl.js"></script><script src="alles-finden.js"></script>
 <script>
 // «Mehr» am iPhone (Aufräumen wie Mac 1.95): eigene Favoriten oben, darunter «Alle Werkzeuge» in Themen, Profilbild oben rechts
 const L = window.lumen, $ = id => document.getElementById(id), T = s => (window.t ? window.t(s) : s);
@@ -85,9 +94,41 @@ function zeigen() {
     if (li.length) h += `<div class="grp">${esc(g)}</div><div class="box">${li.map(([k, t, s]) => row(k, t, s)).join('')}</div>`;
   }
   if (!q && !alleAn) h += kurz('', ['darstellung', 'settings', 'hilfe']).replace('class="box"', 'class="box ende"');
-  $('l').innerHTML = h || `<div class="leer">${esc(T('Nichts gefunden.'))}</div>`;
+  leer = !h; $('l').innerHTML = h; fundeZeigen();
 }
-$('q').addEventListener('input', zeigen);
+// ---------- Alles finden: Dokumente, Notizen, Kalender, Aufgaben, Mail, Tagebuch, Kontakte (AllesFinden.swift) ----------
+// Gesperrte Bereiche liefert die App nicht; hier steht dann nur eine Zeile zum Entsperren, ohne zu verraten, ob es Treffer gäbe.
+let leer = false, funde = null, fundeQ = '', auf = new Set(), ft = null;
+function fundeZeigen() {
+  const q = $('q').value.trim(); let h = '';
+  if (q.length >= 2 && funde && fundeQ === q) {
+    for (const g of funde.gruppen) {
+      const l = g.treffer.slice(0, auf.has(g.b) ? 30 : 3);
+      h += `<div class="grp">${esc(T(name(g.b)))}</div><div class="box">` + l.map(f => { const x = window.lumenFund(g.b, f);
+        return `<div class="row${f.fertig ? ' fertig' : ''}" data-b="${g.b}" data-id="${esc(f.id)}" role="button"><div class="t ${window.LUMEN_TON[g.b] || 'gold'}">${sym(g.b)}</div><div class="x"><b>${x.titel}</b>${x.unter ? `<small>${x.unter}</small>` : ''}</div><span class="wann">${x.wann}</span></div>`; }).join('')
+        + (g.zahl > l.length && !auf.has(g.b) ? `<div class="row alle" data-auf="${g.b}" role="button">${esc(T('Alle ' + Math.min(30, g.zahl) + ' anzeigen'))}</div>` : '') + '</div>';
+    }
+    if (funde.zu.length) h += `<div class="grp">${esc(T('Privat'))}</div><div class="box"><div class="row schloss" id="schloss" role="button"><div class="t gold">${window.lumenSvg('touchid', 20)}</div><div class="x"><b>${esc(T('Auch Privates durchsuchen'))}</b><small>${esc(funde.zu.slice(0, 4).map(b => T(name(b))).join(', '))}</small></div><span class="ch" aria-hidden="true">›</span></div></div>`;
+    if (leer && !h) h = `<div class="leer">${esc(T('Nichts gefunden.'))}</div>`;
+    if (funde.gruppen.length) h += `<div class="fuss">${esc(T('Gesucht wird nur auf deinem iPhone.'))}</div>`;
+  } else if (leer && q.length < 2) h = `<div class="leer">${esc(T('Nichts gefunden.'))}</div>`;
+  $('funde').innerHTML = h;
+}
+async function fundeHolen() {
+  const q = $('q').value.trim(); if (q.length < 2) return;
+  let r = null; try { r = await L.schnellsuche('inhalte', q); } catch {}
+  if ($('q').value.trim() !== q) return;
+  funde = r || { gruppen: [], zu: [] }; fundeQ = q; fundeZeigen();
+}
+// Ruft die App nach dem Entsperren und nach dem Sperren: alte Treffer sofort weg, dann neu suchen
+function fundeNeu() { funde = null; fundeZeigen(); fundeHolen(); }
+$('q').addEventListener('input', () => { auf.clear(); zeigen(); clearTimeout(ft); ft = setTimeout(fundeHolen, 180); });
+$('funde').addEventListener('click', e => {
+  const a = e.target.closest('[data-auf]'), f = e.target.closest('[data-id]');
+  if (a) { auf.add(a.dataset.auf); fundeZeigen(); }
+  else if (f) { $('q').blur(); L.schnellsuche('fund', { b: f.dataset.b, id: f.dataset.id }); }
+  else if (e.target.closest('#schloss')) { $('q').blur(); L.schnellsuche('entsperren'); }
+});
 $('l').addEventListener('click', e => { if (e.target.closest('#alleAuf')) { alleAn = !alleAn; zeigen(); } });
 const oeffnen = e => { const r = e.target.closest('[data-k]'); if (r && !wahl) L.ui('seite', r.dataset.k); };
 $('l').addEventListener('click', oeffnen);

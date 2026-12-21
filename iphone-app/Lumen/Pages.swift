@@ -614,6 +614,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "look" { return (Look.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "calendar" { return (await LumenCalendar.handle(cmd, arg), nil) }
         if kind == "status" { return (await StatusInfo.get(), nil) }
+        if kind == "schnellsuche" { return (await AllesFinden.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "history" { return (History.handle(cmd, arg), nil) }
         if kind == "blocked" {
             switch cmd {

@@ -109,6 +109,8 @@ final class Navigation: ObservableObject {
     func seiteFrei(_ name: String, _ model: PageModel) {
         if name != "begleiten", blattSeiten[name] === model { blattSeiten[name] = nil }
     }
+    /// «Alles finden» unter «Mehr»: private Bereiche für die Suche entsperren
+    @Published var sucheEntsperren = false
     lazy var mehrPage = PageModel(start: "mehr.html")
     lazy var aufgabenPage = PageModel(start: "aufgaben.html")
     lazy var timerPage = PageModel(start: "timer.html")
@@ -376,11 +378,15 @@ struct PlanView: View {
 /// Tab «Mehr»: alle Werkzeuge wie in der Mac-Seitenleiste, mit Suche (Seite mehr.html)
 struct MoreView: View {
     @EnvironmentObject var nav: Navigation
+    @ObservedObject private var pv = Privat.shared
 
     var body: some View {
         PageContainer(model: nav.mehrPage)
             .background(Theme.bg)
-            .onChange(of: nav.tab) { _, t in if t == .more { nav.mehrPage.run("typeof neu === 'function' && neu()") } }
+            .onChange(of: nav.tab) { _, t in if t == .more { nav.mehrPage.run("typeof neu === 'function' && neu()") } else { AllesFinden.weg() } }
+            // Entsperrt: Treffer nachreichen. Wieder gesperrt: private Treffer sofort von der Seite nehmen
+            .onChange(of: pv.offen) { _, _ in nav.sucheEntsperren = false; nav.mehrPage.run("typeof fundeNeu === 'function' && fundeNeu()") }
+            .sheet(isPresented: $nav.sucheEntsperren) { PrivatSperre(bereich: AllesFinden.bereich).presentationDragIndicator(.visible) }
     }
 }
 

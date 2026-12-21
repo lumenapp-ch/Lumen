@@ -7235,5 +7235,18 @@
 "Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.": "Al momento non è stato possibile aprire il tuo diario su questo Mac. Riavvia Lumen e riprova.",
 "Gesichert als {0}. Achtung: {1} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Salvato come {0}. Attenzione: {1} voci non sono leggibili su questo Mac e mancano nel file.",
 "Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "file che salvi tu stesso, <strong>crittografato</strong> con la tua password. Il file di trasferimento contiene i tuoi dati personali di Lumen, comprese password, passkey, account mail, il profilo con foto, le web app e le firme salvate, ma nessuna impostazione di protezione",
-"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Attenzione: {0} voci non sono leggibili su questo Mac e mancano nel file."
+"Achtung: {0} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Attenzione: {0} voci non sono leggibili su questo Mac e mancano nel file.",
+"Suche «Alles finden» (Schnellsuche am Mac, Suchfeld unter «Mehr» am iPhone): dein Suchwort und die Texte aus Dateitresor, Notizen, Kalender, Aufgaben, Mail, Tagebuch und Kontakten": "Ricerca «Trova tutto» (ricerca rapida sul Mac, campo di ricerca in «Altro» sull’iPhone): la parola cercata e i testi di cassaforte documenti, note, calendario, attività, posta, diario e contatti",
+"Gesucht wird nur <strong>auf deinem Gerät</strong> und nur im Arbeitsspeicher. Lumen speichert kein Suchverzeichnis und keine Suchwörter; nach dem Schliessen der Suche ist alles wieder weg. Geschützte Bereiche werden erst durchsucht, wenn du sie entsperrt hast. Passwörter, Zahlungsdaten und die Schlüssel aus «Ich begleite» werden nie durchsucht. Bei Mail zählen nur die Nachrichten, die Lumen schon geladen hat; dein Mail-Anbieter erfährt nichts von der Suche. Deine Vertrauensperson sieht weder Suchwörter noch Treffer.": "La ricerca avviene solo <strong>sul tuo dispositivo</strong> e solo nella memoria di lavoro. Lumen non salva né un indice di ricerca né le parole cercate; quando chiudi la ricerca, tutto sparisce. Le aree protette vengono cercate solo dopo che le hai sbloccate. Password, dati di pagamento e le chiavi di «Accompagno» non vengono mai cercati. Per la posta contano solo i messaggi che Lumen ha già caricato; il tuo fornitore di posta non viene a sapere nulla della ricerca. La tua persona di fiducia non vede né le parole cercate né i risultati.",
+"Schnellsuche: Funktionen, Dokumente, Notizen, Termine und Mails finden": "Ricerca rapida: trovare funzioni, documenti, note, appuntamenti ed e-mail",
+"Was suchst du? Dokument, Notiz, Mail, Werkzeug …": "Che cosa cerchi? Documento, nota, e-mail, strumento …",
+"Alles bleibt auf deinem Mac": "Tutto resta sul tuo Mac",
+"Auch in deinen privaten Sachen suchen": "Cerca anche tra le tue cose private",
+"Entsperre deine privaten Sachen mit dem Passwort deines Mac-Benutzerkontos.": "Sblocca le tue cose private con la password del tuo account utente del Mac.",
+"Entsperre deine privaten Sachen mit deinem eigenen Code.": "Sblocca le tue cose private con il tuo codice personale.",
+"Passwort des Macs": "Password del Mac",
+"mit Touch ID öffnen": "apri con Touch ID",
+"mit deinem Code öffnen": "apri con il tuo codice",
+"mit dem Passwort des Macs öffnen": "apri con la password del Mac",
+"Alle # anzeigen": "Mostra tutti (#)"
 }

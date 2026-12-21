@@ -2073,7 +2073,7 @@ function sendWerbe() {
 let palette = null;
 function closePalette() {
   if (!palette) return;
-  const v = palette; palette = null;
+  const v = palette; palette = null; afWeg();
   try { win.contentView.removeChildView(v); } catch {}
   try { v.webContents.close(); } catch {}
   const t = active();
@@ -2187,6 +2187,59 @@ ipcMain.handle('adresse', (e, cmd, arg) => {
   return null;
 });
 
+// ---------- «Alles finden» (22.12.): eigene Sachen in der Schnellsuche (lib/alles-finden.js) ----------
+// Kein Suchverzeichnis auf der Platte: Gesucht wird in den Daten, die Lumen ohnehin entschlüsselt im Speicher hat. Der dafür
+// vorbereitete Text lebt nur, solange die Suche offen ist, und verschwindet beim Schliessen und beim Sperren.
+// Gesperrte Bereiche (lib/privat.js) kommen gar nicht hinein. Nichts geht ins Netz, auch keine Anfrage an den Mail-Server.
+const allesFinden = require('./lib/alles-finden');
+const AF_KATEGORIEN = { ausweise: 'Ausweise', versicherungen: 'Versicherungen', vertraege: 'Verträge', finanzen: 'Finanzen und Steuern', gesundheit: 'Gesundheit', zeugnisse: 'Zeugnisse', wohnen: 'Wohnen', sonstiges: 'Sonstiges' };
+let afKorpus = null, afApple = null, afFragt = false; // afApple: { t, termine } aus dem Apple-Kalender
+function afWeg() { afKorpus = null; }
+const afDa = name => fs.existsSync(path.join(app.getPath('userData'), name));
+const AF_LESEN = {
+  dateitresor() {
+    if (!afDa(path.join('dateitresor', 'index.bin')) || dt().fehler()) return null; // noch kein Tresor: auch keinen anlegen
+    const a = dt().daten(), kategorien = {};
+    for (const k in AF_KATEGORIEN) kategorien[k] = i18n.t(AF_KATEGORIEN[k]);
+    for (const k of a.kategorien) kategorien[k.id] = k.name;
+    return { dokumente: a.dokumente, kategorien };
+  },
+  notizen: () => nzLoad(),
+  kalender() {
+    const T = termine(), bis = new Date(); bis.setFullYear(bis.getFullYear() + 1);
+    return { termine: T.laden().termine, vorkommen: T.vorkommen(todayStr(), todayStr(bis)), apple: afApple ? afApple.termine : [] };
+  },
+  aufgaben: () => agLoad(),
+  mail() { // nur die schon geladenen Listen (mail-liste.json), durch denselben Textfilter wie die Mail-Seite
+    if (!mailLoad().konten.length) return null;
+    const streng = s.strictness === 'strict' || riskNow(0), listen = {}, c = mailCacheLesen();
+    for (const k in c) if (Array.isArray(c[k])) listen[k] = c[k].filter(m => m && !(s.enabled !== false && textfilter.bad((m.subject || '') + ' ' + (m.von || '') + ' ' + (m.vorschau || ''), streng)));
+    return { listen };
+  },
+  tagebuch: () => diaryLoad(),
+  kontakte: () => (afDa('kontakte.json') ? ktLoad() : null)
+};
+function afSuchen(q) {
+  if (!afKorpus) {
+    const roh = {};
+    for (const b of allesFinden.BEREICHE) if (!pv().gesperrt(b)) { try { const r = AF_LESEN[b](); if (r) roh[b] = r; } catch (e) { console.error('Alles finden', b, e.message); } }
+    afKorpus = allesFinden.korpus(roh);
+  }
+  const cfg = diaryLoad().config || {};
+  return { gruppen: allesFinden.suchen(afKorpus, String(q || '').slice(0, 200)), zu: allesFinden.BEREICHE.filter(b => pv().gesperrt(b)), touchId: touchIdDa(), hatCode: pv().hatCode(),
+    appleFehlt: !!cfg.appleCal && process.platform === 'darwin' && !pv().gesperrt('kalender') && (!afApple || Date.now() - afApple.t > 30 * 60000) };
+}
+// Termine aus dem Apple-Kalender (ein Jahr zurück und voraus), höchstens alle 30 Minuten, weil dafür die Kalender-App antworten muss
+async function afAppleHolen() {
+  if (!(diaryLoad().config || {}).appleCal || pv().gesperrt('kalender')) return false;
+  const a = new Date(), b = new Date(); a.setFullYear(a.getFullYear() - 1); b.setFullYear(b.getFullYear() + 1);
+  const r = await termineLib.appleLesen(todayStr(a), todayStr(b)), aus = termine().laden().appleAus || [];
+  if (pv().gesperrt('kalender')) return false; // inzwischen gesperrt
+  afApple = { t: Date.now(), termine: ((r && r.ok && r.events) || []).filter(t => !aus.includes(t.c)) };
+  afWeg(); return true;
+}
+function afOffen() { privatGeoeffnet(); afWeg(); return { ok: true }; }
+
 function openPalette() {
   if (!win || win.isDestroyed() || overlay || splash) return;
   if (palette) return closePalette();
@@ -2198,7 +2251,7 @@ function openPalette() {
   palette.webContents.on('will-navigate', ev => ev.preventDefault());
   const v = palette;
   palette.webContents.on('did-finish-load', () => { if (palette === v) v.webContents.focus(); });
-  palette.webContents.on('blur', () => setTimeout(() => { if (palette === v && win && win.isFocused() && !v.webContents.isDestroyed() && !v.webContents.isFocused()) closePalette(); }, 120));
+  palette.webContents.on('blur', () => setTimeout(() => { if (palette === v && !afFragt && win && win.isFocused() && !v.webContents.isDestroyed() && !v.webContents.isFocused()) closePalette(); }, 120));
   win.contentView.addChildView(palette);
   layout();
 }
@@ -2210,7 +2263,7 @@ function schnellNavigieren(arg) {
   if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) { if (t) suchSperre(t.view.webContents); return; }
   if (t) t.view.webContents.loadURL(ziel); else newTab(ziel);
 }
-ipcMain.handle('schnellsuche', (e, cmd, arg) => {
+ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
   if (!palette || e.sender !== palette.webContents) return null;
   if (cmd === 'daten') {
     const t = active(), url = t ? t.view.webContents.getURL() : '';
@@ -2226,6 +2279,22 @@ ipcMain.handle('schnellsuche', (e, cmd, arg) => {
       if (((x.title || '') + ' ' + x.url).toLowerCase().includes(q)) { seen.add(x.url); out.push({ url: x.url, title: x.title || x.url }); }
     }
     return out;
+  }
+  // Eigene Sachen durchsuchen und dafür entsperren (gleiche Wege wie die Sperrseite privat.html)
+  if (cmd === 'inhalte') return locked || overlay ? null : afSuchen(arg);
+  if (cmd === 'apple') return afAppleHolen();
+  if (cmd === 'touchid') {
+    if (!touchIdDa()) return { ok: false };
+    const v = palette; afFragt = true;
+    let ok = false; try { ok = await bioPruefen('Deine privaten Sachen durchsuchen'); } finally { afFragt = false; }
+    if (palette === v && !v.webContents.isDestroyed()) v.webContents.focus();
+    return ok && palette === v ? afOffen() : { ok: false };
+  }
+  if (cmd === 'code') { const r = pv().codePruefen(arg); return r.ok ? afOffen() : r; }
+  if (cmd === 'macpw') {
+    if (pv().pausiert()) return { ok: false, pause: 5 };
+    if (!(await macPasswortPruefen(arg))) { pv().fehlerZaehlen(); return { ok: false }; }
+    return afOffen();
   }
   if (cmd === 'zu') { closePalette(); return true; }
   if (cmd !== 'los' || !arg || typeof arg !== 'object') return null;
@@ -2249,6 +2318,11 @@ ipcMain.handle('schnellsuche', (e, cmd, arg) => {
     case 'tab': if (tabs.some(x => x.id === arg.id)) { closeInner(); activate(arg.id); } break;
     case 'bibel': closeInner(); if (!locked && typeof arg.ref === 'string' && /^[\w%.-]+(\/\d{1,3}){0,2}$/.test(arg.ref)) { const u = 'lumen://app/bibel.html#' + arg.ref; if (t) t.view.webContents.loadURL(u); else newTab(u); } break;
     case 'q': if (['nachschlagen', 'uebersetzer', 'rechner', 'qr', 'ki'].includes(arg.seite)) openPageQ(arg.seite, arg.q); break;
+    case 'fund': // Treffer aus den eigenen Sachen: Seite öffnen und genau dort hinspringen (die Seite selbst bleibt geschützt)
+      if (locked || !allesFinden.BEREICHE.includes(arg.b) || typeof arg.id !== 'string' || arg.id.length > 400) break;
+      if (arg.b === 'tagebuch') { if (kalDatum(arg.id)) { openDiary(); setTimeout(() => diaryWin && !diaryWin.isDestroyed() && diaryWin.webContents.send('do', 'goto:' + arg.id), 700); } }
+      else innerPage(arg.b, '#zeige=' + encodeURIComponent(arg.id));
+      break;
     case 'aktion':
       if (arg.k === 'neuerTab') { closeInner(); if (!locked) newTab(); }
       else if (arg.k === 'lesemodus') { if (t && /^https?:/.test(t.view.webContents.getURL()) && !locked) { closeInner(); t.view.webContents.executeJavaScript(readerJs()).catch(() => {}); } }
@@ -4607,6 +4681,7 @@ function privatSperren() {
   pwFuellenBis.clear(); pwUnlockedUntil = 0; // Bildschirm gesperrt oder Ruhezustand: Passwörter wieder nur nach Touch ID
   if (!pv().istOffen()) return;
   pv().schliessen();
+  afApple = null; if (palette) closePalette(); // eine offene Suche könnte private Treffer zeigen
   // eine offene private Seite sofort zudecken
   if (inner && inner.view.webContents && !inner.view.webContents.isDestroyed() && pv().geschuetzt(inner.name)) { inner.warte = ''; inner.view.webContents.loadURL('lumen://app/privat.html#' + inner.name + '~'); } // ~ = nicht von selbst nach Touch ID fragen
   for (const t of tabs) { try { const sv = privatLib.seiteVon(t.view.webContents.getURL()); if (sv && pv().geschuetzt(sv)) t.view.webContents.loadURL(START); } catch {} }
@@ -6988,7 +7063,7 @@ function fensterWeg() {
   zu(linkView); linkView = null; linkText = ''; linkTab = null;
   zu(teilerView); teilerView = null; teilerOben = ''; teilung = null;
   zu(vorView); vorView = null; vorRect = null; vorListe = [];
-  zu(palette); palette = null;
+  zu(palette); palette = null; afWeg();
   zu(asView); asView = null; asViewBereit = false; asOffen = false;
   zu(sideView); sideView = null; sidePanel = false;
   zu(splash); splash = null;

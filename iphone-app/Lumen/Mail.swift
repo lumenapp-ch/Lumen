@@ -527,3 +527,16 @@ enum Mail {
         return ["ok": true, "id": id]
     }
 }
+
+// MARK: «Alles finden»: nur die schon geladenen Listen, durch denselben Textfilter wie die Mail-Seite; keine Anfrage an den Mail-Server
+extension Mail {
+    static func fuerSuche() -> [String: Any]? {
+        guard eingerichtet else { return nil }
+        var listen: [String: Any] = [:]
+        for (k, v) in cache {
+            guard let l = v as? [[String: Any]] else { continue }
+            listen[k] = l.filter { m in sauber(["subject", "von", "vorschau"].compactMap { m[$0] as? String }.joined(separator: " ")) }
+        }
+        return ["listen": listen]
+    }
+}

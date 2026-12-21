@@ -50,6 +50,7 @@ async function laden() {
   if (r.fehler) { $('liste').innerHTML = `<div class="fehler">${esc(t(r.fehler))}</div>`; return; }
   v = r; zeigen();
   if (r.oeffne && v.dokumente.some(d => d.id === r.oeffne)) oeffnen(r.oeffne);
+  if (!laden.ziel) { laden.ziel = true; window.lumenZiel(id => oeffnen(id)); } // Treffer aus «Alles finden»
 }
 
 // ---------------- Übersicht ----------------
