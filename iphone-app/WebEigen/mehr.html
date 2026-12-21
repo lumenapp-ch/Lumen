@@ -84,7 +84,7 @@ function zeigen() {
     const li = l.filter(([k, t, s]) => !q || (t + ' ' + (s || '') + ' ' + T(t) + ' ' + T(s || '')).toLowerCase().includes(q));
     if (li.length) h += `<div class="grp">${esc(g)}</div><div class="box">${li.map(([k, t, s]) => row(k, t, s)).join('')}</div>`;
   }
-  if (!q && !alleAn) h += kurz('', ['settings', 'hilfe']).replace('class="box"', 'class="box ende"');
+  if (!q && !alleAn) h += kurz('', ['darstellung', 'settings', 'hilfe']).replace('class="box"', 'class="box ende"');
   $('l').innerHTML = h || `<div class="leer">${esc(T('Nichts gefunden.'))}</div>`;
 }
 $('q').addEventListener('input', zeigen);

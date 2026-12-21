@@ -58,7 +58,7 @@ struct Startanimation: View {
         return GeometryReader { g in
             let groesse = min(148, g.size.width * 0.38)
             ZStack {
-                Theme.bg
+                Theme.startflaeche   // dieselbe Fläche wie die Browser-Startseite, damit nichts springt
                 VStack(spacing: 30) {
                     Zeichen(strahl: strahl, leuchten: leuchten)
                         .frame(width: groesse, height: groesse)
@@ -71,7 +71,7 @@ struct Startanimation: View {
                         Text("der auf deiner Seite steht.").foregroundStyle(Theme.accent)
                             .opacity(satz2).offset(y: (1 - satz2) * 10)
                     }
-                    .font(.custom("Fraunces", fixedSize: 23))
+                    .font(.system(size: 23, weight: .semibold, design: .serif))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
                 }

@@ -18,6 +18,16 @@
   };
   for (const n of NS) window.lumen[n] = (cmd, arg) => post(n, cmd, arg);
   // iPhone-Stil (schlicht wie Apples Apps) oder Lumen-Stil: Wechsel in der Darstellung gilt sofort
+  // Standort erst nach einer Berührung oder wenn schon erlaubt: Karte und Wetter fragen am iPhone nicht von selbst beim Öffnen
+  if (navigator.geolocation && /\/(karte|wetter)\.html$/.test(location.pathname)) {
+    let beruehrt = false; addEventListener('pointerdown', () => { beruehrt = true; }, { capture: true, once: true });
+    const geo = navigator.geolocation, echt = geo.getCurrentPosition.bind(geo);
+    geo.getCurrentPosition = async (ok, fehler, opt) => {
+      let erlaubt = beruehrt;
+      if (!erlaubt) try { erlaubt = (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch (_) {}
+      if (erlaubt) echt(ok, fehler, opt); else if (fehler) fehler({ code: 0, message: '' });
+    };
+  }
   // Diese Seiten öffnen als ganze Seite mit Titel in der iPhone-Kopfleiste (ZielSeite): der gleiche Titel steht nicht noch einmal darunter
   if (/\/(abgleich|aufgaben|darstellung|dateitresor|datenschutz|dokumente|fokuszeiten|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|timer|uebersetzer|verlauf|warum|werkzeuge|wetter)\.html$/.test(location.pathname))
     document.documentElement.classList.add('ohne-titel');
