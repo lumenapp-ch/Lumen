@@ -507,6 +507,28 @@
         }
       }
     },
+    "Abgleich": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizzazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync"
+          }
+        }
+      }
+    },
     "Ablenkende Seiten: %lld Min.": {
       "localizations": {
         "fr": {
@@ -525,6 +547,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Distracting sites: %lld min"
+          }
+        }
+      }
+    },
+    "Alle": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
           }
         }
       }
@@ -1691,6 +1735,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Screen Time access for Lumen was turned off. App blocks and deletion protection no longer work."
+          }
+        }
+      }
+    },
+    "Der Browser,": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le navigateur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il browser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The browser"
           }
         }
       }
@@ -3323,6 +3389,28 @@
         }
       }
     },
+    "Heiliger, Lesungen und dein nächster Schritt": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saint, lectures et ta prochaine étape"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Santo, letture e il tuo prossimo passo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saint, readings and your next step"
+          }
+        }
+      }
+    },
     "Hell": {
       "localizations": {
         "fr": {
@@ -3451,6 +3539,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Note: these steps are done in the iPhone Settings, not in Lumen. Apple only allows app blocking and deletion protection this way."
+          }
+        }
+      }
+    },
+    "Hinzufügen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
           }
         }
       }
@@ -3605,6 +3715,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Always blocked (one address per line)"
+          }
+        }
+      }
+    },
+    "In Dateien sichern …": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer dans Fichiers …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva in File …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Files …"
           }
         }
       }
@@ -4507,6 +4639,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "My statistics"
+          }
+        }
+      }
+    },
+    "Meine Web-Apps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes apps web"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mie web app"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My web apps"
           }
         }
       }
@@ -6139,6 +6293,50 @@
         }
       }
     },
+    "Suchfeld nach oben": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champ de recherche en haut"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campo di ricerca in alto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search bar at the top"
+          }
+        }
+      }
+    },
+    "Suchfeld nach unten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champ de recherche en bas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campo di ricerca in basso"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search bar at the bottom"
+          }
+        }
+      }
+    },
     "Tagebuch": {
       "localizations": {
         "fr": {
@@ -6315,6 +6513,28 @@
         }
       }
     },
+    "Timer und Wecker": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuteur et réveil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer e sveglia"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer and alarm"
+          }
+        }
+      }
+    },
     "Titel oder Datum fehlt.": {
       "localizations": {
         "fr": {
@@ -6333,6 +6553,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Title or date missing."
+          }
+        }
+      }
+    },
+    "Ton der Seite aus": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couper le son de la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva audio della pagina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mute page"
+          }
+        }
+      }
+    },
+    "Ton der Seite einschalten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réactiver le son de la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riattiva audio della pagina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmute page"
           }
         }
       }
@@ -6557,6 +6821,28 @@
         }
       }
     },
+    "Warum es sich lohnt": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pourquoi cela en vaut la peine"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché ne vale la pena"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why it’s worth it"
+          }
+        }
+      }
+    },
     "Was du dazu schreibst": {
       "localizations": {
         "fr": {
@@ -6619,6 +6905,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "What should %@ protect?"
+          }
+        }
+      }
+    },
+    "Web-App hinzufügen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une app web"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi web app"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add web app"
           }
         }
       }
@@ -7257,6 +7565,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "your code"
+          }
+        }
+      }
+    },
+    "der auf deiner Seite steht.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "qui est de ton côté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "che sta dalla tua parte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "that is on your side."
           }
         }
       }

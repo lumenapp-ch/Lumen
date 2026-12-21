@@ -1,6 +1,6 @@
 # Datenschutzerklärung für Lumen
 
-Stand: 21. Dezember 2026
+Stand: 22. Dezember 2026
 
 Diese Erklärung gilt für die App **Lumen** für Mac, Windows, iPhone und Android, die **Lumen-Chrome-Erweiterung**, die Web-App **Lumen Begleiter** und die **Website von Lumen**. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG). Wer Lumen in der EU nutzt, findet hier auch die Angaben nach der Datenschutz-Grundverordnung (DSGVO).
 
@@ -141,6 +141,12 @@ Anfragen und Berichte stehen im Teil der Adresse nach dem Zeichen «#». Dieser 
 Schaltet die Vertrauensperson **Sofort-Meldungen** ein, erstellt der Begleiter auf ihrem Handy ein eigenes Schlüsselpaar und meldet sich beim Mitteilungsdienst ihres Handys an (Apple, Google oder Mozilla, je nach Handy und Browser). Diese Angaben schickt sie dir als Link, der mit dem gemeinsamen Freigabe-Schlüssel **verschlüsselt** ist; nur Lumen auf deinem Mac kann ihn öffnen. Ankommende Meldungen speichert der Begleiter nur auf ihrem Handy (die letzten 200), Anfragen um Freigabe die letzten 30 je Person.
 
 **Begleiter in der Lumen-App («Ich begleite»):** Den Begleiter gibt es auch direkt in der Lumen-App (Mac, Windows, iPhone und Android), auch für Vertrauenspersonen, die selbst Lumen nutzen. Dort speichert Lumen die Schlüssel, Anfragen, Berichte und Ermutigungen der begleiteten Personen **verschlüsselt nur auf diesem Gerät**, getrennt vom eigenen Schutz. Sie gehen weder in den Abgleich zwischen Geräten noch in Umzug und Sicherung, am iPhone auch nicht ins iCloud-Backup. Der Bereich öffnet sich nur mit Touch ID, Face ID, Windows Hello, Fingerabdruck oder einem eigenen Code. Damit sich niemand selbst begleiten und freigeben kann, kennt Lumen vom eigenen Freigabe-Schlüssel nur eine nicht umkehrbare Kennung und lehnt diesen Schlüssel ab. Dafür wird nichts ins Internet geschickt. Sofort-Meldungen kommen weiterhin nur in der Web-App an.
+
+**iPhone eines Kindes (Eltern begleiten):** Eltern können in «Ich begleite» ein Kind anlegen. Vorname, Altersgruppe, Regeln und der gemeinsame Schlüssel stehen in einem QR-Code, den das iPhone des Kindes direkt vom Bildschirm der Eltern scannt. Der Code gilt 10 Minuten, und es geht dabei **nichts ins Internet**. Auf dem Handy der Eltern liegen diese Angaben bei den übrigen Daten des Begleiters, auf dem iPhone des Kindes im Schlüsselbund, nur auf diesem Gerät.
+
+**Was die Eltern sehen:** Tippt das Kind auf «Eltern fragen», schickt es ihnen selbst einen Link, zum Beispiel über Nachrichten oder WhatsApp. Darin stehen sein Vorname, die Adresse der Seite ohne Suchwörter, die Art der Sperre, der Zeitpunkt und, wenn es will, ein Grund. Für diese Nachricht gelten die Regeln des gewählten Nachrichtendienstes. Tagebuch, Notizen, Nachrichten, Suchen, besuchte Seiten und Standort schickt Lumen den Eltern nie. Das Kind sieht diese Liste jederzeit unter Mehr › «Lumen und deine Eltern».
+
+**Löschen:** Weil das iPhone Einträge im Schlüsselbund auch nach dem Löschen einer App behält, ist der Schutz nach einer neuen Installation wieder da. Mit «Kinderschutz beenden» in den Einstellungen löschen die Eltern diese Angaben auf dem iPhone des Kindes, mit «Kind entfernen» auf dem eigenen Handy.
 
 ## 8. Lumen fürs iPhone
 
