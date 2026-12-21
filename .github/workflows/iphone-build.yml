@@ -7,12 +7,12 @@ on:
     inputs:
       runner:
         type: string
-        default: 'macos-latest'
+        default: 'macos-15-intel'
   workflow_dispatch:
     inputs:
       runner:
-        description: 'Mac von GitHub (macos-latest = Apple Silicon, macos-15-intel = Intel)'
-        default: 'macos-latest'
+        description: 'Mac von GitHub (macos-15-intel = Intel, Standard; macos-latest = Apple Silicon, oft lange Warteschlange)'
+        default: 'macos-15-intel'
       bilder:
         description: 'Bildschirmfotos im Simulator machen (Liste von Seiten, z. B. "start mehr tagebuch")'
         default: ''
@@ -36,11 +36,11 @@ on:
         default: 'nein'
 concurrency:
   # github.workflow: ein Release-Lauf wird nicht von einem Prüf-Bau auf demselben Zweig abgebrochen
-  group: iphone-build-${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner || 'macos-latest' }}-${{ inputs.geraet }}-${{ inputs.thema }}-${{ inputs.schrift }}-${{ inputs.sprache }}
+  group: iphone-build-${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}-${{ inputs.geraet }}-${{ inputs.thema }}-${{ inputs.schrift }}-${{ inputs.sprache }}
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

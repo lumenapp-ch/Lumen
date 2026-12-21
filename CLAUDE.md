@@ -15,7 +15,7 @@ Jede neue Funktion kommt gleichzeitig auf **Mac und iPhone** heraus. Eine Funkti
 - **Gesicht/Finger:** `touchIdDa()` und `bioPruefen()` in `main.js` (Touch ID, Windows Hello, Android); am iPhone Face ID in `Privat.swift`.
 
 ## Prüfen vor dem Merge
-Auf Arbeitszweigen (`claude/**`) laufen automatisch: `iphone-build.yml` (bei `iphone-app/**`; Mac-Runner sind knapp, bei Mac-Seiten-Änderungen von Hand starten). Ein Release (`release.yml`) kommt nur heraus, wenn das iPhone fehlerfrei baut. `windows-test.yml` und `android.yml` (bei `mac-app/**` bzw. `android-app/**`) laufen nur, solange `LUMEN_WINDOWS_ANDROID = an` ist, oder von Hand.
+Auf Arbeitszweigen (`claude/**`) laufen automatisch: `iphone-build.yml` (bei `iphone-app/**`; Mac-Runner sind knapp, bei Mac-Seiten-Änderungen von Hand starten). Ein Release (`release.yml`) kommt nur heraus, wenn das iPhone fehlerfrei baut. iPhone-Bauten und TestFlight laufen standardmässig auf `macos-15-intel` (Apple-Silicon-Runner `macos-latest` blieben am 21.12. mehrmals 15 Minuten ohne Rechner und wurden abgebrochen); Apple Silicon nur von Hand über die Eingabe `runner`. `windows-test.yml` und `android.yml` (bei `mac-app/**` bzw. `android-app/**`) laufen nur, solange `LUMEN_WINDOWS_ANDROID = an` ist, oder von Hand.
 
 ## Datenschutz
 Bei jeder Änderung daran, welche Daten Lumen verarbeitet oder an fremde Dienste schickt: `DATENSCHUTZ.md`, `IMPRESSUM.md` und `mac-app/ui/datenschutz.html` (`node mac-app/build/datenschutz-seite.js <pfad-zu-marked>`) im selben Update nachführen, neue Absätze auch in `mac-app/i18n/{en,fr,it}.json`. Keine Links mit GitHub-Benutzernamen, keine Wohnadresse; Kontakt: kontakt.lumen@icloud.com.
