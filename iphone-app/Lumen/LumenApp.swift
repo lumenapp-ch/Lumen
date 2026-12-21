@@ -231,6 +231,8 @@ struct RootView: View {
     @EnvironmentObject var store: AppStore
     @EnvironmentObject var nav: Navigation
     @Environment(\.scenePhase) private var scenePhase
+    /// Animation beim Öffnen: einmal je Programmstart
+    @State private var startbild = Startanimation.gewuenscht
 
     var body: some View {
         ZStack {
@@ -258,6 +260,9 @@ struct RootView: View {
                 NurBegleitenView()
             } else {
                 SetupWizard()
+            }
+            if startbild {
+                Startanimation { startbild = false }.zIndex(10)
             }
         }
         .preferredColorScheme(nav.farbschema)
