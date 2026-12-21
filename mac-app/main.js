@@ -302,7 +302,7 @@ function setupFilter() {
   });
   ses.webRequest.onHeadersReceived({ urls: ['https://*/*'], types: ['mainFrame'] }, (d, cb) => { pruefseiteMerken(d); cb({}); });
   ses.setDisplayMediaRequestHandler(bildschirmTeilen); // Bildschirm teilen nur auf Videoanruf-Seiten (21.12.)
-  ses.setPermissionCheckHandler((wc, perm, origin, d) => { const st = seitenRechtStand(wc, perm, origin, d); return st === null ? !(RECHT_FRAGBAR[perm] && istTabWc(wc)) : st; });
+  ses.setPermissionCheckHandler((wc, perm, origin, d) => { const st = seitenRechtStand(wc, perm, origin, d); return st === null ? !(RECHT_FRAGBAR[perm] && istFragWc(wc)) : st; });
   ses.setPermissionRequestHandler((wc, perm, cb, d) => seitenRechtFragen(wc, perm, d, cb) || cb(['fullscreen', 'clipboard-sanitized-write'].includes(perm) || (['speaker-selection', 'storage-access', 'top-level-storage-access'].includes(perm) && istTabWc(wc)) || (perm === 'openExternal' && anmeldung.appLinkDirekt(d && d.externalURL)) || (perm === 'geolocation' && !!inner && inner.name === 'karte' && inner.view.webContents === wc && MAPS_OK(String((d && d.requestingUrl) || wc.getURL()))) ||
     (perm === 'display-capture' && teilenErlaubt(wc, (d && d.requestingUrl) || wc.getURL())) || (['media', 'display-capture'].includes(perm) && !!inner && istWebApp(inner.name) && webappDef(inner.name).kamera && inner.view.webContents === wc && webappDef(inner.name).ok(String((d && d.requestingUrl) || wc.getURL()))) || (['media', 'display-capture', 'notifications'].includes(perm) && !!inner && MESSENGER.includes(inner.name) && inner.view.webContents === wc && WEBAPPS[inner.name].ok(String((d && d.requestingUrl) || wc.getURL()))))); // Standort nur für Google Maps; Kamera/Mikrofon nur für Zoom und Messenger in ihrer Lumen-Seite. Lautsprecher wählen (Videoanrufe) und eingebettete Anmeldungen (Storage Access, z. B. SharePoint in Teams) in Tabs: erlaubt (20.12.)
 }
@@ -399,6 +399,9 @@ function rechteSpeichern() { try { sicher.schreiben(rechteDatei(), JSON.stringif
 const rechtSchluessel = (perm, d) => perm === 'media' ? ((d && d.mediaTypes) || []).includes('video') ? 'kamera' : 'mikrofon' : perm;
 const rechtUrsprung = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.origin : ''; } catch { return ''; } };
 const istTabWc = wc => !!wc && (tabs.some(t => t.view.webContents === wc) || [...anmeldeFenster].some(f => !f.isDestroyed() && f.webContents === wc));
+// Selbst hinzugefügte Web-Apps (Discord, Slack …) fragen wie ein Tab, statt Kamera und Mikrofon fest zu sperren (Wunsch 21.12.)
+const eigeneWaVon = wc => { if (!wc) return ''; if (inner && inner.view.webContents === wc) return istWebApp(inner.name) ? inner.name : ''; const n = Object.keys(waPark).find(k => waPark[k].view.webContents === wc); return n && istWebApp(n) ? n : ''; };
+const istFragWc = wc => istTabWc(wc) || !!eigeneWaVon(wc);
 const rechtOffen = new Map();
 function rechtText(k, host) {
   return { kamera: host + ' möchte deine Kamera und dein Mikrofon benutzen.', mikrofon: host + ' möchte dein Mikrofon benutzen.', notifications: host + ' möchte dir Mitteilungen schicken.',
@@ -406,7 +409,7 @@ function rechtText(k, host) {
 }
 // true = Lumen kümmert sich (fragt oder antwortet aus dem Gespeicherten), sonst gelten die festen Regeln unten
 function seitenRechtFragen(wc, perm, d, cb) {
-  if (!RECHT_FRAGBAR[perm] || !istTabWc(wc) || locked) return false;
+  if (!RECHT_FRAGBAR[perm] || !istFragWc(wc) || locked) return false;
   const o = rechtUrsprung((d && (d.requestingUrl || d.securityOrigin)) || wc.getURL()); if (!o) return false;
   const k = rechtSchluessel(perm, d), r = rechteLaden()[o] || {};
   if (r[k] === true) return cb(true), true;
@@ -416,7 +419,7 @@ function seitenRechtFragen(wc, perm, d, cb) {
   rechtOffen.set(key, [cb]);
   const host = new URL(o).hostname.replace(/^www\./, '');
   dialog.showMessageBox(win && !win.isDestroyed() ? win : undefined, { type: 'question', message: rechtText(k, host),
-    detail: 'Lumen merkt sich deine Antwort für diese Seite. Ändern kannst du sie im Menü der Seite (Rechtsklick oder lange drücken).',
+    detail: eigeneWaVon(wc) ? 'Lumen merkt sich deine Antwort für diese Web-App. Ändern kannst du sie per Rechtsklick auf die Web-App in der Seitenleiste.' : 'Lumen merkt sich deine Antwort für diese Seite. Ändern kannst du sie im Menü der Seite (Rechtsklick oder lange drücken).',
     buttons: ['Erlauben', 'Nicht erlauben'], defaultId: 1, cancelId: 1 }).then(res => {
     const ja = res && res.response === 0;
     const l = rechteLaden(); l[o] = { ...(l[o] || {}), [k]: ja }; if (ja && k === 'kamera') l[o].mikrofon = true; rechteSpeichern();
@@ -427,7 +430,7 @@ function seitenRechtFragen(wc, perm, d, cb) {
 }
 // Abfragen ohne Fenster (z. B. Notification.permission): gespeicherte Antwort der Seite
 function seitenRechtStand(wc, perm, origin, d) {
-  if (!RECHT_FRAGBAR[perm] || !istTabWc(wc)) return null;
+  if (!RECHT_FRAGBAR[perm] || !istFragWc(wc)) return null;
   const o = rechtUrsprung(origin || (d && d.requestingUrl) || wc.getURL()); if (!o) return null;
   const r = rechteLaden()[o] || {}, k = perm === 'media' ? (d && d.mediaType === 'video' ? 'kamera' : 'mikrofon') : perm;
   return r[k] === true ? true : r[k] === false ? false : null;
@@ -438,7 +441,7 @@ ipcMain.on('seitenRechtStand', e => {
   const leer = {};
   try {
     const wc = e.sender, u = (e.senderFrame && e.senderFrame.url) || wc.getURL();
-    if (!istTabWc(wc) || !rechtUrsprung(u)) { e.returnValue = leer; return; }
+    if (!istFragWc(wc) || !rechtUrsprung(u)) { e.returnValue = leer; return; }
     const r = rechteLaden()[rechtUrsprung(u)] || {}, st = k => r[k] === true ? 'granted' : r[k] === false ? 'denied' : 'prompt';
     e.returnValue = { notifications: st('notifications'), camera: st('kamera'), microphone: st('mikrofon'), geolocation: st('geolocation'), 'clipboard-read': st('clipboard-read') };
   } catch { e.returnValue = leer; }
@@ -1346,6 +1349,7 @@ ipcMain.handle('leiste', (e, cmd, arg) => { // Seitenleiste wählen: «Alle Werk
     const inL = wzLeiste().includes(arg), st = wzStart(), inS = st.includes(arg);
     Menu.buildFromTemplate([
       { label: 'Öffnen', click: () => { sidePanel = false; layout(); seiteOeffnen(arg); } },
+      ...(istWebApp(arg) && seitenRechteVon(webappDef(arg).url) ? [{ label: 'Erlaubnisse zurücksetzen (Kamera, Mikrofon …)', click: () => { seitenRechteZuruecksetzen(seitenRechteVon(webappDef(arg).url)); const v = (inner && inner.name === arg && inner.view) || (waPark[arg] && waPark[arg].view); if (v && !v.webContents.isDestroyed()) v.webContents.reload(); } }] : []),
       { type: 'separator' },
       { label: inL ? 'Aus der Seitenleiste nehmen' : 'In die Seitenleiste', click: () => { wzLeisteSetzen(inL ? wzLeiste().filter(k => k !== arg) : [...wzLeiste(), arg]); wzSeiteNeu(); } },
       { label: inS ? 'Von der Startseite nehmen' : 'Auf die Startseite', enabled: inS || st.length < 10, click: () => { wzCache = inS ? st.filter(k => k !== arg) : [...st, arg]; wzSpeichern(); layout(); startNeuLaden(); wzSeiteNeu(); } },
