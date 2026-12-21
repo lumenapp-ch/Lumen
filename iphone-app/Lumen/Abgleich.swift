@@ -144,6 +144,7 @@ enum Abgleich {
         }
         c.setObject(hmac, forKeyedSubscript: "__hmac" as NSString)
         c.evaluateScript(Web.text("schutz-abgleich-lib.js"))
+        c.evaluateScript(Web.text("passwort-lib.js"))
         c.evaluateScript(Web.text("abgleich-werk.js"))
         return c
     }()

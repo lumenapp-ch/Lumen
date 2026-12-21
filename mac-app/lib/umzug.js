@@ -30,7 +30,7 @@ function packen(dir, safeStorage, pw) {
     files.dateitresor = T.paket();
   }
   // Schlüsselbund-Geheimnisse im Klartext nur innerhalb der verschlüsselten Datei
-  if (files['passwoerter.json'] && Array.isArray(files['passwoerter.json'].items)) files['passwoerter.json'] = { ...files['passwoerter.json'], items: files['passwoerter.json'].items.map(i => ({ ...i, pw: dec(i.pw), klar: true })).filter(i => i.pw != null) };
+  if (files['passwoerter.json'] && Array.isArray(files['passwoerter.json'].items)) files['passwoerter.json'] = { ...files['passwoerter.json'], items: files['passwoerter.json'].items.map(i => ({ ...i, pw: dec(i.pw), ...(i.alt ? { alt: i.alt.map(a => ({ ...a, pw: dec(a.pw) })).filter(a => a.pw != null) } : {}), klar: true })).filter(i => i.pw != null) };
   if (files['passkeys.json'] && Array.isArray(files['passkeys.json'].items)) files['passkeys.json'] = { items: files['passkeys.json'].items.map(i => ({ ...i, key: dec(i.key) })).filter(i => i.key != null) };
   if (files['profil.json']) { const p = files['profil.json']; files['profil.json'] = { klar: true, a: p.a ? dec(p.a) : null, z: p.z ? dec(p.z) : null }; }
   if (files['mail.json'] && files['mail.json'].pass) files['mail.json'] = { ...files['mail.json'], pass: dec(files['mail.json'].pass) };
@@ -76,7 +76,7 @@ function einspielen(dir, safeStorage, inhalt) {
       const k = { ...j, kontakte: (j.kontakte || []).map(({ apple, appleT, syncT, ...x }) => x), apple: { ...(j.apple || {}), an: false, zuletzt: 0, weg: [] } };
       tagebuchDatei.schreiben(path.join(dir, n), k, safeStorage); fertig.push(n); continue;
     }
-    if (n === 'passwoerter.json') { schreiben(n, { ...j, items: (j.items || []).filter(i => i.pw != null).map(({ klar, ...i }) => ({ ...i, pw: enc(i.pw) })) }); continue; }
+    if (n === 'passwoerter.json') { schreiben(n, { ...j, items: (j.items || []).filter(i => i.pw != null).map(({ klar, ...i }) => ({ ...i, pw: enc(i.pw), ...(Array.isArray(i.alt) ? { alt: i.alt.map(a => ({ ...a, pw: enc(a.pw) })) } : {}) })) }); continue; }
     if (n === 'passkeys.json') { // dazunehmen, nichts Vorhandenes ersetzen
       const cur = lesen(dir, n, safeStorage), da = cur && Array.isArray(cur.items) ? cur.items : [];
       schreiben(n, { items: [...da, ...(j.items || []).filter(i => i && i.key != null && !da.some(x => x.id === i.id)).map(i => ({ ...i, key: enc(i.key) }))] }); continue;

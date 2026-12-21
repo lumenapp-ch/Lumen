@@ -4,28 +4,9 @@ const fs = require('fs');
 const sicher = require('./sicher-schreiben');
 const path = require('path');
 const crypto = require('crypto');
+const { baseDomain } = require('./hauptadresse');
+const PD = require('./passwort-doppelt');
 
-const GETEILT = new Set(['github.io', 'gitlab.io', 'blogspot.com', 'wordpress.com', 'netlify.app', 'vercel.app', 'pages.dev', 'workers.dev', 'herokuapp.com',
-  'web.app', 'firebaseapp.com', 'appspot.com', 'azurewebsites.net', 'cloudfront.net', 'amazonaws.com', 'glitch.me', 'repl.co', 'onrender.com',
-  'fly.dev', 'surge.sh', 'neocities.org', 'wixsite.com', 'weebly.com', 'jimdofree.com', 'tumblr.com', 'substack.com', 'ngrok.io', 'ngrok-free.app',
-  // Firmen-Adressen je Kunde (nicht in der Public Suffix List): jede Firma ist eine eigene Seite
-  'sharepoint.com', 'atlassian.net', 'zendesk.com', 'freshdesk.com', 'service-now.com', 'okta.com', 'onelogin.com', 'auth0.com']);
-// Seit 21.12. zuerst nach der offiziellen Public Suffix List (inkl. geteilter Adressen wie sharepoint.com, atlassian.net,
-// myshopify.com, translate.goog): jede Kunden-Adresse dort gilt als eigene Seite. Die Liste unten bleibt als Rückfall.
-let psl = null; try { psl = require('./psl-bundle'); } catch {}
-function baseDomain(host) {
-  host = String(host || '').toLowerCase().replace(/^www\./, '');
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || !host.includes('.')) return host;
-  { const p = host.split('.'); if (p.length > 2 && GETEILT.has(p.slice(-2).join('.'))) return p.slice(-3).join('.'); }
-  if (psl) { try { const d = psl.registrierbar(host); if (d) return d; } catch {} }
-  const p = host.split('.');
-  const two = p.slice(-2).join('.');
-  // Gemeinsame Adressen, unter denen jeder eigene Seiten anlegen kann: jede Unterseite gilt als eigene Seite
-  if (p.length > 2 && GETEILT.has(two)) return p.slice(-3).join('.');
-  // co.uk, com.au, admin.ch bleiben einfach: bei kurzen Endungen drei Teile nehmen
-  if (p.length > 2 && p[p.length - 1].length === 2 && ['co', 'com', 'org', 'net', 'ac', 'gov', 'edu'].includes(p[p.length - 2])) return p.slice(-3).join('.');
-  return two;
-}
 function hostOf(url) { try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u.hostname.toLowerCase().replace(/^www\./, '') : ''; } catch { return ''; } }
 
 function create(dir, safeStorage) {
@@ -37,23 +18,50 @@ function create(dir, safeStorage) {
     if (!db || typeof db !== 'object') db = {};
     if (!Array.isArray(db.items)) db.items = [];
     if (!Array.isArray(db.never)) db.never = [];
+    const n = vereinen().n; // bestehende Doppelte gleich beim ersten Öffnen zusammenführen
+    if (n) { db.vereint = (db.vereint || 0) + n; save(); }
     return db;
   };
   const save = () => { try { sicher.schreiben(file, JSON.stringify(db), 0o600); } catch {} };
   const enc = pw => safeStorage.encryptString(String(pw)).toString('base64');
   const dec = b => { try { return safeStorage.decryptString(Buffer.from(b, 'base64')); } catch { return null; } };
-  const pub = i => ({ id: i.id, host: i.host, user: i.user, notiz: i.notiz || '', t: i.t, u: i.u || i.t });
+  const pub = i => ({ id: i.id, host: i.host, user: i.user, notiz: i.notiz || '', t: i.t, u: i.u || i.t, ...(i.alt && i.alt.length ? { frueher: i.alt.map(a => a.t) } : {}) });
+  // Eintrag im Klartext (nur im Speicher); null, wenn sich etwas darin nicht entschlüsseln lässt
+  const klar = i => {
+    const pw = dec(i.pw), alt = (i.alt || []).map(a => ({ pw: dec(a.pw), t: a.t }));
+    if (pw == null || alt.some(a => a.pw == null)) return null;
+    const { alt: _weg, ...rest } = i; return { ...rest, pw, ...(alt.length ? { alt } : {}) };
+  };
+  const zu = i => ({ ...i, pw: enc(i.pw), ...(i.alt ? { alt: i.alt.map(a => ({ pw: enc(a.pw), t: a.t })) } : {}) });
+  // Einträge umbauen: fn bekommt die lesbaren Einträge im Klartext. Was sich nicht entschlüsseln lässt, bleibt unberührt.
+  function umbauen(fn) {
+    if (!api.available()) return { n: 0, zu: {} };
+    const vorher = new Map(), offen = [], rest = [];
+    for (const i of db.items) { const k = klar(i); if (k) { offen.push(k); vorher.set(k, i); } else rest.push(i); }
+    const r = fn(offen);
+    db.items = [...r.items.map(k => vorher.get(k) || zu(k)), ...rest];
+    return r;
+  }
+  // Nicht mehr entschlüsselbarer Eintrag bekommt ein neues Passwort: was darin noch lesbar ist, bleibt
+  const retten = (i, pw) => { const alt = (i.alt || []).filter(a => dec(a.pw) != null); if (dec(i.pw) == null) i.pw = enc(pw); if (alt.length) i.alt = alt; else delete i.alt; };
+  const vereinen = () => umbauen(l => PD.zusammenfuehren(l, baseDomain));
+  // Den Eintrag id ändern, danach Doppelte zusammenführen. Gibt den Eintrag zurück, in dem er jetzt steht.
+  function aendern(id, fn) {
+    const r = umbauen(l => PD.zusammenfuehren(l.map(i => i.id === id ? fn(i) : i), baseDomain));
+    save(); const i = db.items.find(x => x.id === (r.zu[id] || id)); return i ? pub(i) : null;
+  }
   const api = {
     available: () => { try { return safeStorage.isEncryptionAvailable(); } catch { return false; } },
     list: () => load().items.map(pub).sort((a, b) => a.host.localeCompare(b.host) || a.user.localeCompare(b.user)),
-    forHost(host) { const b = baseDomain(host); return load().items.filter(i => baseDomain(i.host) === b).map(i => ({ id: i.id, user: i.user })); },
+    forHost(host) { return PD.passend(load().items, host, baseDomain).map(i => ({ id: i.id, user: i.user })); },
     get(id) { const i = load().items.find(x => x.id === id); return i ? dec(i.pw) : null; },
     getForHost(id, host) { const i = load().items.find(x => x.id === id); return i && baseDomain(i.host) === baseDomain(host) ? dec(i.pw) : null; },
     state(host, user, pw) {
       const d = load(), b = baseDomain(host);
       if (d.never.includes(b)) return 'never';
-      const i = d.items.find(x => baseDomain(x.host) === b && x.user === user);
-      if (!i) return 'new';
+      const i = PD.finden(d.items, host, user, baseDomain);
+      // Ohne Benutzername (nicht erkannt), aber das Passwort ist für diese Seite schon gespeichert
+      if (!i) return !PD.name(user) && d.items.some(x => baseDomain(x.host) === b && dec(x.pw) === pw) ? 'same' : 'new';
       return dec(i.pw) === pw ? 'same' : 'changed';
     },
     put({ host, user, pw, notiz }) {
@@ -61,20 +69,28 @@ function create(dir, safeStorage) {
       user = String(user || '').slice(0, 200); pw = String(pw || '');
       if (!host || !pw || pw.length > 1000 || !api.available()) return null;
       const d = load(), b = baseDomain(host), now = Date.now();
-      let i = d.items.find(x => baseDomain(x.host) === b && x.user === user);
-      if (i) { i.pw = enc(pw); i.u = now; if (notiz != null) i.notiz = String(notiz).slice(0, 1000); }
-      else { i = { id: crypto.randomBytes(6).toString('hex'), host, user, pw: enc(pw), notiz: String(notiz || '').slice(0, 1000), t: now }; d.items.push(i); }
+      const da = PD.finden(d.items, host, user, baseDomain);
       d.never = d.never.filter(n => n !== b);
-      save(); return pub(i);
+      notiz = notiz == null ? null : String(notiz).slice(0, PD.NOTIZ_MAX);
+      if (da && !klar(da)) retten(da, pw);
+      if (da) return aendern(da.id, i => ({ ...PD.mitPasswort(i, pw, now), ...(notiz != null ? { notiz } : {}) }));
+      const i = { id: crypto.randomBytes(6).toString('hex'), host, user, pw: enc(pw), notiz: notiz || '', t: now };
+      d.items.push(i); return aendern(i.id, x => x);
     },
     edit(id, { user, pw, notiz, host }) {
-      const i = load().items.find(x => x.id === id); if (!i) return null;
-      if (user != null) i.user = String(user).slice(0, 200);
-      if (host) i.host = String(host).toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
-      if (pw) i.pw = enc(pw);
-      if (notiz != null) i.notiz = String(notiz).slice(0, 1000);
-      i.u = Date.now(); save(); return pub(i);
+      const i = load().items.find(x => x.id === id); if (!i || !api.available()) return null;
+      const neu = {};
+      if (user != null) neu.user = String(user).slice(0, 200);
+      if (host) neu.host = String(host).toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
+      if (notiz != null) neu.notiz = String(notiz).slice(0, PD.NOTIZ_MAX);
+      const now = Date.now();
+      if (!klar(i)) { if (!pw) { Object.assign(i, neu, { u: now }); save(); return pub(i); } retten(i, pw); }
+      return aendern(id, x => ({ ...(pw ? PD.mitPasswort(x, String(pw), now) : x), ...neu, u: now }));
     },
+    // Früheres Passwort eines Eintrags (nr wie in «frueher» der Liste)
+    getFrueher(id, nr) { const i = load().items.find(x => x.id === id), a = i && (i.alt || [])[nr]; return a ? dec(a.pw) : null; },
+    // Wie viele Doppelte beim Öffnen zusammengeführt wurden (einmal melden)
+    vereint() { const n = load().vereint || 0; if (n) { delete db.vereint; save(); } return n; },
     // IDs der Anmeldungen, deren Passwort auch bei einer anderen Anmeldung steht (nur Vergleich im Speicher)
     mehrfach() {
       const nach = new Map();
@@ -99,14 +115,17 @@ function create(dir, safeStorage) {
       const cU = col('url', 'website', 'login_uri'), cN = col('username', 'login_username', 'benutzername'), cP = col('password', 'login_password', 'passwort'),
         cT = col('notes', 'note', 'notizen'), cTi = col('title', 'name');
       if (cP < 0 || (cU < 0 && cTi < 0)) return { ok: false, n: 0, error: 'Unbekanntes Format' };
-      let n = 0;
+      const d = load(), zeilen = [];
+      if (!api.available()) return { ok: false, n: 0 };
       for (const r of rows.slice(1)) {
         const url = (cU >= 0 && r[cU]) || (cTi >= 0 && r[cTi]) || '';
         const host = hostOf(/^https?:/.test(url) ? url : 'https://' + url) || '';
-        if (!host || !r[cP]) continue;
-        if (api.put({ host, user: cN >= 0 ? r[cN] : '', pw: r[cP], notiz: cT >= 0 ? r[cT] : '' })) n++;
+        if (!host || !r[cP] || r[cP].length > 1000) continue;
+        zeilen.push({ host, user: String((cN >= 0 && r[cN]) || '').slice(0, 200), pw: r[cP], notiz: String((cT >= 0 && r[cT]) || '').slice(0, PD.NOTIZ_MAX) });
       }
-      return { ok: true, n };
+      const doppelt = umbauen(l => PD.importieren(l, zeilen, baseDomain, () => crypto.randomBytes(6).toString('hex'), Date.now())).n;
+      const seiten = new Set(zeilen.map(z => baseDomain(z.host))); d.never = d.never.filter(n => !seiten.has(n));
+      save(); return { ok: true, n: zeilen.length, doppelt };
     }
   };
   return api;
