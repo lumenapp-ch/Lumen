@@ -8,7 +8,7 @@ struct Startanimation: View {
     @State private var beginn = Date()
     @State private var vorbei = false
 
-    static let dauer = 2.2
+    static let dauer = 2.25
 
     /// Bei «Animationen aus» (Darstellung) oder «Bewegung reduzieren» (iPhone) öffnet Lumen direkt.
     static var gewuenscht: Bool { Look.animationen && !UIAccessibility.isReduceMotionEnabled }
@@ -53,7 +53,8 @@ struct Startanimation: View {
         let strahl = sanft(seg(t, 0.2, 0.85))
         let leuchten = sin(seg(t, 0.7, 1.35) * .pi)
         let satz1 = sanft(seg(t, 0.4, 0.9)), satz2 = sanft(seg(t, 0.65, 1.15))
-        let weg = sanft(seg(t, 1.75, 2.15))
+        let fort = sanft(seg(t, 1.6, 1.9))    // zuerst gehen Zeichen und Satz …
+        let weg = sanft(seg(t, 1.85, 2.2))     // … dann öffnet sich Lumen, ohne dass sich beides überlagert
         return GeometryReader { g in
             let groesse = min(148, g.size.width * 0.38)
             ZStack {
@@ -62,7 +63,7 @@ struct Startanimation: View {
                     Zeichen(strahl: strahl, leuchten: leuchten)
                         .frame(width: groesse, height: groesse)
                         .shadow(color: Color(hex: 0xb8862b).opacity(0.28), radius: 20, y: 10)
-                        .scaleEffect((0.9 + 0.1 * da) * (1 + 0.08 * weg))
+                        .scaleEffect((0.9 + 0.1 * da) * (1 + 0.08 * fort))
                         .opacity(da)
                     VStack(spacing: 4) {
                         Text("Der Browser,").foregroundStyle(Theme.text)
@@ -74,6 +75,7 @@ struct Startanimation: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
                 }
+                .opacity(1 - fort)
                 .position(x: g.size.width / 2, y: g.size.height * 0.46)
             }
             .opacity(1 - weg)
