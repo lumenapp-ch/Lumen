@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A1B2C3D4E5F600000000000A /* Web in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000009 /* Web */; };
 		A1B2C3D4E5F600000000000B /* LumenSperrliste.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000005 /* LumenSperrliste.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A1B2C3D4E5F6000000000031 /* LumenWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000030 /* LumenWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -18,6 +19,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = A1B2C3D4E5F600000000000D;
 			remoteInfo = LumenSperrliste;
+		};
+		A1B2C3D4E5F6000000000038 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1B2C3D4E5F6000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1B2C3D4E5F6000000000034;
+			remoteInfo = LumenWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -29,6 +37,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				A1B2C3D4E5F600000000000B /* LumenSperrliste.appex in Embed Foundation Extensions */,
+				A1B2C3D4E5F6000000000031 /* LumenWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -39,6 +48,7 @@
 		A1B2C3D4E5F6000000000004 /* Lumen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lumen.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F6000000000005 /* LumenSperrliste.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LumenSperrliste.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F6000000000009 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000030 /* LumenWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LumenWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -48,6 +58,21 @@
 				Info.plist,
 			);
 			target = A1B2C3D4E5F600000000000D /* LumenSperrliste */;
+		};
+		A1B2C3D4E5F6000000000033 /* Exceptions for "LumenWidgets" folder in "LumenWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A1B2C3D4E5F6000000000034 /* LumenWidgets */;
+		};
+		A1B2C3D4E5F600000000003E /* Exceptions for "LumenWidgets" folder in "Lumen" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Ansichten.swift,
+				Texte.swift,
+			);
+			target = A1B2C3D4E5F600000000000C /* Lumen */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -63,6 +88,15 @@
 				A1B2C3D4E5F6000000000008 /* Exceptions for "LumenSperrliste" folder in "LumenSperrliste" target */,
 			);
 			path = LumenSperrliste;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F6000000000032 /* LumenWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A1B2C3D4E5F6000000000033 /* Exceptions for "LumenWidgets" folder in "LumenWidgets" target */,
+				A1B2C3D4E5F600000000003E /* Exceptions for "LumenWidgets" folder in "Lumen" target */,
+			);
+			path = LumenWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -82,6 +116,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1B2C3D4E5F6000000000036 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -90,6 +131,7 @@
 			children = (
 				A1B2C3D4E5F6000000000006 /* Lumen */,
 				A1B2C3D4E5F6000000000007 /* LumenSperrliste */,
+				A1B2C3D4E5F6000000000032 /* LumenWidgets */,
 				A1B2C3D4E5F6000000000009 /* Web */,
 				A1B2C3D4E5F6000000000003 /* Products */,
 			);
@@ -100,6 +142,7 @@
 			children = (
 				A1B2C3D4E5F6000000000004 /* Lumen.app */,
 				A1B2C3D4E5F6000000000005 /* LumenSperrliste.appex */,
+				A1B2C3D4E5F6000000000030 /* LumenWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -120,6 +163,7 @@
 			);
 			dependencies = (
 				A1B2C3D4E5F6000000000016 /* PBXTargetDependency */,
+				A1B2C3D4E5F6000000000039 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A1B2C3D4E5F6000000000006 /* Lumen */,
@@ -149,6 +193,26 @@
 			productReference = A1B2C3D4E5F6000000000005 /* LumenSperrliste.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		A1B2C3D4E5F6000000000034 /* LumenWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2C3D4E5F600000000003C /* Build configuration list for PBXNativeTarget "LumenWidgets" */;
+			buildPhases = (
+				A1B2C3D4E5F6000000000035 /* Sources */,
+				A1B2C3D4E5F6000000000036 /* Frameworks */,
+				A1B2C3D4E5F6000000000037 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1B2C3D4E5F6000000000032 /* LumenWidgets */,
+			);
+			name = LumenWidgets;
+			productName = LumenWidgets;
+			productReference = A1B2C3D4E5F6000000000030 /* LumenWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -163,6 +227,9 @@
 						CreatedOnToolsVersion = 16.0;
 					};
 					A1B2C3D4E5F600000000000D = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					A1B2C3D4E5F6000000000034 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -186,6 +253,7 @@
 			targets = (
 				A1B2C3D4E5F600000000000C /* Lumen */,
 				A1B2C3D4E5F600000000000D /* LumenSperrliste */,
+				A1B2C3D4E5F6000000000034 /* LumenWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -200,6 +268,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A1B2C3D4E5F6000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D4E5F6000000000037 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -223,6 +298,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1B2C3D4E5F6000000000035 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -230,6 +312,11 @@
 			isa = PBXTargetDependency;
 			target = A1B2C3D4E5F600000000000D /* LumenSperrliste */;
 			targetProxy = A1B2C3D4E5F6000000000015 /* PBXContainerItemProxy */;
+		};
+		A1B2C3D4E5F6000000000039 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1B2C3D4E5F6000000000034 /* LumenWidgets */;
+			targetProxy = A1B2C3D4E5F6000000000038 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -424,6 +511,60 @@
 			};
 			name = Release;
 		};
+		A1B2C3D4E5F600000000003A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "LumenWidgets/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lumen;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.7.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "LUMEN_WIDGET $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1B2C3D4E5F600000000003B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "LumenWidgets/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Lumen;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.7.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "LUMEN_WIDGET $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -450,6 +591,15 @@
 			buildConfigurations = (
 				A1B2C3D4E5F600000000001B /* Debug */,
 				A1B2C3D4E5F600000000001C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C3D4E5F600000000003C /* Build configuration list for PBXNativeTarget "LumenWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D4E5F600000000003A /* Debug */,
+				A1B2C3D4E5F600000000003B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

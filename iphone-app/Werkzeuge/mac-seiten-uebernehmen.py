@@ -99,6 +99,8 @@ if yt.exists():
     assert 'require(' not in t, 'yt-src.js: unbekannter Aufbau'
     t = t.replace("document.querySelector('ytd-page-manager')", "document.querySelector('ytd-page-manager') || document.querySelector('ytm-browse')")
     (dst / 'youtube.js').write_text('(() => {\n' + t + '\n})();\n', encoding='utf-8')
+# Widgets: Evangelium, Heilige und Tagesworte je Sprache (LumenWidgets/Texte-*.json)
+_sp.run(['node', str(Path(__file__).parent / 'widget-texte.js'), str(src), str(app / 'LumenWidgets')], check=True)
 # Schriften (Fraunces, Nunito)
 if (src / 'fonts').exists():
     if (dst / 'fonts').exists():

@@ -58,6 +58,10 @@ final class Navigation: ObservableObject {
     /// Hell oder dunkel (Darstellung): creme, weiss, dunkel oder system
     @Published var thema: String = Look.thema { didSet { Theme.thema = thema } }
     @Published var sprache: String = Look.sprache
+    /// Vom Such-Widget: Browser zeigen und gleich die Tastatur öffnen
+    @Published var sucheFokus = false
+    /// Vom Evangelium-Widget: Seite «Heute» beim Evangelium öffnen
+    var heuteAnker = ""
     var farbschema: ColorScheme? { thema == "dunkel" ? .dark : thema == "system" ? nil : .light }
     @Published var dayPage: DayPage = .journal
     lazy var journal = PageModel(start: "tagebuch.html")
@@ -273,10 +277,27 @@ struct RootView: View {
                 Startanimation { startbild = false }.zIndex(10)
             }
         }
+        #if DEBUG
+        .overlay { if WidgetVorschau.an { WidgetVorschau() } }
+        #endif
         .preferredColorScheme(nav.farbschema)
         #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
         .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { startbild = false } }   // Link angetippt: gleich die Seite, ohne Animation
         #endif
+        // Einziger Empfang für Adressen von aussen: lumenapp:// kommt von den Widgets, http(s) aus anderen Apps
+        .onOpenURL { url in
+            if url.scheme == "lumenapp" {
+                startbild = false   // wer vom Widget kommt, will gleich ans Ziel
+                if store.setupDone { WidgetZiel.oeffnen(url, nav: nav) }
+                return
+            }
+            #if STANDARDBROWSER || DEBUG
+            Standardbrowser.linkErhalten()
+            #endif
+            #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
+            LinksVonAussen.shared.oeffnen(url)
+            #endif
+        }
         .onAppear {
             Theme.thema = nav.thema
             Guard.shared.start()
@@ -352,7 +373,7 @@ struct ZielSeite: View {
         case "statistik": SeitenInhalt(model: nav.statistikPage, bereich: "statistik").onAppear { nav.statistikPage.load("statistik.html") }
         case "wetter": SeitenInhalt(model: nav.wetterPage)
         case "fokuszeiten": SeitenInhalt(model: nav.fokusPage).onAppear { nav.fokusPage.run("typeof load === 'function' && load()") }
-        case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html") }
+        case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html" + nav.heuteAnker); nav.heuteAnker = "" }
         case "warum": SeitenInhalt(model: nav.warumPage)
         case "darstellung": SeitenInhalt(model: nav.lookPage)
         case "status": SeitenInhalt(model: nav.statusPage).onAppear { nav.statusPage.run("typeof load === 'function' && load()") }
@@ -438,6 +459,10 @@ enum Vorschau {
                 Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen() }
             case "notfall": nav.tab = .browser; nav.openSOS()
             case "einfuehrung": nav.showHelp = true
+            // Bauprüfung: Sprung aus einem Widget, z. B. «ziel-suche», «ziel-evangelium», «ziel-bibel»
+            case let z where z.hasPrefix("ziel-"):
+                let weg = z == "ziel-bibel" ? "bibel/Ps%2022,1" : z == "ziel-evangelium" ? "evangelium/Lk%201,46" : String(z.dropFirst(5))
+                if let u = URL(string: "lumenapp://" + weg) { WidgetZiel.oeffnen(u, nav: nav) }
             default: if v.hasPrefix("https://") { nav.openInBrowser(v) } else { nav.openSeite(v) }
             }
         }

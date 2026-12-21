@@ -55,6 +55,9 @@
       if (bk) { const a = document.createElement('a'); a.href = 'bibel.html#' + encodeURIComponent(bk[2]) + '/' + ranges[0][0] + '/' + ranges[0][1]; a.textContent = 'In der Bibel'; sec.querySelector('h3').append(a); }
     } catch { t.textContent = 'Text konnte nicht geladen werden.'; t.classList.add('leer'); }
   }
+  // Vom Evangelium-Widget des iPhones (heute.html#ev) gleich zum Evangelium
+  const zumEvangelium = () => { const ev = document.querySelector('.les.ev'); if (location.hash === '#ev' && ev) ev.scrollIntoView(); };
+  zumEvangelium(); addEventListener('hashchange', zumEvangelium);
 
   // «Ohne Konfession»: Gedanke für heute mit Frage und einer Minute Stille
   function gedanke(d) {

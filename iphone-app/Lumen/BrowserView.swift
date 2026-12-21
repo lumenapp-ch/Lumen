@@ -105,6 +105,12 @@ struct BrowserView: View {
         }
         .onReceive(guardian.$mode) { if $0 != nil { model.popupSchliessen() } } // Notfall/Fokus sperrt: Anmeldefenster zu
         .animation(.easeInOut(duration: 0.2), value: model.toast)
+        .task(id: nav.sucheFokus) {
+            guard nav.sucheFokus else { return }
+            try? await Task.sleep(nanoseconds: 450_000_000)   // erst den Reiter zeigen, sonst bleibt die Tastatur zu
+            if ruhig { mitte = true } else { focused = true }
+            nav.sucheFokus = false
+        }
         .onChange(of: ruhig) { _, zu in if !zu { eingabe = ""; mitte = false } }
     }
 

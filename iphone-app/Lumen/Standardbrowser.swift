@@ -48,19 +48,13 @@ final class LinksVonAussen: ObservableObject {
     func verwerfen() { wartet = nil }
 }
 
-/// Empfang der Links an der obersten Ansicht
+/// Holt wartende Links nach und zeigt den Hinweis; angenommen werden sie in RootView (onOpenURL)
 struct LinksEmpfang: ViewModifier {
     @EnvironmentObject var store: AppStore
     @ObservedObject private var links = LinksVonAussen.shared
 
     func body(content: Content) -> some View {
         content
-            .onOpenURL {
-                #if STANDARDBROWSER || DEBUG
-                Standardbrowser.linkErhalten()
-                #endif
-                links.oeffnen($0)
-            }
             .onChange(of: store.setupDone) { _, fertig in if fertig { links.nachholen() } }
             .onReceive(Guard.shared.$mode.receive(on: RunLoop.main)) { if $0 == nil { links.nachholen() } }
             .alert("Lumen ist noch nicht eingerichtet", isPresented: $links.hinweis) {
