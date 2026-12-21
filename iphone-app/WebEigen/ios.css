@@ -24,6 +24,26 @@ textarea,input{font-size:16px!important}
 .ov-page .yn{flex-direction:column}
 .ov-page .timer b{font-size:28px}
 .ov-page .ovbtns{flex-wrap:wrap}
+/* Notfall am iPhone ruhig und einspaltig (echtes iPhone 21.12.): Reden-Karte untereinander, weniger auf einmal,
+   Notiz und weitere Schritte eingeklappt (ios-bruecke.js), Platz für die Leiste unten */
+.ov-page #ov{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
+.ov-page .ovcard{border:0!important;box-shadow:none!important;background:transparent!important;padding:8px 6px!important}
+.ov-page .ovhead{gap:12px!important;margin-bottom:14px!important}
+.ov-page .ovhead h2{font-size:23px!important}
+.ov-page .ovhead p{font-size:15px;opacity:.75}
+.ov-page .ovicon{width:38px!important;height:38px!important;border-radius:11px!important;font-size:18px!important}
+.ov-page .timer{gap:12px!important;padding:12px 14px!important}
+.ov-page .timer b{font-size:26px!important}
+.ov-page .timer span{font-size:14px;line-height:1.4}
+.ov-page .sosreden{flex-wrap:wrap!important;gap:10px 12px!important;padding:14px!important}
+.ov-page .sosreden div{flex:1 1 calc(100% - 56px)!important;min-width:0}
+.ov-page .sosreden button{flex:1 1 100%!important;padding:12px 16px!important;font-size:15px}
+.ov-page details.mehrhilfe{margin:6px 0 14px;border-radius:14px;background:rgba(128,128,128,.08);padding:0 14px}
+.ov-page details.mehrhilfe summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between}
+.ov-page details.mehrhilfe summary::-webkit-details-marker{display:none}
+.ov-page details.mehrhilfe summary::after{content:'+';font-size:20px;line-height:1;opacity:.6}
+.ov-page details.mehrhilfe[open] summary::after{content:'–'}
+.ov-page details.mehrhilfe > :last-child{margin-bottom:14px}
 /* Startseite */
 body:has(#streakCard) .wrap{padding:16px 14px 40px}
 body:has(#streakCard) .top h1{font-size:24px}
