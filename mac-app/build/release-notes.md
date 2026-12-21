@@ -11,6 +11,7 @@
 - Beim Öffnen erscheint eine kurze Animation. Karte und Wetter fragen erst nach dem Standort, wenn du ihn brauchst.
 
 **Mac**
+- Das grosse Suchfeld auf der Startseite geht wieder und öffnet auch Adressen wie srf.ch direkt.
 - Zwei Seiten nebeneinander im gleichen Fenster.
 - Menschen-Prüfungen (Cloudflare) werden nicht mehr gestört.
 - Eigene Passkeys mit Touch ID.
