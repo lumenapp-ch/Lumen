@@ -109,7 +109,7 @@ enum Weather {
             save()
             return full()
         case "pos":
-            return await Locator.current()
+            return await Locator.current(still: (arg as? [String: Any])?["still"] as? Bool ?? false)
         default:
             return nil
         }
@@ -123,8 +123,10 @@ final class Locator: NSObject, CLLocationManagerDelegate {
     private var done: ((Any) -> Void)?
     private static var current_: Locator?
 
-    static func current() async -> Any {
+    /// `still`: nicht um Erlaubnis fragen (Seite öffnet sich gerade), dann Fehler 0 = noch nicht gefragt
+    static func current(still: Bool = false) async -> Any {
         let l = Locator()
+        if still && l.manager.authorizationStatus == .notDetermined { return ["error": 0] }
         current_ = l
         return await withCheckedContinuation { c in
             l.done = { r in c.resume(returning: r); current_ = nil }

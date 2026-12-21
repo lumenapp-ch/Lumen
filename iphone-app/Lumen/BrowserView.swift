@@ -309,15 +309,11 @@ struct BrowserView: View {
                     .padding(.top, 26)
                     .accessibilityHint("Öffnet die Tastatur")
                     if !store.bookmarks.isEmpty {
-                        HStack(spacing: 8) {
-                            ForEach(store.bookmarks.prefix(3)) { b in
-                                Button { model.open(b.url) } label: {
-                                    Text(b.title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
-                                        .padding(.horizontal, 14).frame(height: 36)
-                                        .background(Theme.accent.opacity(0.13)).clipShape(Capsule())
-                                }
-                                .buttonStyle(.plain)
-                            }
+                        // so viele, wie ganz in eine Zeile passen (keine abgeschnittenen Namen)
+                        ViewThatFits(in: .horizontal) {
+                            lesezeichenZeile(3, ganz: true)
+                            lesezeichenZeile(2, ganz: true)
+                            lesezeichenZeile(1, ganz: false)
                         }
                         .padding(.top, 16)
                     }
@@ -335,6 +331,20 @@ struct BrowserView: View {
                 if store.settings.modus != "glaube" { notfallKnopf }
             }
             .padding(.trailing, 14).padding(.top, 4)
+        }
+    }
+
+    private func lesezeichenZeile(_ zahl: Int, ganz: Bool) -> some View {
+        HStack(spacing: 8) {
+            ForEach(store.bookmarks.prefix(zahl)) { b in
+                Button { model.open(b.url) } label: {
+                    Text(b.title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
+                        .fixedSize(horizontal: ganz, vertical: false)
+                        .padding(.horizontal, 14).frame(height: 36)
+                        .background(Theme.accent.opacity(0.13)).clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -383,29 +393,36 @@ struct WebAppKacheln: View {
         .frame(maxWidth: .infinity)
     }
 
+    @ViewBuilder private var felder: some View {
+        ForEach(Array(apps.enumerated()), id: \.offset) { _, w in
+            let id = w["id"] as? String ?? ""
+            Button { nav.openSeite(id) } label: {
+                kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy")
+            }
+            .buttonStyle(.plain)
+        }
+        Button { nav.openSeite("webapp-neu") } label: {
+            VStack(spacing: 6) {
+                Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.accent)
+                    .frame(width: 58, height: 58)
+                    .background(Theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border))
+                Text("Hinzufügen").font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Web-App hinzufügen")
+    }
+
     var body: some View {
         VStack(spacing: 14) {
-            LazyVGrid(columns: spalten, spacing: 16) {
-                ForEach(Array(apps.enumerated()), id: \.offset) { _, w in
-                    let id = w["id"] as? String ?? ""
-                    Button { nav.openSeite(id) } label: {
-                        kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy")
-                    }
-                    .buttonStyle(.plain)
-                }
-                Button { nav.openSeite("webapp-neu") } label: {
-                    VStack(spacing: 6) {
-                        Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.accent)
-                            .frame(width: 58, height: 58)
-                            .background(Theme.card)
-                            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border))
-                        Text("Hinzufügen").font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Web-App hinzufügen")
+            if apps.count < 4 {
+                // wenige Kacheln stehen in der Mitte statt links am Rand
+                HStack(alignment: .top, spacing: 14) { felder.frame(width: 72) }
+            } else {
+                LazyVGrid(columns: spalten, spacing: 16) { felder }
             }
         }
         .onAppear { apps = WebApps.kacheln() }

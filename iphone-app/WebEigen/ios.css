@@ -379,3 +379,6 @@ html.ios-nativ:not(.th-dunkel):not(.tf-n){--ios-karte:#fff;--ios-feld:#f2f2f7}ht
 /* Karte ohne Erklärtext, Kontakte: ein Suchfeld statt Feld im Feld */
 body:has(> .app #karte) .liste > .hinweis{display:none}
 .such > input:not(#q):not(.such){background:none!important;border:0!important}
+/* Darstellung und Rechner: volle Breite, Eingabe ohne Balken */
+.ios-nativ .grp:has(> .card){margin:14px 0 0!important;padding:0!important}
+.ios-nativ .anz > input:not(#q):not(.such):not(.x){background:none!important;border-radius:0!important;padding:0!important;min-height:0!important}

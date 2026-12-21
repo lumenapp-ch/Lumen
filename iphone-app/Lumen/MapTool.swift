@@ -154,7 +154,7 @@ enum MapTool {
             }
             return ["von": sa.name, "nach": sb.name, "verbindungen": conns]
         case "pos":
-            return await Locator.current()
+            return await Locator.current(still: (arg as? [String: Any])?["still"] as? Bool ?? false)
         default:
             return nil
         }
