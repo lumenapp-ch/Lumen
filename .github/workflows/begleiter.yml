@@ -1,4 +1,5 @@
-# Veröffentlicht die Lumen-Website (website/, Datenschutz, Impressum) samt Lumen Begleiter (begleiter/ → /begleiter/) auf GitHub Pages.
+# Veröffentlicht die Lumen-Website (website/, Datenschutz, Impressum) samt Lumen Begleiter (begleiter/ → /begleiter/) auf GitHub Pages
+# und zusätzlich auf Cloudflare Pages (lumenapp.pages.dev), sobald die Secrets CLOUDFLARE_API_TOKEN und CLOUDFLARE_ACCOUNT_ID gesetzt sind.
 name: Lumen Website und Begleiter veröffentlichen
 on:
   push:
@@ -15,6 +16,10 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJEKT: lumenapp
     environment:
       name: github-pages
       url: ${{ steps.d.outputs.page_url }}
@@ -30,3 +35,10 @@ jobs:
           path: _site
       - id: d
         uses: actions/deploy-pages@v4
+      # Dieselbe gebaute Seite zusätzlich zu Cloudflare Pages. Ohne Secrets wird der Schritt übersprungen.
+      - name: Auch zu Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          rm -f _site/.nojekyll
+          npx --yes wrangler@4 pages project list | grep -qw "$PROJEKT" || npx --yes wrangler@4 pages project create "$PROJEKT" --production-branch=main
+          npx --yes wrangler@4 pages deploy _site --project-name="$PROJEKT" --branch=main --commit-dirty=true

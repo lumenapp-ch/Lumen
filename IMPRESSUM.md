@@ -5,6 +5,8 @@
 Lumen App, Schweiz  
 E-Mail: kontakt.lumen@icloud.com
 
+Website: lumenapp.pages.dev (auch unter lumenapp-ch.github.io/Lumen)
+
 Lumen ist ein privates, nicht kommerzielles Projekt und kostenlos.
 
 ## Haftung

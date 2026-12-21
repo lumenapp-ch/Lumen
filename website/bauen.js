@@ -10,9 +10,9 @@ const { marked } = require(process.argv[3] || 'marked');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kopie = (von, nach) => { fs.mkdirSync(nach, { recursive: true }); for (const f of fs.readdirSync(von)) { const a = path.join(von, f), b = path.join(nach, f); if (fs.statSync(a).isDirectory()) kopie(a, b); else fs.copyFileSync(a, b); } };
 
-// Öffentliche Adresse der Website. Mit eigener Domain (z. B. https://lumenapp.ch/) nur diese Zeile ändern:
+// Öffentliche Hauptadresse der Website (Cloudflare Pages; dieselbe Seite liegt auch unter lumenapp-ch.github.io/Lumen/). Mit eigener Domain (z. B. https://lumenapp.ch/) nur diese Zeile ändern:
 // Canonical-Links, Sprachverweise, Vorschaubild, Sitemap und robots.txt folgen ihr.
-const BASIS = 'https://lumenapp-ch.github.io/Lumen/';
+const BASIS = 'https://lumenapp.pages.dev/';
 // Bestätigungscode aus der Google Search Console (Methode «HTML-Tag», nur der Wert von content="…"). Leer = kein Tag.
 const GOOGLE_BESTAETIGUNG = 'OYx8Rst_upd07Iwu0IsloDFNU4KpWWyW-JwYz_i3rdU';
 
@@ -261,8 +261,8 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 `);
 fs.writeFileSync(path.join(ZIEL, '.nojekyll'), '');
 // Für Suchmaschinen: robots.txt und sitemap.xml (mit allen Sprachfassungen jeder Seite).
-// Hinweis: Google liest robots.txt nur ganz oben auf der Domain; unter github.io/Lumen/ zählt die Sitemap,
-// die in der Search Console eingereicht wird. Mit eigener Domain greift auch robots.txt.
+// Hinweis: Google liest robots.txt nur ganz oben auf der Domain (unter pages.dev greift sie, unter github.io/Lumen/ nicht);
+// massgebend ist die Sitemap, die in der Search Console eingereicht wird.
 if (BALD) fs.writeFileSync(path.join(ZIEL, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 else {
   fs.writeFileSync(path.join(ZIEL, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASIS}sitemap.xml\n`);

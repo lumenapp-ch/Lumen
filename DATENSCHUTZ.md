@@ -169,9 +169,11 @@ Für Lumen auf Android gilt alles oben Gesagte genauso: Es gibt keinen Server vo
 
 Die Erweiterung prüft Seiten und Bilder direkt im Browser. Sie braucht Zugriff auf alle Webseiten, damit sie filtern kann, speichert ihre Einstellungen nur im Browser und schickt keine Daten an den Herausgeber oder an andere.
 
-## 11. Website und GitHub
+## 11. Website, GitHub und Cloudflare
 
 Die Website von Lumen (lumenapp-ch.github.io/Lumen), Download, Updates und der Lumen Begleiter liegen bei GitHub (GitHub Inc., USA; Website über GitHub Pages), im Konto der Organisation «Lumen App» (lumenapp-ch). GitHub sieht beim Aufruf die IP-Adresse, speichert sie in seinen Server-Protokollen und wendet seine eigenen Datenschutzbestimmungen an.
+
+Die Website ist zusätzlich unter **lumenapp.pages.dev** erreichbar. Diese Fassung liegt bei Cloudflare (Cloudflare Inc., USA; über Cloudflare Pages). Cloudflare sieht beim Aufruf die IP-Adresse, speichert sie in seinen Server-Protokollen und wendet seine eigenen Datenschutzbestimmungen an. Auch dort setzt die Website keine Cookies und misst keine Besuche.
 
 Die Website selbst setzt **keine Cookies**, misst **keine Besuche** und bindet **keine fremden Dienste** ein (auch keine Schriften oder Videos von anderen Servern). Die Knöpfe zum Herunterladen führen direkt zu den Dateien bei GitHub.
 
@@ -184,9 +186,9 @@ Der Herausgeber bearbeitet selbst nur zwei Arten von Personendaten. Alles andere
 | Was | Zweck und Rechtsgrundlage | Wie lange |
 |---|---|---|
 | Rückmeldungen (aus der App oder über die Website) | Deine Nachricht beantworten und Lumen verbessern. Grundlage ist deine Einwilligung, die du mit «Senden» gibst (DSGVO Art. 6 Abs. 1 lit. a; schreibst du über Glauben, Gesundheit oder Sexualität, Art. 9 Abs. 2 lit. a). Du kannst sie jederzeit mit einer Mail an kontakt.lumen@icloud.com widerrufen; dann wird deine Rückmeldung gelöscht. | gelöscht, sobald sie erledigt ist, spätestens nach 12 Monaten |
-| Aufruf der Website und des Begleiters, Downloads und Updates | Lumen bereitstellen und vor Missbrauch schützen. Grundlage ist das berechtigte Interesse an einem sicheren Angebot (DSGVO Art. 6 Abs. 1 lit. f). | Server-Protokolle nach den Regeln von GitHub; der Herausgeber sieht sie nicht |
+| Aufruf der Website und des Begleiters, Downloads und Updates | Lumen bereitstellen und vor Missbrauch schützen. Grundlage ist das berechtigte Interesse an einem sicheren Angebot (DSGVO Art. 6 Abs. 1 lit. f). | Server-Protokolle nach den Regeln von GitHub bzw. Cloudflare; der Herausgeber sieht sie nicht |
 
-**Übermittlung ins Ausland:** Einige Empfänger sitzen ausserhalb der Schweiz und der EU, vor allem in den USA (z. B. GitHub, Google, Apple, Anthropic), oder nutzen Server dort (Web3Forms bei Amazon Web Services). Diese Übermittlungen stützen sich auf das Data Privacy Framework (EU–USA und Schweiz–USA), soweit der Anbieter dort zertifiziert ist, sonst auf die Standardvertragsklauseln in den Bedingungen des Anbieters.
+**Übermittlung ins Ausland:** Einige Empfänger sitzen ausserhalb der Schweiz und der EU, vor allem in den USA (z. B. GitHub, Cloudflare, Google, Apple, Anthropic), oder nutzen Server dort (Web3Forms bei Amazon Web Services). Diese Übermittlungen stützen sich auf das Data Privacy Framework (EU–USA und Schweiz–USA), soweit der Anbieter dort zertifiziert ist, sonst auf die Standardvertragsklauseln in den Bedingungen des Anbieters.
 
 **Keine automatisierten Einzelentscheidungen:** Der Herausgeber trifft über dich keine Entscheidungen, die allein ein Computer fällt. Der Filter entscheidet nur auf deinem Gerät, was angezeigt wird; davon erfährt ausser dir nur deine Vertrauensperson, und zwar nur so, wie in Abschnitt 6 beschrieben.
 
