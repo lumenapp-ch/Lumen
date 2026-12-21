@@ -100,6 +100,11 @@ async function get(a, folder, uid) {
       attachments: (p.attachments || []).map(x => ({ cid: x.cid || '', type: x.contentType, name: x.filename || '', size: x.size, data: /^image\//.test(x.contentType) && x.size < 4e6 ? x.content.toString('base64') : null })) };
   });
 }
+// Ausgang: immer verschlüsselt. Port 465 von Anfang an, sonst per STARTTLS, das der Server anbieten muss (wie am iPhone)
+function ausgang(a, mehr = {}) {
+  const port = a.smtpPort || 587, secure = port === 465;
+  return nodemailer.createTransport({ host: a.smtpHost, port, secure, requireTLS: !secure, auth: { user: a.user, pass: a.pass }, ...mehr });
+}
 // Prüft Eingang (IMAP) und Ausgang (SMTP). iCloud will beim Eingang laut Apple oft nur den Namen vor dem @
 // (z. B. «anna» statt «anna@icloud.com»), beim Ausgang die ganze Adresse. Darum beide Varianten probieren.
 async function test(a) {
@@ -113,7 +118,7 @@ async function test(a) {
     catch (e) { letzter = e; try { c.close(); } catch {} if (!authFehler(e)) throw stufe(e, 'imap'); }
   }
   if (!imapUser) throw stufe(letzter || new Error('Anmeldung fehlgeschlagen'), 'imap');
-  const t = nodemailer.createTransport({ host: a.smtpHost, port: a.smtpPort || 587, secure: (a.smtpPort || 587) === 465, auth: { user: a.user, pass: a.pass }, connectionTimeout: 30000 });
+  const t = ausgang(a, { connectionTimeout: 30000 });
   try { await t.verify(); } catch (e) { throw stufe(e, 'smtp'); }
   return { imapUser };
 }
@@ -138,7 +143,7 @@ async function loeschen(a, folder, uid) {
   });
 }
 async function send(a, m) {
-  const t = nodemailer.createTransport({ host: a.smtpHost, port: a.smtpPort || 587, secure: (a.smtpPort || 587) === 465, auth: { user: a.user, pass: a.pass } });
+  const t = ausgang(a);
   const von = m.von || a.user;
   const r = await t.sendMail({ from: a.name ? `"${a.name.replace(/"/g, '')}" <${von}>` : von, to: m.to, subject: m.subject, text: m.text, inReplyTo: m.inReplyTo || undefined, references: m.references || undefined });
   return r;

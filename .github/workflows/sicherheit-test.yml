@@ -4,7 +4,7 @@ name: Sicherheit prüfen
 on:
   push:
     branches: ['claude/**']
-    paths: ['mac-app/main.js', 'mac-app/lib/anmeldung.js', 'mac-app/lib/passwoerter.js', 'mac-app/lib/passwort-doppelt.js', 'mac-app/lib/hauptadresse.js', 'mac-app/lib/abgleich.js', 'iphone-app/WebEigen/abgleich-werk.js', 'mac-app/test/passwort-doppelt-test.js', 'mac-app/lib/daemon.js', 'mac-app/lib/tresor.js', 'mac-app/ui/*.html', 'mac-app/test/sicherheit-test.js', '.github/workflows/sicherheit-test.yml']
+    paths: ['mac-app/main.js', 'mac-app/lib/anmeldung.js', 'mac-app/lib/passwoerter.js', 'mac-app/lib/mail-bundle.js', 'mac-app/test/mail-ausgang-test.js', 'mac-app/lib/passwort-doppelt.js', 'mac-app/lib/hauptadresse.js', 'mac-app/lib/abgleich.js', 'iphone-app/WebEigen/abgleich-werk.js', 'mac-app/test/passwort-doppelt-test.js', 'mac-app/lib/daemon.js', 'mac-app/lib/tresor.js', 'mac-app/ui/*.html', 'mac-app/test/sicherheit-test.js', '.github/workflows/sicherheit-test.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,9 @@ jobs:
       - name: Regeln
         working-directory: mac-app
         run: node test/sicherheit-test.js
+      - name: Mail-Ausgang
+        working-directory: mac-app
+        run: node test/mail-ausgang-test.js
       - name: Doppelte Passwörter zusammenführen (Mac, iPhone, Abgleich)
         working-directory: mac-app
         run: node test/passwort-doppelt-test.js
