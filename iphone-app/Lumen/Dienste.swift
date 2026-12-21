@@ -51,7 +51,7 @@ if (typeof URL === 'undefined') {
         return r.isEmpty ? nil : r
     }
     static func beliebt() -> [[String: Any]] {
-        guard let c = ctx, let a = c.evaluateScript("JSON.stringify(D.BELIEBT.map(x => ({ k: x.k, url: x.url, name: x.name, gruppe: x.gruppe || '' })))")?.toString(),
+        guard let c = ctx, let a = c.evaluateScript("JSON.stringify(D.BELIEBT.map(x => ({ k: x.k, url: x.url, name: x.name, gruppe: x.gruppe || '', icons: x.icons || [] })))")?.toString(),
               let d = a.data(using: .utf8), let l = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]] else { return [] }
         return l
     }
@@ -138,6 +138,22 @@ enum WebApps {
         return msymCache ?? [:]
     }
     private static var msymLaeuft = false
+    /// Fehlende Symbole täglich neu versuchen; bekannte Dienste mit fester Symboladresse (YouTube) einmal nachholen (Mac 21.12.)
+    static func symboleNachholen() async {
+        var l = laden(), neu = false
+        let jetzt = Date().timeIntervalSince1970 * 1000
+        for i in l.indices {
+            let host = l[i]["host"] as? String ?? "", url = l[i]["url"] as? String ?? ""
+            let bel = Dienste.beliebt().first { !($0["icons"] as? [String] ?? []).isEmpty && Dienste.basis(URL(string: $0["url"] as? String ?? "")?.host ?? "") == Dienste.basis(host) }
+            let fehlt = !(l[i]["icon"] as? String ?? "").hasPrefix("data:image/") && jetzt - (l[i]["symVersuch"] as? Double ?? 0) > 86_400_000
+            guard fehlt || (bel != nil && l[i]["symFest"] as? Bool != true) else { continue }
+            let sym = await symbol((bel?["url"] as? String) ?? url, bel?["icons"] as? [String] ?? [])
+            l[i]["symVersuch"] = jetzt
+            if let sym { l[i]["icon"] = sym.0; l[i]["voll"] = sym.1; if bel != nil { l[i]["symFest"] = true } }
+            neu = true
+        }
+        if neu { speichern(l) }
+    }
     static func messengerSymboleHolen() async {
         guard !msymLaeuft else { return }
         msymLaeuft = true; defer { msymLaeuft = false }
@@ -180,10 +196,11 @@ enum WebApps {
         var r = pruefenURL(u); r["url"] = u; return r
     }
     /// Das echte Symbol der Seite holen (Apple-Touch-Symbol oder Favicon)
-    private static func symbol(_ url: String) async -> (String, Bool)? {
+    private static func symbol(_ url: String, _ extra: [String] = []) async -> (String, Bool)? {
         guard let base = URL(string: url), let origin = URL(string: "/", relativeTo: base)?.absoluteURL else { return nil }
         var kand: [(URL, Bool)] = []
-        if let (d, _) = try? await URLSession.shared.data(from: base), let html = String(data: d.prefix(400_000), encoding: .utf8) {
+        // Cookie-Zustimmungsseite (z. B. consent.youtube.com) überspringen, deren Symbol wäre falsch (Mac 21.12.)
+        if let (d, r) = try? await URLSession.shared.data(from: base), !(r.url?.host ?? "").hasPrefix("consent."), let html = String(data: d.prefix(400_000), encoding: .utf8) {
             let re = try? NSRegularExpression(pattern: "<link\\b[^>]*>", options: .caseInsensitive)
             var gef: [(URL, Int, Bool)] = []
             for m in re?.matches(in: html, range: NSRange(html.startIndex..., in: html)) ?? [] {
@@ -200,6 +217,7 @@ enum WebApps {
             }
             kand = gef.sorted { $0.1 > $1.1 }.prefix(6).map { ($0.0, $0.2) }
         }
+        kand = extra.compactMap { URL(string: $0) }.filter { $0.scheme == "https" }.map { ($0, true) } + kand
         kand += [(origin.appendingPathComponent("apple-touch-icon.png"), true), (origin.appendingPathComponent("favicon.ico"), false)]
         for (u, voll) in kand {
             guard let (d, r) = try? await URLSession.shared.data(from: u), (r as? HTTPURLResponse)?.statusCode == 200, !d.isEmpty, d.count <= 300_000 else { continue }
@@ -226,10 +244,10 @@ enum WebApps {
         let id = bel != nil ? "w_\(bel!["k"]!)" : "w_" + String(b.replacingOccurrences(of: "[^a-z0-9]", with: "_", options: .regularExpression).prefix(50))
         if l.contains(where: { $0["id"] as? String == id || (bel == nil && $0["url"] as? String == url) }) { return ["ok": false, "fehler": "Diese Web-App ist schon da."] }
         let wurl = (bel?["url"] as? String) ?? url
-        let sym = await symbol(wurl)
+        let sym = await symbol(wurl, bel?["icons"] as? [String] ?? [])
         let nm = !name(a["name"]).isEmpty && bel == nil ? name(a["name"]) : ((bel?["name"] as? String) ?? (pr["name"] as? String ?? ""))
         l.append(["id": id, "url": wurl, "host": URL(string: wurl)?.host ?? host, "name": nm, "ton": toene.contains(a["ton"] as? String ?? "") ? a["ton"]! : "navy",
-                  "icon": sym?.0 ?? "", "voll": sym?.1 ?? false, "gruppe": bel?["gruppe"] ?? "", "at": Date().timeIntervalSince1970 * 1000])
+                  "icon": sym?.0 ?? "", "voll": sym?.1 ?? false, "symFest": sym != nil && !(bel?["icons"] as? [String] ?? []).isEmpty, "symVersuch": Date().timeIntervalSince1970 * 1000, "gruppe": bel?["gruppe"] ?? "", "at": Date().timeIntervalSince1970 * 1000])
         if still { cache = l; if let d = try? JSONSerialization.data(withJSONObject: l) { try? d.write(to: file, options: .atomic) } } else { speichern(l) }
         return ["ok": true, "id": id, "icon": sym != nil]
     }
