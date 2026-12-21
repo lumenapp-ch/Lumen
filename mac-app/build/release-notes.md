@@ -1,5 +1,10 @@
 **Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
 
+## Neu in Lumen 2.30.1
+
+**Mac**
+- Mails gehen nur noch über eine verschlüsselte Verbindung hinaus. Wer Mail in Lumen nutzt, sollte dieses Update bald installieren.
+
 ## Neu in Lumen 2.30.0
 
 **Das iPhone, neu gestaltet**
