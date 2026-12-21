@@ -6121,6 +6121,7 @@ function lookPruefen(l, arg) {
   if (['digital', 'analog', 'aus'].includes(arg.uhr)) l.uhr = arg.uhr;
   if (typeof arg.name === 'string') l.name = arg.name.replace(/[<>\n\r]/g, '').trim().slice(0, 30);
   if ('anim' in arg) l.anim = !!arg.anim;
+  if (['app', 'linie'].includes(arg.symbole)) l.symbole = arg.symbole;
   if ('wischen' in arg) l.wischen = !!arg.wischen;
   if (arg.bild === '' || LOOK_BILDER.includes(arg.bild)) l.bild = arg.bild;
   if (['de', 'fr', 'it', 'en'].includes(arg.sprache)) l.sprache = arg.sprache;

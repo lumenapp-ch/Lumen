@@ -233,6 +233,9 @@ body.bild .ic{color:#fff!important;font-weight:700!important;text-shadow:0 1px 3
     for (const k of ['katholisch', 'christlich', 'ohne']) h.classList.toggle('ar-' + k, k === ar);
     window.lumenAusrichtung = ar;
     if (ar !== arVorher) document.dispatchEvent(new CustomEvent('lumen-ausrichtung', { detail: ar }));
+    // Symbole: farbige App-Symbole (Standard, 21.12.) oder die bisherigen Linien
+    const sy = look.symbole === 'linie' ? 'linie' : 'app';
+    if (sy !== (window.lumenSymStil || 'app')) { window.lumenSymStil = sy; document.dispatchEvent(new CustomEvent('lumen-symstil', { detail: sy })); } else window.lumenSymStil = sy;
     if (page !== 'browser.html' && page !== 'seitenleiste.html') applyTheme();
     h.classList.toggle('abend', evening(look));
     h.classList.toggle('anim', look.anim !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches);

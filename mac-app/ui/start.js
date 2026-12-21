@@ -82,6 +82,7 @@ wortBand();
 if (L && L.meinWort) L.meinWort().then(w => { if (w && w.text) { window._meinWort = { text: w.text, ref: w.ref, bible: w.bible }; wortBand(); } }).catch(() => {});
 // Wechsel der Ausrichtung: Karte, Band, Symbole und Tageszeile neu
 document.addEventListener('lumen-ausrichtung', () => { heuteKarte(); wortBand(); symbole(); refresh(); });
+document.addEventListener('lumen-symstil', () => symbole()); // App- oder Linien-Symbole (21.12.)
 
 const PHASES = [[1, 3, 'Der Anfang'], [4, 14, 'Die ersten zwei Wochen'], [15, 30, 'Falsche Sicherheit'], [31, 90, 'Neue Gewohnheiten festigen'], [91, 1e9, 'Freiheit leben']];
 $('openDiary').onclick = () => L && L.openDiary();
