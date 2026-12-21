@@ -391,6 +391,8 @@ enum Vorschau {
             case "tagebuch": nav.openJournal()
             case "plan": nav.tab = .plan
             case "browser": nav.tab = .browser
+            case "notfall": nav.tab = .browser; nav.openSOS()
+            case "einfuehrung": nav.showHelp = true
             default: if v.hasPrefix("https://") { nav.openInBrowser(v) } else { nav.openSeite(v) }
             }
         }

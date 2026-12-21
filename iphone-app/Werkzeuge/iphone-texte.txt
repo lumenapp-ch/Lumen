@@ -116,3 +116,4 @@ Suchfeld im Browser || Champ de recherche du navigateur || Campo di ricerca del 
 «Unten» ist wie bei Safari: das Suchfeld liegt über der Leiste und ist gut mit dem Daumen erreichbar. «Oben» setzt es an den oberen Rand. || «En bas» comme dans Safari : le champ de recherche se trouve au-dessus de la barre, facile à atteindre avec le pouce. «En haut» le place au bord supérieur. || «In basso» come in Safari: il campo di ricerca sta sopra la barra ed è comodo da raggiungere con il pollice. «In alto» lo mette sul bordo superiore. || “Bottom” works like Safari: the search field sits above the toolbar, easy to reach with your thumb. “Top” puts it at the top edge.
 Unten || En bas || In basso || Bottom
 Oben || En haut || In alto || Top
+Notiz und weitere Schritte || Note et autres étapes || Nota e altri passi || Note and more steps
