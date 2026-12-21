@@ -8,7 +8,7 @@ function render() {
   const box = $('tabs'); box.textContent = '';
   for (const t of tabs) {
     const el = document.createElement('div');
-    el.className = 'tab' + (t.active && !innerPage ? ' active' : '');
+    el.className = 'tab' + (t.active && !innerPage ? ' active' : '') + (t.geteilt ? ' paar paar-' + t.geteilt : ''); // nebeneinander gezeigte Tabs gehören zusammen
     const label = document.createElement('span'); label.textContent = (t.loading ? '⏳ ' : '') + t.title;
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Tab schliessen';
     x.onclick = e => { e.stopPropagation(); k.ui('closeTab', t.id); };

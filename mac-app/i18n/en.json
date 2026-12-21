@@ -6775,5 +6775,18 @@
 "Ganzer Bildschirm": "Entire screen",
 "Was möchtest du teilen?": "What would you like to share?",
 "Ein Fenster": "A window",
-"Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».": "Screen sharing (Mac) only works on video-call sites such as Google Meet, Microsoft Teams, Zoom or Webex and in messenger and web apps with camera access. Lumen then lets you choose whether to share the entire screen or a single window; the site only receives the picture after your choice, and what it does with it is governed by that site. Lumen itself records and stores nothing. The first time, macOS asks for the «Screen Recording» permission."
+"Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».": "Screen sharing (Mac) only works on video-call sites such as Google Meet, Microsoft Teams, Zoom or Webex and in messenger and web apps with camera access. Lumen then lets you choose whether to share the entire screen or a single window; the site only receives the picture after your choice, and what it does with it is governed by that site. Lumen itself records and stores nothing. The first time, macOS asks for the «Screen Recording» permission.",
+"Rechts daneben zeigen": "Show side by side on the right",
+"Neuen Tab rechts daneben öffnen": "Open new tab side by side",
+"Link rechts daneben öffnen": "Open link side by side",
+"Seiten tauschen": "Swap pages",
+"Beide gleich breit": "Make both the same width",
+"Nebeneinander beenden": "Close side-by-side view",
+"Zwei Seiten nebeneinander": "Two pages side by side",
+"Zwei Seiten nebeneinander ein/aus": "Two pages side by side on/off",
+"Nebeneinander": "Side by side",
+"Breite der beiden Seiten": "Width of the two pages",
+"Ziehen: Breite ändern. Klicken: Menü": "Drag: change width. Click: menu",
+"Kann ich zwei Seiten nebeneinander sehen?": "Can I view two pages side by side?",
+"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Yes, on the Mac. Right-click a tab and choose “Show side by side on the right”. You can drag the handle in the middle; clicking it opens the menu for swapping and closing. The address bar belongs to the page with the golden frame. The filter always checks both pages."
 }

@@ -1,0 +1,12 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Nebeneinander</title><link rel="stylesheet" href="style.css">
+<style>
+/* Zwei Seiten nebeneinander (21.12.): liegt hinter den beiden Seiten, zeigt den Rahmen um die aktive Seite und den Griff in der Mitte */
+html,body{margin:0;height:100%;overflow:hidden;background:#efe6d7;user-select:none;-webkit-user-select:none}
+#rahmen{position:absolute;box-sizing:border-box;border:2px solid var(--acc);border-radius:3px;pointer-events:none}
+#griff{position:absolute;top:0;bottom:0;cursor:col-resize;border:0;padding:0;margin:0;background:none;border-radius:0;touch-action:none}
+#griff::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:44px;margin:-22px 0 0 -2px;border-radius:2px;background:#b7a78a}
+#griff:hover::before,#griff.zieht::before,#griff:focus-visible::before{background:var(--acc);height:64px;margin-top:-32px}
+#griff:focus-visible{outline:none}
+</style></head><body><div id="rahmen"></div>
+<div id="griff" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Breite der beiden Seiten" title="Ziehen: Breite ändern. Klicken: Menü"></div>
+<script src="teiler.js"></script><script src="look.js"></script></body></html>

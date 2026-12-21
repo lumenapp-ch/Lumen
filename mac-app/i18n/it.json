@@ -6808,5 +6808,18 @@
 "Ganzer Bildschirm": "Schermo intero",
 "Was möchtest du teilen?": "Cosa vuoi condividere?",
 "Ein Fenster": "Una finestra",
-"Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».": "La condivisione dello schermo (Mac) funziona solo su siti di videochiamata come Google Meet, Microsoft Teams, Zoom o Webex e nelle app di messaggistica e web app con fotocamera. Lumen ti lascia scegliere se condividere lo schermo intero o una sola finestra; il sito riceve l’immagine solo dopo la tua scelta, e ciò che ne fa è regolato da quel sito. Lumen stesso non registra né salva nulla. La prima volta macOS chiede il permesso «Registrazione schermo»."
+"Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».": "La condivisione dello schermo (Mac) funziona solo su siti di videochiamata come Google Meet, Microsoft Teams, Zoom o Webex e nelle app di messaggistica e web app con fotocamera. Lumen ti lascia scegliere se condividere lo schermo intero o una sola finestra; il sito riceve l’immagine solo dopo la tua scelta, e ciò che ne fa è regolato da quel sito. Lumen stesso non registra né salva nulla. La prima volta macOS chiede il permesso «Registrazione schermo».",
+"Rechts daneben zeigen": "Mostra accanto, a destra",
+"Neuen Tab rechts daneben öffnen": "Apri una nuova scheda accanto",
+"Link rechts daneben öffnen": "Apri il link accanto",
+"Seiten tauschen": "Scambia le pagine",
+"Beide gleich breit": "Stessa larghezza per entrambe",
+"Nebeneinander beenden": "Chiudi la vista affiancata",
+"Zwei Seiten nebeneinander": "Due pagine affiancate",
+"Zwei Seiten nebeneinander ein/aus": "Due pagine affiancate sì/no",
+"Nebeneinander": "Affiancate",
+"Breite der beiden Seiten": "Larghezza delle due pagine",
+"Ziehen: Breite ändern. Klicken: Menü": "Trascina: cambia la larghezza. Clic: menu",
+"Kann ich zwei Seiten nebeneinander sehen?": "Posso vedere due pagine affiancate?",
+"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Sì, sul Mac. Fai clic destro su una scheda e scegli «Mostra accanto, a destra». Puoi trascinare la maniglia al centro; un clic apre il menu per scambiare o chiudere. La barra degli indirizzi vale per la pagina con la cornice dorata. Il filtro controlla sempre entrambe le pagine."
 }
