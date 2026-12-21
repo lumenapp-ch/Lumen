@@ -7218,5 +7218,13 @@
 "mit Touch ID öffnen": "open with Touch ID",
 "mit deinem Code öffnen": "open with your code",
 "mit dem Passwort des Macs öffnen": "open with your Mac password",
-"Alle # anzeigen": "Show all #"
+"Alle # anzeigen": "Show all #",
+"Deine Angaben einfüllen?": "Fill in your details?",
+"Name, Adresse, E-Mail und Telefon gehen an diese Seite:": "Name, address, email and phone will go to this site:",
+"Nicht sicher": "Not secure",
+"Die Verbindung zu dieser Seite ist nicht verschlüsselt. Gib hier keine Passwörter ein.": "The connection to this site is not encrypted. Do not enter passwords here.",
+"Passwort für den Abgleich (mind. 10 Zeichen)": "Sync password (at least 10 characters)",
+"Passwort für die Datei (mindestens 10 Zeichen)": "Password for the file (at least 10 characters)",
+"Passwort für die Sicherung (mind. 10 Zeichen)": "Backup password (at least 10 characters)",
+"Bitte das Passwort eingeben.": "Please enter the password."
 }

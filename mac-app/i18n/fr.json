@@ -7264,5 +7264,13 @@
 "mit Touch ID öffnen": "ouvrir avec Touch ID",
 "mit deinem Code öffnen": "ouvrir avec ton code",
 "mit dem Passwort des Macs öffnen": "ouvrir avec le mot de passe du Mac",
-"Alle # anzeigen": "Tout afficher (#)"
+"Alle # anzeigen": "Tout afficher (#)",
+"Deine Angaben einfüllen?": "Remplir tes informations ?",
+"Name, Adresse, E-Mail und Telefon gehen an diese Seite:": "Nom, adresse, e-mail et téléphone seront transmis à ce site :",
+"Nicht sicher": "Non sécurisé",
+"Die Verbindung zu dieser Seite ist nicht verschlüsselt. Gib hier keine Passwörter ein.": "La connexion à ce site n'est pas chiffrée. N'y saisis aucun mot de passe.",
+"Passwort für den Abgleich (mind. 10 Zeichen)": "Mot de passe de synchronisation (au moins 10 caractères)",
+"Passwort für die Datei (mindestens 10 Zeichen)": "Mot de passe du fichier (au moins 10 caractères)",
+"Passwort für die Sicherung (mind. 10 Zeichen)": "Mot de passe de la sauvegarde (au moins 10 caractères)",
+"Bitte das Passwort eingeben.": "Saisis le mot de passe."
 }

@@ -613,15 +613,12 @@ function anfragenLoad() {
 }
 function anfragenSave() { try { sicher.schreiben(anfragenFile, JSON.stringify(anfragen)); } catch {} }
 const begleiterName = () => { try { return String(lookOut().anzeigeName || '').slice(0, 40); } catch { return ''; } };
-const usedCodes = new Set();
-function verifyRemoteCode(c) {
-  const r = settings.readRemoteCodes(); if (!r || !Array.isArray(r.list)) return false;
-  const now = totp.windowNow();
-  for (const e of r.list) {
-    if (Math.abs(e.w - now) > 1 || usedCodes.has(e.w + ':' + c)) continue;
-    if (totp.hashCode(c, r.salt, e.w) === e.h) { usedCodes.add(e.w + ':' + c); return true; }
-  }
-  return false;
+// Freigabe-Codes prüft allein der Wächter (mit Sperre nach zu vielen Versuchen); die App kennt keine Prüfwerte.
+const codesDa = () => fs.existsSync(settings.REMOTE_KEY);
+// Antwort: 'ok' (Code aus der Code-App), 'stunde' oder 'immer' (Antwort-Code auf die Anfrage an), sonst 'falsch' oder 'zuviele'
+async function codeFragen(c, an) {
+  if (!/^\d{6}$/.test(c) || !codesDa()) return 'falsch';
+  return (await settings.waechterFrage({ cmd: 'freigabeCode', code: c, a: an && an.a, z: an && an.ziel })).ergebnis;
 }
 // ---- Freigaben durch die Vertrauensperson ----
 const lastBlocked = new Map();   // webContents-ID -> zuletzt gesperrte Adresse (nur im Speicher)
@@ -696,15 +693,12 @@ async function releaseBlocked(wc, arg) {
   if (!url) return { ok: false, error: 'Keine gesperrte Seite gefunden.' };
   if (!s.pinHash) return { ok: false, error: 'Es ist noch kein Passwort der Vertrauensperson festgelegt.' };
   const given = String(arg.pin || '').trim(), nur = given.replace(/\s/g, '');
-  let byCode = /^\d{6}$/.test(nur) && verifyRemoteCode(nur);
-  const an = anfragenLoad()[url];
-  if (!byCode && an && /^\d{6}$/.test(nur)) { // Antwort-Code aus dem Begleiter: entscheidet selbst über 1 Stunde oder immer
-    const r = await settings.waechterFrage({ cmd: 'anfrage', a: an.a, z: an.ziel, code: nur });
-    if (r.ergebnis === 'stunde' || r.ergebnis === 'immer') { byCode = true; arg = { ...arg, mode: r.ergebnis === 'immer' ? 'always' : 'hour' }; delete anfragen[url]; anfragenSave(); }
-    else if (r.ergebnis === 'zuviele') return { ok: false, error: pinFehler('zuviele') };
-  }
+  const cr = await codeFragen(nur, anfragenLoad()[url]);
+  let byCode = cr === 'ok';
+  // Antwort-Code aus dem Begleiter: entscheidet selbst über 1 Stunde oder immer
+  if (cr === 'stunde' || cr === 'immer') { byCode = true; arg = { ...arg, mode: cr === 'immer' ? 'always' : 'hour' }; delete anfragen[url]; anfragenSave(); }
   const pinOk = byCode ? true : await settings.checkPinAsync(s, given);
-  if (pinOk !== true) { await new Promise(r => setTimeout(r, 1500)); return { ok: false, error: pinFehler(pinOk) || 'Passwort oder Code stimmt nicht.' }; }
+  if (pinOk !== true) { await new Promise(r => setTimeout(r, 1500)); return { ok: false, error: pinFehler(pinOk) || pinFehler(cr) || 'Passwort oder Code stimmt nicht.' }; }
   const r = await freigabeAnwenden(url, arg.mode);
   if (r.ok) { lastBlocked.delete(wc.id); setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(url); }); }
   return r;
@@ -846,14 +840,10 @@ async function downloadFreigeben(arg) {
   if (!s.pinHash) return { ok: false, error: 'Es ist noch kein Passwort der Vertrauensperson festgelegt.' };
   if (!d || !d.wartet || !fs.existsSync(d.wartet)) return { ok: false, error: 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.' };
   const given = String(arg.pin || '').trim(), code = given.replace(/\s/g, '');
-  let ok = /^\d{6}$/.test(code) && verifyRemoteCode(code);
-  if (!ok && d.a && /^\d{6}$/.test(code)) { // Antwort-Code aus dem Begleiter für genau diese Datei
-    const r = await settings.waechterFrage({ cmd: 'anfrage', a: d.a, z: d.ziel, code });
-    if (r.ergebnis === 'stunde' || r.ergebnis === 'immer') ok = true;
-    else if (r.ergebnis === 'zuviele') return { ok: false, error: pinFehler('zuviele') };
-  }
+  const cr = await codeFragen(code, d.a ? d : null); // Code aus der Code-App oder Antwort-Code für genau diese Datei
+  let ok = ['ok', 'stunde', 'immer'].includes(cr);
   if (!ok) ok = await settings.checkPinAsync(s, given);
-  if (ok !== true) { await new Promise(r => setTimeout(r, 1500)); return { ok: false, error: pinFehler(ok) || 'Passwort oder Code stimmt nicht.' }; }
+  if (ok !== true) { await new Promise(r => setTimeout(r, 1500)); return { ok: false, error: pinFehler(ok) || pinFehler(cr) || 'Passwort oder Code stimmt nicht.' }; }
   downloadAblegen(d);
   return { ok: true };
 }
@@ -1643,7 +1633,15 @@ function anmeldeFensterEinrichten(fw) {
   fwc.setWindowOpenHandler(d => fensterAufHandler(fwc, d));
   fwc.on('did-create-window', anmeldeFensterEinrichten);
   fwc.on('will-navigate', (ev, url) => { if (/^lumen:/i.test(url)) return ev.preventDefault(); if (!/^https?:/.test(url)) { ev.preventDefault(); appLinkOeffnen(fwc, url); } });
-  fwc.on('page-title-updated', (e, t) => { if (!fw.isDestroyed()) fw.setTitle(t || i18n.t('Anmelden')); });
+  // Immer zuerst die echte Adresse, dann der Titel: Den Titel wählt die Seite selbst, die Adresse nicht
+  const titel = (t = fwc.getTitle()) => {
+    if (fw.isDestroyed() || fwc.isDestroyed()) return;
+    let wo = ''; try { const u = new URL(fwc.getURL()); wo = u.protocol === 'https:' ? u.host : u.protocol === 'http:' ? i18n.t('Nicht sicher') + ': ' + u.host : ''; } catch {}
+    fw.setTitle([wo, String(t || '').replace(/\s+/g, ' ').slice(0, 80) || i18n.t('Anmelden')].filter(Boolean).join('  ·  '));
+  };
+  fwc.on('page-title-updated', (e, t) => { e.preventDefault(); titel(t); });
+  for (const ev of ['did-navigate', 'did-navigate-in-page', 'did-finish-load']) fwc.on(ev, () => titel());
+  titel();
 }
 // Links zu anderen Apps (discord://, zoommtg:// …): nie in einen anderen Browser oder in Systemteile. Sicherheit (21.12.):
 // Früher öffnete jede Seite solche Links ungefragt und ohne Klick. Jetzt gehen nur die Rückwege nach einer Anmeldung
@@ -3321,8 +3319,9 @@ function umzugSpeichern() {
 ipcMain.handle('umzug', async (e, cmd, pw) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/sicherung')) return null;
   const w = BrowserWindow.fromWebContents(e.sender) || win, dir = app.getPath('userData');
-  if (typeof pw !== 'string' || pw.length < 8) return { ok: false, error: 'Das Passwort braucht mindestens 8 Zeichen.' };
+  if (typeof pw !== 'string' || !pw) return { ok: false, error: 'Bitte das Passwort eingeben.' }; // ältere Sicherungen dürfen kürzere Passwörter haben
   if (cmd === 'sichern') {
+    if (pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
     if (!(await pfBestaetigen(e.sender, 'alle Lumen-Daten mit Passwörtern und Profil sichern'))) return { ok: false, error: 'Nicht bestätigt.' };
     const r = await dialog.showSaveDialog(w, { title: 'Lumen sichern', defaultPath: path.join(app.getPath('documents'), 'Lumen-Umzug-' + todayStr() + '.lumenumzug'), filters: [{ name: 'Lumen-Umzug', extensions: ['lumenumzug'] }] });
     if (r.canceled || !r.filePath) return { ok: false };
@@ -3357,7 +3356,7 @@ ipcMain.handle('umzug', async (e, cmd, pw) => {
 // ---- Tagebuch-Sicherung: AES-256-GCM, Schlüssel per scrypt aus eigenem Passwort ----
 const crypto = require('crypto');
 async function diaryBackup(sender, pw) {
-  if (typeof pw !== 'string' || pw.length < 6) return { ok: false, error: 'Das Passwort braucht mindestens 6 Zeichen.' };
+  if (typeof pw !== 'string' || pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
   flushUsage();
   const w = BrowserWindow.fromWebContents(sender) || win;
   const r = await dialog.showSaveDialog(w, { title: 'Tagebuch sichern', defaultPath: path.join(app.getPath('documents'), 'Lumen-Tagebuch-' + todayStr() + '.lumensicherung'), filters: [{ name: 'Lumen-Sicherung', extensions: ['lumensicherung'] }] });
@@ -3458,9 +3457,10 @@ function syncNow() {
   finally { syncing = false; }
 }
 function syncSetup(pw) {
-  if (typeof pw !== 'string' || pw.length < 6) return { ok: false, error: 'Das Passwort braucht mindestens 6 Zeichen.' };
+  if (typeof pw !== 'string' || !pw) return { ok: false, error: 'Bitte das Passwort eingeben.' };
   if (!fs.existsSync(ICLOUD)) return { ok: false, error: 'iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-ID → iCloud → iCloud Drive).' };
   let salt = crypto.randomBytes(16);
+  if (!fs.existsSync(SYNC_FILE) && pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
   if (fs.existsSync(SYNC_FILE)) {
     try {
       const f = JSON.parse(fs.readFileSync(SYNC_FILE, 'utf8')); salt = Buffer.from(f.salt, 'base64');
@@ -4687,8 +4687,7 @@ function privatSperren() {
   for (const t of tabs) { try { const sv = privatLib.seiteVon(t.view.webContents.getURL()); if (sv && pv().geschuetzt(sv)) t.view.webContents.loadURL(START); } catch {} }
 }
 function macPasswortPruefen(pw) { // Passwort des eigenen Mac-Benutzerkontos (für «Code vergessen?» und Macs ohne Touch ID)
-  if (process.platform !== 'darwin' || typeof pw !== 'string' || !pw || pw.length > 256) return Promise.resolve(false);
-  return new Promise(res => require('child_process').execFile('/usr/bin/dscl', ['/Local/Default', '-authonly', os.userInfo().username, pw], { timeout: 15000 }, err => res(!err)));
+  return require('./lib/mac-passwort').pruefen(os.userInfo().username, pw);
 }
 ipcMain.handle('privat', async (e, cmd, arg) => {
   const seite = privatLib.seiteVon(e.sender.getURL() || '');
@@ -4883,12 +4882,21 @@ async function pfBestaetigen(wc, wofuer) {
   return r.response === 0;
 }
 let pfOffenBis = 0;
-ipcMain.handle('pf', async (e, cmd) => { // aus Webseiten-Tabs, nur https (Hauptseite und Rahmen)
+ipcMain.handle('pf', async (e, cmd, arg) => { // aus Webseiten-Tabs, nur https (Hauptseite und Rahmen)
   const url = e.sender.getURL() || '', frame = rahmenUrl(e);
   if (!/^https:/.test(url) || !/^https:/.test(frame) || !tabs.some(t => t.view.webContents === e.sender)) return null;
   const st = pfS(); if (!st.available()) return null;
   if (cmd === 'hat') return st.hat();
-  if (cmd === 'adresse') return st.adresse();
+  if (cmd === 'adresse') { // direkt nur, wenn der Knopf gut sichtbar war und das Formular zur Seite selbst gehört
+    const host = pwLib.hostOf(url), fh = pwLib.hostOf(frame), fremd = !!fh && pwLib.baseDomain(fh) !== pwLib.baseDomain(host);
+    if (!(arg && arg.sichtbar === true) || fremd) {
+      const w = BrowserWindow.fromWebContents(e.sender) || win;
+      const r = await dialog.showMessageBox(w, { type: 'question', buttons: [i18n.t('Einfüllen'), i18n.t('Abbrechen')], defaultId: 1, cancelId: 1,
+        message: i18n.t('Deine Angaben einfüllen?'), detail: i18n.t('Name, Adresse, E-Mail und Telefon gehen an diese Seite:') + ' ' + (fremd ? host + ' (' + fh + ')' : host) });
+      if (r.response !== 0) return null;
+    }
+    return st.adresse();
+  }
   if (cmd === 'zahlung') {
     const host = pwLib.hostOf(url), fh = pwLib.hostOf(frame);
     const wo = fh && pwLib.baseDomain(fh) !== pwLib.baseDomain(host) ? host + ' (Zahlungsfeld von ' + fh + ')' : host;
@@ -6662,7 +6670,7 @@ ipcMain.handle('meldung', async (e, cmd, arg) => {
 function removalInfo() {
   const prot = plattform.SCHUTZ && settings.isProtected() && settings.daemonInstalled();
   const st = removalState();
-  return { protected: prot, watcher: prot && watcherAlive(), inbox: fs.existsSync(path.join(REMOVAL_DIR, 'antrag')), codes: !!settings.readRemoteCodes(), email: s.reportEmail || '',
+  return { protected: prot, watcher: prot && watcherAlive(), inbox: fs.existsSync(path.join(REMOVAL_DIR, 'antrag')), codes: codesDa(), email: s.reportEmail || '',
     state: st && { status: st.status, seit: st.seit, readyAt: st.seit + REMOVAL_WAIT, gesendetAm: st.gesendetAm || 0, antwort: st.antwort || null }, now: Date.now() };
 }
 function removalText(codes) {
@@ -6725,7 +6733,7 @@ function begleiterDaten(r) {
 }
 async function begleiterBerichtLink(r) {
   const p = begleiter.enc(begleiterDaten(r));
-  if (plattform.SCHUTZ && settings.isProtected() && settings.daemonInstalled() && settings.readRemoteCodes() && p.length < 1700) {
+  if (plattform.SCHUTZ && settings.isProtected() && settings.daemonInstalled() && codesDa() && p.length < 1700) {
     const a = await settings.waechterFrage({ cmd: 'siegel', p }, 24);
     if (a.ergebnis === 'ok' && a.p && a.s) return begleiter.link('b', a.p + '.' + a.s);
   }

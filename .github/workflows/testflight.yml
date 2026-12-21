@@ -27,7 +27,7 @@ jobs:
         id: konto
         run: |
           if [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY_P8" ] && [ -n "$TEAM" ]; then echo "da=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::iPhone nicht an TestFlight gesendet: Apple-Secrets fehlen noch"; echo "da=no" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.konto.outputs.da == 'yes'
       - name: Mac-Seiten übernehmen
         if: steps.konto.outputs.da == 'yes'

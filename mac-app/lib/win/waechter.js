@@ -137,16 +137,8 @@ async function tick() {
   saveUsage();
 }
 
-// ---------- Freigabe-Codes: nur Hashes der gerade gültigen Codes veröffentlichen ----------
-const totp = require('../totp');
-let lastCodesW = -1;
-function writeCodes() {
-  let hex = ''; try { hex = fs.readFileSync(path.join(DIR, 'freigabe.key'), 'utf8').trim(); } catch { try { fs.unlinkSync(path.join(DIR, 'codes.json')); } catch {} lastCodesW = -1; return; }
-  const w = totp.windowNow(); if (w === lastCodesW) return;
-  const key = Buffer.from(hex, 'hex'), salt = crypto.randomBytes(12).toString('base64');
-  const list = [w - 1, w, w + 1].map(x => ({ w: x, h: totp.hashCode(totp.code(key, x), salt, x) }));
-  try { fs.writeFileSync(path.join(DIR, 'codes.json.tmp'), JSON.stringify({ salt, list })); fs.renameSync(path.join(DIR, 'codes.json.tmp'), path.join(DIR, 'codes.json')); lastCodesW = w; } catch (e) { log('codes', e.message); }
-}
+// ---------- Freigabe-Codes (geprüft in lib/schutz.js) ----------
+function codesAufraeumen() { for (const n of ['codes.json', 'codes.json.tmp']) try { fs.unlinkSync(path.join(DIR, n)); } catch {} }
 
 // ---------- Neustart des Wächters (nach Update oder neuer Reserve) ----------
 // Die Aufgabe würde ihn spätestens nach 5 Minuten wieder starten; so geht es in wenigen Sekunden.
@@ -190,7 +182,7 @@ if (require.main === module) {
   daemon.resolveSafe().then(() => { lastHosts = ''; });
   setInterval(() => daemon.resolveSafe(), 6 * 3600 * 1000);
   setInterval(() => tick().catch(e => log('Fehler', e.message)), TICK * 1000);
-  setInterval(writeCodes, 3000); writeCodes();
+  codesAufraeumen();
   // BitLocker-Status für die Einstellungen (nur Adminrechte können ihn lesen)
   const bitlocker = () => require('./admin').ps("try { [string](Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction Stop).ProtectionStatus } catch { 'unbekannt' }", 60000)
     .then(o => { const t = String(o).trim(); usage.bitlocker = t === 'On' ? true : t === 'Off' ? false : null; }).catch(() => {});

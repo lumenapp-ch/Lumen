@@ -416,6 +416,8 @@ enum Vorschau {
             switch v {
             case "start": nav.tab = .start
             case "mehr": nav.tab = .more
+            // «Alles finden»: Treffer, mit gesperrten Notizen, Entsperrblatt, geöffneter Treffer
+            case "suche", "suche-zu", "suche-entsperren", "suche-notiz", "suche-aufgabe": await suche(v, nav)
             case "tagebuch": nav.openJournal()
             case "plan": nav.tab = .plan
             case "browser", "suchen", "suchen-text":
@@ -426,6 +428,23 @@ enum Vorschau {
             case "einfuehrung": nav.showHelp = true
             default: if v.hasPrefix("https://") { nav.openInBrowser(v) } else { nav.openSeite(v) }
             }
+        }
+    }
+    private static func suche(_ v: String, _ nav: Navigation) async {
+        _ = Tasks.handle("speichern", ["id": "vorschau1", "t": "Alte Police kündigen", "datum": Day.key()], page: "aufgaben.html")
+        for (i, n) in ["Umzug", "Versicherungen"].enumerated() {
+            _ = await Notes.handle("speichern", ["id": "vorschau\(i)", "titel": n, "html": "<p>Die neue Police liegt im blauen Ordner.</p>"], page: "notizen.html")
+        }
+        if v == "suche-zu" || v == "suche-entsperren" { Privat.shared.wahl(["notizen", "tagebuch"]) }
+        nav.tab = .more
+        try? await Task.sleep(nanoseconds: 4_000_000_000)
+        nav.mehrPage.run("document.getElementById('q').value='police';document.getElementById('q').dispatchEvent(new Event('input'))")
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        switch v {
+        case "suche-entsperren": nav.mehrPage.run("document.getElementById('schloss').click()")
+        case "suche-notiz": nav.mehrPage.run("document.querySelector('[data-b=notizen]').click()")
+        case "suche-aufgabe": nav.mehrPage.run("document.querySelector('[data-b=aufgaben]').click()")
+        default: break
         }
     }
 }
