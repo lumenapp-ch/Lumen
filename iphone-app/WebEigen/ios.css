@@ -363,3 +363,16 @@ body:has(#mini) .app > .main{border-top:0;margin-top:4px;background:none}
 .reiter{flex-wrap:nowrap!important}
 body:has(#mini) .app{min-height:0!important}body:has(#mini) .app > .main{flex:none;padding-bottom:6px!important}body:has(#mini) .view:has(> .mon){flex:none;height:auto;min-height:0}
 .wrap .such:has(> #q){margin-bottom:12px}
+/* iPhone-Stil: überall dieselben weissen Karten auf grauer Fläche, keine Creme-Reste */
+.ios-nativ .kurse #heute{background:none!important;padding:6px 0 0!important}
+.ios-nativ .kurse #heute .box,.ios-nativ .kurse #heute .vers,.ios-nativ .kurse #heute .beweg,.ios-nativ .klappliste,.ios-nativ .kurse .kk{background:var(--ios-karte,#fff)!important;border:0;border-radius:14px}
+.ios-nativ .kurse #heute .vers{padding:16px 18px;border-left:3px solid var(--acc,#a8781f)}
+.ios-nativ .meintag header{background:none!important;border:0!important}
+.ios-nativ .meintag .card textarea{background:var(--ios-feld,#f2f2f7)!important;border:0;background-image:none!important;border-radius:10px}
+.ios-nativ .meintag .prior{border:0;background:var(--ios-feld,#f2f2f7)!important;border-radius:10px}
+.ios-nativ .meintag .card input[type=text]{background:var(--ios-feld,#f2f2f7)!important}
+.ios-nativ .meintag .mood button:not(.on),.ios-nativ .meintag .choice:not(.on):not(.sel){background:var(--ios-feld,#f2f2f7)!important;border-color:transparent}
+.ios-nativ body:has(#mini) .det{background:var(--ios-karte,#fff);border:0;margin:0 14px 14px;border-radius:14px}
+html.ios-nativ:not(.th-dunkel):not(.tf-n){--ios-karte:#fff;--ios-feld:#f2f2f7}html.ios-nativ.th-dunkel:not(.tf-n){--ios-karte:#1c1c1e;--ios-feld:#2c2c2e}
+.ios-nativ .kurse .kk .vers{background:none!important}
+.ios-nativ .kurse #liste .kk .knopfe .sec{background:none!important}
