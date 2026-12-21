@@ -4,7 +4,7 @@ name: Sicherheit prüfen
 on:
   push:
     branches: ['claude/**']
-    paths: ['mac-app/main.js', 'mac-app/lib/anmeldung.js', 'mac-app/lib/passwoerter.js', 'mac-app/lib/mail-bundle.js', 'mac-app/lib/schutz.js', 'mac-app/lib/daemon.js', 'mac-app/lib/totp.js', 'mac-app/build/pf-src.js', 'mac-app/test/**', 'mac-app/lib/passwort-doppelt.js', 'mac-app/lib/hauptadresse.js', 'mac-app/lib/abgleich.js', 'iphone-app/WebEigen/abgleich-werk.js', 'mac-app/test/passwort-doppelt-test.js', 'mac-app/lib/daemon.js', 'mac-app/lib/tresor.js', 'mac-app/ui/*.html', 'mac-app/test/sicherheit-test.js', '.github/workflows/sicherheit-test.yml']
+    paths: ['mac-app/main.js', 'mac-app/lib/anmeldung.js', 'mac-app/lib/passwoerter.js', 'mac-app/lib/mail-bundle.js', 'mac-app/lib/schutz.js', 'mac-app/lib/daemon.js', 'mac-app/lib/updater.js', 'mac-app/build/release.mjs', 'mac-app/lib/totp.js', 'mac-app/build/pf-src.js', 'mac-app/test/**', 'mac-app/lib/passwort-doppelt.js', 'mac-app/lib/hauptadresse.js', 'mac-app/lib/abgleich.js', 'iphone-app/WebEigen/abgleich-werk.js', 'mac-app/test/passwort-doppelt-test.js', 'mac-app/lib/daemon.js', 'mac-app/lib/tresor.js', 'mac-app/ui/*.html', 'mac-app/test/sicherheit-test.js', '.github/workflows/sicherheit-test.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
           node-version: 22
       - name: Regeln
         working-directory: mac-app
-        run: node test/sicherheit-test.js && node test/freigabe-code-test.js
+        run: node test/sicherheit-test.js && node test/freigabe-code-test.js && node test/update-macos-test.js
       - name: Mail-Ausgang
         working-directory: mac-app
         run: node test/mail-ausgang-test.js
