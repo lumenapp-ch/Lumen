@@ -1,0 +1,136 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Abgleich zwischen Geräten</title><link rel="stylesheet" href="style.css">
+<style>
+body{padding:24px 18px 80px}.wrap{max-width:860px;margin:0 auto}
+h1{font:600 26px Fraunces,Georgia,serif;margin-bottom:6px}h2{font:600 18px Fraunces,Georgia,serif;margin:0 0 6px}
+.lead{font-size:14.5px}label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}input[type=password]{width:100%;box-sizing:border-box}
+.bar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}.small{font-size:12.5px;color:var(--mut)}
+.msg{font-size:13.5px;color:var(--acc);min-height:18px;margin-top:8px}.msg.bad{color:var(--bad)}
+ul.p{padding-left:20px;font-size:14px;line-height:1.6;margin:6px 0}
+.status{display:flex;align-items:center;gap:10px;font-size:14.5px}.punkt{width:10px;height:10px;border-radius:50%;background:#8aa67a;flex:none}.punkt.aus{background:#c9c0b0}.punkt.bad{background:var(--bad)}
+label.row b{font-weight:600}label.row .err{display:block;color:var(--bad);font-size:12.5px}
+details summary{cursor:pointer;font-size:14px;color:var(--acc);margin-top:6px}
+.hidden{display:none!important}
+.schritte{counter-reset:s;list-style:none;padding:0;margin:8px 0}.schritte li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;margin:7px 0;font-size:14px}
+.schritte li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--bd);color:var(--acc);font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.qrzeile{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.qrbild{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:8px;flex:none;line-height:0}
+.qrbild canvas{width:200px;height:200px}.gross{font-size:15.5px;padding:10px 18px}
+.fluss{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 8px;flex-wrap:wrap}
+.ger{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+.ger svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--fg)}.ger.wolke svg{color:var(--acc)}
+.pfeil{font-size:12px;color:var(--acc);display:flex;flex-direction:column;align-items:center}.pfeil span{font-size:20px;line-height:1}
+@media (max-width:520px){.fluss{gap:4px;flex-wrap:nowrap}.ger svg{width:34px;height:34px}.ger,.pfeil{font-size:10.5px}.ger span{text-align:center}}
+.box{background:color-mix(in srgb,var(--bd) 45%,transparent);border-radius:12px;padding:12px 14px;margin-top:10px}.box p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+</style></head><body><div class="wrap">
+<h1>Abgleich zwischen Geräten</h1>
+<p class="lead">Halte Tagebuch, Kurse, Notizen, Termine, Passwörter und mehr auf deinem Mac und iPhone gleich. Lumen legt dafür verschlüsselte Dateien in deinen iCloud-Drive-Ordner «Lumen». Es gibt kein Lumen-Konto und keinen Lumen-Server. Apple und deine Vertrauensperson können den Inhalt nicht lesen.</p>
+
+<div class="card hidden" id="scanBox">
+  <h2>Mit deinem Mac verbinden</h2>
+  <p class="small">Hol dir Tagebuch, Kurse, Notizen, Termine und mehr von deinem Mac auf dieses Gerät.</p>
+  <div class="bar"><button class="gross" id="scannen">QR-Code scannen</button></div>
+  <ol class="schritte"><li>Am Mac: Einstellungen › Abgleich zwischen Geräten › «Code zeigen».</li><li>Hier auf «QR-Code scannen» tippen und die Kamera auf den Code halten.</li><li>Einmal «iCloud Drive» wählen und auf «Öffnen» tippen. Fertig.</li></ol>
+  <div class="msg" id="m0"></div>
+</div>
+
+<div class="card" id="einrichten">
+  <h2 id="eTitel">Abgleich einschalten</h2>
+  <p class="small" id="eText">Wähle einen Abgleich-Satz, zum Beispiel vier Wörter, die nur du kennst. Auf jedem weiteren Mac gibst du denselben Satz ein.</p>
+  <label class="f" for="satz">Abgleich-Satz</label><input id="satz" type="password" autocomplete="new-password">
+  <div id="wdhBox"><label class="f" for="satz2">Satz wiederholen</label><input id="satz2" type="password" autocomplete="new-password"></div>
+  <div class="bar"><button id="ein">Abgleich einschalten</button></div>
+  <p class="small">Merk dir den Satz gut. Ohne ihn kann niemand die Daten in iCloud öffnen, auch Lumen nicht. Auf deinen Geräten selbst bleiben die Daten aber immer erhalten.</p>
+  <div class="msg" id="m1"></div>
+</div>
+
+<div class="card hidden" id="aktiv">
+  <div class="status"><span class="punkt" id="punkt"></span><span id="stText">Abgleich ist an.</span></div>
+  <div class="bar"><button id="jetzt">Jetzt abgleichen</button><button class="sec" id="aus">Ausschalten …</button></div>
+  <div class="msg" id="m2"></div>
+</div>
+
+<div class="card hidden" id="koppelnBox">
+  <h2>iPhone oder weiteres Gerät dazunehmen</h2>
+  <div id="qrAus">
+    <p class="small">Lumen zeigt einen QR-Code. Dein iPhone scannt ihn und ist danach verbunden, ohne dass du etwas eintippen musst.</p>
+    <div class="bar"><button id="qrZeigen">Code zeigen</button></div>
+  </div>
+  <div id="qrAn" class="hidden">
+    <div class="qrzeile"><div class="qrbild"><canvas id="qrCanvas" width="200" height="200" role="img" aria-label="QR-Code zum Verbinden"></canvas></div>
+      <div><ol class="schritte"><li>Öffne Lumen auf dem iPhone: Mehr › Abgleich mit dem Mac › «QR-Code scannen».</li><li>Halte die Kamera auf diesen Code.</li><li>Wähle einmal «iCloud Drive». Fertig.</li></ol>
+      <p class="small" id="qrZeit"></p><div class="bar"><button class="sec" id="qrSchliessen">Code schliessen</button></div></div></div>
+  </div>
+  <p class="small">Der Code gilt nur einmal und nur 10 Minuten. Keine Kamera zur Hand? Gib auf dem anderen Gerät einfach deinen Abgleich-Satz ein.</p>
+  <div class="msg" id="m4"></div>
+</div>
+
+<div class="card hidden" id="offenBox">
+  <h2>Ein anderes Gerät hat den Schutz gelockert</h2>
+  <p class="small">Strengere Einstellungen gelten sofort auf allen Geräten. Lockerere übernimmt dieses Gerät erst, wenn die Vertrauensperson ihr Passwort eingibt. Bis dahin bleibt hier der strengere Schutz.</p>
+  <ul class="p" id="offenListe"></ul>
+  <div id="offenPinZeile"><label class="f" for="offenPin">Passwort der Vertrauensperson</label><input id="offenPin" type="password" autocomplete="off"></div>
+  <div class="bar"><button id="offenGo">Übernehmen</button></div>
+  <div class="msg" id="m5"></div>
+</div>
+
+<div class="card hidden" id="bereicheBox">
+  <h2>Was abgeglichen wird</h2>
+  <div id="bereiche"></div>
+  <div id="eigenBox" class="box hidden"><b>Eigener Schutz auf diesem Gerät</b>
+    <p class="small">Dann gilt hier ein eigener Schutz, und Änderungen von deinen anderen Geräten kommen nicht mehr an. Dafür braucht es das Passwort der Vertrauensperson.</p>
+    <div id="eigenPinZeile"><label class="f" for="eigenPin">Passwort der Vertrauensperson</label><input id="eigenPin" type="password" autocomplete="off"></div>
+    <div class="bar"><button id="eigenGo">Eigenen Schutz wählen</button><button class="sec" id="eigenNein">Abbrechen</button></div>
+    <div class="msg" id="m6"></div>
+  </div>
+  <p class="small">Passwörter, Mail-Konten, Haushaltsbuch und Mein Profil schaltest du mit Touch ID ein.</p>
+</div>
+
+<div class="card hidden" id="satzBox">
+  <h2>Abgleich-Satz ändern</h2>
+  <p class="small">Deine anderen Geräte bleiben verbunden. Den neuen Satz brauchst du nur, wenn du ein weiteres Gerät dazunimmst.</p>
+  <details><summary>Neuen Satz wählen</summary>
+    <label class="f" for="neu1">Neuer Satz</label><input id="neu1" type="password" autocomplete="new-password">
+    <label class="f" for="neu2">Neuen Satz wiederholen</label><input id="neu2" type="password" autocomplete="new-password">
+    <div class="bar"><button class="sec" id="satzGo">Satz ändern</button></div>
+    <div class="msg" id="m3"></div>
+  </details>
+</div>
+
+<div class="card hidden" id="altBox">
+  <h2>Alter Tagebuch-Abgleich mit dem iPhone</h2>
+  <p class="small">Der frühere Abgleich nur fürs Tagebuch läuft noch, damit ein iPhone mit älterem Lumen weiter mitmacht. Du kannst ihn ausschalten, sobald alle deine Geräte den neuen Abgleich nutzen.</p>
+  <div class="bar"><button class="sec" id="altAus">Alten Abgleich ausschalten</button></div>
+</div>
+
+<div class="card">
+  <h2>So funktioniert der Abgleich</h2>
+  <div class="fluss" aria-hidden="true">
+    <div class="ger"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg><span>Mac</span></div>
+    <div class="pfeil"><span>⇄</span>verschlüsselt</div>
+    <div class="ger wolke"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5z"/><rect x="10" y="12" width="4" height="3.2" rx=".5"/><path d="M10.8 12v-1a1.2 1.2 0 0 1 2.4 0v1"/></svg><span>dein iCloud Drive</span></div>
+    <div class="pfeil"><span>⇄</span>verschlüsselt</div>
+    <div class="ger"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><span>iPhone</span></div>
+  </div>
+  <p class="small">Lumen verschlüsselt deine Inhalte auf deinem Gerät, bevor sie in dein eigenes iCloud Drive gehen. Dein anderes Gerät holt sie dort ab und entschlüsselt sie. Den Schlüssel haben nur deine Geräte.</p>
+  <div class="box"><b>Warum gibt es kein Lumen-Konto?</b><p class="small">Für ein Konto bräuchte es einen Lumen-Server, auf dem die Daten aller Nutzer liegen. Solche Server sind ein beliebtes Ziel für Hacker: Wer einen knackt, hat auf einen Schlag die Daten von allen. Bei Lumen gibt es diesen Server gar nicht. Selbst wer in iCloud einbricht, sieht nur unlesbaren Zeichensalat.</p></div>
+</div>
+
+<div class="card">
+  <h2>Was nie abgeglichen wird</h2>
+  <ul class="p">
+    <li>Das Passwort der Vertrauensperson und die Freigabe-Codes. Sie bleiben auf jedem Gerät für sich.</li>
+    <li>Wochenbericht und Notfall-Zeiten, weil jedes Gerät seine eigenen Zahlen zählt.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Gut zu wissen</h2>
+  <ul class="p">
+    <li>Beim Schutz gilt: Wird er auf einem Gerät strenger, gilt das sofort überall. Wird er lockerer, braucht jedes andere Gerät zuerst das Passwort der Vertrauensperson. So kann niemand über ein anderes Gerät den Schutz lockern.</li>
+    <li>Änderungen kommen nach Sekunden bis wenigen Minuten auf dem anderen Gerät an, je nachdem, wie schnell iCloud ist.</li>
+    <li>Wird dieselbe Notiz gleichzeitig auf zwei Geräten bearbeitet, gilt die neuere. Die andere bleibt als Kopie erhalten.</li>
+    <li>Bilder in Notizen und das Profilbild prüft Lumen auch auf diesem Gerät mit dem Bildfilter.</li>
+    <li>Apple sieht nur, dass es Lumen-Dateien gibt, wie gross sie sind und wann sie sich ändern.</li>
+  </ul>
+</div>
+</div>
+<script src="qr.js"></script><script src="abgleich.js"></script><script src="look.js"></script></body></html>

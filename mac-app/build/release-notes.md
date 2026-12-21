@@ -1,0 +1,43 @@
+**Lumen für Mac und Windows** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
+
+## Neu in Lumen 2.25.2
+
+**Deine Vertrauensperson**
+- Neuer Schritt in der Einrichtung (Mac und iPhone): Er erklärt, warum die Vertrauensperson der wichtigste Teil von Lumen ist und wer sich eignet.
+- Lumen rät klar davon ab, den Ehepartner, den festen Freund oder die feste Freundin zu wählen, und erklärt, warum das der Beziehung schaden kann. Das gilt auch in der Hilfe, im Kurs «Gemeinsam unterwegs» und im 90-Tage-Weg.
+- Im Lumen Begleiter sieht die Vertrauensperson neu «Deine Rolle»: was hilft und was sie lassen sollte.
+
+## Neu in Lumen 2.25.1
+
+**Bereit für den App Store (iPhone)**
+- Auf Englisch, Französisch und Italienisch zeigt das iPhone den 90-Tage-Weg, den Advent-Weg, die Einrichtung und die Anleitung «Ganzes iPhone schützen» jetzt ganz in deiner Sprache.
+- Keine Mac-Hinweise mehr am iPhone (z. B. Tastenkürzel oder «Systemeinstellungen»).
+- Kurse, die noch in Vorbereitung sind, erscheinen am iPhone erst, wenn sie fertig sind.
+- Die ersten Lesezeichen im Browser passen zu deiner Sprache.
+
+## Neu in Lumen 2.25.0
+
+**Bewegung im 90-Tage-Weg**
+- Jeder Tag von «90 Tage Freiheit» hat jetzt ein kleines Bewegungsziel zum Abhaken. Du wählst deine Stufe: sanft, mittel oder sportlich.
+- Über 13 Wochen wird es langsam mehr, bis etwa 150 Minuten pro Woche und zweimal Kraftübungen. Jede Woche gibt es einen Hinweis, der zum Thema der Woche passt, und am Ende ein Ziel für Tag 90.
+- Neu im «Plan für schwere Momente»: deine 2-Minuten-Notfall-Bewegung und dein Bewegungsziel.
+- Tag 26 ist neu geschrieben: warum Bewegung gegen den Drang hilft, ehrlich und mit Belegen.
+
+**Datenschutz**
+- Die Datenschutzerklärung nennt jetzt Zweck, Rechtsgrundlage, Speicherdauer und Übermittlung ins Ausland. Die Seite in der App ist vollständig übersetzt.
+
+## Neu in Lumen 2.24.1
+
+**Übersetzen mit Apple, direkt auf dem Mac**
+- Der Übersetzer und «Seite übersetzen» nutzen am Mac jetzt die Übersetzung von Apple **auf dem Gerät**, wie am iPhone. Dein Text und die Seiten gehen nicht mehr an Google.
+- Beim ersten Mal fragt macOS, ob es das Sprachpaket laden darf; danach geht es auch ohne Internet. Braucht macOS 15 oder neuer.
+- Sprachen: Deutsch, Englisch, Französisch, Italienisch, Spanisch, Portugiesisch, Niederländisch, Polnisch, Ukrainisch, Türkisch.
+
+**iPhone**
+- Grössere Schrift macht Webseiten nicht mehr breiter als den Bildschirm.
+
+## Neu in Lumen 2.24.0
+
+**Einrichtung: schon ein anderes Gerät?**
+- Gleich nach der Begrüssung fragt Lumen, ob du es schon auf einem anderen Gerät hast. Am Mac verbindest du mit dem Abgleich-Satz, am iPhone per QR-Code vom Mac oder mit dem Satz.
+- Du wählst: derselbe Schutz wie auf deinen anderen Geräten (empfohlen) oder ein eigener Schutz auf diesem Gerät. Bei gleichem Schutz sind die nächsten Schritte schon so gewählt wie auf deinen anderen Geräten.

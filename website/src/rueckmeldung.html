@@ -1,0 +1,37 @@
+<!-- titel: Rückmeldung – Lumen | beschreibung: Fehler melden, eine Idee schicken oder Danke sagen: anonym und ohne Konto. | seite: rueckmeldung -->
+<main class="page" id="inhalt">
+  <div class="wrap">
+    <div class="eyebrow">Rückmeldung</div>
+    <h1>Schreib uns</h1>
+    <p class="lead">Hat etwas nicht geklappt, oder hast du eine Idee für Lumen? Jede Rückmeldung wird gelesen.</p>
+
+    <form class="rm" id="rm" novalidate data-ph-fehler="Was ist passiert? Was hast du erwartet?" data-ph-idee="Was wünschst du dir von Lumen?" data-ph-lob="Was gefällt dir an Lumen?" data-sendet="Wird gesendet …" data-kurz="Schreib bitte ein paar Worte." data-mail-falsch="Die Mail-Adresse sieht nicht richtig aus. Lass das Feld leer, wenn du anonym bleiben möchtest." data-fehler="Das Senden hat gerade nicht geklappt. Versuch es später nochmals oder schreib an kontakt.lumen@icloud.com.">
+      <fieldset><legend>Worum geht es?</legend><div class="rmart">
+        <label><input type="radio" name="art" value="fehler" checked><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><b>Etwas geht nicht</b><small>Ein Fehler oder etwas Seltsames</small></label>
+        <label><input type="radio" name="art" value="idee"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Eine Idee</b><small>Was Lumen besser machen würde</small></label>
+        <label><input type="radio" name="art" value="lob"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><b>Danke sagen</b><small>Was dir gefällt</small></label>
+      </div></fieldset>
+      <label class="feld" for="rmText">Deine Nachricht</label>
+      <textarea id="rmText" name="text" maxlength="6000" required placeholder="Was ist passiert? Was hast du erwartet?"></textarea>
+      <div class="zwei">
+        <div><label class="feld" for="rmGeraet">Gerät <small>(freiwillig)</small></label>
+        <select id="rmGeraet" name="geraet"><option value="">Keine Angabe</option><option value="Mac">Mac</option><option value="iPhone">iPhone</option><option value="nicht installiert">Noch nicht installiert</option></select></div>
+        <div><label class="feld" for="rmMail">Deine Mail-Adresse <small>(freiwillig, nur wenn du eine Antwort möchtest)</small></label>
+        <input type="email" id="rmMail" name="email" autocomplete="off" placeholder="leer lassen = anonym"></div>
+      </div>
+      <input type="checkbox" name="botcheck" class="honig" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="info">Erst wenn du auf «Senden» klickst, gehen dein Text und, falls ausgefüllt, Gerät und Mail-Adresse über den Formular-Dienst Web3Forms an Lumen. Ohne Mail-Adresse bleibt die Rückmeldung anonym. Bitte schreib nichts Persönliches hinein, das du nicht teilen möchtest. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+      <div class="zeile"><button class="btn pri" type="submit">Senden</button></div>
+      <div class="rmok" id="rmOk" role="status"></div>
+    </form>
+    <div class="rm rmdanke" id="rmDanke" hidden tabindex="-1" role="status">
+      <div class="haken" aria-hidden="true">✓</div>
+      <h2>Danke!</h2>
+      <p>Deine Rückmeldung ist angekommen. Wir lesen jede Nachricht.</p>
+      <button class="btn" type="button" id="rmNochmal">Noch etwas schreiben</button>
+    </div>
+
+    <div class="box tip" style="margin-top:28px">In einer Krise hilft dir dieses Formular nicht schnell genug: Die Dargebotene Hand erreichst du rund um die Uhr unter 143, im Notfall 144 oder 112.</div>
+  </div>
+</main>
+<script src="rueckmeldung.js"></script>

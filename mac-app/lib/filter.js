@@ -1,0 +1,137 @@
+// Adressfilter: Sperrlisten, Stichwörter, eigene Listen und SafeSearch – alles lokal.
+const fs = require('fs');
+const path = require('path');
+
+const KEYWORDS = /(porn|hentai|xxx|nsfw|xvideo|xhamster|redtube|youporn|camgirl|livejasmin|chaturbate|stripchat|bongacams|erotik|erotic|fetish|bdsm|onlyfans|fansly|seitensprung|sexkontakt|sexdate|swinger|escort)/i;
+
+// Adressen von Hilfeangeboten enthalten oft «porn», meinen aber das Gegenteil (pornofrei.ch, stoppornography.org, freivonporn.de).
+// Bekannte Pornoseiten bleiben trotzdem gesperrt, weil die Sperrlisten danach noch geprüft werden.
+const HILFE_ADRESSE = /^(porno?-?frei|freivonporn|frei-von-porn|i?stop-?porn(?:ography)?|quit-?porn|nofap|pornosucht(?:-?hilfe)?|pornografiesucht|sexsucht(?:-?hilfe)?|porn-?addiction-?help|pornrecovery)$/i;
+const hilfeAdresse = host => HILFE_ADRESSE.test(host.split('.').slice(-2)[0] || '');
+let base = null, extended = null;
+function loadList(file) {
+  return new Set(fs.readFileSync(file, 'utf8').split('\n').map(s => s.trim()).filter(Boolean));
+}
+function lists(dataDir, wantExtended) {
+  if (!base) base = loadList(path.join(dataDir, 'domains.txt'));
+  if (wantExtended && !extended) extended = loadList(path.join(dataDir, 'domains_extended.txt'));
+  return wantExtended ? [base, extended] : [base];
+}
+
+function inSet(host, set) {
+  const parts = host.split('.');
+  for (let i = 0; i < parts.length - 1; i++) if (set.has(parts.slice(i).join('.'))) return true;
+  return false;
+}
+function inList(host, arr) { return arr.some(d => host === d || host.endsWith('.' + d)); }
+
+// Web-Proxys und «Seite entsperren»-Dienste: zeigen beliebige Seiten unter der eigenen Adresse und umgehen so die Sperrliste
+const PROXY_HOSTS = ['croxyproxy.com', 'croxyproxy.rocks', 'croxyproxy.net', 'croxy.network', 'proxysite.com', 'proxysite.cloud', 'proxyium.com', 'proxyorb.com', '4everproxy.com',
+  'blockaway.net', 'hidester.com', 'kproxy.com', 'filterbypass.me', 'hidemyass.com', 'hide.me', 'proxfree.com', 'vpnbook.com', 'megaproxy.com', 'genmirror.com', 'sitenable.com',
+  'sitenable.co', 'sitenable.info', 'siteget.net', 'zalmos.com', 'unblock-websites.com', 'unblockvideos.com', 'proxy-free.com', 'freeproxy.io', 'plainproxies.com', 'proxypal.net',
+  'youtubeunblocked.live', 'whoer.net', 'anonymouse.org', 'hidemy.name', 'hide-my-ip.com', 'proxyscrape.com', 'ninjaweb.xyz', 'steganos.com', 'browserling.com', 'rebrowser.net'];
+// Nur der Hauptname der Adresse zählt (z. B. «proxysite» in proxysite.com), nicht Unterdomains wie proxy.duckduckgo.com
+const PROXY_WORT = /(proxy|proxies|unblock|bypass)/i;
+function proxyHost(host) { const l = host.split('.'); return inList(host, PROXY_HOSTS) || PROXY_WORT.test(l.length >= 2 ? l[l.length - 2] : ''); }
+
+// Seiten, die eine andere Adresse eingebettet zeigen (Archive, Übersetzer, Cache): die eingebettete Adresse wird mitgeprüft
+const ARCHIV_TODAY = /^archive\.(ph|today|is|li|md|vn|fo)$/;
+function eingebettet(u, host) {
+  const p = u.pathname, q = k => u.searchParams.get(k);
+  const ab = s => { const m = /(https?:\/\/?[^\s]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?)$/i.exec(s || ''); if (!m) return ''; const v = m[1].replace(/^(https?:)\/(?!\/)/i, '$1//'); return /^https?:/i.test(v) ? v : 'https://' + v; };
+  if (host === 'web.archive.org' || host === 'wayback.archive.org') { const m = /^\/web\/[^/]*\/(.+)$/.exec(p); return m ? ab(m[1] + u.search) : ab(q('url')); }
+  if (host === 'archive.org' && /^\/wayback\//.test(p)) return ab(q('url'));
+  if (ARCHIV_TODAY.test(host)) { const m = /^\/(?:newest\/|oldest\/|timegate\/|submit\/|o\/[^/]+\/|\d{8,14}\/)?(.+)$/.exec(p); return m && /[./]/.test(m[1]) ? ab(m[1] + u.search) : ab(q('url')); }
+  if (/^translate\.google\.[a-z.]+$/.test(host) && /^\/(translate|website)/.test(p)) return ab(q('u') || q('url'));
+  if (host.endsWith('.translate.goog') || host.endsWith('.translated.turbopages.org')) {
+    const h = host.replace(/\.(translate\.goog|translated\.turbopages\.org)$/, '').replace(/--/g, '\u0000').replace(/-/g, '.').replace(/\u0000/g, '-');
+    return 'https://' + h + p;
+  }
+  if (host === 'webcache.googleusercontent.com') { const m = /^cache:(?:[^:]+:)?(.+)$/.exec(q('q') || ''); return m ? ab(m[1]) : ''; }
+  if (host === '12ft.io' || host === '1ft.io' || host === 'ghostarchive.org' || host === 'removepaywall.com' || host === 'cachedview.nl' || host === 'timetravel.mementoweb.org' || host === 'archive.ph') {
+    for (const k of ['url', 'q', 'term', 'u']) if (q(k)) return ab(q(k));
+    const m = /^\/(?:proxy\/?|api\/proxy\/|search\/|q\/|list\/[^/]+\/)?(.+)$/.exec(p); return m && /\./.test(m[1]) ? ab(m[1]) : '';
+  }
+  return '';
+}
+
+// Adressen als nackte IP-Nummer (http://66.254.…): umgehen jede Sperrliste. Öffentliche IPs sind gesperrt (Freigabe möglich),
+// Heimnetz, Router und das eigene Gerät bleiben offen (21.12.).
+function oeffentlicheIp(host) {
+  const h = String(host || '').replace(/^\[|\]$/g, '').toLowerCase();
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return !(a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127));
+  }
+  if (h.includes(':')) {
+    if (h === '::1' || h === '::' || /^f[cd]/.test(h) || /^fe[89ab]/.test(h)) return false;
+    const m = /^::ffff:(.+)$/.exec(h); // IPv4 in IPv6-Schreibweise
+    if (m) { if (m[1].includes('.')) return oeffentlicheIp(m[1]); const t = m[1].split(':').map(x => parseInt(x, 16)); return t.length === 2 ? oeffentlicheIp([t[0] >> 8, t[0] & 255, t[1] >> 8, t[1] & 255].join('.')) : true; }
+    return true;
+  }
+  return false;
+}
+
+// Rückgabe: 'allow' | 'block' | { redirect: url }
+function check(urlStr, s, dataDir, tiefe = 0) {
+  let u;
+  try { u = new URL(urlStr); } catch { return 'allow'; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'allow';
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  if (!s.enabled) return 'allow';
+  if (inList(host, s.allowlist)) return 'allow';
+  if (inList(host, s.blocklist)) return 'block';
+  if (s.blockKeywords && KEYWORDS.test(host) && !hilfeAdresse(host)) return 'block';
+  if (s.blockDomains && oeffentlicheIp(host)) return 'block';
+  if (s.blockDomains && lists(dataDir, s.blockExtended).some(set => inSet(host, set))) return 'block';
+  if (s.blockDomains && proxyHost(host)) return 'block';
+  if (tiefe < 2) { const innen = eingebettet(u, host); if (innen && check(innen, { ...s, safeSearch: false }, dataDir, tiefe + 1) === 'block') return 'block'; }
+  if (s.safeSearch) {
+    if (ohneJugendschutz(u, host)) return 'block';
+    const r = safeSearch(u, host);
+    if (r) return { redirect: r };
+  }
+  return 'allow';
+}
+
+function setParam(u, k, v) {
+  if (u.searchParams.get(k) === v) return null;
+  u.searchParams.set(k, v);
+  return u.toString();
+}
+const sub = (host, d) => host === d || host.endsWith('.' + d);
+function safeSearch(u, host) {
+  const p = u.pathname, has = k => u.searchParams.has(k);
+  if (/^(images\.)?google\.[a-z.]+$/.test(host) && /^\/(search|images|imgres)/.test(p)) return setParam(u, 'safe', 'active');
+  if (sub(host, 'bing.com') && /search/.test(p)) return setParam(u, 'adlt', 'strict');
+  if (sub(host, 'duckduckgo.com') && has('q')) return setParam(u, 'kp', '1');
+  if (sub(host, 'search.yahoo.com') && has('p')) return setParam(u, 'vm', 'r');
+  if (host === 'ecosia.org' && has('q')) return setParam(u, 'safesearch', 'strict');
+  if (host === 'search.brave.com' && has('q')) return setParam(u, 'safesearch', 'strict');
+  if (/^(eu\.)?startpage\.(com|ch|de)$/.test(host) && (has('query') || has('q'))) return setParam(u, 'qadf', 'heavy');
+  if (sub(host, 'qwant.com') && has('q')) return setParam(u, 's', '2');
+  if (host === 'mojeek.com' && has('q')) return setParam(u, 'safe', '1');
+  if (/^yandex\.[a-z.]+$/.test(host) && /^\/search/.test(p)) return setParam(u, 'family', 'yes');
+  if (host === 'yep.com' && has('q')) return setParam(u, 'safeSearch', 'strict');
+  // SearXNG-Instanzen (viele eigene Adressen): erkennbar an «searx» im Namen
+  if (/(^|[.-])searx(ng)?[.-]/.test(host) && /^\/search/.test(p) && has('q')) return setParam(u, 'safesearch', '2');
+  return null;
+}
+// Bilder- und Videosuchen ohne verlässlichen Jugendschutz: ganz gesperrt
+function ohneJugendschutz(u, host) {
+  return (/^yandex\.[a-z.]+$/.test(host) && /^\/(images|video)/.test(u.pathname))
+    || (host === 'kagi.com' && /^\/(images|videos)/.test(u.pathname)) || (/^search\.yahoo\.co\.jp$/.test(host) && /^\/(image|video)/.test(u.pathname)) || /^(image|video|v)\.baidu\.com$/.test(host) || (host === 'baidu.com' && u.searchParams.get('tn') === 'baiduimage');
+}
+
+const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtubei\.googleapis\.com|youtube\.googleapis\.com)$/;
+function needsYouTubeRestrict(urlStr) {
+  try { return YT.test(new URL(urlStr).hostname); } catch { return false; }
+}
+
+// Für das iPhone (JavaScriptCore, DomainFilter.swift): gleiche Regeln mit Text statt URL-Objekt
+const hostOhneWww = u => u.hostname.toLowerCase().replace(/^www\./, '');
+function sucheSicher(urlStr) { let u; try { u = new URL(urlStr); } catch { return null; } const h = hostOhneWww(u); return ohneJugendschutz(u, h) ? 'block' : safeSearch(u, h); }
+function eingebetteteAdresse(urlStr) { let u; try { u = new URL(urlStr); } catch { return ''; } return eingebettet(u, hostOhneWww(u)); }
+
+module.exports = { check, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp };

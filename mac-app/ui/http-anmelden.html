@@ -1,0 +1,22 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Anmelden</title><link rel="stylesheet" href="style.css">
+<style>
+body{margin:0;padding:22px 24px;background:#fbf4e8;font-family:Nunito,sans-serif;color:#26304f}
+h1{font:500 21px/1.25 Fraunces,Georgia,serif;margin:0 0 6px}
+p{margin:0 0 14px;color:#5f574b;font-size:13.5px;line-height:1.45;word-break:break-word}
+p.warn{color:#9a4a1e}
+label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 4px;color:#5f574b}
+input{width:100%;box-sizing:border-box;height:34px;border:1px solid #eadfcd;border-radius:10px;padding:0 10px;font:inherit;background:#fffdf9}
+.kn{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.kn button{font:700 14px Nunito,sans-serif;border-radius:10px;padding:8px 16px;cursor:pointer;border:1px solid #e2b553;background:#a8781f;color:#fff}
+.kn button.sec{background:#fffdf9;color:#26304f;border-color:#eadfcd}
+</style></head><body>
+<form id="f">
+  <h1 id="titel">Anmelden</h1>
+  <p id="wer"></p>
+  <p id="warn" class="warn hidden">Achtung: Die Verbindung zu dieser Seite ist nicht verschlüsselt.</p>
+  <label for="name" id="namel">Benutzername</label><input id="name" autocomplete="username" required>
+  <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="kn"><button type="button" class="sec" id="ab">Abbrechen</button><button type="submit" id="ok">Anmelden</button></div>
+</form>
+<script src="http-anmelden.js"></script>
+<script src="look.js"></script></body></html>

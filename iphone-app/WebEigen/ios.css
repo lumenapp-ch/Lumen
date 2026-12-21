@@ -1,0 +1,206 @@
+/* Anpassungen fürs iPhone (die Seiten kommen unverändert aus der Mac-App) */
+html{-webkit-text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{flex-wrap:wrap;gap:10px;padding:10px 14px}
+header .brand small{display:none}
+header .brand img{width:32px;height:32px}
+.datenav{order:3;width:100%;justify-content:center}
+.date{min-width:0;font-size:14px}
+main{padding:16px 14px 130px}
+.card{padding:16px}
+.hero,.grid2,.grid3{grid-template-columns:1fr!important}
+.ring{width:96px;height:96px}
+.pure{flex-direction:column}
+.mood button{font-size:10px}
+.sos{right:14px;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center}
+.sheet{padding:22px 18px;max-height:85vh}
+textarea,input{font-size:16px!important}
+/* Bibel: die Seite passt sich selbst ans Handy an (bibel.html, @media max-width 700px) */
+/* Notfall und Fokus */
+.ov-page #ov{inset:0!important;padding:14px 12px calc(24px + env(safe-area-inset-bottom))}
+.ov-page .ovcard{padding:20px 18px;border-radius:18px}
+.ov-page .ovhead h2{font-size:21px}
+.ov-page .ovicon{width:42px;height:42px}
+.ov-page .yn{flex-direction:column}
+.ov-page .timer b{font-size:28px}
+.ov-page .ovbtns{flex-wrap:wrap}
+/* Startseite */
+body:has(#streakCard) .wrap{padding:16px 14px 40px}
+body:has(#streakCard) .top h1{font-size:24px}
+body:has(#streakCard) .tiles{grid-template-columns:repeat(3,1fr)}
+body:has(#streakCard) .prog span{width:96px}
+/* Verlauf */
+header:has(#clear){flex-wrap:wrap;padding:14px 14px 10px}
+header:has(#clear) #q{width:100%;order:3}
+body:has(#list) main{padding:6px 12px 40px}
+.row .x.ok{visibility:visible}
+.row .h{max-width:110px}
+
+/* Passwörter füllt am iPhone das System aus (iOS-Autofill) */
+
+#wkGrid button[data-w="passwoerter"] { display: none !important; }
+/* ---- Startseite am iPhone: ruhig und übersichtlich (Wunsch 18.12.) ----
+   Symbolreihe, Balken und Zusatzzeilen weg (alles ist unter «Mehr»); bleiben: Notfall, Suche, Heiliger, Kurse, Tagebuch, Wort für heute */
+body:has(#symbole){overflow:auto!important}
+body:has(#symbole) .icons,body:has(#symbole) #anpassen,body:has(#symbole) .heute .mehr span,body:has(#symbole) .fz,body:has(#symbole) .frage,
+body:has(#symbole) .prog,body:has(#symbole) .today h3,body:has(#symbole) .uhr,body:has(#symbole) .top .sp,body:has(#symbole) .wkpop{display:none!important}
+body:has(#symbole) .wrap{padding:18px 20px 16px}
+body:has(#symbole) .top{flex-wrap:wrap;gap:10px;margin-bottom:16px}
+body:has(#symbole) .logo{width:40px;height:40px}
+body:has(#symbole) .top h1{font-size:25px;white-space:normal}
+body:has(#symbole) .wx{margin:0 0 0 auto;padding:6px 11px}
+body:has(#symbole) .sos{order:9;width:100%;padding:12px;font-size:15px;position:static;left:auto;right:auto;bottom:auto}
+body:has(#symbole) #q{height:46px}
+body:has(#symbole) form{margin-bottom:18px}
+body:has(#symbole) .main{grid-template-columns:1fr!important;gap:18px}
+body:has(#symbole) .c{padding:22px 20px;border-radius:24px}
+body:has(#symbole) .heute h2{font-size:30px;margin:10px 0 8px}
+body:has(#symbole) .heute p{font-size:16px;line-height:1.55;-webkit-line-clamp:2}
+body:has(#symbole) .heute .mehr{padding-top:14px}
+body:has(#symbole) .heute .mehr b{font-size:15px}
+body:has(#symbole) .prg{margin-top:4px;padding:14px 16px}
+body:has(#symbole) .prg .pn{font-size:17px}
+body:has(#symbole) .big{margin-top:16px;padding:15px;font-size:16px}
+body:has(#symbole) .band{padding:18px 24px 20px}
+body:has(#symbole) .band blockquote{font-size:18px}
+/* «Alle Werkzeuge» am iPhone: nur zum Hinzufügen von Web-Apps, ohne Startseiten-Häuschen */
+body:has(#g) .star,body:has(#g) p.h,body:has(#g) #zahl{display:none!important}
+/* Darstellung am iPhone: Uhr (Startseite ohne Uhr), Startklang und Trackpad gibt es hier nicht */
+.card:has(#uhr),.card:has(#wischen){display:none!important}
+
+/* Notizen am iPhone: eine Spalte nach der anderen */
+body:has(#tool) .app{grid-template-columns:1fr!important;height:100%}
+body:has(#tool) .app > .side, body:has(#tool) .app > .list, body:has(#tool) .app > .ed{display:none!important;border:0}
+body:has(#tool) .app.v-side > .side, body:has(#tool) .app.v-list > .list{display:block!important}
+body:has(#tool) .app.v-ed > .ed{display:flex!important}
+body:has(#tool) .it .mehr{display:block!important;font-size:18px;padding:0 8px}
+body:has(#tool) .it b.zahl{display:none}
+body:has(#tool) .doc{padding:18px 18px 120px}
+body:has(#tool) .papier{margin:12px 18px 0}
+body:has(#tool) .tool{padding:8px 10px;gap:2px}
+body:has(#tool) .tb{min-width:38px;height:38px}
+body:has(#tool) #titel{font-size:27px}
+body:has(#tool) #text{font-size:17px}
+body:has(#tool) .search input{font-size:16px}
+.ios-zurueck{background:none;border:0;color:var(--acc);font-weight:700;font-size:16px;padding:0 8px 0 2px;cursor:pointer;flex:none}
+#tool .ios-zurueck{font-size:30px;line-height:1;padding:0 10px 4px 4px}
+
+/* ---------- iPhone-Stil (20.12., Wunsch der Person): schlicht wie Apples eigene Apps ----------
+   Gilt, solange html.ios-nativ gesetzt ist (Darstellung › Aussehen am iPhone). «:not(.tf-n)» steht in jedem Wähler,
+   damit look.js diese Regeln beim Umfärben (Weiss/Dunkel) nicht anfasst. */
+html.ios-nativ:not(.tf-n) body :not(svg):not(svg *):not(code):not(kbd):not(pre),
+html.ios-nativ:not(.tf-n) body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Helvetica Neue",sans-serif!important}
+html.ios-nativ:not(.tf-n) h1{font-weight:700!important;letter-spacing:-.02em}
+html.ios-nativ:not(.tf-n) :is(h2,h3,h4){font-weight:600!important;letter-spacing:-.01em}
+html.ios-nativ:not(.tf-n) *{box-shadow:none!important;text-shadow:none!important}
+html.ios-nativ:not(.tf-n) :is(button,.btn,a.btn):not(.sec){background-image:none!important}
+html.ios-nativ:not(.tf-n) .card{border:0!important;border-radius:12px!important}
+html.ios-nativ:not(.tf-n) :is(input[type=text],input[type=search],input:not([type]),select){border:0!important;border-radius:10px!important}
+/* Hell: Grau wie in den Einstellungen, weisse Listen und Karten */
+html.ios-nativ:not(.th-dunkel):not(.tf-n),html.ios-nativ:not(.th-dunkel):not(.tf-n) body{background:#f2f2f7!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) .card{background:#fff!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) :is(input[type=text],input[type=search],input:not([type]),select){background:#e3e3e8!important}
+/* Dunkel: Schwarz mit dunkelgrauen Listen wie iOS */
+html.ios-nativ.th-dunkel:not(.tf-n),html.ios-nativ.th-dunkel:not(.tf-n) body{background:#000!important}
+html.ios-nativ.th-dunkel:not(.tf-n) .card{background:#1c1c1e!important}
+html.ios-nativ.th-dunkel:not(.tf-n) :is(input[type=text],input[type=search],input:not([type]),select){background:#1c1c1e!important}
+
+/* «Mehr» wie die Einstellungen des iPhones: farbige Quadrate mit weissem Symbol, feine Trennlinien */
+html.ios-nativ:not(.tf-n) .kopf h1{font-size:34px!important;letter-spacing:-.03em}
+html.ios-nativ:not(.tf-n) #q{height:36px;border:0!important;border-radius:10px!important;font-size:17px}
+html.ios-nativ:not(.tf-n) .grp{font-size:13px;font-weight:400;letter-spacing:0;margin:22px 32px 7px}
+html.ios-nativ:not(.tf-n) :is(.box,.fav){border:0!important;border-radius:12px!important}
+html.ios-nativ:not(.tf-n) .box .row{border-top:0!important;position:relative;padding:7px 16px;min-height:46px}
+html.ios-nativ:not(.tf-n) .box .row+.row::before{content:'';position:absolute;top:0;left:59px;right:0;border-top:.5px solid #c6c6c8}
+html.ios-nativ:not(.tf-n) .box .row b{font-weight:400;font-size:17px}
+html.ios-nativ:not(.tf-n) .box .row small{font-size:13px}
+html.ios-nativ:not(.tf-n) .box .row > .t{width:30px;height:30px;border-radius:7px}
+html.ios-nativ:not(.tf-n) .box .ch{color:#c4c4c7!important;font-size:22px}
+html.ios-nativ:not(.tf-n) .fav .t{width:54px;height:54px;border-radius:13px}
+html.ios-nativ:not(.tf-n) .t.gold{background:#c08a2b!important;color:#fff!important}
+html.ios-nativ:not(.tf-n) .t.sonne{background:#e0a12a!important;color:#fff!important}
+html.ios-nativ:not(.tf-n) .t.rot{background:#d2513f!important;color:#fff!important}
+html.ios-nativ:not(.tf-n) .t.salbei{background:#5e9a62!important;color:#fff!important}
+html.ios-nativ:not(.tf-n) .t.blau{background:#3a82d6!important;color:#fff!important}
+html.ios-nativ:not(.tf-n) .t.lila{background:#8e66b8!important;color:#fff!important}
+html.ios-nativ:not(.tf-n) .t.navy{background:#44506f!important;color:#fff!important}
+html.ios-nativ:not(.tf-n) .t.terra{background:#d27136!important;color:#fff!important}
+html.ios-nativ:not(.tf-n) .av{background:#c7c7cc!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) :is(.box,.fav){background:#fff!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) #q{background:#e3e3e8!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) .grp{color:#6d6d72!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) .box .row:active{background:#e5e5ea!important}
+html.ios-nativ.th-dunkel:not(.tf-n) :is(.box,.fav){background:#1c1c1e!important}
+html.ios-nativ.th-dunkel:not(.tf-n) #q{background:#1c1c1e!important}
+html.ios-nativ.th-dunkel:not(.tf-n) .grp{color:#8e8e93!important}
+html.ios-nativ.th-dunkel:not(.tf-n) .box .row+.row::before{border-top-color:#38383a}
+html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!important}
+
+/* ---- Zweispaltige Werkzeuge am iPhone: Spalten untereinander statt gequetscht (Qualitätsprüfung 21.12.) ---- */
+@media (max-width:700px){
+  /* Kalender: Knopf und Monatsblatt oben, dann der Tag, Ebenen und Apple-Kalender unten */
+  body:has(#mini){height:auto!important;overflow:auto!important}
+  html:has(#mini){height:auto!important}
+  body:has(#mini) .app{display:flex!important;flex-direction:column;height:auto!important;min-height:100vh}
+  body:has(#mini) .app > .side{display:contents}
+  body:has(#mini) .side > *{order:5;margin-left:14px!important;margin-right:14px!important}
+  body:has(#mini) .side > h1,body:has(#mini) .side > .neu,body:has(#mini) .side > .mini{order:1}
+  body:has(#mini) .side > h1{margin-top:14px!important}
+  body:has(#mini) .side > .neu{width:auto!important}
+  body:has(#mini) .side > .mini{width:auto;max-width:360px;align-self:center}
+  body:has(#mini) .app > .main{order:2;border-top:1px solid var(--bd);margin-top:10px}
+  body:has(#mini) .app > .det{order:3;border-left:0;border-top:1px solid var(--bd)}
+  body:has(#mini) .view{overflow:visible;padding:0 12px 16px}
+  body:has(#mini) .top{flex-wrap:wrap;padding:14px 14px 8px}
+  body:has(#mini) .side > :last-child{margin-bottom:40px}
+  /* Kontakte: Suche und Liste oben (begrenzt hoch), Angaben darunter */
+  body:has(#gruppen){height:auto!important;overflow:auto!important}
+  body:has(#gruppen) .app{display:block!important;height:auto!important}
+  body:has(#gruppen) .side{border-right:0;border-bottom:1px solid var(--bd)}
+  body:has(#gruppen) .liste{max-height:40vh}
+  body:has(#gruppen) .main{padding:18px 16px 60px;overflow:visible}
+  body:has(#gruppen) .det{grid-template-columns:1fr!important}
+  /* Dateitresor: Kategorien als Reihe zum Wischen, Dokumente darunter */
+  body:has(#nav) .app{display:block!important;height:auto!important}
+  html:has(#nav),body:has(#nav){height:auto!important}
+  body:has(#nav) .side{padding:14px 12px 8px;border-right:0;border-bottom:1px solid var(--bd);overflow:visible}
+  body:has(#nav) #nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  body:has(#nav) #nav .it{flex:none;width:auto;white-space:nowrap;padding-right:12px}
+  body:has(#nav) #nav .lab{display:none}
+  body:has(#nav) .main{overflow:visible;padding:16px 14px 60px}
+  body:has(#nav) .bar{flex-wrap:wrap;position:static;margin-top:0;padding-top:0}
+  body:has(#nav) .bar input{flex-basis:100%}
+  body:has(#nav) .det{left:0!important;grid-template-columns:1fr!important;grid-template-rows:1fr auto;overflow:auto}
+  body:has(#nav) .det .info{border-left:0;max-height:45vh;overflow:auto}
+  /* Dokumente: Knöpfe und Liste oben, das offene Dokument darunter */
+  body:has(#mitte) .app{flex-direction:column;height:100vh}
+  body:has(#mitte) .links{width:auto;border-right:0;border-bottom:1px solid var(--bd);max-height:42vh}
+  body:has(#mitte) .links .knoepfe{flex-direction:row}
+  body:has(#mitte) .links .knoepfe > *{flex:1}
+  body:has(#mitte) .mitte{min-height:0}
+  /* Einführung (Hilfe): nur das aktuelle Kapitel beschriftet, Satz im Bild ganz sichtbar */
+  .kapitel button:not(.on){color:transparent!important}
+  .kapitel button.on{flex:4}
+  .buehne{grid-template-columns:minmax(0,1fr)!important}
+  .szene{width:100%!important}
+  .satz{font-size:18px!important;padding:0 14px;overflow-wrap:break-word}
+  /* Übersetzer: Sprachen nebeneinander, Knopf darunter */
+  .leiste:has(#tausch){flex-wrap:wrap}
+  .leiste #von,.leiste #ziel{flex:1 1 30%;min-width:0}
+  .leiste #go{flex:1 1 100%}
+  /* Datenschutz: Reiter umbrechen statt über den Rand laufen, Titel kleiner */
+  .reiter{flex-wrap:wrap;gap:8px!important}
+  .reiter a{padding:8px 14px!important}
+  body:has(.reiter) h1{font-size:26px!important;overflow-wrap:break-word;hyphens:auto}
+}
+
+/* ---- Was es nur am Mac gibt, am iPhone ausblenden (Qualitätsprüfung 21.12.) ---- */
+#lex{display:none!important}                                   /* Nachschlagen: Lexikon von macOS */
+.upd:has(#updSuchen){display:none!important}                   /* Status: Updates kommen über den App Store */
+body:has(#g) .pin,body:has(#g) #zahlL,body:has(#g) .leistehin{display:none!important}   /* Alle Werkzeuge: Nadel für die Mac-Seitenleiste */
+details#tasten{display:none!important}                         /* Hilfe: Tastenkürzel für Tastatur und Maus */
+.kapitel{min-width:0}
+/* Akku: Kerzenflackern am Adventskranz nur kurz, nicht endlos (Startseite rechnete im Ruhezustand dauernd mit) */
+html.anim .lkFl{animation-iteration-count:3!important}
+/* App Store (Regel 2.1: keine Platzhalter): Kurse «Bald / In Vorbereitung» am iPhone ausblenden, bis sie fertig sind */
+#baldListe,h3:has(+ #baldListe),.finder .o.bald{display:none!important}

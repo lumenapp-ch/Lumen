@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur der Ordner mit der geladenen neuen Lumen-Version wird für den Paket-Installer freigegeben -->
+<paths><cache-path name="update" path="update/" /></paths>

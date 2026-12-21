@@ -1,0 +1,38 @@
+# Mac-App bauen, mit Developer ID signieren und bei Apple beglaubigen lassen, ohne etwas zu veröffentlichen.
+# Von Hand starten (Actions → «Mac-Beglaubigung testen» → Run workflow), bevor die erste beglaubigte Version herauskommt.
+# Braucht die Secrets LUMEN_DEVID_P12, LUMEN_DEVID_P12_PASS, APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, APPSTORE_KEY_P8.
+name: Mac-Beglaubigung testen
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  beglaubigen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bauen
+        working-directory: mac-app
+        run: |
+          npm ci
+          node build/build.mjs
+          LUMEN_OUT="$RUNNER_TEMP/out" node build/pack.mjs
+      - name: Signieren und beglaubigen
+        env:
+          LUMEN_DEVID_P12: ${{ secrets.LUMEN_DEVID_P12 }}
+          LUMEN_DEVID_P12_PASS: ${{ secrets.LUMEN_DEVID_P12_PASS }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+          LUMEN_BEGLAUBIGUNG_STRENG: ja
+        run: |
+          test -n "$LUMEN_DEVID_P12" || { echo "Secret LUMEN_DEVID_P12 fehlt"; exit 1; }
+          test -n "$APPSTORE_KEY_P8" || { echo "Secrets APPSTORE_KEY_ID/APPSTORE_ISSUER_ID/APPSTORE_KEY_P8 fehlen"; exit 1; }
+          curl -sSL -o rc.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
+          tar xzf rc.tgz
+          RC=$(find . -name rcodesign -type f | head -1)
+          bash mac-app/build/mac-signieren.sh "$RC" "$RUNNER_TEMP/out/Lumen-darwin-arm64/Lumen.app" "$RUNNER_TEMP/out/Lumen-darwin-x64/Lumen.app"
+          for a in arm64 x64; do "$RC" print-signature-info "$RUNNER_TEMP/out/Lumen-darwin-$a/Lumen.app" | grep -E "team_name|code_signature_flags|designated" | head -6; done

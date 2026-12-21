@@ -1,0 +1,160 @@
+name: iPhone-App bauen (Prüfung)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['iphone-app/**', 'mac-app/native/**', '.github/workflows/iphone-build.yml']
+  workflow_call:
+    inputs:
+      runner:
+        type: string
+        default: 'macos-latest'
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Mac von GitHub (macos-latest = Apple Silicon, macos-15-intel = Intel)'
+        default: 'macos-latest'
+      bilder:
+        description: 'Bildschirmfotos im Simulator machen (Liste von Seiten, z. B. "start mehr tagebuch")'
+        default: ''
+      sprache:
+        description: 'Sprache der Bildschirmfotos (de, fr, it, en)'
+        default: 'de'
+      gross:
+        description: 'Bildschirmfotos in voller Grösse ins Protokoll (für den App Store), ja/nein'
+        default: 'nein'
+      geraet:
+        description: 'Simulator für die Bildschirmfotos (z. B. "Pro Max" = 6,9 Zoll für den App Store), leer = iPhone Pro'
+        default: ''
+      thema:
+        description: 'Prüfung: Lumen-Thema für die Bildschirmfotos (z. B. dunkel, system), leer = Standard'
+        default: ''
+      schrift:
+        description: 'Prüfung: Textgrösse des Simulators (z. B. accessibility-extra-extra-extra-large), leer = Standard'
+        default: ''
+      messen:
+        description: 'Prüfung: Speicher und Prozessorlast messen und Warnungen zeigen, ja/nein'
+        default: 'nein'
+concurrency:
+  # github.workflow: ein Release-Lauf wird nicht von einem Prüf-Bau auf demselben Zweig abgebrochen
+  group: iphone-build-${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner || 'macos-latest' }}-${{ inputs.geraet }}-${{ inputs.thema }}-${{ inputs.schrift }}-${{ inputs.sprache }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mac-Seiten übernehmen (Web/ aus mac-app/ui + WebEigen/, Versionsnummer)
+        run: python3 iphone-app/Werkzeuge/mac-seiten-uebernehmen.py
+      - name: Neuestes Xcode wählen
+        run: |
+          X=$(ls -d /Applications/Xcode_[0-9]*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+      # Hilfsprogramm der Mac-App für Apples Übersetzung (Swift, braucht Xcode): der Release-Lauf legt es in Lumen.app
+      - name: Mac-Übersetzer bauen (Apple-Übersetzung auf dem Gerät)
+        run: bash mac-app/native/uebersetzer/bauen.sh "$RUNNER_TEMP/mac-helfer"
+      - name: Mac-Übersetzer aufbewahren
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-uebersetzer
+          path: ${{ runner.temp }}/mac-helfer
+          retention-days: 5
+      - name: Für den iPhone-Simulator bauen (ohne Signatur)
+        run: |
+          A=$(uname -m)
+          xcodebuild -project iphone-app/Lumen.xcodeproj -target Lumen -configuration Debug \
+            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO ARCHS=$A build > build.log 2>&1 && ok=0 || ok=$?
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -200
+          if [ '${{ inputs.messen }}' = 'ja' ]; then echo "WARNUNGEN-ANFANG"; grep -E "warning:" build.log | sed "s|$PWD/||" | sort -u | head -300; echo "WARNUNGEN-ENDE"; fi
+          exit $ok
+      - name: Bildschirmfotos im Simulator
+        if: ${{ inputs.bilder != '' }}
+        timeout-minutes: 40
+        run: |
+          APP=$(find iphone-app/build -name Lumen.app -path '*iphonesimulator*' | head -1)
+          echo "App: $APP"
+          xcrun simctl list runtimes
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          g='${{ inputs.geraet }}'
+          # Prüfung iPad-Kompatibilität: «iPad …» wählt ein iPad (die iPhone-App läuft dort im Kompatibilitätsmodus)
+          fam='iPad' if g.startswith('iPad') else 'iPhone'
+          l=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith(fam)]
+          g=g[4:].strip() if fam=='iPad' else g
+          p=([x for x in l if x['name'].endswith(g)] if g else [x for x in l if 'Pro' in x['name'] and 'Max' not in x['name']]) or l
+          print(p[-1]['udid'] if p else '')")
+          G='${{ inputs.geraet }}'
+          if [ -n "$G" ] && ! xcrun simctl list devices available | grep -q "$G"; then
+            # Gerät fehlt (z. B. iPhone SE): aus den Gerätetypen neu anlegen
+            xcrun simctl list devicetypes | grep -i iphone || true
+            T=$(xcrun simctl list devicetypes -j | python3 -c "
+          import json,sys
+          l=[x for x in json.load(sys.stdin)['devicetypes'] if '$G'.lower() in x['name'].lower()]
+          print(l[-1]['identifier'] if l else '')")
+            R=$(xcrun simctl list runtimes -j | python3 -c "
+          import json,sys
+          l=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]
+          print(l[-1]['identifier'] if l else '')")
+            echo "Lege an: $T mit $R"
+            [ -n "$T" ] && DEV=$(xcrun simctl create "Pruefung $G" "$T" "$R" || echo "$DEV")
+          fi
+          xcrun simctl list devices | grep "$DEV" || true
+          echo "Gerät: $DEV"
+          [ -n "$DEV" ] || { echo "Kein iPhone-Simulator vorhanden"; exit 0; }
+          SP='${{ inputs.sprache || 'de' }}'
+          case "$SP" in de) LOC=de_CH;; fr) LOC=fr_CH;; it) LOC=it_CH;; *) LOC=en_US;; esac
+          # Sprache des ganzen Simulators setzen (auch Systemtexte)
+          xcrun simctl boot "$DEV" || true
+          for i in $(seq 1 60); do xcrun simctl list devices | grep "$DEV" | grep -q Booted && break; sleep 5; done
+          sleep 20
+          xcrun simctl spawn "$DEV" defaults write -g AppleLanguages -array "$SP" || true
+          xcrun simctl spawn "$DEV" defaults write -g AppleLocale -string "$LOC" || true
+          xcrun simctl shutdown "$DEV" || true; xcrun simctl boot "$DEV" || true
+          for i in $(seq 1 60); do xcrun simctl list devices | grep "$DEV" | grep -q Booted && break; sleep 5; done
+          sleep 20
+          [ -n '${{ inputs.schrift }}' ] && xcrun simctl ui "$DEV" content_size '${{ inputs.schrift }}' || true
+          [ '${{ inputs.thema }}' = 'dunkel' ] && xcrun simctl ui "$DEV" appearance dark || true
+          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$DEV" "$APP"
+          mkdir -p bilder
+          # Erster Start dauert länger (WebKit, Filterregeln): einmal vorwärmen
+          xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau start -LumenThema '${{ inputs.thema }}'; sleep 40
+          for s in ${{ inputs.bilder }}; do
+            xcrun simctl terminate "$DEV" ch.lumenapp.lumen 2>/dev/null || true
+            xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau "$s" -LumenThema '${{ inputs.thema }}'
+            sleep 18
+            xcrun simctl io "$DEV" screenshot "bilder/$s.png"
+          done
+          if [ '${{ inputs.messen }}' = 'ja' ]; then
+            # Speicher (RSS in MB) und Prozessorlast: Startseite 60 s ruhig, dann Browser mit einer Bilderseite
+            xcrun simctl terminate "$DEV" ch.lumenapp.lumen 2>/dev/null || true
+            xcrun simctl launch "$DEV" ch.lumenapp.lumen -LumenVorschau start -LumenThema '${{ inputs.thema }}'; sleep 30
+            echo "MESSUNG Startseite nach 30 s"; ps -axo rss=,pcpu=,command= | grep -E "Lumen.app/Lumen|WebKit.WebContent|WebKit.Networking|WebKit.GPU" | grep -v grep | awk '{printf "%7.0f MB  %5s%%  %s\n", $1/1024, $2, $3}'
+            for i in 1 2 3 4 5 6; do sleep 10; ps -axo pcpu=,command= | grep -E "Lumen.app/Lumen|WebKit.WebContent" | grep -v grep | awk '{s+=$1} END {print "CPU gesamt nach " '$i'*10 " s: " s "%"}'; done
+            xcrun simctl terminate "$DEV" ch.lumenapp.lumen 2>/dev/null || true
+            xcrun simctl launch "$DEV" ch.lumenapp.lumen -LumenVorschau "https://de.wikipedia.org/wiki/Schweiz"; sleep 45
+            xcrun simctl io "$DEV" screenshot "bilder/zz-browser-wikipedia.png" || true
+            echo "MESSUNG Browser"; ps -axo rss=,pcpu=,command= | grep -E "Lumen.app/Lumen|WebKit.WebContent|WebKit.Networking|WebKit.GPU" | grep -v grep | awk '{printf "%7.0f MB  %5s%%  %s\n", $1/1024, $2, $3}'
+            ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i lumen && echo "ABSTURZBERICHT GEFUNDEN" || echo "Keine Absturzberichte"
+            xcrun simctl spawn "$DEV" log show --last 40m --predicate 'process == "Lumen"' --style compact | grep -iE "error|fault|warning|crash|terminat|memory" | grep -v SecTaskLoadEntitlements | sed -E 's/^[^ ]+ [^ ]+ //' | sort | uniq -c | sort -rn | head -80 || true
+          fi
+          # Verkleinert als Text ins Protokoll (Artefakte lassen sich nicht überall herunterladen)
+          if [ '${{ inputs.gross }}' = 'ja' ]; then Z=""; Q=92; else Z="-Z 900"; Q=70; fi
+          for f in bilder/*.png; do sips $Z -s format jpeg -s formatOptions $Q "$f" --out "${f%.png}.jpg" >/dev/null; echo "BILD-ANFANG $(basename "${f%.png}")"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "BILD-ENDE"; done
+          xcrun simctl spawn "$DEV" log show --last 15m --predicate 'process == "Lumen"' --style compact | grep -E "LUMENJS|Fatal|fault|Exception|Kontakte:|Dateitresor:" | grep -v SecTaskLoadEntitlements | tail -60 || true
+      - name: Bildschirmfotos aufbewahren
+        if: ${{ inputs.bilder != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilder
+          path: bilder
+          retention-days: 5
+      - name: Bau-Protokoll aufbewahren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 5

@@ -1,0 +1,48 @@
+html:not([data-kf-off]) img:not([data-kf="ok"]),
+html:not([data-kf-off]) input[type="image"]:not([data-kf="ok"]),
+html:not([data-kf-off]) svg image:not([data-kf="ok"]),
+html:not([data-kf-off]) canvas[data-kf]:not([data-kf="ok"]),
+html:not([data-kf-off]) object[data-kf]:not([data-kf="ok"]),
+html:not([data-kf-off]) embed[data-kf]:not([data-kf="ok"]),
+html:not([data-kf-novideo]) video:not([data-kf="ok"]) {
+  filter: blur(28px) !important;
+  clip-path: inset(0) !important;
+}
+html:not([data-kf-off]) img[data-kf="bad"],
+html:not([data-kf-off]) input[type="image"][data-kf="bad"],
+html:not([data-kf-off]) svg image[data-kf="bad"],
+html:not([data-kf-off]) canvas[data-kf="bad"],
+html:not([data-kf-off]) object[data-kf="bad"],
+html:not([data-kf-off]) embed[data-kf="bad"],
+html:not([data-kf-novideo]) video[data-kf="bad"] {
+  filter: blur(48px) grayscale(1) brightness(0.55) !important;
+  clip-path: inset(0) !important;
+}
+/* Beiträge, die die Seite selbst als «nur für Erwachsene» markiert (Reddit u. ä.) */
+html:not([data-kf-off]) shreddit-post[nsfw],
+html:not([data-kf-off]) shreddit-post[over-18],
+html:not([data-kf-off]) [data-nsfw="true"],
+html:not([data-kf-off]) [data-over18="true"] {
+  display: none !important;
+}
+html:not([data-kf-off]) [data-kf-text="bad"] {
+  filter: blur(7px) grayscale(1) !important;
+  opacity: 0.35 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+html:not([data-kf-off]) [data-kf-bg="wait"],
+html:not([data-kf-off]) [data-kf-bg="bad"] {
+  background-image: none !important;
+  border-image-source: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  list-style-image: none !important;
+}
+html:not([data-kf-off]) [data-kf-bg="wait"]::before,
+html:not([data-kf-off]) [data-kf-bg="wait"]::after,
+html:not([data-kf-off]) [data-kf-bg="bad"]::before,
+html:not([data-kf-off]) [data-kf-bg="bad"]::after {
+  background-image: none !important;
+  content: none !important;
+}

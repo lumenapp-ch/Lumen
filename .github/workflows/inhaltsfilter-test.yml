@@ -1,0 +1,24 @@
+# Prüft Suchfilter, Seitentext-Urteil und Adressfilter (auch die iPhone-Fassung in JavaScriptCore-Nachbildung) mit festen Beispielen.
+name: Inhaltsfilter prüfen
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['mac-app/lib/suchfilter.js', 'mac-app/lib/filter.js', 'mac-app/lib/textfilter.js', 'mac-app/lib/werbeblocker.js', 'mac-app/build/content-preload-src.js', 'mac-app/test/website-test.js', 'chrome-erweiterung/src/content.js', 'iphone-app/Lumen/Suche.swift', 'mac-app/test/inhaltsfilter-test.js', '.github/workflows/inhaltsfilter-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inhaltsfilter
+        working-directory: mac-app
+        run: node test/inhaltsfilter-test.js
+      - name: Websites (Sicherheitsdienste, Zahlungsseiten, Chrome-Kennung)
+        working-directory: mac-app
+        run: node test/website-test.js

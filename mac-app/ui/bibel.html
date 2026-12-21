@@ -1,0 +1,176 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="sprache.js"></script><script src="i18n.js"></script><title>Bibel (Allioli)</title>
+<link rel="stylesheet" href="style.css"><style>
+html,body{height:100%}
+body{overflow:hidden}
+.ansicht{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
+[hidden]{display:none!important}
+.eyebrow{font:700 11px Nunito,-apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.serif{font-family:Fraunces,Georgia,"Times New Roman",serif}
+
+/* ---------- Übersicht ---------- */
+#home .innen{max-width:1080px;margin:0 auto;padding:30px 48px 60px}
+#home h1{font:600 30px/1.2 Fraunces,Georgia,serif;margin:0}
+.suche{position:relative;margin:18px 0 22px}
+.suche input{font-size:15px;padding:12px 14px 12px 40px;border-radius:12px;background:var(--card)}
+.suche svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:2}
+.oben2{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin-bottom:26px}
+.oben2.eins{grid-template-columns:1fr}
+.karte{display:flex;flex-direction:column;justify-content:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;box-shadow:0 4px 16px rgba(120,90,40,.06);cursor:pointer;text-align:left;color:var(--fg);font:inherit;width:100%;transition:transform .15s,box-shadow .15s}
+.karte:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(120,90,40,.1)}
+.karte h3{font:600 21px/1.25 Fraunces,Georgia,serif;margin:6px 0}
+.karte p{font:15px/1.55 Fraunces,Georgia,serif;margin:0;color:var(--fg)}
+.karte .klein{font:12px Nunito,sans-serif;color:var(--mut);margin-top:8px}
+.karte.ev{background:linear-gradient(135deg,#fbf0dc,#fffdf9)}
+.balken{height:5px;background:#efe4d0;border-radius:3px;margin-top:14px;overflow:hidden}.balken b{display:block;height:100%;background:var(--acc);border-radius:3px}
+.weitere{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pille{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}
+.pille:hover{border-color:var(--acc);color:var(--acc)}
+h4{font:700 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.gruppen{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.gruppe{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 15px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;transition:border-color .15s}
+.gruppe:hover,.gruppe.offen{border-color:var(--acc)}
+.gruppe i{display:block;width:26px;height:4px;border-radius:2px;margin-bottom:9px}
+.gruppe b{display:block;font:600 16px/1.25 Fraunces,Georgia,serif}
+.gruppe span{font-size:12px;color:var(--mut)}.gruppe .knapp{display:none}
+.buecher{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;padding:4px 2px 6px}
+.buch{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:7px 12px;font-size:13.5px;cursor:pointer}
+.buch:hover{border-color:var(--acc);color:var(--acc)}
+.quelle{font-size:12px;color:var(--mut);margin-top:26px}
+
+/* ---------- Lesen ---------- */
+.leiste{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
+.leiste.schatten{border-bottom-color:var(--bd)}
+.leiste .links,.leiste .rechts{position:absolute;top:12px;display:flex;gap:8px}.leiste .links{left:18px}.leiste .rechts{right:18px}
+.knopf{font:600 13px Nunito,sans-serif;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 13px;cursor:pointer;line-height:1.2}
+.knopf:hover{border-color:var(--acc)}
+.knopf svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.knopf.wahl{font:600 15px Fraunces,Georgia,serif;padding:7px 16px}
+.knopf.an{color:var(--acc);border-color:var(--acc)}
+.knopf.an svg{fill:currentColor}
+.knopf.zurueck{color:var(--acc)}
+#kurzwahl{display:none}
+.kopf{text-align:center;margin:26px 0 4px}
+.kopf h1{font:500 40px/1.15 Fraunces,Georgia,serif;margin:4px 0 0}
+.zier{text-align:center;color:var(--acc);letter-spacing:10px;margin:8px 0 0;font-size:13px}
+#txt{max-width:640px;margin:24px auto 0;padding:0 24px;font-family:Fraunces,Georgia,"Times New Roman",serif;font-size:var(--gr,19px);line-height:1.85;color:var(--fg)}
+#txt.sans{font-family:Nunito,-apple-system,sans-serif;line-height:1.75}
+#txt p{margin:0 0 .85em;color:var(--fg)}
+#txt.vers p{margin:0 0 .35em;padding-left:.8em;text-indent:-.8em}
+#txt sup{color:var(--acc);font:700 .55em Nunito,-apple-system,sans-serif;margin:0 .25em 0 .3em;opacity:.85;vertical-align:.55em}
+#txt p sup:first-child{margin-left:0}
+#txt .hl{background:#f8ebc8;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.blaettern{max-width:640px;margin:34px auto 0;padding:0 24px;display:flex;justify-content:space-between;gap:12px}
+.blaettern .knopf{padding:10px 16px}
+.notiz{max-width:640px;margin:30px auto 0;padding:0 24px 70px;font-size:12px;color:var(--mut)}
+
+/* ---------- Auswahl ---------- */
+.dunkel{position:fixed;inset:0;background:rgba(40,30,15,.28);z-index:20}
+.fenster{position:fixed;left:50%;top:64px;transform:translateX(-50%);width:min(820px,calc(100vw - 40px));max-height:calc(100vh - 100px);overflow:auto;background:var(--card);border-radius:18px;box-shadow:0 24px 60px rgba(60,40,10,.28);padding:20px 22px;z-index:21}
+.fkopf{display:flex;gap:10px;align-items:center;margin:0 0 14px}.fkopf .suche{flex:1;margin:0}
+.fenster .suche input{background:var(--bg)}
+.spalten{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chips button{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;background:var(--bg);border:1px solid transparent;color:var(--fg);cursor:pointer}
+.chips button:hover{border-color:var(--acc)}
+.chips button.on{background:var(--acc);color:#fff;font-weight:700}
+.kap{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.kap button{font:inherit;font-size:13px;padding:8px 0;border-radius:9px;background:var(--bg);border:1px solid transparent;color:var(--fg);cursor:pointer}
+.kap button:hover{border-color:var(--acc)}
+.kap button.on{background:var(--acc);color:#fff;font-weight:700}
+.treffer{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--bd);padding:10px 4px;cursor:pointer;color:var(--fg)}
+.treffer:hover{background:var(--bg)}
+.treffer b{font:700 12px Nunito,sans-serif;color:var(--acc);display:block;margin-bottom:2px}
+.treffer span{font:14px/1.5 Fraunces,Georgia,serif}
+.treffer mark{background:#f6e3b4;color:inherit;border-radius:3px}
+.hinweis{font-size:13px;color:var(--mut);padding:8px 4px}
+
+/* ---------- Schrift ---------- */
+.schrift{position:fixed;right:18px;top:58px;width:300px;background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:0 18px 44px rgba(60,40,10,.2);padding:16px;z-index:21}
+.schrift h4{margin-bottom:8px}
+.reihe{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.reihe input[type=range]{flex:1;accent-color:var(--acc)}
+.reihe small{color:var(--mut);font-size:12px}
+.wahl2{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:12px}
+.wahl2 button{flex:1;font:inherit;font-size:13px;border:0;background:none;color:var(--mut);border-radius:8px;padding:6px;cursor:pointer}
+.wahl2 button.on{background:var(--card);color:var(--fg);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.probe{border:1px dashed var(--bd);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--fg);font-family:Fraunces,Georgia,serif;line-height:1.7}
+.probe.sans{font-family:Nunito,-apple-system,sans-serif}
+.probe sup{color:var(--acc);font:700 .55em Nunito,sans-serif;margin-right:.25em;vertical-align:.55em}
+
+/* ---------- Handy ---------- */
+@media (max-width:700px){
+  #home .innen{padding:18px 18px 40px}
+  #home h1{font-size:26px}
+  .suche{margin:12px 0 16px}
+  .oben2{grid-template-columns:1fr;gap:12px;margin-bottom:20px}
+  .karte{padding:14px 16px}.karte h3{font-size:18px}.karte p{font-size:14px}
+  .gruppen{grid-template-columns:1fr 1fr;gap:9px}
+  .gruppe{padding:11px 12px}.gruppe .lang{display:none}.gruppe .knapp{display:block}.gruppe b{font-size:14.5px}
+  .leiste{padding:10px 12px;justify-content:space-between}
+  .leiste .links,.leiste .rechts{position:static}
+  #wahlBuch,#wahlKap,.rechts .merk-text{display:none}
+  #kurzwahl{display:inline-flex}
+  .knopf.zurueck .zt{display:none}
+  .kopf{margin-top:14px}.kopf h1{font-size:32px}
+  #txt{margin-top:14px;padding:0 22px}
+  .blaettern{position:sticky;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));margin-top:20px;background:linear-gradient(transparent,var(--bg) 45%)}
+  .blaettern .knopf{width:44px;height:44px;padding:0;justify-content:center}
+  .blaettern .knopf .bt{display:none}
+  .fenster{left:0;top:0;transform:none;width:100vw;max-height:none;height:100vh;border-radius:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .spalten{grid-template-columns:1fr;gap:6px}
+  .kapspalte{order:-1;margin-bottom:12px}
+  .kap{grid-template-columns:repeat(5,1fr)}
+  .schrift{left:12px;right:12px;width:auto}
+}
+html.th-dunkel .leiste{background:#16181d}
+@media (max-width:700px){html.th-dunkel .blaettern{background:linear-gradient(transparent,#16181d 45%)}}
+@media (prefers-reduced-motion:reduce){.karte{transition:none}}
+</style></head><body>
+
+<section id="home" class="ansicht" hidden><div class="innen">
+  <h1>Die Heilige Schrift</h1>
+  <div class="suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="text" placeholder="Stelle oder Wort suchen, z. B. «Joh 3,16» oder «Licht»" aria-label="Stelle oder Wort suchen" autocomplete="off"></div>
+  <div class="oben2" id="oben2">
+    <button class="karte" id="weiter" type="button" hidden><span class="eyebrow">Weiterlesen</span><h3 id="weiterTitel"></h3><p id="weiterText" style="color:var(--mut)"></p><div class="balken"><b id="weiterBalken"></b></div><div class="klein" id="weiterKlein"></div><div class="weitere" id="gemerkt"></div></button>
+    <button class="karte" id="anfang" type="button" hidden><span class="eyebrow">Zum Anfangen</span><h3 id="anfangTitel"></h3><p id="anfangText"></p><div class="klein">Ein guter Einstieg: das Evangelium nach Johannes</div></button>
+    <button class="karte ev" id="evangelium" type="button" hidden><span class="eyebrow" id="evLabel">Evangelium heute</span><h3 id="evStelle"></h3><p id="evText"></p></button>
+  </div>
+  <div id="gruppenAT"><h4>Altes Testament</h4><div class="gruppen" data-t="at"></div></div>
+  <div id="gruppenNT"><h4>Neues Testament</h4><div class="gruppen" data-t="nt"></div></div>
+  <p class="quelle" id="quelle">Übersetzung aus der Vulgata von Joseph Franz von Allioli, Ausgabe Arndt 1914 (gemeinfrei). Psalmen nach Vulgata-Zählung. Läuft ohne Internet.</p>
+</div></section>
+
+<section id="lesen" class="ansicht" hidden>
+  <div class="leiste" id="leiste">
+    <div class="links"><button class="knopf zurueck" id="zurHome" type="button" aria-label="Übersicht"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="zt">Übersicht</span></button><button class="knopf" id="sucheKnopf" type="button" aria-label="Suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+    <button class="knopf wahl" id="wahlBuch" type="button"><span id="wahlBuchT"></span> ▾</button>
+    <button class="knopf wahl" id="wahlKap" type="button"><span id="wahlKapT"></span> ▾</button>
+    <button class="knopf wahl" id="kurzwahl" type="button"><span id="kurzwahlT"></span> ▾</button>
+    <div class="rechts"><button class="knopf" id="aa" type="button" aria-label="Schrift">Aa</button><button class="knopf" id="merken" type="button" aria-label="Merken"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="merk-text">Merken</span></button></div>
+  </div>
+  <div class="kopf"><div class="eyebrow" id="buchName"></div><h1 id="titel"></h1></div><div class="zier" aria-hidden="true">· ✦ ·</div>
+  <div id="txt"></div>
+  <div class="blaettern"><button class="knopf" id="prev" type="button" aria-label="Voriges Kapitel"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="bt">Voriges Kapitel</span></button><button class="knopf" id="next" type="button" aria-label="Nächstes Kapitel"><span class="bt">Nächstes Kapitel</span><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+  <p class="notiz" id="notiz">Übersetzung aus der Vulgata von Joseph Franz von Allioli, Ausgabe Arndt 1914 (gemeinfrei). Psalmen nach Vulgata-Zählung. Läuft ohne Internet.</p>
+</section>
+
+<div class="dunkel" id="dunkel" hidden></div>
+<div class="fenster" id="fenster" role="dialog" aria-label="Buch und Kapitel wählen" hidden>
+  <div class="fkopf"><div class="suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q2" type="text" placeholder="Buch, Stelle oder Wort, z. B. «Röm 8» oder «Hirte»" aria-label="Buch, Stelle oder Wort" autocomplete="off"></div><button class="knopf" id="wahlZu" type="button">Fertig</button></div>
+  <div id="auswahl" class="spalten">
+    <div><h4>Altes Testament</h4><div class="chips" id="chipsAT"></div><h4>Neues Testament</h4><div class="chips" id="chipsNT"></div></div>
+    <div class="kapspalte"><h4 id="kapTitel"></h4><div class="kap" id="kapGitter"></div></div>
+  </div>
+  <div id="ergebnis" hidden></div>
+</div>
+
+<div class="schrift" id="schrift" role="dialog" aria-label="Schrift" hidden>
+  <h4>Schriftgrösse</h4>
+  <div class="reihe"><small style="font-size:12px">A</small><input type="range" id="gr" min="15" max="27" step="1" aria-label="Schriftgrösse"><small style="font-size:18px">A</small></div>
+  <h4>Schriftart</h4>
+  <div class="wahl2"><button type="button" data-art="serif">Buchschrift</button><button type="button" data-art="sans">Schlicht</button></div>
+  <div class="probe" id="probe"><sup>1</sup>Im Anfange war das Wort, und das Wort war bei Gott.</div>
+</div>
+
+<script src="kirchenjahr.js"></script><script src="lesungen.js"></script>
+<script src="bibel.js"></script><script src="look.js"></script></body></html>

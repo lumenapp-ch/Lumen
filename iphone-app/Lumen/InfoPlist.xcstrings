@@ -1,0 +1,216 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "NSLocationWhenInUseUsageDescription": {
+      "comment": "Zwecktext (Info.plist), Deutsch steht in den Build-Einstellungen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen nutzt deinen Standort nur, wenn du es selbst wählst: für das Wetter an deinem Ort, für «Mein Standort» auf der Karte und für Beichtgelegenheiten in deiner Nähe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen uses your location only when you choose to: for the weather where you are, for “My location” on the map and for confession times near you."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen utilise ta position uniquement quand tu le choisis : pour la météo là où tu es, pour « Ma position » sur la carte et pour les confessions près de chez toi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen usa la tua posizione solo quando lo scegli tu: per il meteo dove ti trovi, per «La mia posizione» sulla mappa e per le confessioni vicino a te."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "comment": "Zwecktext (Info.plist), Deutsch steht in den Build-Einstellungen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen braucht die Kamera, um QR-Codes zu lesen, Dokumente zu scannen und Fotos für dein Profil oder deine Notizen aufzunehmen. Bilder bleiben auf dem iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen uses the camera to read QR codes, scan documents and take photos for your profile or notes. Pictures stay on the iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen utilise l’appareil photo pour lire des codes QR, numériser des documents et prendre des photos pour ton profil ou tes notes. Les images restent sur l’iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen usa la fotocamera per leggere codici QR, scansionare documenti e scattare foto per il tuo profilo o le tue note. Le immagini restano sull’iPhone."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "Zwecktext (Info.plist), Deutsch steht in den Build-Einstellungen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webseiten wie Videoanrufe oder Sprachnachrichten können das Mikrofon benutzen, wenn du es erlaubst. Lumen selbst nimmt nichts auf und speichert nichts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Websites such as video calls or voice messages can use the microphone if you allow it. Lumen itself records and stores nothing."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des sites web comme les appels vidéo ou les messages vocaux peuvent utiliser le micro si tu le permets. Lumen lui-même n’enregistre et ne conserve rien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siti web come videochiamate o messaggi vocali possono usare il microfono se lo permetti. Lumen stesso non registra e non salva nulla."
+          }
+        }
+      }
+    },
+    "NSContactsUsageDescription": {
+      "comment": "Zwecktext (Info.plist), Deutsch steht in den Build-Einstellungen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen verknüpft auf Wunsch deine Kontakte mit dem Lumen-Adressbuch, damit Geburtstage im Kalender stehen. Lumen gibt sie an niemanden weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you wish, Lumen links your contacts with the Lumen address book so that birthdays appear in the calendar. Lumen never passes them on to anyone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tu le souhaites, Lumen relie tes contacts au carnet d’adresses de Lumen pour que les anniversaires apparaissent dans le calendrier. Lumen ne les transmet à personne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se vuoi, Lumen collega i tuoi contatti alla rubrica di Lumen, così i compleanni compaiono nel calendario. Lumen non li cede a nessuno."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription": {
+      "comment": "Zwecktext (Info.plist), Deutsch steht in den Build-Einstellungen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Face ID öffnest du deine privaten Bereiche wie Tagebuch und Notizen. Dein Gesicht bleibt im iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID opens your private areas such as journal and notes. Your face stays in the iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID ouvre tes espaces privés comme le journal et les notes. Ton visage reste dans l’iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Face ID apri le tue aree private come diario e note. Il tuo volto resta nell’iPhone."
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription": {
+      "comment": "Zwecktext (Info.plist), Deutsch steht in den Build-Einstellungen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an. Nichts davon verlässt das iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen shows your appointments in the Lumen calendar next to the church year. None of it leaves the iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen affiche tes rendez-vous dans le calendrier de Lumen à côté de l’année liturgique. Rien de tout cela ne quitte l’iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen mostra i tuoi appuntamenti nel calendario di Lumen accanto all’anno liturgico. Nulla di ciò lascia l’iPhone."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "comment": "Zwecktext (Info.plist), Deutsch steht in den Build-Einstellungen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen legt ein Bild nur dann in deine Fotos, wenn du es selbst sicherst, zum Beispiel mit «Zu Fotos hinzufügen» nach langem Drücken auf ein Bild."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen adds a picture to your Photos only when you save it yourself, for example with “Add to Photos” after a long press on a picture."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen ajoute une image à tes Photos uniquement quand tu l’enregistres toi-même, par exemple avec « Ajouter à Photos » après un appui long sur une image."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen aggiunge un’immagine alle tue Foto solo quando la salvi tu, per esempio con «Aggiungi a Foto» dopo una pressione prolungata su un’immagine."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

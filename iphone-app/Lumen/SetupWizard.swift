@@ -1,0 +1,346 @@
+import SwiftUI
+
+// Einrichtungs-Assistent beim ersten Start (wie am Mac).
+
+struct SetupWizard: View {
+    @EnvironmentObject var store: AppStore
+    @State private var step = 0
+    @State private var vpGelesen = false
+    @State private var pin = ""
+    @State private var pin2 = ""
+    @State private var pinError = ""
+    @State private var busy = false
+    @State private var vorname = ""
+    @State private var pvWahl = Set(Privat.standardWahl)
+    // Aussehen mit Live-Vorschau (21.12.)
+    @State private var stil = Look.nativ ? "nativ" : "lumen"
+    @State private var thema = Look.thema
+    @State private var farbe = "gold"
+    // Schon ein anderes Gerät? (2.24)
+    @State private var abSatz = ""
+    @State private var abEigen = false
+    @State private var abMsg = ""
+
+    var body: some View {
+        ZStack {
+            Theme.background
+            VStack(spacing: 0) {
+                HStack(spacing: 6) {
+                    ForEach(0..<7) { i in
+                        Capsule().fill(i <= step ? Theme.accent : Theme.border).frame(height: 4)
+                    }
+                }
+                .padding(.horizontal, 28)
+                .padding(.top, 16)
+
+                ScrollView {
+                    VStack(spacing: 20) {
+                        switch step {
+                        case 0: welcome
+                        case 1: geraete
+                        case 2: strictness
+                        case 3: aussehen
+                        case 4: password
+                        case 5: privat
+                        default: done
+                        }
+                    }
+                    .padding(28)
+                }
+            }
+        }
+        .foregroundStyle(Theme.text)
+        #if DEBUG
+        .onAppear {
+            // Nur für Bildschirmfotos der Bauprüfung: «-LumenVorschau einrichtung2c» springt zu Schritt 2, Variante c
+            guard let v = UserDefaults.standard.string(forKey: "LumenVorschau"), v.hasPrefix("einrichtung"), let n = Int(String(v.dropFirst(11).prefix(1))) else { return }
+            step = n == 0 ? 0 : n + 1; vorname = "Lukas"
+            if v.hasSuffix("b") { stil = "lumen"; store.updateSettings { $0.modus = "kampf" } }
+            if v.hasSuffix("c") { stil = "lumen"; thema = "dunkel"; farbe = "salbei" }
+        }
+        #endif
+    }
+
+    private var welcome: some View {
+        VStack(spacing: 18) {
+            LumenLogo(size: 110).padding(.top, 30)
+            Text("Willkommen bei Lumen").font(.largeTitle.weight(.semibold)).multilineTextAlignment(.center)
+            Text("Geschützt surfen, im Licht.").foregroundStyle(Theme.muted)
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Ein eigener Browser, der Seiten, Bilder, Videos und Texte prüft – ganz auf diesem iPhone.", systemImage: "shield")
+                Label("Tagebuch, Bibel und das Wort für jeden Tag, wie am Mac.", systemImage: "book")
+                Label("Die Einstellungen schützt ein Passwort, das deine Vertrauensperson festlegt.", systemImage: "lock")
+            }
+            .card()
+            Button("Einrichten") { step = 1 }.buttonStyle(LumenButtonStyle())
+            // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (eigener Schutz lässt sich dort später einrichten)
+            Button("Ich will nur jemanden begleiten") { store.nurBegleiten = true }
+                .buttonStyle(LumenButtonStyle(secondary: true))
+        }
+    }
+
+    /// Schon Lumen auf einem anderen Gerät? Per QR-Code vom Mac oder mit dem Abgleich-Satz verbinden (2.24)
+    private var geraete: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Image(systemName: "laptopcomputer.and.iphone").font(.system(size: 40, weight: .light)).foregroundStyle(Theme.accent)
+            Text("Hast du Lumen schon auf einem anderen Gerät?").font(.title.weight(.semibold))
+            Text("Dann holt dieses iPhone deine Inhalte und denselben Schutz dazu. Verschlüsselt über dein eigenes iCloud Drive, ohne Konto und ohne Lumen-Server.")
+                .foregroundStyle(Theme.muted)
+            schutzWahl(false, "Gleicher Schutz wie auf meinen anderen Geräten (empfohlen)", "Strenger gilt sofort überall. Lockern geht nur mit dem Passwort der Vertrauensperson.")
+            schutzWahl(true, "Eigener Schutz auf diesem iPhone", "Inhalte werden abgeglichen, der Schutz nicht. Das lässt sich später auf der Abgleich-Seite ändern.")
+            Button(busy ? "Verbinde …" : "QR-Code am Mac scannen") { verbinden(nil) }
+                .buttonStyle(LumenButtonStyle()).disabled(busy)
+            Text("Am Mac: Einstellungen › Abgleich zwischen Geräten › «Code zeigen».").font(.footnote).foregroundStyle(Theme.muted)
+            SecureField("Oder den Abgleich-Satz eingeben", text: $abSatz)
+                .padding(12).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
+            if !abSatz.isEmpty {
+                Button("Mit dem Satz verbinden") { verbinden(abSatz) }.buttonStyle(LumenButtonStyle(secondary: true)).disabled(busy)
+            }
+            if !abMsg.isEmpty { Text(abMsg).font(.footnote).foregroundStyle(Theme.bad) }
+            Button("Nein, das ist mein erstes Gerät") { step = 2 }.buttonStyle(LumenButtonStyle(secondary: true))
+        }
+    }
+
+    private func schutzWahl(_ eigen: Bool, _ title: String, _ text: String) -> some View {
+        Button { abEigen = eigen } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: abEigen == eigen ? "largecircle.fill.circle" : "circle").foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(LocalizedStringKey(title)).font(.headline).foregroundStyle(Theme.text)
+                    Text(LocalizedStringKey(text)).font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .card()
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(abEigen == eigen ? .isSelected : [])
+    }
+
+    /// satz = nil: QR-Code scannen. Der Schutz kommt mit dem ersten Abgleich, die nächsten Schritte zeigen ihn schon an.
+    private func verbinden(_ satz: String?) {
+        busy = true; abMsg = ""
+        Task {
+            if abEigen { _ = await Abgleich.handle("bereich", ["name": "schutz", "an": false]) }
+            let r = await Abgleich.handle(satz == nil ? "scannen" : "einrichten", satz.map { ["satz": $0, "wiederholung": $0] }) as? [String: Any] ?? [:]
+            busy = false
+            if r["abbruch"] as? Bool == true { return }
+            if r["ok"] as? Bool == true { abSatz = ""; step = 2 }
+            else { abMsg = I18n.t(r["error"] as? String ?? "Das hat nicht geklappt.") }
+        }
+    }
+
+    private var strictness: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Wie heisst du?").font(.title.weight(.semibold))
+            TextField("Vorname (für die Begrüssung, freiwillig)", text: $vorname)
+                .padding(12).background(Theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
+                .onChange(of: vorname) { _, v in _ = Look.handle("set", ["name": v], page: "wizard.html") }
+            EinrichtVorschau(name: vorname.trimmingCharacters(in: .whitespaces), kampf: store.settings.modus == "kampf", stil: stil, thema: thema, farbe: farbe, hervor: "gruss")
+                .padding(.vertical, 4)
+            Text("Wofür ist Lumen da?").font(.title.weight(.semibold)).padding(.top, 6)
+            modusWahl("glaube", "Sicher surfen und im Glauben wachsen", "Ohne Tageszähler, Notfall-Knopf, Meilensteine und Plan «Freiheit».")
+            modusWahl("kampf", "Kampf gegen Pornografie und Unreinheit", "Dazu Tageszähler, Notfall-Knopf, Meilensteine, Plan «Freiheit» und Frühwarnungen.")
+            Text("Wie streng?").font(.title.weight(.semibold)).padding(.top, 6)
+            Text("Das lässt sich später mit dem Passwort ändern.").foregroundStyle(Theme.muted)
+            choice(true, "Streng (empfohlen)", "Blendet auch leicht bekleidete Bilder und anzügliche Texte aus. Unsichere Bilder bleiben verschwommen.")
+            choice(false, "Normal", "Blendet eindeutig unanständige Inhalte aus.")
+            if store.settings.modus == "kampf" {
+                // Vorschlag nach der Antwort oben (21.12.)
+                Label("Vorschlag für dich: Streng. Oft beginnt es nicht mit eindeutigen Bildern, sondern mit leicht bekleideten Personen. Streng fängt genau das früh ab.", systemImage: "star")
+                    .font(.footnote).foregroundStyle(Theme.text)
+                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.accent.opacity(0.12)))
+            }
+            Button("Weiter") { step = 3 }.buttonStyle(LumenButtonStyle())
+        }
+    }
+
+    /// Stil, Grundfarbe und Akzentfarbe wählen, mit Vorschau daneben (Regel: jede Aussehen-Einstellung mit Live-Vorschau)
+    private var aussehen: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Wie soll Lumen aussehen?").font(.title.weight(.semibold))
+            Text("Die Vorschau zeigt sofort, wie es wirkt. Du kannst es später unter Darstellung ändern.").foregroundStyle(Theme.muted)
+            EinrichtVorschau(name: vorname.trimmingCharacters(in: .whitespaces), kampf: store.settings.modus == "kampf", stil: stil, thema: thema, farbe: farbe)
+            Picker("Stil", selection: $stil) {
+                Text("Wie das iPhone").tag("nativ")
+                Text("Warm wie Lumen").tag("lumen")
+            }
+            .pickerStyle(.segmented)
+            Picker("Grundfarbe", selection: $thema) {
+                Text("Hell").tag("creme")
+                if stil == "lumen" { Text("Weiss").tag("weiss") }
+                Text("Dunkel").tag("dunkel")
+                Text("Automatisch").tag("system")
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: stil) { _, s in if s == "nativ" && thema == "weiss" { thema = "creme" } }
+            HStack(spacing: 10) {
+                ForEach([("gold", 0xa8781f), ("salbei", 0x4f7a4a), ("himmelblau", 0x3f6f9f), ("weinrot", 0x8e2f3c)] as [(String, UInt32)], id: \.0) { f, c in
+                    Button { farbe = f } label: {
+                        Circle().fill(Color(hex: c)).frame(width: 30, height: 30)
+                            .overlay(Circle().stroke(Theme.text, lineWidth: farbe == f ? 2.5 : 0).padding(-4))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(LocalizedStringKey(f.prefix(1).uppercased() + f.dropFirst())))
+                    .accessibilityAddTraits(farbe == f ? .isSelected : [])
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 4)
+            Button("Weiter") {
+                _ = Look.handle("set", ["iphone": stil, "thema": thema, "farbe": farbe], page: "wizard.html")
+                step = 4
+            }
+            .buttonStyle(LumenButtonStyle())
+        }
+    }
+
+    private func modusWahl(_ value: String, _ title: String, _ text: String) -> some View {
+        Button { store.updateSettings { $0.modus = value } } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: store.settings.modus == value ? "largecircle.fill.circle" : "circle")
+                    .foregroundStyle(Theme.accent).font(.title3)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(LocalizedStringKey(title)).font(.headline)
+                    Text(LocalizedStringKey(text)).font(.subheadline).foregroundStyle(Theme.muted)
+                }
+                Spacer(minLength: 0)
+            }
+            .card()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func choice(_ value: Bool, _ title: String, _ text: String) -> some View {
+        Button {
+            store.updateSettings { $0.strict = value }
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: store.settings.strict == value ? "largecircle.fill.circle" : "circle")
+                    .foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(LocalizedStringKey(title)).font(.headline).foregroundStyle(Theme.text)
+                    Text(LocalizedStringKey(text)).font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.leading)
+                }
+            }
+            .card()
+        }
+    }
+
+    /// Vor dem Passwort: wer die Vertrauensperson ist und warum sie so wichtig ist
+    private var vertrauensperson: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Deine Vertrauensperson").font(.title.weight(.semibold))
+            Text("Sie ist der wichtigste Teil von Lumen. Ein Filter allein hält nicht lange. Was wirklich hilft, ist ein Mensch, der mit dir geht.")
+                .foregroundStyle(Theme.muted)
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Nur sie kennt das Passwort. So lockerst du den Schutz nicht in einem schwachen Moment.", systemImage: "lock")
+                Label("Sie gibt Seiten frei und bekommt einmal pro Woche einen Bericht, nur mit Zahlen. Dein Tagebuch sieht sie nie.", systemImage: "iphone")
+                Label("Sie ist kein Aufpasser, sondern ein Weggefährte. Wer seinen Kampf teilt, nimmt ihm viel von seiner Macht.", systemImage: "figure.2")
+            }
+            .card()
+            // Feste Regel: Ehepartner oder Freund/Freundin nie als Vertrauensperson
+            Label("**Wer eignet sich?** Ein Mensch, dem du vertraust und der dich nicht verurteilt: eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. **Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin.** Wenn du fällst, ist er oder sie selbst verletzt und kann dich nicht ruhig begleiten. Freigaben und Wochenberichte machen aus Liebe Kontrolle, und aus Scham wirst du weniger ehrlich. So leidet eure Beziehung, statt zu wachsen.", systemImage: "person.2")
+                .font(.footnote).foregroundStyle(Theme.muted)
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
+            Text("Frag sie, bevor du weitermachst. Ab dem nächsten Schritt macht sie am besten selbst weiter.").font(.callout.weight(.semibold))
+            Button("Weiter") { vpGelesen = true }.buttonStyle(LumenButtonStyle())
+        }
+    }
+
+    private var password: some View {
+        if !vpGelesen { return AnyView(vertrauensperson) }
+        return AnyView(passwortFeld)
+    }
+
+    private var passwortFeld: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Passwort der Vertrauensperson").font(.title.weight(.semibold))
+            Text("Gib das iPhone jetzt deiner Vertrauensperson. Sie wählt ein Passwort und behält es für sich. Ohne dieses Passwort lassen sich die Einstellungen nicht mehr ändern.")
+                .foregroundStyle(Theme.muted)
+            SecureField("Passwort (mind. 6 Zeichen)", text: $pin)
+                .textContentType(.newPassword)
+                .padding(12).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
+            SecureField("Noch einmal", text: $pin2)
+                .textContentType(.newPassword)
+                .padding(12).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
+            if !pinError.isEmpty { Text(LocalizedStringKey(pinError)).font(.footnote).foregroundStyle(Theme.bad) }
+            Button(busy ? "Speichere …" : "Passwort festlegen") {
+                guard pin.count >= 6 else { pinError = "Bitte mindestens 6 Zeichen."; return }
+                guard pin == pin2 else { pinError = "Die beiden Eingaben sind verschieden."; return }
+                busy = true
+                Task {
+                    if await store.setPin(pin) { step = 5 } else { pinError = "Das hat nicht geklappt." }
+                    busy = false
+                    pin = ""; pin2 = ""
+                }
+            }
+            .buttonStyle(LumenButtonStyle())
+            .disabled(busy)
+        }
+    }
+
+    /// Face ID oder Code: selbst wählen, was geschützt ist (wie Touch-ID-Wahl am Mac 2.3)
+    private var privat: some View {
+        let pv = Privat.shared
+        let name = pv.biometrie.isEmpty ? String(localized: "dein Code") : pv.biometrieName
+        return VStack(alignment: .leading, spacing: 16) {
+            Image(systemName: pv.biometrie == "faceid" ? "faceid" : pv.biometrie.isEmpty ? "lock" : "touchid")
+                .font(.system(size: 44, weight: .light)).foregroundStyle(Theme.accent)
+            Text("Was soll \(name) schützen?").font(.title.weight(.semibold))
+            Text("Diese Bereiche gehen erst mit \(name) auf, damit niemand hineinschaut, wenn du dein iPhone jemandem zeigst. Du kannst das jederzeit ändern.")
+                .foregroundStyle(Theme.muted)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(Privat.bereiche, id: \.0) { k, t in
+                    let an = pvWahl.contains(k)
+                    Button {
+                        if an { pvWahl.remove(k) } else { pvWahl.insert(k) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: an ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(an ? Theme.accent : Theme.muted)
+                            Text(LocalizedStringKey(t)).font(.body.weight(an ? .semibold : .regular))
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 14).frame(minHeight: 50)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(an ? Theme.accent.opacity(0.14) : Theme.card))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(an ? Theme.accent : Theme.border, lineWidth: an ? 1.5 : 1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(an ? .isSelected : [])
+                }
+            }
+            Text("\(pvWahl.count) gewählt").font(.footnote).foregroundStyle(Theme.muted)
+            Button("Weiter") { pv.wahl(Array(pvWahl)); step = 6 }.buttonStyle(LumenButtonStyle())
+        }
+    }
+
+    private var done: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Fast fertig").font(.title.weight(.semibold))
+            Text("Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson jetzt noch die Bildschirmzeit des iPhones ein:")
+                .foregroundStyle(Theme.muted)
+            VStack(alignment: .leading, spacing: 12) {
+                GuideStep(n: 1, text: "**Einstellungen › Bildschirmzeit** mit eigenem Code der Vertrauensperson.")
+                GuideStep(n: 2, text: "*Apps löschen* und *Apps installieren*: **Nicht erlauben**.")
+                GuideStep(n: 3, text: "**Erlaubte Apps**: Safari ausschalten.")
+            }
+            .card()
+            Text("Die ausführliche Anleitung steht in Lumen unter Einstellungen › Ganzes iPhone schützen.")
+                .font(.footnote).foregroundStyle(Theme.muted)
+            Button("Lumen starten") {
+                store.setupDone = true
+                Diary.shared.scheduleReminders()
+            }
+            .buttonStyle(LumenButtonStyle())
+        }
+    }
+}

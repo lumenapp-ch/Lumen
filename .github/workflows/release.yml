@@ -1,0 +1,200 @@
+# Baut Lumen für alle Geräte und veröffentlicht ein signiertes Update, sobald sich die Version in mac-app/package.json ändert.
+# Eine Versionsnummer für Mac, Windows, iPhone und Android. Das Update kommt nur heraus, wenn iPhone und Android
+# vorher fehlerfrei gebaut sind (Windows prüft windows-test.yml schon auf dem Arbeitszweig).
+# Secrets: LUMEN_SIGNING_KEY (Pflicht), LUMEN_CODESIGN_KEY (Mac), LUMEN_DEVID_P12 + LUMEN_DEVID_P12_PASS (Mac von Apple beglaubigt), LUMEN_ANDROID_KEYSTORE + LUMEN_ANDROID_KEYPASS (Android-Updates),
+#          APPSTORE_KEY_ID + APPSTORE_ISSUER_ID + APPSTORE_KEY_P8 + APPLE_TEAM_ID (iPhone über TestFlight, sobald das Apple-Konto da ist).
+# Windows und Android sind pausiert (Wunsch der Person, 20.12.): sie bauen und veröffentlichen nur, wenn die
+# Repo-Variable LUMEN_WINDOWS_ANDROID = an ist (Settings → Secrets and variables → Actions → Variables).
+# Bestehende Windows-/Android-Installationen finden dann im neuen Release kein Manifest und bleiben einfach auf ihrem Stand.
+name: Lumen-Update veröffentlichen
+on:
+  push:
+    branches: [main]
+    paths: ['mac-app/package.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vorab:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version lesen
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./mac-app/package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "exists=yes" >> "$GITHUB_OUTPUT"; else echo "exists=no" >> "$GITHUB_OUTPUT"; fi
+
+  # iPhone: muss mit dem neuen Stand fehlerfrei bauen (Mac von GitHub)
+  iphone:
+    needs: vorab
+    if: needs.vorab.outputs.exists == 'no'
+    uses: ./.github/workflows/iphone-build.yml
+    # Intel-Macs von GitHub sind meist sofort frei; Apple-Silicon-Runner warten oft lange
+    with:
+      runner: macos-15-intel
+
+  # Android: APK bauen und im Emulator starten
+  android:
+    needs: vorab
+    if: needs.vorab.outputs.exists == 'no' && vars.LUMEN_WINDOWS_ANDROID == 'an'
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+
+  release:
+    needs: [vorab, iphone, android]
+    # Android darf fehlen, solange Windows/Android pausiert sind
+    if: ${{ !cancelled() && needs.iphone.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Version lesen
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./mac-app/package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "exists=yes" >> "$GITHUB_OUTPUT"; else echo "exists=no" >> "$GITHUB_OUTPUT"; fi
+      - name: Bauen
+        if: steps.v.outputs.exists == 'no'
+        working-directory: mac-app
+        run: |
+          npm ci
+          node build/build.mjs
+          LUMEN_OUT="$RUNNER_TEMP/out" node build/pack.mjs
+      - name: Mac-Übersetzer holen (im iPhone-Lauf auf einem Mac gebaut)
+        if: steps.v.outputs.exists == 'no'
+        uses: actions/download-artifact@v4
+        with: { name: mac-uebersetzer, path: mac-helfer }
+      - name: Mac-Übersetzer in Lumen.app legen
+        if: steps.v.outputs.exists == 'no'
+        run: |
+          H="mac-helfer/Lumen Uebersetzer Helper.app"
+          test -f "$H/Contents/MacOS/Lumen Uebersetzer Helper" || { echo "Mac-Übersetzer fehlt"; exit 1; }
+          chmod +x "$H/Contents/MacOS/Lumen Uebersetzer Helper"   # Artefakte verlieren das Ausführrecht
+          for A in arm64 x64; do cp -R "$H" "$RUNNER_TEMP/out/Lumen-darwin-$A/Lumen.app/Contents/Frameworks/"; done
+      - name: Signieren, beglaubigen und packen
+        if: steps.v.outputs.exists == 'no'
+        env:
+          LUMEN_CODESIGN_KEY: ${{ secrets.LUMEN_CODESIGN_KEY }}
+          LUMEN_DEVID_P12: ${{ secrets.LUMEN_DEVID_P12 }}
+          LUMEN_DEVID_P12_PASS: ${{ secrets.LUMEN_DEVID_P12_PASS }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: |
+          curl -sSL -o rc.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
+          tar xzf rc.tgz
+          RC=$(find . -name rcodesign -type f | head -1)
+          mkdir -p "$RUNNER_TEMP/release"
+          # Developer ID + Beglaubigung, sonst eigenes Zertifikat «Lumen», sonst ad hoc (Einzelheiten in mac-signieren.sh)
+          bash mac-app/build/mac-signieren.sh "$RC" "$RUNNER_TEMP/out/Lumen-darwin-arm64/Lumen.app" "$RUNNER_TEMP/out/Lumen-darwin-x64/Lumen.app"
+          (cd "$RUNNER_TEMP/out/Lumen-darwin-arm64" && zip -qry "$RUNNER_TEMP/release/Lumen-mac-AppleSilicon.zip" Lumen.app)
+          (cd "$RUNNER_TEMP/out/Lumen-darwin-x64" && zip -qry "$RUNNER_TEMP/release/Lumen-mac-Intel.zip" Lumen.app)
+      - name: Update signieren
+        if: steps.v.outputs.exists == 'no'
+        env:
+          LUMEN_SIGNING_KEY: ${{ secrets.LUMEN_SIGNING_KEY }}
+        run: |
+          test -n "$LUMEN_SIGNING_KEY" || { echo "Secret LUMEN_SIGNING_KEY fehlt"; exit 1; }
+          umask 077; printf '%s\n' "$LUMEN_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+          node mac-app/build/release.mjs "${{ steps.v.outputs.version }}" "${GITHUB_REPOSITORY_OWNER}" "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/release"
+          rm -f "$RUNNER_TEMP/key.pem"
+      - name: Release erstellen
+        if: steps.v.outputs.exists == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.v.outputs.version }}" --target "$GITHUB_SHA" --title "Lumen ${{ steps.v.outputs.version }}" --notes-file mac-app/build/release-notes.md \
+            "$RUNNER_TEMP/release/Lumen-mac-AppleSilicon.zip" "$RUNNER_TEMP/release/Lumen-mac-Intel.zip" "$RUNNER_TEMP/release/latest.json"
+      - name: Android-App holen
+        if: steps.v.outputs.exists == 'no' && vars.LUMEN_WINDOWS_ANDROID == 'an'
+        uses: actions/download-artifact@v4
+        with: { name: lumen-apk, path: apk }
+      - name: Android-Update veröffentlichen
+        if: steps.v.outputs.exists == 'no' && vars.LUMEN_WINDOWS_ANDROID == 'an'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LUMEN_SIGNING_KEY: ${{ secrets.LUMEN_SIGNING_KEY }}
+          SIGNIERT: ${{ needs.android.outputs.signiert }}
+        run: |
+          # Nur mit dem festen Lumen-Schlüssel: Android installiert ein Update nur, wenn es gleich signiert ist wie die installierte App.
+          if [ "$SIGNIERT" != "yes" ]; then echo "::warning::Android nicht veröffentlicht: Secrets LUMEN_ANDROID_KEYSTORE/LUMEN_ANDROID_KEYPASS fehlen"; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/android"
+          cp apk/*.apk "$RUNNER_TEMP/android/Lumen-Android.apk"
+          umask 077; printf '%s\n' "$LUMEN_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+          node mac-app/build/release-android.mjs "${{ steps.v.outputs.version }}" "${GITHUB_REPOSITORY_OWNER}" "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/android"
+          rm -f "$RUNNER_TEMP/key.pem"
+          gh release upload "v${{ steps.v.outputs.version }}" --clobber "$RUNNER_TEMP/android/Lumen-Android.apk" "$RUNNER_TEMP/android/latest-android.json"
+
+  # Windows: baut auf einem Windows-Rechner (Symbol und Versionsangaben in Lumen.exe), lädt Installer, Update-Paket
+  # und signiertes Manifest (latest-win.json) zum selben Release hoch.
+  windows:
+    needs: release
+    if: needs.release.outputs.exists == 'no' && vars.LUMEN_WINDOWS_ANDROID == 'an'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bauen
+        working-directory: mac-app
+        shell: pwsh
+        run: |
+          npm ci
+          node build/build.mjs
+          $env:LUMEN_OUT = "$env:RUNNER_TEMP\out"
+          node build/pack-win.mjs
+      - name: Installationsprogramm und Update-Paket
+        shell: pwsh
+        run: |
+          $v = '${{ needs.release.outputs.version }}'
+          $mk = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $mk) { $mk = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          if (-not (Test-Path $mk)) { choco install nsis -y --no-progress | Out-Null; $mk = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\release" | Out-Null
+          & $mk /V2 "/DQUELLE=$env:RUNNER_TEMP\out\Lumen-win32-x64" "/DVERSION=$v" "/DAUSGABE=$env:RUNNER_TEMP\release\Lumen-Windows-Setup.exe" mac-app\build\windows\lumen.nsi
+          if ($LASTEXITCODE) { exit 1 }
+          # Update-Paket: Ordner «Lumen» im Zip (der Wächter packt es mit tar.exe aus)
+          Rename-Item "$env:RUNNER_TEMP\out\Lumen-win32-x64" 'Lumen'
+          Push-Location "$env:RUNNER_TEMP\out"
+          tar.exe -a -c -f "$env:RUNNER_TEMP\release\Lumen-Windows.zip" Lumen
+          if ($LASTEXITCODE) { exit 1 }
+          Pop-Location
+      - name: Update signieren
+        shell: bash
+        env:
+          LUMEN_SIGNING_KEY: ${{ secrets.LUMEN_SIGNING_KEY }}
+        run: |
+          test -n "$LUMEN_SIGNING_KEY" || { echo "Secret LUMEN_SIGNING_KEY fehlt"; exit 1; }
+          umask 077; printf '%s\n' "$LUMEN_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+          node mac-app/build/release-win.mjs "${{ needs.release.outputs.version }}" "${GITHUB_REPOSITORY_OWNER}" "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/release"
+          rm -f "$RUNNER_TEMP/key.pem"
+      - name: Zum Release hochladen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "v${{ needs.release.outputs.version }}" --clobber \
+            "$RUNNER_TEMP/release/Lumen-Windows-Setup.exe" "$RUNNER_TEMP/release/Lumen-Windows.zip" "$RUNNER_TEMP/release/latest-win.json"
+
+  # iPhone: an TestFlight senden (von dort aktualisiert sich die App selbst). Läuft erst, wenn die Apple-Secrets gesetzt sind.
+  testflight:
+    needs: [vorab, release]
+    if: needs.vorab.outputs.exists == 'no'
+    uses: ./.github/workflows/testflight.yml
+    secrets: inherit

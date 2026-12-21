@@ -1,0 +1,28 @@
+# Prüft die Sicherheitsregeln von Lumen: App-Links, Domains, Wächter-Erkennung und in der echten App
+# (Electron unter xvfb), dass Webseiten nicht an Lumen-Dateien kommen und alle Lumen-Seiten mit Schutzregeln laufen.
+name: Sicherheit prüfen
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['mac-app/main.js', 'mac-app/lib/anmeldung.js', 'mac-app/lib/passwoerter.js', 'mac-app/lib/daemon.js', 'mac-app/lib/tresor.js', 'mac-app/ui/*.html', 'mac-app/test/sicherheit-test.js', '.github/workflows/sicherheit-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Regeln
+        working-directory: mac-app
+        run: node test/sicherheit-test.js
+      - name: In der echten App
+        working-directory: mac-app
+        run: |
+          npm ci --no-audit --no-fund
+          npm i --no-save --no-audit --no-fund playwright
+          xvfb-run -a node test/sicherheit-test.js --electron

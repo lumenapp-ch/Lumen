@@ -1,0 +1,392 @@
+# Fassung «ohne» (it), wie ohne.de.yaml.
+1:
+  i: 'Oggi inizi un cammino di 90 giorni. Non è un esame che si supera o si fallisce: se cadi, ti rialzi e vai avanti, e nessun giorno va perso. La libertà non è prima di tutto un divieto, ma un sì a un cuore libero, a una vera vicinanza e alla persona che vuoi essere. Non fai questo cammino da solo.'
+2:
+  i: 'Dietro molte tentazioni si nasconde un buon desiderio: essere visti, accolti, toccati. Questo desiderio non è tuo nemico, fa parte dell’essere umano. Lo schermo promette di saziarlo e ti lascia più vuoto. Il tuo valore non devi meritartelo, nemmeno con 90 giorni buoni.'
+  a: 'Tre minuti di silenzio. Di’ lentamente a te stesso: «Ho valore, così come sono.» Osserva che cosa suscita in te, anche se è resistenza.'
+3:
+  v:
+  - Il curioso paradosso è che quando mi accetto così come sono, allora posso cambiare.
+  - Carl Rogers
+  i: 'La colpa dice: «Ho fatto qualcosa di sbagliato.» La vergogna dice: «Sono sbagliato.» La colpa porta al cambiamento, la vergogna al nascondiglio, e nel nascondiglio l’abitudine cresce. Ciò che resta segreto conserva il suo potere. Chi lo porta alla luce glielo toglie.'
+  a: Scrivi la frase che la vergogna ti dice più spesso. Scrivi accanto che cosa te ne direbbe un buon amico.
+5:
+  v:
+  - Non puoi fermare le onde, ma puoi imparare a fare surf.
+  - Jon Kabat-Zinn
+  a: 'Impara la sequenza d’emergenza: stop, respirare, alzarsi, dire una frase calma, allontanarsi. Esercitala una volta quando tutto è calmo. Il pulsante d’emergenza di Lumen te la mostra.'
+6:
+  v:
+  - I piani di chi è diligente si risolvono in profitto.
+  - Spr 21,5
+  i: Nel momento della tentazione si pensa male. Per questo si decide prima. Chi formula un proposito come «Se…, allora…» lo mette in pratica molto più spesso; è uno dei risultati meglio documentati della psicologia. Oggi scrivi la tua via d’uscita.
+8:
+  v:
+  - Cadi sette volte, rialzati otto.
+  - Proverbio giapponese
+  i: 'Dopo una caduta si fa sentire la vergogna: «Arrenditi, tanto non ce la fai.» Proprio allora il passo successivo conta di più. Chi si rialza in fretta perde poco. La cosa più importante dopo una caduta: non restare a terra.'
+  vor: Se cado, allora mi rialzo subito, e non solo quando mi sento di nuovo bene.
+  a: Scrivi una frase che vuoi dirti dopo una caduta, gentile come la diresti a un amico.
+9:
+  i: La gentilezza verso se stessi non è debolezza. Gli studi mostrano che chi dopo un errore si tratta con gentilezza ha più forza per fare meglio di chi si condanna. Una caduta è un momento, non un giudizio su tutta la tua vita.
+  vor: 'Quando oggi penso ai miei errori, allora metto una mano sul cuore e dico: «È difficile, e non sono solo in questo.»'
+  a: 'Esercita oggi tre volte la breve pausa di autocompassione: accorgerti che è difficile; sapere che altri vivono cose simili; dirti qualcosa di buono.'
+10:
+  v:
+  - Il perdono non cambia il passato, ma allarga il futuro.
+  - Paul Boese
+  i: Alcuni perdonano facilmente gli altri, ma non se stessi. Continuano a punirsi, spesso proprio con i sentimenti che portano alla caduta successiva. Perdonarsi non significa trovare tutto giusto. Significa deporre il peso per poter andare avanti.
+  vor: 'Se oggi mi condanno, allora dico: «Posso ricominciare.»'
+  a: Scrivi una breve lettera a te stesso, come te la scriverebbe un amico saggio e affettuoso.
+12:
+  v:
+  - Corriamo con perseveranza nella corsa che ci sta davanti.
+  - Hebr 12,1
+  a: 'Stabilisci che cosa fai entro 24 ore dopo una caduta: informare la persona di fiducia, rispondere alle quattro domande, adattare il piano. Va nel tuo piano. In «Servizi di aiuto» trovi professionisti se hai bisogno di più sostegno.'
+  i: Uno scivolone è un passo isolato. Una ricaduta significa arrendersi e tornare ai vecchi schemi. Un’abitudine profondamente radicata non si supera in un giorno. Non è un permesso, ma un motivo per essere paziente con te stesso. Se cadi più volte a breve distanza, è il segno che serve più aiuto, non la prova che fallisci.
+13:
+  t: Parlarne come nuovo inizio
+  v:
+  - Chi nasconde le proprie colpe non avrà successo, chi le confessa e le abbandona troverà indulgenza.
+  - Spr 28,13
+  i: Ciò che si dice perde il suo potere nel nascondimento. Molti vivono una conversazione sincera dopo una caduta come il momento in cui si rialzano davvero. Non servono dettagli, solo la verità, e una persona che ascolta senza giudicare.
+  vor: Se cado, allora lo dico presto a una persona di fiducia, senza aspettare di sentirmi meglio.
+  a: Pensa a chi ne parleresti dopo una caduta, e concorda con questa persona che allora potrai farti sentire.
+  f: Che cosa mi trattiene dall’essere sincero?
+14:
+  i: 'La parola del giorno 1 ritorna: ricominciare è possibile non solo all’inizio, ma dopo ogni caduta. Dopo due settimane hai un piano per il momento dopo, e questo toglie alla caduta molto del suo spavento. Alcuni sentono ora inquietudine o irritabilità, altri quasi niente. Né l’una né l’altra cosa dice se ce la farai.'
+15:
+  vor: Se appare qualcosa di inadatto, allora distolgo subito lo sguardo e penso a qualcosa che per me è importante.
+16:
+  i: 'Un antico consiglio dice: non puoi impedire che gli uccelli volino sopra la tua testa, ma puoi impedire che vi facciano il nido. Un pensiero che viene non è ancora un’azione. Chi lotta contro di esso spesso lo trattiene. Meglio: accorgersene, nominarlo, andare avanti.'
+17:
+  v:
+  - Un amico vuol bene sempre, è nato per essere un fratello nella sventura.
+  - Spr 17,17
+  ls:
+    verheiratet:
+      zusatz: Nel matrimonio non scegliere mai il tuo coniuge come persona di fiducia. Può danneggiare il vostro matrimonio. Se e come parlargli o parlarle della tua lotta, discutilo prima con la tua persona di fiducia o con un professionista.
+    beziehung:
+      zusatz: Non scegliere mai il tuo ragazzo o la tua ragazza come persona di fiducia. Può danneggiare la vostra relazione. Se e come parlargli o parlarle della tua lotta, discutilo prima con la tua persona di fiducia o con un professionista.
+18:
+  v:
+  - Una vita senza esame non è degna di essere vissuta.
+  - Socrate
+  i: 'Dal giorno 1 fai ogni sera una breve revisione. Oggi impari una forma più completa: ringraziare, guardare sinceramente che cosa è stato buono e che cosa difficile, perdonarti ciò che non è riuscito, e proporti un passo per domani. Cinque minuti che rendono sincera la giornata.'
+  f: Che cosa ha dato senso alla mia giornata?
+19:
+  t: Persone che rafforzano
+  v:
+  - Se vuoi andare veloce, vai da solo. Se vuoi andare lontano, vai insieme agli altri.
+  - Proverbio africano
+  i: Non combatti solo con degli strumenti. Persone che ti vogliono bene e condividono i tuoi valori danno una forza che nessuno strumento sostituisce. Chi lotta da solo si stanca prima.
+  vor: Se questa settimana voglio ritirarmi, allora incontro comunque qualcuno.
+  a: Fissa per questa settimana un incontro con una persona che ti fa bene, o vai a un gruppo che ti interessa.
+20:
+  v:
+  - Conosci te stesso.
+  - Iscrizione del tempio di Delfi
+21:
+  v:
+  - Un viaggio di mille miglia comincia con un singolo passo.
+  - Laozi
+  i: 'Tre settimane sono fatte. Ti eserciti a diventare sincero: con i tuoi occhi, i tuoi pensieri, la tua persona di fiducia e la sera con te stesso. La sincerità è la luce in cui un’abitudine perde il suo potere.'
+22:
+  t: Essere un custode
+  v:
+  - Prevenire è meglio che curare.
+  - Proverbio
+  i: 'I buoni custodi parlano poco e agiscono. Proteggono ciò che è loro affidato prima che nasca il pericolo. Anche tu puoi proteggere ciò che ti è affidato: il tuo cuore, il tuo tempo, le persone intorno a te.'
+23:
+  v:
+  - Dolce è il sonno del lavoratore.
+  - Koh 5,11
+24:
+  v:
+  - Il sonno è per l’uomo intero ciò che la carica è per l’orologio.
+  - Arthur Schopenhauer
+  a: 'Vai a letto oggi 30 minuti prima. Scegli un piccolo rituale serale: leggere, qualche respiro tranquillo, abbassare la luce.'
+25:
+  t: Il mattino appartiene a te
+  v:
+  - 'Al mattino, quando ti alzi controvoglia, pensa: mi sveglio per fare il mio lavoro di uomo.'
+  - Marco Aurelio
+  i: Chi comincia la giornata con il telefono si lascia guidare dagli altri. Chi la comincia con un momento di silenzio riceve una direzione. Pochi minuti al mattino segnano tutta la giornata.
+  vor: Quando mi sveglio, allora mi prendo prima cinque minuti tranquilli e solo dopo guardo il telefono.
+  a: 'Domattina: cinque minuti di silenzio, stretching o pianificazione, il telefono solo dopo un quarto d’ora.'
+26:
+  v:
+  - Mente sana in corpo sano.
+  - Giovenale
+  i: 'Il movimento è tra gli strumenti migliori contro l’impulso. Per altre dipendenze, per esempio il fumo, è ben documentato: bastano dieci-quindici minuti di movimento sostenuto per ridurre in modo evidente, per un po’, un forte desiderio. Chi si muove regolarmente dorme meglio, è meno irritabile e si sente meno spesso vuoto. Il movimento non sostituisce una conversazione, ma ti dà un terreno solido. Per questo ogni giorno di questo cammino ha un piccolo obiettivo di movimento.'
+28:
+  v:
+  - Non è perché le cose sono difficili che non osiamo, è perché non osiamo che sono difficili.
+  - Seneca
+31:
+  i: 'Chi ha fame, è arrabbiato, solo o stanco è vulnerabile. Vale per ogni persona. Spesso la tentazione è solo la risposta sbagliata a un bisogno vero: di cibo, di riposo, di vicinanza o di sonno.'
+33:
+  v:
+  - Siate sobri, vegliate.
+  - 1 Petr 5,8
+  i: 'Ognuno ha i propri segnali d’allarme: ritirarsi, essere irritabile, lasciar perdere le buone abitudini, restare alzato più a lungo, evitare le persone. Un semaforo aiuta: verde, tutto bene; giallo, attenzione; rosso, agire subito. Lumen conosce anche i tuoi momenti difficili e te li ricorda.'
+34:
+  v:
+  - Tra lo stimolo e la risposta c’è uno spazio. In quello spazio sta la nostra libertà.
+  - spesso attribuito a Viktor Frankl
+36:
+  v:
+  - Tutta l’infelicità degli uomini deriva dal non saper restare tranquilli in una stanza.
+  - Blaise Pascal
+37:
+  v:
+  - Anche la notte più buia finirà, e sorgerà il sole.
+  - da Victor Hugo
+  vor: Se oggi mi sento vuoto, allora lo dico a una persona, invece di anestetizzarlo.
+39:
+  a: Scrivi tre modi sani per scaricare la pressione (movimento, musica, una conversazione, qualche respiro tranquillo). Vanno nel tuo piano.
+40:
+  i: 'Un rifiuto, una lite, un insuccesso: dopo arriva spesso il pensiero «me lo sono meritato» oppure «ora non m’importa più». Un’offesa non elaborata è un fattore scatenante forte. Chi la esprime, la scrive o la condivide con una persona le toglie la forza.'
+  vor: Se oggi mi sento offeso, allora lo scrivo in una frase.
+  a: Scrivi che cosa ti ha offeso o fatto arrabbiare di recente. Parlane con una persona.
+41:
+  v:
+  - Chi ha un perché per vivere sopporta quasi ogni come.
+  - Friedrich Nietzsche
+  i: 'Dietro noia, solitudine, pressione e offesa c’è spesso un desiderio più profondo: di vicinanza, di riposo, di riconoscimento o di vitalità, a volte di senso. Il desiderio è buono. Si tratta di saziarlo là dove si sazia davvero.'
+42:
+  i: 'Ora sai non solo quando diventa difficile, ma anche perché. Questo cambia la lotta: si rivolge meno contro di te e più verso ciò di cui hai davvero bisogno.'
+44:
+  v:
+  - La verità è sopportabile per l’essere umano.
+  - Ingeborg Bachmann
+  i: Chi discute con una scusa spesso perde. Meglio una frase breve e vera che hai preparato. Per ogni scusa c’è una contro-frase che ti ricorda ciò che vuoi davvero.
+47:
+  i: «Sono fatto così.» «Non ce la farò mai.» «Se gli altri sapessero chi sono davvero.» Queste frasi sembrano verità, ma sono giudizi. Tu non sei il tuo schema né la tua azione peggiore.
+  vor: 'Se oggi penso male di me, allora dico: «Sono più dei miei errori.»'
+  a: Scrivi tre frasi vere su di te, come ti vede una persona che ti vuole bene.
+48:
+  v:
+  - Tu sei il cielo. Tutto il resto è solo il tempo che fa.
+  - Pema Chödrön
+51:
+  v:
+  - I sentimenti vanno e vengono come nuvole nel cielo. Il respiro consapevole è la mia àncora.
+  - Thich Nhat Hanh
+52:
+  i: 'Un messaggio nel mezzo dell’onda agisce spesso più forte di ogni altro strumento. Ti fa uscire dal nascondiglio e rompe l’incantesimo. Non servono lunghe parole: «Momento difficile, pensami» basta.'
+53:
+  t: Una frase per l’onda
+  v:
+  - Anche questo passerà.
+  - Saggezza persiana
+  i: Una frase breve che conosci a memoria non richiede concentrazione e si adatta a ogni momento. Nel mezzo dell’onda ti ricorda chi vuoi essere e che l’impulso passa.
+  vor: Quando arriva l’onda, allora dico la mia frase.
+  a: Scegli una frase breve, per esempio «Anche questo passerà», «Sono più forte di questo momento» o una frase del tuo perché. Imparala a memoria e dilla spesso oggi.
+  f: Quando mi ha aiutato la mia frase oggi?
+54:
+  t: Tornare al momento presente
+  v:
+  - La vita è disponibile solo nel momento presente.
+  - Thich Nhat Hanh
+  i: 'Quando l’impulso è forte, la testa è spesso prigioniera di un film. I sensi ti riportano indietro: che cosa vedi, senti, percepisci in questo momento? Un esercizio semplice si chiama 5-4-3-2-1: vedere cinque cose, sentirne quattro, toccarne tre, annusarne due, gustarne una.'
+  vor: Se i miei pensieri vanno alla deriva, allora faccio l’esercizio 5-4-3-2-1.
+  a: Esercita oggi due volte l’esercizio 5-4-3-2-1, una volta con calma e una quando sei inquieto. Acqua fredda sulle mani aiuta in più.
+  f: Com’è stato essere completamente nel momento presente?
+56:
+  i: 'Il tuo piano d’emergenza ora è completo: osservare, respirare, una frase, sostituire. Il pulsante d’emergenza di Lumen te lo mostra ogni volta che ne hai bisogno.'
+57:
+  i: 'Ora hai molti strumenti: ostacoli, frasi Se-Allora, l’onda, contro-frasi. Ma gli strumenti da soli stancano. Questa settimana si tratta delle sorgenti da cui viene la tua forza: silenzio, valori, gratitudine, persone. Chi attinge ogni giorno a una sorgente non lotta più per dovere, ma per convinzione.'
+  vor: Quando arriva il mio tempo di silenzio, allora lascio tutto il resto per dieci minuti.
+  a: Stabilisci un tempo quotidiano di dieci minuti per il silenzio, la lettura o la riflessione e segnalo in agenda. Scrivi nel tuo piano che cosa ti dà forza.
+58:
+  t: Il silenzio
+  v:
+  - Nella calma sta la forza.
+  - Proverbio
+  i: Nel silenzio non devi fare niente. Sei semplicemente lì. Molti che lottano contro un’abitudine vivono tempi fissi di silenzio come il luogo in cui il cuore trova riposo e l’impulso si fa più debole.
+  vor: Se oggi trovo un momento tranquillo, allora lo uso per il silenzio invece che per lo schermo.
+  a: Prenditi quindici minuti di silenzio, nella natura, in un angolo tranquillo o nella tua stanza, senza nessun dispositivo.
+  f: Com’è stato essere semplicemente lì?
+59:
+  t: Parole che sostengono
+  v:
+  - Lampada per i miei passi è la tua parola, luce sul mio cammino.
+  - Ps 119,105
+  i: Le buone parole sostengono nei giorni difficili. Chi legge ogni giorno qualche riga che lo rafforza, che siano massime, un buon libro o testi antichi, ha parole a portata di mano nei momenti difficili.
+  vor: Se oggi ho un momento libero, allora leggo prima qualcosa che mi rafforza.
+  a: Leggi il pensiero del giorno in Lumen o qualche pagina di un buon libro. Scrivi una frase che porti con te durante la giornata.
+60:
+  t: La gratitudine
+  v:
+  - La gratitudine non è solo la più grande delle virtù, ma la madre di tutte le altre.
+  - Cicerone
+  i: 'La gratitudine cambia lo sguardo: via da ciò che manca, verso ciò che c’è. Gli studi mostrano che una gratitudine regolare migliora l’umore e riduce lo stress. Chi è grato ha meno spazio per il vuoto.'
+  vor: Se oggi divento inquieto, allora penso a tre cose per cui sono grato.
+  a: Scrivi a una persona un breve messaggio per dirle per che cosa le sei grato.
+  f: Per che cosa sono grato oggi?
+61:
+  t: Valori che sostengono
+  v:
+  - Ciò che sta dietro di noi e ciò che sta davanti a noi è poca cosa rispetto a ciò che sta dentro di noi.
+  - attribuito a Ralph Waldo Emerson
+  i: 'I valori sono come una bussola: indicano la direzione, anche quando il cammino è difficile. Chi sa che cosa conta davvero per lui, come fedeltà, sincerità, amore, libertà, decide con più chiarezza nei momenti difficili.'
+  vor: 'Se oggi devo prendere una decisione, allora mi chiedo: che cosa corrisponde ai miei valori?'
+  a: Scrivi i tuoi cinque valori più importanti e, per ciascuno, come il tuo cammino lo protegge. Vanno nel tuo piano.
+  plan: kraft
+  f: Dove oggi ho agito secondo i miei valori?
+62:
+  t: Proteggere la mente
+  v:
+  - L’anima prende il colore dei suoi pensieri.
+  - Marco Aurelio
+  i: 'Ciò che guardi, ascolti e leggi ogni giorno plasma il tuo pensiero. Chi protegge la propria mente sceglie consapevolmente che cosa vi entra: buona musica, buoni libri, buone conversazioni. La lotta per un cuore libero si decide in gran parte nella vita quotidiana.'
+  vor: 'Se oggi consumo qualcosa, allora mi chiedo: mi fa bene?'
+  a: Guarda che cosa hai guardato, ascoltato e letto negli ultimi giorni. Elimina una fonte che non ti fa bene e sostituiscila con una che ti rafforza.
+  f: Che cosa nutre la mia mente, e che cosa la avvelena?
+63:
+  v:
+  - La forza non deriva dalle capacità fisiche, ma da una volontà indomabile.
+  - Mahatma Gandhi
+64:
+  v:
+  - Ed ecco, era cosa molto buona.
+  - Gen 1,31
+  i: 'L’ultima tappa comincia con una bella notizia: la tua sessualità è buona. Non è una nemica. Libertà non significa disprezzarla, ma inserirla nell’amore, come espressione di vicinanza, fedeltà e dono.'
+  vor: 'Se oggi penso alla sessualità in modo teso o ansioso, allora mi ricordo: è buona.'
+65:
+  v:
+  - Non si vede bene che col cuore. L’essenziale è invisibile agli occhi.
+  - Antoine de Saint-Exupéry
+66:
+  i: 'Il filosofo Karol Wojtyła scrisse che il contrario dell’amore non è l’odio, ma usare una persona. L’amore chiede: che cosa è bene per te? L’uso chiede: che cosa ci guadagno? Ogni giorno in libertà è un esercizio di questo amore.'
+67:
+  v:
+  - Il corpo è il traduttore dell’anima nel visibile.
+  - Christian Morgenstern
+  i: 'Il corpo dice qualcosa. In un amore fedele dice «Mi dono a te completamente». La pornografia fa mentire il corpo: mostra un dono dove non c’è. Chi lo capisce non cerca meno amore, ma un amore vero.'
+  a: Scrivi che cosa significano per te vicinanza e tenerezza in una relazione vera.
+68:
+  i: La fedeltà non comincia solo in una relazione stabile. Comincia con piccole decisioni, quando nessuno guarda. Ogni giorno in cui resti fedele al tuo cammino è un dono per le persone che ami.
+  ls:
+    single:
+      i: La fedeltà non comincia solo in una relazione stabile. Comincia con piccole decisioni, quando nessuno guarda. Ciò che fai oggi per il tuo cuore è un dono per l’amore della tua vita.
+    getrennt:
+      i: 'La fedeltà vale anche in una nuova situazione di vita: fedeltà a te stesso e ai tuoi valori. Dopo una separazione o una perdita si è vulnerabili. Proprio ora il tuo cuore merita protezione e pazienza.'
+    beziehung:
+      i: La fedeltà cresce già in una relazione giovane, in piccole decisioni e limiti chiari. Le coppie che parlano apertamente dei loro limiti proteggono il loro amore. La sincerità sulla tua lotta richiede il momento giusto e spesso un accompagnamento, ma i segreti a lungo andare pesano.
+      a: Rifletti su quali limiti vi servono come coppia, e su come e quando potresti parlare sinceramente del tuo cammino. La tua persona di fiducia o un professionista può aiutarti.
+    verheiratet:
+      i: 'Nel matrimonio la fedeltà è più che non tradire. Si mostra nello sguardo, nei pensieri, nel tempo che si dona. La pornografia ferisce questa fedeltà, anche se il coniuge non ne sa niente. Quando la fiducia è ferita, può crescere di nuovo: con sincerità, pazienza e spesso un accompagnamento.'
+      a: Rifletti su come mostrare oggi fedeltà al tuo coniuge. Se è il momento della sincerità sulla tua lotta, parla prima con un professionista o la tua persona di fiducia del come e del quando.
+69:
+  a: Scrivi una lettera alla persona che ami o che un giorno amerai, sul tuo cammino. Non devi mostrarla a nessuno.
+  ls:
+    single:
+      a: Scrivi una lettera alla persona che forse un giorno sposerai. Non devi mostrarla a nessuno.
+    single+mann:
+      a: Scrivi una lettera alla tua futura moglie. Non devi mostrarla a nessuno.
+    single+frau:
+      a: Scrivi una lettera al tuo futuro marito. Non devi mostrarla a nessuno.
+    getrennt:
+      a: 'Scrivi una lettera a te stesso sul tuo futuro: che cosa vuoi lasciare andare e che cosa vuoi sperare. Non devi mostrarla a nessuno.'
+70:
+  v:
+  - La carità non avrà mai fine.
+  - 1 Kor 13,8
+71:
+  v:
+  - La vera gioia è una cosa seria.
+  - Seneca
+72:
+  v:
+  - Non basta sapere, bisogna anche applicare; non basta volere, bisogna anche fare.
+  - Johann Wolfgang von Goethe
+73:
+  i: 'La vera amicizia è uno dei mezzi più forti contro il vuoto. Amici che condividono i tuoi valori ti rendono più forte. Molti trovano sostegno in un gruppo: un’associazione, un gruppo di uomini o di donne, un gruppo di auto-aiuto.'
+75:
+  v:
+  - La felicità è l’unica cosa che si raddoppia se la si condivide.
+  - Albert Schweitzer
+76:
+  t: Un giorno di riposo
+  v:
+  - 'Bisogna concedere riposo alla mente: riposata, si rialza migliore e più acuta.'
+  - Seneca
+  i: 'Un giorno di riposo fisso nella settimana è un dono: tempo per riposare, per le persone e la natura. Chi non lo organizza lo perde facilmente a favore dello schermo. Un buon giorno di riposo dà forza per tutta la settimana.'
+  vor: Quando arriva il mio giorno di riposo, allora lo pianifico consapevolmente, e non solo con lo schermo.
+  a: 'Pianifica il tuo prossimo giorno di riposo: qualcosa con le persone, qualcosa nella natura, vero riposo.'
+  f: Com’è un giorno di riposo che mi fa bene?
+77:
+  v:
+  - La gioia è il sole dell’anima.
+  - Proverbio
+78:
+  v:
+  - Chi crede di stare in piedi, guardi di non cadere.
+  - 1 Kor 10,12
+80:
+  v:
+  - Anche con le pietre che troviamo sul cammino possiamo costruire qualcosa di bello.
+  - attribuito a Johann Wolfgang von Goethe
+81:
+  v:
+  - Viene la superbia, viene anche il disonore, ma la sapienza sta con gli umili.
+  - Spr 11,2
+  i: 'Ciò che hai raggiunto in queste settimane lo devi anche agli altri: alle persone che ti hanno accompagnato e a buone circostanze. Chi lo sa resta modesto e grato. La gratitudine protegge due volte: rende lieti e mantiene svegli.'
+  vor: Se oggi divento orgoglioso di me, allora penso a quelli che mi hanno aiutato.
+82:
+  i: 'Il cammino non finisce al giorno 90. Chi resta accompagnato resta libero. Rifletti su come continuare: colloqui regolari con la tua persona di fiducia, un gruppo, forse un professionista.'
+83:
+  v:
+  - Un obiettivo senza un piano è solo un desiderio.
+  - attribuito ad Antoine de Saint-Exupéry
+84:
+  v:
+  - Ciò che ostacola il cammino diventa il cammino.
+  - Marco Aurelio
+85:
+  t: Modelli
+  v:
+  - Se ho visto più lontano, è perché stavo sulle spalle di giganti.
+  - Isaac Newton
+  i: I modelli non sono persone senza difetti. Molte grandi persone hanno lottato, sono cadute e si sono rialzate. Un modello di cui conosci la storia ti accompagna per tutta la vita.
+  vor: Quando diventa difficile, allora penso al mio modello.
+  a: Scegli una persona come modello, nel tuo ambiente o nella storia, e leggi qualcosa su di lei.
+  f: Quale modello mi parla, e perché?
+86:
+  t: Pensare agli altri
+  v:
+  - Se vuoi che gli altri siano felici, pratica la compassione. Se vuoi essere felice, pratica la compassione.
+  - Dalai Lama
+  i: 'Molte persone combattono la tua stessa lotta, spesso da sole. Pensare a loro e augurare loro del bene è un atto d’amore. E ti cambia: chi pensa agli altri vede il proprio cammino con più compassione.'
+  vor: Quando oggi penso alla mia lotta, allora auguro forza anche a tutti quelli che lottano allo stesso modo.
+  a: Prenditi cinque minuti di silenzio e augura forza e speranza a tutti quelli che lottano contro la stessa tentazione.
+  f: A chi vorrei augurare del bene in modo particolare?
+87:
+  v:
+  - Siamo ciò che facciamo ripetutamente.
+  - da Aristotele
+  i: Un piano di vita fissa le buone abitudini perché non spariscano nella vita quotidiana. Bastano cinque punti fissi, per esempio silenzio, sonno, movimento, comunità e colloqui con la persona di fiducia. Non è una legge, ma un corrimano.
+  ls:
+    verheiratet:
+      i: Un piano di vita fissa le buone abitudini perché non spariscano nella vita quotidiana. Bastano cinque punti fissi, per esempio silenzio, sonno, movimento, colloqui con la persona di fiducia e tempo a due. Non è una legge, ma un corrimano per te e per il vostro matrimonio.
+88:
+  v:
+  - È meglio accendere una candela che maledire l’oscurità.
+  - Proverbio
+89:
+  v:
+  - Non sono i felici a essere grati, sono i grati a essere felici.
+  - attribuito a Francis Bacon
+  a: 'Leggi la tua frase del giorno 1. Scrivi una breve revisione: che cosa è cambiato? Prepara per domani qualcosa di bello: un incontro, una festa, una gita.'
+90:
+  v:
+  - Quando una porta si chiude, se ne apre un’altra.
+  - Alexander Graham Bell
+  i: '90 giorni! Non sei alla fine, ma davanti a una porta aperta. Non sei «guarito», ma rafforzato: con un piano e con persone al tuo fianco. La libertà non è una meta che si raggiunge una volta, ma un cammino che si sceglie ogni giorno di nuovo. Oggi puoi festeggiare.'
+  a: Festeggia oggi! Raccontalo alla tua persona di fiducia e concediti qualcosa di bello. Domani ti aspetta il tuo attestato.
+30:
+  v:
+  - Pericolo conosciuto è mezzo evitato.
+  - Proverbio

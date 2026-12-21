@@ -1,0 +1,247 @@
+# Bewegung im 90-Tage-Weg, je Sprache: Stufen (sanft/mittel/sportlich), Notfall-Bewegung (Vorschlag für den Plan)
+# und 13 Wochen mit dem Tagesziel je Stufe (an 5 von 7 Tagen), Hinweis zur Woche (h) und optional einem Abschnitt im Plan.
+# Steigerung bis etwa 150 Minuten pro Woche plus zweimal Kraft (WHO-Empfehlung für Erwachsene). Gilt für alle drei Ausrichtungen.
+de:
+  stufen:
+    sanft: Sanft
+    mittel: Mittel
+    sportlich: Sportlich
+  notfall: 20 Kniebeugen, 10 Liegestütze, kaltes Wasser ins Gesicht, dann für ein paar Minuten an die frische Luft.
+  wochen:
+  - sanft: 10 Minuten zügig gehen.
+    mittel: 15 Minuten zügig gehen, joggen oder Velo fahren.
+    sportlich: '20 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 1 Runde: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.'
+    h: Fang klein an. Jeden Tag ein wenig ist wichtiger als einmal viel. Hast du gesundheitliche Beschwerden, klär zuerst mit deiner Ärztin oder deinem Arzt ab, was gut für dich ist.
+  - sanft: 10 Minuten zügig gehen.
+    mittel: '15 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 1 Runde: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '25 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 2 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.'
+    h: 'Nach einem Fall: Geh am nächsten Morgen zuerst hinaus und beweg dich, statt im Bett zu grübeln. Bewegung ist ein Neuanfang, den du spürst.'
+  - sanft: 12 Minuten zügig gehen.
+    mittel: '20 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 1 Runde: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '25 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 2 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.'
+    h: Hak ehrlich ab, was du gemacht hast. Auch fünf Minuten zählen, und ein ausgelassener Tag ist kein Grund aufzugeben.
+  - sanft: 15 Minuten zügig gehen.
+    mittel: '20 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '30 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 2 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.'
+    h: Leg die Bewegung in deine schwierige Tageszeit, zum Beispiel an den frühen Abend. Dann ist sie gleichzeitig ein Schutz.
+  - sanft: '15 Minuten zügig gehen. An zwei Tagen dazu 1 Runde: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '25 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '30 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.'
+    h: 'Bewegung ist ein guter Ausstieg früh in der Kette. Sobald du die ersten Zeichen merkst: aufstehen, rausgehen.'
+  - sanft: '20 Minuten zügig gehen. An zwei Tagen dazu 1 Runde: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '25 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '35 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.'
+    h: 'Diese Woche einmal zusammen mit jemandem: ein Spaziergang, ein Training, ein Spiel. Gemeinsam bewegen hilft auch gegen Einsamkeit.'
+  - sanft: '20 Minuten zügig gehen. An zwei Tagen dazu 1 Runde: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '30 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '35 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.'
+    h: Achte nach der Bewegung darauf, wie sich deine Gedanken verändert haben. Vieles, was vorher dringend schien, ist leiser geworden.
+  - sanft: '20 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '30 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '40 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.'
+    h: Übe diese Woche deine 2-Minuten-Notfall-Bewegung einmal, während alles ruhig ist. Dann sitzt sie, wenn die Welle kommt.
+  - sanft: '25 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '30 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '40 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.'
+    h: Wähle ein Ziel für Tag 90, zum Beispiel 5 Kilometer, eine Wanderung oder eine Bergtour, und schreib es in deinen Plan.
+    plan: sportziel
+  - sanft: '25 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '30 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '45 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 4 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.'
+    h: Dein Körper ist kein Objekt zum Vergleichen. Meide Fitness-Videos und -Konten mit freizügigen Bildern, sie machen aus dem Sport eine Versuchung.
+  - sanft: '30 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '35 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '45 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 4 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.'
+    h: 'Probier etwas Neues aus: Schwimmen, Klettern, eine Mannschaft oder einen Verein. Ein Ziel, das dich zieht, füllt die Leere.'
+  - sanft: '30 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '35 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '45 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 4 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.'
+    h: 'Plane, wie die Bewegung nach den 90 Tagen weitergeht: feste Tage, feste Zeiten, vielleicht mit jemandem zusammen.'
+    plan: danach
+  - sanft: '30 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).'
+    mittel: '35 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.'
+    sportlich: '45 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 4 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.'
+    h: Diese Woche ist dein Ziel dran. Lade deine Vertrauensperson dazu ein und feiert danach, was in 90 Tagen gewachsen ist.
+fr:
+  stufen:
+    sanft: Doux
+    mittel: Moyen
+    sportlich: Sportif
+  notfall: 20 flexions, 10 pompes, de l’eau froide sur le visage, puis quelques minutes à l’air frais.
+  wochen:
+  - sanft: 10 minutes de marche rapide.
+    mittel: 15 minutes de marche rapide, de jogging ou de vélo.
+    sportlich: '20 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 1 série : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage.'
+    h: Commence petit. Un peu chaque jour compte plus que beaucoup une seule fois. Si tu as des problèmes de santé, vois d’abord avec ton médecin ce qui te convient.
+  - sanft: 10 minutes de marche rapide.
+    mittel: '15 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 1 série : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '25 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 2 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage.'
+    h: 'Après une chute : le lendemain matin, sors d’abord et bouge, au lieu de ruminer au lit. Le mouvement est un nouveau départ que tu sens.'
+  - sanft: 12 minutes de marche rapide.
+    mittel: '20 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 1 série : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '25 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 2 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage.'
+    h: Coche honnêtement ce que tu as fait. Même cinq minutes comptent, et un jour manqué n’est pas une raison d’abandonner.
+  - sanft: 15 minutes de marche rapide.
+    mittel: '20 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 2 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '30 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 2 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage.'
+    h: Place le mouvement à ton moment difficile de la journée, par exemple en début de soirée. Il devient alors aussi une protection.
+  - sanft: '15 minutes de marche rapide. Deux jours par semaine en plus 1 série : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '25 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 2 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '30 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 3 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage.'
+    h: 'Le mouvement est une bonne sortie tôt dans la chaîne. Dès que tu remarques les premiers signes : te lever, sortir.'
+  - sanft: '20 minutes de marche rapide. Deux jours par semaine en plus 1 série : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '25 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 2 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '35 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 3 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage.'
+    h: 'Cette semaine, une fois avec quelqu’un : une promenade, un entraînement, un jeu. Bouger ensemble aide aussi contre la solitude.'
+  - sanft: '20 minutes de marche rapide. Deux jours par semaine en plus 1 série : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '30 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 2 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '35 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 3 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage.'
+    h: Après avoir bougé, remarque comment tes pensées ont changé. Beaucoup de ce qui semblait urgent est devenu plus calme.
+  - sanft: '20 minutes de marche rapide. Deux jours par semaine en plus 2 séries : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '30 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 2 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '40 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 3 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage. Une fois par semaine, au lieu de la course continue, du fractionné : 6 fois 1 minute vite, 2 minutes tranquille.'
+    h: Cette semaine, exerce une fois ton mouvement d’urgence de 2 minutes, quand tout est calme. Ainsi il sera là quand la vague viendra.
+  - sanft: '25 minutes de marche rapide. Deux jours par semaine en plus 2 séries : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '30 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 3 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '40 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 3 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage. Une fois par semaine, au lieu de la course continue, du fractionné : 6 fois 1 minute vite, 2 minutes tranquille.'
+    h: Choisis un objectif pour le jour 90, par exemple 5 kilomètres, une randonnée ou une course en montagne, et note-le dans ton plan.
+    plan: sportziel
+  - sanft: '25 minutes de marche rapide. Deux jours par semaine en plus 2 séries : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '30 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 3 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '45 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 4 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage. Une fois par semaine, au lieu de la course continue, du fractionné : 6 fois 1 minute vite, 2 minutes tranquille.'
+    h: Ton corps n’est pas un objet de comparaison. Évite les vidéos et comptes de fitness aux images légères, ils font du sport une tentation.
+  - sanft: '30 minutes de marche rapide. Deux jours par semaine en plus 2 séries : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '35 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 3 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '45 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 4 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage. Une fois par semaine, au lieu de la course continue, du fractionné : 6 fois 1 minute vite, 2 minutes tranquille.'
+    h: 'Essaie quelque chose de nouveau : la natation, l’escalade, une équipe ou un club. Un but qui t’attire remplit le vide.'
+  - sanft: '30 minutes de marche rapide. Deux jours par semaine en plus 2 séries : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '35 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 3 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '45 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 4 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage. Une fois par semaine, au lieu de la course continue, du fractionné : 6 fois 1 minute vite, 2 minutes tranquille.'
+    h: 'Prévois comment le mouvement continuera après les 90 jours : des jours fixes, des heures fixes, peut-être avec quelqu’un.'
+    plan: danach
+  - sanft: '30 minutes de marche rapide. Deux jours par semaine en plus 2 séries : 10 flexions sur une chaise, 10 pompes contre le mur, tenir sur une jambe (20 secondes de chaque côté).'
+    mittel: '35 minutes de marche rapide, de jogging ou de vélo. Deux jours par semaine en plus 3 séries : 10 flexions, 8 pompes, 30 secondes de gainage.'
+    sportlich: '45 minutes de course, de vélo ou de natation. Deux jours par semaine en plus 4 séries : 15 flexions, 12 pompes, 20 fentes, 45 secondes de gainage. Une fois par semaine, au lieu de la course continue, du fractionné : 6 fois 1 minute vite, 2 minutes tranquille.'
+    h: Cette semaine, c’est ton objectif. Invite ta personne de confiance et fêtez ensuite ce qui a grandi en 90 jours.
+it:
+  stufen:
+    sanft: Leggero
+    mittel: Medio
+    sportlich: Sportivo
+  notfall: 20 squat, 10 flessioni, acqua fredda sul viso, poi qualche minuto all’aria aperta.
+  wochen:
+  - sanft: 10 minuti di camminata veloce.
+    mittel: 15 minuti di camminata veloce, corsa o bicicletta.
+    sportlich: '20 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 1 giro: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank.'
+    h: Inizia in piccolo. Un po’ ogni giorno conta più di tanto una volta sola. Se hai problemi di salute, chiedi prima al tuo medico che cosa ti fa bene.
+  - sanft: 10 minuti di camminata veloce.
+    mittel: '15 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 1 giro: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '25 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 2 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank.'
+    h: 'Dopo una caduta: il mattino dopo esci prima di tutto e muoviti, invece di rimuginare a letto. Il movimento è un nuovo inizio che senti.'
+  - sanft: 12 minuti di camminata veloce.
+    mittel: '20 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 1 giro: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '25 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 2 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank.'
+    h: Spunta con sincerità quello che hai fatto. Anche cinque minuti contano, e un giorno saltato non è un motivo per arrendersi.
+  - sanft: 15 minuti di camminata veloce.
+    mittel: '20 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 2 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '30 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 2 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank.'
+    h: Metti il movimento nel tuo momento difficile della giornata, per esempio nel tardo pomeriggio. Così diventa anche una protezione.
+  - sanft: '15 minuti di camminata veloce. Due giorni a settimana in più 1 giro: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '25 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 2 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '30 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 3 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank.'
+    h: 'Il movimento è una buona uscita all’inizio della catena. Appena noti i primi segnali: alzati, esci.'
+  - sanft: '20 minuti di camminata veloce. Due giorni a settimana in più 1 giro: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '25 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 2 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '35 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 3 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank.'
+    h: 'Questa settimana una volta insieme a qualcuno: una passeggiata, un allenamento, una partita. Muoversi insieme aiuta anche contro la solitudine.'
+  - sanft: '20 minuti di camminata veloce. Due giorni a settimana in più 1 giro: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '30 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 2 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '35 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 3 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank.'
+    h: Dopo il movimento, nota come sono cambiati i tuoi pensieri. Molto di ciò che sembrava urgente si è fatto più silenzioso.
+  - sanft: '20 minuti di camminata veloce. Due giorni a settimana in più 2 giri: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '30 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 2 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '40 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 3 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank. Una volta a settimana, invece della corsa continua, intervalli: 6 volte 1 minuto veloce, 2 minuti piano.'
+    h: Questa settimana esercita una volta il tuo movimento d’emergenza di 2 minuti, mentre tutto è calmo. Così ci sarà quando arriva l’onda.
+  - sanft: '25 minuti di camminata veloce. Due giorni a settimana in più 2 giri: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '30 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 3 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '40 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 3 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank. Una volta a settimana, invece della corsa continua, intervalli: 6 volte 1 minuto veloce, 2 minuti piano.'
+    h: Scegli un obiettivo per il giorno 90, per esempio 5 chilometri, un’escursione o una gita in montagna, e scrivilo nel tuo piano.
+    plan: sportziel
+  - sanft: '25 minuti di camminata veloce. Due giorni a settimana in più 2 giri: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '30 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 3 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '45 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 4 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank. Una volta a settimana, invece della corsa continua, intervalli: 6 volte 1 minuto veloce, 2 minuti piano.'
+    h: Il tuo corpo non è un oggetto da confrontare. Evita video e profili di fitness con immagini provocanti, fanno dello sport una tentazione.
+  - sanft: '30 minuti di camminata veloce. Due giorni a settimana in più 2 giri: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '35 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 3 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '45 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 4 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank. Una volta a settimana, invece della corsa continua, intervalli: 6 volte 1 minuto veloce, 2 minuti piano.'
+    h: 'Prova qualcosa di nuovo: nuoto, arrampicata, una squadra o un’associazione. Un obiettivo che ti attira riempie il vuoto.'
+  - sanft: '30 minuti di camminata veloce. Due giorni a settimana in più 2 giri: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '35 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 3 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '45 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 4 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank. Una volta a settimana, invece della corsa continua, intervalli: 6 volte 1 minuto veloce, 2 minuti piano.'
+    h: 'Pianifica come continuerà il movimento dopo i 90 giorni: giorni fissi, orari fissi, magari con qualcuno.'
+    plan: danach
+  - sanft: '30 minuti di camminata veloce. Due giorni a settimana in più 2 giri: 10 piegamenti sulla sedia, 10 flessioni contro il muro, stare su una gamba (20 secondi per lato).'
+    mittel: '35 minuti di camminata veloce, corsa o bicicletta. Due giorni a settimana in più 3 giri: 10 squat, 8 flessioni, 30 secondi di plank.'
+    sportlich: '45 minuti di corsa, bicicletta o nuoto. Due giorni a settimana in più 4 giri: 15 squat, 12 flessioni, 20 affondi, 45 secondi di plank. Una volta a settimana, invece della corsa continua, intervalli: 6 volte 1 minuto veloce, 2 minuti piano.'
+    h: Questa settimana tocca al tuo obiettivo. Invita la tua persona di fiducia e poi festeggiate ciò che è cresciuto in 90 giorni.
+en:
+  stufen:
+    sanft: Gentle
+    mittel: Medium
+    sportlich: Sporty
+  notfall: 20 squats, 10 push-ups, cold water on your face, then a few minutes in the fresh air.
+  wochen:
+  - sanft: 10 minutes of brisk walking.
+    mittel: 15 minutes of brisk walking, jogging or cycling.
+    sportlich: '20 minutes of running, cycling or swimming. On two days also 1 round: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank.'
+    h: Start small. A little every day matters more than a lot once. If you have health problems, first ask your doctor what is good for you.
+  - sanft: 10 minutes of brisk walking.
+    mittel: '15 minutes of brisk walking, jogging or cycling. On two days also 1 round: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '25 minutes of running, cycling or swimming. On two days also 2 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank.'
+    h: 'After a fall: the next morning, go outside first and move, instead of brooding in bed. Movement is a new start you can feel.'
+  - sanft: 12 minutes of brisk walking.
+    mittel: '20 minutes of brisk walking, jogging or cycling. On two days also 1 round: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '25 minutes of running, cycling or swimming. On two days also 2 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank.'
+    h: Tick off honestly what you did. Even five minutes count, and a missed day is no reason to give up.
+  - sanft: 15 minutes of brisk walking.
+    mittel: '20 minutes of brisk walking, jogging or cycling. On two days also 2 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '30 minutes of running, cycling or swimming. On two days also 2 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank.'
+    h: Put the movement into your difficult time of day, for example early evening. Then it is a protection at the same time.
+  - sanft: '15 minutes of brisk walking. On two days also 1 round: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '25 minutes of brisk walking, jogging or cycling. On two days also 2 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '30 minutes of running, cycling or swimming. On two days also 3 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank.'
+    h: 'Movement is a good way out early in the chain. As soon as you notice the first signs: stand up, go outside.'
+  - sanft: '20 minutes of brisk walking. On two days also 1 round: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '25 minutes of brisk walking, jogging or cycling. On two days also 2 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '35 minutes of running, cycling or swimming. On two days also 3 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank.'
+    h: 'This week, once together with someone: a walk, a workout, a game. Moving together also helps against loneliness.'
+  - sanft: '20 minutes of brisk walking. On two days also 1 round: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '30 minutes of brisk walking, jogging or cycling. On two days also 2 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '35 minutes of running, cycling or swimming. On two days also 3 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank.'
+    h: After exercising, notice how your thoughts have changed. Much of what seemed urgent has become quieter.
+  - sanft: '20 minutes of brisk walking. On two days also 2 rounds: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '30 minutes of brisk walking, jogging or cycling. On two days also 2 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '40 minutes of running, cycling or swimming. On two days also 3 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank. Once a week, intervals instead of a steady run: 6 times 1 minute fast, 2 minutes easy.'
+    h: This week, practise your 2-minute emergency movement once while everything is calm. Then it is there when the wave comes.
+  - sanft: '25 minutes of brisk walking. On two days also 2 rounds: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '30 minutes of brisk walking, jogging or cycling. On two days also 3 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '40 minutes of running, cycling or swimming. On two days also 3 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank. Once a week, intervals instead of a steady run: 6 times 1 minute fast, 2 minutes easy.'
+    h: Choose a goal for day 90, for example 5 kilometres, a hike or a mountain walk, and write it into your plan.
+    plan: sportziel
+  - sanft: '25 minutes of brisk walking. On two days also 2 rounds: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '30 minutes of brisk walking, jogging or cycling. On two days also 3 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '45 minutes of running, cycling or swimming. On two days also 4 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank. Once a week, intervals instead of a steady run: 6 times 1 minute fast, 2 minutes easy.'
+    h: Your body is not an object for comparison. Avoid fitness videos and accounts with revealing images, they turn exercise into a temptation.
+  - sanft: '30 minutes of brisk walking. On two days also 2 rounds: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '35 minutes of brisk walking, jogging or cycling. On two days also 3 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '45 minutes of running, cycling or swimming. On two days also 4 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank. Once a week, intervals instead of a steady run: 6 times 1 minute fast, 2 minutes easy.'
+    h: 'Try something new: swimming, climbing, a team or a club. A goal that draws you fills the emptiness.'
+  - sanft: '30 minutes of brisk walking. On two days also 2 rounds: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '35 minutes of brisk walking, jogging or cycling. On two days also 3 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '45 minutes of running, cycling or swimming. On two days also 4 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank. Once a week, intervals instead of a steady run: 6 times 1 minute fast, 2 minutes easy.'
+    h: 'Plan how the movement will continue after the 90 days: fixed days, fixed times, perhaps with someone.'
+    plan: danach
+  - sanft: '30 minutes of brisk walking. On two days also 2 rounds: 10 chair squats, 10 wall push-ups, stand on one leg (20 seconds each side).'
+    mittel: '35 minutes of brisk walking, jogging or cycling. On two days also 3 rounds: 10 squats, 8 push-ups, 30 seconds of plank.'
+    sportlich: '45 minutes of running, cycling or swimming. On two days also 4 rounds: 15 squats, 12 push-ups, 20 lunges, 45 seconds of plank. Once a week, intervals instead of a steady run: 6 times 1 minute fast, 2 minutes easy.'
+    h: This week it is your goal’s turn. Invite your trusted person and afterwards celebrate what has grown in 90 days.

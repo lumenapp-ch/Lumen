@@ -1,0 +1,75 @@
+<!-- titel: Guide – Lumen | beschreibung: How to install and set up Lumen on Mac and iPhone, step by step. | seite: anleitung -->
+<main class="page" id="inhalt">
+  <div class="wrap">
+    <div class="eyebrow">Guide</div>
+    <h1>Setting up Lumen</h1>
+    <p class="lead">Lumen is ready in about ten minutes. It is best to do the setup together with your trusted person.</p>
+
+    <div class="box tip"><b>Before you start:</b> Think about who should be your trusted person, for example a friend, your wife, your husband, a parent or a priest. This person sets the password and keeps it to themselves.</div>
+
+    <h2 id="installieren">1. Install</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="mac" id="t-mac">Mac</button>
+      <button role="tab" aria-selected="false" aria-controls="iph" id="t-iph">iPhone</button>
+    </div>
+    <div id="mac" role="tabpanel" aria-labelledby="t-mac">
+      <ol class="steps">
+        <li><b>Download.</b> Download the right file on the <a href="index.html#download">home page</a>. Not sure which chip your Mac has? Click the Apple menu in the top left › “About This Mac”. If it says “Apple M…”, choose “Apple chip”, otherwise “Intel”.</li>
+        <li><b>Unzip and move.</b> Double-click the downloaded zip file. Drag “Lumen” into the “Applications” folder.</li>
+        <li><b>Open for the first time.</b> Open Lumen. macOS says the app cannot be verified. Click “Done”.</li>
+        <li><b>Open anyway.</b> Open System Settings › Privacy &amp; Security. Scroll all the way down and click “Open Anyway” next to Lumen. Confirm with your password. This is only needed the very first time.</li>
+      </ol>
+    </div>
+
+    <div id="iph" role="tabpanel" aria-labelledby="t-iph" hidden>
+      <div class="box tip">Lumen for iPhone is coming soon. This is how the setup will work:</div>
+      <ol class="steps">
+        <li><b>Download.</b> Tap “Download for iPhone” on the <a href="index.html#download">home page</a>. You need iOS 17 or newer.</li>
+        <li><b>Open.</b> Lumen starts with the setup assistant. Here you also choose which areas Face ID protects.</li>
+        <li><b>Allow Screen Time.</b> So that Lumen can block apps and 18+ content, the iPhone asks once for permission to use Screen Time. Tap “Continue”.</li>
+        <li><b>Lumen as your browser.</b> The trusted person turns off Safari in Screen Time (see <a href="#konto">section 3</a>). That way browsing only happens through Lumen.</li>
+      </ol>
+    </div>
+
+    <h2 id="einrichten">2. Set up</h2>
+    <p>On first launch an assistant guides you through all settings. You can change everything later, but only with the password.</p>
+    <ol class="steps">
+      <li><b>Password.</b> The trusted person sets a password. Without it, the protection cannot be loosened.</li>
+      <li><b>Strictness.</b> Choose how strictly Lumen should filter. The middle level suits most people.</li>
+      <li><b>Browsers, films and messengers.</b> Decide which other browsers and apps are blocked and which messengers you want to use in Lumen.</li>
+      <li><b>Times.</b> Optional: daily time limits, bedtime and focus times.</li>
+      <li><b>Protection.</b> Lumen installs a small guard service. It makes sure blocks still apply after a restart and that Lumen cannot simply be deleted.</li>
+      <li><b>Unlock code.</b> The trusted person scans a QR code with their phone. With it they can later unlock pages for you, even remotely.</li>
+    </ol>
+    <p>Afterwards a short introduction shows you the most important places. You can always find it again in the “Help” menu.</p>
+
+    <h2 id="konto">3. A separate user account</h2>
+    <p>Lumen protects best if you use a <b>standard account</b> on the computer and the administrator account stays with the trusted person. Otherwise the protection could be bypassed through the system settings.</p>
+    <div class="box">
+      <p><b>Mac:</b> System Settings › Users &amp; Groups › “Add User”. Create a new administrator account for the trusted person and then make your own account a standard account.</p>
+      <p style="margin:0"><b>iPhone:</b> There are no user accounts here. Instead, the trusted person sets their own passcode under Settings › Screen Time and sets under “Content &amp; Privacy Restrictions”: deleting and installing apps “Don't Allow”, Safari off. That way Lumen cannot simply be deleted or bypassed.</p>
+    </div>
+
+    <h2 id="vertrauensperson">4. The trusted person and the Companion</h2>
+    <p>The trusted person doesn't need an app from the store. The <a href="begleiter/">Lumen Companion</a> runs in their phone's browser and can be added to the home screen. Everything they see there stays on their phone.</p>
+    <ul class="check">
+      <li><b>Unlock code:</b> If you want to open a blocked page, they give you a six-digit code that is only valid briefly.</li>
+      <li><b>Requests:</b> If you wish, Lumen sends them a link with the page and your reason. They reply with a code just for that page.</li>
+      <li><b>Weekly report:</b> Once a week Lumen opens a ready-made email that you send yourself. It contains only numbers, never content from the journal, and is sealed so nobody can forge it.</li>
+      <li><b>Encourage:</b> They can send you a short word that appears on your home page.</li>
+    </ul>
+
+    <h2 id="updates">Updates</h2>
+    <p>Lumen looks for new versions by itself, checks their digital signature and installs them. Lumen announces the update briefly beforehand. On iPhone, updates come through Apple like with any app. You don't have to do anything.</p>
+
+    <h2 id="entfernen">Removing Lumen</h2>
+    <p>Lumen deliberately cannot simply be deleted. In the settings you file a request under “Remove Lumen”. After 24 hours to think it over, you confirm it again, and the trusted person approves it with their code. Then Lumen removes itself completely.</p>
+
+    <div class="box tip">Any questions? Have a look at the <a href="hilfe.html">help</a> or write to <a href="mailto:kontakt.lumen@icloud.com">kontakt.lumen@icloud.com</a>.</div>
+  </div>
+</main>
+<script>
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => { const on = x === b; x.setAttribute('aria-selected', on); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+}));
+</script>

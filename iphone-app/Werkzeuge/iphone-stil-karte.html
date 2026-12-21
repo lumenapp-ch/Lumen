@@ -1,0 +1,41 @@
+<div class="card" id="iphoneStilKarte"><h2>Aussehen am iPhone</h2>
+  <p>«iPhone» ist schlicht wie Apples eigene Apps: graue Fläche, weisse Listen, die Schrift des iPhones. «Lumen» ist der warme Stil wie am Mac, mit Creme, Gold und weichen Karten.</p>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div class="seg" id="iphoneStil"><button data-v="nativ">iPhone</button><button data-v="lumen">Lumen</button></div>
+    <div class="tf-iv" id="ivVorschau" aria-hidden="true"><div class="tf-ivk"><i></i><b></b></div><div class="tf-ivk"><i></i><b></b></div><div class="tf-ivk"><i></i><b></b></div></div>
+  </div>
+</div>
+<style>
+.tf-iv{width:150px;padding:8px;border-radius:12px;display:flex;flex-direction:column;gap:0;transition:background .25s}
+.tf-ivk{display:flex;align-items:center;gap:7px;padding:6px 7px;transition:all .25s}
+.tf-ivk i{width:16px;height:16px;border-radius:4px;flex:none}.tf-ivk b{height:6px;border-radius:3px;flex:1;max-width:80px}
+.tf-iv.tf-nativ{background:#f2f2f7}.tf-iv.tf-nativ .tf-ivk{background:#fff}.tf-iv.tf-nativ .tf-ivk:first-child{border-radius:8px 8px 0 0}.tf-iv.tf-nativ .tf-ivk:last-child{border-radius:0 0 8px 8px}
+.tf-iv.tf-nativ .tf-ivk+.tf-ivk{border-top:.5px solid #c6c6c8}.tf-iv.tf-nativ .tf-ivk i{background:#3a82d6}.tf-iv.tf-nativ .tf-ivk:nth-child(2) i{background:#5e9a62}.tf-iv.tf-nativ .tf-ivk:nth-child(3) i{background:#c08a2b}.tf-iv.tf-nativ b{background:#1c1c1e}
+.tf-iv.tf-lumen{background:#fbf4e8;gap:5px}.tf-iv.tf-lumen .tf-ivk{background:#fffdf9;border:1px solid #eadfcd;border-radius:9px;box-shadow:0 2px 6px rgba(120,90,40,.12)}
+.tf-iv.tf-lumen .tf-ivk i{background:#f7ead0;border-radius:6px}.tf-iv.tf-lumen b{background:#26304f}
+.tf-iv.tf-dunkel.tf-nativ{background:#000}.tf-iv.tf-dunkel.tf-nativ .tf-ivk{background:#1c1c1e;border-color:#38383a}.tf-iv.tf-dunkel b{background:#eee}
+.tf-iv.tf-dunkel.tf-lumen{background:#16181d}.tf-iv.tf-dunkel.tf-lumen .tf-ivk{background:#20232a;border-color:#33363e}
+</style>
+<script>
+(() => {
+  const L = window.lumen, box = document.getElementById('iphoneStil'), iv = document.getElementById('ivVorschau');
+  let look = {};
+  const dunkel = () => look.thema === 'dunkel' || (look.thema === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const zeig = v => { iv.className = 'tf-iv tf-' + v + (dunkel() ? ' tf-dunkel' : ''); };
+  function render() {
+    const v = look.iphoneStil === 'nativ' ? 'nativ' : 'lumen';
+    box.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === v);
+      b.onclick = async () => { look = await L.look('set', { iphone: b.dataset.v }) || look; render(); };
+      b.onpointerenter = () => zeig(b.dataset.v); b.onpointerleave = () => zeig(v);
+    });
+    zeig(v);
+    // Im iPhone-Stil heisst «Creme» einfach «Hell» (Weiss ist dann dasselbe)
+    const th = document.getElementById('thema');
+    if (th) { const c = th.querySelector('[data-v=creme]'), w = th.querySelector('[data-v=weiss]'); if (c) c.textContent = window.t ? window.t(v === 'nativ' ? 'Hell' : 'Creme') : (v === 'nativ' ? 'Hell' : 'Creme'); if (w) w.style.display = v === 'nativ' ? 'none' : ''; }
+  }
+  const los = () => L.look('get').then(l => { look = l || {}; render(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
+  L.on('look-changed', l => { if (l) { look = l; render(); } });
+})();
+</script>

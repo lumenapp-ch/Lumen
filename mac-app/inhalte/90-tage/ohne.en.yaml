@@ -1,0 +1,392 @@
+# Fassung «ohne» (en), wie ohne.de.yaml.
+1:
+  i: 'Today you begin a path of 90 days. It is not a test you pass or fail: if you fall, you get up and keep going, and no day is lost. Freedom is not first of all a prohibition, but a yes to a free heart, to real closeness and to the person you want to be. You are not walking this path alone.'
+2:
+  i: 'Behind many temptations lies a good longing: to be seen, accepted, touched. This longing is not your enemy; it is part of being human. The screen promises to satisfy it and leaves you emptier. You do not have to earn your worth, not even with 90 good days.'
+  a: 'Three minutes of silence. Say slowly to yourself: “I am valuable, just as I am.” Notice what it stirs in you, even if it is resistance.'
+3:
+  v:
+  - The curious paradox is that when I accept myself just as I am, then I can change.
+  - Carl Rogers
+  i: 'Guilt says: “I did something wrong.” Shame says: “I am wrong.” Guilt leads to change, shame into hiding, and in hiding the habit grows. What stays secret keeps its power. Whoever brings it into the light takes that power away.'
+  a: Write down the sentence shame tells you most often. Next to it, write what a good friend would say to you about it.
+5:
+  v:
+  - You can’t stop the waves, but you can learn to surf.
+  - Jon Kabat-Zinn
+  a: 'Learn the emergency sequence: stop, breathe, stand up, say a calm sentence, walk away. Practise it once while everything is calm. The emergency button in Lumen shows it to you.'
+6:
+  v:
+  - The plans of the diligent lead surely to abundance.
+  - Spr 21,5
+  i: In the moment of temptation, we think badly. That is why we decide beforehand. Whoever phrases an intention as “If…, then…” carries it out much more often; it is one of the best-supported findings in psychology. Today you write down your way out.
+8:
+  v:
+  - Fall down seven times, stand up eight.
+  - Japanese proverb
+  i: 'After a fall, shame speaks up: “Give up, you won’t make it anyway.” That is exactly when the next step counts most. Whoever gets up quickly loses little. The most important thing after a fall: do not stay down.'
+  vor: If I fall, then I get up at once, not only when I feel good again.
+  a: Write down a sentence you want to tell yourself after a fall, as kindly as you would say it to a friend.
+9:
+  i: Being kind to yourself is not weakness. Studies show that people who treat themselves kindly after a mistake have more strength to do better than those who condemn themselves. A fall is a moment, not a verdict on your whole life.
+  vor: 'When I think about my mistakes today, then I put a hand on my heart and say: “This is hard, and I am not alone in it.”'
+  a: 'Practise the short self-compassion break three times today: notice that it is hard; know that others experience something similar; say something kind to yourself.'
+10:
+  v:
+  - Forgiveness does not change the past, but it does enlarge the future.
+  - Paul Boese
+  i: Some can easily forgive others, but not themselves. They keep punishing themselves, often with exactly the feelings that lead to the next fall. Forgiving yourself does not mean approving of everything. It means putting down the burden so you can move on.
+  vor: 'If I condemn myself today, then I say: “I may begin again.”'
+  a: Write a short letter to yourself, the way a wise and loving friend would write it to you.
+12:
+  v:
+  - Let us run with perseverance the race that is set before us.
+  - Hebr 12,1
+  a: 'Decide what you will do within 24 hours after a fall: tell your trusted person, answer the four questions, adjust your plan. It goes into your plan. Under “Help services” you will find professionals if you need more support.'
+  i: A slip is a single step. A relapse means giving up and returning to old patterns. A deeply ingrained habit is not overcome in a day. That is not a licence, but a reason to be patient with yourself. If you fall several times in quick succession, it is a sign to get more help, not proof that you are failing.
+13:
+  t: Speaking out as a new beginning
+  v:
+  - He who conceals his transgressions will not prosper, but he who confesses and forsakes them will obtain mercy.
+  - Spr 28,13
+  i: What is spoken out loses its power in hiding. Many find that an honest conversation after a fall is the moment they truly get up again. It needs no details, only the truth, and a person who listens without judging.
+  vor: If I fall, then I tell a trusted person soon and do not wait until I feel better.
+  a: Think about whom you would tell after a fall, and agree with that person that you may get in touch then.
+  f: What keeps me from being honest?
+14:
+  i: 'The word from day 1 returns: beginning again is possible not only at the start but after every fall. After two weeks you have a plan for the moment after, and that takes away much of the fall’s terror. Some now feel restlessness or irritability, others hardly anything. Neither says anything about whether you will make it.'
+15:
+  vor: If something inappropriate appears, then I look away immediately and think of something that matters to me.
+16:
+  i: 'An old piece of advice says: you cannot stop birds from flying over your head, but you can stop them from building nests in your hair. A thought that comes is not yet a deed. Whoever fights it often holds on to it. Better: notice, name, move on.'
+17:
+  v:
+  - A friend loves at all times, and a brother is born for adversity.
+  - Spr 17,17
+  ls:
+    verheiratet:
+      zusatz: In a marriage, never choose your spouse as your trusted person. That can harm your marriage. Whether and how you tell your spouse about your struggle is something to talk through first with your trusted person or a professional.
+    beziehung:
+      zusatz: Never choose your boyfriend or girlfriend as your trusted person. That can harm your relationship. Whether and how you tell them about your struggle is something to talk through first with your trusted person or a professional.
+18:
+  v:
+  - The unexamined life is not worth living.
+  - Socrates
+  i: 'Since day 1 you have done a short review every evening. Today you learn a fuller form: give thanks, look honestly at what was good and what was hard, forgive yourself for what went wrong, and set yourself one step for tomorrow. Five minutes that make the day honest.'
+  f: What gave my day meaning today?
+19:
+  t: People who strengthen
+  v:
+  - If you want to go fast, go alone. If you want to go far, go together.
+  - African proverb
+  i: You are not fighting only with tools. People who like you and share your values give a strength no tool can replace. Whoever fights alone grows tired more quickly.
+  vor: If I want to withdraw this week, then I meet someone anyway.
+  a: Plan to meet someone this week who does you good, or visit a group that interests you.
+20:
+  v:
+  - Know thyself.
+  - Inscription at the temple of Delphi
+21:
+  v:
+  - A journey of a thousand miles begins with a single step.
+  - Laozi
+  i: 'Three weeks are done. You are practising becoming honest: with your eyes, your thoughts, your trusted person and in the evening with yourself. Honesty is the light in which a habit loses its power.'
+22:
+  t: Being a guardian
+  v:
+  - Prevention is better than cure.
+  - Proverb
+  i: 'Good guardians say little and act. They protect what is entrusted to them before danger arises. You too may protect what is entrusted to you: your heart, your time, the people around you.'
+23:
+  v:
+  - Sweet is the sleep of a labourer.
+  - Koh 5,11
+24:
+  v:
+  - Sleep is to the whole person what winding is to a clock.
+  - Arthur Schopenhauer
+  a: 'Go to bed 30 minutes earlier today. Choose a small evening ritual: reading, a few calm breaths, dimming the lights.'
+25:
+  t: The morning belongs to you
+  v:
+  - 'In the morning, when you rise unwillingly, let this thought be present: I am rising to do the work of a human being.'
+  - Marcus Aurelius
+  i: Whoever starts the day with the phone lets others decide. Whoever starts it with a moment of silence receives a direction. A few minutes in the morning shape the whole day.
+  vor: When I wake up, then I take five quiet minutes first and only afterwards look at my phone.
+  a: 'Tomorrow morning: five minutes of silence, stretching or planning, and the phone only after a quarter of an hour.'
+26:
+  v:
+  - A healthy mind in a healthy body.
+  - Juvenal
+  i: 'Exercise is one of the best tools against the urge. For other addictions, such as smoking, it is well established: just ten to fifteen minutes of brisk movement noticeably reduce a strong craving for a while. People who move regularly sleep better, are less irritable and feel empty less often. Exercise does not replace a conversation, but it gives you solid ground. That is why every day of this path includes a small movement goal.'
+28:
+  v:
+  - It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.
+  - Seneca
+31:
+  i: 'Whoever is hungry, angry, lonely or tired is vulnerable. That is true of every human being. Often temptation is just the wrong answer to a real need: for food, rest, closeness or sleep.'
+33:
+  v:
+  - Be sober, be watchful.
+  - 1 Petr 5,8
+  i: 'Everyone has their own early warning signs: withdrawing, being irritable, dropping good habits, staying up later, avoiding people. A traffic light helps: green means all is well, amber means take care, red means act now. Lumen also knows your difficult times and reminds you of them.'
+34:
+  v:
+  - Between stimulus and response there is a space. In that space is our freedom.
+  - often attributed to Viktor Frankl
+36:
+  v:
+  - All of humanity’s problems stem from our inability to sit quietly in a room alone.
+  - Blaise Pascal
+37:
+  v:
+  - Even the darkest night will end and the sun will rise.
+  - after Victor Hugo
+  vor: If I feel empty today, then I tell another person instead of numbing it.
+39:
+  a: Write down three healthy ways to release pressure (exercise, music, a conversation, a few calm breaths). They go into your plan.
+40:
+  i: 'A rejection, an argument, a failure: afterwards the thought often comes, “I deserve something” or “Now I don’t care any more”. Unprocessed hurt is a strong trigger. Whoever puts it into words, writes it down or shares it with someone takes away its power.'
+  vor: If I feel hurt today, then I write it down in one sentence.
+  a: Write down what recently hurt you or made you angry. Talk to someone about it.
+41:
+  v:
+  - He who has a why to live can bear almost any how.
+  - Friedrich Nietzsche
+  i: 'Behind boredom, loneliness, pressure and hurt there is often a deeper longing: for closeness, rest, recognition or aliveness, sometimes for meaning. The longing is good. The point is to satisfy it where it is truly fulfilled.'
+42:
+  i: 'You now know not only when it gets hard, but also why. That changes the struggle: it is directed less against you and more towards what you really need.'
+44:
+  v:
+  - The truth can be expected of human beings.
+  - Ingeborg Bachmann
+  i: Whoever argues with an excuse often loses. Better a short, true sentence you have prepared. For every excuse there is a counter-sentence that reminds you of what you really want.
+47:
+  i: “That’s just how I am.” “I’ll never make it.” “If others knew who I really am.” Such sentences feel like truth, but they are verdicts. You are not your pattern and not your worst deed.
+  vor: 'If I think badly of myself today, then I say: “I am more than my mistakes.”'
+  a: Write down three true sentences about yourself, the way someone who loves you sees you.
+48:
+  v:
+  - You are the sky. Everything else is just the weather.
+  - Pema Chödrön
+51:
+  v:
+  - Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.
+  - Thich Nhat Hanh
+52:
+  i: 'A message in the middle of the wave often works more strongly than any other tool. It brings you out of hiding and breaks the spell. It needs no long words: “Hard moment, think of me” is enough.'
+53:
+  t: A sentence for the wave
+  v:
+  - This too shall pass.
+  - Persian wisdom
+  i: A short sentence you know by heart needs no concentration and fits every moment. In the middle of the wave it reminds you who you want to be and that the urge will pass.
+  vor: When the wave comes, then I say my sentence.
+  a: Choose a short sentence, for example “This too shall pass”, “I am stronger than this moment” or a sentence from your why. Learn it by heart and say it often today.
+  f: When did my sentence help me today?
+54:
+  t: Back to the moment
+  v:
+  - Life is available only in the present moment.
+  - Thich Nhat Hanh
+  i: 'When the urge is strong, the mind is often caught up in a film. The senses bring you back: what do you see, hear, feel right now? A simple exercise is called 5-4-3-2-1: see five things, hear four, feel three, smell two, taste one.'
+  vor: If my thoughts drift away, then I do the 5-4-3-2-1 exercise.
+  a: Practise the 5-4-3-2-1 exercise twice today, once while calm and once when you are restless. Cold water over your hands helps as well.
+  f: What did it feel like to be fully in the moment?
+56:
+  i: 'Your emergency plan is now complete: observe, breathe, a sentence, substitute. The emergency button in Lumen shows it to you whenever you need it.'
+57:
+  i: 'You now have many tools: hurdles, If-Then sentences, the wave, counter-sentences. But tools alone wear you out. This week is about the sources your strength comes from: silence, values, gratitude, people. Whoever draws from a source every day no longer fights out of duty, but out of conviction.'
+  vor: When my quiet time comes, then I leave everything else for ten minutes.
+  a: Set a fixed daily time of ten minutes for silence, reading or reflection and put it in your calendar. Write in your plan what gives you strength.
+58:
+  t: Silence
+  v:
+  - In calm lies strength.
+  - Proverb
+  i: In silence you do not have to achieve anything. You are simply there. Many who struggle with a habit find fixed times of silence to be the place where the heart comes to rest and the urge grows quieter.
+  vor: If I find a quiet moment today, then I use it for silence instead of a screen.
+  a: Take fifteen minutes of silence, in nature, in a quiet corner or in your room, without any device.
+  f: What was it like just to be there?
+59:
+  t: Words that carry
+  v:
+  - Your word is a lamp to my feet and a light to my path.
+  - Ps 119,105
+  i: Good words carry us through hard days. Whoever reads a few lines every day that strengthen them, whether sayings, a good book or ancient texts, has words at hand in difficult moments.
+  vor: If I have a free moment today, then I first read something that strengthens me.
+  a: Read the thought of the day in Lumen or a few pages of a good book. Write down one sentence to take with you through the day.
+60:
+  t: Gratitude
+  v:
+  - Gratitude is not only the greatest of virtues, but the parent of all the others.
+  - Cicero
+  i: 'Gratitude changes the view: away from what is missing, towards what is there. Studies show that regular gratitude lifts the mood and lowers stress. Whoever is grateful has less room for emptiness.'
+  vor: If I become restless today, then I think of three things I am grateful for.
+  a: Send someone a short message saying what you are grateful to them for.
+  f: What am I grateful for today?
+61:
+  t: Values that carry
+  v:
+  - What lies behind us and what lies before us are tiny matters compared to what lies within us.
+  - attributed to Ralph Waldo Emerson
+  i: 'Values are like a compass: they show the direction even when the path is hard. Whoever knows what really matters to them, such as faithfulness, honesty, love, freedom, decides more clearly in hard moments.'
+  vor: 'If I face a decision today, then I ask: what fits my values?'
+  a: Write down your five most important values and, for each, how your path protects it. They go into your plan.
+  plan: kraft
+  f: Where did I act according to my values today?
+62:
+  t: Protecting the mind
+  v:
+  - The soul becomes dyed with the colour of its thoughts.
+  - Marcus Aurelius
+  i: 'What you watch, hear and read every day shapes your thinking. Whoever protects their mind chooses consciously what comes in: good music, good books, good conversations. The struggle for a free heart is largely decided in everyday life.'
+  vor: 'If I consume something today, then I ask: is this good for me?'
+  a: Look at what you have watched, heard and read in the last few days. Drop one source that does you no good and replace it with one that strengthens you.
+  f: What nourishes my mind, and what poisons it?
+63:
+  v:
+  - Strength does not come from physical capacity. It comes from an indomitable will.
+  - Mahatma Gandhi
+64:
+  v:
+  - And behold, it was very good.
+  - Gen 1,31
+  i: 'The last stage begins with good news: your sexuality is good. It is not an enemy. Freedom does not mean despising it, but placing it within love, as an expression of closeness, faithfulness and self-giving.'
+  vor: 'If I think about sexuality today in a tense or anxious way, then I remind myself: it is good.'
+65:
+  v:
+  - It is only with the heart that one can see rightly; what is essential is invisible to the eye.
+  - Antoine de Saint-Exupéry
+66:
+  i: 'The philosopher Karol Wojtyła wrote that the opposite of love is not hatred, but using a person. Love asks: What is good for you? Using asks: What do I get out of it? Every day in freedom is practice in this love.'
+67:
+  v:
+  - The body is the translator of the soul into the visible.
+  - Christian Morgenstern
+  i: 'The body says something. In a faithful love it says “I give myself to you completely”. Pornography makes the body lie: it shows self-giving where there is none. Whoever understands this does not seek less love, but real love.'
+  a: Write down what closeness and tenderness mean to you in a real relationship.
+68:
+  i: Faithfulness does not begin only in a committed relationship. It begins with small decisions when no one is watching. Every day you stay faithful to your path is a gift to the people you love.
+  ls:
+    single:
+      i: Faithfulness does not begin only in a committed relationship. It begins with small decisions when no one is watching. What you do for your heart today is a gift to the love of your life.
+    getrennt:
+      i: 'Faithfulness also applies in a new stage of life: faithfulness to yourself and to your values. After a separation or a loss we are vulnerable. Right now your heart deserves protection and patience.'
+    beziehung:
+      i: Faithfulness grows even in a young relationship, in small decisions and clear boundaries. Couples who talk openly about their boundaries protect their love. Honesty about your struggle needs the right moment and often support, but secrets weigh heavy in the long run.
+      a: Think about which boundaries you need as a couple, and how and when you could talk honestly about your path. Your trusted person or a professional can help with this.
+    verheiratet:
+      i: 'In marriage, faithfulness is more than not cheating. It shows in the gaze, in the thoughts, in the time one gives. Pornography wounds this faithfulness, even if the spouse knows nothing about it. When trust is wounded, it can grow again: with honesty, patience and often with support.'
+      a: Think about how you can show your spouse faithfulness today. If honesty about your struggle is due, talk first with a professional or your trusted person about how and when.
+69:
+  a: Write a letter about your path to the person you love or will one day love. You do not have to show it to anyone.
+  ls:
+    single:
+      a: Write a letter to the person you may marry one day. You do not have to show it to anyone.
+    single+mann:
+      a: Write a letter to your future wife. You do not have to show it to anyone.
+    single+frau:
+      a: Write a letter to your future husband. You do not have to show it to anyone.
+    getrennt:
+      a: 'Write a letter to yourself about your future: what you want to let go of and what you want to hope for. You do not have to show it to anyone.'
+70:
+  v:
+  - Love never ends.
+  - 1 Kor 13,8
+71:
+  v:
+  - True joy is a serious matter.
+  - Seneca
+72:
+  v:
+  - Knowing is not enough; we must apply. Willing is not enough; we must do.
+  - Johann Wolfgang von Goethe
+73:
+  i: 'Real friendship is one of the strongest remedies against emptiness. Friends who share your values make you stronger. Many find support in a group: a club, a men’s or women’s group, a self-help group.'
+75:
+  v:
+  - Happiness is the only thing that doubles when you share it.
+  - Albert Schweitzer
+76:
+  t: A day of rest
+  v:
+  - The mind must be given relaxation; it will rise better and sharper after resting.
+  - Seneca
+  i: 'A fixed day of rest each week is a gift: time to rest, for people and for nature. Whoever does not shape it easily loses it to the screen. A good day of rest gives strength for the whole week.'
+  vor: When my day of rest comes, then I plan it consciously and not just with screens.
+  a: 'Plan your next day of rest: something with people, something in nature, real rest.'
+  f: What does a day of rest look like that does me good?
+77:
+  v:
+  - Joy is the sunshine of the soul.
+  - Proverb
+78:
+  v:
+  - Let anyone who thinks that he stands take heed lest he fall.
+  - 1 Kor 10,12
+80:
+  v:
+  - Even out of stones placed in your path you can build something beautiful.
+  - attributed to Johann Wolfgang von Goethe
+81:
+  v:
+  - When pride comes, then comes disgrace; but with the humble is wisdom.
+  - Spr 11,2
+  i: 'What you have achieved in these weeks you also owe to others: people who accompanied you, and good circumstances. Whoever knows this stays modest and grateful. Gratitude protects twice: it brings joy, and it keeps you alert.'
+  vor: If I become proud of myself today, then I think of those who helped me.
+82:
+  i: 'The path does not end on day 90. Whoever stays accompanied stays free. Think about how to continue: regular conversations with your trusted person, a group, perhaps a professional.'
+83:
+  v:
+  - A goal without a plan is just a wish.
+  - attributed to Antoine de Saint-Exupéry
+84:
+  v:
+  - What stands in the way becomes the way.
+  - Marcus Aurelius
+85:
+  t: Role models
+  v:
+  - If I have seen further, it is by standing on the shoulders of giants.
+  - Isaac Newton
+  i: Role models are not flawless people. Many great people struggled, fell and got up again. A role model whose story you know accompanies you for a lifetime.
+  vor: When it gets hard, then I think of my role model.
+  a: Choose a person as your role model, from your own life or from history, and read something about them.
+  f: Which role model speaks to me, and why?
+86:
+  t: Thinking of others
+  v:
+  - If you want others to be happy, practise compassion. If you want to be happy, practise compassion.
+  - Dalai Lama
+  i: 'Many people are fighting the same battle as you, often completely alone. Thinking of them and wishing them well is an act of love. And it changes you: whoever thinks of others sees their own path with more compassion.'
+  vor: When I think of my own struggle today, then I also wish strength to everyone fighting the same battle.
+  a: Take five minutes of silence and wish strength and hope to everyone struggling with the same temptation.
+  f: To whom would I especially like to wish well?
+87:
+  v:
+  - We are what we repeatedly do.
+  - after Aristotle
+  i: A plan of life holds on to good habits so they do not disappear in everyday life. Five fixed points are enough, for example silence, sleep, exercise, community and conversations with your trusted person. It is not a law but a handrail.
+  ls:
+    verheiratet:
+      i: A plan of life holds on to good habits so they do not disappear in everyday life. Five fixed points are enough, for example silence, sleep, exercise, conversations with your trusted person and time together as a couple. It is not a law but a handrail for you and your marriage.
+88:
+  v:
+  - It is better to light a candle than to curse the darkness.
+  - Proverb
+89:
+  v:
+  - It is not the happy who are grateful, but the grateful who are happy.
+  - attributed to Francis Bacon
+  a: 'Read your sentence from day 1. Write a short review: What has changed? Prepare something lovely for tomorrow: a meeting, a celebration, an outing.'
+90:
+  v:
+  - When one door closes, another opens.
+  - Alexander Graham Bell
+  i: '90 days! You are not at the end, but at an open door. You are not “cured”, but strengthened: with a plan and with people at your side. Freedom is not a goal you reach once, but a path you choose anew every day. Today you may celebrate.'
+  a: Celebrate today! Tell your trusted person about it and treat yourself to something lovely. Tomorrow your certificate awaits.
+30:
+  v:
+  - Forewarned is forearmed.
+  - Proverb

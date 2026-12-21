@@ -1,0 +1,39 @@
+{
+  "name": "lumen",
+  "productName": "Lumen",
+  "version": "2.25.2",
+  "description": "Geschützter Browser mit lokalem Inhaltsfilter, App-Sperren und Zeitlimits",
+  "main": "main.js",
+  "license": "MIT",
+  "devDependencies": {
+    "@duckduckgo/autoconsent": "^19.2.0",
+    "@electron/fuses": "2.1.3",
+    "@electron/packager": "20.3.1",
+    "@ghostery/adblocker": "^2.20.3",
+    "@ghostery/adblocker-electron-preload": "^2.20.3",
+    "@huggingface/transformers": "3.8.1",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@tensorflow/tfjs": "4.22.0",
+    "@tesseract.js-data/deu": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/fra": "^1.0.0",
+    "@tesseract.js-data/ita": "^1.0.0",
+    "docx": "^9.18.0",
+    "electron": "45.8.1",
+    "esbuild": "*",
+    "imapflow": "^2.15.0",
+    "jsqr": "1.4.0",
+    "leaflet": "^1.9.4",
+    "mailparser": "^3.15.5",
+    "nodemailer": "^10.6.7",
+    "nsfwjs": "4.4.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^6.0.1",
+    "tldts": "7.6.10"
+  },
+  "lumenUpdate": {
+    "manifest": "https://github.com/lumenapp-ch/Lumen/releases/latest/download/latest.json"
+  }
+}

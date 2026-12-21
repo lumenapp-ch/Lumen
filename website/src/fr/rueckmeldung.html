@@ -1,0 +1,37 @@
+<!-- titel: Retour – Lumen | beschreibung: Signaler un problème, envoyer une idée ou dire merci : anonyme et sans compte. | seite: rueckmeldung -->
+<main class="page" id="inhalt">
+  <div class="wrap">
+    <div class="eyebrow">Retour</div>
+    <h1>Écris-nous</h1>
+    <p class="lead">Quelque chose n’a pas fonctionné, ou tu as une idée pour Lumen ? Chaque message est lu.</p>
+
+    <form class="rm" id="rm" novalidate data-ph-fehler="Que s’est-il passé ? À quoi t’attendais-tu ?" data-ph-idee="Que souhaites-tu pour Lumen ?" data-ph-lob="Qu’est-ce qui te plaît dans Lumen ?" data-sendet="Envoi en cours …" data-kurz="Écris quelques mots, s’il te plaît." data-mail-falsch="L’adresse e-mail ne semble pas correcte. Laisse le champ vide si tu veux rester anonyme." data-fehler="L’envoi n’a pas fonctionné. Réessaie plus tard ou écris à kontakt.lumen@icloud.com.">
+      <fieldset><legend>De quoi s’agit-il ?</legend><div class="rmart">
+        <label><input type="radio" name="art" value="fehler" checked><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><b>Quelque chose ne marche pas</b><small>Une erreur ou un comportement étrange</small></label>
+        <label><input type="radio" name="art" value="idee"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Une idée</b><small>Ce qui rendrait Lumen meilleur</small></label>
+        <label><input type="radio" name="art" value="lob"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><b>Dire merci</b><small>Ce qui te plaît</small></label>
+      </div></fieldset>
+      <label class="feld" for="rmText">Ton message</label>
+      <textarea id="rmText" name="text" maxlength="6000" required placeholder="Que s’est-il passé ? À quoi t’attendais-tu ?"></textarea>
+      <div class="zwei">
+        <div><label class="feld" for="rmGeraet">Appareil <small>(facultatif)</small></label>
+        <select id="rmGeraet" name="geraet"><option value="">Pas d’indication</option><option value="Mac">Mac</option><option value="iPhone">iPhone</option><option value="nicht installiert">Pas encore installé</option></select></div>
+        <div><label class="feld" for="rmMail">Ton adresse e-mail <small>(facultatif, seulement si tu veux une réponse)</small></label>
+        <input type="email" id="rmMail" name="email" autocomplete="off" placeholder="laisser vide = anonyme"></div>
+      </div>
+      <input type="checkbox" name="botcheck" class="honig" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="info">C’est seulement quand tu cliques sur « Envoyer » que ton texte et, si rempli, l’appareil et l’adresse e-mail sont transmis à Lumen via le service de formulaires Web3Forms. Sans adresse e-mail, ton retour reste anonyme. N’y écris rien de personnel que tu ne veux pas partager. Plus d’infos dans la <a href="datenschutz.html">politique de confidentialité</a>.</p>
+      <div class="zeile"><button class="btn pri" type="submit">Envoyer</button></div>
+      <div class="rmok" id="rmOk" role="status"></div>
+    </form>
+    <div class="rm rmdanke" id="rmDanke" hidden tabindex="-1" role="status">
+      <div class="haken" aria-hidden="true">✓</div>
+      <h2>Merci !</h2>
+      <p>Ton retour est bien arrivé. Nous lisons chaque message.</p>
+      <button class="btn" type="button" id="rmNochmal">Écrire autre chose</button>
+    </div>
+
+    <div class="box tip" style="margin-top:28px">En cas de crise, ce formulaire ne t’aide pas assez vite : La Main Tendue répond jour et nuit au 143, en urgence 144 ou 112.</div>
+  </div>
+</main>
+<script src="../rueckmeldung.js"></script>

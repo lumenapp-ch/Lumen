@@ -1,0 +1,476 @@
+#!/usr/bin/env python3
+"""Übernimmt Tagebuch, Bibel und Tagesverse aus der Mac-App in die iPhone-App.
+
+Aufruf:  python3 Werkzeuge/mac-seiten-uebernehmen.py [Ordner mac-app/ui]
+Baut Web/ neu (Mac-Seiten + WebEigen/) und setzt die Versionsnummer aus mac-app/package.json.
+So bleiben beide Apps gleich: Änderungen am Mac-Tagebuch einfach erneut übernehmen.
+"""
+import re, shutil, sys
+from pathlib import Path
+
+src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent.parent / 'mac-app' / 'ui'
+app = Path(__file__).resolve().parent.parent
+dst = app / 'Web'
+# Web/ wird jedes Mal neu gebaut: Mac-Seiten + die iPhone-eigenen Dateien aus WebEigen/ (nur die stehen im Repo)
+if dst.exists():
+    shutil.rmtree(dst)
+shutil.copytree(app / 'WebEigen', dst)
+# Gleiche Versionsnummer wie Mac, Windows und Android (mac-app/package.json)
+import json as _vj
+_ver = _vj.loads((src.parent / 'package.json').read_text(encoding='utf-8'))['version']
+_pb = app / 'Lumen.xcodeproj' / 'project.pbxproj'
+_pt = re.sub(r'MARKETING_VERSION = [0-9.]+;', 'MARKETING_VERSION = ' + _ver + ';', _pb.read_text(encoding='utf-8'))
+_pb.write_text(_pt, encoding='utf-8')
+# Alle Lumen-Seiten und ihre Dateien übernehmen (nur die Electron-Vorladeskripte nicht)
+SKIP = {'ui-preload.js', 'content-preload.js', 'classifier-preload.js', 'classifier.html', 'classifier.js'}  # Bilderkennung hat eine eigene iPhone-Fassung
+# Seiten, die es nur am Mac gibt (KI-Hilfe, Hey Lumen, Zuhause-Filter, Sicherung, Mac-Einstellungen und -Browserleiste …),
+# kommen nicht ins iPhone-Paket: Apple-Regel 2.5.19 verbietet ruhende, unerreichbare Funktionen in der App.
+NUR_MAC = ('ki', 'assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
+           'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
+           'seitenleiste', 'splash', 'touchid', 'vorschlaege', 'websprache', 'fehler',
+           'wizard', 'wizard-vorschau', 'leiste-wahl', 'privat', 'linkziel')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
+SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'}  # browser.css braucht ueberlagerung.html
+for f in src.iterdir():
+    if f.name in SKIP or f.name.startswith('.'):
+        continue
+    if f.is_dir():
+        if (dst / f.name).exists():
+            shutil.rmtree(dst / f.name)
+        shutil.copytree(f, dst / f.name)
+    else:
+        shutil.copy2(f, dst / f.name)
+# Wörterbücher für fr/it/en (mac-app/i18n), ausgeliefert über sprache.js
+if (dst / 'i18n').exists():
+    shutil.rmtree(dst / 'i18n')
+shutil.copytree(src.parent / 'i18n', dst / 'i18n')
+# Texte, die es nur am iPhone gibt (Werkzeuge/iphone-texte.txt: de || fr || it || en)
+import json as _j
+_extra = {'fr': {}, 'it': {}, 'en': {}}
+for _z in (Path(__file__).parent / 'iphone-texte.txt').read_text(encoding='utf-8').splitlines():
+    if not _z.strip() or _z.startswith('#'): continue
+    _t = [x.strip() for x in _z.split(' || ')]
+    assert len(_t) == 4, 'iphone-texte.txt: ' + _z
+    for _i, _l in enumerate(['fr', 'it', 'en']): _extra[_l][_t[0]] = _t[_i + 1]
+for _l, _w in _extra.items():
+    _p = dst / 'i18n' / (_l + '.json'); _d = _j.loads(_p.read_text(encoding='utf-8')); _d.update(_w)
+    _p.write_text(_j.dumps(_d, ensure_ascii=False, indent=0), encoding='utf-8')
+# Textfilter (für Dokumente, Nachschlagen, Übersetzer)
+shutil.copy2(src.parent / 'lib' / 'textfilter.js', dst / 'textfilter.js')
+# Lumen-Termine des Kalenders (lib/termine.js, läuft in JavaScriptCore)
+shutil.copy2(src.parent / 'lib' / 'termine.js', dst / 'termine.js')
+# Schutzregeln für Dienste (Instagram, TikTok …)
+shutil.copy2(src.parent / 'lib' / 'dienste.js', dst / 'dienste.js')
+# Suchfilter und Umwege/Jugendschutz-Suche des Adressfilters (Suche.swift, JavaScriptCore; Suchfilter auch in YouTube-Seiten)
+shutil.copy2(src.parent / 'lib' / 'suchfilter.js', dst / 'suchfilter.js')
+shutil.copy2(src.parent / 'lib' / 'filter.js', dst / 'filter.js')
+# Wettertexte und Symbole aus main.js (WX_CODES) als JSON
+import json as _json, re as _re, subprocess as _sp
+_m = _re.search(r'const WX_CODES = (\{[\s\S]*?\});', (src.parent / 'main.js').read_text(encoding='utf-8'))
+if _m:
+    _codes = _sp.run(['node', '-e', 'process.stdout.write(JSON.stringify(eval("(" + process.argv[1] + ")")))', _m.group(1)],
+                     capture_output=True, text=True, check=True).stdout
+    (dst / 'wetter-codes.json').write_text(_codes, encoding='utf-8')
+# «YouTube in Ruhe» (mac-app/build/yt-src.js) mit kleiner Brücke statt Electron
+yt = src.parent / 'build' / 'yt-src.js'
+if yt.exists():
+    t = yt.read_text(encoding='utf-8')
+    t = t.replace("const { ipcRenderer, webFrame } = require('electron');",
+        "const __lumenPost = m => window.webkit.messageHandlers.lumen.postMessage(m);\n"
+        "let __lumenCfg = null; // aus getPageConfig: Filter an? streng?\n"
+        "const ipcRenderer = {\n"
+        "  invoke: (ch, m) => ch === 'kf' ? __lumenPost(m).then(r => { if (m && m.type === 'getPageConfig') __lumenCfg = r; return r; }) : Promise.resolve(false),\n"
+        "  send: (ch) => { if (ch === 'videosperre' || ch === 'livesperre') __lumenPost({ type: ch }).catch(() => {}); },\n"
+        "  // Am Mac synchron über IPC; hier rechnet der gleiche Suchfilter (suchfilter.js) direkt in der Seite\n"
+        "  sendSync: (ch, a) => { const an = !__lumenCfg || __lumenCfg.text || __lumenCfg.active || __lumenCfg.video, S = globalThis.__lumenSuche; a = a || {};\n"
+        "    if (ch === 'ytfrei-ist') return false;\n"
+        "    if (!an || !S) return 'ok';\n"
+        "    if (ch === 'videopruefung') return S.videoUrteil(a.titel, a.kanal, a.text);\n"
+        "    if (ch === 'livepruefung') return S.liveUrteil(a, !__lumenCfg || __lumenCfg.strictness === 'strict');\n"
+        "    return null; }\n"
+        "};\n"
+        "const webFrame = { insertCSS: css => { const st = document.createElement('style'); st.textContent = css + IOS_CSS; (document.head || document.documentElement).appendChild(st); } };\n"
+        "// zusätzlich für die Handy-Seite m.youtube.com\n"
+        "const IOS_CSS = 'ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytm-comment-section-renderer, ytm-comments-entry-point-header-renderer,'"
+        " + 'ytm-browse[page-subtype=\"home\"] ytm-rich-grid-renderer, ytm-item-section-renderer[section-identifier=\"related-items\"], ytm-autonav-toggle-button-container,'"
+        " + 'ytm-pivot-bar-item-renderer:has(.pivot-shorts) { display: none !important; }';")
+    # Texte in der Lumen-Sprache (am Mac build/lt.js über IPC); am iPhone setzt die App window.__lumenLT
+    t = t.replace("const lt = require('./lt.js');",
+        "const lt = (s, ...w) => { const v = (window.__lumenLT || {})[s] ?? s; return w.length ? v.replace(/\\{(\\d)\\}/g, (_, i) => w[+i] ?? '') : v; };")
+    assert 'require(' not in t, 'yt-src.js: unbekannter Aufbau'
+    t = t.replace("document.querySelector('ytd-page-manager')", "document.querySelector('ytd-page-manager') || document.querySelector('ytm-browse')")
+    (dst / 'youtube.js').write_text('(() => {\n' + t + '\n})();\n', encoding='utf-8')
+# Schriften (Fraunces, Nunito)
+if (src / 'fonts').exists():
+    if (dst / 'fonts').exists():
+        shutil.rmtree(dst / 'fonts')
+    shutil.copytree(src / 'fonts', dst / 'fonts')
+# Lesemodus: Skript aus mac-app/lib/reader.js (dort als Text in module.exports)
+rd = src.parent / 'lib' / 'reader.js'
+if rd.exists():
+    import subprocess
+    body = subprocess.run(['node', '-e', 'process.stdout.write(require(process.argv[1]))', str(rd)],
+                          capture_output=True, text=True, check=True).stdout
+    (dst / 'reader.js').write_text(body, encoding='utf-8')
+
+# Inhaltsfilter der Chrome-Erweiterung (gleicher Code wie am Mac)
+ext = src.parent.parent / 'chrome-erweiterung' / 'src'
+for f in ['content.js', 'content.css', 'schatten.js']:
+    if (ext / f).exists():
+        shutil.copy2(ext / f, dst / f)
+
+HEAD = ('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+        '<script src="ios-bruecke.js"></script>')
+for page in sorted(x.name for x in src.glob('*.html') if x.name not in SKIP):
+    p = dst / page
+    s = p.read_text(encoding='utf-8')
+    s = re.sub(r'(<meta charset="utf-8">)', r'\1' + HEAD, s, count=1)
+    s = s.replace('</head>', '<link rel="stylesheet" href="ios.css"></head>', 1)
+    s = s.replace('auf diesem Mac', 'auf diesem iPhone')
+    s = s.replace('z. B. auf einem USB-Stick', 'z. B. in der Dateien-App oder in iCloud Drive')
+    p.write_text(s, encoding='utf-8')
+
+# Einführung und Hilfe: Texte, die nur am Mac stimmen, fürs iPhone anpassen
+IPHONE_TEXTE = {
+    'darstellung.js': [
+        ("seg('thema', look.thema || 'creme', 'thema')", "seg('thema', look.themaWahl || look.thema || 'creme', 'thema')"),
+    ],
+    'beichte.js': [
+        ('Dein Standort ist auf diesem Mac nicht verfügbar. Gib einen Ort ein.', 'Dein Standort ist auf diesem iPhone nicht verfügbar. Gib einen Ort ein.'),
+        ('Erlaube es in den Systemeinstellungen unter Datenschutz › Ortungsdienste, oder gib einen Ort ein.', 'Erlaube es in den iPhone-Einstellungen unter Datenschutz › Ortungsdienste › Lumen, oder gib einen Ort ein.'),
+    ],
+    'passwoerter.html': [
+        ('Die Passwörter sind auf deinem Mac verschlüsselt. Sie verlassen das Gerät nur, wenn du den Abgleich einschaltest, und dann nur verschlüsselt. Lumen bietet nach dem Anmelden das Sichern an und füllt sie auf der richtigen Seite nach Touch ID aus.', 'Die Passwörter sind auf deinem iPhone verschlüsselt. Sie verlassen das Gerät nur, wenn du den Abgleich einschaltest, und dann nur verschlüsselt. Lumen bietet nach dem Anmelden das Sichern an und füllt sie auf der richtigen Seite nach Face ID aus.'),
+    ],
+    'abgleich.html': [
+        ('<h2>iPhone oder weiteres Gerät dazunehmen</h2>', '<h2>Weiteres Gerät dazunehmen</h2>'),
+        ('<li>Öffne Lumen auf dem iPhone: Mehr › Abgleich mit dem Mac › «QR-Code scannen».</li>', '<li>Öffne Lumen auf dem anderen iPhone: Mehr › Abgleich mit dem Mac › «QR-Code scannen».</li>'),
+        ('Passwörter, Mail-Konten, Haushaltsbuch und Mein Profil schaltest du mit Touch ID ein.', 'Passwörter, Mail-Konten, Haushaltsbuch, Mein Profil und den Dateitresor schaltest du mit Face ID ein.'),
+        ('Auf jedem weiteren Mac gibst du denselben Satz ein.', 'Auf jedem weiteren Gerät, Mac oder iPhone, gibst du denselben Satz ein. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
+    ],
+    'abgleich.js': [
+        ('iCloud Drive ist auf diesem Mac nicht eingeschaltet. Schalte es unter Systemeinstellungen → Apple-Account → iCloud → iCloud Drive ein.', 'iCloud Drive ist auf diesem iPhone nicht eingeschaltet. Schalte es unter Einstellungen → Apple-Account → iCloud → iCloud Drive ein.'),
+        ('Was auf diesem Mac schon da ist, wird dazugenommen.', 'Was auf diesem iPhone schon da ist, wird dazugenommen. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
+        ('Auf jedem weiteren Mac gibst du denselben Satz ein.', 'Auf jedem weiteren Gerät, Mac oder iPhone, gibst du denselben Satz ein. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
+        ('Gib denselben Satz auf deinen anderen Macs ein.', 'Gib denselben Satz auf deinem Mac und deinen anderen Geräten ein.'),
+        ('  for (const [k, [t, s]] of Object.entries(NAMEN)) {\n', '  for (const [k, [t, s]] of Object.entries(NAMEN)) {\n    if (!(k in st.bereiche)) continue; // nur Bereiche, die es am iPhone gibt\n'),
+    ],
+    'hilfe.js': [
+        ('Alles wird nur auf diesem Mac geprüft. Nichts verlässt ihn.', 'Alles wird nur auf diesem iPhone geprüft. Nichts verlässt es.'),
+        ('Lumen ist schnell zu bedienen, mit Tastatur, Maus oder Trackpad.', 'Lumen ist mit wenigen Fingertipps bedient.'),
+        ("['suche', 'Mit <kbd>⌘</kbd> <kbd>K</kbd> findest du jede Funktion, jede Seite und jede Einstellung.']", "['suche', 'Unter «Mehr» findest du jede Funktion. Oben kannst du suchen.']"),
+        ("['leiste', 'Die Seitenleiste links zeigt, was du selbst wählst. Alles andere findest du unter «Alle Werkzeuge».']", "['leiste', 'Die Leiste unten bringt dich zu Start, Browser, Mein Tag, Mein Plan und Mehr.']"),
+        ("['maus', 'Rechtsklick für Kopieren, Einsetzen, Nachschlagen und Übersetzen.']", "['maus', 'Text markieren: Lumen bietet Nachschlagen und Übersetzen an.']"),
+        ("['hand', 'Mit zwei Fingern wischen: zurück und vor, auf den Tabs zum nächsten Tab.']", "['hand', 'Vom linken Rand wischen: eine Seite zurück.']"),
+        ("  { k: 'mail', i: 'mail', b: 'Mail einrichten', s: 'Deine Adressen in Lumen lesen' },\n", ''),
+        ("b: 'Startseite und Seitenleiste ordnen'", "b: 'Alle Werkzeuge ansehen'"),
+        ("s: 'Drück ⌘ K und tipp «Wetter»'", "s: 'Unter «Mehr» oben «Wetter» tippen'"),
+        ('Diese Seite findest du jederzeit unter Hilfe oder mit ⌘ K.', 'Diese Seite findest du jederzeit unter Mehr → Einführung.'),
+    ],
+    'hilfe.html': [
+        ('Drück <kbd>⌘</kbd> <kbd>K</kbd> und tipp ein paar Buchstaben, zum Beispiel «Mail» oder «Patron». Mit der Eingabetaste öffnet sich die Seite.',
+         'Tippe unten auf «Mehr» und oben ins Suchfeld, zum Beispiel «Patron». Ein Tipp auf den Eintrag öffnet die Seite.'),
+    ],
+    'darstellung.html': [
+        ('<div class="card"><h2>Hell oder dunkel</h2>', (Path(__file__).parent / 'iphone-stil-karte.html').read_text(encoding='utf-8') + '<div class="card"><h2>Hell oder dunkel</h2>'),
+        ('<button data-v="system">Wie der Mac</button>', '<button data-v="system">Wie das iPhone</button>'),
+        ('«Wie der Mac» wechselt von selbst zwischen Creme und Dunkel, so wie dein Mac eingestellt ist.', '«Wie das iPhone» wechselt von selbst zwischen Creme und Dunkel, so wie dein iPhone eingestellt ist.'),
+    ],
+    'uebersetzer.html': [
+        # Am iPhone übersetzt Apples Übersetzung auf dem Gerät (Uebersetzen.swift), nicht Google
+        ('Lumen übersetzt mit Apples Übersetzung direkt auf deinem Mac. Das Sprachpaket lädt macOS einmal von Apple, danach geht es auch ohne Internet. Dein Text verlässt den Mac nicht.',
+         'Lumen übersetzt mit Apples Übersetzung direkt auf dem iPhone. Das Sprachpaket lädt iOS einmal von Apple, danach geht es auch ohne Internet.'),
+        ('Übersetzt die Seite im aktiven Tab. Neu laden zeigt wieder das Original. Auch per Rechtsklick auf der Seite möglich.',
+         'Übersetzt die Seite, die im Browser offen ist. Neu laden zeigt wieder das Original.'),
+    ],
+    'wetter.js': [
+        ('in den Systemeinstellungen unter Datenschutz → Ortungsdienste', 'in den iPhone-Einstellungen unter Datenschutz → Ortungsdienste'),
+    ],
+    'qrseite.js': [
+        # Kamera: am iPhone liest die App den Code selbst (AVFoundation)
+        ("async function kameraAn() {\n", "async function kameraAn() {\n  if (window.lumenIOS) { const r = await Q('scannen'); if (r && r.text) zeigeErgebnis(r.text, 'Mit der Kamera gelesen.'); else if (r && r.fehler) keinCode(r.fehler); return; }\n"),
+    ],
+    'kalender.js': [
+        ("'bleibt auf diesem Mac'", "'bleibt auf diesem iPhone'"),
+    ],
+    'kontakte.js': [
+        ("'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud.'",
+         "'iPhone-Kontakte (iCloud)', 'Alle Kontakte aus der Kontakte-App dieses iPhones, also auch die aus iCloud.'"),
+        ("'Exportiere deine Kontakte auf dem Handy (Kontakte-App → Exportieren) oder unter contacts.google.com als Datei (.vcf) und wähl sie hier oder zieh sie ins Fenster. Lumen erkennt Doppelte.'",
+         "'Exportiere deine Kontakte unter contacts.google.com als Datei (.vcf), leg sie in die Dateien-App und wähl sie hier. Lumen erkennt Doppelte.'"),
+        (" macOS fragt einmal, ob Lumen die Kontakte-App steuern darf.", " Das iPhone fragt einmal, ob Lumen deine Kontakte sehen darf."),
+        ("'Nicht mit Apple-Kontakten verknüpft'", "'Nicht mit den iPhone-Kontakten verknüpft'"),
+        ("'Gleicht mit Apple-Kontakten ab …'", "'Gleicht mit den iPhone-Kontakten ab …'"),
+        ("'Apple-Kontakte: ' + a.fehler", "'iPhone-Kontakte: ' + a.fehler"),
+        ("'Mit Apple-Kontakten verknüpft · '", "'Mit den iPhone-Kontakten verknüpft · '"),
+        ("'Mit Apple-Kontakten verknüpfen'", "'Mit den iPhone-Kontakten verknüpfen'"),
+        ("'Änderungen in Lumen gehen auch in die Apple-Kontakte und umgekehrt. Zuletzt abgeglichen: '", "'Änderungen in Lumen gehen auch in die iPhone-Kontakte und umgekehrt. Zuletzt abgeglichen: '"),
+        ("'Lumen übernimmt neue und geänderte Apple-Kontakte, ändert dort aber nichts. Zuletzt abgeglichen: '", "'Lumen übernimmt neue und geänderte iPhone-Kontakte, ändert dort aber nichts. Zuletzt abgeglichen: '"),
+        ('Die Kontakte liessen sich auf diesem Mac nicht entschlüsseln.', 'Die Kontakte liessen sich auf diesem iPhone nicht entschlüsseln.'),
+        ('Alles bleibt verschlüsselt auf diesem Mac.', 'Alles bleibt verschlüsselt auf diesem iPhone.'),
+    ],
+    'notizen.js': [
+        ('sicher auf deinem Mac.', 'sicher auf deinem iPhone.'),
+    ],
+    # Qualitätsprüfung 21.12.: Texte, die am iPhone nach Mac, Maus oder Tastatur klingen
+    'nachschlagen.html': [
+        ('Tipp: Markiere auf einer Webseite ein Wort, klicke mit der rechten Maustaste und wähle «nachschlagen».',
+         'Tipp: Markiere auf einer Webseite ein Wort und wähle im Menü «In Lumen nachschlagen».'),
+    ],
+    'rechner.html': [
+        ('Tipp: Enter rechnet aus, Esc löscht, ↑ holt die letzte Rechnung. Ein Klick auf das Ergebnis kopiert es.',
+         'Tipp: Ein Tipp auf das Ergebnis kopiert es.'),
+        ('title="Alles löschen (Esc)"', 'title="Alles löschen"'),
+    ],
+    'qr.html': [('Alles geschieht auf deinem Mac.', 'Alles geschieht auf deinem iPhone.')],
+    'wetter.html': [('Der Standort bleibt auf deinem Mac;', 'Der Standort bleibt auf deinem iPhone;')],
+    'qr.html#2': [('<b>Code vor die Kamera halten</b>oder ein Bild hierher ziehen, mit ⌘V einfügen', '<b>Code vor die Kamera halten</b>')],
+    'qrseite.js#2': [("Lumen hat keinen Zugriff auf die Kamera. Du kannst ihn in den Systemeinstellungen unter «Datenschutz & Sicherheit» › «Kamera» erlauben.",
+                      "Lumen hat keinen Zugriff auf die Kamera. Du kannst ihn in den iPhone-Einstellungen unter Lumen › Kamera erlauben.")],
+    'scanner.js': [('Erlaube sie in den Systemeinstellungen unter Datenschutz › Kamera, oder wähle ein Bild oder PDF.',
+                    'Erlaube sie in den iPhone-Einstellungen unter Lumen › Kamera, oder wähle ein Bild oder PDF.')],
+    'karte.js': [('Erlaube es in den Systemeinstellungen unter Datenschutz › Ortungsdienste.', 'Erlaube es in den iPhone-Einstellungen unter Datenschutz › Ortungsdienste › Lumen.')],
+    'rueckmeldung.html': [('Tipp für ein Bildschirmfoto: Drück ⇧⌘4 und zieh einen Rahmen. Das Bild liegt danach auf dem Schreibtisch, und du kannst es in die Mail ziehen. Lumen schickt nur, was du hier schreibst, und nur wenn du auf «Senden» klickst.',
+                           'Tipp für ein Bildschirmfoto: Drück gleichzeitig die Seitentaste und die Lauter-Taste. Lumen schickt nur, was du hier schreibst, und nur wenn du auf «Senden» tippst.')],
+    'dokumente.html#2': [('placeholder="Suchen (⌘F)"', 'placeholder="Suchen"')],
+    'statistik.html': [('Diese Zahlen bleiben auf deinem Mac und', 'Diese Zahlen bleiben auf deinem iPhone und')],
+    'haushalt.html': [('nichts verlässt den Mac', 'nichts verlässt das iPhone')],
+    'dokumente.html': [('Alles bleibt auf deinem Mac.', 'Alles bleibt auf deinem iPhone.')],
+    'dokumente.js': [
+        ('aus der ähnlichsten Schrift auf deinem Mac.', 'aus der ähnlichsten Schrift auf deinem iPhone.'),
+        ('Sie bleibt nur auf diesem Mac.', 'Sie bleibt nur auf diesem iPhone.'),
+        ('Schreibe mit Maus oder Trackpad auf der Linie. Sie wird nur auf diesem Mac gespeichert.', 'Schreibe mit dem Finger auf der Linie. Sie wird nur auf diesem iPhone gespeichert.'),
+    ],
+    'dateitresor.js': [("t('Datei hierher ziehen')", "t('Datei hinzufügen')")],
+    'hilfe.html#2': [
+        (r'<details><summary>Wie kommen Updates\?</summary>.*?</details>',
+         '<details><summary>Wie kommen Updates?</summary><p>Neue Versionen kommen über den App Store, meist von selbst. Unter Einstellungen → Status siehst du, welche Version läuft.</p></details>'),
+        (r'<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen\?</summary>.*?</details>',
+         '<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen?</summary><p>Auf dem iPhone öffnen sie in Safari. Für Safari gibt es die Lumen-Sperrliste (Einstellungen → Mehr Schutz) und die Bildschirmzeit von Apple.</p></details>'),
+        (r'<details><summary>Was bedeutet «Wächter antwortet nicht»\?</summary>.*?</details>\n?', ''),
+        ('(Einstellungen → Apps)', '(Einstellungen → Mehr Schutz → Apps sperren)'),
+    ],
+}
+for name, pairs in IPHONE_TEXTE.items():
+    p = dst / name.split('#')[0]
+    s = p.read_text(encoding='utf-8')
+    for a, b in pairs:
+        n = re.subn(a, lambda m: b, s, flags=re.S)[1] if a.startswith('<details>') else s.count(a)
+        if not n:
+            print('Hinweis: Text nicht gefunden in', name, ':', a[:50])
+        s = re.sub(a, lambda m: b, s, flags=re.S) if a.startswith('<details>') else s.replace(a, b)
+    p.write_text(s, encoding='utf-8')
+
+# Notfall- und Fokus-Fenster aus dem Mac-Browser (browser.html / browser.js)
+bh = (src / 'browser.html').read_text(encoding='utf-8')
+ov = re.search(r'<div id="ov"[\s\S]*?</div>\n(?=<script)', bh).group(0)
+bj = (src / 'browser.js').read_text(encoding='utf-8')
+part = bj[bj.index('// ---------- Notfall und Fokus'):]
+(dst / 'ueberlagerung.js').write_text(
+    'const k = window.lumen;\nconst $ = id => document.getElementById(id);\n' + part, encoding='utf-8')
+# Elemente, die es nur im Mac-Browser gibt (z. B. Notfall-Knopf in der Leiste), als leere Platzhalter
+ids = set(re.findall(r"\$\('([A-Za-z0-9_-]+)'\)", part))
+stubs = ''.join(f'<span id="{i}"></span>' for i in sorted(ids) if f'id="{i}"' not in ov)
+ov = ov + '<div hidden>' + stubs + '</div>\n'
+(dst / 'ueberlagerung.html').write_text(
+    '<!doctype html><html lang="de"><head><meta charset="utf-8">' + HEAD +
+    '<title>Lumen</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="browser.css">'
+    '<link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
+    '<script src="verses.js"></script><script src="sos.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'
+    '<script src="ueberlagerung.js"></script><script src="look.js"></script>\n</body></html>\n', encoding='utf-8')
+
+# Haushaltsbuch: Logik (lib/haushalt.js) und Befehle (aus main.js) für JavaScriptCore in der iPhone-App
+def haushalt_werk():
+    m = (src.parent / 'main.js').read_text(encoding='utf-8')
+    t = m[m.index("const hbLib = require('./lib/haushalt');"):m.index("// ---------- Nachschlagen und Übersetzen")]
+    t = t.replace("const hbLib = require('./lib/haushalt');", "const hbLib = module.exports;")
+    la, lb = t.index("const hbLoad = () => {"), t.index("const hbKatIds")
+    t = t[:la] + """const hbLoad = () => {
+  if (hb) return hb;
+  const r = __lesen(); // { daten, fehler } von der iPhone-App (entschlüsselt)
+  hbFehler = !!(r && r.fehler);
+  hb = hbLib.bereinigen(r && r.daten);
+  return hb;
+};
+const hbSave = () => { if (!hbFehler) __schreiben(JSON.stringify(hb)); };
+""" + t[lb:]
+    t = t.replace("ipcMain.handle('haushalt', async (e, cmd, arg) => {\n  if (!(e.sender.getURL() || '').startsWith('lumen://app/haushalt')) return null;\n", "var HB = {};\nHB.handle = (cmd, arg) => {\n")
+    ia, ib = t.index("  if (cmd === 'importWaehlen') {"), t.index("  if (cmd === 'importSpalten'")
+    t = t[:ia] + """  if (cmd === 'importText' && arg && typeof arg.text === 'string') { // Datei hat die iPhone-App gewählt
+    if (arg.text.length > 5e6) return { fehler: 'Die Datei ist zu gross.' };
+    const zeilen = hbLib.csvZerlegen(arg.text), map = hbLib.csvErkennen(zeilen);
+    hbImport = { zeilen, name: String(arg.name || '') };
+    return { name: hbImport.name, kopf: map.kopf >= 0 ? zeilen[map.kopf] : (zeilen[0] || []).map((_, i) => 'Spalte ' + (i + 1)), beispiel: zeilen.slice(map.kopf + 1, map.kopf + 4), map, vorschau: hbLib.csvVorschau(a, zeilen, map) };
+  }
+""" + t[ib:]
+    ea = t.index("  if (cmd === 'export' && arg) {"); eb = t.index("  return null;\n});", ea)
+    t = t[:ea] + """  if (cmd === 'exportText' && arg) { // die iPhone-App sichert den Text als Datei
+    const von = /^\\d{4}(-\\d{2})?$/.test(arg.von || '') ? arg.von : '0000', bis = /^\\d{4}(-\\d{2})?$/.test(arg.bis || '') ? arg.bis + '-99' : '9999';
+    return { name: 'Haushaltsbuch ' + String(arg.name || von).replace(/[\\/\\\\:*?"<>|]+/g, ' ') + '.csv', text: hbLib.csvExport(a, von, bis) };
+  }
+  return null;
+};
+"""
+    for x in ['ipcMain', 'dialog', 'BrowserWindow', 'require(', 'safeStorage']:
+        assert x not in t, 'Haushaltsbuch: unbekannter Aufbau in main.js (' + x + ')'
+    lib = (src.parent / 'lib' / 'haushalt.js').read_text(encoding='utf-8')
+    lib = lib.replace("const crypto = require('crypto');",
+        "const crypto = { randomBytes: n => ({ toString: () => __zufall(n) }), createHash: () => { let s = ''; const h = { update: x => { s += x; return h; }, digest: () => __sha256(s) }; return h; } };")
+    assert 'require(' not in lib, 'lib/haushalt.js: unbekannter Aufbau'
+    (dst / 'haushalt-werk.js').write_text(
+        '// Haushaltsbuch am iPhone: gleiche Logik wie am Mac (lib/haushalt.js + Befehle aus main.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var module = { exports: {} };\n' + lib + '\n' + t, encoding='utf-8')
+haushalt_werk()
+# Kontakte: Logik (lib/kontakte.js) für JavaScriptCore; die Befehle stehen in Web/kontakte-werk.js (iPhone-eigen)
+def kontakte_lib():
+    lib = (src.parent / 'lib' / 'kontakte.js').read_text(encoding='utf-8')
+    lib = lib.replace("const crypto = require('crypto');",
+        "const crypto = { randomBytes: n => ({ toString: () => __zufall(n) }) };\n"
+        "const __u8 = s => Array.from(unescape(encodeURIComponent(s)), c => c.charCodeAt(0));\n"
+        "const Buffer = { from: (x, enc) => typeof x === 'string' ? __u8(x) : { toString: e => { const t = String.fromCharCode.apply(null, x); if (e === 'latin1') return t; try { return decodeURIComponent(escape(t)); } catch (_) { return t; } } },\n"
+        "  byteLength: s => __u8(s).length };")
+    assert 'require(' not in lib, 'lib/kontakte.js: unbekannter Aufbau'
+    (dst / 'kontakte-lib.js').write_text(
+        '// Kontakte am iPhone: gleiche Logik wie am Mac (lib/kontakte.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var module = { exports: {} };\n' + lib + '\nvar ktLib = module.exports;\n', encoding='utf-8')
+kontakte_lib()
+# Schutz-Abgleich: gleiche Regeln wie am Mac (lib/schutz-abgleich.js, strenger sofort, lockern mit Passwort)
+def schutz_abgleich_lib():
+    lib = (src.parent / 'lib' / 'schutz-abgleich.js').read_text(encoding='utf-8')
+    assert 'require(' not in lib, 'lib/schutz-abgleich.js: unbekannter Aufbau'
+    (dst / 'schutz-abgleich-lib.js').write_text(
+        '// Schutz-Abgleich am iPhone: gleiche Regeln wie am Mac (lib/schutz-abgleich.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var SA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
+schutz_abgleich_lib()
+# Dateitresor: Prüf- und Suchlogik (lib/dateitresor.js) für JavaScriptCore; Dateien und Schlüssel verwaltet Swift
+def dateitresor_lib():
+    lib = (src.parent / 'lib' / 'dateitresor.js').read_text(encoding='utf-8')
+    for a, b in [("const fs = require('fs');", 'const fs = {};'), ("const path = require('path');", 'const path = {};'),
+                 ("const crypto = require('crypto');", 'const crypto = { randomBytes: n => ({ toString: () => __zufall(n) }) };'),
+                 ("const MAGIC = Buffer.from('LDT1');", "const MAGIC = 'LDT1';")]:
+        assert a in lib, 'lib/dateitresor.js: unbekannter Aufbau (' + a + ')'
+        lib = lib.replace(a, b)
+    assert 'require(' not in lib, 'lib/dateitresor.js: unbekannter Aufbau'
+    (dst / 'dateitresor-lib.js').write_text(
+        '// Dateitresor am iPhone: gleiche Prüf- und Suchlogik wie am Mac (lib/dateitresor.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var module = { exports: {} };\n' + lib + '\nvar dtLib = module.exports;\n', encoding='utf-8')
+dateitresor_lib()
+# Texterkennung: am iPhone Apple Vision statt Tesseract (kein 15-MB-Sprachpaket)
+shutil.copy(Path(__file__).parent / 'ocr-ios.js', dst / 'ocr.js')
+# Diktieren: am iPhone übernimmt das Mikrofon der Tastatur (Apple-Diktat, läuft auf dem iPhone); Lumens eigener Knopf entfällt
+(dst / 'diktat.js').write_text('// Am iPhone diktierst du mit dem Mikrofon der Tastatur (Apple-Diktat). Lumens eigener Diktier-Knopf ist nur am Mac.\n', encoding='utf-8')
+print('Übernommen nach', dst)
+
+# ---------- Datenschutz-Seite am iPhone: nur Mac und iPhone nennen (App-Store-Regel 2.3.10) ----------
+# Ganze Abschnitte (Android, Chrome-Erweiterung) fallen weg, einzelne Satzteile werden ersetzt. Weil die Wörterbücher
+# (Web/i18n/*.json) den deutschen Text als Schlüssel nehmen, bekommen geänderte Sätze ihre Übersetzung gleich mit:
+# derselbe Satzteil wird in fr/it/en ersetzt (Muster mit «re:» davor sind reguläre Ausdrücke).
+def ersetzen_uebersetzt(datei, paare):
+    p = dst / datei
+    s = p.read_text(encoding='utf-8')
+    dicts = {l: _j.loads((dst / 'i18n' / (l + '.json')).read_text(encoding='utf-8')) for l in ('fr', 'it', 'en')}
+    def rep(text, alt, neu):
+        if alt.startswith('re:'):
+            return re.subn(alt[3:], lambda m: neu, text)
+        return text.replace(alt, neu), text.count(alt)
+    for de_alt, de_neu, spr in paare:
+        s, n = rep(s, de_alt, de_neu)
+        if not n:
+            print('Hinweis: Text nicht gefunden in', datei, ':', de_alt[:60])
+            continue
+        for l, d in dicts.items():
+            l_alt, l_neu = spr.get(l, (de_alt, de_neu))
+            for k in [k for k in d if rep(k, de_alt, de_neu)[1]]:
+                v, m = rep(d[k], l_alt, l_neu)
+                if not m:
+                    print('Hinweis: Übersetzung', l, 'ohne', l_alt[:40], 'in', k[:50])
+                d[rep(k, de_alt, de_neu)[0]] = v
+    p.write_text(s, encoding='utf-8')
+    for l, d in dicts.items():
+        (dst / 'i18n' / (l + '.json')).write_text(_j.dumps(d, ensure_ascii=False, indent=0), encoding='utf-8')
+
+def datenschutz_iphone():
+    p = dst / 'datenschutz.html'
+    s = p.read_text(encoding='utf-8')
+    # Abschnitte 9 (Android) und 10 (Chrome-Erweiterung) samt Inhaltsverzeichnis weg, danach neu nummerieren
+    for nr in ('9', '10'):
+        s, a = re.subn(r'<a href="#s' + nr + r'"><b>' + nr + r'</b>[^<]*</a>', '', s)
+        s, b = re.subn(r'<section class="abs" id="s' + nr + r'">.*?</div></section>\n?', '', s, flags=re.S)
+        assert a == 1 and b == 1, 'datenschutz.html: Abschnitt ' + nr + ' nicht gefunden'
+    for alt, neu in (('11', '9'), ('12', '10'), ('13', '11'), ('14', '12')):
+        s = s.replace(f'<a href="#s{alt}"><b>{alt}</b>', f'<a href="#s{alt}"><b>{neu}</b>')
+        s = s.replace(f'id="s{alt}"><div class="nr">{alt}</div>', f'id="s{alt}"><div class="nr">{neu}</div>')
+    # Zeilen, die es nur am Mac gibt (am iPhone steht das Eigene in Abschnitt 8)
+    for anfang in ('Apple-Kalender (nur wenn', 'Apple-Kontakte (nur wenn du sie in Lumen', 'Mikrofon beim Diktieren', 'Mikrofon beim Sprachassistenten',
+                   'Kamera beim Scannen von Dokumenten', 'KI-Hilfe «Lumi» (nur wenn', 'Touch ID und eigener Code', 'Administrator-Recht abgeben',
+                   'Laufende Programme', 'Unbekannte Browser, VPN', 'Erstes Öffnen der Mac-App', 'KI-Hilfe: Modell herunterladen',
+                   'KI-Hilfe «Lumi»: «Im Internet', 'Schutz fürs ganze Zuhause', 'Termine in einem Apple-Kalender',
+                   'Apple-Kontakte (nur wenn du sie verknüpfst)', 'Älterer Tagebuch-Abgleich', 'Sofort-Meldungen an die Vertrauensperson (nur wenn'):
+        s, n = re.subn(r'<tr>\s*<td>' + re.escape(anfang) + r'.*?</tr>\s*', '', s, flags=re.S)
+        if n != 1: print('Hinweis: Mac-Zeile nicht genau einmal gefunden:', anfang, n)
+    # Speicherort am Mac und Schlüssel am Mac: am iPhone ein eigener Satz (Übersetzung in mac-app/i18n)
+    s, n = re.subn(r'<p>Lumen speichert seine Daten in deinem Benutzerordner.*?</p>', '<p>Am iPhone liegen alle Daten im geschützten Bereich der App. Die Tabelle beschreibt Lumen am Mac; was am iPhone anders ist, steht in Abschnitt 8.</p>', s, flags=re.S)
+    if n != 1: print('Hinweis: Absatz Speicherort nicht gefunden')
+    s, n = re.subn(r'<p><strong>Zum Schlüssel am Mac:</strong>.*?</p>\s*', '', s, flags=re.S)
+    if n != 1: print('Hinweis: Absatz «Zum Schlüssel am Mac» nicht gefunden')
+    # Zeile «Windows Hello» und Windows-Ordner
+    s, n = re.subn(r'<tr>\s*<td>Windows Hello für private Bereiche \(Windows\)</td>.*?</tr>\s*', '', s, flags=re.S)
+    if not n: print('Hinweis: Zeile Windows Hello nicht gefunden')
+    s = re.sub(r', unter Windows (?:unter|in) <code>[^<]*</code>', '', s)
+    p.write_text(s, encoding='utf-8')
+    ersetzen_uebersetzt('datenschutz.html', [
+        ('für Mac, Windows, iPhone und Android', 'für Mac und iPhone', {
+            'en': ('for Mac, Windows, iPhone and Android', 'for Mac and iPhone'), 'fr': ('pour Mac, Windows, iPhone et Android', 'pour Mac et iPhone'),
+            'it': ('per Mac, Windows, iPhone e Android', 'per Mac e iPhone')}),
+        (', die <strong>Lumen-Chrome-Erweiterung</strong>', '', {
+            'en': (', the <strong>Lumen Chrome extension</strong>', ''), 'fr': (', à l’<strong>extension Chrome Lumen</strong>', ''),
+            'it': (', per l’<strong>estensione Chrome di Lumen</strong>', '')}),
+        ('(Mac, Windows, iPhone, Android)', '(Mac, iPhone)', {}),
+        ('(Mac, Windows, iPhone und Android)', '(Mac und iPhone)', {
+            'en': ('(Mac, Windows, iPhone and Android)', '(Mac and iPhone)'), 'fr': ('(Mac, Windows, iPhone et Android)', '(Mac et iPhone)'),
+            'it': ('(Mac, Windows, iPhone e Android)', '(Mac e iPhone)')}),
+        ('Touch ID, Face ID, Windows Hello, Fingerabdruck oder', 'Touch ID, Face ID oder', {
+            'en': ('Touch ID, Face ID, Windows Hello, fingerprint or', 'Touch ID, Face ID or'), 'fr': ('Touch ID, Face ID, Windows Hello, l’empreinte digitale ou', 'Touch ID, Face ID ou'),
+            'it': ('Touch ID, Face ID, Windows Hello, impronta digitale o', 'Touch ID, Face ID o')}),
+        ('App Store und Google Play', 'App Store', {
+            'en': ('App Store and Google Play', 'App Store'), 'fr': ('App Store et Google Play', 'App Store'), 'it': ('App Store e Google Play', 'App Store')}),
+        ('über den App Store von Apple oder über Google Play beziehst', 'über den App Store von Apple beziehst', {
+            'en': ('from Apple’s App Store or from Google Play', 'from Apple’s App Store'), 'fr': ('via l’App Store d’Apple ou Google Play', 'via l’App Store d’Apple'),
+            'it': ('dall’App Store di Apple o da Google Play', 'dall’App Store di Apple')}),
+        ('Apple und Google sind für Lumen und seinen Support nicht verantwortlich', 'Apple ist für Lumen und seinen Support nicht verantwortlich', {
+            'en': ('Apple and Google are not responsible', 'Apple is not responsible'), 'fr': ('Apple et Google ne sont pas responsables', 'Apple n’est pas responsable'),
+            'it': ('Apple e Google non sono responsabili', 'Apple non è responsabile')}),
+        ('re:\\s*\\(unter Windows über «iCloud für Windows»\\)', '', {
+            'en': ('re:\\s*\\(on Windows via “iCloud for Windows”\\)', ''), 'fr': ('re:\\s*\\(sous Windows via «\\s*iCloud pour Windows\\s*»\\)', ''),
+            'it': ('re:\\s*\\(su Windows tramite «iCloud per Windows»\\)', '')}),
+        (', auf Android alle sechs Stunden', '', {
+            'en': (', every six hours on Android', ''), 'fr': (', toutes les six heures sur Android', ''), 'it': (', ogni sei ore su Android', '')}),
+        (', unter Windows mit der Datenverschlüsselung von Windows', '', {
+            'en': ('; on Windows with Windows data encryption', ''), 'fr': (', sous Windows avec le chiffrement des données de Windows', ''),
+            'it': (', su Windows con la crittografia dei dati di Windows', '')}),
+        ('re:;\\s*Windows:\\s*BitLocker oder Geräteverschlüsselung', '', {
+            'en': ('re:;\\s*Windows:\\s*BitLocker or device encryption', ''), 'fr': ('re:\\s*;\\s*Windows\\s*:\\s*BitLocker ou chiffrement de l’appareil', ''),
+            'it': ('re:;\\s*Windows:\\s*BitLocker o crittografia del dispositivo', '')}),
+        ('re:,? bzw\\. (?:mit )?der Datenverschlüsselung von Windows', '', {
+            'en': ('re:,? (?:or|and) (?:by |with )?Windows data (?:encryption|protection)', ''),
+            'fr': ('re:,? ou (?:par |avec )?le chiffrement des données de Windows', ''),
+            'it': ('re:,? (?:o|oppure) (?:dalla |con la |la )?(?:crittografia|cifratura) dei dati di Windows', '')}),
+        ('re:\\.\\s*Unter Windows: Google Übersetzer', '', {
+            'en': ('re:\\.\\s*On Windows: Google Translate', ''), 'fr': ('re:\\.\\s*Sous Windows\\s*: Google Traduction', ''),
+            'it': ('re:\\.\\s*Su Windows: Google Traduttore', '')}),
+        ('re:\\.\\s*Unter Windows erfährt Google die Adresse der Seite oder den Text, den du übersetzen lässt', '', {
+            'en': ('re:\\.\\s*On Windows, Google learns the address of the page or the text you have translated', ''),
+            'fr': ('re:\\.\\s*Sous Windows, Google apprend l’adresse de la page ou le texte que tu fais traduire', ''),
+            'it': ('re:\\.\\s*Su Windows Google viene a sapere l’indirizzo della pagina o il testo che fai tradurre', '')}),
+        # Der Absatz «Zum Schlüssel am Mac» fehlt am iPhone: Verweise darauf weg
+        ('re:,\\s*siehe unten', '', {'en': ('re:,\\s*see below', ''), 'fr': ('re:,\\s*voir ci-dessous', ''), 'it': ('re:,\\s*vedi sotto', '')}),
+        ('durch macOS bzw. Windows', 'durch macOS bzw. iOS', {
+            'en': ('macOS or Windows', 'macOS or iOS'), 'fr': ('macOS ou Windows', 'macOS ou iOS'), 'it': ('macOS o Windows', 'macOS o iOS')}),
+    ])
+    rest = re.findall(r'[^.>]{0,60}\b(?:Windows|Android)\b[^.<]{0,60}', p.read_text(encoding='utf-8'))
+    rest = [x for x in rest if 'Firebase' not in x]  # Handy der Vertrauensperson (Begleiter) darf Android sein
+    if rest: print('Hinweis: datenschutz.html nennt noch Windows/Android:', [x.strip()[:80] for x in rest])
+datenschutz_iphone()

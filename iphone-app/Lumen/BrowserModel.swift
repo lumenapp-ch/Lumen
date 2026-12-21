@@ -1,0 +1,912 @@
+import Foundation
+import Combine
+import SwiftUI
+import WebKit
+import PassKit
+
+// Der geschützte Browser. Gleicher Filter wie am Mac:
+// Adressen werden vor dem Laden geprüft, Bilder und Videos bleiben verschwommen,
+// bis die KI sie freigibt, und Texte werden nach Thema bewertet.
+
+enum BlockReason: Equatable {
+    case address(String)
+    case own
+    case text
+    case media
+    case evening
+    case fokus
+    case schlaf
+    case dienst(String)   // Schutzregeln für Dienste (Mac 1.73): dienst, dienstzu, dienstteil
+    case suche(String)    // Suchbegriff, YouTube-Video oder Livestream gesperrt (wie am Mac): suche, video, live
+
+    /// Art der Sperrseite aus der Mac-App (blocked.html#…)
+    var kind: String {
+        switch self {
+        case .address, .media: return "explizit"
+        case .own: return "eigene"
+        case .text: return "text"
+        case .evening: return "abend"
+        case .fokus: return "fokus"
+        case .schlaf: return "schlaf"
+        case .dienst(let art): return art
+        case .suche(let art): return art
+        }
+    }
+}
+
+private final class WeakReplyHandler: NSObject, WKScriptMessageHandlerWithReply {
+    weak var target: BrowserModel?
+    init(_ target: BrowserModel) { self.target = target }
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) async -> (Any?, String?) {
+        guard let target else { return (nil, nil) }
+        return (await target.handle(message), nil)
+    }
+}
+
+@MainActor
+final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+    static let shared = BrowserModel()
+
+    @Published var url: URL?
+    @Published var title = ""
+    @Published var canGoBack = false
+    @Published var canGoForward = false
+    @Published var isLoading = false
+    @Published var progress = 0.0
+    @Published var blocked: BlockReason?
+    @Published var toast: String?
+    @Published var hasPage = false
+    /// Anmeldefenster («Mit Google/Apple/Microsoft anmelden»): echtes kleines Fenster, damit es mit der Seite reden kann
+    @Published var popup: WKWebView?
+
+    let world = WKContentWorld.world(name: "lumen")
+    private(set) lazy var webView: WKWebView = makeWebView()
+    private var observers: [NSKeyValueObservation] = []
+    private var bildschirmTimer: Timer?
+    private var bpLaeuft = false
+    private var bpSig: [UInt8] = []
+    private var bpSeite: URL?
+    private var downloads: [ObjectIdentifier: (temp: URL, name: String, isImage: Bool)] = [:]
+    private var wallet: [ObjectIdentifier: URL] = [:]
+    private var store: AppStore { AppStore.shared }
+
+    // MARK: Aufbau
+
+    private func makeWebView() -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .default()
+        config.allowsInlineMediaPlayback = true
+        config.allowsPictureInPictureMediaPlayback = false
+        config.allowsAirPlayForMediaPlayback = false
+        config.mediaTypesRequiringUserActionForPlayback = .all
+        config.defaultWebpagePreferences.preferredContentMode = .mobile
+        // Wie Safari kennzeichnen: Google lehnt Anmelden und «Konto erstellen» in erkennbar eingebetteten Browsern ab (20.12.)
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        config.applicationNameForUserAgent = "Version/\(v.majorVersion).\(v.minorVersion) Mobile/15E148 Safari/604.1"
+
+        let ucc = config.userContentController
+        ucc.addUserScript(WKUserScript(source: Self.contentScript(), injectionTime: .atDocumentStart,
+                                       forMainFrameOnly: false, in: world))
+        ucc.addScriptMessageHandler(WeakReplyHandler(self), contentWorld: world, name: "lumen")
+        // Schattenbereiche (Shadow DOM): Hilfsskript in der Welt der Seite selbst, bevor deren Skripte laufen (wie am Mac)
+        ucc.addUserScript(WKUserScript(source: Self.schattenScript(), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
+        // Suchfilter in der Seite (für die YouTube- und Livestream-Prüfung, gleicher Code wie am Mac)
+        ucc.addUserScript(WKUserScript(source: "(() => { var module = { exports: {} }; var exports = module.exports;\n" + Web.text("suchfilter.js") + "\nglobalThis.__lumenSuche = module.exports; })();",
+                                       injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world))
+        // «YouTube in Ruhe»: gleiches Skript wie am Mac
+        ucc.addUserScript(WKUserScript(source: Web.text("youtube.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
+        // «Passwort sichern?» und Ausfüllen nach Face ID: gleiches Skript wie am Mac (build/pw-src.js → WebEigen/passwort.js)
+        ucc.addUserScript(WKUserScript(source: Passwoerter.skript(), injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
+
+        let wv = LumenWebView(frame: .zero, configuration: config)
+        wv.navigationDelegate = self
+        wv.uiDelegate = self
+        wv.allowsLinkPreview = false               // keine ungefilterte Vorschau beim langen Drücken
+        wv.allowsBackForwardNavigationGestures = true
+        wv.backgroundColor = UIColor(Theme.bg)
+        wv.isOpaque = false
+        wv.isFindInteractionEnabled = true            // «Auf der Seite suchen» wie in Safari (20.12.)
+
+        observers = [
+            wv.observe(\.url, options: [.new]) { [weak self] wv, _ in Task { @MainActor in
+                self?.url = wv.url
+                History.record(wv.url, title: wv.title ?? "")
+                self?.dienstPruefen(wv.url)
+                self?.suchePruefen(wv.url)   // Suchen ohne neues Laden (YouTube, Instagram …)
+            } },
+            wv.observe(\.title, options: [.new]) { [weak self] wv, _ in Task { @MainActor in
+                self?.title = wv.title ?? ""
+                History.updateTitle(wv.url, wv.title ?? "")
+            } },
+            wv.observe(\.canGoBack, options: [.new]) { [weak self] wv, _ in Task { @MainActor in self?.canGoBack = wv.canGoBack } },
+            wv.observe(\.canGoForward, options: [.new]) { [weak self] wv, _ in Task { @MainActor in self?.canGoForward = wv.canGoForward } },
+            wv.observe(\.isLoading, options: [.new]) { [weak self] wv, _ in Task { @MainActor in self?.isLoading = wv.isLoading } },
+            wv.observe(\.estimatedProgress, options: [.new]) { [weak self] wv, _ in Task { @MainActor in self?.progress = wv.estimatedProgress } }
+        ]
+
+        Self.setYouTubeRestricted(config.websiteDataStore.httpCookieStore)
+        bildschirmTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in Task { @MainActor in await self?.bildschirmPruefen() } }
+        rulesTarget = ucc
+        updateRules()
+        allowWatch = store.$settings.map(\.allowlist).removeDuplicates().dropFirst()
+            .sink { [weak self] _ in Task { @MainActor in self?.updateRules() } }
+        return wv
+    }
+
+    /// Schattenbereiche lesbar machen und sofort verwischen, bis geprüft (chrome-erweiterung/src/schatten.js, 21.12.)
+    private static func schattenScript() -> String {
+        let css = Web.text("content.css").replacingOccurrences(of: #"html:not\(\[data-kf-(?:off|novideo)\]\)\s*"#, with: "", options: .regularExpression)
+        let cssJSON = (try? String(data: JSONEncoder().encode(css), encoding: .utf8)) ?? "\"\""
+        return """
+        (function () {
+          if (!/^https?:/.test(location.href)) return;
+          if (/^https:\\/\\/(challenges\\.cloudflare\\.com|([a-z0-9-]+\\.)*hcaptcha\\.com|www\\.recaptcha\\.net|www\\.google\\.com\\/recaptcha|geo\\.captcha-delivery\\.com|([a-z0-9-]+\\.)*arkoselabs\\.com|([a-z0-9-]+\\.)*funcaptcha\\.com)(\\/|$)/i.test(location.href)) return;
+          if (location.hostname === 'lumenapp-ch.github.io' && /^\\/lumen(\\/|$)/i.test(location.pathname)) return;
+          var module = { exports: {} };
+        \(Web.text("schatten.js"))
+          module.exports(\(cssJSON));
+        })();
+        """
+    }
+
+    /// Das Inhaltsskript der Chrome-Erweiterung, mit einer kleinen Brücke zur App.
+    private static func contentScript() -> String {
+        func res(_ name: String, _ ext: String) -> String { Web.text(name + "." + ext) }
+        let cssJSON = (try? String(data: JSONEncoder().encode(res("content", "css")), encoding: .utf8)) ?? "\"\""
+        return """
+        (() => {
+          const post = m => window.webkit.messageHandlers.lumen.postMessage(m);
+          globalThis.chrome = { runtime: {
+            lastError: undefined,
+            getURL: p => 'about:blank#' + p,
+            sendMessage(m, cb) { post(m).then(r => cb && cb(r), () => cb && cb(null)); }
+          } };
+          window.__kfBlockPage = () => post({ type: 'blockPage' });
+          const css = \(cssJSON);
+          const addCSS = () => {
+            try { const sh = new CSSStyleSheet(); sh.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sh]; } catch (e) {}
+            const st = document.createElement('style'); st.textContent = css;
+            (document.head || document.documentElement).appendChild(st);
+          };
+          const start = () => {
+            // Bot-Prüfungen (reCAPTCHA, hCaptcha, Turnstile …): keine Bildprüfung, die Bilder kommen vom Prüfdienst. Verwischt oder
+            // leer gelassen wären die Rätsel nicht lösbar (20.12.).
+            if (/^https:\\/\\/(challenges\\.cloudflare\\.com|([a-z0-9-]+\\.)*hcaptcha\\.com|www\\.recaptcha\\.net|www\\.google\\.com\\/recaptcha|geo\\.captcha-delivery\\.com|([a-z0-9-]+\\.)*arkoselabs\\.com|([a-z0-9-]+\\.)*funcaptcha\\.com)(\\/|$)/i.test(location.href)) return;
+            // Eigene Lumen-Website: Bilder und Film sofort ohne Unschärfe (geprüft wird dort nicht, siehe DomainFilter.eigeneSeite)
+            if (location.protocol === 'https:' && location.hostname === 'lumenapp-ch.github.io' && !location.port && /^\\/lumen(\\/|$)/i.test(location.pathname)) {
+              document.documentElement.setAttribute('data-kf-off', ''); document.documentElement.setAttribute('data-kf-novideo', '');
+            }
+            addCSS();
+        \(res("content", "js"))
+          };
+          if (document.documentElement) start();
+          else new MutationObserver((m, o) => { if (document.documentElement) { o.disconnect(); start(); } })
+            .observe(document, { childList: true });
+        })();
+        """
+    }
+
+    /// YouTube im eingeschränkten Modus.
+    private static func setYouTubeRestricted(_ store: WKHTTPCookieStore) {
+        for domain in [".youtube.com", ".youtube-nocookie.com"] {
+            if let c = HTTPCookie(properties: [.domain: domain, .path: "/", .name: "PREF", .value: "f2=8000000",
+                                               .secure: "TRUE", .expires: Date().addingTimeInterval(3600 * 24 * 365 * 5)]) {
+                store.setCookie(c)
+            }
+        }
+    }
+
+    // MARK: Freigaben (immer erlaubte Seiten und Freigaben der Vertrauensperson)
+
+    private weak var rulesTarget: WKUserContentController?
+    private var allowWatch: AnyCancellable?
+    private var rulesId = ""
+    /// Zuletzt gesperrte Adresse (nur im Speicher), für die Freigabe durch die Vertrauensperson.
+    private var lastBlocked: URL?
+    /// Für eine Stunde freigegebene Seiten
+    private var tempAllow: [String: Date] = [:]
+
+    /// Einstellungen mit den befristeten Freigaben (effS am Mac).
+    func effectiveSettings() -> FilterSettings {
+        var s = store.settings
+        let now = Date()
+        let before = tempAllow.count
+        tempAllow = tempAllow.filter { $0.value > now }
+        if tempAllow.count != before { updateRules() }
+        if !tempAllow.isEmpty { s.allowlist += Array(tempAllow.keys) }
+        s.allowlist += Anlauf.hosts   // Anlaufstellen sind immer erreichbar (Mac 2.3)
+        return s
+    }
+
+    /// Sperrliste auch für eingebettete Inhalte (Bilder, Videos, Werbung) von gesperrten Seiten.
+    /// Freigegebene Seiten stehen am Ende der Liste und heben die Sperre auf.
+    func updateRules() {
+        guard let ucc = rulesTarget else { return }
+        let now = Date()
+        let allow = Array(Set(store.settings.allowlist + Anlauf.hosts + tempAllow.filter { $0.value > now }.map(\.key))).sorted()
+        // fester Prüfwert (hashValue ändert sich bei jedem Start)
+        let sum = allow.joined(separator: ",").utf8.reduce(UInt32(5381)) { ($0 &<< 5) &+ $0 &+ UInt32($1) }
+        let id = allow.isEmpty ? "lumen-sperrliste-2" : "lumen-sperrliste-2-" + String(sum, radix: 16)
+        guard id != rulesId else { return }
+        rulesId = id
+        let rs = WKContentRuleListStore.default()
+        let apply: (WKContentRuleList) -> Void = { [weak self] list in
+            guard let self, self.rulesId == id else { return }
+            ucc.removeAllContentRuleLists()
+            ucc.add(list)
+            // alte, nicht mehr gebrauchte Listen aufräumen
+            rs?.getAvailableContentRuleListIdentifiers { ids in
+                for o in ids ?? [] where o != id && o.hasPrefix("lumen-sperrliste") {
+                    rs?.removeContentRuleList(forIdentifier: o) { _ in }
+                }
+            }
+        }
+        rs?.lookUpContentRuleList(forIdentifier: id) { list, _ in
+            if let list { apply(list); return }
+            var json = Web.text("sperrliste.json").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard json.hasSuffix("]") else { return }
+            if !allow.isEmpty {
+                let rules = allow.map { host -> String in
+                    let esc = NSRegularExpression.escapedPattern(for: host).replacingOccurrences(of: "\\", with: "\\\\")
+                    return "{\"trigger\":{\"url-filter\":\"^https?://([a-z0-9.-]+\\\\.)?\(esc)[:/]\"},\"action\":{\"type\":\"ignore-previous-rules\"}}"
+                }
+                json.removeLast()
+                json += "," + rules.joined(separator: ",") + "]"
+            }
+            rs?.compileContentRuleList(forIdentifier: id, encodedContentRuleList: json) { list, _ in
+                if let list { apply(list) }
+            }
+        }
+    }
+
+    /// Freigabe einer gesperrten Seite mit dem Passwort der Vertrauensperson (wie am Mac).
+    func release(pin: String, always: Bool) async -> [String: Any] {
+        guard let url = lastBlocked, let host = url.host?.lowercased() else { return ["ok": false, "error": "Keine gesperrte Seite gefunden."] }
+        guard store.hasPin else { return ["ok": false, "error": "Es ist noch kein Passwort der Vertrauensperson festgelegt."] }
+        let wasUnlocked = store.isUnlocked && store.hasPin
+        if let bis = store.pinWartenBis { return ["ok": false, "error": store.wartenText(bis)] } // auch Codes nicht mehr ausprobieren
+        let byCode = RemoteCode.verify(pin)
+        if byCode {
+            store.forgetChanges()
+        } else {
+            guard await store.unlock(pin) else { return ["ok": false, "error": "Passwort oder Code stimmt nicht."] }
+        }
+        let clean = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        if Dienste.stufe(url.absoluteString) == "freigabe", let k = Dienste.schluessel(url.absoluteString) {
+            // TikTok & Co.: Freigabe gilt 30 Minuten, der Filter bleibt dabei an
+            Dienste.frei[k] = Date().addingTimeInterval(30 * 60)
+            if !wasUnlocked { store.forgetChanges(); store.lockNow() }
+            Report.count("freigaben")
+            lastBlocked = nil
+            open(url: url)
+            return ["ok": true, "minuten": 30]
+        }
+        if always {
+            store.updateSettings(force: byCode) { s in if !s.allowlist.contains(clean) { s.allowlist.append(clean) } }
+        } else {
+            tempAllow[clean] = Date().addingTimeInterval(3600)
+            updateRules()
+        }
+        if !wasUnlocked {
+            store.forgetChanges()
+            store.lockNow()
+        }
+        Report.count("freigaben")
+        lastBlocked = nil
+        // Kurz warten, bis die neue Sperrliste aktiv ist
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        open(url: url)
+        return ["ok": true]
+    }
+
+    /// Lesemodus: nur der Text der Seite, ohne Bilder und Ablenkung (wie am Mac).
+    func toggleReader() {
+        guard blocked == nil, Guard.shared.mode == nil, let s = webView.url?.scheme, s == "http" || s == "https" else { return }
+        webView.evaluateJavaScript(Web.text("reader.js"), in: nil, in: world) { _ in }
+    }
+
+    var lastBlockedURL: URL? { lastBlocked }
+
+    // MARK: Schutzregeln für Dienste (Instagram, TikTok …), gleiche Regeln wie am Mac (lib/dienste.js)
+
+    enum DienstZiel { case block(String), redirect(URL) }
+    func dienstZiel(_ url: URL) -> DienstZiel? {
+        guard store.settings.enabled, url.scheme == "https" || url.scheme == "http" else { return nil }
+        let u = url.absoluteString, st = Dienste.stufe(u)
+        if st == "offen" { return nil }
+        if st == "zu" { return .block("dienstzu") }
+        if st == "freigabe" { return Dienste.istFrei(u) ? nil : .block("dienst") }
+        if Dienste.teilZu(u) { return .block("dienstteil") }
+        if let z = Dienste.startZiel(u), let zu = URL(string: z), zu != url { return .redirect(zu) }
+        return nil
+    }
+    private var dienstUmgeleitet = Date.distantPast
+    /// Seitenwechsel ohne neues Laden (Instagram & Co.) und abgelaufene Freigaben
+    func dienstPruefen(_ url: URL?) {
+        guard let url, blocked == nil, let r = dienstZiel(url) else { return }
+        switch r {
+        case .block(let art): showBlocked(.dienst(art), host: url.host ?? "", url: url)
+        case .redirect(let z):
+            if Date().timeIntervalSince(dienstUmgeleitet) > 15 { dienstUmgeleitet = Date(); webView.load(URLRequest(url: z)) }
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard store.settings.enabled, let u = webView.url?.absoluteString, let css = Dienste.css(u) else { return }
+        let js = "(() => { const st = document.createElement('style'); st.textContent = \(Self.jsString(css)); (document.head || document.documentElement).appendChild(st); })()"
+        webView.evaluateJavaScript(js, in: nil, in: world) { _ in }
+        if let extra = Dienste.js(u) { webView.evaluateJavaScript(extra, in: nil, in: .page) { _ in } }
+    }
+    static func jsString(_ s: String) -> String {
+        (try? JSONSerialization.data(withJSONObject: [s])).flatMap { String(data: $0, encoding: .utf8) }.map { String($0.dropFirst().dropLast()) } ?? "''"
+    }
+
+    var lastBlockedHost: String {
+        let h = lastBlocked?.host?.lowercased() ?? ""
+        return h.hasPrefix("www.") ? String(h.dropFirst(4)) : h
+    }
+
+    // MARK: Bedienung
+
+    /// Suchbegriff in der Adresse unpassend: Sperrseite (wie am Mac suchSperre)
+    func suchePruefen(_ url: URL?) {
+        guard let url, blocked == nil, store.settings.enabled, sucheGesperrt(url) else { return }
+        showBlocked(.suche("suche"), url: url)
+    }
+    private func sucheGesperrt(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return false }
+        if DomainFilter.hostMatches(DomainFilter.cleanHost(url), Anlauf.hosts) { return false } // Anlaufstellen bleiben offen
+        return Suche.badUrl(url)
+    }
+
+    func open(_ input: String) {
+        let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        // Eingetippter Suchbegriff: gleich prüfen, bevor etwas lädt
+        if store.settings.enabled, !text.contains("://"), Suche.bad(text) { showBlocked(.suche("suche")); return }
+        let target: URL?
+        if text.contains("://") {
+            target = URL(string: text)
+        } else if !text.contains(" "), text.contains("."), let u = URL(string: "https://" + text), u.host != nil {
+            target = u
+        } else {
+            var c = URLComponents(string: "https://www.google.com/search")!
+            c.queryItems = [URLQueryItem(name: "q", value: text), URLQueryItem(name: "safe", value: "active")]
+            target = c.url
+        }
+        if let target { open(url: target) }
+    }
+
+    func open(url: URL) {
+        blocked = nil
+        hasPage = true
+        webView.load(URLRequest(url: url))
+    }
+
+    func goBack() {
+        if blocked != nil {
+            blocked = nil
+            if webView.canGoBack { webView.goBack() } else { goHome() }
+            return
+        }
+        webView.goBack()
+    }
+    func goForward() { webView.goForward() }
+    func reload() { if blocked == nil { webView.reload() } else { goBack() } }
+    func stop() { webView.stopLoading() }
+    func goHome() {
+        blocked = nil
+        hasPage = false
+        webView.stopLoading()
+        webView.loadHTMLString("", baseURL: nil)
+    }
+
+    private func showBlocked(_ reason: BlockReason, host: String = "", url: URL? = nil) {
+        popupSchliessen()
+        blocked = reason
+        if let url { lastBlocked = url }
+        // Explizite Sperren und Textfilter ohne Adresse im Tagebuch vermerken (wie am Mac)
+        if case .address = reason { Diary.shared.noteBlocked("explizit", host: host) }
+        if reason == .text {
+            Diary.shared.noteBlocked("text", host: host)
+            History.forget(webView.url)
+        }
+        let page = Navigation.shared.blockedPage
+        if let u = URL(string: "lumen://app/blocked.html?n=\(Int(Date().timeIntervalSince1970 * 1000))#" + reason.kind) {
+            page.webView.load(URLRequest(url: u))
+        }
+        if reason != .evening {
+            store.stats.pages += 1
+            Report.count("pages")
+        }
+        webView.stopLoading()
+        webView.loadHTMLString("", baseURL: nil)
+    }
+
+    private func showToast(_ text: String) {
+        toast = text
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 3_500_000_000)
+            if self.toast == text { self.toast = nil }
+        }
+    }
+
+    // MARK: Nachrichten aus der Seite
+
+    func handle(_ message: WKScriptMessage) async -> Any? {
+        guard let m = message.body as? [String: Any], let type = m["type"] as? String else { return nil }
+        let s = store.settings
+        switch type {
+        case "getPageConfig":
+            let host = (m["host"] as? String ?? "").lowercased().replacingOccurrences(of: "^www\\.", with: "", options: .regularExpression)
+            let allowed = DomainFilter.eigeneSeite(message.frameInfo.request.url) || DomainFilter.hostMatches(host, effectiveSettings().allowlist)
+            return ["active": s.enabled && s.imageFilter && !allowed,
+                    "video": s.enabled && s.videoFilter && !allowed,
+                    "text": s.enabled && s.textFilter && !allowed,
+                    "strictness": (s.strict || Risk.now(leadMinutes: 0) != nil) ? "strict" : "normal",
+                    "yt": s.enabled && s.youtubeRuhig,
+                    "shop": s.shopMode && Risk.now(leadMinutes: 0) == nil && !Evening.active(s)] as [String: Any]
+        case "classify":
+            if let v = m["videoUrl"] as? String, let u = URL(string: v) { // Video von einem fremden Server
+                if s.enabled, DomainFilter.shared.check(u, effectiveSettings()) == .block { return ["ok": true, "scores": ["porn": 1.0, "hentai": 0.0, "sexy": 0.0]] }
+                return await Classifier.shared.classifyVideoFrame(u, at: (m["t"] as? NSNumber)?.doubleValue ?? 0, referer: message.frameInfo.request.url?.absoluteString)
+            }
+            return await Classifier.shared.classify(src: m["src"] as? String ?? "", dataUrl: m["dataUrl"] as? String)
+        case "imageHidden":
+            store.stats.images += 1
+            Report.count("images")
+            return true
+        case "videosperre", "livesperre":
+            if s.enabled, message.frameInfo.isMainFrame { showBlocked(.suche(type == "videosperre" ? "video" : "live"), host: webView.url?.host ?? "", url: webView.url) }
+            return true
+        case "pw":
+            let o = message.frameInfo.securityOrigin
+            return await Passwoerter.seite(m, frame: WKFrameInfoLite(isMainFrame: message.frameInfo.isMainFrame && message.webView === webView, scheme: o.protocol, host: o.host))
+        case "blockPage":
+            if message.frameInfo.isMainFrame { showBlocked(.text, host: webView.url?.host ?? "", url: webView.url) }
+            return true
+        default:
+            return nil
+        }
+    }
+
+    // MARK: Navigation
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = navigationAction.request.url else { return .cancel }
+        let scheme = url.scheme?.lowercased() ?? ""
+        if scheme == "about" || scheme == "blob" || scheme == "data" { return .allow }
+        // Keine anderen Apps öffnen (App Store, Telefon, andere Browser …). Ausnahme: nach dem Anmelden
+        // zurück in die App, die das Anmelden verlangt hat (z. B. claude://, msauth.…), nie in einen anderen Browser.
+        guard scheme == "http" || scheme == "https" else {
+            if navigationAction.targetFrame?.isMainFrame ?? true, Self.appRueckweg(scheme) {
+                _ = await UIApplication.shared.open(url)
+            }
+            return .cancel
+        }
+        if navigationAction.shouldPerformDownload { return .download }
+
+        let isMain = navigationAction.targetFrame?.isMainFrame ?? true
+        // Abendruhe: nur noch kirchliche und immer erlaubte Seiten
+        if isMain, store.settings.enabled, Evening.active(store.settings), !Evening.allowed(url, store.settings) {
+            showBlocked(.evening)
+            return .cancel
+        }
+        // YouTube in Ruhe: Shorts als normales Video öffnen
+        if isMain, store.settings.enabled, store.settings.youtubeRuhig,
+           let host = url.host?.lowercased(), ["youtube.com", "www.youtube.com", "m.youtube.com"].contains(host),
+           url.path.hasPrefix("/shorts/") {
+            let id = url.path.dropFirst("/shorts/".count).prefix { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }
+            if id.count >= 6, let w = URL(string: "https://\(host)/watch?v=\(id)") {
+                webView.load(URLRequest(url: w))
+                return .cancel
+            }
+        }
+        // Schlafenszeit: nur Tagebuch, Bibel und kirchliche Seiten
+        if isMain, FocusTimes.inSchlaf(), !Evening.allowed(url, store.settings) {
+            showBlocked(.schlaf, url: url)
+            return .cancel
+        }
+        // Suchbegriffe (Suchmaschinen und Suchfelder mit ?q= …), bevor Ergebnisse laden
+        if isMain, store.settings.enabled, sucheGesperrt(url) {
+            showBlocked(.suche("suche"), url: url)
+            return .cancel
+        }
+        let decision = DomainFilter.shared.check(url, effectiveSettings())
+        // Feste Fokuszeit: nur gewählte Seiten (oder keine Ablenkungen)
+        if isMain, case .block = decision {} else if isMain, let z = FocusTimes.active(), !FocusTimes.allowed(z, url) {
+            showBlocked(.fokus, url: url)
+            return .cancel
+        }
+        switch decision {
+        case .block:
+            let own = DomainFilter.hostMatches(DomainFilter.cleanHost(url), store.settings.blocklist)
+            if isMain { showBlocked(own ? .own : .address(url.host ?? url.absoluteString), host: url.host ?? "", url: url) }
+            return .cancel
+        case .redirect(let safe):
+            if isMain {
+                webView.load(URLRequest(url: safe))
+                return .cancel
+            }
+            return .allow
+        case .allow:
+            if isMain, let r = dienstZiel(url) {
+                if case .redirect(let z) = r { webView.load(URLRequest(url: z)) } else if case .block(let art) = r { showBlocked(.dienst(art), host: url.host ?? "", url: url) }
+                return .cancel
+            }
+            if isMain { blocked = nil }
+            // „+2“ verhindert, dass Links in fremden Apps (z. B. YouTube-App) aufgehen.
+            return WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2) ?? .allow
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+        let mime = navigationResponse.response.mimeType?.lowercased() ?? ""
+        let s = store.settings
+        // Eine Video- oder Bilddatei direkt geöffnet: würde am Filter vorbei abgespielt.
+        if navigationResponse.isForMainFrame, s.enabled, s.videoFilter,
+           mime.hasPrefix("video/") || mime == "application/vnd.apple.mpegurl" || mime == "application/x-mpegurl" {
+            showBlocked(.media)
+            return .cancel
+        }
+        if !navigationResponse.canShowMIMEType { return .download }
+        return .allow
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        // Anmeldefenster (window.open mit Grösse, z. B. «Mit Google anmelden»): als eigenes Fenster über dem Browser,
+        // damit die Seite die Antwort bekommt. Gleiche Einstellungen, also gleicher Filter, Bild- und Textprüfung.
+        let s = store.settings
+        let gesperrt = s.enabled && Evening.active(s) || FocusTimes.inSchlaf()
+        // Auch window.open ohne Grösse (Zahlung, 3-D Secure, Bank-Dokumente): sonst ersetzt das Fenster die Seite, von der
+        // es kam, und die Seite findet nicht zurück (20.12.). Nur Links mit target=_blank öffnen weiter im gleichen Tab.
+        let ausSkript = navigationAction.navigationType == .other
+        if navigationAction.targetFrame == nil, !gesperrt, let offen = popup, webView !== offen, ausSkript || windowFeatures.width != nil {
+            // Schon ein Fenster offen: das neue dort zeigen statt in der Hauptseite
+            offen.load(navigationAction.request)
+            return nil
+        }
+        if navigationAction.targetFrame == nil, popup == nil, !gesperrt,
+           ausSkript || windowFeatures.width != nil || windowFeatures.height != nil {
+            let pw = LumenWebView(frame: .zero, configuration: configuration)
+            pw.navigationDelegate = self
+            pw.uiDelegate = self
+            pw.allowsLinkPreview = false
+            popup = pw
+            return pw
+        }
+        // Sonst neue Fenster im gleichen Tab öffnen (der Filter gilt so immer).
+        if navigationAction.targetFrame == nil { webView.load(navigationAction.request) }
+        return nil
+    }
+
+    func webViewDidClose(_ webView: WKWebView) {
+        if webView === popup { popupSchliessen() }
+    }
+
+    func popupSchliessen() {
+        popup?.stopLoading()
+        popup = nil
+    }
+
+    /// Rückweg in eine App nach dem Anmelden. Andere Browser, App Store, Telefon und Systemteile bleiben zu.
+    static func appRueckweg(_ scheme: String) -> Bool {
+        let zu: Set<String> = ["http", "https", "file", "ftp", "javascript", "data", "blob", "about", "tel", "telprompt", "sms", "facetime",
+            "facetime-audio", "itms", "itmss", "itms-apps", "itms-appss", "itms-services", "apps", "app-settings", "app-prefs", "prefs",
+            "shortcuts", "workflow", "x-web-search", "x-safari-http", "x-safari-https", "safari", "com-apple-safari", "googlechrome",
+            "googlechromes", "firefox", "firefox-focus", "focus", "microsoft-edge", "microsoft-edge-http", "microsoft-edge-https", "opera",
+            "opera-http", "opera-https", "brave", "vivaldi", "duckduckgo", "ddgquickhaptic", "arc", "orion", "onionbrowser", "tor",
+            "yandexbrowser", "ucbrowser", "puffin", "dolphin", "kiwi", "maps", "music", "youtube", "vnd.youtube", "instagram", "tiktok",
+            "snssdk1233", "snssdk1128", "twitter", "fb", "spotify", "netflix", "nflx"]
+        guard scheme.count >= 2, scheme.count <= 64, scheme.range(of: "^[a-z][a-z0-9+.-]*$", options: .regularExpression) != nil else { return false }
+        if zu.contains(scheme) { return false }
+        for p in ["x-safari", "safari", "chrome", "firefox", "edge", "opera", "brave", "vivaldi"] where scheme.hasPrefix(p) { return false }
+        return true
+    }
+
+    // MARK: Wie in Safari (20.12.): Rückfragen der Seite, Fehlerseite, Suchen, HTTP-Anmeldung
+
+    /// «Auf der Seite suchen»: Suchleiste von iOS über der Tastatur
+    func suchen() {
+        guard hasPage, blocked == nil else { return }
+        webView.findInteraction?.presentFindNavigator(showingReplace: false)
+    }
+
+    private func frageZeigen(_ titel: String, _ text: String, knoepfe: [(String, UIAlertAction.Style)], feld: String? = nil) async -> (Int, String) {
+        guard let oben = lumenOben() else { return (knoepfe.count - 1, "") }
+        return await withCheckedContinuation { (fertig: CheckedContinuation<(Int, String), Never>) in
+            let a = UIAlertController(title: titel.isEmpty ? nil : titel, message: String(text.prefix(1200)), preferredStyle: .alert)
+            if let feld { a.addTextField { $0.text = feld } }
+            for (i, k) in knoepfe.enumerated() {
+                a.addAction(UIAlertAction(title: k.0, style: k.1) { _ in fertig.resume(returning: (i, a.textFields?.first?.text ?? "")) })
+            }
+            oben.present(a, animated: true)
+        }
+    }
+    private func seitenName(_ frame: WKFrameInfo) -> String { frame.request.url?.host ?? webView.url?.host ?? "" }
+
+    // Ohne diese Fenster taten Knöpfe wie «Wirklich löschen?» auf Webseiten nichts
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async {
+        _ = await frageZeigen(seitenName(frame), message, knoepfe: [("OK", .default)])
+    }
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async -> Bool {
+        let (i, _) = await frageZeigen(seitenName(frame), message, knoepfe: [(I18n.t("Abbrechen"), .cancel), ("OK", .default)])
+        return i == 1
+    }
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo) async -> String? {
+        let (i, text) = await frageZeigen(seitenName(frame), prompt, knoepfe: [(I18n.t("Abbrechen"), .cancel), ("OK", .default)], feld: defaultText ?? "")
+        return i == 1 ? text : nil
+    }
+
+    // Router und Firmenseiten: Benutzername und Passwort im kleinen Fenster (nichts wird gespeichert)
+    func webView(_ webView: WKWebView, respondTo challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+        let m = challenge.protectionSpace.authenticationMethod
+        guard [NSURLAuthenticationMethodHTTPBasic, NSURLAuthenticationMethodHTTPDigest, NSURLAuthenticationMethodNTLM].contains(m),
+              !challenge.protectionSpace.isProxy(), challenge.previousFailureCount < 3, let oben = lumenOben() else { return (.performDefaultHandling, nil) }
+        let host = challenge.protectionSpace.host
+        let realm = challenge.protectionSpace.realm ?? ""
+        var text = I18n.t("{0} verlangt einen Benutzernamen und ein Passwort.", host) + (realm.isEmpty ? "" : " «\(realm.prefix(80))»")
+        if challenge.protectionSpace.protocol == "http" { text += "\n\n" + I18n.t("Achtung: Die Verbindung zu dieser Seite ist nicht verschlüsselt.") }
+        return await withCheckedContinuation { (fertig: CheckedContinuation<(URLSession.AuthChallengeDisposition, URLCredential?), Never>) in
+            let a = UIAlertController(title: I18n.t("Anmelden"), message: text, preferredStyle: .alert)
+            a.addTextField { $0.placeholder = I18n.t("Benutzername"); $0.textContentType = .username; $0.autocapitalizationType = .none }
+            a.addTextField { $0.placeholder = I18n.t("Passwort"); $0.isSecureTextEntry = true; $0.textContentType = .password }
+            a.addAction(UIAlertAction(title: I18n.t("Abbrechen"), style: .cancel) { _ in fertig.resume(returning: (.cancelAuthenticationChallenge, nil)) })
+            a.addAction(UIAlertAction(title: I18n.t("Anmelden"), style: .default) { _ in
+                let n = a.textFields?[0].text ?? "", p = a.textFields?[1].text ?? ""
+                fertig.resume(returning: (.useCredential, URLCredential(user: n, password: p, persistence: .forSession)))
+            })
+            oben.present(a, animated: true)
+        }
+    }
+
+    // Fehlerseite statt leerer Seite (kein Internet, falsche Adresse, Zertifikat), wie am Mac (ui/fehler.js)
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { fehlerSeite(webView, error) }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { fehlerSeite(webView, error) }
+    private func fehlerSeite(_ wv: WKWebView, _ error: Error) {
+        let e = error as NSError
+        guard wv === webView, blocked == nil, e.domain == NSURLErrorDomain, e.code != NSURLErrorCancelled else { return }
+        guard let ziel = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? wv.url, ["http", "https"].contains(ziel.scheme ?? "") else { return }
+        let art: String
+        switch e.code {
+        case NSURLErrorNotConnectedToInternet, NSURLErrorDataNotAllowed, NSURLErrorInternationalRoamingOff: art = "offline"
+        case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed, NSURLErrorBadURL, NSURLErrorUnsupportedURL: art = "adresse"
+        case NSURLErrorSecureConnectionFailed, NSURLErrorServerCertificateHasBadDate, NSURLErrorServerCertificateUntrusted,
+             NSURLErrorServerCertificateHasUnknownRoot, NSURLErrorServerCertificateNotYetValid, NSURLErrorClientCertificateRejected: art = "zertifikat"
+        case NSURLErrorTimedOut, NSURLErrorCannotConnectToHost, NSURLErrorNetworkConnectionLost: art = "verbindung"
+        default: art = "andere"
+        }
+        let texte: [String: (String, String)] = [
+            "offline": ("Keine Verbindung zum Internet", "Dieses Gerät ist gerade nicht mit dem Internet verbunden. Sobald die Verbindung wieder da ist, lädt Lumen die Seite von selbst."),
+            "adresse": ("Diese Adresse gibt es nicht", "Lumen findet keine Webseite unter dieser Adresse. Vielleicht ist sie falsch geschrieben, oder die Seite gibt es nicht mehr."),
+            "verbindung": ("Die Seite antwortet nicht", "Die Seite ist gerade nicht erreichbar. Oft ist sie nur kurz überlastet oder wird gewartet."),
+            "zertifikat": ("Die Verbindung ist nicht sicher", "Lumen öffnet diese Seite nicht, weil ihre Sicherheitsbescheinigung nicht stimmt. Das kann ein Fehler der Seite sein oder ein Netz, das mitlesen will."),
+            "andere": ("Diese Seite konnte nicht geladen werden", "Beim Laden ist ein Fehler passiert.")]
+        let (titel, text) = texte[art] ?? texte["andere"]!
+        func h(_ x: String) -> String { x.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;") }
+        let zielJS = Self.jsString(ziel.absoluteString)
+        let html = """
+        <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\(h(I18n.t(titel)))</title>
+        <style>:root{color-scheme:light dark}body{margin:0;font:17px -apple-system,system-ui,sans-serif;background:#fbf4e8;color:#26304f;display:flex;min-height:100vh;align-items:center}
+        main{padding:28px}h1{font:600 26px/1.2 Georgia,serif;margin:0 0 12px}p{color:#5f574b;line-height:1.5}.adr{font-size:14px;color:#8a7f70;word-break:break-all}
+        button{font:600 17px -apple-system,sans-serif;border:0;border-radius:12px;padding:12px 20px;background:#a8781f;color:#fff;margin:14px 10px 0 0}button.sec{background:#efe4d0;color:#26304f}
+        @media (prefers-color-scheme:dark){body{background:#16181d;color:#ece7df}p{color:#c9c1b2}button.sec{background:#2a2e38;color:#ece7df}}</style></head>
+        <body><main><h1>\(h(I18n.t(titel)))</h1><p>\(h(I18n.t(text)))</p><p class="adr">\(h(ziel.host ?? ""))</p>
+        <button id="n">\(h(I18n.t("Nochmals versuchen")))</button>\(art == "offline" || art == "zertifikat" ? "<button class=\"sec\" id=\"w\">" + h(I18n.t("WLAN-Anmeldeseite öffnen")) + "</button>" : "")</main>
+        <script>const u=\(zielJS);document.getElementById('n').onclick=()=>location.replace(u);const w=document.getElementById('w');if(w)w.onclick=()=>location.assign('http://captive.apple.com/');
+        \(art == "offline" ? "addEventListener('online',()=>setTimeout(()=>location.replace(u),800));" : "")</script></body></html>
+        """
+        wv.loadSimulatedRequest(URLRequest(url: ziel), responseHTML: html)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if hasPage, blocked == nil { webView.reload() }
+    }
+
+    // MARK: Downloads – nur Dokumente; Bilder werden zuerst geprüft; Videos, Musik und Archive nicht.
+
+    private static let documentTypes: Set<String> = ["pdf", "txt", "rtf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+                                                     "odt", "ods", "odp", "pages", "numbers", "key", "epub", "csv", "ics", "vcf"]
+    private static let imageTypes: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "tif", "tiff"]
+
+    static var downloadsFolder: URL {
+        let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Downloads", isDirectory: true)
+        try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
+        return u
+    }
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String) async -> URL? {
+        let ext = (suggestedFilename as NSString).pathExtension.lowercased()
+        let mime = response.mimeType?.lowercased() ?? ""
+        let isImage = Self.imageTypes.contains(ext) || mime.hasPrefix("image/")
+        let isDoc = Self.documentTypes.contains(ext)
+        let s = store.settings
+        // Billette und Tickets (SBB, Flug, Konzert): an Wallet übergeben statt sperren (20.12.)
+        if ext == "pkpass" || mime == "application/vnd.apple.pkpass" {
+            let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pkpass")
+            wallet[ObjectIdentifier(download)] = temp
+            return temp
+        }
+        // PDF, Office, EPUB, iWork: erst prüfen (Bilder und Text darin), dann speichern
+        if s.enabled, isDoc, ext == "pdf" || DokumentPruefung.zipTypen.contains(ext) {
+            let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + ext)
+            downloads[ObjectIdentifier(download)] = (temp, suggestedFilename, false)
+            return temp
+        }
+        if !s.enabled || isDoc {
+            return uniqueDestination(Self.downloadsFolder, suggestedFilename)
+        }
+        if isImage {
+            guard s.imageFilter else { return uniqueDestination(Self.downloadsFolder, suggestedFilename) }
+            let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + (ext.isEmpty ? "img" : ext))
+            downloads[ObjectIdentifier(download)] = (temp, suggestedFilename, true)
+            return temp
+        }
+        if !s.blockMediaDownloads {
+            return uniqueDestination(Self.downloadsFolder, suggestedFilename)
+        }
+        showToast("Dieser Download ist gesperrt. Erlaubt sind Dokumente und geprüfte Bilder.")
+        return nil
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        if let temp = wallet.removeValue(forKey: ObjectIdentifier(download)) {
+            Task { @MainActor in await walletZeigen(temp) }
+            return
+        }
+        guard let info = downloads.removeValue(forKey: ObjectIdentifier(download)) else {
+            showToast("Download gespeichert (Dateien-App › Lumen › Downloads).")
+            return
+        }
+        if !info.isImage {
+            Task { @MainActor in
+                showToast("Lumen prüft das Dokument …")
+                let ext = (info.name as NSString).pathExtension.lowercased()
+                let strict = store.settings.strict
+                let r = await DokumentPruefung.pruefen(info.temp, ext: ext, strict: strict)
+                if r == .ok || (r == .unlesbar && !strict), let dest = uniqueDestination(Self.downloadsFolder, info.name) {
+                    try? FileManager.default.moveItem(at: info.temp, to: dest)
+                    showToast("Dokument geprüft und gespeichert (Dateien-App › Lumen › Downloads).")
+                } else {
+                    try? FileManager.default.removeItem(at: info.temp)
+                    if r == .bild { store.stats.images += 1; Report.count("images") }
+                    showToast(r == .unlesbar ? "Dieses Dokument konnte nicht geprüft werden und wurde nicht gespeichert."
+                                             : "Dieses Dokument enthält unpassende Inhalte und wurde nicht gespeichert.")
+                }
+            }
+            return
+        }
+        Task { @MainActor in
+            let ok = await Classifier.shared.isImageFileOK(info.temp, strict: store.settings.strict)
+            if ok, let dest = uniqueDestination(Self.downloadsFolder, info.name) {
+                try? FileManager.default.moveItem(at: info.temp, to: dest)
+                showToast("Bild geprüft und gespeichert.")
+            } else {
+                try? FileManager.default.removeItem(at: info.temp)
+                store.stats.images += 1
+                Report.count("images")
+                showToast("Dieses Bild wurde nicht gespeichert.")
+            }
+        }
+    }
+
+    /// Ticket mit Apples eigenem Fenster «Zu Wallet hinzufügen» zeigen; das Symbol des Tickets wird vorher geprüft
+    private func walletZeigen(_ datei: URL) async {
+        defer { try? FileManager.default.removeItem(at: datei) }
+        guard let daten = try? Data(contentsOf: datei), let pass = try? PKPass(data: daten),
+              let vc = PKAddPassesViewController(pass: pass), let oben = lumenOben() else {
+            showToast("Dieses Ticket konnte nicht geöffnet werden.")
+            return
+        }
+        if store.settings.enabled, store.settings.imageFilter, let png = pass.icon.pngData() {
+            let r = await Classifier.shared.classify(src: "", dataUrl: "data:image/png;base64," + png.base64EncodedString())
+            if let sc = r["scores"] as? [String: Double], (sc["porn"] ?? 0) + (sc["hentai"] ?? 0) >= 0.5 {
+                showToast("Dieses Ticket wurde nicht geöffnet.")
+                return
+            }
+        }
+        oben.present(vc, animated: true)
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        if let temp = wallet.removeValue(forKey: ObjectIdentifier(download)) { try? FileManager.default.removeItem(at: temp) }
+        if let info = downloads.removeValue(forKey: ObjectIdentifier(download)) {
+            try? FileManager.default.removeItem(at: info.temp)
+        }
+    }
+
+    private func uniqueDestination(_ folder: URL, _ name: String) -> URL? {
+        let safe = name.replacingOccurrences(of: "/", with: "-")
+        var url = folder.appendingPathComponent(safe.isEmpty ? "Download" : safe)
+        let base = url.deletingPathExtension().lastPathComponent, ext = url.pathExtension
+        var n = 2
+        while FileManager.default.fileExists(atPath: url.path) {
+            url = folder.appendingPathComponent(ext.isEmpty ? "\(base) \(n)" : "\(base) \(n).\(ext)")
+            n += 1
+        }
+        return url
+    }
+}
+
+/// Zeigt den Browser in SwiftUI an.
+struct WebViewContainer: UIViewRepresentable {
+    @ObservedObject var model: BrowserModel
+    func makeUIView(context: Context) -> WKWebView { model.webView }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
+
+// MARK: Bildschirmprüfung (Grundschutz, wie am Mac, 21.12.)
+// Alle 2 Sekunden den sichtbaren Bereich prüfen, wenn er sich geändert hat: als Ganzes und in vier Teilen.
+// So fallen auch Bilder auf, die eine Seite über Umwege zeigt (Canvas, WebGL, CSS). Alles bleibt auf dem iPhone.
+extension BrowserModel {
+    private static func bpUrteil(_ r: [String: Any]) -> Bool {
+        guard r["ok"] as? Bool == true, let sc = r["scores"] as? [String: Any] else { return false }
+        func v(_ k: String) -> Double { (sc[k] as? NSNumber)?.doubleValue ?? 0 }
+        let ex = v("porn") + v("hentai")
+        return ex >= 0.6 || v("sexy") >= 0.8 || ex + v("sexy") >= 0.9
+    }
+    private func bpAufnahme() async -> UIImage? {
+        await withCheckedContinuation { (k: CheckedContinuation<UIImage?, Never>) in
+            let c = WKSnapshotConfiguration(); c.snapshotWidth = 448
+            webView.takeSnapshot(with: c) { img, _ in k.resume(returning: img) }
+        }
+    }
+    private static func bpSignatur(_ img: UIImage) -> [UInt8] {
+        let f = UIGraphicsImageRendererFormat(); f.scale = 1
+        let klein = UIGraphicsImageRenderer(size: CGSize(width: 16, height: 16), format: f).image { _ in img.draw(in: CGRect(x: 0, y: 0, width: 16, height: 16)) }
+        return Array((klein.jpegData(compressionQuality: 0.5) ?? Data()).prefix(4096))
+    }
+    private func bpKacheln(_ img: UIImage) async -> Bool {
+        guard let cg = img.cgImage, cg.width > 50, cg.height > 50 else { return false }
+        let w = cg.width, h = cg.height, hw = w / 2, hh = h / 2
+        let teile = [CGRect(x: 0, y: 0, width: w, height: h), CGRect(x: 0, y: 0, width: hw, height: hh), CGRect(x: hw, y: 0, width: w - hw, height: hh),
+                     CGRect(x: 0, y: hh, width: hw, height: h - hh), CGRect(x: hw, y: hh, width: w - hw, height: h - hh)]
+        for t in teile {
+            guard let teil = cg.cropping(to: t), let jpg = Classifier.shrink(UIImage(cgImage: teil)) else { continue }
+            let r = await Classifier.shared.classify(src: "bildschirm", dataUrl: "data:image/jpeg;base64," + jpg.base64EncodedString())
+            if Self.bpUrteil(r) { return true }
+        }
+        return false
+    }
+    func bildschirmPruefen() async {
+        let s = store.settings
+        guard !bpLaeuft, s.enabled, s.imageFilter, s.bildschirmPruefung, blocked == nil, !webView.isLoading,
+              UIApplication.shared.applicationState == .active, webView.window != nil,
+              let url = webView.url, let scheme = url.scheme, scheme == "http" || scheme == "https",
+              !DomainFilter.eigeneSeite(url), !DomainFilter.hostMatches(DomainFilter.cleanHost(url), effectiveSettings().allowlist), bpSeite != url else { return }
+        bpLaeuft = true
+        defer { bpLaeuft = false }
+        guard let bild = await bpAufnahme() else { return }
+        let sig = Self.bpSignatur(bild)
+        if sig == bpSig { return }
+        bpSig = sig
+        guard await bpKacheln(bild) else { return }
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        guard webView.url == url, let zweit = await bpAufnahme(), await bpKacheln(zweit) else { return }
+        bpSeite = url
+        let text = Self.jsString("Lumen hat auf dieser Seite unpassende Bilder erkannt und sie verwischt.")
+        let zurueck = Self.jsString("Zurück")
+        _ = try? await webView.evaluateJavaScript("""
+        (() => { if (document.getElementById('lumen-bp')) return; const st = document.createElement('style');
+          st.textContent = 'html body > *:not(#lumen-bp){filter:blur(40px) grayscale(1)!important;pointer-events:none!important}';
+          (document.head || document.documentElement).append(st);
+          const d = document.createElement('div'); d.id = 'lumen-bp';
+          d.style.cssText = 'position:fixed;z-index:2147483647;left:50%;top:40%;transform:translate(-50%,-50%);width:80%;max-width:420px;background:#fbf4e8;color:#26304f;font:16px/1.45 -apple-system,system-ui,sans-serif;padding:22px 24px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center';
+          d.textContent = \(text);
+          const b = document.createElement('button'); b.textContent = \(zurueck);
+          b.style.cssText = 'display:block;margin:14px auto 0;border:0;border-radius:10px;padding:10px 24px;background:#a8781f;color:#fff;font:inherit';
+          b.onclick = () => history.length > 1 ? history.back() : location.replace('about:blank'); d.append(b); (document.body || document.documentElement).append(d); })(); true
+        """)
+        store.stats.images += 1
+        Report.count("images")
+    }
+}

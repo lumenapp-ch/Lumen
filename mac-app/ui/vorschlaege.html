@@ -1,0 +1,16 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Vorschläge</title><link rel="stylesheet" href="style.css">
+<style>
+/* Vorschläge unter der Adressleiste (20.12.): aus Verlauf und Lesezeichen, nur auf dem Gerät */
+html,body{margin:0;background:transparent!important;background-image:none!important;overflow:hidden}
+#liste{margin:4px 6px 0;background:#fffdf9;border:1px solid #eadfcd;border-radius:14px;box-shadow:0 12px 32px rgba(80,60,30,.18);padding:4px;font-family:Nunito,sans-serif}
+.z{display:flex;align-items:center;gap:12px;height:46px;padding:0 12px;border-radius:10px;cursor:pointer;color:#26304f}
+.z.an,.z:hover{background:#f7ecd9}
+.z svg{flex:none;width:17px;height:17px;fill:none;stroke:#a8781f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t{display:flex;flex-direction:column;min-width:0}
+.t b{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t span{font-size:12.5px;color:#8a7f70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t span em{font-style:normal;color:#26304f;font-weight:700}
+</style></head><body>
+<div id="liste" role="listbox" aria-label="Vorschläge"></div>
+<script src="vorschlaege.js"></script>
+<script src="look.js"></script></body></html>

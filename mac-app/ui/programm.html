@@ -1,0 +1,247 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Kurse</title><link rel="stylesheet" href="style.css">
+<style>
+body{padding:28px 18px 70px}.wrap{max-width:860px;margin:0 auto}
+h1{font:600 28px Fraunces,Georgia,serif;margin:0 0 4px}
+.small{font-size:13px;color:var(--mut)}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:22px 24px;margin-top:16px}
+.wahl h2{font:600 22px Fraunces,Georgia,serif;margin:0 0 2px}.wahl .unt{color:#a8781f;font-weight:600;font-size:14px}
+.wahl p{line-height:1.6;margin:10px 0 14px}
+.knopfe{display:flex;gap:10px;flex-wrap:wrap}
+.bald{opacity:.6}.bald h3{font:600 17px Fraunces,Georgia,serif;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kopf{display:flex;align-items:flex-end;gap:16px}.kopf .sp{flex:1}
+.lab{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#a8781f;font-weight:700}
+.tagnr{font:600 34px/1.1 Fraunces,Georgia,serif;margin-top:4px}
+.bar{height:8px;border-radius:6px;background:#efe6d6;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#e9c675,#a8781f);border-radius:6px}
+.heute h2{font:600 30px/1.2 Fraunces,Georgia,serif;margin:4px 0 14px}
+.vers{margin:0 0 18px;padding:16px 20px;border-left:4px solid #a8781f;background:#fbf4e8;border-radius:0 14px 14px 0}
+.vers q{display:block;font:500 21px/1.45 Fraunces,Georgia,serif;quotes:"«" "»"}.vers cite{display:block;margin-top:8px;font-size:13px;color:var(--mut);font-style:normal}
+.heute p.imp{font-size:16.5px;line-height:1.7;margin:0 0 18px}
+.box{border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.box .lab{margin-bottom:6px}.box div.t{font-size:15.5px;line-height:1.55}
+.auf{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.auf input{width:20px;height:20px;margin-top:2px;accent-color:#a8781f;flex:none}
+.gebet{font:italic 500 17px/1.6 Fraunces,Georgia,serif;color:var(--fg);text-align:center;margin:20px 6px 6px}
+.ab{display:flex;justify-content:center;margin-top:18px}
+.ab button{font-size:16px;padding:12px 24px}
+.fertigtext{text-align:center;color:#5c7d4f;font-weight:600;margin-top:16px}
+.weg{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin-top:10px}
+.weg i{aspect-ratio:1;border-radius:6px;background:#efe6d6;display:flex;align-items:center;justify-content:center;font-size:10px;color:#b9ab92;font-style:normal}
+.weg i.d{background:#a8781f;color:#fff}.weg i.x{background:#efe8dc;color:#b3a790}.weg i.m{background:#ecc9bd;color:#9a5a49}.weg i.h{outline:2px solid #26304f;outline-offset:1px;background:#fff;color:#26304f;font-weight:700}
+.leg{font-size:12px;color:var(--mut);margin-top:8px}
+.ende{margin-top:26px;text-align:center}.ende a{color:var(--mut);font-size:13px;cursor:pointer;text-decoration:underline}
+.urkunde{position:relative;text-align:center;padding:46px 40px 40px;background:#fffdf7;border:2px solid #d9b76a;border-radius:8px;box-shadow:0 0 0 8px #fbf4e8,0 0 0 10px #d9b76a,0 20px 50px rgba(120,90,30,.18);margin:30px 10px}
+.urkunde img{width:72px;height:72px;border-radius:16px}
+.urkunde .u1{font:600 15px Nunito,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#a8781f;margin-top:14px}
+.urkunde h2{font:600 40px/1.15 Fraunces,Georgia,serif;margin:10px 0 6px}
+.urkunde .u2{font-size:16px;color:var(--mut)}
+.urkunde .u3{font:600 22px Fraunces,Georgia,serif;margin:22px 0 4px}
+.urkunde q{display:block;font:italic 500 18px/1.5 Fraunces,Georgia,serif;margin:22px auto 4px;max-width:480px;quotes:"«" "»"}
+.siegel{position:absolute;right:28px;bottom:26px;width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d98b,#c39433 60%,#9c7322);color:#fff;font:600 13px/1.1 Fraunces,Georgia,serif;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 6px 14px rgba(120,90,30,.35);transform:rotate(-8deg)}
+.bestaetigen{margin-top:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.tabs button.an{background:#26304f;color:#fff;border-color:#26304f}
+.tabs button i{width:8px;height:8px;border-radius:50%;background:#a8781f;display:inline-block}.tabs button i.ok{background:#6f9a5f}
+.tabs button.neu{border-style:dashed;color:#a8781f;background:transparent}
+.laeuft{color:#5c7d4f;font-weight:600;font-size:14px;align-self:center}
+.band{margin:-4px 0 14px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#fbf0d6,#fdf8ec);border:1px solid #ecd9a8;color:#7a5a17;font-weight:600;font-size:14.5px;text-align:center}
+.box.vor{background:#fbf4e8;border-color:#ecdcbc}
+.beweg{border:1px solid rgba(92,125,79,.3);background:rgba(92,125,79,.07);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.beweg .lab{color:#5c7d4f;margin-bottom:6px}.beweg div.t{font-size:15.5px;line-height:1.55}
+.stufen{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}.stufen button{font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid rgba(92,125,79,.35);background:transparent;color:#5c7d4f;font-weight:700}
+.stufen button.an{background:#5c7d4f;color:#fff;border-color:#5c7d4f}
+.bwoche{display:flex;gap:4px;margin-top:10px}.bwoche i{flex:1;height:26px;border-radius:6px;background:rgba(92,125,79,.12);font-size:11px;color:#6f8a64;display:flex;align-items:center;justify-content:center;font-style:normal}
+.bwoche i.d{background:#5c7d4f;color:#fff}.bwoche i.h{outline:2px solid var(--fg);outline-offset:-2px;font-weight:700;color:var(--fg)}.bwoche i.d.h{color:#fff}.bwoche i.spaeter{opacity:.45}
+.beweg .bhin{font-size:14px;line-height:1.55;margin-top:10px}
+.beweg .bliste{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.55;color:var(--mut)}.beweg .bliste li.h{color:var(--fg);font-weight:700}
+.box.hilfe{background:#f4f6fb;border-color:#d8deec}
+.zusatz{font-size:15.5px;line-height:1.65;margin:-8px 0 18px;padding:12px 16px;border-radius:12px;background:#f7f3ea}
+.abend ol{margin:4px 0 0;padding-left:20px;line-height:1.7;font-size:15px}
+.abend .heutefrage{margin-top:8px;font-size:15px}
+.planfeld{margin-top:10px}.planfeld textarea{width:100%;box-sizing:border-box;min-height:80px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:#fffdf9;resize:vertical}
+.planfeld .gesp{font-size:12.5px;color:#5c7d4f;margin-left:8px}
+.wd{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px;align-items:center}.wd input{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;font-size:14.5px;min-width:0}
+.wd button{padding:6px 10px;font-size:13px}
+.mini{font-size:13px;padding:6px 12px}
+.fragen label{display:block;font-weight:600;margin:14px 0 6px}.fragen .wahlen{display:flex;flex-wrap:wrap;gap:8px}
+.fragen .wahlen button{background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font-size:14px}
+.fragen .wahlen button.an{background:#26304f;color:#fff;border-color:#26304f}
+.neu{border-color:#ecd9a8;background:#fffaf0}.neu h2{font:600 24px Fraunces,Georgia,serif;margin:0 0 8px}.neu ol{line-height:1.7;margin:8px 0 12px}
+.schwer h2{font:600 22px Fraunces,Georgia,serif;margin:0 0 4px}
+.sp-teil{border-top:1px solid var(--bd);padding:14px 0 4px}.sp-teil:first-of-type{border-top:0}
+.sp-teil h3{font:600 16px Fraunces,Georgia,serif;margin:0 0 4px}.sp-teil .leer{color:var(--mut);font-size:14px;font-style:italic}
+.sp-teil .txt{white-space:pre-wrap;line-height:1.55;font-size:15px}
+/* Kurse: Startseite und Karten */
+.khero{position:relative;border-radius:24px;overflow:hidden;min-height:320px;display:flex;align-items:center;background:#3a4670 center 55%/cover}
+.khero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,26,45,.82) 0%,rgba(20,26,45,.45) 60%,rgba(20,26,45,0) 90%)}
+.khero .in{position:relative;padding:30px 34px;color:#fff;max-width:560px}.khero .lab{color:#f3d98b}
+.khero h1{font:600 40px/1.1 Fraunces,Georgia,serif;margin:8px 0 12px;color:#fff}.khero p{color:#f4eee3;font-size:16.5px;line-height:1.6;margin:0}
+h2.ks{font:600 24px Fraunces,Georgia,serif;margin:30px 0 6px}
+.vier{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kt{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 20px;display:flex;gap:14px}
+.kn{width:44px;height:44px;border-radius:14px;background:#f6ead0;display:grid;place-items:center;flex:none}
+.kn svg{width:23px;height:23px;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kt h3{font:600 17.5px Fraunces,Georgia,serif;margin:0 0 5px}.kt p{margin:0;line-height:1.55;font-size:14.5px}
+.zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.z{background:linear-gradient(160deg,#26304f,#3a4670);color:#fff;border-radius:18px;padding:18px 20px}
+.z b{display:block;font:600 36px/1 Fraunces,Georgia,serif;color:#f3d98b}.z span{display:block;margin-top:8px;font-size:13.5px;line-height:1.45;color:#e8e2d6}
+.kvers{margin:18px 0 0;padding:16px 20px;border-left:4px solid var(--acc);background:#f6ecd8;border-radius:0 14px 14px 0;font:italic 500 19px/1.45 Fraunces,Georgia,serif;color:var(--fg)}
+.kvers cite{display:block;font:600 12.5px Nunito,sans-serif;color:var(--mut);margin-top:6px;font-style:normal}
+.finder{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px 22px;color:var(--fg)}
+.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.o{border:1.5px solid var(--bd);border-radius:16px;padding:14px 16px;font:inherit;font-size:14.5px;line-height:1.45;color:var(--fg);background:var(--card);text-align:left;cursor:pointer}
+.o:hover{border-color:var(--acc);background:#fbf1dc}.o.bald{opacity:.6;cursor:default}.o.bald:hover{border-color:var(--bd);background:var(--card)}
+.o b{display:block;font:600 16px Fraunces,Georgia,serif;margin-bottom:4px}.o i{display:block;margin-top:8px;font-style:normal;color:var(--acc);font-weight:800;font-size:13px}.o.bald i{color:var(--mut)}
+.kcta{margin-top:26px;border-radius:22px;padding:26px 28px;background:linear-gradient(135deg,#26304f,#3a4670);color:#fff;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.kcta .tx{flex:1;min-width:220px}.kcta h3{font:600 24px/1.2 Fraunces,Georgia,serif;margin:0 0 4px;color:#fff}.kcta p{margin:0;color:#dfe3f0;font-size:15px}
+.kgo{font-size:18px;padding:15px 30px;border-radius:16px;font-weight:800;background:linear-gradient(180deg,#d9a93a,#b8862a);color:#fff;border:0;box-shadow:0 8px 22px rgba(184,134,42,.38);cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.kgo:hover{filter:brightness(1.06)}.kgo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.khero .kgo{margin-top:20px}
+.kaus{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--mut);font-size:14px;cursor:pointer;margin-top:12px}
+@media (max-width:720px){.kcta{flex-direction:column;align-items:stretch;text-align:center;padding:22px}.kgo{justify-content:center;width:100%}}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.kk{background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.kk .bild{height:140px;background:#d9cdb5 center/cover;position:relative}
+.kk .bild span{position:absolute;left:12px;top:12px;background:rgba(255,253,249,.93);border-radius:20px;padding:4px 11px;font-size:12px;font-weight:800;color:#26304f}
+.kk .bild span.gruen{background:#5c7d4f;color:#fff}
+.kk .in{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.kk h2{font:600 22px Fraunces,Georgia,serif;margin:2px 0 4px}
+.kk .vers{font:italic 500 15px/1.45 Fraunces,Georgia,serif;color:var(--fg);margin:0 0 10px;padding:0;border:0;background:none}
+.kk ul{list-style:none;padding:0;margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--fg)}.kk li{margin-bottom:4px}.kk li:before{content:'✓';color:#5c7d4f;font-weight:900;margin-right:8px}
+.kk .fuer{font-size:13.5px;margin:0 0 12px}.kk .fuer b{color:var(--fg)}
+.kk .knopfe{margin-top:auto}.kk .knopfe button{border-radius:12px;font-weight:800;padding:9px 16px}
+.kk .mehr{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--fg)}.kk .mehr ol{margin:6px 0 0;padding-left:20px}
+.kk.bald{opacity:.75}.kgrid.klein{grid-template-columns:repeat(3,1fr)}.klein .kk .bild{height:100px}.klein .kk h2{font-size:19px}
+@media (max-width:720px){.vier,.zahlen,.opt,.kgrid{grid-template-columns:1fr}.khero h1{font-size:32px}}
+@media print{body{padding:0}body:not(.druckPlan) .wrap>*:not(#fertig){display:none!important}body:not(.druckPlan) #fertig>*:not(.urkunde){display:none!important}.urkunde{box-shadow:none;margin:40px}body.druckPlan .wrap>*:not(#aktiv),body.druckPlan #aktiv>*:not(#schwer){display:none!important}body.druckPlan #schwer{border:0}body.druckPlan #schwer button,body.druckPlan #schwer textarea{display:none!important}}
+</style></head><body><div class="wrap">
+<div class="tabs hidden" id="tabs"></div>
+<div id="kstart" class="hidden">
+  <div class="khero" style="background-image:url('bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg')"><div class="in"><div class="lab">Kurse</div><h1>Freiheit wächst Schritt für Schritt</h1>
+    <p>Kaum jemand ändert sein Leben mit einem grossen Vorsatz. Was wirklich trägt, sind kleine Schritte, jeden Tag, mit einem klaren Ziel und Menschen an deiner Seite. Genau dafür gibt es die Kurse in Lumen.</p>
+    <button class="kgo zuKursen">Kurse ansehen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></div></div>
+  <h2 class="ks">Warum ein Kurs hilft</h2><p class="small" style="margin:0 0 14px">Jeder Kurs in Lumen ist nach dem gebaut, was in der Forschung zu Gewohnheiten am besten belegt ist.</p>
+  <div class="vier">
+    <div class="kt"><div class="kn"><svg viewBox="0 0 24 24"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg></div><div><h3>Kleine Schritte jeden Tag</h3><p>Ein paar Minuten täglich verändern mehr als ein grosser Anlauf. Jeder Tag hat genau eine Aufgabe, nicht mehr.</p></div></div>
+    <div class="kt"><div class="kn"><svg viewBox="0 0 24 24"><path d="M5 12h10"/><path d="M11 6l6 6-6 6"/><path d="M19 5v14"/></svg></div><div><h3>Vorher entscheiden</h3><p>Wer im Voraus festlegt «Wenn …, dann …», handelt im schweren Moment deutlich öfter so, wie er es will.</p></div></div>
+    <div class="kt"><div class="kn"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 20c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><path d="M13.6 15.5c.9-.4 1.8-.5 2.9-.5 2.7 0 4.9 1.7 5.5 5"/></svg></div><div><h3>Nicht allein</h3><p>Wer seinen Weg mit einem Menschen teilt, bleibt länger dran. Darum gibt es den Kurs mit deiner Vertrauensperson.</p></div></div>
+    <div class="kt"><div class="kn"><svg viewBox="0 0 24 24"><path d="M4 18c3-6 6-9 8-9s3 3 5 3 3-2 3-2"/><circle cx="12" cy="9" r="1.2"/></svg></div><div><h3>Hinfallen ist eingeplant</h3><p>Ein Fall bricht keinen Kurs ab. Du stehst auf, Lumen hilft dir beim Neuanfang, und kein Tag geht verloren.</p></div></div>
+  </div>
+  <div class="zahlen">
+    <div class="z"><b>~66</b><span>Tage braucht eine neue Gewohnheit im Mittel, bis sie leicht fällt. Darum dauert «90 Tage Freiheit» 90 Tage.</span></div>
+    <div class="z"><b>10</b><span>Minuten pro Tag reichen: lesen, ein Vorsatz, eine Übung, zwei Minuten Rückblick am Abend.</span></div>
+    <div class="z"><b>100 %</b><span>bleibt auf deinem Gerät. Was du schreibst, liest niemand mit.</span></div>
+  </div>
+  <div class="kvers nur-glaube">«Seht, ich mache alles neu.»<cite>Offb 21,5</cite></div>
+  <h2 class="ks">Welcher Kurs passt zu dir?</h2>
+  <div class="finder"><div>Wie willst du gehen?</div>
+    <div class="opt">
+      <button class="o" data-zu="reinheit"><b>Für mich allein</b>Jeden Tag ein Schritt, in deinem Tempo.<i>→ 90 Tage Freiheit</i></button>
+      <button class="o" data-zu="kurs"><b>Mit einem Menschen</b>Einmal pro Woche ein ehrliches Gespräch.<i>→ Gemeinsam unterwegs</i></button>
+      <div class="o bald nur-glaube"><b>Durchs Kirchenjahr</b>Advent und Fastenzeit bewusst gehen.<i>Bald</i></div>
+    </div>
+    <p class="small" style="margin:12px 0 0">Am stärksten wirkt beides zusammen: «90 Tage Freiheit» jeden Tag und «Gemeinsam unterwegs» mit deiner Vertrauensperson.</p></div>
+  <div class="kcta"><div class="tx"><h3>Bereit für den ersten Schritt?</h3><p>Schau dir die Kurse an und beginne heute oder morgen.</p></div><button class="kgo zuKursen" id="kurseAnsehen">Kurse ansehen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></div>
+  <label class="kaus"><input type="checkbox" id="kstartAus"> Diese Seite nächstes Mal überspringen</label>
+</div>
+
+<div id="wahl">
+  <div class="kopf"><div><h1 id="wahlH">Kurse</h1><p class="small" id="wahlP" style="margin:0">Geführte Kurse, die dich Schritt für Schritt begleiten. Jeder Tag öffnet sich erst an seinem Tag. Alles bleibt auf deinem Gerät. Du kannst mehrere Kurse gleichzeitig gehen.</p></div><div class="sp"></div><a class="small nur-kampf" id="warumKurs" style="cursor:pointer;color:var(--acc);white-space:nowrap">Warum ein Kurs hilft</a></div>
+  <div class="kgrid" id="liste"></div>
+  <h3 style="font:600 18px Fraunces,Georgia,serif;margin:28px 0 0">Bald</h3>
+  <div class="kgrid klein" id="baldListe">
+    <div class="kk bald nur-glaube"><div class="bild" style="background-image:url('bilder/kirche-adventskranz-klein.jpg')"><span>In Vorbereitung</span></div><div class="in"><div class="lab">Kirchenjahr</div><h2>Advent-Weg</h2><p class="vers">Jeden Tag ein Schritt auf Weihnachten zu.</p><p class="fuer">Öffnet sich, wenn er fertig ist, nur im Advent und immer nur für den heutigen Tag.</p></div></div>
+    <div class="kk bald nur-glaube"><div class="bild" style="background-image:url('bilder/kirche-kreuz-vor-der-orgel-klein.jpg')"><span>In Vorbereitung</span></div><div class="in"><div class="lab">Kirchenjahr</div><h2>Fastenzeit-Weg</h2><p class="vers">40 Tage mit Christus auf Ostern zu.</p><p class="fuer">Öffnet sich, wenn er fertig ist, nur in der Fastenzeit und immer nur für den heutigen Tag.</p></div></div>
+    <div class="kk bald nur-kath"><div class="bild" style="background-image:url('bilder/kirche-meer-von-kerzen-klein.jpg')"><span>In Vorbereitung</span></div><div class="in"><div class="lab">Gebet</div><h2>Novenen</h2><p class="vers">Neun Tage Gebet in einem Anliegen.</p></div></div>
+  </div>
+</div>
+
+<div id="aktiv" class="hidden">
+  <div class="kopf"><div><div class="lab" id="aLab"></div><div class="tagnr" id="aTag"></div></div><div class="sp"></div><div class="small" id="aStand"></div></div>
+  <div class="small" style="margin-top:6px"><a id="tagAnders" style="cursor:pointer;color:var(--acc)">Ich bin schon weiter: Tag anpassen</a><span id="tagBox" class="hidden"> Heute ist Tag <input id="tagNr" type="number" min="1" style="width:70px"> <button id="tagOk">Übernehmen</button></span></div>
+  <div class="bar"><i id="aBar" style="width:0"></i></div>
+  <div class="card fragen hidden" id="fragen">
+    <div id="fErl">
+      <h2 style="font:600 22px Fraunces,Georgia,serif;margin:0 0 4px">Soll sich der Weg an dein Leben anpassen?</h2>
+      <p class="small" style="margin:0">Wenn du einverstanden bist, stellt dir Lumen zwei kurze Fragen: zu deinem Lebensstand und ob du Mann oder Frau bist. Einzelne Tage passen sich dann daran an. Die Antworten bleiben verschlüsselt auf deinen Geräten, und du kannst sie jederzeit ändern oder löschen. Ohne dein Ja wird nichts davon gespeichert.</p>
+      <div class="knopfe" style="margin-top:16px"><button id="fJa">Ja, Fragen stellen</button><button class="sec" id="fNein">Nein, danke</button></div>
+    </div>
+    <div id="fFr" class="hidden">
+    <h2 style="font:600 22px Fraunces,Georgia,serif;margin:0 0 4px">Zwei kurze Fragen</h2>
+    <p class="small" style="margin:0">Damit einzelne Tage besser zu deinem Leben passen. Die Antworten bleiben verschlüsselt auf deinen Geräten, und du kannst sie jederzeit ändern.</p>
+    <label>Wie lebst du zurzeit?</label>
+    <div class="wahlen" id="fLs"><button data-v="single">Single</button><button data-v="beziehung">In einer Beziehung oder verlobt</button><button data-v="verheiratet">Verheiratet</button><button data-v="getrennt">Getrennt, geschieden oder verwitwet</button><button data-v="geweiht" class="nur-kath">Priester oder Ordensleben</button><button data-v="keine">Möchte ich nicht sagen</button></div>
+    <label>Du bist …</label>
+    <div class="wahlen" id="fGs"><button data-v="mann">ein Mann</button><button data-v="frau">eine Frau</button><button data-v="keine">Möchte ich nicht sagen</button></div>
+    <div class="knopfe" style="margin-top:16px"><button id="fOk">Speichern</button><button class="sec hidden" id="fAbbr">Abbrechen</button><button class="sec hidden" id="fLoe">Antworten löschen</button></div>
+    </div>
+  </div>
+  <div class="card neu hidden" id="neu">
+    <div class="lab">Neu anfangen</div>
+    <h2>Du bist gestern gefallen. Heute stehst du auf.</h2>
+    <p style="line-height:1.65;margin:0" id="neuText">Ein Fall löscht deinen Weg nicht aus. Du musst nicht von vorne beginnen, du gehst einfach weiter. Scham will dich verstecken, aber du bist mehr als dein schwächster Moment. Nimm dir zwei Minuten für diese vier Fragen:</p>
+    <ol><li>Was kam davor: Ort, Zeit, Gefühl, Gedanke?</li><li>Wo wäre der früheste Ausstieg gewesen?</li><li>Was hat mir gefehlt?</li><li>Was ändere ich ab heute?</li></ol>
+    <div class="planfeld"><textarea id="neuTa" placeholder="Was ich daraus lerne und ab heute ändere …"></textarea></div>
+    <p class="small" style="margin:8px 0 0"><span class="nur-kath">Wenn du kannst, geh bald zur Beichte. </span>Erzähl deiner Vertrauensperson in einem Satz davon. Wenn du merkst, dass du allein nicht weiterkommst, findest du Hilfe unter <a class="zuAnlauf" style="cursor:pointer;color:var(--acc)">Anlaufstellen</a>.</p>
+    <div class="knopfe" style="margin-top:14px"><button id="neuOk">Weiter mit dem heutigen Tag</button></div>
+  </div>
+  <div class="card heute" id="heute">
+    <div class="band hidden" id="hBand"></div>
+    <div class="lab" id="hAbschnitt"></div>
+    <h2 id="hTitel"></h2>
+    <div class="vers"><q id="hVers"></q><cite id="hRef"></cite></div>
+    <p class="imp" id="hImp"></p>
+    <div class="zusatz hidden" id="hZusatz"></div>
+    <div class="beweg hidden" id="hBew"><div class="lab" id="hBewLab">Bewegung heute</div>
+      <div class="stufen" id="hBewStufen" role="group" aria-label="Stufe"></div>
+      <label class="auf"><input type="checkbox" id="hBewCb"><div class="t" id="hBewText"></div></label>
+      <div class="bwoche" id="hBewWoche" aria-hidden="true"></div>
+      <div class="small" id="hBewZiel" style="margin-top:6px"></div>
+      <div class="bhin" id="hBewHin"></div>
+      <div class="knopfe" style="margin-top:4px"><button class="sec mini" id="hBewNot">Meine 2-Minuten-Notfall-Bewegung</button><button class="sec mini hidden" id="hBewPlan"></button><button class="sec mini" id="hBewAlle">Alle 13 Wochen</button></div>
+      <ol class="bliste hidden" id="hBewListe"></ol>
+      <div class="planfeld hidden" id="hBewFeld"></div></div>
+    <div class="box vor hidden" id="hVorBox"><div class="lab">Mein Vorsatz für heute</div><div class="t" id="hVor"></div></div>
+    <div class="box"><div class="lab">Übung</div><label class="auf"><input type="checkbox" id="hAufCb"><div class="t" id="hAuf"></div></label>
+      <div id="hPlan" class="hidden"><button class="sec mini" id="hPlanBtn" style="margin-top:10px">In meinen Plan schreiben</button><div class="planfeld hidden" id="hPlanFeld"></div></div></div>
+    <div class="box abend"><div class="lab">Am Abend · 2 Minuten</div>
+      <ol><li>Wofür bin ich heute dankbar?</li><li>Wo wurde es eng, und was hat geholfen?</li><li>Was nehme ich mir für morgen vor?</li></ol>
+      <div class="heutefrage hidden" id="hFrageW"><b>Frage von heute:</b> <span id="hFrage"></span></div>
+      <button class="sec mini" id="hTb" style="margin-top:10px">Im Tagebuch notieren</button></div>
+    <div class="box hilfe hidden" id="hHilfeBox"><div class="t" id="hHilfe"></div><button class="sec mini zuAnlauf" style="margin-top:8px">Anlaufstellen öffnen</button></div>
+    <div class="gebet" id="hGebet"></div>
+    <div class="ab"><button id="hFertig">Tag abschliessen</button></div>
+    <div class="fertigtext hidden" id="hGut"></div>
+  </div>
+  <div class="card hidden" id="morgen"><h2 style="font:600 24px Fraunces,Georgia,serif;margin:0">Dein Weg beginnt morgen</h2><p>Morgen öffnet sich Tag 1. Schön, dass du dich entschieden hast.</p></div>
+  <div class="card">
+    <div class="lab">Dein Weg</div>
+    <div class="weg" id="weg"></div>
+    <div class="leg">■ gold = abgeschlossen · ■ rosa = verpasst · umrandet = heute · die übrigen Tage öffnen sich an ihrem Tag</div>
+  </div>
+  <div class="card schwer hidden" id="schwer">
+    <div class="kopf"><div><div class="lab">Immer griffbereit</div><h2>Mein Plan für schwere Momente</h2></div><div class="sp"></div><button class="sec mini" id="spDruck">Drucken</button></div>
+    <p class="small" style="margin:4px 0 0">Hier sammelt sich, was du in den Übungen aufschreibst. Dein Warum und deine Wenn-Dann-Pläne zeigt Lumen dir auch im Notfall.</p>
+    <div id="spListe"></div>
+  </div>
+  <div class="small" style="text-align:center;margin-top:18px" id="spLinks"><a id="spAuf" style="cursor:pointer;color:var(--acc)">Mein Plan für schwere Momente</a><span id="fAend"> · <a id="fAendA" style="cursor:pointer;color:var(--acc)">Anpassung an mein Leben</a></span></div>
+  <div class="small nur-kampf" style="text-align:center;margin-top:8px">Zu zweit geht es leichter: <a class="zumKurs" style="cursor:pointer;color:var(--acc)">Kurs «Gemeinsam unterwegs»</a> · <a class="zuAnlauf" style="cursor:pointer;color:var(--acc)">Anlaufstellen</a></div>
+  <div class="ende"><a id="beenden">Plan beenden</a><div class="bestaetigen hidden" id="best"><p class="small">Wirklich beenden? Dein Fortschritt wird als frühere Runde gespeichert.</p><button class="sec" id="bestNein">Nein, weitergehen</button> <button id="bestJa">Ja, beenden</button></div></div>
+</div>
+
+<div id="fertig" class="hidden">
+  <div class="urkunde">
+    <img src="128.png" alt="">
+    <div class="u1">Urkunde</div>
+    <h2 id="uTitel"></h2>
+    <div class="u2" id="uZeit"></div>
+    <div class="u3" id="uZahl"></div>
+    <q>Ich habe den guten Kampf gekämpft, den Lauf vollendet, die Treue bewahrt.</q><div class="small">2 Tim 4,7</div>
+    <div class="siegel">Treu<br>bis zum<br>Ziel</div>
+  </div>
+  <p style="text-align:center;line-height:1.6">Gott sei Dank! Du bist den ganzen Weg gegangen. Das ist kein Ende, sondern ein neuer Anfang.<br>Erzähl deiner Vertrauensperson davon und feiere es.</p>
+  <div class="knopfe" style="justify-content:center"><button id="uDruck">Urkunde drucken oder als PDF sichern</button><button class="sec" id="uNeu">Neuen Plan wählen</button></div>
+</div>
+</div>
+<script src="programm.js"></script><script src="look.js"></script></body></html>
