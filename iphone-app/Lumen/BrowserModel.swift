@@ -68,7 +68,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     private var observers: [NSKeyValueObservation] = []
     private var bildschirmTimer: Timer?
     private var bpLaeuft = false
-    private var bpSig: [UInt8] = []
+    private var bpSig: [[UInt8]] = []
     private var bpSeite: URL?
     private var downloads: [ObjectIdentifier: (temp: URL, name: String, isImage: Bool)] = [:]
     private var wallet: [ObjectIdentifier: URL] = [:]
@@ -125,7 +125,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             } },
             wv.observe(\.canGoBack, options: [.new]) { [weak self] wv, _ in Task { @MainActor in self?.canGoBack = wv.canGoBack } },
             wv.observe(\.canGoForward, options: [.new]) { [weak self] wv, _ in Task { @MainActor in self?.canGoForward = wv.canGoForward } },
-            wv.observe(\.isLoading, options: [.new]) { [weak self] wv, _ in Task { @MainActor in self?.isLoading = wv.isLoading } },
+            wv.observe(\.isLoading, options: [.new]) { [weak self] wv, _ in Task { @MainActor in
+                self?.isLoading = wv.isLoading
+                if wv.isLoading { self?.bpSeite = nil; self?.bpSig = [] }   // neu geladen: Verwischung ist weg, also frisch prüfen (22.12.)
+            } },
             wv.observe(\.estimatedProgress, options: [.new]) { [weak self] wv, _ in Task { @MainActor in self?.progress = wv.estimatedProgress } }
         ]
 
@@ -907,16 +910,27 @@ extension BrowserModel {
         let klein = UIGraphicsImageRenderer(size: CGSize(width: 16, height: 16), format: f).image { _ in img.draw(in: CGRect(x: 0, y: 0, width: 16, height: 16)) }
         return Array((klein.jpegData(compressionQuality: 0.5) ?? Data()).prefix(4096))
     }
-    private func bpKacheln(_ img: UIImage) async -> Bool {
+    /// Nur Teile prüfen, die sich seit dem letzten Urteil geändert haben (22.12., Akku, wie am Mac). Ändert sich ein Viertel, wird auch
+    /// das ganze Bild nochmals geprüft. Gemerkt wird nur, was wirklich geprüft und unauffällig war.
+    private func bpKacheln(_ img: UIImage, alle: Bool = false) async -> Bool {
         guard let cg = img.cgImage, cg.width > 50, cg.height > 50 else { return false }
         let w = cg.width, h = cg.height, hw = w / 2, hh = h / 2
         let teile = [CGRect(x: 0, y: 0, width: w, height: h), CGRect(x: 0, y: 0, width: hw, height: hh), CGRect(x: hw, y: 0, width: w - hw, height: hh),
                      CGRect(x: 0, y: hh, width: hw, height: h - hh), CGRect(x: hw, y: hh, width: w - hw, height: h - hh)]
-        for t in teile {
-            guard let teil = cg.cropping(to: t), let jpg = Classifier.shrink(UIImage(cgImage: teil)) else { continue }
+        let stuecke = teile.map { t in cg.cropping(to: t).map { UIImage(cgImage: $0) } }
+        let finger = stuecke.map { $0.map(Self.bpSignatur) ?? [] }
+        let url = webView.url
+        var sauber = !alle && bpSig.count == teile.count ? bpSig : Array(repeating: [], count: teile.count)
+        var neu = finger.indices.map { finger[$0].isEmpty || finger[$0] != sauber[$0] }
+        if neu.contains(true) { neu[0] = true }
+        for i in teile.indices where neu[i] {
+            sauber[i] = []
+            guard let teil = stuecke[i], let jpg = Classifier.shrink(teil) else { continue }
             let r = await Classifier.shared.classify(src: "bildschirm", dataUrl: "data:image/jpeg;base64," + jpg.base64EncodedString())
             if Self.bpUrteil(r) { return true }
+            if r["ok"] as? Bool == true { sauber[i] = finger[i] }
         }
+        if webView.url == url, !webView.isLoading { bpSig = sauber }
         return false
     }
     func bildschirmPruefen() async {
@@ -928,12 +942,9 @@ extension BrowserModel {
         bpLaeuft = true
         defer { bpLaeuft = false }
         guard let bild = await bpAufnahme() else { return }
-        let sig = Self.bpSignatur(bild)
-        if sig == bpSig { return }
-        bpSig = sig
         guard await bpKacheln(bild) else { return }
         try? await Task.sleep(nanoseconds: 400_000_000)
-        guard webView.url == url, let zweit = await bpAufnahme(), await bpKacheln(zweit) else { return }
+        guard webView.url == url, let zweit = await bpAufnahme(), await bpKacheln(zweit, alle: true) else { return }
         bpSeite = url
         let text = Self.jsString("Lumen hat auf dieser Seite unpassende Bilder erkannt und sie verwischt.")
         let zurueck = Self.jsString("Zurück")
