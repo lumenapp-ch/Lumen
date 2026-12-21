@@ -104,6 +104,8 @@ Den Standort deines Geräts fragt Lumen nur, wenn du beim Wetter oder auf der Ka
 
 Möchte eine Webseite im Lumen-Browser deine Kamera, dein Mikrofon, deinen Standort oder die Zwischenablage benutzen oder dir Mitteilungen schicken (z. B. Google Meet oder ein Webmail), fragt Lumen dich zuerst für diese Seite. Erst wenn du «Erlauben» wählst, bekommt die Seite Zugriff; was sie damit macht, regelt diese Seite. Lumen merkt sich deine Antwort nur auf dem Gerät; zurücksetzen kannst du sie im Menü der Seite. Bild- und Videoprüfung laufen dabei weiter.
 
+Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».
+
 Nutzt eine Webseite die Spracheingabe des Browsers (z. B. das Mikrofon-Symbol in einem Suchfeld), nimmt Lumen erst auf, wenn du dieser Seite das Mikrofon erlaubt hast. Die Sprache erkennt die eingebaute Spracherkennung **auf dem Gerät**; die Seite bekommt nur den erkannten Text, der Ton wird gleich verworfen. Für Sicherheits- und Betrugsschutz-Dienste von Banken, Zahlungs- und Anmeldeseiten (z. B. Captchas) macht der Werbeblocker eine Ausnahme, damit Zahlungen und Anmeldungen nicht scheitern; was diese Dienste erfassen, regelt die jeweilige Seite.
 
 Einige dieser Dienste sitzen in den USA oder anderen Ländern ohne gleichwertigen Datenschutz. Du entscheidest selbst, ob du diese Werkzeuge nutzt; der Filter funktioniert ohne sie.

@@ -29,6 +29,21 @@ struct BrowserView: View {
                 if model.blocked == nil && !model.hasPage {
                     emptyPage
                 }
+                if model.gesichert != nil && model.toast == nil {
+                    VStack {
+                        Spacer()
+                        Button { model.inDateienSichern() } label: {
+                            Label("In Dateien sichern …", systemImage: "folder")
+                                .font(.footnote.weight(.semibold))
+                                .padding(.horizontal, 16).padding(.vertical, 10)
+                                .background(Theme.text.opacity(0.92))
+                                .foregroundStyle(.white)
+                                .clipShape(Capsule())
+                        }
+                        .padding(.bottom, 14)
+                    }
+                    .transition(.opacity)
+                }
                 if let t = model.toast {
                     VStack {
                         Spacer()
@@ -225,6 +240,7 @@ struct BrowserView: View {
             Menu {
                 Button { model.suchen() } label: { Label("Auf der Seite suchen", systemImage: "magnifyingglass") }
                 Button { model.toggleReader() } label: { Label("Lesemodus", systemImage: "doc.plaintext") }
+                Button { model.tonUmschalten() } label: { Label(model.stumm ? "Ton der Seite einschalten" : "Ton der Seite aus", systemImage: model.stumm ? "speaker.wave.2" : "speaker.slash") }
             } label: { Image(systemName: "doc.text.magnifyingglass") }
                 .disabled(!model.hasPage || model.blocked != nil)
                 .accessibilityLabel("Lesemodus und Suchen")

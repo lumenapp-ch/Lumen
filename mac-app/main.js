@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, webContents, session, protocol, ipcMain, net, Menu, shell, dialog, clipboard, safeStorage: schluesselbundSpeicher, systemPreferences, screen, utilityProcess } = require('electron');
+const { app, BrowserWindow, WebContentsView, webContents, session, protocol, ipcMain, net, Menu, shell, dialog, clipboard, desktopCapturer, safeStorage: schluesselbundSpeicher, systemPreferences, screen, utilityProcess } = require('electron');
 const i18n = require('./lib/i18n'); // Lumen in vier Sprachen: übersetzt Menüs, Dialoge und Mitteilungen
 const { Notification } = i18n.einhaengen(require('electron'));
 const pwLib = require('./lib/passwoerter');
@@ -298,9 +298,10 @@ function setupFilter() {
     anmeldung.googleKopf(d.url, d.requestHeaders); // Google-Anmeldung: als Firefox, sonst «Browser unter Umständen nicht sicher»
     cb({ requestHeaders: d.requestHeaders });
   });
+  ses.setDisplayMediaRequestHandler(bildschirmTeilen); // Bildschirm teilen nur auf Videoanruf-Seiten (21.12.)
   ses.setPermissionCheckHandler((wc, perm, origin, d) => { const st = seitenRechtStand(wc, perm, origin, d); return st === null ? !(RECHT_FRAGBAR[perm] && istTabWc(wc)) : st; });
   ses.setPermissionRequestHandler((wc, perm, cb, d) => seitenRechtFragen(wc, perm, d, cb) || cb(['fullscreen', 'clipboard-sanitized-write'].includes(perm) || (['speaker-selection', 'storage-access', 'top-level-storage-access'].includes(perm) && istTabWc(wc)) || (perm === 'openExternal' && anmeldung.appLinkDirekt(d && d.externalURL)) || (perm === 'geolocation' && !!inner && inner.name === 'karte' && inner.view.webContents === wc && MAPS_OK(String((d && d.requestingUrl) || wc.getURL()))) ||
-    (['media', 'display-capture'].includes(perm) && !!inner && istWebApp(inner.name) && webappDef(inner.name).kamera && inner.view.webContents === wc && webappDef(inner.name).ok(String((d && d.requestingUrl) || wc.getURL()))) || (['media', 'display-capture', 'notifications'].includes(perm) && !!inner && MESSENGER.includes(inner.name) && inner.view.webContents === wc && WEBAPPS[inner.name].ok(String((d && d.requestingUrl) || wc.getURL()))))); // Standort nur für Google Maps; Kamera/Mikrofon nur für Zoom und Messenger in ihrer Lumen-Seite. Lautsprecher wählen (Videoanrufe) und eingebettete Anmeldungen (Storage Access, z. B. SharePoint in Teams) in Tabs: erlaubt (20.12.)
+    (perm === 'display-capture' && teilenErlaubt(wc, (d && d.requestingUrl) || wc.getURL())) || (['media', 'display-capture'].includes(perm) && !!inner && istWebApp(inner.name) && webappDef(inner.name).kamera && inner.view.webContents === wc && webappDef(inner.name).ok(String((d && d.requestingUrl) || wc.getURL()))) || (['media', 'display-capture', 'notifications'].includes(perm) && !!inner && MESSENGER.includes(inner.name) && inner.view.webContents === wc && WEBAPPS[inner.name].ok(String((d && d.requestingUrl) || wc.getURL()))))); // Standort nur für Google Maps; Kamera/Mikrofon nur für Zoom und Messenger in ihrer Lumen-Seite. Lautsprecher wählen (Videoanrufe) und eingebettete Anmeldungen (Storage Access, z. B. SharePoint in Teams) in Tabs: erlaubt (20.12.)
 }
 
 // Lumen meldete sich in den Chromium-Hinweisen (Sec-CH-UA) nur als «Chromium». Bot-Erkennungen stufen das strenger ein,
@@ -323,6 +324,39 @@ const cache = new Map();
 // Wie in Chrome: «meet.google.com möchte deine Kamera benutzen» → Erlauben / Nicht erlauben, die Antwort gilt für diese Seite.
 // Gespeichert nur hier auf dem Gerät (userData/seitenrechte.json). Zurücksetzen per Rechtsklick auf die Seite.
 // Bild- und Videoprüfung laufen auf diesen Seiten unverändert weiter.
+// ---------- Bildschirm teilen (21.12.) ----------
+// Nur auf Videoanruf-Seiten in einem Tab sowie in Messenger und Web-Apps mit Kamera. Lumen zeigt eine eigene Auswahl
+// (ganzer Bildschirm oder ein Fenster); geteilt wird nur das eigene Bild, der Filter für eingehende Seiten bleibt unverändert.
+const ANRUF_HOSTS = /(^|\.)(meet\.google\.com|teams\.microsoft\.com|teams\.live\.com|teams\.cloud\.microsoft|zoom\.us|zoom\.com|webex\.com|whereby\.com|meet\.jit\.si|8x8\.vc|gotomeeting\.com|goto\.com|meet\.threema\.ch)$/i;
+const anrufSeite = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' && ANRUF_HOSTS.test(x.hostname); } catch { return false; } };
+function teilenErlaubt(wc, u) {
+  if (!wc || wc.isDestroyed() || locked || overlay) return false;
+  if (inner && inner.view.webContents === wc && (MESSENGER.includes(inner.name) || (istWebApp(inner.name) && webappDef(inner.name).kamera))) return true;
+  return istTabWc(wc) && anrufSeite(u || wc.getURL());
+}
+async function bildschirmTeilen(req, cb) {
+  let wc = null; try { wc = req.frame ? webContents.fromFrame(req.frame) : null; } catch {}
+  const u = (req.frame && req.frame.url) || req.securityOrigin || '';
+  if (!req.videoRequested || !teilenErlaubt(wc, u)) return cb({});
+  if (process.platform === 'darwin' && systemPreferences.getMediaAccessStatus('screen') === 'denied') {
+    dialog.showMessageBox(win, { type: 'info', message: i18n.t('Lumen darf den Bildschirm noch nicht aufnehmen.'), detail: i18n.t('Erlaube es in den Systemeinstellungen unter Datenschutz und Sicherheit › Bildschirm- und Audioaufnahme, und lade die Seite danach neu.'), buttons: [i18n.t('Systemeinstellungen öffnen'), i18n.t('Abbrechen')], cancelId: 1 })
+      .then(r => { if (r.response === 0) shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'); });
+    return cb({});
+  }
+  let quellen = [];
+  try { quellen = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } }); } catch {}
+  quellen = quellen.filter(q => !/^Lumen/.test(q.name) || q.id.startsWith('screen:')).slice(0, 30);
+  if (!quellen.length) return cb({});
+  const host = (() => { try { return new URL(String(u)).hostname.replace(/^www\./, ''); } catch { return ''; } })();
+  const bildschirme = quellen.filter(q => q.id.startsWith('screen:')), fenster = quellen.filter(q => q.id.startsWith('window:'));
+  let fertig = false;
+  const antwort = q => { if (fertig) return; fertig = true; cb(q && teilenErlaubt(wc, u) ? { video: q } : {}); };
+  const punkt = q => ({ label: q.id.startsWith('screen:') ? (bildschirme.length > 1 ? i18n.t('Bildschirm') + ' ' + (bildschirme.indexOf(q) + 1) : i18n.t('Ganzer Bildschirm')) : String(q.name).slice(0, 60), click: () => antwort(q) });
+  const items = [{ label: (host ? host + ': ' : '') + i18n.t('Was möchtest du teilen?'), enabled: false }, { type: 'separator' }, ...bildschirme.map(punkt)];
+  if (fenster.length) items.push({ type: 'separator' }, { label: i18n.t('Ein Fenster'), enabled: false }, ...fenster.map(punkt));
+  items.push({ type: 'separator' }, { label: i18n.t('Abbrechen'), click: () => {} });
+  Menu.buildFromTemplate(items).popup({ window: BrowserWindow.fromWebContents(wc) || win, callback: () => setTimeout(() => antwort(null), 300) }); // Menü zu ohne Wahl: nichts teilen
+}
 const RECHT_FRAGBAR = { media: 1, notifications: 1, 'clipboard-read': 1, geolocation: 1 };
 const rechteDatei = () => path.join(app.getPath('userData'), 'seitenrechte.json');
 let seitenRechte = null;
@@ -689,6 +723,26 @@ function saveBookmarks() { try { sicher.schreiben(bookmarksFile, JSON.stringify(
 // ---------- Downloads: erst prüfen, dann speichern ----------
 const downloads = [];
 let dlSeq = 0;
+// «Speichern unter» (21.12.): Lumen prüft die Datei immer zuerst; erst wenn sie unbedenklich ist, fragt es nach dem Ort.
+const dlFragenUrls = new Set(); // Rechtsklick «… speichern unter»: genau dieser Download fragt
+const dlFragenDatei = () => path.join(app.getPath('userData'), 'downloads-fragen.json');
+const dlImmerFragen = () => { try { return !!(sicher.lesenJson(dlFragenDatei()) || {}).immer; } catch { return false; } };
+async function dlOrtWaehlen(name) {
+  const r = await dialog.showSaveDialog(downloadsWin && !downloadsWin.isDestroyed() ? downloadsWin : win, { title: i18n.t('Speichern unter'), defaultPath: path.join(app.getPath('downloads'), name) });
+  return r.canceled || !r.filePath ? null : r.filePath;
+}
+async function dlSichernUnter(id) { // fertiger Download: nachträglich an einen anderen Ort legen
+  const d = downloads.find(x => x.id === id);
+  if (!d || !d.path || !fs.existsSync(d.path)) return false;
+  const ziel = await dlOrtWaehlen(path.basename(d.path));
+  if (!ziel) return false;
+  dlVerschieben(d.path, ziel); d.path = ziel; sendDownloads(true); return true;
+}
+function dlVerschieben(von, nach) {
+  if (path.resolve(von) === path.resolve(nach)) return;
+  try { fs.rmSync(nach, { force: true }); } catch {}
+  try { fs.renameSync(von, nach); } catch { fs.copyFileSync(von, nach); fs.rmSync(von, { force: true }); }
+}
 let downloadsWin = null;
 const IMG = /\.(jpe?g|jfif|pjpeg|png|apng|gif|webp|bmp|avif|heic|heif|tiff?)$/i;
 const VID = /\.(mp4|m4v|mov|webm|mkv|avi|wmv|flv|mpe?g|3gp|ogv|ts)$/i;
@@ -944,7 +998,7 @@ function setupDownloads() {
     const name = item.getFilename().replace(plattform.WIN ? /[\/:\\<>"|?*\x00-\x1f]/g : /[\/:]/g, '_');
     const tmp = uniquePath(tmpDir, name);
     item.setSavePath(tmp);
-    const d = { id: ++dlSeq, name, state: 'Lädt …', received: 0, total: item.getTotalBytes() };
+    const d = { id: ++dlSeq, name, state: 'Lädt …', received: 0, total: item.getTotalBytes(), fragen: dlFragenUrls.delete(item.getURL()) || dlImmerFragen() };
     downloads.unshift(d);
     openDownloads(); sendDownloads(true);
     item.on('updated', () => { d.received = item.getReceivedBytes(); d.total = item.getTotalBytes(); sendDownloads(); });
@@ -959,8 +1013,10 @@ function setupDownloads() {
         d.wartet = fs.existsSync(w) ? w : tmp; d.at = Date.now(); d.state = 'Blockiert'; d.reason = r.reason; wartendSpeichern(); return sendDownloads(true);
       }
       if (!r.ok) { fs.rmSync(tmp, { force: true }); d.state = 'Blockiert'; d.reason = r.reason; return sendDownloads(true); }
-      const dest = uniquePath(app.getPath('downloads'), name);
-      try { fs.renameSync(tmp, dest); } catch { fs.copyFileSync(tmp, dest); fs.rmSync(tmp, { force: true }); }
+      let dest = d.fragen ? await dlOrtWaehlen(name) : null;
+      if (d.fragen && !dest) { fs.rmSync(tmp, { force: true }); d.state = 'Abgebrochen'; return sendDownloads(true); }
+      if (dest) dlVerschieben(tmp, dest);
+      else { dest = uniquePath(app.getPath('downloads'), name); try { fs.renameSync(tmp, dest); } catch { fs.copyFileSync(tmp, dest); fs.rmSync(tmp, { force: true }); } }
       quarantaene(dest);
       d.path = dest; d.state = 'Fertig'; sendDownloads(true);
     });
@@ -976,7 +1032,7 @@ function tabState(t) {
   else if (istFehlerSeite(url)) url = fehlerZiel(url);
   return { id: t.id, title: wc.getTitle() || 'Neuer Tab', url, loading: wc.isLoading(),
     canBack: wc.navigationHistory.canGoBack(), canForward: wc.navigationHistory.canGoForward(), active: t.id === activeId,
-    bookmarked: bookmarks.some(b => b.url === wc.getURL()) };
+    bookmarked: bookmarks.some(b => b.url === wc.getURL()), ton: wc.isCurrentlyAudible(), stumm: wc.isAudioMuted() };
 }
 // Heruntergeladene Dateien als «aus dem Internet» markieren (wie Safari und Chrome), damit macOS beim Öffnen prüft und fragt
 function quarantaene(f, url) {
@@ -1330,6 +1386,7 @@ async function kontextMenue(wc, p, art) {
     const l = p.linkURL, http = /^https?:/.test(l);
     if (http && darf) items.push({ label: 'Link in neuem Tab öffnen', click: () => { closeInner(); newTab(l); } }, { label: 'Link im Hintergrund öffnen', click: () => newTab(l, true) });
     items.push({ label: 'Link kopieren', click: () => clipboard.writeText(l.replace(/^mailto:/, '')) });
+    if (http) items.push({ label: 'Verknüpfte Datei speichern unter …', click: () => { dlFragenUrls.add(l); wc.downloadURL(l); } });
     if (http && darf) items.push({ label: 'QR-Code für diesen Link …', click: () => openPageQ('qr', l) });
     if (http) items.push({ label: 'Link als Lesezeichen sichern', enabled: !bookmarks.some(b => b.url === l), click: () => { bookmarks.push({ url: l, title: (kmText(p.linkText) || l).slice(0, 60) }); saveBookmarks(); sendTabs(); } },
       { label: 'Link per Mail senden', click: () => shell.openExternal('mailto:?subject=' + encodeURIComponent(kmText(p.linkText).slice(0, 80)) + '&body=' + encodeURIComponent(l)) });
@@ -1341,7 +1398,7 @@ async function kontextMenue(wc, p, art) {
     if (ok) {
       const src = p.srcURL;
       if (darf) items.push({ label: 'Bild in neuem Tab öffnen', click: () => { closeInner(); newTab(src); } });
-      items.push({ label: 'Bild kopieren', click: () => wc.copyImageAt(p.x, p.y) }, { label: 'Bild sichern unter …', click: () => wc.downloadURL(src) }, { label: 'Bildadresse kopieren', click: () => clipboard.writeText(src) });
+      items.push({ label: 'Bild kopieren', click: () => wc.copyImageAt(p.x, p.y) }, { label: 'Bild sichern unter …', click: () => { dlFragenUrls.add(src); wc.downloadURL(src); } }, { label: 'Bildadresse kopieren', click: () => clipboard.writeText(src) });
       sep();
     }
   }
@@ -1541,6 +1598,7 @@ function newTab(url = START, hintergrund, spaeter, fremdWc) {
   wc.on('will-redirect', (ev, url, inPlace, mainFrame) => { if (/^lumen:/i.test(url)) return ev.preventDefault(); if ((ev.isMainFrame != null ? ev.isMainFrame : mainFrame) && /^https?:/.test(wc.getURL()) && messengerLink(url, wc)) ev.preventDefault(); }); // Umleitung einer Seite zu wa.me & Co.
   for (const evName of ['did-navigate', 'did-navigate-in-page', 'page-title-updated', 'did-start-loading', 'did-stop-loading']) wc.on(evName, sendTabs);
   wc.on('context-menu', (ev, p) => kontextMenue(wc, p, 'tab')); // Zwei-Finger-Klick
+  wc.on('audio-state-changed', sendTabs); // Lautsprecher im Tab, sobald dort Ton läuft (21.12.)
   wc.on('update-target-url', (ev, url) => linkZiel(wc, url));
   wc.on('did-start-navigation', (d) => { if (linkText && d && d.isMainFrame !== false && !d.isSameDocument) linkZiel(wc, ''); });
   wc.on('did-fail-load', (ev, code, text, u, isMain) => tabFehler(wc, code, text, u, isMain)); // statt leerer Seite: Fehlerseite
@@ -1554,6 +1612,19 @@ function newTab(url = START, hintergrund, spaeter, fremdWc) {
   else if (!fremdWc) wc.loadURL(url);
   if (hintergrund && activeId != null) { layout(); sendTabs(); } else activate(t.id);
   return t;
+}
+// Rechtsklick auf einen Tab (21.12.): stummschalten, neu laden, schliessen
+function tabMenue(id) {
+  const t = tabs.find(x => x.id === id);
+  if (!t || locked || overlay || t.view.webContents.isDestroyed()) return;
+  const wc = t.view.webContents, andere = tabs.filter(x => x !== t);
+  Menu.buildFromTemplate([
+    { label: wc.isAudioMuted() ? 'Ton des Tabs einschalten' : 'Tab stummschalten', click: () => { if (!wc.isDestroyed()) { wc.setAudioMuted(!wc.isAudioMuted()); sendTabs(); } } },
+    { label: 'Neu laden', enabled: !t.spaeter, click: () => { if (!wc.isDestroyed()) wc.reload(); } },
+    { type: 'separator' },
+    { label: 'Tab schliessen', click: () => closeTab(t.id) },
+    { label: 'Andere Tabs schliessen', enabled: andere.length > 0, click: () => andere.forEach(x => closeTab(x.id)) }
+  ]).popup({ window: win });
 }
 function lesezeichenUmschalten(t) {
   if (!t || t.view.webContents.isDestroyed()) return;
@@ -1670,6 +1741,8 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'nachrichten': nachrMenu(); break;
     case 'openLink': if (typeof arg === 'string' && /^https?:\/\//.test(arg) && !locked && !overlay) { closeInner(); newTab(arg); } break;
     case 'closeTab': closeTab(arg); break;
+    case 'tabStumm': { const t = tabs.find(x => x.id === arg); if (t && !t.view.webContents.isDestroyed()) { t.view.webContents.setAudioMuted(!t.view.webContents.isAudioMuted()); sendTabs(); } break; }
+    case 'tabMenue': tabMenue(arg); break;
     case 'moveTab': { const von = tabs.findIndex(x => arg && x.id === arg.id), nach = Math.max(0, Math.min(tabs.length - 1, Number(arg && arg.to) | 0)); if (von < 0 || von === nach) break; const [x] = tabs.splice(von, 1); tabs.splice(nach, 0, x); sendTabs(); try { tabsMerken(); } catch {} break; }
     case 'innerZu': if (inner) { closeInner(false, true); win.webContents.focus(); } break; // × am eigenen Tab der Messenger-/Web-App-Ansicht
     case 'waTab': if (typeof arg === 'string' && waOffen.includes(arg) && webappDef(arg)) openPage(arg); break; // verdeckten Web-App-Tab wieder nach vorne holen
@@ -1734,6 +1807,8 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'downloads': return downloads.map(publicDl);
     case 'downloadFreigeben': return downloadFreigeben(arg);
     case 'downloadFragen': return downloadFragen(arg);
+    case 'dlImmerFragen': if (typeof arg === 'boolean') { try { sicher.schreibenJson(dlFragenDatei(), { immer: arg }); } catch {} } return dlImmerFragen();
+    case 'dlSichernUnter': return dlSichernUnter(arg);
     case 'downloadFragenInfo': return { push: pushBereit(), mail: !!s.reportEmail };
     case 'openDok': { const d = downloads.find(x => x.id === arg); if (d && d.path && /\.(pdf|txt|md)$/i.test(d.path)) { dkLoad(); dkErlaubt.add(d.path); openPageQ('dokumente', d.path); } break; }
     case 'showDownload': { const d = downloads.find(x => x.id === arg); if (d && d.path) shell.showItemInFolder(d.path); break; }

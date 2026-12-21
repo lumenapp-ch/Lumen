@@ -6805,5 +6805,21 @@
 "Beten lernen": "Apprendre à prier",
 "Was Beten bedeutet und wie man anfängt. Auch für alle, die noch suchen.": "Ce que signifie prier et comment commencer. Aussi pour ceux qui cherchent encore.",
 "Gut beichten": "Bien se confesser",
-"Ohne Angst zur Beichte, mit Gewissenserforschung.": "Aller à la confession sans peur, avec un examen de conscience."
+"Ohne Angst zur Beichte, mit Gewissenserforschung.": "Aller à la confession sans peur, avec un examen de conscience.",
+"Tab stummschalten": "Couper le son de l’onglet",
+"Ton des Tabs einschalten": "Réactiver le son de l’onglet",
+"Ton einschalten": "Réactiver le son",
+"Andere Tabs schliessen": "Fermer les autres onglets",
+"Verknüpfte Datei speichern unter …": "Enregistrer le fichier lié sous …",
+"Speichern unter": "Enregistrer sous",
+"Sichern unter …": "Enregistrer sous …",
+"An einen anderen Ort legen": "Déplacer ailleurs",
+"Jedes Mal fragen, wo gespeichert wird": "Demander à chaque fois où enregistrer",
+"Lumen darf den Bildschirm noch nicht aufnehmen.": "Lumen n’a pas encore le droit d’enregistrer l’écran.",
+"Erlaube es in den Systemeinstellungen unter Datenschutz und Sicherheit › Bildschirm- und Audioaufnahme, und lade die Seite danach neu.": "Autorise-le dans Réglages Système › Confidentialité et sécurité › Enregistrement de l’écran et de l’audio, puis recharge la page.",
+"Bildschirm": "Écran",
+"Ganzer Bildschirm": "Écran entier",
+"Was möchtest du teilen?": "Que veux-tu partager ?",
+"Ein Fenster": "Une fenêtre",
+"Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».": "Le partage d’écran (Mac) ne fonctionne que sur les sites d’appel vidéo comme Google Meet, Microsoft Teams, Zoom ou Webex et dans les messageries et web apps avec caméra. Lumen te laisse alors choisir de partager tout l’écran ou une seule fenêtre ; le site ne reçoit l’image qu’après ton choix, et ce qu’il en fait relève de ce site. Lumen lui-même n’enregistre et ne conserve rien. La première fois, macOS demande l’autorisation « Enregistrement de l’écran »."
 }

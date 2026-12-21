@@ -12,6 +12,15 @@ function render() {
     const label = document.createElement('span'); label.textContent = (t.loading ? '⏳ ' : '') + t.title;
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Tab schliessen';
     x.onclick = e => { e.stopPropagation(); k.ui('closeTab', t.id); };
+    // Lautsprecher, sobald im Tab Ton läuft; Klick schaltet den Tab stumm (21.12.)
+    let ton = null;
+    if (t.ton || t.stumm) {
+      ton = document.createElement('button'); ton.className = 'ton' + (t.stumm ? ' stumm' : '');
+      ton.textContent = t.stumm ? '🔇' : '🔊'; ton.title = t.stumm ? 'Ton einschalten' : 'Tab stummschalten';
+      ton.setAttribute('aria-label', ton.title);
+      ton.onclick = e => { e.stopPropagation(); k.ui('tabStumm', t.id); };
+    }
+    el.oncontextmenu = e => { e.preventDefault(); k.ui('tabMenue', t.id); };
     el.onclick = () => k.ui('activate', t.id);
     el.setAttribute('role', 'tab'); el.setAttribute('aria-selected', String(!!(t.active && !innerPage))); el.tabIndex = 0; el.dataset.a11yKlick = '1'; el.setAttribute('aria-label', t.title || 'Neuer Tab');
     x.setAttribute('aria-label', 'Tab ' + (t.title || '') + ' schliessen');
@@ -33,6 +42,7 @@ function render() {
       let nach = tabs.findIndex(x => x.id === t.id) + (e.clientX > r.left + r.width / 2 ? 1 : 0); if (von < nach) nach--;
       k.ui('moveTab', { id: dragTab, to: nach });
     };
+    if (ton) el.append(ton);
     el.append(label, x); box.append(el);
   }
   // Messenger, Karte und eigene Web-Apps erscheinen als eigener Tab: die Webseite daneben bleibt offen (Wunsch 18.12.).

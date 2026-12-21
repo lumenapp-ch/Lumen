@@ -75,8 +75,9 @@ function karteBauen(d) {
   if (d.done) {
     const o = el('button', '', 'Öffnen'); o.onclick = () => k.ui('openDownload', d.id);
     const f = el('button', 'sec', 'Im Finder'); f.onclick = () => k.ui('showDownload', d.id);
+    const su = el('button', 'sec', 'Sichern unter …'); su.title = 'An einen anderen Ort legen'; su.onclick = () => k.ui('dlSichernUnter', d.id);
     if (/\.(pdf|txt|md)$/i.test(d.name)) { const l = el('button', '', 'In Lumen lesen'); l.onclick = () => k.ui('openDok', d.id); acts.append(l); }
-    acts.append(o, f);
+    acts.append(o, f, su);
   }
   if (d.freigabe) info.append(freigabeTeil(d, fragInfo));
   card.append(ic, info, acts);
@@ -104,3 +105,6 @@ function render(list) {
 }
 k.on('downloads', render);
 Promise.all([k.ui('downloadFragenInfo').catch(() => null), k.ui('downloads')]).then(([i, list]) => { if (i) fragInfo = i; render(list); });
+
+// Speicherort: immer fragen (erst nach der Prüfung, gesperrte Dateien landen nie irgendwo)
+(async () => { const c = document.getElementById('immerFragen'); if (!c) return; c.checked = !!(await k.ui('dlImmerFragen')); c.onchange = () => k.ui('dlImmerFragen', c.checked); })();

@@ -7,6 +7,9 @@ header{height:112px;background:#f7f1e8;border-bottom:1px solid var(--bd);-webkit
 .tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab .x{border:0;background:none;color:var(--mut);padding:0 4px;font-size:14px;border-radius:4px}
 .tab .x:hover{background:#e6dac4}
+.tab .ton{border:0;background:none;padding:0 3px;margin-right:2px;font-size:12px;line-height:1;border-radius:4px;opacity:.75;filter:grayscale(1)}
+.tab .ton:hover{background:#e6dac4;opacity:1}
+.tab .ton.stumm{opacity:.55}
 #toolbar{position:relative;height:42px;display:flex;align-items:center;gap:4px;padding:0 10px;background:#fffdf9}
 button.icon{-webkit-app-region:no-drag;border:0;background:none;color:var(--fg);font-size:18px;width:32px;height:30px;padding:0;border-radius:7px}
 button.icon:hover:not(:disabled){background:#f3eadb}
