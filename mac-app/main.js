@@ -6086,7 +6086,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
 });
 
 // ---------- Darstellung (persönlich, ohne Passwort): Abendmodus, Schrift, Animationen, Startbild, Sprache ----------
-const LOOK_DEFAULT = { ausrichtung: 'katholisch', thema: 'creme', stil: 'warm', farbe: 'gold', dichte: 'normal', glas: false, illu: true, uhr: 'digital', abend: 'auto', abendAb: '20:00', schrift: 'normal', kontrast: false, anim: true, bild: '', sprache: 'de', wischen: true };
+const LOOK_DEFAULT = { ausrichtung: 'katholisch', thema: 'creme', stil: 'warm', farbe: 'gold', dichte: 'normal', glas: false, illu: true, uhr: 'digital', abend: 'aus', abendAb: '20:00', schrift: 'normal', kontrast: false, anim: true, bild: '', sprache: 'de', wischen: true };
 const LOOK_BILDER = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'ui', 'bilder', 'liste.json'), 'utf8')); } catch { return []; } })();
 let lookCache = null;
 // Vorname für den Gruss: selbst eingetragen, sonst aus dem Mac-Benutzerkonto (vollständiger Name)
@@ -6107,6 +6107,8 @@ function lookLoad() {
     let gespeichert = {};
     try { gespeichert = sicher.lesenStreng(path.join(app.getPath('userData'), 'darstellung.json')); } catch {}
     lookCache = { ...LOOK_DEFAULT, ...gespeichert };
+    // Abendmodus seit 21.12. standardmässig aus: «auto» gilt nur, wenn es selbst gewählt wurde (früher war es die Voreinstellung)
+    if (lookCache.abend === 'auto' && lookCache.abendWahl !== true) lookCache.abend = 'aus';
     // Sprache: beim ersten Start die des Systems (bestehende Installationen bleiben Deutsch)
     if (!gespeichert.sprache) lookCache.sprache = Object.keys(gespeichert).length ? 'de' : i18n.systemSprache(app);
   }
@@ -6114,7 +6116,9 @@ function lookLoad() {
 }
 // Übernimmt nur gültige Werte aus arg (Darstellungsseite, Assistent, Abgleich zwischen Geräten)
 function lookPruefen(l, arg) {
-  if (['auto', 'immer', 'aus'].includes(arg.abend)) l.abend = arg.abend;
+  // «auto» ohne abendWahl ist die alte Voreinstellung (z. B. Abgleich mit einem Gerät auf älterem Stand)
+  if (['auto', 'immer', 'aus'].includes(arg.abend)) l.abend = arg.abend === 'auto' && arg.abendWahl !== true ? 'aus' : arg.abend;
+  if (l.abend === 'auto') l.abendWahl = true;
   if (/^\d{1,2}:\d{2}$/.test(arg.abendAb || '')) l.abendAb = arg.abendAb;
   if (['normal', 'gross', 'sehrgross', 'riesig', 'maximal'].includes(arg.schrift)) l.schrift = arg.schrift;
   if ('kontrast' in arg) l.kontrast = arg.kontrast === true || arg.kontrast === 'an';
