@@ -15,10 +15,13 @@
 - Zwei Seiten nebeneinander im gleichen Fenster.
 - Menschen-Prüfungen (Cloudflare) werden nicht mehr gestört.
 - Eigene Passkeys mit Touch ID.
+- Eigene Web-Apps wie Discord oder Slack fragen beim ersten Anruf nach Mikrofon und Kamera.
 
 **Mac und iPhone**
 - Das warme Abendlicht ist nur noch an, wenn du es selbst einschaltest.
-- YouTube zeigt als Web-App sein echtes Symbol, und die Einführung erklärt, wie du Web-Apps hinzufügst. «Beichte» hat ein neues Symbol.
+- Doppelte Passwörter werden zusammengeführt: Das neuste gilt, ältere bleiben unter «frühere Passwörter».
+- YouTube zeigt als Web-App sein echtes Symbol, und die Einführung erklärt, wie du Web-Apps hinzufügst. Bei einer vertippten Adresse schlägt Lumen die richtige vor.
+- Neue Symbole für «Beichte» und «Kurse».
 - Rückmeldungen nennen jetzt ehrlich, dass dabei die IP-Adresse sichtbar ist.
 
 ## Neu in Lumen 2.25.2
