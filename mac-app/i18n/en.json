@@ -6790,5 +6790,21 @@
 "Breite der beiden Seiten": "Width of the two pages",
 "Ziehen: Breite ändern. Klicken: Menü": "Drag: change width. Click: menu",
 "Kann ich zwei Seiten nebeneinander sehen?": "Can I view two pages side by side?",
-"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Yes, on the Mac. Right-click a tab and choose “Show side by side on the right”. You can drag the handle in the middle; clicking it opens the menu for swapping and closing. The address bar belongs to the page with the golden frame. The filter always checks both pages."
+"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Yes, on the Mac. Right-click a tab and choose “Show side by side on the right”. You can drag the handle in the middle; clicking it opens the menu for swapping and closing. The address bar belongs to the page with the golden frame. The filter always checks both pages.",
+"Passkeys, die du in Lumen anlegst (nur Mac)": "Passkeys you create in Lumen (Mac only)",
+"lokal, der geheime Schlüssel <strong>verschlüsselt</strong> wie die gespeicherten Passwörter, dazu Adresse der Webseite, Benutzername und Zeitpunkt. Die Webseite bekommt nur den öffentlichen Schlüssel und bei jeder Anmeldung eine Unterschrift, und zwar erst nach Touch ID oder deiner Bestätigung und nur für ihre eigene Adresse. Passkeys gehen nicht in den Abgleich zwischen Geräten, aber verschlüsselt in die Umzugsdatei. Löschen kannst du sie auf der Seite «Passwörter»": "stored locally, the secret key <strong>encrypted</strong> like your saved passwords, along with the website’s address, user name and time. The website only receives the public key and, at each sign-in, a signature, and only after Touch ID or your confirmation and only for its own address. Passkeys are not synced between devices, but they are included, encrypted, in the transfer file. You can delete them on the “Passwords” page",
+"Passkeys in Lumen": "Passkeys in Lumen",
+"Noch keine Passkeys.": "No passkeys yet.",
+"Mit einem Passkey meldest du dich mit Touch ID statt mit einem Passwort an. Einen neuen legst du in den Kontoeinstellungen der jeweiligen Webseite an. Löschst du ihn hier, entferne ihn auch dort. Passkeys aus Apple «Passwörter» kann Lumen noch nicht benutzen.": "With a passkey you sign in using Touch ID instead of a password. Create a new one in the account settings of the website. If you delete it here, remove it there too. Lumen cannot use passkeys from Apple “Passwords” yet.",
+"einen Passkey für {0} in Lumen sichern": "save a passkey for {0} in Lumen",
+"Passkey für {0} ({1}) in Lumen sichern?": "Save passkey for {0} ({1}) in Lumen?",
+"Dafür braucht es Touch ID": "This needs Touch ID",
+"{0} verlangt eine Prüfung mit dem Finger. Öffne den Deckel des Mac oder schliesse eine Tastatur mit Touch ID an.": "{0} requires a fingerprint check. Open the lid of your Mac or connect a keyboard with Touch ID.",
+"In Lumen ist noch kein Passkey für {0}": "Lumen has no passkey for {0} yet",
+"Passkeys aus Apple «Passwörter» oder vom iPhone darf Lumen noch nicht benutzen, dafür fehlt die Freigabe von Apple.": "Lumen is not yet allowed to use passkeys from Apple “Passwords” or your iPhone; Apple’s approval is still missing.",
+"Melde dich hier mit Passwort oder Code an. In den Kontoeinstellungen der Seite kannst du danach einen Passkey anlegen, den Lumen sichert.": "Sign in here with a password or code. Afterwards you can create a passkey in the site’s account settings, and Lumen will save it.",
+"Sicherheitsschlüssel (USB) benutzen": "Use security key (USB)",
+"Mit welchem Passkey bei {0} anmelden?": "Which passkey do you want to use for {0}?",
+"dich mit dem Passkey bei {0} anmelden": "sign you in to {0} with your passkey",
+"Mit dem Passkey bei {0} anmelden? ({1})": "Sign in to {0} with your passkey? ({1})"
 }

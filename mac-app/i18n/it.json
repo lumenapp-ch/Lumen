@@ -6823,5 +6823,21 @@
 "Breite der beiden Seiten": "Larghezza delle due pagine",
 "Ziehen: Breite ändern. Klicken: Menü": "Trascina: cambia la larghezza. Clic: menu",
 "Kann ich zwei Seiten nebeneinander sehen?": "Posso vedere due pagine affiancate?",
-"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Sì, sul Mac. Fai clic destro su una scheda e scegli «Mostra accanto, a destra». Puoi trascinare la maniglia al centro; un clic apre il menu per scambiare o chiudere. La barra degli indirizzi vale per la pagina con la cornice dorata. Il filtro controlla sempre entrambe le pagine."
+"Ja, am Mac. Klicke mit der rechten Maustaste auf einen Tab und wähle «Rechts daneben zeigen». Den Griff in der Mitte kannst du ziehen; ein Klick darauf zeigt das Menü zum Tauschen und Beenden. Die Adressleiste gilt für die Seite mit dem goldenen Rahmen. Der Filter prüft immer beide Seiten.": "Sì, sul Mac. Fai clic destro su una scheda e scegli «Mostra accanto, a destra». Puoi trascinare la maniglia al centro; un clic apre il menu per scambiare o chiudere. La barra degli indirizzi vale per la pagina con la cornice dorata. Il filtro controlla sempre entrambe le pagine.",
+"Passkeys, die du in Lumen anlegst (nur Mac)": "Passkey che crei in Lumen (solo Mac)",
+"lokal, der geheime Schlüssel <strong>verschlüsselt</strong> wie die gespeicherten Passwörter, dazu Adresse der Webseite, Benutzername und Zeitpunkt. Die Webseite bekommt nur den öffentlichen Schlüssel und bei jeder Anmeldung eine Unterschrift, und zwar erst nach Touch ID oder deiner Bestätigung und nur für ihre eigene Adresse. Passkeys gehen nicht in den Abgleich zwischen Geräten, aber verschlüsselt in die Umzugsdatei. Löschen kannst du sie auf der Seite «Passwörter»": "in locale, la chiave segreta è <strong>cifrata</strong> come le password salvate, insieme all’indirizzo del sito, al nome utente e alla data. Il sito riceve solo la chiave pubblica e, a ogni accesso, una firma, solo dopo Touch ID o la tua conferma e solo per il proprio indirizzo. Le passkey non vengono sincronizzate tra dispositivi, ma sono incluse, cifrate, nel file di trasferimento. Puoi eliminarle nella pagina «Password»",
+"Passkeys in Lumen": "Passkey in Lumen",
+"Noch keine Passkeys.": "Ancora nessuna passkey.",
+"Mit einem Passkey meldest du dich mit Touch ID statt mit einem Passwort an. Einen neuen legst du in den Kontoeinstellungen der jeweiligen Webseite an. Löschst du ihn hier, entferne ihn auch dort. Passkeys aus Apple «Passwörter» kann Lumen noch nicht benutzen.": "Con una passkey accedi con Touch ID invece che con una password. Ne crei una nelle impostazioni dell’account del sito. Se la elimini qui, rimuovila anche là. Lumen non può ancora usare le passkey di Apple «Password».",
+"einen Passkey für {0} in Lumen sichern": "salvare una passkey per {0} in Lumen",
+"Passkey für {0} ({1}) in Lumen sichern?": "Salvare la passkey per {0} ({1}) in Lumen?",
+"Dafür braucht es Touch ID": "Serve Touch ID",
+"{0} verlangt eine Prüfung mit dem Finger. Öffne den Deckel des Mac oder schliesse eine Tastatur mit Touch ID an.": "{0} richiede una verifica con l’impronta. Apri il Mac o collega una tastiera con Touch ID.",
+"In Lumen ist noch kein Passkey für {0}": "Lumen non ha ancora una passkey per {0}",
+"Passkeys aus Apple «Passwörter» oder vom iPhone darf Lumen noch nicht benutzen, dafür fehlt die Freigabe von Apple.": "Lumen non può ancora usare le passkey di Apple «Password» o dell’iPhone: manca l’autorizzazione di Apple.",
+"Melde dich hier mit Passwort oder Code an. In den Kontoeinstellungen der Seite kannst du danach einen Passkey anlegen, den Lumen sichert.": "Accedi qui con password o codice. Poi, nelle impostazioni dell’account del sito, puoi creare una passkey che Lumen salva.",
+"Sicherheitsschlüssel (USB) benutzen": "Usa chiave di sicurezza (USB)",
+"Mit welchem Passkey bei {0} anmelden?": "Con quale passkey accedere a {0}?",
+"dich mit dem Passkey bei {0} anmelden": "farti accedere a {0} con la passkey",
+"Mit dem Passkey bei {0} anmelden? ({1})": "Accedere a {0} con la passkey? ({1})"
 }

@@ -14,6 +14,27 @@ var require_content = __commonJS({
   }
 });
 
+// lib/bot-pruefung.js
+var require_bot_pruefung = __commonJS({
+  "lib/bot-pruefung.js"(exports, module2) {
+    var RAHMEN = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha|geo\.captcha-delivery\.com|([a-z0-9-]+\.)*arkoselabs\.com|([a-z0-9-]+\.)*funcaptcha\.com)(\/|$)/i;
+    function pruefRahmen(url, ursprung) {
+      url = String(url || "");
+      return RAHMEN.test(/^(about|blob):/i.test(url) ? String(ursprung || "") + "/" : url);
+    }
+    function istPruefseite(status, kopf) {
+      if (!(status === 403 || status === 503 || status === 429) || !kopf) return false;
+      const k = Object.keys(kopf).find((x) => x.toLowerCase() === "cf-mitigated");
+      return !!k && [].concat(kopf[k]).some((v) => String(v).trim().toLowerCase() === "challenge");
+    }
+    var PRUEFSEITE_CSS = `img,picture,video,canvas,object,embed,svg image,input[type="image"]{opacity:0!important;filter:blur(40px)!important}
+*,*::before,*::after,*::marker{background-image:none!important;border-image-source:none!important;-webkit-mask-image:none!important;mask-image:none!important;list-style-image:none!important}
+*{content:normal!important}
+*::before,*::after,*::marker{filter:blur(40px)!important}`;
+    module2.exports = { pruefRahmen, istPruefseite, PRUEFSEITE_CSS };
+  }
+});
+
 // lib/eigene-seite.js
 var require_eigene_seite = __commonJS({
   "lib/eigene-seite.js"(exports, module2) {
@@ -67,7 +88,8 @@ var require_schatten = __commonJS({
         configurable: true,
         writable: true,
         value: function attachShadow(init) {
-          const r = orig.call(this, Object.assign({}, init, { mode: "open" }));
+          const zu = init && init.mode === "closed" && /https:\/\/(challenges\.cloudflare\.com|js\.hcaptcha\.com)\//.test(String(new Error().stack));
+          const r = orig.call(this, zu ? init : Object.assign({}, init, { mode: "open" }));
           if (blatt && d && d.set) {
             try {
               d.set.call(r, [blatt]);
@@ -592,6 +614,119 @@ var require_websprache_src = __commonJS({
         src.connect(proc);
         proc.connect(ac.destination);
       });
+    };
+  }
+});
+
+// build/passkeys-src.js
+var require_passkeys_src = __commonJS({
+  "build/passkeys-src.js"(exports, module2) {
+    module2.exports = function passkeys(ipcRenderer2) {
+      if (!/^https:$/.test(location.protocol) || window.top !== window) return;
+      let da;
+      try {
+        da = ipcRenderer2.sendSync("passkeyDa");
+      } catch {
+        return;
+      }
+      if (!da || !da.an) return;
+      try {
+        require("electron").contextBridge.executeInMainWorld({ args: [(art, o) => ipcRenderer2.invoke("passkey", art, o), !!da.bio], func: function(rufen, bio) {
+          if (typeof PublicKeyCredential === "undefined" || !navigator.credentials) return;
+          const C = CredentialsContainer.prototype, altCreate = C.create, altGet = C.get;
+          const roh = (b) => b instanceof ArrayBuffer ? new Uint8Array(b) : ArrayBuffer.isView(b) ? new Uint8Array(b.buffer, b.byteOffset, b.byteLength) : null;
+          const zu = (b) => {
+            const u = roh(b);
+            if (!u) throw new TypeError("BufferSource expected");
+            let s = "";
+            for (const x of u) s += String.fromCharCode(x);
+            return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          };
+          const auf = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)).buffer;
+          const bauen = (P, werte) => {
+            const o = Object.create(P);
+            for (const k of Object.keys(werte)) Object.defineProperty(o, k, { value: werte[k], enumerable: true, configurable: true });
+            return o;
+          };
+          const liste = (l) => Array.from(l || []).filter((x) => x && x.id).map((x) => ({ id: zu(x.id), wege: Array.from(x.transports || []).map(String) }));
+          function ergebnis(r, neu) {
+            const antwort = neu ? bauen(AuthenticatorAttestationResponse.prototype, {
+              clientDataJSON: auf(r.clientDataJSON),
+              attestationObject: auf(r.attestationObject),
+              getAuthenticatorData: () => auf(r.authenticatorData),
+              getPublicKey: () => auf(r.publicKey),
+              getPublicKeyAlgorithm: () => -7,
+              getTransports: () => ["internal"]
+            }) : bauen(AuthenticatorAssertionResponse.prototype, {
+              clientDataJSON: auf(r.clientDataJSON),
+              authenticatorData: auf(r.authenticatorData),
+              signature: auf(r.signature),
+              userHandle: r.userHandle ? auf(r.userHandle) : null
+            });
+            const zusatz = neu && r.credProps ? { credProps: { rk: true } } : {};
+            return bauen(PublicKeyCredential.prototype, {
+              id: r.id,
+              rawId: auf(r.id),
+              type: "public-key",
+              authenticatorAttachment: "platform",
+              response: antwort,
+              getClientExtensionResults: () => zusatz,
+              toJSON: () => ({
+                id: r.id,
+                rawId: r.id,
+                type: "public-key",
+                authenticatorAttachment: "platform",
+                clientExtensionResults: zusatz,
+                response: neu ? { clientDataJSON: r.clientDataJSON, attestationObject: r.attestationObject, authenticatorData: r.authenticatorData, publicKey: r.publicKey, publicKeyAlgorithm: -7, transports: ["internal"] } : { clientDataJSON: r.clientDataJSON, authenticatorData: r.authenticatorData, signature: r.signature, userHandle: r.userHandle || void 0 }
+              })
+            });
+          }
+          async function fragen(art, daten, signal, sonst) {
+            const abbruch = () => signal.reason || new DOMException("The operation was aborted.", "AbortError");
+            if (signal && signal.aborted) throw abbruch();
+            const anfrage = rufen(art, daten);
+            const r = await (signal ? Promise.race([anfrage, new Promise((_, nein) => signal.addEventListener("abort", () => {
+              rufen("abbruch", {});
+              nein(abbruch());
+            }, { once: true }))]) : anfrage);
+            if (r && r.ok) return ergebnis(r, art === "neu");
+            if (!r || r.chromium) return sonst();
+            throw new DOMException(r.text || "The operation either timed out or was not allowed.", r.fehler || "NotAllowedError");
+          }
+          C.create = { create(o) {
+            const p = o && o.publicKey, sonst = () => altCreate.call(this, o);
+            if (!p || !p.challenge || !p.user || !p.user.id) return sonst();
+            const a = p.authenticatorSelection || {}, algs = Array.from(p.pubKeyCredParams || []).map((x) => x && x.alg);
+            if (a.authenticatorAttachment === "cross-platform" || algs.length && !algs.includes(-7)) return sonst();
+            return (async () => fragen("neu", {
+              rpId: p.rp && p.rp.id ? String(p.rp.id) : "",
+              challenge: zu(p.challenge),
+              userId: zu(p.user.id),
+              name: String(p.user.name || ""),
+              anzeige: String(p.user.displayName || ""),
+              uv: String(a.userVerification || "preferred"),
+              ohne: liste(p.excludeCredentials),
+              credProps: !!(p.extensions && p.extensions.credProps)
+            }, o.signal, sonst))();
+          } }.create;
+          C.get = { get(o) {
+            const p = o && o.publicKey, sonst = () => altGet.call(this, o);
+            if (!p || !p.challenge || o.mediation === "conditional" || o.mediation === "silent") return sonst();
+            return (async () => fragen("holen", { rpId: p.rpId ? String(p.rpId) : "", challenge: zu(p.challenge), uv: String(p.userVerification || "preferred"), nur: liste(p.allowCredentials) }, o.signal, sonst))();
+          } }.get;
+          PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = { isUserVerifyingPlatformAuthenticatorAvailable() {
+            return Promise.resolve(bio);
+          } }.isUserVerifyingPlatformAuthenticatorAvailable;
+          PublicKeyCredential.isConditionalMediationAvailable = { isConditionalMediationAvailable() {
+            return Promise.resolve(false);
+          } }.isConditionalMediationAvailable;
+          const cap = PublicKeyCredential.getClientCapabilities;
+          if (cap) PublicKeyCredential.getClientCapabilities = { getClientCapabilities() {
+            return cap.call(PublicKeyCredential).then((r) => ({ ...r, conditionalGet: false, conditionalCreate: false, userVerifyingPlatformAuthenticator: bio, passkeyPlatformAuthenticator: bio }));
+          } }.getClientCapabilities;
+        } });
+      } catch (e) {
+      }
     };
   }
 });
@@ -7643,10 +7778,15 @@ var require_content2 = __commonJS({
 // build/content-preload-src.js
 var { ipcRenderer, webFrame } = require("electron");
 var css = require_content();
-var captchaRahmen = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha|geo\.captcha-delivery\.com|([a-z0-9-]+\.)*arkoselabs\.com|([a-z0-9-]+\.)*funcaptcha\.com)(\/|$)/i.test(location.href);
+var bot = require_bot_pruefung();
+var captchaRahmen = bot.pruefRahmen(location.href, self.origin);
+var pruefStand = !captchaRahmen && /^https:$/.test(location.protocol) ? ipcRenderer.sendSync("pruefseite") : "";
+var pruefseite = pruefStand === "seite";
+if (pruefseite) webFrame.insertCSS(bot.PRUEFSEITE_CSS, { cssOrigin: "user" });
+var unberuehrt = captchaRahmen || pruefseite;
 if (!captchaRahmen) webFrame.insertCSS(css);
 var schattenCss = css.replace(/html:not\(\[data-kf-(?:off|novideo)\]\)\s*/g, "");
-if (!captchaRahmen && /^https?:/.test(location.href) && !require_eigene_seite().eigeneSeite(location.href)) {
+if (!unberuehrt && /^https?:/.test(location.href) && !require_eigene_seite().eigeneSeite(location.href)) {
   try {
     webFrame.executeJavaScript("(" + require_schatten().toString() + ")(" + JSON.stringify(schattenCss) + ")");
   } catch {
@@ -7657,9 +7797,12 @@ if (require_eigene_seite().eigeneSeite(location.href) && document.documentElemen
   document.documentElement.setAttribute("data-kf-novideo", "");
 }
 require_wischen()(ipcRenderer);
-require_seitenrechte_src()(ipcRenderer);
-require_kennung_src()();
-require_websprache_src()(ipcRenderer);
+if (!unberuehrt) {
+  require_seitenrechte_src()(ipcRenderer);
+  if (pruefStand !== "echt") require_kennung_src()();
+  require_websprache_src()(ipcRenderer);
+  require_passkeys_src()(ipcRenderer);
+}
 if (/^(web\.whatsapp\.com|web\.telegram\.org|web\.threema\.ch)$/.test(location.host)) webFrame.executeJavaScript(require_nachrichten_hook()).catch(() => {
 });
 globalThis.chrome = { runtime: {
@@ -7721,9 +7864,8 @@ if (/^https:$/.test(location.protocol) && window.top === window) window.addEvent
   if (l) require("electron").ipcRenderer.send("seitensprache", l);
 });
 require_yt_src();
-var botPruefung = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha)(\/|$)/i.test(location.href);
 var anmeldung = require_anmeldung().anmeldeSeite(location.href);
-if (/^https?:/.test(location.href) && !botPruefung && !anmeldung) {
+if (/^https?:/.test(location.href) && !unberuehrt && !anmeldung) {
   require_dist();
   require_cookies_src();
 }

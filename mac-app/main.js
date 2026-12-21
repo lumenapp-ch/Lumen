@@ -2,6 +2,7 @@ const { app, BrowserWindow, WebContentsView, webContents, session, protocol, ipc
 const i18n = require('./lib/i18n'); // Lumen in vier Sprachen: übersetzt Menüs, Dialoge und Mitteilungen
 const { Notification } = i18n.einhaengen(require('electron'));
 const pwLib = require('./lib/passwoerter');
+const pkLib = require('./lib/passkeys'); // eigene Passkeys (Mac, 21.12.)
 // Mac: eigener Tresor statt Schlüsselbund, damit macOS nach Updates nicht mehr nach dem Passwort fragt (siehe lib/tresor.js).
 // Windows: Datenverschlüsselung von Windows (fragt nie nach).
 const tresorLib = require('./lib/tresor');
@@ -22,6 +23,7 @@ const webappIds = new Set(); // Messenger, Karte, Zoom: ohne Werbeblocker, damit
 const filter = require('./lib/filter');
 const { eigeneSeite } = require('./lib/eigene-seite');
 const dienste = require('./lib/dienste'); // Schutzregeln für schwierige Dienste und eigene Web-Apps (18.12.)
+const botPruefung = require('./lib/bot-pruefung'); // Menschen-Prüfungen (Cloudflare, hCaptcha …) unverändert lassen (21.12.)
 const anmeldung = require('./lib/anmeldung'); // Anmelden/Konto erstellen bei Google, Apple, Microsoft, Mail-Diensten (20.12.)
 // Wie ein normaler Chrome: ohne «Electron/…» und «Lumen/…», Chrome-Version gekürzt wie bei Chrome selbst (140.0.0.0).
 // Google lehnt Anmelden und «Konto erstellen» in erkennbar eingebetteten Browsern ab.
@@ -294,15 +296,47 @@ function setupFilter() {
     if (s.enabled && s.safeSearch && filter.needsYouTubeRestrict(d.url) && !ytFreiAktiv(d.webContents, d.resourceType === 'mainFrame' ? d.url : null)) {
       d.requestHeaders['YouTube-Restrict'] = 'Moderate'; // «Strict» sperrte auch viele harmlose Videos; Bild- und Videofilter laufen zusätzlich
     }
-    chromeMarke(d.requestHeaders); // «Google Chrome» in den Chromium-Hinweisen, wie ein normaler Chrome (vor googleKopf, der sie auf Google-Anmeldeseiten entfernt)
+    if (!echteKennung(d)) chromeMarke(d.requestHeaders); // «Google Chrome» in den Chromium-Hinweisen, wie ein normaler Chrome (vor googleKopf, der sie auf Google-Anmeldeseiten entfernt)
     anmeldung.googleKopf(d.url, d.requestHeaders); // Google-Anmeldung: als Firefox, sonst «Browser unter Umständen nicht sicher»
     cb({ requestHeaders: d.requestHeaders });
   });
+  ses.webRequest.onHeadersReceived({ urls: ['https://*/*'], types: ['mainFrame'] }, (d, cb) => { pruefseiteMerken(d); cb({}); });
   ses.setDisplayMediaRequestHandler(bildschirmTeilen); // Bildschirm teilen nur auf Videoanruf-Seiten (21.12.)
   ses.setPermissionCheckHandler((wc, perm, origin, d) => { const st = seitenRechtStand(wc, perm, origin, d); return st === null ? !(RECHT_FRAGBAR[perm] && istTabWc(wc)) : st; });
   ses.setPermissionRequestHandler((wc, perm, cb, d) => seitenRechtFragen(wc, perm, d, cb) || cb(['fullscreen', 'clipboard-sanitized-write'].includes(perm) || (['speaker-selection', 'storage-access', 'top-level-storage-access'].includes(perm) && istTabWc(wc)) || (perm === 'openExternal' && anmeldung.appLinkDirekt(d && d.externalURL)) || (perm === 'geolocation' && !!inner && inner.name === 'karte' && inner.view.webContents === wc && MAPS_OK(String((d && d.requestingUrl) || wc.getURL()))) ||
     (perm === 'display-capture' && teilenErlaubt(wc, (d && d.requestingUrl) || wc.getURL())) || (['media', 'display-capture'].includes(perm) && !!inner && istWebApp(inner.name) && webappDef(inner.name).kamera && inner.view.webContents === wc && webappDef(inner.name).ok(String((d && d.requestingUrl) || wc.getURL()))) || (['media', 'display-capture', 'notifications'].includes(perm) && !!inner && MESSENGER.includes(inner.name) && inner.view.webContents === wc && WEBAPPS[inner.name].ok(String((d && d.requestingUrl) || wc.getURL()))))); // Standort nur für Google Maps; Kamera/Mikrofon nur für Zoom und Messenger in ihrer Lumen-Seite. Lautsprecher wählen (Videoanrufe) und eingebettete Anmeldungen (Storage Access, z. B. SharePoint in Teams) in Tabs: erlaubt (20.12.)
 }
+
+// Menschen-Prüfungen (21.12.): Auf der Prüfseite von Cloudflare und in den Prüffeldern (auch eingebettet) verändert Lumen nichts.
+// Die Kopfzeilen müssen dort zu dem passen, was die Seite selbst sieht: also die echte Chromium-Kennung ohne «Google Chrome».
+const pruefseiten = new Map(); // webContents-ID → Adresse der Prüfseite, die gerade lädt oder gezeigt wird
+const pruefHosts = new Set(); // Seiten mit Prüfung: bis zum Beenden von Lumen die echte Kennung, sonst verfällt die bestandene Prüfung
+const hostVonUrl = u => { try { return new URL(u).hostname; } catch { return ''; } };
+function pruefseiteMerken(d) {
+  const wc = d.webContents; if (!wc) return;
+  if (!botPruefung.istPruefseite(d.statusCode, d.responseHeaders)) { pruefseiten.delete(wc.id); return; }
+  const id = wc.id;
+  if (!pruefseiten.has(id)) wc.once('destroyed', () => pruefseiten.delete(id));
+  pruefseiten.set(id, d.url);
+  const h = hostVonUrl(d.url), neu = !pruefHosts.has(h);
+  pruefHosts.add(h);
+  // Die erste Anfrage ging noch mit «Google Chrome» hinaus: einmal frisch laden, damit Kopfzeilen und Seite übereinstimmen
+  if (neu && d.method === 'GET') wc.once('did-navigate', (e, u) => { if (!wc.isDestroyed() && hostVonUrl(u) === h) wc.reload(); });
+}
+function echteKennung(d) {
+  if (botPruefung.pruefRahmen(d.url) || botPruefung.pruefRahmen(d.frame && d.frame.url)) return true;
+  return pruefHosts.has(hostVonUrl(d.url)) || (d.resourceType !== 'mainFrame' && !!d.webContents && pruefHosts.has(hostVonUrl(d.webContents.getURL())));
+}
+// Preload fragt vor den Skripten der Seite: «seite» = Prüfseite selbst, «echt» = Seite mit Prüfung (echte Kennung), sonst leer
+ipcMain.on('pruefseite', e => {
+  let r = '';
+  try {
+    const u = pruefseiten.get(e.sender.id), h = hostVonUrl(e.senderFrame.url || e.sender.getURL());
+    if (u && e.senderFrame === e.sender.mainFrame && h === hostVonUrl(u)) r = 'seite';
+    else if (pruefHosts.has(h) || pruefHosts.has(hostVonUrl(e.sender.getURL()))) r = 'echt';
+  } catch {}
+  e.returnValue = r;
+});
 
 // Lumen meldete sich in den Chromium-Hinweisen (Sec-CH-UA) nur als «Chromium». Bot-Erkennungen stufen das strenger ein,
 // einzelne Seiten sagen «Browser nicht unterstützt». Wie Chrome kommt «Google Chrome» dazu; dasselbe sieht die Seite in
@@ -1561,7 +1595,7 @@ const letzteEingabe = new Map(); // webContents-ID → Zeit der letzten Eingabe 
 app.on('web-contents-created', (e, wc) => {
   const id = wc.id;
   wc.on('input-event', (ev, i) => { if (i && /^(mouseDown|mouseUp|keyDown|rawKeyDown|char|gestureTap|gestureTapDown)$/.test(i.type)) letzteEingabe.set(id, Date.now()); });
-  wc.once('destroyed', () => { letzteEingabe.delete(id); appFrageZeit.delete(id); });
+  wc.once('destroyed', () => { letzteEingabe.delete(id); appFrageZeit.delete(id); pkZuletztNein.delete(id); });
 });
 const appFrageZeit = new Map();
 async function appLinkOeffnen(wc, url) {
@@ -3159,7 +3193,7 @@ ipcMain.handle('umzug', async (e, cmd, pw) => {
     let inhalt; try { inhalt = umzugLib.oeffnen(JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8')), pw); } catch { return { ok: false, error: 'Die Datei liess sich nicht öffnen. Stimmt das Passwort?' }; }
     const q = await dialog.showMessageBox(w, { type: 'question', buttons: ['Übernehmen und neu starten', 'Abbrechen'], defaultId: 0, cancelId: 1, message: 'Daten übernehmen?', detail: 'Tagebuch-Tage werden ergänzt. Profil, Passwörter, Lesezeichen, Aufgaben und Darstellung werden durch die Sicherung ersetzt. Lumen startet danach neu.' });
     if (q.response !== 0) return { ok: false };
-    try { umzugLib.einspielen(dir, safeStorage, inhalt); dtObj = null; dtKalenderAlle(); } catch (err) { return { ok: false, error: 'Fehler beim Übernehmen: ' + err.message }; }
+    try { umzugLib.einspielen(dir, safeStorage, inhalt); dtObj = null; pkStore = null; dtKalenderAlle(); } catch (err) { return { ok: false, error: 'Fehler beim Übernehmen: ' + err.message }; }
     setTimeout(() => { app.relaunch(); app.exit(0); }, 800);
     return { ok: true };
   }
@@ -4597,6 +4631,70 @@ ipcMain.handle('pw', (e, cmd, arg) => { // aus Webseiten-Tabs (nur eigene Adress
   }
   return null;
 });
+// ---------- Passkeys in Lumen (nur Mac, 21.12.) ----------
+// Webseiten fragen über navigator.credentials (build/passkeys-src.js). Hier wird entschieden: nur Hauptseite, nur https, nur für die
+// eigene Adresse, nur nach einem Klick und nie ohne Zustimmung (Touch ID oder Rückfrage). Apples Passkeys kommen später dazu:
+// dafür braucht es eine Freigabe von Apple. Am iPhone lässt Apple das im eigenen Browser ebenfalls nur mit Freigabe zu.
+let pkStore = null, pkLauf = null; // pkLauf: die eine Anfrage, die gerade offen ist
+const pkS = () => pkStore || (pkStore = pkLib.create(app.getPath('userData'), safeStorage));
+const pkAn = () => (process.platform === 'darwin' || !!process.env.LUMEN_TEST) && pkS().available();
+const pkZuletztNein = new Map(); // webContents-ID → Zeit der letzten Absage: danach erst nach neuem Klick wieder fragen
+const pkTab = e => { try { return istTabWc(e.sender) && e.senderFrame === e.sender.mainFrame; } catch { return false; } };
+ipcMain.on('passkeyDa', e => { let r = null; try { if (pkTab(e) && pkAn()) r = { an: true, bio: touchIdDa() }; } catch {} e.returnValue = r; });
+ipcMain.handle('passkey', async (e, art, o) => {
+  if (!pkTab(e) || !pkAn() || !o || typeof o !== 'object') return { chromium: true };
+  const wc = e.sender, id = wc.id;
+  if (art === 'abbruch') { if (pkLauf && pkLauf.id === id) pkLauf.weg = true; return null; }
+  let u; try { u = new URL(rahmenUrl(e)); } catch { return { chromium: true }; }
+  if (u.protocol !== 'https:' || !['neu', 'holen'].includes(art)) return { chromium: true };
+  const host = u.hostname, origin = u.origin, rpId = String(o.rpId || host).toLowerCase(), nein = { fehler: 'NotAllowedError' };
+  if (!pkLib.rpErlaubt(host, rpId, require('./lib/psl-bundle').registrierbar)) return { fehler: 'SecurityError', text: 'The relying party ID is not a registrable domain suffix of, nor equal to the current domain.' };
+  if (typeof o.challenge !== 'string' || o.challenge.length > 5000) return nein;
+  const klick = letzteEingabe.get(id) || 0;
+  if (locked || overlay || pkLauf || Date.now() - klick > 60000 || klick <= (pkZuletztNein.get(id) || 0)) return nein;
+  const lauf = pkLauf = { id, weg: false };
+  const w = BrowserWindow.fromWebContents(wc) || win;
+  const ids = l => (Array.isArray(l) ? l : []).slice(0, 100).filter(x => x && typeof x.id === 'string');
+  const kurz = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n || 60);
+  const gilt = () => { try { return !lauf.weg && !wc.isDestroyed() && !locked && new URL(wc.getURL()).origin === origin; } catch { return false; } };
+  const absage = () => { pkZuletztNein.set(id, Date.now()); return nein; };
+  // Zustimmung: Touch ID, sonst eine Rückfrage (dann ohne «geprüft»; verlangt die Seite das zwingend, geht es nicht)
+  const zustimmen = async (grund, frage, knopf) => {
+    if (touchIdDa()) return (await bioPruefen(i18n.t(grund))) ? 'uv' : '';
+    if (o.uv === 'required') { await dialog.showMessageBox(w, { type: 'info', message: 'Dafür braucht es Touch ID', detail: host + ' verlangt eine Prüfung mit dem Finger. Öffne den Deckel des Mac oder schliesse eine Tastatur mit Touch ID an.', buttons: ['OK'] }); return ''; }
+    const r = await dialog.showMessageBox(w, { type: 'question', message: frage, buttons: [knopf, 'Abbrechen'], defaultId: 0, cancelId: 1 });
+    return r.response === 0 ? 'up' : '';
+  };
+  try {
+    const st = pkS();
+    if (art === 'neu') {
+      if (typeof o.userId !== 'string' || !o.userId || o.userId.length > 100) return nein;
+      const name = kurz(o.name || o.anzeige) || host;
+      const ok = await zustimmen('einen Passkey für ' + rpId + ' in Lumen sichern', 'Passkey für ' + rpId + ' (' + name + ') in Lumen sichern?', 'Sichern');
+      if (!ok || !gilt()) return absage();
+      if (st.fuer(rpId, ids(o.ohne).map(x => x.id)).length && ids(o.ohne).length) return { fehler: 'InvalidStateError', text: 'The authenticator already holds a credential for this account.' };
+      return { ok: true, credProps: !!o.credProps, ...st.anlegen({ rpId, origin, challenge: o.challenge, userId: o.userId, name: o.name, anzeige: o.anzeige, uv: ok === 'uv' }) };
+    }
+    const nur = ids(o.nur), da = st.fuer(rpId, nur.map(x => x.id));
+    if (!da.length) { // ehrlich sagen, woran es liegt, statt still zu hängen
+      const r = await dialog.showMessageBox(w, { type: 'info', message: 'In Lumen ist noch kein Passkey für ' + rpId, detail: 'Passkeys aus Apple «Passwörter» oder vom iPhone darf Lumen noch nicht benutzen, dafür fehlt die Freigabe von Apple.\n\nMelde dich hier mit Passwort oder Code an. In den Kontoeinstellungen der Seite kannst du danach einen Passkey anlegen, den Lumen sichert.',
+        buttons: ['OK', 'Sicherheitsschlüssel (USB) benutzen'], defaultId: 0, cancelId: 0 });
+      if (r.response === 1 && gilt()) return { chromium: true };
+      return absage();
+    }
+    let wahl = da[0];
+    if (da.length > 1) {
+      const l = da.sort((a, b) => b.zuletzt - a.zuletzt || b.t - a.t).slice(0, 6);
+      const r = await dialog.showMessageBox(w, { type: 'question', message: 'Mit welchem Passkey bei ' + rpId + ' anmelden?', buttons: [...l.map(x => kurz(x.name || x.anzeige, 40) || rpId), 'Abbrechen'], defaultId: 0, cancelId: l.length });
+      if (r.response >= l.length) return absage();
+      wahl = l[r.response];
+    }
+    const ok = await zustimmen('dich mit dem Passkey bei ' + rpId + ' anmelden', 'Mit dem Passkey bei ' + rpId + ' anmelden? (' + (kurz(wahl.name || wahl.anzeige) || rpId) + ')', 'Anmelden');
+    if (!ok || !gilt()) return absage();
+    const r = st.unterschreiben(wahl.id, { rpId, origin, challenge: o.challenge, uv: ok === 'uv' });
+    return r ? { ok: true, ...r } : nein;
+  } catch { return nein; } finally { if (pkLauf === lauf) pkLauf = null; }
+});
 // Mein Profil: Adresse direkt, Zahlungsangaben nur nach Bestätigung (Touch ID oder Rückfrage)
 let pfStore = null;
 const pfS = () => pfStore || (pfStore = profilLib.create(app.getPath('userData'), safeStorage));
@@ -4646,6 +4744,8 @@ ipcMain.handle('passwoerter', async (e, cmd, arg) => { // nur die Seite «Passw�
   if (!(e.sender.getURL() || '').startsWith('lumen://app/passwoerter')) return null;
   const st = pwS();
   if (cmd === 'list') { const m = new Set(st.mehrfach()); return { ok: st.available(), geschuetzt: pv().geschuetzt('passwoerter'), items: st.list().map(i => ({ ...i, mehrfach: m.has(i.id) })) }; }
+  if (cmd === 'passkeys') return process.platform === 'darwin' || process.env.LUMEN_TEST ? pkS().list() : null;
+  if (cmd === 'passkeyWeg' && typeof arg === 'string') return pkS().entfernen(arg);
   if (cmd === 'sperren') { privatSperren(); return true; }
   if (cmd === 'kopieren' && typeof arg === 'string' && arg.length < 300) { clipboard.writeText(arg); return true; }
   if (cmd === 'oeffnen' && typeof arg === 'string') { const h = pwLib.hostOf('https://' + arg.replace(/^https?:\/\//, '')); if (h && !locked) { closeInner(); newTab('https://' + h); } return true; }
