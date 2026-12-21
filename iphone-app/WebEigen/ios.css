@@ -361,5 +361,5 @@ body:has(#mini) .app > .main{border-top:0;margin-top:4px;background:none}
 .reiter{overflow-x:auto;scrollbar-width:none}.reiter button{flex:1 0 auto!important;white-space:nowrap}
 .wrap .such:has(> #q){flex:1 0 100%;width:100%;max-width:none}.wrap .such > #q{width:100%;max-width:none;box-sizing:border-box}
 .reiter{flex-wrap:nowrap!important}
-body:has(#mini) .app{min-height:0!important}body:has(#mini) .app > .main{flex:none}body:has(#mini) .view:has(> .mon){flex:none;height:auto;min-height:0}
+body:has(#mini) .app{min-height:0!important}body:has(#mini) .app > .main{flex:none;padding-bottom:6px!important}body:has(#mini) .view:has(> .mon){flex:none;height:auto;min-height:0}
 .wrap .such:has(> #q){margin-bottom:12px}
