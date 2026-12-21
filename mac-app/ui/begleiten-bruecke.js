@@ -17,6 +17,9 @@
     schutzEinrichten: () => rufe('schutzEinrichten'),
     qrDa: !!window.lumenIOS,
     qr: () => rufe('qr').then(t => (typeof t === 'string' ? t : null)),
-    onLink: fn => { if (L.on) L.on('begleiten-link', t => { if (typeof t === 'string') fn(t); }); }
+    onLink: fn => {
+      if (L.on) L.on('begleiten-link', t => { if (typeof t === 'string') fn(t); });
+      rufe('link').then(t => { if (typeof t === 'string') fn(t); }).catch(() => {}); // iPhone: Anfrage aus einer Nachricht (lumenapp://)
+    }
   };
 })();

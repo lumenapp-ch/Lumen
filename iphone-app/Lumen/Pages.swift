@@ -617,6 +617,10 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "blocked" {
             switch cmd {
             case "sos": Guard.shared.startSos(); return (true, nil)
+            case "anfrage":   // iPhone eines Kindes: «Eltern fragen»
+                guard Kinder.shared.aktiv else { return (["ok": false], nil) }
+                let a = arg as? [String: Any] ?? [:]
+                return (await Kinder.shared.fragen(art: a["art"] as? String ?? "", grund: a["grund"] as? String ?? ""), nil)
             case "diary": Navigation.shared.openJournal(); return (true, nil)
             case "schlafPlus":
                 return (FocusTimes.extendSleep(), nil)
@@ -629,7 +633,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 let c = Diary.shared.config
                 let bu = BrowserModel.shared.lastBlockedURL?.absoluteString ?? ""
                 let zurueck = BrowserModel.shared.lastBlockedURL.flatMap { u in u.host.map { "\(u.scheme ?? "https")://\($0)/" } } ?? ""
-                return (["dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": 30,
+                return (["kind": Kinder.shared.aktiv, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": 30,
                          "why": c["why"] as? String ?? "", "plaene": c["plaene"] as? [Any] ?? [], "contact": c["contact"] as? String ?? "",
                          "host": BrowserModel.shared.lastBlockedHost, "canRelease": AppStore.shared.hasPin,
                          "fokus": FocusTimes.active().map { ["titel": $0["titel"] ?? "", "bis": $0["bis"] ?? "", "art": $0["art"] ?? ""] as Any } ?? NSNull()] as [String: Any], nil)
@@ -737,7 +741,7 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
     func stilSkript() {
         let ucc = webView.configuration.userContentController
         ucc.removeAllUserScripts()
-        ucc.addUserScript(WKUserScript(source: "document.documentElement.classList.toggle('ios-nativ', \(Look.nativ));" + Self.textJS,
+        ucc.addUserScript(WKUserScript(source: "document.documentElement.classList.toggle('ios-nativ', \(Look.nativ));document.documentElement.classList.toggle('kind', \(Kinder.shared.aktiv));" + Self.textJS,
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 

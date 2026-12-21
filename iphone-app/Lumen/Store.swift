@@ -184,18 +184,39 @@ final class AppStore: ObservableObject {
     func unlock(_ pin: String) async -> Bool {
         guard let h = lock.pinHash, let salt = lock.pinSalt else { return true }
         if pinWartenBis != nil { return false }
+        if Kinder.shared.aktiv, RemoteCode.verify(pin) {   // iPhone eines Kindes: der laufende Eltern-Code öffnet die Einstellungen
+            if lock.fehl != nil { lock.fehl = nil }
+            finishChanges()
+            unlockedUntil = Date().addingTimeInterval(Self.unlockMinutes * 60)
+            return true
+        }
         let ok = await Task.detached { Self.hash(pin, salt: salt) == h }.value
         if ok {
             if lock.fehl != nil { lock.fehl = nil }
             finishChanges()
             unlockedUntil = Date().addingTimeInterval(Self.unlockMinutes * 60)
         } else {
-            let jetzt = Date().timeIntervalSince1970
-            lock.fehl = Array(((lock.fehl ?? []).filter { jetzt - $0 < 86400 } + [jetzt]).suffix(50))
-            Report.count("pinFehler")
-            try? await Task.sleep(nanoseconds: 1_500_000_000) // bremst Ausprobieren
+            await falscheEingabe()
         }
         return ok
+    }
+
+    /// Falsches Passwort oder falscher Code: zählt für die wachsende Wartezeit
+    func falscheEingabe() async {
+        let jetzt = Date().timeIntervalSince1970
+        lock.fehl = Array(((lock.fehl ?? []).filter { jetzt - $0 < 86400 } + [jetzt]).suffix(50))
+        Report.count("pinFehler")
+        try? await Task.sleep(nanoseconds: 1_500_000_000) // bremst Ausprobieren
+    }
+
+    /// Kinderschutz beendet: ohne Passwort zurück zur Einrichtung (Kinder.beenden prüft, dass die Einstellungen offen sind)
+    func neuBeginnen() {
+        guard isUnlocked else { return }
+        changeBase = nil
+        settings = FilterSettings()
+        lock = LockData()
+        unlockedUntil = .distantPast
+        setupDone = false
     }
 
     func lockNow() {

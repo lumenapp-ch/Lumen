@@ -6877,5 +6877,22 @@
 "Lumen hat alles andere übernommen und startet jetzt neu. Behalte die Sicherung und versuche es danach nochmals.": "Lumen a repris tout le reste et redémarre maintenant. Garde la sauvegarde et réessaie ensuite.",
 "Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.": "Ton journal sur ce Mac n’a pas pu être ouvert. Redémarre Lumen et réessaie.",
 "Gesichert als {0}. Achtung: {1} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Sauvegardé sous {0}. Attention : {1} entrées n’ont pas pu être lues sur ce Mac et manquent dans le fichier.",
-"Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "fichier que tu enregistres toi-même, <strong>chiffré</strong> avec ton mot de passe. Le fichier de transfert contient tes données personnelles de Lumen, y compris les mots de passe, passkeys, comptes mail, ton profil avec photo, les apps web et les signatures enregistrées, mais aucun réglage de protection"
+"Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "fichier que tu enregistres toi-même, <strong>chiffré</strong> avec ton mot de passe. Le fichier de transfert contient tes données personnelles de Lumen, y compris les mots de passe, passkeys, comptes mail, ton profil avec photo, les apps web et les signatures enregistrées, mais aucun réglage de protection",
+"Wofür brauchst du sie?": "Pourquoi en as-tu besoin ?",
+"Zum Beispiel für die Schule": "Par exemple pour l’école",
+"Eltern fragen": "Demander aux parents",
+"Wenn deine Eltern Ja sagen, bekommst du einen Code. Gib ihn hier ein.": "Si tes parents disent oui, tu reçois un code. Saisis-le ici.",
+"Code von deinen Eltern": "Code de tes parents",
+"6 Ziffern": "6 chiffres",
+"Diese Seite ist noch zu": "Ce site est encore fermé",
+"Neue Seiten öffnen sich, wenn deine Eltern Ja sagen. Frag sie einfach.": "Les nouveaux sites s’ouvrent quand tes parents disent oui. Demande-leur simplement.",
+"Der Text auf dieser Seite ist nichts für dich. Du hast nichts falsch gemacht.": "Le texte de cette page n’est pas pour toi. Tu n’as rien fait de mal.",
+"Hier gibt es Dinge, die nichts für dich sind. Du hast nichts falsch gemacht. Hat dich etwas erschreckt? Erzähl es deinen Eltern.": "Il y a ici des choses qui ne sont pas pour toi. Tu n’as rien fait de mal. Quelque chose t’a fait peur ? Parles-en à tes parents.",
+"Deine Eltern haben sie gesperrt.": "Tes parents l’ont bloqué.",
+"Das ist gesperrt": "C’est bloqué",
+"Deine Eltern haben das gesperrt.": "Tes parents ont bloqué cela.",
+"Das öffnet sich nur, wenn deine Eltern Ja sagen.": "Cela ne s’ouvre que si tes parents disent oui.",
+"Such lieber etwas anderes. Du hast eine Frage, die dir wichtig ist? Frag deine Eltern.": "Cherche plutôt autre chose. Tu as une question importante pour toi ? Demande à tes parents.",
+"Hier gibt es Bilder, die nichts für dich sind.": "Il y a ici des images qui ne sont pas pour toi.",
+"Dieser Livestream ist gesperrt": "Ce direct est bloqué"
 }

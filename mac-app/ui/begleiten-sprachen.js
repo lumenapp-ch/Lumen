@@ -5,6 +5,10 @@
 (function (g) {
   const D = {
     fr: {
+      "Unpassender Text": "Texte inapproprié",
+      "Eigene Sperrliste": "Propre liste de blocage",
+      "Gesperrter Dienst": "Service bloqué",
+      "Unpassende Seite": "Site inapproprié",
       "‹ Zurück": "‹ Retour",
       "iPhone deines Kindes schützen": "Protéger l’iPhone de ton enfant",
       "Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.": "Choisis l’âge et montre un code QR à ton enfant. Ensuite, tu débloques des sites d’ici.",
@@ -606,6 +610,10 @@
       "Was hat dir am meisten geholfen?": "Qu’est-ce qui t’a le plus aidé ?"
     },
     it: {
+      "Unpassender Text": "Testo inadatto",
+      "Eigene Sperrliste": "Lista di blocco propria",
+      "Gesperrter Dienst": "Servizio bloccato",
+      "Unpassende Seite": "Sito inadatto",
       "‹ Zurück": "‹ Indietro",
       "iPhone deines Kindes schützen": "Proteggere l’iPhone di tuo figlio",
       "Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.": "Scegli l’età e mostra un codice QR a tuo figlio. Poi sblocchi i siti da qui.",
@@ -1207,6 +1215,10 @@
       "Was hat dir am meisten geholfen?": "Cosa ti ha aiutato di più?"
     },
     en: {
+      "Unpassender Text": "Unsuitable text",
+      "Eigene Sperrliste": "Own block list",
+      "Gesperrter Dienst": "Blocked service",
+      "Unpassende Seite": "Unsuitable website",
       "‹ Zurück": "‹ Back",
       "iPhone deines Kindes schützen": "Protect your child’s iPhone",
       "Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.": "Choose an age and show your child a QR code. After that, you approve websites from here.",

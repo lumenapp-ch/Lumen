@@ -6861,5 +6861,22 @@
 "Lumen hat alles andere übernommen und startet jetzt neu. Behalte die Sicherung und versuche es danach nochmals.": "Lumen ha trasferito tutto il resto e ora si riavvia. Conserva il backup e riprova dopo.",
 "Dein Tagebuch auf diesem Mac liess sich gerade nicht öffnen. Bitte Lumen neu starten und nochmals versuchen.": "Al momento non è stato possibile aprire il tuo diario su questo Mac. Riavvia Lumen e riprova.",
 "Gesichert als {0}. Achtung: {1} Einträge liessen sich auf diesem Mac nicht lesen und fehlen in der Datei.": "Salvato come {0}. Attenzione: {1} voci non sono leggibili su questo Mac e mancano nel file.",
-"Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "file che salvi tu stesso, <strong>crittografato</strong> con la tua password. Il file di trasferimento contiene i tuoi dati personali di Lumen, comprese password, passkey, account mail, il profilo con foto, le web app e le firme salvate, ma nessuna impostazione di protezione"
+"Datei, die du selbst speicherst, <strong>verschlüsselt</strong> mit deinem Passwort. Die Umzugsdatei enthält deine persönlichen Lumen-Daten, auch Passwörter, Passkeys, Mail-Konten, Profil mit Bild, Web-Apps und gespeicherte Unterschriften, aber keine Schutz-Einstellungen": "file che salvi tu stesso, <strong>crittografato</strong> con la tua password. Il file di trasferimento contiene i tuoi dati personali di Lumen, comprese password, passkey, account mail, il profilo con foto, le web app e le firme salvate, ma nessuna impostazione di protezione",
+"Wofür brauchst du sie?": "A cosa ti serve?",
+"Zum Beispiel für die Schule": "Per esempio per la scuola",
+"Eltern fragen": "Chiedi ai genitori",
+"Wenn deine Eltern Ja sagen, bekommst du einen Code. Gib ihn hier ein.": "Se i tuoi genitori dicono di sì, ricevi un codice. Inseriscilo qui.",
+"Code von deinen Eltern": "Codice dei tuoi genitori",
+"6 Ziffern": "6 cifre",
+"Diese Seite ist noch zu": "Questo sito è ancora chiuso",
+"Neue Seiten öffnen sich, wenn deine Eltern Ja sagen. Frag sie einfach.": "I nuovi siti si aprono quando i tuoi genitori dicono di sì. Chiedi pure a loro.",
+"Der Text auf dieser Seite ist nichts für dich. Du hast nichts falsch gemacht.": "Il testo di questa pagina non è adatto a te. Non hai fatto nulla di sbagliato.",
+"Hier gibt es Dinge, die nichts für dich sind. Du hast nichts falsch gemacht. Hat dich etwas erschreckt? Erzähl es deinen Eltern.": "Qui ci sono cose che non sono adatte a te. Non hai fatto nulla di sbagliato. Qualcosa ti ha spaventato? Raccontalo ai tuoi genitori.",
+"Deine Eltern haben sie gesperrt.": "I tuoi genitori lo hanno bloccato.",
+"Das ist gesperrt": "Questo è bloccato",
+"Deine Eltern haben das gesperrt.": "I tuoi genitori lo hanno bloccato.",
+"Das öffnet sich nur, wenn deine Eltern Ja sagen.": "Si apre solo se i tuoi genitori dicono di sì.",
+"Such lieber etwas anderes. Du hast eine Frage, die dir wichtig ist? Frag deine Eltern.": "Cerca piuttosto qualcos’altro. Hai una domanda che ti sta a cuore? Chiedi ai tuoi genitori.",
+"Hier gibt es Bilder, die nichts für dich sind.": "Qui ci sono immagini che non sono adatte a te.",
+"Dieser Livestream ist gesperrt": "Questa diretta è bloccata"
 }

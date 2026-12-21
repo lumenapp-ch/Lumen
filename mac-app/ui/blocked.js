@@ -109,7 +109,39 @@ $('fragMail').onclick = () => fragen('mail');
 $('relHour').onclick = () => release('hour');
 $('relAlways').onclick = () => release('always');
 $('relPin').onkeydown = e => { if (e.key === 'Enter') release('hour'); };
+// iPhone eines Kindes (Kinder.swift): andere Worte, statt der Vertrauensperson die Eltern, kein Vermerk im Tagebuch
+function kindSeite(i) {
+  const T = s => (window.t ? window.t(s) : s), fragen = !['abend', 'schlaf', 'fokus', 'suche', 'video', 'live', 'dienstteil'].includes(kind) && !!i.host;
+  $('sos').classList.add('hidden'); $('note').textContent = '';
+  const w = {
+    noch: ['Diese Seite ist noch zu', 'Neue Seiten öffnen sich, wenn deine Eltern Ja sagen. Frag sie einfach.'],
+    text: ['Diese Seite ist gesperrt', 'Der Text auf dieser Seite ist nichts für dich. Du hast nichts falsch gemacht.'],
+    explizit: ['Diese Seite ist gesperrt', 'Hier gibt es Dinge, die nichts für dich sind. Du hast nichts falsch gemacht. Hat dich etwas erschreckt? Erzähl es deinen Eltern.'],
+    eigene: ['Diese Seite ist gesperrt', 'Deine Eltern haben sie gesperrt.'],
+    dienstzu: ['Das ist gesperrt', 'Deine Eltern haben das gesperrt.'], dienst: ['Das ist gesperrt', 'Das öffnet sich nur, wenn deine Eltern Ja sagen.'],
+    suche: ['Diese Suche ist gesperrt', 'Such lieber etwas anderes. Du hast eine Frage, die dir wichtig ist? Frag deine Eltern.'],
+    video: ['Dieses Video ist gesperrt', 'Hier gibt es Bilder, die nichts für dich sind.'], live: ['Dieser Livestream ist gesperrt', 'Hier gibt es Bilder, die nichts für dich sind.']
+  }[kind];
+  if (w) { $('title').textContent = w[0]; $('lead').textContent = w[1]; }
+  for (const a of document.querySelectorAll('#abendLinks a[href^="https:"]')) a.remove();
+  if (!fragen) return;
+  if (!/^dienst/.test(kind)) { const z = document.createElement('p'); z.className = 'lead'; z.style.fontWeight = '700'; z.textContent = i.host; z.setAttribute('translate', 'no'); $('lead').after(z); }
+  $('kindFrage').classList.remove('hidden');
+  $('kfSenden').onclick = async () => {
+    $('kfErr').textContent = '';
+    const r = await B.anfrage(kind, $('kfGrund').value, 'teilen');
+    if (r && r.ok) $('kfOk').classList.remove('hidden');
+    else if (r && r.error) $('kfErr').textContent = T(r.error);
+  };
+  const auf = async () => {
+    $('kfErr').textContent = ''; $('kfAuf').disabled = true;
+    const r = await B.release($('kfCode').value, 'hour'); $('kfAuf').disabled = false;
+    if (!r || !r.ok) { $('kfErr').textContent = T((r && r.error) || 'Nicht möglich.'); $('kfCode').select(); }
+  };
+  $('kfAuf').onclick = auf; $('kfCode').onkeydown = e => { if (e.key === 'Enter') auf(); };
+}
 if (B) B.info().then(i => {
+  if (i && i.kind === true) return kindSeite(i);
   if (i && kind === 'fokus' && i.fokus) { $('title').textContent = 'Fokuszeit: ' + i.fokus.titel; $('lead').textContent = `Bis ${i.fokus.bis} Uhr bist du bei «${i.fokus.titel}». ` + (i.fokus.art === 'nur' ? 'Diese Seite gehört nicht zu deinen gewählten Seiten.' : 'Diese Seite lenkt eher ab.') + ' Du schaffst das.'; }
   if (i && /^dienst/.test(kind) && i.dienst) {
     if (kind === 'dienst') { $('title').textContent = i.dienst + ' braucht eine Freigabe'; $('lead').textContent = i.dienstText; }

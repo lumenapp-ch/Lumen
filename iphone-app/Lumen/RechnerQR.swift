@@ -104,7 +104,7 @@ enum QRTool {
         }
     }
 
-    private static func kameraErlaubt() async -> Bool {
+    static func kameraErlaubt() async -> Bool {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: return true
         case .notDetermined: return await AVCaptureDevice.requestAccess(for: .video)

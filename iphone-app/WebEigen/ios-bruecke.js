@@ -61,7 +61,7 @@
     fokusEnde: () => post('blocked', 'fokusEnde'),
     schlafPlus: () => post('blocked', 'schlafPlus'),
     release: (pin, mode) => post('blocked', 'release', { pin: String(pin), mode: mode === 'always' ? 'always' : 'hour' }),
-    anfrage: (art, grund, weg) => post('blocked', 'anfrage', { art: String(art || ''), grund: String(grund || '').slice(0, 200), weg: weg === 'mail' ? 'mail' : 'kopie' })
+    anfrage: (art, grund, weg) => post('blocked', 'anfrage', { art: String(art || ''), grund: String(grund || '').slice(0, 200), weg: ['mail', 'teilen'].includes(weg) ? weg : 'kopie' })
   };
   // Fenster schliessen (z. B. Ende der Einführung) = Blatt schliessen
   window.close = () => post('ui', 'closePage');

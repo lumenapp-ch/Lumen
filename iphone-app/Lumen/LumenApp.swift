@@ -40,6 +40,7 @@ struct LumenApp: App {
                 .environmentObject(nav)
                 .tint(Theme.accent)
                 .environment(\.locale, Locale(identifier: nav.sprache))
+                .onOpenURL { Begleiten.oeffnen($0) }   // «In Lumen öffnen» auf der Begleiter-Seite
         }
     }
 }
@@ -132,6 +133,7 @@ final class Navigation: ObservableObject {
     }
     /// Einführung einmal nach der Einrichtung zeigen (wie am Mac).
     func introOnce() {
+        if Kinder.shared.aktiv { return }   // die Einführung ist für Erwachsene
         let k = "einfuehrungGezeigt"
         guard !UserDefaults.standard.bool(forKey: k) else { return }
         UserDefaults.standard.set(true, forKey: k)
@@ -163,12 +165,14 @@ final class Navigation: ObservableObject {
     /// Seiten aus der Mac-Seitenleiste (ui 'seite')
     func openSeite(_ name: String) {
         closePages()
+        if Kinder.shared.versteckt.contains(name) { return }
         switch name {
         case "tagebuch": openJournal()
         case "webapp-neu": seite("werkzeuge").load("werkzeuge.html#neu"); blatt = Blatt(id: "werkzeuge")   // direkt zum Eingabefeld
         case "bibel": openBible("")
         case "nachrichten": openInBrowser("https://www.srf.ch/news")
         case "settings": showSettings = true
+        case "kindinfo": if Kinder.shared.aktiv { zeige("kindinfo") }
         case "programm": showProgramm = true
         case "heute": showHeute = true
         case "kalender": showCalendar = true
@@ -232,6 +236,7 @@ struct SheetPage: View {
 struct RootView: View {
     @EnvironmentObject var store: AppStore
     @EnvironmentObject var nav: Navigation
+    @ObservedObject private var kinder = Kinder.shared
     @Environment(\.scenePhase) private var scenePhase
     /// Animation beim Öffnen: einmal je Programmstart
     @State private var startbild = Startanimation.gewuenscht
@@ -251,9 +256,11 @@ struct RootView: View {
                     Stapel(tab: .day) { DayView() }
                         .tabItem { Label("Mein Tag", systemImage: "sun.max") }
                         .tag(Navigation.Tab.day)
-                    Stapel(tab: .plan) { PlanView() }
-                        .tabItem { Label("Kurse", systemImage: "graduationcap") }
-                        .tag(Navigation.Tab.plan)
+                    if !kinder.aktiv {   // die Kurse sind für Erwachsene
+                        Stapel(tab: .plan) { PlanView() }
+                            .tabItem { Label("Kurse", systemImage: "graduationcap") }
+                            .tag(Navigation.Tab.plan)
+                    }
                     Stapel(tab: .more) { MoreView() }
                         .tabItem { Label("Mehr", systemImage: "square.grid.2x2") }
                         .tag(Navigation.Tab.more)
@@ -279,6 +286,7 @@ struct RootView: View {
             #if DEBUG
             Vorschau.anwenden(store: store, nav: nav)
             #endif
+            Task { await kinder.wiederherstellen() }
             if store.setupDone { nav.introOnce() }
         }
         .onChange(of: store.setupDone) { _, done in if done { nav.introOnce() } }
@@ -318,7 +326,7 @@ struct ZielSeite: View {
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
-        "lizenzen": "Lizenzen", "touchid": "Face ID und Code"]
+        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "touchid": "Face ID und Code"]
 
     var body: some View {
         inhalt
@@ -332,6 +340,7 @@ struct ZielSeite: View {
         switch id {
         case "settings": SettingsView(eingebettet: true).environmentObject(AppStore.shared)
         case "touchid": PrivatEinstellungen(eingebettet: true)
+        case "kindinfo": KindInfoSeite()
         case "hilfe": SeitenInhalt(model: nav.helpPage)
         case "kalender": SeitenInhalt(model: nav.calendarPage, bereich: "kalender").onAppear { nav.calendarPage.run("typeof load === 'function' && load()") }
         case "karte": SeitenInhalt(model: nav.kartePage)
@@ -405,9 +414,17 @@ enum Vorschau {
             _ = Look.handle("set", ["thema": t.replacingOccurrences(of: "lumen-", with: ""), "iphone": t.hasPrefix("lumen-") ? "lumen" : "nativ"], page: "darstellung.html")
         }
         Privat.shared.wahl([])
+        if v.hasPrefix("kind") { Kinder.shared.vorschau() }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             switch v {
+            case "kind-mehr": nav.tab = .more
+            case "kind-start": nav.tab = .start
+            case "kind-browser": nav.tab = .browser
+            case "kind-einstellungen": nav.openSeite("settings")
+            case "kind-anlaufstellen": nav.openSeite("anlaufstellen")
+            case "kind-noch": nav.openInBrowser("https://de.wikipedia.org/wiki/Igel")
+            case "kind-dienst": nav.openInBrowser("https://www.youtube.com/")
             case "start": nav.tab = .start
             case "mehr": nav.tab = .more
             case "tagebuch": nav.openJournal()

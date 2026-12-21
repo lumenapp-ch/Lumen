@@ -44,6 +44,12 @@ h1{font:500 36px/1.15 Fraunces,Georgia,"Times New Roman",serif;margin:0 0 12px;c
 .rel .row{display:flex;gap:8px}.rel .row button{flex:1;padding:10px;border-radius:11px;font-size:13.5px;font-weight:600}
 .rel .err{color:#b0412e;margin:8px 0 0}
 .rel .frag{border-bottom:1px solid #f1e8d8;padding-bottom:12px;margin-bottom:12px}.rel .ok{color:#4f7a4a;margin:8px 0 0}
+.kindfrage{background:#fffdf9;border:1px solid #eadfcd;border-radius:18px;padding:16px 18px;margin:0 0 18px;box-shadow:0 10px 30px rgba(120,90,40,.08)}
+.kindfrage label{display:block;font-size:14px;font-weight:700;color:#26304f;margin:0 0 6px}.kindfrage #kfFragen{margin-bottom:16px}
+.kindfrage input{width:100%;box-sizing:border-box;border-radius:11px;padding:11px 12px;font-size:16px}
+.kindfrage button{border-radius:11px;padding:12px 14px;font-size:15px;font-weight:700}.kindfrage #kfSenden{width:100%;margin-top:10px}
+.kindfrage .row{display:flex;gap:8px}.kindfrage .row input{flex:1;min-width:0}.kindfrage .row button{flex:none}
+.kindfrage .err{color:#b0412e;font-size:13.5px;margin:8px 0 0}.kindfrage .err:empty{display:none}.kindfrage .ok{color:#4f7a4a;font-size:14px;margin:10px 0 0}
 .hidden{display:none!important}
 /* Kleines Fenster: Bild als Band oben */
 @media (max-width:880px){
@@ -66,6 +72,15 @@ h1{font:500 36px/1.15 Fraunces,Georgia,"Times New Roman",serif;margin:0 0 12px;c
   <div class="links hidden" id="abendLinks"><a href="lumen://app/tagebuch.html">Tagebuch</a><a href="lumen://app/bibel.html">Bibel</a><a href="https://www.vaticannews.va/de/tagesevangelium.html">Tagesevangelium</a></div>
   <div class="why hidden" id="why"><b>Dein Warum</b><p id="whyTxt"></p></div>
   <div class="plans hidden" id="plans"><b>Deine Pläne</b><div id="planList"></div></div>
+  <div class="kindfrage hidden" id="kindFrage">
+    <div id="kfFragen"><label for="kfGrund">Wofür brauchst du sie?</label>
+      <input id="kfGrund" maxlength="200" placeholder="Zum Beispiel für die Schule" autocomplete="off">
+      <button id="kfSenden">Eltern fragen</button>
+      <p class="ok hidden" id="kfOk">Wenn deine Eltern Ja sagen, bekommst du einen Code. Gib ihn hier ein.</p></div>
+    <label for="kfCode">Code von deinen Eltern</label>
+    <div class="row"><input id="kfCode" inputmode="numeric" maxlength="7" placeholder="6 Ziffern" autocomplete="off"><button class="sec" id="kfAuf">Seite öffnen</button></div>
+    <p class="err" id="kfErr" role="alert"></p>
+  </div>
   <div class="list" id="list">
     <button class="sos" id="sos"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg></span><span class="t"><span class="l">Notfall-Hilfe starten</span><small>Die Drang-Welle gemeinsam aussitzen</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button id="diary"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="t"><span class="l">Ins Tagebuch schreiben</span><small>Was ist gerade los?</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
