@@ -1732,7 +1732,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'navigate': closeInner(); if (t && !locked && !overlay) { const ziel = toUrl(arg); if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) suchSperre(t.view.webContents); else t.view.webContents.loadURL(ziel); } break;
     case 'back': if (inner) { innerZurueck(); break; } if (t) tabZurueck(t.view.webContents); break;
     case 'forward': if (t) t.view.webContents.navigationHistory.goForward(); break;
-    case 'reload': if (inner && webappDef(inner.name)) { const iw = inner.view.webContents; iw.__waVersuche = 0; if (iw.isCrashed() || iw.__waTimer) waNeuLaden(iw, inner.name); else iw.reload(); break; } if (t) tabNeuLaden(t.view.webContents); break; // in einer Web-App lädt der Knopf die Web-App neu, nicht den Tab dahinter
+    case 'reload': if (inner && webappDef(inner.name)) { const iw = inner.view.webContents; iw.__waVersuche = 0; if (iw.isCrashed() || iw.__waTimer || istFehlerSeite(iw.getURL())) waNeuLaden(iw, inner.name); else iw.reload(); break; } if (t) tabNeuLaden(t.view.webContents); break; // in einer Web-App lädt der Knopf die Web-App neu, nicht den Tab dahinter
     case 'stop': if (inner) inner.view.webContents.stop(); else if (t) t.view.webContents.stop(); break; // × statt ↻, solange eine Seite lädt
     case 'newTab': closeInner(); if (!locked && !overlay) { newTab(); adresseFokus(); } break;
     case 'suchen': if (e.sender === win.webContents) suchenBefehl(arg); break; // Suchfeld oben (⌘F)
@@ -4089,7 +4089,11 @@ function webappView(name) {
   vwc.on('did-finish-load', () => { if (vwc.__waTimer) return; vwc.__waVersuche = 0; if (istInnen()) waInnerMelden(); }); // nach einem Fehler meldet auch die Fehlerseite «fertig»
   vwc.on('did-fail-load', (ev, code, text, url, isMain) => {
     // Nur Netzfehler (kein Netz, Zeitüberschreitung, Verbindung weg) nochmals versuchen; eine Sperre von Lumen (-20) bleibt eine Sperre
-    if (!isMain || !((code <= -100 && code > -200) || [-7, -21, -324].includes(code))) return;
+    if (!isMain) return;
+    if (!((code <= -100 && code > -200) || [-7, -21, -324].includes(code))) { // anderer Fehler (z. B. zu viele Weiterleitungen): sagen, was los ist, statt leer zu bleiben (21.12.)
+      if (!FEHLER_STILL.has(code) && /^https:/i.test(String(url || '')) && lastBlocked.get(vwc.id) !== url) fehlerSeite(vwc, { art: fehlerArt(code), code, text: String(text || '').slice(0, 80), url: String(url).slice(0, 4000) });
+      return;
+    }
     const n = vwc.__waVersuche = (vwc.__waVersuche || 0) + 1;
     clearTimeout(vwc.__waTimer);
     vwc.__waTimer = setTimeout(() => waNeuLaden(vwc, name), Math.min(30000, 1500 * 2 ** Math.min(n - 1, 5))); // 1.5 s, 3 s, 6 s … höchstens alle 30 s
