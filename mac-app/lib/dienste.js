@@ -62,6 +62,8 @@ const BELIEBT = [
   { k: 'spotify', name: 'Spotify', url: 'https://open.spotify.com/' },
   { k: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/' },
   { k: 'snapchat', name: 'Snapchat', url: 'https://www.snapchat.com/web' },
+  // YouTube: feste Symboladresse, weil youtube.com in Europa zuerst auf die Cookie-Seite (consent.youtube.com) umleitet (21.12.)
+  { k: 'youtube', name: 'YouTube', url: 'https://www.youtube.com/', icons: ['https://www.gstatic.com/youtube/img/branding/favicon/favicon_144x144.png'] },
   { k: 'notion', name: 'Notion', url: 'https://www.notion.so/' },
   { k: 'gkalender', name: 'Google Kalender', url: 'https://calendar.google.com/' },
   { k: 'gdrive', name: 'Google Drive', url: 'https://drive.google.com/' },

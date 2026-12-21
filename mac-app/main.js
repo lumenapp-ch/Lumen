@@ -4007,6 +4007,8 @@ async function waSymbol(url, extra) {
   try {
     const r = await ses.fetch(url, { headers: { 'User-Agent': ua, Accept: 'text/html' }, signal: AbortSignal.timeout(8000) });
     const html = (await r.text()).slice(0, 400000), base = r.url || url;
+    // Cookie-Zustimmungsseite (z. B. consent.youtube.com, consent.google.com): deren Symbol wäre falsch (21.12.)
+    if (/^consent\./i.test(new URL(base).hostname)) throw new Error('consent');
     for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
       const tag = m[0], rel = (/\brel=["']?([^"'>]+)/i.exec(tag) || [])[1] || '', href = (/\bhref=["']?([^"'\s>]+)/i.exec(tag) || [])[1];
       if (!href || !/icon/i.test(rel) || /mask-icon/i.test(rel)) continue;
@@ -4045,7 +4047,7 @@ async function webAppNeu(arg, still) {
   if (l.some(w => w.id === id || (!bel && w.url === url))) return { ok: false, fehler: 'Diese Web-App ist schon da.' };
   const sym = await waSymbol(bel ? bel.url : url, bel && bel.icons);
   const w = { id, url: bel ? bel.url : url, host: bel ? new URL(bel.url).hostname : host, name: (!bel || !arg.name ? '' : waName(arg.name)) || (bel ? bel.name : waName(arg.name) || pr.name),
-    ton: WA_TOENE.includes(arg.ton) ? arg.ton : 'navy', icon: sym ? sym.icon : '', voll: !!(sym && sym.voll), gruppe: bel && bel.gruppe || '', kamera: !!(bel && bel.kamera), at: Date.now() };
+    ton: WA_TOENE.includes(arg.ton) ? arg.ton : 'navy', icon: sym ? sym.icon : '', voll: !!(sym && sym.voll), symFest: !!(sym && bel && bel.icons), symVersuch: Date.now(), gruppe: bel && bel.gruppe || '', kamera: !!(bel && bel.kamera), at: Date.now() };
   webAppsSpeichern([...webAppsLaden(), w]);
   wzNeuDazu(w.id);
   if (!still) waGeaendert();
@@ -4076,6 +4078,25 @@ const msymFile = () => path.join(app.getPath('userData'), 'messenger-symbole.jso
 function msymLaden() {
   if (!msymCache) { try { msymCache = sicher.lesenStreng(msymFile()); } catch {} if (!msymCache || typeof msymCache !== 'object' || Array.isArray(msymCache)) msymCache = {}; }
   return msymCache;
+}
+// Eigene Web-Apps: fehlendes Symbol täglich neu versuchen; bekannte Dienste mit fester Symboladresse (z. B. YouTube)
+// einmal nachholen, auch wenn sie schon vor diesem Update hinzugefügt wurden (21.12.)
+let waSymLaeuft = false;
+async function webAppSymboleNachholen() {
+  if (waSymLaeuft) return; waSymLaeuft = true;
+  try {
+    let neu = false;
+    for (const w0 of webAppsLaden()) {
+      const bel = dienste.BELIEBT.find(x => x.icons && dienste.basis(new URL(x.url).hostname) === dienste.basis(w0.host));
+      const fehlt = !WA_ICON.test(w0.icon || '') && Date.now() - (w0.symVersuch || 0) > 864e5;
+      if (!fehlt && !(bel && !w0.symFest)) continue;
+      const sym = await waSymbol(bel ? bel.url : w0.url, bel && bel.icons);
+      const w = webAppsLaden().find(x => x.id === w0.id); if (!w) continue;
+      w.symVersuch = Date.now(); if (sym) { w.icon = sym.icon; w.voll = !!sym.voll; if (bel) w.symFest = true; }
+      neu = true;
+    }
+    if (neu) { webAppsSpeichern(waCache); waGeaendert(); }
+  } finally { waSymLaeuft = false; }
 }
 async function messengerSymboleHolen() {
   if (msymLaeuft) return; msymLaeuft = true;
@@ -6991,7 +7012,7 @@ app.whenReady().then(() => {
   setInterval(syncNow, 5 * 60000); setTimeout(syncNow, 8000);
   setInterval(() => abJetzt(false).catch(() => {}), 60000); setTimeout(() => abJetzt(false).catch(() => {}), 10000);
   setTimeout(maybeTour, 2500);
-  setTimeout(() => messengerSymboleHolen().catch(() => {}), 25000); // echte Messenger-Logos (21.12.)
+  setTimeout(() => messengerSymboleHolen().catch(() => {}).then(() => webAppSymboleNachholen()).catch(() => {}), 25000); // echte Logos (21.12.)
   setInterval(() => { flushUsage(); }, 5 * 60000);
   app.on('before-quit', flushUsage);
   app.on('before-quit', () => abKoppelnEnde());
