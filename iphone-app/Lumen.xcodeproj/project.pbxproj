@@ -309,7 +309,7 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Webseiten wie Videoanrufe oder Sprachnachrichten können das Mikrofon benutzen, wenn du es erlaubst. Lumen selbst nimmt nichts auf und speichert nichts.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Lumen verknüpft auf Wunsch deine Kontakte mit dem Lumen-Adressbuch, damit Geburtstage im Kalender stehen. Lumen gibt sie an niemanden weiter.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Mit Face ID öffnest du deine privaten Bereiche wie Tagebuch und Notizen. Dein Gesicht bleibt im iPhone.";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an. Nichts davon verlässt das iPhone.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt das iPhone.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lumen legt ein Bild nur dann in deine Fotos, wenn du es selbst sicherst, zum Beispiel mit «Zu Fotos hinzufügen» nach langem Drücken auf ein Bild.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
@@ -349,7 +349,7 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Webseiten wie Videoanrufe oder Sprachnachrichten können das Mikrofon benutzen, wenn du es erlaubst. Lumen selbst nimmt nichts auf und speichert nichts.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Lumen verknüpft auf Wunsch deine Kontakte mit dem Lumen-Adressbuch, damit Geburtstage im Kalender stehen. Lumen gibt sie an niemanden weiter.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Mit Face ID öffnest du deine privaten Bereiche wie Tagebuch und Notizen. Dein Gesicht bleibt im iPhone.";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an. Nichts davon verlässt das iPhone.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt das iPhone.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lumen legt ein Bild nur dann in deine Fotos, wenn du es selbst sicherst, zum Beispiel mit «Zu Fotos hinzufügen» nach langem Drücken auf ein Bild.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
