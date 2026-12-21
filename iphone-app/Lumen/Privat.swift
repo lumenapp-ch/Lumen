@@ -322,16 +322,24 @@ struct PrivatEinstellungen: View {
     @State private var meldung = ""
     @State private var gut = false
 
+    /// Als ganze Seite im Stapel eines Reiters: Zurück kommt vom Stapel
+    var eingebettet = false
+
     var body: some View {
-        NavigationStack {
+        if eingebettet {
             PrivatTor(bereich: "__einst") { formular }
                 .navigationTitle(pv.biometrie.isEmpty ? "Code für private Bereiche" : "\(pv.biometrieName) und Code")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button { dismiss() } label: { Label("Fertig", systemImage: "chevron.left") }
+        } else {
+            NavigationStack {
+                PrivatTor(bereich: "__einst") { formular }
+                    .navigationTitle(pv.biometrie.isEmpty ? "Code für private Bereiche" : "\(pv.biometrieName) und Code")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button { dismiss() } label: { Label("Fertig", systemImage: "chevron.left") }
+                        }
                     }
-                }
+            }
         }
     }
 
