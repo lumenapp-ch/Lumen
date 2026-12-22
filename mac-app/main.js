@@ -4042,7 +4042,7 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
   if (cmd === 'codeKopieren') { // nur den eben gezeigten Code; nach zwei Minuten wieder aus der Zwischenablage
     const code = abCode; if (!code) return { ok: false };
     clipboard.writeText(code); clearTimeout(abClipT);
-    abClipT = setTimeout(() => { if (clipboard.readText() === code) clipboard.clear(); }, 120000);
+    abClipT = setTimeout(abClipLeeren, 120000); abClipCode = code;
     if (process.platform !== 'darwin') return { ok: true, offen: false };
     const offen = await new Promise(x => require('child_process').execFile('/usr/bin/open', ['-b', 'com.apple.Passwords'], { timeout: 10000 }, err => x(!err))); // gibt es ab macOS 15
     return { ok: true, offen };
@@ -4074,7 +4074,9 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
   if (cmd === 'qrEnde') { abKoppelnEnde(); return { ok: true }; }
   return null;
 });
-let abCode = null, abClipT = null; // der gerade gezeigte Ersatz-Code
+let abCode = null, abClipT = null, abClipCode = null; // der gerade gezeigte und der zuletzt kopierte Ersatz-Code
+function abClipLeeren() { if (abClipCode && clipboard.readText() === abClipCode) clipboard.clear(); abClipCode = null; }
+app.on('will-quit', abClipLeeren); // auch wenn Lumen vor Ablauf der zwei Minuten beendet wird
 const abTresorDa = () => fs.existsSync(AB_TRESOR) || fs.existsSync(path.join(AB_ORDNER, '.tresor.json.icloud'));
 function abEinschalten(key, meta) {
   const st = abLaden(); abKey = key; delete st.zuletzt;

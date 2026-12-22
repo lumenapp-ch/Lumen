@@ -21,11 +21,10 @@ const wann = t => { if (!t) return 'noch nie'; const m = Math.round((Date.now() 
 const msg = (id, t, bad) => { $(id).textContent = t || ''; $(id).classList.toggle('bad', !!bad); };
 const zeig = (id, an) => $(id).classList.toggle('hidden', !an);
 let st = null, sicht = '', qr = null, qrT = null; // sicht: '' = Übersicht, 'qr' = QR-Code, 'code' = Ersatz-Code
-$('wie').classList.remove('hidden');
 function zeichne() {
   if (!st) return;
   if (!st.an) sicht = '';
-  zeig('ausSicht', !st.an); zeig('anSicht', st.an && !sicht); zeig('qrSicht', sicht === 'qr'); zeig('codeSicht', sicht === 'code');
+  zeig('wie', true); zeig('ausSicht', !st.an); zeig('anSicht', st.an && !sicht); zeig('qrSicht', sicht === 'qr'); zeig('codeSicht', sicht === 'code');
   zeig('altBox', st.alt && !sicht);
   const wo = $(st.an ? 'wieAn' : 'wieAus'); if ($('wie').parentNode !== wo) wo.append($('wie'));
   if (st.an) zeichneAn(); else zeichneAus();
