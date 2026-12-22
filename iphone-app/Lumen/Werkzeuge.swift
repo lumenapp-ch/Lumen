@@ -3,7 +3,7 @@ import Foundation
 /// Werkzeuge wie in der Mac-Seitenleiste (Mac 1.29–1.74): Liste, Startsymbole, Messenger und eigene Web-Apps.
 @MainActor
 enum Werkzeuge {
-    static let alle = ["tagebuch", "programm", "kurs", "anlaufstellen", "beichte", "heute", "gebete", "patron", "bibel", "statistik", "kalender", "mail", "whatsapp", "telegram", "threema", "zoom",
+    static let alle = ["tagebuch", "programm", "kurs", "begleiten", "anlaufstellen", "beichte", "heute", "gebete", "patron", "bibel", "statistik", "kalender", "mail", "whatsapp", "telegram", "threema", "zoom",
                        "aufgaben", "notizen", "haushalt", "kontakte", "dateitresor", "rechner", "qr", "karte", "wetter", "nachrichten", "dokumente", "uebersetzer", "nachschlagen", "timer", "tagesablauf", "fokuszeiten",
                        "passwoerter", "profil", "sicherung", "zuhause", "darstellung", "sprachassistent"]
     static let standard = ["tagebuch", "heute", "bibel", "programm", "kalender", "karte"]
