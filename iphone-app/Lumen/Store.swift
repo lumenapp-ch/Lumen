@@ -11,6 +11,7 @@ struct FilterSettings: Codable, Equatable {
     var blockKeywords = true
     var safeSearch = true
     var imageFilter = true
+    var messengerPruefen = false    // true = Bilder in Chats erst nach der Prüfung zeigen, volle Strenge (wie Mac, 22.12.)
     var bildschirmPruefung = true   // sichtbaren Bereich zusätzlich prüfen (Grundschutz, wie Mac, 21.12.)
     var videoFilter = true
     var textFilter = true
@@ -45,6 +46,7 @@ struct FilterSettings: Codable, Equatable {
         blockKeywords = try c.decodeIfPresent(Bool.self, forKey: .blockKeywords) ?? d.blockKeywords
         safeSearch = try c.decodeIfPresent(Bool.self, forKey: .safeSearch) ?? d.safeSearch
         imageFilter = try c.decodeIfPresent(Bool.self, forKey: .imageFilter) ?? d.imageFilter
+        messengerPruefen = try c.decodeIfPresent(Bool.self, forKey: .messengerPruefen) ?? d.messengerPruefen
         bildschirmPruefung = try c.decodeIfPresent(Bool.self, forKey: .bildschirmPruefung) ?? d.bildschirmPruefung
         videoFilter = try c.decodeIfPresent(Bool.self, forKey: .videoFilter) ?? d.videoFilter
         textFilter = try c.decodeIfPresent(Bool.self, forKey: .textFilter) ?? d.textFilter
@@ -281,7 +283,7 @@ final class AppStore: ObservableObject {
         changeBase = nil
         let b = settings
         guard a != b else { return }
-        let off: [KeyPath<FilterSettings, Bool>] = [\.enabled, \.imageFilter, \.textFilter, \.videoFilter, \.safeSearch, \.blockDomains, \.focusGuard, \.riskLearning, \.youtubeRuhig]
+        let off: [KeyPath<FilterSettings, Bool>] = [\.messengerPruefen, \.enabled, \.imageFilter, \.textFilter, \.videoFilter, \.safeSearch, \.blockDomains, \.focusGuard, \.riskLearning, \.youtubeRuhig]
         let looser = off.contains { a[keyPath: $0] && !b[keyPath: $0] }
             || Set(b.allowlist).subtracting(a.allowlist).count > 0
             || (a.strict && !b.strict)

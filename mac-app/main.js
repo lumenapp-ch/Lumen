@@ -24,6 +24,7 @@ const werbe = require('./lib/werbeblocker'); // Werbeblocker und Cookie-Banner (
 const webappIds = new Set(); // Messenger, Karte, Zoom: ohne Werbeblocker, damit sie sicher laufen
 const filter = require('./lib/filter');
 const { eigeneSeite } = require('./lib/eigene-seite');
+const { messengerSeite } = require('./lib/messenger-seiten');
 const dienste = require('./lib/dienste'); // Schutzregeln für schwierige Dienste und eigene Web-Apps (18.12.)
 const botPruefung = require('./lib/bot-pruefung'); // Menschen-Prüfungen (Cloudflare, hCaptcha …) unverändert lassen (21.12.)
 const anmeldung = require('./lib/anmeldung'); // Anmelden/Konto erstellen bei Google, Apple, Microsoft, Mail-Diensten (20.12.)
@@ -494,11 +495,13 @@ function verdictOf(sc) {
 // Wege). Bei einem bestätigten Treffer wird die Seite verwischt und ein Hinweis gezeigt. Alles bleibt auf dem Mac.
 const BP_CSS = 'html body > *:not(#lumen-bp){filter:blur(40px) grayscale(1)!important;pointer-events:none!important}';
 let bpLaeuft = false, bpSig = new WeakMap(), bpTestScores = null;
-const bpUrteil = sc => !!sc && ((sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
+// In Messengern zählt nur Eindeutiges (lib/messenger-seiten.js), sonst würde ein Ferienfoto den ganzen Chat verdecken
+const messengerOffen = (seite, rahmen) => !s.messengerPruefen && messengerSeite(seite, rahmen);
+const bpUrteil = (sc, nurEindeutig) => !!sc && (nurEindeutig ? (sc.porn + sc.hentai) >= 0.6 : (sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
 // Nur Teile prüfen, die sich seit dem letzten Urteil geändert haben (22.12., Akku). Ändert sich ein Viertel, wird auch das ganze Bild
 // nochmals geprüft. Gemerkt wird nur, was wirklich geprüft und unauffällig war; nach einem Fehler kommt der Teil wieder dran.
 const bpFinger = b => require('crypto').createHash('sha1').update(b.resize({ width: 48 }).toBitmap()).digest('hex');
-async function bpKachelnPruefen(bild, sauber = []) {
+async function bpKachelnPruefen(bild, sauber = [], nurEindeutig = false) {
   const { width: w, height: h } = bild.getSize();
   if (w < 50 || h < 50) return false;
   const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
@@ -511,7 +514,7 @@ async function bpKachelnPruefen(bild, sauber = []) {
     sauber[i] = null;
     const jpg = stuecke[i].resize({ width: 224, height: 224, quality: 'good' }).toJPEG(80);
     const e = bpTestScores ? { ok: true, scores: bpTestScores } : await classifyBytes(jpg, 'image/jpeg', false);
-    if (e && e.ok && bpUrteil(e.scores)) return true;
+    if (e && e.ok && bpUrteil(e.scores, nurEindeutig)) return true;
     if (e && e.ok) sauber[i] = finger[i];
   }
   return false;
@@ -539,12 +542,12 @@ async function bildschirmPruefen(wcTest, tab) {
     if (bild.isEmpty()) return 'leer';
     const sauber = wcTest ? [] : bpSig.get(wc) || [];
     bpSig.set(wc, sauber);
-    if (!(await bpKachelnPruefen(bild, sauber))) return 'ok';
+    if (!(await bpKachelnPruefen(bild, sauber, messengerOffen(url)))) return 'ok';
     // Bestätigen: nochmals ein frisches Bild (vermeidet Fehlalarme durch Zwischenzustände beim Laden)
     await new Promise(r => setTimeout(r, 400));
     if (wc.isDestroyed() || wc.getURL() !== url) return 'weg';
     bild = await bpAufnahme(wc);
-    if (!(await bpKachelnPruefen(bild))) return 'ok'; // zur Bestätigung alle Teile
+    if (!(await bpKachelnPruefen(bild, [], messengerOffen(url)))) return 'ok'; // zur Bestätigung alle Teile
     wc.__lumenBp = url;
     await wc.insertCSS(BP_CSS).catch(() => {});
     wc.executeJavaScript(`(() => { if (document.getElementById('lumen-bp')) return; const d = document.createElement('div'); d.id = 'lumen-bp';
@@ -743,7 +746,7 @@ ipcMain.handle('kf', async (e, msg) => {
       const vertraut = eigeneSeite(e.senderFrame && e.senderFrame.url); // eigene Lumen-Website: Film und Bilder ungeprüft
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
-      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
+      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
     }
     case 'classify': {
       const r = await classify(msg, (e.senderFrame && e.senderFrame.url) || e.sender.getURL());
@@ -6415,7 +6418,7 @@ function scheduleDiaryReminders() {
 function openSettings(abschnitt) { settingsWin = innerPage('settings', typeof abschnitt === 'string' && /^s-[a-z]+$/.test(abschnitt) ? '#' + abschnitt : ''); }
 
 const LIST_KEYS = ['allowlist', 'blocklist', 'focusSites'];
-const BOOL_KEYS = ['bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
+const BOOL_KEYS = ['messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
 function normDomain(d) {
   d = String(d || '').trim().toLowerCase();
   try { if (d.includes('://')) d = new URL(d).hostname; } catch { return ''; }
@@ -6755,7 +6758,7 @@ function countDay(key, n = 1) {
 }
 // Für den Wochenbericht: wurde der Schutz gelockert? (nur Zahlen, keine Inhalte)
 function noteSettingsChange(a, b) {
-  const looser = ['zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
+  const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
     (b.allowlist || []).length > (a.allowlist || []).length || (b.appAusnahmen || []).length > (a.appAusnahmen || []).length || (b.blockedApps || []).length < (a.blockedApps || []).length ||
     (a.browserMinutes > 0 && (!b.browserMinutes || b.browserMinutes > a.browserMinutes)) || (a.strictness === 'strict' && b.strictness !== 'strict') ||
     (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });

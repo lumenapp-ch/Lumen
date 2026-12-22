@@ -518,6 +518,12 @@ struct MessengerSection: View {
                     Text("web.telegram.org, Fotos und Videos laufen durch den Filter").font(.caption).foregroundStyle(Theme.muted)
                 }
             }
+            Toggle(isOn: Binding(get: { store.settings.messengerPruefen }, set: { v in store.updateSettings { $0.messengerPruefen = v } })) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Bilder und Videos erst nach der Prüfung zeigen")
+                    Text("Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur eindeutige Nacktheit. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.").font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
         } header: { Text("Messenger") } footer: {
             #if FAMILY_CONTROLS || DEBUG
             Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps lassen sich unter «Apps sperren» sperren.")

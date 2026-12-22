@@ -1,6 +1,6 @@
 const k = window.lumen;
 const $ = id => document.getElementById(id);
-const BOOL = ['bildschirmPruefung', 'zuhauseSchutz', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard', 'riskLearning', 'shopMode', 'youtubeRuhig', 'vpnSperren', 'fremdeBrowserSperren'];
+const BOOL = ['messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard', 'riskLearning', 'shopMode', 'youtubeRuhig', 'vpnSperren', 'fremdeBrowserSperren'];
 const say = (el, text, err) => { el.textContent = text; el.classList.toggle('err', !!err); };
 
 function summary(s) {

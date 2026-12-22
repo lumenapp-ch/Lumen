@@ -466,6 +466,18 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
     }
 
+    // MARK: Messenger
+
+    /// Chats: Fotos, Videos und Status erscheinen sofort, Lumen verdeckt nur Eindeutiges (Mac: lib/messenger-seiten.js, 22.12.)
+    static func messengerSeite(_ url: URL?) -> Bool {
+        guard let url, url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else { return false }
+        return ["web.whatsapp.com", "web.telegram.org", "web.threema.ch", "www.messenger.com", "messenger.com", "messages.google.com"].contains(host)
+    }
+    /// Auf dem iPhone eines Kindes gilt immer die volle Strenge.
+    private func messengerOffen(_ url: URL?) -> Bool {
+        !store.settings.messengerPruefen && !Kinder.shared.aktiv && Self.messengerSeite(url)
+    }
+
     // MARK: Nachrichten aus der Seite
 
     func handle(_ message: WKScriptMessage) async -> Any? {
@@ -479,6 +491,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                     "video": s.enabled && s.videoFilter && !allowed,
                     "text": s.enabled && s.textFilter && !allowed && !Kinder.shared.textFrei(host),
                     "strictness": (s.strict || Risk.now(leadMinutes: 0) != nil) ? "strict" : "normal",
+                    "messenger": messengerOffen(webView.url) && Self.messengerSeite(message.frameInfo.request.url),
                     "yt": s.enabled && s.youtubeRuhig,
                     "shop": s.shopMode && Risk.now(leadMinutes: 0) == nil && !Evening.active(s)] as [String: Any]
         case "classify":
@@ -956,10 +969,11 @@ struct WebViewContainer: UIViewRepresentable {
 // Alle 2 Sekunden den sichtbaren Bereich prüfen, wenn er sich geändert hat: als Ganzes und in vier Teilen.
 // So fallen auch Bilder auf, die eine Seite über Umwege zeigt (Canvas, WebGL, CSS). Alles bleibt auf dem iPhone.
 extension BrowserModel {
-    private static func bpUrteil(_ r: [String: Any]) -> Bool {
+    private static func bpUrteil(_ r: [String: Any], nurEindeutig: Bool) -> Bool {
         guard r["ok"] as? Bool == true, let sc = r["scores"] as? [String: Any] else { return false }
         func v(_ k: String) -> Double { (sc[k] as? NSNumber)?.doubleValue ?? 0 }
         let ex = v("porn") + v("hentai")
+        if nurEindeutig { return ex >= 0.6 }   // Messenger: ein Ferienfoto verdeckt nicht den ganzen Chat
         return ex >= 0.6 || v("sexy") >= 0.8 || ex + v("sexy") >= 0.9
     }
     private func bpAufnahme() async -> UIImage? {
@@ -990,7 +1004,7 @@ extension BrowserModel {
             sauber[i] = []
             guard let teil = stuecke[i], let jpg = Classifier.shrink(teil) else { continue }
             let r = await Classifier.shared.classify(src: "bildschirm", dataUrl: "data:image/jpeg;base64," + jpg.base64EncodedString())
-            if Self.bpUrteil(r) { return true }
+            if Self.bpUrteil(r, nurEindeutig: messengerOffen(url)) { return true }
             if r["ok"] as? Bool == true { sauber[i] = finger[i] }
         }
         if webView.url == url, !webView.isLoading { bpSig = sauber }
