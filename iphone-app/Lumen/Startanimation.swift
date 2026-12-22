@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Animation beim Öffnen (Wunsch 21.12.), wie am Mac (mac-app/ui/splash.html), am Handy etwas kürzer und ohne Ton:
-/// Symbol erscheint, der Lichtstrahl fährt zum Kreuz, das Kreuz leuchtet auf, der Satz kommt, dann öffnet sich Lumen.
+/// das Bergfoto der Website wird hell, das Kreuz leuchtet auf, der Satz kommt, dann öffnet sich Lumen (Wahl 22.12., Entwurf B).
 /// Nur beim echten Start, nicht beim Zurückkommen aus dem Hintergrund. Antippen überspringt sie.
 struct Startanimation: View {
     let fertig: () -> Void
@@ -49,36 +49,56 @@ struct Startanimation: View {
     private func sanft(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
 
     private func bild(_ t: Double) -> some View {
-        let da = sanft(seg(t, 0, 0.5))
-        let strahl = sanft(seg(t, 0.2, 0.85))
-        let leuchten = sin(seg(t, 0.7, 1.35) * .pi)
-        let satz1 = sanft(seg(t, 0.4, 0.9)), satz2 = sanft(seg(t, 0.65, 1.15))
-        let fort = sanft(seg(t, 1.6, 1.9))    // zuerst gehen Zeichen und Satz …
-        let weg = sanft(seg(t, 1.85, 2.2))     // … dann öffnet sich Lumen, ohne dass sich beides überlagert
+        let hell = sanft(seg(t, 0, 1.0))        // Morgendämmerung: vom Dunkel ins Licht
+        let da = sanft(seg(t, 0.15, 0.7))
+        let leuchten = sin(seg(t, 0.6, 1.4) * .pi)
+        let satz = sanft(seg(t, 0.5, 1.0))
+        let fort = sanft(seg(t, 1.55, 1.8))     // zuerst gehen Zeichen und Satz …
+        let weg = sanft(seg(t, 1.8, 2.2))      // … dann das Bild
         return GeometryReader { g in
-            let groesse = min(148, g.size.width * 0.38)
-            ZStack {
-                Theme.startflaeche   // dieselbe Fläche wie die Browser-Startseite, damit nichts springt
-                VStack(spacing: 30) {
-                    Zeichen(strahl: strahl, leuchten: leuchten)
-                        .frame(width: groesse, height: groesse)
-                        .shadow(color: Color(hex: 0xb8862b).opacity(0.28), radius: 20, y: 10)
-                        .scaleEffect((0.9 + 0.1 * da) * (1 + 0.08 * fort))
-                        .opacity(da)
-                    VStack(spacing: 4) {
-                        Text("Der Browser,").foregroundStyle(Theme.text)
-                            .opacity(satz1).offset(y: (1 - satz1) * 10)
-                        Text("der auf deiner Seite steht.").foregroundStyle(Theme.accent)
-                            .opacity(satz2).offset(y: (1 - satz2) * 10)
-                    }
-                    .font(.system(size: 23, weight: .semibold, design: .serif))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
+            ZStack(alignment: .topLeading) {
+                Image("Startfoto").resizable().scaledToFill()
+                    .frame(width: g.size.width, height: g.size.height).clipped()
+                LinearGradient(colors: [Self.nacht.opacity(0.5), Self.nacht.opacity(0.25)], startPoint: .top, endPoint: .bottom)
+                Self.nacht.opacity(0.55 * (1 - hell))
+                VStack(alignment: .leading, spacing: 26) {
+                    WeissesZeichen(leuchten: leuchten).frame(width: 84, height: 115).opacity(da)
+                    (Text("Der Browser,") + Text(verbatim: "\n") + Text("der auf deiner Seite steht."))
+                        .font(.system(size: 25, weight: .semibold, design: .serif))
+                        .foregroundStyle(.white)
+                        .shadow(color: Self.nacht.opacity(0.6), radius: 8, y: 1)
+                        .opacity(satz).offset(y: (1 - satz) * 8)
                 }
+                .padding(.horizontal, 32)
+                .padding(.top, g.size.height * 0.14)
                 .opacity(1 - fort)
-                .position(x: g.size.width / 2, y: g.size.height * 0.46)
             }
             .opacity(1 - weg)
+        }
+    }
+
+    private static let nacht = Color(hex: 0x141c34)
+}
+
+/// L mit Kreuz ohne Kachel, weiss auf dem Foto (gleiche Masse wie in splash.html: Ausschnitt 300/184, 448 x 614)
+private struct WeissesZeichen: View {
+    var leuchten: Double
+
+    var body: some View {
+        Canvas { k, groesse in
+            k.scaleBy(x: groesse.width / 448, y: groesse.height / 614)
+            k.translateBy(x: -300, y: -184)
+            var l = Path()
+            l.addRoundedRect(in: CGRect(x: 300, y: 184, width: 122, height: 614), cornerSize: CGSize(width: 28, height: 28))
+            l.addRoundedRect(in: CGRect(x: 300, y: 680, width: 448, height: 118), cornerSize: CGSize(width: 28, height: 28))
+            k.fill(l, with: .color(.white))
+            var kreuz = Path()
+            kreuz.addRoundedRect(in: CGRect(x: 586, y: 420, width: 28, height: 210), cornerSize: CGSize(width: 14, height: 14))
+            kreuz.addRoundedRect(in: CGRect(x: 530, y: 482, width: 140, height: 28), cornerSize: CGSize(width: 14, height: 14))
+            var schein = k
+            schein.addFilter(.blur(radius: 2 + 6 * leuchten))
+            schein.fill(kreuz, with: .color(Color(hex: 0xf6d27a).opacity(0.3 + 0.7 * leuchten)))
+            k.fill(kreuz, with: .color(Color(hex: 0xf6d27a)))
         }
     }
 }
