@@ -225,7 +225,7 @@ window.lumenWebApps = (l, m) => {
   const gr = window.lumenGruppen;
   window.lumenGruppen = an => {
     // WhatsApp, Telegram, Threema, Zoom gehören zu «Meine Web-Apps» (Wunsch 21.12.: «sind auch Web-Apps»)
-    const MS = ['whatsapp', 'telegram', 'threema', 'zoom'], HOST = { whatsapp: 'web.whatsapp.com', telegram: 'web.telegram.org', threema: 'web.threema.ch', zoom: 'app.zoom.us' };
+    const MS = ['whatsapp', 'telegram', 'threema', 'zoom'], HOST = { whatsapp: 'web.whatsapp.com', telegram: 'web.telegram.org', threema: 'web.threema.com', zoom: 'app.zoom.us' };
     const l = gr(an).map(([g, x]) => [g, x.filter(([k]) => !MS.includes(k))]).filter(([, x]) => x.length), w = window.LUMEN_WEBAPPS;
     const msg = MS.filter(k => (an || []).includes(k)).map(k => [k, HOST[k]]);
     if (!w.length && !msg.length) return l;
