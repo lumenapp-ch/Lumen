@@ -262,8 +262,12 @@ const lumenProcs = async () => (await processes()).filter(p => p.pid !== process
 // Sofort-Meldungen an die Vertrauensperson (direkt an den Mitteilungsdienst des Handys, ohne eigenen Server)
 const meldung = require('./meldung').create({ log, dir: DIR });
 let updateJetzt = () => {}; // wird unten gesetzt, sobald runUpdate steht
-const schutz = require('./schutz').create({ log, meldung, onUpdate: () => updateJetzt() });
+// Vor dem Update zeigen, was neu ist, und die Wahl der Person beachten
+const updateWahl = require('./update-wahl').create({ dir: DIR, geraet: 'mac', schluessel: require('./updater').PUBKEY, log });
+const wahlAuftrag = job => { const r = updateWahl.auftrag(job); if (r) updateJetzt(true); };
+const schutz = require('./schutz').create({ log, meldung, onUpdate: () => updateJetzt(), onUpdateWahl: wahlAuftrag });
 const updateHooks = {
+  entscheid: updateWahl.entscheid, nichts: updateWahl.nichts,
   async beforeReplace(version) {
     schutz.pause(true);
     const running = await lumenProcs();
@@ -312,8 +316,10 @@ if (require.main === module) {
   // Updates: kurz nach dem Start und dann stündlich
   const updater = require('./updater');
   let updateLaeuft = false, updateZuletzt = 0;
+  let nochmals = false; // Wahl getroffen, während gerade gesucht wurde
   const runUpdate = async () => {
-    if (updateLaeuft) return;
+    if (updateLaeuft) { nochmals = true; return; }
+    nochmals = false;
     updateLaeuft = true; updateZuletzt = Date.now();
     try {
       const r = await updater.checkAndInstall(log, updateHooks);
@@ -321,12 +327,12 @@ if (require.main === module) {
         await schutz.ensureReserve().catch(e => log('Reserve', e.message));
         // Wächter mit der neuen Version neu starten (launchd startet ihn wieder)
         setTimeout(() => process.exit(0), 1000);
-      }
-    } catch (e) { log('Update-Fehler', e.message); }
-    finally { updateLaeuft = false; }
+      } else updateWahl.fehler(); // nur, wenn gerade geladen werden sollte
+    } catch (e) { log('Update-Fehler', e.message); updateWahl.fehler(); }
+    finally { updateLaeuft = false; if (nochmals) setTimeout(runUpdate, 1000); }
   };
   // Auf Wunsch aus der App (Statusseite), höchstens jede Minute
-  updateJetzt = () => { if (Date.now() - updateZuletzt > 60 * 1000) { log('Update-Suche auf Wunsch'); runUpdate(); } };
+  updateJetzt = gleich => { if (gleich === true || Date.now() - updateZuletzt > 60 * 1000) { log('Update-Suche auf Wunsch'); runUpdate(); } };
   setTimeout(runUpdate, 60 * 1000);
   setInterval(runUpdate, 3600 * 1000); // stündlich
   tick().catch(e => log('Fehler', e.message));

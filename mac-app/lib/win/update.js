@@ -18,9 +18,11 @@ async function checkAndInstall(log, hooks, { manifestUrl, installedPkg, verifyMa
   const m = await res.json();
   if (!verifyManifest(m, true)) { log('Update abgelehnt: Signatur ungültig'); return 'Signatur ungültig'; }
   if (m.build != null && !verifyBuild(m, true)) { log('Update abgelehnt: Signatur der Baunummer ungültig'); return 'Signatur ungültig'; }
-  if (pkg && !istNeuer(m, pkg, true)) return 'aktuell (' + cur + ')';
+  if (pkg && !istNeuer(m, pkg, true)) { if (hooks.nichts) hooks.nichts(); return 'aktuell (' + cur + ')'; }
   const entry = m.win;
   if (!entry || !/^https:\/\//.test(entry.url)) return 'keine Datei für Windows';
+  // Zeigen, was neu ist, und auf die Wahl der Person warten (lib/update-wahl.js); vorher wird nichts geladen
+  if (pkg && hooks.entscheid && !hooks.entscheid(m, buildVon(pkg))) return 'wartet ' + m.version;
 
   // Im Systemordner auspacken (nur Administratoren und SYSTEM dürfen dort schreiben)
   const dir = path.join(P.SYSTEM_DIR, 'update');

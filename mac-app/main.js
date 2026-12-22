@@ -1098,7 +1098,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -2748,6 +2748,7 @@ function openOverlay(mode, extra = {}) {
 }
 function closeOverlay() { overlay = null; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
+if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
@@ -3195,7 +3196,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['neuigkeiten', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
@@ -3969,12 +3970,70 @@ async function updateSuchen() {
   const neu = updateNeu(m);
   let waechter = false;
   if (neu) { try { if (settings.daemonInstalled() && fs.existsSync(path.join(REMOVAL_DIR, 'antrag'))) { removalJob({ cmd: 'update' }); waechter = true; } } catch {} }
-  updateSuche = { at: Date.now(), latest, neu, waechter, offline: !latest };
+  updateSuche = { at: Date.now(), latest, neu, waechter, art: updateInfo().modus, offline: !latest };
   return updateSuche;
 }
 ipcMain.handle('updateSuchen', async e => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/status')) return null;
   return updateSuchen();
+});
+// ---- Neuigkeiten: vor jedem Update zeigen, was neu ist, und die Person wählen lassen ----
+// Der Wächter fragt wie bisher stündlich nach Updates und legt das Ergebnis im Systemordner ab (lib/update-wahl.js).
+// Lumen liest es nur und schickt die Wahl zurück. Android ersetzt dieses Objekt (android-app/node/main-android.js).
+const neuigkeitenLib = require('./lib/neuigkeiten'), updateWahlLib = require('./lib/update-wahl');
+const updQuelle = {
+  geraet: plattform.WIN ? 'win' : 'mac',
+  bereit: () => plattform.SCHUTZ && settings.daemonInstalled() && fs.existsSync(path.join(settings.SYSTEM_DIR, 'antrag')),
+  info: () => updateWahlLib.infoLesen(settings.SYSTEM_DIR),
+  wahl: job => removalJob({ cmd: 'update-wahl', ...job })
+};
+function updateInfo() {
+  let r = null; try { if (updQuelle.bereit()) r = updQuelle.info(); } catch {}
+  const jetzt = neuigkeitenLib.buildVon({ version: START_VERSION || app.getVersion(), build: START_PKG && START_PKG.lumenBuild });
+  if (r) return { modus: r.modus, waechter: true, jetzt, da: r.da && r.da.build > jetzt ? r.da : null };
+  // Ohne eingerichteten Schutz gibt es keinen Wächter: nur zeigen, was «Nach Updates suchen» gefunden hat
+  const m = latestCache.m; let da = null;
+  if (m && updateNeu(m)) { const build = m.build || neuigkeitenLib.buildAusVersion(m.version), l = neuigkeitenLib.ausManifest(updQuelle.geraet, m, require('./lib/updater').PUBKEY); da = { version: m.version, build, schutz: neuigkeitenLib.istSchutz(l, jetzt, build), neu: neuigkeitenLib.seit(l, jetzt, build) }; }
+  return { modus: '', waechter: false, jetzt, da };
+}
+// Nach einem Update einmal zeigen, was neu ist (nicht bei einer frischen Installation)
+const neuGesehenDatei = () => path.join(app.getPath('userData'), 'neuigkeiten-gesehen.json');
+let ebenAktualisiert = false;
+function neuigkeitenStart() {
+  const v = updateInfo().jetzt, g = sicher.lesenJson(neuGesehenDatei());
+  ebenAktualisiert = !!s.setupDone && (!g || !(g.build >= v)) && neuigkeitenListe().some(e => e.build === v && e.punkte.length);
+  if (!g || g.build !== v) try { sicher.schreibenJson(neuGesehenDatei(), { build: v }); } catch {}
+}
+const neuigkeitenListe = () => neuigkeitenLib.fuerGeraet(neuigkeitenLib.alle(), updQuelle.geraet);
+let updateInfoZuletzt = '', schutzGemeldet = 0;
+function updateInfoSenden(immer) {
+  if (!win || win.isDestroyed()) return;
+  const { modus, waechter, da } = updateInfo();
+  let u = null;
+  if (waechter && da && modus === 'fragen' && !da.weg && !(da.spaeterBis > Date.now())) u = { art: 'da', version: da.version, schutz: !!da.schutz };
+  else if (ebenAktualisiert) u = { art: 'neu', version: START_VERSION || app.getVersion() };
+  const t = JSON.stringify(u); if (t !== updateInfoZuletzt || immer) { updateInfoZuletzt = t; win.webContents.send('update-info', u); }
+  if (u && u.schutz && schutzGemeldet !== da.build) { // ein Schutz-Update meldet sich einmal auch als Mitteilung
+    schutzGemeldet = da.build;
+    if (Notification.isSupported()) { const n = new Notification({ title: 'Schutz-Update für Lumen', body: 'Es behebt eine Lücke im Schutz. Sieh dir an, was neu ist.' }); n.on('click', () => { if (win && !win.isDestroyed()) { win.show(); if (!locked && !overlay) openPage('neuigkeiten'); } }); n.show(); }
+  }
+}
+ipcMain.handle('neuigkeiten', async (e, cmd, arg) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/neuigkeiten')) return null;
+  const i = updateInfo();
+  if (cmd === 'holen') {
+    if (ebenAktualisiert && !i.da) { ebenAktualisiert = false; updateInfoSenden(); }
+    const L = i18n.sprache();
+    return { version: START_VERSION || app.getVersion(), geraet: updQuelle.geraet, modus: i.modus, waechter: i.waechter, da: i.da && { ...i.da, neu: neuigkeitenLib.inSprache(i.da.neu, L) },
+      bisher: neuigkeitenLib.inSprache(neuigkeitenListe().filter(x => x.build <= i.jetzt && x.punkte.length).slice(0, 6), L) };
+  }
+  if (cmd === 'website') { closeInner(); newTab(begleiter.BASE + ({ fr: 'fr/', it: 'it/', en: 'en/' }[i18n.sprache()] || '')); return true; }
+  if (!i.waechter) return false;
+  if (cmd === 'modus' && ['fragen', 'automatisch'].includes(arg)) updQuelle.wahl({ modus: arg });
+  else if (['jetzt', 'spaeter', 'weg'].includes(cmd) && i.da && arg === i.da.build) updQuelle.wahl({ wahl: cmd, build: arg });
+  else return false;
+  setTimeout(updateInfoSenden, 2500);
+  return true;
 });
 ipcMain.handle('status', async e => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/')) return null;
@@ -3984,7 +4043,7 @@ ipcMain.handle('status', async e => {
   const st = syncState();
   const u = settings.readUsage();
   return {
-    version: START_VERSION || app.getVersion(), latest: await latestVersion(), updateDa: updateNeu(latestCache.m), updateSuche: updateSuche && Date.now() - updateSuche.at < 30 * 60000 ? updateSuche : null, mac, win: plattform.WIN,
+    version: START_VERSION || app.getVersion(), latest: await latestVersion(), updateDa: updateNeu(latestCache.m), updateArt: (i => !i.waechter ? 'hand' : i.modus)(updateInfo()), updateSuche: updateSuche && Date.now() - updateSuche.at < 30 * 60000 ? updateSuche : null, mac, win: plattform.WIN,
     enabled: !!s.enabled, imageFilter: !!s.imageFilter, textFilter: !!s.textFilter, videoFilter: !!s.videoFilter, safeSearch: !!s.safeSearch,
     blockDomains: !!s.blockDomains, blockExtended: !!s.blockExtended, listDate, hasPin: !!s.pinHash,
     protected: settings.isProtected(), daemon: settings.daemonInstalled(), alive: watcherAlive(), lastBeat: u.updated || 0, hosts,
@@ -7034,6 +7093,7 @@ function restoreSession() {
 }
 function checkTime() {
   checkUpdateReady();
+  updateInfoSenden();
   if (settings.isProtected()) reloadSettings();
   const u = usageInfo();
   let next = null;
@@ -7077,6 +7137,7 @@ function buildMenu() {
     { label: 'Lumen', submenu: [
       { label: 'Über Lumen', role: 'about' },
       { label: 'Nach Updates suchen …', click: () => { if (!locked && !overlay) pageWins.status = innerPage('status', '#update'); } },
+      { label: 'Was ist neu …', click: () => openPage('neuigkeiten') },
       { label: 'Einstellungen …', accelerator: 'CmdOrCtrl+,', click: () => seiteOeffnen('einstellungen') },
       { label: 'Schutz und Filter (Vertrauensperson) …', click: openSettings },
       { label: 'Status …', click: () => openPage('status', 'Lumen – Status', 640, 760) },
@@ -7262,6 +7323,8 @@ app.whenReady().then(() => {
   buildMenu();
   createClassifier();
   createWindow();
+  try { neuigkeitenStart(); } catch (e) { console.error('Neuigkeiten', e.message); }
+  setTimeout(() => updateInfoSenden(true), 6000);
   setInterval(checkTime, 15000);
   setInterval(checkUpdateComing, 4000);
   scheduleDiaryReminders();

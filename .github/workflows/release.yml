@@ -211,7 +211,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ steps.v.outputs.version }}" --target "$GITHUB_SHA" --title "Lumen ${{ steps.v.outputs.version }}" --notes-file mac-app/build/release-notes.md \
+          node mac-app/build/neuigkeiten.js --github > "$RUNNER_TEMP/notizen.md"
+          gh release create "v${{ steps.v.outputs.version }}" --target "$GITHUB_SHA" --title "Lumen ${{ steps.v.outputs.version }}" --notes-file "$RUNNER_TEMP/notizen.md" \
             "$RUNNER_TEMP/release/Lumen-mac-AppleSilicon.zip" "$RUNNER_TEMP/release/Lumen-mac-Intel.zip" "$RUNNER_TEMP/release/latest.json" \
             "$RUNNER_TEMP/release/Lumen-Windows-Setup.exe" "$RUNNER_TEMP/release/Lumen-Windows.zip" "$RUNNER_TEMP/release/latest-win.json"
       - name: Android-App holen

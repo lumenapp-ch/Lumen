@@ -33,7 +33,8 @@ async function load() {
   $('schutz').parentElement.style.display = s.mac || s.win ? '' : 'none';
   const cmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let k = 0; k < 3; k++) if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) - (y[k] || 0); return 0; };
   const upToDate = !s.latest || (typeof s.updateDa === 'boolean' ? !s.updateDa : cmp(s.version, s.latest) >= 0);
-  row($('daten'), 'Lumen-Version', upToDate ? 'g' : 'o', s.version + (s.latest ? (upToDate ? ' (aktuell)' : ' – neu: ' + s.latest + ', kommt automatisch') : ''));
+  row($('daten'), 'Lumen-Version', upToDate ? 'g' : 'o', s.version + (s.latest ? (upToDate ? ' (aktuell)' : ' – neu: ' + s.latest + (s.updateArt === 'automatisch' ? ', kommt automatisch' : '')) : ''));
+  { const a = document.createElement('a'); a.href = '#'; a.textContent = upToDate ? 'Was ist neu?' : 'Ansehen'; a.style.cssText = 'color:#a8781f;margin-left:8px'; a.onclick = ev => { ev.preventDefault(); window.lumen.ui('seite', 'neuigkeiten'); }; if (s.updateArt) $('daten').lastChild.lastChild.append(a); }
   if (s.updateSuche && !$('updSuchen').disabled) updText(s.updateSuche);
   row($('daten'), 'Tagebuch-Abgleich', s.sync.error ? 'r' : s.sync.on ? 'g' : 'n', s.sync.error ? 'Fehler' : s.sync.on ? 'an, ' + when(s.sync.last) : 'aus');
   row($('daten'), 'Letzte Tagebuch-Sicherung', s.lastBackup ? 'g' : 'o', s.lastBackup ? new Date(s.lastBackup + 'T12:00').toLocaleDateString((window.LUMEN_LOCALE || 'de-CH')) : 'noch keine');
@@ -48,8 +49,8 @@ function updText(r) {
   if (!r) { el.textContent = ''; return; }
   el.textContent = r.offline ? 'Keine Verbindung zum Update-Server. Versuch es später noch einmal.'
     : !r.neu ? 'Du hast die neueste Version.'
-    : r.waechter ? `Lumen ${r.latest} wird geladen. Das dauert ein paar Minuten; danach schliesst sich Lumen kurz und öffnet sich wieder.`
-    : `Lumen ${r.latest} ist da und kommt automatisch.`;
+    : r.waechter && r.art === 'automatisch' ? `Lumen ${r.latest} wird geladen. Das dauert ein paar Minuten; danach schliesst sich Lumen kurz und öffnet sich wieder.`
+    : `Lumen ${r.latest} ist da. Sieh dir an, was neu ist.`;
 }
 $('updSuchen').onclick = async () => {
   const b = $('updSuchen'); b.disabled = true; $('updText').textContent = 'Suche …';
