@@ -22,7 +22,12 @@
         "de": "Im Browser wischst du vom linken Rand zurück, auch bis zur Startseite, und vom rechten Rand wieder vor.",
         "en": "In the browser, swipe from the left edge to go back, even to the start page, and from the right edge to go forward again.",
         "fr": "Dans le navigateur, glisse depuis le bord gauche pour revenir en arrière, même jusqu’à la page d’accueil, et depuis le bord droit pour avancer de nouveau.",
-        "it": "Nel browser scorri dal bordo sinistro per tornare indietro, anche fino alla pagina iniziale, e dal bordo destro per andare di nuovo avanti." }
+        "it": "Nel browser scorri dal bordo sinistro per tornare indietro, anche fino alla pagina iniziale, e dal bordo destro per andare di nuovo avanti." },
+      { "geraete": ["iphone"],
+        "de": "Die WhatsApp-Kachel zeigt mit einem Pfeil, dass sie die eigene App öffnet. Dort kann Lumen nichts filtern, Instagram und andere öffnest du besser in Lumen.",
+        "en": "An arrow on the WhatsApp tile shows that it opens its own app, where Lumen can’t filter. Instagram and others are better opened in Lumen.",
+        "fr": "Une flèche montre que WhatsApp s’ouvre dans sa propre app, où Lumen ne peut rien filtrer. Ouvre plutôt Instagram et les autres dans Lumen.",
+        "it": "Una freccia mostra che WhatsApp apre la sua app, dove Lumen non può filtrare nulla. Instagram e gli altri è meglio aprirli in Lumen." }
     ]
   },
   {
