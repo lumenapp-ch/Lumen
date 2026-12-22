@@ -12,17 +12,17 @@
   // ---------- Aussehen ----------
   const css = document.createElement('style');
   css.textContent = `
-  .ld-knopf{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:flex;align-items:center;gap:7px;border:0;border-radius:999px;background:#a8781f;color:#fff;font:700 13.5px Nunito,-apple-system,sans-serif;padding:9px 15px 9px 12px;box-shadow:0 6px 20px rgba(120,90,40,.28);cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s}
+  .ld-knopf{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:flex;align-items:center;gap:7px;border:0;border-radius:999px;background:#a8781f;color:#fff;font:700 13.5px LumenText,-apple-system,sans-serif;padding:9px 15px 9px 12px;box-shadow:0 6px 20px rgba(120,90,40,.28);cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s}
   .ld-knopf.zeig{opacity:1;transform:none;pointer-events:auto}.ld-knopf:hover{filter:brightness(1.06)}
-  .ld-knopf kbd{font:600 11px Nunito,sans-serif;opacity:.75;margin-left:2px}
-  .ld-leiste{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483001;display:flex;align-items:center;gap:14px;background:#26304f;color:#fff;border-radius:20px;padding:12px 14px 12px 12px;box-shadow:0 12px 36px rgba(20,25,45,.35);font:14px Nunito,-apple-system,sans-serif;min-width:460px;max-width:calc(100vw - 40px)}
+  .ld-knopf kbd{font:600 11px LumenText,sans-serif;opacity:.75;margin-left:2px}
+  .ld-leiste{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483001;display:flex;align-items:center;gap:14px;background:#26304f;color:#fff;border-radius:20px;padding:12px 14px 12px 12px;box-shadow:0 12px 36px rgba(20,25,45,.35);font:14px LumenText,-apple-system,sans-serif;min-width:460px;max-width:calc(100vw - 40px)}
   .ld-puls{width:44px;height:44px;border-radius:50%;background:#e9c675;display:flex;align-items:center;justify-content:center;flex:none;transition:box-shadow .12s}
   .ld-puls.arbeitet{animation:ldDreh 1.2s linear infinite;background:conic-gradient(#e9c675 0 70%,rgba(233,198,117,.25) 70%)}
   @keyframes ldDreh{to{transform:rotate(360deg)}}
   .ld-t{flex:1;min-width:0}.ld-t b{display:block;font-size:14px}.ld-t small{display:block;color:#c9cbe0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ld-welle{display:flex;gap:3px;align-items:center;height:30px}.ld-welle i{display:block;width:4px;height:4px;border-radius:2px;background:#e9c675;transition:height .08s}
-  .ld-leiste select{background:#38415f;color:#fff;border:0;border-radius:9px;padding:5px 8px;font:600 12.5px Nunito,sans-serif;width:auto}
-  .ld-fertig{background:#fff;color:#26304f;border:0;border-radius:11px;padding:7px 13px;font:700 13px Nunito,sans-serif;cursor:pointer}
+  .ld-leiste select{background:#38415f;color:#fff;border:0;border-radius:9px;padding:5px 8px;font:600 12.5px LumenText,sans-serif;width:auto}
+  .ld-fertig{background:#fff;color:#26304f;border:0;border-radius:11px;padding:7px 13px;font:700 13px LumenText,sans-serif;cursor:pointer}
   .ld-fehler .ld-puls{background:#e5a191}
   `;
   document.head.append(css);

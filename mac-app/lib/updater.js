@@ -85,14 +85,16 @@ async function checkAndInstall(log, hooks = {}) {
   const m = await res.json();
   if (!verifyManifest(m)) { log('Update abgelehnt: Signatur ungültig'); return 'Signatur ungültig'; }
   if (m.build != null && !verifyBuild(m)) { log('Update abgelehnt: Signatur der Baunummer ungültig'); return 'Signatur ungültig'; }
-  if (pkg && !istNeuer(m, pkg)) return 'aktuell (' + cur + ')';
+  if (pkg && !istNeuer(m, pkg)) { if (hooks.nichts) hooks.nichts(); return 'aktuell (' + cur + ')'; }
   const entry = m[process.arch];
   if (!entry || !/^https:\/\//.test(entry.url)) return 'keine Datei für ' + process.arch;
 
   // Steht die nötige macOS-Version im Manifest, spart das den Download. Massgebend ist die Prüfung im Paket weiter unten.
   const macos = await sh('/usr/bin/sw_vers', ['-productVersion']).catch(() => '');
   const zuAlt = noetig => { const t = `Update ${m.version} braucht macOS ${String(noetig).trim()}, installiert ist ${String(macos).trim()}`; log(t); return t; };
-  if (!macosReicht(m.macos, macos)) return zuAlt(m.macos);
+  if (!macosReicht(m.macos, macos)) { if (hooks.nichts) hooks.nichts(); return zuAlt(m.macos); }
+  // Zeigen, was neu ist, und auf die Wahl der Person warten (lib/update-wahl.js); vorher wird nichts geladen
+  if (pkg && hooks.entscheid && !hooks.entscheid(m, buildVon(pkg))) return 'wartet ' + m.version;
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-update-'));
   try {
@@ -109,7 +111,7 @@ async function checkAndInstall(log, hooks = {}) {
     if (neuPkg.version !== m.version) throw new Error('Version im Paket passt nicht');
     if (m.build != null && buildVon(neuPkg) !== m.build) throw new Error('Baunummer im Paket passt nicht');
     const noetig = await sh('/usr/bin/defaults', ['read', path.join(fresh, 'Contents/Info'), 'LSMinimumSystemVersion']).catch(() => '');
-    if (!macosReicht(noetig, macos)) return zuAlt(noetig);
+    if (!macosReicht(noetig, macos)) { if (hooks.nichts) hooks.nichts(); return zuAlt(noetig); }
     // Lumen zuerst sauber schliessen lassen (Hinweis mit Countdown in der App), erst dann ersetzen
     if (hooks.beforeReplace) await hooks.beforeReplace(m.version);
     const backup = path.join(dir, 'alt.app');
@@ -134,4 +136,4 @@ async function checkAndInstall(log, hooks = {}) {
   }
 }
 
-module.exports = { checkAndInstall, verifyManifest, verifyBuild, istNeuer, buildVon, buildAusVersion, signedText, signedText2, signedText2Win, signedTextWin, signedText2Android, signedTextAndroid, cmpVersion, macosReicht };
+module.exports = { PUBKEY, checkAndInstall, verifyManifest, verifyBuild, istNeuer, buildVon, buildAusVersion, signedText, signedText2, signedText2Win, signedTextWin, signedText2Android, signedTextAndroid, cmpVersion, macosReicht };

@@ -1,111 +1,108 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Neuer Tab</title><link rel="stylesheet" href="style.css">
 <style>
 html,body{min-height:100%;margin:0;overflow:hidden}
-body{background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 45%,#f4ead9 100%) fixed}
+body{background:#faf6ee}
 .page{min-height:100vh;display:flex;flex-direction:column}
-.wrap{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:24px 28px 18px;box-sizing:border-box}
-.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.logo{width:46px;height:46px;border-radius:12px;box-shadow:0 6px 16px rgba(184,134,43,.3)}
-.top h1{font:600 25px/1.1 Fraunces,Georgia,serif;margin:0;white-space:nowrap}
-.top>div:nth-child(2){flex:none}
-.top .date{color:var(--mut);font-size:13.5px;margin-top:3px}
+.wrap{flex:1;display:flex;flex-direction:column;width:100%;max-width:1040px;margin:0 auto;padding:36px 28px 0;box-sizing:border-box}
+/* Kopf: Gruss, Uhr, Wetter und Suche; auf Wunsch über dem Bergfoto wie auf der Website. «tf-» = behält seine Farben auch im Dunkelmodus */
+.kopf{width:100%;padding:44px 0 0}.kopf .innen{max-width:1040px;margin:0 auto;padding:0 28px;box-sizing:border-box}
+body.kopfbild .kopf{padding:92px 0 34px}
+body.kopfbild .tf-kopf{background:linear-gradient(rgba(20,28,52,.45),rgba(20,28,52,.42)),#5d5570 url(bilder/berge-nebelmeer.jpg) center 34%/cover}
+body.kopfbild .tf-kopf .top h1,body.kopfbild .tf-kopf .date,body.kopfbild .tf-kopf .dig,body.kopfbild .tf-kopf .wx,body.kopfbild .tf-kopf .wx b,body.kopfbild .tf-kopf .wx span{color:#fff!important;text-shadow:0 1px 14px rgba(15,22,45,.5)}
+body.kopfbild .kopf .top h1{font-size:42px}body.kopfbild #q{border-color:transparent}
+.top{display:flex;align-items:flex-end;gap:14px;margin-bottom:22px}
+.top h1{font:600 36px/1.25 var(--schrift-titel);letter-spacing:-.01em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top>.gr{flex:0 1 auto;min-width:0}
+.top .date{color:var(--mut);font-size:15px;margin-top:2px}
 .top .sp{flex:1}
-.wx{display:flex;align-items:center;gap:7px;margin-right:10px;padding:8px 14px;border-radius:22px;border:1px solid #eadfcd;background:#fffdf9;color:var(--fg);font-size:13.5px;cursor:pointer;box-shadow:0 4px 12px rgba(120,90,40,.08)}.wx b{font:600 15px Fraunces,Georgia,serif}.wx span:last-child{color:var(--mut)}.wx:hover{border-color:#e2cfa6}
-.sos{padding:10px 18px;border-radius:22px;border:0;background:#26304f;color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(38,48,79,.25)}
-.sos:hover{filter:brightness(1.15)}
-form{margin:0 0 18px}
-.erm{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:-6px 0 16px}.erm svg{flex:none;color:var(--acc);margin-top:2px}.erm div{flex:1;min-width:0}.erm b{font-size:12.5px;color:var(--mut);font-weight:700}.erm p{margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:16px;line-height:1.4;white-space:pre-wrap}.erm button{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:0 4px}
-#q{width:100%;box-sizing:border-box;font-size:16px;height:52px;border-radius:26px;padding:0 24px;background:#fffdf9;border:1px solid #eadfcd;box-shadow:0 8px 24px rgba(120,90,40,.10);outline:none}
+.wx{display:flex;align-items:baseline;gap:7px;padding:4px 0;border:0;border-radius:6px;background:none;color:var(--fg);font-size:15px;cursor:pointer;white-space:nowrap}.wx b{font:500 19px var(--schrift-titel)}.wx span{color:var(--mut)}.wx:hover span{text-decoration:underline;text-underline-offset:4px}
+#ganz .sos{padding:10px 18px;border-radius:10px;border:0;background:#26304f;color:#fff;font-weight:600;font-size:13.5px;cursor:pointer}
+#ganz .sos:hover{filter:brightness(1.15)}
+form{margin:0}
+.erm{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #dfd3bd;padding:0 0 16px;margin:0 0 24px}.erm svg{flex:none;color:var(--acc);margin-top:2px}.erm div{flex:1;min-width:0}.erm b{font-size:12.5px;color:var(--mut);font-weight:700}.erm p{margin:2px 0 0;font-family:var(--schrift-titel);font-size:16px;line-height:1.4;white-space:pre-wrap}.erm button{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:0 4px}
+#q{width:100%;box-sizing:border-box;font-size:16px;height:52px;border-radius:10px;padding:0 18px;background:#fffefb;border:1px solid #d9ccb3;outline-offset:2px}
 #q:focus{border-color:var(--acc)}
-.main{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
-.c{background:#fffdf9;border:1px solid #eadfcd;border-radius:22px;padding:22px 24px;box-shadow:0 6px 20px rgba(120,90,40,.07)}
-.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:8px}
-.heute{display:flex;flex-direction:column;cursor:pointer;text-decoration:none;color:var(--fg);background:linear-gradient(155deg,#fffdf9 0%,#fbf0da 100%);border-color:#ecd9b0;transition:transform .15s,box-shadow .15s}
-.heute:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(120,90,40,.13)}
-.heute .kj{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}.heute .kj i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
-.heute h2{font:600 31px/1.2 Fraunces,Georgia,serif;margin:12px 0 10px;color:var(--fg)}
-.heute p{margin:0;font-size:15px;line-height:1.6;color:var(--fg);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.heute .mehr{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.heute .mehr span{font-size:12.5px;padding:5px 11px;border-radius:14px;background:#fff;border:1px solid #ecd9b0;color:var(--fg)}
-.heute .mehr b{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--acc);font-size:14px}
-.today h3{font:600 19px Fraunces,Georgia,serif;margin:0 0 12px}
-.prog{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13.5px}
-.prog span{width:104px;flex:none}
-.prog .bar{flex:1;height:8px;border-radius:4px;background:#f1e7d3;overflow:hidden}.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#e9c675,#a8781f);border-radius:4px;transition:width .6s}
-.prog b{width:40px;text-align:right;font-size:12px;color:var(--mut);font-weight:600}
-.beads{display:flex;gap:8px}.beads i{width:12px;height:12px;border-radius:50%;border:1.5px solid #d8c7a6}.beads i.on{background:radial-gradient(circle at 35% 35%,#f6d98f,#a8781f);border-color:#a8781f}
-.prg.extra{margin-top:8px}
-.prg{display:none;align-items:center;gap:14px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#fff8e6,#fbf0d8);border:1px solid #e6cf9c;cursor:pointer}
-.prg .pr{position:relative;width:46px;height:46px;flex:none}.prg .pr b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px Fraunces,Georgia,serif;color:#26304f}
-.prg .pt{flex:1;min-width:0}.prg .pl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a8781f;font-weight:700;white-space:nowrap}.prg .pn{font:600 15px Fraunces,Georgia,serif;color:#26304f;margin-top:2px}.prg .pa{color:#a8781f;font-size:18px}
-.prg.ok .pn::after{content:" ✓";color:#5c7d4f}.dotp{position:absolute;top:2px;right:22px;width:10px;height:10px;border-radius:50%;background:#a8781f;border:2px solid #fff;display:none}
-.fz{display:none;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:#fff8e6;border:1px solid #ecd9b0;font-size:13px;cursor:pointer}.fz.aktiv{background:#26304f;color:#fff;border-color:#26304f}
-.frage{margin:12px 0 0;font-size:13.5px;color:var(--mut);font-style:italic;line-height:1.45}
-.big{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:14px;padding:13px;border-radius:14px;border:0;font-size:15px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(135deg,#c99a3c,#a8781f);box-shadow:0 8px 20px rgba(168,120,31,.3)}
-.big:hover{filter:brightness(1.05)}
-.uhr{margin-right:16px;display:flex;align-items:center;flex-shrink:0}.uhr .dig{white-space:nowrap;display:inline-flex;align-items:baseline;font:500 28px Fraunces,Georgia,serif;color:var(--fg);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.main{display:grid;grid-template-columns:1.45fr 1fr}
+.c{background:#fffdf9;border:1px solid #eadfcd;border-radius:14px;padding:22px 24px;box-shadow:0 6px 20px rgba(120,90,40,.07)} /* nur noch die kleinen Fenster («Mein Weg») */
+.main .c{background:none!important;border:0!important;border-radius:0;box-shadow:none;padding:0}.main .heute{padding-right:44px}.main .today{border-left:1px solid #dfd3bd!important;padding-left:44px;min-width:0}
+.heute{display:flex;flex-direction:column;cursor:pointer;text-decoration:none;color:var(--fg);position:relative;min-width:0}
+.heute .kj{font-size:14.5px;line-height:1.4;color:var(--mut)}.heute .kj i{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.heute h2{font:600 36px/1.15 var(--schrift-titel);letter-spacing:-.01em;margin:8px 0 12px;color:var(--fg);overflow-wrap:anywhere}
+.heute p{margin:0;font-size:16.5px;line-height:1.6;color:var(--fg);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.heute .mehr{padding-top:16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14.5px}
+.heute .mehr span{text-decoration:underline;text-decoration-color:#cdbd9b;text-underline-offset:4px;color:var(--fg)}
+.heute .mehr b{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--fg)}.heute:hover .mehr b{color:var(--acc)}
+.today h3{font:600 22px/1.2 var(--schrift-titel);margin:0 0 8px}
+.z{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:100%;box-sizing:border-box;padding:11px 0;border:0;border-bottom:1px solid #e8dec9;border-radius:0;background:none;color:var(--fg);font-size:15.5px;text-align:left}
+.z span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.z b{flex:none;font-weight:500;color:var(--mut)}
+button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-underline-offset:4px}.z.aktiv span{font-weight:700}
+.dotp{position:absolute;top:2px;right:22px;width:10px;height:10px;border-radius:50%;background:#a8781f;border:2px solid #fff;display:none}
+.frage{margin:14px 0 0;font-size:14px;color:var(--mut);line-height:1.45}.frage:empty{display:none}
+.big{display:inline-flex;align-items:center;justify-content:center;margin-top:20px;padding:12px 20px;border-radius:10px;border:0;font-size:15px;font-weight:600;color:#fff;cursor:pointer;background:#26304f}
+.big:hover{filter:brightness(1.15)}
+.uhr{margin-right:12px;display:flex;align-items:center;flex-shrink:0}.uhr .dig{white-space:nowrap;display:inline-flex;align-items:baseline;font:500 30px/1.15 var(--schrift-titel);color:var(--fg);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .uhr .dig i{display:inline-block;width:.62em;text-align:center;font-style:normal}.uhr .dig b{display:inline-block;width:.3em;text-align:center;font-weight:inherit}
 .uhr svg{width:50px;height:50px;filter:drop-shadow(0 3px 8px rgba(120,90,40,.12))}
 body.bild .uhr .dig{text-shadow:0 0 8px #fffdf9,0 0 16px #fffdf9}
-.icons{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4px;margin:18px 0 4px;position:relative}
+.icons{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;margin:34px 0 30px -13px;position:relative}
 .ic{display:flex;flex-direction:column;align-items:center;gap:7px;width:76px;padding:6px 0;text-decoration:none;color:var(--fg);font-size:12px;cursor:pointer;background:none;border:0;font-family:inherit;position:relative}
-.ic div{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:var(--acc);background:#fffdf9;border:1px solid rgba(255,255,255,.75);box-shadow:0 3px 10px rgba(120,90,40,.10);transition:transform .15s}
+.ic div{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:var(--acc);background:#fffdf9;border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(120,90,40,.10);transition:transform .15s}
 .ic div.weiss{background:#fff;box-shadow:inset 0 0 0 1px #eadfcd;overflow:hidden}.ic div.gold{background:#f7ead0;color:#a8781f}.ic div.sonne{background:#fbecc4;color:#b7811a}.ic div.rot{background:#f6e1db;color:#a9503f}.ic div.salbei{background:#e3eedf;color:#4f7a4a}.ic div.blau{background:#e0eaf3;color:#3f6690}.ic div.lila{background:#ebe3f2;color:#6c4f8e}.ic div.navy{background:#e3e6ef;color:#26304f}
 .ic div.terra{background:#f6e3d4;color:#b0602e}
-#anpassen{display:block;margin:2px auto 0;border:0;background:none;font:600 12px Nunito,sans-serif;color:#b59a63;cursor:pointer;opacity:.75}#anpassen:hover{opacity:1;text-decoration:underline}
+#anpassen{margin:0 0 0 auto;align-self:center;border:0;background:none;font:600 12.5px var(--schrift-text);color:var(--mut);cursor:pointer}#anpassen:hover{text-decoration:underline}
 .ic:hover div{transform:translateY(-2px)}
-.ic .nz{position:absolute;top:0;right:6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#b5442e;color:#fff;font:700 11.5px/20px Nunito,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fffdf9}
+.ic .nz{position:absolute;top:0;right:6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#b5442e;color:#fff;font:700 11.5px/20px var(--schrift-text);font-style:normal;text-align:center;box-shadow:0 0 0 2px #fffdf9}
 .ic .dot{position:absolute;top:6px;right:24px;width:10px;height:10px;border-radius:50%;background:#c0493a;border:2px solid #fffdf9;display:none}
 .weg{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);width:250px;padding:18px;text-align:center;display:none;z-index:5}
 .weg.show{display:block}
 .wkpop{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);width:440px;padding:16px;display:none;z-index:5}.wkpop.show{display:block}
 .wkgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.wkgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--fg);font:500 12px Nunito,sans-serif;padding:10px 2px;border-radius:12px;cursor:pointer}
+.wkgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--fg);font:500 12px var(--schrift-text);padding:10px 2px;border-radius:12px;cursor:pointer}
 .wkgrid button:hover{background:#f6ead2}.wkgrid svg{color:#a8781f}
 .ring{position:relative;width:110px;height:110px;margin:0 auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:9}.ring .bg{stroke:#efe2c8}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .8s}
 .ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring b{font:600 36px/1 Fraunces,Georgia,serif}.ring span{font-size:12px;color:var(--mut)}
-.weg h4{font:600 16px Fraunces,Georgia,serif;margin:10px 0 2px}.weg p{margin:0;font-size:13px;color:var(--mut)}
+.ring b{font:600 36px/1 var(--schrift-titel)}.ring span{font-size:12px;color:var(--mut)}
+.weg h4{font:600 16px var(--schrift-titel);margin:10px 0 2px}.weg p{margin:0;font-size:13px;color:var(--mut)}
 .weg .warn{margin-top:10px;font-size:12.5px;color:#fff;background:#93352a;border-radius:10px;padding:6px 10px;display:none}
-.band{background:linear-gradient(90deg,#f6ead2,#fbf2e1 50%,#f6ead2);border-top:1px solid #ecd9b0;padding:16px 40px 18px;text-align:center}
-.band .label{margin-bottom:8px}
-.band blockquote{margin:0 auto;max-width:1100px;font:italic 20px/1.5 Fraunces,Georgia,serif;color:var(--fg)}
-.band cite{display:block;margin-top:8px;font:normal 13px Nunito,-apple-system,sans-serif}
+.band{margin-top:auto;padding:18px 0 26px;border-top:1px solid #dfd3bd}
+.band blockquote{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;font:italic 21px/1.45 var(--schrift-titel);color:var(--fg)}.band blockquote>span{flex:1 1 420px}
+.band cite{font:normal 14px var(--schrift-text);color:var(--mut)}
 .band cite a{color:var(--acc);text-decoration:none}
-@media (max-width:820px){.main{grid-template-columns:1fr}}
+@media (max-width:820px){.main{grid-template-columns:1fr;gap:28px}.main .heute{padding-right:0}.main .today{border-left:0!important;border-top:1px solid #dfd3bd!important;padding:24px 0 0}.top{flex-wrap:wrap}.kopf{padding-top:26px}body.kopfbild .kopf{padding:44px 0 24px}}
 body.bild{background:linear-gradient(180deg,rgba(251,244,232,.10),rgba(251,244,232,.28) 60%,rgba(251,244,232,.45)),var(--bild) center/cover fixed}
 body.bild.bildklar{background:var(--bild) center/cover fixed}
-body.bildklar .ic>span,body.bildklar .ic,body.bildklar #anpassen{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)!important}
-body.bild .top>div:not(.sp){background:rgba(255,253,249,.82);backdrop-filter:blur(6px);padding:8px 14px;border-radius:14px}
+body.bild .z b,body.bild .band cite,body.bild .top .date,body.bild .wx span{color:var(--fg)}
+body.bild .ic>span,body.bild .ic,body.bild #anpassen{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)!important}
+body.bild .top>div:not(.sp),body.bild .wx{background:rgba(255,253,249,.82);backdrop-filter:blur(6px);padding:8px 14px;border-radius:14px}
 body.bild .ic{font-weight:600}
-body.bild .ic>span,body.bild .ic{text-shadow:0 0 6px #fffdf9,0 0 12px #fffdf9}
-body.bild .c{background:rgba(255,253,249,.9);backdrop-filter:blur(6px)}
-body.bild .band{background:rgba(251,242,225,.88);backdrop-filter:blur(6px)}
-.heute{position:relative}.heute .kranz{position:absolute;top:14px;right:16px;pointer-events:none}
+body.bild .main{background:rgba(255,253,249,.9);backdrop-filter:blur(6px);border-radius:14px;padding:26px 28px}
+body.bild .band{background:rgba(255,253,249,.9);backdrop-filter:blur(6px);border:0;border-radius:14px;padding:16px 28px;margin-bottom:22px}
+.heute:has(.kranz) h2{min-height:58px}.heute .kranz{position:absolute;top:-6px;right:44px;pointer-events:none}
 @keyframes lkFl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.08) translateY(-.4px)}}html.anim .lkFl{transform-origin:center bottom;transform-box:fill-box;animation:lkFl 2.6s ease-in-out 3} /* dreimal flackern, dann ruhig: endlos zeichnete der Mac die ganze Seite dauernd neu (Akku, 22.12.) */
 .today.ta>:not(#ta){display:none!important}
 .tabalken{display:flex;gap:5px;margin-bottom:16px}.tabalken i{flex:1;height:4px;border-radius:3px;background:#efe4cf}.tabalken i.on{background:#b8862b!important}
-#ta .label{display:flex;justify-content:space-between;gap:10px}#ta .label span{letter-spacing:0;text-transform:none;color:var(--mut);font-weight:500;font-size:12.5px}
-#ta h3{display:block!important;font:600 23px/1.2 Fraunces,Georgia,serif;margin:2px 0 10px}
+#ta .label{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:var(--mut);margin-bottom:6px}
+#ta h3{display:block!important;font:600 23px/1.2 var(--schrift-titel);margin:2px 0 10px}
 .tap{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #f1e7d3}.tap:first-of-type{border-top:0}
 .tap .kr{width:32px;height:32px;margin:-6px;padding:6px;border:0;background:none;flex:none;cursor:pointer;display:grid;place-items:center}.tap .kr:disabled{opacity:1;cursor:default}
 .tap .kr i{width:20px;height:20px;border-radius:50%;border:1.6px solid #d3bf95;box-sizing:border-box;display:grid;place-items:center;color:#fff}.tap.jetzt .kr i{border:5px solid #b8862b!important}.tap.ok .kr i{background:#5f8a57;border-color:#5f8a57!important}.tap .kr svg{display:none}.tap.ok .kr svg{display:block}
 .tap .tx{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;color:var(--fg);cursor:pointer;font:inherit}.tap .tx:disabled{opacity:1;cursor:default}
 .tap b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tap small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tap.ok b{color:var(--mut);font-weight:500}
-.taruhe{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--mut);line-height:1.4}.taruhe button,.talink{margin-left:auto;white-space:nowrap;color:var(--acc);font:700 12.5px Nunito,sans-serif;background:none;border:0;padding:4px 0;cursor:pointer}
+.taruhe{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--mut);line-height:1.4}.taruhe button,.talink{margin-left:auto;white-space:nowrap;color:var(--acc);font:700 12.5px var(--schrift-text);background:none;border:0;padding:4px 0;cursor:pointer}
 .ic.ruht div{opacity:.38;filter:saturate(.4)}
 /* Ganze Seite (Mein Tagesablauf, Ansicht «Eine ruhige Seite») */
 #ganz{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:70px 24px 110px;box-sizing:border-box;background:#4b5574 center/cover no-repeat;overflow:auto}
 #ganz::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(20,24,40,.34),rgba(20,24,40,.5))}#ganz>*{position:relative}
-#ganz .gl{font-weight:700;font-size:15px;margin-bottom:8px}#ganz h1{font:600 clamp(32px,5vw,46px)/1.15 Fraunces,Georgia,serif;margin:0}#ganz h2{font:500 24px/1.3 Fraunces,Georgia,serif;margin:14px 0 4px;max-width:640px;overflow-wrap:anywhere}#ganz p{color:#fff;font-size:16px;margin:0;opacity:.94}
-#ganz .big{width:auto;padding:13px 32px;margin-top:22px}#ganz .gz{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:14px}#ganz .gz button{color:#fff;background:none;border:0;font:700 14px Nunito,sans-serif;padding:6px 0;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:4px}
+#ganz .gl{font-weight:700;font-size:15px;margin-bottom:8px}#ganz h1{font:600 clamp(32px,5vw,46px)/1.15 var(--schrift-titel);margin:0}#ganz h2{font:500 24px/1.3 var(--schrift-titel);margin:14px 0 4px;max-width:640px;overflow-wrap:anywhere}#ganz p{color:#fff;font-size:16px;margin:0;opacity:.94}
+#ganz .big{width:auto;padding:13px 32px;margin-top:22px}#ganz .gz{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:14px}#ganz .gz button{color:#fff;background:none;border:0;font:700 14px var(--schrift-text);padding:6px 0;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:4px}
 #ganz .sos{position:absolute;top:22px;right:26px}#ganz form{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 48px));margin:0}#ganz form input{width:100%;box-sizing:border-box;height:50px;border-radius:25px;border:0;padding:0 24px;font-size:16px;background:#fffdf9;color:#26304f;outline-offset:3px}
 @media (max-height:560px){#ganz{justify-content:flex-start}#ganz form{position:relative;bottom:auto;left:auto;transform:none;margin-top:22px}}
-</style></head><body><section id="ganz" class="hidden tf-bild" aria-label="Mein Tagesablauf"></section><div class="page"><div class="wrap">
-<div class="top"><img class="logo" src="128.png" alt=""><div><h1 id="greet">Willkommen</h1><div class="date" id="date"></div></div><div class="sp"></div><div class="uhr" id="uhr" aria-hidden="true"></div><button class="wx" id="wx" title="Wetter und Karte"><span id="wxIc">⛅</span><b id="wxT"></b><span id="wxOrt">Wetter</span></button><button class="sos" id="sos">Hilfe im Moment der Versuchung</button></div>
+</style></head><body><section id="ganz" class="hidden tf-bild" aria-label="Mein Tagesablauf"></section><div class="page"><div class="kopf tf-kopf"><div class="innen">
+<div class="top"><div class="gr"><h1 id="greet">Willkommen</h1><div class="date" id="date"></div></div><div class="sp"></div><div class="uhr" id="uhr" aria-hidden="true"></div><button class="wx" id="wx" title="Wetter und Karte"><b id="wxT"></b><span id="wxOrt">Wetter</span></button></div>
 <form id="suche"><input id="q" placeholder="Im Web suchen" autofocus></form>
+</div></div><div class="wrap">
 <div class="erm hidden" id="erm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.7-7 10-7 10z"/></svg><div><b id="ermV">Von deiner Vertrauensperson</b><p id="ermT"></p></div><button id="ermX" title="Ausblenden">×</button></div>
 
 <div class="main">
@@ -117,16 +114,15 @@ body.bild .band{background:rgba(251,242,225,.88);backdrop-filter:blur(6px)}
   </a>
   <div class="c today" id="today">
     <div id="ta" class="hidden"></div>
-    <div class="label">Dein Tag</div>
-    <h3 id="todayTitle">Heute</h3>
-    <div class="prog"><span>Morgenroutine</span><div class="bar"><i id="pR" style="width:0"></i></div><b id="tR"></b></div>
-    <div class="prog"><span>Aufgaben</span><div class="bar"><i id="pT" style="width:0"></i></div><b id="tT"></b></div>
-    <div class="prog"><span id="aveL">Ave Maria</span><div class="beads" id="beads"></div></div>
-    <div class="fz" id="fz"></div>
-    <div class="prg" id="prg"><div class="pr"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="23" cy="23" r="19" fill="none" stroke="#efe2c4" stroke-width="5"/><circle id="prgR" cx="23" cy="23" r="19" fill="none" stroke="#a8781f" stroke-width="5" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="119.4" transform="rotate(-90 23 23)"/></svg><b id="prgN"></b></div><div class="pt"><div class="pl" id="prgL"></div><div class="pn" id="prgT"></div></div><span class="pa">›</span></div>
-    <div class="prog hidden" id="wzRow"><span id="wzT">Wochenziel</span><div class="bar"><i id="pW" style="width:0"></i></div><b id="tW"></b></div>
+    <h3>Dein Tag</h3>
+    <div class="z"><span>Morgenroutine</span><b id="tR"></b></div>
+    <div class="z"><span>Aufgaben</span><b id="tT"></b></div>
+    <div class="z"><span id="aveL">Ave Maria</span><b id="tA"></b></div>
+    <button class="z hidden" id="fz"><span></span><b></b></button>
+    <button class="z hidden" id="prg"><span></span><b></b></button>
+    <div class="z hidden" id="wzRow"><span id="wzT">Wochenziel</span><b id="tW"></b></div>
     <div class="frage" id="frage"></div>
-    <button class="big" id="openDiary"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span id="diaryLabel">Tagebuch öffnen</span></button>
+    <button class="big" id="openDiary"><span id="diaryLabel">Tagebuch öffnen</span></button>
   </div>
 </div>
 
@@ -139,12 +135,12 @@ body.bild .band{background:rgba(251,242,225,.88);backdrop-filter:blur(6px)}
   </div>
   <span id="symbole" style="display:contents"></span>
   <button class="ic" title="Nur auf Tippen sichtbar" id="wegBtn"><div id="wegIc"></div><i class="dot" id="wegDot"></i>Mein Weg</button>
+  <button id="anpassen" title="Wähle, was auf der Startseite steht">Symbole anpassen</button>
 </div>
-<button id="anpassen" title="Wähle, was auf der Startseite steht">Symbole anpassen</button>
+<footer class="band" aria-label="Wort für heute"><blockquote id="verse"></blockquote></footer>
 </div>
-<footer class="band"><div class="label">Wort für heute</div><blockquote id="verse"></blockquote></footer>
 </div>
-<script src="verses.js"></script><script src="impulse.js"></script><script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="jahreszeit.js"></script><script src="patrone.js"></script><script src="symbole.js"></script><script src="webapps.js"></script><script src="start.js"></script>
+<script src="verses.js"></script><script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="jahreszeit.js"></script><script src="patrone.js"></script><script src="symbole.js"></script><script src="webapps.js"></script><script src="start.js"></script>
 <script src="look.js"></script>
 <script>
 // Startseite passt immer ohne Scrollen auf den Bildschirm (Wunsch 17.12.): bei wenig Platz wird alles gleichmässig verkleinert
@@ -154,7 +150,10 @@ body.bild .band{background:rgba(251,242,225,.88);backdrop-filter:blur(6px)}
   function passend() {
     if (busy) return; busy = true;
     p.style.zoom = ''; p.style.minHeight = '';
-    const h = p.scrollHeight, z = Math.max(0.5, Math.min(1, innerHeight / h));
+    // Grosse Schrift (Darstellung) soll gross bleiben: dann scrollt die Seite, statt wieder kleiner zu werden oder unten abzuschneiden
+    const gross = parseFloat(document.documentElement.style.zoom) || 1;
+    document.documentElement.style.overflowY = document.body.style.overflowY = gross > 1 ? 'auto' : '';
+    const h = p.scrollHeight, z = gross > 1 ? 1 : Math.max(0.5, Math.min(1, innerHeight / h));
     if (z < 1) { p.style.zoom = z; p.style.minHeight = (innerHeight / z) + 'px'; }
     busy = false;
   }

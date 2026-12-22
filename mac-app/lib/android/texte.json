@@ -96,10 +96,10 @@
   "it": "Lumen cerca una nuova versione più volte al giorno e ne verifica la firma. Poi te lo chiede e tu premi una volta «Installa». Sotto Impostazioni › Stato vedi quale versione è in uso."
  },
  "Lumen {0} wird geladen. Das dauert ein paar Minuten; danach schliesst sich Lumen kurz und öffnet sich wieder.": {
-  "de": "Lumen {0} wird geladen. Das dauert ein paar Minuten; danach fragt dich Lumen, ob es installiert werden soll.",
-  "en": "Lumen {0} is being downloaded. This takes a few minutes; then Lumen asks you whether to install it.",
-  "fr": "Lumen {0} est en cours de téléchargement. Cela prend quelques minutes ; ensuite, Lumen te demande s’il faut l’installer.",
-  "it": "Lumen {0} viene scaricato. Ci vogliono alcuni minuti; poi Lumen ti chiede se installarlo."
+  "de": "Lumen {0} wird geladen. Das dauert ein paar Minuten. Danach fragt Android, ob es installiert werden soll.",
+  "en": "Lumen {0} is downloading. This takes a few minutes. Then Android asks whether to install it.",
+  "fr": "Lumen {0} est en cours de téléchargement. Cela prend quelques minutes. Ensuite, Android demande s’il faut l’installer.",
+  "it": "Lumen {0} si sta scaricando. Ci vogliono alcuni minuti. Poi Android chiede se installarlo."
  },
  "Lumen {0} ist da und kommt automatisch.": {
   "de": "Lumen {0} ist da. Gleich fragt dich Lumen, ob es installiert werden soll.",
@@ -301,5 +301,35 @@
   "en": "Lumen guard switched on",
   "fr": "Gardien Lumen activé",
   "it": "Guardiano Lumen attivo"
+ },
+ "Lumen lädt das Update. Das dauert ein paar Minuten. Danach schliesst sich Lumen kurz und öffnet sich wieder mit deinen Tabs.": {
+  "de": "Lumen lädt das Update. Das dauert ein paar Minuten. Danach fragt Android, ob es installiert werden soll.",
+  "en": "Lumen is downloading the update. This takes a few minutes. Then Android asks whether to install it.",
+  "fr": "Lumen télécharge la mise à jour. Cela prend quelques minutes. Ensuite, Android demande s’il faut l’installer.",
+  "it": "Lumen sta scaricando l’aggiornamento. Ci vogliono alcuni minuti. Poi Android chiede se installarlo."
+ },
+ "Lumen schliesst sich dafür kurz und öffnet sich wieder mit deinen Tabs.": {
+  "de": "Lumen lädt das Update, dann tippst du auf «Installieren». Dabei schliesst sich Lumen. Öffne es danach wieder, deine Tabs sind noch da.",
+  "en": "Lumen downloads the update, then you tap “Install”. Lumen closes while it installs. Open it again afterwards; your tabs will still be there.",
+  "fr": "Lumen télécharge la mise à jour, puis tu appuies sur « Installer ». Lumen se ferme pendant l’installation. Rouvre-le ensuite, tes onglets sont toujours là.",
+  "it": "Lumen scarica l’aggiornamento, poi premi «Installa». Lumen si chiude durante l’installazione. Riaprilo dopo: le tue schede sono ancora lì."
+ },
+ "Updates beheben auch Lücken im Schutz. Wichtige Schutz-Updates kannst du höchstens drei Tage verschieben, danach kommen sie von selbst.": {
+  "de": "Updates beheben auch Lücken im Schutz. Wichtige Schutz-Updates kannst du höchstens drei Tage verschieben, danach lädt Lumen sie von selbst. Android fragt vor dem Installieren immer noch einmal.",
+  "en": "Updates also close gaps in the protection. You can postpone important protection updates for up to three days; after that Lumen downloads them by itself. Android always asks once more before installing.",
+  "fr": "Les mises à jour corrigent aussi des failles de la protection. Tu peux repousser les mises à jour de protection importantes de trois jours au maximum ; ensuite, Lumen les télécharge tout seul. Android redemande toujours avant d’installer.",
+  "it": "Gli aggiornamenti chiudono anche le falle nella protezione. Puoi rimandare gli aggiornamenti di protezione importanti al massimo di tre giorni; poi Lumen li scarica da solo. Android chiede sempre conferma prima di installare."
+ },
+ "Dieses Update behebt eine Lücke im Schutz. Du kannst es verschieben, am {0} kommt es von selbst.": {
+  "de": "Dieses Update behebt eine Lücke im Schutz. Du kannst es verschieben, am {0} lädt Lumen es von selbst.",
+  "en": "This update closes a gap in the protection. You can postpone it; Lumen will download it by itself on {0}.",
+  "fr": "Cette mise à jour corrige une faille de la protection. Tu peux la repousser ; Lumen la téléchargera tout seul le {0}.",
+  "it": "Questo aggiornamento chiude una falla nella protezione. Puoi rimandarlo; Lumen lo scaricherà da solo {0}."
+ },
+ "Lumen aktualisiert sich selbst und zeigt dir danach, was neu ist.": {
+  "de": "Lumen lädt Updates selbst. Du tippst nur noch auf «Installieren» und siehst danach, was neu ist.",
+  "en": "Lumen downloads updates by itself. You only tap “Install” and then see what’s new.",
+  "fr": "Lumen télécharge les mises à jour tout seul. Tu n’as plus qu’à appuyer sur « Installer », puis tu vois ce qui est nouveau.",
+  "it": "Lumen scarica gli aggiornamenti da solo. Devi solo premere «Installa» e poi vedi le novità."
  }
 }

@@ -5,9 +5,9 @@ name: Sprachen prüfen
 on:
   push:
     branches: ['claude/**']
-    paths: ['mac-app/main.js', 'mac-app/lib/**', 'mac-app/ui/**', 'mac-app/i18n/**', 'mac-app/build/**', 'iphone-app/**', 'begleiter/**', 'website/**', '.github/workflows/sprachen-pruefen.yml']
+    paths: ['mac-app/package.json', 'mac-app/data/neuigkeiten.json', 'mac-app/main.js', 'mac-app/lib/**', 'mac-app/ui/**', 'mac-app/i18n/**', 'mac-app/build/**', 'iphone-app/**', 'begleiter/**', 'website/**', '.github/workflows/sprachen-pruefen.yml']
   pull_request:
-    paths: ['mac-app/main.js', 'mac-app/lib/**', 'mac-app/ui/**', 'mac-app/i18n/**', 'mac-app/build/**', 'iphone-app/**', 'begleiter/**', 'website/**', '.github/workflows/sprachen-pruefen.yml']
+    paths: ['mac-app/package.json', 'mac-app/data/neuigkeiten.json', 'mac-app/main.js', 'mac-app/lib/**', 'mac-app/ui/**', 'mac-app/i18n/**', 'mac-app/build/**', 'iphone-app/**', 'begleiter/**', 'website/**', '.github/workflows/sprachen-pruefen.yml']
   workflow_call:
   workflow_dispatch:
 permissions:
@@ -29,6 +29,11 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/werkzeuge/node_modules" >> "$GITHUB_ENV"
       - name: Alle vier Sprachen vollständig
         run: node mac-app/build/sprachen/pruefen.js
+      # Ohne verständliche Neuigkeiten zur neuen Version kommt kein Update heraus (release.yml wartet auf diese Prüfung)
+      - name: Neuigkeiten zur Version, Wahl vor dem Update
+        run: |
+          node mac-app/build/neuigkeiten.js
+          node mac-app/test/update-wahl-test.js
       - name: Erzeugte Dateien aktuell (iPhone-Texte, Begleiter)
         run: |
           python3 iphone-app/Werkzeuge/native-texte.py

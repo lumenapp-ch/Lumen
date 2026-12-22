@@ -75,7 +75,7 @@ enum Look {
         pick("uhr", ["digital", "analog", "aus"])
         pick("symbole", ["app", "linie"]) // App- oder Linien-Symbole (Mac 2.29, 21.12.)
         if let v = a["name"] as? String { l["name"] = String(v.replacingOccurrences(of: "[<>\\n\\r]", with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces).prefix(30)) }
-        for k in ["anim", "wischen", "glas", "illu", "bildKlar", "startklang", "sekunden", "kontrast"] where a[k] != nil { l[k] = (a[k] as? Bool) ?? ((a[k] as? NSNumber)?.boolValue ?? false) }
+        for k in ["anim", "wischen", "glas", "illu", "bildKlar", "kopfbild", "startklang", "sekunden", "kontrast"] where a[k] != nil { l[k] = (a[k] as? Bool) ?? ((a[k] as? NSNumber)?.boolValue ?? false) }
         if let v = a["bild"] as? String, v.isEmpty || bilder.contains(v) { l["bild"] = v }
         pick("sprache", ["de", "fr", "it", "en"])
         pick("farbe", ["gold", "salbei", "himmelblau", "weinrot", "kirchenjahr"])

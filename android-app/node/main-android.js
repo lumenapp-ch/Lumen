@@ -94,6 +94,12 @@
   const updOrdner = path.join(process.env.TMPDIR, '..', 'update');
   const sha = f => new Promise((res, rej) => { const h = crypto.createHash('sha256'); fs.createReadStream(f).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
   let updLaeuft = false, updGemeldet = '';
+  // Vorher zeigen, was neu ist, und fragen (lib/update-wahl.js). Am Mac entscheidet das der Wächter, hier Lumen selbst.
+  const wahl = updateWahlLib.create({ dir: app.getPath('userData'), geraet: 'android', schluessel: updater.PUBKEY, log: (...a) => console.log('[update]', ...a) });
+  updQuelle.geraet = 'android';
+  updQuelle.bereit = () => true;
+  updQuelle.info = () => { const i = wahl.info(); if (i.da) i.da = { ...i.da, laedt: updLaeuft }; return i; }; // geladen, aber in Android «Später» gewählt: der Knopf geht wieder
+  updQuelle.wahl = job => { if (wahl.auftrag(job)) androidUpdate(true); };
   async function androidUpdate(vonHand) {
     if (updLaeuft) return; updLaeuft = true;
     try {
@@ -103,25 +109,26 @@
       const r = await fetch(url, { redirect: 'follow' }); if (!r.ok) return;
       const m = await r.json();
       if (!updater.verifyManifest(m, 'android') || (m.build != null && !updater.verifyBuild(m, 'android'))) { console.log('[update] Manifest abgelehnt (Signatur)'); return; }
-      if (!updater.istNeuer(m, pk, 'android') || !/^https:\/\//.test(m.android.url)) return;
+      if (!updater.istNeuer(m, pk, 'android') || !/^https:\/\//.test(m.android.url)) { wahl.nichts(); return; }
+      if (!wahl.entscheid(m, updater.buildVon(pk))) return; // wartet auf «Jetzt aktualisieren»
       fs.mkdirSync(updOrdner, { recursive: true });
       const datei = path.join(updOrdner, 'Lumen-' + m.version.replace(/[^0-9.]/g, '') + '.apk');
       let ok = false;
       try { ok = await sha(datei) === m.android.sha256; } catch {}
       if (!ok) {
         for (const f of fs.readdirSync(updOrdner)) fs.rmSync(path.join(updOrdner, f), { force: true });
-        const z = await fetch(m.android.url, { redirect: 'follow' }); if (!z.ok || !z.body) return;
+        const z = await fetch(m.android.url, { redirect: 'follow' }); if (!z.ok || !z.body) { wahl.fehler(); return; }
         await require('stream/promises').pipeline(require('stream').Readable.fromWeb(z.body), fs.createWriteStream(datei));
-        if (await sha(datei) !== m.android.sha256) { fs.rmSync(datei, { force: true }); console.log('[update] Prüfsumme stimmt nicht'); return; }
+        if (await sha(datei) !== m.android.sha256) { fs.rmSync(datei, { force: true }); console.log('[update] Prüfsumme stimmt nicht'); wahl.fehler(); return; }
       }
       if (updGemeldet === m.version && !vonHand) return;
       updGemeldet = m.version;
       ab.post({ t: 'android', op: 'updateBereit', datei, version: m.version });
-    } catch (e) { console.log('[update]', e && e.message); } finally { updLaeuft = false; }
+    } catch (e) { console.log('[update]', e && e.message); wahl.fehler(); } finally { updLaeuft = false; updateInfoSenden(); }
   }
   app.whenReady().then(() => { setTimeout(androidUpdate, 30000); setInterval(() => { updGemeldet = ''; androidUpdate(); }, 6 * 3600000); });
   const suchen = updateSuchen;
-  updateSuchen = async function () { const r = await suchen(); if (r.neu && !r.waechter) androidUpdate(true); return r; }; // ohne Schutz gibt es keinen Briefkasten
+  updateSuchen = async function () { const r = await suchen(); if (r.neu && !r.waechter) await androidUpdate(true); r.art = updateInfo().modus; return r; }; // ohne Schutz gibt es keinen Briefkasten
 
   // Geprüfte Downloads zusätzlich in den Ordner «Downloads» des Handys legen (Lumens eigener Ordner ist für andere Apps unsichtbar)
   const gelegt = new Set(), sd = sendDownloads;

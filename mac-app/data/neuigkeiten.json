@@ -1,0 +1,60 @@
+[
+  {
+    "version": "2.37.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Lumen öffnet neu: Das Bergfoto wird langsam hell, darauf stehen der Schriftzug «Lumen» und das goldene Kreuz.",
+        "en": "A new opening: the mountain photo slowly brightens, with the word “Lumen” and the golden cross.",
+        "fr": "Une nouvelle ouverture : la photo des montagnes s’éclaire doucement, avec le mot « Lumen » et la croix dorée.",
+        "it": "Una nuova apertura: la foto delle montagne si illumina piano, con la scritta «Lumen» e la croce dorata." },
+      { "geraete": ["mac", "win"],
+        "de": "Ruhigere Startseite: oben die Berge mit Gruss, Uhr und Suche, darunter dein Tag in einfachen Zeilen.",
+        "en": "A calmer start page: the mountains at the top with a greeting, clock and search, and your day in simple lines below.",
+        "fr": "Une page d’accueil plus calme : en haut les montagnes avec l’accueil, l’heure et la recherche, en dessous ta journée en lignes simples.",
+        "it": "Una pagina iniziale più tranquilla: in alto le montagne con saluto, ora e ricerca, sotto la tua giornata in righe semplici." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Lumen hat eine eigene Schrift für Titel, und Texte sind ruhiger und gut lesbar.",
+        "en": "Lumen has its own typeface for headings, and texts are calmer and easy to read.",
+        "fr": "Lumen a sa propre police pour les titres, et les textes sont plus calmes et faciles à lire.",
+        "it": "Lumen ha un proprio carattere per i titoli, e i testi sono più tranquilli e facili da leggere." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Neue Symbole: Jedes Werkzeug hat eine klare Farbe und ein einfaches Zeichen, damit du es schneller findest.",
+        "en": "New icons: every tool has a clear colour and a simple sign, so you find it faster.",
+        "fr": "Nouvelles icônes : chaque outil a une couleur bien à lui et un signe simple, pour le trouver plus vite.",
+        "it": "Nuove icone: ogni strumento ha un colore ben riconoscibile e un segno semplice, così lo trovi più in fretta." }
+    ]
+  },
+  {
+    "version": "2.36.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["win"],
+        "de": "Lumen für Windows ist wieder da, auf dem gleichen Stand wie am Mac und in vier Sprachen.",
+        "en": "Lumen for Windows is back, level with the Mac version and in four languages.",
+        "fr": "Lumen pour Windows est de retour, au même niveau que sur Mac et en quatre langues.",
+        "it": "Lumen per Windows è tornato, allo stesso livello del Mac e in quattro lingue." },
+      { "geraete": ["win"],
+        "de": "Sofort-Meldungen an deine Vertrauensperson gehen jetzt auch vom PC aus.",
+        "en": "Instant alerts to your trusted person now work from your PC too.",
+        "fr": "Les alertes immédiates à ta personne de confiance partent maintenant aussi du PC.",
+        "it": "Gli avvisi immediati alla tua persona di fiducia ora partono anche dal PC." },
+      { "geraete": ["mac", "win"],
+        "de": "«Mein Weg» hat auf der Startseite ein neues Symbol.",
+        "en": "“My path” has a new icon on the start page.",
+        "fr": "« Mon chemin » a une nouvelle icône sur la page d’accueil.",
+        "it": "«Il mio cammino» ha una nuova icona nella pagina iniziale." }
+    ]
+  },
+  {
+    "version": "2.35.1",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "YouTube-Videos starten sofort. Bis das erste Bild geprüft ist, bleibt es unscharf.",
+        "en": "YouTube videos start straight away. The picture stays blurred until the first image has been checked.",
+        "fr": "Les vidéos YouTube démarrent tout de suite. L’image reste floue jusqu’à ce que la première soit vérifiée.",
+        "it": "I video di YouTube partono subito. L’immagine resta sfocata finché la prima non è stata controllata." }
+    ]
+  }
+]

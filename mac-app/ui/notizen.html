@@ -4,7 +4,7 @@
 html,body{height:100%}body{overflow:hidden}
 .app{display:grid;grid-template-columns:220px 310px 1fr;height:100vh}
 .side{background:var(--side);border-right:1px solid var(--bd);padding:18px 12px;overflow:auto}
-.side h1{font:600 26px Fraunces,Georgia,serif;margin:4px 8px 16px}
+.side h1{font:600 26px LumenTitel,Georgia,serif;margin:4px 8px 16px}
 .it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;font-size:14px;margin-bottom:2px;cursor:pointer;position:relative;user-select:none}
 .it:hover{background:rgba(168,120,31,.08)}.it.on{background:var(--sel);font-weight:700}
 .it b{margin-left:auto;font-weight:600;color:var(--mut);font-size:12px}
@@ -41,19 +41,19 @@ html,body{height:100%}body{overflow:hidden}
 .doc{padding:26px 54px 80px;max-width:860px}
 .meta{font-size:12px;color:var(--mut);display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .chip{background:var(--hl);color:var(--acc);border-radius:20px;padding:2px 10px;font-weight:700;font-size:11.5px;cursor:pointer;border:0;font-family:inherit}
-#titel{font:600 32px/1.2 Fraunces,Georgia,serif;margin:0 0 12px;outline:none;letter-spacing:-.01em;min-height:38px}
+#titel{font:600 32px/1.2 LumenTitel,Georgia,serif;margin:0 0 12px;outline:none;letter-spacing:-.01em;min-height:38px}
 #titel:empty:before{content:'Titel';color:var(--mut);opacity:.6}
 #text{outline:none;font-size:15.5px;line-height:1.6;min-height:300px;caret-color:var(--acc)}
 #text:empty:before{content:'Schreib einfach los … Tipp: «- » für eine Liste, «[] » für eine Checkliste, «# » für eine Überschrift.';color:var(--mut);opacity:.7}
 #text p,#text div{margin:0 0 6px}
-#text h2{font:600 24px Fraunces,Georgia,serif;margin:20px 0 8px}#text h3{font:600 19px Fraunces,Georgia,serif;margin:18px 0 6px}
+#text h2{font:600 24px LumenTitel,Georgia,serif;margin:20px 0 8px}#text h3{font:600 19px LumenTitel,Georgia,serif;margin:18px 0 6px}
 #text ul,#text ol{margin:4px 0 10px;padding-left:26px}
 #text ul.ck{list-style:none;padding-left:2px}
 #text ul.ck li{position:relative;padding-left:30px;margin:3px 0}
 #text ul.ck li:before{content:'';position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:6px;border:1.8px solid var(--acc);box-sizing:border-box;cursor:pointer}
 #text ul.ck li[data-c="1"]:before{background:var(--acc) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.5 2.6 2.5L12 5.5"/></svg>') center/14px no-repeat}
 #text ul.ck li[data-c="1"]{text-decoration:line-through;color:var(--mut)}
-#text blockquote{margin:14px 0;border-left:3px solid var(--acc);padding:6px 16px;background:var(--hl);border-radius:0 10px 10px 0;font:italic 16px/1.55 Fraunces,Georgia,serif}
+#text blockquote{margin:14px 0;border-left:3px solid var(--acc);padding:6px 16px;background:var(--hl);border-radius:0 10px 10px 0;font:italic 16px/1.55 LumenTitel,Georgia,serif}
 #text mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 #text a{color:var(--acc);text-decoration:underline;cursor:pointer}
 #text img{max-width:100%;border-radius:10px;margin:6px 0;display:block}
@@ -65,7 +65,7 @@ html,body{height:100%}body{overflow:hidden}
 .papier button{font-size:12.5px;padding:5px 10px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26304f;color:#fff;padding:9px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}.toast.an{opacity:1}
 .nichts{display:grid;place-items:center;height:100%;color:var(--mut);text-align:center;font-size:14px}
-.nichts b{display:block;font:600 22px Fraunces,Georgia,serif;color:var(--fg);margin-bottom:6px}
+.nichts b{display:block;font:600 22px LumenTitel,Georgia,serif;color:var(--fg);margin-bottom:6px}
 html.th-dunkel .tf-d #text mark{background:#6b5520;color:#fff3d6}
 </style></head><body>
 <div class="app tf-d">
@@ -73,7 +73,7 @@ html.th-dunkel .tf-d #text mark{background:#6b5520;color:#fff3d6}
  <div class="list" id="list"></div>
  <div class="ed" id="ed">
   <div class="tool" id="tool">
-   <button class="tb" data-f="block" title="Textart" style="font:600 15px Fraunces,Georgia,serif">Aa</button>
+   <button class="tb" data-f="block" title="Textart" style="font:600 15px LumenTitel,Georgia,serif">Aa</button>
    <button class="tb" data-f="bold" title="Fett (⌘B)" style="font-weight:900">B</button>
    <button class="tb" data-f="italic" title="Kursiv (⌘I)" style="font-style:italic;font-family:Georgia,serif">I</button>
    <button class="tb" data-f="underline" title="Unterstrichen (⌘U)" style="text-decoration:underline">U</button>

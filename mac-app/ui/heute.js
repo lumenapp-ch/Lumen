@@ -71,7 +71,7 @@
     box.innerHTML = `<div class="heilig" style="display:block"><div class="label">Gedanke für heute</div><p class="text" style="font-style:italic;font-size:20px;margin:8px 0 6px" id="gZ"></p><p style="font-size:13px;color:var(--mut);margin:0 0 14px"><a id="gR" href="#"></a></p><p id="gT"></p></div>
       <div class="les"><div class="label">Frage für heute</div><p class="text" id="gF"></p></div>
       <div class="les ev" style="text-align:center"><div class="label">1 Minute Stille</div><p style="color:var(--mut);font-size:14px;margin:6px 0 14px">Schliesse die Augen, atme ruhig und denk an die Frage. Lumen sagt dir, wann die Minute um ist.</p>
-      <div id="kreis" style="width:120px;height:120px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font:600 28px Fraunces,Georgia,serif;transition:transform 4s ease-in-out">60</div><button id="still">Stille beginnen</button></div>`;
+      <div id="kreis" style="width:120px;height:120px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font:600 28px LumenTitel,Georgia,serif;transition:transform 4s ease-in-out">60</div><button id="still">Stille beginnen</button></div>`;
     $('gZ').textContent = window.zitat(g.zitat); $('gT').textContent = g.text; $('gF').textContent = g.frage;
     const m = /^(\d? ?[A-ZÄÖÜ][a-zäöü]*) (\d+),(\d+)/.exec(g.ref); $('gR').textContent = 'Bibel, ' + g.ref; if (m) $('gR').href = 'bibel.html#' + encodeURIComponent(m[1]) + '/' + m[2] + '/' + m[3];
     if (location.hash === '#stille') setTimeout(() => $('still').scrollIntoView({ block: 'center' }), 150); // von der Karte «Mein Tagesablauf»

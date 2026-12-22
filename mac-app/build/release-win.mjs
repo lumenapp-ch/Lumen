@@ -13,6 +13,10 @@ const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.ur
 if (pkg.version !== version) throw new Error(`Version ${version} passt nicht zu package.json (${pkg.version})`);
 m.build = buildVon(pkg);
 m.signature2 = crypto.sign(null, Buffer.from(signedText2Win(m)), key).toString('base64');
+// Was neu ist, in vier Sprachen: Lumen zeigt es vor dem Update (data/neuigkeiten.json, eigene Signatur)
+const { fuerManifest, signedText3 } = (await import('../lib/neuigkeiten.js')).default;
+m.neu = fuerManifest('win');
+m.signature3 = crypto.sign(null, Buffer.from(signedText3('win', m)), key).toString('base64');
 fs.writeFileSync(dir + '/latest-win.json', JSON.stringify(m, null, 2));
 console.log(JSON.stringify(m, null, 2));
 

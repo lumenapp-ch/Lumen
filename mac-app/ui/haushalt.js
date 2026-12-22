@@ -117,7 +117,7 @@ function donut() {
   let off = 25, kreise = '';
   for (const s of segs) { const p = s.v / gesamt * 100; kreise += `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${s.farbe}" stroke-width="6" stroke-dasharray="${Math.max(0, p - 0.6)} ${100 - Math.max(0, p - 0.6)}" stroke-dashoffset="${off}"/>`; off -= p; }
   const wrap = el('div', 'donut');
-  wrap.innerHTML = `<svg width="150" height="150" viewBox="0 0 42 42" role="img" aria-label="Ausgaben nach Kategorie"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--track)" stroke-width="6"/>${kreise}<text class="geld" x="21" y="20.5" text-anchor="middle" font-family="Fraunces" font-size="5" fill="currentColor" font-weight="600">${fmtKurz(gesamt)}</text><text x="21" y="25.5" text-anchor="middle" font-family="Nunito" font-size="2.6" fill="#857a6a">${W()} ausgegeben</text></svg>`;
+  wrap.innerHTML = `<svg width="150" height="150" viewBox="0 0 42 42" role="img" aria-label="Ausgaben nach Kategorie"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--track)" stroke-width="6"/>${kreise}<text class="geld" x="21" y="20.5" text-anchor="middle" font-family="LumenTitel" font-size="5" fill="currentColor" font-weight="600">${fmtKurz(gesamt)}</text><text x="21" y="25.5" text-anchor="middle" font-family="LumenText" font-size="2.6" fill="#857a6a">${W()} ausgegeben</text></svg>`;
   const leg = el('div', 'leg');
   for (const s of segs) {
     const r = el('div', s.k && s.k === filterKat ? 'on' : ''), i = el('i'); i.style.background = s.farbe;

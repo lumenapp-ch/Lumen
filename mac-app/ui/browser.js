@@ -211,9 +211,15 @@ if (k.on) k.on('zoomHinweis', p => {
     if (n) k.ui('activate', n.id);
   }, { passive: true });
 }
-k.on('update-ready', () => $('update').classList.remove('hidden'));
-let updCount = null;
-$('update').onclick = () => k.ui(updCount ? 'updateNow' : 'restart');
+// Update: «da» = bereit, zeigt zuerst die Neuigkeiten; «neu» = eben aktualisiert; sonst installiert und wartet auf den Neustart
+let updCount = null, updArt = '';
+k.on('update-ready', () => { updArt = 'neustart'; $('update').textContent = 'Update bereit: neu starten'; $('update').classList.remove('hidden'); });
+k.on('update-info', u => {
+  if (updCount || updArt === 'neustart') return;
+  const b = $('update'); updArt = u ? u.art : ''; b.classList.toggle('hidden', !u);
+  if (u) b.textContent = u.art === 'neu' ? `Neu in Lumen ${u.version}` : u.schutz ? `Schutz-Update ${u.version}` : `Update ${u.version}: was ist neu?`;
+});
+$('update').onclick = () => updCount ? k.ui('updateNow') : updArt === 'neustart' ? k.ui('restart') : k.ui('seite', 'neuigkeiten');
 k.on('update-coming', u => {
   let n = u.seconds || 30; const b = $('update'); b.classList.remove('hidden');
   const show = () => { b.textContent = `Update ${u.version}: Neustart in ${n} s · jetzt`; };

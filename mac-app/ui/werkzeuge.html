@@ -1,7 +1,7 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Alle Werkzeuge</title><link rel="stylesheet" href="style.css">
 <style>
 body{padding:26px 18px 70px}.wrap{max-width:900px;margin:0 auto}
-h1{font:600 28px Fraunces,Georgia,serif;margin:0 0 4px}.h{margin:0 0 8px;color:var(--mut);font-size:14px}
+h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.h{margin:0 0 8px;color:var(--mut);font-size:14px}
 .grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a8781f;font-weight:800;margin:22px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .card{display:flex;align-items:center;gap:12px;padding:12px 38px 12px 12px;border:1px solid #efe3c8;border-radius:14px;background:#fffdf9;position:relative;cursor:pointer;text-align:left;font-family:inherit;color:var(--fg);transition:transform .12s, box-shadow .12s}
@@ -13,22 +13,22 @@ h1{font:600 28px Fraunces,Georgia,serif;margin:0 0 4px}.h{margin:0 0 8px;color:v
 .fix{position:absolute;right:10px;top:10px;font-size:11px;color:var(--mut)}
 .weiss{background:#fff;box-shadow:inset 0 0 0 1px #eadfcd;overflow:hidden}.gold{background:#f7ead0;color:#a8781f}.sonne{background:#fbecc4;color:#b7811a}.rot{background:#f6e1db;color:#a9503f}.salbei{background:#e3eedf;color:#4f7a4a}.blau{background:#e0eaf3;color:#3f6690}.lila{background:#ebe3f2;color:#6c4f8e}.terra{background:#f6e3d4;color:#b0602e}.navy{background:#e3e6ef;color:#26304f}
 #suche{width:100%;box-sizing:border-box;height:42px;border-radius:21px;padding:0 18px;margin:6px 0 0;font-size:14.5px;background:#fffdf9;border:1px solid #eadfcd}#suche:focus{border-color:#a8781f;outline:none}
-.leistehin{border:1px solid #e6cf9c;background:#fff8e6;border-radius:14px;padding:12px 14px;margin:12px 0 0;font:600 13.5px/1.45 Nunito,sans-serif}
+.leistehin{border:1px solid #e6cf9c;background:#fff8e6;border-radius:14px;padding:12px 14px;margin:12px 0 0;font:600 13.5px/1.45 LumenText,sans-serif}
 #msg{min-height:18px;font-size:13px;color:#a9503f;margin-top:6px}
 .card.add{border:2px dashed #dcc79d;background:transparent;color:#a8781f;padding-right:12px}.card.add b{color:#a8781f}
-.weg{border:0;background:none;color:var(--mut);font:600 11.5px Nunito,sans-serif;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.weg:hover{color:#a9503f}
-.tag{display:inline-block;font:800 10.5px Nunito,sans-serif;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:1px}.tag.s{background:#f6e3d4;color:#b0602e}.tag.f{background:#f6e1db;color:#a9503f}
+.weg{border:0;background:none;color:var(--mut);font:600 11.5px LumenText,sans-serif;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.weg:hover{color:#a9503f}
+.tag{display:inline-block;font:800 10.5px LumenText,sans-serif;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:1px}.tag.s{background:#f6e3d4;color:#b0602e}.tag.f{background:#f6e1db;color:#a9503f}
 #dim{position:fixed;inset:0;background:rgba(38,48,79,.28);display:flex;overflow:auto;z-index:20;padding:20px}
-.dlg{margin:auto;width:100%;max-width:560px;font:14px/1.45 Nunito,-apple-system,sans-serif;color:var(--fg);background:#fffdf9;border-radius:20px;box-shadow:0 20px 60px rgba(40,30,10,.25);padding:24px 26px}
-.dlg h2{font:600 22px Fraunces,Georgia,serif;margin:0 0 4px}.dlg p{font-size:13.5px}
-.fl{font:800 11px Nunito,sans-serif;color:#857a6a;margin:14px 0 5px;text-transform:uppercase;letter-spacing:.07em}
-.dlg input[type=text]{font:600 15px Nunito,sans-serif;padding:10px 12px;border-radius:10px;background:#fff}
+.dlg{margin:auto;width:100%;max-width:560px;font:14px/1.45 LumenText,-apple-system,sans-serif;color:var(--fg);background:#fffdf9;border-radius:20px;box-shadow:0 20px 60px rgba(40,30,10,.25);padding:24px 26px}
+.dlg h2{font:600 22px LumenTitel,Georgia,serif;margin:0 0 4px}.dlg p{font-size:13.5px}
+.fl{font:800 11px LumenText,sans-serif;color:#857a6a;margin:14px 0 5px;text-transform:uppercase;letter-spacing:.07em}
+.dlg input[type=text]{font:600 15px LumenText,sans-serif;padding:10px 12px;border-radius:10px;background:#fff}
 .zeile{display:flex;gap:14px;align-items:flex-end}.zeile>div:first-child{flex:1}
 .sw{display:flex;gap:7px;align-items:center}.sw i{width:26px;height:26px;border-radius:8px;display:block;cursor:pointer}.sw i.sel{box-shadow:0 0 0 2px #a8781f}
-#vorschau{width:42px;height:42px;font:800 18px Nunito,sans-serif}
-.note{margin-top:14px;border-radius:12px;padding:10px 12px;font:600 13px/1.45 Nunito,sans-serif;background:#f3f7f1;border:1px solid #d7e6d2;color:#3d5f39}
+#vorschau{width:42px;height:42px;font:800 18px LumenText,sans-serif}
+.note{margin-top:14px;border-radius:12px;padding:10px 12px;font:600 13px/1.45 LumenText,sans-serif;background:#f3f7f1;border:1px solid #d7e6d2;color:#3d5f39}
 .note.schutz,.note.freigabe{background:#fbf1e6;border-color:#efd7bd;color:#8a4b22}.note.err{background:#fbeceb;border-color:#efcfcb;color:#a33b2b}
-.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1px solid #eadfcd;background:#fff;color:var(--fg);border-radius:20px;padding:5px 11px;font:700 13px Nunito,sans-serif;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1px solid #eadfcd;background:#fff;color:var(--fg);border-radius:20px;padding:5px 11px;font:700 13px LumenText,sans-serif;cursor:pointer}
 .chip:hover{border-color:#d9c49b}
 .btns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .klein{font-size:12px;color:var(--mut);margin-top:8px}

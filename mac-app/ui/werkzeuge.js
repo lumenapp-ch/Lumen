@@ -21,7 +21,7 @@ function zeichnen() {
     return `<div class="card" data-k="${k}" role="button" tabindex="0"><span class="tile ${TON[k]}">${window.lumenSvg(k, 24)}</span><div><b>${esc(N[k])}</b><small>${sub}</small></div>` +
       `<button class="star${on ? ' on' : ''}" data-f="${k}" title="${on ? 'Von der Startseite nehmen' : 'Auf die Startseite'}">${HAUS}</button>` +
       `<button class="pin${leiste.includes(k) ? ' on' : ''}" data-p="${k}" title="${leiste.includes(k) ? 'Aus der Seitenleiste nehmen' : 'In die Seitenleiste'}">${NADEL}</button></div>`;
-  }).join('') + (n === 'Meine Web-Apps' && !q ? '<div class="card add" id="neu" role="button" tabindex="0"><span class="tile gold" style="font:400 26px Nunito,sans-serif">+</span><div><b>Web-App hinzufügen</b><small>Jede Seite mit Web-Version</small></div></div>' : '') + '</div>').join('');
+  }).join('') + (n === 'Meine Web-Apps' && !q ? '<div class="card add" id="neu" role="button" tabindex="0"><span class="tile gold" style="font:400 26px LumenText,sans-serif">+</span><div><b>Web-App hinzufügen</b><small>Jede Seite mit Web-Version</small></div></div>' : '') + '</div>').join('');
   for (const c of document.querySelectorAll('.card[data-k]')) { c.onclick = () => L.ui('seite', c.dataset.k); c.oncontextmenu = e => { e.preventDefault(); L.leiste('menu', c.dataset.k); }; }
   for (const p of document.querySelectorAll('.pin')) p.onclick = async e => {
     e.stopPropagation(); const k = p.dataset.p;

@@ -9,7 +9,7 @@ const UI = path.join(__dirname, '..', 'ui');
 function kopien() {
   const app = fs.readFileSync(path.join(QUELLE, 'app.js'), 'utf8');
   // Schriften liegen in der App unter ui/fonts/
-  const css = fs.readFileSync(path.join(QUELLE, 'style.css'), 'utf8').replace(/url\((fraunces|nunito)-latin-wght-normal\.woff2\)/g, 'url(fonts/$1-latin-wght-normal.woff2)');
+  const css = fs.readFileSync(path.join(QUELLE, 'style.css'), 'utf8').replace(/url\(([\w-]+\.woff2)\)/g, 'url(fonts/$1)');
   // Wörterbuch fr/it/en des Begleiters (in der App ergänzt es das Wörterbuch von Lumen)
   const sprachen = fs.readFileSync(path.join(QUELLE, 'sprachen.js'), 'utf8');
   // QR-Code für das iPhone eines Kindes
