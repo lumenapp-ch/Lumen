@@ -158,7 +158,8 @@ class WebContents extends EventEmitter {
   getType() { return this._kind === 'window' ? 'window' : 'browserView'; }
   get hostWebContents() { return null; }
 }
-function wcWeich(opts) { return weich(new WebContents(opts), 'webContents'); }
+// Auch e.sender ist dieses Objekt: main.js vergleicht oft «e.sender === fenster.webContents»
+function wcWeich(opts) { const w = weich(new WebContents(opts), 'webContents'); alleWc.set(w.id, w); return w; }
 function wcById(id) { return alleWc.get(id) || null; }
 
 // ---------- Ansichten und Fenster ----------
@@ -490,8 +491,10 @@ function sicher(x) {
 }
 
 // ---------- Nachrichten von Android ----------
-function ereignisObjekt(wc, extra = {}) {
-  return Object.assign({ sender: wc, senderFrame: wc ? { url: wc.getURL(), top: null, parent: null, routingId: 1, processId: 1 } : null, frameId: 1, processId: 1, returnValue: undefined, preventDefault() { this.defaultPrevented = true; }, defaultPrevented: false, reply: (ch, ...a) => wc && wc.send(ch, ...a) }, extra);
+// rahmen: Herkunft eines eingebetteten Rahmens (z. B. Werbung in einer Seite), '' = die Hauptseite selbst, undefined = unbekannt.
+// Daran erkennt main.js, dass eine fremde Seite im Rahmen keine Passwörter der Hauptseite bekommt.
+function ereignisObjekt(wc, extra = {}, rahmen) {
+  return Object.assign({ sender: wc, senderFrame: !wc ? null : rahmen === '' ? wc.mainFrame : { url: rahmen === undefined ? wc.getURL() : rahmen, top: null, parent: null, routingId: 1, processId: 1 }, frameId: 1, processId: 1, returnValue: undefined, preventDefault() { this.defaultPrevented = true; }, defaultPrevented: false, reply: (ch, ...a) => wc && wc.send(ch, ...a) }, extra);
 }
 function auspacken(args) {
   return (args || []).map(function u(v) {
@@ -558,10 +561,10 @@ bridge.onMessage(async m => {
     case 'invoke': {
       const wc = wcById(m.wc); const fn = handlers.get(m.ch);
       if (!fn) return { error: 'Kein Handler: ' + m.ch };
-      try { return { value: sicher([await fn(ereignisObjekt(wc), ...auspacken(m.args))])[0] }; } catch (e) { log('invoke', m.ch, e && e.stack); return { error: String(e && e.message || e) }; }
+      try { return { value: sicher([await fn(ereignisObjekt(wc, {}, m.rahmen), ...auspacken(m.args))])[0] }; } catch (e) { log('invoke', m.ch, e && e.stack); return { error: String(e && e.message || e) }; }
     }
     case 'send': {
-      const wc = wcById(m.wc); const ev = ereignisObjekt(wc);
+      const wc = wcById(m.wc); const ev = ereignisObjekt(wc, {}, m.rahmen);
       try { ipcMain.emit(m.ch, ev, ...auspacken(m.args)); } catch (e) { log('send', m.ch, e && e.stack); }
       return { value: sicher([ev.returnValue])[0] };
     }

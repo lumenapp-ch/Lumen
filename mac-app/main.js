@@ -4908,6 +4908,10 @@ async function pwUnlock() {
 }
 // Sicherheit: massgebend ist der Rahmen, aus dem die Anfrage kommt (nicht nur die Hauptseite).
 // So bekommt z. B. eine fremde Werbung, die in eine Seite eingebettet ist, keine Passwörter dieser Seite.
+async function pwFragen(wc, host) {
+  const r = await dialog.showMessageBox(BrowserWindow.fromWebContents(wc) || win, { type: 'question', buttons: [i18n.t('Einfüllen'), i18n.t('Abbrechen')], defaultId: 1, cancelId: 1, message: i18n.t('Passwort einfüllen?'), detail: host });
+  return r.response === 0;
+}
 function rahmenUrl(e) { try { return (e.senderFrame && e.senderFrame.url) || ''; } catch { return ''; } }
 ipcMain.handle('pw', (e, cmd, arg) => { // aus Webseiten-Tabs (nur eigene Adresse, nur https)
   const top = e.sender.getURL() || '', frame = rahmenUrl(e);
@@ -4915,9 +4919,15 @@ ipcMain.handle('pw', (e, cmd, arg) => { // aus Webseiten-Tabs (nur eigene Adress
   if (!host || !/^https:/.test(top) || !/^https:/.test(frame) || !tabs.some(t => t.view.webContents === e.sender)) return null;
   if (pwLib.baseDomain(pwLib.hostOf(frame)) !== pwLib.baseDomain(host)) return null;
   const st = pwS();
-  if (cmd === 'for') return st.available() ? st.forHost(host) : [];
+  // Android: Lumen und die Webseite laufen dort im selben Bereich. Darum sieht die Seite Namen nur angedeutet, und jedes Einfüllen
+  // muss die Person ausserhalb der Seite bestätigen (Finger, Gesicht oder Rückfrage), sonst könnte ein Skript der Seite es auslösen.
+  if (cmd === 'for') return !st.available() ? [] : plattform.ANDROID ? st.forHost(host).map(a => ({ id: a.id, user: pwLib.angedeutet(a.user) })) : st.forHost(host);
   if (cmd === 'fill' && arg && typeof arg.id === 'string') return (async () => { // erst nach Touch ID (bzw. Windows Hello), wenn vorhanden
     if (st.getForHost(arg.id, host) == null) return null;
+    if (plattform.ANDROID) {
+      if (touchIdDa() ? !(await bioPruefen('dein Passwort für ' + host + ' einfüllen')) : !(await pwFragen(e.sender, host))) return null;
+      return { user: (st.forHost(host).find(a => a.id === arg.id) || {}).user || '', pw: st.getForHost(arg.id, host) };
+    }
     const seite = pwLib.baseDomain(host); // Touch ID gilt 5 Minuten nur für diese eine Seite (21.12.), nicht für alle
     if (Date.now() >= (pwFuellenBis.get(seite) || 0) && touchIdDa()) { if (!(await bioPruefen('dein Passwort für ' + host + ' einfüllen'))) return null; pwFuellenBis.set(seite, Date.now() + 5 * 60000); }
     return st.getForHost(arg.id, host);
@@ -5034,7 +5044,7 @@ ipcMain.handle('pf', async (e, cmd, arg) => { // aus Webseiten-Tabs, nur https (
   if (cmd === 'hat') return st.hat();
   if (cmd === 'adresse') { // direkt nur, wenn der Knopf gut sichtbar war und das Formular zur Seite selbst gehört
     const host = pwLib.hostOf(url), fh = pwLib.hostOf(frame), fremd = !!fh && pwLib.baseDomain(fh) !== pwLib.baseDomain(host);
-    if (!(arg && arg.sichtbar === true) || fremd) {
+    if (!(arg && arg.sichtbar === true) || fremd || plattform.ANDROID) { // Android: siehe «pw»
       const w = BrowserWindow.fromWebContents(e.sender) || win;
       const r = await dialog.showMessageBox(w, { type: 'question', buttons: [i18n.t('Einfüllen'), i18n.t('Abbrechen')], defaultId: 1, cancelId: 1,
         message: i18n.t('Deine Angaben einfüllen?'), detail: i18n.t('Name, Adresse, E-Mail und Telefon gehen an diese Seite:') + ' ' + (fremd ? host + ' (' + fh + ')' : host) });

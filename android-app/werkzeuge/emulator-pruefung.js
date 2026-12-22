@@ -47,15 +47,21 @@ async function js(name, code) {
 const oeffnen = () => sh(`am start -n ${PKG}/.MainActivity`);
 const LEISTE = 'https://app.lumen.internal/browser.html';
 
-// Öffnet eine Android-Seite und schaut, ob der Wächter sie wieder schliesst
-async function wirdAbgewehrt(name, befehl, erlaubt = false) {
-  sh('input keyevent 3'); await warte(1500);
-  sh(befehl); await warte(700); const zuerst = vorne();
+// Öffnet eine Android-Seite und schaut, ob der Wächter sie wieder schliesst.
+// beweis: Er muss das auch melden. Sonst sähe es gleich aus, wenn die Seite gar nie aufgeht.
+const gemeldet = () => (sh('logcat -d -s LumenWaechter').match(/abgewehrt/g) || []).length;
+const WAECHTER_SEITE = `su 0 am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`; // darf nur das System öffnen
+const ADMIN_SEITE = `su 0 am start -n com.android.settings/.applications.specialaccess.deviceadmin.DeviceAdminAdd --ecn android.app.extra.DEVICE_ADMIN ${PKG}/.Admin`;
+async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false) {
+  sh('input keyevent 3'); await warte(1500); const vorher = beweis ? gemeldet() : 0;
+  const start = sh(befehl); if (/Error|Exception|denied|not found/i.test(start)) console.log(name, start.trim().slice(0, 400));
+  await warte(700); const zuerst = vorne();
   if (erlaubt) await warte(5000);
   const zuhause = () => { const v = vorne(); return v && !/settings|packageinstaller|vending|chrome|youtube|vpndialogs|permissioncontroller|^Application/i.test(v); };
   const weg = erlaubt ? zuhause() : await bis(zuhause, 9000, 500);
   foto(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40));
-  pruefe(name, erlaubt ? !weg : weg, `zuerst ${zuerst}, danach ${vorne()}`);
+  const belegt = !beweis || await bis(() => gemeldet() > vorher, 6000, 500);
+  pruefe(name, erlaubt ? !weg : weg && belegt, `${belegt ? '' : 'Wächter hat nichts gemeldet, '}zuerst ${zuerst}, danach ${vorne()}`);
 }
 
 // Android 10 bis 12: Der Emulator bringt eine sehr alte WebView mit, echte Handys haben eine aktuelle aus dem Play Store.
@@ -117,8 +123,8 @@ async function schutzPruefen(zusatz = '') {
   await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`);
   await wirdAbgewehrt('Löschen ist geschützt' + zusatz, `am start -a android.intent.action.DELETE -d ${app}`);
   if (zusatz) return;
-  await wirdAbgewehrt('Löschschutz ausschalten ist geschützt', `am start -n com.android.settings/.applications.specialaccess.deviceadmin.DeviceAdminAdd --ecn android.app.extra.DEVICE_ADMIN ${PKG}/.Admin`);
-  await wirdAbgewehrt('Wächter-Seite ist geschützt', `am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`);
+  await wirdAbgewehrt('Löschschutz ausschalten ist geschützt', ADMIN_SEITE, false, true);
+  await wirdAbgewehrt('Wächter-Seite ist geschützt', WAECHTER_SEITE, false, true);
   await wirdAbgewehrt('VPN-Einstellungen sind geschützt', 'am start -a android.settings.VPN_SETTINGS');
   if (/youtube/.test(sh('pm list packages com.google.android.youtube'))) await wirdAbgewehrt('YouTube-App wird gesperrt', 'monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1');
   await wirdAbgewehrt('Andere Einstellungen bleiben offen (Anzeige)', 'am start -a android.settings.DISPLAY_SETTINGS', true);

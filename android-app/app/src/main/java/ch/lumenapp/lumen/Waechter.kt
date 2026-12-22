@@ -185,6 +185,7 @@ class Waechter : AccessibilityService() {
     }
 
     private fun abwehren(text: String) {
+        android.util.Log.i("LumenWaechter", "abgewehrt") // der Emulator-Test verlangt diesen Beleg
         performGlobalAction(GLOBAL_ACTION_BACK)
         main.postDelayed({ performGlobalAction(GLOBAL_ACTION_HOME) }, 150)
         if (zeigen(text)) Schutz.prefs(this).let { it.edit().putLong("versuche", it.getLong("versuche", 0) + 1).apply() }
