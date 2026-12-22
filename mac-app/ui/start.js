@@ -62,6 +62,7 @@ $('prg').onclick = e => { e.preventDefault(); L && L.programm && L.programm(); }
 // Symbole unter der Heute-Karte öffnen die Bereiche direkt
 let startZahl = {};
 async function symbole() {
+  $('wegIc').className = window.LUMEN_TON.weg; $('wegIc').innerHTML = window.lumenSvg('weg', 24);
   const l = window.lumenArStart((L && L.symbole && await L.symbole()) || window.LUMEN_START_STANDARD);
   $('symbole').innerHTML = l.map(k => `<a class="ic${(window._ruht || []).includes(k) ? ' ruht' : ''}" href="#" data-seite="${k}"${k === 'programm' ? ' id="progTile"' : ''}><div class="${window.LUMEN_TON[k]}">${window.lumenSvg(k, 24)}</div>${k === 'programm' ? '<i class="dotp" id="prgDot"></i>' : ''}${startZahl[k] ? `<i class="nz">${startZahl[k] > 99 ? '99+' : startZahl[k]}</i>` : ''}${window.LUMEN_NAMEN[k]}</a>`).join('');
   if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
