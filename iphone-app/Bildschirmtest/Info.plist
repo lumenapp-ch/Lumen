@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>UIBackgroundModes</key><array><string>screen-capture</string></array>
+<key>NSScreenCaptureUsageDescription</key><string>Der Test prüft auf diesem iPhone, was auf dem Bildschirm zu sehen ist. Kein Bild wird gespeichert oder verschickt.</string>
+<key>NSPhotoLibraryAddUsageDescription</key><string>Damit das rosa Probebild in deinen Fotos liegt.</string>
+<key>UILaunchScreen</key><dict/>
+</dict></plist>

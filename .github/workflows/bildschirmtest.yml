@@ -1,0 +1,30 @@
+name: Bildschirmtest bauen
+# Kleine Test-App neben Lumen (iPhone, iOS 27): prüft, ob Mitschauen im Hintergrund verlässlich läuft. Gehört nicht zum Release.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['iphone-app/Bildschirmtest/**', '.github/workflows/bildschirmtest.yml']
+permissions:
+  contents: read
+concurrency:
+  group: bildschirmtest-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Für das iPhone bauen (ohne Signatur, das SDK für den Simulator kennt die Aufnahme evtl. nicht)
+        run: |
+          xcodebuild -version
+          xcodebuild -project iphone-app/Bildschirmtest/Bildschirmtest.xcodeproj -target Bildschirmtest -configuration Release \
+            -sdk iphoneos CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 && ok=0 || ok=$?
+          grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -80
+          find iphone-app/Bildschirmtest/build -name '*.mlmodelc'
+          exit $ok
+      - name: Bilderkennung mit der von Lumen vergleichen
+        if: always()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install coremltools==9.0 pillow
+          "$RUNNER_TEMP/v/bin/python" iphone-app/Bildschirmtest/Pruefung/vergleichen.py
