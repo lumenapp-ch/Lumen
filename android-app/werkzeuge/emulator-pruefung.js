@@ -284,7 +284,7 @@ async function kind() {
   auf('https://www.iana.org/'); pruefe('Kind: neue Seite muss zuerst angefragt werden', await offen(/blocked\.html#noch/)); await warte(2000); foto('kind-eltern-fragen');
   const oeffne = c => js('blocked.html', `window.lumenBlocked.release("${c}","hour").then(r=>JSON.stringify(r||null))`);
   console.log('falscher Code:', await oeffne('000000')); pruefe('Kind: falscher Code öffnet nichts', await offen(/blocked\.html#noch/, 3000));
-  console.log('Code der Eltern:', await oeffne(code())); pruefe('Kind: Code der Eltern öffnet die Seite', await offen(/iana\.org/)); foto('kind-seite-offen');
+  console.log('Code der Eltern:', await oeffne(code())); pruefe('Kind: Code der Eltern öffnet die Seite', await offen(/^https:\/\/www\.iana\.org/)); await warte(2500); foto('kind-seite-offen');
   // Regeln und Beenden nur mit dem Code der Eltern (jeder gilt einmal, darum auf den nächsten warten)
   await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(3000);
   await js(LEISTE, `window.lumen.ui('seite','settings')`);
