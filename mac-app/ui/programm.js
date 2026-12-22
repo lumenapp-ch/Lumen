@@ -141,6 +141,7 @@ async function laden() {
     $('hFrageW').classList.toggle('hidden', !h.f); $('hFrage').textContent = h.f || '';
     $('hHilfeBox').classList.toggle('hidden', !h.hilfe); $('hHilfe').textContent = h.hilfe || '';
     planFeld(h.plan);
+    appsZeigen(h.apps);
     bewegung(s);
     $('hAufCb').checked = s.aufgabe;
     const done = s.tage[s.n - 1].done;
@@ -156,7 +157,7 @@ async function laden() {
 // ---------- 90 Tage Freiheit: Lebensstand, Varianten, Plan für schwere Momente, Neu anfangen ----------
 const MEILENSTEIN = { 30: 'Ein Monat! 30 Tage bist du schon unterwegs. Erzähl jemandem davon.', 45: 'Halbzeit! 45 Tage liegen hinter dir. Schau zurück, wie viel schon gewachsen ist.', 60: 'Zwei Drittel geschafft. 60 Tage Treue im Kleinen.' };
 // Reihenfolge und Namen der Abschnitte im Plan (die Schlüssel kommen aus den Tagen, Feld «plan»)
-const PLAN = [['warum', 'Mein Warum'], ['wenndann', 'Meine Wenn-Dann-Pläne'], ['ausloeser', 'Meine Auslöser'], ['risikozeiten', 'Meine Risikozeiten'], ['fuechse', 'Kleine Füchse: frühe Warnzeichen'], ['ampel', 'Meine Ampel'], ['kette', 'Hier unterbreche ich die Kette'], ['huerden', 'Meine Hürden'], ['gegensaetze', 'Meine Gegen-Sätze'], ['sehnsucht', 'Was ich eigentlich suche'], ['gutes', 'Was mir guttut'], ['notbewegung', 'Meine Notfall-Bewegung'], ['sportziel', 'Mein Bewegungsziel'], ['freuden', 'Meine Freuden'], ['kraft', 'Meine Kraftquellen'], ['menschen', 'Menschen, die mir helfen'], ['neustart', 'Wenn ich falle'], ['tagesschritte', 'Meine Schritte für den Tag'], ['danach', 'Mein Weg nach den 90 Tagen']];
+const PLAN = [['warum', 'Mein Warum'], ['wenndann', 'Meine Wenn-Dann-Pläne'], ['ausloeser', 'Meine Auslöser'], ['risikozeiten', 'Meine Risikozeiten'], ['fuechse', 'Kleine Füchse: frühe Warnzeichen'], ['ampel', 'Meine Ampel'], ['kette', 'Hier unterbreche ich die Kette'], ['huerden', 'Meine Hürden'], ['appwahl', 'Meine Apps'], ['gegensaetze', 'Meine Gegen-Sätze'], ['sehnsucht', 'Was ich eigentlich suche'], ['gutes', 'Was mir guttut'], ['notbewegung', 'Meine Notfall-Bewegung'], ['sportziel', 'Mein Bewegungsziel'], ['freuden', 'Meine Freuden'], ['kraft', 'Meine Kraftquellen'], ['menschen', 'Menschen, die mir helfen'], ['neustart', 'Wenn ich falle'], ['tagesschritte', 'Meine Schritte für den Tag'], ['danach', 'Mein Weg nach den 90 Tagen']];
 const planName = k => (PLAN.find(p => p[0] === k) || [k, k])[1];
 let fragenOffen = false, prof = {};
 
@@ -194,6 +195,7 @@ async function speichern(key, text, hinweis) { await P('schwerSetzen', { key, te
 // Ein Feld zum Schreiben: Text (mit verzögertem Speichern) oder Wenn-Dann-Liste
 function feld(key, box, nachher) {
   box.innerHTML = '';
+  if (key === 'appwahl') { appsLesen(); return appWahl(box, 'plan'); }
   if (key === 'wenndann') {
     const liste = (schwerDaten.wennDann || []).map(p => ({ ...p }));
     const zeichnen = () => {
@@ -240,10 +242,11 @@ async function schwerZeigen() {
   await schwerLaden();
   const box = $('spListe'); box.innerHTML = '';
   for (const [key, name] of PLAN) {
-    const v = key === 'warum' ? schwerDaten.warum : key === 'wenndann' ? (schwerDaten.wennDann || []).map(p => (window.t ? window.t('Wenn {0}, dann {1}.') : 'Wenn {0}, dann {1}.').replace('{0}', p.wenn).replace('{1}', p.dann)).join('\n') : schwerDaten.t[key] || '';
+    const v = key === 'warum' ? schwerDaten.warum : key === 'wenndann' ? (schwerDaten.wennDann || []).map(p => (window.t ? window.t('Wenn {0}, dann {1}.') : 'Wenn {0}, dann {1}.').replace('{0}', p.wenn).replace('{1}', p.dann)).join('\n') : key === 'appwahl' ? appsText() : schwerDaten.t[key] || '';
     const d = document.createElement('div'); d.className = 'sp-teil';
     const h = document.createElement('h3'); h.textContent = name;
     const t = document.createElement('div'); t.className = v && v.trim() ? 'txt' : 'leer'; t.textContent = v && v.trim() ? v : 'Noch leer. Die Übungen im Weg füllen diesen Teil.';
+    if (key === 'appwahl' && v.trim()) t.setAttribute('translate', 'no');
     const b = document.createElement('button'); b.className = 'sec mini'; b.textContent = 'Bearbeiten'; b.style.marginTop = '6px';
     const f = document.createElement('div'); f.className = 'planfeld hidden';
     b.onclick = () => { const zu = f.classList.toggle('hidden'); b.textContent = zu ? 'Bearbeiten' : 'Fertig'; if (!zu) feld(key, f); else schwerZeigen(); };
@@ -261,6 +264,111 @@ $('neuTa').oninput = () => { clearTimeout(neuTm); neuTm = setTimeout(async () =>
   const tx = $('neuTa').value.trim(), tag = new Date().toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'));
   speichern('neustart', [neuBasis, tx ? tag + ': ' + tx : ''].filter(Boolean).join('\n'));
 }, 800); };
+
+// ---------- «Was brauche ich wirklich?»: die eigenen Apps durchgehen (Tag 4 eine, Tag 27 alle, Tag 35 und 42 Rückfrage) ----------
+// Liegt als JSON im Plan (schwerePlan.appwahl): { a: [{ n Name, w Wahl, r Regel, z Antwort Tag 35, z2 Antwort Tag 42 }], l: was an die leere Stelle kommt }
+const APPW = { bleibt: 'Bleibt', computer: 'Nur am Computer', sperren: 'Sperren', loeschen: 'Löschen' };
+const APPH = {
+  bleibt: 'Gut, wenn sie dir dient. Gib ihr eine klare Regel, zum Beispiel: nur zu festen Zeiten, nie im Bad, nie im Bett.',
+  computer: 'Dort läuft sie in Lumen, und der Filter ist dabei. Sperr sie am Handy. Bei Messengern: nicht löschen, denn viele brauchen die App am Handy, damit du am Computer angemeldet bleibst.',
+  sperren: 'Am Computer in Lumen unter «Schutz und Filter», am Handy mit der Bildschirmzeit in den Einstellungen. Am besten legt deine Vertrauensperson den Code fest.',
+  loeschen: 'Am besten gleich jetzt. Dein Konto bleibt meistens bestehen. Lösch auch das Konto, wenn du nicht mehr zurückwillst.'
+};
+const APPZ = { gut: 'Bleibt weg', noch: 'Noch eine Woche', doch: 'War doch nötig' };
+const APPZH = {
+  gut: 'Schön. Du bist ein Stück freier geworden.', noch: 'Gut so. Lumen fragt dich in einer Woche noch einmal.', noch2: 'Gut so. Gib dir noch eine Woche und entscheide dann selbst.',
+  doch: 'Auch das ist ehrlich. Sprich zuerst mit deiner Vertrauensperson, dann gib der App eine klare Regel.'
+};
+const APP_MAX = 20;
+let apps = { a: [], l: '' }, appsTm = null;
+function appsLesen() {
+  let x = null; try { x = JSON.parse(schwerDaten.t.appwahl || 'null'); } catch {}
+  apps = { a: (x && Array.isArray(x.a) ? x.a : []).filter(p => p && typeof p.n === 'string' && p.n).slice(0, APP_MAX), l: x && typeof x.l === 'string' ? x.l : '' };
+}
+const appsSichern = () => { clearTimeout(appsTm); appsTm = null; return speichern('appwahl', JSON.stringify(apps)); };
+const appsBald = () => { clearTimeout(appsTm); appsTm = setTimeout(appsSichern, 500); };
+addEventListener('pagehide', () => { if (appsTm) appsSichern(); });
+function appsText() {
+  appsLesen();
+  const z = apps.a.filter(p => APPW[p.w]).map(p => p.n + ': ' + tx(APPW[p.w]) + (p.w === 'bleibt' && p.r ? ' (' + p.r + ')' : '') + (APPZ[p.z2 || p.z] && p.w !== 'bleibt' ? ' · ' + tx(APPZ[p.z2 || p.z]) : ''));
+  if (apps.l.trim()) z.push((z.length ? '\n' : '') + tx('Stattdessen: {0}', apps.l.trim()));
+  return z.join('\n');
+}
+function appKnoepfe(o, akt, waehle, drei) {
+  const g = mk('div', 'awahl' + (drei ? ' drei' : '')); g.setAttribute('role', 'group');
+  for (const k in o) { const b = mk('button', akt === k ? 'an' : '', o[k]); b.type = 'button'; b.setAttribute('aria-pressed', akt === k); b.onclick = () => waehle(k); g.append(b); }
+  return g;
+}
+function appName(p, weg) {
+  const n = mk('div', 'n'), s = mk('span', '', p.n); s.setAttribute('translate', 'no'); n.append(s);
+  if (weg) { const x = mk('button', '', '✕'); x.type = 'button'; x.title = 'Entfernen'; x.setAttribute('aria-label', tx('{0} entfernen', p.n)); x.onclick = weg; n.append(x); }
+  return n;
+}
+const absatz = (fett, text, cls) => { const p = mk('p', cls || ''); if (fett) p.append(mk('b', '', fett), ' '); if (text) p.append(mk('span', '', text)); return p; };
+function appFeld(name, wert, platz, max, setze) {
+  const i = mk('input'); i.type = 'text'; i.maxLength = max; i.value = wert; i.placeholder = platz; i.setAttribute('aria-label', name); i.oninput = () => { setze(i.value); appsBald(); }; return i;
+}
+// art: 'eine' (Tag 4), 'wahl' (Tag 27) oder 'plan' (Bearbeiten im Plan)
+function appWahl(box, art) {
+  box.innerHTML = ''; const ganz = art === 'wahl';
+  if (art === 'eine') box.append(absatz('Welche App ist wirklich nötig?', 'Denk an die App, die dich am häufigsten hinunterzieht. Brauchst du sie, oder hast du dich nur an sie gewöhnt? Schreib sie auf und entscheide.'));
+  if (ganz) {
+    box.append(absatz('1. Schau nach, was du wirklich nutzt.', 'Öffne auf deinem Handy die Bildschirmzeit. Schreib die Apps auf, die am meisten Zeit nehmen, und jede, die dich schon einmal hinuntergezogen hat.'), absatz('2. Stell bei jeder App diese fünf Fragen.', '', 's'));
+    const ol = mk('ol');
+    for (const f of ['Wozu brauche ich sie: Arbeit, Familie, ein echter Dienst?', 'Wann habe ich sie zuletzt gebraucht und nicht nur geöffnet?', 'Wie geht es mir, wenn ich sie wieder schliesse?', 'Hat sie mich schon einmal an den Rand gebracht oder darüber hinaus?', 'Ginge es auch am Computer in Lumen?']) ol.append(mk('li', '', f));
+    box.append(ol, absatz('3. Entscheide.', 'Tippe bei jeder App an, was du tust. Was du schon entschieden hast, steht bereits da.', 's'));
+  }
+  const L = mk('div'); box.append(L);
+  const zeichnen = () => {
+    L.innerHTML = '';
+    apps.a.forEach((p, i) => {
+      const d = mk('div', 'app1');
+      d.append(appName(p, () => { apps.a.splice(i, 1); appsSichern(); zeichnen(); }), appKnoepfe(APPW, p.w, k => { if (p.w !== k) { p.w = k; delete p.z; delete p.z2; } appsSichern(); zeichnen(); }));
+      if (APPH[p.w]) {
+        const h = mk('div', 'ahin'); h.append(mk('span', '', APPH[p.w]));
+        if (p.w === 'bleibt') h.append(appFeld('Meine Regel', p.r || '', 'Meine Regel …', 80, v => { p.r = v; }));
+        d.append(h);
+      }
+      L.append(d);
+    });
+    neu.classList.toggle('hidden', apps.a.length >= APP_MAX);
+  };
+  const neu = mk('form', 'aneu'), ein = mk('input'), ok = mk('button', 'sec', 'Hinzufügen');
+  ein.type = 'text'; ein.maxLength = 40; ein.placeholder = 'Name der App …'; ein.setAttribute('aria-label', 'Name der App'); neu.append(ein, ok);
+  neu.onsubmit = e => { e.preventDefault(); const n = ein.value.trim(); if (!n || apps.a.length >= APP_MAX) return; apps.a.push({ n, w: '' }); ein.value = ''; appsSichern(); zeichnen(); };
+  box.append(neu); zeichnen();
+  if (ganz) box.append(absatz('4. Fang mit einer an.', 'Nimm die App, bei der du am längsten gezögert hast, und setz deine Entscheidung heute noch um.', 's'), absatz('5. Was kommt an die leere Stelle?', 'Eine Lücke bleibt nicht leer. Schreib auf, was du stattdessen tust.', 's'));
+  if (art !== 'eine') box.append(appFeld('Was kommt an die leere Stelle?', apps.l, 'Zum Beispiel: Im Zug lese ich. Nach dem Essen rufe ich jemanden an.', 300, v => { apps.l = v; }));
+  const z = mk('div', 'small', 'Kommt in «Mein Plan für schwere Momente». Nur du siehst es.'); z.style.marginTop = '8px'; box.append(z);
+  if (ganz) {
+    box.append(absatz('Verzicht heisst nicht Rückzug.', 'Behalte, was du für Notfälle, Gesundheit, Bank und Anmelde-Codes brauchst. Behalte auch den Draht zu Menschen, die dir guttun. Wenn du eine Chat-App weglässt, sag ihnen vorher, wie sie dich erreichen.', 's'));
+    const d = mk('details'); d.append(mk('summary', '', 'Was sagt die Forschung?'), absatz('', 'In einer Studie mit 467 Erwachsenen wurde das mobile Internet auf dem Handy für zwei Wochen gesperrt. 71 von 100 ging es danach seelisch besser, und im Schnitt konnten sie sich länger konzentrieren. Ehrlich dazu: Nur etwa ein Viertel hielt die ganzen zwei Wochen durch. Es ist also normal, wenn es dir schwerfällt.'), mk('div', 'small', 'Castelo u. a. (2025), PNAS Nexus. Die Studie untersuchte das Handy allgemein, nicht Pornografie.')); box.append(d);
+  }
+}
+// Rückfrage nach einer Woche; feld 'z' (Tag 35: alles, was wegkam) oder 'z2' (Tag 42: nur «Noch eine Woche»)
+function appRueck(box, f) {
+  const L = apps.a.filter(p => APPW[p.w] && p.w !== 'bleibt' && (f === 'z' || p.z === 'noch'));
+  box.innerHTML = '';
+  if (!L.length) {
+    if (f === 'z2') return box.classList.add('hidden');
+    box.append(absatz('Eine Woche ohne', 'Du hast noch keine App weggelassen. Du kannst die Übung «Was brauche ich wirklich?» jetzt nachholen.'));
+    const b = mk('button', 'sec mini', 'Apps durchgehen'); b.onclick = () => appWahl(box, 'wahl'); box.append(b); return;
+  }
+  box.append(absatz('Eine Woche ohne', 'Du hast losgelassen. Wie ist es dir ergangen?'));
+  for (const p of L) {
+    const d = mk('div', 'app1'), w = mk('div', 'small', APPW[p.w]); w.style.margin = '-6px 0 8px';
+    d.append(appName(p), w, appKnoepfe(APPZ, p[f], k => { p[f] = k; appsSichern(); appRueck(box, f); }, true));
+    if (APPZ[p[f]]) d.append(mk('div', 'ahin', APPZH[f === 'z2' && p[f] === 'noch' ? 'noch2' : p[f]]));
+    box.append(d);
+  }
+  box.append(absatz('Vielleicht merkst du:', 'Die ersten Tage waren die schwersten. Vielleicht fehlt dir auch immer noch etwas. Beides darf sein.', 's'));
+}
+async function appsZeigen(art) {
+  const box = $('hApps'); box.classList.toggle('hidden', !art); box.innerHTML = '';
+  if (!art) return;
+  await schwerLaden(); appsLesen();
+  if (art === 'rueck' || art === 'noch') appRueck(box, art === 'rueck' ? 'z' : 'z2'); else appWahl(box, art);
+}
 
 // ---------- Bewegung: tägliches Ziel je Stufe, steigt über 13 Wochen; Notfall-Bewegung im Plan ----------
 const STUFEN = ['sanft', 'mittel', 'sportlich'];

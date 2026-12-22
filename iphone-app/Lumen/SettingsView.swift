@@ -510,22 +510,14 @@ struct MessengerSection: View {
     @EnvironmentObject var store: AppStore
     var body: some View {
         Section {
-            Toggle(isOn: Binding(get: { store.settings.messenger.contains("telegram") },
-                                 set: { v in store.updateSettings { s in
-                                     s.messenger.removeAll { $0 == "telegram" }
-                                     if v { s.messenger.append("telegram"); Task { await WebApps.messengerSymboleHolen() } } } })) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Telegram in Lumen")
-                    Text("web.telegram.org, Fotos und Videos laufen durch den Filter").font(.caption).foregroundStyle(Theme.muted)
-                }
-            }
+            ForEach(DienstWahl.shared.dienste) { DienstZeile(dienst: $0) }
             Toggle(isOn: Binding(get: { store.settings.messengerPruefen }, set: { v in store.updateSettings { $0.messengerPruefen = v } })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Bilder und Videos erst nach der Prüfung zeigen")
                     Text("Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur Eindeutiges. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.").font(.caption).foregroundStyle(Theme.muted)
                 }
             }
-        } header: { Text("Messenger") } footer: {
+        } header: { Text("Chats und Netzwerke") } footer: {
             #if FAMILY_CONTROLS || DEBUG
             Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. In ihren Apps kann Lumen nichts filtern. Ihre Apps lassen sich unter «Apps sperren» sperren.")
             #else

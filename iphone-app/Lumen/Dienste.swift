@@ -333,6 +333,14 @@ enum WebApps {
         }.map { $0.element }
     }
     private static var zaehler: [String: Int] { UserDefaults.standard.dictionary(forKey: "webAppsBenutzt") as? [String: Int] ?? [:] }
+    /// Echtes Logo eines eingeschalteten Dienstes («instagram», «telegram»), sonst nil
+    static func logo(_ k: String) -> UIImage? {
+        let s = (k == "telegram" ? msymLaden()[k]?["icon"] : laden().first { $0["id"] as? String == "w_" + k }?["icon"]) as? String ?? ""
+        guard s.hasPrefix("data:image/"), !s.hasPrefix("data:image/svg"), let i = s.firstIndex(of: ",") else { return nil }
+        return Data(base64Encoded: String(s[s.index(after: i)...])).flatMap { UIImage(data: $0) }
+    }
+    /// Telegram ein oder aus: Kacheln und Listen nachführen
+    static func neuAnzeigen() { geaendert() }
     static func benutzt(_ id: String) {
         var z = zaehler; z[id, default: 0] += 1
         UserDefaults.standard.set(z, forKey: "webAppsBenutzt")

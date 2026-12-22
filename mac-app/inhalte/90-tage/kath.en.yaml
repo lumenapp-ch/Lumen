@@ -38,12 +38,16 @@
   v:
   - Keep your heart with all vigilance, for from it flow the springs of life.
   - Spr 4,23
-  i: When you are tired and alone, you decide worse in the evening than in the morning. People with good self-control do not fight temptations more often; they get into them less often. They build hurdles before it gets hard. That is not mistrust of yourself, it is wisdom.
+  i: 'When you are tired and alone, you decide worse in the evening than in the morning. People with good self-control do not fight temptations more often; they get into them less often. They build hurdles before it gets hard. That is not mistrust of yourself, it is wisdom.
+
+
+    Hurdles also cost something. If you give up an app, you miss out on things, and that is allowed to hurt. Start today with just one.'
   vor: When I go to bed, then the phone stays outside.
-  a: 'Three hurdles: phone and laptop out of the bedroom overnight (buy an alarm clock if needed). Check that Lumen protects all your devices. Remove an app or account that regularly drags you down. Lumen notes the hurdles in your plan.'
+  a: 'Three hurdles: phone and laptop out of the bedroom overnight (buy an alarm clock if needed). Check that Lumen protects all your devices. Let go of a first app that regularly drags you down: below you decide which one. Lumen notes the hurdles in your plan.'
   f: Where did I avoid a temptation today instead of fighting it?
   g: Lord, give me the wisdom to avoid the paths that make me weak. Amen.
   plan: huerden
+  apps: eine
 - n: 5
   t: The wave
   v:
@@ -271,17 +275,20 @@
   f: How did my body feel after exercising?
   g: Creator, thank you for my body. Let me use it well and serve you with it. Amen.
   plan: notbewegung
-- n: 27
-  t: Screens in moderation
+- t: What do I really need?
   v:
-  - Look carefully then how you walk, not as unwise men but as wise.
-  - Eph 5,15
-  i: Aimless scrolling opens many doors you never meant to open. Clear rules spare you decisions. It is not about giving up everything, but about a good measure.
-  vor: If I notice that I am scrolling without a goal, then I put the device down.
-  a: 'Set three rules, for example: no phone in the bathroom, none in bed, social media only at fixed times. Lumen can help with time limits and focus times.'
-  f: How much time did I spend aimlessly in front of a screen today?
-  g: Lord, teach me to use my time well. Amen.
-  plan: huerden
+  - 'All things are lawful to me: but all things are not expedient. All things are lawful to me: but I will not be brought under the power of any.'
+  - 1 Kor 6,12
+  i: 'Some apps really do serve you. Others are only there because they always have been, and every day they cost you time, peace and sometimes more. Today you go through them one by one and ask: do I need you, or have I just got used to you?
+
+
+    Giving things up hurts. You will miss out on something, and for a while your hand will still reach for what is gone. That does not mean you are doing it wrong. Jesus never promised that the way with him costs nothing. But he walks it with you, and what you let go of makes room for what you truly love.'
+  vor: When my hand reaches for an app that is no longer there, then I put the phone down and sit with the gap for one minute.
+  a: 'Take about 15 minutes and go through your apps one by one. Decide for each: does it stay, do I use it only on the computer, do I block it, or do I delete it?'
+  f: What did I miss today, and what did I have instead?
+  g: Lord, you know what I cling to. Give me the courage to let go of what binds me, and stay with me when it feels empty. Amen.
+  apps: wahl
+  n: 27
 - n: 28
   t: Four weeks
   v:
@@ -362,6 +369,7 @@
   i: Five weeks. You now know your chain, your triggers, your little foxes and your traffic light. That is no reason for shame, but knowledge that protects.
   a: 'Weekly review: What helped me? What was hard? What do I take with me? Show your traffic light to your trusted person if you like. In the “Walking together” course, lesson 5 goes deeper into this topic.'
   g: Thank you, Lord, for everything I have learned about myself. Keep leading me. Amen.
+  apps: rueck
 - n: 36
   t: Boredom as an invitation
   v:
@@ -444,6 +452,7 @@
   i: 'You now know not only when it gets hard, but also why. That changes the struggle: it is directed less against you and more towards what you really need.'
   a: 'Weekly review: What helped me? What was hard? What do I take with me? Tell your trusted person which longing you discovered, if you like. In the “Walking together” course, lesson 6 goes deeper into this topic.'
   g: Thank you, Lord, for wanting to give me life in abundance. Amen.
+  apps: noch
 - n: 43
   t: The voice of excuses
   v:

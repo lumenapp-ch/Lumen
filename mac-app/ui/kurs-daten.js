@@ -5,6 +5,7 @@
 //   p Wissen (Absätze), gl Glaubensteil katholisch, glc (optional) Glaubensteil christlich, sonst gl,
 //   v Bibelwort [Text, Stelle] (Allioli; fr/it/en aus der eigenen Bibel), g Gedanke ohne Konfession,
 //   ut Titel der Übung, u Übung, f Fragen (ich), fv Fragen zum Vertiefen (ich), vp / vpv dieselben Fragen (du),
+//   z (optional) zweite Übung zu zweit: t Titel, p Absätze, f / vp Fragen (ich / du), an Hinweis nur für die Vertrauensperson,
 //   hilft / nicht / sens (Zum Verstehen) / tip: Leitfaden nur für die Vertrauensperson (im Begleiter, nicht in der eigenen Lektion),
 //   ls (optional) Zusatz je Lebensstand aus «90 Tage Freiheit» (nur wenn erlaubt), gs (optional) je Geschlecht.
 window.LUMEN_KURS = {
@@ -120,21 +121,29 @@ window.LUMEN_KURS = {
         'Die gefährlichste Stunde ist bei den meisten: spät, müde, allein, den Bildschirm in der Hand. Müdigkeit schwächt die Selbstkontrolle stärker als fast alles andere.',
         'Schutz gibt es auf drei Ebenen. Geräte: Lumen auf allen Geräten, «Zuhause» für das ganze WLAN, auch das alte Tablet, der Fernseher und die Spielkonsole. Zeiten: ein festes Bildschirm-Ende, das Handy schläft ausserhalb des Schlafzimmers. Orte: der Laptop im Wohnzimmer statt im Bett, Ferien und Hotelzimmer vorausplanen.',
         'Schutz ist kein Misstrauen gegen dich, sondern Klugheit. Aber ein Filter allein heilt nicht. Er schenkt dir Zeit, in der das Herz wachsen kann.',
-        'Schlaf und Bewegung sind stille Verbündete. Wer ausgeschlafen ist und sich am Tag bewegt, hat im schweren Moment mehr Kraft.'
+        'Schlaf und Bewegung sind stille Verbündete. Wer ausgeschlafen ist und sich am Tag bewegt, hat im schweren Moment mehr Kraft.',
+        'Schutz kostet auch etwas. Wer eine App löscht, verpasst Dinge, und manchmal tut das weh. Darüber zu reden hilft mehr, als es kleinzureden.'
       ],
-      gl: 'Der heilige Josef, der Beschützer der Heiligen Familie, redete wenig und handelte. Als Gefahr drohte, brach er mitten in der Nacht auf. Auch du darfst schützen, was dir anvertraut ist: dein Herz, deine Zeit, die Menschen um dich.',
-      glc: 'Josef, der Mann Marias, redete wenig und handelte. Als Gefahr drohte, brach er mitten in der Nacht auf. Auch du darfst schützen, was dir anvertraut ist: dein Herz, deine Zeit, die Menschen um dich.',
+      gl: 'Der heilige Josef, der Beschützer der Heiligen Familie, redete wenig und handelte. Als Gefahr drohte, brach er mitten in der Nacht auf. Auch du darfst schützen, was dir anvertraut ist: dein Herz, deine Zeit, die Menschen um dich. Der Katechismus sagt es nüchtern: Der Weg geht über das Kreuz, und ohne Verzicht wächst niemand (Nr. 2015).',
+      glc: 'Josef, der Mann Marias, redete wenig und handelte. Als Gefahr drohte, brach er mitten in der Nacht auf. Auch du darfst schützen, was dir anvertraut ist: dein Herz, deine Zeit, die Menschen um dich. Jesus hat nie versprochen, dass der Weg mit ihm nichts kostet. Aber er geht ihn mit.',
       v: ['Wahre dein Herz mit aller Wachsamkeit, denn von ihm geht das Leben aus.', 'Spr 4,23'],
       g: 'Ein ausgeruhter Kopf trifft bessere Entscheidungen.',
       ut: 'Schutz-Runde zu zweit',
       u: 'Geht gemeinsam alle Geräte im Haushalt durch und schliesst eine Lücke sofort. Legt eine Abend-Regel fest: die Uhrzeit, ab der keine Bildschirme mehr laufen, und den Ort, an dem das Handy nachts liegt. Stell sie in Lumen unter «Schlafenszeit» ein. Nächste Woche fragt deine Vertrauensperson nach.',
+      z: {
+        t: 'Welche App ist wirklich nötig?',
+        p: ['Du erzählst, welche App dir am meisten Mühe macht. Dein Handy behältst du in der Hand. Entscheidet zusammen: Bleibt sie, nur noch am Computer in Lumen, sperren oder löschen? Wenn du sperrst, legt deine Vertrauensperson den Code fest.', 'Beide verzichten: Deine Vertrauensperson wählt auch eine App, die sie eine Woche weglässt. So geht keiner allein.'],
+        f: ['Welche App könnte ich löschen, ohne dass in meinem Leben etwas Wichtiges fehlt?', 'Bei welcher suche ich gerade nach Gründen, sie zu behalten?', 'Was macht mir am Verzicht am meisten Mühe?'],
+        vp: ['Welche App könntest du löschen, ohne dass in deinem Leben etwas Wichtiges fehlt?', 'Bei welcher suchst du gerade nach Gründen, sie zu behalten?', 'Was macht dir am Verzicht am meisten Mühe?'],
+        an: 'Wähl selbst auch eine App, die du eine Woche weglässt. Schaut nicht gemeinsam ins Handy: Dein Gegenüber erzählt, du hörst zu. Wird eine App gesperrt, legst du den Code fest und behältst ihn für dich.'
+      },
       f: ['Wann und wo wird es bei mir am schwierigsten?', 'Welche Lücke kenne ich, habe sie aber noch nicht geschlossen?', 'Welche eine Regel probiere ich diese Woche aus?'],
       fv: ['Was mache ich in der letzten Stunde vor dem Schlafen?', 'Wie viel schlafe ich wirklich?'],
       vp: ['Wann und wo wird es bei dir am schwierigsten?', 'Welche Lücke kennst du, hast sie aber noch nicht geschlossen?', 'Welche eine Regel probierst du diese Woche aus?'],
       vpv: ['Was machst du in der letzten Stunde vor dem Schlafen?', 'Wie viel schläfst du wirklich?'],
-      hilft: ['Konkret nachfragen: «Liegt das Handy nachts draussen?»', 'Beim Einrichten mithelfen.', 'Eine gute Regel loben, auch wenn sie klein ist.'],
-      nicht: ['Kontrolleur spielen.', 'Geräte durchsuchen.', 'Mehr verlangen als abgemacht.'],
-      sens: 'Schutzregeln können sich wie Bevormundung anfühlen. Erinnere daran, dass sie selbst gewählt sind, und zeig, dass du sie nicht zur Kontrolle brauchst, sondern zur Unterstützung.',
+      hilft: ['Konkret nachfragen: «Liegt das Handy nachts draussen?»', 'Beim Einrichten mithelfen.', '«Das kostet dich etwas. Ich sehe das.»', 'Eine gute Regel loben, auch wenn sie klein ist.'],
+      nicht: ['Kontrolleur spielen.', '«Das ist doch nur eine App.»', 'Geräte durchsuchen.', 'Mehr verlangen als abgemacht.'],
+      sens: 'Schutzregeln können sich wie Bevormundung anfühlen. Erinnere daran, dass sie selbst gewählt sind, und zeig, dass du sie nicht zur Kontrolle brauchst, sondern zur Unterstützung. In den ersten Tagen ohne eine App kann jemand gereizt oder unruhig sein. Das geht meist vorbei. Ruf nach zwei oder drei Tagen kurz an, statt bis zum nächsten Gespräch zu warten.',
       tip: 'Frag in einer Woche nach, wie die kleine Änderung lief. Nachfragen zeigt, dass es dir wichtig ist.'
     },
     {

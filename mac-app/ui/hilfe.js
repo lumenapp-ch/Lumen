@@ -79,7 +79,7 @@ const SCHRITTE = () => [
   { k: 'tagebuch', i: 'buch', b: 'Den ersten Tagebucheintrag machen', s: 'Routine und Ziele für heute' },
   { k: 'mail', i: 'mail', b: 'Mail einrichten', s: 'Deine Adressen in Lumen lesen' },
   { k: 'werkzeuge', i: 'werkzeug', b: 'Startseite und Seitenleiste ordnen', s: 'Deine wichtigsten Symbole' },
-  { k: 'webapp-neu', i: 'werkzeug', b: 'Eine eigene Web-App hinzufügen', s: window.lumenIOS ? 'Zum Beispiel YouTube: Plus auf der Browser-Startseite → youtube.com' : 'Zum Beispiel YouTube: Alle Werkzeuge → Web-App hinzufügen → youtube.com' },
+  { k: 'webapp-neu', i: 'werkzeug', b: 'Eine eigene Web-App hinzufügen', s: window.lumenIOS ? 'Zum Beispiel YouTube: Plus auf der Browser-Startseite, dann einschalten' : 'Zum Beispiel YouTube: Alle Werkzeuge → Web-App hinzufügen → youtube.com' },
   { k: 'suche', i: 'suche', b: 'Die Schnellsuche ausprobieren', s: 'Drück ⌘ K und tipp «Wetter»' },
   { k: 'begleiter', i: 'handy', b: 'Den Begleiter verbinden', s: 'Mit deiner Vertrauensperson' }
 ].filter(Boolean);

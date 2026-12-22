@@ -569,14 +569,6 @@ struct WebAppKacheln: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(id == "whatsapp" ? Text("Öffnet die WhatsApp-App") : Text(verbatim: ""))
-            #if DEBUG
-            // Nur in der Test-App: ausprobieren, ob WhatsApp Web am iPhone in Lumen brauchbar ist (22.12.)
-            .contextMenu {
-                if id == "whatsapp" {
-                    Button { nav.openInBrowser("https://web.whatsapp.com/") } label: { Text("In Lumen öffnen (Versuch)") }
-                }
-            }
-            #endif
         }
         if gezeigt.count < apps.count {
             knopf("square.grid.2x2", "Alle") { withAnimation(.easeInOut(duration: 0.25)) { alle = true } }
