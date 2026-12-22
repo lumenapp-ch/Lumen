@@ -1,6 +1,6 @@
 # Nutzungsbedingungen für Lumen
 
-Stand: 20. Dezember 2026
+Stand: 22. Dezember 2026
 
 Diese Bedingungen gelten für die App **Lumen** für Mac, Windows, iPhone und Android, die Web-App **Lumen Begleiter** und die **Website von Lumen**.
 
@@ -14,7 +14,7 @@ Diese Bedingungen gelten für die App **Lumen** für Mac, Windows, iPhone und An
 
 ## 1. Worum es geht
 
-Diese Bedingungen gelten für die App Lumen (Mac, Windows, iPhone, Android), den Lumen Begleiter und die Website von Lumen. Wer Lumen installiert oder nutzt, ist damit einverstanden. Anbieter ist «Lumen App, Schweiz», erreichbar unter kontakt.lumen@icloud.com.
+Diese Bedingungen gelten für die App Lumen (Mac, Windows, iPhone, Android), den Lumen Begleiter und die Website von Lumen. Wer Lumen installiert oder nutzt, ist damit einverstanden. Anbieter ist Jonathan Schweizer (Lumen App), Schweiz, erreichbar unter kontakt.lumen@icloud.com.
 
 ## 2. Was Lumen ist
 
@@ -70,4 +70,4 @@ Es gilt Schweizer Recht. Gerichtsstand ist die Schweiz, soweit zwingendes Recht,
 
 ## 15. Kontakt
 
-Lumen App, Schweiz · kontakt.lumen@icloud.com
+Jonathan Schweizer (Lumen App), Schweiz · kontakt.lumen@icloud.com
