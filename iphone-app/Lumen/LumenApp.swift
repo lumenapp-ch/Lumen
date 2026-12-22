@@ -57,6 +57,8 @@ final class Navigation: ObservableObject {
     /// Hell oder dunkel (Darstellung): creme, weiss, dunkel oder system
     @Published var thema: String = Look.thema { didSet { Theme.thema = thema } }
     @Published var sprache: String = Look.sprache
+    /// Hinweis beim ersten Tippen auf die WhatsApp-Kachel
+    @Published var whatsappHinweis = false
     /// Vom Such-Widget: Browser zeigen und gleich die Tastatur öffnen
     @Published var sucheFokus = false
     /// Vom Evangelium-Widget: Seite «Heute» beim Evangelium öffnen
@@ -482,11 +484,11 @@ enum Vorschau {
             case "extern-gesperrt": LinksVonAussen.shared.oeffnen(URL(string: "https://xxx.example.com/")!)
             case "tagebuch": nav.openJournal()
             case "plan": nav.tab = .plan
-            case "browser", "browser-ganz", "suchen", "suchen-text":
+            case "browser", "browser-ganz", "suchen", "suchen-text", "whatsapp-hinweis":
                 _ = Look.handle("set", ["browserBild": v == "browser-ganz" ? "ganz" : "oben"], page: "darstellung.html")
                 nav.tab = .browser
                 Messenger.vorschau = true
-                Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen() }
+                Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen(); nav.whatsappHinweis = v == "whatsapp-hinweis" }
             case "notfall": nav.tab = .browser; nav.openSOS()
             case "einfuehrung": nav.showHelp = true
             // Bauprüfung: Sprung aus einem Widget, z. B. «ziel-suche», «ziel-evangelium», «ziel-bibel»

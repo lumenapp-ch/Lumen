@@ -410,6 +410,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func open(url: URL) {
         blocked = nil
         hasPage = true
+        #if DEBUG
+        // Versuch in der Test-App: WhatsApp Web gibt es nur als Computer-Ansicht (wie «Desktop-Website» in Safari)
+        let gross = url.host == "web.whatsapp.com"
+        webView.customUserAgent = gross ? "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15" : nil
+        webView.configuration.defaultWebpagePreferences.preferredContentMode = gross ? .desktop : .mobile
+        #endif
         webView.load(URLRequest(url: url))
     }
 

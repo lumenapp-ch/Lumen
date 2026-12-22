@@ -520,9 +520,9 @@ struct MessengerSection: View {
             }
         } header: { Text("Messenger") } footer: {
             #if FAMILY_CONTROLS || DEBUG
-            Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps lassen sich unter «Apps sperren» sperren.")
+            Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. In ihren Apps kann Lumen nichts filtern. Ihre Apps lassen sich unter «Apps sperren» sperren.")
             #else
-            Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps sperrt die Vertrauensperson in der Bildschirmzeit des iPhones.")
+            Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. In ihren Apps kann Lumen nichts filtern. Ihre Apps sperrt die Vertrauensperson in der Bildschirmzeit des iPhones.")
             #endif
         }
     }

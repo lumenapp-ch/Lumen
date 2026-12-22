@@ -661,6 +661,28 @@
         }
       }
     },
+    "Andere in Lumen hinzufügen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter d’autres apps dans Lumen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi altre app in Lumen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add others in Lumen"
+          }
+        }
+      }
+    },
     "Apple lässt keine App frei alle Apps auflisten. Lumen zeigt dafür Apples eigene Liste deiner Apps.": {
       "localizations": {
         "fr": {
@@ -3983,6 +4005,28 @@
         }
       }
     },
+    "In Lumen öffnen (Versuch)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans Lumen (essai)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri in Lumen (prova)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Lumen (trial)"
+          }
+        }
+      }
+    },
     "In der Liste alle Apps ankreuzen, die gesperrt sein sollen. Lumen selbst kann nicht gelöscht werden, solange das aktiv ist.": {
       "localizations": {
         "fr": {
@@ -4001,6 +4045,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tick every app in the list that should be blocked. Lumen itself can’t be deleted while this is active."
+          }
+        }
+      }
+    },
+    "In der eigenen App kann Lumen nichts filtern.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans sa propre app, Lumen ne peut rien filtrer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella sua app Lumen non può filtrare nulla."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen can’t filter anything inside its own app."
           }
         }
       }
@@ -4089,6 +4155,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Content is synced, protection is not. You can change this later on the Sync page."
+          }
+        }
+      }
+    },
+    "Instagram, Facebook und Co.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram, Facebook, etc."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram, Facebook e simili"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram, Facebook and others"
           }
         }
       }
@@ -7613,46 +7701,90 @@
         }
       }
     },
-    "WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps lassen sich unter «Apps sperren» sperren.": {
+    "WhatsApp öffnen": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. Leurs apps peuvent être bloquées sous « Bloquer des apps »."
+            "value": "Ouvrir WhatsApp"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. Le loro app si possono bloccare in «Bloccare app»."
+            "value": "Apri WhatsApp"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. Their apps can be blocked under “Block apps”."
+            "value": "Open WhatsApp"
           }
         }
       }
     },
-    "WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps sperrt die Vertrauensperson in der Bildschirmzeit des iPhones.": {
+    "WhatsApp öffnet seine App": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. La personne de confiance bloque leurs apps dans Temps d’écran de l’iPhone."
+            "value": "WhatsApp ouvre son app"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. La persona di fiducia blocca le loro app in Tempo di utilizzo dell’iPhone."
+            "value": "WhatsApp apre la sua app"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. The trusted person blocks their apps in the iPhone’s Screen Time."
+            "value": "WhatsApp opens its own app"
+          }
+        }
+      }
+    },
+    "WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. In ihren Apps kann Lumen nichts filtern. Ihre Apps lassen sich unter «Apps sperren» sperren.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. Lumen ne peut rien filtrer dans leurs apps. Leurs apps peuvent être bloquées sous « Bloquer des apps »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. Nelle loro app Lumen non può filtrare nulla. Le loro app si possono bloccare in «Bloccare app»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. Lumen can’t filter anything in their apps. Their apps can be blocked under “Block apps”."
+          }
+        }
+      }
+    },
+    "WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. In ihren Apps kann Lumen nichts filtern. Ihre Apps sperrt die Vertrauensperson in der Bildschirmzeit des iPhones.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. Lumen ne peut rien filtrer dans leurs apps. La personne de confiance bloque leurs apps dans Temps d’écran de l’iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. Nelle loro app Lumen non può filtrare nulla. La persona di fiducia blocca le loro app in Tempo di utilizzo dell’iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WhatsApp, Threema and Zoom have no usable web version on iPhone. Lumen can’t filter anything in their apps. The trusted person blocks their apps in the iPhone’s Screen Time."
           }
         }
       }
@@ -8379,6 +8511,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "On **your** phone, open Lumen, then “I accompany”, and tap **Add a child**."
+          }
+        }
+      }
+    },
+    "Öffne sie hier in Lumen, dann läuft der Filter mit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre-les ici dans Lumen, le filtre reste alors actif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprili qui in Lumen, così il filtro resta attivo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open them here in Lumen and the filter stays on."
           }
         }
       }

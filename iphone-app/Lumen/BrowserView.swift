@@ -478,6 +478,8 @@ struct WebAppKacheln: View {
     var aufBild = false
     @State private var apps: [[String: Any]] = []
     @State private var alle = false
+    /// Beim ersten Mal sagen, dass WhatsApp in seiner eigenen App aufgeht und Lumen dort nichts filtert
+    @AppStorage("whatsappErklaert") private var whatsappErklaert = false
     @State private var ruht: Set<String> = []   // «Mein Tagesablauf»: ruht gerade, blass
     /// Ruhig bleiben: eine Reihe mit den drei meistbenutzten, der Rest hinter «Alle»
     private var gezeigt: [[String: Any]] { alle || apps.count <= 3 ? apps : Array(apps.prefix(3)) }
@@ -544,15 +546,34 @@ struct WebAppKacheln: View {
         .buttonStyle(.plain)
     }
 
+    private func hinweisZu(_ dann: @escaping () -> Void) {
+        whatsappErklaert = true
+        nav.whatsappHinweis = false
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)   // erst das Blatt schliessen lassen
+            dann()
+        }
+    }
+
     @ViewBuilder private var felder: some View {
         ForEach(Array(gezeigt.enumerated()), id: \.offset) { _, w in
             let id = w["id"] as? String ?? ""
-            Button { nav.openSeite(id) } label: {
+            Button {
+                if id == "whatsapp", !whatsappErklaert { nav.whatsappHinweis = true } else { nav.openSeite(id) }
+            } label: {
                 kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy", app: id == "whatsapp")
                     .opacity(ruht.contains(id) ? 0.4 : 1)
             }
             .buttonStyle(.plain)
             .accessibilityHint(id == "whatsapp" ? Text("Öffnet die WhatsApp-App") : Text(verbatim: ""))
+            #if DEBUG
+            // Nur in der Test-App: ausprobieren, ob WhatsApp Web am iPhone in Lumen brauchbar ist (22.12.)
+            .contextMenu {
+                if id == "whatsapp" {
+                    Button { nav.openInBrowser("https://web.whatsapp.com/") } label: { Text("In Lumen öffnen (Versuch)") }
+                }
+            }
+            #endif
         }
         if gezeigt.count < apps.count {
             knopf("square.grid.2x2", "Alle") { withAnimation(.easeInOut(duration: 0.25)) { alle = true } }
@@ -569,6 +590,11 @@ struct WebAppKacheln: View {
             } else {
                 LazyVGrid(columns: spalten, spacing: 16) { felder }
             }
+        }
+        .sheet(isPresented: $nav.whatsappHinweis) {
+            WhatsAppHinweis(logo: bild(apps.first { $0["id"] as? String == "whatsapp" }?["icon"] as? String ?? ""),
+                            oeffnen: { hinweisZu { nav.openSeite("whatsapp") } },
+                            hinzufuegen: { hinweisZu { nav.openSeite("webapp-neu") } })
         }
         .onAppear(perform: laden)
         .onReceive(NotificationCenter.default.publisher(for: WebApps.geaendertNotiz)) { _ in laden() }
