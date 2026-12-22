@@ -52,6 +52,11 @@ function verifyManifest(m, win = false) {
   if (!m || !m.version || !m.signature) return false;
   try { return crypto.verify(null, Buffer.from(win ? signedTextWin(m) : signedText(m)), PUBKEY, Buffer.from(m.signature, 'base64')); } catch { return false; }
 }
+// Läuft die neue Fassung auf diesem macOS? Ohne lesbare Angaben gilt ja, damit Updates nie grundlos ausbleiben.
+function macosReicht(noetig, da) {
+  const z = v => /^\d+(\.\d+){0,2}$/.test(String(v || '').trim());
+  return !z(noetig) || !z(da) || cmpVersion(String(da).trim(), String(noetig).trim()) >= 0;
+}
 function installedPkg() {
   try { return JSON.parse(fs.readFileSync(path.join(P.appResources(APP), 'package.json'), 'utf8')); } catch { return null; }
 }
@@ -77,6 +82,11 @@ async function checkAndInstall(log, hooks = {}) {
   const entry = m[process.arch];
   if (!entry || !/^https:\/\//.test(entry.url)) return 'keine Datei für ' + process.arch;
 
+  // Steht die nötige macOS-Version im Manifest, spart das den Download. Massgebend ist die Prüfung im Paket weiter unten.
+  const macos = await sh('/usr/bin/sw_vers', ['-productVersion']).catch(() => '');
+  const zuAlt = noetig => { const t = `Update ${m.version} braucht macOS ${String(noetig).trim()}, installiert ist ${String(macos).trim()}`; log(t); return t; };
+  if (!macosReicht(m.macos, macos)) return zuAlt(m.macos);
+
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-update-'));
   try {
     const zr = await fetch(entry.url, { redirect: 'follow' });
@@ -91,6 +101,8 @@ async function checkAndInstall(log, hooks = {}) {
     const neuPkg = JSON.parse(fs.readFileSync(path.join(fresh, 'Contents/Resources/app/package.json'), 'utf8'));
     if (neuPkg.version !== m.version) throw new Error('Version im Paket passt nicht');
     if (m.build != null && buildVon(neuPkg) !== m.build) throw new Error('Baunummer im Paket passt nicht');
+    const noetig = await sh('/usr/bin/defaults', ['read', path.join(fresh, 'Contents/Info'), 'LSMinimumSystemVersion']).catch(() => '');
+    if (!macosReicht(noetig, macos)) return zuAlt(noetig);
     // Lumen zuerst sauber schliessen lassen (Hinweis mit Countdown in der App), erst dann ersetzen
     if (hooks.beforeReplace) await hooks.beforeReplace(m.version);
     const backup = path.join(dir, 'alt.app');
@@ -115,4 +127,4 @@ async function checkAndInstall(log, hooks = {}) {
   }
 }
 
-module.exports = { checkAndInstall, verifyManifest, verifyBuild, istNeuer, buildVon, buildAusVersion, signedText, signedText2, signedTextWin, cmpVersion };
+module.exports = { checkAndInstall, verifyManifest, verifyBuild, istNeuer, buildVon, buildAusVersion, signedText, signedText2, signedTextWin, cmpVersion, macosReicht };

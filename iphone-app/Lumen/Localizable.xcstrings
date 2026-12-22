@@ -2069,6 +2069,28 @@
         }
       }
     },
+    "Eigenen Schutz einrichten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer ma propre protection"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura la mia protezione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up my own protection"
+          }
+        }
+      }
+    },
     "Eigener Schutz auf diesem iPhone": {
       "localizations": {
         "fr": {
@@ -2769,6 +2791,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Base colour"
+          }
+        }
+      }
+    },
+    "Gut zu wissen: Manche Apps wie Instagram oder Facebook zeigen Links in einem eigenen Fenster innerhalb der App. Diese Links kommen nicht zu Lumen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon à savoir : certaines apps comme Instagram ou Facebook affichent les liens dans leur propre fenêtre, à l'intérieur de l'app. Ces liens n'arrivent pas dans Lumen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buono a sapersi: alcune app come Instagram o Facebook mostrano i link in una propria finestra all'interno dell'app. Questi link non arrivano a Lumen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good to know: some apps, such as Instagram or Facebook, show links in their own window inside the app. Those links don't reach Lumen."
           }
         }
       }
@@ -3631,6 +3675,28 @@
         }
       }
     },
+    "Links immer geschützt öffnen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les liens toujours en sécurité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprire i link sempre protetti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always open links safely"
+          }
+        }
+      }
+    },
     "Lumen bringt die Sperrliste auch für Safari mit, falls Safari nicht ganz ausgeschaltet ist.": {
       "localizations": {
         "fr": {
@@ -3763,6 +3829,28 @@
         }
       }
     },
+    "Lumen ist dein Standardbrowser.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen est ton navigateur par défaut."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen è il tuo browser predefinito."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen is your default browser."
+          }
+        }
+      }
+    },
     "Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson jetzt noch die Bildschirmzeit des iPhones ein:": {
       "localizations": {
         "fr": {
@@ -3781,6 +3869,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lumen is set up. So it can’t be deleted or bypassed with Safari, your trusted person now sets up the iPhone’s Screen Time:"
+          }
+        }
+      }
+    },
+    "Lumen ist noch nicht eingerichtet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen n'est pas encore configuré"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen non è ancora configurato"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen isn't set up yet"
           }
         }
       }
@@ -3851,6 +3961,28 @@
         }
       }
     },
+    "Lumen öffnet Links, sobald dein eigener Schutz auf diesem iPhone eingerichtet ist.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen ouvre les liens dès que ta propre protection est configurée sur cet iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen apre i link non appena la tua protezione è configurata su questo iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen opens links once your own protection is set up on this iPhone."
+          }
+        }
+      }
+    },
     "Löschen": {
       "localizations": {
         "fr": {
@@ -3869,6 +4001,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete"
+          }
+        }
+      }
+    },
+    "Mach Lumen zu deinem Standardbrowser. Dann öffnen sich Links aus Nachrichten, Mail und vielen anderen Apps in Lumen statt in Safari.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fais de Lumen ton navigateur par défaut. Les liens depuis Messages, Mail et beaucoup d'autres apps s'ouvrent alors dans Lumen au lieu de Safari."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imposta Lumen come browser predefinito. I link da Messaggi, Mail e molte altre app si aprono allora in Lumen invece che in Safari."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make Lumen your default browser. Links from Messages, Mail and many other apps will then open in Lumen instead of Safari."
           }
         }
       }
@@ -5303,6 +5457,50 @@
         }
       }
     },
+    "Standard-Apps öffnen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les apps par défaut"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri le app predefinite"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Default Apps"
+          }
+        }
+      }
+    },
+    "Standardbrowser": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigateur par défaut"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser predefinito"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default browser"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "fr": {
@@ -5783,6 +5981,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Timer and alarm"
+          }
+        }
+      }
+    },
+    "Tippe unten auf **Standard-Apps öffnen**.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche **Ouvrir les apps par défaut** ci-dessous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca **Apri le app predefinite** qui sotto."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **Open Default Apps** below."
+          }
+        }
+      }
+    },
+    "Tippe unten auf **iPhone-Einstellungen öffnen**.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche **Ouvrir les réglages de l'iPhone** ci-dessous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca **Apri le impostazioni dell'iPhone** qui sotto."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **Open iPhone Settings** below."
           }
         }
       }
@@ -6447,6 +6689,116 @@
         }
       }
     },
+    "Wähle **Browser-App**.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis **Navigateur**."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli **App per il browser**."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose **Browser App**."
+          }
+        }
+      }
+    },
+    "Wähle **Lumen**.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis **Lumen**."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli **Lumen**."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose **Lumen**."
+          }
+        }
+      }
+    },
+    "Wähle **Standard-Browser-App**.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis **App de navigateur par défaut**."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli **App browser di default**."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose **Default Browser App**."
+          }
+        }
+      }
+    },
+    "Wähle dort «Browser-App» und dann «Lumen».": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis-y « Navigateur », puis « Lumen »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli lì «App per il browser» e poi «Lumen»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There, choose “Browser App” and then “Lumen”."
+          }
+        }
+      }
+    },
+    "Wähle dort «Standard-Browser-App» und dann «Lumen».": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis-y « App de navigateur par défaut », puis « Lumen »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli lì «App browser di default» e poi «Lumen»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There, choose “Default Browser App” and then “Lumen”."
+          }
+        }
+      }
+    },
     "YouTube in Ruhe": {
       "localizations": {
         "fr": {
@@ -6641,6 +6993,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "that is on your side."
+          }
+        }
+      }
+    },
+    "iPhone-Einstellungen öffnen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages de l'iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri le impostazioni dell'iPhone"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open iPhone Settings"
           }
         }
       }

@@ -2,6 +2,7 @@
 # Von Hand starten (Actions → «iPhone an TestFlight senden» → Run workflow) oder von release.yml bei jedem Update.
 # Secrets: APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, APPSTORE_KEY_P8 (API-Schlüssel mit Zugriff «Admin», nötig für die
 # Cloud-Signatur), APPLE_TEAM_ID. Repo-Variable LUMEN_FAMILY_CONTROLS = ja erst, wenn Apple Family Controls erlaubt hat.
+# Repo-Variable LUMEN_STANDARDBROWSER = ja erst, wenn Apple Lumen als Standardbrowser erlaubt hat (com.apple.developer.web-browser).
 name: iPhone an TestFlight senden
 on:
   workflow_dispatch:
@@ -9,6 +10,9 @@ on:
       version:
         description: 'Versionsnummer im App Store (leer = Repo-Variable LUMEN_APPSTORE_VERSION, sonst 1.0; «paket» = wie mac-app/package.json)'
         default: '1.0'
+      standardbrowser:
+        description: 'Standardbrowser: «pruefung» = Fassung für Apples Prüfung des Antrags, leer = Repo-Variable LUMEN_STANDARDBROWSER'
+        default: ''
   workflow_call:
 concurrency:
   group: testflight
@@ -22,6 +26,8 @@ jobs:
       ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
       KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
       TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      LUMEN_FC: ${{ vars.LUMEN_FAMILY_CONTROLS }}
+      LUMEN_SB: ${{ inputs.standardbrowser || vars.LUMEN_STANDARDBROWSER }}
     steps:
       - name: Apple-Konto eingerichtet?
         id: konto
@@ -47,10 +53,15 @@ jobs:
           # Build-Nummer: immer steigend, auch über verschiedene Abläufe hinweg (JJMMTT.HHMM)
           B=$(date -u +%y%m%d.%H%M)
           echo "Version: ${V:-package.json} · Build: $B"
-          FC=""; if [ "${{ vars.LUMEN_FAMILY_CONTROLS }}" = "ja" ]; then FC="LUMEN_FC_ENTITLEMENTS=Signatur/Lumen-FamilyControls.entitlements SWIFT_ACTIVE_COMPILATION_CONDITIONS=FAMILY_CONTROLS"; fi
+          # Funktionen, die Apple einzeln erlaubt (Family Controls, Standardbrowser): Berechtigungsdatei und Compiler-Bedingungen
+          RECHTE="$RUNNER_TEMP/Lumen.entitlements"; FC=()
+          BED=$(python3 iphone-app/Werkzeuge/berechtigungen.py "$RECHTE" --family "$LUMEN_FC" --browser "$LUMEN_SB")
+          [ -z "$BED" ] || FC+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=$BED")
+          [ ! -f "$RECHTE" ] || FC+=("LUMEN_FC_ENTITLEMENTS=$RECHTE")
+          echo "Freigeschaltet: ${BED:-nichts}"
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/key.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
           xcodebuild -project iphone-app/Lumen.xcodeproj -scheme Lumen -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Lumen.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$B" $VER $FC $AUTH archive > archive.log 2>&1 \
+            -archivePath "$RUNNER_TEMP/Lumen.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$B" $VER "${FC[@]}" $AUTH archive > archive.log 2>&1 \
             || { grep -E "error:|warning: .*(sign|profile|entitlement)" archive.log | sort -u | head -60; tail -30 archive.log; exit 1; }
           tail -5 archive.log
           cat > "$RUNNER_TEMP/export.plist" <<EOF

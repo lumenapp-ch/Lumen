@@ -167,3 +167,5 @@ Schutz auf dem iPhone || Protection sur l’iPhone || Protezione sull’iPhone |
 Alles finden || Tout trouver || Trova tutto || Find everything
 Auch Privates durchsuchen || Chercher aussi dans le privé || Cerca anche nel privato || Search private items too
 Gesucht wird nur auf deinem iPhone. || La recherche se fait uniquement sur ton iPhone. || La ricerca avviene solo sul tuo iPhone. || The search runs only on your iPhone.
+Standardbrowser || Navigateur par défaut || Browser predefinito || Default browser
+Links aus anderen Apps in Lumen öffnen || Ouvrir dans Lumen les liens d’autres apps || Aprire in Lumen i link di altre app || Open links from other apps in Lumen

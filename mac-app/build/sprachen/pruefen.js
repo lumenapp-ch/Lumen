@@ -140,6 +140,11 @@ for (const f of ALLE) {
 const US = /\b(colou?rize|color(?!-)|favorites?|center(?!:)|recognize[ds]?|organize[ds]?|customize[ds]?|personalize[ds]?|synchronize[ds]?|canceled|behavior|license[ds]? agreement|gray)\b/i;
 for (const [k, v] of Object.entries(T.en)) if (typeof v === 'string' && US.test(v.replace(/<[^>]*>/g, '')) && !erlaubt('en', k)) melde('Britische Schreibweise: ' + v.replace(/<[^>]*>/g, '').match(US)[0], 'mac-app/i18n', k, ['en']);
 
+// Anführungszeichen von <q> kommen aus ui/i18n.js (--zitat), sonst stehen in jeder Sprache die deutschen
+for (const f of [...liste('mac-app/ui', /\.(html|css)$/), ...liste('iphone-app/WebEigen', /\.(html|css)$/)]) for (const m of lies(f).matchAll(/quotes:\s*["'][^;}]*/g)) melde('Feste Anführungszeichen, richtig: quotes:var(--zitat,"«" "»")', f, m[0]);
+// Website: gibt es ein Bild in dieser Sprache, muss die Seite es zeigen
+for (const l of L3) for (const f of liste('website/src/' + l, /\.html$/)) for (const m of lies(f).matchAll(/img\/([\w-]+)\.(jpg|png|mp4)/g)) if (da(`website/img/${m[1]}-${l}.${m[2]}`)) melde('Bild ist deutsch, es gibt eins in dieser Sprache', f, m[0], [l]);
+
 // ---------- Bericht ----------
 if (process.argv.includes('--bestaetigen')) { fs.writeFileSync(path.join(R, STAND), JSON.stringify(neu, null, 1) + '\n'); for (let i = fehler.length - 1; i >= 0; i--) if (/bestaetigen/.test(fehler[i].art)) fehler.splice(i, 1); console.log('Stand bestätigt: ' + STAND); }
 if (process.argv.includes('--json')) { console.log(JSON.stringify(fehler, null, 1)); process.exit(0); }

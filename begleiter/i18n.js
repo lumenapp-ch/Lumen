@@ -14,7 +14,7 @@
   const Q = { fr: ['«\u00a0', '\u00a0»'], en: ['“', '”'] }[L] || ['«', '»'];
   window.zitat = s => Q[0] + s + Q[1];
   const de = document.documentElement;
-  if (de) de.lang = L;
+  if (de) { de.lang = L; de.style.setProperty('--zitat', `"${Q[0]}" "${Q[1]}"`); } // für <q> im CSS: quotes:var(--zitat)
   const sammeln = window.LUMEN_SAMMELN; // nur für das Werkzeug, das Texte zum Übersetzen sammelt
   if (L === 'de' && !sammeln) { window.t = s => s; return; }
 
