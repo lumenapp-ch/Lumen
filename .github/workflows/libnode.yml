@@ -1,0 +1,59 @@
+# Baut den Node-Baustein der Android-App (libnode.so aus nodejs-mobile) selbst, für Speicherseiten von 16 KB.
+# Google Play verlangt das, die fertige Datei von nodejs-mobile kann es nicht. Dauert 1 bis 3 Stunden und ist nur nötig,
+# wenn sich die Node-Version ändert. Ergebnis: Entwurfs-Release «android-libnode» (nicht öffentlich), von dort holt es android-play.yml.
+name: Node-Baustein für Android
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/libnode.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: libnode-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  VERSION: v18.20.4
+  STAND: 959b6e8637c86fb1f63f1aaf72adc86c7e8c335d
+jobs:
+  bauen:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ziel: arm64, abi: arm64-v8a }
+          - { ziel: x86_64, abi: x86_64 }
+    steps:
+      - name: Quelle holen
+        run: |
+          git clone -q --depth 1 -b "$VERSION" https://github.com/nodejs-mobile/nodejs-mobile node
+          test "$(git -C node rev-parse HEAD)" = "$STAND"
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq gcc-multilib g++-multilib
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;24.0.8215888" > /dev/null
+      - name: Auf 16 KB umstellen
+        working-directory: node
+        run: |
+          sed -i "s/^\( *\)'defines': \[ '_GLIBCXX_USE_C99_MATH' \],/&\n\1'ldflags': [ '-Wl,-z,max-page-size=16384', '-Wl,-z,common-page-size=16384' ],/" common.gypi
+          git diff --stat; test "$(grep -c max-page-size=16384 common.gypi)" = 1
+      - name: Bauen
+        working-directory: node
+        run: ./tools/android_build.sh "$ANDROID_HOME/ndk/24.0.8215888" 24 ${{ matrix.ziel }}
+      - name: Prüfen und verkleinern
+        run: |
+          B="$ANDROID_HOME/ndk/24.0.8215888/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          mkdir -p aus && cp node/out_android/${{ matrix.abi }}/libnode.so aus/libnode-${{ matrix.abi }}.so
+          "$B/llvm-strip" --strip-unneeded aus/*.so
+          readelf -lW aus/*.so | grep -E 'LOAD|RELRO'
+          ! readelf -lW aus/*.so | grep LOAD | grep -v 0x4000
+          ls -l aus; sha256sum aus/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: 'libnode-${{ matrix.abi }}', path: aus/, retention-days: 30 }
+      - name: Ablegen (Entwurf «android-libnode», nicht öffentlich)
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          gh release view android-libnode >/dev/null 2>&1 || gh release create android-libnode --draft --title "Android: Node-Baustein (Entwurf)" --notes "libnode.so aus nodejs-mobile $VERSION, für Speicherseiten von 16 KB" || true
+          for i in 1 2 3; do gh release upload android-libnode aus/*.so --clobber && exit 0; sleep 15; done; exit 1
