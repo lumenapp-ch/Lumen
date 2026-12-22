@@ -170,6 +170,17 @@ async function browserPruefen() {
   sh('input keyevent 4');
   pruefe('Zurück-Taste schliesst «Downloads»', await bis(async () => { const l = await seiten(); return l.length > 0 && !l.some(p => /downloads\.html/.test(p.url)); }, 15000, 1000));
 }
+// Bildschirmfotos für den Play Store: aufgeräumte Statusleiste, dann die wichtigsten Seiten
+async function ladenbilder() {
+  const demo = x => sh(`am broadcast -a com.android.systemui.demo ${x}`);
+  sh('settings put global sysui_demo_allowed 1'); demo('-e command enter');
+  for (const x of ['clock -e hhmm 0941', 'notifications -e visible false', 'battery -e level 100 -e plugged false', 'network -e wifi show -e level 4 -e fully true']) demo('-e command ' + x);
+  oeffnen(); await warte(3000);
+  for (const [k, name] of [['home', 'start'], ['programm', 'plan'], ['heute'], ['anlaufstellen'], ['bibel'], ['gebete'], ['tagebuch'], ['beichte']]) {
+    await js(LEISTE, k === 'home' ? `window.lumen.ui('home')` : `window.lumen.ui('seite','${k}')`); await warte(7000); foto('laden-' + (name || k));
+  }
+  demo('-e command exit'); await js(LEISTE, `window.lumen.ui('home')`);
+}
 async function neustart() {
   sh('svc power reboot'); await warte(20000); // herunterfahren wie mit der Taste; «adb reboot» reisst Android ab, bevor es die VPN-Erlaubnis gespeichert hat
   adb('wait-for-device');
@@ -270,7 +281,7 @@ async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-Ap
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
-  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ['Ausgabe', ausgabeVersion]]) {
+  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ...(PLAY ? [['Ladenbilder', ladenbilder]] : []), ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ['Ausgabe', ausgabeVersion]]) {
     if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }
