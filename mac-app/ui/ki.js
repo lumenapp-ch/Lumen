@@ -127,9 +127,18 @@ $('stopp').onclick = $('stopp2').onclick = () => { if (laufId) K('stoppen', lauf
 $('neu').onclick = () => { if (laufId) K('stoppen', laufId); verlauf = []; laufId = null; laeuft(false); leer(); $('frage').focus(); };
 vl.addEventListener('click', e => { const a = e.target.closest('a[data-q]'); const b = e.target.closest('.b.ki'); if (a && b && b._quellen) K('link', b._quellen[+a.dataset.q].url); });
 
+// Land wie auf der Seite «Anlaufstellen»: dort gewählt, sonst aus den Geräteeinstellungen
+function anlaufLand() {
+  let l = ''; try { l = localStorage.getItem('lumenAnlaufLand') || ''; } catch {}
+  return l || window.LUMEN_ANLAUF.landFuer(window.LUMEN_LAND);
+}
 function krisenBox() {
   const k = document.createElement('div'); k.className = 'krise'; k.setAttribute('translate', 'yes');
-  k.textContent = T('Du musst das nicht allein tragen. Die Dargebotene Hand ist Tag und Nacht da: Telefon 143. In Lebensgefahr: 144 oder 112. Sprich auch mit deiner Vertrauensperson.');
+  const n = window.LUMEN_ANLAUF.krise[anlaufLand()], p = document.createElement('p'), b = document.createElement('button');
+  p.textContent = T(n ? `Du musst das nicht allein tragen. ${n.name} ist Tag und Nacht da: Telefon ${n.tel}. In Lebensgefahr: ${n.not}. Sprich auch mit deiner Vertrauensperson.`
+    : 'Du musst das nicht allein tragen. Wähle in Lebensgefahr die Notrufnummer deines Landes, in ganz Europa 112. Sprich auch mit deiner Vertrauensperson.');
+  b.type = 'button'; b.className = 'sec'; b.textContent = T('Anlaufstellen öffnen'); b.onclick = () => window.lumen.ui('seite', 'anlaufstellen');
+  k.append(p, b);
   return k;
 }
 function aktionen(el, text) {
@@ -227,4 +236,4 @@ function start() {
     }
   } else modusSetzen('gespraech');
 }
-K('start').then(r => { stand = r.stand; window.__kiQ = r.q; zeigen(); start(); });
+K('start', anlaufLand()).then(r => { stand = r.stand; window.__kiQ = r.q; zeigen(); start(); });

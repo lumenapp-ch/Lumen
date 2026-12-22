@@ -585,6 +585,11 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "ui" { return (Guard.shared.handleUI(cmd, arg), nil) }
         if kind == "log" { NSLog("LUMENJS %@", String(describing: arg ?? "")); return (nil, nil) }
         if kind == "dateitresor" { return (await Dateitresor.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "umzug" {   // Hinweis zur Sicherung (sicherungshinweis.js): am iPhone zählt nur der Abgleich
+            let seiten = ["dateitresor.html": "dateitresor", "passwoerter.html": "passwoerter", "haushalt.html": "haushalt"]
+            guard cmd == "stand", let b = seiten[message.webView?.url?.lastPathComponent ?? ""] else { return (nil, nil) }
+            return (["letzte": 0, "abgleich": Abgleich.bereichAn(b)] as [String: Any], nil)
+        }
         if kind == "abgleich" {
             guard message.webView?.url?.lastPathComponent == "abgleich.html" else { return (nil, nil) }
             return (await Abgleich.handle(cmd, arg), nil)

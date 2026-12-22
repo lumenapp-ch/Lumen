@@ -67,6 +67,7 @@ struct SetupWizard: View {
     }
 
     @State private var kindSchritt = 0
+    @State private var bedingungen = false
 
     private var welcome: some View {
         VStack(spacing: 18) {
@@ -79,11 +80,26 @@ struct SetupWizard: View {
                 Label("Die Einstellungen schützt ein Passwort, das deine Vertrauensperson festlegt.", systemImage: "lock")
             }
             .card()
-            Button("Einrichten") { step = 1 }.buttonStyle(LumenButtonStyle())
+            // Gleicher Hinweis wie im Mac-Assistenten (wizard.html)
+            VStack(spacing: 6) {
+                Text("Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe.")
+                    .font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                Button("Nutzungsbedingungen lesen") { bedingungen = true }.font(.footnote.weight(.semibold)).tint(Theme.accent)
+            }
+            Button("Einverstanden und einrichten") { step = 1 }.buttonStyle(LumenButtonStyle())
             // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (eigener Schutz lässt sich dort später einrichten)
             Button("Ich will nur jemanden begleiten") { store.nurBegleiten = true }
                 .buttonStyle(LumenButtonStyle(secondary: true))
             Button("iPhone eines Kindes") { kind = true }.buttonStyle(LumenButtonStyle(secondary: true))
+        }
+        .sheet(isPresented: $bedingungen) {
+            NavigationStack {
+                PageContainer(model: Navigation.shared.seite("datenschutz"))
+                    .background(Theme.bg)
+                    .onAppear { Navigation.shared.seite("datenschutz").load("datenschutz.html#nutzung") }
+                    .navigationTitle(Text("Nutzungsbedingungen")).navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { bedingungen = false } } }
+            }
         }
     }
 

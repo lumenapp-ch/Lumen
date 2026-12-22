@@ -163,7 +163,6 @@ IPHONE_TEXTE = {
         ('  for (const [k, [t, s]] of Object.entries(NAMEN)) {\n', '  for (const [k, [t, s]] of Object.entries(NAMEN)) {\n    if (!(k in st.bereiche)) continue; // nur Bereiche, die es am iPhone gibt\n'),
     ],
     'hilfe.js': [
-        ('Alles wird nur auf diesem Mac geprüft. Nichts verlässt ihn.', 'Alles wird nur auf diesem iPhone geprüft. Nichts verlässt es.'),
         ('Lumen ist schnell zu bedienen, mit Tastatur, Maus oder Trackpad.', 'Lumen ist mit wenigen Fingertipps bedient.'),
         ("['suche', 'Mit <kbd>⌘</kbd> <kbd>K</kbd> findest du jede Funktion, jede Seite und jede Einstellung.']", "['suche', 'Unter «Mehr» findest du jede Funktion. Oben kannst du suchen.']"),
         ("['leiste', 'Die Seitenleiste links zeigt, was du selbst wählst. Alles andere findest du unter «Alle Werkzeuge».']", "['leiste', 'Die Leiste unten bringt dich zu Start, Browser, Mein Tag, Mein Plan und Mehr.']"),
@@ -242,7 +241,7 @@ IPHONE_TEXTE = {
                            'Tipp für ein Bildschirmfoto: Drück gleichzeitig die Seitentaste und die Lauter-Taste. Lumen schickt nur, was du hier schreibst, und nur wenn du auf «Senden» tippst.')],
     'dokumente.html#2': [('placeholder="Suchen (⌘F)"', 'placeholder="Suchen"')],
     'statistik.html': [('Diese Zahlen bleiben auf deinem Mac und', 'Diese Zahlen bleiben auf deinem iPhone und')],
-    'haushalt.html': [('nichts verlässt den Mac', 'nichts verlässt das iPhone')],
+    'haushalt.html': [('Verschlüsselt auf deinem Mac gespeichert', 'Verschlüsselt auf deinem iPhone gespeichert')],
     'dokumente.html': [('Alles bleibt auf deinem Mac.', 'Alles bleibt auf deinem iPhone.')],
     'dokumente.js': [
         ('aus der ähnlichsten Schrift auf deinem Mac.', 'aus der ähnlichsten Schrift auf deinem iPhone.'),

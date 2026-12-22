@@ -8,7 +8,7 @@ const path = require('path');
 
 const SPRACHEN = ['de', 'fr', 'it', 'en'];
 const DIR = path.join(__dirname, '..', 'i18n');
-let sprache = 'de', T = {}, muster = [], skript = null;
+let sprache = 'de', land = '', T = {}, muster = [], skript = null;
 
 const norm = s => String(s).replace(/\s+/g, ' ').trim();
 const NUM = /\d+(?:[.,'’:]\d+)*/g;
@@ -23,6 +23,13 @@ function setzen(l) {
   muster.sort((a, b) => b[2] - a[2]); // genauere Muster (mehr fester Text) zuerst, sonst schnappt «{0} von {1}» ganze Sätze weg
   skript = null;
   return sprache;
+}
+
+// Land aus den Geräteeinstellungen (z. B. «CH»), nur für die Notrufnummern. Es bleibt auf dem Gerät.
+function landSetzen(code) {
+  land = /^[A-Z]{2}$/i.test(code || '') ? String(code).toUpperCase() : '';
+  skript = null;
+  return land;
 }
 
 // Sprache des Systems: Deutsch, Französisch, Italienisch oder Englisch (sonst Englisch)
@@ -57,7 +64,7 @@ function t(s) {
 
 // sprache.js für die Lumen-Seiten
 function sprachSkript() {
-  if (skript === null) skript = 'window.LUMEN_LANG=' + JSON.stringify(sprache) + ';window.LUMEN_T=' + JSON.stringify(T) + ';';
+  if (skript === null) skript = 'window.LUMEN_LANG=' + JSON.stringify(sprache) + ';window.LUMEN_LAND=' + JSON.stringify(land) + ';window.LUMEN_T=' + JSON.stringify(T) + ';';
   return skript;
 }
 
@@ -113,4 +120,4 @@ const QUOTES = { fr: ['«\u00a0', '\u00a0»'], en: ['“', '”'] };
 const zitat = s => { const q = QUOTES[sprache] || ['«', '»']; return q[0] + s + q[1]; };
 
 const LOCALES = { de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB' };
-module.exports = { SPRACHEN, setzen, sprache: () => sprache, locale: () => LOCALES[sprache] || 'de-CH', systemSprache, t, zitat, sprachSkript, lokaleDatei, einhaengen, menuText, dialogText };
+module.exports = { SPRACHEN, setzen, landSetzen, land: () => land, sprache: () => sprache, locale: () => LOCALES[sprache] || 'de-CH', systemSprache, t, zitat, sprachSkript, lokaleDatei, einhaengen, menuText, dialogText };

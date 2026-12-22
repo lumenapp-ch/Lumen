@@ -104,7 +104,7 @@ async function route() {
   linie = L.polyline(r.linie, { color: art === 'auto' ? '#26304f' : '#a8781f', weight: 6, opacity: .85 }).addTo(map);
   map.fitBounds(linie.getBounds(), { padding: [40, 40] });
   const s = el('div', 'sum'); s.append(el('b', '', dauer(r.s)), el('span', '', km(r.m))); L1.append(s);
-  letzteRoute = r; const nb = el('button', 'navstart', '▶  Navigation starten'); nb.onclick = () => naviStart(r); L1.append(nb);
+  letzteRoute = r; const nb = el('button', 'navstart', '▶  Navigation starten'); nb.onclick = () => naviStart(r); L1.append(nb, el('div', 'hinweis', 'Achte auf Verkehr, Signale und Verbote vor Ort. Sie gelten immer vor der Route. Bedien Lumen nicht beim Fahren.'));
   L1.append(el('div', 'lab', 'Wegbeschreibung'));
   const ul = el('ul', 'schr');
   for (const st of r.schritte) { const li = el('li'); li.append(el('i', '', st.typ === 'arrive' ? '◉' : st.typ === 'depart' ? '●' : (PFEIL[st.richtung] || '↑')), el('span', '', schrittText(st))); if (st.m && st.typ !== 'arrive') li.append(el('em', '', km(st.m))); ul.append(li); }

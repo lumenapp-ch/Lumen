@@ -49,8 +49,10 @@ const datum = s => { const [y, m, d] = s.split('-').map(Number); return new Date
 
 // Online-Angebote mit «ueberall» erscheinen in jedem Land (z. B. deutsche Programme, die man auch aus der Schweiz besucht)
 // «vorne»: vom Nutzer priorisiert (Free & Strong, free!ndeed), stehen in jedem Land und auch bei «Online» ganz oben
-const hier = x => x.land === land || (!!x.ueberall && (land !== 'online' || !!x.vorne));
-let land = (() => { try { const l = localStorage.getItem('lumenAnlaufLand'); if (D.laender.some(x => x.id === l)) return l; } catch {} return 'ch'; })();
+const hier = x => x.land === land || (x.auch || []).includes(land) || (!!x.ueberall && (land !== 'online' || !!x.vorne));
+// Zuerst das selbst gewählte Land, sonst das aus den Geräteeinstellungen (bleibt auf dem Gerät)
+let gewaehlt = false;
+let land = (() => { try { const l = localStorage.getItem('lumenAnlaufLand'); if (D.laender.some(x => x.id === l)) { gewaehlt = true; return l; } } catch {} return D.landFuer(window.LUMEN_LAND); })();
 let gruppe = '', such = '';
 
 function anrufen(nr) { A('anrufen', nr); }
@@ -73,7 +75,9 @@ function sofort() {
     b.onclick = () => anrufen(n.tel);
     box.append(b);
   }
-  $('hinweis').textContent = land === 'online' ? T('Im Notfall gilt in ganz Europa die Nummer 112.') : land === 'ch' ? T('Im Ausland wählst du in ganz Europa 112.') : '';
+  const h = [land === 'online' ? 'In ganz Europa gilt im Notfall die Nummer 112, in den USA und Kanada 911. Anderswo wählst du die Notrufnummer des Landes.' : land === 'ch' ? 'Im Ausland wählst du in ganz Europa 112.' : ''];
+  if (!gewaehlt) h.push('Lumen hat das Land aus deinen Geräteeinstellungen übernommen. Bist du woanders? Wähle es oben.');
+  $('hinweis').textContent = h.filter(Boolean).map(T).join(' ');
   $('hinweis').classList.toggle('hidden', !$('hinweis').textContent);
 }
 
@@ -151,7 +155,7 @@ function start() {
   const s = $('land');
   for (const l of D.laender) s.append(new Option(T(l.name), l.id));
   s.value = land;
-  s.onchange = () => { land = s.value; try { localStorage.setItem('lumenAnlaufLand', land); } catch {} gruppe = ''; sofort(); zeichne(); };
+  s.onchange = () => { land = s.value; gewaehlt = true; try { localStorage.setItem('lumenAnlaufLand', land); } catch {} gruppe = ''; sofort(); zeichne(); };
   $('such').oninput = () => { such = $('such').value.trim().toLowerCase(); zeichne(); };
   $('fuss').textContent = T('Lumen schickt nichts davon irgendwohin. Die Liste ist fest in Lumen eingebaut und wird mit jedem Update nachgeführt. Stimmt eine Angabe nicht mehr? Schreib an kontakt.lumen@icloud.com.');
   const q = new URLSearchParams(location.search).get('gruppe'); if (q && D.gruppen.some(g => g.id === q)) gruppe = q;

@@ -37,7 +37,7 @@ ok('Seitentext: Artikel statt Menü und Skripte', () => {
 });
 ok('Haltung: katholischer Massstab, kein Therapeut, Sprache', () => {
   const s = K.systemText({ sprache: 'fr', jetzt: new Date(2026, 11, 19) });
-  assert.ok(/katholischen Kirche/.test(s)); assert.ok(/kein Therapeut/.test(s)); assert.ok(/143/.test(s)); assert.ok(/Französisch/.test(s)); assert.ok(/2026/.test(s));
+  assert.ok(/katholischen Kirche/.test(s)); assert.ok(/kein Therapeut/.test(s)); assert.ok(!/Telefon 143/.test(s)); assert.ok(/Anlaufstellen/.test(s)); assert.ok(/Französisch/.test(s)); assert.ok(/2026/.test(s));
   assert.ok(!/ohne religiöse Inhalte/.test(s));
   assert.ok(/ohne religiöse Inhalte/.test(K.systemText({ ausrichtung: 'ohne' })));
 });
@@ -54,6 +54,8 @@ ok('Quellen werden nummeriert', () => {
   assert.ok(q.includes('[1] A (a.ch)\neins') && q.includes('[2] B (b.ch)'));
   assert.strictEqual(K.quellenText([]), '');
 });
+ok('Krisentelefon des Landes', () => { const s = K.systemText({ krise: { name: '988 Lifeline', tel: '988', not: '911' } }); assert.ok(/988 Lifeline \(Telefon 988\), in Lebensgefahr 911/.test(s)); assert.ok(!/143|144/.test(s)); });
+ok('Krise auf Englisch, Französisch, Italienisch', () => { for (const t of ['I want to die', 'j’ai envie de mourir', 'voglio morire', 'ich will sterben']) assert.ok(K.istKrise(t), t); assert.ok(!K.istKrise('When did Napoleon die?')); });
 ok('Krise erkannt', () => { assert.ok(K.istKrise('ich will nicht mehr leben')); assert.ok(K.istKrise('Ich denke an Suizid')); assert.ok(!K.istKrise('Wie lange dauert der Advent?')); });
 ok('Modelle: Empfehlung nach Arbeitsspeicher, feste Versionen', () => {
   assert.strictEqual(K.empfohlen(8), 'kompakt'); assert.strictEqual(K.empfohlen(16), 'stark'); assert.strictEqual(K.empfohlen(24), 'stark'); assert.strictEqual(K.empfohlen(64), 'sehrstark');

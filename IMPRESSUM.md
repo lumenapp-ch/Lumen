@@ -9,9 +9,9 @@ Lumen ist ein privates, nicht kommerzielles Projekt und kostenlos.
 
 ## Haftung
 
-Lumen wird mit Sorgfalt entwickelt, ein Filter kann aber nie alles erkennen und kann auch harmlose Inhalte sperren. Lumen ersetzt keine fachliche Hilfe. Lumen wird ohne Gewähr bereitgestellt; soweit gesetzlich zulässig, wird jede Haftung für Schäden aus der Nutzung ausgeschlossen. Für die Inhalte fremder Webseiten sind allein deren Betreiber verantwortlich.
+Lumen wird mit Sorgfalt entwickelt, ein Filter kann aber nie alles erkennen und kann auch harmlose Inhalte sperren. Lumen ersetzt keine fachliche Hilfe. Für die Haftung gilt Abschnitt 10 der Nutzungsbedingungen. Für die Inhalte fremder Webseiten sind allein deren Betreiber verantwortlich.
 
-Wer in einer akuten Krise ist, wendet sich an die Dargebotene Hand (Telefon 143) oder in Notfällen an die Nummer 144 bzw. 112.
+Wer in der Schweiz in einer akuten Krise ist, wendet sich an die Dargebotene Hand (Telefon 143) oder in Notfällen an die Nummer 144 bzw. 112. Nummern für andere Länder stehen in Lumen unter «Anlaufstellen».
 
 ## Urheberrecht und Quellen
 

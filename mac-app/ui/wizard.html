@@ -92,6 +92,7 @@ h1{font:560 27px/1.2 Fraunces,Georgia,serif;margin:0 0 8px;letter-spacing:-.005e
 .sum li:last-child{border-bottom:0}.sum li span{color:#7d7462}.sum li b{font-weight:700;text-align:right}
 .sum li b.offen{color:#b0753a;font-weight:600}
 /* Knöpfe unten */
+#nbFenster{border:0;border-radius:18px;padding:0;width:min(880px,90vw);height:86vh;background:#fffdf9;box-shadow:0 24px 70px rgba(60,40,10,.35)}#nbFenster[open]{display:flex;flex-direction:column}#nbFenster::backdrop{background:rgba(38,48,79,.45)}#nbFenster iframe{border:0;flex:1;width:100%}#nbFenster button{margin:12px auto 14px}
 .nav{display:flex;justify-content:space-between;align-items:center;padding-top:14px}
 .zur{display:flex;align-items:center;gap:4px;background:none;border:0;color:#857a6a;font:600 14px Nunito,sans-serif;padding:8px 4px;cursor:pointer}
 .zur svg{width:16px;height:16px}
@@ -191,10 +192,11 @@ h1{font:560 27px/1.2 Fraunces,Georgia,serif;margin:0 0 8px;letter-spacing:-.005e
   <div class="lang" id="sprache" translate="no"><button data-v="de">Deutsch</button><button data-v="fr">Français</button><button data-v="it">Italiano</button><button data-v="en">English</button></div>
   <p class="satz">Der Browser, <span class="g">der auf deiner Seite steht.</span></p>
   <h1>Willkommen bei Lumen</h1>
-  <p class="lead">Lumen ist ein geschützter Browser und ein Begleiter für jeden Tag. Alles wird nur auf diesem Mac geprüft, nichts verlässt ihn.</p>
+  <p class="lead">Lumen ist ein geschützter Browser und ein Begleiter für jeden Tag. Die Prüfung läuft nur auf deinem Gerät.</p>
   <label class="name">Wie heisst du? <small>(freiwillig, für den Gruss auf der Startseite)</small><input class="feld" type="text" id="vorname" maxlength="30" placeholder="Vorname" autocomplete="off"></label>
   <button class="nurbeg" id="nurBegleiten" type="button">Ich will nur jemanden begleiten</button>
-  <p class="nbhinweis">Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe. Du findest sie jederzeit in der Hilfe.</p>
+  <p class="nbhinweis">Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe.</p>
+  <button class="nurbeg" id="nbLesen" type="button">Nutzungsbedingungen lesen</button>
 </section>
 
 <section class="step" data-step="geraete">
@@ -384,8 +386,9 @@ h1{font:560 27px/1.2 Fraunces,Georgia,serif;margin:0 0 8px;letter-spacing:-.005e
 </section>
 </div>
 
-<div class="nav" id="nav"><button class="zur" id="back"><span data-i="links"></span>Zurück</button><div class="rechts"><button class="spaeter hidden" id="skip">Später</button><button class="go" id="next">Einrichtung beginnen</button></div></div>
+<div class="nav" id="nav"><button class="zur" id="back"><span data-i="links"></span>Zurück</button><div class="rechts"><button class="spaeter hidden" id="skip">Später</button><button class="go" id="next">Einverstanden und beginnen</button></div></div>
 </div>
+<dialog id="nbFenster" aria-label="Nutzungsbedingungen"><iframe title="Nutzungsbedingungen"></iframe><button class="go" type="button" id="nbZu">Schliessen</button></dialog>
 <aside id="vorschau" class="tf-vs" aria-label="Vorschau"></aside>
 </div>
 <script src="symbole.js"></script><script src="leiste-wahl.js"></script><script src="qr.js"></script><script src="kirchenjahr.js"></script><script src="wizard-vorschau.js"></script><script src="wizard.js"></script><script src="look.js"></script></body></html>

@@ -380,3 +380,7 @@ Danach gelten auf diesem iPhone die Regeln der Eltern. Das bisherige Passwort gi
 Bitte deine Eltern, den Code aus ihrem Lumen einzugeben.|Demande à tes parents de saisir le code de leur Lumen.|Chiedi ai tuoi genitori di inserire il codice del loro Lumen.|Ask your parents to enter the code from their Lumen.
 Eltern-Code|Code des parents|Codice dei genitori|Parent code
 Lumen und deine Eltern|Lumen et tes parents|Lumen e i tuoi genitori|Lumen and your parents
+Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe.|En utilisant Lumen, tu acceptes les conditions d’utilisation : aucun filtre n’est parfait, et Lumen ne remplace pas une aide professionnelle.|Usando Lumen accetti le condizioni d’uso: nessun filtro è perfetto, e Lumen non sostituisce un aiuto professionale.|By using Lumen you agree to the terms of use: no filter is perfect, and Lumen does not replace professional help.
+Nutzungsbedingungen lesen|Lire les conditions d’utilisation|Leggi le condizioni d’uso|Read the terms of use
+Einverstanden und einrichten|Accepter et configurer|Accetta e configura|Agree and set up
+Nutzungsbedingungen|Conditions d’utilisation|Condizioni d’uso|Terms of use
