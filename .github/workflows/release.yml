@@ -12,6 +12,13 @@ on:
     branches: [main]
     paths: ['mac-app/package.json']
   workflow_dispatch:
+    inputs:
+      ohne_iphone:
+        description: 'Ausnahme, nur mit Ja der Person: nicht auf die iPhone-Prüfung warten (kein Mac-Rechner frei), ja/nein'
+        default: 'nein'
+      uebersetzer_lauf:
+        description: 'Nur mit ohne_iphone: Nummer eines erfolgreichen iPhone-Laufs, aus dem der Mac-Übersetzer kommt'
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -34,7 +41,7 @@ jobs:
   # iPhone: muss mit dem neuen Stand fehlerfrei bauen (Mac von GitHub)
   iphone:
     needs: vorab
-    if: needs.vorab.outputs.exists == 'no'
+    if: needs.vorab.outputs.exists == 'no' && inputs.ohne_iphone != 'ja'
     uses: ./.github/workflows/iphone-build.yml
     # Intel-Macs von GitHub sind meist sofort frei; Apple-Silicon-Runner warten oft lange
     with:
@@ -104,8 +111,11 @@ jobs:
   release:
     needs: [vorab, iphone, sprachen, youtube, windows, android]
     # Android darf fehlen, solange es pausiert ist
-    if: ${{ !cancelled() && needs.windows.result == 'success' && needs.iphone.result == 'success' && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.windows.result == 'success' && (needs.iphone.result == 'success' || inputs.ohne_iphone == 'ja') && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read # Mac-Übersetzer aus einem früheren Lauf holen
     outputs:
       version: ${{ steps.v.outputs.version }}
       exists: ${{ steps.v.outputs.exists }}
@@ -130,9 +140,30 @@ jobs:
           node build/build.mjs
           LUMEN_OUT="$RUNNER_TEMP/out" node build/pack.mjs
       - name: Mac-Übersetzer holen (im iPhone-Lauf auf einem Mac gebaut)
-        if: steps.v.outputs.exists == 'no'
+        if: steps.v.outputs.exists == 'no' && inputs.ohne_iphone != 'ja'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: mac-uebersetzer, path: mac-helfer }
+      # Ausnahme ohne iPhone-Prüfung: nur aus einem erfolgreichen iPhone-Lauf dieses Repos mit gleichem Übersetzer-Quelltext
+      - name: Früheren Mac-Übersetzer prüfen
+        if: steps.v.outputs.exists == 'no' && inputs.ohne_iphone == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAUF: ${{ inputs.uebersetzer_lauf }}
+        run: |
+          [[ "$LAUF" =~ ^[0-9]+$ ]] || { echo "uebersetzer_lauf fehlt"; exit 1; }
+          read -r SHA ERGEBNIS PFAD HERKUNFT < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$LAUF" --jq '[.head_sha,.conclusion,.path,.head_repository.full_name]|join(" ")')
+          [ "$ERGEBNIS" = success ] && [ "$PFAD" = .github/workflows/iphone-build.yml ] && [ "${HERKUNFT,,}" = "${GITHUB_REPOSITORY,,}" ] || { echo "Kein erfolgreicher iPhone-Lauf: $ERGEBNIS $PFAD"; exit 1; }
+          ALT=$(gh api "repos/$GITHUB_REPOSITORY/contents/mac-app/native?ref=$SHA" --jq '.[]|select(.name=="uebersetzer").sha')
+          NEU=$(git rev-parse HEAD:mac-app/native/uebersetzer)
+          [ -n "$ALT" ] && [ "$ALT" = "$NEU" ] || { echo "Übersetzer hat sich seither geändert"; exit 1; }
+      - name: Früheren Mac-Übersetzer holen
+        if: steps.v.outputs.exists == 'no' && inputs.ohne_iphone == 'ja'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: mac-uebersetzer
+          path: mac-helfer
+          run-id: ${{ inputs.uebersetzer_lauf }}
+          github-token: ${{ github.token }}
       - name: Mac-Übersetzer in Lumen.app legen
         if: steps.v.outputs.exists == 'no'
         run: |
