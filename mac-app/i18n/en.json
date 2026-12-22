@@ -7465,5 +7465,9 @@
 "Lumen {0} ist da. Sieh dir an, was neu ist.": "Lumen {0} is here. Take a look at what’s new.",
 "Schutz-Update für Lumen": "Protection update for Lumen",
 "Es behebt eine Lücke im Schutz. Sieh dir an, was neu ist.": "It closes a gap in the protection. Take a look at what’s new.",
-"{0} – neu: {1}": "{0} – new: {1}"
+"{0} – neu: {1}": "{0} – new: {1}",
+"Symbole der Werkzeuge": "Tool icons",
+"Viele weisse Zeichen stammen aus Phosphor Icons, © Phosphor Icons. Farben und übrige Symbole: Lumen.": "Many of the white glyphs come from Phosphor Icons, © Phosphor Icons. Colours and all other icons: Lumen.",
+"Lizenztext der Symbole (MIT)": "Licence text for the icons (MIT)",
+"Symbole der Werkzeuge: Zeichen aus Phosphor Icons (MIT-Lizenz), übrige Symbole Lumen.": "Tool icons: glyphs from Phosphor Icons (MIT licence), all other icons by Lumen."
 }

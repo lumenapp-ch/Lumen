@@ -17,7 +17,12 @@
         "de": "Lumen hat eine eigene Schrift für Titel, und Texte sind ruhiger und gut lesbar.",
         "en": "Lumen has its own typeface for headings, and texts are calmer and easy to read.",
         "fr": "Lumen a sa propre police pour les titres, et les textes sont plus calmes et faciles à lire.",
-        "it": "Lumen ha un proprio carattere per i titoli, e i testi sono più tranquilli e facili da leggere." }
+        "it": "Lumen ha un proprio carattere per i titoli, e i testi sono più tranquilli e facili da leggere." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Neue Symbole: Jedes Werkzeug hat eine klare Farbe und ein einfaches Zeichen, damit du es schneller findest.",
+        "en": "New icons: every tool has a clear colour and a simple sign, so you find it faster.",
+        "fr": "Nouvelles icônes : chaque outil a une couleur bien à lui et un signe simple, pour le trouver plus vite.",
+        "it": "Nuove icone: ogni strumento ha un colore ben riconoscibile e un segno semplice, così lo trovi più in fretta." }
     ]
   },
   {
