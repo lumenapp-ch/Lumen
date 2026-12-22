@@ -17,7 +17,6 @@ small.n{display:block;color:var(--mut);font-size:12px;margin-top:6px}
 .gh{font:600 18px LumenTitel,serif;margin:22px 0 10px}
 .reiter{display:flex;gap:6px;margin:16px 0 4px;padding:5px;background:#f3e9d6;border-radius:14px;position:sticky;top:0;z-index:5}.reiter button{flex:1;border:0;background:none;padding:9px 8px;border-radius:10px;font:700 13.5px LumenText,sans-serif;color:#7a6a4a;cursor:pointer}.reiter button[aria-selected=true]{background:#fffdf9;color:var(--fg);box-shadow:0 2px 6px rgba(80,60,20,.1)}.reiter button:focus-visible{outline:2px solid var(--acc)}
 .rt-aus{display:none!important}.grp{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.grp .card{margin:0}.grp .voll{grid-column:1/-1}@media (max-width:820px){.grp{grid-template-columns:1fr}}
-.glasV{position:relative;height:150px;border-radius:12px;margin:6px 0 10px 28px;background:#c9b48f center/cover;overflow:hidden;display:flex;gap:10px;align-items:center;padding:0 18px}.gk{border-radius:14px;padding:12px 14px;max-width:240px;transition:background .15s,backdrop-filter .15s}.gk b{display:block;font:600 17px LumenTitel,serif;color:#26304f}.gk span{font-size:12px;color:#4a4f60}.gk.klein{padding:10px 14px}
 
 /* Kleine Vorschau neben jeder Einstellung (Wunsch 18.12.): zeigt die Wahl, beim Darüberfahren auch die anderen Möglichkeiten */
 .card.mitV{display:grid;grid-template-columns:1fr 196px;gap:4px 16px;align-items:start}.card.mitV>.links{min-width:0}
@@ -32,10 +31,18 @@ small.n{display:block;color:var(--mut);font-size:12px;margin-top:6px}
 .tf-mv.ruhig .k .bt{border-radius:2px;background:var(--mfg);color:var(--mbg)}.tf-mv.ruhig .k span{font-family:Charter,Georgia,serif}.tf-mv.ruhig .ic i{border-radius:2px;background:var(--mcard)!important}
 .tf-mv.kontrast .k{border-top-width:1.5px}.tf-mv.kontrast .ic i{border-width:1.5px}.tf-mv.kontrast .gr,.tf-mv.kontrast .k b{font-weight:800}
 .tf-mv.abend::after{content:"";position:absolute;inset:0;background:#ff9a45;mix-blend-mode:multiply;opacity:.26;pointer-events:none}
-.tf-mv.berge .t{margin:calc(-9px*var(--mg)) -10px calc(7px*var(--mg));padding:14px 10px 7px;color:#fff;background:linear-gradient(rgba(20,28,52,.45),rgba(20,28,52,.42)),url(bilder/berge-nebelmeer-klein.jpg) center 34%/cover}
+.tf-mv.berge .t{margin:calc(-9px*var(--mg)) -10px calc(7px*var(--mg));padding:14px 10px 7px;color:#fff;background:var(--mkopf,linear-gradient(rgba(20,28,52,.45),rgba(20,28,52,.42)),url(bilder/berge-nebelmeer-klein.jpg) center 34%/cover)}
 .tf-mv .hw{position:absolute;right:6px;bottom:5px;font-size:9px;color:var(--mmut);opacity:.9}
 @media (max-width:980px){.card.mitV{grid-template-columns:1fr}}
 .sprVor{margin-top:12px;border:1px solid var(--bd,#eadfcd);border-radius:12px;padding:10px 14px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut,#7d7462)}.sprVor b{font:560 17px LumenTitel,Georgia,serif;color:var(--ink,#26304f)}.sprVor span{border:1px solid var(--bd,#eadfcd);border-radius:8px;padding:2px 8px}
+/* Bild: bleibt gleich, wechselt von selbst oder eigenes Foto; rechts die Live-Vorschau */
+.bwahl{display:grid;grid-template-columns:1fr 300px;gap:6px 24px;align-items:start}@media (max-width:820px){.bwahl{grid-template-columns:1fr}}.bwt{display:block;font-size:13px;margin-top:12px}
+.tf-bv{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:#faf6ee;height:188px}.tf-bv .kopf{height:80px;padding:22px 18px 0;box-sizing:border-box;color:#fff;background-position:center;background-size:cover}.tf-bv .kopf b{font:600 15px LumenTitel,Georgia,serif;text-shadow:0 1px 8px rgba(15,22,45,.5)}.tf-bv .kopf i{display:block;height:16px;border-radius:4px;background:#fffefb;margin-top:7px}
+.tf-bv .un{padding:14px 18px}.tf-bv .un b,.tf-bv .un i{display:block;height:7px;border-radius:3px;background:#dfd3bd;margin-bottom:9px;width:70%}.tf-bv .un b{height:11px;width:44%;background:#26304f}.tf-bv .un i:last-child{width:52%}
+.tag{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.tag button{position:relative;aspect-ratio:16/10;border-radius:12px;border:2px solid transparent;background:#efe6d6 center/cover border-box;padding:0;overflow:hidden;cursor:pointer}.tag button.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(168,120,31,.25)}
+.tag span{position:absolute;left:0;right:0;bottom:0;padding:20px 10px 7px;color:#fff;text-align:left;font-size:12px;line-height:1.35;background:linear-gradient(transparent,rgba(0,0,0,.65))}.tag span b{display:block;font-size:13.5px}
+@media (max-width:620px){.tag{grid-template-columns:1fr 1fr}}
+html.th-dunkel .tf-bv{background:#16181d}html.th-dunkel .tf-bv .un b{background:#ece7df}html.th-dunkel .tf-bv .un i{background:#3a3d46}html.th-dunkel .tf-bv .kopf i{background:#20232a}
 </style></head><body><div class="wrap">
 <h1>Darstellung</h1>
 <p>So, wie es dir guttut. Diese Einstellungen sind nur für dich und brauchen kein Passwort.</p>
@@ -87,10 +94,7 @@ small.n{display:block;color:var(--mut);font-size:12px;margin-top:6px}
   <p>Blasse Schrift und feine Linien werden dunkel und kräftig, Links unterstrichen, der Fokusrahmen dicker. Hilft bei schwachen Augen und hellem Licht.</p>
   <div class="seg" id="kontrast"><button data-v="aus">Aus</button><button data-v="an">Ein</button></div>
 </div>
-<div class="card voll"><h2>Glas und Zeichnungen</h2>
-  <label class="row"><input type="checkbox" id="glas"><span>Glas-Look<small>Karten auf der Startseite leicht durchscheinend über dem Hintergrundbild.</small></span></label>
-  <div id="glasWrap" style="display:flex;align-items:center;gap:10px;margin:2px 0 8px 28px;font-size:13px;color:var(--mut)">Kräftig <input type="range" id="glasStaerke" min="0" max="100" step="5" style="flex:1;max-width:260px;accent-color:var(--acc)"> Durchsichtig</div>
-  <div class="glasV" id="glasV"><div class="gk"><b>Hl. Lazarus</b><span>So sehen die Karten der Startseite mit dieser Einstellung aus.</span></div><div class="gk klein"><b>12:30</b></div></div>
+<div class="card"><h2>Zeichnungen</h2>
   <label class="row"><input type="checkbox" id="illu"><span>Zeichnungen auf leeren Seiten<small>Feine Linienbilder, wo noch nichts steht.</small></span></label>
 </div>
 </div>
@@ -106,11 +110,20 @@ small.n{display:block;color:var(--mut);font-size:12px;margin-top:6px}
   <label class="row" style="margin-top:12px"><input type="checkbox" id="sekunden"><span>Mit Sekunden<small>Digital als 07:42:15, analog mit feinem Sekundenzeiger.</small></span></label>
 </div>
 <div class="card voll" id="bildCard"><h2>Bild für die Startseite</h2>
+  <div class="bwahl"><div>
+    <div class="seg" id="bildArt"><button data-v="fest">Bleibt gleich</button><button data-v="wechsel">Wechselt von selbst</button><button data-v="eigen">Eigenes Foto</button></div>
+    <p id="bildArtText"></p>
+    <div id="bwWechsel"><b class="bwt">Aus diesen Themen</b><div class="themen" id="bwThemen"></div></div>
+    <div id="bwEigen"><button class="big" id="eigenKnopf" style="width:auto;padding:9px 18px">Foto auswählen</button> <button class="sec" id="eigenWeg">Entfernen</button><input type="file" id="eigenDatei" accept="image/*" hidden>
+      <small class="n">Das Foto bleibt auf diesem Mac. Lumen prüft es hier auf dem Gerät, wie jedes andere Bild.</small><p class="msg" id="eigenMsg" role="status"></p></div>
+  </div><div class="tf-bv" id="bv" aria-hidden="true"><div class="kopf"><b id="bvGr"></b><i></i></div><div class="un"><b></b><i></i><i></i><i></i></div></div></div>
+  <div id="bwHeute"><div class="tag" id="bwTag"></div><small class="n" id="bwNaechst"></small></div>
+  <div id="bwFest">
   <p>Eine Bibliothek mit ruhigen Bildern, nach Themen sortiert. Alle sind gemeinfrei oder frei lizenziert (Urheber steht beim Bild) und in Lumen eingebaut, sie werden nicht aus dem Internet geladen. <small class="n" id="bildAnzahl" style="display:inline"></small></p>
-  <label class="row" style="margin-top:8px"><input type="checkbox" id="bildKlar"><span>Bild in voller Farbe<small>Zeigt das Bild scharf und in den Originalfarben, ohne den hellen Schleier darüber.</small></span></label>
   <div class="themen" id="themen"></div>
   <div class="gal" id="gal"></div>
   <small class="n" id="credit"></small>
+  </div>
 </div>
 </div>
 <h2 class="gh" data-gh="Zeit und Ton">Zeit und Ton</h2>
@@ -129,7 +142,7 @@ small.n{display:block;color:var(--mut);font-size:12px;margin-top:6px}
 </div>
 <p class="msg" id="msg"></p>
 </div>
-<script src="bilder.js"></script><script src="darstellung.js"></script>
+<script src="bilder.js"></script><script src="hintergrund.js"></script><script src="darstellung.js"></script>
 <script>
 // Aufräumen 19.12.: vier Reiter statt einer langen Seite (Aussehen, Startseite, Sprache und Glaube, Zeit und Ton)
 (() => {

@@ -43,11 +43,11 @@
    "Begleiter auf {9} zurücksetzen",
    "{2} möchte {3}:"
   ],
-  "iphone-app/Lumen/Kinder.swift": [
-   "Unpassende Seite"
-  ],
   "iphone-app/Lumen/AllesFinden.swift": [
    "alles-finden-lib.js"
+  ],
+  "iphone-app/Lumen/Kinder.swift": [
+   "Unpassende Seite"
   ],
   "iphone-app/Lumen/LumenApp.swift": [
    "Alte Police kündigen",
@@ -218,6 +218,15 @@
   "mac-app/ui/haushalt.js": [
    "tipp {0} nur-glaube",
    "tipp {0} nur-glaube geld"
+  ],
+  "mac-app/ui/hintergrund.js": [
+   "berge-nebelmeer berge-fuji berge-alpengluehen berge-morgendaemmerung berge-schneeberge-bei-sonnenaufgang himmel-sonnenaufgang morgennebel morgen wald-morgenlicht wald-sonnenstrahlen wald-nebliges-tal-am-morgen wald-felder-und-waelder-im-morgennebel waldlicht wasser-morgennebel wasser-segelboot-im-morgennebel himmel-baum-am-weg-bei-sonnenaufgang himmel-sonne-hinter-wolken wald-fruehlingsweg",
+   "berge-matterhorn-abendrot berge-im-abendgold berge-gipfel-mit-mondsichel berge-gewitter-ueber-den-bergen himmel-roter-himmel himmel-abendsee himmel-segelboote himmel-baum-im-sonnenuntergang himmel-tropischer-abendhimmel himmel-zur-goldenen-stunde himmel-ruderboot-im-abendlicht himmel-huette-im-abendrot himmel-graeser wasser-steg-abendrot wasser-moewen-steg wasser-lila-see wasser-abendspiegel wasser-eissee wasser-segelboot-im-abendlicht wald-land-im-abendlicht weltall-mondsichel meer-segelschiff meer-pier-abend meer-goldene-stunde meer-steg-sonne meer-tropenabend meer-ostsee-am-abend meer-im-abendlicht meer-felsenkueste-bei-sonnenuntergang winter-bank",
+   "sterne weltall-milchstrasse weltall-polarlicht weltall-sternspuren weltall-milchstrassenbogen weltall-sternenhimmel weltall-felsen-sterne weltall-sternschnuppe weltall-sternenband weltall-sternenhimmel-ueber-dem-land weltall-nordlicht-im-winter weltall-nordlicht-ueber-dem-see weltall-milchstrasse-mit-wolken",
+   "winter-bank winter-verschneite-tannen winter-schneewald winter-beeren winter-tannenzapfen winter-rote-scheune winter-raureif winter-einsamer-baum winter-holzhaus winter-nebelberge winter-bank-im-verschneiten-park winter-bank-am-verschneiten-see wasser-winterbach wald-zweige-mit-raureif berge-felsberg-mit-schnee berge-verschneiter-gipfel weltall-nordlicht-im-winter",
+   "blumen-sonnenblumenfeld blumen-mohn blumen-margeriten blumen-mohn-unter-blauem-himmel himmel-kornfeld himmel-weizenfeld-im-abendlicht himmel-weites-feld-mit-wolken himmel-sommerwolken himmel-graeser",
+   "wald-roter-herbst wald-herbstbaum wald-goldener-herbst wald-herbstsee berge-bergsee-im-herbst berge-bergstrasse-im-herbst wasser-herbstbach berge-hochland wald-pilze-im-tau",
+   "wasser-wasserfall-im-fels wasser-kaskade-im-fels wasser-steg-see himmel-morgendunst himmel-gewitterwolke himmel-wolkendrama berge-gewitter-ueber-den-bergen wasser-niagarafaelle berge-gipfelkreuz-im-abendlicht wald-tannenweg"
   ],
   "mac-app/ui/kalender.js": [
    "ev auf"

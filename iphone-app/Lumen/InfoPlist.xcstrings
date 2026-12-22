@@ -38,25 +38,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen braucht die Kamera, um QR-Codes zu lesen, Dokumente zu scannen und Fotos für dein Profil oder deine Notizen aufzunehmen. Bilder bleiben auf dem iPhone."
+            "value": "Lumen braucht die Kamera, um QR-Codes zu lesen, Dokumente zu scannen und Fotos für dein Profil, deine Notizen oder den Hintergrund aufzunehmen. Bilder bleiben auf dem iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen uses the camera to read QR codes, scan documents and take photos for your profile or notes. Pictures stay on the iPhone."
+            "value": "Lumen uses the camera to read QR codes, scan documents and take photos for your profile, notes or background. Pictures stay on the iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen utilise l’appareil photo pour lire des codes QR, numériser des documents et prendre des photos pour ton profil ou tes notes. Les images restent sur l’iPhone."
+            "value": "Lumen utilise l’appareil photo pour lire des codes QR, numériser des documents et prendre des photos pour ton profil, tes notes ou l’arrière-plan. Les images restent sur l’iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen usa la fotocamera per leggere codici QR, scansionare documenti e scattare foto per il tuo profilo o le tue note. Le immagini restano sull’iPhone."
+            "value": "Lumen usa la fotocamera per leggere codici QR, scansionare documenti e scattare foto per il tuo profilo, le tue note o lo sfondo. Le immagini restano sull’iPhone."
           }
         }
       }

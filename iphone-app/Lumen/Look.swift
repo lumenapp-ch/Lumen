@@ -1,17 +1,19 @@
 import Foundation
+import JavaScriptCore
 
 /// Darstellung (persönlich, ohne Passwort): Abendlicht, Schriftgrösse, Animationen, Startbild, Sprache – wie am Mac.
 @MainActor
 enum Look {
     private static let defaults: [String: Any] = ["ausrichtung": "katholisch", "thema": "creme", "stil": "warm", "startklang": true, "farbe": "gold", "dichte": "normal",
-                                                   "glas": false, "illu": true, "uhr": "digital", "abend": "aus", "abendAb": "20:00", "schrift": "normal",
-                                                   "anim": true, "bild": "", "sprache": "de", "wischen": true, "iphone": "nativ"]
-    private static let file: URL = {
+                                                   "illu": true, "uhr": "digital", "abend": "aus", "abendAb": "20:00", "schrift": "normal",
+                                                   "anim": true, "bild": "", "bildArt": "fest", "sprache": "de", "wischen": true, "iphone": "nativ"]
+    private static let ordner: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Lumen", isDirectory: true)
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
-        return u.appendingPathComponent("darstellung.json")
+        return u
     }()
+    private static let file = ordner.appendingPathComponent("darstellung.json")
     /// Hintergrundbilder (Web/bilder/liste.json), sobald es welche gibt
     private static let bilder: [String] = {
         guard let d = Web.text("bilder/liste.json").data(using: .utf8),
@@ -52,6 +54,73 @@ enum Look {
     /// Bewegte Übergänge an (Darstellung)
     static var animationen: Bool { load()["anim"] as? Bool ?? true }
 
+    /// Hintergrundbild für das Öffnen (22.12.): das von jetzt («Wechselt von selbst») oder das gewählte, sonst nil
+    static var bild: String? {
+        if load()["bildArt"] as? String == "wechsel", let b = wechselBild() { return b }
+        guard let b = load()["bild"] as? String, bilder.contains(b) else { return nil }
+        return b
+    }
+
+    /// Gleiche Regeln wie auf der Startseite und am Mac (mac-app/ui/hintergrund.js)
+    private static func wechselBild() -> String? {
+        guard let c = JSContext() else { return nil }
+        c.evaluateScript("var window = this;")
+        c.evaluateScript(Web.text("bilder.js"))
+        c.evaluateScript(Web.text("hintergrund.js"))
+        c.setObject(["ausrichtung": ausrichtung, "bildThemen": load()["bildThemen"] as? [String] ?? []] as [String: Any], forKeyedSubscript: "wahl" as NSString)
+        guard let id = c.evaluateScript("LUMEN_HINTERGRUND.wechsel(new Date(), wahl, LUMEN_BILDER).id"), id.isString,
+              let b = id.toString(), bilder.contains(b) else { return nil }
+        return b
+    }
+
+    // MARK: Eigenes Foto (22.12.): bleibt als Datei auf diesem iPhone, nicht im Abgleich
+
+    private static let eigenDatei = ordner.appendingPathComponent("hintergrund-eigen.jpg")
+    private static var eigenZeit: Int? {
+        guard let a = try? FileManager.default.attributesOfItem(atPath: eigenDatei.path), let d = a[.modificationDate] as? Date else { return nil }
+        return Int(d.timeIntervalSince1970 * 1000)
+    }
+    /// Für lumen://app/__eigen/…
+    static func eigenDaten() -> Data? { try? Data(contentsOf: eigenDatei) }
+    /// Eigenes Foto, wenn es als Hintergrund gewählt ist (für das Öffnen)
+    static var eigenesFoto: String? { load()["bildArt"] as? String == "eigen" && eigenZeit != nil ? eigenDatei.path : nil }
+
+    /// Speichert das Foto erst nach dem Bildfilter, auch wenn er gerade aus ist (wie am Mac): true, false oder "gesperrt"
+    static func foto(_ arg: Any?, page: String) async -> Any? {
+        guard page == "darstellung.html" else { return nil }
+        if let s = arg as? String, s.isEmpty {
+            if eigenZeit != nil { do { try FileManager.default.removeItem(at: eigenDatei) } catch { return false } }
+            var l = load(); l["bildArt"] = "fest"; l.removeValue(forKey: "eigenMass")
+            sichern(l); melden(l)
+            return true
+        }
+        let vorn = "data:image/jpeg;base64,"
+        guard let o = arg as? [String: Any], let s = o["foto"] as? String, s.count < 6_000_000, s.hasPrefix(vorn),
+              let bytes = Data(base64Encoded: String(s.dropFirst(vorn.count))) else { return false }
+        let r = await Classifier.shared.classify(src: "", dataUrl: s)
+        guard r["ok"] as? Bool == true, let sc = r["scores"] as? [String: Any], !Verdict.isBad(sc, strict: true) else { return "gesperrt" }
+        do { try bytes.write(to: eigenDatei, options: .atomic) } catch { return false }
+        let m = (o["mass"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.doubleValue }.filter { $0.isFinite }
+        var l = load()
+        l["bildArt"] = "eigen"
+        l["eigenMass"] = m.count == 2 ? [Int(min(62, max(30, m[0])).rounded()), Int(min(100, max(0, m[1])).rounded())] : [55, 40]
+        sichern(l); melden(l)
+        return true
+    }
+
+    private static func sichern(_ l: [String: Any]) {
+        cache = l
+        if let d = try? JSONSerialization.data(withJSONObject: l) { try? d.write(to: file, options: .atomic) }
+    }
+    @discardableResult private static func melden(_ l: [String: Any]) -> [String: Any] {
+        let o = out(l)
+        for p in PageModel.all.allObjects { p.stilSkript(); p.emit("look-changed", o) }
+        return o
+    }
+
+    /// «Kein Bild» ausdrücklich gewählt
+    static var keinBild: Bool { eigenesFoto == nil && bild == nil && load()["kopfbild"] as? Bool == false }
+
     /// Suchfeld im Browser oben statt unten (Standard: unten wie Safari)
     static var suchfeldOben: Bool { (load()["suchfeld"] as? String) == "oben" }
 
@@ -75,12 +144,17 @@ enum Look {
         pick("uhr", ["digital", "analog", "aus"])
         pick("symbole", ["app", "linie"]) // App- oder Linien-Symbole (Mac 2.29, 21.12.)
         if let v = a["name"] as? String { l["name"] = String(v.replacingOccurrences(of: "[<>\\n\\r]", with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces).prefix(30)) }
-        for k in ["anim", "wischen", "glas", "illu", "bildKlar", "kopfbild", "startklang", "sekunden", "kontrast"] where a[k] != nil { l[k] = (a[k] as? Bool) ?? ((a[k] as? NSNumber)?.boolValue ?? false) }
+        for k in ["anim", "wischen", "illu", "kopfbild", "startklang", "sekunden", "kontrast"] where a[k] != nil { l[k] = (a[k] as? Bool) ?? ((a[k] as? NSNumber)?.boolValue ?? false) }
         if let v = a["bild"] as? String, v.isEmpty || bilder.contains(v) { l["bild"] = v }
+        pick("bildArt", ["fest", "wechsel", "eigen"])
+        if let v = a["bildThemen"] as? [Any] {
+            var t: [String] = []
+            for case let x as String in v where !t.contains(x) && x.range(of: "^[a-z]{2,20}$", options: .regularExpression) != nil { t.append(x) }
+            if !t.isEmpty { l["bildThemen"] = Array(t.prefix(20)) }
+        }
         pick("sprache", ["de", "fr", "it", "en"])
         pick("farbe", ["gold", "salbei", "himmelblau", "weinrot", "kirchenjahr"])
         pick("dichte", ["normal", "kompakt", "luftig"])
-        if let v = a["glasStaerke"] as? NSNumber { l["glasStaerke"] = max(0, min(100, Int(v.doubleValue.rounded()))) }
         pick("stil", ["warm", "ruhig"])
         pick("thema", ["creme", "weiss", "dunkel", "system"])
         pick("iphone", ["nativ", "lumen"])
@@ -93,8 +167,7 @@ enum Look {
         }
         if let v = a["patron"] as? String, v.isEmpty || idOK(v) != nil { l["patron"] = v }
         let alteSprache = sprache
-        cache = l
-        if let d = try? JSONSerialization.data(withJSONObject: l) { try? d.write(to: file, options: .atomic) }
+        sichern(l)
         if alteSprache != sprache {
             // Neue Sprache: alle Lumen-Seiten neu laden (wie am Mac)
             I18n.neu()
@@ -105,9 +178,7 @@ enum Look {
         Theme.nativ = nativ
         Navigation.shared.thema = l["thema"] as? String ?? "creme"
         Navigation.shared.objectWillChange.send()
-        let o = out(l)
-        for p in PageModel.all.allObjects { p.stilSkript(); p.emit("look-changed", o) }
-        return o
+        return melden(l)
     }
 
     private static func out(_ l: [String: Any]) -> [String: Any] {
@@ -119,6 +190,8 @@ enum Look {
             if (l["thema"] as? String ?? "creme") == "creme" { o["thema"] = "weiss" }
         }
         o["bilder"] = bilder
+        o["eigenesFoto"] = eigenZeit.map { "/__eigen/\($0).jpg" } ?? ""
+        o["eigenesMass"] = l["eigenMass"] ?? ([55, 40] as [Int])
         o["modus"] = AppStore.shared.settings.modus
         o["anzeigeName"] = l["name"] ?? NSNull()
         return o

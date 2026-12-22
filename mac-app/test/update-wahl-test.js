@@ -58,4 +58,16 @@ assert.deepEqual(pruefen(gut, { version: '2.40.0' }), []);
 assert.ok(pruefen(gut, { version: '2.41.0' })[0].includes('keinen Eintrag'));
 assert.ok(pruefen([{ version: '2.40.0', punkte: [{ de: 'A', en: 'A', fr: '', it: 'Bug' }] }], { version: '2.40.0' }).length >= 4);
 assert.ok(github(gut, 'Kopf\n\n## Neu in Lumen 2.39.0\n\nalt').indexOf('2.40.0') < github(gut, 'Kopf\n\n## Neu in Lumen 2.39.0\n\nalt').indexOf('2.39.0'));
-console.log('update-wahl-test: ok');
+// Ganze Kette (Windows-Teil, läuft überall): ohne Ja wird nichts geladen, nach «Jetzt» beginnt das Laden
+(async () => {
+  const { u } = neu(), up = require('../lib/win/update'), upd = require('../lib/updater'), geholt = [], alt = global.fetch;
+  u.auftrag({ modus: 'fragen' });
+  global.fetch = async url => { geholt.push(url); if (url.endsWith('.zip')) throw new Error('bis hierher'); return { ok: true, json: async () => ({ ...ohne, win: { url: 'https://test.invalid/l.zip', sha256: 'x' } }) }; };
+  const P = require('../lib/plattform'), dir = P.SYSTEM_DIR; P.SYSTEM_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-kette-'));
+  const lauf = v => up.checkAndInstall(() => {}, u, { manifestUrl: () => 'https://test.invalid/m.json', installedPkg: () => ({ version: v }), verifyManifest: () => true, verifyBuild: () => true, istNeuer: (m, pkg) => m.build > upd.buildVon(pkg), buildVon: upd.buildVon });
+  assert.equal(await lauf('2.39.0'), 'wartet 2.40.0'); assert.deepEqual(geholt, ['https://test.invalid/m.json']); assert.equal(u.info().da.version, '2.40.0');
+  u.auftrag({ wahl: 'jetzt', build: 24000 }); await assert.rejects(lauf('2.39.0'), /bis hierher/); assert.ok(geholt.includes('https://test.invalid/l.zip'));
+  assert.match(await lauf('2.40.0'), /^aktuell/); assert.equal(u.info().da, null);
+  global.fetch = alt; P.SYSTEM_DIR = dir;
+  console.log('update-wahl-test: ok');
+})().catch(e => { console.error(e); process.exit(1); });

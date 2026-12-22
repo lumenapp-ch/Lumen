@@ -3,13 +3,13 @@
 ## Neu in Lumen 2.37.0
 
 **Mac, Windows und iPhone**
-- **Lumen öffnet neu:** Das Bergfoto wird langsam hell, darauf stehen der gezeichnete Schriftzug «Lumen» und das goldene Kreuz.
+- **Lumen öffnet neu:** Das Bergfoto wird langsam hell, darauf stehen der gezeichnete Schriftzug «Lumen» und das goldene Kreuz. Hast du unter «Darstellung» ein eigenes Hintergrundbild gewählt, erscheint beim Öffnen dieses, bei «Kein Bild» nur der Schriftzug.
 - **Eigene Schrift:** Titel erscheinen in der neuen «Lumen Schrift», Texte in einer ruhigen, gut lesbaren Schrift.
 - **Neue Symbole:** Jedes Werkzeug hat eine klare Farbe und ein einfaches Zeichen, damit du es schneller findest.
 - «Notfall-Hilfe starten» auf der Sperrseite ist auch bei hohem Kontrast gut lesbar.
+- **Ruhigere Startseite:** oben die Berge, darunter dein Tag in einfachen Zeilen. Am iPhone ist es die Seite «Heute». Unter «Darstellung» schaltest du das Bergfoto mit «Kein Bild» aus.
 
 **Mac und Windows**
-- **Ruhigere Startseite:** oben die Berge mit Gruss, Uhr und Suche, darunter dein Tag in einfachen Zeilen. Unter «Darstellung» schaltest du das Bergfoto mit «Kein Bild» aus.
 - Bei grosser Schrift ist die Startseite unten nicht mehr abgeschnitten.
 
 ## Neu in Lumen 2.36.0
