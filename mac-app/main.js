@@ -4308,7 +4308,7 @@ const WEBAPPS = {
   whatsapp: { url: 'https://web.whatsapp.com/', ok: u => /^https:\/\/([a-z0-9-]+\.)*whatsapp\.(com|net)\//i.test(u), titel: 'WhatsApp' },
   telegram: { url: 'https://web.telegram.org/k/', ok: u => /^https:\/\/([a-z0-9-]+\.)*(telegram\.org|t\.me)\//i.test(u), titel: 'Telegram' },
   zoom: { url: 'https://app.zoom.us/wc/home', ok: u => /^https:\/\/([a-z0-9-]+\.)*zoom\.(us|com)\//i.test(u), titel: 'Zoom' },
-  threema: { url: 'https://web.threema.ch/', ok: u => /^https:\/\/([a-z0-9-]+\.)*threema\.ch\//i.test(u), titel: 'Threema' }
+  threema: { url: 'https://web.threema.com/', ok: u => /^https:\/\/([a-z0-9-]+\.)*threema\.(ch|com)\//i.test(u), titel: 'Threema' }
 };
 const MESSENGER = ['whatsapp', 'telegram', 'threema', 'zoom'];
 // ---------- Messenger-Links auf Webseiten (Wunsch 18.12.) ----------
@@ -4331,7 +4331,7 @@ function messengerZiel(roh) {
     return { name: 'telegram', ziel: inv ? 'https://web.telegram.org/k/#?tgaddr=' + encodeURIComponent('tg://join?invite=' + inv) : u ? 'https://web.telegram.org/k/#@' + u : WEBAPPS.telegram.url };
   }
   if (h === 'web.telegram.org') return { name: 'telegram', ziel: x.toString().replace(/^http:/, 'https:') };
-  if (h === 'threema.id' || h === 'web.threema.ch') return { name: 'threema', ziel: WEBAPPS.threema.url };
+  if (h === 'threema.id' || h === 'web.threema.ch' || h === 'web.threema.com') return { name: 'threema', ziel: WEBAPPS.threema.url };
   if (/(^|\.)zoom\.(us|com)$/.test(h)) { const id = (/^\/(?:j|my|wc\/join)\/(\d{9,11})/.exec(p) || [])[1]; if (id) return { name: 'zoom', ziel: 'https://app.zoom.us/wc/join/' + id + (q.get('pwd') ? '?pwd=' + encodeURIComponent(q.get('pwd')) : '') }; }
   return null;
 }
