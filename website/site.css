@@ -165,6 +165,8 @@ footer .brand{font-size:20px;margin-bottom:6px}
 .priv b{font-size:16px}.priv span{color:var(--mut);font-size:14.5px}
 .note.center{text-align:center;margin-top:22px}
 .btn svg{width:18px;height:18px}
+/* Breite Karte über die ganze Zeile: Bild links, Text rechts */
+@media (min-width:641px){.card.breit{grid-column:1/-1;flex-direction:row}.card.breit .ci{flex:none;width:62%;aspect-ratio:16/9;border-bottom:0;border-right:1px solid var(--line)}.card.breit .ct{align-self:center}}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.cards{grid-template-columns:1fr}}
 @media (max-width:900px){.priv{grid-template-columns:repeat(2,1fr)}.kino{padding:48px 0 40px}}
