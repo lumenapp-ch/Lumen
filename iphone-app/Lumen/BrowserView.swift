@@ -107,8 +107,12 @@ struct BrowserView: View {
         .animation(.easeInOut(duration: 0.2), value: model.toast)
         .task(id: nav.sucheFokus) {
             guard nav.sucheFokus else { return }
-            try? await Task.sleep(nanoseconds: 450_000_000)   // erst den Reiter zeigen, sonst bleibt die Tastatur zu
-            if ruhig { mitte = true } else { focused = true }
+            // Beim Kaltstart nimmt das Feld die Tastatur erst an, wenn der Browser wirklich zu sehen ist: bis zu 6 Sekunden versuchen
+            for _ in 0..<20 {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                if Task.isCancelled || nav.tab != .browser || mitte || focused { break }
+                if ruhig { mitte = true } else { focused = true }
+            }
             nav.sucheFokus = false
         }
         .onChange(of: ruhig) { _, zu in if !zu { eingabe = ""; mitte = false } }
