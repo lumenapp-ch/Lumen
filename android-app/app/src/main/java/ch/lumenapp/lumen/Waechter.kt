@@ -30,6 +30,7 @@ class Waechter : AccessibilityService() {
 
     private val main = Handler(Looper.getMainLooper())
     private val einstellungen = Einstellungsschutz(this) // in der Play-Fassung nur auf dem Handy eines Kindes (src/play)
+    private val bilder = Bildwaechter(this) // Bilder in gewählten Apps (nur Fassung von der Website, src/apk)
     private var vorne = ""
     private var seit = 0L
     private var browser: Set<String> = emptySet()
@@ -56,6 +57,7 @@ class Waechter : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         verbunden = false
         main.removeCallbacks(takt)
+        bilder.ende()
         Schutz.puls(this)
         return super.onUnbind(intent)
     }
@@ -66,6 +68,7 @@ class Waechter : AccessibilityService() {
         val gewechselt = e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         if (gewechselt) wechsel(pkg)
         if (pkg in EINSTELLUNGEN) { einstellungen.ereignis(e, pkg, c); return }
+        bilder.wecken(pkg, c)
         if (gewechselt && c.enabled) pruefen(pkg, c)
     }
 
@@ -87,6 +90,7 @@ class Waechter : AccessibilityService() {
         val jetzt = System.currentTimeMillis()
         if (getSystemService(PowerManager::class.java)?.isInteractive == false) { seit = jetzt; return } // Bildschirm aus: zählt nicht
         zaehlen(vorne, (jetzt - seit) / 1000); seit = jetzt
+        bilder.wecken(vorne, c)
         if (c.enabled) pruefen(vorne, c)
     }
 
@@ -113,7 +117,7 @@ class Waechter : AccessibilityService() {
         e.putLong("z:$pkg", (if (neu) 0 else p.getLong("z:$pkg", 0)) + sek).apply()
     }
 
-    private fun label(pkg: String): String = try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (e: Exception) { pkg }
+    internal fun label(pkg: String): String = try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (e: Exception) { pkg }
 
     private fun listen() {
         val jetzt = System.currentTimeMillis()

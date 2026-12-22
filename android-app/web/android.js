@@ -125,7 +125,7 @@
       if (melden) melden(st);
       // Google Play erlaubt den Löschschutz nur auf dem Handy eines Kindes (Loeschschutz.erlaubt in Admin.kt)
       const teile = TEILE.filter(x => !(st.play && x[0] === 'admin')).map(x => (st.kind && KIND[x[0]] ? [x[0], x[1], KIND[x[0]], x[3], x[4]] : x));
-      const jetzt = JSON.stringify([...teile.map(x => !!st[x[0]]), !!st.eingeschraenkt, !!st.privatesDns]);
+      const jetzt = JSON.stringify([...teile.map(x => !!st[x[0]]), !!st.eingeschraenkt, !!st.privatesDns, st.bilder]);
       if (jetzt === stand) return; // nichts geändert: Knöpfe nicht unter dem Finger austauschen
       stand = jetzt;
       const link = (a, t) => `<button type="button" class="hsLink" data-a="${a}">${T(t)}</button>`;
@@ -133,7 +133,9 @@
         teile.map(([k, t, d, b, h]) => `<div class="hs${st[k] ? ' an' : ''}"><span class="hsP">${st[k] ? '✓' : '!'}</span><div class="hsT"><b>${T(t)}</b>${st[k] && !voll ? '' : `<small>${T(d)}</small>`}` +
           (h && !st[k] ? `<small class="hsWie">${T(h)}</small>` + (st.eingeschraenkt ? `<small class="hsWie">${T('Der Schalter ist grau oder gesperrt? Öffne die App-Info von Lumen, tippe oben rechts auf ⋮ und wähle «Eingeschränkte Einstellungen zulassen». Danach geht es.')} ${link('appInfo', 'App-Info öffnen')}</small>` : '') : '') +
           `</div>${st[k] ? `<em>${T('aktiv')}</em>` : `<button type="button" data-a="${k}">${T(b)}</button>`}</div>`).join('') +
+        (voll && st.bilder && st.bilder.length ? `<div class="hs an" id="hsBilder"><span class="hsP">✓</span><div class="hsT"><b>${T('Bilder in anderen Apps')}</b><small>${T('Lumen prüft Bilder in diesen Apps, solange sie offen sind:')} <span></span>. ${T(st.kind ? 'Ändern können das nur deine Eltern.' : 'Ändern geht nur mit dem Passwort der Vertrauensperson.')}</small></div><em>${T('aktiv')}</em></div>` : '') +
         (st.privatesDns ? `<p class="hsWarn">${T('«Privates DNS» ist fest eingestellt. Dann geht die Namensauflösung am Filter vorbei. Bitte unter Netzwerk › Privates DNS auf «Automatisch» stellen.')} ${link('dnsEinstellungen', 'Öffnen')}</p>` : '');
+      const wo = box.querySelector('#hsBilder small span'); if (wo) wo.textContent = st.bilder.join(', ');
       for (const b of box.querySelectorAll('button[data-a]')) b.onclick = async e => { e.preventDefault(); await A(b.dataset.a); setTimeout(zeichnen, 600); };
     };
     zeichnen();
@@ -143,6 +145,47 @@
     const box = document.createElement('section');
     const ziel = seite === 'settings.html' ? document.querySelector('#s-schutz .inner') : document.querySelector('.sub');
     if (ziel) { if (seite === 'settings.html') ziel.prepend(box); else ziel.after(box); window.lumenHandySchutz(box, null, true); }
+  }
+
+  if (seite === 'settings.html') bilderWahl();
+
+  // «Bilder in anderen Apps prüfen» (nur Fassung von der Website, ab Android 11): Schalter und Wahl der Apps, gespeichert mit «Speichern».
+  // Einschalten geht erst nach dem Hinweis mit Zustimmung (Zustimmung.kt), ändern nur mit dem Passwort der Vertrauensperson.
+  async function bilderWahl() {
+    const A = window.lumenAndroid, liste = $('apps'), haupt = $('main'); if (!A || !liste || !haupt) return;
+    const st = await A('status'); if (!st || !st.bilderGeht) return;
+    const box = document.createElement('div'); box.className = 'bilderWahl'; box.id = 'bilderWahl';
+    box.innerHTML = `<div class="bwKopf"><div><b>${T('Bilder in anderen Apps prüfen')}</b><small>${T('Solange eine der gewählten Apps offen ist, schaut Lumen etwa jede Sekunde nach anzüglichen Bildern und deckt sie zu. Vor Android 14 schliesst Lumen stattdessen die App. Alles bleibt auf dem Handy, nichts wird gespeichert.')}</small></div><label class="bwSchalter"><input type="checkbox" id="appBilderAn" aria-label="${T('Bilder in anderen Apps prüfen')}"><i></i></label></div>
+      <div class="bwMehr hidden"><div class="bwBild" aria-hidden="true"><span class="bwHandy"><i></i><i></i><em>${SVG(I.schild)}</em></span><span class="bwPfeil">›</span><span class="bwHandy zu"><u></u><s></s><s></s></span></div>
+      <h4>${T('In diesen Apps')}</h4><div class="bwListe"></div><p class="bwKlein">${T('Apps für Banken, Mail, Nachrichten, Passwörter und Gesundheit lässt Lumen weg, soweit es sie erkennt.')}</p></div>`;
+    liste.after(box);
+    const an = box.querySelector('#appBilderAn'), mehr = box.querySelector('.bwMehr'), reihen = box.querySelector('.bwListe');
+    let apps = [], gewaehlt = new Set();
+    const zeigen = () => {
+      mehr.classList.toggle('hidden', !an.checked); reihen.textContent = '';
+      const rang = a => (a.bilder === 'vorschlag' ? 0 : 1);
+      for (const a of [...apps].sort((x, y) => rang(x) - rang(y))) {
+        const l = document.createElement('label'), i = document.createElement('input'), n = document.createElement('span');
+        i.type = 'checkbox'; i.id = 'bild:' + a.name; i.checked = gewaehlt.has(a.name); n.textContent = a.label;
+        i.onchange = () => { if (i.checked) gewaehlt.add(a.name); else gewaehlt.delete(a.name); };
+        if (a.icon) l.append(Object.assign(document.createElement('img'), { src: a.icon, alt: '' }));
+        l.append(n, i); reihen.append(l);
+      }
+    };
+    const laden = async () => {
+      const s = await L.settings('get'); if (!s || !s.unlocked) return;
+      const r = await L.settings('apps'); if (!r || !r.ok) return;
+      apps = r.apps.filter(a => a.bilder && a.bilder !== 'nie'); gewaehlt = new Set(s.appBilderApps || []); an.checked = !!s.appBilderAn; zeigen();
+    };
+    an.addEventListener('change', async e => {
+      if (an.checked && !(await A('bilderFragen'))) an.checked = false;
+      if (an.checked && !gewaehlt.size) gewaehlt = new Set(apps.filter(a => a.bilder === 'vorschlag').map(a => a.name)); // Vorschlag: soziale Netzwerke und Videos
+      zeigen();
+    });
+    window.lumenPatch = () => (apps.length ? { appBilderAn: an.checked, appBilderApps: [...gewaehlt] } : {});
+    L.on('settings-changed', laden);
+    let offen = false; const auf = () => { const o = !haupt.classList.contains('hidden'); if (o && !offen) laden(); offen = o; };
+    new MutationObserver(auf).observe(haupt, { attributes: true, attributeFilter: ['class'] }); auf();
   }
 
   // Passwörter mit der App «Passwörter» von Apple austauschen geht nur am Mac

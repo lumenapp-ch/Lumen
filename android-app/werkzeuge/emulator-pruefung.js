@@ -195,6 +195,55 @@ async function browserPruefen() {
   sh('input keyevent 4');
   pruefe('Zurück-Taste schliesst «Downloads»', await bis(async () => { const l = await seiten(); return l.length > 0 && !l.some(p => /downloads\.html/.test(p.url)); }, 15000, 1000));
 }
+// Bilder in anderen Apps prüfen: nur in gewählten Apps, nur mit Passwort und Zustimmung. «magenta» gilt in der Test-App als unpassendes Bild.
+async function bilderPruefen() {
+  const api = +sh('getprop ro.build.version.sdk'), T = 'ch.lumenapp.pruefbild', bilder = '../mac-app/ui/bilder';
+  const da = n => sh('dumpsys window windows').includes(n), log = () => sh('logcat -d -s LumenBilder');
+  const zeige = s => sh(`am start -n ${T}/.Bild --activity-single-top --es seiten ${s}`), S = 'settings.html';
+  adb('install', '-r', 'test-apk/pruefbild.apk');
+  const ordner = __dirname + '/../' + bilder, harmlos = fs.readdirSync(ordner).filter(f => /-klein\.jpg$/.test(f)).filter((_, i) => i % 13 === 0).slice(0, 24);
+  for (const f of harmlos) { adb('push', `${ordner}/${f}`, '/data/local/tmp/' + f); sh(`chmod 644 /data/local/tmp/${f}; run-as ${T} mkdir -p files; run-as ${T} cp /data/local/tmp/${f} files/${f}`); }
+  oeffnen(); await warte(4000); await js(LEISTE, `window.lumen.ui('seite','settings')`); await warte(4000);
+  if (api < 30) { pruefe('Bilder in Apps: vor Android 11 wird nichts angeboten', (await js(S, `window.lumenAndroid('status').then(s=>s.bilderGeht)`)) === false); return; }
+  const speichern = (an, apps) => js(S, `window.lumen.settings('save',{patch:{appBilderAn:${an},appBilderApps:${JSON.stringify(apps)}}}).then(r=>r.ok)`);
+  pruefe('Bilder in Apps: ohne Passwort lässt sich nichts ändern', (await speichern(true, [T])) === false);
+  await js(S, `(()=>{document.getElementById('unlockPin').value='drei blaue Berge';document.getElementById('unlockForm').requestSubmit()})()`);
+  pruefe('Bilder in Apps: die Auswahl steht in den Einstellungen', await bis(async () => (await js(S, `document.querySelectorAll('#bilderWahl .bwListe input').length`)) > 0, 40000, 2000));
+  const liste = await js(S, `window.lumen.settings('apps').then(r=>JSON.stringify(Object.fromEntries(r.apps.map(a=>[a.name,a.bilder]))))`), l = JSON.parse(liste || '{}'); console.log(liste);
+  pruefe('Bilder in Apps: Mail und Nachrichten stehen nicht zur Wahl', l[T] === 'ja' && ['com.google.android.gm', 'com.google.android.apps.messaging'].every(a => !l[a] || l[a] === 'nie') && Object.values(l).includes('nie'));
+  await js(S, `(()=>{document.getElementById('bilderWahl').scrollIntoView();document.getElementById('appBilderAn').click()})()`); await warte(2500); foto('bilder-hinweis');
+  await tippe(k => /button2$/.test(k.id)); pruefe('Bilder in Apps: ohne Zustimmung bleibt es aus', (await js(S, `document.getElementById('appBilderAn').checked`)) === false);
+  await js(S, `document.getElementById('appBilderAn').click()`); await warte(1500); await tippe(k => /button1$/.test(k.id));
+  await js(S, `(()=>{const i=document.getElementById('bild:${T}');if(!i.checked)i.click();i.scrollIntoView({block:'center'})})()`); await warte(800); foto('bilder-wahl-liste');
+  await js(S, `document.getElementById('bilderWahl').scrollIntoView()`); await warte(800); foto('bilder-wahl');
+  await js(S, `document.getElementById('save').click()`); await warte(3000);
+  pruefe('Bilder in Apps: die Wahl ist gespeichert', (await js(S, `window.lumen.settings('get').then(s=>s.appBilderAn&&s.appBilderApps.includes('${T}'))`)) === true);
+  await bis(dienstAn, 20000, 500);
+
+  sh('logcat -c'); zeige(harmlos[0]);
+  pruefe('Bilder in Apps: das Zeichen ist da, solange geprüft wird', await bis(() => da('LumenZeichen'), 15000, 500)); await warte(2500); foto('bilder-zeichen');
+  let falsch = []; for (const f of harmlos) { zeige(f); await warte(2600); if (da('LumenAbdeckung') || !vorne().includes(T)) { falsch.push(f); sh('input keyevent 3'); await warte(1500); } }
+  pruefe('Bilder in Apps: harmlose Bilder bleiben offen', falsch.length <= 1, `${falsch.length} von ${harmlos.length} ${falsch.join(' ')}`);
+  const zeiten = [...log().matchAll(/(\d+) Teile in (\d+) ms/g)].map(m => m[2] / m[1]).sort((a, b) => a - b); console.log('ms je Teil', zeiten[zeiten.length >> 1]);
+  pruefe('Bilder in Apps: die Bilderkennung läuft', zeiten.length >= 10, `${zeiten.length} Prüfungen, ${Math.round(zeiten[zeiten.length >> 1])} ms je Teil`);
+  const film = spawn('adb', ['shell', 'screenrecord', '--time-limit', '40', '/sdcard/bilder.mp4'], { stdio: 'ignore' }); film.on('error', () => {}); await warte(1500);
+  zeige('magenta,' + harmlos[0]); const start = Date.now();
+  if (api >= 34) {
+    pruefe('Bilder in Apps: ein unpassendes Bild wird zugedeckt', await bis(() => da('LumenAbdeckung'), 12000, 250), `${Date.now() - start} ms`); await warte(2500); foto('bilder-zugedeckt');
+    pruefe('Bilder in Apps: es bleibt zugedeckt, solange das Bild da ist', da('LumenAbdeckung'));
+    const k = /Knopf (\d+) (\d+)/.exec(log()); if (k) sh(`input tap ${k[1]} ${k[2]}`);
+    pruefe('Bilder in Apps: Weiterblättern führt am Bild vorbei', k && await bis(() => !da('LumenAbdeckung'), 12000, 500) && vorne().includes(T)); await warte(1000); foto('bilder-weiter');
+    zeige('magenta'); await bis(() => da('LumenAbdeckung'), 12000, 250); sh('input keyevent 3');
+    pruefe('Bilder in Apps: auf dem Startbildschirm ist die Abdeckung weg', await bis(() => !da('LumenAbdeckung'), 8000, 500));
+  } else { pruefe('Bilder in Apps: bei einem unpassenden Bild schliesst Lumen die App', await bis(() => vorne() && !vorne().includes(T), 12000, 250), `${Date.now() - start} ms`); foto('bilder-geschlossen'); }
+  sh('pkill -2 screenrecord'); await warte(2500); adb('pull', '/sdcard/bilder.mp4', `${aus}/${L}-film-bilder.mp4`); film.kill();
+  sh('input keyevent 3'); pruefe('Bilder in Apps: danach verschwindet auch das Zeichen', await bis(() => !da('LumenZeichen'), 8000, 500));
+  // In einer App, die nicht gewählt ist, schaut Lumen nicht hin
+  sh('logcat -c'); sh('am start -a android.settings.DISPLAY_SETTINGS'); await warte(5000);
+  pruefe('Bilder in Apps: andere Apps bleiben ungeprüft', !da('LumenZeichen') && !/Teile in/.test(log())); sh('input keyevent 3');
+  oeffnen(); await warte(3000); await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(5000);
+  pruefe('Bilder in Apps: ohne Passwort sieht man, wo geprüft wird', /Prüfbild/.test(await js('einstellungen.html', `(document.getElementById('hsBilder')||{}).innerText||''`) || '')); await js('einstellungen.html', `(document.getElementById('hsBilder')||document.body).scrollIntoView({block:'center'})`); await warte(600); foto('bilder-sichtbar');
+}
 // Bildschirmfotos für den Play Store: aufgeräumte Statusleiste, dann die wichtigsten Seiten
 function statusleiste(aufgeraeumt) {
   const demo = x => sh(`am broadcast -a com.android.systemui.demo -e command ${x}`);
@@ -311,7 +360,7 @@ async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-Ap
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
-  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ...(PLAY ? [['Ladenbilder', ladenbilder]] : []), ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ['Ausgabe', ausgabeVersion]]) {
+  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], PLAY ? ['Ladenbilder', ladenbilder] : ['Bilder', bilderPruefen], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ['Ausgabe', ausgabeVersion]]) {
     if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }

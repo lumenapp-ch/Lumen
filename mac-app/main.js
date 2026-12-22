@@ -6899,6 +6899,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       for (const k of LIST_KEYS) if (Array.isArray(p[k])) next[k] = [...new Set(p[k].map(normDomain).filter(Boolean))];
       if (Array.isArray(p.blockedApps)) next.blockedApps = [...new Set(p.blockedApps.map(a => String(a).trim().replace(/\.app$/i, '')).filter(Boolean))];
       if (Array.isArray(p.appAusnahmen)) next.appAusnahmen = [...new Set(p.appAusnahmen.map(a => String(a).trim().replace(/\.(app|exe)$/i, '').slice(0, 80)).filter(Boolean))].slice(0, 50);
+      if (plattform.ANDROID && 'appBilderAn' in p) { next.appBilderAn = !!p.appBilderAn; if (Array.isArray(p.appBilderApps)) next.appBilderApps = [...new Set(p.appBilderApps.filter(a => typeof a === 'string' && /^[\w.]{3,150}$/.test(a)))].slice(0, 200); }
       if (Array.isArray(p.appLimits)) next.appLimits = p.appLimits.filter(l => l && l.app).map(l => ({ app: String(l.app).trim().replace(/\.app$/i, ''), minutes: Math.max(0, Math.round(+l.minutes || 0)) }));
       for (const k of ['focusMinutes', 'focusLongMinutes']) if (k in p) next[k] = Math.max(0, Math.min(600, Math.round(+p[k] || 0)));
       if ('browserMinutes' in p) next.browserMinutes = Math.max(0, Math.round(+p.browserMinutes || 0));
@@ -7114,7 +7115,7 @@ function noteSettingsChange(a, b) {
   const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
     (b.allowlist || []).length > (a.allowlist || []).length || (b.appAusnahmen || []).length > (a.appAusnahmen || []).length || (b.blockedApps || []).length < (a.blockedApps || []).length ||
     (a.browserMinutes > 0 && (!b.browserMinutes || b.browserMinutes > a.browserMinutes)) || (a.strictness === 'strict' && b.strictness !== 'strict') ||
-    (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });
+    (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || (a.appBilderAn && (!b.appBilderAn || (a.appBilderApps || []).some(x => !(b.appBilderApps || []).includes(x)))) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });
   countDay('aenderungen'); if (looser) countDay('gelockert');
 }
 // Ist die Festplatte verschlüsselt (FileVault bzw. BitLocker)? true, false oder null (unbekannt). Das Tagebuch ist zusätzlich

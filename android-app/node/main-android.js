@@ -11,7 +11,8 @@
         enabled: s.enabled !== false, blockedApps: s.blockedApps || [], appLimits: s.appLimits || [], quietFrom: s.quietFrom || '', quietTo: s.quietTo || '',
         systemWide: s.systemWide !== false, blockExtended: !!s.blockExtended, blockKeywords: s.blockKeywords !== false, blockDomains: s.blockDomains !== false,
         safeSearch: s.safeSearch !== false, allowlist: s.allowlist || [], blocklist: s.blocklist || [],
-        fremdeBrowser: s.fremdeBrowserSperren !== false, vpnSperren: s.vpnSperren !== false, ausnahmen: s.appAusnahmen || [], geschuetzt: settings.isProtected(), kind: !!s.kind
+        fremdeBrowser: s.fremdeBrowserSperren !== false, vpnSperren: s.vpnSperren !== false, ausnahmen: s.appAusnahmen || [], geschuetzt: settings.isProtected(), kind: !!s.kind,
+        bilderAn: s.appBilderAn === true && !plattform.PLAY, bilderApps: s.appBilderApps || []
       } });
     } catch (e) { console.log('[android] melden', e); }
   };
@@ -151,7 +152,7 @@
   listMacApps = async function () {
     const r = (await ab.request({ t: 'android', op: 'apps' }, 30000)) || [];
     const blocked = new Set((s.blockedApps || []).map(a => String(a).toLowerCase()));
-    const list = r.map(a => ({ name: a.pkg, label: a.label, icon: a.icon || '', blocked: blocked.has(a.pkg.toLowerCase()) || blocked.has(String(a.label).toLowerCase()), system: false, locked: false }));
+    const list = r.map(a => ({ name: a.pkg, label: a.label, icon: a.icon || '', blocked: blocked.has(a.pkg.toLowerCase()) || blocked.has(String(a.label).toLowerCase()), system: false, locked: false, bilder: a.bilder || 'nie' }));
     return list;
   };
 })();

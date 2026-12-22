@@ -180,6 +180,7 @@ $('save').onclick = async () => {
   if (waAn.length || waWeg.length) { say($('saveMsg'), 'Web-Apps werden eingerichtet …'); const w = await k.settings('webapps', { an: waAn, weg: waWeg }); if (w && w.fehler) say($('saveMsg'), w.fehler, true); }
   patch.modus = $('modusGlaube').checked ? 'glaube' : 'kampf';
   patch.appLimits = lines('appLimits').map(l => { const [app, min] = l.split('='); return { app: (app || '').trim(), minutes: +(min || '').trim() || 0 }; }).filter(l => l.app);
+  if (window.lumenPatch) Object.assign(patch, window.lumenPatch()); // was es nur auf Android gibt (android.js)
   const arg = { patch };
   const a = $('newPin').value, b = $('newPin2').value;
   if (a || b) {

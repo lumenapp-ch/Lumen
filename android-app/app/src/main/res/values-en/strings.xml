@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="waechter_name">Lumen guard</string>
-    <string name="waechter_beschreibung">The Lumen guard blocks the apps you have blocked in Lumen, enforces time limits and blocked times, and prevents Lumen from being switched off or deleted without a request. It only looks at which app is in front and, on settings pages, whether they concern Lumen. It does not read messages and sends nothing anywhere.</string>
+    <string name="waechter_beschreibung">The Lumen guard blocks the apps you have blocked in Lumen, enforces time limits and blocked times, and prevents Lumen from being switched off or deleted without a request. It looks at which app is in front and, on settings pages, whether they concern Lumen. Only if this is turned on in Lumen, it checks the apps chosen there for indecent images; these pictures stay on the phone and are discarded straight away. It does not read messages and sends nothing anywhere.</string>
     <string name="filter_zweck">Local content filter for name resolution</string>
 </resources>

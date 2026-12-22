@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="waechter_name">Guardiano Lumen</string>
-    <string name="waechter_beschreibung">Il Guardiano Lumen blocca le app che hai bloccato in Lumen, applica limiti di tempo e orari di blocco e impedisce che Lumen venga disattivato o eliminato senza richiesta. Guarda solo quale app è in primo piano e, nelle pagine delle impostazioni, se si tratta di Lumen. Non legge messaggi e non invia nulla.</string>
+    <string name="waechter_beschreibung">Il Guardiano Lumen blocca le app che hai bloccato in Lumen, applica limiti di tempo e orari di blocco e impedisce che Lumen venga disattivato o eliminato senza richiesta. Guarda quale app è in primo piano e, nelle pagine delle impostazioni, se si tratta di Lumen. Solo se è attivato in Lumen, controlla se nelle app scelte compaiono immagini indecenti; queste immagini restano sul telefono e vengono eliminate subito. Non legge messaggi e non invia nulla.</string>
     <string name="filter_zweck">Filtro dei contenuti locale per la risoluzione dei nomi</string>
 </resources>

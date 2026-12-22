@@ -69,6 +69,7 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDir(if (play) "src/play/java" else "src/apk/java")
+            if (!play) assets.srcDir("src/apk/assets") // Bilderkennung (modell/umwandeln.py)
         }
         if (play) for (t in listOf("debug", "release")) getByName(t) {
             manifest.srcFile("src/play/AndroidManifest.xml")
@@ -83,7 +84,7 @@ android {
     }
     androidResources {
         // Bilder, Schriften und Seiten nicht nochmals packen
-        noCompress += listOf("jpg", "jpeg", "png", "webp", "woff2", "ogg", "mp4", "pdf")
+        noCompress += listOf("jpg", "jpeg", "png", "webp", "woff2", "ogg", "mp4", "pdf", "tflite")
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
     compileOptions {
@@ -101,4 +102,5 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.biometric:biometric:1.1.0")
+    if (!play) implementation("org.tensorflow:tensorflow-lite:2.16.1") // prüft Bilder in anderen Apps (Bildwaechter.kt)
 }

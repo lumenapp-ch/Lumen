@@ -96,6 +96,31 @@ html.android [data-win="aus"],html.android [data-android="aus"]{display:none!imp
 .handySchutz .hsLink{display:inline;background:none;border:0;color:#8a6416;padding:4px 0;font:inherit;font-weight:700;text-decoration:underline;min-height:0}
 .handySchutz .hsWarn{background:#fdf0dc;color:#5c4310;border-radius:12px;padding:10px 12px;font-size:13px}
 
+/* Bilder in anderen Apps prüfen (android.js, bilderWahl) */
+.bilderWahl{border:1px solid var(--bd,#eadfcd);border-radius:14px;padding:14px;margin:14px 0}
+.bilderWahl b{display:block;font-size:15px}
+.bilderWahl small,.bilderWahl .bwKlein{display:block;color:var(--mut,#7d7462);font-size:12.5px;line-height:1.45;margin:3px 0 0}
+.bilderWahl h4{margin:14px 0 6px;font-size:14px}
+.bwKopf{display:flex;gap:14px;align-items:center}.bwKopf>div{flex:1}
+.bwSchalter{flex:none;position:relative;width:52px;height:44px;display:grid;place-items:center;margin:0}
+.bwSchalter input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;z-index:1}
+.bwSchalter i{width:48px;height:28px;border-radius:14px;background:#d9cdb8;position:relative;transition:background .15s}
+.bwSchalter i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.bwSchalter input:checked+i{background:#a8781f}.bwSchalter input:checked+i::after{transform:translateX(20px)}
+.bwSchalter input:focus-visible+i{outline:2px solid #26304f;outline-offset:2px}
+.bwListe{max-height:340px;overflow-y:auto;overscroll-behavior:contain}
+.bwListe label{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;border-top:1px solid var(--bd,#eadfcd);font-size:15px;font-weight:400}
+.bwListe label:first-child{border-top:0}
+.bwListe img{width:30px;height:30px;border-radius:8px}.bwListe span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwListe input{width:22px;height:22px;accent-color:#a8781f;flex:none;margin:0 4px}
+.bwBild{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0 4px}
+.bwPfeil{color:var(--mut,#7d7462);font-size:22px}
+.bwHandy{position:relative;width:62px;height:104px;border-radius:12px;border:2px solid #26304f;background:#fff;padding:7px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.bwHandy>i{flex:1;border-radius:5px;background:linear-gradient(135deg,#d8c39a,#b99a8c);filter:blur(1.5px)}
+.bwHandy>em{position:absolute;right:-2px;top:22px;width:16px;height:16px;border-radius:50%;background:#a8781f;color:#fff;display:grid;place-items:center}.bwHandy>em svg{width:10px;height:10px}
+.bwHandy.zu{background:#fbf4e8;align-items:center;justify-content:center}
+.bwHandy.zu u{width:16px;height:16px;border-radius:50%;background:#a8781f}.bwHandy.zu s{width:36px;height:5px;border-radius:3px;background:#e2d4ba}
+
 /* ---------- Einrichten am Handy ---------- */
 html.android .rahmen{display:block;height:100vh;height:100dvh}
 html.android .rahmen .wrap{width:auto;height:100%;padding:16px 18px 12px}

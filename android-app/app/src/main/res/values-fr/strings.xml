@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="waechter_name">Gardien Lumen</string>
-    <string name="waechter_beschreibung">Le Gardien Lumen bloque les apps que tu as bloquées dans Lumen, applique les limites de temps et les horaires bloqués, et empêche que Lumen soit désactivé ou supprimé sans demande. Il regarde seulement quelle app est au premier plan et, dans les pages de réglages, s’il s’agit de Lumen. Il ne lit aucun message et n’envoie rien.</string>
+    <string name="waechter_beschreibung">Le Gardien Lumen bloque les apps que tu as bloquées dans Lumen, applique les limites de temps et les horaires bloqués, et empêche que Lumen soit désactivé ou supprimé sans demande. Il regarde quelle app est au premier plan et, dans les pages de réglages, s’il s’agit de Lumen. Seulement si c’est activé dans Lumen, il vérifie si des images indécentes apparaissent dans les apps choisies ; ces images restent sur le téléphone et sont aussitôt effacées. Il ne lit aucun message et n’envoie rien.</string>
     <string name="filter_zweck">Filtre de contenu local pour la résolution des noms</string>
 </resources>
