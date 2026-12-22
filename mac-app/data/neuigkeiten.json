@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.41.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["iphone"],
+        "de": "Unten stehen am iPhone jetzt vier Reiter: Browser, Heute, Kurse und Mehr. «Heute» zeigt oben, was gerade dran ist, darunter Tagebuch, Bibel und den Tagesheiligen.",
+        "en": "The iPhone now has four tabs at the bottom: Browser, Today, Courses and More. “Today” shows what’s next, then your journal, the Bible and the saint.",
+        "fr": "L’iPhone a maintenant quatre onglets : Navigateur, Aujourd’hui, Cours et Plus. « Aujourd’hui » montre la prochaine étape, le journal et la Bible.",
+        "it": "Sull’iPhone ora ci sono quattro schede in basso: Browser, Oggi, Corsi e Altro. «Oggi» mostra in alto che cosa fare adesso, poi il diario, la Bibbia e il santo del giorno." },
+      { "geraete": ["iphone"],
+        "de": "Der Notfall-Knopf trägt jetzt seinen Namen und ein Zeichen, damit du ihn sofort findest.",
+        "en": "The emergency button now shows its name and a symbol, so you can find it straight away.",
+        "fr": "Le bouton d’urgence porte maintenant son nom et un symbole, pour que tu le trouves tout de suite.",
+        "it": "Il pulsante di emergenza ora ha il suo nome e un simbolo, così lo trovi subito." },
+      { "geraete": ["iphone"],
+        "de": "Dein Hintergrundbild steht nun auch auf der Startseite des Browsers. Unter «Darstellung» wählst du, ob es oben oder auf der ganzen Seite erscheint.",
+        "en": "Your background picture now also appears on the browser’s start page. Under “Appearance” you choose whether it sits at the top or fills the page.",
+        "fr": "Ton image de fond apparaît maintenant aussi sur la page d’accueil du navigateur. Dans « Affichage », tu choisis si elle est en haut ou sur toute la page.",
+        "it": "La tua immagine di sfondo appare ora anche nella pagina iniziale del browser. In «Aspetto» scegli se metterla in alto o su tutta la pagina." },
+      { "geraete": ["iphone"],
+        "de": "Im Browser wischst du vom linken Rand zurück, auch bis zur Startseite, und vom rechten Rand wieder vor.",
+        "en": "In the browser, swipe from the left edge to go back, even to the start page, and from the right edge to go forward again.",
+        "fr": "Dans le navigateur, glisse depuis le bord gauche pour revenir en arrière, même jusqu’à la page d’accueil, et depuis le bord droit pour avancer de nouveau.",
+        "it": "Nel browser scorri dal bordo sinistro per tornare indietro, anche fino alla pagina iniziale, e dal bordo destro per andare di nuovo avanti." }
+    ]
+  },
+  {
     "version": "2.39.0",
     "schutz": false,
     "punkte": [
