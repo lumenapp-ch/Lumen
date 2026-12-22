@@ -7,7 +7,9 @@ Lumen kennenlernen || Découvrir Lumen || Scoprire Lumen || Get to know Lumen
 Läuft alles? || Tout fonctionne ? || Funziona tutto? || Is everything running?
 Was Lumen speichert || Ce que Lumen enregistre || Cosa salva Lumen || What Lumen stores
 Schutz, Vertrauensperson, Freigaben || Protection, personne de confiance, autorisations || Protezione, persona di fiducia, autorizzazioni || Protection, trusted person, approvals
-Tippe auf «Anpassen» und wähle, was du oft brauchst. || Touche « Personnaliser » et choisis ce dont tu as souvent besoin. || Tocca «Personalizza» e scegli ciò che usi spesso. || Tap “Customise” and choose what you use often.
+Tippe unten an, was du oft brauchst. || Touche ci-dessous ce dont tu as souvent besoin. || Tocca qui sotto ciò che usi spesso. || Tap what you use often below.
+Zum Ordnen ein Symbol ziehen. || Fais glisser un symbole pour changer l’ordre. || Trascina un simbolo per cambiare l’ordine. || Drag an icon to rearrange.
+Es haben zehn Favoriten Platz. Nimm zuerst einen heraus. || Il y a de la place pour dix favoris. Retires-en d’abord un. || C’è posto per dieci preferiti. Togline prima uno. || There’s room for ten favourites. Remove one first.
 iPhone-Kontakte (iCloud) || Contacts de l’iPhone (iCloud) || Contatti dell’iPhone (iCloud) || iPhone contacts (iCloud)
 Alle Kontakte aus der Kontakte-App dieses iPhones, also auch die aus iCloud. || Tous les contacts de l’app Contacts de cet iPhone, donc aussi ceux d’iCloud. || Tutti i contatti dell’app Contatti di questo iPhone, quindi anche quelli di iCloud. || All contacts from this iPhone’s Contacts app, including those from iCloud.
 Nicht mit den iPhone-Kontakten verknüpft || Non lié aux contacts de l’iPhone || Non collegato ai contatti dell’iPhone || Not linked to iPhone contacts

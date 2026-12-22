@@ -35,8 +35,19 @@ h1{font:600 30px LumenTitel,Georgia,serif;margin:14px 20px 10px}
 .fav{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;margin:0 16px;background:#fffdf9;border:1px solid #eadfcd;border-radius:16px;padding:14px 6px}
 .fav .f{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.2}
 .fav .t{width:46px;height:46px;border-radius:13px}
-.fav .leer2{grid-column:1/-1;text-align:center;color:var(--mut,#857a6a);font-size:14px;padding:6px}
-#wahlBox{margin:0 16px}
+/* Favoriten bearbeiten (echtes iPhone, 22.12.): Plus und Minus wie am Home-Bildschirm, jede Änderung gilt sofort */
+.fav[hidden]{display:none}
+.fav .f{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fav .plus .t{background:none!important;border:1.5px dashed var(--acc,#a8781f);box-sizing:border-box;color:var(--acc,#a8781f);font-size:26px;font-weight:300;line-height:1}
+.fav .weg{position:absolute;top:-13px;left:50%;margin-left:-43px;width:40px;height:40px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer}
+.fav .weg i{--rot-m:#8e2f3c;--rot-w:#fff;width:22px;height:22px;border-radius:50%;background:var(--rot-m)!important;box-shadow:0 1px 3px rgba(0,0,0,.3);position:relative}
+.fav .weg i::after{content:'';position:absolute;left:6px;right:6px;top:10px;height:2px;border-radius:1px;background:var(--rot-w)!important}
+#favTipp{margin:10px 24px 0;text-align:center;color:var(--mut,#857a6a);font-size:14px}
+#favMehr .dazu{--rot-g:#4f8a4a;--rot-w:#fff;width:26px;height:26px;border-radius:50%;flex:none;position:relative;background:var(--rot-g)!important}
+#favMehr .dazu::before,#favMehr .dazu::after{content:'';position:absolute;left:7px;top:12px;width:12px;height:2px;border-radius:1px;background:var(--rot-w)!important}
+#favMehr .dazu::after{transform:rotate(90deg)}
+#favMehr.voll .row{opacity:.4}
+body.ordnen #l,body.ordnen #q,body.ordnen #timer,body.ordnen #funde{display:none!important}
 #timer{display:none;margin:14px 16px 0;background:#26304f;color:#fff;border-radius:14px;padding:11px 16px;justify-content:space-between;align-items:center;font-size:15px;cursor:pointer}
 #timer.an{display:flex}
 .fav.ordnen .f{touch-action:none;cursor:grab;animation:wackeln .35s ease-in-out infinite alternate}.fav.ordnen .f.zieht{opacity:.45;animation:none}@keyframes wackeln{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@media (prefers-reduced-motion:reduce){.fav.ordnen .f{animation:none}}
@@ -51,11 +62,11 @@ h1{font:600 30px LumenTitel,Georgia,serif;margin:14px 20px 10px}
 </style><link rel="stylesheet" href="ios.css"></head><body>
 <div class="kopf"><h1>Mehr</h1><button class="av" id="av" aria-label="Mein Profil"></button></div>
 <input id="q" type="search" placeholder="Alles finden" autocomplete="off" autocorrect="off">
-<div id="favTeil"><div class="grp">Deine Favoriten <a id="anpassen">Anpassen</a></div><div class="fav" id="fav"></div><div id="wahlBox" hidden></div></div>
+<div id="favTeil"><div class="grp">Deine Favoriten <a id="anpassen" role="button">Bearbeiten</a></div><div class="fav" id="fav"></div><p id="favTipp" hidden></p><div id="favMehr" hidden></div></div>
 <div id="timer"><span id="tTitel">Timer</span><b id="tRest"></b></div>
 <div id="l"></div>
 <div id="funde"></div>
-<script src="symbole.js"></script><script src="webapps.js"></script><script src="leiste-wahl.js"></script><script src="alles-finden.js"></script>
+<script src="symbole.js"></script><script src="webapps.js"></script><script src="alles-finden.js"></script>
 <script>
 // «Mehr» am iPhone (Aufräumen wie Mac 1.95): eigene Favoriten oben, darunter «Alle Werkzeuge» in Themen, Profilbild oben rechts
 const L = window.lumen, $ = id => document.getElementById(id), T = s => (window.t ? window.t(s) : s);
@@ -63,7 +74,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const TABS = ['programm', 'home']; // liegen unten in der Leiste
 let alleAn = false;
 let kind = false; // iPhone eines Kindes (Kinder.swift)
-let standard = false, messenger = [], fehlt = [], gruppen = [], fav = [], wahl = null;
+let standard = false, messenger = [], fehlt = [], gruppen = [], fav = [], ordnen = false;
 const sym = (k, n) => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w && w.icon ? `<img src="${w.icon}" alt="">` : window.lumenSvg(k, n || 20); };
 const name = k => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w ? w.name : (window.LUMEN_NAMEN[k] || k); };
 const row = (k, titel, sub) => `<div class="row" data-k="${esc(k)}" role="button"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k)}</div><div class="x"><b>${esc(titel)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><span class="ch" aria-hidden="true">›</span></div>`;
@@ -79,11 +90,30 @@ function bauen() {
   if (kind) { gruppen = gruppen.map(([g, l]) => [g, l.filter(([k]) => !fehlt.includes(k))]); gruppen[gruppen.length - 1][1].unshift(['kindinfo', 'Lumen und deine Eltern', 'Was sie sehen und was nicht']); }
   zeigen();
 }
+const MAX = 10; // so viele speichert Lumen (Werkzeuge.swift)
+const favListe = () => fav.filter(k => !TABS.includes(k) && !fehlt.includes(k));
 function favZeigen() {
-  const l = fav.filter(k => !TABS.includes(k) && !fehlt.includes(k));
-  $('fav').innerHTML = l.length ? l.map(k => `<div class="f" data-k="${esc(k)}" role="button"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k, 24)}</div>${esc(name(k))}</div>`).join('')
-    : `<div class="leer2">${esc(T('Tippe auf «Anpassen» und wähle, was du oft brauchst.'))}</div>`;
+  const l = favListe();
+  $('fav').innerHTML = l.map(k => `<div class="f" data-k="${esc(k)}" role="button"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k, 24)}</div>${esc(T(name(k)))}${ordnen ? `<button class="weg" data-weg="${esc(k)}" aria-label="${esc(T('Entfernen'))}: ${esc(T(name(k)))}"><i></i></button>` : ''}</div>`).join('')
+    + (ordnen ? '' : `<div class="f plus" id="favPlus" role="button"><div class="t">+</div>${esc(T('Hinzufügen'))}</div>`);
+  $('fav').hidden = ordnen && !l.length;
+  $('fav').classList.toggle('ordnen', ordnen); document.body.classList.toggle('ordnen', ordnen);
+  $('anpassen').textContent = T(ordnen ? 'Fertig' : 'Bearbeiten'); $('anpassen').hidden = !ordnen && !l.length;
+  $('favTipp').hidden = $('favMehr').hidden = !ordnen;
+  if (!ordnen) return;
+  const voll = l.length >= MAX;
+  $('favTipp').textContent = T(voll ? 'Es haben zehn Favoriten Platz. Nimm zuerst einen heraus.' : l.length > 1 ? 'Zum Ordnen ein Symbol ziehen.' : 'Tippe unten an, was du oft brauchst.');
+  $('favMehr').classList.toggle('voll', voll);
+  $('favMehr').innerHTML = gruppen.filter(([g]) => g !== 'Lumen').map(([g, x]) => [g, x.filter(([k]) => !l.includes(k) && !NICHT.includes(k))]).filter(([, x]) => x.length)
+    .map(([g, x]) => `<div class="grp">${esc(T(g))}</div><div class="box">${x.map(([k, t]) => `<div class="row" data-dazu="${esc(k)}" role="button" aria-label="${esc(T('Hinzufügen'))}: ${esc(T(t))}"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k)}</div><div class="x"><b>${esc(T(t))}</b></div><span class="dazu" aria-hidden="true"></span></div>`).join('')}</div>`).join('');
 }
+const NICHT = ['touchid', 'werkzeuge', 'kindinfo']; // eigene Zeilen dieser Seite, keine Werkzeuge
+async function favSetzen(l) {
+  fav = l; favZeigen(); // sofort sichtbar, dann speichern
+  const r = await L.werkzeuge('setzen', l);
+  if (Array.isArray(r) && fav === l && r.join() !== l.join()) { fav = r; favZeigen(); }
+}
+function bearbeiten(an) { ordnen = an; if (an) $('q').blur(); favZeigen(); scrollTo(0, 0); }
 function zeigen() {
   const q = $('q').value.trim().toLowerCase();
   $('favTeil').hidden = !!q;
@@ -133,38 +163,43 @@ $('funde').addEventListener('click', e => {
   else if (e.target.closest('#schloss')) { $('q').blur(); L.schnellsuche('entsperren'); }
 });
 $('l').addEventListener('click', e => { if (e.target.closest('#alleAuf')) { alleAn = !alleAn; zeigen(); } });
-const oeffnen = e => { const r = e.target.closest('[data-k]'); if (r && !wahl) L.ui('seite', r.dataset.k); };
+const oeffnen = e => { const r = e.target.closest('[data-k]'); if (r && !ordnen) L.ui('seite', r.dataset.k); };
 $('l').addEventListener('click', oeffnen);
-$('fav').addEventListener('click', oeffnen);
-// Beim Anpassen: Favoriten mit dem Finger an eine andere Stelle ziehen (Wunsch 21.12.)
+let langGedrueckt = false; // der Tipp nach dem langen Drücken öffnet nichts
+$('fav').addEventListener('click', e => {
+  if (langGedrueckt) { langGedrueckt = false; return; }
+  const w = e.target.closest('[data-weg]');
+  if (w) favSetzen(favListe().filter(k => k !== w.dataset.weg));
+  else if (e.target.closest('#favPlus')) bearbeiten(true);
+  else oeffnen(e);
+});
+$('favMehr').addEventListener('click', e => { const r = e.target.closest('[data-dazu]'); if (r && favListe().length < MAX) favSetzen([...favListe(), r.dataset.dazu]); });
+$('anpassen').addEventListener('click', () => bearbeiten(!ordnen));
+// Lange drücken beginnt das Bearbeiten, wie am Home-Bildschirm
+{
+  let t = null, x = 0, y = 0; const halt = () => { clearTimeout(t); t = null; };
+  $('fav').addEventListener('pointerdown', e => { langGedrueckt = false; if (ordnen || !e.target.closest('.f[data-k]')) return; x = e.clientX; y = e.clientY; t = setTimeout(() => { langGedrueckt = true; bearbeiten(true); }, 500); });
+  $('fav').addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 8) halt(); });
+  for (const n of ['pointerup', 'pointercancel']) $('fav').addEventListener(n, halt);
+}
+// Beim Bearbeiten: Favoriten mit dem Finger an eine andere Stelle ziehen (Wunsch 21.12.)
 {
   let zieh = null;
-  $('fav').addEventListener('pointerdown', e => { const f = wahl && e.target.closest('.f[data-k]'); if (!f) return; zieh = f; f.classList.add('zieht'); f.setPointerCapture(e.pointerId); e.preventDefault(); });
+  $('fav').addEventListener('pointerdown', e => { const f = ordnen && !e.target.closest('.weg') && e.target.closest('.f[data-k]'); if (!f) return; zieh = f; f.classList.add('zieht'); f.setPointerCapture(e.pointerId); e.preventDefault(); });
   $('fav').addEventListener('pointermove', e => {
     if (!zieh) return;
     const unter = document.elementFromPoint(e.clientX, e.clientY), z = unter && unter.closest && unter.closest('#fav .f[data-k]');
     if (!z || z === zieh) return;
     const r = z.getBoundingClientRect(); z.parentNode.insertBefore(zieh, e.clientX > r.left + r.width / 2 ? z.nextSibling : z);
   });
-  const ende = () => { if (zieh) zieh.classList.remove('zieht'); zieh = null; };
+  const ende = () => {
+    if (!zieh) return; zieh.classList.remove('zieht'); zieh = null;
+    const l = [...$('fav').querySelectorAll('.f[data-k]')].map(x => x.dataset.k); if (l.join() !== favListe().join()) favSetzen(l);
+  };
   $('fav').addEventListener('pointerup', ende); $('fav').addEventListener('pointercancel', ende);
 }
 $('av').addEventListener('click', () => L.ui('seite', 'profil'));
 $('timer').addEventListener('click', () => L.ui('seite', 'timer'));
-// Favoriten wählen (gleiche Auswahl wie am Mac in der Einrichtung)
-$('anpassen').addEventListener('click', async () => {
-  if (wahl) {
-    const gw = wahl.wahl().filter(k => !TABS.includes(k)), reihe = [...$('fav').querySelectorAll('.f[data-k]')].map(x => x.dataset.k);
-    const neu = [...reihe.filter(k => gw.includes(k)), ...gw.filter(k => !reihe.includes(k))]; // eigene Reihenfolge (Ziehen, 21.12.)
-    fav = (await L.werkzeuge('setzen', neu)) || neu;
-    wahl = null; $('wahlBox').hidden = true; $('wahlBox').innerHTML = ''; $('fav').classList.remove('ordnen'); $('anpassen').textContent = T('Anpassen');
-    favZeigen(); return;
-  }
-  $('fav').classList.add('ordnen'); $('wahlBox').hidden = false; $('anpassen').textContent = T('Fertig');
-  wahl = window.lumenLeisteWahl($('wahlBox'), { messenger, gewaehlt: fav.filter(k => !TABS.includes(k)) });
-  // Tagebuch und Kurse sind unten in der Leiste, Persönliches unter «Alle Werkzeuge»
-  for (const b of $('wahlBox').querySelectorAll('.lw-t')) if (TABS.includes(b.dataset.k) || fehlt.includes(b.dataset.k)) b.remove();
-});
 // Profilbild oder Anfangsbuchstabe
 async function profil() {
   let bild = null, n = '';
@@ -191,7 +226,7 @@ L.on('look-changed', profil);
 async function neu() {
   messenger = (await L.werkzeuge('messenger')) || []; fehlt = (await L.werkzeuge('amIPhone')) || []; kind = (await L.werkzeuge('kind')) === true;
   standard = (await L.werkzeuge('standardbrowser')) === true;   // nur mit Apples Erlaubnis
-  if (!wahl) fav = (await L.werkzeuge('start')) || [];
+  if (!ordnen) fav = (await L.werkzeuge('start')) || [];
   bauen(); favZeigen(); profil();
   try { timerZeigen(await L.timer('stand')); } catch {}
 }
