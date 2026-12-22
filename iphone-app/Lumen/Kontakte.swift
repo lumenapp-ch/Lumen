@@ -299,6 +299,8 @@ enum Kontakte {
 
 // MARK: Abgleich (wie AB.kontakte am Mac)
 extension Kontakte {
+    /// Für «Alles finden»; nil, solange es keine Kontakte gibt
+    static func fuerSuche() -> [String: Any]? { da ? (try? abLesen()) as? [String: Any] : nil }
     static func abLesen() throws -> Any {
         guard let r = werk("abLesen") as? [String: Any], r["fehler"] == nil else { throw Abgleich.Fehler.text("Die Kontakte liessen sich auf diesem iPhone nicht öffnen.") }
         return r

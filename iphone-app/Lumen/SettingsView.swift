@@ -44,6 +44,7 @@ struct PinGate: View {
     @State private var neu = ""
     @State private var neu2 = ""
     @State private var resetMsg = ""
+    private var kind: Bool { Kinder.shared.aktiv }
 
     var body: some View {
         ZStack {
@@ -52,20 +53,22 @@ struct PinGate: View {
                 LumenLogo(size: 72)
                 Text("Die Einstellungen sind geschützt")
                     .font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
-                Text("Bitte deine Vertrauensperson, das Lumen-Passwort einzugeben.")
+                Text(kind ? "Bitte deine Eltern, den Code aus ihrem Lumen einzugeben." : "Bitte deine Vertrauensperson, das Lumen-Passwort einzugeben.")
                     .multilineTextAlignment(.center).foregroundStyle(Theme.muted)
-                SecureField("Passwort", text: $pin)
+                SecureField(kind ? "Eltern-Code" : "Passwort", text: $pin)
+                    .keyboardType(kind ? .numberPad : .default)
                     .textContentType(.oneTimeCode)
                     .padding(12)
                     .background(Theme.card)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(wrong ? Theme.bad : Theme.border))
                     .onSubmit(check)
-                if wrong { if let bis = store.pinWartenBis { Text(verbatim: store.wartenText(bis)).font(.footnote).foregroundStyle(Theme.bad) } else { Text("Das Passwort stimmt nicht.").font(.footnote).foregroundStyle(Theme.bad) } }
+                if wrong { if let bis = store.pinWartenBis { Text(verbatim: store.wartenText(bis)).font(.footnote).foregroundStyle(Theme.bad) } else { Text(kind ? "Der Code stimmt nicht." : "Das Passwort stimmt nicht.").font(.footnote).foregroundStyle(Theme.bad) } }
                 Button(busy ? "Prüfe …" : "Entsperren", action: check)
                     .buttonStyle(LumenButtonStyle())
                     .disabled(pin.isEmpty || busy)
-                if RemoteCode.isSetUp {
+                if kind { KindScanKnopf().font(.footnote.weight(.semibold)).foregroundStyle(Theme.accent) }
+                if RemoteCode.isSetUp && !kind {
                     Button("Passwort vergessen?") { vergessen.toggle() }
                         .font(.footnote.weight(.semibold)).foregroundStyle(Theme.accent)
                 }
@@ -144,6 +147,7 @@ struct SettingsForm: View {
     @State private var newPin = ""
     @State private var newPin2 = ""
     @State private var pinMsg = ""
+    @State private var kindFrage = false
 
     private func binding(_ key: WritableKeyPath<FilterSettings, Bool>) -> Binding<Bool> {
         Binding(get: { store.settings[keyPath: key] },
@@ -330,8 +334,15 @@ struct SettingsForm: View {
     } footer: { StatsLine() }
     }
 
-    var body: some View {
-        Form {
+    /// iPhone eines Kindes: nur, was die Eltern brauchen
+    @ViewBuilder private var kindForm: some View {
+        KindEinstellungen()
+        section8
+        section10
+        section11
+    }
+
+    @ViewBuilder private var form: some View {
             section0
             ModusSection()
             section1
@@ -347,8 +358,17 @@ struct SettingsForm: View {
             section9
             section10
             if store.hasPin { RemoteCodeSection() }
+            Section {
+                Button("QR-Code der Eltern scannen …") { kindFrage = true }
+            } header: { Text("iPhone eines Kindes") } footer: { Text("Macht aus diesem iPhone das iPhone eines Kindes, mit Schutz nach Alter und Freigaben der Eltern.") }
             section11
+    }
+
+    var body: some View {
+        Form {
+            if Kinder.shared.aktiv { kindForm } else { form }
         }
+        .sheet(isPresented: $kindFrage) { KindUmstellen() }
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
         .onAppear {

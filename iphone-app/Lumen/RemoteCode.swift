@@ -13,6 +13,8 @@ enum RemoteCode {
     private static var used = Set<String>()
 
     static var isSetUp: Bool { loadKey() != nil }
+    /// Auf dem iPhone eines Kindes gelten die Codes aller Eltern, sonst der eine Schlüssel der Vertrauensperson
+    private static var schluessel: [Data] { Kinder.shared.profil.map { $0.eltern.map { vonBase32($0.key) } } ?? [loadKey()].compactMap { $0 } }
 
     /// Neuen Schlüssel anlegen. Nur mit entsperrten Einstellungen. Gibt otpauth-Adresse und lesbaren Schlüssel zurück.
     static func setup() -> (uri: String, key: String)? {
@@ -36,10 +38,11 @@ enum RemoteCode {
     /// Prüft einen 6-stelligen Code (±30 s, jeder Code nur einmal).
     static func verify(_ input: String) -> Bool {
         let c = input.filter { !$0.isWhitespace }
-        guard c.count == 6, c.allSatisfy(\.isNumber), let key = loadKey() else { return false }
+        guard c.count == 6, c.allSatisfy(\.isNumber) else { return false }
+        let keys = schluessel
         let now = Int64(Date().timeIntervalSince1970 / 30)
         for w in (now - 1)...(now + 1) where !used.contains("\(w):\(c)") {
-            if code(key, w) == c {
+            if keys.contains(where: { code($0, w) == c }) {
                 used.insert("\(w):\(c)")
                 return true
             }
@@ -53,6 +56,10 @@ enum RemoteCode {
         var be = w.bigEndian
         let msg = Data(bytes: &be, count: 8)
         let h = Array(HMAC<Insecure.SHA1>.authenticationCode(for: msg, using: SymmetricKey(data: key)))
+        return kuerzen(h)
+    }
+    /// HMAC auf 6 Ziffern kürzen (RFC 4226)
+    static func kuerzen(_ h: [UInt8]) -> String {
         let o = Int(h[h.count - 1] & 15)
         let v = (UInt32(h[o]) & 0x7f) << 24 | UInt32(h[o + 1]) << 16 | UInt32(h[o + 2]) << 8 | UInt32(h[o + 3])
         let s = String(v % 1_000_000)

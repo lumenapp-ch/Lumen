@@ -3,6 +3,12 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const D = window.LUMEN_ANLAUF;
+// iPhone eines Kindes (Kinder.swift): nur Krise, junge Menschen, Familie und Gewalt, keine Themen für Erwachsene
+if (document.documentElement.classList.contains('kind')) {
+  const g = ['krise', 'jung', 'familie', 'gewalt'];
+  D.gruppen = [...D.gruppen.filter(x => x.id === 'jung'), ...D.gruppen.filter(x => g.includes(x.id) && x.id !== 'jung')];
+  D.stellen = D.stellen.filter(x => g.includes(x.gruppe));
+}
 const T = s => (window.t ? window.t(s) : s);
 const L = window.LUMEN_LANG || 'de';
 const A = (cmd, arg) => window.lumen && window.lumen.anlauf ? window.lumen.anlauf(cmd, arg) : null;

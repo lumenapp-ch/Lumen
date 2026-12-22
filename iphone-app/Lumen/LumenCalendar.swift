@@ -57,6 +57,11 @@ enum LumenCalendar {
         _ = t("(id => T.loeschen(id))", [id])
         erinnerungenPlanen()
     }
+    /// Eigene Termine von heute (für die Karte «Mein Tagesablauf»)
+    static func termineHeute() -> [Any] {
+        let h = Diary.todayKey(), m = Diary.todayKey(Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date())
+        return t("((v, b) => T.vorkommen(v, b))", [h, m]) as? [Any] ?? []
+    }
     private static func laden() -> [String: Any] { t("(() => T.laden())") as? [String: Any] ?? [:] }
     private static let datumOK = { (s: Any?) -> String? in
         (s as? String).flatMap { $0.range(of: "^\\d{4}-\\d\\d-\\d\\d$", options: .regularExpression) != nil ? $0 : nil }
@@ -270,6 +275,16 @@ extension ISO8601DateFormatter {
 
 // MARK: Abgleich (wie AB.kalender am Mac: nur eigene Termine, nie der Apple-Kalender)
 extension LumenCalendar {
+    /// Für «Alles finden»: eigene Termine, dazu der Apple-Kalender, wenn er in Lumen eingeschaltet und schon erlaubt ist (fragt nie von sich aus)
+    static func fuerSuche() async -> [String: Any] {
+        let cal = Calendar(identifier: .gregorian), jetzt = Date()
+        let vor = Day.key(cal.date(byAdding: .year, value: -1, to: jetzt)!), heute = Day.key(jetzt), nach = Day.key(cal.date(byAdding: .year, value: 1, to: jetzt)!)
+        var apple: Any = [Any]()
+        if Diary.shared.config["appleCal"] as? Bool == true, EKEventStore.authorizationStatus(for: .event) == .fullAccess {
+            apple = await appleLesen(vor, nach)["events"] ?? [Any]()
+        }
+        return ["termine": laden()["termine"] ?? [Any](), "vorkommen": t("((a, b) => T.vorkommen(a, b))", [heute, nach]) ?? [Any](), "apple": apple]
+    }
     static func abLesen() -> [String: Any] { ["termine": laden()["termine"] ?? []] }
     static func abSchreiben(_ m: [String: Any]) {
         _ = t("""

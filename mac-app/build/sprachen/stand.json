@@ -48,10 +48,10 @@
   "it": "d81c9a3694bcf257"
  },
  "mac-app/ui/verses.js": {
-  "de": "cf99e4eab629cc0a",
-  "en": "e46b3e2d70ab0c8c",
-  "fr": "f53c26b75aca439e",
-  "it": "52defafc87b3b253"
+  "de": "27f230e1401edf53",
+  "en": "4cc4d2c4bf63ae01",
+  "fr": "3cfdb7ade20d40c1",
+  "it": "d2915c0c0a658a43"
  },
  "mac-app/ui/wege-ausrichtung.json": {
   "de": "ad0e227f11fe76e2",
@@ -60,22 +60,22 @@
   "it": "ad6c0cc32279611e"
  },
  "website/src/anleitung.html": {
-  "de": "6f086fa442b1c183",
-  "en": "fdec8534f3c522d4",
-  "fr": "e3a18200cda187d5",
-  "it": "4fdcc9a5896795be"
+  "de": "3e0a9eea74138781",
+  "en": "84a05228ae2de039",
+  "fr": "a32937413087f1b2",
+  "it": "ba6a80ca37ba572a"
  },
  "website/src/hilfe.html": {
-  "de": "607f2920a653352d",
-  "en": "611132828e28d0f5",
-  "fr": "58a1189f56c6bcbe",
-  "it": "b9084e856a273832"
+  "de": "bf80157b70dfd859",
+  "en": "456879d09c6ff7ee",
+  "fr": "906b144d735166b0",
+  "it": "8f0f8051863eebcd"
  },
  "website/src/index.html": {
-  "de": "44f706925e1bf50c",
-  "en": "b5cc6df1de4e06e3",
-  "fr": "d9e8a8b15afd8391",
-  "it": "41cfdc10f25108c3"
+  "de": "667c4891f3c34898",
+  "en": "5c422b7f58b60c9e",
+  "fr": "006767ac6dc95868",
+  "it": "1d24371ec4245ca1"
  },
  "website/src/rueckmeldung.html": {
   "de": "fcb80723a1c5549c",

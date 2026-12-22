@@ -42,6 +42,16 @@
    "Begleiter auf {9} zurücksetzen",
    "{2} möchte {3}:"
   ],
+  "iphone-app/Lumen/Kinder.swift": [
+   "Unpassende Seite"
+  ],
+  "iphone-app/Lumen/AllesFinden.swift": [
+   "alles-finden-lib.js"
+  ],
+  "iphone-app/Lumen/LumenApp.swift": [
+   "Alte Police kündigen",
+   "<p>Die neue Police liegt im blauen Ordner.</p>"
+  ],
   "iphone-app/Lumen/Mail.swift": [
    "^(inbox|sent|gesendet|sent messages|sent items|sent mail|gesendete objekte|trash|papierkorb|deleted messages|deleted items|gelöschte objekte|drafts|entwürfe|entwurf|junk|spam|junk-e-mail|archive|all mail|alle nachrichten|notes|notizen|outbox|postausgang|\\\\[gmail\\\\]|\\\\[google mail\\\\])$",
    "^(trash|papierkorb|deleted messages|deleted items|gelöschte objekte)$"
@@ -118,7 +128,8 @@
    "alle|{0}",
    "{0}, {1} (Psalmen nach der Zählung der Vulgata, oft eins tiefer als in heutigen Bibeln)",
    "{0}, {1}–{2} (Psalmen nach der Zählung der Vulgata, oft eins tiefer als in heutigen Bibeln)",
-   "Übermorgen"
+   "Übermorgen",
+   "Wikipedia"
   ],
   "mac-app/ui/anlaufstellen-daten.js": [
    "Catholic in Recovery",
@@ -251,6 +262,10 @@
   "mac-app/ui/sprachassistent.html": [
    "Hey"
   ],
+  "mac-app/ui/start.js": [
+   "tap jetzt",
+   "sos nur-kampf"
+  ],
   "mac-app/ui/ui-preload.js": [
    "Android",
    "Gesicht oder Finger",
@@ -281,11 +296,13 @@
   ]
  },
  "ohneDateien": [
+  "mac-app/lib/alles-finden.js",
   "mac-app/ui/content-preload.js",
   "mac-app/ui/assistent-kern.js",
   "mac-app/ui/assistent-sprachen.js",
   "mac-app/ui/begleiten-app.js",
   "mac-app/ui/begleiten-sprachen.js",
+  "mac-app/ui/begleiten-qr.js",
   "mac-app/ui/begleiten.html",
   "mac-app/ui/gebete-texte.js",
   "mac-app/ui/lizenzen-daten.js",

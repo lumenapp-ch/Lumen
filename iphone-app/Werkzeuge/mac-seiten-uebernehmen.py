@@ -58,6 +58,8 @@ for _l, _w in _extra.items():
 shutil.copy2(src.parent / 'lib' / 'textfilter.js', dst / 'textfilter.js')
 # Lumen-Termine des Kalenders (lib/termine.js, läuft in JavaScriptCore)
 shutil.copy2(src.parent / 'lib' / 'termine.js', dst / 'termine.js')
+# «Alles finden»: Suche über die eigenen Sachen (AllesFinden.swift, JavaScriptCore)
+shutil.copy2(src.parent / 'lib' / 'alles-finden.js', dst / 'alles-finden-lib.js')
 # Schutzregeln für Dienste (Instagram, TikTok …)
 shutil.copy2(src.parent / 'lib' / 'dienste.js', dst / 'dienste.js')
 # Suchfilter und Umwege/Jugendschutz-Suche des Adressfilters (Suche.swift, JavaScriptCore; Suchfilter auch in YouTube-Seiten)
@@ -99,6 +101,8 @@ if yt.exists():
     assert 'require(' not in t, 'yt-src.js: unbekannter Aufbau'
     t = t.replace("document.querySelector('ytd-page-manager')", "document.querySelector('ytd-page-manager') || document.querySelector('ytm-browse')")
     (dst / 'youtube.js').write_text('(() => {\n' + t + '\n})();\n', encoding='utf-8')
+# Widgets: Evangelium, Heilige und Tagesworte je Sprache (LumenWidgets/Texte-*.json)
+_sp.run(['node', str(Path(__file__).parent / 'widget-texte.js'), str(src), str(app / 'LumenWidgets')], check=True)
 # Schriften (Fraunces, Nunito)
 if (src / 'fonts').exists():
     if (dst / 'fonts').exists():
@@ -354,6 +358,15 @@ def schutz_abgleich_lib():
         '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
         'var SA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
 schutz_abgleich_lib()
+# Mein Tagesablauf: gleiche Regeln wie am Mac (Tagesablauf.swift)
+def tagesablauf_lib():
+    lib = (src.parent / 'lib' / 'tagesablauf.js').read_text(encoding='utf-8')
+    assert 'require(' not in lib, 'lib/tagesablauf.js: unbekannter Aufbau'
+    (dst / 'tagesablauf-lib.js').write_text(
+        '// Mein Tagesablauf am iPhone: gleiche Regeln wie am Mac (lib/tagesablauf.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var TA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
+tagesablauf_lib()
 # Passwörter: gleiche Hauptadressen und gleiches Zusammenführen von Doppelten wie am Mac (Passwoerter.swift, abgleich-werk.js)
 def passwort_lib():
     lib = src.parent / 'lib'

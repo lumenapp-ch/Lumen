@@ -31,8 +31,8 @@ Gleicher Stand wie Lumen 2.7.1 am Mac, angepasst ans iPhone.
 1. **Xcode** aus dem Mac App Store laden und einmal öffnen. Wenn es fragt, «iOS» zum Installieren ankreuzen.
 2. Die ZIP-Datei entpacken und im Ordner **iphone-app** die Datei **Lumen.xcodeproj** doppelklicken.
 3. In Xcode: Menü **Xcode › Settings › Accounts** › **+** › Apple-ID anmelden.
-4. Links oben auf das blaue **Lumen** klicken. Unter **Targets** zuerst **Lumen**, dann **LumenSperrliste** wählen, jeweils **Signing & Capabilities** › **Team**: deinen Namen («Personal Team») wählen.
-   - Erscheint ein Fehler zur «Bundle Identifier»: bei beiden Targets `ch.lumenapp.lumen` durch z. B. `ch.lumenapp.lumen2` ersetzen (beim zweiten bleibt `.Sperrliste` hinten dran).
+4. Links oben auf das blaue **Lumen** klicken. Unter **Targets** zuerst **Lumen**, dann **LumenSperrliste** und **LumenWidgets** wählen, jeweils **Signing & Capabilities** › **Team**: deinen Namen («Personal Team») wählen.
+   - Erscheint ein Fehler zur «Bundle Identifier»: bei allen drei Targets `ch.lumenapp.lumen` durch z. B. `ch.lumenapp.lumen2` ersetzen (`.Sperrliste` und `.Widgets` bleiben hinten dran).
 5. iPhone mit dem Kabel anschliessen, auf dem iPhone **Vertrauen** tippen.
 6. Auf dem iPhone: **Einstellungen › Datenschutz & Sicherheit › Entwicklermodus** einschalten, neu starten.
 7. In Xcode oben in der Mitte dein iPhone auswählen und auf **▶** klicken.

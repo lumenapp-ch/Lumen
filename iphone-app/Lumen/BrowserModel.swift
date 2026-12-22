@@ -16,7 +16,9 @@ enum BlockReason: Equatable {
     case evening
     case fokus
     case schlaf
+    case ruht(String)     // «Mein Tagesablauf»: ruht nur, kein Schutz
     case dienst(String)   // Schutzregeln für Dienste (Mac 1.73): dienst, dienstzu, dienstteil
+    case noch             // iPhone eines Kindes: Seite noch nicht von den Eltern erlaubt
     case suche(String)    // Suchbegriff, YouTube-Video oder Livestream gesperrt (wie am Mac): suche, video, live
 
     /// Art der Sperrseite aus der Mac-App (blocked.html#…)
@@ -28,8 +30,10 @@ enum BlockReason: Equatable {
         case .evening: return "abend"
         case .fokus: return "fokus"
         case .schlaf: return "schlaf"
+        case .ruht(let art): return "ruht-" + art
         case .dienst(let art): return art
         case .suche(let art): return art
+        case .noch: return "noch"
         }
     }
 }
@@ -237,7 +241,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func updateRules() {
         guard let ucc = rulesTarget else { return }
         let now = Date()
-        let allow = Array(Set(store.settings.allowlist + Anlauf.hosts + tempAllow.filter { $0.value > now }.map(\.key))).sorted()
+        let allow = Array(Set(store.settings.allowlist + Anlauf.hosts + tempAllow.filter { $0.value > now }.map(\.key) + Kinder.shared.geoeffneteHosts)).sorted()
         // fester Prüfwert (hashValue ändert sich bei jedem Start)
         let sum = allow.joined(separator: ",").utf8.reduce(UInt32(5381)) { ($0 &<< 5) &+ $0 &+ UInt32($1) }
         let id = allow.isEmpty ? "lumen-sperrliste-2" : "lumen-sperrliste-2-" + String(sum, radix: 16)
@@ -276,6 +280,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     /// Freigabe einer gesperrten Seite mit dem Passwort der Vertrauensperson (wie am Mac).
     func release(pin: String, always: Bool) async -> [String: Any] {
+        if Kinder.shared.aktiv { return await Kinder.shared.freigeben(pin) }
         guard let url = lastBlocked, let host = url.host?.lowercased() else { return ["ok": false, "error": "Keine gesperrte Seite gefunden."] }
         guard store.hasPin else { return ["ok": false, "error": "Es ist noch kein Passwort der Vertrauensperson festgelegt."] }
         let wasUnlocked = store.isUnlocked && store.hasPin
@@ -338,7 +343,11 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     private var dienstUmgeleitet = Date.distantPast
     /// Seitenwechsel ohne neues Laden (Instagram & Co.) und abgelaufene Freigaben
     func dienstPruefen(_ url: URL?) {
-        guard let url, blocked == nil, let r = dienstZiel(url) else { return }
+        guard let url, blocked == nil else { return }
+        // iPhone eines Kindes: abgelaufene Stunde
+        if Kinder.shared.istNoch(url) { showBlocked(.noch, url: url); return }
+        if Kinder.shared.aktiv, let h = url.host, !Kinder.shared.geoeffnet(h), DomainFilter.shared.check(url, effectiveSettings()) == .block { showBlocked(.address(h), url: url); return }
+        guard let r = dienstZiel(url) else { return }
         switch r {
         case .block(let art): showBlocked(.dienst(art), host: url.host ?? "", url: url)
         case .redirect(let z):
@@ -420,23 +429,33 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     private func showBlocked(_ reason: BlockReason, host: String = "", url: URL? = nil) {
         popupSchliessen()
         blocked = reason
-        if let url { lastBlocked = url }
-        // Explizite Sperren und Textfilter ohne Adresse im Tagebuch vermerken (wie am Mac)
-        if case .address = reason { Diary.shared.noteBlocked("explizit", host: host) }
+        if let url { lastBlocked = url } else if Kinder.shared.aktiv { lastBlocked = nil }   // Kind: nie nach einer früheren Seite fragen
+        // Explizite Sperren und Textfilter ohne Adresse im Tagebuch vermerken (wie am Mac), nicht beim Kind
+        if case .address = reason, !Kinder.shared.aktiv { Diary.shared.noteBlocked("explizit", host: host) }
         if reason == .text {
-            Diary.shared.noteBlocked("text", host: host)
+            if !Kinder.shared.aktiv { Diary.shared.noteBlocked("text", host: host) }
             History.forget(webView.url)
         }
         let page = Navigation.shared.blockedPage
         if let u = URL(string: "lumen://app/blocked.html?n=\(Int(Date().timeIntervalSince1970 * 1000))#" + reason.kind) {
             page.webView.load(URLRequest(url: u))
         }
-        if reason != .evening {
+        var ruhe = reason == .evening
+        if case .ruht = reason { ruhe = true }   // zählt nicht als Sperre
+        if !ruhe {
             store.stats.pages += 1
             Report.count("pages")
         }
         webView.stopLoading()
         webView.loadHTMLString("", baseURL: nil)
+    }
+
+    /// Eine Lumen-Seite (Mail) oder ein Messenger ruht: dieselbe Ruheseite im Browser zeigen
+    func zeigeRuhe(_ art: String, seite: String) {
+        Tagesablauf.seitenName = seite
+        hasPage = false
+        showBlocked(.ruht(art))
+        Navigation.shared.tab = .browser
     }
 
     private func showToast(_ text: String) {
@@ -458,7 +477,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             let allowed = DomainFilter.eigeneSeite(message.frameInfo.request.url) || DomainFilter.hostMatches(host, effectiveSettings().allowlist)
             return ["active": s.enabled && s.imageFilter && !allowed,
                     "video": s.enabled && s.videoFilter && !allowed,
-                    "text": s.enabled && s.textFilter && !allowed,
+                    "text": s.enabled && s.textFilter && !allowed && !Kinder.shared.textFrei(host),
                     "strictness": (s.strict || Risk.now(leadMinutes: 0) != nil) ? "strict" : "normal",
                     "yt": s.enabled && s.youtubeRuhig,
                     "shop": s.shopMode && Risk.now(leadMinutes: 0) == nil && !Evening.active(s)] as [String: Any]
@@ -501,8 +520,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if navigationAction.shouldPerformDownload { return .download }
 
         let isMain = navigationAction.targetFrame?.isMainFrame ?? true
+        // Hilfsangebote sind für Kinder auch in der Abendruhe offen
+        let hilfe = Kinder.shared.aktiv && DomainFilter.hostMatches(DomainFilter.cleanHost(url), Anlauf.hosts)
         // Abendruhe: nur noch kirchliche und immer erlaubte Seiten
-        if isMain, store.settings.enabled, Evening.active(store.settings), !Evening.allowed(url, store.settings) {
+        if isMain, !hilfe, store.settings.enabled, Evening.active(store.settings), !Evening.allowed(url, store.settings) {
             showBlocked(.evening)
             return .cancel
         }
@@ -517,7 +538,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             }
         }
         // Schlafenszeit: nur Tagebuch, Bibel und kirchliche Seiten
-        if isMain, FocusTimes.inSchlaf(), !Evening.allowed(url, store.settings) {
+        if isMain, !hilfe, FocusTimes.inSchlaf(), !Evening.allowed(url, store.settings) {
             showBlocked(.schlaf, url: url)
             return .cancel
         }
@@ -526,10 +547,18 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             showBlocked(.suche("suche"), url: url)
             return .cancel
         }
-        let decision = DomainFilter.shared.check(url, effectiveSettings())
+        var decision = DomainFilter.shared.check(url, effectiveSettings())
+        // Von den Eltern geöffnet: die Sperre fällt weg, Bilder und Videos werden weiter geprüft
+        if decision == .block, Kinder.shared.geoeffnet(url.host ?? "") { decision = .allow }
         // Feste Fokuszeit: nur gewählte Seiten (oder keine Ablenkungen)
         if isMain, case .block = decision {} else if isMain, let z = FocusTimes.active(), !FocusTimes.allowed(z, url) {
             showBlocked(.fokus, url: url)
+            return .cancel
+        }
+        // Mein Tagesablauf: ruht gerade (öffnen geht auf der Seite selbst, ohne Passwort)
+        if isMain, case .block = decision {} else if isMain, let art = Tagesablauf.ruht(url) {
+            Tagesablauf.seitenName = ""
+            showBlocked(.ruht(art), url: url)
             return .cancel
         }
         switch decision {
@@ -544,6 +573,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             }
             return .allow
         case .allow:
+            if isMain, Kinder.shared.istNoch(url) { showBlocked(.noch, url: url); return .cancel }
             if isMain, let r = dienstZiel(url) {
                 if case .redirect(let z) = r { webView.load(URLRequest(url: z)) } else if case .block(let art) = r { showBlocked(.dienst(art), host: url.host ?? "", url: url) }
                 return .cancel

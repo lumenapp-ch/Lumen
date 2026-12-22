@@ -257,6 +257,12 @@ enum Sync {
         if a["kurs"] != nil || b["kurs"] != nil {
             out["kurs"] = num((b["kurs"] as? [String: Any])?["_t"]) > num((a["kurs"] as? [String: Any])?["_t"]) ? b["kurs"] : a["kurs"]
         }
+        if a["tagesablauf"] != nil || b["tagesablauf"] != nil {   // Einstellungen und heutiger Stand für sich, je der neuere
+            let x = a["tagesablauf"] as? [String: Any] ?? [:], y = b["tagesablauf"] as? [String: Any] ?? [:]
+            var o: [String: Any] = [:]
+            for k in ["cfg", "heute"] { o[k] = (num((y[k] as? [String: Any])?["_t"]) > num((x[k] as? [String: Any])?["_t"]) ? y[k] : x[k]) ?? [String: Any]() }
+            out["tagesablauf"] = o
+        }
         if let bc = b["config"] as? [String: Any], num(bc["_t"]) > num((a["config"] as? [String: Any])?["_t"]) { out["config"] = bc }
         var seen = Set<String>()
         out["milestones"] = ((a["milestones"] as? [Any] ?? []) + (b["milestones"] as? [Any] ?? [])).filter { seen.insert("\($0)").inserted }

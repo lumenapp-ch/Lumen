@@ -1,5 +1,6 @@
 // Zwei Stände des Tagebuchs zusammenführen: beim Abgleich (mergeDiary) und beim Zurückspielen einer Sicherung (wiederherstellen).
 // Am iPhone gilt dasselbe in Swift: Sync.merge und Sync.wiederherstellen.
+const tagesablauf = require('./tagesablauf');
 function plaeneVon(x) { return x.plaene || (x.programm && x.programm.id ? { [x.programm.id]: x.programm } : {}); }
 const MERGE_LISTS = ['notfall', 'fokus', 'sperren', 'lernzeit'];
 function mergeDiary(a, b) {
@@ -24,6 +25,7 @@ function mergeDiary(a, b) {
   for (const f of ['zeitweg', 'zeitwegAufgabe']) if (a[f] || b[f]) { out[f] = { ...(a[f] || {}) }; for (const [i, m] of Object.entries(b[f] || {})) out[f][i] = { ...(out[f][i] || {}), ...m }; }
   if (a.zeitwegAus || b.zeitwegAus) out.zeitwegAus = { ...(a.zeitwegAus || {}), ...(b.zeitwegAus || {}) };
   if (a.schwerePlan || b.schwerePlan) { out.schwerePlan = { ...(a.schwerePlan || {}) }; for (const [i, v] of Object.entries(b.schwerePlan || {})) if (!out.schwerePlan[i] || ((v || {})._t || 0) > (out.schwerePlan[i]._t || 0)) out.schwerePlan[i] = v; }
+  if (a.tagesablauf || b.tagesablauf) out.tagesablauf = tagesablauf.zusammen(a.tagesablauf, b.tagesablauf);
   if (a.kurs || b.kurs) out.kurs = ((b.kurs || {})._t || 0) > ((a.kurs || {})._t || 0) ? b.kurs : a.kurs;
   return out;
 }

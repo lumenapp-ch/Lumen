@@ -30,7 +30,9 @@ if o.browser in ('pruefung', 'ja'):
     # Erst jetzt meldet sich Lumen beim iPhone als Ziel für Weblinks
     p = Path(o.info)
     info = plistlib.loads(p.read_bytes())
-    info['CFBundleURLTypes'] = [{'CFBundleTypeRole': 'Viewer', 'CFBundleURLName': 'Web', 'CFBundleURLSchemes': ['http', 'https']}]
+    # Ergänzen, nicht ersetzen: lumenapp:// bringt die Widgets in die App
+    info['CFBundleURLTypes'] = [t for t in info.get('CFBundleURLTypes', []) if t.get('CFBundleURLName') != 'Web'] + [
+        {'CFBundleTypeRole': 'Viewer', 'CFBundleURLName': 'Web', 'CFBundleURLSchemes': ['http', 'https']}]
     p.write_bytes(plistlib.dumps(info, sort_keys=False))
 if rechte:
     Path(o.ziel).write_bytes(plistlib.dumps(rechte))

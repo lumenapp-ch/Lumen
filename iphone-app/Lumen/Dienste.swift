@@ -27,7 +27,7 @@ if (typeof URL === 'undefined') {
   URL.prototype.toString = function () { return this.href; };
 }
 """#
-    private static func settingsJS() -> [String: Any] { ["dienstRegeln": AppStore.shared.settings.dienstRegeln] }
+    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln)] }
     private static func call(_ fn: String, _ args: [Any]) -> JSValue? {
         ctx?.objectForKeyedSubscript("D")?.objectForKeyedSubscript(fn)?.call(withArguments: args)
     }

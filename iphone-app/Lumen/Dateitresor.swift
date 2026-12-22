@@ -364,6 +364,11 @@ enum Texterkennung {
 
 // MARK: Abgleich (wie AB.dateitresor am Mac): Liste im Bereich, Dateien einzeln verschlüsselt in Abgleich/dateitresor/
 extension Dateitresor {
+    /// Für «Alles finden»: Liste samt erkanntem Text (nur im Speicher), nil ohne Tresor
+    static func fuerSuche() -> [String: Any]? {
+        guard !fehler, FileManager.default.fileExists(atPath: indexFile.path), let l = werk("alle") as? [[String: Any]] else { return nil }
+        return ["dokumente": l, "eigene": (werk("ansicht") as? [String: Any])?["kategorien"] ?? [Any]()]
+    }
     static func abLesen() throws -> Any {
         if fehler { throw Abgleich.Fehler.text("Der Dateitresor liess sich auf diesem iPhone nicht öffnen.") }
         guard let r = werk("abLesen") as? [String: Any] else { throw Abgleich.Fehler.text("Der Dateitresor liess sich nicht öffnen.") }

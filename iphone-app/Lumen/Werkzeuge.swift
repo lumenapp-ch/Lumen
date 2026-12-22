@@ -4,11 +4,11 @@ import Foundation
 @MainActor
 enum Werkzeuge {
     static let alle = ["tagebuch", "programm", "kurs", "anlaufstellen", "beichte", "heute", "gebete", "patron", "bibel", "statistik", "kalender", "mail", "whatsapp", "telegram", "threema", "zoom",
-                       "aufgaben", "notizen", "haushalt", "kontakte", "dateitresor", "rechner", "qr", "karte", "wetter", "nachrichten", "dokumente", "uebersetzer", "nachschlagen", "timer", "fokuszeiten",
+                       "aufgaben", "notizen", "haushalt", "kontakte", "dateitresor", "rechner", "qr", "karte", "wetter", "nachrichten", "dokumente", "uebersetzer", "nachschlagen", "timer", "tagesablauf", "fokuszeiten",
                        "passwoerter", "profil", "sicherung", "zuhause", "darstellung", "sprachassistent"]
     static let standard = ["tagebuch", "heute", "bibel", "programm", "kalender", "karte"]
     /// Seiten, die es am iPhone nicht gibt: Umzug (Mac), Sprachassistent (iOS hört nicht im Hintergrund; dafür Siri-Kurzbefehle)
-    static var nichtAmIPhone: Set<String> = ["sicherung", "sprachassistent", "zuhause", "ki"]
+    static var nichtAmIPhone: Set<String> { Set(["sicherung", "sprachassistent", "zuhause", "ki"]).union(Kinder.shared.versteckt) }
 
     private static let file: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Lumen", isDirectory: true)
@@ -31,6 +31,7 @@ enum Werkzeuge {
         case "start": return start()
         case "messenger": return Messenger.an
         case "amIPhone": return Array(nichtAmIPhone)
+        case "kind": return Kinder.shared.aktiv
         #if STANDARDBROWSER || DEBUG
         case "standardbrowser": return Standardbrowser.da
         #endif

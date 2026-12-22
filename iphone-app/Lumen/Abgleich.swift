@@ -269,6 +269,7 @@ enum Abgleich {
 
     @discardableResult
     static func jetzt(erzwingen: Bool = false) async -> [String: Any] {
+        if Kinder.shared.aktiv { return status() }   // iPhone eines Kindes: kein Abgleich, der Schutz kommt nur von den Eltern
         guard an, !laeuft else { return ["ok": false] }
         guard let key = schluessel else {
             st["fehler"] = "Der Schlüssel für den Abgleich fehlt auf diesem iPhone. Bitte den Abgleich mit deinem Satz neu verbinden."

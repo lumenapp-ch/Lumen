@@ -275,7 +275,7 @@ final class Diary {
                 "goal": goal > 0 ? goal : 30, "routine": [rDone, rTotal], "ave": x["ave"] ?? [String: Any](),
                 "tasks": [tasks.filter { $0["d"] as? Bool == true }.count, tasks.count],
                 "open": Array(tasks.filter { $0["d"] as? Bool != true }.compactMap { $0["t"] as? String }.prefix(5)),
-                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "abend": abend]
+                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "abend": abend, "tag": Tagesablauf.ansicht()]
     }
 
     /// Offene Aufgaben, Leitsatz, Warum und Vertrauensperson – für Notfall und Fokus-Fragen.
@@ -518,7 +518,7 @@ final class Diary {
         data["config"] = merged["config"]
         data["milestones"] = merged["milestones"]
         if let p = merged["plaene"] { data["plaene"] = p; data.removeValue(forKey: "programm") }
-        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan"] { if let v = merged[f] { data[f] = v } }
+        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan", "tagesablauf"] { if let v = merged[f] { data[f] = v } }
         if data["days"] as? [String: Any] == nil { data["days"] = [String: Any]() }
         save(sync: false)
     }
@@ -610,17 +610,24 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "karte" { return (await MapTool.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "programm" { return (Program.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "wetter" { return (await Weather.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "tagesablauf" { return (Tagesablauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "fokus" { return (FocusTimes.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "look" { return (Look.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "calendar" { return (await LumenCalendar.handle(cmd, arg), nil) }
         if kind == "status" { return (await StatusInfo.get(), nil) }
+        if kind == "schnellsuche" { return (await AllesFinden.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "history" { return (History.handle(cmd, arg), nil) }
         if kind == "blocked" {
             switch cmd {
             case "sos": Guard.shared.startSos(); return (true, nil)
+            case "anfrage":   // iPhone eines Kindes: «Eltern fragen»
+                guard Kinder.shared.aktiv else { return (["ok": false], nil) }
+                let a = arg as? [String: Any] ?? [:]
+                return (await Kinder.shared.fragen(art: a["art"] as? String ?? "", grund: a["grund"] as? String ?? ""), nil)
             case "diary": Navigation.shared.openJournal(); return (true, nil)
             case "schlafPlus":
                 return (FocusTimes.extendSleep(), nil)
+            case "ruhe": return (Tagesablauf.ruheSeite(arg), nil)
             case "fokusEnde":
                 return (FocusTimes.end(), nil)
             case "release":
@@ -630,7 +637,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 let c = Diary.shared.config
                 let bu = BrowserModel.shared.lastBlockedURL?.absoluteString ?? ""
                 let zurueck = BrowserModel.shared.lastBlockedURL.flatMap { u in u.host.map { "\(u.scheme ?? "https")://\($0)/" } } ?? ""
-                return (["dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": 30,
+                return (["kind": Kinder.shared.aktiv, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": 30,
                          "why": c["why"] as? String ?? "", "plaene": c["plaene"] as? [Any] ?? [], "contact": c["contact"] as? String ?? "",
                          "host": BrowserModel.shared.lastBlockedHost, "canRelease": AppStore.shared.hasPin,
                          "fokus": FocusTimes.active().map { ["titel": $0["titel"] ?? "", "bis": $0["bis"] ?? "", "art": $0["art"] ?? ""] as Any } ?? NSNull()] as [String: Any], nil)
@@ -641,6 +648,9 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "start" {
             switch cmd {
             case "openDiary": Navigation.shared.openJournal(); return (true, nil)
+            case "tag":
+                let a = arg as? [String: Any] ?? [:]
+                return (Tagesablauf.tun(a["cmd"] as? String ?? "", a["arg"].flatMap { $0 is NSNull ? nil : $0 }), nil)
             case "sos": Guard.shared.startSos(); return (true, nil)
             case "calendar": Navigation.shared.showCalendar = true; return (true, nil)
             case "look": Navigation.shared.showLook = true; return (true, nil)
@@ -738,7 +748,7 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
     func stilSkript() {
         let ucc = webView.configuration.userContentController
         ucc.removeAllUserScripts()
-        ucc.addUserScript(WKUserScript(source: "document.documentElement.classList.toggle('ios-nativ', \(Look.nativ));" + Self.textJS,
+        ucc.addUserScript(WKUserScript(source: "document.documentElement.classList.toggle('ios-nativ', \(Look.nativ));document.documentElement.classList.toggle('kind', \(Kinder.shared.aktiv));" + Self.textJS,
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 
@@ -827,10 +837,11 @@ extension Diary {
         if let c = m["config"] as? [String: Any] { data["config"] = c }
         data["milestones"] = m["milestones"] as? [Any] ?? []
         if let p = m["plaene"] { data["plaene"] = p; data.removeValue(forKey: "programm") }
-        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan"] where m[f] != nil { data[f] = m[f] }
+        for f in ["zeitweg", "zeitwegAufgabe", "zeitwegAus", "kurs", "schwerePlan", "tagesablauf"] where m[f] != nil { data[f] = m[f] }
         save(sync: false)
         changed()
-        Navigation.shared.seiteNeu("start"); Navigation.shared.seiteNeu("programm"); Navigation.shared.seiteNeu("kurs")
+        Navigation.shared.seiteNeu("start"); Navigation.shared.seiteNeu("programm"); Navigation.shared.seiteNeu("kurs"); Navigation.shared.seiteNeu("tagesablauf")
+        Tagesablauf.melden()
     }
 }
 

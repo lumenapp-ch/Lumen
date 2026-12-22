@@ -170,14 +170,14 @@ final class AppStore: ObservableObject {
         if setupDone, let d = try? JSONEncoder().encode(true) { SchutzAblage.schreiben(d, "setupDone") } else { SchutzAblage.loeschen("setupDone") }
     }
 
-    /// Erste Lesezeichen in der Sprache des iPhones (Tagesevangelium und Nachrichten passend zur Sprache)
+    /// Erste Lesezeichen in der Sprache des iPhones (Wikipedia und Nachrichten passend zur Sprache)
     private static func startLesezeichen() -> [Bookmark] {
         let l = String((Locale.preferredLanguages.first ?? "de").prefix(2))
-        let evangelium = ["fr": "fr/evangile-du-jour.html", "it": "it/vangelo-del-giorno.html", "en": "en/word-of-the-day.html"][l] ?? "de/tagesevangelium.html"
+        let wiki = ["fr", "it", "en"].contains(l) ? l : "de"
         let news = ["fr": "https://www.rts.ch/info/", "it": "https://www.rsi.ch/info/", "en": "https://www.swissinfo.ch/eng/"][l] ?? "https://www.srf.ch/news"
         return [
-            Bookmark(title: "catholon.com", url: "https://catholon.com/"),
-            Bookmark(title: String(localized: "Tagesevangelium"), url: "https://www.vaticannews.va/" + evangelium),
+            Bookmark(title: "Wikipedia", url: "https://\(wiki).wikipedia.org/"),
+            Bookmark(title: "DeepL", url: "https://www.deepl.com/"),
             Bookmark(title: String(localized: "Nachrichten"), url: news)
         ]
     }
@@ -232,18 +232,39 @@ final class AppStore: ObservableObject {
     func unlock(_ pin: String) async -> Bool {
         guard let h = lock.pinHash, let salt = lock.pinSalt else { return true }
         if pinWartenBis != nil { return false }
+        if Kinder.shared.aktiv, RemoteCode.verify(pin) {   // iPhone eines Kindes: der laufende Eltern-Code öffnet die Einstellungen
+            if lock.fehl != nil { lock.fehl = nil }
+            finishChanges()
+            unlockedUntil = Date().addingTimeInterval(Self.unlockMinutes * 60)
+            return true
+        }
         let ok = await Task.detached { Self.hash(pin, salt: salt) == h }.value
         if ok {
             if lock.fehl != nil { lock.fehl = nil }
             finishChanges()
             unlockedUntil = Date().addingTimeInterval(Self.unlockMinutes * 60)
         } else {
-            let jetzt = Date().timeIntervalSince1970
-            lock.fehl = Array(((lock.fehl ?? []).filter { jetzt - $0 < 86400 } + [jetzt]).suffix(50))
-            Report.count("pinFehler")
-            try? await Task.sleep(nanoseconds: 1_500_000_000) // bremst Ausprobieren
+            await falscheEingabe()
         }
         return ok
+    }
+
+    /// Falsches Passwort oder falscher Code: zählt für die wachsende Wartezeit
+    func falscheEingabe() async {
+        let jetzt = Date().timeIntervalSince1970
+        lock.fehl = Array(((lock.fehl ?? []).filter { jetzt - $0 < 86400 } + [jetzt]).suffix(50))
+        Report.count("pinFehler")
+        try? await Task.sleep(nanoseconds: 1_500_000_000) // bremst Ausprobieren
+    }
+
+    /// Kinderschutz beendet: ohne Passwort zurück zur Einrichtung (Kinder.beenden prüft, dass die Einstellungen offen sind)
+    func neuBeginnen() {
+        guard isUnlocked else { return }
+        changeBase = nil
+        settings = FilterSettings()
+        lock = LockData()
+        unlockedUntil = .distantPast
+        setupDone = false
     }
 
     func lockNow() {

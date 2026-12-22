@@ -41,6 +41,9 @@
       if (m && rand.has(re) && !m.slice(1).some(x => /\d/.test(x))) continue;
       if (m) return val.replace(/\{(\d)\}/g, (_, i) => { const x = m[+i + 1]; const y = such(norm(x)); return y === undefined ? x : y; });
     }
+    // Ein reines Zitat («Tag des Weges»): Anführungszeichen der Sprache, auch wenn der Text schon übersetzt geliefert wird
+    const z = Q[0] !== '«' && /^«([^«»]+)»$/.exec(k);
+    if (z) return Q[0] + (such(norm(z[1])) ?? norm(z[1])) + Q[1];
     return undefined;
   }
   // Bibelstellen («Joh 8,12», «1 Kor 10,13 (Allioli)») mit den Abkürzungen der Sprache schreiben
