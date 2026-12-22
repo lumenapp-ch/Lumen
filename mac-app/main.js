@@ -7239,15 +7239,8 @@ function buildMenu() {
 }
 
 function lookDunkel() { try { const l = lookLoad(); return l.thema === 'dunkel' || (l.thema === 'system' && require('electron').nativeTheme.shouldUseDarkColors); } catch { return false; } }
-// Öffnen (Wunsch 22.12.): dasselbe Bild wie auf der Startseite (gewählt, wechselnd oder eigenes Foto), sonst die Berge; bei «Kein Bild» ruhig auf der Farbe der Seite
-function splashBild() {
-  const l = lookLoad(), eigen = l.bildArt === 'eigen' && eigenOut().eigenesFoto;
-  if (eigen) return '?eigen=' + eigen.replace(/\D/g, '');
-  if (l.bildArt === 'wechsel') { try { return '?bild=' + encodeURIComponent(HINTERGRUND.wechsel(new Date(), l, lookThemen().LUMEN_BILDER).id); } catch {} }
-  if (LOOK_BILDER.includes(l.bild)) return '?bild=' + encodeURIComponent(l.bild);
-  if (l.kopfbild === false) return '?grund=' + (lookDunkel() ? 'dunkel' : l.thema === 'weiss' ? 'weiss' : 'creme');
-  return '';
-}
+// Öffnen (Wahl 22.12.): nur der Schriftzug auf der Farbe der Seite, das Hintergrundbild steht erst auf der Startseite
+function splashGrund() { return '?grund=' + (lookDunkel() ? 'dunkel' : lookLoad().thema === 'weiss' ? 'weiss' : 'creme'); }
 // Windows: Farben der Fensterknöpfe passend zur Kopfzeile (hell oder dunkel)
 function titelLeiste() {
   const dunkel = lookDunkel();
@@ -7294,7 +7287,7 @@ function createWindow() {
   if (splash) {
   splash.setBackgroundColor('#00000000');
   win.contentView.addChildView(splash);
-  splash.webContents.loadURL('lumen://app/splash.html' + splashBild());
+  splash.webContents.loadURL('lumen://app/splash.html' + splashGrund());
   splash.webContents.on('page-title-updated', (ev, t) => { if (t === 'fertig') { splashFertig = true; if (splashBereit) endSplash(); } });
   const fitSplash = () => { if (splash && win) { const [w, h] = win.getContentSize(); splash.setBounds({ x: 0, y: 0, width: w, height: h }); } };
   fitSplash(); win.on('resize', fitSplash);

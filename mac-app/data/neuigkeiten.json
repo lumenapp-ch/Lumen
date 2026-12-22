@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.39.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Beim Öffnen steht jetzt Lumen im Mittelpunkt: der Schriftzug gross auf ruhigem Grund. Dein Hintergrundbild siehst du danach auf der Startseite.",
+        "en": "Opening the app is now all about Lumen: the name, large on a calm background. Your background picture then appears on the start page.",
+        "fr": "À l’ouverture, Lumen est maintenant au centre : son nom en grand sur un fond calme. Ton image de fond apparaît ensuite sur la page d’accueil.",
+        "it": "All’apertura ora c’è Lumen al centro: il nome in grande su uno sfondo tranquillo. La tua immagine di sfondo appare poi nella pagina iniziale." }
+    ]
+  },
+  {
     "version": "2.38.0",
     "schutz": false,
     "punkte": [
