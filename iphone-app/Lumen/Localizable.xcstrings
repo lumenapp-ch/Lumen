@@ -8405,6 +8405,28 @@
         }
       }
     },
+    "Öffnet die WhatsApp-App": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre l’app WhatsApp"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre l’app WhatsApp"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the WhatsApp app"
+          }
+        }
+      }
+    },
     "Übernimmt neue Regeln vom Handy der Eltern.": {
       "localizations": {
         "fr": {

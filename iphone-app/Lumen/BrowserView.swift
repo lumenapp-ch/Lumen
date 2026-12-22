@@ -500,7 +500,8 @@ struct WebAppKacheln: View {
             .shadow(color: .black.opacity(aufBild ? 0.6 : 0), radius: 3, y: 1)
     }
 
-    private func kachel(_ name: String, icon: String, ton: String) -> some View {
+    /// `app`: die Kachel öffnet eine andere App (WhatsApp), ein kleiner Pfeil zeigt es (Wunsch 22.12.)
+    private func kachel(_ name: String, icon: String, ton: String, app: Bool = false) -> some View {
         VStack(spacing: 6) {
             Group {
                 if let i = bild(icon) {
@@ -514,6 +515,15 @@ struct WebAppKacheln: View {
             .frame(width: 58, height: 58)
             .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border.opacity(0.6)))
+            .overlay(alignment: .topTrailing) {
+                if app {
+                    Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.accent)
+                        .frame(width: 22, height: 22)
+                        .background(Theme.card, in: Circle())
+                        .overlay(Circle().stroke(Theme.border))
+                        .offset(x: 7, y: -7)
+                }
+            }
             beschriftung(Text(name), Theme.text)
         }
         .frame(maxWidth: .infinity)
@@ -538,10 +548,11 @@ struct WebAppKacheln: View {
         ForEach(Array(gezeigt.enumerated()), id: \.offset) { _, w in
             let id = w["id"] as? String ?? ""
             Button { nav.openSeite(id) } label: {
-                kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy")
+                kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy", app: id == "whatsapp")
                     .opacity(ruht.contains(id) ? 0.4 : 1)
             }
             .buttonStyle(.plain)
+            .accessibilityHint(id == "whatsapp" ? Text("Öffnet die WhatsApp-App") : Text(verbatim: ""))
         }
         if gezeigt.count < apps.count {
             knopf("square.grid.2x2", "Alle") { withAnimation(.easeInOut(duration: 0.25)) { alle = true } }

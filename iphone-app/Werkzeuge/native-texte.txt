@@ -384,3 +384,4 @@ Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kei
 Nutzungsbedingungen lesen|Lire les conditions d’utilisation|Leggi le condizioni d’uso|Read the terms of use
 Einverstanden und einrichten|Accepter et configurer|Accetta e configura|Agree and set up
 Nutzungsbedingungen|Conditions d’utilisation|Condizioni d’uso|Terms of use
+Öffnet die WhatsApp-App|Ouvre l’app WhatsApp|Apre l’app WhatsApp|Opens the WhatsApp app
