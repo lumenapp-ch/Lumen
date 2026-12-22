@@ -7146,10 +7146,17 @@ function buildMenu() {
   ]));
 }
 
+function lookDunkel() { try { const l = lookLoad(); return l.thema === 'dunkel' || (l.thema === 'system' && require('electron').nativeTheme.shouldUseDarkColors); } catch { return false; } }
+// Öffnen (Wunsch 22.12.): das gewählte Hintergrundbild, sonst die Berge; bei «Kein Bild» ruhig auf der Farbe der Seite
+function splashBild() {
+  const l = lookLoad();
+  if (LOOK_BILDER.includes(l.bild)) return '?bild=' + encodeURIComponent(l.bild);
+  if (l.kopfbild === false) return '?grund=' + (lookDunkel() ? 'dunkel' : l.thema === 'weiss' ? 'weiss' : 'creme');
+  return '';
+}
 // Windows: Farben der Fensterknöpfe passend zur Kopfzeile (hell oder dunkel)
 function titelLeiste() {
-  let dunkel = false;
-  try { const l = lookLoad(); dunkel = l.thema === 'dunkel' || (l.thema === 'system' && require('electron').nativeTheme.shouldUseDarkColors); } catch {}
+  const dunkel = lookDunkel();
   return dunkel ? { color: '#1d2233', symbolColor: '#e8e2d6', height: 36 } : { color: '#f7f1e8', symbolColor: '#26304f', height: 36 };
 }
 // Fenster mit × geschlossen, Lumen läuft im Dock weiter: alles vergessen, was zum alten Fenster gehörte.
@@ -7193,7 +7200,7 @@ function createWindow() {
   if (splash) {
   splash.setBackgroundColor('#00000000');
   win.contentView.addChildView(splash);
-  splash.webContents.loadURL('lumen://app/splash.html');
+  splash.webContents.loadURL('lumen://app/splash.html' + splashBild());
   splash.webContents.on('page-title-updated', (ev, t) => { if (t === 'fertig') { splashFertig = true; if (splashBereit) endSplash(); } });
   const fitSplash = () => { if (splash && win) { const [w, h] = win.getContentSize(); splash.setBounds({ x: 0, y: 0, width: w, height: h }); } };
   fitSplash(); win.on('resize', fitSplash);
