@@ -132,7 +132,7 @@
     };
     const ruhig = () => {
       const $ = id => document.getElementById(id);
-      if ($('openDiary') && $('sos')) { const b = document.querySelector('.band'); if (b) b.append($('sos')); } // Heute: Notfall ganz unten auf der Seite
+      if ($('openDiary') && $('sos')) { const b = document.querySelector('.band'); if (b) b.prepend($('sos')); } // Heute: Notfall gleich unter den Karten, ohne Scrollen sichtbar
       if ($('pureYes') && $('ownBlock')) { // Mein Tag
         document.body.classList.add('meintag');
         const h = new Date().getHours(), jetzt = h >= 4 && h < 11 ? 'routinePct' : h >= 11 && h < 17 ? 'taskPct' : 'abend';
