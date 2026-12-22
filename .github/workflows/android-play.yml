@@ -73,6 +73,7 @@ jobs:
           darfNicht "REQUEST_INSTALL_PACKAGES|REQUEST_DELETE_PACKAGES|QUERY_ALL_PACKAGES|REQUEST_IGNORE_BATTERY" rechte.txt "Recht, das Google Play nicht erlaubt"
           "$B/aapt2" dump xmltree --file AndroidManifest.xml "$A" > manifest.txt
           darfNicht "InstallAntwort" manifest.txt "Eigenes Update im Manifest"
+          darfNicht "EmojiCompatInitializer" manifest.txt "Emoji-Schrift von den Google-Play-Diensten"
           # in der Test-App heissen die Dateien noch wie im Projekt
           "$B/aapt2" dump xmltree --file res/xml/waechter.xml test-apk/lumen-test.apk > waechter.txt; cat waechter.txt
           muss "canRetrieveWindowContent.*=false" waechter.txt "Der Wächter könnte Bildschirminhalte lesen"
