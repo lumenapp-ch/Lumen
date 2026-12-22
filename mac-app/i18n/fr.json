@@ -7472,5 +7472,11 @@
 "Damit lässt sich der Schutz von Lumen aufheben. In den Einstellungen steht, wie ihr es umstellt.": "Cela permet de lever la protection de Lumen. Les réglages expliquent comment changer cela.",
 "Installieren unter Windows (SmartScreen)": "Installation sous Windows (SmartScreen)",
 "Microsoft (Microsoft Corporation, USA), über Windows": "Microsoft (Microsoft Corporation, États-Unis), via Windows",
-"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows vérifie lui-même auprès de Microsoft s’il connaît le programme d’installation, comme pour tout programme venant d’Internet (Microsoft apprend l’identifiant du fichier, sa provenance et ton adresse IP) ; Lumen n’envoie rien pour cela"
+"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows vérifie lui-même auprès de Microsoft s’il connaît le programme d’installation, comme pour tout programme venant d’Internet (Microsoft apprend l’identifiant du fichier, sa provenance et ton adresse IP) ; Lumen n’envoie rien pour cela",
+"Auf dem Handy bitte den Code aus dem Begleiter nehmen.": "Sur le téléphone, utilise le code du Compagnon.",
+"Lumen-Wächter": "Gardien Lumen",
+"Sperre für alle Apps": "Blocage pour toutes les apps",
+"Wichtig auf dem Handy: Ohne diesen Code gibt es keinen Weg zurück, wenn die Vertrauensperson ihr Passwort vergisst.": "Important sur le téléphone : sans ce code, il n’y a pas de retour possible si la personne de confiance oublie son mot de passe.",
+"Lumen-Wächter und Löschschutz braucht es für den Schutz. Schalte beide ein, dann geht es weiter.": "La protection a besoin du gardien Lumen et de la protection contre la suppression. Active les deux pour continuer.",
+"Handy": "Téléphone"
 }

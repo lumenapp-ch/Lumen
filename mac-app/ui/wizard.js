@@ -3,6 +3,8 @@ const steps = [...document.querySelectorAll('.step')];
 const $ = id => document.getElementById(id);
 let i = 0, platform = 'darwin', protectedNow = false, remoteDone = false;
 const BROWSERS = ['Safari', 'Google Chrome', 'Firefox', 'Microsoft Edge', 'Opera', 'Brave Browser', 'Vivaldi', 'Arc', 'Tor Browser', 'Orion', 'DuckDuckGo', 'Chromium', 'Zen Browser', 'Min'];
+// Auf dem Handy heissen die Video-Apps anders; Netflix, Disney+ usw. sind gleich
+const STREAMING_HANDY = ['YouTube', 'YouTube Kids', 'TikTok', 'TikTok Lite', 'Google TV', 'Apple TV', 'Amazon Prime Video', 'Twitch'];
 const STREAMING = ['TV', 'Prime Video', 'Disney+', 'Netflix', 'Plex', 'Infuse', 'VLC', 'IINA', 'Movist', 'Kodi', 'QuickTime Player'];
 const MSG_APPS = { whatsapp: ['WhatsApp'], telegram: ['Telegram', 'Telegram Desktop'], threema: ['Threema', 'Threema Beta'], zoom: ['zoom.us'] };
 
@@ -82,6 +84,7 @@ function vorschlagText(name) {
   if (name === 'time' && kampf) return 'Vorschlag für dich: Nachtruhe von 23 bis 6 Uhr. Spät in der Nacht, müde und allein, ist die Versuchung für viele am grössten. Du kannst auch «Keine» wählen.';
   if (name === 'time') return 'Vorschlag: eine Nachtruhe. Wer abends den Bildschirm weglegt, schläft meist besser. Freiwillig, auch «Keine» ist in Ordnung.';
   if (name === 'protect' && kampf) return 'Gerade für dich wichtig: Ohne diesen Schutz lässt sich Lumen in einem schwachen Moment einfach beenden.';
+  if (name === 'remote' && platform === 'android') return 'Wichtig auf dem Handy: Ohne diesen Code gibt es keinen Weg zurück, wenn die Vertrauensperson ihr Passwort vergisst.';
   if (name === 'remote' && kampf) return 'Gerade für dich hilfreich: So kann deine Vertrauensperson sofort helfen, auch wenn sie nicht da ist.';
   return '';
 }
@@ -120,7 +123,10 @@ let offen = false;
 $('auge').innerHTML = svg('auge');
 $('auge').onclick = () => { offen = !offen; for (const f of ['pin1', 'pin2']) $(f).type = offen ? 'text' : 'password'; $('auge').innerHTML = svg(offen ? 'augeZu' : 'auge'); };
 
-const sichtbar = () => steps.filter(s => !(!['darwin', 'win32'].includes(platform) && ['protect', 'remote'].includes(s.dataset.step)));
+const mitSchutz = () => ['darwin', 'win32', 'android'].includes(platform);
+// Android: kein Abgleich über iCloud Drive, keine Seitenleiste, und Messenger laufen auf dem Handy als normale App
+const NICHT_ANDROID = ['geraete', 'messenger', 'leiste'];
+const sichtbar = () => steps.filter(s => !(!mitSchutz() && ['protect', 'remote'].includes(s.dataset.step)) && !(platform === 'android' && NICHT_ANDROID.includes(s.dataset.step)));
 function show(richtung = 1) {
   const st = steps[i], name = st.dataset.step;
   steps.forEach((s, n) => { s.classList.toggle('on', n === i); s.classList.toggle('gone', richtung > 0 ? n < i : false); });
@@ -136,9 +142,20 @@ function show(richtung = 1) {
   if (name === 'pin') setTimeout(() => $('pin1').focus(), 250);
   if (name === 'leiste') leisteZeigen();
   if (name === 'privat') privatZeigen();
+  if (platform === 'android') handyTeile(name);
   vorschlagen(name);
   if (name === 'aussehen') $('fbKj').classList.toggle('hidden', val('ausrichtung') === 'ohne');
   vorschau();
+}
+// Android: Statt eines Administrator-Passworts schaltet man hier Lumen-Wächter, Löschschutz und Filter ein (android.js)
+function handyTeile(name) {
+  const box = $('handyTeile'); if (!box || !window.lumenHandySchutz) return;
+  if (name !== 'protect') { window.lumenHandySchutz(null); $('next').disabled = false; return; }
+  window.lumenHandySchutz(box, st => {
+    if (steps[i].dataset.step !== 'protect') return;
+    const da = !!(st.waechter && st.admin); $('next').disabled = !da;
+    $('protMsg').style.color = '#857a6a'; $('protMsg').textContent = da ? '' : 'Lumen-Wächter und Löschschutz braucht es für den Schutz. Schalte beide ein, dann geht es weiter.';
+  });
 }
 function weiter() { const v = sichtbar(); i = steps.indexOf(v[v.indexOf(steps[i]) + 1]); show(1); }
 function zurueck() { const v = sichtbar(); const j = v.indexOf(steps[i]); if (j > 0) { i = steps.indexOf(v[j - 1]); show(-1); } }
@@ -153,23 +170,23 @@ function zusammenfassung() {
     ['Filter', val('strictness') === 'strict' ? 'Streng' : 'Normal'],
     ['Andere Browser', val('blockBrowsers') === 'yes' ? 'Gesperrt' : 'Erlaubt'],
     ['Film- und Video-Apps', val('streaming') === 'block' ? 'Gesperrt' : 'Erlaubt'],
-    ['Messenger und Zoom', msg.length ? msg.map(x => N[x]).join(', ') : 'Keine'],
-    ['Seitenleiste', leisteW ? leisteW.wahl().length + ' Werkzeuge' : null],
+    platform !== 'android' && ['Messenger und Zoom', msg.length ? msg.map(x => N[x]).join(', ') : 'Keine'],
+    platform !== 'android' && ['Seitenleiste', leisteW ? leisteW.wahl().length + ' Werkzeuge' : null],
     [pvTouch ? 'Touch ID schützt' : 'Dein Code schützt', pvGew ? pvGew.length + ' Bereiche' : null],
     ['Nachtruhe', q ? q.split('-').map(uhr).join(' bis ') + ' Uhr' : 'Keine'],
     ['Surfzeit pro Tag', m ? (m % 60 ? (m < 60 ? m + ' Minuten' : String(m / 60).replace('.', ',') + ' Stunden') : (m / 60) + (m === 60 ? ' Stunde' : ' Stunden')) : 'Unbegrenzt']
   ];
-  if (['darwin', 'win32'].includes(platform)) {
+  if (mitSchutz()) {
     rows.push(['Schutz gegen Entfernen', protectedNow ? 'Eingerichtet' : null]);
     rows.push(['Freigabe-Code', remoteDone ? 'Eingerichtet' : null]);
   }
-  $('sum').innerHTML = rows.map(([a, b]) => `<li><span>${a}</span>${b ? `<b>${b}</b>` : '<b class="offen">Später in den Einstellungen</b>'}</li>`).join('');
+  $('sum').innerHTML = rows.filter(Boolean).map(([a, b]) => `<li><span>${a}</span>${b ? `<b>${b}</b>` : '<b class="offen">Später in den Einstellungen</b>'}</li>`).join('');
 }
 
 async function saveAll() {
   const quiet = quietWert().split('-');
   // Mit dem Abgleich verbunden: eigene gesperrte Apps vom anderen Gerät behalten, nur die Wahl hier dazu
-  const gewaehlt = [...(val('blockBrowsers') === 'yes' ? BROWSERS : []), ...(val('streaming') === 'block' ? STREAMING : []), ...msgGewaehlt().flatMap(m => MSG_APPS[m])];
+  const gewaehlt = [...(val('blockBrowsers') === 'yes' ? BROWSERS : []), ...(val('streaming') === 'block' ? [...STREAMING, ...(platform === 'android' ? STREAMING_HANDY : [])] : []), ...msgGewaehlt().flatMap(m => MSG_APPS[m])];
   const vorgaben = new Set([...BROWSERS, ...STREAMING, ...Object.values(MSG_APPS).flat()]);
   const patch = {
     strictness: val('strictness'),

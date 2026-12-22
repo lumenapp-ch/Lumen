@@ -7456,5 +7456,11 @@
 "Damit lässt sich der Schutz von Lumen aufheben. In den Einstellungen steht, wie ihr es umstellt.": "Così si può togliere la protezione di Lumen. Nelle impostazioni è spiegato come cambiarlo.",
 "Installieren unter Windows (SmartScreen)": "Installazione su Windows (SmartScreen)",
 "Microsoft (Microsoft Corporation, USA), über Windows": "Microsoft (Microsoft Corporation, USA), tramite Windows",
-"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows verifica da sé presso Microsoft se conosce il programma di installazione, come per ogni programma scaricato da Internet (Microsoft viene a sapere l’identificativo del file, la sua provenienza e il tuo indirizzo IP); Lumen non invia nulla per questo"
+"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows verifica da sé presso Microsoft se conosce il programma di installazione, come per ogni programma scaricato da Internet (Microsoft viene a sapere l’identificativo del file, la sua provenienza e il tuo indirizzo IP); Lumen non invia nulla per questo",
+"Auf dem Handy bitte den Code aus dem Begleiter nehmen.": "Sul telefono usa il codice del Compagno.",
+"Lumen-Wächter": "Guardiano Lumen",
+"Sperre für alle Apps": "Blocco per tutte le app",
+"Wichtig auf dem Handy: Ohne diesen Code gibt es keinen Weg zurück, wenn die Vertrauensperson ihr Passwort vergisst.": "Importante sul telefono: senza questo codice non c’è modo di tornare indietro se la persona di fiducia dimentica la password.",
+"Lumen-Wächter und Löschschutz braucht es für den Schutz. Schalte beide ein, dann geht es weiter.": "La protezione richiede il guardiano Lumen e la protezione dall’eliminazione. Attivali entrambi per continuare.",
+"Handy": "Telefono"
 }

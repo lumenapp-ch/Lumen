@@ -7426,5 +7426,11 @@
 "Damit lässt sich der Schutz von Lumen aufheben. In den Einstellungen steht, wie ihr es umstellt.": "This makes it possible to remove Lumen’s protection. The settings explain how to change it.",
 "Installieren unter Windows (SmartScreen)": "Installing on Windows (SmartScreen)",
 "Microsoft (Microsoft Corporation, USA), über Windows": "Microsoft (Microsoft Corporation, USA), via Windows",
-"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows itself checks with Microsoft whether it knows the installer, as with every program from the internet (Microsoft learns the file’s identifier, where it came from and your IP address); Lumen itself sends nothing for this"
+"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows itself checks with Microsoft whether it knows the installer, as with every program from the internet (Microsoft learns the file’s identifier, where it came from and your IP address); Lumen itself sends nothing for this",
+"Auf dem Handy bitte den Code aus dem Begleiter nehmen.": "On the phone, please use the code from the Companion.",
+"Lumen-Wächter": "Lumen guard",
+"Sperre für alle Apps": "Block for all apps",
+"Wichtig auf dem Handy: Ohne diesen Code gibt es keinen Weg zurück, wenn die Vertrauensperson ihr Passwort vergisst.": "Important on the phone: without this code there is no way back if the trusted person forgets their password.",
+"Lumen-Wächter und Löschschutz braucht es für den Schutz. Schalte beide ein, dann geht es weiter.": "The protection needs the Lumen guard and deletion protection. Switch both on to continue.",
+"Handy": "Phone"
 }

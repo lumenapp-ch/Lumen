@@ -5,7 +5,14 @@ const [version, owner, keyFile, dir] = process.argv.slice(2);
 const base = `https://github.com/${owner}/Lumen/releases/download/v${version}`;
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const m = { version, android: { url: `${base}/Lumen-Android.apk`, sha256: sha(dir + '/Lumen-Android.apk') } };
-m.signature = crypto.sign(null, Buffer.from([m.version, 'android', m.android.sha256].join('\n')), readKey(keyFile)).toString('base64');
+const key = readKey(keyFile);
+const { buildVon, signedTextAndroid, signedText2Android } = (await import('../lib/updater.js')).default;
+m.signature = crypto.sign(null, Buffer.from(signedTextAndroid(m)), key).toString('base64');
+// Baunummer (zählt nur aufwärts, auch bei einem Neustart der Versionsnummer), wie am Mac in release.mjs
+const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+if (pkg.version !== version) throw new Error(`Version ${version} passt nicht zu package.json (${pkg.version})`);
+m.build = buildVon(pkg);
+m.signature2 = crypto.sign(null, Buffer.from(signedText2Android(m)), key).toString('base64');
 fs.writeFileSync(dir + '/latest-android.json', JSON.stringify(m, null, 2));
 console.log(JSON.stringify(m, null, 2));
 

@@ -316,6 +316,7 @@ function create(opts = {}) {
     busy = true; paused = true;
     log('Lumen wird auf Wunsch entfernt (Antrag von der Vertrauensperson bestätigt)');
     if (opts.dryRun) return;
+    if (opts.entfernen) return opts.entfernen(); // Android: Schutz aufheben, dann fragt das Handy selbst nach dem Löschen
     if (WIN) return require('./win/entfernen').alles({ log, dir: DIR, app: APP });
     const q = s => `'${String(s).replace(/'/g, `'\\''`)}'`;
     const script = [

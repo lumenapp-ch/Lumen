@@ -59,6 +59,9 @@ window.LUMEN_GRUPPEN = [
   ['Für andere da sein', [['begleiten', 'Menschen begleiten, die selbst Lumen nutzen']]],
   ['Persönlich', [['profil', 'Adresse und Zahlung'], ['passwoerter', 'Sicher gespeichert'], ['tagesablauf', 'Morgen, Arbeit, Abend, Ruhetag'], ['fokuszeiten', 'Ablenkung sperren'], ['sicherung', 'Umzug auf neuen Mac'], ['zuhause', 'Fernseher, Konsolen, Gäste'], ['darstellung', 'Bild und Schrift']]]
 ];
+// Am Handy (Android) gibt es keine KI-Hilfe und kein «Hey Lumen» (nur Mac); Messenger laufen dort als eigene Apps,
+// und der Router-Filter lässt sich hinter dem eigenen Handy-Filter nicht prüfen
+if (document.documentElement.classList.contains('android')) window.LUMEN_GRUPPEN = window.LUMEN_GRUPPEN.map(([g, l]) => [g, l.filter(([k]) => !['ki', 'sprachassistent', 'whatsapp', 'telegram', 'threema', 'zoom', 'zuhause'].includes(k))]).filter(([, l]) => l.length);
 window.LUMEN_NUR_SUCHE = ['Persönlich'];
 // Seitenleiste: was man selbst wählt (beim Einrichten oder später); Vorschlag für den Anfang
 window.LUMEN_LEISTE_STANDARD = ['tagebuch', 'programm', 'aufgaben', 'notizen', 'kalender', 'mail'];

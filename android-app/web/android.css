@@ -78,3 +78,64 @@ html.android .grid{grid-template-columns:1fr!important}
 html.android .wrap{max-width:100%!important}
 /* Tastenkürzel gibt es am Handy nicht */
 html.android kbd,html.android .kbd,html.android .shortcut{display:none!important}
+
+/* ---------- Nur auf Apple-Geräten oder nicht am Handy ---------- */
+html.android [data-win="aus"],html.android [data-android="aus"]{display:none!important}
+
+/* ---------- Schutz auf diesem Handy (android.js) ---------- */
+.handySchutz{margin:0 0 18px}
+.handySchutz .hs{display:flex;gap:12px;align-items:center;background:var(--card,#fffdf9);border:1px solid var(--bd,#eadfcd);border-radius:14px;padding:12px;margin-bottom:8px;-webkit-user-select:none;user-select:none}
+.handySchutz .hsT{flex:1;min-width:0}
+.handySchutz b{display:block;font-size:15px;line-height:1.3}
+.handySchutz small{display:block;color:var(--mut,#7d7462);font-size:12.5px;line-height:1.4;margin-top:2px}
+.handySchutz small.hsWie{color:var(--fg,#26304f);margin-top:5px}
+.handySchutz .hsP{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fbefd6;color:#8a6416;font-weight:700}
+.handySchutz .hs.an .hsP{background:#e3eedf;color:#4f7a4a}
+.handySchutz em{font-style:normal;color:#4f7a4a;font-size:13px;font-weight:700}
+.handySchutz .hs>button{flex:none;border:0;border-radius:12px;padding:11px 14px;background:#a8781f;color:#fff;font:700 13.5px Nunito,sans-serif;min-height:44px}
+.handySchutz .hsLink{display:inline;background:none;border:0;color:#8a6416;padding:4px 0;font:inherit;font-weight:700;text-decoration:underline;min-height:0}
+.handySchutz .hsWarn{background:#fdf0dc;color:#5c4310;border-radius:12px;padding:10px 12px;font-size:13px}
+
+/* ---------- Einrichten am Handy ---------- */
+html.android .rahmen{display:block;height:100vh;height:100dvh}
+html.android .rahmen .wrap{width:auto;height:100%;padding:16px 18px 12px}
+html.android .rahmen .prog{margin-bottom:14px}
+html.android .rahmen .step{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+html.android .rahmen .step.welcome{justify-content:flex-start;padding-top:2vh}
+html.android .rahmen .logo,html.android .rahmen .logo img{width:92px;height:92px}
+html.android .rahmen .logo{margin-bottom:16px;flex:none}
+html.android .rahmen .logo::before{width:280px;height:280px;margin:-140px 0 0 -140px}
+html.android .rahmen .logo::after{width:200px;height:200px;margin:-100px 0 0 -100px}
+html.android .rahmen .lang{flex-wrap:wrap;margin-bottom:16px}
+html.android .rahmen .satz{font-size:19px;margin-bottom:10px}
+html.android .rahmen h1{font-size:24px}
+html.android .rahmen .welcome h1{font-size:26px}
+html.android .rahmen .ico{width:48px;height:48px;margin-bottom:8px;flex:none}
+html.android .rahmen .ico svg{width:25px;height:25px}
+html.android .rahmen .lead{font-size:15px;margin-bottom:14px}
+html.android .rahmen .two{grid-template-columns:1fr}
+html.android .rahmen .thWahl{grid-template-columns:repeat(2,1fr)}
+html.android .rahmen .pvWahl{grid-template-columns:1fr 1fr;margin-top:0}
+html.android .rahmen .pv{padding:12px 28px 12px 11px;min-height:46px}
+html.android .rahmen .seg{flex-wrap:wrap}
+html.android .rahmen .seg button{flex:1 1 30%;min-height:44px}
+html.android .rahmen .eigen{flex-wrap:wrap}
+html.android .rahmen .qrbox{flex-direction:column;align-items:flex-start;gap:14px}
+html.android .rahmen .qrbox canvas{width:200px;height:200px;align-self:center}
+html.android .rahmen .key{word-break:break-all}
+html.android .rahmen .nav{padding-top:10px;gap:10px}
+html.android .rahmen .rechts{gap:10px;min-width:0}
+html.android .rahmen .go{padding:13px 20px;min-height:48px}
+html.android .rahmen .sum{flex:none;overflow:visible;padding:4px 14px}
+html.android .rahmen #vorschau{display:none}
+/* Vorschau direkt unter der Wahl des Aussehens (android.js schiebt sie in den Schritt) */
+html.android .rahmen .step #vorschau{display:block;flex:none;padding:0;margin-top:16px}
+html.android .rahmen .step #vorschau .tf-inhalt{height:230px}
+
+/* ---------- Schutz-Bereich der Vertrauensperson am Handy ---------- */
+html.android body .lay{display:block}
+html.android body:has(#s-schutz) nav{position:sticky;top:0;z-index:5;height:auto;display:flex;flex-direction:row;gap:4px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--bd)}
+html.android body:has(#s-schutz) nav .kopf,html.android body:has(#s-schutz) nav .unten{display:none}
+html.android body:has(#s-schutz) nav a{flex:none;padding:7px;margin:0}
+html.android body:has(#s-schutz) .ab{scroll-margin-top:64px}
+html.android body:has(#s-schutz) .save{margin:20px -14px 0;padding:12px 14px}

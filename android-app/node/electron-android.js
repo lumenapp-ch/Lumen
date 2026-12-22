@@ -8,6 +8,7 @@ const fs = require('fs');
 const bridge = require('./bridge');
 
 const USER_DATA = process.env.LUMEN_USERDATA;
+const SPRACHEN = String(process.env.LUMEN_SPRACHEN || 'de-CH').split(',').filter(x => /^[A-Za-z]{2,3}([-_][A-Za-z0-9]+)*$/.test(x)); if (!SPRACHEN.length) SPRACHEN.push('de-CH');
 const VERSION = process.env.LUMEN_VERSION || '0.0.0';
 const log = (...a) => { try { console.log('[electron]', ...a); } catch {} };
 
@@ -297,9 +298,10 @@ Object.assign(appObj, {
   getAppPath: () => process.env.LUMEN_MAC,
   getVersion: () => VERSION,
   getName: () => 'Lumen',
-  getLocale: () => 'de-CH',
-  getSystemLocale: () => 'de-CH',
-  getPreferredSystemLanguages: () => ['de-CH'],
+  getLocale: () => SPRACHEN[0],
+  getSystemLocale: () => SPRACHEN[0],
+  getPreferredSystemLanguages: () => SPRACHEN.slice(),
+  getLocaleCountryCode: () => (/[-_]([A-Z]{2})$/.exec(SPRACHEN[0]) || [])[1] || '',
   whenReady: () => bereitPromise,
   isReady: () => istBereit,
   quit: () => bridge.post({ t: 'app', op: 'quit' }),
@@ -566,7 +568,6 @@ bridge.onMessage(async m => {
       appObj.emit(m.name, { preventDefault() {} }); return;
     }
     case 'download': return require('./downloads').neu(m, { wcById, ereignisObjekt, session });
-    case 'android': return require('./android').nachricht(m);
   }
 });
 

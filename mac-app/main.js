@@ -811,8 +811,9 @@ const DOC_ZIP = /\.(epub|cbz|docx|docm|pptx|ppsx|xlsx|xlsm|odt|odp|ods|pages|key
 // Mac (21.12.): auch Skripte und Dateien, die beim Öffnen etwas ausführen (Terminal-Befehle, AppleScript, Kurzbefehle,
 // Automator, Java, Konfigurationsprofile, Link-Dateien, die eine Adresse ohne Lumen öffnen)
 const MAC_AUSFUEHRBAR = 'pkg|mpkg|dmg|app|command|sh|bash|zsh|csh|tcsh|ksh|fish|py|pl|rb|terminal|tool|scpt|scptd|applescript|workflow|action|shortcut|jar|mobileconfig|configprofile|prefpane|saver|qlgenerator|kext|osax|plugin|bundle|webloc|inetloc|fileloc|url|desktop';
-const PROGRAMM = plattform.WIN ? /\.(pkg|mpkg|dmg|app|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
-const PROGRAMM_IN_ZIP = plattform.WIN ? /(^|\/)[^/]+\.app(\/|$)|\.(pkg|mpkg|dmg|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('(^|/)[^/]+\\.app(/|$)|\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
+// Android: Apps (apk und Pakete davon) nur mit Freigabe, sonst käme ein anderer Browser ohne Filter aufs Handy
+const PROGRAMM = plattform.ANDROID ? /\.(apk|apks|apkm|xapk|aab|jar|dex|sh)$/i : plattform.WIN ? /\.(pkg|mpkg|dmg|app|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
+const PROGRAMM_IN_ZIP = plattform.ANDROID ? /\.(apk|apks|apkm|xapk|aab|dex)$/i : plattform.WIN ? /(^|\/)[^/]+\.app(\/|$)|\.(pkg|mpkg|dmg|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('(^|/)[^/]+\\.app(/|$)|\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
 const PROGRAMM_GRUND = 'Programme und Installer brauchen die Freigabe deiner Vertrauensperson.';
 const NEVER = /\.(torrent)$/i;
 const publicDl = d => ({ id: d.id, name: d.name, state: d.state, reason: d.reason || '', received: d.received, total: d.total, done: !!d.path, freigabe: !!d.wartet && !!s.pinHash, gefragt: d.gefragt || 0, gefragtWeg: d.gefragtWeg || '' });
@@ -930,8 +931,9 @@ function uniquePath(dir, name) {
   return p;
 }
 const shBuf = (cmd, args) => new Promise(res => require('child_process').execFile(cmd, args, { maxBuffer: 1 << 26, encoding: 'buffer' }, (e, out) => res(e ? null : out)));
-const zipListe = file => plattform.WIN ? sh(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-tf', file]) : sh('/usr/bin/unzip', ['-Z1', file]);
-const zipEintrag = (file, e) => plattform.WIN ? shBuf(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xOf', file, e]) : shBuf('/usr/bin/unzip', ['-p', file, e]);
+// Android hat kein unzip: dort liest Lumen das Archiv selbst (lib/android/zip.js)
+const zipListe = file => plattform.ANDROID ? require('./lib/android/zip').liste(file) : plattform.WIN ? sh(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-tf', file]) : sh('/usr/bin/unzip', ['-Z1', file]);
+const zipEintrag = (file, e) => plattform.ANDROID ? require('./lib/android/zip').eintrag(file, e) : plattform.WIN ? shBuf(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xOf', file, e]) : shBuf('/usr/bin/unzip', ['-p', file, e]);
 const TEXT_IN_ZIP = /\.(x?html?|xml)$/i;
 // E-Book, Comic, Word & Co.: bis zu 40 Bilder (über das ganze Dokument verteilt) und den Text prüfen
 async function checkZipDokument(file, strict) {
@@ -1016,7 +1018,7 @@ async function checkDownload(file, nameEcht) {
   }
   if (DOC_ZIP.test(name)) return checkZipDokument(file, strict);
   if (ARCHIVE.test(name)) {
-    const list = plattform.WIN ? await sh(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-tf', file]) : await sh('/usr/bin/unzip', ['-Z1', file]);
+    const list = await zipListe(file);
     if (list === null) return strict ? { ok: false, reason: 'Archiv konnte nicht geprüft werden.' } : { ok: true };
     const entries = list.split(/\r?\n/);
     if (entries.some(e => PROGRAMM_IN_ZIP.test(e))) return { ok: false, programm: true, reason: PROGRAMM_GRUND };
@@ -3949,7 +3951,7 @@ async function latestManifest() {
   if (Date.now() - latestCache.t < 10 * 60000) return latestCache.m;
   try {
     const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).lumenUpdate.manifest;
-    const r = await net.fetch(plattform.WIN ? m.replace(/latest\.json$/, 'latest-win.json') : m, { cache: 'no-store' }); const j = r.ok ? await r.json() : null;
+    const r = await net.fetch(plattform.ANDROID ? m.replace(/latest\.json$/, 'latest-android.json') : plattform.WIN ? m.replace(/latest\.json$/, 'latest-win.json') : m, { cache: 'no-store' }); const j = r.ok ? await r.json() : null;
     latestCache = { t: Date.now(), v: j ? j.version : null, m: j };
   } catch { latestCache = { t: Date.now(), v: null, m: null }; }
   return latestCache.m;
@@ -3958,7 +3960,7 @@ async function latestVersion() { await latestManifest(); return latestCache.v; }
 // Neuer als diese Version? Über die signierte Baunummer (auch nach einem Neustart der Versionsnummer), sonst über die Version
 function updateNeu(m) {
   if (!m) return false;
-  try { return require('./lib/updater').istNeuer(m, START_PKG || { version: app.getVersion() }, plattform.WIN); }
+  try { return require('./lib/updater').istNeuer(m, START_PKG || { version: app.getVersion() }, plattform.ANDROID ? 'android' : plattform.WIN); }
   catch { return String(m.version).localeCompare(String(START_VERSION || app.getVersion()), undefined, { numeric: true }) > 0; }
 }
 // «Nach Updates suchen»: frisch nachsehen und den Wächter bitten, ein neues Update sofort zu holen (statt erst zur vollen Stunde)
@@ -3984,7 +3986,7 @@ ipcMain.handle('status', async e => {
   const st = syncState();
   const u = settings.readUsage();
   return {
-    version: START_VERSION || app.getVersion(), latest: await latestVersion(), updateDa: updateNeu(latestCache.m), updateSuche: updateSuche && Date.now() - updateSuche.at < 30 * 60000 ? updateSuche : null, mac, win: plattform.WIN,
+    version: START_VERSION || app.getVersion(), latest: await latestVersion(), updateDa: updateNeu(latestCache.m), updateSuche: updateSuche && Date.now() - updateSuche.at < 30 * 60000 ? updateSuche : null, mac, win: plattform.WIN, android: plattform.ANDROID,
     enabled: !!s.enabled, imageFilter: !!s.imageFilter, textFilter: !!s.textFilter, videoFilter: !!s.videoFilter, safeSearch: !!s.safeSearch,
     blockDomains: !!s.blockDomains, blockExtended: !!s.blockExtended, listDate, hasPin: !!s.pinHash,
     protected: settings.isProtected(), daemon: settings.daemonInstalled(), alive: watcherAlive(), lastBeat: u.updated || 0, hosts,
@@ -4030,7 +4032,7 @@ setTimeout(() => { if (s && s.zuhauseSchutz) zuhausePruefen(false).catch(() => {
 const adminAbgeben = require('./lib/admin-abgeben');
 const adminHinweisDatei = () => path.join(app.getPath('userData'), 'admin-hinweis.json');
 async function adminHinweis() {
-  if (!plattform.SCHUTZ || !settings.isProtected() || !(await adminAbgeben.istAdmin())) return;
+  if (!plattform.SCHUTZ || plattform.ANDROID || !settings.isProtected() || !(await adminAbgeben.istAdmin())) return;
   let z = {}; try { z = JSON.parse(fs.readFileSync(adminHinweisDatei(), 'utf8')) || {}; } catch {}
   if (Date.now() - (+z.zuletzt || 0) < 3 * 86400000) return;
   try { sicher.schreiben(adminHinweisDatei(), JSON.stringify({ zuletzt: Date.now() })); } catch {}
@@ -6042,7 +6044,7 @@ ipcMain.handle('dateitresor', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/dateitresor')) return null;
   const T = dt(), f = T.fehler();
   const w = BrowserWindow.fromWebContents(e.sender) || win;
-  if (cmd === 'faehig') return { scanner: 'web', ocr: 'web', export: true, kalender: true, plattform: process.platform === 'darwin' ? 'mac' : 'win' };
+  if (cmd === 'faehig') return { scanner: 'web', ocr: 'web', export: true, kalender: true, plattform: process.platform === 'darwin' ? 'mac' : plattform.ANDROID ? 'android' : 'win' };
   if (cmd === 'kamera') { if (process.platform !== 'darwin') return true; try { return await systemPreferences.askForMediaAccess('camera'); } catch { return true; } }
   if (f) return { fehler: f };
   const geaendert = () => { if (abLaden().an && abLaden().bereiche.dateitresor) abBald(); };
@@ -6407,6 +6409,8 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
     case 'pinVergessenAdmin': { // Passwort vergessen: neuer Wert mit dem Administrator-Passwort des Macs (macOS fragt selbst)
       const pin = String(arg && arg.pin || '');
       if (pin.length < 4) return { ok: false, error: 'Das Passwort braucht mindestens 4 Zeichen.' };
+      // Android kennt kein Administrator-Passwort: dort setzt nur die Vertrauensperson mit ihrem Code ein neues Passwort
+      if (plattform.ANDROID) return { ok: false, error: 'Auf dem Handy bitte den Code aus dem Begleiter nehmen.' };
       // Windows fragt in einem Administrator-Konto nur «Ja/Nein», nicht nach dem Passwort. Darum geht dieser Weg nur im
       // Standardkonto, wo die Vertrauensperson ihr Administrator-Passwort wirklich eingeben muss.
       if (plattform.WIN && (!settings.isProtected() || await adminAbgeben.istAdmin())) return { ok: false, error: 'Unter Windows bitte den Code aus dem Begleiter nehmen.' };
@@ -7248,7 +7252,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) => cb(perm !== 'geolocation' || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/wetter') || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/karte') || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/beichte')));
   // OpenStreetMap-Kacheln (Karte, Wetter, Beichte): eigene Kennung statt Browser-Kennung, kein Referer (Regel der OSM-Kachelserver)
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://tile.openstreetmap.org/*'] }, (d, cb) => {
-    d.requestHeaders['User-Agent'] = 'Lumen/' + app.getVersion() + (process.platform === 'win32' ? ' (Windows-App' : ' (Mac-App') + '; +https://lumenapp-ch.github.io/Lumen/)';
+    d.requestHeaders['User-Agent'] = 'Lumen/' + app.getVersion() + (plattform.ANDROID ? ' (Android-App' : process.platform === 'win32' ? ' (Windows-App' : ' (Mac-App') + '; +https://lumenapp-ch.github.io/Lumen/)';
     delete d.requestHeaders.Referer;
     cb({ requestHeaders: d.requestHeaders });
   });

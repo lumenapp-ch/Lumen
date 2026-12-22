@@ -35,9 +35,13 @@ function signedText2(m) {
 function signedText2Win(m) {
   return ['lumen-build-2', 'win', m.version, m.build, m.win && m.win.sha256].join('\n');
 }
+function signedText2Android(m) {
+  return ['lumen-build-2', 'android', m.version, m.build, m.android && m.android.sha256].join('\n');
+}
+// win: true = Windows, 'android' = Android, sonst Mac
 function verifyBuild(m, win = false) {
   if (!m || !Number.isInteger(m.build) || !m.signature2) return false;
-  try { return crypto.verify(null, Buffer.from(win ? signedText2Win(m) : signedText2(m)), PUBKEY, Buffer.from(m.signature2, 'base64')); } catch { return false; }
+  try { return crypto.verify(null, Buffer.from(win === 'android' ? signedText2Android(m) : win ? signedText2Win(m) : signedText2(m)), PUBKEY, Buffer.from(m.signature2, 'base64')); } catch { return false; }
 }
 // Ist das Manifest neuer als das Installierte? Mit Baunummer (signiert) zählt sie, sonst wie früher die Version.
 function istNeuer(m, pkg, win = false) {
@@ -51,9 +55,10 @@ function signedText(m) {
 function signedTextWin(m) {
   return [m.version, 'win', m.win && m.win.sha256].join('\n');
 }
+const signedTextAndroid = m => [m.version, 'android', m.android && m.android.sha256].join('\n');
 function verifyManifest(m, win = false) {
   if (!m || !m.version || !m.signature) return false;
-  try { return crypto.verify(null, Buffer.from(win ? signedTextWin(m) : signedText(m)), PUBKEY, Buffer.from(m.signature, 'base64')); } catch { return false; }
+  try { return crypto.verify(null, Buffer.from(win === 'android' ? signedTextAndroid(m) : win ? signedTextWin(m) : signedText(m)), PUBKEY, Buffer.from(m.signature, 'base64')); } catch { return false; }
 }
 // Läuft die neue Fassung auf diesem macOS? Ohne lesbare Angaben gilt ja, damit Updates nie grundlos ausbleiben.
 function macosReicht(noetig, da) {
@@ -129,4 +134,4 @@ async function checkAndInstall(log, hooks = {}) {
   }
 }
 
-module.exports = { checkAndInstall, verifyManifest, verifyBuild, istNeuer, buildVon, buildAusVersion, signedText, signedText2, signedText2Win, signedTextWin, cmpVersion, macosReicht };
+module.exports = { checkAndInstall, verifyManifest, verifyBuild, istNeuer, buildVon, buildAusVersion, signedText, signedText2, signedText2Win, signedTextWin, signedText2Android, signedTextAndroid, cmpVersion, macosReicht };

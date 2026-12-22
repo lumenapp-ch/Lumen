@@ -121,7 +121,7 @@ async function waechterFrage(job, versuche = 40) {
 }
 // Den Schlüssel der Freigabe-Codes nochmals lesen (für den QR-Code des Begleiters); braucht das Admin-Passwort
 async function readRemoteKey() {
-  const out = plattform.WIN ? await require('./win/schutz-admin').schluesselLesen(REMOTE_KEY) : await runAsAdmin(`/bin/cat ${shQuote(REMOTE_KEY)}`, 'Lumen: Um den Begleiter zu verbinden, ist das Passwort der Vertrauensperson (Administrator) nötig.');
+  const out = plattform.ANDROID ? require('./android/schutz-ablage').schluesselLesen(REMOTE_KEY) : plattform.WIN ? await require('./win/schutz-admin').schluesselLesen(REMOTE_KEY) : await runAsAdmin(`/bin/cat ${shQuote(REMOTE_KEY)}`, 'Lumen: Um den Begleiter zu verbinden, ist das Passwort der Vertrauensperson (Administrator) nötig.');
   const hex = String(out).trim();
   if (!/^[0-9a-f]{20,}$/i.test(hex)) throw new Error('Kein Schlüssel gefunden.');
   return Buffer.from(hex, 'hex');
@@ -167,6 +167,7 @@ async function save(s) {
     return;
   }
   const t = teilen(s);
+  if (plattform.ANDROID) return require('./android/schutz-ablage').speichern(t);
   if (plattform.WIN) return require('./win/schutz-admin').speichern(t, SYSTEM_FILE, PIN_FILE);
   const base = path.join(require('os').tmpdir(), `lumen-${process.pid}-${Date.now()}`);
   const tmp = base + '.json', tmpPin = base + '-p.json';
@@ -183,6 +184,7 @@ async function save(s) {
 
 // Schutz einrichten: Einstellungen in den Systemordner, Hintergrunddienst installieren.
 async function protect(s, appPath) {
+  if (plattform.ANDROID) return require('./android/schutz-ablage').einrichten(teilen(s));
   if (plattform.WIN) return require('./win/schutz-admin').einrichten(teilen(s), appPath);
   // Der Wächter läuft aus einer root-geschützten Reserve-Kopie; so überlebt er das Löschen der App und legt sie zurück.
   // AssociatedBundleIdentifiers: macOS zeigt den Wächter unter Anmeldeobjekte als «Lumen» (mit Symbol) statt unter dem Namen des Entwicklers.
@@ -236,6 +238,7 @@ async function unprotect() {
   const ohne = current.pinHash === WAECHTER ? { ...current, pinHash: null, pinSalt: null } : current;
   fs.mkdirSync(path.dirname(userFile), { recursive: true });
   sicher.schreiben(userFile, JSON.stringify(ohne, null, 2));
+  if (plattform.ANDROID) return require('./android/schutz-ablage').aufheben();
   if (plattform.WIN) return require('./win/schutz-admin').aufheben();
   await runAsAdmin(
     `/bin/launchctl bootout system/ch.lumen.waechter 2>/dev/null; /bin/rm -f ${shQuote(DAEMON_PLIST)}; /bin/rm -rf ${shQuote(SYSTEM_DIR)}; /usr/bin/sed -i '' '/# >>> Lumen/,/# <<< Lumen/d' /etc/hosts; /usr/bin/dscacheutil -flushcache; /usr/bin/killall -HUP mDNSResponder; true`,
@@ -246,6 +249,7 @@ async function unprotect() {
 const REMOTE_KEY = path.join(SYSTEM_DIR, 'freigabe.key');
 const REMOTE_CODES = path.join(SYSTEM_DIR, 'codes.json');
 async function saveRemoteKey(hex) {
+  if (plattform.ANDROID) return require('./android/schutz-ablage').schluesselSpeichern(hex, REMOTE_KEY);
   if (plattform.WIN) return require('./win/schutz-admin').schluesselSpeichern(hex, REMOTE_KEY);
   const tmp = path.join(require('os').tmpdir(), `lumen-k-${process.pid}-${Date.now()}`);
   fs.writeFileSync(tmp, hex, { mode: 0o600 });
@@ -255,6 +259,7 @@ async function saveRemoteKey(hex) {
   } finally { fs.rmSync(tmp, { force: true }); }
 }
 async function removeRemoteKey() {
+  if (plattform.ANDROID) return require('./android/schutz-ablage').schluesselEntfernen(REMOTE_KEY, REMOTE_CODES);
   if (plattform.WIN) return require('./win/schutz-admin').schluesselEntfernen(REMOTE_KEY, REMOTE_CODES);
   await runAsAdmin(`/bin/rm -f ${shQuote(REMOTE_KEY)} ${shQuote(REMOTE_CODES)}`, 'Lumen: Zum Entfernen der Freigabe-Codes ist das Passwort der Vertrauensperson (Administrator) nötig.');
 }

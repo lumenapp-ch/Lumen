@@ -10,7 +10,8 @@
       ab.post({ t: 'android', op: 'einstellungen', s: {
         enabled: s.enabled !== false, blockedApps: s.blockedApps || [], appLimits: s.appLimits || [], quietFrom: s.quietFrom || '', quietTo: s.quietTo || '',
         systemWide: s.systemWide !== false, blockExtended: !!s.blockExtended, blockKeywords: s.blockKeywords !== false, blockDomains: s.blockDomains !== false,
-        safeSearch: s.safeSearch !== false, allowlist: s.allowlist || [], blocklist: s.blocklist || [], geschuetzt: !!(s.pinHash && s.setupDone)
+        safeSearch: s.safeSearch !== false, allowlist: s.allowlist || [], blocklist: s.blocklist || [],
+        fremdeBrowser: s.fremdeBrowserSperren !== false, vpnSperren: s.vpnSperren !== false, ausnahmen: s.appAusnahmen || [], geschuetzt: settings.isProtected()
       } });
     } catch (e) { console.log('[android] melden', e); }
   };
@@ -19,6 +20,59 @@
   const rs = reloadSettings;
   reloadSettings = function () { rs.apply(this, arguments); melden(); };
   app.whenReady().then(() => { setTimeout(melden, 1500); setInterval(melden, 60000); });
+
+  // ---- Geschützter Modus: Was am Mac der Wächter-Dienst (root) macht, läuft hier in Lumen selbst: Passwort und
+  // Freigabe-Codes prüfen, Antrag zum Entfernen, Sofort-Meldungen. Sperren setzt der Android-Wächter durch (Kotlin). ----
+  let wache = null, blick = null; // blick: hört auf neue Aufträge im Briefkasten
+  const nutzung = { tag: '', sek: 0 };
+  function schutzStarten() {
+    if (!settings.isProtected()) return;
+    if (blick) { try { blick.close(); } catch {} blick = null; }
+    const log = (...a) => console.log('[schutz]', ...a);
+    const meldung = require('./lib/meldung').create({ log, dir: settings.SYSTEM_DIR, ohneLuecken: true, geraet: () => i18n.t('Handy') });
+    const schutz = require('./lib/schutz').create({ log, dir: settings.SYSTEM_DIR, root: false, win: false, meldung, onUpdate: () => androidUpdate(true), entfernen: lumenEntfernen });
+    schutz.setupInbox();
+    wache = { schutz, meldung };
+    try { blick = fs.watch(schutz.INBOX, () => auftraege()); blick.on('error', () => { blick = null; }); } catch { blick = null; }
+    schutzTakt();
+  }
+  function auftraege() { if (wache) wache.schutz.inbox().catch(e => console.log('[schutz] Auftrag', e && e.message)); }
+  setInterval(() => { if (wache && (!blick || Date.now() % 15000 < 1000)) auftraege(); }, 1000).unref();
+
+  // Jede Minute: Nutzungszeit und Lebenszeichen (wie usage.json vom Mac-Wächter), Zustand des Android-Wächters, Meldungen
+  async function schutzTakt() {
+    if (!wache || !settings.isProtected()) return;
+    const st = (await ab.request({ t: 'android', op: 'status' }, 10000).catch(() => null)) || {};
+    if (!wache || !settings.isProtected()) return; // inzwischen aufgehoben
+    const tag = todayStr();
+    if (nutzung.tag !== tag) { nutzung.tag = tag; const u = settings.readUsage(); nutzung.sek = u.date === tag ? +u.browser || 0 : 0; }
+    sicher.schreiben(path.join(settings.SYSTEM_DIR, 'usage.json'), JSON.stringify({ date: tag, apps: st.nutzung || {}, browser: Math.max(nutzung.sek, +st.lumenSek || 0), updated: Date.now() }));
+    if (st.ausMinuten > 0) { // der Android-Wächter war abgeschaltet, während das Handy lief
+      for (let i = 0; i < Math.min(st.ausMinuten, 1440); i++) countDay('waechterAus');
+      if (st.ausMinuten >= 5) wache.meldung.melden('umgehung', 'waechterAus', st.ausMinuten);
+      ab.post({ t: 'android', op: 'ausGemeldet', minuten: st.ausMinuten });
+    }
+    wache.meldung.tick(s);
+  }
+  setInterval(() => { schutzTakt().catch(e => console.log('[schutz] Takt', e && e.message)); }, 60000).unref();
+  setInterval(() => { if (win && !win.isDestroyed() && win.isFocused() && !locked) nutzung.sek += 30; }, 30000).unref();
+
+  const einrichten = settings.protect, aufheben = settings.unprotect;
+  settings.protect = async function (...a) {
+    const st = (await ab.request({ t: 'android', op: 'status' }, 10000)) || {};
+    if (!st.waechter || !st.admin) throw new Error('Zuerst oben unter «Schutz auf diesem Handy» den Lumen-Wächter und den Löschschutz einschalten.');
+    const r = await einrichten(...a); schutzStarten(); setTimeout(melden, 50); return r; };
+  settings.unprotect = async function (...a) {
+    if (blick) { try { blick.close(); } catch {} blick = null; }
+    wache = null;
+    const r = await aufheben(...a); setTimeout(melden, 50); return r;
+  };
+  // Antrag bestätigt: Schutz aufheben, dann fragt Android nach dem Löschen. Sagt die Person dort Nein, bleibt Lumen ohne Schutz.
+  async function lumenEntfernen() {
+    await settings.unprotect(); reloadSettings();
+    ab.post({ t: 'android', op: 'entfernen' });
+  }
+  app.whenReady().then(schutzStarten);
 
   // Gesicht oder Finger (Android-Entsperrung, mit Geräte-PIN als Ausweg) für die privaten Bereiche, wie Touch ID am Mac
   let bioDa = false;
@@ -30,11 +84,12 @@
   app.whenReady().then(() => { bioFragen(); setInterval(bioFragen, 5 * 60000); });
 
   // Updates (gleiche Nummer wie Mac, iPhone, Windows): latest-android.json aus dem neuesten Release laden,
-  // Signatur (Ed25519, «version, android, Prüfsumme») und SHA-256 prüfen, dann fragt Android einmal «Installieren».
+  // Signaturen (Ed25519) und SHA-256 prüfen wie am Mac (lib/updater.js), dann fragt Android einmal «Installieren».
+  const updater = require('./lib/updater');
   const updOrdner = path.join(process.env.TMPDIR, '..', 'update');
+  const sha = f => new Promise((res, rej) => { const h = crypto.createHash('sha256'); fs.createReadStream(f).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
   let updLaeuft = false, updGemeldet = '';
-  const verglV = (x, y) => { const a = String(x).split('.').map(Number), b = String(y).split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0); return 0; };
-  async function androidUpdate() {
+  async function androidUpdate(vonHand) {
     if (updLaeuft) return; updLaeuft = true;
     try {
       const pk = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
@@ -42,27 +97,26 @@
       if (!/^https:\/\//.test(url)) return;
       const r = await fetch(url, { redirect: 'follow' }); if (!r.ok) return;
       const m = await r.json();
-      const key = fs.readFileSync(path.join(__dirname, 'lib', 'update-key.pem'), 'utf8');
-      const echt = m && m.version && m.signature && m.android && crypto.verify(null, Buffer.from([m.version, 'android', m.android.sha256].join('\n')), key, Buffer.from(m.signature, 'base64'));
-      if (!echt) { console.log('[update] Manifest abgelehnt (Signatur)'); return; }
-      if (verglV(m.version, app.getVersion()) <= 0 || !/^https:\/\//.test(m.android.url)) return;
+      if (!updater.verifyManifest(m, 'android') || (m.build != null && !updater.verifyBuild(m, 'android'))) { console.log('[update] Manifest abgelehnt (Signatur)'); return; }
+      if (!updater.istNeuer(m, pk, 'android') || !/^https:\/\//.test(m.android.url)) return;
       fs.mkdirSync(updOrdner, { recursive: true });
       const datei = path.join(updOrdner, 'Lumen-' + m.version.replace(/[^0-9.]/g, '') + '.apk');
       let ok = false;
-      try { ok = crypto.createHash('sha256').update(fs.readFileSync(datei)).digest('hex') === m.android.sha256; } catch {}
+      try { ok = await sha(datei) === m.android.sha256; } catch {}
       if (!ok) {
         for (const f of fs.readdirSync(updOrdner)) fs.rmSync(path.join(updOrdner, f), { force: true });
-        const z = await fetch(m.android.url, { redirect: 'follow' }); if (!z.ok) return;
-        const buf = Buffer.from(await z.arrayBuffer());
-        if (crypto.createHash('sha256').update(buf).digest('hex') !== m.android.sha256) { console.log('[update] Prüfsumme stimmt nicht'); return; }
-        fs.writeFileSync(datei, buf);
+        const z = await fetch(m.android.url, { redirect: 'follow' }); if (!z.ok || !z.body) return;
+        await require('stream/promises').pipeline(require('stream').Readable.fromWeb(z.body), fs.createWriteStream(datei));
+        if (await sha(datei) !== m.android.sha256) { fs.rmSync(datei, { force: true }); console.log('[update] Prüfsumme stimmt nicht'); return; }
       }
-      if (updGemeldet === m.version) return;
+      if (updGemeldet === m.version && !vonHand) return;
       updGemeldet = m.version;
       ab.post({ t: 'android', op: 'updateBereit', datei, version: m.version });
     } catch (e) { console.log('[update]', e && e.message); } finally { updLaeuft = false; }
   }
   app.whenReady().then(() => { setTimeout(androidUpdate, 30000); setInterval(() => { updGemeldet = ''; androidUpdate(); }, 6 * 3600000); });
+  const suchen = updateSuchen;
+  updateSuchen = async function () { const r = await suchen(); if (r.neu && !r.waechter) androidUpdate(true); return r; }; // ohne Schutz gibt es keinen Briefkasten
 
   // Apps auf dem Handy statt Programme am Mac (Liste «Apps sperren»)
   listMacApps = async function () {
