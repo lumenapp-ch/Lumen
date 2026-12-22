@@ -424,7 +424,10 @@ $('neu').onclick = () => neu(sel);
 L.look('get').then(l => { lookK = l || {}; render(); });
 document.addEventListener('lumen-ausrichtung', () => render());
 L.on('kontakte-neu', () => laden());
-L.calendar('start').then(s => { if (s && ['tag', 'woche', 'monat', 'liste'].includes(s.ansicht)) ansicht = s.ansicht; if (ansicht === 'liste') basis = sel; laden(); });
+L.calendar('start').then(s => { if (s && ['tag', 'woche', 'monat', 'liste'].includes(s.ansicht)) ansicht = s.ansicht; if (ansicht === 'liste') basis = sel; laden();
+  // Treffer aus «Alles finden»: den Tag des Termins zeigen (id = JJJJ-MM-TT|…)
+  window.lumenZiel(id => { if (/^\d{4}-\d\d-\d\d\|/.test(id)) { such = ''; $('such').value = ''; waehle(vonKey(id.slice(0, 10))); } });
+});
 setInterval(() => { if (ansicht === 'tag' || ansicht === 'woche') render(); }, 60000);
 
 // Abgleich zwischen Geräten: Termine vom anderen Gerät sofort zeigen

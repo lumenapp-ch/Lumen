@@ -55,6 +55,9 @@
       if (bk) { const a = document.createElement('a'); a.href = 'bibel.html#' + encodeURIComponent(bk[2]) + '/' + ranges[0][0] + '/' + ranges[0][1]; a.textContent = 'In der Bibel'; sec.querySelector('h3').append(a); }
     } catch { t.textContent = 'Text konnte nicht geladen werden.'; t.classList.add('leer'); }
   }
+  // Vom Evangelium-Widget des iPhones (heute.html#ev) gleich zum Evangelium
+  const zumEvangelium = () => { const ev = document.querySelector('.les.ev'); if (location.hash === '#ev' && ev) ev.scrollIntoView(); };
+  zumEvangelium(); addEventListener('hashchange', zumEvangelium);
 
   // «Ohne Konfession»: Gedanke für heute mit Frage und einer Minute Stille
   function gedanke(d) {
@@ -71,6 +74,7 @@
       <div id="kreis" style="width:120px;height:120px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font:600 28px Fraunces,Georgia,serif;transition:transform 4s ease-in-out">60</div><button id="still">Stille beginnen</button></div>`;
     $('gZ').textContent = window.zitat(g.zitat); $('gT').textContent = g.text; $('gF').textContent = g.frage;
     const m = /^(\d? ?[A-ZÄÖÜ][a-zäöü]*) (\d+),(\d+)/.exec(g.ref); $('gR').textContent = 'Bibel, ' + g.ref; if (m) $('gR').href = 'bibel.html#' + encodeURIComponent(m[1]) + '/' + m[2] + '/' + m[3];
+    if (location.hash === '#stille') setTimeout(() => $('still').scrollIntoView({ block: 'center' }), 150); // von der Karte «Mein Tagesablauf»
     let t = null;
     $('still').onclick = () => {
       if (t) return; let n = 60; $('still').disabled = true;

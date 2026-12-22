@@ -158,25 +158,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an. Nichts davon verlässt das iPhone."
+            "value": "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt das iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen shows your appointments in the Lumen calendar next to the church year. None of it leaves the iPhone."
+            "value": "Lumen shows your appointments in the Lumen calendar next to the church year and finds them in the search. None of it leaves the iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen affiche tes rendez-vous dans le calendrier de Lumen à côté de l’année liturgique. Rien de tout cela ne quitte l’iPhone."
+            "value": "Lumen affiche tes rendez-vous dans le calendrier de Lumen à côté de l’année liturgique et les retrouve dans la recherche. Rien de tout cela ne quitte l’iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen mostra i tuoi appuntamenti nel calendario di Lumen accanto all’anno liturgico. Nulla di ciò lascia l’iPhone."
+            "value": "Lumen mostra i tuoi appuntamenti nel calendario di Lumen accanto all’anno liturgico e li trova nella ricerca. Nulla di ciò lascia l’iPhone."
           }
         }
       }

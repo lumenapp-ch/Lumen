@@ -1,10 +1,12 @@
 const $ = id => document.getElementById(id);
-const kind = location.hash.slice(1) || 'explizit';
+const ruhtArt = (/^#ruht-(ablenkung|shopping|mail|chat)$/.exec(location.hash) || [])[1]; // «Mein Tagesablauf»: Ruhe, kein Schutz
+const kind = ruhtArt ? 'ruht' : location.hash.slice(1) || 'explizit';
 const B = window.lumenBlocked;
 // Knopf-Zeilen der Liste: Titel und kleine Zeile darunter setzen, ohne Symbol und Pfeil zu verlieren
 const SVG = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
   zeit: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  offen: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   zurueck: '<path d="M15 6l-6 6 6 6"/>',
   ende: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'
 };
@@ -25,9 +27,10 @@ function zeile(text, icon, sub) {
     abend: ['himmel-abendsee', 'kirche-kerze', 'berge-gipfel-mit-mondsichel'],
     fokus: ['himmel-weite', 'berge-morgendaemmerung', 'himmel-sonnenaufgang'],
     dienst: ['himmel-sommerwolken', 'himmel-weite', 'himmel-wiese-unter-weitem-himmel'],
+    ruht: ['himmel-wiese-unter-weitem-himmel', 'himmel-weizenfeld-im-abendlicht', 'himmel-graeser'],
     warm: ['himmel-weizenfeld-im-abendlicht', 'himmel-kornfeld', 'himmel-graeser', 'meer-goldene-stunde', 'himmel-baum-im-sonnenuntergang', 'himmel-wiese-unter-weitem-himmel', 'himmel-sonnenaufgang', 'himmel-sonnenstrahlen']
   };
-  const gruppe = kind === 'abend' || kind === 'schlaf' ? 'abend' : kind === 'fokus' ? 'fokus' : /^dienst/.test(kind) ? 'dienst' : 'warm';
+  const gruppe = kind === 'abend' || kind === 'schlaf' ? 'abend' : kind === 'fokus' ? 'fokus' : kind === 'ruht' ? 'ruht' : /^dienst/.test(kind) ? 'dienst' : 'warm';
   const liste = BILDER[gruppe], d = new Date();
   const tag = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
   const pic = $('pic'); if (pic) pic.style.backgroundImage = `url("bilder/${liste[tag % liste.length]}.jpg")`;
@@ -79,6 +82,22 @@ if (kind === 'fokus') {
     tick(); t = setInterval(tick, 1000);
   };
 }
+if (kind === 'ruht') {
+  document.body.classList.add('ruht');
+  document.title = 'Ruhe';
+  document.querySelector('.tag span').textContent = 'Mein Tagesablauf';
+  $('title').textContent = { ablenkung: 'Diese Seite ruht gerade', shopping: 'Shopping ruht gerade', mail: 'Mail ruht gerade', chat: 'Chats ruhen gerade' }[ruhtArt];
+  $('lead').textContent = 'Danach ist alles wieder da.';
+  $('sos').classList.add('hidden'); $('diary').classList.add('hidden');
+  $('prayer').textContent = '«Kommet abseits an einen einsamen Ort, und ruhet ein wenig aus.» (Mk 6,31)';
+  label('home', 'In Ruhe lassen', 'Zurück zur Startseite');
+  const auf = async cmd => { const r = B && B.ruhe ? await B.ruhe(cmd, ruhtArt) : null; location.replace(r && r.url || 'lumen://app/start.html'); };
+  const kurz = zeile('15 Minuten öffnen', 'zeit', 'Danach ruht wieder alles von selbst'), heute = zeile('Heute offen lassen', 'offen', 'Morgen gilt dein Tagesablauf wieder.');
+  kurz.onclick = () => auf('kurz'); heute.onclick = () => auf('offen');
+  $('home').after(kurz, heute);
+  $('note').textContent = 'Kein Passwort nötig. Das ist nur deine Ruhe, nicht dein Schutz.';
+  if (B && B.ruhe) B.ruhe('info', ruhtArt).then(i => { if (!i || !i.titel) return; $('title').textContent = i.name ? i.name + ' ruht gerade' : i.titel; $('lead').textContent = i.text; });
+}
 if (kind === 'explizit' || kind === 'text' || kind === 'suche' || kind === 'video' || kind === 'live' || kind === 'kanal') $('note').textContent = 'Lumen hat diesen Moment ohne Adresse in deinem Tagebuch vermerkt. So erkennst du später dein Muster.';
 $('home').onclick = () => location.replace('lumen://app/start.html');
 $('sos').onclick = () => B && B.sos();
@@ -109,7 +128,39 @@ $('fragMail').onclick = () => fragen('mail');
 $('relHour').onclick = () => release('hour');
 $('relAlways').onclick = () => release('always');
 $('relPin').onkeydown = e => { if (e.key === 'Enter') release('hour'); };
-if (B) B.info().then(i => {
+// iPhone eines Kindes (Kinder.swift): andere Worte, statt der Vertrauensperson die Eltern, kein Vermerk im Tagebuch
+function kindSeite(i) {
+  const T = s => (window.t ? window.t(s) : s), fragen = !['abend', 'schlaf', 'fokus', 'suche', 'video', 'live', 'dienstteil'].includes(kind) && !!i.host;
+  $('sos').classList.add('hidden'); $('note').textContent = '';
+  const w = {
+    noch: ['Diese Seite ist noch zu', 'Neue Seiten öffnen sich, wenn deine Eltern Ja sagen. Frag sie einfach.'],
+    text: ['Diese Seite ist gesperrt', 'Der Text auf dieser Seite ist nichts für dich. Du hast nichts falsch gemacht.'],
+    explizit: ['Diese Seite ist gesperrt', 'Hier gibt es Dinge, die nichts für dich sind. Du hast nichts falsch gemacht. Hat dich etwas erschreckt? Erzähl es deinen Eltern.'],
+    eigene: ['Diese Seite ist gesperrt', 'Deine Eltern haben sie gesperrt.'],
+    dienstzu: ['Das ist gesperrt', 'Deine Eltern haben das gesperrt.'], dienst: ['Das ist gesperrt', 'Das öffnet sich nur, wenn deine Eltern Ja sagen.'],
+    suche: ['Diese Suche ist gesperrt', 'Such lieber etwas anderes. Du hast eine Frage, die dir wichtig ist? Frag deine Eltern.'],
+    video: ['Dieses Video ist gesperrt', 'Hier gibt es Bilder, die nichts für dich sind.'], live: ['Dieser Livestream ist gesperrt', 'Hier gibt es Bilder, die nichts für dich sind.']
+  }[kind];
+  if (w) { $('title').textContent = w[0]; $('lead').textContent = w[1]; }
+  for (const a of document.querySelectorAll('#abendLinks a[href^="https:"]')) a.remove();
+  if (!fragen) return;
+  if (!/^dienst/.test(kind)) { const z = document.createElement('p'); z.className = 'lead'; z.style.fontWeight = '700'; z.textContent = i.host; z.setAttribute('translate', 'no'); $('lead').after(z); }
+  $('kindFrage').classList.remove('hidden');
+  $('kfSenden').onclick = async () => {
+    $('kfErr').textContent = '';
+    const r = await B.anfrage(kind, $('kfGrund').value, 'teilen');
+    if (r && r.ok) $('kfOk').classList.remove('hidden');
+    else if (r && r.error) $('kfErr').textContent = T(r.error);
+  };
+  const auf = async () => {
+    $('kfErr').textContent = ''; $('kfAuf').disabled = true;
+    const r = await B.release($('kfCode').value, 'hour'); $('kfAuf').disabled = false;
+    if (!r || !r.ok) { $('kfErr').textContent = T((r && r.error) || 'Nicht möglich.'); $('kfCode').select(); }
+  };
+  $('kfAuf').onclick = auf; $('kfCode').onkeydown = e => { if (e.key === 'Enter') auf(); };
+}
+if (B && kind !== 'ruht') B.info().then(i => {
+  if (i && i.kind === true) return kindSeite(i);
   if (i && kind === 'fokus' && i.fokus) { $('title').textContent = 'Fokuszeit: ' + i.fokus.titel; $('lead').textContent = `Bis ${i.fokus.bis} Uhr bist du bei «${i.fokus.titel}». ` + (i.fokus.art === 'nur' ? 'Diese Seite gehört nicht zu deinen gewählten Seiten.' : 'Diese Seite lenkt eher ab.') + ' Du schaffst das.'; }
   if (i && /^dienst/.test(kind) && i.dienst) {
     if (kind === 'dienst') { $('title').textContent = i.dienst + ' braucht eine Freigabe'; $('lead').textContent = i.dienstText; }

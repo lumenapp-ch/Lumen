@@ -322,4 +322,11 @@ $('sSave').onclick = async () => {
   if (r && r.ok) { $('sPass').value = ''; $('sErr').textContent = ''; try { localStorage.removeItem('mailMerk'); } catch {} sel = { konto: 'alle', fach: 'INBOX' }; start(); } else $('sErr').textContent = (r && r.error) || 'Verbindung fehlgeschlagen.';
 };
 // War die Einrichtung angefangen (z. B. um das App-Passwort zu holen), geht es dort weiter
-(async () => { let m = null; try { m = JSON.parse(localStorage.getItem('mailMerk') || 'null'); } catch {} konten = (await M('konten')) || []; if (m && m.user !== undefined && (m.mehr || !konten.length)) setupZeigen('', !!konten.length); else start(); })();
+(async () => { let m = null; try { m = JSON.parse(localStorage.getItem('mailMerk') || 'null'); } catch {} konten = (await M('konten')) || []; if (m && m.user !== undefined && (m.mehr || !konten.length)) setupZeigen('', !!konten.length); else await start(); window.lumenZiel(zeigeFund); })();
+// Treffer aus «Alles finden»: id = konto|uid|ordner
+function zeigeFund(id) {
+  const [konto, uid, ...o] = id.split('|'), ordner = o.join('|'); if (!konten.some(k => k.id === konto) || !+uid) return;
+  const i = list.findIndex(m => m.konto === konto && String(m.uid) === uid && m.ordner === ordner), el = i >= 0 && document.querySelector(`.m[data-i="${i}"]`);
+  if (el) el.scrollIntoView({ block: 'nearest' });
+  lesen(i >= 0 ? list[i] : { konto, uid: +uid, ordner }, el || document.createElement('div'));
+}

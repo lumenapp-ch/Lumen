@@ -80,6 +80,7 @@ function ansicht() {
   $('keine').classList.toggle('hidden', !keine);
   $('seiteGebete').classList.toggle('hidden', keine || rk); $('seiteRk').classList.toggle('hidden', keine || !rk);
   if (keine) return;
+  if (/^#(morgen|abend)$/.test(location.hash)) gewaehlt = location.hash.slice(1); // von der Karte «Mein Tagesablauf»
   if (rk) { rkLaden(); rkZeichnen(); } else zeichneListe();
   scrollTo(0, 0);
 }

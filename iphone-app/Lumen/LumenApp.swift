@@ -58,6 +58,10 @@ final class Navigation: ObservableObject {
     /// Hell oder dunkel (Darstellung): creme, weiss, dunkel oder system
     @Published var thema: String = Look.thema { didSet { Theme.thema = thema } }
     @Published var sprache: String = Look.sprache
+    /// Vom Such-Widget: Browser zeigen und gleich die Tastatur öffnen
+    @Published var sucheFokus = false
+    /// Vom Evangelium-Widget: Seite «Heute» beim Evangelium öffnen
+    var heuteAnker = ""
     var farbschema: ColorScheme? { thema == "dunkel" ? .dark : thema == "system" ? nil : .light }
     @Published var dayPage: DayPage = .journal
     lazy var journal = PageModel(start: "tagebuch.html")
@@ -112,14 +116,19 @@ final class Navigation: ObservableObject {
     func seiteFrei(_ name: String, _ model: PageModel) {
         if name != "begleiten", blattSeiten[name] === model { blattSeiten[name] = nil }
     }
+    /// «Alles finden» unter «Mehr»: private Bereiche für die Suche entsperren
+    @Published var sucheEntsperren = false
     lazy var mehrPage = PageModel(start: "mehr.html")
     lazy var aufgabenPage = PageModel(start: "aufgaben.html")
+    /// Treffer aus «Alles finden», den die Aufgaben beim Öffnen zeigen
+    var aufgabenZiel: String?
     lazy var timerPage = PageModel(start: "timer.html")
     lazy var kartePage = PageModel(start: "karte.html")
     lazy var programmPage = PageModel(start: "programm.html")
     lazy var statistikPage = PageModel(start: "statistik.html")
     lazy var wetterPage = PageModel(start: "wetter.html")
     lazy var fokusPage = PageModel(start: "fokuszeiten.html")
+    var heuteHash = ""   // Sprung auf der Seite «Heute», z. B. «#stille»
     lazy var heutePage = PageModel(start: "heute.html")
     lazy var warumPage = PageModel(start: "warum.html")
     lazy var lookPage = PageModel(start: "darstellung.html")
@@ -135,6 +144,7 @@ final class Navigation: ObservableObject {
     }
     /// Einführung einmal nach der Einrichtung zeigen (wie am Mac).
     func introOnce() {
+        if Kinder.shared.aktiv { return }   // die Einführung ist für Erwachsene
         let k = "einfuehrungGezeigt"
         guard !UserDefaults.standard.bool(forKey: k) else { return }
         UserDefaults.standard.set(true, forKey: k)
@@ -164,16 +174,19 @@ final class Navigation: ObservableObject {
         if !ref.isEmpty { bible.load("bibel.html" + ref) }
     }
     /// Seiten aus der Mac-Seitenleiste (ui 'seite')
-    func openSeite(_ name: String) {
+    func openSeite(_ name: String, hash: String = "") {
         closePages()
+        if Kinder.shared.versteckt.contains(name) { return }
+        if let art = Tagesablauf.ruhtSeite(name) { BrowserModel.shared.zeigeRuhe(art, seite: name); return }
         switch name {
         case "tagebuch": openJournal()
         case "webapp-neu": seite("werkzeuge").load("werkzeuge.html#neu"); blatt = Blatt(id: "werkzeuge")   // direkt zum Eingabefeld
         case "bibel": openBible("")
         case "nachrichten": openInBrowser("https://www.srf.ch/news")
         case "settings": showSettings = true
+        case "kindinfo": if Kinder.shared.aktiv { zeige("kindinfo") }
         case "programm": showProgramm = true
-        case "heute": showHeute = true
+        case "heute": heuteHash = hash; showHeute = true
         case "kalender": showCalendar = true
         case "statistik": showStatistik = true
         case "karte": showKarte = true
@@ -196,11 +209,11 @@ final class Navigation: ObservableObject {
                 Task { @MainActor in try? await Task.sleep(nanoseconds: 350_000_000); self.blatt = Blatt(id: name) }
                 break
             }
-            let erlaubt = ["mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum"]
+            let erlaubt = ["tagesablauf", "mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum"]
             guard erlaubt.contains(name) else { break }
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 350_000_000)   // erst das alte Blatt schliessen lassen
-                self.seite(name).load(name + ".html")
+                self.seite(name).load(name + ".html" + hash)
                 self.blatt = Blatt(id: name)
             }
         }
@@ -238,6 +251,7 @@ struct SheetPage: View {
 struct RootView: View {
     @EnvironmentObject var store: AppStore
     @EnvironmentObject var nav: Navigation
+    @ObservedObject private var kinder = Kinder.shared
     @Environment(\.scenePhase) private var scenePhase
     /// Animation beim Öffnen: einmal je Programmstart
     @State private var startbild = Startanimation.gewuenscht
@@ -257,9 +271,11 @@ struct RootView: View {
                     Stapel(tab: .day) { DayView() }
                         .tabItem { Label("Mein Tag", systemImage: "sun.max") }
                         .tag(Navigation.Tab.day)
-                    Stapel(tab: .plan) { PlanView() }
-                        .tabItem { Label("Kurse", systemImage: "graduationcap") }
-                        .tag(Navigation.Tab.plan)
+                    if !kinder.aktiv {   // die Kurse sind für Erwachsene
+                        Stapel(tab: .plan) { PlanView() }
+                            .tabItem { Label("Kurse", systemImage: "graduationcap") }
+                            .tag(Navigation.Tab.plan)
+                    }
                     Stapel(tab: .more) { MoreView() }
                         .tabItem { Label("Mehr", systemImage: "square.grid.2x2") }
                         .tag(Navigation.Tab.more)
@@ -273,10 +289,28 @@ struct RootView: View {
                 Startanimation { startbild = false }.zIndex(10)
             }
         }
+        #if DEBUG
+        .overlay { if WidgetVorschau.an { WidgetVorschau() } }
+        #endif
         .preferredColorScheme(nav.farbschema)
         #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
         .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { startbild = false } }   // Link angetippt: gleich die Seite, ohne Animation
         #endif
+        // Einziger Empfang für Adressen von aussen: lumenapp:// kommt von den Widgets und vom Begleiter, http(s) aus anderen Apps
+        .onOpenURL { url in
+            if url.scheme == "lumenapp" {
+                startbild = false   // wer vom Widget kommt, will gleich ans Ziel
+                if url.host == "begleiten" { Begleiten.oeffnen(url) }   // «In Lumen öffnen» auf der Begleiter-Seite
+                else if store.setupDone { WidgetZiel.oeffnen(url, nav: nav) }
+                return
+            }
+            #if STANDARDBROWSER || DEBUG
+            Standardbrowser.linkErhalten()
+            #endif
+            #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
+            LinksVonAussen.shared.oeffnen(url)
+            #endif
+        }
         .onAppear {
             Theme.thema = nav.thema
             Guard.shared.start()
@@ -288,6 +322,7 @@ struct RootView: View {
             #if DEBUG
             Vorschau.anwenden(store: store, nav: nav)
             #endif
+            Task { await kinder.wiederherstellen() }
             if store.setupDone { nav.introOnce() }
         }
         .onChange(of: store.setupDone) { _, done in if done { nav.introOnce() } }
@@ -321,13 +356,13 @@ struct ZielSeite: View {
 
     static let titel: [String: String] = [
         "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
-        "statistik": "Meine Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "heute": "Heute", "warum": "Warum es sich lohnt",
+        "statistik": "Meine Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt",
         "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
         "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
-        "lizenzen": "Lizenzen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser"]
+        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser"]
 
     var body: some View {
         inhalt
@@ -341,18 +376,19 @@ struct ZielSeite: View {
         switch id {
         case "settings": SettingsView(eingebettet: true).environmentObject(AppStore.shared)
         case "touchid": PrivatEinstellungen(eingebettet: true)
+        case "kindinfo": KindInfoSeite()
         #if STANDARDBROWSER || DEBUG
         case "standardbrowser": StandardbrowserSeite()
         #endif
         case "hilfe": SeitenInhalt(model: nav.helpPage)
         case "kalender": SeitenInhalt(model: nav.calendarPage, bereich: "kalender").onAppear { nav.calendarPage.run("typeof load === 'function' && load()") }
         case "karte": SeitenInhalt(model: nav.kartePage)
-        case "aufgaben": SeitenInhalt(model: nav.aufgabenPage, bereich: "aufgaben").onAppear { nav.aufgabenPage.load("aufgaben.html") }
+        case "aufgaben": SeitenInhalt(model: nav.aufgabenPage, bereich: "aufgaben").onAppear { nav.aufgabenPage.load(nav.aufgabenZiel ?? "aufgaben.html"); nav.aufgabenZiel = nil }
         case "timer": SeitenInhalt(model: nav.timerPage).onAppear { nav.timerPage.run("typeof load === 'function' && load()") }
         case "statistik": SeitenInhalt(model: nav.statistikPage, bereich: "statistik").onAppear { nav.statistikPage.load("statistik.html") }
         case "wetter": SeitenInhalt(model: nav.wetterPage)
         case "fokuszeiten": SeitenInhalt(model: nav.fokusPage).onAppear { nav.fokusPage.run("typeof load === 'function' && load()") }
-        case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html") }
+        case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html" + (nav.heuteAnker.isEmpty ? nav.heuteHash : nav.heuteAnker)); nav.heuteAnker = ""; nav.heuteHash = "" }
         case "warum": SeitenInhalt(model: nav.warumPage)
         case "darstellung": SeitenInhalt(model: nav.lookPage)
         case "status": SeitenInhalt(model: nav.statusPage).onAppear { nav.statusPage.run("typeof load === 'function' && load()") }
@@ -388,11 +424,15 @@ struct PlanView: View {
 /// Tab «Mehr»: alle Werkzeuge wie in der Mac-Seitenleiste, mit Suche (Seite mehr.html)
 struct MoreView: View {
     @EnvironmentObject var nav: Navigation
+    @ObservedObject private var pv = Privat.shared
 
     var body: some View {
         PageContainer(model: nav.mehrPage)
             .background(Theme.bg)
-            .onChange(of: nav.tab) { _, t in if t == .more { nav.mehrPage.run("typeof neu === 'function' && neu()") } }
+            .onChange(of: nav.tab) { _, t in if t == .more { nav.mehrPage.run("typeof neu === 'function' && neu()") } else { AllesFinden.weg() } }
+            // Entsperrt: Treffer nachreichen. Wieder gesperrt: private Treffer sofort von der Seite nehmen
+            .onChange(of: pv.offen) { _, _ in nav.sucheEntsperren = false; nav.mehrPage.run("typeof fundeNeu === 'function' && fundeNeu()") }
+            .sheet(isPresented: $nav.sucheEntsperren) { PrivatSperre(bereich: AllesFinden.bereich).presentationDragIndicator(.visible) }
     }
 }
 
@@ -417,11 +457,21 @@ enum Vorschau {
             _ = Look.handle("set", ["thema": t.replacingOccurrences(of: "lumen-", with: ""), "iphone": t.hasPrefix("lumen-") ? "lumen" : "nativ"], page: "darstellung.html")
         }
         Privat.shared.wahl([])
+        if v.hasPrefix("kind") { Kinder.shared.vorschau() }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             switch v {
+            case "kind-mehr": nav.tab = .more
+            case "kind-start": nav.tab = .start
+            case "kind-browser": nav.tab = .browser
+            case "kind-einstellungen": nav.openSeite("settings")
+            case "kind-anlaufstellen": nav.openSeite("anlaufstellen")
+            case "kind-noch": nav.openInBrowser("https://de.wikipedia.org/wiki/Igel")
+            case "kind-dienst": nav.openInBrowser("https://www.youtube.com/")
             case "start": nav.tab = .start
             case "mehr": nav.tab = .more
+            // «Alles finden»: Treffer, mit gesperrten Notizen, Entsperrblatt, geöffneter Treffer
+            case "suche", "suche-zu", "suche-entsperren", "suche-notiz", "suche-aufgabe": await suche(v, nav)
             case "mehr-standard":   // ganz nach unten, dort steht «Standardbrowser»
                 nav.tab = .more
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
@@ -438,8 +488,33 @@ enum Vorschau {
                 Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen() }
             case "notfall": nav.tab = .browser; nav.openSOS()
             case "einfuehrung": nav.showHelp = true
+            // Bauprüfung: Sprung aus einem Widget, z. B. «ziel-suche», «ziel-evangelium», «ziel-bibel»
+            case let z where z.hasPrefix("ziel-"):
+                let weg = z == "ziel-bibel" ? "bibel/Ps%2022,1" : z == "ziel-evangelium" ? "evangelium/Lk%201,46" : String(z.dropFirst(5))
+                if let u = URL(string: "lumenapp://" + weg) { WidgetZiel.oeffnen(u, nav: nav) }
+            case let t where t.hasPrefix("tag-"):   // «tag-karte-morgen», «tag-heute-abend», «tag-seite-ruhetag», «tag-ruht»
+                let teile = t.split(separator: "-").map(String.init), wann = teile.count > 2 ? teile[2] : "ruhetag"
+                let tag = wann == "ruhetag" ? 27 : 22, h = ["morgen": 7, "arbeit": 10, "abend": 21, "ruhetag": 9][wann] ?? 9
+                Tagesablauf.vorschauZeit = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: tag, hour: h, minute: 10))
+                _ = Tagesablauf.handle("setzen", ["an": true, "ansicht": teile[1] == "seite" ? "seite" : "karte"], page: "tagesablauf.html")
+                Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) } }
+                if teile[1] == "ruht" { nav.openSeite("mail") } else { nav.tab = teile[1] == "karte" ? .browser : .start; Tagesablauf.melden() }
             default: if v.hasPrefix("https://") { nav.openInBrowser(v) } else { nav.openSeite(v) }
             }
+        }
+    }
+    private static func suche(_ v: String, _ nav: Navigation) async {
+        _ = Tasks.handle("speichern", ["id": "vorschau1", "t": "Alte Police kündigen", "datum": Day.key()], page: "aufgaben.html")
+        if (Notes.abLesen()["notizen"] as? [Any] ?? []).isEmpty { for (i, n) in ["Umzug", "Versicherungen"].enumerated() {
+            _ = await Notes.handle("speichern", ["id": "vorschau\(i)", "titel": n, "html": "<p>Die neue Police liegt im blauen Ordner.</p>"], page: "notizen.html")
+        } }
+        if v == "suche-zu" || v == "suche-entsperren" { Privat.shared.wahl(["notizen", "tagebuch"]) }
+        nav.tab = .more
+        let klick = ["suche-entsperren": "#schloss", "suche-notiz": "[data-b=notizen]", "suche-aufgabe": "[data-b=aufgaben]"][v] ?? ""
+        // Der Simulator ist langsam: so oft versuchen, bis die Seite da ist und der Treffer steht
+        for _ in 0..<60 {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            nav.mehrPage.run("(() => { const q = document.getElementById('q'); if (!q || typeof fundeHolen !== 'function' || window.vorschauFertig) return; if (!q.value) { q.value = 'police'; q.dispatchEvent(new Event('input')); return; } const z = '\(klick)' && document.querySelector('#funde \(klick)'); if (z) { window.vorschauFertig = 1; z.click(); } })()")
         }
     }
 }

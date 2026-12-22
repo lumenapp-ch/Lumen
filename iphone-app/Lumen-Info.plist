@@ -2,6 +2,17 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>ch.lumenapp.lumen</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>lumenapp</string>
+			</array>
+		</dict>
+	</array>
 	<!-- Webseiten im Browser dürfen auch http sein (wie Safari); eigene Verbindungen von Lumen bleiben verschlüsselt -->
 	<key>NSAppTransportSecurity</key>
 	<dict>

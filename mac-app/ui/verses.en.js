@@ -344,7 +344,9 @@ const VERSES = [
 function lumenWord(date = new Date()) {
   const day = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(2026, 0, 1)) / 86400000);
   // Bei «christlich» und «ohne Konfession» nur Bibelworte, keine Worte von Heiligen
-  const liste = (window.lumenAusrichtung && window.lumenAusrichtung !== 'katholisch') ? VERSES.filter(v => /\d+,\d+/.test(v[1]) && !/^(Hl\.|Gebet)/.test(v[1])) : VERSES;
+  let liste = (window.lumenAusrichtung && window.lumenAusrichtung !== 'katholisch') ? VERSES.filter(v => /\d+,\d+/.test(v[1]) && !/^(Hl\.|Gebet)/.test(v[1])) : VERSES;
+  // Auf dem iPhone eines Kindes ohne die Worte über Unzucht (Kinder.swift setzt die Klasse «kind»); über die Stelle, damit es in jeder Sprache gilt
+  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('kind')) liste = liste.filter(v => !['1 Kor 6,18', '2 Tim 2,22'].includes(v[1]));
   const [text, ref] = liste[((day % liste.length) + liste.length) % liste.length];
   const m = /^(\d? ?[A-ZÄÖÜ][a-zäöü]*) (\d+),(\d+)/.exec(ref);
   return { text, ref, bible: m && !ref.startsWith('Hl.') ? '#' + encodeURIComponent(m[1]) + '/' + m[2] + '/' + m[3] : null };

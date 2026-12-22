@@ -20,6 +20,8 @@ enum Look {
     }()
     private static var cache: [String: Any]?
 
+    /// Vorname aus der Darstellung (leer, wenn keiner eingetragen ist)
+    static var vorname: String { load()["name"] as? String ?? "" }
     private static func load() -> [String: Any] {
         if let cache { return cache }
         var l = defaults

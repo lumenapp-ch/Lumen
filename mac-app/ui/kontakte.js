@@ -67,6 +67,7 @@ async function laden(r) {
   if (!gewaehlt && !bearbeiten && D().kontakte.length) { const l = gefiltert(), f = l.find(k => k.fav) || l[0]; gewaehlt = f ? f.id : ''; }
   if (gruppe && !D().gruppen.includes(gruppe) && gruppe !== '*fav') gruppe = '';
   zeichne();
+  if (!laden.ziel) { laden.ziel = true; window.lumenZiel(id => { if (D().kontakte.some(k => k.id === id)) { gewaehlt = id; bearbeiten = null; zeichne(); } }); } // Treffer aus «Alles finden»
 }
 function gefiltert() {
   const q = such.trim().toLocaleLowerCase(LOC()), qz = q.replace(/\D/g, '');

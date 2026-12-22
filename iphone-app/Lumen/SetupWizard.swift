@@ -20,6 +20,8 @@ struct SetupWizard: View {
     @State private var abSatz = ""
     @State private var abEigen = false
     @State private var abMsg = ""
+    /// iPhone eines Kindes: eigener Weg mit dem QR-Code der Eltern
+    @State private var kind = false
 
     var body: some View {
         ZStack {
@@ -30,12 +32,13 @@ struct SetupWizard: View {
                         Capsule().fill(i <= step ? Theme.accent : Theme.border).frame(height: 4)
                     }
                 }
+                .opacity(kind ? 0 : 1)
                 .padding(.horizontal, 28)
                 .padding(.top, 16)
 
                 ScrollView {
                     VStack(spacing: 20) {
-                        switch step {
+                        if kind { KindEinrichtung(schritt: kindSchritt) { kind = false } } else { switch step {
                         case 0: welcome
                         case 1: geraete
                         case 2: strictness
@@ -43,7 +46,7 @@ struct SetupWizard: View {
                         case 4: password
                         case 5: privat
                         default: done
-                        }
+                        } }
                     }
                     .padding(28)
                 }
@@ -54,12 +57,16 @@ struct SetupWizard: View {
         .onAppear {
             // Nur für Bildschirmfotos der Bauprüfung: «-LumenVorschau einrichtung2c» springt zu Schritt 2, Variante c
             guard let v = UserDefaults.standard.string(forKey: "LumenVorschau"), v.hasPrefix("einrichtung"), let n = Int(String(v.dropFirst(11).prefix(1))) else { return }
+            if n == 8 || n == 9 { Kinder.shared.vorschau(); kindSchritt = n - 7; kind = true; return }   // iPhone eines Kindes: Bildschirmzeit, Info
+            if n == 7 { kind = true; return }
             step = n == 0 ? 0 : n + 1; vorname = "Lukas"
             if v.hasSuffix("b") { stil = "lumen"; store.updateSettings { $0.modus = "kampf" } }
             if v.hasSuffix("c") { stil = "lumen"; thema = "dunkel"; farbe = "salbei" }
         }
         #endif
     }
+
+    @State private var kindSchritt = 0
 
     private var welcome: some View {
         VStack(spacing: 18) {
@@ -76,6 +83,7 @@ struct SetupWizard: View {
             // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (eigener Schutz lässt sich dort später einrichten)
             Button("Ich will nur jemanden begleiten") { store.nurBegleiten = true }
                 .buttonStyle(LumenButtonStyle(secondary: true))
+            Button("iPhone eines Kindes") { kind = true }.buttonStyle(LumenButtonStyle(secondary: true))
         }
     }
 

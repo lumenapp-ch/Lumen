@@ -164,5 +164,14 @@ Oben || En haut || In alto || Top
 Notiz und weitere Schritte || Note et autres étapes || Nota e altri passi || Note and more steps
 Der Text geht erst beim Übersetzen an den Übersetzungsdienst von Google, ohne Konto und ohne deinen Namen. Tagebuch und andere Daten bleiben auf deinem iPhone. || Le texte n’est envoyé au service de traduction de Google qu’au moment de traduire, sans compte et sans ton nom. Le journal et les autres données restent sur ton iPhone. || Il testo va al servizio di traduzione di Google solo quando traduci, senza account e senza il tuo nome. Il diario e gli altri dati restano sul tuo iPhone. || The text only goes to Google’s translation service when you translate, without an account and without your name. Your journal and other data stay on your iPhone.
 Schutz auf dem iPhone || Protection sur l’iPhone || Protezione sull’iPhone || Protection on the iPhone
+Darf ich {0} öffnen? || Est-ce que je peux ouvrir {0} ? || Posso aprire {0}? || May I open {0}?
+Zum Antworten auf den Link tippen: || Touche le lien pour répondre : || Tocca il link per rispondere: || Tap the link to answer:
+Der Code hat 6 Ziffern. || Le code a 6 chiffres. || Il codice ha 6 cifre. || The code has 6 digits.
+Der Code stimmt nicht. Schau noch einmal genau hin. || Le code est incorrect. Vérifie-le encore une fois. || Il codice non è corretto. Controllalo ancora una volta. || The code is wrong. Take another close look.
+Lumen und deine Eltern || Lumen et tes parents || Lumen e i tuoi genitori || Lumen and your parents
+Was sie sehen und was nicht || Ce qu’ils voient et ce qu’ils ne voient pas || Cosa vedono e cosa no || What they can and can’t see
+Alles finden || Tout trouver || Trova tutto || Find everything
+Auch Privates durchsuchen || Chercher aussi dans le privé || Cerca anche nel privato || Search private items too
+Gesucht wird nur auf deinem iPhone. || La recherche se fait uniquement sur ton iPhone. || La ricerca avviene solo sul tuo iPhone. || The search runs only on your iPhone.
 Standardbrowser || Navigateur par défaut || Browser predefinito || Default browser
 Links aus anderen Apps in Lumen öffnen || Ouvrir dans Lumen les liens d’autres apps || Aprire in Lumen i link di altre app || Open links from other apps in Lumen

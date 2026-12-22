@@ -9,6 +9,7 @@ _site/
 
 # iPhone: Web/ wird aus mac-app/ui + iphone-app/WebEigen gebaut (iphone-app/Werkzeuge/mac-seiten-uebernehmen.py)
 iphone-app/Web/
+iphone-app/LumenWidgets/Texte-*.json
 iphone-app/build/
 # Android: wird beim Bau erzeugt (android-app/werkzeuge/vorbereiten.py)
 android-app/app/src/main/assets/

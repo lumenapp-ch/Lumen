@@ -47,5 +47,9 @@ async function add() {
 $('add').onclick = add; $('t').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
 $('clean').onclick = async () => { liste = await A('aufraeumen'); zeichne(); };
 $('tbOpen').onclick = () => A('tagebuch');
-A('liste').then(r => { liste = r.liste; tagebuch = r.tagebuch; zeichne(); });
+A('liste').then(r => {
+  liste = r.liste; tagebuch = r.tagebuch; zeichne();
+  // Treffer aus «Alles finden»: Aufgabe aufgeklappt zeigen
+  window.lumenZiel(id => { if (!liste.some(x => x.id === id)) return; offenId = id; zeichne(); const z = document.querySelector('.a.auf'); if (z) z.scrollIntoView({ block: 'center' }); });
+});
 window.lumen.on('abgleich', d => { if (d && (d.geaendert || []).includes('aufgaben')) A('liste').then(r => { liste = r.liste; tagebuch = r.tagebuch; zeichne(); }); });

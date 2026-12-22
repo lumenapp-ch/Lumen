@@ -277,6 +277,12 @@ function setupFilter() {
         if (wc) setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#fokus'); });
         return cb({ cancel: true });
       }
+      const ruht = taRuhtUrl(cu); // Mein Tagesablauf: nur Ruhe, kein Schutz (öffnen geht auf der Seite ohne Passwort)
+      if (ruht) {
+        const wc = d.webContents; if (wc) { lastBlocked.set(wc.id, d.url); taSeite.delete(wc.id); }
+        if (wc) setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#ruht-' + ruht); });
+        return cb({ cancel: true });
+      }
     }
     if (r !== 'block' && !(r && r.redirect)) { const w = werbe.netz(d); if (w) return cb(w); } // Werbung und Tracker: nur zusätzlich sperren
     if (r === 'allow') return cb({});
@@ -757,9 +763,9 @@ ipcMain.handle('kf', async (e, msg) => {
 let bookmarks = [];
 let bookmarksFile = null;
 const DEFAULT_BOOKMARKS = [
-  { url: 'https://catholon.com/', title: 'catholon.com' },
+  { url: 'https://www.wikipedia.org/', title: 'Wikipedia' },
   { url: 'lumen://app/bibel.html', title: 'Bibel (Allioli)' },
-  { url: 'https://www.vaticannews.va/de/tagesevangelium.html', title: 'Tagesevangelium' },
+  { url: 'https://www.deepl.com/', title: 'DeepL' },
   { url: 'https://www.srf.ch/news', title: 'SRF News' }
 ];
 function loadBookmarks() {
@@ -1090,7 +1096,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -1334,7 +1340,7 @@ function createSide() {
   win.contentView.addChildView(sideView); layout();
 }
 // Symbole auf der Startseite (bis 10, selbst gewählt); alles Übrige steht in der Seitenleiste (werkzeuge.json)
-const WZ_ALLE = ['tagebuch', 'programm', 'kurs', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'nachrichten', 'dokumente', 'dateitresor', 'uebersetzer', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'fokuszeiten', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
+const WZ_ALLE = ['tagebuch', 'programm', 'kurs', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'nachrichten', 'dokumente', 'dateitresor', 'uebersetzer', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
 const WZ_STANDARD = ['tagebuch', 'heute', 'bibel', 'programm', 'kalender', 'mail', 'karte'];
 let wzCache = null;
 function wzStart() {
@@ -1350,7 +1356,7 @@ function maybeLeiste() {
   innerPage('leiste');
 }
 // Seitenleiste selbst gewählt (Aufräumen 19.12.): werkzeuge.json { start, leiste, zuletzt }. Ohne Wahl gilt ein Vorschlag, und Lumen fragt einmal.
-const WZ_PERSOENLICH = ['profil', 'passwoerter', 'fokuszeiten', 'sicherung', 'zuhause', 'darstellung'];
+const WZ_PERSOENLICH = ['profil', 'passwoerter', 'tagesablauf', 'fokuszeiten', 'sicherung', 'zuhause', 'darstellung'];
 const WZ_LEISTE_STANDARD = ['tagebuch', 'programm', 'aufgaben', 'notizen', 'kalender', 'mail'];
 let wzDaten = null;
 const wzFile = () => path.join(app.getPath('userData'), 'werkzeuge.json');
@@ -2071,7 +2077,7 @@ function sendWerbe() {
 let palette = null;
 function closePalette() {
   if (!palette) return;
-  const v = palette; palette = null;
+  const v = palette; palette = null; afWeg();
   try { win.contentView.removeChildView(v); } catch {}
   try { v.webContents.close(); } catch {}
   const t = active();
@@ -2185,6 +2191,59 @@ ipcMain.handle('adresse', (e, cmd, arg) => {
   return null;
 });
 
+// ---------- «Alles finden» (22.12.): eigene Sachen in der Schnellsuche (lib/alles-finden.js) ----------
+// Kein Suchverzeichnis auf der Platte: Gesucht wird in den Daten, die Lumen ohnehin entschlüsselt im Speicher hat. Der dafür
+// vorbereitete Text lebt nur, solange die Suche offen ist, und verschwindet beim Schliessen und beim Sperren.
+// Gesperrte Bereiche (lib/privat.js) kommen gar nicht hinein. Nichts geht ins Netz, auch keine Anfrage an den Mail-Server.
+const allesFinden = require('./lib/alles-finden');
+const AF_KATEGORIEN = { ausweise: 'Ausweise', versicherungen: 'Versicherungen', vertraege: 'Verträge', finanzen: 'Finanzen und Steuern', gesundheit: 'Gesundheit', zeugnisse: 'Zeugnisse', wohnen: 'Wohnen', sonstiges: 'Sonstiges' };
+let afKorpus = null, afApple = null, afFragt = false; // afApple: { t, termine } aus dem Apple-Kalender
+function afWeg() { afKorpus = null; }
+const afDa = name => fs.existsSync(path.join(app.getPath('userData'), name));
+const AF_LESEN = {
+  dateitresor() {
+    if (!afDa(path.join('dateitresor', 'index.bin')) || dt().fehler()) return null; // noch kein Tresor: auch keinen anlegen
+    const a = dt().daten(), kategorien = {};
+    for (const k in AF_KATEGORIEN) kategorien[k] = i18n.t(AF_KATEGORIEN[k]);
+    for (const k of a.kategorien) kategorien[k.id] = k.name;
+    return { dokumente: a.dokumente, kategorien };
+  },
+  notizen: () => nzLoad(),
+  kalender() {
+    const T = termine(), bis = new Date(); bis.setFullYear(bis.getFullYear() + 1);
+    return { termine: T.laden().termine, vorkommen: T.vorkommen(todayStr(), todayStr(bis)), apple: afApple ? afApple.termine : [] };
+  },
+  aufgaben: () => agLoad(),
+  mail() { // nur die schon geladenen Listen (mail-liste.json), durch denselben Textfilter wie die Mail-Seite
+    if (!mailLoad().konten.length) return null;
+    const streng = s.strictness === 'strict' || riskNow(0), listen = {}, c = mailCacheLesen();
+    for (const k in c) if (Array.isArray(c[k])) listen[k] = c[k].filter(m => m && !(s.enabled !== false && textfilter.bad((m.subject || '') + ' ' + (m.von || '') + ' ' + (m.vorschau || ''), streng)));
+    return { listen };
+  },
+  tagebuch: () => diaryLoad(),
+  kontakte: () => (afDa('kontakte.json') ? ktLoad() : null)
+};
+function afSuchen(q) {
+  if (!afKorpus) {
+    const roh = {};
+    for (const b of allesFinden.BEREICHE) if (!pv().gesperrt(b)) { try { const r = AF_LESEN[b](); if (r) roh[b] = r; } catch (e) { console.error('Alles finden', b, e.message); } }
+    afKorpus = allesFinden.korpus(roh);
+  }
+  const cfg = diaryLoad().config || {};
+  return { gruppen: allesFinden.suchen(afKorpus, String(q || '').slice(0, 200)), zu: allesFinden.BEREICHE.filter(b => pv().gesperrt(b)), touchId: touchIdDa(), hatCode: pv().hatCode(),
+    appleFehlt: !!cfg.appleCal && process.platform === 'darwin' && !pv().gesperrt('kalender') && (!afApple || Date.now() - afApple.t > 30 * 60000) };
+}
+// Termine aus dem Apple-Kalender (ein Jahr zurück und voraus), höchstens alle 30 Minuten, weil dafür die Kalender-App antworten muss
+async function afAppleHolen() {
+  if (!(diaryLoad().config || {}).appleCal || pv().gesperrt('kalender')) return false;
+  const a = new Date(), b = new Date(); a.setFullYear(a.getFullYear() - 1); b.setFullYear(b.getFullYear() + 1);
+  const r = await termineLib.appleLesen(todayStr(a), todayStr(b)), aus = termine().laden().appleAus || [];
+  if (pv().gesperrt('kalender')) return false; // inzwischen gesperrt
+  afApple = { t: Date.now(), termine: ((r && r.ok && r.events) || []).filter(t => !aus.includes(t.c)) };
+  afWeg(); return true;
+}
+function afOffen() { privatGeoeffnet(); afWeg(); return { ok: true }; }
+
 function openPalette() {
   if (!win || win.isDestroyed() || overlay || splash) return;
   if (palette) return closePalette();
@@ -2196,7 +2255,7 @@ function openPalette() {
   palette.webContents.on('will-navigate', ev => ev.preventDefault());
   const v = palette;
   palette.webContents.on('did-finish-load', () => { if (palette === v) v.webContents.focus(); });
-  palette.webContents.on('blur', () => setTimeout(() => { if (palette === v && win && win.isFocused() && !v.webContents.isDestroyed() && !v.webContents.isFocused()) closePalette(); }, 120));
+  palette.webContents.on('blur', () => setTimeout(() => { if (palette === v && !afFragt && win && win.isFocused() && !v.webContents.isDestroyed() && !v.webContents.isFocused()) closePalette(); }, 120));
   win.contentView.addChildView(palette);
   layout();
 }
@@ -2208,7 +2267,7 @@ function schnellNavigieren(arg) {
   if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) { if (t) suchSperre(t.view.webContents); return; }
   if (t) t.view.webContents.loadURL(ziel); else newTab(ziel);
 }
-ipcMain.handle('schnellsuche', (e, cmd, arg) => {
+ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
   if (!palette || e.sender !== palette.webContents) return null;
   if (cmd === 'daten') {
     const t = active(), url = t ? t.view.webContents.getURL() : '';
@@ -2224,6 +2283,22 @@ ipcMain.handle('schnellsuche', (e, cmd, arg) => {
       if (((x.title || '') + ' ' + x.url).toLowerCase().includes(q)) { seen.add(x.url); out.push({ url: x.url, title: x.title || x.url }); }
     }
     return out;
+  }
+  // Eigene Sachen durchsuchen und dafür entsperren (gleiche Wege wie die Sperrseite privat.html)
+  if (cmd === 'inhalte') return locked || overlay ? null : afSuchen(arg);
+  if (cmd === 'apple') return afAppleHolen();
+  if (cmd === 'touchid') {
+    if (!touchIdDa()) return { ok: false };
+    const v = palette; afFragt = true;
+    let ok = false; try { ok = await bioPruefen('Deine privaten Sachen durchsuchen'); } finally { afFragt = false; }
+    if (palette === v && !v.webContents.isDestroyed()) v.webContents.focus();
+    return ok && palette === v ? afOffen() : { ok: false };
+  }
+  if (cmd === 'code') { const r = pv().codePruefen(arg); return r.ok ? afOffen() : r; }
+  if (cmd === 'macpw') {
+    if (pv().pausiert()) return { ok: false, pause: 5 };
+    if (!(await macPasswortPruefen(arg))) { pv().fehlerZaehlen(); return { ok: false }; }
+    return afOffen();
   }
   if (cmd === 'zu') { closePalette(); return true; }
   if (cmd !== 'los' || !arg || typeof arg !== 'object') return null;
@@ -2247,6 +2322,12 @@ ipcMain.handle('schnellsuche', (e, cmd, arg) => {
     case 'tab': if (tabs.some(x => x.id === arg.id)) { closeInner(); activate(arg.id); } break;
     case 'bibel': closeInner(); if (!locked && typeof arg.ref === 'string' && /^[\w%.-]+(\/\d{1,3}){0,2}$/.test(arg.ref)) { const u = 'lumen://app/bibel.html#' + arg.ref; if (t) t.view.webContents.loadURL(u); else newTab(u); } break;
     case 'q': if (['nachschlagen', 'uebersetzer', 'rechner', 'qr', 'ki'].includes(arg.seite)) openPageQ(arg.seite, arg.q); break;
+    case 'fund': // Treffer aus den eigenen Sachen: Seite öffnen und genau dort hinspringen (die Seite selbst bleibt geschützt)
+      if (locked || !allesFinden.BEREICHE.includes(arg.b) || typeof arg.id !== 'string' || arg.id.length > 400) break;
+      if (arg.b === 'tagebuch') { if (kalDatum(arg.id)) { openDiary(); setTimeout(() => diaryWin && !diaryWin.isDestroyed() && diaryWin.webContents.send('do', 'goto:' + arg.id), 700); } }
+      else if (taRuhtSeite(arg.b)) taZeigeRuhe(arg.b); // ruht gerade (Mein Tagesablauf)
+      else innerPage(arg.b, '#zeige=' + encodeURIComponent(arg.id));
+      break;
     case 'aktion':
       if (arg.k === 'neuerTab') { closeInner(); if (!locked) newTab(); }
       else if (arg.k === 'lesemodus') { if (t && /^https?:/.test(t.view.webContents.getURL()) && !locked) { closeInner(); t.view.webContents.executeJavaScript(readerJs()).catch(() => {}); } }
@@ -2758,6 +2839,7 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/blocked')) return null;
   if (cmd === 'sos') { startSos(); return true; }
   if (cmd === 'diary') { openDiary(); return true; }
+  if (cmd && typeof cmd === 'object' && cmd.ruhe) return taRuheSeite(e.sender, cmd.ruhe);
   if (cmd && typeof cmd === 'object' && cmd.release) return releaseBlocked(e.sender, cmd.release);
   if (cmd && typeof cmd === 'object' && cmd.anfrage) return anfrageErstellen(e.sender, cmd.anfrage);
   const c = diaryLoad().config || {};
@@ -3110,7 +3192,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
@@ -3131,6 +3213,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'werkzeug' && WERKZEUGE.includes(arg)) { openPage(arg); return true; }
   if (cmd === 'seite' && (WZ_ALLE.includes(arg) || arg === 'werkzeuge' || arg === 'abgleich' || istWebApp(arg))) { seiteOeffnen(arg); return true; }
   if (cmd === 'symbole') return wzStart();
+  if (cmd === 'tag') return taTun(arg && arg.cmd, arg && arg.arg);
   const dd = diaryLoad(), c = dd.config || {}, x = dd.days[todayStr()] || {};
   const routine = (Array.isArray(c.routine) ? c.routine : DEFAULT_ROUTINE);
   const rDone = routine.filter(r => (x.routine || {})[r]).length + (x.routineExtra || []).filter(i => i.t && i.d).length;
@@ -3139,7 +3222,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   const p = streakPattern();
   return { streak: p.streak, day: p.day, critical: p.critical, median: p.median, goal: +c.goal || 30,
     routine: [rDone, rTotal], ave: x.ave || {}, tasks: [tasks.filter(t => t.d).length, tasks.length],
-    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null };
+    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
 });
 
 // ---- Tagebuch (bleibt nur auf diesem Mac, im Benutzerordner) ----
@@ -3371,7 +3454,7 @@ function syncNow() {
       const f = JSON.parse(fs.readFileSync(SYNC_FILE, 'utf8'));
       if (f.salt !== st.salt) throw new Error('Die Datei in iCloud wurde mit einem anderen Passwort erstellt. Bitte den Abgleich neu einschalten.');
       merged = mergeDiary(diaryLoad(), decryptDiary(f, key));
-      diary.days = merged.days; diary.config = merged.config; diary.milestones = merged.milestones; if (merged.plaene) { diary.plaene = merged.plaene; delete diary.programm; } for (const f of ['zeitweg', 'zeitwegAufgabe', 'zeitwegAus', 'kurs', 'schwerePlan']) if (merged[f]) diary[f] = merged[f];
+      diary.days = merged.days; diary.config = merged.config; diary.milestones = merged.milestones; if (merged.plaene) { diary.plaene = merged.plaene; delete diary.programm; } for (const f of ['zeitweg', 'zeitwegAufgabe', 'zeitwegAus', 'kurs', 'schwerePlan', 'tagesablauf']) if (merged[f]) diary[f] = merged[f];
       diaryWrite();
     }
     fs.mkdirSync(path.dirname(SYNC_FILE), { recursive: true });
@@ -3440,7 +3523,7 @@ function diaryUebernehmen(m) {
   diaryLoad();
   diary.days = m.days || {}; diary.config = m.config || diary.config; diary.milestones = m.milestones || [];
   if (m.plaene) { diary.plaene = m.plaene; delete diary.programm; }
-  for (const f of ['zeitweg', 'zeitwegAufgabe', 'zeitwegAus', 'kurs', 'schwerePlan']) if (m[f]) diary[f] = m[f];
+  for (const f of ['zeitweg', 'zeitwegAufgabe', 'zeitwegAus', 'kurs', 'schwerePlan', 'tagesablauf']) if (m[f]) diary[f] = m[f];
   diarySave(); if (diaryWin && !diaryWin.isDestroyed()) broadcastDiary();
 }
 // Schutz (2.22): standardmässig überall gleich. Strenger gilt sofort, lockerer wartet auf das Passwort der Vertrauensperson.
@@ -4331,7 +4414,7 @@ function nachrGesehen(name) { if (name in nachrMeld) { nachrMeld[name] = 0; nach
 // Mitteilung am Mac. Unangemessener Text wird nie gezeigt; auf Wunsch ohne Inhalt (für fremde Blicke auf den Bildschirm).
 function nachrMitteilung(quelle, titel, text) {
   const e = nachrEinst();
-  if (e.mitteilungen === false || locked || !Notification.isSupported()) return;
+  if (e.mitteilungen === false || locked || !Notification.isSupported() || taLib.ruhtSeite(taRoh(), quelle)) return;
   const strict = s.strictness === 'strict' || riskNow(0);
   const sauber = s.enabled === false || !textfilter.bad(titel + ' ' + text, strict);
   const mitInhalt = e.inhalt !== false && sauber;
@@ -4417,7 +4500,7 @@ function nachrMenu() {
 }
 // Hilfeseite der Lumen-Website in der Sprache der App
 const hilfeImInternet = () => begleiter.BASE + ({ fr: 'fr/', it: 'it/', en: 'en/' }[i18n.sprache()] || '') + 'hilfe.html';
-function openPage(name) { wzBenutzt(name); if (MESSENGER.includes(name) && !messengerAn().includes(name)) return; if (name === 'zuhause' && !s.zuhauseSchutz) return openSettings('s-filter'); pageWins[name] = webappDef(name) ? kartePage(name) : innerPage(name); }
+function openPage(name) { wzBenutzt(name); if (MESSENGER.includes(name) && !messengerAn().includes(name)) return; if (name === 'zuhause' && !s.zuhauseSchutz) return openSettings('s-filter'); if (taRuhtSeite(name)) return taZeigeRuhe(name); pageWins[name] = webappDef(name) ? kartePage(name) : innerPage(name); }
 // Einführung: «Ausprobieren» öffnet eine Funktion; Zurück (Pfeil oder Wischen) führt dann wieder zu den ersten Schritten
 let einfuehrungZurueck = false;
 function einfuehrungOeffne(k) {
@@ -4588,6 +4671,69 @@ function fzTick() {
   if (win && !win.isDestroyed()) win.webContents.send('fokuszeit', z ? { titel: z.titel, bis: z.bis } : null);
 }
 
+// ---------- «Mein Tagesablauf»: ein Schalter für Morgen, Arbeit, Abend und Ruhetag (Regeln in lib/tagesablauf.js) ----------
+// Gespeichert im Tagebuch (verschlüsselt, gleicht sich mit ab). Hier ruht nur, was stört; der Schutz bleibt davon unberührt.
+const taLib = require('./lib/tagesablauf');
+const taSeite = new Map(); // Tab -> Lumen-Seite (z. B. Mail), die dort gerade ruht
+const taRoh = () => diaryLoad().tagesablauf;
+const taListen = () => ({ ablenkung: DISTRACT.concat(s.focusSites || []), immer: CHURCH_SITES.concat(HILFE_HOSTS) });
+const taRuhtUrl = url => taLib.ruhtUrl(taRoh(), url, taListen());
+function taRuhtSeite(name) {
+  const w = !webappDef(name) || WEBAPPS[name] ? null : webappDef(name); // eigene Web-App: zählt über ihre Adresse
+  return w ? taRuhtUrl(w.url) : taLib.ruhtSeite(taRoh(), name);
+}
+function taSpeichern(roh) { diaryLoad().tagesablauf = roh; diarySave(); taMelden(); }
+function taMelden() { for (const t of tabs) { const wc = t.view.webContents; if (!wc.isDestroyed() && (wc.getURL() || '').startsWith('lumen://app/start')) wc.executeJavaScript('typeof refresh === "function" && refresh()').catch(() => {}); } }
+function taKontext() {
+  const dd = diaryLoad(), x = dd.days[todayStr()] || {}, aus = arJetzt();
+  const tb = (x.tasks || []).flat().filter(t => t && t.t), ag = agHeute();
+  const agOffen = ag.filter(a => !(a.erledigt || (a.wdh && a.erledigtAm && todayStr(new Date(a.erledigtAm)) === todayStr())));
+  const pg = alleProgInfos(dd).find(p => !p.bald && !p.fertig);
+  return { ar: aus, aufgaben: [...tb.filter(t => !t.d).map(t => ({ t: t.t, q: 'tagebuch' })), ...agOffen.map(a => ({ t: a.t, q: 'aufgaben' }))], aufgabenTotal: tb.length + ag.length,
+    abend: !!(x.gefuehle || x.minus || x.plus), kurs: pg ? { titel: pg.titel, n: pg.n, erledigt: !!pg.erledigt } : null, termin: aus === 'ohne' ? null : taTermin() };
+}
+// Beginn der heiligen Messe oder des Gottesdienstes aus dem eigenen Kalender (nur für die Karte am Ruhetag)
+function taTermin() {
+  const m = new Date(); m.setDate(m.getDate() + 1);
+  try { return taLib.gottesdienst(termine().vorkommen(todayStr(), todayStr(m)), todayStr()); } catch { return null; }
+}
+function taTun(cmd, arg) {
+  const r = taLib.befehl(taRoh(), cmd, arg, taKontext()); if (!r) return null;
+  if (r.roh) taSpeichern(r.roh);
+  if (r.oeffne && !locked && !overlay) { if (r.oeffne.hash) innerPage(r.oeffne.seite, r.oeffne.hash); else seiteOeffnen(r.oeffne.seite); }
+  return true;
+}
+// Eine Lumen-Seite (Mail, Messenger) ruht: die Ruheseite kommt in den offenen Tab, sonst in einen neuen
+function taZeigeRuhe(name) {
+  if (locked || overlay) return null;
+  const art = taRuhtSeite(name), t = active(), leer = t && /^lumen:\/\/app\/(start|blocked)/.test(t.view.webContents.getURL() || '');
+  closeInner();
+  const z = leer ? t : (newTab(BLOCKED + '#ruht-' + art), active());
+  if (!z) return null;
+  lastBlocked.delete(z.view.webContents.id); taSeite.set(z.view.webContents.id, name);
+  if (leer) z.view.webContents.loadURL(BLOCKED + '?n=' + Date.now() + '#ruht-' + art);
+  return null;
+}
+function taRuheSeite(wc, arg) {
+  const art = String(arg.art || ''), name = taSeite.get(wc.id) || '';
+  if (arg.cmd === 'info') return { ...(taLib.ruheSeite(taRoh(), art) || {}), name: name && name !== 'mail' ? (webappDef(name) || {}).titel || '' : '' };
+  if (arg.cmd !== 'kurz' && arg.cmd !== 'offen') return null;
+  const r = taLib.befehl(taRoh(), arg.cmd, art); if (r && r.roh) taSpeichern(r.roh); // schon vorbei: einfach öffnen
+  if (name) { taSeite.delete(wc.id); setTimeout(() => openPage(name), 50); return { url: 'lumen://app/start.html' }; }
+  return { url: lastBlocked.get(wc.id) || 'lumen://app/start.html' };
+}
+ipcMain.handle('tagesablauf', (e, cmd, arg) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/tagesablauf.html')) return null;
+  const roh = taRoh();
+  if (cmd === 'setzen' && arg && typeof arg === 'object') {
+    const basis = roh && roh.cfg ? roh : { cfg: taLib.vorschlag(fzLoad()) };
+    const r = taLib.befehl(basis, 'setzen', arg); if (r) taSpeichern(r.roh);
+  } else if (cmd === 'zu') taTun('zu');
+  else if (cmd !== 'stand') return null;
+  const st = taRoh(), cfg = st && st.cfg ? taLib.sauber(st.cfg) : taLib.vorschlag(fzLoad()), ctx = taKontext(), sc = schlafCfg();
+  return { cfg, jetzt: taLib.ansicht(st, ctx), karten: Object.fromEntries(taLib.TEILE.map(t => [t, { ...taLib.karte(t, cfg, ctx), ruhe: taLib.ruheText(cfg[t].ruht) }])), schlaf: sc.an ? sc.ab : '', name: lookOut().anzeigeName || '' };
+});
+
 // ---------- Private Bereiche entsperren (Touch ID, eigener Code oder Passwort des Mac-Kontos) ----------
 // Nur für die eigenen Daten der Person. Schutz und Filter, Schutz aufheben und Sperren brauchen weiter
 // das Passwort oder einen Freigabe-Code der Vertrauensperson; daran ändert nichts hier etwas.
@@ -4607,6 +4753,7 @@ function privatSperren() {
   pwFuellenBis.clear(); pwUnlockedUntil = 0; // Bildschirm gesperrt oder Ruhezustand: Passwörter wieder nur nach Touch ID
   if (!pv().istOffen()) return;
   pv().schliessen();
+  afApple = null; if (palette) closePalette(); // eine offene Suche könnte private Treffer zeigen
   // eine offene private Seite sofort zudecken
   if (inner && inner.view.webContents && !inner.view.webContents.isDestroyed() && pv().geschuetzt(inner.name)) { inner.warte = ''; inner.view.webContents.loadURL('lumen://app/privat.html#' + inner.name + '~'); } // ~ = nicht von selbst nach Touch ID fragen
   for (const t of tabs) { try { const sv = privatLib.seiteVon(t.view.webContents.getURL()); if (sv && pv().geschuetzt(sv)) t.view.webContents.loadURL(START); } catch {} }
@@ -6916,6 +7063,7 @@ function buildMenu() {
       { label: 'Kurse …', click: () => openPage('programm') },
       { label: 'Mein Patron …', click: () => openPage('patron') },
       { label: 'Karte …', accelerator: 'Alt+CmdOrCtrl+L', click: () => openPage('karte') },
+      { label: 'Mein Tagesablauf …', click: () => openPage('tagesablauf') },
       { label: 'Fokuszeiten …', click: () => openPage('fokuszeiten') },
       { label: 'Passwörter …', accelerator: 'Alt+CmdOrCtrl+P', click: () => openPage('passwoerter') },
       { label: 'Mein Profil …', click: () => openPage('profil') },
@@ -6996,7 +7144,7 @@ function fensterWeg() {
   zu(linkView); linkView = null; linkText = ''; linkTab = null;
   zu(teilerView); teilerView = null; teilerOben = ''; teilung = null;
   zu(vorView); vorView = null; vorRect = null; vorListe = [];
-  zu(palette); palette = null;
+  zu(palette); palette = null; afWeg();
   zu(asView); asView = null; asViewBereit = false; asOffen = false;
   zu(sideView); sideView = null; sidePanel = false;
   zu(splash); splash = null;

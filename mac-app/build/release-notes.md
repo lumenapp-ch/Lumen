@@ -1,5 +1,23 @@
 **Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
 
+## Neu in Lumen 2.33.0
+
+**Mac und iPhone**
+- **Alles finden:** Eine Suche über Dokumente, Notizen, Kalender, Aufgaben, Mail, Tagebuch und Kontakte. Am Mac mit ⌘K, am iPhone unter «Mehr». Gesucht wird nur auf deinem Gerät, Privates erst nach dem Entsperren.
+- **Mein Tagesablauf:** Ein einziger Schalter stellt den Tag für dich ein. Morgens Gebet und Plan, tagsüber Arbeit ohne Ablenkung, abends und am Ruhetag Ruhe. Du findest ihn unter den Werkzeugen, am Anfang ist er aus.
+- Neue Installationen beginnen mit Wikipedia und DeepL als Lesezeichen.
+- Kleine Verbesserungen bei den Texten in allen vier Sprachen.
+
+**iPhone**
+- **Neu für Familien:** Richte auf deinem Handy unter «Ich begleite» den Schutz für das iPhone deines Kindes ein. Dein Kind scannt einen QR-Code und fragt dich, wenn eine Seite noch zu ist.
+- **Widgets für den Home- und Sperrbildschirm:** Suche mit vier Knöpfen nach Wahl, Evangelium des Tages, Wort für heute und Tagesheiliger. Sie laden nichts aus dem Internet und zeigen nichts Persönliches.
+- Mit einem Passwort der Vertrauensperson bleibt der Schutz auch erhalten, wenn Lumen neu installiert wird.
+- Der Knopf «Hilfe im Moment der Versuchung» ist auf der Seite «Heute» wieder sichtbar.
+- Seiten ohne Verschlüsselung laden jetzt und zeigen «Nicht sicher».
+
+**Mac**
+- Lumen installiert ein Update nur noch, wenn dein macOS neu genug dafür ist.
+
 ## Neu in Lumen 2.32.0
 
 **Mac und iPhone**

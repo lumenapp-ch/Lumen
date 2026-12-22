@@ -1,4 +1,6 @@
 // Schnellsuche (⌘K): tippen, Enter – und Lumen springt hin. Alles bleibt auf dem Mac.
+// Seit 22.12. findet sie auch die eigenen Sachen (Dokumente, Notizen, Kalender, Mail, Tagebuch …, lib/alles-finden.js).
+// Gesperrte Bereiche liefert main.js nicht; hier steht dann nur eine Zeile zum Entsperren, ohne zu verraten, ob es Treffer gäbe.
 const L = window.lumen, SYM = window.LUMEN_SYM, TON = window.LUMEN_TON, N = window.LUMEN_NAMEN;
 const $ = id => document.getElementById(id);
 const svg = (p, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -42,6 +44,7 @@ const EINST = [
 ];
 
 let D = null, BIB = null, items = [], sel = 0, hist = [], histQ = '';
+let funde = null, fundeQ = '', auf = new Set(), bewegt = false;
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function hl(text, q) {
@@ -66,7 +69,7 @@ function punkte(q, name, worte) {
 
 function seiten() {
   const an = D.messenger || [], out = [{ k: 'home', name: 'Start', sub: 'Startseite' }];
-  for (const [g, l] of window.LUMEN_GRUPPEN) for (const [k, sub] of l) if (!(window.lumenArWeg ? window.lumenArWeg() : []).includes(k) && (!['whatsapp', 'telegram', 'threema', 'zoom', 'zuhause'].includes(k) || an.includes(k))) out.push({ k, name: N[k], sub: g + ' · ' + sub });
+  for (const [g, l] of window.LUMEN_GRUPPEN) for (const [k, sub] of l) if (!(window.lumenArWeg ? window.lumenArWeg() : []).includes(k) && (!['whatsapp', 'telegram', 'threema', 'zoom', 'zuhause'].includes(k) || an.includes(k))) out.push({ k, name: N[k], sub: tt(g) + ' · ' + tt(sub) });
   for (const w of window.LUMEN_WEBAPPS || []) out.push({ k: w.id, name: w.name, sub: 'Meine Web-Apps · ' + w.host });
   out.push({ k: 'webapp-neu', name: 'Web-App hinzufügen', sub: 'Eigene Web-App in die Seitenleiste', ic: 'alle' });
   out.push({ k: 'werkzeuge', name: 'Alle Werkzeuge', sub: 'Übersicht, Symbole der Startseite wählen', ic: 'alle' },
@@ -135,6 +138,15 @@ function sammeln() {
   }
   add('Aktionen', ak.sort((a, b) => b.p - a.p).slice(0, 3));
   if (!gesperrt) {
+    // Eigene Sachen: höchstens drei je Bereich, der Rest hinter «Alle … anzeigen»
+    if (funde && fundeQ === q) {
+      for (const g of funde.gruppen) {
+        const alle = auf.has(g.b), l = g.treffer.slice(0, alle ? 30 : 3).map(f => ({ art: 'fund', b: g.b, id: f.id, ic: g.b, fund: window.lumenFund(g.b, f), fertig: f.fertig, p: f.p, eigen: true }));
+        if (!alle && g.zahl > 3) l.push({ art: 'mehr', b: g.b, titel: 'Alle ' + Math.min(30, g.zahl) + ' anzeigen' });
+        add(N[g.b] || g.b, l);
+      }
+      if (funde.zu.length) add('Privat', [{ art: 'entsperren', ic: 'schild', titel: 'Auch in deinen privaten Sachen suchen', sub: funde.zu.slice(0, 4).map(b => tt(N[b] || b)).join(', ') + ' · ' + tt(funde.touchId ? 'mit Touch ID öffnen' : funde.hatCode ? 'mit deinem Code öffnen' : 'mit dem Passwort des Macs öffnen'), p: 40 }]);
+    }
     const tb = D.tabs.filter(t => !t.aktiv && /^https?:/.test(t.url) && (norm(t.title).includes(norm(q)) || norm(t.url).includes(norm(q)))).slice(0, 4);
     add('Offene Tabs', tb.map(t => ({ art: 'tab', id: t.id, ic: 'tab', titel: t.title, sub: t.url })));
     const lz = D.lesezeichen.filter(b => norm(b.title).includes(norm(q)) || norm(b.url).includes(norm(q))).slice(0, 5);
@@ -155,18 +167,24 @@ function sammeln() {
   return [...oben, ...fest];
 }
 
+const tt = s => (window.t ? window.t(s) : s);
+const merk = it => it ? [it.art, it.k, it.sec, it.url, it.b, it.id].join('|') : '';
 function zeichnen() {
+  const vorher = bewegt ? merk(items[sel]) : '';
   const q = $('q').value.trim(), gr = sammeln(), box = $('liste');
   items = []; let h = '';
   for (const [titel, liste] of gr) {
     h += `<div class="gr">${esc(titel)}</div>`;
     for (const it of liste) {
       const i = items.length; items.push(it);
+      if (it.art === 'mehr') { h += `<div class="it mehr" data-i="${i}">${esc(it.titel)}</div>`; continue; }
+      if (it.art === 'fund') { h += `<div class="it${it.fertig ? ' fertig' : ''}" data-i="${i}"><span class="tile ${TON[it.ic] || 'gold'}">${icon(it.ic)}</span><span class="tx"><b>${it.fund.titel}</b>${it.fund.unter ? `<small>${it.fund.unter}</small>` : ''}</span><span class="wann">${it.fund.wann}</span><span class="ret">↵</span></div>`; continue; }
       const ton = TON[it.ic] || (it.ic === 'web' || it.ic === 'tab' || it.ic === 'uhr' ? 'blau' : it.ic === 'stern' || it.ic === 'schild' ? 'gold' : it.ic === 'sos' || it.ic === 'warum' ? 'rot' : 'navy');
-      h += `<div class="it" data-i="${i}"><span class="tile ${ton}">${icon(it.ic)}</span><span class="tx"><b>${hl(it.titel, it.art === 'suche' || it.art === 'q' ? '' : q)}</b><small${it.vers ? ' class="vers" data-v="1"' : ''}>${esc(it.sub)}</small></span><span class="ret">↵</span></div>`;
+      h += `<div class="it${it.art === 'entsperren' ? ' privat' : ''}" data-i="${i}"><span class="tile ${ton}">${icon(it.ic)}</span><span class="tx"><b>${hl(it.titel, it.art === 'suche' || it.art === 'q' ? '' : q)}</b><small${it.vers ? ' class="vers" data-v="1"' : ''}>${esc(it.sub)}</small></span><span class="ret">↵</span></div>`;
     }
   }
   box.innerHTML = h || '<div class="leer">Nichts gefunden.</div>';
+  if (vorher) { const j = items.findIndex(x => merk(x) === vorher); if (j >= 0) sel = j; } // spätere Treffer verschieben die Auswahl nicht
   sel = Math.min(sel, Math.max(0, items.length - 1));
   markieren();
   const bi = items.find(x => x.vers);
@@ -178,19 +196,58 @@ function markieren(scroll) {
 }
 function los(it) {
   if (!it) return;
-  const { art, k, sec, url, id, ref, q, seite } = it;
-  L.schnellsuche('los', { art, k, sec, url, id, ref, q, seite });
+  if (it.art === 'mehr') { auf.add(it.b); bewegt = false; return zeichnen(); }
+  if (it.art === 'entsperren') return entsperren();
+  const { art, k, sec, url, id, ref, q, seite, b } = it;
+  L.schnellsuche('los', { art, k, sec, url, id, ref, q, seite, b });
 }
-let ht = null;
+// ---------- Eigene Sachen ----------
+let ft = null;
+async function suchen(q) {
+  const r = await L.schnellsuche('inhalte', q);
+  if ($('q').value.trim() !== q) return;
+  funde = r; fundeQ = q; zeichnen();
+  // Der Apple-Kalender braucht länger und kommt nach (nur wenn er in Lumen eingeschaltet ist)
+  if (r && r.appleFehlt) { clearTimeout(ft); ft = setTimeout(async () => { if (await L.schnellsuche('apple') && $('q').value.trim() === q) { funde = await L.schnellsuche('inhalte', q); zeichnen(); } }, 700); }
+}
+let fragt = false;
+async function entsperren() {
+  if (fragt || !funde) return;
+  if (funde.touchId) {
+    fragt = true; const r = await L.schnellsuche('touchid'); fragt = false;
+    if (r && r.ok) return offen();
+    $('q').focus(); if (!funde.hatCode) return;
+  }
+  schlossZeigen(!funde.hatCode);
+}
+function offen() { $('schloss').hidden = true; $('schloss').textContent = ''; $('q').focus(); sel = 0; bewegt = false; suchen($('q').value.trim()); }
+// Eigener Code oder Passwort des Mac-Kontos, wie auf der Sperrseite (privat.html)
+function schlossZeigen(mac) {
+  const s = $('schloss'); s.hidden = false;
+  s.innerHTML = `<p>${mac ? 'Entsperre deine privaten Sachen mit dem Passwort deines Mac-Benutzerkontos.' : 'Entsperre deine privaten Sachen mit deinem eigenen Code.'}</p><input type="password" id="sIn" aria-label="${mac ? 'Passwort des Macs' : 'Dein Code'}" ${mac ? '' : 'inputmode="numeric" maxlength="6"'}><div class="msg" role="status"></div>${mac ? '' : '<a role="button" tabindex="0">Code vergessen?</a>'}`;
+  const f = $('sIn'), msg = s.querySelector('.msg'), a = s.querySelector('a'); f.focus();
+  const los = async () => {
+    const wert = f.value; f.value = ''; const r = await L.schnellsuche(mac ? 'macpw' : 'code', wert);
+    if (r && r.ok) return offen();
+    msg.textContent = r && r.pause ? 'Zu viele Versuche. Bitte warte ein paar Minuten.' : mac ? 'Das Passwort stimmt nicht.' : 'Der Code stimmt nicht.';
+  };
+  if (mac) f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (f.value) los(); } };
+  else f.oninput = () => { f.value = f.value.replace(/\D/g, '').slice(0, 6); if (f.value.length === 6) los(); };
+  if (a) a.onclick = () => schlossZeigen(true);
+}
+let ht = null, it2 = null;
 $('q').addEventListener('input', () => {
-  sel = 0; zeichnen();
+  sel = 0; bewegt = false; auf.clear(); clearTimeout(ft); if (!$('schloss').hidden) { $('schloss').hidden = true; $('schloss').textContent = ''; }
+  zeichnen();
   clearTimeout(ht); const q = $('q').value.trim();
+  clearTimeout(it2); if (q.length >= 2 && D && !D.gesperrt) it2 = setTimeout(() => suchen(q), 150);
   if (q.length >= 2 && D && !D.gesperrt) ht = setTimeout(async () => { hist = await L.schnellsuche('verlauf', q) || []; histQ = q; if ($('q').value.trim() === q) zeichnen(); }, 120);
 });
 document.addEventListener('keydown', e => {
+  if (e.target.id === 'sIn' && e.key !== 'Escape') return;
   if (e.key === 'Escape') { e.preventDefault(); L.schnellsuche('zu'); }
-  else if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); markieren(true); }
-  else if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) { e.preventDefault(); sel = Math.max(0, sel - 1); markieren(true); }
+  else if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); bewegt = true; sel = Math.min(items.length - 1, sel + 1); markieren(true); }
+  else if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) { e.preventDefault(); bewegt = true; sel = Math.max(0, sel - 1); markieren(true); }
   else if (e.key === 'Enter') { e.preventDefault(); los(items[sel]); }
 });
 $('liste').addEventListener('mousemove', e => { const el = e.target.closest('.it'); if (el && +el.dataset.i !== sel) { sel = +el.dataset.i; markieren(); } });

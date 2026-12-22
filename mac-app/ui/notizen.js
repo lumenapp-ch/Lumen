@@ -337,7 +337,13 @@ text.addEventListener('drop', async ev => {
 });
 
 // ---------- Start ----------
-N('liste').then(r => { D = r; const erste = gefiltert()[0]; aktiv = erste ? erste.id : null; alles(); });
+N('liste').then(r => { D = r; const erste = gefiltert()[0]; aktiv = erste ? erste.id : null; alles(); window.lumenZiel(zeigeFund); });
+// Treffer aus «Alles finden»
+async function zeigeFund(id) {
+  if (!lebend().some(n => n.id === id)) return;
+  ansicht = 'alle'; suche = ''; await waehle(id);
+  const k = document.querySelector('#list .n.on'); if (k) { k.scrollIntoView({ block: 'nearest' }); if (window.lumenIOS) k.click(); } // am iPhone öffnet erst der Tipp die Notiz
+}
 // Abgleich zwischen Geräten: Neues vom anderen Gerät übernehmen, ohne die gerade offene Notiz zu stören
 window.lumen.on('abgleich', async d => {
   if (!d || !(d.geaendert || []).includes('notizen')) return;

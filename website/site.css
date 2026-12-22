@@ -154,10 +154,39 @@ footer .brand{font-size:20px;margin-bottom:6px}
 .ci img{width:100%;height:100%;object-fit:cover;object-position:top left}
 .ci.warm{display:flex;justify-content:center;align-items:flex-start;gap:18px;padding:26px 20px 0;background:linear-gradient(180deg,#f6ecdb,#efe2c9)}
 .ci.warm img.ph{width:36%;height:auto;object-fit:initial;border-radius:18px 18px 0 0;box-shadow:0 10px 30px rgba(38,48,79,.18)}
+.card.breit{grid-column:1/-1}
+@media (min-width:800px){.card.breit{flex-direction:row}.card.breit .ci{flex:0 0 56%;border-bottom:0}.card.breit .ct{align-self:center;padding:34px 44px}.card.breit h3{font-size:30px}}
 .head h2{text-wrap:balance}
 .ct{padding:24px 26px 26px}
 .ct .eyebrow{margin-bottom:6px}
 .ct p{color:var(--fg2);margin:0;font-size:16px}
+/* Familie */
+.familie{position:relative;overflow:hidden;padding:0 0 96px;background:linear-gradient(180deg,#fbf4e8 0%,#f9ecd3 60%,#f6ecdb 100%)}
+.fam-foto{position:absolute;inset:0 0 auto;height:760px;-webkit-mask-image:linear-gradient(180deg,#000 74%,transparent);mask-image:linear-gradient(180deg,#000 74%,transparent)}
+.fam-foto::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,18,34,.74) 0%,rgba(28,18,34,.5) 34%,rgba(28,18,34,0) 60%)}
+.fam-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.familie .wrap{position:relative}
+.familie .head{max-width:520px;min-height:530px;margin:0;padding-top:96px;text-align:left}
+.familie .head h2,.familie .head .lead{color:#fff;text-shadow:0 1px 18px rgba(28,18,34,.45)}
+.familie .head .eyebrow{color:#ffe3a6}
+.familie h2{font-size:clamp(34px,4.6vw,56px);line-height:1.08}
+.familie .pill{margin-left:8px;letter-spacing:0;text-transform:none;background:#fff}
+.fam{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:0 44px;text-align:center}
+.fam li{display:grid;grid-template-rows:subgrid;grid-row:span 3}
+.fam img{align-self:end}
+.fam img{width:100%;max-width:300px;margin:0 auto 28px;border-radius:50px;border:9px solid #101219;background:#101219;box-shadow:0 0 0 2px #a9a197,0 46px 90px -30px rgba(60,38,20,.55),0 12px 30px rgba(38,30,50,.18)}
+.fam li:nth-child(2) img{max-width:338px;border-radius:56px}
+.fam h3{display:flex;align-items:center;justify-content:center;gap:11px;font-size:24px}
+.fam h3 span{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#c99a3c,#a8781f);color:#fff;font:800 16px Nunito,sans-serif}
+.fam p{color:var(--fg2);margin:0 auto;max-width:300px;text-wrap:balance}
+.weiter .mehr{margin-top:0}
+.fam-v{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 30px;margin:54px 0 30px;font-weight:700}
+.fam-v span{display:inline-flex;align-items:center;gap:9px}
+.fam-v svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fam-b{text-align:center;margin:0}
+@media (max-width:900px){.familie .head{min-height:500px;max-width:400px}.fam{gap:0 22px}.fam h3{font-size:19px}.fam img{border-width:6px;border-radius:34px}.fam li:nth-child(2) img{border-radius:38px}}
+@media (max-width:720px){.familie{padding-bottom:68px}.fam-foto{position:relative;display:block;height:400px;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent);mask-image:linear-gradient(180deg,#000 66%,transparent)}.fam-foto::after{content:none}.fam-foto img{object-position:50% 40%}.familie .head{min-height:0;max-width:none;padding-top:0;margin:-8px 0 40px}.familie .head h2{color:var(--fg);text-shadow:none}.familie .head .lead{color:var(--fg2);text-shadow:none}.familie .head .eyebrow{color:var(--acc)}.familie .pill{display:inline-block;margin:0 0 0 6px}.fam{grid-template-columns:1fr;gap:0}.fam li+li{margin-top:52px}.fam img,.fam li:nth-child(2) img{max-width:270px;border-width:8px;border-radius:46px;margin-bottom:22px}.fam h3{font-size:24px}.fam-v{flex-direction:column;align-items:flex-start;width:max-content;max-width:100%;margin:46px auto 28px}}
+/* Familie Ende */
 /* Datenschutz kompakt */
 .priv{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .priv div{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:4px}
@@ -165,6 +194,8 @@ footer .brand{font-size:20px;margin-bottom:6px}
 .priv b{font-size:16px}.priv span{color:var(--mut);font-size:14.5px}
 .note.center{text-align:center;margin-top:22px}
 .btn svg{width:18px;height:18px}
+/* Breite Karte über die ganze Zeile: Bild links, Text rechts */
+@media (min-width:641px){.card.breit{grid-column:1/-1;flex-direction:row}.card.breit .ci{flex:none;width:62%;aspect-ratio:16/9;border-bottom:0;border-right:1px solid var(--line)}.card.breit .ct{align-self:center}}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.cards{grid-template-columns:1fr}}
 @media (max-width:900px){.priv{grid-template-columns:repeat(2,1fr)}.kino{padding:48px 0 40px}}

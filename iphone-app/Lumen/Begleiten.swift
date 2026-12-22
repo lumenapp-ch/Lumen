@@ -24,6 +24,16 @@ enum Begleiten {
         return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &e)
     }
 
+    /// Anfrage aus einer Nachricht (lumenapp://begleiten#a=…), die Seite holt sie nach dem Entsperren ab
+    private static var link: String?
+    static func oeffnen(_ url: URL) {
+        guard url.scheme == "lumenapp", url.host == "begleiten", !Kinder.shared.aktiv, let f = url.fragment,
+              f.range(of: "^a=[A-Za-z0-9_-]{8,4000}$", options: .regularExpression) != nil else { return }
+        link = "#" + f
+        if AppStore.shared.setupDone { Navigation.shared.openSeite("begleiten") }
+        else if AppStore.shared.nurBegleiten { Navigation.shared.seite("begleiten").load("begleiten.html") }
+    }
+
     static func handle(_ cmd: String, _ arg: Any?, page: String) async -> Any? {
         guard page == "begleiten.html", !Privat.shared.gesperrt("begleiten") else { return nil }
         switch cmd {
@@ -60,6 +70,9 @@ enum Begleiten {
             }
             if url.host == "lumenapp-ch.github.io" { Navigation.shared.closePages(); Navigation.shared.openInBrowser(url: url); return true }
             return false
+        case "link":
+            defer { link = nil }
+            return link ?? NSNull()
         case "qr":
             return await QRScanner.scannen() ?? NSNull()
         case "nurBegleiten":

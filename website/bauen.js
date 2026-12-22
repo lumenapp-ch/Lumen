@@ -136,7 +136,7 @@ const datum = (t, l) => l === 'de' ? t : t.replace(/(\d+)\.\s*([A-Za-zä]+)\s+(\
 function seite({ titel, beschreibung, seite: id }, inhalt, l = 'de', datei = 'index.html') {
   const u = UI[l], pre = l === 'de' ? '' : '../';
   const zu = (sp, f) => `${pre}${sp === 'de' ? '' : sp + '/'}${f}`;
-  if (pre) inhalt = inhalt.replace(/(src|href|poster)="(img|begleiter)\//g, `$1="${pre}$2/`);
+  if (pre) inhalt = inhalt.replace(/(src|srcset|href|poster)="(img|begleiter)\//g, `$1="${pre}$2/`);
   const NAV = [['index.html#funktionen', u.nav[0], 'start'], ['anleitung.html', u.nav[1], 'anleitung'], ['hilfe.html', u.nav[2], 'hilfe']];
   const nav = NAV.map(([h, t, s]) => `<a href="${h}"${s === id && s !== 'start' ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const wahl = SPRACHEN.map(sp => `<a href="${zu(sp, datei)}" hreflang="${sp}" lang="${sp}" title="${UI[sp].name}"${sp === l ? ' aria-current="true"' : ''}>${sp.toUpperCase()}</a>`).join('');
@@ -168,7 +168,7 @@ ${id === 'start' ? `<script type="application/ld+json">${strukturdaten(l, beschr
 <link rel="stylesheet" href="${pre}site.css">
 ${id === 'start' && l === 'de' ? `<script>
 // Lumen-Begleiter-Links und Home-Bildschirm-Symbole von früher (Begleiter lag bis Dez. 2026 hier) weiterleiten
-if (/^#([kabexmf]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
+if (/^#([kabexmfi]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
 </script>` : ''}
 </head>
 <body>
@@ -244,7 +244,7 @@ function bald() {
 <link rel="stylesheet" href="site.css">
 <script>
 // Lumen-Begleiter-Links von früher weiterleiten
-if (/^#([kabexmf]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
+if (/^#([kabexmfi]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
 </script>
 </head>
 <body>
