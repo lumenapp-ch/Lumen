@@ -54,7 +54,7 @@ const UI = {
 // Soziale Medien: kleine Symbole in der Fusszeile jeder Seite. Nur gewöhnliche Links, nichts wird eingebunden (Datenschutz, CSP).
 // Ein Dienst erscheint erst mit zeigen: true, also wenn dort etwas zu sehen ist. Vorschau mit allen: LUMEN_SOZIAL=alle node website/bauen.js
 const SOZIAL = [
-  { name: 'Instagram', url: '', zeigen: false,
+  { name: 'Instagram', url: 'https://www.instagram.com/lumen.browser/', zeigen: false,
     ico: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r=".6" fill="currentColor"/>' },
   { name: 'TikTok', url: 'https://www.tiktok.com/@lumen_browser', zeigen: false,
     ico: '<path d="M13 3.5v11.8a3.7 3.7 0 1 1-3.7-3.7M13 3.5c.3 2.9 2.3 4.9 5.2 5.1"/>' },
