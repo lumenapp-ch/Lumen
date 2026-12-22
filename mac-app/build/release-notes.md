@@ -1,4 +1,16 @@
-**Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
+**Lumen für Mac, Windows und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
+
+## Neu in Lumen 2.36.0
+
+**Windows**
+- **Lumen für Windows ist wieder da**, auf dem gleichen Stand wie am Mac und in vier Sprachen. Du brauchst Windows 10 oder 11 mit 64 Bit.
+- Windows warnt beim ersten Öffnen, weil Lumen keine bezahlte Signatur hat. Klicke auf «Weitere Informationen» und dann auf «Trotzdem ausführen».
+- **Sofort-Meldungen** an deine Vertrauensperson gehen jetzt auch vom PC aus.
+- Lumen zeigt dir, wie ihr dein Windows-Konto zum Standardkonto macht, damit der Schutz hält.
+
+**Mac und Windows**
+- Neues Symbol für «Mein Weg» auf der Startseite.
+- Kleine Korrekturen bei den Texten.
 
 ## Neu in Lumen 2.35.0
 

@@ -1,4 +1,4 @@
-<!-- titel: Guide – Lumen | beschreibung: How to install and set up Lumen on Mac and iPhone, step by step. | seite: anleitung -->
+<!-- titel: Guide – Lumen | beschreibung: How to install and set up Lumen on Mac, Windows and iPhone, step by step. | seite: anleitung -->
 <main class="page" id="inhalt">
   <div class="wrap">
     <div class="eyebrow">Guide</div>
@@ -10,6 +10,7 @@
     <h2 id="installieren">1. Install</h2>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" aria-controls="mac" id="t-mac">Mac</button>
+      <button role="tab" aria-selected="false" aria-controls="win" id="t-win">Windows</button>
       <button role="tab" aria-selected="false" aria-controls="iph" id="t-iph">iPhone</button>
     </div>
     <div id="mac" role="tabpanel" aria-labelledby="t-mac">
@@ -19,6 +20,17 @@
         <li><b>Open for the first time.</b> Open Lumen. macOS says the app cannot be verified. Click “Done”.</li>
         <li><b>Open anyway.</b> Open System Settings › Privacy &amp; Security. Scroll all the way down and click “Open Anyway” next to Lumen. Confirm with your password. This is only needed the very first time.</li>
       </ol>
+    </div>
+
+    <div id="win" role="tabpanel" aria-labelledby="t-win" hidden>
+      <ol class="steps">
+        <li><b>Download.</b> Click “Download for Windows” on the <a href="index.html#download">home page</a>. You need 64-bit Windows 10 or 11. If your browser warns you first, choose “Keep” for the file.</li>
+        <li><b>Open.</b> Double-click “Lumen-Windows-Setup.exe” in your “Downloads” folder.</li>
+        <li><b>Run anyway.</b> Windows says “Windows protected your PC”. Click “More info” and then “Run anyway”. This is only needed for the first installation.<span class="wfs" aria-hidden="true"><span class="wf"><b>Windows protected your PC</b><u class="hier">More info</u><i>Don’t run</i></span><span class="wf"><b>Windows protected your PC</b><s></s><em><i class="hier">Run anyway</i><i>Don’t run</i></em></span></span></li>
+        <li><b>Install.</b> Answer “Yes” when Windows asks and follow the installer. Lumen then starts and guides you through the setup.</li>
+      </ol>
+      <div class="box tip"><b>Why the warning?</b> Windows warns about programs it does not know yet and that have no paid signature. Lumen is free and does without one. Only click “Run anyway” if you downloaded Lumen from this website.</div>
+      <div class="box"><b>No “Run anyway” button?</b> Some newer PCs have Smart App Control switched on. It blocks Lumen completely and allows no exceptions for single programs. You can switch it off in Windows Security › App &amp; browser control › Smart App Control. This then applies to every program on the PC, and depending on your Windows version it can only be switched back on by reinstalling Windows. So take your time to decide.</div>
     </div>
 
     <div id="iph" role="tabpanel" aria-labelledby="t-iph" hidden>
@@ -47,6 +59,7 @@
     <p>Lumen protects best if you use a <b>standard account</b> on the computer and the administrator account stays with the trusted person. Otherwise the protection could be bypassed through the system settings.</p>
     <div class="box">
       <p><b>Mac:</b> System Settings › Users &amp; Groups › “Add User”. Create a new administrator account for the trusted person and then make your own account a standard account.</p>
+      <p><b>Windows:</b> Settings › Accounts › Other users › “Add account”. Create an account for the trusted person and use “Change account type” to make it an “Administrator”. They sign in with it once and set your account to “Standard user”.</p>
       <p style="margin:0"><b>iPhone:</b> There are no user accounts here. Instead, the trusted person sets up Screen Time once. With it they block apps and content, and Lumen cannot simply be deleted or bypassed. Only they know the passcode.</p>
       <ol class="steps">
         <li>Open <b>Settings › Screen Time</b> and turn it on.</li>
@@ -97,6 +110,7 @@
 
     <h2 id="entfernen">Removing Lumen</h2>
     <p>Lumen deliberately cannot simply be deleted. In the settings you file a request under “Remove Lumen”. After 24 hours to think it over, you confirm it again, and the trusted person approves it with their code. Then Lumen removes itself completely.</p>
+    <p><b>Windows:</b> As long as the protection has not been set up, you remove Lumen like any other program: Settings › Apps › Lumen › “Uninstall”. After that, it only works through the request.</p>
 
     <div class="box tip">Any questions? Have a look at the <a href="hilfe.html">help</a> or write to <a href="mailto:kontakt.lumen@icloud.com">kontakt.lumen@icloud.com</a>.</div>
   </div>
@@ -105,4 +119,8 @@
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => { const on = x === b; x.setAttribute('aria-selected', on); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
 }));
+// Der Link «anleitung.html#windows» öffnet gleich den richtigen Reiter; wer an einem Windows-PC liest, sieht ihn ohnehin zuerst
+const zuWindows = () => { document.getElementById('t-win').click(); };
+if (location.hash === '#windows') { zuWindows(); document.getElementById('installieren').scrollIntoView(); }
+else if (/Windows NT/.test(navigator.userAgent)) zuWindows();
 </script>
