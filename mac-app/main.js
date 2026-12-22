@@ -7378,7 +7378,7 @@ if (plattform.WIN) {
   const u0 = urlAus(process.argv); if (u0) pendingUrls.push(u0);
   app.on('second-instance', (e, argv) => {
     const u = urlAus(argv);
-    if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.focus(); if (u && tabs.length) newTab(u); else if (u) pendingUrls.push(u); }
+    if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.focus(); if (u && tabs.length) { if (!locked && !overlay) closeInner(); newTab(u); } else if (u) pendingUrls.push(u); }
     else if (u) pendingUrls.push(u);
   });
 }
@@ -7417,7 +7417,7 @@ async function askDefaultBrowserWin() {
 app.on('open-file', (e, file) => { e.preventDefault(); });
 app.on('open-url', (e, url) => {
   e.preventDefault();
-  if (win && tabs.length) { newTab(url); win.focus(); } else pendingUrls.push(url);
+  if (win && tabs.length) { if (!locked && !overlay) closeInner(); newTab(url); win.focus(); } else pendingUrls.push(url); // eine offene Lumen-Seite verdeckte sonst den neuen Tab
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('web-contents-created', (e, wc) => {

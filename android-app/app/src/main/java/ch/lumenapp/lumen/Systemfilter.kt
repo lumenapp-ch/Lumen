@@ -72,6 +72,7 @@ class Systemfilter : VpnService() {
         instanz = this
         try {
             val b = Builder().setSession(Texte.t(this, "filterName")).addAddress("10.111.222.1", 32).addDnsServer(DNS_IP).addRoute(DNS_IP, 32).setBlocking(true)
+                .allowFamily(android.system.OsConstants.AF_INET6) // sonst sperrt Android alle Verbindungen über IPv6
             try { b.addDisallowedApplication(packageName) } catch (e: Exception) { }
             tun = b.establish()
         } catch (e: Exception) { Log.w("Lumen", "Systemfilter", e) }
@@ -150,13 +151,15 @@ class Systemfilter : VpnService() {
     private fun upstream(): List<InetAddress> {
         val cm = getSystemService(ConnectivityManager::class.java)
         val l = ArrayList<InetAddress>()
-        for (n in cm.allNetworks) {
-            val caps = cm.getNetworkCapabilities(n) ?: continue
-            if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
-            cm.getLinkProperties(n)?.dnsServers?.filter { it is java.net.Inet4Address }?.let { l.addAll(it) }
-        }
-        if (l.isEmpty()) l.add(InetAddress.getByName("9.9.9.9"))
-        return l
+        try {
+            for (n in cm.allNetworks) {
+                val caps = cm.getNetworkCapabilities(n) ?: continue
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
+                cm.getLinkProperties(n)?.dnsServers?.let { l.addAll(it) }
+            }
+        } catch (e: Exception) { Log.w("Lumen", "DNS-Server", e) }
+        // nur die Server des eigenen Netzes, nie ein fremder Dienst; IPv4 zuerst, manche Mobilfunknetze haben nur IPv6
+        return l.distinct().sortedBy { it !is java.net.Inet4Address }
     }
 
     private fun schleife() {
@@ -174,7 +177,7 @@ class Systemfilter : VpnService() {
             val dport = ((p[ihl + 2].toInt() and 0xff) shl 8) or (p[ihl + 3].toInt() and 0xff)
             if (dport != 53) continue
             val dns = p.copyOfRange(ihl + 8, n)
-            pool.execute { bearbeiten(p, ihl, dns, aus) }
+            pool.execute { try { bearbeiten(p, ihl, dns, aus) } catch (e: Exception) { Log.w("Lumen", "Systemfilter", e) } } // ein Fehler darf nie ganz Lumen beenden
         }
     }
 

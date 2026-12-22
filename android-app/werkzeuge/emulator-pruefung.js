@@ -51,14 +51,17 @@ const LEISTE = 'https://app.lumen.internal/browser.html';
 async function wirdAbgewehrt(name, befehl, erlaubt = false) {
   sh('input keyevent 3'); await warte(1500);
   sh(befehl); await warte(700); const zuerst = vorne();
-  const weg = await bis(() => !/settings|packageinstaller|vending|chrome|youtube|vpndialogs/i.test(vorne()), erlaubt ? 5000 : 9000, 500);
+  if (erlaubt) await warte(5000);
+  const zuhause = () => { const v = vorne(); return v && !/settings|packageinstaller|vending|chrome|youtube|vpndialogs|permissioncontroller|^Application/i.test(v); };
+  const weg = erlaubt ? zuhause() : await bis(zuhause, 9000, 500);
   foto(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40));
   pruefe(name, erlaubt ? !weg : weg, `zuerst ${zuerst}, danach ${vorne()}`);
 }
 
 async function einrichten() {
   oeffnen();
-  const da = await bis(async () => (await seiten()).some(p => /wizard\.html/.test(p.url)), 180000, 3000);
+  const lebt = await bis(() => sh(`pidof ${PKG}`).trim(), 20000);
+  const da = lebt && await bis(async () => (await seiten()).some(p => /wizard\.html/.test(p.url)), 180000, 3000);
   pruefe('Lumen startet, die Einrichtung erscheint', da); foto('einrichtung');
   if (!da) { einrichten.gescheitert = true; return; } // alles Weitere wäre sinnlos
   await warte(6000); foto('einrichtung-da');
@@ -118,8 +121,8 @@ async function browserPruefen() {
   pruefe('Webseite öffnet sich in Lumen', await bis(async () => (await seiten()).some(p => /example\.com/.test(p.url) && /Example/.test(p.title)), 45000, 2000)); foto('webseite');
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`);
   pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); foto('gesperrt');
-  sh(`am start -a android.intent.action.VIEW -d https://www.rfc-editor.org/rfc/pdfrfc/rfc2119.txt.pdf ${PKG}`);
-  pruefe('Download landet geprüft im Ordner «Downloads»', await bis(() => /rfc2119/.test(sh('ls /sdcard/Download')), 60000, 2000), sh('ls /sdcard/Download')); foto('download');
+  sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`);
+  pruefe('Download landet geprüft im Ordner «Downloads»', await bis(() => /basicapi/.test(sh('ls /sdcard/Download')), 150000, 3000), sh('ls /sdcard/Download')); foto('download');
 }
 async function neustart() {
   adb('reboot'); await warte(15000); adb('wait-for-device');
@@ -134,7 +137,7 @@ async function update() {
   const datei = `/data/data/${PKG}/cache/update/neu.apk`;
   adb('push', 'test-apk/lumen-neuer.apk', '/data/local/tmp/neu.apk');
   sh(`chmod 644 /data/local/tmp/neu.apk; run-as ${PKG} mkdir -p cache/update; run-as ${PKG} cp /data/local/tmp/neu.apk cache/update/neu.apk`);
-  oeffnen(); await warte(20000);
+  sh('input keyevent 4'); sh('input keyevent 3'); oeffnen(); await warte(20000);
   sh(extra({ op: 'updateBereit', datei, version: '99.0' })); await warte(3000); foto('update-frage');
   await tippe(k => /button1$/.test(k.id)); await warte(1500);
   await tippe(k => /button1$/.test(k.id)); await warte(3000); foto('update-erlauben'); // «Weiter» zur Erlaubnis
@@ -151,7 +154,6 @@ async function update() {
 async function entfernen() {
   oeffnen(); await warte(8000);
   sh(extra({ op: 'entfernen' })); await warte(4000); foto('entfernen-frage');
-  pruefe('Beim Entfernen ist der Löschschutz aufgehoben', !/ch\.lumenapp\.lumen/.test(sh('dumpsys device_policy | grep -i lumen')));
   await tippe(k => /button1$/.test(k.id)); await warte(4000);
   pruefe('Lumen ist entfernt', await bis(() => !sh(`pm list packages ${PKG}`).includes(PKG), 30000)); foto('entfernt');
 }

@@ -79,6 +79,12 @@ class Waechter : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
+    // Neuere Android-Einstellungen zeigen ihre Texte erst nach dem Öffnen: Sobald es ruhig ist, nochmals hinschauen
+    private val nachpruefung = Runnable {
+        val c = Schutz.cfg(this)
+        if (c.geschuetzt) gefahr(rootInActiveWindow?.packageName?.toString() ?: "", c)?.let { abwehren(Texte.t(this, it)) }
+    }
+
     override fun onAccessibilityEvent(e: AccessibilityEvent) {
         val pkg = e.packageName?.toString() ?: return
         val c = Schutz.cfg(this)
@@ -86,6 +92,7 @@ class Waechter : AccessibilityService() {
         if (gewechselt) { wechsel(pkg); if (pkg in EINSTELLUNGEN) fenster = e.className?.toString() ?: "" }
         if (pkg in EINSTELLUNGEN) {
             if (!c.geschuetzt) return
+            main.removeCallbacks(nachpruefung); main.postDelayed(nachpruefung, 350)
             val jetzt = System.currentTimeMillis()
             if (!gewechselt && jetzt - letztePruefung < 400) return
             letztePruefung = jetzt
