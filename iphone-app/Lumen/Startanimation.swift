@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Animation beim Öffnen (Wunsch 21.12.), wie am Mac (mac-app/ui/splash.html), am Handy etwas kürzer und ohne Ton:
-/// das Bergfoto der Website wird hell, das Kreuz leuchtet auf, der Satz kommt, dann öffnet sich Lumen (Wahl 22.12., Entwurf B).
+/// das Bergfoto der Website wird hell, der Schriftzug «Lumen» kommt, sein Kreuz leuchtet auf, der Satz kommt, dann öffnet sich Lumen (Wahl 22.12., Entwurf B).
 /// Nur beim echten Start, nicht beim Zurückkommen aus dem Hintergrund. Antippen überspringt sie.
 struct Startanimation: View {
     let fertig: () -> Void
@@ -53,7 +53,7 @@ struct Startanimation: View {
         let da = sanft(seg(t, 0.15, 0.7))
         let leuchten = sin(seg(t, 0.6, 1.4) * .pi)
         let satz = sanft(seg(t, 0.5, 1.0))
-        let fort = sanft(seg(t, 1.55, 1.8))     // zuerst gehen Zeichen und Satz …
+        let fort = sanft(seg(t, 1.55, 1.8))     // zuerst gehen Schriftzug und Satz …
         let weg = sanft(seg(t, 1.8, 2.2))      // … dann das Bild
         return GeometryReader { g in
             ZStack(alignment: .topLeading) {
@@ -62,7 +62,7 @@ struct Startanimation: View {
                 LinearGradient(colors: [Self.nacht.opacity(0.5), Self.nacht.opacity(0.25)], startPoint: .top, endPoint: .bottom)
                 Self.nacht.opacity(0.55 * (1 - hell))
                 VStack(alignment: .leading, spacing: 26) {
-                    WeissesZeichen(leuchten: leuchten).frame(width: 84, height: 115).opacity(da)
+                    Schriftzug(leuchten: leuchten).frame(maxWidth: 300).opacity(da)
                     (Text("Der Browser,") + Text(verbatim: "\n") + Text("der auf deiner Seite steht."))
                         .font(.system(size: 25, weight: .semibold, design: .serif))
                         .foregroundStyle(.white)
@@ -80,26 +80,27 @@ struct Startanimation: View {
     private static let nacht = Color(hex: 0x141c34)
 }
 
-/// L mit Kreuz ohne Kachel, weiss auf dem Foto (gleiche Masse wie in splash.html: Ausschnitt 300/184, 448 x 614)
-private struct WeissesZeichen: View {
+/// Der gezeichnete Schriftzug «Lumen», weiss auf dem Foto. Die Buchstaben sind das Bild «Schriftzug»,
+/// das Kreuz ist gezeichnet, damit es leuchten kann (gleiche Masse wie in splash.html: Ausschnitt -4/100, 2148 x 612)
+private struct Schriftzug: View {
     var leuchten: Double
 
     var body: some View {
-        Canvas { k, groesse in
-            k.scaleBy(x: groesse.width / 448, y: groesse.height / 614)
-            k.translateBy(x: -300, y: -184)
-            var l = Path()
-            l.addRoundedRect(in: CGRect(x: 300, y: 184, width: 122, height: 614), cornerSize: CGSize(width: 28, height: 28))
-            l.addRoundedRect(in: CGRect(x: 300, y: 680, width: 448, height: 118), cornerSize: CGSize(width: 28, height: 28))
-            k.fill(l, with: .color(.white))
-            var kreuz = Path()
-            kreuz.addRoundedRect(in: CGRect(x: 586, y: 420, width: 28, height: 210), cornerSize: CGSize(width: 14, height: 14))
-            kreuz.addRoundedRect(in: CGRect(x: 530, y: 482, width: 140, height: 28), cornerSize: CGSize(width: 14, height: 14))
-            var schein = k
-            schein.addFilter(.blur(radius: 2 + 6 * leuchten))
-            schein.fill(kreuz, with: .color(Color(hex: 0xf6d27a).opacity(0.3 + 0.7 * leuchten)))
-            k.fill(kreuz, with: .color(Color(hex: 0xf6d27a)))
-        }
+        Image("Schriftzug").resizable().scaledToFit()
+            .overlay {
+                Canvas { k, groesse in
+                    let m = groesse.width / 2148
+                    func balken(_ x: Double, _ y: Double, _ b: Double, _ h: Double) -> Path {
+                        Path(roundedRect: CGRect(x: (x + 4) * m, y: (y - 100) * m, width: b * m, height: h * m), cornerRadius: 13 * m)
+                    }
+                    var kreuz = balken(209, 324, 26, 212)
+                    kreuz.addPath(balken(156, 378, 132, 26))
+                    var schein = k
+                    schein.addFilter(.blur(radius: 2 + 6 * leuchten))
+                    schein.fill(kreuz, with: .color(Color(hex: 0xf6d27a).opacity(0.3 + 0.7 * leuchten)))
+                    k.fill(kreuz, with: .color(Color(hex: 0xf6d27a)))
+                }
+            }
     }
 }
 
