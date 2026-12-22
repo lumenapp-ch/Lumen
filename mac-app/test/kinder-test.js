@@ -26,7 +26,14 @@ for (const l of ['fr', 'it', 'en']) { const T = JSON.parse(lies(`mac-app/i18n/${
 // 6. Texte in SwiftUI stehen im Wörterbuch des iPhones
 const nat = new Set(lies('iphone-app/Werkzeuge/native-texte.txt').split('\n').map(z => z.split('|')[0]));
 for (const m of sw.matchAll(/(?:Text|Button|Toggle|header: \{ Text|localized:|text:|titel:) ?\(?"((?:[^"\\\n]|\\\([^)\n]*\))+)"/g)) { const k = m[1]; if (!k.includes('\\(')) assert.ok(nat.has(k), 'fehlt in native-texte.txt: ' + k); }
-// 7. Handy eines Kindes (Android, lib/kinder.js): QR-Code des Begleiters, Regeln, Freigaben
+// 7. «Ich begleite»: Vertrauensperson und Kind getrennt. Ein neuer Schlüssel ersetzt nie den eines Kindes, und beim Umzug bleibt ein Kind ein Kind.
+assert.ok(app.includes("const inB = b => S.personen.filter(x => !!x.kind === (b === 'kind'));"));
+assert.ok(/function einrichtenLeer\(start\) \{[^\n]*\n\s*if \(P\.key\) P = personNeu\(\);/.test(app), 'Einrichten beginnt immer mit einer neuen Person');
+const einr = app.slice(app.indexOf('async function einrichten()'));
+assert.ok(einr.indexOf("bereich('person')") > 0 && einr.indexOf("bereich('person')") < einr.indexOf('P.key = a.key'), 'Schlüssel einer Person landet nie bei einem Kind');
+assert.ok(app.includes("'&kd=' + encJson(x.kind)") && (app.match(/kindAus\(q\.get\('kd'\)\)/g) || []).length === 2);
+for (const h of ['begleiter/index.html', 'mac-app/ui/begleiten.html']) assert.ok(lies(h).includes('data-r="regeln"'), h);
+// 8. Handy eines Kindes (Android, lib/kinder.js): QR-Code des Begleiters, Regeln, Freigaben
 const K = require('../lib/kinder'), B = require('../lib/begleiter'), totp = require('../lib/totp'), crypto = require('crypto');
 const j = Date.UTC(2026, 11, 22, 12), hex = crypto.randomBytes(20).toString('hex');
 const qr = (mehr = {}, r = {}) => B.BASE + 'begleiter/#i=' + B.enc({ v: 1, k: totp.base32(Buffer.from(hex, 'hex')), n: 'Lukas <b>', e: 'Mama', t: j / 1000, a: 12, r: { nur: 1, sm: 1, yt: 1, ab: '20:30', bis: '06:30', s: ['https://www.example.ch/x', 'wikipedia.org', 'kein host'], ...r }, ...mehr });
@@ -57,7 +64,7 @@ assert.strictEqual(D.stufe('https://www.instagram.com/', { ...e, dienstRegeln: K
 // Anfrage: keine Suchwörter, kein Schlüssel
 const an = K.anfrage(p, { a: 'ab'.repeat(8), ziel: 'neu.ch', at: j }, 'https://nutzer:geheim@neu.ch/seite?q=suchwort#x', 'noch', 'Für die Schule');
 assert.ok(!/suchwort|geheim/.test(JSON.stringify(an)) && !JSON.stringify(an).includes(hex) && an.u === 'https://neu.ch/seite' && an.kd === 1);
-for (const w of ['mail', 'begleiten', 'programm', 'nachrichten', 'beichte']) assert.ok(K.versteckt(p).includes(w), w);
+for (const w of ['mail', 'verstehen', 'fern', 'begleiten', 'programm', 'nachrichten', 'beichte']) assert.ok(K.versteckt(p).includes(w), w);
 assert.ok(!K.versteckt(p).some(w => ['bibel', 'tagebuch', 'anlaufstellen'].includes(w)));
 // Seite fürs Kind: Sätze mit Namen und Uhrzeit stehen als Muster in den Wörterbüchern
 for (const l of ['fr', 'it', 'en']) { const T = JSON.parse(lies(`mac-app/i18n/${l}.json`)); for (const s of ['Hallo {0}', 'Schutz für {0}', 'Von {0} bis {1} ist Abendruhe.', 'Darf ich {0} öffnen?', 'Der Code hat 6 Ziffern.']) assert.ok(T[s], `${l}: fehlt: ${s}`); }

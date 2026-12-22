@@ -85,6 +85,7 @@ object Schutz {
             "entfernen" -> entfernen(a)
             "kind" -> if (m.optString("was") == "ende") { prefs(a).edit().remove("kindBis").commit(); Loeschschutz.ausschalten(a) }
                 else prefs(a).edit().putLong("kindBis", System.currentTimeMillis() + 60 * 60_000).commit()
+            "dateiWeg" -> Dateien.ausDownloads(a, m.optString("path"))
             "ablegen" -> Dateien.inDownloads(a, m.optString("path"))
             "updateBereit" -> Aktualisieren.bereit(a, m.optString("datei"), m.optString("version"))
         }

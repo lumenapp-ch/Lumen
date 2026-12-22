@@ -1,6 +1,6 @@
 const k = window.lumen;
 const $ = id => document.getElementById(id);
-const BOOL = ['bildschirmPruefung', 'zuhauseSchutz', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard', 'riskLearning', 'shopMode', 'youtubeRuhig', 'vpnSperren', 'fremdeBrowserSperren'];
+const BOOL = ['messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard', 'riskLearning', 'shopMode', 'youtubeRuhig', 'vpnSperren', 'fremdeBrowserSperren'];
 const say = (el, text, err) => { el.textContent = text; el.classList.toggle('err', !!err); };
 
 function summary(s) {
@@ -296,8 +296,7 @@ function remoteZeigen(r, art = 'begleiter') {
   remoteQ = r; $('remoteShow').classList.remove('hidden'); $('remoteKey').textContent = r.key;
   const b = art === 'begleiter' && r.begleiter;
   window.lumenQR($('remoteQR'), b ? r.begleiter : r.uri);
-  $('remoteHow').textContent = b ? 'Mit der Kamera des Handys scannen und den Link öffnen. Der Begleiter ist dann eingerichtet. Tipp: danach «Zum Home-Bildschirm» wählen.'
-    : 'iPhone: Kamera auf den Code richten → «Passwörter» öffnen → Bestätigungscode hinzufügen.';
+  $('remoteLumen').classList.toggle('hidden', !b); $('remoteHow').classList.toggle('hidden', !!b);
   $('remoteSwitch').textContent = b ? 'Lieber eine Code-App? QR-Code für Code-App zeigen' : 'QR-Code für den Lumen Begleiter zeigen';
   $('remoteSwitch').parentElement.classList.toggle('hidden', !(r.uri && r.begleiter));
   $('remoteSwitch').dataset.art = b ? 'app' : 'begleiter';
@@ -310,6 +309,7 @@ $('begleiterBtn').onclick = async () => {
   $('remoteMsg').textContent = 'Der bisherige Code in der Code-App bleibt gültig.';
   remoteZeigen(r);
 };
+$('fernBtn').onclick = () => k.settings('fern', { cmd: 'oeffnen' });
 $('remoteSetup').onclick = async () => {
   $('remoteMsg').textContent = 'Einen Moment …';
   const r = await k.settings('remoteSetup');

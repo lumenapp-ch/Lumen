@@ -74,7 +74,7 @@ for (const [k, v] of Object.entries(play)) {
   const m = M.create({ dir, nurSelbst: true, ohneLuecken: true, senden: async () => ({ status: 0 }) });
   m.zustand.abos.push({ id: 'a' });
   for (const t of Object.keys(M.PAUSE)) if (m.melden(t)) raus.push(t);
-  pruefe('Google Play: Meldungen nur, wenn die Person sie selbst auslöst', raus.sort(), ['anfrage', 'hilfe', 'test', 'verbunden']);
+  pruefe('Google Play: Meldungen nur, wenn die Person sie selbst auslöst', raus.sort(), ['anfrage', 'antwort', 'hilfe', 'test', 'verbunden']);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 const js = fs.readFileSync(path.join(A, 'web', 'android.js'), 'utf8');

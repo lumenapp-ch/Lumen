@@ -18,7 +18,25 @@ concurrency:
   group: testflight
   cancel-in-progress: false
 jobs:
+  # Auf Linux nachsehen, ob das Apple-Konto eingerichtet ist: ohne Zugangsdaten wird kein knapper Mac-Rechner belegt
+  konto:
+    runs-on: ubuntu-latest
+    outputs:
+      da: ${{ steps.konto.outputs.da }}
+    env:
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+      KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Apple-Konto eingerichtet?
+        id: konto
+        run: |
+          if [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY_P8" ] && [ -n "$TEAM" ]; then echo "da=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::iPhone nicht an TestFlight gesendet: Apple-Secrets fehlen noch"; echo "da=no" >> "$GITHUB_OUTPUT"; fi
+
   testflight:
+    needs: konto
+    if: ${{ !cancelled() && needs.konto.outputs.da == 'yes' }}
     runs-on: macos-15-intel # Apple-Silicon-Runner von GitHub fielen am 21.12. mehrmals aus
     timeout-minutes: 60
     env:
@@ -29,17 +47,10 @@ jobs:
       LUMEN_FC: ${{ vars.LUMEN_FAMILY_CONTROLS }}
       LUMEN_SB: ${{ inputs.standardbrowser || vars.LUMEN_STANDARDBROWSER }}
     steps:
-      - name: Apple-Konto eingerichtet?
-        id: konto
-        run: |
-          if [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY_P8" ] && [ -n "$TEAM" ]; then echo "da=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::iPhone nicht an TestFlight gesendet: Apple-Secrets fehlen noch"; echo "da=no" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        if: steps.konto.outputs.da == 'yes'
       - name: Mac-Seiten übernehmen
-        if: steps.konto.outputs.da == 'yes'
         run: python3 iphone-app/Werkzeuge/mac-seiten-uebernehmen.py
       - name: Archivieren und an TestFlight senden
-        if: steps.konto.outputs.da == 'yes'
         shell: bash
         run: |
           set -eo pipefail

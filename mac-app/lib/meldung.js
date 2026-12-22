@@ -21,9 +21,11 @@ const DIENSTE = [/(^|\.)push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^android\
 const MAX_ABOS = 5;
 const MIN = 60000, STD = 60 * MIN, TAG = 24 * STD;
 // Wie oft dieselbe Art höchstens gemeldet wird (sonst stumpft die Vertrauensperson ab)
-const PAUSE = { umgehung: 30 * MIN, sperren: 30 * MIN, hilfe: 2 * MIN, anfrage: MIN, leben: 0, zurueck: 0, test: 0, verbunden: 0 };
+const PAUSE = { umgehung: 30 * MIN, sperren: 30 * MIN, hilfe: 2 * MIN, anfrage: MIN, antwort: MIN, leben: 0, zurueck: 0, test: 0, verbunden: 0 };
+// Antwort auf eine Ermutigung (Knöpfe auf der Startseite): nur die Art, nie freier Text
+const ANTWORTEN = ['danke', 'gebet', 'reden'];
 // Fassung aus Google Play (opts.nurSelbst): nur was die Person selbst auslöst, nie automatisch etwas über sie
-const SELBST = ['hilfe', 'anfrage', 'test', 'verbunden'];
+const SELBST = ['hilfe', 'anfrage', 'antwort', 'test', 'verbunden'];
 const SPERREN_ANZAHL = 3, SPERREN_FENSTER = 10 * MIN;
 const LEBEN_AB = 9;               // Lebenszeichen einmal am Tag, sobald der Mac nach 9 Uhr läuft
 const WAECHTER_AUS_AB = 3 * MIN;  // so lange darf der Wächter ohne Neustart des Macs fehlen (Updates dauern Sekunden)
@@ -147,13 +149,15 @@ function create(opts = {}) {
   const tag = (t = now()) => new Date(t).toLocaleDateString('sv-SE');
 
   // Eine Meldung vormerken und gleich versuchen zu senden
-  function melden(t, k = '', d = 0, x = null) {
-    if (!st.abos.length || !(t in PAUSE) || (opts.nurSelbst && !SELBST.includes(t))) return false;
+  // nur: Kennungen der Handys, die sie bekommen (sonst alle)
+  function melden(t, k = '', d = 0, x = null, nur = null) {
+    const an = st.abos.map(a => a.id).filter(i => !nur || nur.includes(i));
+    if (!an.length || !(t in PAUSE) || (opts.nurSelbst && !SELBST.includes(t))) return false;
     const art = t + ':' + k, jetzt = now();
     if (PAUSE[t] && st.zuletzt[art] && jetzt - st.zuletzt[art] < PAUSE[t]) return false;
     st.zuletzt[art] = jetzt;
     if (t === 'anfrage') for (const [a, z] of Object.entries(st.zuletzt)) if (a.startsWith('anfrage:') && jetzt - z > TAG) delete st.zuletzt[a];
-    st.schlange.push({ id: crypto.randomBytes(6).toString('hex'), t, k: String(k).slice(0, 20), d: Math.round(+d || 0), z: jetzt, an: st.abos.map(a => a.id), ...(x ? { x } : {}) });
+    st.schlange.push({ id: crypto.randomBytes(6).toString('hex'), t, k: String(k).slice(0, 20), d: Math.round(+d || 0), z: jetzt, an, ...(x ? { x } : {}) });
     if (st.schlange.length > 100) st.schlange = st.schlange.slice(-100);
     speichern(); abschicken().catch(e => log('meldung', e.message));
     return true;
@@ -215,6 +219,13 @@ function create(opts = {}) {
         const x = anfrageDaten(job.x); if (!x) { antwort('falsch'); return true; }
         if (!st.abos.length) { antwort('keinAbo'); return true; }
         const ok = melden('anfrage', x.a, 0, x); antwort(ok ? 'ok' : 'gerade');
+        return true;
+      }
+      case 'meldung-antwort': { // «Danke» oder «Bete für mich» auf eine Ermutigung
+        if (!ANTWORTEN.includes(job.k)) { antwort('falsch'); return true; }
+        const nur = Array.isArray(job.an) ? st.abos.map(a => a.id).filter(i => job.an.includes(i)) : null;
+        if (!st.abos.length || (nur && !nur.length)) { antwort('keinAbo'); return true; }
+        antwort(melden('antwort', job.k, 0, null, nur) ? 'ok' : 'gerade');
         return true;
       }
       case 'meldung-test': { const ok = melden('test'); antwort(st.abos.length ? (ok ? 'ok' : 'gerade') : 'keinAbo'); return true; }

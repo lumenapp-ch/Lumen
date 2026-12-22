@@ -135,7 +135,7 @@
     box.className = 'tf-vs tf-' + thema + (z.fokus === 'aussehen' ? ' tf-hlganz' : '');
     box.style.cssText = `--tf-bg:${g.bg};--tf-card:${g.card};--tf-line:${g.line};--tf-ink:${g.ink};--tf-mute:${g.mute};--tf-bar:${g.bar};--tf-side:${g.side};--tf-top:${g.top};--tf-acc:${a[0]}`;
     box.innerHTML = `<p class="tf-titel">${esc(T('So sieht dein Lumen aus'))}</p>
-      <div class="tf-fenster"><div class="tf-leiste"><i></i><i></i><i></i><span>${esc(T(fenster))}</span></div><div class="tf-inhalt">${inhalt}</div></div>
+      <div class="tf-fenster"><div class="tf-leiste"><i data-win="aus"></i><i data-win="aus"></i><i data-win="aus"></i><span>${esc(T(fenster))}</span></div><div class="tf-inhalt">${inhalt}</div></div>
       <p class="tf-unter">${esc(T(BESCHRIFTUNG[z.fokus] || BESCHRIFTUNG.done))}</p>`;
   }
   window.lumenEinrichtVorschau = zeichnen;

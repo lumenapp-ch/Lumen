@@ -53,6 +53,12 @@
   "fr": "3cfdb7ade20d40c1",
   "it": "d2915c0c0a658a43"
  },
+ "mac-app/ui/verstehen.js": {
+  "de": "3c83e5db4f0bd6b6",
+  "en": "4a556c300d6d6010",
+  "fr": "ff70898cb438a26a",
+  "it": "65c863308270182b"
+ },
  "mac-app/ui/wege-ausrichtung.json": {
   "de": "ad0e227f11fe76e2",
   "en": "7302e9cf74b06b73",
@@ -66,16 +72,16 @@
   "it": "546d2ff9e92a1704"
  },
  "website/src/hilfe.html": {
-  "de": "9a3d408767a3ca00",
-  "en": "066b18b2e6a1a8df",
-  "fr": "57c164687a84ac98",
-  "it": "03a0cf1f3979995c"
+  "de": "8cefb9ff520d99bc",
+  "en": "99d45decadedb24e",
+  "fr": "ad46cabc47f46ec4",
+  "it": "9946827a9086c8b8"
  },
  "website/src/index.html": {
-  "de": "09c82781f39b96ef",
-  "en": "aa884d2c097b42cc",
-  "fr": "8fc7d2c24a907a9e",
-  "it": "f23ab3afa530d97f"
+  "de": "5f8fe4eaad892a1b",
+  "en": "d13023740b358d15",
+  "fr": "e01d13db9467d90e",
+  "it": "0a97f441f75d2171"
  },
  "website/src/rueckmeldung.html": {
   "de": "52f340dfdefffc25",

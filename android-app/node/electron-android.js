@@ -373,7 +373,8 @@ const shell = weich({
   openExternal: url => { bridge.post({ t: 'shell', op: 'openExternal', url: String(url) }); return Promise.resolve(); },
   openPath: p => { bridge.post({ t: 'shell', op: 'openPath', path: String(p) }); return Promise.resolve(''); },
   showItemInFolder: p => bridge.post({ t: 'shell', op: 'openPath', path: String(p) }),
-  trashItem: p => { try { fs.rmSync(p, { recursive: true, force: true }); } catch {} return Promise.resolve(); },
+  // Kein Papierkorb: Die Datei ist gleich weg, auch die Kopie im Ordner «Downloads» des Handys (Dateien.kt)
+  trashItem: async p => { fs.rmSync(p, { recursive: true, force: true }); bridge.post({ t: 'android', op: 'dateiWeg', path: String(p) }); },
   beep() {}
 }, 'shell');
 let zwischenablage = '';

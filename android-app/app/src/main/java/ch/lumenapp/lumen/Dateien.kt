@@ -27,6 +27,14 @@ object Dateien {
         } catch (e: Exception) { Toast.makeText(a, Texte.t(a, "keineApp"), Toast.LENGTH_SHORT).show() }
     }
 
+    /** Kopien im Ordner «Downloads» des Handys (Pfad in Lumen → Adresse in Android), damit Löschen in Lumen beide trifft. */
+    private val kopien = java.util.concurrent.ConcurrentHashMap<String, android.net.Uri>()
+
+    fun ausDownloads(ctx: Context, pfad: String) {
+        val uri = kopien.remove(pfad) ?: return
+        thread { try { ctx.contentResolver.delete(uri, null, null) } catch (e: Exception) { android.util.Log.w("Lumen", "Kopie im Ordner Downloads nicht gelöscht", e) } }
+    }
+
     fun inDownloads(ctx: Context, pfad: String) {
         val f = File(pfad)
         if (!eigene(ctx, f)) return
@@ -40,6 +48,7 @@ object Dateien {
             try {
                 cr.openOutputStream(uri)!!.use { o -> f.inputStream().use { it.copyTo(o) } }
                 cr.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                kopien[pfad] = uri
                 Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, Texte.t(ctx, "inDownloads", f.name), Toast.LENGTH_LONG).show() }
             } catch (e: Exception) { try { cr.delete(uri, null, null) } catch (e: Exception) { } }
         }
