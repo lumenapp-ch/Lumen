@@ -47,7 +47,7 @@ if (location.protocol === 'lumen:' && location.host === 'app') contextBridge.exp
   privatWahl: (cmd, arg) => ipcRenderer.invoke('privatWahl', cmd, arg),
   meldung: (cmd, arg) => ipcRenderer.invoke('meldung', cmd, arg),
   begleiten: (cmd, arg) => ipcRenderer.invoke('begleiten', cmd, arg),
-  on: (ch, fn) => { if (['assistent', 'tabs', 'locked', 'usage', 'settings-changed', 'focus-address', 'update-ready', 'bookmarks', 'downloads', 'do', 'overlay', 'diary-changed', 'risk', 'history-changed', 'update-coming', 'update-info', 'look-changed', 'inner', 'fokuszeit', 'timer', 'side', 'zoom', 'werbeblocker', 'nachrichten', 'zoomHinweis', 'abgleich', 'profilbild', 'timerKlang', 'kontakte-neu', 'ki', 'waTabs', 'begleiten-link', 'suchen', 'adresseZu', 'adresseTaste', 'linkZiel', 'teilung', 'vorschlaege', 'websprache'].includes(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); },
+  on: (ch, fn) => { if (['assistent', 'tabs', 'locked', 'vollbild', 'usage', 'settings-changed', 'focus-address', 'update-ready', 'bookmarks', 'downloads', 'do', 'overlay', 'diary-changed', 'risk', 'history-changed', 'update-coming', 'update-info', 'look-changed', 'inner', 'fokuszeit', 'timer', 'side', 'zoom', 'werbeblocker', 'nachrichten', 'zoomHinweis', 'abgleich', 'profilbild', 'timerKlang', 'kontakte-neu', 'ki', 'waTabs', 'begleiten-link', 'suchen', 'adresseZu', 'adresseTaste', 'linkZiel', 'teilung', 'vorschlaege', 'websprache'].includes(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); },
   blockedInfo: () => ipcRenderer.invoke('kf', { type: 'pageBlocked' })
 });
 

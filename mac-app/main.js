@@ -550,6 +550,7 @@ async function bildschirmPruefen(wcTest, tab) {
     if (!(await bpKachelnPruefen(bild, [], messengerOffen(url)))) return 'ok'; // zur Bestätigung alle Teile
     wc.__lumenBp = url;
     await wc.insertCSS(BP_CSS).catch(() => {});
+    if (vollbildWc === wc) vollbildVerlassen(wc); // im Vollbild wäre der Hinweis nicht zu sehen
     wc.executeJavaScript(`(() => { if (document.getElementById('lumen-bp')) return; const d = document.createElement('div'); d.id = 'lumen-bp';
       d.style.cssText = 'position:fixed;z-index:2147483647;left:50%;top:40%;transform:translate(-50%,-50%);max-width:420px;background:#fbf4e8;color:#26304f;font:15px/1.45 -apple-system,system-ui,sans-serif;padding:22px 24px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center';
       d.textContent = ${JSON.stringify(i18n.t('Lumen hat auf dieser Seite unpassende Bilder erkannt und sie verwischt.'))};
@@ -1314,9 +1315,34 @@ app.on('web-contents-created', (e, wc) => {
   wc.on('leave-html-full-screen', () => { if (vollbildWc === wc) vollbildWc = null; layout(); });
   wc.once('destroyed', () => { if (vollbildWc === wc) { vollbildWc = null; layout(); } });
 });
+// Die Seite im Vollbild, solange sie wirklich vorne ist. Ist inzwischen etwas anderes offen (neuer Tab, Werkzeug), endet das Vollbild.
+function vollbildView() {
+  if (!vollbildWc || vollbildWc.isDestroyed() || locked || overlay || splash || palette || asOffen) return null;
+  const v = inner ? inner.view : (vorneTabs().find(t => t.view.webContents === vollbildWc) || {}).view;
+  if (v && v.webContents === vollbildWc) return v;
+  const wc = vollbildWc; vollbildWc = null;
+  vollbildVerlassen(wc);
+  return null;
+}
+function vollbildVerlassen(wc) { wc.executeJavaScript('document.fullscreenElement && document.exitFullscreen().catch(() => {}); 0', true).catch(() => {}); }
+let vollbildAn = false;
 function layout() {
   if (!win) return;
   const [w, h] = win.getContentSize();
+  const voll = vollbildView();
+  // Verdeckte Fensterleiste: Ihr Ziehbereich würde sonst Klicks oben im Video abfangen
+  if (vollbildAn !== !!voll) { vollbildAn = !!voll; win.webContents.send('vollbild', vollbildAn); }
+  if (voll) {
+    // Die Seite nur anfassen, wenn sich etwas geändert hat: Früher wurde sie bei jedem Aufruf (Maus über einem Link, neue Nachricht)
+    // kurz auf die kleine Grösse gesetzt und wieder vergrössert, das Video sprang (22.12., test/vollbild-test.js).
+    const b = voll.getBounds();
+    if (b.x || b.y || b.width !== w || b.height !== h) voll.setBounds({ x: 0, y: 0, width: w, height: h });
+    voll.setVisible(true);
+    if (win.contentView.children.at(-1) !== voll) win.contentView.addChildView(voll);
+    for (const v of [sideView, vorView, linkView]) if (v) v.setVisible(false);
+    teilerOben = ''; // Vollbild ändert die Reihenfolge: danach neu legen
+    return;
+  }
   if (inner) {
     const showI = !overlay;
     inner.view.setVisible(showI);
@@ -1351,13 +1377,10 @@ function layout() {
     if (palette) { palette.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(palette); }
     if (asOffen && asView) { asView.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(asView); }
     if (linkView) {
-      const an = !!linkText && !locked && !overlay && !splash && !palette && !asOffen && !inner && !vorView && !(vollbildWc && !vollbildWc.isDestroyed());
+      const an = !!linkText && !locked && !overlay && !splash && !palette && !asOffen && !inner && !vorView;
       linkView.setVisible(an);
       if (an) { const f = zwei && linkTab ? (linkTab.id === teilung.l ? zwei.l : zwei.r) : { x: SIDE_W, width: w - SIDE_W }, bw = Math.min(520, Math.max(0, f.width - 20)); linkView.setBounds({ x: f.x, y: Math.max(BAR_HEIGHT, h - 26 - (zwei ? TEILER_R : 0)), width: bw, height: 26 }); win.contentView.addChildView(linkView); }
     }
-    const voll = vollbildWc && !vollbildWc.isDestroyed() && !locked && !overlay && !splash && !palette && !asOffen
-      ? (inner && inner.view.webContents === vollbildWc ? inner.view : ((!inner && vorneTabs().find(t => t.view.webContents === vollbildWc)) || {}).view) : null;
-    if (voll) { voll.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(voll); sideView.setVisible(false); if (vorView) vorView.setVisible(false); teilerOben = ''; } // Vollbild ändert die Reihenfolge: danach neu legen
     try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), abschnitt: wzAbschnitt(), zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
   }
 }
@@ -7421,7 +7444,7 @@ function fensterWeg() {
   zu(asView); asView = null; asViewBereit = false; asOffen = false;
   zu(sideView); sideView = null; sidePanel = false;
   zu(splash); splash = null;
-  vollbildWc = null;
+  vollbildWc = null; vollbildAn = false;
   win = null;
 }
 function createWindow() {
@@ -7460,6 +7483,7 @@ function createWindow() {
   };
   setTimeout(() => endSplash(true), 7000); // spätestens nach 7 Sekunden
   win.on('resize', layout);
+  for (const ev of ['enter-full-screen', 'leave-full-screen']) win.on(ev, () => { layout(); setTimeout(layout, 400); }); // Grösse nach dem Wechsel sicher übernehmen
   win.on('close', () => { if (tabsGeladen && tabs.length) tabsMerken(); }); // offene Tabs fürs nächste Öffnen merken, solange sie noch da sind
   win.on('closed', fensterWeg);
   // Wieder geöffnet (Fenster mit × zu, Lumen lief im Dock weiter): keine Startanimation, also unsichtbar bleiben,
