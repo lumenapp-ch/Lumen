@@ -9,6 +9,9 @@ on:
       sprachen:
         description: 'Sprachen für den Emulator-Test (JSON-Liste)'
         default: '["de-CH","en-GB","fr-CH","it-CH"]'
+      android:
+        description: 'Android-Versionen als API-Nummern (JSON-Liste): 29 = Android 10, 33 = 13, 34 = 14, 35 = 15, 36 = 16'
+        default: '["34"]'
   workflow_call:
     outputs:
       signiert:
@@ -89,6 +92,7 @@ jobs:
       fail-fast: false
       matrix:
         sprache: ${{ fromJSON(inputs.sprachen || '["de-CH","en-GB","fr-CH","it-CH"]') }}
+        api: ${{ fromJSON(inputs.android || '["34"]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -104,7 +108,7 @@ jobs:
       - name: Im Emulator starten
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -118,7 +122,7 @@ jobs:
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          V=${{ matrix.sprache }}
+          V=${{ matrix.sprache }}${{ matrix.api != '34' && format('-api{0}', matrix.api) || '' }}
           (cd test-ergebnis && zip -q "../emulator-test-$V.zip" *)
           gh release view android-test >/dev/null 2>&1 || gh release create android-test --draft --title "Android-Test (Entwurf)" --notes "Bildschirmfotos aus dem Emulator-Test" || true
           for i in 1 2 3; do gh release upload android-test "emulator-test-$V.zip" --clobber && break; sleep 10; done || true
