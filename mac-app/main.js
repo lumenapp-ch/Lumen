@@ -6728,7 +6728,7 @@ ipcMain.handle('kind', async (e, cmd, arg) => {
   switch (cmd) {
     case 'sperren': unlockedUntil.delete(wc.id); return kindSehen(wc);
     case 'aendern': { const r = await kindSichern(kinder.aendern(s.kind, arg || {})); return r.ok ? kindSehen(wc) : r; }
-    case 'apps': return { ok: true, apps: (await listMacApps()).map(a => ({ name: a.name, label: a.label, icon: a.icon, gewaehlt: (s.kind.apps || []).includes(a.name), fest: a.blocked && !(s.kind.apps || []).includes(a.name) })) };
+    case 'apps': return { ok: true, apps: (await listMacApps()).map(a => ({ name: a.name, label: a.label, icon: a.icon, bilder: a.bilder, gewaehlt: (s.kind.apps || []).includes(a.name), fest: a.blocked && !(s.kind.apps || []).includes(a.name) })) };
     case 'elternWeg': {
       if (s.kind.eltern.length < 2) return { ok: false, error: 'Das hat nicht geklappt.' };
       try { await settings.saveRemoteKey(kindSchluessel().filter(k => kindId(k) !== arg).join('\n')); } catch { return { ok: false, error: 'Das hat nicht geklappt.' }; }

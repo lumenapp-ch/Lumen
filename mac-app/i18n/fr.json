@@ -7766,5 +7766,6 @@
 "Lumen prüft Bilder in diesen Apps, solange sie offen sind:": "Lumen vérifie les images dans ces apps tant qu’elles sont ouvertes :",
 "Ändern können das nur deine Eltern.": "Seuls tes parents peuvent modifier cela.",
 "Ändern geht nur mit dem Passwort der Vertrauensperson.": "La modification n’est possible qu’avec le mot de passe de la personne de confiance.",
-"Apps für Banken, Mail, Nachrichten, Passwörter und Gesundheit lässt Lumen weg, soweit es sie erkennt.": "Lumen écarte les apps de banque, d’e-mail, de messagerie, de mots de passe et de santé, dans la mesure où il les reconnaît."
+"Apps für Banken, Mail, Nachrichten, Passwörter und Gesundheit lässt Lumen weg, soweit es sie erkennt.": "Lumen écarte les apps de banque, d’e-mail, de messagerie, de mots de passe et de santé, dans la mesure où il les reconnaît.",
+"In Apps, die deine Eltern gewählt haben, achtet Lumen auf unpassende Bilder. Niemand sieht, was dort zu sehen war.": "Dans les apps choisies par tes parents, Lumen repère les images inappropriées. Personne ne voit ce qui y était affiché."
 }

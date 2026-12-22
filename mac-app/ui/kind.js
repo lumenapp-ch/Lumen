@@ -77,6 +77,7 @@ function info(neu) {
   const p = st.profil, regeln = [p.nur ? 'Neue Seiten öffnen sich, wenn deine Eltern Ja sagen.' : 'Du kannst alle Seiten öffnen, Lumen prüft Bilder, Videos und Texte.'];
   if (p.sm) regeln.push('Soziale Medien sind zu.');
   if (p.yt) regeln.push('YouTube ist zu.');
+  if (p.bilderAn && (p.bilder || []).length) regeln.push('In Apps, die deine Eltern gewählt haben, achtet Lumen auf unpassende Bilder. Niemand sieht, was dort zu sehen war.');
   if (p.ab) regeln.push(`Von ${p.ab} bis ${p.bis} ist Abendruhe.`);
   zeigen(`${neu ? '<p class="klein"><b>Lest das am besten zusammen.</b></p>' : ''}<h1>${p.name ? `Hallo ${esc(p.name)}` : 'Hallo'}</h1>
     <p class="lead">Deine Eltern haben Lumen für dich eingerichtet, damit du im Internet gut unterwegs bist.</p>
@@ -116,7 +117,7 @@ function eltern() {
     <div class="card">${sw('nur', 'Nur erlaubte Seiten', 'Jede neue Seite fragt dein Kind bei dir an')}${sw('sm', 'Soziale Medien sperren', 'Instagram, TikTok, Snapchat, Facebook, X, Threads und Reddit, auch als App')}${sw('yt', 'YouTube sperren', 'Im Browser und als App')}
       <label class="sw"><span class="t"><b>Abendruhe</b><small>Dann bleibt der Browser zu, Tagebuch und Bibel gehen weiter</small></span><input type="checkbox" class="tog" id="ab"${p.ab ? ' checked' : ''}></label>
       <div class="zeit${p.ab ? '' : ' hidden'}" id="zeit"><label>Ab<input type="time" id="von" value="${esc(p.ab || '21:00')}"></label><label>Bis<input type="time" id="bis" value="${esc(p.bis)}"></label></div></div>
-    <div class="card"><h2>Apps sperren</h2><p>Andere Browser und VPN-Apps sind immer gesperrt.</p><div class="apps" id="apps"><button class="sec" id="appsAuf">Apps auswählen</button></div></div>
+    <div class="card"><h2>Apps sperren</h2><p>Andere Browser und VPN-Apps sind immer gesperrt.</p><div class="apps" id="apps"><button class="sec" id="appsAuf">Apps auswählen</button></div><div id="bilderOrt"></div></div>
     <div class="card"><h2>Erlaubte Seiten (eine Adresse pro Zeile)</h2><textarea id="seiten" autocapitalize="none" autocorrect="off" spellcheck="false" translate="no">${esc(p.offen.join('\n'))}</textarea>
       <p class="klein" style="margin-top:8px">Auch auf erlaubten Seiten prüft Lumen Bilder und Videos weiter.</p><button class="sec" id="seitenOk">Erlaubte Seiten speichern</button></div>
     <div class="card"><h2>Wer begleitet</h2>${p.eltern.map(e => `<div class="sw" style="cursor:default"><span class="t"><b${e.name ? ' translate="no"' : ''}>${e.name ? esc(e.name) : 'Eltern'}</b></span>${p.eltern.length > 1 ? `<button class="sec" data-weg="${esc(e.id)}">Entfernen</button>` : ''}</div>`).join('')}
@@ -137,6 +138,10 @@ function eltern() {
     $('apps').innerHTML = r.apps.map(a => `<label class="sw">${/^data:image\/png;base64,[\w+/=]+$/.test(a.icon) ? `<img src="${a.icon}" alt="">` : ''}<span class="t" translate="no">${esc(a.label)}</span><input type="checkbox" class="tog" data-app="${esc(a.name)}"${a.gewaehlt || a.fest ? ' checked' : ''}${a.fest ? ' disabled' : ''}></label>`).join('');
     $('apps').onchange = () => tun('aendern', { apps: [...$('apps').querySelectorAll('[data-app]:checked:not(:disabled)')].map(x => x.dataset.app) }, 'Gespeichert.');
   };
+  if (window.lumenBilderWahl) window.lumenBilderWahl($('bilderOrt'), { // nur Android, Fassung von der Website (android.js)
+    lesen: async () => { const r = await K('apps'); return r && r.ok ? { apps: r.apps, an: !!st.profil.bilderAn, gewaehlt: st.profil.bilder } : null; },
+    neu: w => tun('aendern', { bilderAn: w.an, bilder: w.gewaehlt }, 'Gespeichert.')
+  });
   W.querySelectorAll('[data-weg]').forEach(b => b.onclick = async () => {
     if (b.dataset.sicher !== '1') { b.dataset.sicher = '1'; b.textContent = 'Wirklich entfernen?'; return; }
     if (await tun('elternWeg', b.dataset.weg)) { eltern(); melde('Ihre Codes gelten auf diesem Handy nicht mehr.'); }

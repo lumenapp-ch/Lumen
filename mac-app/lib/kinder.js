@@ -94,6 +94,7 @@ function einstellungen(p) {
     modus: 'glaube', // ohne Tageszähler, Notfall-Knopf und Plan «Freiheit»
     riskLearning: false, reportEmail: '', messenger: [], eveningFrom: p.ab, eveningTo: p.bis,
     dienstRegeln: dienste.regelnSaeubern(regeln),
+    appBilderAn: !!p.bilderAn, appBilderApps: p.bilder || [], // Bilder in gewählten Apps prüfen, nur Fassung von der Website
     blockedApps: [...new Set([...(p.sm ? SOZIAL_APPS : []), ...(p.yt ? YOUTUBE_APPS : []), ...(p.apps || [])])]
   };
 }
@@ -111,7 +112,10 @@ function aendern(p, a) {
   if ('ab' in a) n.ab = uhrzeit(a.ab);
   if ('bis' in a) n.bis = uhrzeit(a.bis) || '06:00';
   if (Array.isArray(a.seiten)) { n.seiten = seitenListe(a.seiten); n.frei = (n.frei || []).filter(f => f.bis); }
-  if (Array.isArray(a.apps)) n.apps = [...new Set(a.apps.map(String).filter(x => /^[A-Za-z][\w.]{2,150}$/.test(x)))].slice(0, 300);
+  const apps = l => [...new Set(l.map(String).filter(x => /^[A-Za-z][\w.]{2,150}$/.test(x)))].slice(0, 300);
+  if (Array.isArray(a.apps)) n.apps = apps(a.apps);
+  if ('bilderAn' in a) n.bilderAn = !!a.bilderAn;
+  if (Array.isArray(a.bilder)) n.bilder = apps(a.bilder);
   return n;
 }
 // Art der Sperre in Worten, für die Eltern (deutsch, der Begleiter übersetzt)

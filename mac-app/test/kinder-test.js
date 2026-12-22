@@ -50,6 +50,9 @@ assert.ok(e.enabled && e.imageFilter && e.videoFilter && e.textFilter && e.stric
 assert.strictEqual(D.stufe('https://www.instagram.com/x', e), 'zu'); assert.strictEqual(D.stufe('https://youtu.be/x', e), 'zu');
 assert.ok(e.blockedApps.includes('com.google.android.youtube') && e.blockedApps.includes('com.snapchat.android'));
 assert.deepStrictEqual(K.einstellungen(K.aendern(p, { sm: false, yt: false })).blockedApps, []);
+// Bilder in anderen Apps prüfen (Android): von Anfang an aus, nur die Eltern wählen die Apps, neue Regeln vom Elternhandy lassen die Wahl stehen
+{ const b = K.aendern(p, { bilderAn: true, bilder: ['com.instagram.android', 'böse app', 'com.instagram.android'] });
+  assert.ok(e.appBilderAn === false && !e.appBilderApps.length); assert.deepStrictEqual(K.einstellungen(K.erneuern(b, c)).appBilderApps, ['com.instagram.android']); assert.ok(K.einstellungen(b).appBilderAn); }
 // neue Seiten fragt das Kind an, erlaubte nicht; eine Freigabe gilt eine Stunde oder immer
 assert.ok(K.istNoch(p, 'https://neu.ch/', j) && !K.istNoch(p, 'https://de.m.wikipedia.org/wiki/X', j) && !K.istNoch(p, 'lumen://app/start.html', j));
 assert.ok(K.istNoch(p, 'https://example.ch.boese.com/', j) && K.istNoch(p, 'https://meinexample.ch/', j), 'nur die Seite selbst');

@@ -7720,5 +7720,6 @@
 "Lumen prüft Bilder in diesen Apps, solange sie offen sind:": "Lumen checks pictures in these apps while they are open:",
 "Ändern können das nur deine Eltern.": "Only your parents can change this.",
 "Ändern geht nur mit dem Passwort der Vertrauensperson.": "It can only be changed with the trusted person’s password.",
-"Apps für Banken, Mail, Nachrichten, Passwörter und Gesundheit lässt Lumen weg, soweit es sie erkennt.": "Lumen leaves out banking, mail, messaging, password and health apps as far as it recognises them."
+"Apps für Banken, Mail, Nachrichten, Passwörter und Gesundheit lässt Lumen weg, soweit es sie erkennt.": "Lumen leaves out banking, mail, messaging, password and health apps as far as it recognises them.",
+"In Apps, die deine Eltern gewählt haben, achtet Lumen auf unpassende Bilder. Niemand sieht, was dort zu sehen war.": "In apps your parents have chosen, Lumen looks out for unsuitable pictures. Nobody sees what was shown there."
 }
