@@ -75,7 +75,7 @@ class Einstellungsschutz(private val w: Waechter) {
         val waechter = NAMEN.any { n -> val i = alles.indexOf(n); i >= 0 && (alles.indexOf(n, i + n.length) >= 0 || GEFAHR.any { alles.contains(it) }) }
         if (waechter || BESCHREIBUNGEN.any { alles.contains(it) }) return "geschuetzt"
         // Den Löschschutz wieder einzuschalten ist erlaubt
-        if (fenster.contains("DeviceAdminAdd") && !Schutz.adminAn(w)) return null
+        if (fenster.contains("DeviceAdminAdd") && !Loeschschutz.an(w)) return null
         // Seiten über Lumen selbst (App-Info, Löschen-Dialog, Geräteadministrator, VPN): «Lumen» steht ganz oben
         val oben = texte.take(8).joinToString("\n").lowercase()
         val loeschen = fenster.contains("Uninstall", true)

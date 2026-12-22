@@ -65,15 +65,21 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk ../test-apk/lumen-neuer.apk
       - name: Regeln von Google Play prüfen
         run: |
-          B="$ANDROID_HOME/build-tools/35.0.0"; A=$(ls apk/*.apk)
+          B="$ANDROID_HOME/build-tools/35.0.0"; A=$(ls apk/*.apk); schlecht=0
+          darfNicht() { if grep -E "$1" "$2"; then echo "::error::$3"; schlecht=1; fi; }
+          muss() { grep -E "$1" "$2" || { echo "::error::$3"; schlecht=1; }; }
           "$B/aapt2" dump badging "$A" | grep -E "^package|targetSdk|uses-permission" | tee rechte.txt
-          grep -q "targetSdkVersion:'36'" rechte.txt
-          ! grep -E "REQUEST_INSTALL_PACKAGES|REQUEST_DELETE_PACKAGES|QUERY_ALL_PACKAGES|REQUEST_IGNORE_BATTERY" rechte.txt
-          "$B/aapt2" dump xmltree --file AndroidManifest.xml "$A" > manifest.txt; ! grep -E "BIND_DEVICE_ADMIN|InstallAntwort" manifest.txt
-          "$B/aapt2" dump xmltree --file res/xml/waechter.xml "$A" | grep -i canRetrieveWindowContent | grep -i false
-          rm -rf so && mkdir so && (cd so && unzip -q "../$A" 'lib/*')
+          muss "targetSdkVersion:'36'" rechte.txt "Ziel ist nicht Android 16"
+          darfNicht "REQUEST_INSTALL_PACKAGES|REQUEST_DELETE_PACKAGES|QUERY_ALL_PACKAGES|REQUEST_IGNORE_BATTERY" rechte.txt "Recht, das Google Play nicht erlaubt"
+          "$B/aapt2" dump xmltree --file AndroidManifest.xml "$A" > manifest.txt
+          darfNicht "BIND_DEVICE_ADMIN|InstallAntwort" manifest.txt "Löschschutz oder eigenes Update im Manifest"
+          # in der Test-App heissen die Dateien noch wie im Projekt
+          "$B/aapt2" dump xmltree --file res/xml/waechter.xml test-apk/lumen-test.apk > waechter.txt; cat waechter.txt
+          muss "canRetrieveWindowContent.*=false" waechter.txt "Der Wächter könnte Bildschirminhalte lesen"
+          mkdir so && unzip -q "$A" 'lib/*' -d so
           for f in $(find so -name '*.so'); do echo "$f $(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done | tee so.txt
-          ! grep -E " 0x(1000|2000) " so.txt
+          darfNicht " 0x(1000|2000) " so.txt "Bibliothek nicht für Speicherseiten von 16 KB"
+          exit $schlecht
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: play-aab, path: aab/, retention-days: 14 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
