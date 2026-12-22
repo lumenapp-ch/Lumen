@@ -37,6 +37,7 @@
     if (cfg.strictness === 'strict') return (explicit >= 0.35 || s.sexy >= 0.6 || explicit + s.sexy >= 0.75) ? 'bad' : 'ok';
     return (explicit >= 0.55 || s.sexy >= 0.85) ? 'bad' : 'ok';
   }
+  const deutlich = (s, explizit, sexy, summe) => s.porn + s.hentai >= explizit || s.sexy >= sexy || s.porn + s.hentai + s.sexy >= summe;
   // ---------- Online-Shop erkennen (Produktdaten, Warenkorb, Preise) ----------
   let shopPage = false;
   function detectShop() {
@@ -277,12 +278,25 @@
       v.__kfFail = 0;
       let vd = videoVerdict(r.scores, istAnruf(v));
       const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
-      if (musik && vd !== 'bad' && !v.__kfTainted && v.readyState >= 2 && v.videoWidth > v.videoHeight * 1.2) {
-        try {
-          const m = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v, true) });
+      // Zweiter Blick auf die Bildmitte. Musikvideos: Dort fallen Tanzende eher auf. Unauffällige YouTube-Titel: Gesichter und helle
+      // Kleidung täuschen die Erkennung oft, darum muss die Mitte einen nicht ganz deutlichen Treffer bestätigen (22.12.).
+      const kirche = !musik && !!globalThis.__lumenKirche && !istAnruf(v) && !cfg.messenger;
+      const nachsehen = musik ? vd !== 'bad' : (SOFORT || kirche) && vd === 'bad' && !istAnruf(v);
+      if (nachsehen) {
+        let m = null;
+        if (!v.__kfTainted && v.readyState >= 2 && v.videoWidth > v.videoHeight * 1.2) {
+          try { m = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v, true) }); } catch {}
           if (gen !== v.__kfGen) return;
-          if (m && m.ok) vd = videoVerdict(m.scores, false);
-        } catch {}
+        }
+        const mitte = m && m.ok ? m.scores : null;
+        if (musik) { if (mitte) vd = videoVerdict(mitte, false); }
+        else if (kirche) vd = deutlich(r.scores, 0.75, 0.85, 0.95) && deutlich(mitte || r.scores, 0.75, 0.85, 0.95) ? 'bad' : 'ok';
+        else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
+      }
+      // Kirchliches Video: erst zwei deutliche Treffer hintereinander zählen, ein einzelner ändert nichts
+      if (kirche) {
+        v.__kfKirche = vd === 'bad' ? (v.__kfKirche || 0) + 1 : 0;
+        if (v.__kfKirche === 1) return;
       }
       // Musikvideo ohne auffälligen Titel: Ein einzelner Treffer verwischt nur (Gesichter in Nahaufnahme täuschen die Erkennung),
       // MUSIK_STOPP Treffer in den letzten 10 Stichproben beenden das Video.
@@ -322,7 +336,7 @@
     // Bild-im-Bild würde weiterlaufen, während die Seite verborgen ist und nicht mehr geprüft wird
     try { v.disablePictureInPicture = true; } catch {}
     for (const ev of ['loadeddata', 'seeked']) v.addEventListener(ev, () => sampleVideo(v));
-    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
+    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfKirche = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
     // Wiedergabe erst freigeben, wenn das Bild geprüft und unbedenklich ist
     v.addEventListener('play', async () => {
       if (!cfg.video || v.__kfHold || istAnruf(v)) return; // Anruf: nicht anhalten, nur verwischen bis geprüft

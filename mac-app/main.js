@@ -530,6 +530,9 @@ async function bildschirmPruefen(wcTest, tab) {
   const url = wc.getURL();
   let host = ''; try { host = new URL(url).hostname; } catch {}
   if (!/^https?:/.test(url) || eigeneSeite(url) || hostAllowed(host) || wc.__lumenBp === url) return 'frei';
+  // YouTube-Video: Der Videofilter prüft jedes laufende Bild selbst, samt Titel und Kanal. Die Bildschirmprüfung kennt den Titel nicht
+  // und verwischte bei einem einzigen Fehlalarm die ganze Seite (22.12.).
+  if (s.videoFilter !== false && ytVid(url)) return 'video';
   // Ganz verdecktes Fenster oder gesperrter Bildschirm: Niemand sieht die Seite, darum nur alle 30 Sekunden statt alle 2 (22.12., Akku)
   if (!wcTest) {
     let verdeckt = asGesperrt; try { verdeckt = verdeckt || wc.mainFrame.visibilityState === 'hidden'; } catch {}
@@ -2873,7 +2876,7 @@ ipcMain.handle('ytfrei', (e, a) => {
   const wc = e.sender, v = ytVid(wc.getURL());
   if (!s.enabled || !v || !a || typeof a !== 'object' || a.v !== v) return false;
   // Musikvideos, die YouTube selbst einschränkt, bleiben zu (22.12.): Das sind meist genau die freizügigen
-  if (suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) !== 'ok') return false;
+  if (!['ok', 'kirche'].includes(suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat))) return false;
   const neu = !ytFrei.has(wc.id);
   ytFrei.set(wc.id, { v, bis: Date.now() + 3 * 3600e3 });
   if (neu) {

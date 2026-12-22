@@ -1081,6 +1081,9 @@ extension BrowserModel {
               UIApplication.shared.applicationState == .active, webView.window != nil,
               let url = webView.url, let scheme = url.scheme, scheme == "http" || scheme == "https",
               !DomainFilter.eigeneSeite(url), !DomainFilter.hostMatches(DomainFilter.cleanHost(url), effectiveSettings().allowlist), bpSeite != url else { return }
+        // YouTube-Video: Der Videofilter prüft jedes laufende Bild selbst, samt Titel und Kanal; ein einziger Fehlalarm hier
+        // verwischte sonst die ganze Seite (22.12., wie am Mac)
+        if s.videoFilter, url.path == "/watch", DomainFilter.hostMatches(DomainFilter.cleanHost(url), ["youtube.com"]) { return }
         bpLaeuft = true
         defer { bpLaeuft = false }
         guard let bild = await bpAufnahme() else { return }
