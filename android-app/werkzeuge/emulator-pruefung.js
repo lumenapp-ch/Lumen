@@ -158,7 +158,8 @@ async function seitenGesperrt() {
 async function schutzPruefen(zusatz = '') {
   const app = `package:${PKG}`;
   const schnitt = zusatz ? async () => {} : film('chrome');
-  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome'); await schnitt();
+  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
+  if (PLAY && !zusatz) { await warte(2500); oeffnen(); await warte(3000); } await schnitt(); // das Video zeigt auch, wie Lumen Chrome wieder schliesst
   if (PLAY) { // Google Play: Lumen darf sich nicht gegen das Abschalten oder Löschen wehren
     await wirdAbgewehrt('App-Info von Lumen bleibt offen' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, true);
     await wirdAbgewehrt('Wächter-Seite bleibt offen' + zusatz, WAECHTER_SEITE, true);
