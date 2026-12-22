@@ -17,7 +17,12 @@
         "de": "«Ich begleite» hat jetzt zwei klare Bereiche: Vertrauensperson und Mein Kind. Oben wechselst du mit einem Tipp.",
         "en": "“I accompany” now has two clear sections: Trusted person and My child. Switch between them at the top with one tap.",
         "fr": "« J’accompagne » a maintenant deux sections claires : Personne de confiance et Mon enfant. Tu passes de l’une à l’autre en haut, d’un geste.",
-        "it": "«Accompagno» ha ora due sezioni chiare: Persona di fiducia e Mio figlio. In alto passi dall’una all’altra con un tocco." }
+        "it": "«Accompagno» ha ora due sezioni chiare: Persona di fiducia e Mio figlio. In alto passi dall’una all’altra con un tocco." },
+      { "geraete": ["mac", "win"],
+        "de": "Vertrauensperson verbinden ist einfacher erklärt: Am besten scannt sie den Code direkt in der Lumen-App.",
+        "en": "Connecting your trusted person is explained more simply: ideally, they scan the code right in the Lumen app.",
+        "fr": "Relier ta personne de confiance est expliqué plus simplement : le mieux est qu’elle scanne le code directement dans l’app Lumen.",
+        "it": "Collegare la persona di fiducia è spiegato in modo più semplice: meglio se scansiona il codice direttamente nell’app Lumen." }
     ]
   },
   {

@@ -7518,5 +7518,12 @@
 "Nur die Liste leeren": "Only clear the list",
 "Die zurückgehaltene Datei und die Anfrage dazu werden gelöscht. Brauchst du sie doch noch, lädst du sie einfach nochmals herunter.": "The held-back file and its request will be deleted. If you need it after all, simply download it again.",
 "Die Datei liess sich nicht löschen. Vielleicht ist sie gerade geöffnet.": "The file couldn’t be deleted. It may be open at the moment.",
-"Nicht alle Dateien liessen sich löschen. Vielleicht ist eine davon gerade geöffnet.": "Some files couldn’t be deleted. One of them may be open at the moment."
+"Nicht alle Dateien liessen sich löschen. Vielleicht ist eine davon gerade geöffnet.": "Some files couldn’t be deleted. One of them may be open at the moment.",
+"Am einfachsten mit der Lumen-App": "Easiest with the Lumen app",
+"Auf dem Handy der Vertrauensperson Lumen öffnen, dann «Ich begleite».": "On the trusted person’s phone, open Lumen, then “I accompany”.",
+"«Vertrauensperson» wählen und auf «QR-Code scannen» tippen.": "Choose “Trusted person” and tap “Scan QR code”.",
+"Diesen Code scannen. Fertig.": "Scan this code. Done.",
+"<b>Keine Lumen-App?</b> Mit der Handy-Kamera scannen und auf den Link tippen.": "<b>No Lumen app?</b> Scan with the phone’s camera and tap the link.",
+"Andere Wege": "Other ways",
+"Die Vertrauensperson verbindet ihr Handy einmal mit Lumen. Danach kann sie von überall Seiten freigeben, den Wochenbericht lesen und dir Mut machen.": "The trusted person connects their phone to Lumen once. After that they can unlock pages from anywhere, read the weekly report and encourage you."
 }
