@@ -617,6 +617,28 @@
         }
       }
     },
+    "Alle Chats, Gruppen und Kanäle": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes tes discussions, groupes et canaux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le chat, i gruppi e i canali"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your chats, groups and channels"
+          }
+        }
+      }
+    },
     "Alle Downloads löschen?": {
       "localizations": {
         "fr": {
@@ -2003,6 +2025,28 @@
         }
       }
     },
+    "Deine Chats in Lumen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes discussions dans Lumen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue chat in Lumen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your chats in Lumen"
+          }
+        }
+      }
+    },
     "Deine Eltern haben Lumen für dich eingerichtet, damit du im Internet gut unterwegs bist.": {
       "localizations": {
         "fr": {
@@ -2153,6 +2197,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search your private things"
+          }
+        }
+      }
+    },
+    "Den Code zum Anmelden schickt Telegram meistens in seine App. Lass sie bis dahin installiert.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram envoie le plus souvent le code de connexion dans son app. Garde-la installée jusque-là."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di solito Telegram invia il codice di accesso nella sua app. Tienila installata fino ad allora."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram usually sends the sign-in code to its own app. Keep it installed until then."
           }
         }
       }
@@ -3389,6 +3455,28 @@
         }
       }
     },
+    "Fotos und Videos werden gefiltert": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les photos et vidéos sont filtrées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto e video vengono filtrati"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos and videos are filtered"
+          }
+        }
+      }
+    },
     "Frag sie, bevor du weitermachst.": {
       "localizations": {
         "fr": {
@@ -4335,6 +4423,28 @@
         }
       }
     },
+    "In Lumen nutzen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser dans Lumen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa in Lumen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use in Lumen"
+          }
+        }
+      }
+    },
     "In Lumen unter **Apps sperren und Inhalte ab 18** den Bildschirmzeit-Zugriff erlauben. Mit dem Code oben lässt er sich danach nicht mehr ausschalten.": {
       "localizations": {
         "fr": {
@@ -4683,6 +4793,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "End child protection"
+          }
+        }
+      }
+    },
+    "Kommt auf die Startseite": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouté à la page d’accueil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunto alla pagina iniziale"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to the start page"
           }
         }
       }
@@ -5919,6 +6051,28 @@
         }
       }
     },
+    "Neue Nachrichten melden sich hier nicht von selbst.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouveaux messages ne s’annoncent pas ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui i nuovi messaggi non vengono segnalati."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You won’t get alerts for new messages here."
+          }
+        }
+      }
+    },
     "Neue Seiten öffnen sich, wenn deine Eltern Ja sagen.": {
       "localizations": {
         "fr": {
@@ -6223,6 +6377,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes"
+          }
+        }
+      }
+    },
+    "Nur Nachrichten und Leute, denen du folgst": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seulement les messages et les personnes que tu suis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo i messaggi e le persone che segui"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only messages and people you follow"
           }
         }
       }
@@ -7675,6 +7851,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Telegram in Lumen"
+          }
+        }
+      }
+    },
+    "Telegram und Instagram laufen gefiltert in Lumen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram et Instagram s’ouvrent dans Lumen, avec le filtre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram e Instagram si aprono in Lumen, con il filtro."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram and Instagram run inside Lumen, with the filter on."
           }
         }
       }
@@ -9259,6 +9457,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens the WhatsApp app"
+          }
+        }
+      }
+    },
+    "Öffnet seine eigene App, dort filtert Lumen nicht": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre sa propre app, où Lumen ne filtre pas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre la sua app, dove Lumen non filtra"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens its own app, where Lumen can’t filter"
           }
         }
       }

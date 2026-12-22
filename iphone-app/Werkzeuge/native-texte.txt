@@ -424,3 +424,13 @@ QR-Code|Code QR|Codice QR|QR code
 Vertrauensperson nicht am selben Ort?|Ta personne de confiance est ailleurs ?|La persona di fiducia non è con te?|Trusted person somewhere else?
 Später, weiter einrichten|Plus tard, continuer la configuration|Più tardi, continua la configurazione|Later, carry on setting up
 Sie ist doch hier|Elle est finalement là|In realtà è qui|They’re here after all
+Deine Chats in Lumen|Tes discussions dans Lumen|Le tue chat in Lumen|Your chats in Lumen
+Telegram und Instagram laufen gefiltert in Lumen.|Telegram et Instagram s’ouvrent dans Lumen, avec le filtre.|Telegram e Instagram si aprono in Lumen, con il filtro.|Telegram and Instagram run inside Lumen, with the filter on.
+Alle Chats, Gruppen und Kanäle|Toutes tes discussions, groupes et canaux|Tutte le chat, i gruppi e i canali|All your chats, groups and channels
+Fotos und Videos werden gefiltert|Les photos et vidéos sont filtrées|Foto e video vengono filtrati|Photos and videos are filtered
+In Lumen nutzen|Utiliser dans Lumen|Usa in Lumen|Use in Lumen
+Kommt auf die Startseite|Ajouté à la page d’accueil|Aggiunto alla pagina iniziale|Added to the start page
+Den Code zum Anmelden schickt Telegram meistens in seine App. Lass sie bis dahin installiert.|Telegram envoie le plus souvent le code de connexion dans son app. Garde-la installée jusque-là.|Di solito Telegram invia il codice di accesso nella sua app. Tienila installata fino ad allora.|Telegram usually sends the sign-in code to its own app. Keep it installed until then.
+Nur Nachrichten und Leute, denen du folgst|Seulement les messages et les personnes que tu suis|Solo i messaggi e le persone che segui|Only messages and people you follow
+Öffnet seine eigene App, dort filtert Lumen nicht|Ouvre sa propre app, où Lumen ne filtre pas|Apre la sua app, dove Lumen non filtra|Opens its own app, where Lumen can’t filter
+Neue Nachrichten melden sich hier nicht von selbst.|Les nouveaux messages ne s’annoncent pas ici.|Qui i nuovi messaggi non vengono segnalati.|You won’t get alerts for new messages here.

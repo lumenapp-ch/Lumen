@@ -31,7 +31,7 @@ struct SetupWizard: View {
             Theme.background
             VStack(spacing: 0) {
                 HStack(spacing: 6) {
-                    ForEach(0..<7) { i in
+                    ForEach(0..<8) { i in
                         Capsule().fill(i <= step ? Theme.accent : Theme.border).frame(height: 4)
                     }
                 }
@@ -46,8 +46,9 @@ struct SetupWizard: View {
                         case 1: geraete
                         case 2: strictness
                         case 3: aussehen
-                        case 4: password
-                        case 5: privat
+                        case 4: EinrichtChats { step = 5 }
+                        case 5: password
+                        case 6: privat
                         default: done
                         } }
                     }
@@ -62,8 +63,10 @@ struct SetupWizard: View {
             guard let v = UserDefaults.standard.string(forKey: "LumenVorschau"), v.hasPrefix("einrichtung"), let n = Int(String(v.dropFirst(11).prefix(1))) else { return }
             if n == 8 || n == 9 { Kinder.shared.vorschau(); kindSchritt = n - 7; kind = true; return }   // iPhone eines Kindes: Bildschirmzeit, Info
             if n == 7 { kind = true; return }
-            step = n == 0 ? 0 : n + 1; vorname = "Lukas"
+            step = v.hasSuffix("k") || v.hasSuffix("l") ? 4 : n == 0 ? 0 : n >= 3 ? n + 2 : n + 1; vorname = "Lukas"
             if v.hasSuffix("b") { stil = "lumen"; store.updateSettings { $0.modus = "kampf" } }
+            // Chats: einrichtung2k vor der Wahl, 2l mit Telegram
+            if v.hasSuffix("k") || v.hasSuffix("l") { Messenger.vorschau = true; store.updateSettings { $0.messenger = v.hasSuffix("l") ? ["telegram"] : [] } }
             // Vertrauensperson aus der Ferne: einrichtung3d Frage, 3e Link, 3f verbunden
             if v.hasSuffix("d") { vpGelesen = true }
             if v.hasSuffix("e") || v.hasSuffix("f") { vpFern = true; Fern.shared.vorschau(fertig: v.hasSuffix("f")) }
@@ -302,9 +305,9 @@ struct SetupWizard: View {
 
     private var vpAusDerFerne: some View {
         VStack(alignment: .leading, spacing: 18) {
-            FernInhalt(knopf: "Weiter") { step = 5 }
+            FernInhalt(knopf: "Weiter") { step = 6 }
             if !fern.verbunden {
-                Button("Später, weiter einrichten") { step = 5 }.font(.callout.weight(.semibold)).tint(Theme.accent).frame(maxWidth: .infinity)
+                Button("Später, weiter einrichten") { step = 6 }.font(.callout.weight(.semibold)).tint(Theme.accent).frame(maxWidth: .infinity)
                 Button("Sie ist doch hier") { fern.verwerfen(); vpGelesen = true; vpFern = false; vpHier = true }.font(.callout).tint(Theme.accent).frame(maxWidth: .infinity)
             }
         }
@@ -329,7 +332,7 @@ struct SetupWizard: View {
                 guard pin == pin2 else { pinError = "Die beiden Eingaben sind verschieden."; return }
                 busy = true
                 Task {
-                    if await store.setPin(pin) { step = 5 } else { pinError = "Das hat nicht geklappt." }
+                    if await store.setPin(pin) { step = 6 } else { pinError = "Das hat nicht geklappt." }
                     busy = false
                     pin = ""; pin2 = ""
                 }
@@ -371,7 +374,7 @@ struct SetupWizard: View {
                 }
             }
             Text("\(pvWahl.count) gewählt").font(.footnote).foregroundStyle(Theme.muted)
-            Button("Weiter") { pv.wahl(Array(pvWahl)); step = 6 }.buttonStyle(LumenButtonStyle())
+            Button("Weiter") { pv.wahl(Array(pvWahl)); step = 7 }.buttonStyle(LumenButtonStyle())
         }
     }
 
