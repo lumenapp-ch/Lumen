@@ -4352,7 +4352,7 @@
 "Verzeichnis katholischer Therapeuten, viele auch per Video.": "Répertoire de thérapeutes catholiques, beaucoup aussi par vidéo.",
 "Veränderung": "Variation",
 "Videos": "Vidéos",
-"Videos erst nach der Prüfung abspielen<small>Prüft laufend Einzelbilder, z. B. bei YouTube</small>": "Ne lire les vidéos qu’après vérification<small>Vérifie en continu des images isolées, p. ex. sur YouTube</small>",
+"Videos erst nach der Prüfung abspielen<small>YouTube startet sofort und bleibt unscharf, bis das erste Bild geprüft ist. Danach prüft Lumen laufend weiter.</small>": "Ne lire les vidéos qu’après vérification<small>YouTube démarre tout de suite et reste flou jusqu’à ce que la première image soit vérifiée. Lumen continue ensuite à vérifier.</small>",
 "Videos mit Erklärung": "Vidéos explicatives",
 "Videos prüfen": "Vérifier les vidéos",
 "Videotreffen im Browser": "Visioconférences dans le navigateur",
