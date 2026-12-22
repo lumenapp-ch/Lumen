@@ -21,7 +21,7 @@
     const st = await k.umzug('stand') || {}, tage = st.letzte ? Math.floor((Date.now() - st.letzte) / TAG) : -1;
     let ruhe = 0; try { ruhe = +localStorage.getItem(merk) || 0; } catch {}
     const leise = s => { box.className = 'leise'; box.replaceChildren(el('p', [T(s), original].filter(Boolean).join(' '))); };
-    if (st.abgleich) return leise('Der Abgleich ist an. Auf einem neuen Gerät holst du alles mit deinem Abgleich-Satz zurück. Bewahr ihn gut auf.');
+    if (st.abgleich) return leise('Der Abgleich ist an. Auf einem neuen Gerät holst du alles mit deinem Ersatz-Code zurück. Du findest ihn auf der Seite «Abgleich».');
     if (tage >= 0 && tage <= ALT) return leise('Vor Kurzem gesichert. Sichere Lumen auch vor jedem Gerätewechsel.');
     const text = kind ? 'Diese Daten lassen sich nur auf diesem iPhone öffnen. Auf einem neuen iPhone geht es nicht, auch nicht aus einem Backup.'
       : iphone ? 'Diese Daten lassen sich nur auf diesem iPhone öffnen. Auf einem neuen iPhone geht es nicht, auch nicht aus einem Backup. Mit dem Abgleich holst du sie dort zurück.'

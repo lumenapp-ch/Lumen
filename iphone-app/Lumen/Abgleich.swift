@@ -115,8 +115,10 @@ enum Abgleich {
     private static func tresorOeffnen(_ m: [String: Any], _ satz: String) async -> Data? {
         guard m["lumen"] as? String == "tresor", let id = m["id"] as? String, let salt = Data(base64Encoded: m["salt"] as? String ?? "") else { return nil }
         if let kdf = m["kdf"] as? [String: Any], (kdf["N"] as? NSNumber)?.intValue != 1 << 15 { return nil }
-        let k = aesAuf(await satzSchluessel(satz, salt), m, "lumen-tresor:" + id)
-        return k?.count == 32 ? k : nil
+        if let k = aesAuf(await satzSchluessel(satz, salt), m, "lumen-tresor:" + id) { return k.count == 32 ? k : nil }
+        // Ersatz-Code klein, ohne Striche oder mit O statt 0 getippt
+        guard let c = codeForm(satz), c != satz, let k = aesAuf(await satzSchluessel(c, salt), m, "lumen-tresor:" + id) else { return nil }
+        return k.count == 32 ? k : nil
     }
     private static func verschluesseln(_ key: Data, _ bereich: String, _ obj: Any) -> Data? {
         guard let j = try? JSONSerialization.data(withJSONObject: obj, options: [.fragmentsAllowed]),
@@ -274,7 +276,7 @@ enum Abgleich {
         if Kinder.shared.aktiv { return status() }   // iPhone eines Kindes: kein Abgleich, der Schutz kommt nur von den Eltern
         guard an, !laeuft else { return ["ok": false] }
         guard let key = schluessel else {
-            st["fehler"] = "Der Schlüssel für den Abgleich fehlt auf diesem iPhone. Bitte den Abgleich mit deinem Satz neu verbinden."
+            st["fehler"] = "Der Schlüssel für den Abgleich fehlt auf diesem iPhone. Bitte schalte den Abgleich hier aus und verbinde neu."
             speichern(); return ["ok": false, "error": st["fehler"]!]
         }
         laeuft = true; hmacKey = key
@@ -300,7 +302,7 @@ enum Abgleich {
             }
             st["fehler"] = ""; st["zuletzt"] = (Date().timeIntervalSince1970 * 1000).rounded()
         } catch Fehler.tresor {
-            st["fehler"] = "In iCloud wurde der Abgleich neu eingerichtet. Bitte hier mit dem neuen Satz neu verbinden."
+            st["fehler"] = "In iCloud wurde der Abgleich neu eingerichtet. Bitte hier ausschalten und neu verbinden."
         } catch Fehler.text(let t) {
             st["fehler"] = t
             if t.hasPrefix("Der Abgleich wurde auf einem anderen Gerät beendet") { keyCache = nil; st = ["bereiche": st["bereiche"] ?? standard, "fehler": t] }
@@ -404,7 +406,7 @@ enum Abgleich {
                 return ["ok": false, "error": "Bitte in der Dateien-App «iCloud Drive» wählen und auf «Öffnen» tippen."]
             }
             do {
-                return try await einrichten(satz, wdh: a["wiederholung"] as? String)
+                return try await einrichten(satz)
             } catch Fehler.text(let t) { return ["ok": false, "error": t] } catch { return ["ok": false, "error": error.localizedDescription] }
         case "jetzt": return await jetzt(erzwingen: true)
         case "bereich":
@@ -424,16 +426,54 @@ enum Abgleich {
             speichern()
             if ein { Task { await jetzt() } }
             return status()
-        case "satz":
-            let neu = a["neu"] as? String ?? ""
+        case "neu":   // Einschalten ohne eigenen Satz: Lumen erzeugt Schlüssel und Ersatz-Code selbst
+            if an { return ["ok": false, "error": "Der Abgleich ist auf diesem iPhone schon an."] }
+            if ordnerURL() == nil, !(await ordnerWaehlen()) {
+                return ["ok": false, "error": "Bitte in der Dateien-App «iCloud Drive» wählen und auf «Öffnen» tippen."]
+            }
+            if tresorDa() { return ["ok": false, "vorhanden": true] }
+            guard await bestaetigen("den Abgleich mit deinen anderen Geräten einschalten") else { return ["ok": false, "error": "Nicht bestätigt."] }
+            if tresorDa() { return ["ok": false, "vorhanden": true] }
+            let key = Data.random(32), code = codeNeu(), id = b64url(Data.random(9))
+            guard let meta = await tresorMitCode(key, id: id, code: code) else { return ["ok": false, "error": "Das ging nicht."] }
+            do { try tresorSchreiben(meta); try einschalten(key, meta) }
+            catch Fehler.text(let t) { return ["ok": false, "error": t] } catch { return ["ok": false, "error": error.localizedDescription] }
+            codeOffen = code
+            Task { await jetzt(erzwingen: true) }
+            return ["ok": true, "code": code]
+        case "neuAnfangen":   // Ersatz-Code verloren und kein Gerät mehr verbunden: bisherige Dateien beiseitelegen
+            guard !an, tresorDa(), await frageNeu() else { return status() }
+            do { try mitOrdner { try beiseitelegen($0) } }
+            catch Fehler.text(let t) { return status().merging(["error": t]) { $1 } } catch { return status().merging(["error": error.localizedDescription]) { $1 } }
+            st["fehler"] = ""; speichern()
+            return status()
+        case "code", "codeNeu":   // Ersatz-Code zeigen oder einen neuen erstellen
             guard an, let key = schluessel else { return ["ok": false, "error": "Der Abgleich ist nicht eingeschaltet."] }
-            guard neu.count >= 10, neu.range(of: "[a-zäöü]", options: [.regularExpression, .caseInsensitive]) != nil else { return ["ok": false, "error": "Der neue Satz braucht mindestens 10 Zeichen mit Buchstaben."] }
-            guard a["wiederholung"] as? String == neu else { return ["ok": false, "error": "Die beiden Eingaben sind nicht gleich."] }
-            guard await bestaetigen("den Satz für den Abgleich ändern") else { return ["ok": false, "error": "Nicht bestätigt."] }
-            guard let meta = await tresorVerpacken(key, id: tresorId, satz: neu), let d = try? JSONSerialization.data(withJSONObject: meta) else { return ["ok": false, "error": "Das ging nicht."] }
-            do { try mitOrdner { try schreiben(d, $0.appendingPathComponent("tresor.json")) } } catch Fehler.text(let t) { return ["ok": false, "error": t] } catch { return ["ok": false, "error": error.localizedDescription] }
-            st["verpackt"] = meta; speichern()
-            return ["ok": true]
+            guard await bestaetigen(cmd == "code" ? "den Ersatz-Code für den Abgleich zeigen" : "einen neuen Ersatz-Code für den Abgleich erstellen") else { return ["ok": false, "error": "Nicht bestätigt."] }
+            do {
+                let m: [String: Any]? = try mitOrdner { o in
+                    if platzhalter(o, "tresor.json") { return nil }
+                    return lesen(o.appendingPathComponent("tresor.json")).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+                }
+                guard let m else { return ["ok": false, "error": "iCloud lädt den Abgleich gerade noch. Bitte in einer Minute nochmals versuchen."] }
+                guard m["id"] as? String == tresorId else { return ["ok": false, "error": "In iCloud wurde der Abgleich neu eingerichtet. Bitte hier ausschalten und neu verbinden."] }
+                if cmd == "code" {
+                    codeOffen = await codeLesen(key, m)
+                    guard let c = codeOffen else { return ["ok": false, "fehlt": true] }
+                    return ["ok": true, "code": c]
+                }
+                let code = codeNeu()
+                guard let neu = await tresorMitCode(key, id: tresorId, code: code) else { return ["ok": false, "error": "Das ging nicht."] }
+                try tresorSchreiben(neu)
+                st["verpackt"] = neu; speichern(); codeOffen = code
+                return ["ok": true, "code": code]
+            } catch Fehler.text(let t) { return ["ok": false, "error": t] } catch { return ["ok": false, "error": error.localizedDescription] }
+        case "codeKopieren":   // nur den eben gezeigten Code, zwei Minuten lang und nur auf diesem iPhone
+            guard let code = codeOffen else { return ["ok": false] }
+            UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: code]], options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+            return ["ok": true, "offen": false]
+        case "codeZu":
+            codeOffen = nil; return ["ok": true]
         case "aus":
             let w = await frageAus()
             if w == 2 { return status() }
@@ -482,34 +522,73 @@ enum Abgleich {
         }
     }
 
-    private static func einrichten(_ satz: String, wdh: String?) async throws -> [String: Any] {
-        let (meta0, tf): ([String: Any]?, URL) = try mitOrdner { o in
+    /// Mit dem Ersatz-Code (oder einem früher selbst gewählten Satz) verbinden
+    private static func einrichten(_ satz: String) async throws -> [String: Any] {
+        let meta0: [String: Any]? = try mitOrdner { o in
             let tf = o.appendingPathComponent("tresor.json")
             if !FileManager.default.fileExists(atPath: tf.path), platzhalter(o, "tresor.json") {
                 throw Fehler.text("iCloud lädt den Abgleich gerade noch. Bitte in einer Minute nochmals versuchen.")
             }
-            return (lesen(tf).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }, tf)
+            return lesen(tf).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
         }
-        var key: Data, meta: [String: Any], neu = false
-        if let m = meta0 {
-            guard let k = await tresorOeffnen(m, satz) else { throw Fehler.text("Der Satz passt nicht. Bitte genau denselben Satz wie auf dem anderen Gerät eingeben.") }
-            key = k; meta = m
-        } else {
-            guard satz.count >= 10, satz.range(of: "[a-zäöü]", options: [.regularExpression, .caseInsensitive]) != nil else { throw Fehler.text("Der Satz braucht mindestens 10 Zeichen mit Buchstaben, z. B. vier Wörter.") }
-            guard wdh == satz else { throw Fehler.text("Die beiden Eingaben sind nicht gleich.") }
-            key = Data.random(32)
-            let id = Data.random(9).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
-            guard let m = await tresorVerpacken(key, id: id, satz: satz), let d = try? JSONSerialization.data(withJSONObject: m) else { throw Fehler.text("Das ging nicht.") }
-            try mitOrdner { _ in try schreiben(d, tf) }
-            meta = m; neu = true
-        }
+        guard let meta = meta0 else { throw Fehler.text("In deinem iCloud liegt noch kein Abgleich. Schalte ihn zuerst auf dem anderen Gerät ein und versuch es in einer Minute nochmals.") }
+        guard let key = await tresorOeffnen(meta, satz) else { throw Fehler.text("Der Code passt nicht. Bitte nochmals genau vergleichen.") }
+        try einschalten(key, meta)
+        let r = await jetzt(erzwingen: true)
+        return ["ok": r["ok"] ?? false, "error": r["error"] ?? "", "geaendert": r["geaendert"] ?? []]
+    }
+    private static func einschalten(_ key: Data, _ meta: [String: Any]) throws {
         guard let e = Tresor.verschluesseln(key) else { throw Fehler.text("Der Schlüssel liess sich auf diesem iPhone nicht sichern.") }
         keyCache = key
         st["an"] = true; st["tresor"] = meta["id"]; st["verpackt"] = meta; st["schluessel"] = e.base64EncodedString()
         st["basis"] = [String: Any](); st["stand"] = [String: Any](); st["fehler"] = ""; st.removeValue(forKey: "zuletzt")
         speichern()
-        let r = await jetzt(erzwingen: true)
-        return ["ok": r["ok"] ?? false, "neu": neu, "error": r["error"] ?? "", "geaendert": r["geaendert"] ?? []]
+    }
+    private static func tresorSchreiben(_ meta: [String: Any]) throws {
+        let d = try JSONSerialization.data(withJSONObject: meta)
+        try mitOrdner { try schreiben(d, $0.appendingPathComponent("tresor.json")) }
+    }
+
+    // MARK: Ersatz-Code (gleich wie codeNeu/codeForm/codeLesen/beiseitelegen in lib/abgleich.js)
+    // 24 Zeichen zu je 5 Bit, ohne I, L, O und U. Mit dem Tresor-Schlüssel verschlüsselt steht er auch in tresor.json («ersatz»),
+    // damit ihn jedes verbundene Gerät wieder zeigen kann. Ein selbst gewählter Satz wird nie so abgelegt.
+
+    private static var codeOffen: String?   // der gerade gezeigte Code
+    private static let codeZeichen = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ")
+    private static func inGruppen(_ c: [Character]) -> String { stride(from: 0, to: c.count, by: 4).map { String(c[$0..<min($0 + 4, c.count)]) }.joined(separator: "-") }
+    private static func codeNeu() -> String {
+        while true {
+            let c = Data.random(24).map { codeZeichen[Int($0 & 31)] }
+            if c.contains(where: { $0.isLetter }) { return inGruppen(c) }
+        }
+    }
+    private static func codeForm(_ text: String) -> String? {
+        let c = Array(text.uppercased().replacingOccurrences(of: "[\\s\\u2010-\\u2015-]", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "O", with: "0").replacingOccurrences(of: "[IL]", with: "1", options: .regularExpression))
+        return c.count == 24 && c.allSatisfy { codeZeichen.contains($0) } ? inGruppen(c) : nil
+    }
+    private static func tresorMitCode(_ key: Data, id: String, code: String) async -> [String: Any]? {
+        guard var m = await tresorVerpacken(key, id: id, satz: code), let e = aesZu(key, Data(code.utf8), "lumen-ersatz:" + id) else { return nil }
+        m["ersatz"] = e
+        return m
+    }
+    private static func codeLesen(_ key: Data, _ m: [String: Any]) async -> String? {
+        guard let id = m["id"] as? String, let e = m["ersatz"] as? [String: Any], let d = aesAuf(key, e, "lumen-ersatz:" + id),
+              let code = String(data: d, encoding: .utf8), codeForm(code) == code, await tresorOeffnen(m, code) == key else { return nil }
+        return code
+    }
+    /// Den bisherigen Abgleich in den Unterordner «Alt …» legen, nichts wird gelöscht. Der Tresor zuletzt.
+    private static func beiseitelegen(_ o: URL) throws {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH-mm-ss"
+        let ziel = o.appendingPathComponent("Alt " + f.string(from: Date()), isDirectory: true)
+        let tresor = "^\\.?tresor( \\d+)?\\.json(\\.icloud)?$"
+        let passt = { (n: String, re: String) in n.range(of: re, options: .regularExpression) != nil }
+        let liste = try FileManager.default.contentsOfDirectory(atPath: o.path)
+            .filter { !passt($0, "^Alt \\d") && (passt($0, "\\.lumen(\\.icloud)?$") || passt($0, tresor) || passt($0, "^\\.?koppeln-") || $0 == "dateitresor") }
+        try FileManager.default.createDirectory(at: ziel, withIntermediateDirectories: true)
+        for n in liste.filter({ !passt($0, tresor) }) + liste.filter({ passt($0, tresor) }) {
+            try FileManager.default.moveItem(at: o.appendingPathComponent(n), to: ziel.appendingPathComponent(n))
+        }
     }
 
     // MARK: Koppeln per QR-Code (gleich wie kopplungNeu/kopplungOeffnen in lib/abgleich.js)
@@ -573,7 +652,7 @@ enum Abgleich {
         }
         guard let text = await QRScanner.scannen() else { return ["ok": false, "abbruch": true] }
         guard let code = kopplungLesen(text) else {
-            return ["ok": false, "error": "Das ist kein Lumen-Code zum Verbinden. Am Mac findest du ihn unter Einstellungen › Abgleich zwischen Geräten › «Code zeigen»."]
+            return ["ok": false, "error": "Das ist kein Lumen-Code zum Verbinden. Am Mac findest du ihn unter Einstellungen › Abgleich zwischen Geräten › «iPhone verbinden»."]
         }
         if ordnerURL() == nil, !(await ordnerWaehlen()) {
             return ["ok": false, "error": "Bitte in der Dateien-App «iCloud Drive» wählen und auf «Öffnen» tippen."]
@@ -601,11 +680,7 @@ enum Abgleich {
               let key = aesAuf(koppelnSchluessel(code.geheim, code.kid, code.tresor), d, "lumen-koppeln:" + code.tresor + ":" + code.kid), key.count == 32 else {
             return ["ok": false, "error": "Der Code passt nicht zum Abgleich in deinem iCloud. Ist auf beiden Geräten dasselbe iCloud-Konto angemeldet?"]
         }
-        guard let e = Tresor.verschluesseln(key) else { return ["ok": false, "error": "Der Schlüssel liess sich auf diesem iPhone nicht sichern."] }
-        keyCache = key
-        st["an"] = true; st["tresor"] = code.tresor; st["verpackt"] = m; st["schluessel"] = e.base64EncodedString()
-        st["basis"] = [String: Any](); st["stand"] = [String: Any](); st["fehler"] = ""; st.removeValue(forKey: "zuletzt")
-        speichern()
+        do { try einschalten(key, m) } catch Fehler.text(let t) { return ["ok": false, "error": t] } catch { return ["ok": false, "error": error.localizedDescription] }
         try? mitOrdner { o in try? FileManager.default.removeItem(at: o.appendingPathComponent(name)) }   // Einmal-Code: gleich wegräumen
         let r = await jetzt(erzwingen: true)
         return ["ok": r["ok"] ?? false, "gekoppelt": true, "error": r["error"] ?? "", "geaendert": r["geaendert"] ?? []]
@@ -618,6 +693,18 @@ enum Abgleich {
         guard let bm = try? dir.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) else { return false }
         st["ordner"] = bm.base64EncodedString(); speichern()
         return true
+    }
+
+    private static func frageNeu() async -> Bool {
+        guard let top = lumenOben() else { return false }
+        return await withCheckedContinuation { c in
+            let a = UIAlertController(title: I18n.t("Abgleich neu anfangen?"),
+                                      message: I18n.t("Auf deinen Geräten bleibt alles erhalten. Der bisherige Abgleich in iCloud wird beiseitegelegt, nicht gelöscht. Geräte, die noch damit verbunden sind, musst du danach neu verbinden."),
+                                      preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: I18n.t("Neu anfangen"), style: .default) { _ in c.resume(returning: true) })
+            a.addAction(UIAlertAction(title: String(localized: "Abbrechen"), style: .cancel) { _ in c.resume(returning: false) })
+            top.present(a, animated: true)
+        }
     }
 
     /// 0 = nur hier ausschalten, 1 = auch in iCloud löschen, 2 = abbrechen

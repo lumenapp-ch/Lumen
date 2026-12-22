@@ -39,9 +39,51 @@ function tresorVerpacken(key, id, satz, salt = crypto.randomBytes(16)) {
 }
 function tresorOeffnen(meta, satz) {
   if (!meta || meta.lumen !== 'tresor' || !meta.id) throw new Error('kein Tresor');
-  const key = aesAuf(satzSchluessel(satz, unb64(meta.salt)), meta, 'lumen-tresor:' + meta.id);
+  const auf = s => aesAuf(satzSchluessel(s, unb64(meta.salt)), meta, 'lumen-tresor:' + meta.id);
+  let key;
+  try { key = auf(satz); }
+  catch (e) { const c = codeForm(satz); if (!c || c === satz) throw e; key = auf(c); } // Ersatz-Code klein, ohne Striche oder mit O statt 0 getippt
   if (key.length !== 32) throw new Error('Schlüssel ungültig');
   return key;
+}
+
+// ---- Ersatz-Code: Lumen denkt sich den Abgleich-Satz selbst aus ----
+// 24 Zeichen zu je 5 Bit (120 Bit Zufall), ohne I, L, O und U. Für ältere Versionen ist er ein gewöhnlicher Abgleich-Satz.
+// Mit dem Tresor-Schlüssel verschlüsselt steht er auch in tresor.json («ersatz»), damit ihn jedes verbundene Gerät wieder
+// zeigen kann. Das verrät nichts Neues: Wer diesen Schlüssel hat, kann die Inhalte ohnehin schon lesen.
+// Ein selbst gewählter Satz (vor dem Ersatz-Code) wird nie so abgelegt.
+const CODE_ZEICHEN = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const inGruppen = s => s.match(/.{4}/g).join('-');
+function codeNeu() {
+  for (;;) { const c = [...crypto.randomBytes(24)].map(b => CODE_ZEICHEN[b & 31]).join(''); if (/[A-Z]/.test(c)) return inGruppen(c); }
+}
+function codeForm(text) {
+  const c = String(text || '').toUpperCase().replace(/[\s\u2010-\u2015-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  return c.length === 24 && [...c].every(z => CODE_ZEICHEN.includes(z)) ? inGruppen(c) : null;
+}
+function tresorMitCode(key, id, code) { return { ...tresorVerpacken(key, id, code), ersatz: aesZu(key, code, 'lumen-ersatz:' + id) }; }
+function tresorNeuMitCode() {
+  const key = crypto.randomBytes(32), id = crypto.randomBytes(9).toString('base64url'), code = codeNeu();
+  return { key, code, meta: tresorMitCode(key, id, code) };
+}
+// Der Ersatz-Code, wenn er hinterlegt ist und den Tresor wirklich öffnet, sonst null
+function codeLesen(key, meta) {
+  try {
+    const code = aesAuf(key, meta.ersatz, 'lumen-ersatz:' + meta.id).toString('utf8');
+    return codeForm(code) === code && tresorOeffnen(meta, code).equals(key) ? code : null;
+  } catch { return null; }
+}
+
+// ---- Neu anfangen: den bisherigen Abgleich beiseitelegen (Unterordner «Alt …»), nichts wird gelöscht ----
+function beiseitelegen(ordner, jetzt = new Date()) {
+  const z = n => String(n).padStart(2, '0');
+  const ziel = path.join(ordner, `Alt ${jetzt.getFullYear()}-${z(jetzt.getMonth() + 1)}-${z(jetzt.getDate())} ${z(jetzt.getHours())}-${z(jetzt.getMinutes())}-${z(jetzt.getSeconds())}`);
+  const liste = fs.readdirSync(ordner).filter(n => !/^Alt \d/.test(n) && (/\.lumen(\.icloud)?$/.test(n) || /^\.?tresor( \d+)?\.json(\.icloud)?$/.test(n) || /^\.?koppeln-/.test(n) || n === 'dateitresor'));
+  // Der Tresor zuletzt: bricht das Verschieben ab, bleibt der alte Abgleich erkennbar und «Neu anfangen» geht nochmals
+  liste.sort((a, b) => /tresor.*\.json/.test(a) - /tresor.*\.json/.test(b));
+  fs.mkdirSync(ziel, { recursive: true });
+  for (const n of liste) fs.renameSync(path.join(ordner, n), path.join(ziel, n));
+  return ziel;
 }
 
 // ---- Koppeln per QR-Code (2.22): ein weiteres Gerät verbinden, ohne den Abgleich-Satz einzutippen ----
@@ -240,4 +282,4 @@ async function bereichAbgleichen({ ordner, name, A, key, st, erzwingen, herunter
   return geaendert;
 }
 
-module.exports = { verlaufSauber, mailKontoSauber, zusammenVerlauf, zusammenMail, KOPPELN_MS, koppelnName, kopplungNeu, kopplungLesen, kopplungOeffnen, kopplungenAufraeumen, zusammenTermine, zusammenHaushalt, bereichAbgleichen, BEREICHE, ENDUNG, KDF, tresorNeu, tresorVerpacken, tresorOeffnen, verschluesseln, entschluesseln, dateienVon, schreibenSicher, dreiWege, dreiWegeObjekt, pruefwert, stabil, gleich };
+module.exports = { codeNeu, codeForm, codeLesen, tresorMitCode, tresorNeuMitCode, beiseitelegen, verlaufSauber, mailKontoSauber, zusammenVerlauf, zusammenMail, KOPPELN_MS, koppelnName, kopplungNeu, kopplungLesen, kopplungOeffnen, kopplungenAufraeumen, zusammenTermine, zusammenHaushalt, bereichAbgleichen, BEREICHE, ENDUNG, KDF, tresorNeu, tresorVerpacken, tresorOeffnen, verschluesseln, entschluesseln, dateienVon, schreibenSicher, dreiWege, dreiWegeObjekt, pruefwert, stabil, gleich };

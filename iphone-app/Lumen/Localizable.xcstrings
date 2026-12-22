@@ -749,24 +749,24 @@
         }
       }
     },
-    "Am Mac: Einstellungen › Abgleich zwischen Geräten › «Code zeigen».": {
+    "Am Mac: Einstellungen › Abgleich zwischen Geräten › «iPhone verbinden».": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur le Mac : Réglages › Synchronisation entre appareils › « Afficher le code »."
+            "value": "Sur le Mac : Réglages › Synchronisation entre appareils › « Connecter l’iPhone »."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sul Mac: Impostazioni › Sincronizzazione tra dispositivi › «Mostra codice»."
+            "value": "Sul Mac: Impostazioni › Sincronizzazione tra dispositivi › «Collega iPhone»."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On the Mac: Settings › Sync between devices › “Show code”."
+            "value": "On the Mac: Settings › Sync between devices › “Connect iPhone”."
           }
         }
       }
@@ -5699,24 +5699,24 @@
         }
       }
     },
-    "Mit dem Satz verbinden": {
+    "Mit dem Ersatz-Code verbinden": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se connecter avec la phrase"
+            "value": "Se connecter avec le code de secours"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega con la frase"
+            "value": "Collega con il codice di recupero"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect with the phrase"
+            "value": "Connect with the recovery code"
           }
         }
       }
@@ -6359,24 +6359,24 @@
         }
       }
     },
-    "Oder den Abgleich-Satz eingeben": {
+    "Oder den Ersatz-Code eingeben": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou saisis la phrase de synchronisation"
+            "value": "Ou saisis le code de secours"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oppure inserisci la frase di sincronizzazione"
+            "value": "Oppure inserisci il codice di recupero"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Or enter the sync phrase"
+            "value": "Or enter the recovery code"
           }
         }
       }

@@ -150,17 +150,11 @@ IPHONE_TEXTE = {
         ('Die Passwörter sind auf deinem Mac verschlüsselt. Sie verlassen das Gerät nur, wenn du den Abgleich einschaltest, und dann nur verschlüsselt. Lumen bietet nach dem Anmelden das Sichern an und füllt sie auf der richtigen Seite nach Touch ID aus.', 'Die Passwörter sind auf deinem iPhone verschlüsselt. Sie verlassen das Gerät nur, wenn du den Abgleich einschaltest, und dann nur verschlüsselt. Lumen bietet nach dem Anmelden das Sichern an und füllt sie auf der richtigen Seite nach Face ID aus.'),
     ],
     'abgleich.html': [
-        ('<h2>iPhone oder weiteres Gerät dazunehmen</h2>', '<h2>Weiteres Gerät dazunehmen</h2>'),
-        ('<li>Öffne Lumen auf dem iPhone: Mehr › Abgleich mit dem Mac › «QR-Code scannen».</li>', '<li>Öffne Lumen auf dem anderen iPhone: Mehr › Abgleich mit dem Mac › «QR-Code scannen».</li>'),
-        ('Passwörter, Mail-Konten, Haushaltsbuch und Mein Profil schaltest du mit Touch ID ein.', 'Passwörter, Mail-Konten, Haushaltsbuch, Mein Profil und den Dateitresor schaltest du mit Face ID ein.'),
-        ('Auf jedem weiteren Mac gibst du denselben Satz ein.', 'Auf jedem weiteren Gerät, Mac oder iPhone, gibst du denselben Satz ein. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
+        ('<li>Öffne Lumen auf dem iPhone: Mehr › Abgleich mit dem Mac.</li>', '<li>Öffne Lumen auf dem anderen iPhone: Mehr › Abgleich mit dem Mac.</li>'),
+        ('<h1 id="qrTitel">iPhone verbinden</h1>', '<h1 id="qrTitel">Weiteres Gerät verbinden</h1>'),
     ],
     'abgleich.js': [
         ('iCloud Drive ist auf diesem Mac nicht eingeschaltet. Schalte es unter Systemeinstellungen → Apple-Account → iCloud → iCloud Drive ein.', 'iCloud Drive ist auf diesem iPhone nicht eingeschaltet. Schalte es unter Einstellungen → Apple-Account → iCloud → iCloud Drive ein.'),
-        ('Was auf diesem Mac schon da ist, wird dazugenommen.', 'Was auf diesem iPhone schon da ist, wird dazugenommen. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
-        ('Auf jedem weiteren Mac gibst du denselben Satz ein.', 'Auf jedem weiteren Gerät, Mac oder iPhone, gibst du denselben Satz ein. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
-        ('Gib denselben Satz auf deinen anderen Macs ein.', 'Gib denselben Satz auf deinem Mac und deinen anderen Geräten ein.'),
-        ('  for (const [k, [t, s]] of Object.entries(NAMEN)) {\n', '  for (const [k, [t, s]] of Object.entries(NAMEN)) {\n    if (!(k in st.bereiche)) continue; // nur Bereiche, die es am iPhone gibt\n'),
     ],
     'hilfe.js': [
         ('Lumen ist schnell zu bedienen, mit Tastatur, Maus oder Trackpad.', 'Lumen ist mit wenigen Fingertipps bedient.'),

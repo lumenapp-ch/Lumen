@@ -109,7 +109,7 @@ struct SetupWizard: View {
         }
     }
 
-    /// Schon Lumen auf einem anderen Gerät? Per QR-Code vom Mac oder mit dem Abgleich-Satz verbinden (2.24)
+    /// Schon Lumen auf einem anderen Gerät? Per QR-Code vom Mac oder mit dem Ersatz-Code verbinden
     private var geraete: some View {
         VStack(alignment: .leading, spacing: 16) {
             Image(systemName: "laptopcomputer.and.iphone").font(.system(size: 40, weight: .light)).foregroundStyle(Theme.accent)
@@ -120,12 +120,13 @@ struct SetupWizard: View {
             schutzWahl(true, "Eigener Schutz auf diesem iPhone", "Inhalte werden abgeglichen, der Schutz nicht. Das lässt sich später auf der Abgleich-Seite ändern.")
             Button(busy ? "Verbinde …" : "QR-Code am Mac scannen") { verbinden(nil) }
                 .buttonStyle(LumenButtonStyle()).disabled(busy)
-            Text("Am Mac: Einstellungen › Abgleich zwischen Geräten › «Code zeigen».").font(.footnote).foregroundStyle(Theme.muted)
-            SecureField("Oder den Abgleich-Satz eingeben", text: $abSatz)
+            Text("Am Mac: Einstellungen › Abgleich zwischen Geräten › «iPhone verbinden».").font(.footnote).foregroundStyle(Theme.muted)
+            TextField("Oder den Ersatz-Code eingeben", text: $abSatz)
+                .textInputAutocapitalization(.characters).autocorrectionDisabled()
                 .padding(12).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
             if !abSatz.isEmpty {
-                Button("Mit dem Satz verbinden") { verbinden(abSatz) }.buttonStyle(LumenButtonStyle(secondary: true)).disabled(busy)
+                Button("Mit dem Ersatz-Code verbinden") { verbinden(abSatz) }.buttonStyle(LumenButtonStyle(secondary: true)).disabled(busy)
             }
             if !abMsg.isEmpty { Text(I18n.satz(abMsg)).font(.footnote).foregroundStyle(Theme.bad) }
             Button("Nein, das ist mein erstes Gerät") { step = 2 }.buttonStyle(LumenButtonStyle(secondary: true))

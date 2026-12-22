@@ -207,11 +207,11 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <p class="lead">Dann holt dieser Mac deine Inhalte und denselben Schutz dazu. Verschlüsselt über dein eigenes iCloud Drive, ohne Konto und ohne Lumen-Server.</p>
   <div class="choices" data-group="geraete">
     <button class="choice sel" data-value="nein"><i class="r"></i><div class="t"><b>Nein, das ist mein erstes Gerät</b><span>Den Abgleich kannst du später jederzeit einschalten.</span></div></button>
-    <button class="choice" data-value="ja"><i class="r"></i><div class="t"><b>Ja, verbinden</b><span>Mit dem Abgleich-Satz, den du auf dem anderen Gerät gewählt hast.</span></div></button>
+    <button class="choice" data-value="ja"><i class="r"></i><div class="t"><b>Ja, verbinden</b><span>Mit dem Ersatz-Code, den dein anderes Gerät zeigt.</span></div></button>
   </div>
   <div id="gVerbinden" class="hidden">
-    <label class="name">Abgleich-Satz<input class="feld" type="password" id="gSatz" autocomplete="off" placeholder="z. B. vier Wörter"></label>
-    <p class="nbhinweis">Noch keinen Satz? Schalte den Abgleich zuerst auf dem anderen Gerät ein (am iPhone unter Mehr › Abgleich mit dem Mac). Hat dein anderes Gerät schon einen Mac verbunden, zeigt der dort einen QR-Code für dein iPhone.</p>
+    <label class="name">Ersatz-Code<input class="feld" type="text" id="gSatz" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></label>
+    <p class="nbhinweis">Du findest ihn auf dem anderen Gerät: am iPhone unter Mehr › Abgleich mit dem Mac, am Computer unter Einstellungen › Abgleich zwischen Geräten. Hast du früher selbst einen Satz gewählt, gib diesen ein.</p>
     <div class="choices" data-group="schutzWahl">
       <button class="choice sel" data-value="gleich"><i class="r"></i><div class="t"><b>Gleicher Schutz wie auf meinen anderen Geräten <em>empfohlen</em></b><span>Strenger gilt sofort überall. Lockern geht nur mit dem Passwort der Vertrauensperson.</span></div></button>
       <button class="choice" data-value="eigen"><i class="r"></i><div class="t"><b>Eigener Schutz auf diesem Mac</b><span>Inhalte werden abgeglichen, der Schutz nicht. Das lässt sich später auf der Abgleich-Seite ändern.</span></div></button>
