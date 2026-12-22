@@ -1,5 +1,16 @@
 **Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
 
+## Neu in Lumen 2.35.0
+
+**Mac und iPhone**
+- **Notfallnummern für dein Land:** «Anlaufstellen» schlägt das Land aus deinen Geräteeinstellungen vor. Neu dabei sind Grossbritannien, Irland, USA und Kanada.
+- **Deine Daten beim Gerätewechsel:** Dateitresor, Passwörter und Haushaltsbuch erinnern dich daran, vorher zu sichern oder den Abgleich einzuschalten.
+- **Für Eltern:** Bei «Kind schützen» steht jetzt klar, dass kein Filter alles erkennt und Lumen deine Aufsicht nicht ersetzt.
+- In der Einrichtung kannst du die Nutzungsbedingungen gleich lesen. Impressum, Nutzungsbedingungen und Datenschutzerklärung sind nachgeführt.
+
+**Mac**
+- Lumi nennt in einer Krise die Nummern deines Landes.
+
 ## Neu in Lumen 2.34.0
 
 **Mac und iPhone**
