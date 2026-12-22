@@ -1,4 +1,4 @@
-<!-- titel: Anleitung – Lumen | beschreibung: So installierst und richtest du Lumen auf Mac, Windows und iPhone ein, Schritt für Schritt. | seite: anleitung -->
+<!-- titel: Anleitung – Lumen | beschreibung: So installierst und richtest du Lumen auf Mac, Windows, Android und iPhone ein, Schritt für Schritt. | seite: anleitung -->
 <main class="page" id="inhalt">
   <div class="wrap">
     <div class="eyebrow">Anleitung</div>
@@ -11,6 +11,7 @@
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" aria-controls="mac" id="t-mac">Mac</button>
       <button role="tab" aria-selected="false" aria-controls="win" id="t-win">Windows</button>
+      <button role="tab" aria-selected="false" aria-controls="and" id="t-and">Android</button>
       <button role="tab" aria-selected="false" aria-controls="iph" id="t-iph">iPhone</button>
     </div>
     <div id="mac" role="tabpanel" aria-labelledby="t-mac">
@@ -31,6 +32,18 @@
       </ol>
       <div class="box tip"><b>Warum die Warnung?</b> Windows warnt bei Programmen, die es noch nicht kennt und die keine bezahlte Signatur haben. Lumen ist kostenlos und verzichtet darauf. Klicke nur dann auf «Trotzdem ausführen», wenn du Lumen von dieser Website geladen hast.</div>
       <div class="box"><b>Kein Knopf «Trotzdem ausführen»?</b> Auf manchen neueren PCs ist die «Intelligente App-Steuerung» (Smart App Control) eingeschaltet. Sie blockiert Lumen ganz und kennt keine Ausnahme für einzelne Programme. Ausschalten lässt sie sich in Windows-Sicherheit › App- und Browsersteuerung › Intelligente App-Steuerung. Das gilt dann für alle Programme auf dem PC, und je nach Windows-Version lässt sie sich nur mit einer Neuinstallation von Windows wieder einschalten. Überlege es dir deshalb in Ruhe.</div>
+    </div>
+
+    <div id="and" role="tabpanel" aria-labelledby="t-and" hidden>
+      <ol class="steps">
+        <li><b>Herunterladen.</b> Öffne diese Seite auf dem Handy und tippe auf der <a href="index.html#download">Startseite</a> auf «Für Android laden». Du brauchst Android 10 oder neuer. Warnt der Browser vor der Datei, wähle «Trotzdem herunterladen».</li>
+        <li><b>Installieren erlauben.</b> Öffne die geladene Datei. Beim ersten Mal fragt Android, ob dein Browser Apps installieren darf. Tippe auf «Einstellungen», schalte «Aus dieser Quelle zulassen» ein und geh zurück. Tippe dann auf «Installieren».</li>
+        <li><b>Einrichten.</b> Lumen startet mit dem Einrichtungs-Assistenten. Am besten macht ihr das zu zweit, denn die Vertrauensperson legt das Passwort fest.</li>
+        <li><b>Schutz einschalten.</b> Der Assistent führt dich zu drei Schaltern: Der «Lumen-Wächter» sperrt Apps und achtet auf Zeitlimits, der Löschschutz verhindert das Entfernen, und der Filter wirkt im ganzen Handy. Bestätige jeden einmal.</li>
+      </ol>
+      <div class="box tip"><b>Der Schalter für den Lumen-Wächter ist grau?</b> Das ist bei Apps von ausserhalb des Play Stores normal. Öffne die Einstellungen › Apps › Lumen, tippe oben rechts auf ⋮ und wähle «Eingeschränkte Einstellungen zulassen». Danach lässt sich der Schalter einschalten.</div>
+      <div class="box"><b>Warum die Nachfragen?</b> Android fragt bei jeder App nach, die nicht aus dem Play Store kommt. Lade Lumen nur von dieser Website. Updates zeigt dir Lumen danach selbst an.</div>
+      <div class="box"><b>Was Lumen auf Android nicht kann:</b> Das Zurücksetzen auf Werkseinstellungen, den abgesicherten Modus und den Zugriff mit einem Computer kann keine App verhindern. Manche Hersteller beenden Apps im Hintergrund, um Akku zu sparen. Erlaube Lumen darum die Ausnahme beim Akku, wenn der Assistent danach fragt. Den Abgleich mit Mac und iPhone gibt es auf Android nicht.</div>
     </div>
 
     <div id="iph" role="tabpanel" aria-labelledby="t-iph" hidden>
@@ -111,6 +124,7 @@
     <h2 id="entfernen">Lumen entfernen</h2>
     <p>Lumen lässt sich bewusst nicht einfach löschen. In den Einstellungen stellst du unter «Lumen entfernen» einen Antrag. Nach 24 Stunden Bedenkzeit bestätigst du ihn nochmals, und die Vertrauensperson gibt ihn mit ihrem Code frei. Danach entfernt Lumen sich vollständig.</p>
     <p><b>Windows:</b> Solange der Schutz noch nicht eingerichtet ist, entfernst du Lumen wie jedes Programm: Einstellungen › Apps › Lumen › «Deinstallieren». Danach geht es nur noch über den Antrag.</p>
+    <p><b>Android:</b> Solange der Schutz noch nicht eingerichtet ist, entfernst du Lumen wie jede App. Danach geht es nur noch über den Antrag. Ist er freigegeben, hebt Lumen den Schutz auf, und Android fragt dich ein letztes Mal, ob du die App löschen willst.</p>
 
     <div class="box tip">Noch Fragen? Schau in die <a href="hilfe.html">Hilfe</a> oder schreib an <a href="mailto:kontakt.lumen@icloud.com">kontakt.lumen@icloud.com</a>.</div>
   </div>
@@ -122,5 +136,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 // Der Link «anleitung.html#windows» öffnet gleich den richtigen Reiter; wer an einem Windows-PC liest, sieht ihn ohnehin zuerst
 const zuWindows = () => { document.getElementById('t-win').click(); };
 if (location.hash === '#windows') { zuWindows(); document.getElementById('installieren').scrollIntoView(); }
+else if (location.hash === '#android') { document.getElementById('t-and').click(); document.getElementById('installieren').scrollIntoView(); }
 else if (/Windows NT/.test(navigator.userAgent)) zuWindows();
+else if (/Android/.test(navigator.userAgent)) document.getElementById('t-and').click();
 </script>
