@@ -3,7 +3,7 @@
 html,body{background:#f6f1e7!important}
 body{font-family:-apple-system,"SF Pro Text","Helvetica Neue","Liberation Sans",Arial,sans-serif!important;color:#22252b!important;letter-spacing:0!important}
 *,*::before,*::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}
-h1,h2,h3,h4,.top h1,.heute h2,.brand h1,.today h3,.sh h2{font-family:Fraunces,Georgia,serif!important;font-weight:500!important;font-style:normal!important;letter-spacing:-.005em!important;color:#22252b!important}
+h1,h2,h3,h4,.top h1,.heute h2,.brand h1,.today h3,.sh h2{font-family:LumenTitel,Georgia,serif!important;font-weight:500!important;font-style:normal!important;letter-spacing:-.005em!important;color:#22252b!important}
 p,.heute p,blockquote,.band blockquote,.word blockquote,.why p,textarea.journal{font-family:Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif!important}
 blockquote,.band blockquote{font-style:normal!important;font-weight:400!important}
 /* Karten: keine Verläufe, keine Schatten, kleine Ecken, feine Linie */

@@ -1,9 +1,9 @@
 // «Was soll in deine Seitenleiste?» (Aufräumen 19.12.): Werkzeuge antippen, alles andere bleibt unter «Alle Werkzeuge».
 // Wird in der Einrichtung (wizard.html) und einmal nach dem Update (leiste.html) gebraucht.
 (() => {
-  const css = `.lw-gp{font:800 10.5px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a8781f;margin:12px 0 6px}
+  const css = `.lw-gp{font:800 10.5px LumenText,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a8781f;margin:12px 0 6px}
 .lw-gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
-.lw-t{display:flex;align-items:center;gap:8px;background:#fffdf9;border:1.5px solid #eadfcd;border-radius:12px;padding:7px 28px 7px 8px;font:700 12.5px Nunito,sans-serif;color:#26304f;position:relative;cursor:pointer;text-align:left;min-width:0}
+.lw-t{display:flex;align-items:center;gap:8px;background:#fffdf9;border:1.5px solid #eadfcd;border-radius:12px;padding:7px 28px 7px 8px;font:700 12.5px LumenText,sans-serif;color:#26304f;position:relative;cursor:pointer;text-align:left;min-width:0}
 .lw-t span.n{line-height:1.2;overflow-wrap:anywhere}
 .lw-t .tile{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
 .lw-t[aria-pressed=true]{border-color:#a8781f;background:#fff8e6}

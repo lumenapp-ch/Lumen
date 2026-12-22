@@ -1,13 +1,13 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Fokuszeiten</title><link rel="stylesheet" href="style.css">
 <style>
 body{padding:24px 18px 80px}.wrap{max-width:860px;margin:0 auto}
-h1{font:600 26px Fraunces,Georgia,serif;margin-bottom:6px}
+h1{font:600 26px LumenTitel,Georgia,serif;margin-bottom:6px}
 .lead{color:var(--fg);font-size:14.5px}
 .now{margin:14px 0 4px;padding:12px 16px;border-radius:14px;background:#fff8e6;border:1px solid #ecd9b0;font-size:14px}
 .now.aktiv{background:#26304f;color:#fff;border-color:#26304f}
 .z{position:relative}
 .z .head{display:flex;gap:10px;align-items:center}
-.z .head input.t{flex:1;font:600 17px Fraunces,Georgia,serif;border:0;border-bottom:1px dashed var(--bd);border-radius:0;padding:4px 2px;background:transparent}
+.z .head input.t{flex:1;font:600 17px LumenTitel,Georgia,serif;border:0;border-bottom:1px dashed var(--bd);border-radius:0;padding:4px 2px;background:transparent}
 .days{display:flex;gap:6px;margin:12px 0 8px;flex-wrap:wrap}
 .days button,.seg button{background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:18px;padding:5px 11px;font-size:13px}
 .days button.on,.seg button.on{background:var(--fg);border-color:var(--fg);color:#fff}
@@ -24,7 +24,7 @@ textarea{width:100%;box-sizing:border-box;min-height:64px;font-size:13.5px}
 <h1>Fokuszeiten</h1>
 <p class="lead">Feste Zeiten, in denen du dich auf etwas konzentrierst, zum Beispiel jeden Mittwoch von 14 bis 16 Uhr Lernen. Lumen erinnert dich zu Beginn und lässt in dieser Zeit nur die Seiten offen, die du dafür brauchst.</p>
 <div class="now" id="now">Gerade keine Fokuszeit.</div>
-<div class="card" id="schlafCard"><div class="head" style="display:flex;align-items:center;gap:10px"><b style="font:600 17px Fraunces,Georgia,serif;flex:1">🌙 Schlafenszeit</b><label class="small"><input type="checkbox" id="sAn"> aktiv</label></div>
+<div class="card" id="schlafCard"><div class="head" style="display:flex;align-items:center;gap:10px"><b style="font:600 17px LumenTitel,Georgia,serif;flex:1">🌙 Schlafenszeit</b><label class="small"><input type="checkbox" id="sAn"> aktiv</label></div>
   <p class="small" style="margin:6px 0">Ab dieser Zeit sind nur noch Bibel, Tagebuch, Gebet und kirchliche Seiten offen. 15 Minuten vorher erinnert dich Lumen. Einmal pro Nacht kannst du um 30 Minuten verlängern.</p>
   <div class="time">Von <input type="time" id="sAb"> bis <input type="time" id="sBis"> Uhr</div></div>
 <div id="list"></div>

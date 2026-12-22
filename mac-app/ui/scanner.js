@@ -182,7 +182,7 @@ export async function pdfBauen(seiten) {
 const CSS = `
 .scn{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;grid-template-columns:1fr 340px;grid-template-rows:auto 1fr}
 .scn .kopf{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--bd);background:var(--card)}
-.scn .kopf b{font:600 18px Fraunces,Georgia,serif}.scn .kopf .r{margin-left:auto;display:flex;gap:8px}
+.scn .kopf b{font:600 18px LumenTitel,Georgia,serif}.scn .kopf .r{margin-left:auto;display:flex;gap:8px}
 .scn .kopf button{padding:5px 12px;font-size:13px}
 .scn .cam{position:relative;background:#26241f;overflow:hidden;display:grid;place-items:center;min-height:0}
 .scn video,.scn .still{max-width:100%;max-height:100%;display:block}
@@ -199,7 +199,7 @@ const CSS = `
 .scn .leer button{margin-top:12px}
 .scn .seite2{background:var(--card);border-left:1px solid var(--bd);padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .scn .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800;margin-bottom:-6px}
-.scn .titel{font:600 20px Fraunces,Georgia,serif;border:1px solid transparent;border-radius:8px;padding:3px 6px;margin:-3px -6px;background:transparent;width:calc(100% + 12px)}
+.scn .titel{font:600 20px LumenTitel,Georgia,serif;border:1px solid transparent;border-radius:8px;padding:3px 6px;margin:-3px -6px;background:transparent;width:calc(100% + 12px)}
 .scn .titel:hover,.scn .titel:focus{border-color:var(--bd);background:#fff}
 .scn .seiten{display:flex;gap:10px;flex-wrap:wrap}
 .scn .sk{width:66px;height:88px;border:1px solid var(--bd);border-radius:6px;background:#fff center/contain no-repeat;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer;padding:0}

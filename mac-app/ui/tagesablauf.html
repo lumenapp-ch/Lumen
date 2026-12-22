@@ -1,7 +1,7 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Mein Tagesablauf</title><link rel="stylesheet" href="style.css">
 <style>
 body{padding:28px 18px 80px}.wrap{max-width:860px;margin:0 auto}
-h1{font:600 30px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}h2{font:600 20px/1.25 Fraunces,Georgia,serif;margin:30px 0 4px}
+h1{font:600 30px/1.2 LumenTitel,Georgia,serif;margin:0 0 6px}h2{font:600 20px/1.25 LumenTitel,Georgia,serif;margin:30px 0 4px}
 .lead{color:var(--mut);font-size:15.5px;line-height:1.5;margin:0 0 20px;max-width:640px}
 .li{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin:0 0 14px;overflow:hidden}
 .z{display:flex;align-items:center;gap:14px;padding:15px 18px}.z .t{flex:1;min-width:0}.z b{display:block;font-size:15.5px;font-weight:700}.z small{display:block;color:var(--mut);font-size:13px;margin-top:1px;line-height:1.4}
@@ -10,7 +10,7 @@ h1{font:600 30px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}h2{font:600 20px/1.25
 .sw i{position:absolute;inset:0;border-radius:15px;background:#d9cfbd;transition:background .2s;pointer-events:none}.sw i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .sw input:checked+i{background:#a8781f!important}.sw input:checked+i::after{transform:translateX(20px)}.sw input:focus-visible+i{outline:3px solid var(--acc);outline-offset:2px}
 .band{position:relative;display:flex;height:48px;border-radius:14px;overflow:hidden;background:#f6efe1;margin:20px 0 4px}
-.band button{position:absolute;top:0;bottom:0;border:0;border-radius:0;padding:0;color:#26304f;font:700 13px Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;white-space:nowrap}
+.band button{position:absolute;top:0;bottom:0;border:0;border-radius:0;padding:0;color:#26304f;font:700 13px LumenText,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;white-space:nowrap}
 .band .morgen{background:#fbe6b4}.band .arbeit{background:#c8ebbb}.band .abend{background:#ddd2fa}.band button[aria-pressed=true]{box-shadow:inset 0 -4px 0 #a8781f}
 .std{position:relative;height:18px;font-size:12px;color:var(--mut);margin-bottom:18px}.std span{position:absolute;transform:translateX(-50%)}.std span:first-child{transform:none}.std span:last-child{transform:translateX(-100%)}
 details{border-top:1px solid #f1e7d3}details:first-child{border-top:0}summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
@@ -26,12 +26,12 @@ summary .z svg.pf{color:#b9a988;transition:transform .2s;flex:none}details[open]
 .w small{display:block;margin:0 6px;color:var(--mut);font-size:13.5px;line-height:1.45}
 /* Kleine Vorschau: so sieht die Startseite in diesem Teil des Tages aus */
 .v{position:relative;height:210px;border-radius:12px;overflow:hidden;background:#fbf4e8;border:1px solid var(--bd);padding:12px 14px;box-sizing:border-box;font-size:9px;line-height:1.3}
-.v .g{font:600 12px Fraunces,Georgia,serif}.v .s{height:14px;border-radius:8px;background:#fffdf9;border:1px solid #eadfcd;margin:8px 0}
+.v .g{font:600 12px LumenTitel,Georgia,serif}.v .s{height:14px;border-radius:8px;background:#fffdf9;border:1px solid #eadfcd;margin:8px 0}
 .v .sp{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}.v .k{background:#fffdf9;border:1px solid #eadfcd;border-radius:9px;padding:9px 10px;height:118px;box-sizing:border-box;overflow:hidden}.v .k.h{background:#fbf0da}.v .k.h i{display:block;height:5px;border-radius:3px;background:#ecd9b0;margin:6px 0}
-.v .lb{font-size:7px;letter-spacing:.06em;text-transform:uppercase;color:#a8781f;font-weight:700;overflow-wrap:anywhere}.v .ti{font:600 10.5px/1.15 Fraunces,Georgia,serif;margin:2px 0 4px}.v .p{display:flex;gap:4px;align-items:center;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8px}.v .p::before{content:'';width:6px;height:6px;border-radius:50%;border:1px solid #d3bf95;flex:none;box-sizing:border-box}.v .p.j::before{border:2px solid #b8862b!important}
+.v .lb{font-size:7px;letter-spacing:.06em;text-transform:uppercase;color:#a8781f;font-weight:700;overflow-wrap:anywhere}.v .ti{font:600 10.5px/1.15 LumenTitel,Georgia,serif;margin:2px 0 4px}.v .p{display:flex;gap:4px;align-items:center;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8px}.v .p::before{content:'';width:6px;height:6px;border-radius:50%;border:1px solid #d3bf95;flex:none;box-sizing:border-box}.v .p.j::before{border:2px solid #b8862b!important}
 .v .b{background:#a8781f;color:#fff;border-radius:6px;text-align:center;font-weight:700;font-size:8px;padding:4px 7px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v .sy{display:flex;gap:6px;justify-content:center;margin-top:9px}.v .sy i{width:15px;height:15px;border-radius:5px;background:#efe2c4}
-.v.b2{color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background-size:cover;background-position:center}.v.b2::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(20,24,40,.34),rgba(20,24,40,.5))}.v.b2>*{position:relative}.v.b2 .g{font-size:19px;margin:3px 0 5px}.v.b2 .x{font:500 11px/1.3 Fraunces,Georgia,serif}.v.b2 .b{padding:5px 14px;border-radius:9px;margin-top:9px}.v.b2 .s{position:absolute;bottom:6px;left:25%;right:25%}
+.v.b2{color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background-size:cover;background-position:center}.v.b2::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(20,24,40,.34),rgba(20,24,40,.5))}.v.b2>*{position:relative}.v.b2 .g{font-size:19px;margin:3px 0 5px}.v.b2 .x{font:500 11px/1.3 LumenTitel,Georgia,serif}.v.b2 .b{padding:5px 14px;border-radius:9px;margin-top:9px}.v.b2 .s{position:absolute;bottom:6px;left:25%;right:25%}
 .nur-ios{display:none}html.ios .nur-ios{display:block}html.ios .nur-mac{display:none}html.ios .v .sp{grid-template-columns:1fr}html.ios .v .k{height:150px}html.ios .v .k.h,html.ios .v .s,html.ios .v .sy{display:none}html.ios .v .g{margin-bottom:9px}
 .still{font-size:14px;color:var(--mut);line-height:1.5;margin:22px 4px 0}
 .aus .teile,.aus .band,.aus .std,.aus .wahl{opacity:.6}

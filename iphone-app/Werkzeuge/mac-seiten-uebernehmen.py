@@ -103,7 +103,7 @@ if yt.exists():
     (dst / 'youtube.js').write_text('(() => {\n' + t + '\n})();\n', encoding='utf-8')
 # Widgets: Evangelium, Heilige und Tagesworte je Sprache (LumenWidgets/Texte-*.json)
 _sp.run(['node', str(Path(__file__).parent / 'widget-texte.js'), str(src), str(app / 'LumenWidgets')], check=True)
-# Schriften (Fraunces, Nunito)
+# Schriften (Lumen Schrift, Source Sans 3)
 if (src / 'fonts').exists():
     if (dst / 'fonts').exists():
         shutil.rmtree(dst / 'fonts')

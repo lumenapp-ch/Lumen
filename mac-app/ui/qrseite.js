@@ -215,7 +215,7 @@ async function zeichne() {
   const t = inhalt(), cv = $('qr'); aktuell = t;
   $('unterZ').textContent = $('unter').value; LS.set('unter', $('unter').value);
   const ctx = cv.getContext('2d');
-  if (!t) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#b9ab93'; ctx.font = '600 26px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Fülle links etwas aus', cv.width / 2, cv.height / 2); $('qrInfo').textContent = ''; ['sichern', 'kopie', 'drucken'].forEach(id => $(id).disabled = true); return; }
+  if (!t) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#b9ab93'; ctx.font = '600 26px LumenText, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Fülle links etwas aus', cv.width / 2, cv.height / 2); $('qrInfo').textContent = ''; ['sichern', 'kopie', 'drucken'].forEach(id => $(id).disabled = true); return; }
   try {
     await window.lumenQRCode.toCanvas(cv, t, { width: 520, margin: 2, errorCorrectionLevel: t.length > 600 ? 'L' : 'M', color: { dark: farbe, light: '#ffffff' } });
     cv.style.width = ''; cv.style.height = '';
@@ -227,7 +227,7 @@ function bildMitText() { // Code mit Beschriftung als Bild
   const qr = $('qr'), txt = $('unter').value.trim(), c = document.createElement('canvas'), x = c.getContext('2d'), rand = 40;
   c.width = qr.width + rand * 2; c.height = qr.height + rand * 2 + (txt ? 70 : 0);
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(qr, rand, rand);
-  if (txt) { x.fillStyle = farbe; x.font = '600 34px Fraunces, Georgia, serif'; x.textAlign = 'center'; x.fillText(txt, c.width / 2, qr.height + rand + 46, c.width - rand * 2); }
+  if (txt) { x.fillStyle = farbe; x.font = '600 34px LumenTitel, Georgia, serif'; x.textAlign = 'center'; x.fillText(txt, c.width / 2, qr.height + rand + 46, c.width - rand * 2); }
   return c.toDataURL('image/png');
 }
 const dateiname = () => 'QR-Code ' + (($('unter').value.trim() || ARTEN[art][0]).replace(/[\\/:*?"<>|]/g, '').slice(0, 40)) + '.png';

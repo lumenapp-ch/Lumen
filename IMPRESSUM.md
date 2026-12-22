@@ -17,7 +17,7 @@ Wer in der Schweiz in einer akuten Krise ist, wendet sich an die Dargebotene Han
 
 - Programmcode: © Lumen App, MIT-Lizenz.
 - Bibeltext: Allioli-Bibel (1914); in den anderen Sprachen Crampon (1923), Martini (1781) und Douay-Rheims (Challoner-Ausgabe 1752), alle gemeinfrei.
-- Schriften: Fraunces und Nunito, SIL Open Font License.
+- Schriften: Lumen Schrift (auf Grundlage von Vollkorn) und Source Sans 3, SIL Open Font License.
 - Hintergrundbilder: Fotos von Pexels (Pexels-Lizenz), einzelne Fotos von Wikimedia Commons (CC BY-SA 3.0 und 4.0, CC0) und gemeinfreie Gemälde. Urheber und Lizenz stehen bei jedem Bild unter Darstellung und unter «Lizenzen und Quellen».
 - Karten, Ortssuche und Routen: © OpenStreetMap-Mitwirkende (ODbL), Routen über den Dienst der FOSSGIS. Fahrplandaten: transport.opendata.ch.
 - Nachschlagen: Wikipedia und Wiktionary (CC BY-SA 4.0).
