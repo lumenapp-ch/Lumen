@@ -51,12 +51,58 @@ const UI = {
     im: ['Legal notice', 'Legal notice – Lumen', 'Legal notice for Lumen.'],
     locale: 'en_GB', app: 'Free browser with a built-in content filter, journal, faith and a trusted person. Everything stays on your device.' }
 };
+// Soziale Medien: kleine Symbole in der Fusszeile jeder Seite. Nur gewöhnliche Links, nichts wird eingebunden (Datenschutz, CSP).
+// Ein Dienst erscheint erst mit zeigen: true, also wenn dort etwas zu sehen ist. Vorschau mit allen: LUMEN_SOZIAL=alle node website/bauen.js
+const SOZIAL = [
+  { name: 'Instagram', url: '', zeigen: false,
+    ico: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r=".6" fill="currentColor"/>' },
+  { name: 'TikTok', url: 'https://www.tiktok.com/@lumen_browser', zeigen: false,
+    ico: '<path d="M13 3.5v11.8a3.7 3.7 0 1 1-3.7-3.7M13 3.5c.3 2.9 2.3 4.9 5.2 5.1"/>' },
+  { name: 'YouTube', url: 'https://www.youtube.com/@Lumen.Browser', zeigen: false,
+    ico: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.2 9.3v5.4l4.6-2.7z" fill="currentColor"/>' }
+];
+const sozialDa = SOZIAL.filter(s => process.env.LUMEN_SOZIAL === 'alle' || (s.zeigen && s.url));
+const TEILEN = {
+  de: { titel: 'Kennst du jemanden, dem Lumen guttun würde?', knoepfe: ['Per WhatsApp senden', 'Per Mail senden', 'Link kopieren'], kopiert: 'Link kopiert', nicht: 'Kopieren ging nicht',
+    betreff: 'Lumen, ein Browser mit Schutz', text: 'Schau dir Lumen an: ein kostenloser Browser mit eingebautem Schutz, ohne Konto und ohne Werbung.', folgen: 'Lumen in den sozialen Medien', auf: 'Lumen auf #' },
+  fr: { titel: 'Tu connais quelqu’un à qui Lumen ferait du bien ?', knoepfe: ['Envoyer par WhatsApp', 'Envoyer par e-mail', 'Copier le lien'], kopiert: 'Lien copié', nicht: 'Copie impossible',
+    betreff: 'Lumen, un navigateur qui protège', text: 'Découvre Lumen : un navigateur gratuit avec protection intégrée, sans compte et sans publicité.', folgen: 'Lumen sur les réseaux sociaux', auf: 'Lumen sur #' },
+  it: { titel: 'Conosci qualcuno a cui Lumen farebbe bene?', knoepfe: ['Invia con WhatsApp', 'Invia per e-mail', 'Copia il link'], kopiert: 'Link copiato', nicht: 'Copia non riuscita',
+    betreff: 'Lumen, un browser che protegge', text: 'Dai un’occhiata a Lumen: un browser gratuito con protezione integrata, senza account e senza pubblicità.', folgen: 'Lumen sui social media', auf: 'Lumen su #' },
+  en: { titel: 'Know someone Lumen would be good for?', knoepfe: ['Send via WhatsApp', 'Send by email', 'Copy link'], kopiert: 'Link copied', nicht: 'Could not copy',
+    betreff: 'Lumen, a browser with protection', text: 'Have a look at Lumen: a free browser with built-in protection, no account and no ads.', folgen: 'Lumen on social media', auf: 'Lumen on #' }
+};
+const sozialFuss = l => sozialDa.length ? `<div class="sf" role="group" aria-label="${TEILEN[l].folgen}">${sozialDa.map(s => `<a href="${s.url}" rel="me noreferrer" aria-label="${TEILEN[l].auf.replace('#', s.name)}" title="${s.name}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.ico}</svg></a>`).join('')}</div>` : '';
+// Weitersagen (unten auf der Startseite): WhatsApp und Mail öffnen sich erst beim Anklicken mit einem fertigen Text, den man noch ändern kann
+function weitersagen(l) {
+  const t = TEILEN[l], adr = url(l, 'index.html'), e = encodeURIComponent, svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  return `
+<section class="alt ws" id="weitersagen">
+  <div class="wrap">
+    <h2>${t.titel}</h2>
+    <div class="wk">
+      <a class="btn" href="https://wa.me/?text=${e(t.text + ' ' + adr)}" rel="noreferrer">${svg('<path d="M4 20l1.2-4.1A8 8 0 1 1 8.3 19z"/><path d="M9.2 8.8c-.3 3 2.9 6.3 6 6l.6-1.7-2-1-.9.9c-1-.5-1.7-1.2-2.2-2.2l.9-.9-1-2z"/>')}${t.knoepfe[0]}</a>
+      <a class="btn" href="mailto:?subject=${e(t.betreff)}&amp;body=${e(t.text + '\n\n' + adr)}">${svg('<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>')}${t.knoepfe[1]}</a>
+      <button class="btn" type="button" id="kopieren" data-link="${adr}" data-ok="${t.kopiert}" data-nicht="${t.nicht}">${svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>')}<span aria-live="polite">${t.knoepfe[2]}</span></button>
+    </div>
+  </div>
+</section>
+<script>
+(function () { var k = document.getElementById('kopieren'), s = k.querySelector('span'), alt = s.textContent, z;
+  function zeige(t) { s.textContent = t; clearTimeout(z); z = setTimeout(function () { s.textContent = alt; }, 2500); }
+  k.addEventListener('click', function () {
+    if (!navigator.clipboard) return zeige(k.dataset.nicht);
+    navigator.clipboard.writeText(k.dataset.link).then(function () { zeige(k.dataset.ok); }, function () { zeige(k.dataset.nicht); });
+  }); })();
+</script>
+`;
+}
 // Volle Adresse einer Seite (index.html ohne Dateinamen, wie Google sie am liebsten hat)
 const url = (sp, f) => BASIS + (sp === 'de' ? '' : sp + '/') + (f === 'index.html' ? '' : f);
 // Strukturierte Daten für die Startseite (schema.org): die App und die Website. Keine Bewertungen erfinden.
 // Sobald Lumen im App Store ist: operatingSystem um «iOS» ergänzen.
 function strukturdaten(l, beschreibung) {
-  const herausgeber = { '@type': 'Organization', name: 'Lumen App, Schweiz', email: 'kontakt.lumen@icloud.com', url: BASIS };
+  const herausgeber = { '@type': 'Organization', name: 'Lumen App, Schweiz', email: 'kontakt.lumen@icloud.com', url: BASIS, ...(sozialDa.length ? { sameAs: sozialDa.map(s => s.url) } : {}) };
   return JSON.stringify([
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Lumen', alternateName: 'Lumen Browser mit Schutz', url: BASIS, inLanguage: SPRACHEN },
     { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Lumen', alternateName: 'Lumen Browser mit Schutz',
@@ -132,11 +178,12 @@ if (/^#([kabexmfi]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(locati
   <button class="menu" aria-expanded="false" aria-controls="nav">${u.menu}</button>
   <nav class="nav" id="nav" aria-label="${u.hauptmenu}">${nav}<a class="btn pri" href="index.html#download">${u.download}</a><span class="spr" role="group" aria-label="${u.sprache}">${wahl}</span></nav>
 </div></div>
-${id === 'start' ? `<main id="inhalt">${inhalt}</main>` : inhalt}
+${id === 'start' ? `<main id="inhalt">${inhalt}${weitersagen(l)}</main>` : inhalt}
 <footer><div class="wrap">
   <div><a class="brand" href="index.html"><img src="${pre}img/lumen-192.png" alt="" width="30" height="30">Lumen</a>
   <div>${u.claim}</div>
-  <div class="help">${u.krise}</div></div>
+  <div class="help">${u.krise}</div>
+  ${sozialFuss(l)}</div>
   <nav aria-label="${u.fuss}"><a href="anleitung.html">${u.links[0]}</a><a href="hilfe.html">${u.links[1]}</a><a href="rueckmeldung.html">${u.links[7]}</a><a href="${pre}begleiter/">${u.links[2]}</a><a href="datenschutz.html">${u.links[3]}</a><a href="nutzungsbedingungen.html">${u.links[6]}</a><a href="impressum.html">${u.links[4]}</a><a href="mailto:kontakt.lumen@icloud.com">${u.links[5]}</a></nav>
 </div></footer>
 <script>
