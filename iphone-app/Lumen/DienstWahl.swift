@@ -43,7 +43,7 @@ final class DienstWahl: ObservableObject {
     /// Beim Öffnen der Liste: Stand übernehmen (Abgleich, «Entfernen» in den Werkzeugen)
     func laden() {
         guard !laeuft else { return }
-        an = Set(dienste.map(\.id).filter(istAn)); fehler = ""
+        an = Set(dienste.map(\.id).filter { istAn($0) }); fehler = ""
     }
     func stufe(_ d: Dienst) -> String { Dienste.stufe(d.url) }
     func gesperrt(_ d: Dienst) -> Bool { stufe(d) == "zu" }
