@@ -2,6 +2,8 @@ const k = window.lumen;
 const steps = [...document.querySelectorAll('.step')];
 const $ = id => document.getElementById(id);
 let i = 0, platform = 'darwin', protectedNow = false, remoteDone = false;
+// Vertrauensperson aus der Ferne: 'offen' (Link verschickt, Bestätigung fehlt) oder 'da'. Ohne Bestätigung kein Passwort, also auch noch kein Schutz gegen Entfernen.
+let fernStand = '';
 const BROWSERS = ['Safari', 'Google Chrome', 'Firefox', 'Microsoft Edge', 'Opera', 'Brave Browser', 'Vivaldi', 'Arc', 'Tor Browser', 'Orion', 'DuckDuckGo', 'Chromium', 'Zen Browser', 'Min'];
 const STREAMING = ['TV', 'Prime Video', 'Disney+', 'Netflix', 'Plex', 'Infuse', 'VLC', 'IINA', 'Movist', 'Kodi', 'QuickTime Player'];
 const MSG_APPS = { whatsapp: ['WhatsApp'], telegram: ['Telegram', 'Telegram Desktop'], threema: ['Threema', 'Threema Beta'], zoom: ['zoom.us'] };
@@ -120,7 +122,8 @@ let offen = false;
 $('auge').innerHTML = svg('auge');
 $('auge').onclick = () => { offen = !offen; for (const f of ['pin1', 'pin2']) $(f).type = offen ? 'text' : 'password'; $('auge').innerHTML = svg(offen ? 'augeZu' : 'auge'); };
 
-const sichtbar = () => steps.filter(s => !(!['darwin', 'win32'].includes(platform) && ['protect', 'remote'].includes(s.dataset.step)));
+const istFern = () => val('wo') === 'fern';
+const sichtbar = () => steps.filter(s => !(istFern() ? s.dataset.step === 'pin' || s.dataset.step === 'remote' || (s.dataset.step === 'protect' && fernStand !== 'da') : s.dataset.step === 'fern') && !(!['darwin', 'win32'].includes(platform) && ['protect', 'remote'].includes(s.dataset.step)));
 function show(richtung = 1) {
   const st = steps[i], name = st.dataset.step;
   steps.forEach((s, n) => { s.classList.toggle('on', n === i); s.classList.toggle('gone', richtung > 0 ? n < i : false); });
@@ -131,7 +134,9 @@ function show(richtung = 1) {
   $('stepTxt').textContent = name === 'done' ? 'Fertig' : `Schritt ${pos} von ${v.length}`;
   $('back').style.visibility = i > 0 && name !== 'done' && name !== 'remote' && !(name === 'protect' && protectedNow) ? 'visible' : 'hidden';
   $('next').textContent = { welcome: 'Einverstanden und beginnen', protect: 'Jetzt schützen', remote: remoteDone ? 'Gescannt, weiter' : 'QR-Code anzeigen', done: 'Lumen starten' }[name] || 'Weiter';
-  $('skip').classList.toggle('hidden', !(name === 'protect' || (name === 'remote' && !remoteDone)));
+  $('next').classList.toggle('hidden', name === 'fern');
+  if (name === 'fern') window.lumenFern($('fernBox'), { einrichtung: true, fertig: () => { fernStand = 'da'; if (steps[i].dataset.step === 'fern') weiter(); } });
+  $('skip').classList.toggle('hidden', !(name === 'fern' || name === 'protect' || (name === 'remote' && !remoteDone)));
   if (name === 'done') zusammenfassung();
   if (name === 'pin') setTimeout(() => $('pin1').focus(), 250);
   if (name === 'leiste') leisteZeigen();
@@ -161,7 +166,7 @@ function zusammenfassung() {
   ];
   if (['darwin', 'win32'].includes(platform)) {
     rows.push(['Schutz gegen Entfernen', protectedNow ? 'Eingerichtet' : null]);
-    rows.push(['Freigabe-Code', remoteDone ? 'Eingerichtet' : null]);
+    rows.push(istFern() ? ['Vertrauensperson', fernStand === 'da' ? 'Verbunden' : 'Bestätigung fehlt noch'] : ['Freigabe-Code', remoteDone ? 'Eingerichtet' : null]);
   }
   $('sum').innerHTML = rows.map(([a, b]) => `<li><span>${a}</span>${b ? `<b>${b}</b>` : '<b class="offen">Später in den Einstellungen</b>'}</li>`).join('');
 }
@@ -180,7 +185,7 @@ async function saveAll() {
     browserMinutes: minutenWert(),
     setupDone: true
   };
-  return k.settings('save', { patch, newPin: $('pin1').value });
+  return k.settings('save', istFern() ? { patch, newPin: '', fern: fernStand === 'da' } : { patch, newPin: $('pin1').value });
 }
 
 // Touch ID / Code: selbst wählen, was geschützt ist (19.12.). Passwörter immer, nicht abwählbar.
@@ -262,7 +267,7 @@ $('next').onclick = async () => {
     $('next').disabled = true;
     const r = await saveAll();
     $('next').disabled = false;
-    if (!r.ok) { $('pinMsg').textContent = r.error || 'Konnte nicht speichern.'; i = steps.findIndex(s => s.dataset.step === 'pin'); return show(-1); }
+    if (!r.ok) { $('pinMsg').textContent = r.error || 'Konnte nicht speichern.'; i = steps.findIndex(s => s.dataset.step === (istFern() ? 'fern' : 'pin')); return show(-1); }
   }
   if (name === 'protect') {
     $('next').disabled = true; $('protMsg').style.color = '#857a6a'; $('protMsg').textContent = 'Warte auf das Administrator-Passwort …';
@@ -281,8 +286,7 @@ $('next').onclick = async () => {
       ev.preventDefault();
       const app = $('qrWechsel').dataset.app !== '1'; $('qrWechsel').dataset.app = app ? '1' : '';
       window.lumenQR($('qr'), app ? r.uri : (r.begleiter || r.uri));
-      $('qrSchritte').innerHTML = app ? '<li>Auf dem Handy eine Code-App öffnen, z. B. Google Authenticator oder Microsoft Authenticator.</li><li>«Code hinzufügen» wählen und diesen QR-Code scannen.</li><li>Fertig. Der Eintrag heisst «Lumen».</li>'
-        : '<li>Die Vertrauensperson öffnet die Kamera ihres Handys und richtet sie auf diesen QR-Code.</li><li>Sie tippt auf den Link. Es öffnet sich der <b>Lumen Begleiter</b>, eine kleine App für ihr Handy.</li><li>Fertig. Dort sieht sie den Code, deine Anfragen und den Wochenbericht.</li>';
+      $('qrLumen').classList.toggle('hidden', app); $('qrCodeApp').classList.toggle('hidden', !app);
       $('qrWechsel').textContent = app ? 'Lieber den Lumen Begleiter?' : 'Lieber eine Code-App wie Google Authenticator?';
     };
     $('qrBox').classList.remove('hidden'); remoteDone = true; return show(0);
@@ -294,6 +298,7 @@ $('next').onclick = async () => {
 };
 $('skip').onclick = () => {
   const name = steps[i].dataset.step;
+  if (name === 'fern') { fernStand = 'offen'; $('doneText').textContent = 'Lumen filtert ab jetzt. Sobald die Bestätigung deiner Vertrauensperson da ist, öffne sie in Lumen.'; return weiter(); }
   if (name === 'protect') $('doneText').textContent = 'Lumen filtert ab jetzt. Den Schutz gegen Entfernen kannst du später beim Zahnrad oben in der Leiste einrichten.';
   i = steps.findIndex(s => s.dataset.step === 'done'); show(1);
 };
@@ -302,7 +307,7 @@ $('nbLesen').onclick = () => { const f = $('nbFenster'); f.querySelector('iframe
 $('nbZu').onclick = () => $('nbFenster').close();
 // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (Einrichten geht später jederzeit über die Einstellungen)
 $('nurBegleiten').onclick = () => k.ui('nurBegleiten');
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('next').disabled && document.activeElement.tagName !== 'BUTTON') $('next').click(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('next').disabled && !$('next').classList.contains('hidden') && document.activeElement.tagName !== 'BUTTON') $('next').click(); });
 k.settings('get').then(s => {
   platform = s.platform;
   if (s.festplatte === false) { $('fvHint').classList.remove('hidden'); if (s.platform === 'win32') $('fvName').textContent = 'BitLocker'; }

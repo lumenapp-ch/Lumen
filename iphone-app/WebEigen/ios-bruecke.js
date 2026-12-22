@@ -54,6 +54,7 @@
   };
   for (const n of ['openDiary', 'sos', 'calendar', 'look', 'heute', 'fokus', 'mail', 'statistik', 'programm', 'karte', 'symbole', 'ermutigung', 'ermutigungWeg', 'meinWort', 'nachrichten'])
     window.lumenStart[n] = () => post('start', n);
+  window.lumenStart.ermutigungAntwort = a => post('start', 'ermutigungAntwort', { art: String(a.art), text: String(a.text || '').slice(0, 300) });
   // Seite „gesperrt“ (wie window.lumenBlocked am Mac)
   window.lumenBlocked = {
     info: () => post('blocked', 'info'),
@@ -197,7 +198,7 @@
         document.body.classList.add('kurse');
         const finder = k.querySelector('.finder'), hero = k.querySelector('.khero'), ks = [...k.querySelectorAll(':scope > h2.ks')];
         if (finder && hero && ks.length > 1) {
-          hero.after(ks[1], finder);
+          hero.after(...[k.querySelector(':scope > [data-verst]'), ks[1], finder].filter(Boolean));
           einklappen('Warum ein Kurs hilft', [ks[0], ks[0].nextElementSibling, k.querySelector('.vier'), k.querySelector('.zahlen'), k.querySelector('.kvers')]);
         }
         // Laufender Kurs: nur der heutige Tag steht gross, Bewegung und Abend zum Aufklappen, Übersicht und Nebensachen darunter als Liste

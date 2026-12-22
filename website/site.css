@@ -271,17 +271,38 @@ footer .brand{margin-bottom:10px}footer .brand img{height:28px}
 .mehr-n{text-align:center;color:var(--mut);font-size:14.5px;margin:18px 0 0}
 @media (max-width:1000px){.mehr-g{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.mehr-g{grid-template-columns:1fr}}
-.kurse{margin-top:56px}
-.kurse .mehr-t{margin-bottom:8px}
-.kurse-s{text-align:center;color:var(--mut);font-size:15.5px;margin:0 auto 22px;max-width:640px}
-.kurse-h{margin:22px 0 10px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:800}
-.kurse-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.kb{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px}
-.kb.bald{border-style:dashed}
-.kb svg{flex:none;width:34px;height:34px;padding:7px;border-radius:10px;background:var(--warm);stroke:var(--acc);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.kb b{display:block;font-size:15px;font-weight:800;color:var(--fg);margin-bottom:2px}
-.kb span{display:block;font-size:14px;line-height:1.4;color:var(--mut)}
-.kb em{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--acc)}
+/* Kurse: was es gibt als grosse Bilder, was kommt als Liste */
+.kurse{margin-top:104px}
+.liste .kurse .mehr-t{margin-bottom:10px}
+.kurse-s{margin:0;font-size:18px;color:var(--fg2)}
+.kurse-h{font-size:28px;margin:40px 0 18px}
+.kurse-g{display:grid;grid-template-columns:7fr 5fr;gap:20px}
+.kf{position:relative;display:flex;align-items:flex-end;min-height:264px;border-radius:22px;overflow:hidden;background:#1d1a2b;color:#fff}
+.kf.gross{grid-column:1;grid-row:span 2;min-height:480px}
+.kf:last-child:nth-child(2){grid-row:span 2}
+.kf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kf:not(.gross) img{object-position:50% 100%}
+.kf::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(22,18,34,.9) 0%,rgba(22,18,34,.66) 38%,rgba(22,18,34,0) 82%)}
+.kf div{position:relative;z-index:1;padding:28px 30px}
+.kf h4{font:500 28px/1.15 LumenTitel,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.kf.gross h4{font-size:clamp(34px,4vw,48px)}
+.kf p{margin:0;font-size:17px;line-height:1.5;max-width:27em}
+.kf .kf-d{margin-top:8px;font-weight:700;font-size:15.5px}
+.kurse-b{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
+.kurse-b h4{font:700 17px/1.3 LumenText,sans-serif;margin:0 0 12px;color:var(--fg2)}
+.kurse-b ul{list-style:none;margin:0;padding:0}
+.kurse-b li{display:flex;gap:18px;align-items:center;padding:12px 0;border-top:1px solid var(--bd)}
+.kurse-b img{flex:none;width:84px;height:84px;border-radius:14px;object-fit:cover}
+.kurse-b b{display:block;font:500 20px/1.25 LumenTitel,Georgia,serif;margin-bottom:3px}
+.kurse-b span{display:block;font-size:15.5px;line-height:1.4;color:var(--fg2)}
+.kurse-b em{display:block;margin-top:3px;font-style:normal;font-size:14.5px;font-weight:700;color:var(--fg2)}
+@media (max-width:900px){
+  .kurse-g,.kurse-b{grid-template-columns:1fr}
+  .kf.gross,.kf:last-child:nth-child(2){grid-row:auto}
+  .kf.gross{min-height:400px}
+  .kurse-b div+div>h4{margin-top:34px}
+}
+@media (max-width:640px){.kurse{margin-top:76px}.kf div{padding:22px}.kurse-g{gap:14px}.kurse-b li{gap:16px;align-items:flex-start}.kurse-b img{width:72px;height:72px}}
 
 /* Weitersagen und soziale Medien */
 .ws{padding:56px 0}
@@ -338,16 +359,6 @@ footer .brand{margin-bottom:10px}footer .brand img{height:28px}
 .liste .mg li i{position:static;margin-left:4px;color:var(--fg2)}
 .liste .mg li.mac b{padding-right:0}
 .liste .mehr-n{text-align:left;font-size:16px;color:var(--fg2)}
-.liste .kurse{margin-top:104px}
-.liste .kurse .mehr-t{margin-bottom:10px}
-.liste .kurse-s{text-align:left;margin:0;font-size:18px;color:var(--fg2)}
-.liste .kurse-h{font-size:23px;letter-spacing:-.01em;text-transform:none;color:var(--fg);font-weight:500;margin:36px 0 10px}
-.liste .kurse-g{grid-template-columns:repeat(2,1fr);gap:0 56px}
-.liste .kb{background:none;border:0;border-top:1px solid var(--bd);border-radius:0;padding:14px 0}
-.liste .kb div{display:grid;grid-template-columns:1fr auto;gap:0 18px;width:100%}
-.liste .kb b{font-size:16.5px}
-.liste .kb span{grid-column:1;font-size:15px;color:var(--fg2)}
-.liste .kb em{grid-column:2;grid-row:1;margin:0;font-size:15px;font-weight:700;letter-spacing:0;color:var(--fg2)}
 .ds{background:var(--fg);color:#fff;padding:104px 0}
 .ds h2{font-size:clamp(32px,4.4vw,54px);line-height:1.08;max-width:12em;text-wrap:balance;margin-bottom:44px}
 .ds dl{display:grid;grid-template-columns:repeat(6,1fr);gap:34px 44px;margin:0 0 40px}
@@ -373,7 +384,6 @@ footer .brand{margin-bottom:10px}footer .brand img{height:28px}
   .held-v{flex-direction:column}
   .ab p{font-size:17px}
   .ab-gross{margin:0 -24px;border-radius:0}.ab-gross img{aspect-ratio:11/10;object-fit:cover;object-position:55% 50%}
-  .liste .kurse-g{grid-template-columns:1fr}
   .ds{padding:76px 0}.ds dl{grid-template-columns:1fr;gap:24px}
   .ds dl div{grid-column:auto}
 }

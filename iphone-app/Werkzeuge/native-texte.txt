@@ -134,6 +134,8 @@ Wohin möchtest du?|Où veux-tu aller ?|Dove vuoi andare?|Where would you like 
 YouTube in Ruhe|YouTube au calme|YouTube in tranquillità|Quiet YouTube
 Zugriff erlauben|Autoriser l’accès|Consenti l’accesso|Allow access
 Zusätzliche ablenkende Seiten speichern|Enregistrer d’autres sites distrayants|Salva altri siti che distraggono|Save additional distracting sites
+Bilder und Videos erst nach der Prüfung zeigen|Afficher les images et vidéos seulement après vérification|Mostra immagini e video solo dopo il controllo|Show pictures and videos only after checking
+Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur eindeutige Nacktheit. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.|Normalement, les photos, vidéos et statuts dans WhatsApp, Telegram, Threema et Messenger s’affichent tout de suite, et Lumen ne masque que la nudité évidente. Si tu actives cette option, la sévérité complète s’applique aussi là : tout reste flou jusqu’à la vérification.|Normalmente foto, video e stati in WhatsApp, Telegram, Threema e Messenger appaiono subito e Lumen copre solo la nudità evidente. Se attivi questa opzione, anche lì vale la massima severità: tutto resta sfocato finché non è stato controllato.|Normally photos, videos and statuses in WhatsApp, Telegram, Threema and Messenger appear straight away, and Lumen covers only clear nudity. When this is on, full strictness applies there too: everything stays blurred until it has been checked.
 web.telegram.org, Fotos und Videos laufen durch den Filter|web.telegram.org, photos et vidéos passent par le filtre|web.telegram.org, foto e video passano dal filtro|web.telegram.org, photos and videos go through the filter
 ✎ Tagebuch|✎ Journal|✎ Diario|✎ Journal
 Ablenkende Seiten: %lld Min.|Sites distrayants : %lld min|Siti che distraggono: %lld min|Distracting sites: %lld min
@@ -297,6 +299,7 @@ Web-App hinzufügen|Ajouter une app web|Aggiungi web app|Add web app
 Der Browser,|Le navigateur|Il browser|The browser
 der auf deiner Seite steht.|qui est de ton côté.|che sta dalla tua parte.|that is on your side.
 Warum es sich lohnt|Pourquoi cela en vaut la peine|Perché ne vale la pena|Why it’s worth it
+Zuerst verstehen|D’abord comprendre|Prima capire|Understand first
 Timer und Wecker|Minuteur et réveil|Timer e sveglia|Timer and alarm
 Abgleich|Synchronisation|Sincronizzazione|Sync
 Suchfeld nach unten|Champ de recherche en bas|Campo di ricerca in basso|Search bar at the bottom
@@ -392,3 +395,33 @@ Instagram, Facebook und Co.|Instagram, Facebook, etc.|Instagram, Facebook e simi
 WhatsApp öffnen|Ouvrir WhatsApp|Apri WhatsApp|Open WhatsApp
 Andere in Lumen hinzufügen|Ajouter d’autres apps dans Lumen|Aggiungi altre app in Lumen|Add others in Lumen
 In Lumen öffnen (Versuch)|Ouvrir dans Lumen (essai)|Apri in Lumen (prova)|Open in Lumen (trial)
+Downloads|Téléchargements|Download|Downloads
+Noch keine Downloads.|Pas encore de téléchargements.|Ancora nessun download.|No downloads yet.
+Alle löschen …|Tout supprimer…|Elimina tutto…|Delete all…
+Alle löschen|Tout supprimer|Elimina tutto|Delete all
+Datei löschen?|Supprimer le fichier ?|Eliminare il file?|Delete file?
+Alle Downloads löschen?|Supprimer tous les téléchargements ?|Eliminare tutti i download?|Delete all downloads?
+Die Dateien werden endgültig von diesem iPhone gelöscht.|Les fichiers seront définitivement supprimés de cet iPhone.|I file verranno eliminati definitivamente da questo iPhone.|The files will be permanently deleted from this iPhone.
+Das Löschen hat nicht geklappt.|La suppression a échoué.|L’eliminazione non è riuscita.|Deleting didn’t work.
+# Vertrauensperson aus der Ferne verbinden (Fern.swift)
+Schick deiner Vertrauensperson diesen Link|Envoie ce lien à ta personne de confiance|Invia questo link alla tua persona di fiducia|Send this link to your trusted person
+Sie öffnet ihn und schickt dir eine Bestätigung zurück.|Elle l’ouvre et te renvoie une confirmation.|Lo apre e ti rimanda una conferma.|They open it and send you a confirmation back.
+Als QR-Code zeigen|Afficher en code QR|Mostra come codice QR|Show as QR code
+Deine Vertrauensperson begleitet dich ab jetzt.|Ta personne de confiance t’accompagne dès maintenant.|Da adesso la tua persona di fiducia ti accompagna.|Your trusted person is now with you.
+Frag sie, bevor du weitermachst.|Demande-lui avant de continuer.|Chiediglielo prima di continuare.|Ask them before you carry on.
+Ist deine Vertrauensperson gerade bei dir?|Ta personne de confiance est-elle avec toi en ce moment ?|La tua persona di fiducia è con te adesso?|Is your trusted person with you right now?
+Ja, sie ist hier|Oui, elle est là|Sì, è qui|Yes, they’re here
+Nein, ich schicke ihr einen Link|Non, je lui envoie un lien|No, le invio un link|No, I’ll send them a link
+Bestätigung fehlt noch|Confirmation en attente|Manca ancora la conferma|Waiting for confirmation
+Alles bereit|Tout est prêt|Tutto pronto|All set
+Beim nächsten Treffen richtet sie auch die Bildschirmzeit ein. Dann ist Lumen noch besser geschützt.|Lors de votre prochaine rencontre, elle réglera aussi le temps d’écran. Lumen sera alors encore mieux protégé.|Al prossimo incontro imposterà anche Tempo di utilizzo. Così Lumen sarà protetto ancora meglio.|Next time you meet, they’ll also set up Screen Time. Then Lumen is even better protected.
+Magst du mich mit Lumen begleiten? Öffne einfach diesen Link:|Tu veux bien m’accompagner avec Lumen ? Ouvre simplement ce lien :|Ti va di accompagnarmi con Lumen? Apri semplicemente questo link:|Will you support me with Lumen? Just open this link:
+Link schicken|Envoyer le lien|Invia il link|Send link
+Bestätigung bekommen? Tippe sie an oder füge sie hier ein.|Confirmation reçue ? Touche-la ou colle-la ici.|Hai ricevuto la conferma? Toccala o incollala qui.|Got the confirmation? Tap it or paste it here.
+Bestätigung einfügen|Coller la confirmation|Incolla la conferma|Paste confirmation
+Später|Plus tard|Più tardi|Later
+Per Link verbinden|Connecter par lien|Collega con un link|Connect by link
+QR-Code|Code QR|Codice QR|QR code
+Vertrauensperson nicht am selben Ort?|Ta personne de confiance est ailleurs ?|La persona di fiducia non è con te?|Trusted person somewhere else?
+Später, weiter einrichten|Plus tard, continuer la configuration|Più tardi, continua la configurazione|Later, carry on setting up
+Sie ist doch hier|Elle est finalement là|In realtà è qui|They’re here after all

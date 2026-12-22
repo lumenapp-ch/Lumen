@@ -6545,8 +6545,22 @@ var require_content2 = __commonJS({
       let cfg = { active: true, video: true, text: true, strictness: "strict" };
       let ready = false;
       const queue = [];
+      const eindeutig = (s) => {
+        const x = s.porn + s.hentai;
+        return x >= 0.6 || x >= 0.4 && x + s.sexy >= 0.9 ? "bad" : "ok";
+      };
+      const schlechte = /* @__PURE__ */ new Set();
+      function schlechtMerken(src) {
+        if (!cfg.messenger || !src) return;
+        schlechte.add(src);
+        if (schlechte.size > 300) schlechte.delete(schlechte.values().next().value);
+      }
+      function gleichZeigen(el, src) {
+        if (cfg.messenger && !el.hasAttribute("data-kf")) el.setAttribute("data-kf", schlechte.has(src) ? "bad" : "ok");
+      }
       function verdict(s) {
         if (!s) return "ok";
+        if (cfg.messenger) return eindeutig(s);
         const explicit = s.porn + s.hentai;
         if (cfg.shop && shopPage && cfg.strictness === "strict") return explicit >= 0.3 || s.sexy >= 0.85 || explicit + s.sexy >= 0.9 ? "bad" : "ok";
         if (cfg.strictness === "strict") return explicit >= 0.3 || s.sexy >= 0.45 || explicit + s.sexy >= 0.6 ? "bad" : "ok";
@@ -6555,6 +6569,7 @@ var require_content2 = __commonJS({
       function videoVerdict(s, anruf) {
         if (!s) return "ok";
         const explicit = s.porn + s.hentai;
+        if (cfg.messenger) return eindeutig(s);
         if (anruf) return explicit >= 0.45 || s.sexy >= 0.8 ? "bad" : "ok";
         if (globalThis.__lumenYtStreng) return explicit >= 0.25 || s.sexy >= 0.35 || explicit + s.sexy >= 0.5 ? "bad" : "ok";
         if (cfg.strictness === "strict") return explicit >= 0.35 || s.sexy >= 0.6 || explicit + s.sexy >= 0.75 ? "bad" : "ok";
@@ -6577,7 +6592,7 @@ var require_content2 = __commonJS({
         }
         return shopPage;
       }
-      const unknownVerdict = () => cfg.strictness === "strict" ? "bad" : "ok";
+      const unknownVerdict = () => cfg.strictness === "strict" && !cfg.messenger ? "bad" : "ok";
       function send(msg) {
         return new Promise((resolve) => {
           try {
@@ -6669,7 +6684,9 @@ var require_content2 = __commonJS({
         }
         if (img.__kfSrc !== src) return;
         img.__kfScores = r && r.ok ? r.scores : null;
-        setState(img, r && r.ok ? verdict(r.scores) : unknownVerdict());
+        const urteil = r && r.ok ? verdict(r.scores) : unknownVerdict();
+        if (urteil === "bad") schlechtMerken(src);
+        setState(img, urteil);
       }
       const BG_MIN = 120;
       const URL_RE = /url\(\s*(['"]?)(.*?)\1\s*\)/g;
@@ -6733,7 +6750,11 @@ var require_content2 = __commonJS({
         }
         if (el.__kfBg === sig) return;
         el.__kfBg = sig;
-        el.setAttribute("data-kf-bg", "wait");
+        if (!cfg.messenger) el.setAttribute("data-kf-bg", "wait");
+        else if (liste.some((u) => schlechte.has(u))) {
+          el.setAttribute("data-kf-bg", "bad");
+          return;
+        } else el.setAttribute("data-kf-bg", "ok");
         let st = "ok";
         for (const src of liste) {
           const r = await klassifiziereAdresse(src);
@@ -6741,6 +6762,7 @@ var require_content2 = __commonJS({
           const v = r && r.ok ? verdict(r.scores) : unknownVerdict();
           if (v === "bad") {
             st = "bad";
+            schlechtMerken(src);
             break;
           }
         }
@@ -6794,7 +6816,7 @@ var require_content2 = __commonJS({
         }
       };
       function isLive(v) {
-        if (istAnruf(v)) return false;
+        if (istAnruf(v) || cfg.messenger) return false;
         if (v.duration === Infinity) return true;
         const h = location.hostname, p = location.pathname;
         if (/(^|\.)youtube\.com$/.test(h)) return !!v.closest(".html5-video-player.ytp-live");
@@ -6888,7 +6910,7 @@ var require_content2 = __commonJS({
           if (vd === "bad") {
             v.__kfOk = 0;
             setState(v, "bad");
-            if (SOFORT && !v.__kfWarOk && v.__kfBad >= SOFORT_STOPP) v.pause();
+            if ((SOFORT || cfg.messenger) && !v.__kfWarOk && v.__kfBad >= SOFORT_STOPP) v.pause();
           } else {
             v.__kfWarOk = true;
             v.__kfOk = (v.__kfOk || 0) + 1;
@@ -6922,7 +6944,7 @@ var require_content2 = __commonJS({
             v.pause();
             return;
           }
-          if (SOFORT) {
+          if (SOFORT || cfg.messenger) {
             v.__kfBad = 0;
             sampleVideo(v);
             return;
@@ -7560,7 +7582,9 @@ var require_content2 = __commonJS({
         }
         if (!r || !r.ok) r = await klassifiziereAdresse(src);
         if (el.__kfSrc !== src) return;
-        setState(el, r && r.ok ? verdict(r.scores) : unknownVerdict());
+        const urteil = r && r.ok ? verdict(r.scores) : unknownVerdict();
+        if (urteil === "bad") schlechtMerken(src);
+        setState(el, urteil);
       }
       const canvase = /* @__PURE__ */ new Set();
       const CANVAS_MIN = 160;
@@ -7687,6 +7711,7 @@ var require_content2 = __commonJS({
           const src = img.currentSrc || img.src;
           if (img.__kfSrc && src !== img.__kfSrc) {
             img.removeAttribute("data-kf");
+            gleichZeigen(img, src);
             checkImage(img);
           }
         });
@@ -7699,26 +7724,34 @@ var require_content2 = __commonJS({
         const t = el.tagName;
         if (t === "IMG") {
           if (cfg.active) {
+            gleichZeigen(el, el.currentSrc || el.src);
             bildWechsel(el);
             io.observe(el);
           }
         } else if (t === "VIDEO") {
-          if (cfg.video) trackVideo(el);
+          if (cfg.video) {
+            gleichZeigen(el);
+            trackVideo(el);
+          }
         } else if (t === "CANVAS") {
           if (cfg.active && !canvase.has(el)) {
             canvase.add(el);
             if (grossGenug(el, CANVAS_MIN) && el !== canvas) {
-              el.setAttribute("data-kf", "wait");
+              el.setAttribute("data-kf", cfg.messenger ? "ok" : "wait");
               checkCanvas(el);
             }
           }
         } else if (t === "OBJECT" || t === "EMBED") {
           if (cfg.active && objektIstBild(el)) {
+            gleichZeigen(el, el.data || el.src);
             if (!el.hasAttribute("data-kf")) el.setAttribute("data-kf", "wait");
             io.observe(el);
           }
         } else if (t === "INPUT" || t === "image") {
-          if (cfg.active) io.observe(el);
+          if (cfg.active) {
+            gleichZeigen(el, el.src);
+            io.observe(el);
+          }
         }
       }
       const SEL = 'img,video,canvas,object,embed,input[type="image"],svg image';
@@ -7749,12 +7782,14 @@ var require_content2 = __commonJS({
               watch(el);
             } else if (el.tagName === "VIDEO") {
               el.removeAttribute("data-kf");
+              if (cfg.video) gleichZeigen(el);
               el.__kfOk = 0;
               sampleVideo(el);
             } else if (el.tagName === "SOURCE") {
               const v = el.parentElement;
               if (v && v.tagName === "VIDEO") {
                 v.removeAttribute("data-kf");
+                if (cfg.video) gleichZeigen(v);
                 sampleVideo(v);
               }
             } else if (/^(OBJECT|EMBED|INPUT|image)$/.test(el.tagName)) {
@@ -7863,6 +7898,7 @@ if (location.href.startsWith("lumen://app/start")) {
     symbole: () => ipcRenderer.invoke("startInfo", "symbole"),
     ermutigung: () => ipcRenderer.invoke("startInfo", "ermutigung"),
     ermutigungWeg: () => ipcRenderer.invoke("startInfo", "ermutigungWeg"),
+    ermutigungAntwort: (a) => ipcRenderer.invoke("startInfo", "ermutigungAntwort", a),
     meinWort: () => ipcRenderer.invoke("startInfo", "meinWort"),
     nachrichten: () => ipcRenderer.invoke("startInfo", "nachrichten"),
     tag: (cmd, arg) => ipcRenderer.invoke("startInfo", "tag", { cmd: String(cmd), arg })

@@ -14,6 +14,7 @@ const $ = id => document.getElementById(id);
 const app = $('app');
 const ICON = H ? H.icon : 'icon-192.png';
 const GERAET = H ? 'diesem Gerät' : 'diesem Handy';
+const RESET = H ? 'Begleiter auf diesem Gerät zurücksetzen' : 'Begleiter auf diesem Handy zurücksetzen';
 // Sprache: Texte sind deutsch geschrieben, i18n.js übersetzt alles, was auf der Seite erscheint (Wörterbuch sprachen.js,
 // eingebaut zusätzlich das von Lumen). tr() braucht es nur für Texte, die nicht auf der Seite stehen (Nachrichten,
 // Textfelder, Mitteilungen) und für zusammengesetzte Zeilen. {a}, {b} … werden nach dem Übersetzen eingesetzt
@@ -31,30 +32,41 @@ const hostSperre = H ? !!(await H.gesichert().catch(() => false)) : false;
 const nurBegleiten = H && H.nurBegleiten ? !!(await H.nurBegleiten().catch(() => false)) : false;
 // Mehrere begleitete Personen: jede mit eigenem Schlüssel, eigenen Berichten, Anfragen und Ermutigungen.
 // P ist die gerade gewählte Person. Eine neue Person kommt erst in die Liste, wenn sie einen Schlüssel hat.
-function personNeu(o = {}) { return { id: o.id || bytesToB64u(crypto.getRandomValues(new Uint8Array(6))), key: o.key || '', name: o.name || '', berichte: o.berichte || [], anfragen: o.anfragen || [], erm: o.erm || [], ...(o.kind ? { kind: o.kind } : {}) }; }
+function personNeu(o = {}) { return { id: o.id || bytesToB64u(crypto.getRandomValues(new Uint8Array(6))), key: o.key || '', name: o.name || '', berichte: o.berichte || [], anfragen: o.anfragen || [], erm: o.erm || [], ...(o.kind ? { kind: o.kind } : {}), ...(o.pw ? { pw: o.pw } : {}), ...(o.fern ? { fern: o.fern } : {}) }; }
 if (!Array.isArray(S.personen)) { // ältere Version mit nur einer Person übernehmen
   S.personen = S.key ? [personNeu(S)] : []; S.aktiv = S.personen[0] && S.personen[0].id;
   for (const k of ['key', 'name', 'berichte', 'anfragen', 'erm']) delete S[k];
 }
-let P;
-function waehle(id) { P = S.personen.find(x => x.id === id) || S.personen[0] || personNeu(); S.aktiv = P.id; }
+// Zwei getrennte Bereiche: 'person' (als Vertrauensperson) und 'kind' (als Eltern). B ist der gerade offene, null = noch nichts eingerichtet.
+let P, B = null;
+const inB = b => S.personen.filter(x => !!x.kind === (b === 'kind'));
+const merken = () => { B = P.kind ? 'kind' : 'person'; S.aktiv = P.id; S.zuletzt = { ...S.zuletzt, [B]: P.id }; };
+function waehle(id) {
+  P = S.personen.find(x => x.id === id) || inB(B)[0] || S.personen[0] || personNeu();
+  if (P.key || S.personen.includes(P)) merken(); else { B = null; S.aktiv = P.id; }
+}
+function bereich(b) { // Bereich wechseln: zuletzt gewählte Person dort, sonst leer (dann erscheint das Einrichten)
+  const l = inB(b); B = b;
+  P = l.find(x => x.id === (S.zuletzt || {})[b]) || l[0] || personNeu();
+  if (l.length) merken();
+}
 waehle(S.aktiv);
 // Sicherheit (21.12.): Im Browser liegen die Schlüssel der begleiteten Personen mit der PIN verschlüsselt (PBKDF2 + AES-GCM),
 // nicht mehr im Klartext im Browserspeicher. Ohne PIN-Eingabe sind sie nach jedem Öffnen nur verschlüsselt da.
 // In der Lumen-App (H) schützt Lumen selbst den Speicher (verschlüsselt, Touch ID/Face ID).
 let pinSchluessel = null; // CryptoKey nach der PIN-Eingabe (nur im Speicher, nicht auslesbar)
 const save = () => {
-  if (P.key && !S.personen.includes(P)) S.personen.push(P);
+  if (P.key && !S.personen.includes(P)) { S.personen.push(P); merken(); }
   if (H) { H.speichern(JSON.stringify(S)).catch(() => {}); return; }
   speicherText().then(t => { if (t) try { localStorage.setItem(KEY, t); } catch {} }).catch(() => {});
   kennungenTeilen().catch(() => {});
 };
 async function speicherText() {
   if (!(S.pin && S.pin.v === 2)) return JSON.stringify(S);
-  const kopie = { ...S, personen: S.personen.map(x => ({ ...x, key: '' })) };
+  const kopie = { ...S, personen: S.personen.map(x => ({ ...x, key: '', ...(x.pw ? { pw: '' } : {}) })) };
   if (pinSchluessel) { // entsperrt: Schlüssel neu verschlüsseln
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const klar = enc.encode(JSON.stringify(Object.fromEntries(S.personen.filter(x => x.key).map(x => [x.id, x.key]))));
+    const klar = enc.encode(JSON.stringify(Object.fromEntries([...S.personen.filter(x => x.key).map(x => [x.id, x.key]), ...S.personen.filter(x => x.pw).map(x => ['pw:' + x.id, x.pw])])));
     kopie.schluessel = { iv: bytesToB64u(iv), d: bytesToB64u(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, pinSchluessel, klar))) };
   } else if (!S.schluessel) return null; // gesperrt und nichts Verschlüsseltes da: lieber nichts überschreiben
   return JSON.stringify(kopie);
@@ -70,7 +82,7 @@ async function pinOeffnen(pin) {
     try {
       const k = await pinAbleiten(pin, S.pin.salt), b = S.schluessel || {};
       const m = b.d ? JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uToBytes(b.iv) }, k, b64uToBytes(b.d)))) : {};
-      for (const x of S.personen) if (m[x.id]) x.key = m[x.id];
+      for (const x of S.personen) { if (m[x.id]) x.key = m[x.id]; if (m['pw:' + x.id]) x.pw = m['pw:' + x.id]; }
       pinSchluessel = k; return true;
     } catch { return false; }
   }
@@ -90,7 +102,7 @@ async function kennungenTeilen() {
   const m = {}; for (const x of S.personen) if (x.key) m[await kennung(x.key)] = { name: x.name || tr('Deine Person'), id: x.id };
   await LumenSpeicher.schreiben('personen', m);
 }
-const personNachName = n => n && S.personen.find(x => x.name && x.name.toLowerCase() === String(n).toLowerCase());
+const personNachName = (n, b = 'person') => n && inB(b).find(x => x.name && x.name.toLowerCase() === String(n).toLowerCase());
 if (!H && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // Keine Selbstfreigabe: Gehört ein Schlüssel zum Schutz auf diesem Gerät, wird er nie übernommen (nur eingebaut bekannt)
 async function eigenerSchluessel(keyB32) {
@@ -165,19 +177,33 @@ const SVG = {
   herz: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.7-7 10-7 10z"/></svg>',
   bericht: '<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
   warn: '<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  personen: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6"/><path d="M15.5 5.3a3.5 3.5 0 010 6.4M17.5 14.4c2.3.8 3.7 2.7 4 5.6"/></svg>',
+  kind: '<svg viewBox="0 0 24 24"><circle cx="8" cy="6.5" r="3.5"/><path d="M2 20c.2-5 2.2-8 6-8 2 0 3.5.8 4.5 2.3"/><circle cx="17" cy="13" r="2.5"/><path d="M12.5 20c.3-2.7 1.9-4 4.5-4s4.2 1.3 4.5 4"/></svg>',
   pfeil: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   glocke: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>'
 };
 const kopf = (titel, unter) => `<div class="hd"><img src="${ICON}" alt=""><div><h1>${esc(titel)}</h1>${unter ? `<span>${esc(unter)}</span>` : ''}</div></div>`;
 
+// Umschalter zwischen den beiden Bereichen, auf jeder Hauptseite an derselben Stelle. Die Zahl zeigt offene Anfragen.
+const offene = x => x.anfragen.filter(a => !a.antwort && Date.now() - a.at < (x.kind ? 7 : 3) * 86400000).length;
+function bereichLeiste() {
+  if (!S.personen.length) return '';
+  const k = (b, t, i) => { const n = inB(b).reduce((m, x) => m + offene(x), 0); return `<button data-bereich="${b}" class="${b === B ? 'on' : ''}" aria-pressed="${b === B}">${i}<span>${t}</span>${n ? `<b aria-label="${esc(tr('Offene Anfragen: {a}', n))}">${n}</b>` : ''}</button>`; };
+  return `<div class="bereich" role="group" aria-label="Bereich">${k('person', 'Vertrauensperson', SVG.personen)}${k('kind', 'Mein Kind', SVG.kind)}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-bereich]'); if (!b || b.dataset.bereich === B) return;
+  bereich(b.dataset.bereich); save(); if (location.hash === '#heute') zeige(); else location.hash = 'heute';
+});
+
 // ---------- Ankommende Links verarbeiten (#k= Einrichtung, #a= Anfrage, #b= Bericht, #e= Ermutigung, #x= Antrag) ----------
 let ziel = location.hash.slice(1) || 'heute', angekommen = null;
 function eingang() {
-  const h = location.hash.slice(1); if (!/^[kabexmfi]=/.test(h)) return;
+  const h = location.hash.slice(1); if (!/^[kabexmfivw]=/.test(h)) return;
   const q = new URLSearchParams(h);
   if (q.get('k')) {
     const key = q.get('k').toUpperCase().replace(/[^A-Z2-7]/g, '');
-    if (base32ToBytes(key).length >= 10) angekommen = { art: 'k', key, n: (q.get('n') || '').slice(0, 40) };
+    if (base32ToBytes(key).length >= 10) angekommen = { art: 'k', key, n: (q.get('n') || '').slice(0, 40), kind: kindAus(q.get('kd')), pw: pwAus(q) };
     ziel = 'einrichten';
   } else if (q.get('m')) {
     ziel = 'mlink';
@@ -185,26 +211,30 @@ function eingang() {
     ziel = 'freigabelink';
   } else if (q.get('i')) { // Einrichtungs-Code für das iPhone eines Kindes: enthält den Schlüssel, hier nichts speichern
     ziel = 'kindcode';
+  } else if (q.get('v')) { // Link «aus der Ferne»: Jemand möchte, dass wir seine Vertrauensperson werden
+    angekommen = { art: 'v', t: q.get('v') }; ziel = 'fern';
+  } else if (q.get('w')) { // Bestätigung: gehört zurück in Lumen auf das Gerät der begleiteten Person
+    angekommen = { art: 'w', t: q.get('w') }; ziel = 'fernzurueck';
   } else if (q.get('a')) {
     const a = decJson(q.get('a'));
     if (a && /^[0-9a-f]{16}$/.test(a.a) && typeof a.z === 'string') {
-      const pn = personNachName(a.n); if (pn) waehle(pn.id);
+      const b = a.kd ? 'kind' : 'person', pn = personNachName(a.n, b); if (pn) waehle(pn.id); else if (B !== b) bereich(b);
       if (anfrageAufnehmen(a, P)) save();
       ziel = 'anfrage/' + a.a;
     } else ziel = 'heute';
   } else if (q.get('b')) {
     const [p, s] = q.get('b').split('.'); const d = decJson(p);
     if (d && d.von && d.bis) {
-      const pn = personNachName(d.n); if (pn) waehle(pn.id);
+      const pn = personNachName(d.n); if (pn) waehle(pn.id); else if (B !== 'person') bereich('person');
       P.berichte = P.berichte.filter(x => !(x.d.von === d.von && x.d.bis === d.bis));
       P.berichte.unshift({ p, s: s || '', d, at: Date.now() }); P.berichte.sort((x, y) => y.d.bis.localeCompare(x.d.bis)); P.berichte = P.berichte.slice(0, 60);
       if (d.n && !P.name) P.name = d.n;
       save(); ziel = 'bericht/' + d.bis;
     } else ziel = 'berichte';
   } else if (q.get('e')) {
-    const e = decJson(q.get('e')); angekommen = e && typeof e.t === 'string' ? { art: 'e', t: e.t.slice(0, 600), v: String(e.v || '').slice(0, 40) } : null; ziel = 'fuerdich';
+    const e = decJson(q.get('e')); angekommen = e && typeof e.t === 'string' ? { art: 'e', t: e.t.slice(0, 600), v: String(e.v || '').slice(0, 40), d: +e.d || 0 } : null; ziel = 'fuerdich';
   } else if (q.get('x')) {
-    const x = decJson(q.get('x')); const pn = x && personNachName(x.n); if (pn) waehle(pn.id);
+    const x = decJson(q.get('x')); const pn = x && personNachName(x.n); if (pn) waehle(pn.id); else if (B !== 'person') bereich('person');
     if (x && x.n && !P.name) { P.name = String(x.n).slice(0, 40); save(); }
     ziel = 'entfernen';
   }
@@ -214,7 +244,7 @@ function eingang() {
 // ---------- Anfragen, die als Sofort-Meldung direkt aufs Handy kamen (der Service Worker legt sie ab) ----------
 function anfrageAufnehmen(a, person) {
   if (!a || !/^[0-9a-f]{16}$/.test(a.a) || typeof a.z !== 'string') return false;
-  const zu = person || personNachName(a.n) || P;
+  const b = a.kd ? 'kind' : 'person', zu = person || personNachName(a.n, b) || (B === b ? P : inB(b)[0]) || P;
   if (zu.anfragen.some(x => x.a === a.a)) return false;
   zu.anfragen.unshift({ a: a.a, z: a.z.slice(0, 300), u: String(a.u || '').slice(0, 120), k: String(a.k || '').slice(0, 80), g: String(a.g || '').slice(0, 200), n: String(a.n || '').slice(0, 40), t: +a.t || Date.now(), at: Date.now(), ...(a.kd ? { kd: 1, p: (Array.isArray(a.p) ? a.p : []).filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 11)) } : {}) });
   zu.anfragen = zu.anfragen.slice(0, 30);
@@ -275,8 +305,22 @@ function codeLaufen(elCode, elBar, elRest) {
 }
 const letzterBericht = () => P.berichte[0] && P.berichte[0].d;
 
+// Noch nichts eingerichtet: zuerst fragen, worum es geht
+function wahl() {
+  const k = (h, i, t, u, b) => `<a class="card wahlk" href="${h}">${i}<div><h2>${t}</h2><p>${u}</p><span>${b}</span></div></a>`;
+  app.innerHTML = kopf(H ? 'Ich begleite' : 'Lumen Begleiter', 'Wen möchtest du begleiten?') +
+    k('#einrichten', SVG.personen, 'Als Vertrauensperson', 'Jemand hat dich um Hilfe gebeten. Du gibst Seiten frei und machst Mut.', 'Verbinden') +
+    k('#kind/neu', SVG.kind, 'Mein Kind', 'Du bestimmst, was dein Kind auf seinem iPhone öffnen darf.', 'Kind hinzufügen') +
+    `<p class="small center">Du kannst auch beides tun.</p>`;
+}
+function kindLeer() {
+  app.innerHTML = kopf(H ? 'Ich begleite' : 'Begleiter', 'Mein Kind') + bereichLeiste() +
+    `<div class="card"><h2>iPhone deines Kindes schützen</h2><p>Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.</p><a class="btn pri" href="#kind/neu">Kind hinzufügen</a></div>`;
+}
+
 function heute() {
-  if (!P.key) return einrichtenLeer();
+  if (!S.personen.length) return wahl();
+  if (!P.key) return B === 'kind' ? kindLeer() : einrichtenLeer(true);
   if (P.kind) return heuteKind();
   const b = letzterBericht();
   const offen = P.anfragen.find(x => !x.antwort && Date.now() - x.at < 3 * 86400000);
@@ -288,7 +332,7 @@ function heute() {
     schutz = probleme ? `<div class="li warn">${SVG.warn}<div><span class="dot bad"></span>Bitte den Bericht ansehen<em>${tr('Bericht vom {a}: {b}', datum(b.bis), [b.g ? 'Lumen wurde gelöscht' : '', b.wa ? 'Wächter war aus' : '', b.gl ? 'Schutz gelockert' : '', b.gs ? '' : 'Schutz nicht eingerichtet'].filter(Boolean).map(x => tr(x)).join(', '))}</em></div></div>`
       : `<div class="li">${SVG.schild}<div><span class="dot"></span>Schutz lief die ganze Woche<em>laut Bericht vom ${datum(b.bis, { weekday: 'long', day: 'numeric', month: 'long' })}</em></div></div>`;
   }
-  app.innerHTML = kopf(H ? 'Ich begleite' : 'Begleiter', tr('für {a}', name())) + personenLeiste() +
+  app.innerHTML = kopf(H ? 'Ich begleite' : 'Begleiter', tr('für {a}', name())) + bereichLeiste() + personenLeiste() +
     `<div class="card"><div class="lbl">Freigabe-Code</div><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div>
       <p class="small center" style="margin:8px 0 0">Diesen Code nennst du ${esc(name())}, z. B. am Telefon, für eine Freigabe oder zum Entfernen von Lumen.</p></div>
      <div class="card"><div class="lbl">Auf einen Blick</div>${schutz}
@@ -297,6 +341,7 @@ function heute() {
       <div id="mlZeile"></div>
       <div class="li">${SVG.herz}<div>${erm ? tr('Letzte Ermutigung {a}', vor(erm.at)) : 'Noch keine Ermutigung geschickt'}<em>${erm && Date.now() - erm.at < 3 * 86400000 ? 'Schön, dass du da bist.' : 'Vielleicht heute ein kurzes Wort?'}</em></div></div></div>
      <a class="btn pri" href="#ermutigen">Ermutigung schreiben</a>
+     ${P.pw ? `<details class="card" style="margin-top:12px"><summary class="lbl" style="margin:0">Passwort für die Einstellungen</summary><div class="req center" translate="no" style="letter-spacing:.05em">${esc(P.pw)}</div><p class="small" style="margin:6px 0 0">Nur du siehst es. Damit ändert ihr zusammen etwas in Lumen.</p>${P.fern ? `<p class="small" style="margin:8px 0 0"><b>Beim nächsten Treffen:</b> Setze auch das Passwort des Computers oder den Code der Bildschirmzeit neu. Dann ist Lumen noch besser geschützt.</p><a class="btn" href="#fernfertig">Bestätigung nochmals schicken</a>` : ''}</details>` : ''}
      ${H ? `<details class="card"><summary class="lbl" style="margin:0">Link aus einer Nachricht einfügen</summary><p class="small">Anfragen, Berichte und Anträge kommen als Link. Halte den Link gedrückt, wähle «Kopieren» und füge ihn hier ein.</p><input type="text" id="lIn" placeholder="https://…" autocomplete="off" spellcheck="false"><button class="btn" id="lOk">Link öffnen</button></details>`
        : istApp() ? `<details class="card"><summary class="lbl" style="margin:0">Link aus einer Nachricht einfügen</summary><p class="small">Links aus WhatsApp oder E-Mail öffnen sich im Browser. Halte den Link gedrückt, wähle «Kopieren» und füge ihn hier ein.</p><input type="text" id="lIn" placeholder="https://…" autocomplete="off" spellcheck="false"><button class="btn" id="lOk">Link öffnen</button></details>`
        : ios() ? `<div class="tip"><b>Für Sofort-Meldungen:</b> Lege den Begleiter auf den Home-Bildschirm und öffne ihn von dort. Er beginnt dort leer. <button class="btn" id="uebertragen" style="margin-top:8px">Verbindung für die App kopieren</button></div>` : ''}
@@ -309,7 +354,61 @@ function heute() {
 }
 
 // Alle Verbindungen als Links (zum Übertragen in die Home-Bildschirm-App, in die Lumen-App oder zurück in die Web-App)
-const verbindungen = () => S.personen.filter(x => x.key).map(x => `${BASE}#k=${x.key}&n=${encodeURIComponent(x.name || '')}`).join('\n');
+const verbindungen = () => S.personen.filter(x => x.key).map(x => `${BASE}#k=${x.key}&n=${encodeURIComponent(x.name || '')}${x.pw ? '&p=' + x.pw : ''}${x.kind ? '&kd=' + encJson(x.kind) : ''}`).join('\n');
+
+// ---------- Aus der Ferne verbinden ----------
+// Der Link (#v=) trägt nur den öffentlichen Schlüssel des anderen Geräts, unsere Bestätigung (#w=) nur unseren. Beide Seiten
+// rechnen daraus denselben Freigabe-Schlüssel und das Passwort der Einstellungen (Gegenstücke: mac-app/lib/fern.js, Fern.swift).
+// Texte hier bewusst kurz (Wunsch 22.12.): pro Bildschirm ein Satz und ein Knopf.
+const pwAus = q => (/^[A-Z2-7]{4}-[A-Z2-7]{4}-[A-Z2-7]{4}$/.test(q.get('p') || '') ? q.get('p') : '');
+const FERN_KURVE = { name: 'ECDH', namedCurve: 'P-256' };
+const sha256 = async b => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+async function fernRechnen(pubGeraet) {
+  const andere = await crypto.subtle.importKey('raw', pubGeraet, FERN_KURVE, false, []);
+  const paar = await crypto.subtle.generateKey(FERN_KURVE, false, ['deriveBits']); // geheimer Teil bleibt nur im Speicher
+  const eigen = new Uint8Array(await crypto.subtle.exportKey('raw', paar.publicKey));
+  const geheim = await crypto.subtle.deriveBits({ name: 'ECDH', public: andere }, paar.privateKey, 256);
+  const beide = new Uint8Array(pubGeraet.length + eigen.length); beide.set(pubGeraet); beide.set(eigen, pubGeraet.length);
+  const ikm = await crypto.subtle.importKey('raw', geheim, 'HKDF', false, ['deriveBits']);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: await sha256(beide), info: enc.encode('lumen-fern-v1') }, ikm, 320));
+  return { key: bytesToBase32(b.slice(0, 20)), pw: bytesToBase32(b.slice(20)).slice(0, 12).match(/.{4}/g).join('-'), p: bytesToB64u(eigen) };
+}
+async function fern() {
+  const o = angekommen && angekommen.art === 'v' ? decJson(angekommen.t) : null;
+  let pub = null; try { pub = o && o.v === 1 ? b64uToBytes(o.p) : null; } catch {}
+  if (!pub || pub.length !== 65) { angekommen = null; location.hash = 'heute'; return; }
+  const n = String(o.n || '').slice(0, 40), i = bytesToB64u(await sha256(pub)).slice(0, 11);
+  if (H && ((await H.eigeneKennungen().catch(() => [])) || []).includes(i)) return eigenesLumen(); // eigener Link, selbst geöffnet
+  const da = S.personen.find(x => x.fern && x.fern.i === i);
+  if (da) { angekommen = null; waehle(da.id); save(); location.hash = 'fernfertig'; return; }
+  app.innerHTML = kopf(n ? tr('Willst du {a} begleiten?', n) : 'Willst du mich begleiten?') +
+    `<div class="card"><p>Du wirst Vertrauensperson. Du gibst Seiten frei und machst Mut.</p>${n ? '' : '<label for="fN">Name der Person</label><input type="text" id="fN" maxlength="40" placeholder="z. B. Lukas" autocomplete="off">'}
+      <button class="btn pri" id="fJa">Ja, gern</button><a class="btn" href="#heute">Nein</a><div class="err" id="fF"></div></div>
+     ${!H && ios() ? `<p class="small center"><a href="lumenapp://begleiten#v=${esc(angekommen.t)}">Ich habe die Lumen-App</a></p>` : ''}`;
+  $('fJa').onclick = async () => {
+    const wer = n || $('fN').value.trim(); if (!wer) { $('fF').textContent = 'Bitte gib den Namen ein.'; return; }
+    $('fJa').disabled = true;
+    try {
+      const a = await fernRechnen(pub);
+      if (B !== 'person') bereich('person');
+      P = personNeu({ key: a.key, pw: a.pw, name: wer, fern: { i, p: a.p } }); save(); waehle(P.id); save();
+      angekommen = null; location.hash = 'fernfertig';
+    } catch { $('fJa').disabled = false; $('fF').textContent = 'Das hat nicht geklappt. Bitte versuche es nochmals.'; }
+  };
+}
+async function fernFertig() {
+  if (!P.fern || !P.key) { location.hash = 'heute'; return; }
+  const c = bytesToB64u(await hmac('SHA-256', schluessel(), enc.encode('lumen-fern|' + P.fern.i))).slice(0, 22);
+  const link = `${BASE}#w=${encJson({ v: 1, i: P.fern.i, p: P.fern.p, c, n: (S.ich || '').slice(0, 25) })}`;
+  app.innerHTML = kopf('Fast fertig') +
+    `<div class="card"><h2>${esc(tr('Schick {a} die Bestätigung', name()))}</h2><p>Ein Tipp darauf, und der Schutz gilt.</p>${teilenKnoepfe(tr('Ich begleite dich gern. Öffne diese Bestätigung in Lumen:') + ' ' + link, tr('Lumen: Bestätigung'))}</div>
+     <a class="btn pri" href="#heute">Fertig</a>`;
+}
+function fernZurueck() {
+  const roh = angekommen && angekommen.art === 'w' ? angekommen.t : ''; if (!/^[A-Za-z0-9_-]{80,600}$/.test(roh)) { location.hash = 'heute'; return; }
+  app.innerHTML = kopf('Deine Bestätigung ist da') +
+    `<div class="card"><p>Füge sie in Lumen ein. Dann seid ihr verbunden.</p>${!H && ios() ? `<a class="btn pri" href="lumenapp://verbinden#w=${esc(roh)}">In Lumen öffnen</a>` : ''}<button class="btn${!H && ios() ? '' : ' pri'}" data-kopie="${esc(BASE + '#w=' + roh)}">Bestätigung kopieren</button></div>`;
+}
 
 // ---------- iPhone eines Kindes ----------
 // Eltern legen hier ein Kind an. Der QR-Code trägt Schlüssel, Namen und Regeln direkt aufs iPhone des Kindes (Kinder.swift);
@@ -327,12 +426,18 @@ const KIND_SEITEN = {
 const KIND_GILT = 10 * 60000;
 const kindVorschlag = alter => ({ ...KIND_VORSCHLAG[alter], s: KIND_VORSCHLAG[alter].nur ? [...(KIND_SEITEN[SPRACHE] || KIND_SEITEN.de)] : [] });
 const kindSeiten = t => [...new Set(String(t).split(/[\s,;]+/).map(x => x.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/:?#].*$/, '')).filter(x => /^[a-z0-9.-]+\.[a-z0-9-]+$/.test(x)))].slice(0, 40);
+// Kind aus «Verbindung kopieren» (Umzug zwischen Web-App und Lumen): kommt wieder als Kind an, nur geprüfte Werte
+function kindAus(t) {
+  const o = t && decJson(t); if (!o || !KIND_ALTER.some(([k]) => k === o.a)) return null;
+  const r = o.r || {}, zeit = (z, sonst) => /^\d\d:\d\d$/.test(z) ? z : sonst;
+  return { a: o.a, r: { nur: r.nur ? 1 : 0, sm: r.sm ? 1 : 0, yt: r.yt ? 1 : 0, ab: zeit(r.ab, ''), bis: zeit(r.bis, '06:00'), s: kindSeiten(Array.isArray(r.s) ? r.s.join(' ') : '') } };
+}
 let kindForm = null; // { n, a, r } bis zum Speichern
 function kind(arg) {
   if (arg === 'neu' || !kindForm) kindForm = arg !== 'neu' && P.key && P.kind ? { n: P.name, a: P.kind.a, r: JSON.parse(JSON.stringify(P.kind.r)) } : { n: '', a: '12', r: kindVorschlag('12'), neu: true };
   const F = kindForm, R = F.r;
   const an = (k, t, u) => `<label class="wahlz"><input type="checkbox" data-r="${k}"${R[k] ? ' checked' : ''}><span>${t}<em>${u}</em></span></label>`;
-  app.innerHTML = (S.personen.length ? `<a class="back" href="#heute">‹ Heute</a>` : `<a class="back" href="#einrichten">‹ Zurück</a>`) + kopf(F.neu ? 'Kind schützen' : 'Regeln ändern', F.neu ? 'iPhone deines Kindes' : F.n) +
+  app.innerHTML = `<a class="back" href="${F.neu ? '#heute' : '#regeln'}">‹ Zurück</a>` + kopf(F.neu ? 'Kind schützen' : 'Regeln ändern', F.neu ? 'iPhone deines Kindes' : F.n) +
     `<div class="card"><label for="kN" style="margin-top:0">Vorname deines Kindes</label><input type="text" id="kN" maxlength="25" value="${esc(F.n)}" placeholder="z. B. Mia" autocomplete="off">
       <label>Alter</label><div class="alter">${KIND_ALTER.map(([k, t]) => `<button class="chip${k === F.a ? ' on' : ''}" data-alter="${k}" aria-pressed="${k === F.a}">${t}</button>`).join('')}</div></div>
      <div class="card"><div class="lbl">Unser Vorschlag für dieses Alter</div>
@@ -374,7 +479,7 @@ function kindqr() {
   if (!kindGezeigt || Date.now() - kindGezeigt > KIND_GILT) kindGezeigt = Date.now();
   const r = P.kind.r, daten = { v: 1, k: P.key, n: P.name, t: Math.floor(kindGezeigt / 1000), a: P.kind.a, r: { nur: r.nur, sm: r.sm, yt: r.yt, ab: r.ab, bis: r.bis, ...(r.nur ? { s: r.s } : {}) } };
   if (S.ich) daten.e = S.ich;
-  app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('QR-Code zeigen', tr('für {a}', P.name)) +
+  app.innerHTML = `<a class="back" href="#regeln">‹ Zurück</a>` + kopf('QR-Code zeigen', tr('für {a}', P.name)) +
     `<div class="card center" id="kQ">${self.lumenQrSvg(BASE + '#i=' + encJson(daten))}<p class="small" style="margin:8px 0 0">Gilt 10 Minuten</p></div>
      <div class="card"><div class="lbl">Auf dem iPhone deines Kindes</div><ol style="padding-left:20px;margin:0"><li>Lumen öffnen</li><li>«iPhone eines Kindes» antippen</li><li>Diesen Code scannen</li></ol>
       <p class="small" style="margin:10px 0 0">Ist Lumen dort schon eingerichtet? Dann öffne in Lumen die Einstellungen und tippe auf «QR-Code der Eltern scannen».</p></div>
@@ -401,40 +506,46 @@ function fremdeAnfrage(a) {
     <p class="small" style="margin-top:10px">${H ? 'Der Schlüssel für diese Anfrage ist auf diesem Gerät nicht vorhanden.' : 'Oder kopiere den Link aus der Nachricht und füge ihn in Lumen unter «Ich begleite» ein.'}</p><a class="btn" href="#heute">Weiter</a></div>`;
 }
 function heuteKind() {
-  const r = P.kind.r, offen = P.anfragen.filter(x => !x.antwort && Date.now() - x.at < 7 * 86400000);
-  const z = (an, t, u) => `<div class="li">${an ? SVG.schild : SVG.uhr}<div>${t}<em>${u}</em></div></div>`;
-  app.innerHTML = kopf(H ? 'Ich begleite' : 'Begleiter', tr('für {a}', name())) + personenLeiste() +
+  const offen = P.anfragen.filter(x => !x.antwort && Date.now() - x.at < 7 * 86400000);
+  app.innerHTML = kopf(H ? 'Ich begleite' : 'Begleiter', tr('für {a}', name())) + bereichLeiste() + personenLeiste() +
     `<div class="card"><div class="lbl">Anfragen</div>${offen.length ? offen.map(x => `<a class="li" href="#anfrage/${x.a}" style="text-decoration:none;color:inherit">${SVG.uhr}<div><span translate="no">${esc(x.z)}</span>${x.g ? `<em translate="no">«${esc(x.g)}»</em>` : ''}</div>${SVG.pfeil}</a>`).join('') : '<p class="small" style="margin:0">Keine offene Anfrage. Dein Kind schickt dir den Link per Nachricht.</p>'}
       <label for="lIn">Link aus einer Nachricht einfügen</label><input type="text" id="lIn" placeholder="https://…" autocomplete="off"><button class="btn" id="lOk">Öffnen</button></div>
      <div class="card"><div class="lbl">Eltern-Code</div><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div>
-      <p class="small center" style="margin:8px 0 0">Er öffnet auf dem iPhone deines Kindes eine gesperrte Seite für 1 Stunde oder die Einstellungen. Gib ihn am besten selbst ein.</p></div>
-     <div class="card"><div class="lbl">Regeln, die du gewählt hast</div>${z(1, r.nur ? 'Nur erlaubte Seiten' : 'Alle Seiten mit Filter', r.nur ? 'Jede neue Seite fragt dein Kind bei dir an' : 'Bilder, Videos und Texte werden streng geprüft')}
-      ${z(1, r.sm ? 'Soziale Medien gesperrt' : 'Soziale Medien mit Schutzregeln', r.yt ? 'YouTube gesperrt' : 'YouTube im eingeschränkten Modus')}${z(0, r.ab ? tr('Abendruhe von {a} bis {b}', r.ab, r.bis) : 'Keine Abendruhe', 'im Lumen-Browser')}
-      <a class="btn" href="#kind">Regeln ändern</a><a class="btn" href="#kindqr">QR-Code zeigen</a><p class="small" style="margin:10px 0 0">Geänderte Regeln gelten, sobald das iPhone deines Kindes den neuen Code gescannt hat.</p></div>
-     <div class="card"><div class="lbl">Gut zu wissen</div>
-      <details><summary>Was du siehst und was nicht</summary><p>Du siehst nur, welche Seite dein Kind anfragt und was es dazu schreibt. Tagebuch, Nachrichten, Suchen und besuchte Seiten siehst du nicht. Dein Kind sieht dieselbe Liste auf seinem iPhone.</p></details>
-      <details><summary>Zweiter Elternteil</summary><p>Er legt das Kind in seinem eigenen Lumen genauso an. Dann öffnest du auf dem iPhone deines Kindes die Einstellungen in Lumen und tippst auf «Weitere Begleitperson». So könnt ihr beide freigeben, auch wenn ein Handy verloren geht.</p></details>
-      <details><summary>Damit Lumen nicht gelöscht wird</summary><p>Lumen kann sich nicht selbst vor dem Löschen schützen und keine anderen Apps sperren. Das stellst du in Apples Bildschirmzeit ein. Lumen zeigt die Schritte auf dem iPhone deines Kindes unter Einstellungen › Ganzes iPhone schützen.</p></details></div>
-     <button class="btn nein" id="kWeg">Kind entfernen</button>`;
+      <p class="small center" style="margin:8px 0 0">Er öffnet auf dem iPhone deines Kindes eine gesperrte Seite für 1 Stunde oder die Einstellungen. Gib ihn am besten selbst ein.</p></div>`;
   codeLaufen($('c'), $('cb'), $('cr'));
   $('lOk').onclick = () => linkOeffnen($('lIn').value);
+}
+// Regeln des Kindes, QR-Code und weitere Kinder
+function regeln() {
+  if (!P.kind) { location.hash = 'heute'; return; }
+  const r = P.kind.r;
+  const z = (an, t, u) => `<div class="li">${an ? SVG.schild : SVG.uhr}<div>${t}<em>${u}</em></div></div>`;
+  app.innerHTML = kopf('Regeln', tr('für {a}', name())) + bereichLeiste() + personenLeiste() +
+    `<div class="card"><div class="lbl">Regeln, die du gewählt hast</div>${z(1, r.nur ? 'Nur erlaubte Seiten' : 'Alle Seiten mit Filter', r.nur ? 'Jede neue Seite fragt dein Kind bei dir an' : 'Bilder, Videos und Texte werden streng geprüft')}
+      ${z(1, r.sm ? 'Soziale Medien gesperrt' : 'Soziale Medien mit Schutzregeln', r.yt ? 'YouTube gesperrt' : 'YouTube im eingeschränkten Modus')}${z(0, r.ab ? tr('Abendruhe von {a} bis {b}', r.ab, r.bis) : 'Keine Abendruhe', 'im Lumen-Browser')}
+      <a class="btn" href="#kind">Regeln ändern</a><a class="btn" href="#kindqr">QR-Code zeigen</a><p class="small" style="margin:10px 0 0">Geänderte Regeln gelten, sobald das iPhone deines Kindes den neuen Code gescannt hat.</p></div>
+     <a class="btn" href="#kind/neu">Weiteres Kind hinzufügen</a>
+     <button class="btn nein" id="kWeg">Kind entfernen</button>`;
   let scharf = false;
   $('kWeg').onclick = () => {
     if (!scharf) { scharf = true; $('kWeg').textContent = 'Wirklich entfernen? Dann kannst du hier keine Codes mehr machen.'; return; }
-    S.personen = S.personen.filter(x => x !== P); waehle(); save(); toast('Entfernt'); zeige();
+    S.personen = S.personen.filter(x => x !== P); waehle(); save(); toast('Entfernt'); location.hash = 'heute';
   };
 }
+const GUT_ZU_WISSEN = `<div class="card"><div class="lbl">Gut zu wissen</div>
+      <details><summary>Was du siehst und was nicht</summary><p>Du siehst nur, welche Seite dein Kind anfragt und was es dazu schreibt. Tagebuch, Nachrichten, Suchen und besuchte Seiten siehst du nicht. Dein Kind sieht dieselbe Liste auf seinem iPhone.</p></details>
+      <details><summary>Zweiter Elternteil</summary><p>Er legt das Kind in seinem eigenen Lumen genauso an. Dann öffnest du auf dem iPhone deines Kindes die Einstellungen in Lumen und tippst auf «Weitere Begleitperson». So könnt ihr beide freigeben, auch wenn ein Handy verloren geht.</p></details>
+      <details><summary>Damit Lumen nicht gelöscht wird</summary><p>Lumen kann sich nicht selbst vor dem Löschen schützen und keine anderen Apps sperren. Das stellst du in Apples Bildschirmzeit ein. Lumen zeigt die Schritte auf dem iPhone deines Kindes unter Einstellungen › Ganzes iPhone schützen.</p></details></div>`;
 
 // ---------- Mehrere Personen ----------
 function personenLeiste() {
-  if (S.personen.length < 2) return '';
-  return `<div class="personen">${S.personen.map(x => `<button class="chip${x === P ? ' on' : ''}" data-person="${esc(x.id)}">${esc(x.name || 'Person')}</button>`).join('')}<a class="chip" href="#neu">+ Person</a></div>`;
+  const l = inB(B); if (l.length < 2) return '';
+  return `<div class="personen">${l.map(x => `<button class="chip${x === P ? ' on' : ''}" data-person="${esc(x.id)}">${esc(x.name || 'Person')}</button>`).join('')}${B === 'kind' ? '<a class="chip" href="#kind/neu">+ Kind</a>' : '<a class="chip" href="#neu">+ Person</a>'}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-person]'); if (!b) return;
   waehle(b.dataset.person); save(); zeige();
 });
-function neuePerson() { if (P.key) P = personNeu(); einrichtenLeer(); }
 
 // ---------- Links, die ausserhalb der App ankommen (iPhone: Home-Bildschirm-App hat eigenen Speicher) ----------
 const istApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -447,12 +558,12 @@ async function linkOeffnen(t) {
     for (const x of teile) { const q = new URLSearchParams(x.slice(x.indexOf('#') + 1)); const key = (q.get('k') || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
       if (base32ToBytes(key).length < 10 || S.personen.some(y => y.key === key)) continue;
       if (await eigenerSchluessel(key)) { eigen = true; continue; }
-      P = personNeu({ key, name: (q.get('n') || '').slice(0, 40) }); save(); }
+      P = personNeu({ key, name: (q.get('n') || '').slice(0, 40), kind: kindAus(q.get('kd')), pw: pwAus(q) }); save(); }
     waehle(S.aktiv); save();
     if (eigen) return eigenesLumen();
     toast('Übernommen'); location.hash = 'heute'; zeige(); return;
   }
-  if (i < 0 || !/^#[kabexm]=/.test(t.slice(i))) { toast('Das ist kein Link aus Lumen.'); return; }
+  if (i < 0 || !/^#[kabexmvw]=/.test(t.slice(i))) { toast('Das ist kein Link aus Lumen.'); return; }
   location.hash = t.slice(i);
 }
 
@@ -467,7 +578,10 @@ async function meldungZeile() {
   if (!S.push) { el.innerHTML = `<a class="li" href="#hilfe/meldungen" style="text-decoration:none;color:inherit">${SVG.glocke}<div>Sofort-Meldungen aus<em>Einschalten, damit du sofort erfährst, wenn etwas ist</em></div>${SVG.pfeil}</a>`; return; }
   const k = await kennung(P.key), leben = Object.values(await lebenLesen()).filter(x => x.p === k), l = (await meldungenLesen()).filter(x => x.p === k);
   const zuletzt = leben.reduce((m, x) => Math.max(m, x.z), 0), alt = zuletzt && Date.now() - zuletzt > ZWEI_TAGE;
-  const neu = l.find(x => x.t !== 'leben' && x.t !== 'test' && x.t !== 'verbunden' && Date.now() - x.an < 3 * 86400000);
+  const frisch = x => Date.now() - x.an < 3 * 86400000;
+  const neu = l.find(x => !['leben', 'test', 'verbunden', 'antwort'].includes(x.t) && frisch(x));
+  const lieb = !alt && !neu && l.find(x => x.t === 'antwort' && frisch(x)); // «Danke» oder «Bete für mich»: keine Warnung
+  if (lieb) { el.innerHTML = `<a class="li" href="#meldungen" style="text-decoration:none;color:inherit">${SVG.herz}<div>${esc(LumenSpeicher.text(lieb, name(), tr).titel)}<em>${vor(lieb.an)}, ${zeitVon(lieb.z)}</em></div>${SVG.pfeil}</a>`; return; }
   el.innerHTML = `<a class="li${alt || neu ? ' warn' : ''}" href="#meldungen" style="text-decoration:none;color:inherit">${alt || neu ? SVG.warn : SVG.glocke}<div>${alt ? `<span class="dot bad"></span>${tr('Seit {a} Tagen kein Lebenszeichen', Math.floor((Date.now() - zuletzt) / 86400000))}` : neu ? `<span class="dot bad"></span>${esc(LumenSpeicher.text(neu, name(), tr).text)}` : zuletzt ? `<span class="dot"></span>Lumen läuft` : 'Sofort-Meldungen an'}<em>${alt ? 'Computer aus, in den Ferien oder Lumen gestoppt? Frag am besten nach.' : neu ? vor(neu.an) + ', ' + zeitVon(neu.z) : zuletzt ? tr('letztes Lebenszeichen {a}, {b}', vor(zuletzt), zeitVon(zuletzt)) : 'Noch keine Meldung angekommen'}</em></div>${SVG.pfeil}</a>`;
 }
 const zeitVon = t => new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
@@ -477,7 +591,7 @@ async function meldungen() {
   const leben = Object.values(await lebenLesen()).filter(x => !k || x.p === k);
   app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('Meldungen', name()) +
     (leben.length ? `<div class="card"><div class="lbl">Geräte</div>${leben.map(x => { const alt = Date.now() - x.z > ZWEI_TAGE; return `<div class="li${alt ? ' warn' : ''}">${alt ? SVG.warn : SVG.schild}<div><span class="dot${alt ? ' bad' : ''}"></span>${esc(x.g || 'Computer')}<em>${tr('letztes Lebenszeichen {a}, {b}', vor(x.z), zeitVon(x.z))}${alt ? ' · ' + tr('bitte nachfragen') : ''}</em></div></div>`; }).join('')}</div>` : '') +
-    (l.length ? `<div class="card list">${l.slice(0, 60).map(x => { const tx = LumenSpeicher.text(x, name(), tr); return `<div class="li${tx.warn ? ' warn' : ''}">${tx.warn ? SVG.warn : SVG.glocke}<div>${esc(tx.titel)}<em>${esc(tx.text)} · ${datum(new Date(x.z).toLocaleDateString('sv-SE'))}, ${zeitVon(x.z)}</em></div></div>`; }).join('')}</div>`
+    (l.length ? `<div class="card list">${l.slice(0, 60).map(x => { const tx = LumenSpeicher.text(x, name(), tr); return `<div class="li${tx.warn ? ' warn' : ''}">${tx.warn ? SVG.warn : tx.herz ? SVG.herz : SVG.glocke}<div>${esc(tx.titel)}<em>${esc(tx.text)} · ${datum(new Date(x.z).toLocaleDateString('sv-SE'))}, ${zeitVon(x.z)}</em></div></div>`; }).join('')}</div>`
       : `<div class="card empty">Noch keine Meldung.${S.push ? '' : '<br><a href="#hilfe/meldungen">Sofort-Meldungen einschalten</a>'}</div>`) +
     `<p class="small center">Meldungen enthalten nur die Art und die Uhrzeit, nie eine Adresse. Sie bleiben auf diesem Handy.</p>`;
 }
@@ -527,18 +641,20 @@ function mlink() {
   app.innerHTML = kopf('Link für Lumen') + `<div class="card"><p>Dieser Link verbindet ein Handy mit Lumen für Sofort-Meldungen. Er gehört <b>in Lumen auf dem Computer</b>: dort öffnen oder in den Einstellungen unter «Sofort-Meldungen» einfügen.</p><a class="btn" href="#heute">Weiter</a></div>`;
 }
 
-function einrichtenLeer() {
-  const weitere = S.personen.length > 0;
-  app.innerHTML = (weitere ? `<a class="back" href="#heute">‹ Heute</a>` + kopf('Weitere Person', 'zusätzlich begleiten') : kopf(H ? 'Ich begleite' : 'Lumen Begleiter', 'für Vertrauenspersonen')) +
-    `<div class="card"><h2>${weitere ? 'Noch jemanden begleiten' : 'Willkommen'}</h2><p>${H ? 'Hier begleitest du jemanden, der Lumen nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Das ist ganz getrennt von deinem eigenen Schutz: Was du hier tust, ändert nichts an Lumen auf diesem Gerät.' : 'Mit dieser kleinen App begleitest du jemanden, der Lumen auf dem Computer nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Es braucht kein Konto, und alles bleibt auf deinem Handy.'}</p>
-     <p><b>So richtest du sie ein:</b></p><ol style="padding-left:20px;margin:0 0 6px"><li>Öffne auf dem Computer in Lumen die Einstellungen (mit deinem Passwort).</li><li>Unter «Vertrauensperson» bei «Freigabe aus der Ferne» den QR-Code anzeigen.</li><li>${H ? (H.qrDa ? 'Tippe unten auf «QR-Code scannen».' : 'Scanne ihn mit der Handy-Kamera, kopiere den Link und füge ihn unten ein.') : 'Scanne ihn mit der Kamera dieses Handys und öffne den Link.'}</li></ol></div>
+function einrichtenLeer(start) { // start: Hauptseite des Bereichs, solange dort noch niemand verbunden ist
+  if (P.key) P = personNeu(); // nie den Schlüssel einer bestehenden Person oder eines Kindes überschreiben
+  B = 'person'; tabLeiste();
+  const weitere = inB('person').length > 0;
+  app.innerHTML = (start ? '' : `<a class="back" href="#heute">‹ Zurück</a>`) + (weitere ? kopf('Weitere Person', 'zusätzlich begleiten') : kopf(H ? 'Ich begleite' : 'Lumen Begleiter', 'für Vertrauenspersonen')) + (start ? bereichLeiste() : '') +
+    `<div class="card"><h2>${weitere ? 'Noch jemanden begleiten' : 'Willkommen'}</h2><p>${H ? 'Hier hilfst du jemandem, der Lumen nutzt. An deinem eigenen Schutz ändert sich nichts.' : 'Hier hilfst du jemandem, der Lumen nutzt. Du brauchst kein Konto, und alles bleibt auf deinem Handy.'}</p>
+     <p><b>So geht es:</b></p><ol style="padding-left:20px;margin:0 0 6px"><li>Öffne auf dem Computer in Lumen die Einstellungen (mit deinem Passwort).</li><li>Unter «Vertrauensperson» bei «Freigabe aus der Ferne» den QR-Code anzeigen.</li><li>${H ? (H.qrDa ? 'Tippe unten auf «QR-Code scannen».' : 'Scanne ihn mit der Handy-Kamera, kopiere den Link und füge ihn unten ein.') : 'Scanne ihn mit der Kamera dieses Handys und öffne den Link.'}</li></ol></div>
      ${H && H.qrDa ? `<button class="btn pri" id="qrOk">QR-Code scannen</button>` : ''}
-     <div class="card" style="margin-top:12px"><h2>iPhone deines Kindes schützen</h2><p>Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.</p><a class="btn" href="#kind">Kind hinzufügen</a></div>
-${weitere ? '' : `<div class="card"><h2>Deine Rolle</h2><p>Du bist extrem wichtig. Ein Filter allein hält nicht lange. Was wirklich trägt, ist ein Mensch, der treu dranbleibt. Dass dich jemand gefragt hat, ist ein grosser Vertrauensbeweis.</p><div class="lbl">Was hilft</div><ul style="padding-left:20px;margin:4px 0 10px"><li>Bleib erreichbar und frag regelmässig nach, zum Beispiel einmal pro Woche.</li><li>Wenn er oder sie fällt: ruhig bleiben, zuhören, fragen, was geholfen hätte, und zum Weitermachen ermutigen.</li><li>Gib Seiten nur frei, wenn du dir sicher bist. Im Zweifel lieber nachfragen.</li></ul><div class="lbl">Was du lassen solltest</div><ul style="padding-left:20px;margin:4px 0 0"><li>Nicht verurteilen, nicht beschämen, keine Einzelheiten verlangen.</li><li>Das Passwort für dich behalten und nie weitergeben, auch nicht auf Bitten in einem schweren Moment.</li></ul></div>`}
+     <div class="card" style="margin-top:12px"><h2>Nicht am selben Ort?</h2><p>Die Person schickt dir aus Lumen einen Link. Öffne ihn, und du bist verbunden.</p></div>
      ${istApp() || H ? `<div class="card"><div class="lbl">Link einfügen</div><p class="small">${H ? 'Hast du einen Link aus Lumen bekommen oder kommst du aus der Begleiter-Web-App («Verbindung kopieren»)? Füge ihn hier ein.' : 'Hast du den QR-Code mit der Kamera gescannt? Halte den gelben Link gedrückt, wähle «Kopieren» und füge ihn hier ein.'}</p><textarea id="lIn" rows="2" placeholder="https://…" autocomplete="off" spellcheck="false"></textarea><button class="btn${H && H.qrDa ? '' : ' pri'}" id="lOk">Link öffnen</button></div>` : ''}
-     <div class="card"><div class="lbl">Oder Schlüssel eintippen</div><input type="text" id="kIn" placeholder="z. B. ABCD EFGH …" autocomplete="off" autocapitalize="characters" spellcheck="false">
+     <details class="card"><summary class="lbl" style="margin:0">Oder Schlüssel eintippen</summary><input type="text" id="kIn" placeholder="z. B. ABCD EFGH …" autocomplete="off" autocapitalize="characters" spellcheck="false">
      <label for="nIn">Name der Person, die du begleitest</label><input type="text" id="nIn" maxlength="40" placeholder="z. B. Lukas">
-     <div class="err" id="kErr"></div><button class="btn pri" id="kOk">Einrichten</button></div>`;
+     <div class="err" id="kErr"></div><button class="btn pri" id="kOk">Einrichten</button></details>
+     ${weitere ? '' : `<details class="card"><summary class="lbl" style="margin:0">Deine Rolle</summary><p>Du bist extrem wichtig. Ein Filter allein hält nicht lange. Was wirklich trägt, ist ein Mensch, der treu dranbleibt. Dass dich jemand gefragt hat, ist ein grosser Vertrauensbeweis.</p><div class="lbl">Was hilft</div><ul style="padding-left:20px;margin:4px 0 10px"><li>Bleib erreichbar und frag regelmässig nach, zum Beispiel einmal pro Woche.</li><li>Wenn er oder sie fällt: ruhig bleiben, zuhören, fragen, was geholfen hätte, und zum Weitermachen ermutigen.</li><li>Gib Seiten nur frei, wenn du dir sicher bist. Im Zweifel lieber nachfragen.</li></ul><div class="lbl">Was du lassen solltest</div><ul style="padding-left:20px;margin:4px 0 0"><li>Nicht verurteilen, nicht beschämen, keine Einzelheiten verlangen.</li><li>Das Passwort für dich behalten und nie weitergeben, auch nicht auf Bitten in einem schweren Moment.</li></ul></details>`}`;
   if ($('lOk')) $('lOk').onclick = () => linkOeffnen($('lIn').value);
   if ($('qrOk')) $('qrOk').onclick = async () => { const t = await H.qr().catch(() => null); if (t) linkOeffnen(t); };
   $('kOk').onclick = async () => {
@@ -556,16 +672,21 @@ async function einrichten() {
   if (!a) return einrichtenLeer();
   if (await eigenerSchluessel(a.key)) return eigenesLumen();
   const gleich = S.personen.find(x => x.key === a.key);
+  if (a.kind) { // eigenes Kind, aus der Web-App oder aus Lumen übernommen
+    if (gleich) gleich.kind = gleich.kind || a.kind; else { P = personNeu({ key: a.key, name: a.n, kind: a.kind }); save(); }
+    waehle((gleich || P).id); save(); angekommen = null; toast('Übernommen'); location.hash = 'heute'; return;
+  }
+  if (B !== 'person') bereich('person');
   if (gleich) { waehle(gleich.id); if (a.n) P.name = a.n; save(); angekommen = null; return fertig(); }
-  if (!P.key) { P.key = a.key; if (a.n) P.name = a.n; save(); angekommen = null; return fertig(); }
+  if (!P.key) { P.key = a.key; if (a.pw) P.pw = a.pw; if (a.n) P.name = a.n; save(); angekommen = null; return fertig(); }
   const wer = a.n || 'eine Person';
-  app.innerHTML = kopf('Neuer Schlüssel') + `<div class="card"><p>Dieser Link verbindet den Begleiter mit ${esc(wer)}. Du begleitest bereits ${S.personen.map(x => esc(x.name || 'eine Person')).join(', ')}.</p>
+  app.innerHTML = kopf('Neuer Schlüssel') + `<div class="card"><p>Dieser Link verbindet den Begleiter mit ${esc(wer)}. Du begleitest bereits ${inB('person').map(x => esc(x.name || 'eine Person')).join(', ')}.</p>
     <p class="small">Übernimm ihn nur, wenn du den QR-Code gerade selbst in Lumen gescannt hast.</p>
     <button class="btn pri" id="neuP">${esc(wer)} zusätzlich begleiten</button>
     <button class="btn" id="ja">Statt ${esc(P.name || 'der bisherigen Person')} verwenden</button><a class="btn" href="#heute">Abbrechen</a>
     <p class="small">«Statt» ersetzt den Schlüssel: Codes für den bisherigen Computer gelten dann nicht mehr.</p></div>`;
-  $('neuP').onclick = () => { P = personNeu({ key: a.key, name: a.n }); save(); waehle(P.id); save(); angekommen = null; fertig(); };
-  $('ja').onclick = () => { P.key = a.key; if (a.n) P.name = a.n; save(); angekommen = null; fertig(); };
+  $('neuP').onclick = () => { P = personNeu({ key: a.key, name: a.n, pw: a.pw }); save(); waehle(P.id); save(); angekommen = null; fertig(); };
+  $('ja').onclick = () => { P.key = a.key; if (a.pw) P.pw = a.pw; else delete P.pw; delete P.fern; if (a.n) P.name = a.n; save(); angekommen = null; fertig(); };
   function fertig() {
     history.replaceState(null, '', '#heute');
     app.innerHTML = kopf('Eingerichtet', tr('für {a}', name())) + `<div class="card"><h2>Alles bereit</h2><p>Ab jetzt siehst du hier den Freigabe-Code. Anfragen, Wochenberichte und Antworten kommen als Links per Nachricht oder E-Mail. Ein Tipp darauf öffnet sie hier.</p>
@@ -687,7 +808,7 @@ async function bericht(bis) {
 
 function berichte() {
   const l = P.berichte;
-  app.innerHTML = kopf('Berichte', l.length ? `${l.length} ${l.length === 1 ? 'Woche' : 'Wochen'} auf diesem Handy` : '') +
+  app.innerHTML = kopf('Berichte', l.length ? `${l.length} ${l.length === 1 ? 'Woche' : 'Wochen'} auf diesem Handy` : '') + bereichLeiste() +
     (l.length ? `<div class="card list">${l.map(e => `<a href="#bericht/${e.d.bis}">${SVG.bericht.replace('<svg', '<svg class="ic"')}<div>${tr('{a} bis {b}', datum(e.d.von), datum(e.d.bis))}<em>${e.d.md === 'g' ? tr('{a} gesperrte Seiten', e.d.p) : tr('{a} von 7 Tagen gut', e.d.r)}${e.d.g || e.d.wa || e.d.gl ? ' · ' + tr('bitte ansehen') : ''}</em></div>${SVG.pfeil}</a>`).join('')}</div>`
       : `<div class="card empty">Noch kein Bericht.<br>Der Wochenbericht kommt per E-Mail mit einem Link. Tippe darauf, dann erscheint er hier.</div>`);
 }
@@ -695,12 +816,13 @@ function berichte() {
 const VORSCHLAEGE = ['Ich bete für dich.', 'Stark, diese Woche!', 'Ein schwerer Tag ist nicht das Ende. Steh wieder auf, ich bin da.', 'Ich bin stolz auf dich.', 'Du bist nicht allein.', 'Gott hat dich nicht aufgegeben. Ich auch nicht.'];
 const WORTE = ['«Fürchte dich nicht, ich bin mit dir.» (Jes 41,10)', '«Meine Gnade genügt dir.» (2 Kor 12,9)', '«Alles vermag ich durch den, der mich stärkt.» (Phil 4,13)', '«Kommt alle zu mir, die ihr mühselig und beladen seid; ich will euch erquicken.» (Mt 11,28)', '«Der Herr ist mein Hirte, mir wird nichts mangeln.» (Ps 23,1)', '«Seid stark und unverzagt.» (Jos 1,9)'];
 function ermutigen() {
-  app.innerHTML = kopf('Ermutigen', 'erscheint auf der Lumen-Startseite') +
+  app.innerHTML = kopf('Ermutigen', 'erscheint auf der Lumen-Startseite') + bereichLeiste() +
     `<div class="card"><div class="lbl">Vorschläge</div>${VORSCHLAEGE.map(v => `<button class="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<button class="chip" data-wort="1">Ein Bibelwort</button></div>
      <div class="card"><div class="lbl">Deine Worte an ${esc(name())}</div><textarea id="t" maxlength="500" placeholder="Ein paar Worte …"></textarea>
      <label for="v">Dein Name (freiwillig)</label><input type="text" id="v" maxlength="40" value="${esc(S.ich || '')}" placeholder="z. B. Paul">
      <button class="btn pri" id="los">Weiter zum Senden</button><div id="senden"></div></div>
-     <p class="small center">Öffnet ${esc(name())} den Link in Lumen auf dem Computer, erscheint die Ermutigung still auf der Startseite.</p>`;
+     <p class="small center">Öffnet ${esc(name())} den Link in Lumen, erscheint die Ermutigung still auf der Startseite.</p>
+     <p class="small center">Mit einem Tipp kommt ein «Danke» oder «Bete für mich» zu dir zurück.</p>`;
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const t = $('t'); t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + tr(b.dataset.v); b.classList.add('on'); });
   app.querySelector('[data-wort]').onclick = e => { const t = $('t'); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + tr(WORTE[Math.floor(Math.random() * WORTE.length)]); e.target.classList.add('on'); };
   $('los').onclick = () => {
@@ -719,7 +841,8 @@ function fuerDich() {
   $('tab').classList.add('hidden');
   app.innerHTML = kopf('Ein Wort für dich', e.v ? tr('von {a}', e.v) : 'von deiner Vertrauensperson') +
     `<div class="card"><p class="serif" style="font-size:21px;line-height:1.4;white-space:pre-wrap">${esc(e.t)}</p></div>
-     <p class="small center">Öffnest du diesen Link in Lumen auf dem Computer, steht die Ermutigung auch auf deiner Startseite.</p>`;
+     ${!H && ios() ? `<a class="btn pri" href="lumenapp://ermutigung#e=${encJson({ t: e.t, v: e.v, d: e.d })}">In Lumen öffnen</a>` : ''}
+     <p class="small center" style="margin-top:12px">Öffnest du diesen Link in Lumen, steht die Ermutigung auch auf deiner Startseite.</p>`;
 }
 
 async function entfernen() {
@@ -769,7 +892,8 @@ function kurs(arg) {
 
 function hilfe(scrollZu) {
   const ios = /iPhone|iPad/.test(navigator.userAgent);
-  app.innerHTML = kopf('Hilfe', 'gut begleiten') +
+  const kind = B === 'kind', leer = !B; // jeder Bereich hat seine eigene Hilfe, die Einstellungen unten sind gemeinsam
+  app.innerHTML = kopf('Hilfe', kind ? 'Mein Kind' : leer ? '' : 'gut begleiten') + bereichLeiste() + (kind ? GUT_ZU_WISSEN : leer ? '' :
     `<div class="card">
       <a class="btn pri" href="#kurs">Kurs «Gemeinsam unterwegs»: Leitfaden</a>
      </div>
@@ -789,26 +913,27 @@ function hilfe(scrollZu) {
       <label for="ich">Dein Vorname (für Ermutigungen)</label><input type="text" id="ich" maxlength="25" value="${esc(S.ich || '')}" placeholder="z. B. Paul"></div>` : `<div class="card" id="meldungenKarte"><div class="lbl">Sofort-Meldungen</div>
       <p class="small">${S.push ? 'Auf diesem Handy eingeschaltet. Für jede Person, die du begleitest, schickst du einmal einen Link an ihren Computer.' : 'Erfahre sofort, wenn jemand Lumen umgehen will, wenn mehrere Seiten gesperrt werden oder wenn ' + esc(name()) + ' um Hilfe bittet.'}</p>
       <div id="pushBox"></div>${P.key ? `<button class="btn pri" id="pushOk">${S.push ? 'Link für ' + esc(name()) + ' erstellen' : 'Sofort-Meldungen einschalten'}</button>` : ''}
-      <label for="ich">Dein Vorname (erscheint in Lumen als Name dieses Handys)</label><input type="text" id="ich" maxlength="25" value="${esc(S.ich || '')}" placeholder="z. B. Paul"></div>`}
-     <div class="card"><div class="lbl">Einstellungen</div>
+      <label for="ich">Dein Vorname (erscheint in Lumen als Name dieses Handys)</label><input type="text" id="ich" maxlength="25" value="${esc(S.ich || '')}" placeholder="z. B. Paul"></div>`}`) +
+    `<div class="card"><div class="lbl">Einstellungen</div>
       ${H ? '' : `<label for="spr">Sprache</label><select id="spr" translate="no">${[['de', 'Deutsch'], ['fr', 'Français'], ['it', 'Italiano'], ['en', 'English']].map(([k, n]) => `<option value="${k}"${k === SPRACHE ? ' selected' : ''}>${n}</option>`).join('')}</select>`}
-      <label for="nm">Name der Person, die du begleitest</label><input type="text" id="nm" maxlength="40" value="${esc(P.name || '')}">
-      <button class="btn" id="nmOk">Speichern</button>
+      ${kind ? `<label for="ich">Dein Vorname (dein Kind sieht ihn auf seinem iPhone)</label><input type="text" id="ich" maxlength="25" value="${esc(S.ich || '')}" placeholder="z. B. Paul">` : leer ? '' : `<label for="nm">Name der Person, die du begleitest</label><input type="text" id="nm" maxlength="40" value="${esc(P.name || '')}">
+      <button class="btn" id="nmOk">Speichern</button>`}
       ${hostSperre ? '<label>Sperre</label><p class="small">Dieser Bereich öffnet sich nur mit der Sperre von Lumen (Face ID, Touch ID oder eigener Code). Einstellen kannst du sie unter «Face ID und Code» bzw. «Touch ID und Code».</p>' : `<label>PIN für ${H ? 'diesen Bereich' : 'diese App'}</label><p class="small">${S.pin ? (H ? 'Der Bereich ist mit einer PIN geschützt und sperrt sich nach 2 Minuten wieder.' : 'Die App ist mit einer PIN geschützt.') : 'Schützt den Begleiter, falls jemand anderes dein Handy in die Hand nimmt.'}</p>
       <input type="password" inputmode="numeric" id="pn" maxlength="8" placeholder="${S.pin ? 'Neue PIN' : '4 bis 8 Ziffern'}"><button class="btn" id="pnOk">${S.pin ? 'PIN ändern' : 'PIN festlegen'}</button>${S.pin && !H ? '<button class="btn" id="pnWeg">PIN entfernen</button>' : ''}`}
-      <label>Einrichtung</label><p class="small">${P.key ? 'Mit Lumen verbunden.' : 'Noch nicht verbunden.'}${S.personen.length > 1 ? ` Du begleitest ${S.personen.length} Personen.` : ''}</p>${P.key ? '<a class="btn" href="#neu">Weitere Person begleiten</a>' + (S.personen.length > 1 ? `<button class="btn nein" id="wegP">${esc(name())} entfernen</button>` : '') + `<button class="btn nein" id="reset">Begleiter auf ${GERAET} zurücksetzen</button>` : '<a class="btn pri" href="#einrichten">Einrichten</a>'}
+      ${kind || leer ? '' : `<label>Einrichtung</label><p class="small">${P.key ? 'Mit Lumen verbunden.' : 'Noch nicht verbunden.'}${inB('person').length > 1 ? ` Du begleitest ${inB('person').length} Personen.` : ''}</p>${P.key ? '<a class="btn" href="#neu">Weitere Person begleiten</a>' + (S.personen.length > 1 ? `<button class="btn nein" id="wegP">${esc(name())} entfernen</button>` : '') : '<a class="btn pri" href="#einrichten">Einrichten</a>'}`}
+      ${S.personen.length ? `<button class="btn nein" id="reset">${RESET}</button>${inB('kind').length && inB('person').length ? '<p class="small center" style="margin:8px 0 0">Das betrifft beide Bereiche: alle Personen und alle Kinder.</p>' : ''}` : ''}
      </div>${nurBegleiten ? `<div class="card"><div class="lbl">Dein eigener Schutz</div><p class="small">Du nutzt Lumen gerade nur zum Begleiten. Willst du Lumen auch für dich selbst einrichten, mit Filter und eigener Vertrauensperson?</p><button class="btn" id="schutzEin">Lumen für mich einrichten</button></div>` : ''}<p class="small center">${[tr(H ? 'Ich begleite' : 'Lumen Begleiter'), tr('ohne Server'), tr('Daten bleiben auf {a}', tr(GERAET))].join(' · ')}</p>`;
   if ($('spr')) $('spr').onchange = async () => {
     const v = $('spr').value; try { localStorage.setItem('lbSprache', v); } catch {}
     if (window.LumenSpeicher) await LumenSpeicher.schreiben('sprache', v).catch(() => {});
     location.reload();
   };
-  $('nmOk').onclick = () => { P.name = $('nm').value.trim().slice(0, 40); save(); toast('Gespeichert'); };
-  $('ich').onchange = () => { S.ich = $('ich').value.trim().slice(0, 25); save(); };
+  if ($('nmOk')) $('nmOk').onclick = () => { P.name = $('nm').value.trim().slice(0, 40); save(); toast('Gespeichert'); };
+  if ($('ich')) $('ich').onchange = () => { S.ich = $('ich').value.trim().slice(0, 25); save(); };
   if ($('schutzEin')) $('schutzEin').onclick = () => H.schutzEinrichten();
   if ($('zurWeb')) $('zurWeb').onclick = () => kopieren(verbindungen());
   if ($('pushOk')) $('pushOk').onclick = () => { S.ich = $('ich').value.trim().slice(0, 25); pushEinschalten($('pushBox')); };
-  if (scrollZu === 'meldungen') setTimeout(() => $('meldungenKarte').scrollIntoView({ block: 'start' }), 50);
+  if (scrollZu === 'meldungen' && $('meldungenKarte')) setTimeout(() => $('meldungenKarte').scrollIntoView({ block: 'start' }), 50);
   if ($('wegP')) {
     let scharf = false;
     $('wegP').onclick = () => {
@@ -824,24 +949,32 @@ function hilfe(scrollZu) {
   if ($('reset')) {
     let scharf = false;
     $('reset').onclick = () => {
-      if (!scharf) { scharf = true; $('reset').textContent = 'Wirklich zurücksetzen? Nochmals tippen'; setTimeout(() => { scharf = false; if ($('reset')) $('reset').textContent = `Begleiter auf ${GERAET} zurücksetzen`; }, 5000); return; }
+      if (!scharf) { scharf = true; $('reset').textContent = 'Wirklich zurücksetzen? Nochmals tippen'; setTimeout(() => { scharf = false; if ($('reset')) $('reset').textContent = RESET; }, 5000); return; }
       S = { personen: [], pin: H ? S.pin : undefined }; pinSchluessel = null; waehle(); save(); toast('Zurückgesetzt'); location.hash = 'heute';
     };
   }
 }
 
 // ---------- Ablauf ----------
+const NUR_IN = { berichte: 'person', bericht: 'person', ermutigen: 'person', meldungen: 'person', entfernen: 'person', kurs: 'person', neu: 'person', fern: 'person', fernfertig: 'person', regeln: 'kind', kind: 'kind', kindqr: 'kind' };
+// Untere Leiste: Vertrauensperson mit Berichten und Ermutigen, Eltern mit Regeln
+function tabLeiste() {
+  const seite = (location.hash.slice(1) || 'heute').split('/')[0];
+  const an = { bericht: 'berichte', kurs: 'hilfe', kind: B === 'kind' && P.kind ? 'regeln' : 'heute', kindqr: 'regeln' }[seite] || (['berichte', 'ermutigen', 'regeln', 'hilfe'].includes(seite) ? seite : 'heute');
+  document.querySelectorAll('.tab a').forEach(a => {
+    const r = a.dataset.r; a.classList.toggle('on', r === an);
+    a.classList.toggle('hidden', !S.personen.length ? !['heute', 'hilfe'].includes(r) : B === 'kind' ? ['berichte', 'ermutigen'].includes(r) : r === 'regeln');
+  });
+}
 function zeige() {
   if (!entsperrt()) return sperrBild();
   const r = location.hash.slice(1) || 'heute';
   const [seite, arg] = r.split('/');
-  if (!S.personen.includes(P) && S.personen.length && !['neu', 'einrichten', 'kind'].includes(seite)) waehle(S.aktiv); // «Weitere Person» abgebrochen
-  $('tab').classList.remove('hidden');
-  document.querySelectorAll('.tab a').forEach(a => a.classList.toggle('on', a.dataset.r === (seite === 'bericht' ? 'berichte' : ['anfrage', 'entfernen', 'meldungen', 'neu', 'kind', 'kindqr'].includes(seite) ? 'heute' : seite === 'kurs' ? 'hilfe' : seite)));
-  // Für ein Kind gibt es keine Wochenberichte und keine Ermutigung über Lumen
-  document.querySelectorAll('.tab a[data-r="berichte"],.tab a[data-r="ermutigen"]').forEach(a => a.classList.toggle('hidden', !!P.kind));
+  const soll = NUR_IN[seite]; if (soll && soll !== B) bereich(soll); // z. B. Mitteilung geöffnet, während das Kind gewählt war
+  if (!S.personen.includes(P) && inB(B).length && !['neu', 'einrichten', 'kind'].includes(seite)) bereich(B); // «Weitere Person» abgebrochen
+  $('tab').classList.remove('hidden'); tabLeiste();
   clearInterval(codeTimer); window.scrollTo(0, 0);
-  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: neuePerson, kind: () => kind(arg), kindqr, kindcode, kurs: () => kurs(arg), anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
+  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: () => einrichtenLeer(), fern, fernfertig: fernFertig, fernzurueck: fernZurueck, kind: () => { kindForm = null; kind(arg); }, regeln, kindqr, kindcode, kurs: () => kurs(arg), anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
 }
 window.addEventListener('hashchange', () => { eingang(); zeige(); });
 eingang(); zeige();
