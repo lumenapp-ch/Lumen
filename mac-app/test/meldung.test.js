@@ -235,3 +235,17 @@ test('Freigabe-Link aus dem Begleiter (#f=)', () => {
   assert.strictEqual(B.freigabeAus(B.link('f', B.enc({ a: 'a1b2c3d4e5f60718', d: 'ewig', c: '012345' }))), null);
   assert.strictEqual(B.freigabeAus(B.link('f', B.enc({ a: 'a1b2c3d4e5f60718', d: 'immer', c: '12345' }))), null);
 });
+
+test('Antwort auf eine Ermutigung: nur feste Arten, nur ans richtige Handy', async () => {
+  const u = umgebung();
+  const frage = async o => { const i = id(); u.m.auftrag({ cmd: 'meldung-antwort', id: i, ...o }, u.ant, () => 'ok'); await warte(); return u.antworten[i].e; };
+  assert.strictEqual(await frage({ k: 'danke' }), 'keinAbo');
+  u.m.auftrag({ cmd: 'meldung-abo', id: id(), blob: abo(u.key).blob }, u.ant, () => 'ok'); await warte();
+  const handy = u.m.zustand.abos[0].id; let n = u.gesendet.length;
+  assert.strictEqual(await frage({ k: 'danke', an: ['fremd'] }), 'keinAbo');
+  assert.strictEqual(await frage({ k: 'irgendein Text' }), 'falsch');
+  assert.strictEqual(u.gesendet.length, n);
+  assert.strictEqual(await frage({ k: 'gebet', an: [handy] }), 'ok'); assert.strictEqual(u.gesendet.length, n + 1);
+  assert.strictEqual(await frage({ k: 'gebet', an: [handy] }), 'gerade');
+  assert.strictEqual(await frage({ k: 'danke' }), 'ok'); assert.strictEqual(u.gesendet.length, n + 2);
+});

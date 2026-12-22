@@ -555,6 +555,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             if f.hasPrefix("w="), Fern.shared.offen != nil { Fern.shared.oeffnen(url); return .cancel }
             if f.hasPrefix("v="), let u = URL(string: "lumenapp://begleiten#" + f) { Begleiten.oeffnen(u); return .cancel }
         }
+        if isMain { Begleiter.aufnehmen(url.absoluteString) }   // Ermutigung der Vertrauensperson: auf die Startseite legen
         // iPhone eines Kindes: keine Rückmeldung an den Herausgeber (in der App ist sie ausgeblendet, hier die Website)
         if isMain, Kinder.shared.aktiv, DomainFilter.rueckmeldeSeite(url) {
             showToast("Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät.")

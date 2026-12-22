@@ -54,6 +54,7 @@
   };
   for (const n of ['openDiary', 'sos', 'calendar', 'look', 'heute', 'fokus', 'mail', 'statistik', 'programm', 'karte', 'symbole', 'ermutigung', 'ermutigungWeg', 'meinWort', 'nachrichten'])
     window.lumenStart[n] = () => post('start', n);
+  window.lumenStart.ermutigungAntwort = a => post('start', 'ermutigungAntwort', { art: String(a.art), text: String(a.text || '').slice(0, 300) });
   // Seite „gesperrt“ (wie window.lumenBlocked am Mac)
   window.lumenBlocked = {
     info: () => post('blocked', 'info'),

@@ -657,6 +657,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
             }
         }
         if kind == "werkzeuge" { return (await Werkzeuge.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "start", cmd == "ermutigungAntwort" { return (await Begleiter.antworten(arg), nil) }
         if kind == "start", let r = Werkzeuge.startCmd(cmd, arg) { return (r, nil) }
         if kind == "start" {
             switch cmd {

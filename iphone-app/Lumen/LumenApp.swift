@@ -302,6 +302,7 @@ struct RootView: View {
                 startbild = false   // wer vom Widget kommt, will gleich ans Ziel
                 if url.host == "begleiten" { Begleiten.oeffnen(url) }   // «In Lumen öffnen» auf der Begleiter-Seite
                 else if url.host == "verbinden" { Fern.shared.oeffnen(url) }   // Bestätigung der Vertrauensperson
+                else if store.setupDone, url.host == "ermutigung" { Begleiter.oeffnen(url) }
                 else if store.setupDone { WidgetZiel.oeffnen(url, nav: nav) }
                 return
             }

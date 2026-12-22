@@ -1863,7 +1863,32 @@ function ermutigungPruefen(url) {
   l.push({ ...er, at: Date.now() }); try { sicher.schreiben(ermFile(), JSON.stringify(l.slice(-50))); } catch {}
   if (Notification.isSupported()) new Notification({ title: 'Eine Ermutigung für dich', body: 'Sie steht jetzt auf deiner Startseite.' }).show();
 }
-function ermutigungAktuell() { const l = ermutigungen(), x = l[l.length - 1]; return x && !x.weg && Date.now() - x.at < 14 * 86400000 ? { t: x.t, v: x.v, at: x.at } : null; }
+function ermutigungAktuell() { const l = ermutigungen(), x = l[l.length - 1]; return x && !x.weg && Date.now() - x.at < 14 * 86400000 ? { t: x.t, v: x.v, at: x.at, geschickt: x.geschickt || [], push: !!antwortHandys(x.v).length } : null; }
+// Antwort darauf («Danke», «Bete für mich»): direkt aufs Handy, wenn die Vertrauensperson Sofort-Meldungen eingeschaltet hat,
+// sonst als fertige Nachricht, die die Person selbst schickt. Bei mehreren verbundenen Handys nur an das mit dem Namen aus der Ermutigung.
+function antwortHandys(von) {
+  if (!pushBereit()) return [];
+  const abos = meldungStatus().abos, n = String(von || '').trim().toLowerCase();
+  return (abos.length === 1 ? abos : n ? abos.filter(a => String(a.g || '').toLowerCase().includes(n)) : []).map(a => a.id);
+}
+async function ermutigungAntwort(arg) {
+  const x = ermutigungAktuell(); if (!x || !arg) return { ok: false };
+  const text = String(arg.text || '').slice(0, 300), t = encodeURIComponent(text);
+  if (arg.weg === 'push') {
+    const an = antwortHandys(x.v); if (!an.length) return { ok: false };
+    const r = await settings.waechterFrage({ cmd: 'meldung-antwort', k: String(arg.art), an });
+    if (r.ergebnis !== 'ok' && r.ergebnis !== 'gerade') return { ok: false };
+    const l = ermutigungen(), y = l.find(z => z.at === x.at && z.t === x.t);
+    if (y) { y.geschickt = [...new Set([...(y.geschickt || []), String(arg.art)])]; try { sicher.schreiben(ermFile(), JSON.stringify(l)); } catch {} }
+    return { ok: true };
+  }
+  if (!text) return { ok: false };
+  if (arg.weg === 'whatsapp') { closeInner(); newTab('https://wa.me/?text=' + t); return { ok: true }; }
+  if (arg.weg === 'sms') { shell.openExternal('sms:?&body=' + t); return { ok: true }; }
+  if (arg.weg === 'mail') { shell.openExternal(`mailto:${encodeURIComponent(s.reportEmail || '')}?subject=${encodeURIComponent(i18n.t('Danke für deine Worte'))}&body=${t}`); return { ok: true }; }
+  clipboard.writeText(text);
+  return { ok: true, kopiert: true };
+}
 // Tab schliessen: Fragt die Seite «Änderungen gehen verloren?» (beforeunload), erst nachfragen wie in Chrome (20.12.)
 function closeTab(id, sofort) {
   const t = tabs.find(x => x.id === id);
@@ -3280,6 +3305,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'openDiary') { openDiary(); return true; }
   if (cmd === 'sos') { startSos(); return true; }
   if (cmd === 'ermutigung') return ermutigungAktuell();
+  if (cmd === 'ermutigungAntwort') return ermutigungAntwort(arg);
   if (cmd === 'meinWort') return kmMeinWort();
   if (cmd === 'nachrichten') return nachrZahlen();
   if (cmd === 'ermutigungWeg') { const l = ermutigungen(); if (l.length) { l[l.length - 1].weg = true; try { sicher.schreiben(ermFile(), JSON.stringify(l)); } catch {} } return true; }
