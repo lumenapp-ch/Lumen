@@ -193,7 +193,7 @@ function statusleiste(aufgeraeumt) {
   const demo = x => sh(`am broadcast -a com.android.systemui.demo -e command ${x}`);
   if (!aufgeraeumt) return demo('exit');
   sh('settings put global sysui_demo_allowed 1'); demo('enter');
-  for (const x of ['clock -e hhmm 0941', 'notifications -e visible false', 'battery -e level 100 -e plugged false', 'network -e wifi show -e level 4 -e fully true']) demo(x);
+  for (const x of ['clock -e hhmm ' + sh('date +%H%M').trim(), 'notifications -e visible false', 'battery -e level 100 -e plugged false', 'network -e wifi show -e level 4 -e fully true']) demo(x);
 }
 async function ladenbilder() {
   statusleiste(true); oeffnen(); await warte(3000);

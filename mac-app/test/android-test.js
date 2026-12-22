@@ -138,6 +138,15 @@ const bruecke = new Promise(fertig => {
   pruefe('Benutzername angedeutet', ['lukas@example.com', 'a@b.ch', 'lukas', ''].map(angedeutet), ['lu…@example.com', 'a…@b.ch', 'lu…', '']);
 }
 
+// Die Kennzeichen auf <html> dürfen in keiner Lumen-Seite schon etwas anderes heissen («play» machte die Gebete-Seite 46 Pixel breit)
+{
+  const kt = fs.readFileSync(path.join(A, 'app/src/main/java/ch/lumenapp/lumen/Fenster.kt'), 'utf8'), ui = path.join(__dirname, '..', 'ui');
+  const klassen = [...new Set([...kt.matchAll(/<html class=\\"([^"\\]+)/g)].flatMap(m => m[1].split(' ')))];
+  const css = fs.readdirSync(ui).filter(f => /\.(html|css)$/.test(f)).map(f => [f, fs.readFileSync(path.join(ui, f), 'utf8')]);
+  pruefe('Kennzeichen auf <html> gefunden', klassen, ['android', 'aus-play']);
+  for (const k of klassen) pruefe('Kennzeichen «' + k + '» gehört nur Android', css.filter(([, t]) => new RegExp('(^|[\\s,}>])\\.' + k + '(?![\\w-])', 'm').test(t)).map(x => x[0]), []);
+}
+
 Promise.all([zipFertig, bruecke]).then(() => {
 console.log(schlecht ? `${schlecht} Fehler, ${gut} gut` : `Android: alle ${gut} Prüfungen gut`);
 process.exit(schlecht ? 1 : 0);
