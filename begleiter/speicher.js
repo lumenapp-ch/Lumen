@@ -29,6 +29,12 @@ const LumenSpeicher = (() => {
     waechterAus: 'Der Lumen-Wächter war {d} Minuten aus, obwohl der Computer lief.',
     pinGeaendert: 'Dein Lumen-Passwort wurde ohne deinen Freigabe-Code geändert (mit dem Administrator-Passwort des Computers). Warst du das nicht, setze es mit einem Code aus dem Begleiter neu.'
   };
+  // Antwort auf eine Ermutigung (Knöpfe auf der Lumen-Startseite)
+  const ANTWORT = {
+    danke: ['{n} sagt Danke', 'Deine Worte sind angekommen.'],
+    gebet: ['{n} bittet dich um dein Gebet', 'Nimm dir einen Moment. Schreib danach gern ein paar Worte.'],
+    reden: ['{n} möchte von dir hören', 'Ruf an oder schreib kurz.']
+  };
   // tr übersetzt die Texte (in der Seite window.t, im Service Worker das Wörterbuch aus sprachen.js)
   function text(m, n, tr = s => s) {
     const ers = s => tr(s).replace('{d}', m.d).replace('{g}', m.g || tr('dem Computer')).replace('{n}', n);
@@ -39,6 +45,7 @@ const LumenSpeicher = (() => {
       case 'leben': return { titel: tr('Lumen läuft'), text: ers(+m.d ? 'Alles in Ordnung bei {n} auf {g}.' : 'Lumen läuft bei {n}, aber der Filter ist aus.'), leise: true, warn: !+m.d };
       case 'zurueck': return { titel: ers('{n}: Computer wieder da'), text: ers('{g} war {d} Tage aus oder im Ruhezustand. Lumen läuft wieder.') };
       case 'anfrage': return { titel: ers('{n} bittet um eine Freigabe'), text: (m.u ? m.u.slice(0, 90) + '. ' : '') + tr('Tippe hier, um zu antworten.') };
+      case 'antwort': { const a = ANTWORT[m.k] || ANTWORT.danke; return { titel: ers(a[0]), text: tr(a[1]), herz: true }; }
       case 'test': return { titel: tr('Testmeldung'), text: ers('Sofort-Meldungen von {n} kommen an.') };
       case 'verbunden': return { titel: tr('Sofort-Meldungen eingeschaltet'), text: ers('Du bekommst jetzt Meldungen von {n} ({g}).') };
     }

@@ -550,6 +550,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if navigationAction.shouldPerformDownload { return .download }
 
         let isMain = navigationAction.targetFrame?.isMainFrame ?? true
+        if isMain { Begleiter.aufnehmen(url.absoluteString) }   // Ermutigung der Vertrauensperson: auf die Startseite legen
         // iPhone eines Kindes: keine Rückmeldung an den Herausgeber (in der App ist sie ausgeblendet, hier die Website)
         if isMain, Kinder.shared.aktiv, DomainFilter.rueckmeldeSeite(url) {
             showToast("Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät.")

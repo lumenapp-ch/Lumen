@@ -300,6 +300,7 @@ struct RootView: View {
             if url.scheme == "lumenapp" {
                 startbild = false   // wer vom Widget kommt, will gleich ans Ziel
                 if url.host == "begleiten" { Begleiten.oeffnen(url) }   // «In Lumen öffnen» auf der Begleiter-Seite
+                else if store.setupDone, url.host == "ermutigung" { Begleiter.oeffnen(url) }
                 else if store.setupDone { WidgetZiel.oeffnen(url, nav: nav) }
                 return
             }

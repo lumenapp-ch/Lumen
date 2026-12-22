@@ -228,7 +228,7 @@ function eingang() {
       save(); ziel = 'bericht/' + d.bis;
     } else ziel = 'berichte';
   } else if (q.get('e')) {
-    const e = decJson(q.get('e')); angekommen = e && typeof e.t === 'string' ? { art: 'e', t: e.t.slice(0, 600), v: String(e.v || '').slice(0, 40) } : null; ziel = 'fuerdich';
+    const e = decJson(q.get('e')); angekommen = e && typeof e.t === 'string' ? { art: 'e', t: e.t.slice(0, 600), v: String(e.v || '').slice(0, 40), d: +e.d || 0 } : null; ziel = 'fuerdich';
   } else if (q.get('x')) {
     const x = decJson(q.get('x')); const pn = x && personNachName(x.n); if (pn) waehle(pn.id); else if (B !== 'person') bereich('person');
     if (x && x.n && !P.name) { P.name = String(x.n).slice(0, 40); save(); }
@@ -519,7 +519,10 @@ async function meldungZeile() {
   if (!S.push) { el.innerHTML = `<a class="li" href="#hilfe/meldungen" style="text-decoration:none;color:inherit">${SVG.glocke}<div>Sofort-Meldungen aus<em>Einschalten, damit du sofort erfährst, wenn etwas ist</em></div>${SVG.pfeil}</a>`; return; }
   const k = await kennung(P.key), leben = Object.values(await lebenLesen()).filter(x => x.p === k), l = (await meldungenLesen()).filter(x => x.p === k);
   const zuletzt = leben.reduce((m, x) => Math.max(m, x.z), 0), alt = zuletzt && Date.now() - zuletzt > ZWEI_TAGE;
-  const neu = l.find(x => x.t !== 'leben' && x.t !== 'test' && x.t !== 'verbunden' && Date.now() - x.an < 3 * 86400000);
+  const frisch = x => Date.now() - x.an < 3 * 86400000;
+  const neu = l.find(x => !['leben', 'test', 'verbunden', 'antwort'].includes(x.t) && frisch(x));
+  const lieb = !alt && !neu && l.find(x => x.t === 'antwort' && frisch(x)); // «Danke» oder «Bete für mich»: keine Warnung
+  if (lieb) { el.innerHTML = `<a class="li" href="#meldungen" style="text-decoration:none;color:inherit">${SVG.herz}<div>${esc(LumenSpeicher.text(lieb, name(), tr).titel)}<em>${vor(lieb.an)}, ${zeitVon(lieb.z)}</em></div>${SVG.pfeil}</a>`; return; }
   el.innerHTML = `<a class="li${alt || neu ? ' warn' : ''}" href="#meldungen" style="text-decoration:none;color:inherit">${alt || neu ? SVG.warn : SVG.glocke}<div>${alt ? `<span class="dot bad"></span>${tr('Seit {a} Tagen kein Lebenszeichen', Math.floor((Date.now() - zuletzt) / 86400000))}` : neu ? `<span class="dot bad"></span>${esc(LumenSpeicher.text(neu, name(), tr).text)}` : zuletzt ? `<span class="dot"></span>Lumen läuft` : 'Sofort-Meldungen an'}<em>${alt ? 'Computer aus, in den Ferien oder Lumen gestoppt? Frag am besten nach.' : neu ? vor(neu.an) + ', ' + zeitVon(neu.z) : zuletzt ? tr('letztes Lebenszeichen {a}, {b}', vor(zuletzt), zeitVon(zuletzt)) : 'Noch keine Meldung angekommen'}</em></div>${SVG.pfeil}</a>`;
 }
 const zeitVon = t => new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
@@ -529,7 +532,7 @@ async function meldungen() {
   const leben = Object.values(await lebenLesen()).filter(x => !k || x.p === k);
   app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('Meldungen', name()) +
     (leben.length ? `<div class="card"><div class="lbl">Geräte</div>${leben.map(x => { const alt = Date.now() - x.z > ZWEI_TAGE; return `<div class="li${alt ? ' warn' : ''}">${alt ? SVG.warn : SVG.schild}<div><span class="dot${alt ? ' bad' : ''}"></span>${esc(x.g || 'Computer')}<em>${tr('letztes Lebenszeichen {a}, {b}', vor(x.z), zeitVon(x.z))}${alt ? ' · ' + tr('bitte nachfragen') : ''}</em></div></div>`; }).join('')}</div>` : '') +
-    (l.length ? `<div class="card list">${l.slice(0, 60).map(x => { const tx = LumenSpeicher.text(x, name(), tr); return `<div class="li${tx.warn ? ' warn' : ''}">${tx.warn ? SVG.warn : SVG.glocke}<div>${esc(tx.titel)}<em>${esc(tx.text)} · ${datum(new Date(x.z).toLocaleDateString('sv-SE'))}, ${zeitVon(x.z)}</em></div></div>`; }).join('')}</div>`
+    (l.length ? `<div class="card list">${l.slice(0, 60).map(x => { const tx = LumenSpeicher.text(x, name(), tr); return `<div class="li${tx.warn ? ' warn' : ''}">${tx.warn ? SVG.warn : tx.herz ? SVG.herz : SVG.glocke}<div>${esc(tx.titel)}<em>${esc(tx.text)} · ${datum(new Date(x.z).toLocaleDateString('sv-SE'))}, ${zeitVon(x.z)}</em></div></div>`; }).join('')}</div>`
       : `<div class="card empty">Noch keine Meldung.${S.push ? '' : '<br><a href="#hilfe/meldungen">Sofort-Meldungen einschalten</a>'}</div>`) +
     `<p class="small center">Meldungen enthalten nur die Art und die Uhrzeit, nie eine Adresse. Sie bleiben auf diesem Handy.</p>`;
 }
@@ -758,7 +761,8 @@ function ermutigen() {
      <div class="card"><div class="lbl">Deine Worte an ${esc(name())}</div><textarea id="t" maxlength="500" placeholder="Ein paar Worte …"></textarea>
      <label for="v">Dein Name (freiwillig)</label><input type="text" id="v" maxlength="40" value="${esc(S.ich || '')}" placeholder="z. B. Paul">
      <button class="btn pri" id="los">Weiter zum Senden</button><div id="senden"></div></div>
-     <p class="small center">Öffnet ${esc(name())} den Link in Lumen auf dem Computer, erscheint die Ermutigung still auf der Startseite.</p>`;
+     <p class="small center">Öffnet ${esc(name())} den Link in Lumen, erscheint die Ermutigung still auf der Startseite.</p>
+     <p class="small center">Mit einem Tipp kommt ein «Danke» oder «Bete für mich» zu dir zurück.</p>`;
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const t = $('t'); t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + tr(b.dataset.v); b.classList.add('on'); });
   app.querySelector('[data-wort]').onclick = e => { const t = $('t'); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + tr(WORTE[Math.floor(Math.random() * WORTE.length)]); e.target.classList.add('on'); };
   $('los').onclick = () => {
@@ -777,7 +781,8 @@ function fuerDich() {
   $('tab').classList.add('hidden');
   app.innerHTML = kopf('Ein Wort für dich', e.v ? tr('von {a}', e.v) : 'von deiner Vertrauensperson') +
     `<div class="card"><p class="serif" style="font-size:21px;line-height:1.4;white-space:pre-wrap">${esc(e.t)}</p></div>
-     <p class="small center">Öffnest du diesen Link in Lumen auf dem Computer, steht die Ermutigung auch auf deiner Startseite.</p>`;
+     ${!H && ios() ? `<a class="btn pri" href="lumenapp://ermutigung#e=${encJson({ t: e.t, v: e.v, d: e.d })}">In Lumen öffnen</a>` : ''}
+     <p class="small center" style="margin-top:12px">Öffnest du diesen Link in Lumen, steht die Ermutigung auch auf deiner Startseite.</p>`;
 }
 
 async function entfernen() {

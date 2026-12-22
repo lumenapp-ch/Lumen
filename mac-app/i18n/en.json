@@ -7516,5 +7516,18 @@
 "Diesen Code scannen. Fertig.": "Scan this code. Done.",
 "<b>Keine Lumen-App?</b> Mit der Handy-Kamera scannen und auf den Link tippen.": "<b>No Lumen app?</b> Scan with the phone’s camera and tap the link.",
 "Andere Wege": "Other ways",
-"Die Vertrauensperson verbindet ihr Handy einmal mit Lumen. Danach kann sie von überall Seiten freigeben, den Wochenbericht lesen und dir Mut machen.": "The trusted person connects their phone to Lumen once. After that they can unlock pages from anywhere, read the weekly report and encourage you."
+"Die Vertrauensperson verbindet ihr Handy einmal mit Lumen. Danach kann sie von überall Seiten freigeben, den Wochenbericht lesen und dir Mut machen.": "The trusted person connects their phone to Lumen once. After that they can unlock pages from anywhere, read the weekly report and encourage you.",
+"Danke": "Thank you",
+"Danke geschickt": "Thank you sent",
+"Bete für mich": "Pray for me",
+"Gebetsbitte geschickt": "Prayer request sent",
+"Melde dich bei mir": "Get in touch with me",
+"Bitte geschickt": "Request sent",
+"Danke für deine Worte": "Thank you for your words",
+"Danke für deine Worte! Sie tun mir gut.": "Thank you for your words! They do me good.",
+"Danke für deine Worte! Bitte bete für mich.": "Thank you for your words! Please pray for me.",
+"Danke für deine Worte! Magst du dich bei mir melden?": "Thank you for your words! Would you get in touch with me?",
+"Wie möchtest du es schicken?": "How would you like to send it?",
+"Kopiert. Füg es in eine Nachricht ein.": "Copied. Paste it into a message.",
+"<strong>Antwort auf eine Ermutigung:</strong> Unter einer Ermutigung kannst du auf «Danke» oder «Bete für mich» tippen (ohne Glaubensinhalte: «Melde dich bei mir»). Hat deine Vertrauensperson Sofort-Meldungen eingeschaltet, geht diese Antwort <strong>Ende-zu-Ende-verschlüsselt</strong> auf ihr Handy, mit Uhrzeit, Name des Computers und Kennung der Person wie jede Sofort-Meldung. Sonst legt Lumen nur einen fertigen Text bereit, und du schickst ihn selbst, z. B. per WhatsApp. Ohne deinen Tipp wird nichts geschickt.": "<strong>Reply to an encouragement:</strong> Below an encouragement you can tap “Thank you” or “Pray for me” (without faith content: “Get in touch with me”). If your trusted person has turned on instant alerts, this reply goes to their phone <strong>end-to-end encrypted</strong>, with the time, the computer’s name and the person’s identifier, like every instant alert. Otherwise Lumen only prepares a text and you send it yourself, e.g. by WhatsApp. Nothing is sent unless you tap."
 }
