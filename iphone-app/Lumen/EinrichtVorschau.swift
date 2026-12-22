@@ -57,7 +57,7 @@ struct EinrichtVorschau: View {
                 HStack(spacing: 6) {
                     LumenLogo(size: 20)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(gruss).font(nativ ? .system(size: 11, weight: .bold) : .custom("Fraunces", size: 11).weight(.semibold))
+                        Text(gruss).font(nativ ? .system(size: 11, weight: .bold) : .system(size: 11, weight: .semibold, design: .serif))
                             .lineLimit(1).minimumScaleFactor(0.7)
                         Text(Date(), format: .dateTime.weekday(.wide).day().month(.wide)).font(.system(size: 6.5)).foregroundStyle(mute)
                     }
@@ -77,7 +77,7 @@ struct EinrichtVorschau: View {
                 .padding(2).overlay(hl("modus"))
                 karte {
                     HStack(spacing: 3) { Circle().fill(acc).frame(width: 4, height: 4); Text("Heute").font(.system(size: 6)).foregroundStyle(mute) }
-                    Text("Tagesheiliger").font(nativ ? .system(size: 10, weight: .bold) : .custom("Fraunces", size: 10).weight(.semibold))
+                    Text("Tagesheiliger").font(nativ ? .system(size: 10, weight: .bold) : .system(size: 10, weight: .semibold, design: .serif))
                     balken(0.95); balken(0.9); balken(0.6)
                     HStack { Spacer(); Text("Heute lesen →").font(.system(size: 6.5, weight: .semibold)).foregroundStyle(acc) }
                 }

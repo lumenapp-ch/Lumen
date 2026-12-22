@@ -285,7 +285,7 @@ body:has(.sofort) .eilt{padding:18px 16px}
 .meintag header .brand img,.meintag header .brand small,.meintag #saved,.meintag #dots,.meintag #badges{display:none}
 .meintag .streak .best{display:none}
 details.klappblock{margin:18px 0}
-details.klappblock > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 4px;font:600 20px Fraunces,Georgia,serif}
+details.klappblock > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 4px;font:600 20px LumenTitel,Georgia,serif}
 details.klappblock > summary::-webkit-details-marker{display:none}
 details.klappblock > summary::after{content:'›';font-size:22px;line-height:1;opacity:.45;transition:transform .2s}
 details.klappblock[open] > summary::after{transform:rotate(90deg)}
@@ -299,7 +299,7 @@ details.klappblock[open] > summary::after{transform:rotate(90deg)}
 .klappliste > section.block{margin:0;padding:4px 0}
 .klappliste > section.block + section.block{border-top:1px solid rgba(128,128,128,.16)}
 .klappliste .bhead{margin:0;min-height:48px;padding:0;flex-wrap:nowrap}
-.meintag .klappliste .bhead h2,.klappliste details.klappblock > summary{font:600 16px Nunito,-apple-system,sans-serif}
+.meintag .klappliste .bhead h2,.klappliste details.klappblock > summary{font:600 16px LumenText,-apple-system,sans-serif}
 .klappliste details.klappblock > summary{padding:13px 0}
 .klappliste .bhead .sun{display:none}
 .klappliste .bhead{opacity:1!important}
@@ -316,7 +316,7 @@ details.klappblock[open] > summary::after{transform:rotate(90deg)}
 .kurse .klappliste .card{border:0;padding:0;margin:0;background:none}
 .kurse .klappliste .card > .lab{display:none}
 .kurse #aStand{margin:8px 0 4px}.kurse details.klappblock > .small{padding-bottom:12px}
-.klappliste .zeile > a{display:flex;align-items:center;justify-content:space-between;min-height:48px;font:600 16px Nunito,-apple-system,sans-serif;color:inherit!important;text-decoration:none}
+.klappliste .zeile > a{display:flex;align-items:center;justify-content:space-between;min-height:48px;font:600 16px LumenText,-apple-system,sans-serif;color:inherit!important;text-decoration:none}
 .klappliste .zeile > a::after{content:'›';font-size:22px;opacity:.45}
 .kurse #wahl > .kopf{flex-direction:column;align-items:flex-start;gap:4px}
 .kurse #wahlP,.kurse #wahl .kk ul,.kurse #wahl .kk .fuer{display:none}

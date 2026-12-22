@@ -203,7 +203,7 @@ window.lumenWebApps = (l, m) => {
     if (!w) return svg(k, s);
     if (w.icon) return w.voll ? `<img src="${w.icon}" alt="" style="width:100%;height:100%;border-radius:inherit;object-fit:cover;display:block">`
       : `<img src="${w.icon}" alt="" style="width:${s || 20}px;height:${s || 20}px;object-fit:contain;display:block">`;
-    return `<b style="font:800 ${Math.round((s || 20) * 0.8)}px/1 Nunito,sans-serif">${w.name[0].toUpperCase()}</b>`;
+    return `<b style="font:800 ${Math.round((s || 20) * 0.8)}px/1 LumenText,sans-serif">${w.name[0].toUpperCase()}</b>`;
   };
   const gr = window.lumenGruppen;
   window.lumenGruppen = an => {

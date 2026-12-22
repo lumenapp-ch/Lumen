@@ -229,7 +229,7 @@ $('tool').addEventListener('click', ev => {
   if (f === 'ul') { const ul = blockVon('ul'); if (ul && ul.classList.contains('ck')) ul.classList.remove('ck'), ul.querySelectorAll('li').forEach(li => li.removeAttribute('data-c')), geaendert(); else document.execCommand('insertUnorderedList'); }
   if (f === 'ck') { checkliste(); geaendert(); }
   if (f === 'quote') document.execCommand('formatBlock', false, blockVon('blockquote') ? 'p' : 'blockquote');
-  if (f === 'block') menue(b, [['<b style="font:600 20px Fraunces,Georgia,serif">Überschrift</b>', () => document.execCommand('formatBlock', false, 'h2')], ['<b style="font:600 16px Fraunces,Georgia,serif">Zwischentitel</b>', () => document.execCommand('formatBlock', false, 'h3')], ['Normaler Text', () => document.execCommand('formatBlock', false, 'p')], ['1. Nummerierte Liste', () => document.execCommand('insertOrderedList')]], null, true);
+  if (f === 'block') menue(b, [['<b style="font:600 20px LumenTitel,Georgia,serif">Überschrift</b>', () => document.execCommand('formatBlock', false, 'h2')], ['<b style="font:600 16px LumenTitel,Georgia,serif">Zwischentitel</b>', () => document.execCommand('formatBlock', false, 'h3')], ['Normaler Text', () => document.execCommand('formatBlock', false, 'p')], ['1. Nummerierte Liste', () => document.execCommand('insertOrderedList')]], null, true);
   if (f === 'bild') $('datei').click();
   if (f === 'link') linkMenue(b);
   if (f === 'pin') speichereFeld(n.id, { pin: !n.pin }).then(() => toast(n.pin ? 'Angeheftet.' : 'Nicht mehr angeheftet.'));

@@ -1,11 +1,11 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Sprachassistent</title>
 <style>
-@font-face{font-family:'Fraunces';src:url('fonts/fraunces-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:block}
-@font-face{font-family:'Nunito';src:url('fonts/nunito-latin-wght-normal.woff2') format('woff2');font-weight:200 1000;font-display:block}
+@font-face{font-family:LumenTitel;src:url(fonts/lumen-schrift-normal.woff2) format('woff2');font-weight:400 900;size-adjust:103%;font-display:block}@font-face{font-family:LumenTitel;src:url(fonts/lumen-schrift-kursiv.woff2) format('woff2');font-weight:400 900;font-style:italic;size-adjust:103%;font-display:block}
+@font-face{font-family:LumenText;src:url(fonts/source-sans-3-latin-wght-normal.woff2) format('woff2');font-weight:200 900;size-adjust:103%;font-display:block}@font-face{font-family:LumenText;src:url(fonts/source-sans-3-latin-wght-kursiv.woff2) format('woff2');font-weight:200 900;font-style:italic;size-adjust:103%;font-display:block}
 :root{--fg:#26304f;--mut:#857a6a;--acc:#a8781f;--card:#fffdf9;--bd:#eadfcd;--soft:#fbf4e8;--ok:#7aa66a;--okbg:#f3f7ef;--okbd:#d8e6cf;--okfg:#4d6a40}
 body.th-dunkel{--fg:#ece6da;--mut:#b3a994;--card:#23283a;--bd:#394058;--soft:#2b3145;--okbg:#26342a;--okbd:#3c5640;--okfg:#b9d6aa}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent!important;overflow:hidden}
-body{font:14px/1.45 Nunito,-apple-system,sans-serif;color:var(--fg);-webkit-user-select:none;user-select:none}
+body{font:14px/1.45 LumenText,-apple-system,sans-serif;color:var(--fg);-webkit-user-select:none;user-select:none}
 #dim{position:fixed;inset:0;background:rgba(25,28,48,.30);opacity:0;transition:opacity .25s}
 body.offen #dim{opacity:1}
 #unten{position:fixed;left:50%;bottom:42px;transform:translate(-50%,24px);width:min(620px,calc(100vw - 40px));display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -21,17 +21,17 @@ body.denkt .orb i{border-style:dashed;animation:dreh 2.4s linear infinite}body.d
 @keyframes dreh{to{transform:rotate(360deg)}}
 body.anim.hoert .orb{animation:atem 2.2s ease-in-out infinite}@keyframes atem{50%{filter:brightness(1.08)}}
 .karte{width:100%;background:var(--card);border-radius:22px;padding:18px 22px 16px;box-shadow:0 18px 50px rgba(15,20,40,.35);border:1px solid rgba(255,255,255,.3);-webkit-user-select:text;user-select:text}
-.gesagt{font:500 13px Nunito;color:var(--mut);display:flex;align-items:center;gap:8px;min-height:18px}.gesagt b{color:var(--acc);letter-spacing:.06em;font-size:11px;text-transform:uppercase;font-weight:800}
-.satz{font:600 23px/1.3 Fraunces,Georgia,serif;margin:6px 0 2px;word-wrap:break-word}
+.gesagt{font:500 13px LumenText;color:var(--mut);display:flex;align-items:center;gap:8px;min-height:18px}.gesagt b{color:var(--acc);letter-spacing:.06em;font-size:11px;text-transform:uppercase;font-weight:800}
+.satz{font:600 23px/1.3 LumenTitel,Georgia,serif;margin:6px 0 2px;word-wrap:break-word}
 .satz.leise{color:var(--mut);font-weight:500}
 .erg{display:flex;align-items:center;gap:12px;background:var(--okbg);border:1px solid var(--okbd);border-radius:14px;padding:11px 14px;margin-top:12px}
 .erg.info{background:var(--soft);border-color:var(--bd)}.erg.warn{background:#fbefe9;border-color:#efd0c4}body.th-dunkel .erg.warn{background:#3a2a28;border-color:#5a3b36}
 .erg .ok{width:30px;height:30px;border-radius:50%;background:var(--ok);display:grid;place-items:center;flex:none}
 .erg.info .ok{background:var(--acc)}.erg.warn .ok{background:#c4574a}
 .erg .tx{flex:1;min-width:0}.erg b{display:block;font-size:14.5px}.erg small{display:block;color:var(--mut);font-size:12.5px;white-space:pre-line}
-.erg .gross{font:600 30px Fraunces,serif;line-height:1.15}
+.erg .gross{font:600 30px LumenTitel,serif;line-height:1.15}
 .kn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-button{font:700 12.5px Nunito,sans-serif;border:1px solid var(--okbd);background:var(--card);color:var(--okfg);border-radius:10px;padding:6px 12px;cursor:pointer}
+button{font:700 12.5px LumenText,sans-serif;border:1px solid var(--okbd);background:var(--card);color:var(--okfg);border-radius:10px;padding:6px 12px;cursor:pointer}
 .erg.info button{border-color:var(--bd);color:var(--fg)}
 button.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .hint{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.hint span{font-size:12px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 10px}
@@ -42,13 +42,13 @@ body.lesen #lesen{display:flex}body.lesen.offen #lesen{opacity:1;transform:trans
 .kopf{display:flex;align-items:center;gap:14px}
 .morb{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fffaf0 0,#f6dfa6 40%,#e2b65a 70%);box-shadow:0 0 22px 4px rgba(246,214,140,.6);position:relative;flex:none}
 .morb::before,.morb::after{content:"";position:absolute;left:50%;top:50%;background:#fff;border-radius:2px;transform:translate(-50%,-50%)}.morb::before{width:4px;height:24px}.morb::after{width:16px;height:4px;top:42%}
-.kopf small{display:block;color:var(--mut);font-size:12.5px}.kopf b{font:600 20px Fraunces,serif}
+.kopf small{display:block;color:var(--mut);font-size:12.5px}.kopf b{font:600 20px LumenTitel,serif}
 .welle{margin-left:auto;display:flex;gap:3px;align-items:center;height:30px}.welle i{width:4px;height:6px;border-radius:2px;background:var(--acc);opacity:.8;transition:height .15s}
 body.anim.spricht .welle i{animation:welle 1s ease-in-out infinite}.welle i:nth-child(2n){animation-delay:.15s!important}.welle i:nth-child(3n){animation-delay:.3s!important}.welle i:nth-child(5n){animation-delay:.45s!important}
 @keyframes welle{0%,100%{height:6px}50%{height:28px}}
 .text{margin:18px 0 6px;padding:18px 20px;background:var(--soft);border-radius:16px;border:1px solid var(--bd);overflow:auto;-webkit-user-select:text;user-select:text}
 .text .lab{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
-.text .t{font:400 19px/1.6 Fraunces,Georgia,serif;margin:8px 0 6px}.text .t span.jetzt{background:rgba(232,196,110,.38);border-radius:4px}
+.text .t{font:400 19px/1.6 LumenTitel,Georgia,serif;margin:8px 0 6px}.text .t span.jetzt{background:rgba(232,196,110,.38);border-radius:4px}
 .text .q{font-size:13px;color:var(--mut)}
 .knopfe{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.knopfe button{font-size:13px;padding:8px 14px;border-color:var(--bd);color:var(--fg)}.knopfe button.p{color:#fff;border-color:var(--acc)}
 .fuss{margin-top:12px;font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center}

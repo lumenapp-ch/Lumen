@@ -1,48 +1,48 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Einführung</title><link rel="stylesheet" href="style.css">
 <style>
-body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 60%,#f2e6d0 100%);color:#26304f;font:15px/1.5 Nunito,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 60%,#f2e6d0 100%);color:#26304f;font:15px/1.5 LumenText,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;min-height:100vh}
 .hidden{display:none!important}
 /* ---------- Rundgang ---------- */
 #tour{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 32px 34px;box-sizing:border-box}
 .kopf{width:100%;max-width:1040px;display:flex;align-items:center;gap:18px;margin-bottom:18px}
 .kapitel{flex:1;display:flex;gap:6px}
-.kapitel button{flex:1;border:0;background:none;padding:0 0 8px;font:600 12px Nunito,sans-serif;color:#b3a385;text-align:left;cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kapitel button{flex:1;border:0;background:none;padding:0 0 8px;font:600 12px LumenText,sans-serif;color:#b3a385;text-align:left;cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kapitel button::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:#eadfcd;transition:background .3s}
 .kapitel button.gesehen{color:#8f7a52}.kapitel button.gesehen::after{background:#d9b46a}
 .kapitel button.on{color:#26304f}.kapitel button.on::after{background:#a8781f}
-.ueber{border:0;background:none;color:#857a6a;font:600 13.5px Nunito,sans-serif;cursor:pointer;padding:4px 2px;white-space:nowrap}.ueber:hover{color:#26304f}
+.ueber{border:0;background:none;color:#857a6a;font:600 13.5px LumenText,sans-serif;cursor:pointer;padding:4px 2px;white-space:nowrap}.ueber:hover{color:#26304f}
 .buehne{width:100%;max-width:1040px;height:min(560px,calc(100vh - 150px));min-height:470px;display:grid;grid-template-columns:1.08fr 1fr;background:#fffdf9;border:1px solid #eadfcd;border-radius:26px;box-shadow:0 24px 60px rgba(120,90,40,.13);overflow:hidden}
 .bild{position:relative;background:radial-gradient(ellipse at 40% 30%,#fffaf0 0%,#fbefd8 55%,#f3e0bd 100%);display:grid;place-items:center;overflow:hidden}
 .bild::before{content:'';position:absolute;inset:-40%;background:repeating-conic-gradient(from 10deg at 50% 50%,rgba(255,220,140,0) 0deg,rgba(255,214,120,.22) 3deg,rgba(255,220,140,0) 8deg,rgba(255,220,140,0) 18deg);-webkit-mask:radial-gradient(circle,#000 0%,transparent 60%);opacity:.8}
 .szene{position:relative;width:86%;max-width:470px;animation:auf .5s ease both}
 @keyframes auf{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 .text{padding:46px 48px 34px;display:flex;flex-direction:column}
-.nr{font:700 12px Nunito,sans-serif;color:#a8781f;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
-.text h1{font:560 31px/1.15 Fraunces,Georgia,serif;margin:0 0 12px;letter-spacing:-.01em}
+.nr{font:700 12px LumenText,sans-serif;color:#a8781f;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.text h1{font:560 31px/1.15 LumenTitel,Georgia,serif;margin:0 0 12px;letter-spacing:-.01em}
 .text .lead{font-size:15.5px;color:#5d6278;margin:0 0 20px;line-height:1.55}
 .punkte{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .punkte li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:#3d4462;line-height:1.45}
 .punkte li .pi{flex:none;width:30px;height:30px;border-radius:9px;background:#fbefd6;color:#a8781f;display:grid;place-items:center;margin-top:-3px}
 .punkte li .pi svg{width:17px;height:17px}
-.punkte kbd,.faq kbd{background:#f3ead9;border:1px solid #e6d8bd;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:600 12.5px Nunito,-apple-system,sans-serif;color:#26304f}
+.punkte kbd,.faq kbd{background:#f3ead9;border:1px solid #e6d8bd;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:600 12.5px LumenText,-apple-system,sans-serif;color:#26304f}
 .unten{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:22px}
 .unten .sp{flex:1}.unten button{white-space:nowrap}
-.go{border:0;border-radius:14px;padding:12px 26px;font:700 15px Nunito,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,#d9b46a,#a8781f);box-shadow:0 8px 20px rgba(168,120,31,.26);transition:transform .12s,filter .2s}
+.go{border:0;border-radius:14px;padding:12px 26px;font:700 15px LumenText,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,#d9b46a,#a8781f);box-shadow:0 8px 20px rgba(168,120,31,.26);transition:transform .12s,filter .2s}
 .go:hover{filter:brightness(1.04)}.go:active{transform:scale(.97)}
-.probe{border:1.5px solid #e0cfa9;background:#fffdf9;color:#8a6418;border-radius:14px;padding:10.5px 18px;font:700 14px Nunito,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.probe{border:1.5px solid #e0cfa9;background:#fffdf9;color:#8a6418;border-radius:14px;padding:10.5px 18px;font:700 14px LumenText,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
 .probe:hover{background:#fdf3de}.probe svg{width:16px;height:16px}
-.zur{border:0;background:none;color:#857a6a;font:600 14px Nunito,sans-serif;cursor:pointer;padding:8px 4px}
+.zur{border:0;background:none;color:#857a6a;font:600 14px LumenText,sans-serif;cursor:pointer;padding:8px 4px}
 /* ---------- Szenen (kleine Bilder aus Lumen) ---------- */
 .fen{background:#fffdf9;border:1px solid #e6d8bd;border-radius:16px;box-shadow:0 18px 40px rgba(120,90,40,.16);overflow:hidden}
 .fen .leiste{height:30px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#f6eedf;border-bottom:1px solid #eadfcd}
 .fen .leiste i{width:9px;height:9px;border-radius:50%;background:#e2d3b6}
-.fen .adr{flex:1;margin-left:10px;height:16px;border-radius:8px;background:#fffdf9;font:600 10px Nunito,sans-serif;color:#9a8b70;display:flex;align-items:center;padding:0 8px;gap:5px}
+.fen .adr{flex:1;margin-left:10px;height:16px;border-radius:8px;background:#fffdf9;font:600 10px LumenText,sans-serif;color:#9a8b70;display:flex;align-items:center;padding:0 8px;gap:5px}
 .fen .adr svg{width:10px;height:10px;color:#6c9a5a}
 .inhalt{padding:16px}
 .logo-g{position:relative;width:150px;height:150px;margin:0 auto}
 .logo-g::after{content:'';position:absolute;inset:-70px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.95) 0%,rgba(255,225,150,.35) 32%,rgba(255,225,150,0) 64%)}
 .logo-g img{position:relative;z-index:1;width:150px;height:150px;border-radius:34px;box-shadow:0 20px 44px rgba(184,134,43,.32)}
-.satz{text-align:center;font:440 21px/1.3 Fraunces,Georgia,serif;margin-top:28px;color:#26304f}.satz .g{color:#a8781f}
+.satz{text-align:center;font:440 21px/1.3 LumenTitel,Georgia,serif;margin-top:28px;color:#26304f}.satz .g{color:#a8781f}
 .raster{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .kachel{border-radius:12px;height:74px;background:#ece2cf;position:relative;overflow:hidden}
 .kachel.w{filter:blur(7px) saturate(.7);transform:scale(1.02)}
@@ -50,7 +50,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 60
 .schild{position:absolute;right:-14px;top:-18px;width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#fdf6e6,#f6e2b6);border:1px solid #e6cf9b;display:grid;place-items:center;color:#a8781f;box-shadow:0 10px 24px rgba(168,120,31,.25)}
 .schild svg{width:36px;height:36px}
 .zeile{height:9px;border-radius:5px;background:#efe6d5;margin:9px 0}
-.pille{display:inline-flex;align-items:center;gap:6px;font:700 11px Nunito,sans-serif;border-radius:20px;padding:4px 10px;margin:10px 6px 0 0}
+.pille{display:inline-flex;align-items:center;gap:6px;font:700 11px LumenText,sans-serif;border-radius:20px;padding:4px 10px;margin:10px 6px 0 0}
 .pille svg{width:12px;height:12px}
 .p-gruen{background:#e8f0e3;color:#4f7a4a}.p-gold{background:#fbefd6;color:#8a6418}
 .palette{background:#fffdf9;border:1px solid #e6d8bd;border-radius:16px;box-shadow:0 24px 50px rgba(60,50,30,.22);overflow:hidden}
@@ -63,24 +63,24 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 60
 .palette .tr span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#f3ead9;color:#8a6418}.palette .tr span svg{width:16px;height:16px}
 .palette .tr small{margin-left:auto;color:#9a8b70;font-size:11.5px}
 .heute{border-radius:18px;padding:18px 20px;background:linear-gradient(155deg,#fffdf9 0%,#fbf0da 100%);border:1px solid #e6cf9b;box-shadow:0 18px 40px rgba(120,90,40,.14)}
-.heute .lab{font:700 11px Nunito,sans-serif;color:#a8781f;letter-spacing:.08em;text-transform:uppercase}
-.heute h3{font:560 23px/1.2 Fraunces,Georgia,serif;margin:6px 0 8px}
+.heute .lab{font:700 11px LumenText,sans-serif;color:#a8781f;letter-spacing:.08em;text-transform:uppercase}
+.heute h3{font:560 23px/1.2 LumenTitel,Georgia,serif;margin:6px 0 8px}
 .heute p{font-size:13px;color:#5d6278;margin:0}
-.band{margin-top:14px;border-radius:14px;padding:14px 18px;background:linear-gradient(90deg,#fbf0da,#fbf7f0 50%,#fbf0da);border:1px solid #ecdcb8;font:italic 440 15px/1.4 Fraunces,Georgia,serif;color:#3d4462;text-align:center}
+.band{margin-top:14px;border-radius:14px;padding:14px 18px;background:linear-gradient(90deg,#fbf0da,#fbf7f0 50%,#fbf0da);border:1px solid #ecdcb8;font:italic 440 15px/1.4 LumenTitel,Georgia,serif;color:#3d4462;text-align:center}
 .buch{background:#fffdf9;border:1px solid #e6d8bd;border-radius:16px;box-shadow:0 18px 40px rgba(120,90,40,.16);padding:18px 20px}
-.buch h4{font:560 17px Fraunces,Georgia,serif;margin:0 0 10px}
+.buch h4{font:560 17px LumenTitel,Georgia,serif;margin:0 0 10px}
 .chk{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:6px 0;color:#3d4462}
 .chk i{width:18px;height:18px;border-radius:6px;border:1.5px solid #d6c4a0;display:grid;place-items:center}
 .chk.on i{background:#a8781f;border-color:#a8781f}.chk.on i svg{width:11px;height:11px;color:#fff}
 .chk.on{color:#9a8b70;text-decoration:line-through;text-decoration-color:#d6c4a0}
 .perlen{display:flex;gap:8px;margin-top:10px}.perlen i{width:14px;height:14px;border-radius:50%;border:1.5px solid #d9b46a}.perlen i.on{background:#a8781f;border-color:#a8781f}
-.notfall{margin-top:14px;display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;background:#f6e6e7;color:#8e2f3c;font:700 13px Nunito,sans-serif}
+.notfall{margin-top:14px;display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;background:#f6e6e7;color:#8e2f3c;font:700 13px LumenText,sans-serif}
 .notfall svg{width:18px;height:18px}
 .werk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.wz{display:flex;flex-direction:column;align-items:center;gap:7px;font:600 11.5px Nunito,sans-serif;color:#3d4462}
+.wz{display:flex;flex-direction:column;align-items:center;gap:7px;font:600 11.5px LumenText,sans-serif;color:#3d4462}
 .wz span{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#fffdf9;border:1px solid #eadfcd;box-shadow:0 6px 14px rgba(120,90,40,.10);position:relative}
 .wz span svg{width:25px;height:25px}
-.wz .badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#a8781f;color:#fff;font:800 10.5px Nunito,sans-serif;display:grid;place-items:center;padding:0 4px;border:2px solid #fffdf9}
+.wz .badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#a8781f;color:#fff;font:800 10.5px LumenText,sans-serif;display:grid;place-items:center;padding:0 4px;border:2px solid #fffdf9}
 .t-salbei{color:#4f7a4a}.t-blau{color:#3f6f9f}.t-rot{color:#8e2f3c}.t-gold{color:#a8781f}.t-navy{color:#26304f}.t-lila{color:#6b4a8c}.t-terra{color:#b0603a}
 .bilder{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .bilder div{height:96px;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 8px 18px rgba(60,50,30,.18)}
@@ -88,17 +88,17 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 60
 .farben{display:flex;gap:10px;margin-top:16px;justify-content:center}.farben i{width:26px;height:26px;border-radius:50%;border:3px solid #fffdf9;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .handy{width:200px;margin:0 auto;background:#26304f;border-radius:34px;padding:10px;box-shadow:0 24px 50px rgba(38,48,79,.3)}
 .handy .hsch{background:#fbf4e8;border-radius:26px;padding:26px 16px 22px;text-align:center}
-.handy .hsch small{display:block;font:700 10.5px Nunito,sans-serif;color:#a8781f;letter-spacing:.08em;text-transform:uppercase}
+.handy .hsch small{display:block;font:700 10.5px LumenText,sans-serif;color:#a8781f;letter-spacing:.08em;text-transform:uppercase}
 .handy .code{font:700 26px ui-monospace,Menlo,monospace;letter-spacing:.06em;white-space:nowrap;color:#26304f;margin:8px 0 4px}
 .handy .zeit{height:5px;border-radius:5px;background:#eadfcd;margin:10px 6px 14px;overflow:hidden}.handy .zeit i{display:block;height:100%;width:62%;background:#a8781f}
-.handy .knopf{border-radius:12px;padding:8px;background:#fffdf9;border:1px solid #eadfcd;font:700 11.5px Nunito,sans-serif;color:#26304f;margin-top:7px}
+.handy .knopf{border-radius:12px;padding:8px;background:#fffdf9;border:1px solid #eadfcd;font:700 11.5px LumenText,sans-serif;color:#26304f;margin-top:7px}
 /* ---------- Erste Schritte ---------- */
 #start{max-width:880px;margin:0 auto;padding:42px 32px 60px}
 .skopf{display:flex;align-items:center;gap:22px;margin-bottom:26px}
 .ring{flex:none;width:82px;height:82px;position:relative}
 .ring svg{width:82px;height:82px;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 19px Fraunces,Georgia,serif}
-.skopf h1{font:560 30px/1.15 Fraunces,Georgia,serif;margin:0 0 4px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 19px LumenTitel,Georgia,serif}
+.skopf h1{font:560 30px/1.15 LumenTitel,Georgia,serif;margin:0 0 4px}
 .skopf p{margin:0;color:#5d6278;font-size:15px}
 .schritte{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sch{display:flex;align-items:center;gap:14px;background:#fffdf9;border:1.5px solid #eadfcd;border-radius:18px;padding:16px 18px;cursor:pointer;text-align:left;font:inherit;color:#26304f;transition:border-color .2s,box-shadow .2s,transform .12s}
@@ -110,10 +110,10 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 60
 .sch.fertig .hak{background:#5f9150;border-color:#5f9150;color:#fff}
 .sch.fertig b{color:#6b6a5e}
 .links{display:flex;gap:18px;margin:22px 0 0;flex-wrap:wrap}
-.links button{border:0;background:none;color:#8a6418;font:700 14px Nunito,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;gap:6px}
+.links button{border:0;background:none;color:#8a6418;font:700 14px LumenText,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;gap:6px}
 .links button svg{width:16px;height:16px}
 .faq table.tasten{border-collapse:collapse;margin:4px 0 12px;font-size:14px}.faq table.tasten td{padding:5px 12px 5px 0;vertical-align:top;color:#3d4462}.faq table.tasten td:first-child{white-space:nowrap}
-.faq h2{font:560 21px Fraunces,Georgia,serif;margin:40px 0 12px}
+.faq h2{font:560 21px LumenTitel,Georgia,serif;margin:40px 0 12px}
 details{background:#fffdf9;border:1px solid #eadfcd;border-radius:14px;padding:13px 18px;margin-bottom:9px}
 summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}summary::-webkit-details-marker{display:none}
 summary::after{content:'+';color:#a8781f;font-weight:700;font-size:18px;line-height:1}details[open] summary::after{content:'–'}

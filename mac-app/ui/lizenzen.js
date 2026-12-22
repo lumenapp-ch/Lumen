@@ -62,7 +62,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
 // ---------- Schriften ----------
 {
   const b = $('schriften');
-  zeile(b, 'Fraunces und Nunito', '© The Fraunces Project Authors, © The Nunito Project Authors. SIL Open Font License 1.1.', ['OFL']);
+  zeile(b, 'Lumen Schrift und Source Sans 3', 'Lumen Schrift beruht auf Vollkorn, © The Vollkorn Project Authors, für Lumen verändert. Source Sans 3: © Adobe. SIL Open Font License 1.1.', ['OFL']);
   const d = el('details'), s = el('summary'); s.append(el('span', 'n', 'Lizenztext der Schriften (OFL)')); d.append(s);
   d.addEventListener('toggle', async () => {
     if (!d.open || d.querySelector('pre')) return;

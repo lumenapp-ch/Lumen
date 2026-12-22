@@ -4,12 +4,12 @@ html,body{height:100%}
 body{overflow:hidden}
 .ansicht{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
 [hidden]{display:none!important}
-.eyebrow{font:700 11px Nunito,-apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
-.serif{font-family:Fraunces,Georgia,"Times New Roman",serif}
+.eyebrow{font:700 11px LumenText,-apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.serif{font-family:LumenTitel,Georgia,"Times New Roman",serif}
 
 /* ---------- Übersicht ---------- */
 #home .innen{max-width:1080px;margin:0 auto;padding:30px 48px 60px}
-#home h1{font:600 30px/1.2 Fraunces,Georgia,serif;margin:0}
+#home h1{font:600 30px/1.2 LumenTitel,Georgia,serif;margin:0}
 .suche{position:relative;margin:18px 0 22px}
 .suche input{font-size:15px;padding:12px 14px 12px 40px;border-radius:12px;background:var(--card)}
 .suche svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:2}
@@ -17,20 +17,20 @@ body{overflow:hidden}
 .oben2.eins{grid-template-columns:1fr}
 .karte{display:flex;flex-direction:column;justify-content:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;box-shadow:0 4px 16px rgba(120,90,40,.06);cursor:pointer;text-align:left;color:var(--fg);font:inherit;width:100%;transition:transform .15s,box-shadow .15s}
 .karte:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(120,90,40,.1)}
-.karte h3{font:600 21px/1.25 Fraunces,Georgia,serif;margin:6px 0}
-.karte p{font:15px/1.55 Fraunces,Georgia,serif;margin:0;color:var(--fg)}
-.karte .klein{font:12px Nunito,sans-serif;color:var(--mut);margin-top:8px}
+.karte h3{font:600 21px/1.25 LumenTitel,Georgia,serif;margin:6px 0}
+.karte p{font:15px/1.55 LumenTitel,Georgia,serif;margin:0;color:var(--fg)}
+.karte .klein{font:12px LumenText,sans-serif;color:var(--mut);margin-top:8px}
 .karte.ev{background:linear-gradient(135deg,#fbf0dc,#fffdf9)}
 .balken{height:5px;background:#efe4d0;border-radius:3px;margin-top:14px;overflow:hidden}.balken b{display:block;height:100%;background:var(--acc);border-radius:3px}
 .weitere{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .pille{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}
 .pille:hover{border-color:var(--acc);color:var(--acc)}
-h4{font:700 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+h4{font:700 12px LumenText,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
 .gruppen{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
 .gruppe{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 15px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;transition:border-color .15s}
 .gruppe:hover,.gruppe.offen{border-color:var(--acc)}
 .gruppe i{display:block;width:26px;height:4px;border-radius:2px;margin-bottom:9px}
-.gruppe b{display:block;font:600 16px/1.25 Fraunces,Georgia,serif}
+.gruppe b{display:block;font:600 16px/1.25 LumenTitel,Georgia,serif}
 .gruppe span{font-size:12px;color:var(--mut)}.gruppe .knapp{display:none}
 .buecher{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;padding:4px 2px 6px}
 .buch{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:7px 12px;font-size:13.5px;cursor:pointer}
@@ -41,22 +41,22 @@ h4{font:700 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase
 .leiste{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .leiste.schatten{border-bottom-color:var(--bd)}
 .leiste .links,.leiste .rechts{position:absolute;top:12px;display:flex;gap:8px}.leiste .links{left:18px}.leiste .rechts{right:18px}
-.knopf{font:600 13px Nunito,sans-serif;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 13px;cursor:pointer;line-height:1.2}
+.knopf{font:600 13px LumenText,sans-serif;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 13px;cursor:pointer;line-height:1.2}
 .knopf:hover{border-color:var(--acc)}
 .knopf svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.knopf.wahl{font:600 15px Fraunces,Georgia,serif;padding:7px 16px}
+.knopf.wahl{font:600 15px LumenTitel,Georgia,serif;padding:7px 16px}
 .knopf.an{color:var(--acc);border-color:var(--acc)}
 .knopf.an svg{fill:currentColor}
 .knopf.zurueck{color:var(--acc)}
 #kurzwahl{display:none}
 .kopf{text-align:center;margin:26px 0 4px}
-.kopf h1{font:500 40px/1.15 Fraunces,Georgia,serif;margin:4px 0 0}
+.kopf h1{font:500 40px/1.15 LumenTitel,Georgia,serif;margin:4px 0 0}
 .zier{text-align:center;color:var(--acc);letter-spacing:10px;margin:8px 0 0;font-size:13px}
-#txt{max-width:640px;margin:24px auto 0;padding:0 24px;font-family:Fraunces,Georgia,"Times New Roman",serif;font-size:var(--gr,19px);line-height:1.85;color:var(--fg)}
-#txt.sans{font-family:Nunito,-apple-system,sans-serif;line-height:1.75}
+#txt{max-width:640px;margin:24px auto 0;padding:0 24px;font-family:LumenTitel,Georgia,"Times New Roman",serif;font-size:var(--gr,19px);line-height:1.85;color:var(--fg)}
+#txt.sans{font-family:LumenText,-apple-system,sans-serif;line-height:1.75}
 #txt p{margin:0 0 .85em;color:var(--fg)}
 #txt.vers p{margin:0 0 .35em;padding-left:.8em;text-indent:-.8em}
-#txt sup{color:var(--acc);font:700 .55em Nunito,-apple-system,sans-serif;margin:0 .25em 0 .3em;opacity:.85;vertical-align:.55em}
+#txt sup{color:var(--acc);font:700 .55em LumenText,-apple-system,sans-serif;margin:0 .25em 0 .3em;opacity:.85;vertical-align:.55em}
 #txt p sup:first-child{margin-left:0}
 #txt .hl{background:#f8ebc8;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .blaettern{max-width:640px;margin:34px auto 0;padding:0 24px;display:flex;justify-content:space-between;gap:12px}
@@ -79,8 +79,8 @@ h4{font:700 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase
 .kap button.on{background:var(--acc);color:#fff;font-weight:700}
 .treffer{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--bd);padding:10px 4px;cursor:pointer;color:var(--fg)}
 .treffer:hover{background:var(--bg)}
-.treffer b{font:700 12px Nunito,sans-serif;color:var(--acc);display:block;margin-bottom:2px}
-.treffer span{font:14px/1.5 Fraunces,Georgia,serif}
+.treffer b{font:700 12px LumenText,sans-serif;color:var(--acc);display:block;margin-bottom:2px}
+.treffer span{font:14px/1.5 LumenTitel,Georgia,serif}
 .treffer mark{background:#f6e3b4;color:inherit;border-radius:3px}
 .hinweis{font-size:13px;color:var(--mut);padding:8px 4px}
 
@@ -93,9 +93,9 @@ h4{font:700 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase
 .wahl2{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:12px}
 .wahl2 button{flex:1;font:inherit;font-size:13px;border:0;background:none;color:var(--mut);border-radius:8px;padding:6px;cursor:pointer}
 .wahl2 button.on{background:var(--card);color:var(--fg);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.probe{border:1px dashed var(--bd);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--fg);font-family:Fraunces,Georgia,serif;line-height:1.7}
-.probe.sans{font-family:Nunito,-apple-system,sans-serif}
-.probe sup{color:var(--acc);font:700 .55em Nunito,sans-serif;margin-right:.25em;vertical-align:.55em}
+.probe{border:1px dashed var(--bd);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--fg);font-family:LumenTitel,Georgia,serif;line-height:1.7}
+.probe.sans{font-family:LumenText,-apple-system,sans-serif}
+.probe sup{color:var(--acc);font:700 .55em LumenText,sans-serif;margin-right:.25em;vertical-align:.55em}
 
 /* ---------- Handy ---------- */
 @media (max-width:700px){

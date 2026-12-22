@@ -231,7 +231,7 @@ struct PrivatSperre: View {
                     .padding(.bottom, 26)
                     .accessibilityHidden(true)
                     (bereich == AllesFinden.bereich ? Text("Deine privaten Sachen durchsuchen") : Text("\(Privat.titel(bereich)) ist geschützt"))
-                        .font(.custom("Fraunces", size: 28, relativeTo: .title).weight(.semibold))
+                        .font(.system(.title, design: .serif).weight(.semibold))
                         .foregroundStyle(Theme.text).multilineTextAlignment(.center)
                         .padding(.bottom, 10)
                     Text("Damit nur du es lesen kannst, auch wenn jemand dein entsperrtes iPhone in der Hand hat.")
