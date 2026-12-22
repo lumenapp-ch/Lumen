@@ -1,7 +1,7 @@
 [
   {
     "version": "2.40.1",
-    "schutz": false,
+    "schutz": true,
     "punkte": [
       { "geraete": ["mac", "win", "iphone"],
         "de": "Kirchliche Videos auf YouTube laufen wieder ruhig: Gesichter und helle Gewänder verdeckt Lumen dort viel seltener aus Versehen.",
@@ -12,7 +12,17 @@
         "de": "Bei anderen unauffälligen YouTube-Videos schaut Lumen zweimal hin, bevor es etwas verdeckt. Musikvideos prüft es weiterhin streng.",
         "en": "With other harmless-looking YouTube videos, Lumen looks twice before covering anything. Music videos are still checked strictly.",
         "fr": "Pour les autres vidéos YouTube d’apparence anodine, Lumen regarde deux fois avant de masquer. Les clips musicaux restent contrôlés strictement.",
-        "it": "Con gli altri video YouTube dall’aspetto innocuo, Lumen guarda due volte prima di coprire qualcosa. I video musicali restano controllati con rigore." }
+        "it": "Con gli altri video YouTube dall’aspetto innocuo, Lumen guarda due volte prima di coprire qualcosa. I video musicali restano controllati con rigore." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Lücke geschlossen: Das erste Bild direkt nach dem Start von Lumen wurde manchmal nicht richtig geprüft.",
+        "en": "Gap closed: the first picture right after Lumen starts was sometimes not checked properly.",
+        "fr": "Faille corrigée : la première image juste après le démarrage de Lumen n’était parfois pas contrôlée correctement.",
+        "it": "Falla chiusa: la prima immagine subito dopo l’avvio di Lumen a volte non veniva controllata correttamente." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Threema Web hat eine neue Adresse. Lumen kennt sie jetzt, und deine Bilder in den Chats erscheinen wieder sofort.",
+        "en": "Threema Web has a new address. Lumen now recognises it, and pictures in your chats appear straight away again.",
+        "fr": "Threema Web a une nouvelle adresse. Lumen la reconnaît maintenant, et les images de tes discussions s’affichent de nouveau tout de suite.",
+        "it": "Threema Web ha un nuovo indirizzo. Ora Lumen lo riconosce e le immagini nelle tue chat appaiono di nuovo subito." }
     ]
   },
   {
