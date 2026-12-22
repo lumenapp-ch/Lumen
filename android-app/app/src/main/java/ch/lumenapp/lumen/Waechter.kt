@@ -219,8 +219,9 @@ class Waechter : AccessibilityService() {
         // damit andere Bedienungshilfen wie Vorlesen oder grosse Schrift erreichbar sind.
         val waechter = NAMEN.any { n -> val i = alles.indexOf(n); i >= 0 && (alles.indexOf(n, i + n.length) >= 0 || GEFAHR.any { alles.contains(it) }) }
         if (waechter || BESCHREIBUNGEN.any { alles.contains(it) }) return "geschuetzt"
-        // Den Löschschutz wieder einzuschalten ist erlaubt
-        if (fenster.contains("DeviceAdminAdd") && !Schutz.adminAn(this)) return null
+        // Löschschutz von Lumen: ausschalten nicht, wieder einschalten schon. Die Seite zählt an ihrem Namen, denn ab Android 14
+        // sieht eine Bedienungshilfe den Knopf «Deaktivieren» dort nicht mehr.
+        if (fenster.contains("DeviceAdminAdd")) return if (Schutz.adminAn(this)) "geschuetzt" else null
         // Seiten über Lumen selbst (App-Info, Löschen-Dialog, Geräteadministrator, VPN): «Lumen» steht ganz oben
         val oben = texte.take(8).joinToString("\n").lowercase()
         val loeschen = fenster.contains("Uninstall", true)
