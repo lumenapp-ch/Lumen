@@ -32,7 +32,7 @@ async function render() {
   $('stProtS').textContent = prot0 ? 'Wächter läuft' : 'Schutz unten einrichten';
   $('stProtIc').className = 't ' + (prot0 ? 'salbei' : 'terra');
   $('stStr').textContent = !s.enabled ? 'Filter aus' : s.strictness === 'strict' ? 'Streng' : 'Normal';
-  $('stStrS').textContent = [s.imageFilter && 'Bilder', s.videoFilter && 'Videos', s.textFilter && 'Texte'].filter(Boolean).join(', ') || 'nur Adressen';
+  $('stStrS').textContent = [s.imageFilter && 'Bilder', s.videoFilter && 'Videos', s.textFilter && 'Texte'].filter(Boolean).map(x => window.t(x)).join(', ') || 'nur Adressen';
   for (const b of BOOL) $(b).checked = !!s[b];
   $('strictness').value = s.strictness;
   $('blockedApps').value = s.blockedApps.join('\n');

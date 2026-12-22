@@ -139,17 +139,20 @@ if (process.platform === 'win32' && location.protocol === 'lumen:' && !location.
   const ersatz = () => { const k = TASTEN[document.documentElement.lang] || TASTEN.de; return [[/⌘\s?/g, k[0]], [/⌥\s?/g, 'Alt+'], [/⇧\s?/g, k[1]], [/⌃\s?/g, k[0]]]; };
   const ersetze = t => { let n = t; for (const [re, z] of ersatz()) n = n.replace(re, z); return n; };
   const AUS = /^(TEXTAREA|INPUT|SCRIPT|STYLE|CODE|PRE)$/;
+  const ATTR = ['title', 'placeholder', 'aria-label'];
+  const attr = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v) { const n = ersetze(v); if (n !== v) e.setAttribute(a, n); } } }; // auch später gesetzte (z. B. Stern in der Adressleiste)
   const text = node => {
     if (node.nodeType === 3) { const p = node.parentNode; if (p && !AUS.test(p.nodeName) && !(p.isContentEditable)) { let n = ersetze(node.nodeValue); if (p.nodeName === 'KBD' && /^[⌘⌥⇧⌃]$/.test(node.nodeValue.trim())) n = n.replace('+', ''); if (n !== node.nodeValue) node.nodeValue = n; } return; }
-    if (node.nodeType !== 1 || AUS.test(node.nodeName) || node.isContentEditable) return;
-    for (const a of ['title', 'placeholder', 'aria-label']) { const v = node.getAttribute && node.getAttribute(a); if (v) { const n = ersetze(v); if (n !== v) node.setAttribute(a, n); } }
+    if (node.nodeType !== 1) return;
+    attr(node);
+    if (AUS.test(node.nodeName) || node.isContentEditable) return;
     for (const c of node.childNodes) text(c);
   };
   window.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.add('win');
     setTimeout(() => text(document.body), 0); // erst nach der Übersetzung der Seite (ui/i18n.js)
-    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') text(m.target); else for (const n of m.addedNodes) text(n); } })
-      .observe(document.body, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') attr(m.target); else if (m.type === 'characterData') text(m.target); else for (const n of m.addedNodes) text(n); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
     const st = document.createElement('style');
     st.textContent = '#tabsRow{padding:0 150px 0 8px!important}[data-win="aus"]{display:none!important}'; // data-win="aus": gibt es nur auf Apple-Geräten
     document.head.appendChild(st);

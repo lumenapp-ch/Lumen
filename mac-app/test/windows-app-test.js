@@ -12,17 +12,18 @@ const WORT = process.platform === 'win32' ? /\bMacs?\b|\bmacOS\b|⌘|⌥|⇧|Tou
 (async () => {
   let fehler = 0;
   for (const sprache of process.argv[3] ? process.argv[3].split(',') : ['de', 'en', 'fr', 'it']) {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-win-')), ud = process.platform === 'win32' ? path.join(home, 'Lumen') : path.join(home, '.config', 'Lumen'); fs.mkdirSync(ud, { recursive: true });
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-win-')), ud = path.join(home, 'Lumen'); fs.mkdirSync(ud, { recursive: true });
     const schreib = (n, x) => fs.writeFileSync(path.join(ud, n), JSON.stringify(x));
     schreib('settings.json', { setupDone: true }); schreib('werkzeuge.json', { leisteGefragt: true }); schreib('einfuehrung.json', {});
     schreib('darstellung.json', { name: 'Lukas', sprache, thema: 'creme', anim: false });
-    const app = await _electron.launch({ executablePath: require(DIR + '/node_modules/electron'), args: [DIR, '--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * 127.0.0.1:9'], env: { ...process.env, HOME: home, APPDATA: home, XDG_CONFIG_HOME: path.join(home, '.config'), LUMEN_TEST: '1' } });
+    const app = await _electron.launch({ executablePath: require(DIR + '/node_modules/electron'), args: [DIR, '--user-data-dir=' + ud, '--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * 127.0.0.1:9'], env: { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), LUMEN_TEST: '1' } });
     const js = async (teil, code) => { for (let i = 0; i < 40; i++) { const r = await app.evaluate(async ({ webContents }, [t, c]) => { const x = webContents.getAllWebContents().filter(z => z.getURL().includes(t)).pop(); return x ? { r: await x.executeJavaScript(c) } : null; }, [teil, code]); if (r) return r.r; await w(150); } throw new Error('Seite fehlt: ' + teil); };
     const bild = async (teil, n) => { if (!BILDER) return; await w(800); const b = await app.evaluate(async ({ webContents }, t) => { const x = webContents.getAllWebContents().filter(z => z.getURL().includes(t)).pop(); await x.capturePage(); await new Promise(r => setTimeout(r, 400)); const i = await x.capturePage(); return i.resize({ width: 900 }).toJPEG(72).toString('base64'); }, teil); fs.writeFileSync(path.join(BILDER, n + '-' + sprache + '.jpg'), Buffer.from(b, 'base64')); };
     // Alle Texte der Seite (auch zugeklappte), je Absatz, mit Titeln und Platzhaltern
     const texte = teil => js(teil, `(() => { const o = []; const weg = e => e.closest('[data-win="aus"],script,style,.nur-ios'); for (const e of document.querySelectorAll('body *')) { if (weg(e)) continue; for (const a of ['title','placeholder','aria-label']) if (e.getAttribute(a)) o.push(e.getAttribute(a)); if ([...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && !/^(B|I|EM|STRONG|KBD|SPAN|SMALL|A)$/.test(e.nodeName)) o.push(e.textContent.replace(/\\s+/g, ' ').trim()); else if (/^(SPAN|SMALL|A|B)$/.test(e.nodeName) && !/^(P|LI|SMALL|SPAN)$/.test(e.parentNode.nodeName)) o.push(e.textContent.replace(/\\s+/g, ' ').trim()); } return [...new Set(o)]; })()`);
     const pruefe = async (teil, name) => { const l = (await texte(teil)).filter(t => WORT.test(t) && !DARF.test(t)); for (const t of l) { fehler++; console.log('FEHLER ' + sprache + ' ' + name + ': ' + t.slice(0, 220)); } };
     try {
+      const daten = await app.evaluate(({ app }) => app.getPath('userData')); if (path.resolve(daten) !== path.resolve(ud)) throw new Error('falscher Datenordner: ' + daten); // nie die echten Daten anfassen
       await w(process.platform === 'win32' ? 8000 : 4500); await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1280, 860));
       await bild('app/start.html', '0-start'); await pruefe('app/start.html', 'start'); await pruefe('app/browser.html', 'browser');
       await bild('app/browser.html', '0-fenster');
