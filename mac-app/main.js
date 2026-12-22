@@ -3920,7 +3920,7 @@ const abBereich = (name, key, st, erzwingen) => abLib.bereichAbgleichen({ ordner
 async function abJetzt(erzwingen) {
   const st = abLaden(); if (!st.an || abLaeuft) return { ok: false };
   const key = abSchluessel();
-  if (!key) { st.fehler = 'Der Schlüssel für den Abgleich fehlt auf diesem Mac. Bitte den Abgleich mit deinem Satz neu verbinden.'; abSpeichern(); return { ok: false, error: st.fehler }; }
+  if (!key) { st.fehler = 'Der Schlüssel für den Abgleich fehlt auf diesem Mac. Bitte schalte den Abgleich hier aus und verbinde neu.'; abSpeichern(); return { ok: false, error: st.fehler }; }
   if (!fs.existsSync(ICLOUD)) { st.fehler = 'iCloud Drive ist auf diesem Mac nicht erreichbar.'; abSpeichern(); return { ok: false, error: st.fehler }; }
   abLaeuft = true; const geaendert = [];
   try {
@@ -3943,7 +3943,7 @@ async function abJetzt(erzwingen) {
     }
     st.fehler = ''; st.zuletzt = Date.now();
   } catch (err) {
-    st.fehler = err.code === 'TRESOR' ? 'In iCloud wurde der Abgleich neu eingerichtet. Bitte hier mit dem neuen Satz neu verbinden.' : (err.message || 'Abgleich fehlgeschlagen.');
+    st.fehler = err.code === 'TRESOR' ? 'In iCloud wurde der Abgleich neu eingerichtet. Bitte hier ausschalten und neu verbinden.' : (err.message || 'Abgleich fehlgeschlagen.');
   } finally { abLaeuft = false; abSpeichern(); }
   if (geaendert.length) abMelden(geaendert);
   return { ok: !st.fehler, geaendert, error: st.fehler };
@@ -3951,7 +3951,7 @@ async function abJetzt(erzwingen) {
 function abBald() { if (!abLaden().an) return; clearTimeout(abT); abT = setTimeout(() => abJetzt(false).catch(() => {}), 20000); }
 function abStatus() {
   const st = abLaden(), alt = syncState();
-  return { an: !!st.an, icloud: fs.existsSync(ICLOUD), bereiche: st.bereiche, zuletzt: st.zuletzt || 0, fehler: st.fehler || '', fehlerB: st.fehlerB || {}, laeuft: abLaeuft, tresorDa: fs.existsSync(AB_TRESOR), alt: !!alt.on, verschluesselung: safeStorage.isEncryptionAvailable(), kannQr: true,
+  return { an: !!st.an, icloud: fs.existsSync(ICLOUD), bereiche: st.bereiche, zuletzt: st.zuletzt || 0, fehler: st.fehler || '', fehlerB: st.fehlerB || {}, laeuft: abLaeuft, tresorDa: abTresorDa(), windows: plattform.WIN, alt: !!alt.on, verschluesselung: safeStorage.isEncryptionAvailable(), kannQr: true,
     schutzOffen: st.bereiche.schutz ? Object.keys(st.schutzOffen || {}).map(k => schutzAb.NAMEN[k] || k) : [], passwortNoetig: !!s.pinHash };
 }
 async function abBestaetigen(wc, wofuer) {
@@ -3973,18 +3973,36 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
     if (!fs.existsSync(ICLOUD)) return { ok: false, error: 'iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-Account → iCloud → iCloud Drive).' };
     let meta = null; try { meta = JSON.parse(fs.readFileSync(AB_TRESOR, 'utf8')); } catch {}
     if (!meta && fs.existsSync(path.join(AB_ORDNER, '.tresor.json.icloud'))) { try { require('child_process').execFileSync('/usr/bin/brctl', ['download', AB_TRESOR], { timeout: 15000 }); } catch {} try { meta = JSON.parse(fs.readFileSync(AB_TRESOR, 'utf8')); } catch { return { ok: false, error: 'iCloud lädt den Abgleich gerade noch. Bitte in einer Minute nochmals versuchen.' }; } }
-    let key, neu = false;
-    if (meta) { try { key = abLib.tresorOeffnen(meta, satz); } catch { return { ok: false, error: 'Der Satz passt nicht. Bitte genau denselben Satz wie auf dem anderen Gerät eingeben.' }; } }
-    else {
-      if (satz.length < 10 || !/[a-zäöü]/i.test(satz)) return { ok: false, error: 'Der Satz braucht mindestens 10 Zeichen mit Buchstaben, z. B. vier Wörter.' };
-      if (!arg || arg.wiederholung !== satz) return { ok: false, error: 'Die beiden Eingaben sind nicht gleich.' };
-      const t = abLib.tresorNeu(satz); key = t.key; meta = t.meta; neu = true;
-      try { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(meta)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
-    }
-    abKey = key; Object.assign(st, { an: true, tresor: meta.id, verpackt: meta, schluessel: abEnc(key.toString('base64')), basis: {}, stand: {}, fehler: '' });
-    abSpeichern();
+    if (!meta) return { ok: false, error: 'In deinem iCloud liegt noch kein Abgleich. Schalte ihn zuerst auf dem anderen Gerät ein und versuch es in einer Minute nochmals.' };
+    let key;
+    try { key = abLib.tresorOeffnen(meta, satz); } catch { return { ok: false, error: 'Der Code passt nicht. Bitte nochmals genau vergleichen.' }; }
+    abEinschalten(key, meta);
     const r = await abJetzt(true);
-    return { ok: r.ok, neu, error: r.error, geaendert: r.geaendert };
+    return { ok: r.ok, error: r.error, geaendert: r.geaendert };
+  }
+  // Einschalten ohne eigenen Satz: Lumen erzeugt Schlüssel und Ersatz-Code selbst; mit { qr: true } kommt gleich der QR-Code mit
+  if (cmd === 'neu') {
+    if (st.an) return { ok: false, error: 'Der Abgleich ist schon an.' };
+    if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: 'Die Verschlüsselung des Macs ist gerade nicht verfügbar.' };
+    if (!fs.existsSync(ICLOUD)) return { ok: false, error: 'iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-Account → iCloud → iCloud Drive).' };
+    if (abTresorDa()) return { ok: false, vorhanden: true };
+    if (!(await abBestaetigen(e.sender, 'den Abgleich mit deinen anderen Geräten einschalten'))) return { ok: false, error: 'Nicht bestätigt.' };
+    if (abTresorDa()) return { ok: false, vorhanden: true }; // während der Bestätigung von einem anderen Gerät angelegt
+    const t = abLib.tresorNeuMitCode();
+    try { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(t.meta)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
+    abEinschalten(t.key, t.meta);
+    const r = arg && arg.qr ? abQrNeu(t.key, t.meta.id) : { ok: true, code: abCode = t.code };
+    abJetzt(true).catch(() => {});
+    return r;
+  }
+  if (cmd === 'neuAnfangen') { // Ersatz-Code verloren und kein Gerät mehr verbunden: bisherige Dateien beiseitelegen
+    if (st.an || !abTresorDa()) return abStatus();
+    const w = BrowserWindow.fromWebContents(e.sender) || win;
+    const q = await dialog.showMessageBox(w, { type: 'question', buttons: ['Neu anfangen', 'Abbrechen'], defaultId: 1, cancelId: 1, message: 'Abgleich neu anfangen?', detail: 'Auf deinen Geräten bleibt alles erhalten. Der bisherige Abgleich in iCloud wird beiseitegelegt, nicht gelöscht. Geräte, die noch damit verbunden sind, musst du danach neu verbinden.' });
+    if (q.response !== 0) return abStatus();
+    try { abLib.beiseitelegen(AB_ORDNER); } catch (err) { return { ...abStatus(), error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
+    st.fehler = ''; abSpeichern();
+    return abStatus();
   }
   if (cmd === 'jetzt') return abJetzt(true);
   if (cmd === 'bereich' && arg && abLib.BEREICHE.includes(arg.name)) {
@@ -4008,17 +4026,28 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
     st.schutzOffen = {}; abSpeichern();
     return abStatus();
   }
-  if (cmd === 'satz') {
-    const neu = String((arg && arg.neu) || ''), key = abSchluessel();
+  if (cmd === 'code' || cmd === 'codeNeu') { // Ersatz-Code zeigen oder einen neuen erstellen
+    const key = abSchluessel();
     if (!st.an || !key) return { ok: false, error: 'Der Abgleich ist nicht eingeschaltet.' };
-    if (neu.length < 10 || !/[a-zäöü]/i.test(neu)) return { ok: false, error: 'Der neue Satz braucht mindestens 10 Zeichen mit Buchstaben.' };
-    if (arg.wiederholung !== neu) return { ok: false, error: 'Die beiden Eingaben sind nicht gleich.' };
-    if (!(await abBestaetigen(e.sender, 'den Satz für den Abgleich ändern'))) return { ok: false, error: 'Nicht bestätigt.' };
-    const meta = abLib.tresorVerpacken(key, st.tresor, neu);
-    try { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(meta)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
-    st.verpackt = meta; abSpeichern();
-    return { ok: true };
+    if (!(await abBestaetigen(e.sender, cmd === 'code' ? 'den Ersatz-Code für den Abgleich zeigen' : 'einen neuen Ersatz-Code für den Abgleich erstellen'))) return { ok: false, error: 'Nicht bestätigt.' };
+    let meta = null; try { meta = JSON.parse(fs.readFileSync(AB_TRESOR, 'utf8')); } catch {}
+    if (!meta) { if (abTresorDa()) abHerunterladen('tresor', AB_TRESOR); return { ok: false, error: 'iCloud lädt den Abgleich gerade noch. Bitte in einer Minute nochmals versuchen.' }; }
+    if (meta.id !== st.tresor) return { ok: false, error: 'In iCloud wurde der Abgleich neu eingerichtet. Bitte hier ausschalten und neu verbinden.' };
+    if (cmd === 'code') { abCode = abLib.codeLesen(key, meta); return abCode ? { ok: true, code: abCode } : { ok: false, fehlt: true }; }
+    const code = abLib.codeNeu(), neu = abLib.tresorMitCode(key, st.tresor, code);
+    try { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(neu)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
+    st.verpackt = neu; abSpeichern(); abCode = code;
+    return { ok: true, code };
   }
+  if (cmd === 'codeKopieren') { // nur den eben gezeigten Code; nach zwei Minuten wieder aus der Zwischenablage
+    const code = abCode; if (!code) return { ok: false };
+    clipboard.writeText(code); clearTimeout(abClipT);
+    abClipT = setTimeout(abClipLeeren, 120000); abClipCode = code;
+    if (process.platform !== 'darwin') return { ok: true, offen: false };
+    const offen = await new Promise(x => require('child_process').execFile('/usr/bin/open', ['-b', 'com.apple.Passwords'], { timeout: 10000 }, err => x(!err))); // gibt es ab macOS 15
+    return { ok: true, offen };
+  }
+  if (cmd === 'codeZu') { abCode = null; return { ok: true }; }
   if (cmd === 'aus') {
     const w = BrowserWindow.fromWebContents(e.sender) || win;
     const q = await dialog.showMessageBox(w, { type: 'question', buttons: ['Nur auf diesem Mac ausschalten', 'Ausschalten und Daten in iCloud löschen', 'Abbrechen'], defaultId: 0, cancelId: 2, message: 'Abgleich ausschalten?', detail: 'Deine Daten auf diesem Mac bleiben in jedem Fall erhalten. Wenn du die Daten in iCloud löschst, hört der Abgleich auch auf deinen anderen Geräten auf.' });
@@ -4033,11 +4062,7 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
     const key = abSchluessel();
     if (!st.an || !key) return { ok: false, error: 'Der Abgleich ist nicht eingeschaltet.' };
     if (!(await abBestaetigen(e.sender, 'einen Code zeigen, mit dem sich ein weiteres Gerät verbindet'))) return { ok: false, error: 'Nicht bestätigt.' };
-    abKoppelnEnde();
-    const k = abLib.kopplungNeu(key, st.tresor);
-    try { abLib.schreibenSicher(path.join(AB_ORDNER, k.name), JSON.stringify(k.datei)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
-    abKoppeln = { kid: k.kid, name: k.name, bis: k.bis };
-    return { ok: true, text: k.text, bis: k.bis, kid: k.kid };
+    return abQrNeu(key, st.tresor);
   }
   if (cmd === 'qrStand') {
     if (!abKoppeln || !arg || arg.kid !== abKoppeln.kid) return { benutzt: false, abgelaufen: true };
@@ -4049,6 +4074,22 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
   if (cmd === 'qrEnde') { abKoppelnEnde(); return { ok: true }; }
   return null;
 });
+let abCode = null, abClipT = null, abClipCode = null; // der gerade gezeigte und der zuletzt kopierte Ersatz-Code
+function abClipLeeren() { if (abClipCode && clipboard.readText() === abClipCode) clipboard.clear(); abClipCode = null; }
+app.on('will-quit', abClipLeeren); // auch wenn Lumen vor Ablauf der zwei Minuten beendet wird
+const abTresorDa = () => fs.existsSync(AB_TRESOR) || fs.existsSync(path.join(AB_ORDNER, '.tresor.json.icloud'));
+function abEinschalten(key, meta) {
+  const st = abLaden(); abKey = key; delete st.zuletzt;
+  Object.assign(st, { an: true, tresor: meta.id, verpackt: meta, schluessel: abEnc(key.toString('base64')), basis: {}, stand: {}, fehler: '' });
+  abSpeichern();
+}
+function abQrNeu(key, tresorId) {
+  abKoppelnEnde();
+  const k = abLib.kopplungNeu(key, tresorId);
+  try { abLib.schreibenSicher(path.join(AB_ORDNER, k.name), JSON.stringify(k.datei)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
+  abKoppeln = { kid: k.kid, name: k.name, bis: k.bis };
+  return { ok: true, text: k.text, bis: k.bis, kid: k.kid };
+}
 // Die Kopplungsdatei dieses Macs wieder entfernen (geschlossen, abgelaufen oder neuer Code)
 let abKoppeln = null;
 function abKoppelnEnde() {

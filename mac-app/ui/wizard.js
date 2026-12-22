@@ -215,7 +215,7 @@ function leisteZeigen() {
   if (!leisteW) leisteW = window.lumenLeisteWahl($('leisteWahl'), { messenger: m, gewaehlt: leisteVorschlag(), onChange: l => { $('leisteZahl').textContent = `${l.length} gewählt · jederzeit änderbar`; vorschau(); } });
   else leisteW.messenger(m);
 }
-// Schon ein anderes Gerät? (2.24) Verbinden mit dem Abgleich-Satz; der Schutz kommt mit, ausser «eigener Schutz»
+// Schon ein anderes Gerät? (2.24) Verbinden mit dem Ersatz-Code; der Schutz kommt mit, ausser «eigener Schutz»
 let abgeglichen = null, verbunden = false;
 function ausAbgleich(s) { // Wahl in den Schritten so vorbelegen, wie der Schutz von den anderen Geräten ist
   abgeglichen = s;
@@ -233,7 +233,7 @@ function ausAbgleich(s) { // Wahl in den Schritten so vorbelegen, wie der Schutz
 }
 async function geraeteVerbinden() {
   const satz = $('gSatz').value;
-  if (!satz) { $('gMsg').textContent = 'Bitte den Abgleich-Satz eingeben.'; return false; }
+  if (!satz) { $('gMsg').textContent = 'Bitte den Ersatz-Code eingeben.'; return false; }
   $('next').disabled = true; $('gMsg').style.color = '#857a6a'; $('gMsg').textContent = 'Verbinde und hole deine Inhalte …';
   try {
     if (val('schutzWahl') === 'eigen') await k.abgleich('bereich', { name: 'schutz', an: false });
