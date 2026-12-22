@@ -31,9 +31,11 @@ jobs:
           git clone -q --depth 1 -b "$VERSION" https://github.com/nodejs-mobile/nodejs-mobile node
           test "$(git -C node rev-parse HEAD)" = "$STAND"
       - name: Werkzeuge
-        run: |
-          sudo apt-get update -q && sudo apt-get install -yq gcc-multilib g++-multilib
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;24.0.8215888" > /dev/null
+        timeout-minutes: 25
+        run: | # das Laden blieb schon hängen: nach 6 Minuten abbrechen und neu versuchen
+          nochmal() { for i in 1 2 3; do timeout -k 10 360 bash -c "$1" && return 0; sleep 10; done; return 1; }
+          nochmal 'sudo apt-get update -q && sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq gcc-multilib g++-multilib'
+          nochmal 'yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;24.0.8215888" > /dev/null'
       - name: Auf 16 KB umstellen
         working-directory: node
         run: |
@@ -48,7 +50,7 @@ jobs:
           mkdir -p aus && cp node/out_android/${{ matrix.abi }}/libnode.so aus/libnode-${{ matrix.abi }}.so
           "$B/llvm-strip" --strip-unneeded aus/*.so
           readelf -lW aus/*.so | grep -E 'LOAD|RELRO'
-          ! readelf -lW aus/*.so | grep LOAD | grep -v 0x4000
+          if readelf -lW aus/*.so | grep LOAD | grep -v 0x4000; then exit 1; fi
           ls -l aus; sha256sum aus/*
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: 'libnode-${{ matrix.abi }}', path: aus/, retention-days: 30 }
