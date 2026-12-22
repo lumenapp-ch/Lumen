@@ -7430,5 +7430,9 @@
 "Der Browser, der auf deiner Seite steht.": "The browser that is on your side.",
 "Berge oben (Standard)": "Mountains at the top (standard)",
 "geschafft": "done",
-"Noch offen: {0}": "Still open: {0}"
+"Noch offen: {0}": "Still open: {0}",
+"Symbole der Werkzeuge": "Tool icons",
+"Viele weisse Zeichen stammen aus Phosphor Icons, © Phosphor Icons. Farben und übrige Symbole: Lumen.": "Many of the white glyphs come from Phosphor Icons, © Phosphor Icons. Colours and all other icons: Lumen.",
+"Lizenztext der Symbole (MIT)": "Licence text for the icons (MIT)",
+"Symbole der Werkzeuge: Zeichen aus Phosphor Icons (MIT-Lizenz), übrige Symbole Lumen.": "Tool icons: glyphs from Phosphor Icons (MIT licence), all other icons by Lumen."
 }
