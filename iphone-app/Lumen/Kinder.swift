@@ -163,7 +163,7 @@ final class Kinder: ObservableObject {
         guard let p = profil else { return }
         AppStore.shared.updateSettings(force: true) { s in
             s.enabled = true; s.blockDomains = true; s.blockKeywords = true; s.safeSearch = true
-            s.imageFilter = true; s.bildschirmPruefung = true; s.videoFilter = true; s.textFilter = true
+            s.imageFilter = true; s.bildschirmPruefung = true; s.messengerPruefen = true; s.videoFilter = true; s.textFilter = true
             s.strict = true; s.blockMediaDownloads = true; s.youtubeRuhig = true
             s.allowlist = []            // dort wäre der Filter ganz aus
             s.shopMode = p.alter >= 16
@@ -341,7 +341,7 @@ final class Kinder: ObservableObject {
     /// Bereiche, die beim Kind nicht erscheinen: Kurse und Hilfen für Erwachsene, Begleiten, Abgleich, Mail
     var versteckt: Set<String> {
         guard let p = profil else { return [] }
-        var v: Set<String> = ["programm", "kurs", "warum", "begleiten", "haushalt", "mail", "abgleich", "rueckmeldung", "statistik", "hilfe", "whatsapp", "telegram", "threema", "zoom"]
+        var v: Set<String> = ["programm", "kurs", "warum", "verstehen", "begleiten", "haushalt", "mail", "abgleich", "rueckmeldung", "statistik", "hilfe", "whatsapp", "telegram", "threema", "zoom"]
         if p.alter < 16 { v.insert("beichte") }
         if p.nur { v.formUnion(["nachschlagen", "nachrichten"]) }   // Lexikon und Nachrichten kämen sonst an der Liste vorbei
         return v

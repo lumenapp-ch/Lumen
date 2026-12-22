@@ -65,8 +65,8 @@ Was Apple nicht erlaubt: Eine App kann nicht im Hintergrund mithören («Hey Lum
 
 ## Mit dem Mac abgleichen
 
-1. Am Mac: Einstellungen › Abgleich zwischen Geräten. Einen Abgleich-Satz wählen (z. B. vier Wörter) und einschalten.
-2. Am iPhone: Mehr › Abgleich mit dem Mac. **Denselben** Satz eingeben und «Verbinden» tippen.
+1. Am Mac: Einstellungen › Abgleich zwischen Geräten › «iPhone verbinden». Lumen zeigt einen QR-Code.
+2. Am iPhone: Mehr › Abgleich mit dem Mac › «QR-Code scannen».
 3. Beim ersten Mal öffnet sich die Dateien-Auswahl. Dort **iCloud Drive** wählen und auf «Öffnen» tippen.
 
-Danach gleichen beide Geräte jede Minute ab, solange Lumen offen ist. Die Dateien in iCloud sind mit deinem Satz verschlüsselt. Apple und die Vertrauensperson können sie nicht lesen. Den älteren Tagebuch-Abgleich (Tagebuch › Zahnrad › Abgleich) kannst du danach ausschalten.
+Danach gleichen beide Geräte jede Minute ab, solange Lumen offen ist. Die Dateien in iCloud sind verschlüsselt. Apple und die Vertrauensperson können sie nicht lesen. Den älteren Tagebuch-Abgleich (Tagebuch › Zahnrad › Abgleich) kannst du danach ausschalten.

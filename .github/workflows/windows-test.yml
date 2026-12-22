@@ -45,6 +45,9 @@ jobs:
           node node_modules/electron/install.js
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\bilder" | Out-Null
           node test/windows-app-test.js "$env:RUNNER_TEMP\bilder"
+          if ($LASTEXITCODE) { exit 1 }
+          node test/downloads-loeschen-test.js
+          if ($LASTEXITCODE) { exit 1 }
       - name: Installationsprogramm bauen
         shell: pwsh
         run: |

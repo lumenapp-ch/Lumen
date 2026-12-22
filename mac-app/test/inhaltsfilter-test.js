@@ -19,6 +19,15 @@ for (const q of gesperrt) pruefe('Suche gesperrt: ' + q, sf.bad(q), true);
 pruefe('Suche in Adresse', sf.badUrl('https://www.google.com/search?q=free+porn+help'), true);
 pruefe('Livestream-Kategorie', sf.liveUrteil({ kategorie: 'Pools, Hot Tubs, and Beaches' }, true), 'bad');
 pruefe('YouTube-Titel', sf.videoUrteil('Bikini Try On Haul', '', ''), 'bad');
+// Musikvideos (22.12.): am Titel, am Kanal und an der Einordnung der Plattform erkannt; Geistliches und Berichte bleiben offen
+for (const [t, k, kat, soll] of [
+  ["Shakira - Hips Don't Lie (Official 4K Video)", 'shakiraVEVO', 'Music', 'bad'], ['Waka Waka (This Time for Africa)', 'shakiraVEVO', '', 'bad'], ['Crazy In Love', 'beyonceVEVO', '', 'bad'],
+  ['Anaconda', 'NickiMinajAtVEVO', '', 'bad'], ['KAROL G - PROVENZA', 'KAROL G', 'Music', 'bad'], ['Sean Paul ft. Dua Lipa - No Lie', 'Sean Paul', 'Music', 'bad'], ['Levitating Dua Lipa cover', 'Tanzgruppe', 'Music', 'bad'],
+  ['Interview mit Rihanna über ihre Kindheit', 'SRF', 'Entertainment', 'musik'], ['Sommernacht', 'Eine Band', 'Music', 'musik'], ['Sommernacht (Official Music Video)', 'Eine Band', 'Music', 'streng'],
+  ['Predigt zum dritten Advent', 'Pfarrei', 'People & Blogs', 'ok'], ['Gregorianischer Choral 1 von 18', 'Ajonay', 'Music', 'ok'], ['Ave Maria, Franz Schubert', 'Chor', 'Music', 'ok'], ['Mozart Requiem', 'hr-Sinfonieorchester', 'Music', 'ok'],
+  ['Madonna mit Kind – Raffael erklärt', 'Museum', 'Education', 'ok'], ['Pitbull richtig erziehen', 'Hundeschule', 'Pets & Animals', 'ok'], ['Santa Rosalía in Palermo', 'Doku', 'Travel & Events', 'ok']
+]) pruefe('Musikvideo: ' + t, sf.videoUrteil(t, k, '', kat), soll);
+for (const [h, soll] of [['www.youtube.com', true], ['player.vimeo.com', true], ['www.dailymotion.com', true], ['www.srf.ch', false], ['notvimeo.com', false], ['vatican.va', false]]) pruefe('Videoseite ' + h, sf.videoSeite(h), soll);
 
 // ---------- Seitentext (gleiche Funktion wie in den Webseiten, aus content.js) ----------
 const src = fs.readFileSync(path.join(__dirname, '../../chrome-erweiterung/src/content.js'), 'utf8');

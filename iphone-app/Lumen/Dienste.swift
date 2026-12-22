@@ -358,7 +358,31 @@ enum Begleiter {
     static func ermutigung() -> Any {
         guard let x = liste().last, x["weg"] as? Bool != true, let at = (x["at"] as? NSNumber)?.doubleValue,
               Date().timeIntervalSince1970 * 1000 - at < 14 * 86_400_000 else { return NSNull() }
-        return ["t": x["t"] ?? "", "v": x["v"] ?? "", "at": at]
+        return ["t": x["t"] ?? "", "v": x["v"] ?? "", "at": at, "geschickt": x["geschickt"] as? [String] ?? [], "push": false] as [String: Any]
+    }
+    /// Antwort («Danke», «Bete für mich»): Lumen legt nur den Text ins Teilen-Blatt, geschickt wird er von der Person selbst.
+    static func antworten(_ arg: Any?) async -> [String: Any] {
+        guard let a = arg as? [String: Any], let art = a["art"] as? String, ["danke", "gebet", "reden"].contains(art),
+              let text = a["text"] as? String, !text.isEmpty, let at = (liste().last?["at"] as? NSNumber)?.doubleValue, let top = lumenOben() else { return ["ok": false] }
+        // «Kopieren» zählt nicht als geschickt: Der Knopf bleibt dann stehen
+        let ok: Bool = await withCheckedContinuation { c in
+            let vc = UIActivityViewController(activityItems: [String(text.prefix(300))], applicationActivities: nil)
+            vc.completionWithItemsHandler = { ziel, fertig, _, _ in c.resume(returning: fertig && ziel != .copyToPasteboard) }
+            vc.popoverPresentationController?.sourceView = top.view
+            top.present(vc, animated: true)
+        }
+        var l = liste()
+        if ok, let i = l.lastIndex(where: { ($0["at"] as? NSNumber)?.doubleValue == at }) {
+            var g = l[i]["geschickt"] as? [String] ?? []
+            if !g.contains(art) { g.append(art) }
+            l[i]["geschickt"] = g; speichern(l)
+        }
+        return ["ok": ok]
+    }
+    /// «In Lumen öffnen» auf der Begleiter-Seite (lumenapp://ermutigung#e=…): gleiche Prüfung wie bei einem Link im Browser
+    static func oeffnen(_ url: URL) {
+        guard url.scheme == "lumenapp", url.host == "ermutigung", let f = url.fragment, aufnehmen(base + "#" + f) else { return }
+        Navigation.shared.closePages(); Navigation.shared.tab = .start
     }
     static func ermutigungWeg() {
         var l = liste(); guard !l.isEmpty else { return }
@@ -377,7 +401,7 @@ enum Begleiter {
         if l.contains(where: { $0["t"] as? String == er["t"] as? String && "\($0["d"] ?? "")" == "\(er["d"] ?? "")" }) { return true }
         var e = er; e["at"] = Date().timeIntervalSince1970 * 1000
         l.append(e); speichern(l)
-        Navigation.shared.startPage.run("typeof refresh === 'function' && refresh()")
+        Navigation.shared.startPage.run("typeof ermutigung === 'function' && ermutigung()")
         return true
     }
 }

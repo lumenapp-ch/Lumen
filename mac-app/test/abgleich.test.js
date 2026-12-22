@@ -225,3 +225,39 @@ test('Verlauf und Mail-Konten: zusammenführen, Löschen geht durch, Form gleich
   assert.strictEqual(m.obj.konten[0].pass, 'geheim');
   assert.strictEqual(ab.mailKontoSauber({ user: 'ohne-pass@x.ch' }), null);
 });
+
+test('Ersatz-Code: zufällig, wieder lesbar, tippfehlertolerant, passt zu älteren Versionen', () => {
+  const t = ab.tresorNeuMitCode();
+  assert.match(t.code, /^([0-9A-HJKMNP-TV-Z]{4}-){5}[0-9A-HJKMNP-TV-Z]{4}$/);
+  assert.notStrictEqual(ab.codeNeu(), ab.codeNeu());
+  assert.deepStrictEqual(ab.tresorOeffnen(t.meta, t.code), t.key);
+  // klein, mit Leerzeichen, langem Strich, O statt 0 und l statt 1
+  const fest = 'A0B1-C2D3-E4F5-G6H7-J8K9-MNPQ', m = ab.tresorMitCode(t.key, t.meta.id, fest);
+  assert.deepStrictEqual(ab.tresorOeffnen(m, ' aOBl c2d3–e4f5 g6h7j8k9mnpq '), t.key);
+  assert.throws(() => ab.tresorOeffnen(m, 'A0B1-C2D3-E4F5-G6H7-J8K9-MNPR'));
+  // Der Code steht nirgends im Klartext und ist nur mit dem Tresor-Schlüssel lesbar
+  assert.ok(!JSON.stringify(t.meta).includes(t.code));
+  assert.strictEqual(ab.codeLesen(t.key, JSON.parse(JSON.stringify(t.meta))), t.code);
+  assert.strictEqual(ab.codeLesen(Buffer.alloc(32, 1), t.meta), null);
+  // Ein Code aus einem anderen Stand (öffnet den Tresor nicht mehr) wird nicht gezeigt; ein eigener Satz nie
+  assert.strictEqual(ab.codeLesen(t.key, { ...m, ersatz: t.meta.ersatz }), null);
+  assert.strictEqual(ab.codeLesen(t.key, ab.tresorVerpacken(t.key, t.meta.id, 'vier wörter nur für mich')), null);
+  // So öffnet eine ältere Version den Tresor: scrypt mit dem Satz, wie er dasteht
+  const { createDecipheriv, scryptSync } = require('crypto'), b = x => Buffer.from(x, 'base64');
+  const d = createDecipheriv('aes-256-gcm', scryptSync(t.code, b(t.meta.salt), 32, ab.KDF), b(t.meta.iv)); d.setAAD(Buffer.from('lumen-tresor:' + t.meta.id)); d.setAuthTag(b(t.meta.tag));
+  assert.deepStrictEqual(Buffer.concat([d.update(b(t.meta.data)), d.final()]), t.key);
+  // Ein eigener Satz, der zufällig 24 erlaubte Zeichen hat, geht wie geschrieben
+  assert.deepStrictEqual(ab.tresorOeffnen(ab.tresorVerpacken(t.key, 'x', 'acht tage regen am see ganz'), 'acht tage regen am see ganz'), t.key);
+});
+
+test('Neu anfangen: alles liegt danach im Unterordner, nichts ist weg', () => {
+  const o = ordnerNeu(), namen = ['tresor.json', 'notizen.lumen', 'notizen 2.lumen', '.tagebuch.lumen.icloud', 'koppeln-abcdefgh.json'];
+  for (const n of namen) fs.writeFileSync(path.join(o, n), n);
+  fs.mkdirSync(path.join(o, 'dateitresor')); fs.writeFileSync(path.join(o, 'dateitresor', 'd-1.bin'), 'x');
+  fs.writeFileSync(path.join(o, 'fremd.txt'), 'bleibt');
+  const alt = ab.beiseitelegen(o);
+  assert.deepStrictEqual(fs.readdirSync(o).sort(), [path.basename(alt), 'fremd.txt'].sort());
+  for (const n of namen) assert.strictEqual(fs.readFileSync(path.join(alt, n), 'utf8'), n);
+  assert.strictEqual(fs.readFileSync(path.join(alt, 'dateitresor', 'd-1.bin'), 'utf8'), 'x');
+  assert.deepStrictEqual(ab.dateienVon(o, 'notizen'), { haupt: null, kopien: [], platzhalter: false });
+});

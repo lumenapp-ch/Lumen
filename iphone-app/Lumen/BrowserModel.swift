@@ -54,6 +54,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     @Published var url: URL?
     @Published var title = ""
     @Published var canGoBack = false
+    /// Zurückwischen von der ersten Seite zur Startseite: so weit ist die Seite schon nach rechts gezogen
+    @Published var gezogen: CGFloat = 0
+    private(set) var letzteSeite: URL?
+    private lazy var randWischen = RandWischen(self)
     @Published var canGoForward = false
     @Published var isLoading = false
     @Published var progress = 0.0
@@ -101,9 +105,11 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         ucc.addUserScript(WKUserScript(source: Self.schattenScript(), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
         // Suchfilter in der Seite (für die YouTube- und Livestream-Prüfung, gleicher Code wie am Mac)
         ucc.addUserScript(WKUserScript(source: "(() => { var module = { exports: {} }; var exports = module.exports;\n" + Web.text("suchfilter.js") + "\nglobalThis.__lumenSuche = module.exports; })();",
-                                       injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world))
-        // «YouTube in Ruhe»: gleiches Skript wie am Mac
-        ucc.addUserScript(WKUserScript(source: Web.text("youtube.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
+                                       injectionTime: .atDocumentStart, forMainFrameOnly: false, in: world))
+        // «YouTube in Ruhe» und Videoprüfung (auch eingebettete Videos und andere Anbieter): gleiches Skript wie am Mac
+        ucc.addUserScript(WKUserScript(source: Web.text("youtube.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: world))
+        // Titel, Kanal und Einordnung des YouTube-Videos: Hilfsskript in der Welt der Seite selbst (mac-app/lib/yt-angaben.js)
+        ucc.addUserScript(WKUserScript(source: Web.text("yt-angaben.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: .page))
         // «Passwort sichern?» und Ausfüllen nach Face ID: gleiches Skript wie am Mac (build/pw-src.js → WebEigen/passwort.js)
         ucc.addUserScript(WKUserScript(source: Passwoerter.skript(), injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
 
@@ -114,6 +120,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         wv.allowsBackForwardNavigationGestures = true
         wv.backgroundColor = UIColor(Theme.bg)
         wv.isOpaque = false
+        randWischen.anbringen(wv)
         wv.isFindInteractionEnabled = true            // «Auf der Seite suchen» wie in Safari (20.12.)
 
         observers = [
@@ -405,6 +412,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func open(url: URL) {
         blocked = nil
         hasPage = true
+        #if DEBUG
+        // Versuch in der Test-App: WhatsApp Web gibt es nur als Computer-Ansicht (wie «Desktop-Website» in Safari)
+        let gross = url.host == "web.whatsapp.com"
+        webView.customUserAgent = gross ? "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15" : nil
+        webView.configuration.defaultWebpagePreferences.preferredContentMode = gross ? .desktop : .mobile
+        #endif
         webView.load(URLRequest(url: url))
     }
 
@@ -414,12 +427,18 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             if webView.canGoBack { webView.goBack() } else { goHome() }
             return
         }
-        webView.goBack()
+        if webView.canGoBack { webView.goBack() } else { goHome() }   // vor der ersten Seite liegt die Startseite
+    }
+    /// Von der Startseite wieder zur Seite, die zuletzt offen war (vom rechten Rand wischen); der Schutz prüft sie neu
+    func wiederVor() {
+        if let u = letzteSeite { open(url: u) }
     }
     func goForward() { webView.goForward() }
     func reload() { if blocked == nil { webView.reload() } else { goBack() } }
     func stop() { webView.stopLoading() }
     func goHome() {
+        if hasPage && blocked == nil, let u = webView.url, u.scheme?.hasPrefix("http") == true { letzteSeite = u }
+        else { letzteSeite = nil }
         blocked = nil
         hasPage = false
         webView.stopLoading()
@@ -466,6 +485,18 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
     }
 
+    // MARK: Messenger
+
+    /// Chats: Fotos, Videos und Status erscheinen sofort, Lumen verdeckt nur Eindeutiges (Mac: lib/messenger-seiten.js, 22.12.)
+    static func messengerSeite(_ url: URL?) -> Bool {
+        guard let url, url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else { return false }
+        return ["web.whatsapp.com", "web.telegram.org", "web.threema.ch", "www.messenger.com", "messenger.com", "messages.google.com"].contains(host)
+    }
+    /// Auf dem iPhone eines Kindes gilt immer die volle Strenge.
+    private func messengerOffen(_ url: URL?) -> Bool {
+        !store.settings.messengerPruefen && !Kinder.shared.aktiv && Self.messengerSeite(url)
+    }
+
     // MARK: Nachrichten aus der Seite
 
     func handle(_ message: WKScriptMessage) async -> Any? {
@@ -479,6 +510,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                     "video": s.enabled && s.videoFilter && !allowed,
                     "text": s.enabled && s.textFilter && !allowed && !Kinder.shared.textFrei(host),
                     "strictness": (s.strict || Risk.now(leadMinutes: 0) != nil) ? "strict" : "normal",
+                    "messenger": messengerOffen(webView.url) && Self.messengerSeite(message.frameInfo.request.url),
                     "yt": s.enabled && s.youtubeRuhig,
                     "shop": s.shopMode && Risk.now(leadMinutes: 0) == nil && !Evening.active(s)] as [String: Any]
         case "classify":
@@ -520,6 +552,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if navigationAction.shouldPerformDownload { return .download }
 
         let isMain = navigationAction.targetFrame?.isMainFrame ?? true
+        // Links zum Verbinden von Vertrauenspersonen gehen in Lumen selbst auf, nicht auf der Website
+        if isMain, DomainFilter.eigeneSeite(url), let f = url.fragment, !Kinder.shared.aktiv {
+            if f.hasPrefix("w="), Fern.shared.offen != nil { Fern.shared.oeffnen(url); return .cancel }
+            if f.hasPrefix("v="), let u = URL(string: "lumenapp://begleiten#" + f) { Begleiten.oeffnen(u); return .cancel }
+        }
+        if isMain { Begleiter.aufnehmen(url.absoluteString) }   // Ermutigung der Vertrauensperson: auf die Startseite legen
         // iPhone eines Kindes: keine Rückmeldung an den Herausgeber (in der App ist sie ausgeblendet, hier die Website)
         if isMain, Kinder.shared.aktiv, DomainFilter.rueckmeldeSeite(url) {
             showToast("Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät.")
@@ -830,6 +868,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         return nil
     }
 
+    var laufendeZiele: Set<String> { Set(direkt.values.map(\.lastPathComponent)) }
     private func direktZiel(_ download: WKDownload, _ name: String) -> URL? {
         let u = uniqueDestination(Self.downloadsFolder, name)
         if let u { direkt[ObjectIdentifier(download)] = u }
@@ -927,6 +966,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         if let temp = wallet.removeValue(forKey: ObjectIdentifier(download)) { try? FileManager.default.removeItem(at: temp) }
+        direkt.removeValue(forKey: ObjectIdentifier(download))
         if let info = downloads.removeValue(forKey: ObjectIdentifier(download)) {
             try? FileManager.default.removeItem(at: info.temp)
         }
@@ -946,6 +986,44 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 }
 
 /// Zeigt den Browser in SwiftUI an.
+/// Zurück und vor innerhalb einer Website wischt WebKit selbst (vom Rand, wie Safari). Hier nur, was dort fehlt:
+/// Auf der ersten Seite führt das Wischen vom linken Rand zur Browser-Startseite. Nur vom Rand, damit Web-Apps
+/// wie WhatsApp und Karten ihre eigenen Wischbewegungen behalten.
+@MainActor
+final class RandWischen: NSObject, UIGestureRecognizerDelegate {
+    private weak var model: BrowserModel?
+    init(_ model: BrowserModel) { self.model = model }
+
+    func anbringen(_ view: UIView) {
+        let g = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(ziehen(_:)))
+        g.edges = .left
+        g.delegate = self
+        view.addGestureRecognizer(g)
+    }
+
+    func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard let m = model else { return false }
+        return m.hasPage && m.blocked == nil && !m.webView.canGoBack
+    }
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+    @objc private func ziehen(_ g: UIScreenEdgePanGestureRecognizer) {
+        guard let m = model, let flaeche = g.view?.window else { return }
+        let weg = max(0, g.translation(in: flaeche).x), breite = flaeche.bounds.width
+        switch g.state {
+        case .began, .changed: m.gezogen = weg
+        case .ended where weg > breite * 0.35 || g.velocity(in: flaeche).x > 700:
+            withAnimation(.easeOut(duration: 0.2)) { m.gezogen = breite }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 210_000_000)
+                m.goHome()
+                m.gezogen = 0
+            }
+        default: withAnimation(.easeOut(duration: 0.2)) { m.gezogen = 0 }
+        }
+    }
+}
+
 struct WebViewContainer: UIViewRepresentable {
     @ObservedObject var model: BrowserModel
     func makeUIView(context: Context) -> WKWebView { model.webView }
@@ -956,10 +1034,11 @@ struct WebViewContainer: UIViewRepresentable {
 // Alle 2 Sekunden den sichtbaren Bereich prüfen, wenn er sich geändert hat: als Ganzes und in vier Teilen.
 // So fallen auch Bilder auf, die eine Seite über Umwege zeigt (Canvas, WebGL, CSS). Alles bleibt auf dem iPhone.
 extension BrowserModel {
-    private static func bpUrteil(_ r: [String: Any]) -> Bool {
+    private static func bpUrteil(_ r: [String: Any], nurEindeutig: Bool) -> Bool {
         guard r["ok"] as? Bool == true, let sc = r["scores"] as? [String: Any] else { return false }
         func v(_ k: String) -> Double { (sc[k] as? NSNumber)?.doubleValue ?? 0 }
         let ex = v("porn") + v("hentai")
+        if nurEindeutig { return ex >= 0.6 }   // Messenger: ein Ferienfoto verdeckt nicht den ganzen Chat
         return ex >= 0.6 || v("sexy") >= 0.8 || ex + v("sexy") >= 0.9
     }
     private func bpAufnahme() async -> UIImage? {
@@ -990,7 +1069,7 @@ extension BrowserModel {
             sauber[i] = []
             guard let teil = stuecke[i], let jpg = Classifier.shrink(teil) else { continue }
             let r = await Classifier.shared.classify(src: "bildschirm", dataUrl: "data:image/jpeg;base64," + jpg.base64EncodedString())
-            if Self.bpUrteil(r) { return true }
+            if Self.bpUrteil(r, nurEindeutig: messengerOffen(url)) { return true }
             if r["ok"] as? Bool == true { sauber[i] = finger[i] }
         }
         if webView.url == url, !webView.isLoading { bpSig = sauber }

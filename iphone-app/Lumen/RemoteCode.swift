@@ -30,6 +30,9 @@ enum RemoteCode {
         return (uri, pretty)
     }
 
+    /// Schlüssel aus der Verbindung aus der Ferne (Fern.swift), dort schon geprüft
+    static func uebernehmen(_ key: Data) -> Bool { key.count == 20 && saveKey(key) }
+
     static func remove() {
         guard AppStore.shared.isUnlocked else { return }
         SecItemDelete(query() as CFDictionary)

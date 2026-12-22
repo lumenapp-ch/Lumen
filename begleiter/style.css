@@ -89,3 +89,13 @@ details p,details li{font-size:15px}details ul{padding-left:20px;margin:6px 0 4p
 .af-2 span{gap:6px;padding:7px 9px;border-radius:15px 15px 15px 4px;margin:12px 0 0 14px}.af-2 img{width:28px}.af-2 b{width:22px;height:22px;font-size:14px}.af-2 u{width:18px;height:18px;left:12px;bottom:8px}
 .af-3 img{width:46px}.af-3 b{width:26px;height:26px;right:-10px;bottom:-9px}.af-3 svg{width:14px;height:14px}
 .af-v{background:var(--warm);border-radius:16px;padding:13px 15px}.af-v>div:not(.lbl){display:flex;gap:9px;font-size:14.5px;padding:3px 0}.af-v svg{flex:none;width:19px;height:19px;margin-top:1px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* Umschalter Vertrauensperson / Mein Kind und erste Wahl */
+.bereich{display:grid;grid-template-columns:1.25fr 1fr;gap:4px;padding:4px;margin:0 0 14px;background:#f1e6d2;border-radius:16px}
+.bereich button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:46px;padding:6px 8px;border:0;border-radius:13px;background:none;color:#6d6252;font:700 14.5px/1.15 LumenText,-apple-system,sans-serif;cursor:pointer}
+.bereich button.on{background:#fffdf9;color:var(--fg);box-shadow:0 2px 8px -3px rgba(78,52,10,.35)}
+.bereich svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.bereich .on svg{stroke:var(--acc)}
+.bereich b{position:absolute;top:-5px;right:-1px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:#fff;font-size:12.5px;line-height:20px;text-align:center}
+.wahlk{display:flex;gap:15px;align-items:flex-start;text-decoration:none;color:var(--fg);padding:20px 18px}
+.wahlk svg{flex:none;width:50px;height:50px;padding:11px;border-radius:16px;background:var(--warm);fill:none;stroke:var(--acc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wahlk span{display:inline-block;color:var(--acc);font-weight:800}.wahlk span::after{content:' ›'}
+@media (max-width:350px){.bereich svg{display:none}}

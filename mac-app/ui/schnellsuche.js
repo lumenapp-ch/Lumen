@@ -32,7 +32,7 @@ const WORTE = {
   timer: 'wecker stoppuhr alarm lernzeit', ki: 'lumi ki künstliche intelligenz chat chatgpt fragen frage antwort text verbessern zusammenfassen erklären assistent helfer ai', rechner: 'rechnen taschenrechner prozent mwst mehrwertsteuer trinkgeld währung franken euro dollar wechselkurs umrechnen einheiten meter kilo meilen grad', qr: 'qr code scannen lesen erstellen wlan kamera barcode', fokuszeiten: 'lernen fokus ablenkung konzentration', passwoerter: 'passwort kennwort login anmelden', touchid: 'touch id fingerabdruck code sperre privat entsperren schützen',
   profil: 'adresse zahlung kreditkarte autofill formular', sicherung: 'backup umzug neuer mac sichern', darstellung: 'hintergrund bild schrift farbe stil warm ruhig abendmodus uhr aussehen',
   werkzeuge: 'alle werkzeuge übersicht startseite symbole', verlauf: 'history besuchte seiten', downloads: 'heruntergeladen dateien', status: 'schutz wächter version update', zuhause: 'wlan router fernseher tv konsole playstation xbox switch gäste heimnetz dns familienfilter',
-  hilfe: 'einführung fragen anleitung faq', warum: 'motivation gründe', sos: 'notfall versuchung hilfe drang'
+  hilfe: 'einführung fragen anleitung faq', warum: 'motivation gründe', verstehen: 'einführung thema pornografie sucht keuschheit tagesroutine tagesablauf routine', sos: 'notfall versuchung hilfe drang'
 };
 const EINST = [
   ['s-filter', 'Filter', 'strenge inhaltsfilter sperrliste erlaubte seiten youtube bilder'],
@@ -77,6 +77,7 @@ function seiten() {
     { k: 'touchid', name: 'Touch ID und Code', sub: 'Private Bereiche schützen', ic: 'schild' },
     { k: 'status', name: 'Status', sub: 'Schutz, Wächter und Version' }, { k: 'hilfe', name: 'Einführung und Hilfe', sub: 'Häufige Fragen' },
     { k: 'warum', name: 'Warum es sich lohnt', sub: 'Gründe und Motivation' }, { k: 'datenschutz', name: 'Datenschutz und Impressum', sub: 'Welche Daten wohin gehen', ic: 'schild' });
+  if (!D.glaube && (window.lumenAusrichtung || 'katholisch') === 'katholisch') out.push({ k: 'verstehen', name: 'Zuerst verstehen', sub: 'Einführung ins Thema und Tagesroutine', ic: 'warum' });
   if (!D.glaube) out.push({ k: 'sos', name: 'Notfall-Hilfe', sub: 'In der Versuchung: sofort Hilfe' });
   return out;
 }

@@ -122,7 +122,7 @@ Video-, Musik- und Archiv-Downloads sperren|Bloquer les téléchargements de vid
 Videos prüfen|Vérifier les vidéos|Controllare i video|Check videos
 Vorname (für die Begrüssung, freiwillig)|Prénom (pour l’accueil, facultatif)|Nome (per il saluto, facoltativo)|First name (for the greeting, optional)
 Weiter|Continuer|Avanti|Continue
-WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps lassen sich unter «Apps sperren» sperren.|WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. Leurs apps peuvent être bloquées sous « Bloquer des apps ».|WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. Le loro app si possono bloccare in «Bloccare app».|WhatsApp, Threema and Zoom have no usable web version on iPhone. Their apps can be blocked under “Block apps”.
+WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. In ihren Apps kann Lumen nichts filtern. Ihre Apps lassen sich unter «Apps sperren» sperren.|WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. Lumen ne peut rien filtrer dans leurs apps. Leurs apps peuvent être bloquées sous « Bloquer des apps ».|WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. Nelle loro app Lumen non può filtrare nulla. Le loro app si possono bloccare in «Bloccare app».|WhatsApp, Threema and Zoom have no usable web version on iPhone. Lumen can’t filter anything in their apps. Their apps can be blocked under “Block apps”.
 Wie heisst du?|Comment t’appelles-tu ?|Come ti chiami?|What’s your name?
 Wie streng?|Quelle sévérité ?|Quanto severo?|How strict?
 Willkommen bei Lumen|Bienvenue dans Lumen|Benvenuto in Lumen|Welcome to Lumen
@@ -134,6 +134,8 @@ Wohin möchtest du?|Où veux-tu aller ?|Dove vuoi andare?|Where would you like 
 YouTube in Ruhe|YouTube au calme|YouTube in tranquillità|Quiet YouTube
 Zugriff erlauben|Autoriser l’accès|Consenti l’accesso|Allow access
 Zusätzliche ablenkende Seiten speichern|Enregistrer d’autres sites distrayants|Salva altri siti che distraggono|Save additional distracting sites
+Bilder und Videos erst nach der Prüfung zeigen|Afficher les images et vidéos seulement après vérification|Mostra immagini e video solo dopo il controllo|Show pictures and videos only after checking
+Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur Eindeutiges. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.|Normalement, les photos, vidéos et statuts dans WhatsApp, Telegram, Threema et Messenger s’affichent tout de suite, et Lumen ne masque que ce qui est clairement explicite. Si tu actives cette option, la sévérité complète s’applique aussi là : tout reste flou jusqu’à la vérification.|Normalmente foto, video e stati in WhatsApp, Telegram, Threema e Messenger appaiono subito e Lumen copre solo ciò che è chiaramente esplicito. Se attivi questa opzione, anche lì vale la massima severità: tutto resta sfocato finché non è stato controllato.|Normally photos, videos and statuses in WhatsApp, Telegram, Threema and Messenger appear straight away, and Lumen covers only what is clearly explicit. When this is on, full strictness applies there too: everything stays blurred until it has been checked.
 web.telegram.org, Fotos und Videos laufen durch den Filter|web.telegram.org, photos et vidéos passent par le filtre|web.telegram.org, foto e video passano dal filtro|web.telegram.org, photos and videos go through the filter
 ✎ Tagebuch|✎ Journal|✎ Diario|✎ Journal
 Ablenkende Seiten: %lld Min.|Sites distrayants : %lld min|Siti che distraggono: %lld min|Distracting sites: %lld min
@@ -235,9 +237,9 @@ Der Code stimmt nicht. Bitte einen frischen Code aus dem Begleiter nehmen.|Le co
 Sichtbaren Bereich zusätzlich prüfen|Vérifier aussi la zone visible|Controllare anche l’area visibile|Also check the visible area
 Hast du Lumen schon auf einem anderen Gerät?|As-tu déjà Lumen sur un autre appareil ?|Hai già Lumen su un altro dispositivo?|Do you already have Lumen on another device?
 Dann holt dieses iPhone deine Inhalte und denselben Schutz dazu. Verschlüsselt über dein eigenes iCloud Drive, ohne Konto und ohne Lumen-Server.|Alors cet iPhone récupère tes contenus et la même protection. Chiffré via ton propre iCloud Drive, sans compte et sans serveur Lumen.|Allora questo iPhone prende i tuoi contenuti e la stessa protezione. Cifrato tramite il tuo iCloud Drive, senza account e senza server Lumen.|Then this iPhone brings over your content and the same protection. Encrypted through your own iCloud Drive, with no account and no Lumen server.
-Am Mac: Einstellungen › Abgleich zwischen Geräten › «Code zeigen».|Sur le Mac : Réglages › Synchronisation entre appareils › « Afficher le code ».|Sul Mac: Impostazioni › Sincronizzazione tra dispositivi › «Mostra codice».|On the Mac: Settings › Sync between devices › “Show code”.
-Oder den Abgleich-Satz eingeben|Ou saisis la phrase de synchronisation|Oppure inserisci la frase di sincronizzazione|Or enter the sync phrase
-Mit dem Satz verbinden|Se connecter avec la phrase|Collega con la frase|Connect with the phrase
+Am Mac: Einstellungen › Abgleich zwischen Geräten › «iPhone verbinden».|Sur le Mac : Réglages › Synchronisation entre appareils › « Connecter l’iPhone ».|Sul Mac: Impostazioni › Sincronizzazione tra dispositivi › «Collega iPhone».|On the Mac: Settings › Sync between devices › “Connect iPhone”.
+Oder den Ersatz-Code eingeben|Ou saisis le code de secours|Oppure inserisci il codice di recupero|Or enter the recovery code
+Mit dem Ersatz-Code verbinden|Se connecter avec le code de secours|Collega con il codice di recupero|Connect with the recovery code
 Nein, das ist mein erstes Gerät|Non, c’est mon premier appareil|No, è il mio primo dispositivo|No, this is my first device
 Vorschlag für dich: Streng. Oft beginnt es nicht mit eindeutigen Bildern, sondern mit leicht bekleideten Personen. Streng fängt genau das früh ab.|Suggestion pour toi : Strict. Souvent, cela ne commence pas par des images explicites, mais par des personnes peu vêtues. Strict intercepte justement cela tôt.|Suggerimento per te: Severo. Spesso non inizia con immagini esplicite, ma con persone poco vestite. Severo intercetta proprio questo per tempo.|Suggestion for you: Strict. It often doesn’t start with explicit images but with scantily dressed people. Strict catches exactly that early.
 Wie soll Lumen aussehen?|À quoi Lumen doit-il ressembler ?|Come deve apparire Lumen?|How should Lumen look?
@@ -278,7 +280,7 @@ Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.|Sous **Limi
 **Einstellungen › Apps › Safari › Erweiterungen** öffnen (bei älteren iPhones: *Einstellungen › Safari › Inhaltsblocker*).|Ouvre **Réglages › Apps › Safari › Extensions** (sur les anciens iPhone : *Réglages › Safari › Bloqueurs de contenu*).|Apri **Impostazioni › App › Safari › Estensioni** (sugli iPhone meno recenti: *Impostazioni › Safari › Blocco contenuti*).|Open **Settings › Apps › Safari › Extensions** (on older iPhones: *Settings › Safari › Content Blockers*).
 **Lumen-Sperrliste** einschalten.|Active **Lumen-Sperrliste**.|Attiva **Lumen-Sperrliste**.|Turn on **Lumen-Sperrliste**.
 Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson.|Honnêtement : qui connaît le code Temps d’écran peut tout modifier. C’est pourquoi seule la personne de confiance le connaît.|Onestamente: chi conosce il codice Tempo di utilizzo può cambiare tutto. Per questo lo conosce solo la persona di fiducia.|Honestly: whoever knows the Screen Time passcode can change everything back. That’s why only the trusted person knows it.
-WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. Ihre Apps sperrt die Vertrauensperson in der Bildschirmzeit des iPhones.|WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. La personne de confiance bloque leurs apps dans Temps d’écran de l’iPhone.|WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. La persona di fiducia blocca le loro app in Tempo di utilizzo dell’iPhone.|WhatsApp, Threema and Zoom have no usable web version on iPhone. The trusted person blocks their apps in the iPhone’s Screen Time.
+WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. In ihren Apps kann Lumen nichts filtern. Ihre Apps sperrt die Vertrauensperson in der Bildschirmzeit des iPhones.|WhatsApp, Threema et Zoom n’ont pas de version web utilisable sur iPhone. Lumen ne peut rien filtrer dans leurs apps. La personne de confiance bloque leurs apps dans Temps d’écran de l’iPhone.|WhatsApp, Threema e Zoom non hanno una versione web utilizzabile su iPhone. Nelle loro app Lumen non può filtrare nulla. La persona di fiducia blocca le loro app in Tempo di utilizzo dell’iPhone.|WhatsApp, Threema and Zoom have no usable web version on iPhone. Lumen can’t filter anything in their apps. The trusted person blocks their apps in the iPhone’s Screen Time.
 DEIN TAG|TA JOURNÉE|LA TUA GIORNATA|YOUR DAY
 TAG 1|JOUR 1|GIORNO 1|DAY 1
 Ich bin das Licht der Welt.|Je suis la lumière du monde.|Io sono la luce del mondo.|I am the light of the world.
@@ -297,6 +299,7 @@ Web-App hinzufügen|Ajouter une app web|Aggiungi web app|Add web app
 Der Browser,|Le navigateur|Il browser|The browser
 der auf deiner Seite steht.|qui est de ton côté.|che sta dalla tua parte.|that is on your side.
 Warum es sich lohnt|Pourquoi cela en vaut la peine|Perché ne vale la pena|Why it’s worth it
+Zuerst verstehen|D’abord comprendre|Prima capire|Understand first
 Timer und Wecker|Minuteur et réveil|Timer e sveglia|Timer and alarm
 Abgleich|Synchronisation|Sincronizzazione|Sync
 Suchfeld nach unten|Champ de recherche en bas|Campo di ricerca in basso|Search bar at the bottom
@@ -384,3 +387,41 @@ Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kei
 Nutzungsbedingungen lesen|Lire les conditions d’utilisation|Leggi le condizioni d’uso|Read the terms of use
 Einverstanden und einrichten|Accepter et configurer|Accetta e configura|Agree and set up
 Nutzungsbedingungen|Conditions d’utilisation|Condizioni d’uso|Terms of use
+Öffnet die WhatsApp-App|Ouvre l’app WhatsApp|Apre l’app WhatsApp|Opens the WhatsApp app
+WhatsApp öffnet seine App|WhatsApp ouvre son app|WhatsApp apre la sua app|WhatsApp opens its own app
+In der eigenen App kann Lumen nichts filtern.|Dans sa propre app, Lumen ne peut rien filtrer.|Nella sua app Lumen non può filtrare nulla.|Lumen can’t filter anything inside its own app.
+Instagram, Facebook und Co.|Instagram, Facebook, etc.|Instagram, Facebook e simili|Instagram, Facebook and others
+Öffne sie hier in Lumen, dann läuft der Filter mit.|Ouvre-les ici dans Lumen, le filtre reste alors actif.|Aprili qui in Lumen, così il filtro resta attivo.|Open them here in Lumen and the filter stays on.
+WhatsApp öffnen|Ouvrir WhatsApp|Apri WhatsApp|Open WhatsApp
+Andere in Lumen hinzufügen|Ajouter d’autres apps dans Lumen|Aggiungi altre app in Lumen|Add others in Lumen
+In Lumen öffnen (Versuch)|Ouvrir dans Lumen (essai)|Apri in Lumen (prova)|Open in Lumen (trial)
+Downloads|Téléchargements|Download|Downloads
+Noch keine Downloads.|Pas encore de téléchargements.|Ancora nessun download.|No downloads yet.
+Alle löschen …|Tout supprimer…|Elimina tutto…|Delete all…
+Alle löschen|Tout supprimer|Elimina tutto|Delete all
+Datei löschen?|Supprimer le fichier ?|Eliminare il file?|Delete file?
+Alle Downloads löschen?|Supprimer tous les téléchargements ?|Eliminare tutti i download?|Delete all downloads?
+Die Dateien werden endgültig von diesem iPhone gelöscht.|Les fichiers seront définitivement supprimés de cet iPhone.|I file verranno eliminati definitivamente da questo iPhone.|The files will be permanently deleted from this iPhone.
+Das Löschen hat nicht geklappt.|La suppression a échoué.|L’eliminazione non è riuscita.|Deleting didn’t work.
+# Vertrauensperson aus der Ferne verbinden (Fern.swift)
+Schick deiner Vertrauensperson diesen Link|Envoie ce lien à ta personne de confiance|Invia questo link alla tua persona di fiducia|Send this link to your trusted person
+Sie öffnet ihn und schickt dir eine Bestätigung zurück.|Elle l’ouvre et te renvoie une confirmation.|Lo apre e ti rimanda una conferma.|They open it and send you a confirmation back.
+Als QR-Code zeigen|Afficher en code QR|Mostra come codice QR|Show as QR code
+Deine Vertrauensperson begleitet dich ab jetzt.|Ta personne de confiance t’accompagne dès maintenant.|Da adesso la tua persona di fiducia ti accompagna.|Your trusted person is now with you.
+Frag sie, bevor du weitermachst.|Demande-lui avant de continuer.|Chiediglielo prima di continuare.|Ask them before you carry on.
+Ist deine Vertrauensperson gerade bei dir?|Ta personne de confiance est-elle avec toi en ce moment ?|La tua persona di fiducia è con te adesso?|Is your trusted person with you right now?
+Ja, sie ist hier|Oui, elle est là|Sì, è qui|Yes, they’re here
+Nein, ich schicke ihr einen Link|Non, je lui envoie un lien|No, le invio un link|No, I’ll send them a link
+Bestätigung fehlt noch|Confirmation en attente|Manca ancora la conferma|Waiting for confirmation
+Alles bereit|Tout est prêt|Tutto pronto|All set
+Beim nächsten Treffen richtet sie auch die Bildschirmzeit ein. Dann ist Lumen noch besser geschützt.|Lors de votre prochaine rencontre, elle réglera aussi le temps d’écran. Lumen sera alors encore mieux protégé.|Al prossimo incontro imposterà anche Tempo di utilizzo. Così Lumen sarà protetto ancora meglio.|Next time you meet, they’ll also set up Screen Time. Then Lumen is even better protected.
+Magst du mich mit Lumen begleiten? Öffne einfach diesen Link:|Tu veux bien m’accompagner avec Lumen ? Ouvre simplement ce lien :|Ti va di accompagnarmi con Lumen? Apri semplicemente questo link:|Will you support me with Lumen? Just open this link:
+Link schicken|Envoyer le lien|Invia il link|Send link
+Bestätigung bekommen? Tippe sie an oder füge sie hier ein.|Confirmation reçue ? Touche-la ou colle-la ici.|Hai ricevuto la conferma? Toccala o incollala qui.|Got the confirmation? Tap it or paste it here.
+Bestätigung einfügen|Coller la confirmation|Incolla la conferma|Paste confirmation
+Später|Plus tard|Più tardi|Later
+Per Link verbinden|Connecter par lien|Collega con un link|Connect by link
+QR-Code|Code QR|Codice QR|QR code
+Vertrauensperson nicht am selben Ort?|Ta personne de confiance est ailleurs ?|La persona di fiducia non è con te?|Trusted person somewhere else?
+Später, weiter einrichten|Plus tard, continuer la configuration|Più tardi, continua la configurazione|Later, carry on setting up
+Sie ist doch hier|Elle est finalement là|In realtà è qui|They’re here after all
