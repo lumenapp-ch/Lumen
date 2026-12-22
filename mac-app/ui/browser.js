@@ -73,7 +73,7 @@ function render() {
     } }
   $('unsicher').hidden = !!innerPage || !(a && /^http:/.test(a.url));
   $('star').hidden = !!innerPage || !(a && /^https?:/.test(a.url));
-  if (innerPage) { $('back').disabled = false; $('forward').disabled = true; if (document.activeElement !== $('addr')) $('addr').value = 'Lumen · ' + innerPage.title + (innerPage.laedt ? ' · ' + (window.t ? window.t('wird geladen …') : 'wird geladen …') : ''); return; }
+  if (innerPage) { $('back').disabled = false; $('forward').disabled = true; if (document.activeElement !== $('addr')) $('addr').value = 'Lumen · ' + (window.t ? window.t(innerPage.title) : innerPage.title) + (innerPage.laedt ? ' · ' + (window.t ? window.t('wird geladen …') : 'wird geladen …') : ''); return; }
   if (a) {
     $('back').disabled = !a.canBack; $('forward').disabled = !a.canForward;
     if (document.activeElement !== $('addr')) $('addr').value = /^lumen:/.test(a.url) ? 'Lumen' + (a.title ? ' · ' + a.title : '') : a.url; // z. B. die Sperrseite

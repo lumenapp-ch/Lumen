@@ -63,6 +63,7 @@ function vorschau() {
 // Vorschläge nach den bisherigen Antworten (21.12., Wunsch: «Vorschläge machen, die plausibel sind»).
 // Vorgewählt wird nur beim ersten Besuch eines Schritts; jede Wahl bleibt frei.
 const besucht = new Set();
+const fortsetzen = location.hash === '#weiter'; // Android hat Lumen beim Einschalten des Schutzes beendet: dort geht es weiter
 function waehle(g, v) { const b = document.querySelector(`[data-group="${g}"] [data-value="${v}"]`); if (b) b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); }
 function leisteVorschlag() {
   const ar = val('ausrichtung'), kampf = val('modus') === 'kampf', l = [...window.LUMEN_LEISTE_STANDARD];
@@ -135,7 +136,7 @@ function show(richtung = 1) {
   $('prog').style.visibility = name === 'welcome' ? 'hidden' : 'visible';
   $('barI').style.width = name === 'done' ? '100%' : (pos / (v.length + 1) * 100) + '%';
   $('stepTxt').textContent = name === 'done' ? 'Fertig' : `Schritt ${pos} von ${v.length}`;
-  $('back').style.visibility = i > 0 && name !== 'done' && name !== 'remote' && !(name === 'protect' && protectedNow) ? 'visible' : 'hidden';
+  $('back').style.visibility = i > 0 && !fortsetzen && name !== 'done' && name !== 'remote' && !(name === 'protect' && protectedNow) ? 'visible' : 'hidden';
   $('next').textContent = { welcome: 'Einverstanden und beginnen', protect: 'Jetzt schützen', remote: remoteDone ? 'Gescannt, weiter' : 'QR-Code anzeigen', done: 'Lumen starten' }[name] || 'Weiter';
   $('skip').classList.toggle('hidden', !(name === 'protect' || (name === 'remote' && !remoteDone)));
   if (name === 'done') zusammenfassung();
@@ -322,6 +323,7 @@ $('nurBegleiten').onclick = () => k.ui('nurBegleiten');
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('next').disabled && document.activeElement.tagName !== 'BUTTON') $('next').click(); });
 k.settings('get').then(s => {
   platform = s.platform;
+  if (fortsetzen && platform === 'android') { i = steps.findIndex(x => x.dataset.step === 'protect'); $('sum').classList.add('hidden'); }
   if (s.festplatte === false) { $('fvHint').classList.remove('hidden'); if (s.platform === 'win32') $('fvName').textContent = 'BitLocker'; }
   show();
 });
