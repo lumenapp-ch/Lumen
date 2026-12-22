@@ -11,7 +11,9 @@ const dateien = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.i
   fs.writeFileSync(path.join(dir, 'darstellung.json'), JSON.stringify({ sprache: 'de' }));
   fs.writeFileSync(path.join(dir, 'aufgaben.json'), JSON.stringify({ liste: [{ id: 'a1', t: 'Alte Zebrapolice kündigen', erstellt: Date.now() }] }));
   fs.writeFileSync(path.join(dir, 'notizen.json'), JSON.stringify({ ordner: [], notizen: [1, 2, 3, 4, 5].map(i => ({ id: 'n' + i, titel: 'Umzug ' + i, html: '<p>Die Zebrapolice liegt im Schrank ' + i + '</p>', erstellt: i, geaendert: Date.now() - i * 1000 })) }));
-  const P = require('../lib/privat').create(dir); P.codeSetzen('135790'); P.wahl(['notizen']); // Aufgaben offen, Notizen privat
+  const inZweiMonaten = new Date(); inZweiMonaten.setMonth(inZweiMonaten.getMonth() + 2, 15);
+  fs.writeFileSync(path.join(dir, 'termine.json'), JSON.stringify({ termine: [{ id: 't1', t: 'Zahnarzt Bern', datum: inZweiMonaten.toLocaleDateString('sv'), von: '14:30', bis: '15:00' }] }));
+  const P = require('../lib/privat').create(dir); P.codeSetzen('135790'); P.wahl(['notizen']); // Aufgaben und Kalender offen, Notizen privat
   const app = await _electron.launch({ executablePath: require('electron'), args: [path.join(__dirname, '..'), '--no-sandbox'], env: { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), LUMEN_TEST: '1' } });
   try {
     await w(7000);
@@ -40,6 +42,13 @@ const dateien = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.i
     const n = app.windows().find(x => /notizen\.html/.test(x.url())); assert.ok(n, 'Notizen offen');
     if (process.env.BILDER) await n.screenshot({ path: path.join(process.env.BILDER, 'notiz.png') });
     assert.ok(await n.evaluate(() => [...document.querySelectorAll('input,[contenteditable]')].some(e => /Umzug 4|Schrank 4/.test(e.value || e.innerText || ''))), 'richtige Notiz offen');
+    // Termin und Aufgabe: der Klick zeigt den richtigen Tag und die richtige Aufgabe
+    for (const [q, seite, da] of [['zahnarzt', 'kalender', 'Zahnarzt Bern'], ['kündigen', 'aufgaben', 'Alte Zebrapolice kündigen']]) {
+      p = await palette(); await p.fill('#q', q); await w(900); await p.click('text=' + da); await w(2500);
+      const s = app.windows().find(x => x.url().includes('/' + seite + '.html')); assert.ok(s, seite + ' offen');
+      assert.ok((await s.innerText('body')).includes(da) || await s.evaluate(d => [...document.querySelectorAll('input,textarea')].some(e => e.value.includes(d)), da), da);
+      if (process.env.BILDER) await s.screenshot({ path: path.join(process.env.BILDER, seite + '.png') });
+    }
     // Kein Suchverzeichnis, kein Suchwort auf der Platte: der Text steht nur in den eigenen Dateien
     const eigen = /(aufgaben|notizen)[^/]*$/;
     for (const f of dateien(home)) if (!eigen.test(f)) assert.ok(!/zebrapolice/i.test(fs.readFileSync(f, 'latin1')), 'Suchtext in ' + f);

@@ -113,6 +113,8 @@ final class Navigation: ObservableObject {
     @Published var sucheEntsperren = false
     lazy var mehrPage = PageModel(start: "mehr.html")
     lazy var aufgabenPage = PageModel(start: "aufgaben.html")
+    /// Treffer aus «Alles finden», den die Aufgaben beim Öffnen zeigen
+    var aufgabenZiel: String?
     lazy var timerPage = PageModel(start: "timer.html")
     lazy var kartePage = PageModel(start: "karte.html")
     lazy var programmPage = PageModel(start: "programm.html")
@@ -337,7 +339,7 @@ struct ZielSeite: View {
         case "hilfe": SeitenInhalt(model: nav.helpPage)
         case "kalender": SeitenInhalt(model: nav.calendarPage, bereich: "kalender").onAppear { nav.calendarPage.run("typeof load === 'function' && load()") }
         case "karte": SeitenInhalt(model: nav.kartePage)
-        case "aufgaben": SeitenInhalt(model: nav.aufgabenPage, bereich: "aufgaben").onAppear { nav.aufgabenPage.load("aufgaben.html") }
+        case "aufgaben": SeitenInhalt(model: nav.aufgabenPage, bereich: "aufgaben").onAppear { nav.aufgabenPage.load(nav.aufgabenZiel ?? "aufgaben.html"); nav.aufgabenZiel = nil }
         case "timer": SeitenInhalt(model: nav.timerPage).onAppear { nav.timerPage.run("typeof load === 'function' && load()") }
         case "statistik": SeitenInhalt(model: nav.statistikPage, bereich: "statistik").onAppear { nav.statistikPage.load("statistik.html") }
         case "wetter": SeitenInhalt(model: nav.wetterPage)
@@ -432,19 +434,16 @@ enum Vorschau {
     }
     private static func suche(_ v: String, _ nav: Navigation) async {
         _ = Tasks.handle("speichern", ["id": "vorschau1", "t": "Alte Police kündigen", "datum": Day.key()], page: "aufgaben.html")
-        for (i, n) in ["Umzug", "Versicherungen"].enumerated() {
+        if (Notes.abLesen()["notizen"] as? [Any] ?? []).isEmpty { for (i, n) in ["Umzug", "Versicherungen"].enumerated() {
             _ = await Notes.handle("speichern", ["id": "vorschau\(i)", "titel": n, "html": "<p>Die neue Police liegt im blauen Ordner.</p>"], page: "notizen.html")
-        }
+        } }
         if v == "suche-zu" || v == "suche-entsperren" { Privat.shared.wahl(["notizen", "tagebuch"]) }
         nav.tab = .more
-        try? await Task.sleep(nanoseconds: 4_000_000_000)
-        nav.mehrPage.run("document.getElementById('q').value='police';document.getElementById('q').dispatchEvent(new Event('input'))")
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
-        switch v {
-        case "suche-entsperren": nav.mehrPage.run("document.getElementById('schloss').click()")
-        case "suche-notiz": nav.mehrPage.run("document.querySelector('[data-b=notizen]').click()")
-        case "suche-aufgabe": nav.mehrPage.run("document.querySelector('[data-b=aufgaben]').click()")
-        default: break
+        let klick = ["suche-entsperren": "#schloss", "suche-notiz": "[data-b=notizen]", "suche-aufgabe": "[data-b=aufgaben]"][v] ?? ""
+        // Der Simulator ist langsam: so oft versuchen, bis die Seite da ist und der Treffer steht
+        for _ in 0..<60 {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            nav.mehrPage.run("(() => { const q = document.getElementById('q'); if (!q || typeof fundeHolen !== 'function' || window.vorschauFertig) return; if (!q.value) { q.value = 'police'; q.dispatchEvent(new Event('input')); return; } const z = '\(klick)' && document.querySelector('#funde \(klick)'); if (z) { window.vorschauFertig = 1; z.click(); } })()")
         }
     }
 }

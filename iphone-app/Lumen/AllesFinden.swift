@@ -94,9 +94,11 @@ enum AllesFinden {
             nav.journal.emit("do", "goto:" + id)
             return
         }
+        let ziel = b + ".html#zeige=" + (id.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.")) ?? "")
+        if b == "aufgaben" { nav.aufgabenZiel = ziel }   // lädt die Seite beim Erscheinen selbst
         nav.openSeite(b)
+        if b == "aufgaben" { return }
         try? await Task.sleep(nanoseconds: 700_000_000)   // openSeite schliesst zuerst andere Blätter und lädt dann die Seite
-        let ziel = b + ".html#zeige=" + (id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
-        (b == "kalender" ? nav.calendarPage : b == "aufgaben" ? nav.aufgabenPage : nav.seite(b)).load(ziel)
+        (b == "kalender" ? nav.calendarPage : nav.seite(b)).load(ziel)
     }
 }
