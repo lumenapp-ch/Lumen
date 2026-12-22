@@ -1,5 +1,16 @@
 **Lumen für Mac, Windows und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
 
+## Neu in Lumen 2.37.0
+
+**Mac, Windows und iPhone**
+- **Lumen öffnet neu:** Das Bergfoto wird langsam hell, darauf stehen der gezeichnete Schriftzug «Lumen» und das goldene Kreuz.
+- **Eigene Schrift:** Titel erscheinen in der neuen «Lumen Schrift», Texte in einer ruhigen, gut lesbaren Schrift.
+- «Notfall-Hilfe starten» auf der Sperrseite ist auch bei hohem Kontrast gut lesbar.
+
+**Mac und Windows**
+- **Ruhigere Startseite:** oben die Berge mit Gruss, Uhr und Suche, darunter dein Tag in einfachen Zeilen. Unter «Darstellung» schaltest du das Bergfoto mit «Kein Bild» aus.
+- Bei grosser Schrift ist die Startseite unten nicht mehr abgeschnitten.
+
 ## Neu in Lumen 2.36.0
 
 **Windows**
