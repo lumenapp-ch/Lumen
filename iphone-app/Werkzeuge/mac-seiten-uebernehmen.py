@@ -165,9 +165,9 @@ IPHONE_TEXTE = {
     'hilfe.js': [
         ('Lumen ist schnell zu bedienen, mit Tastatur, Maus oder Trackpad.', 'Lumen ist mit wenigen Fingertipps bedient.'),
         ("['suche', 'Mit <kbd>⌘</kbd> <kbd>K</kbd> findest du jede Funktion, jede Seite und jede Einstellung.']", "['suche', 'Unter «Mehr» findest du jede Funktion. Oben kannst du suchen.']"),
-        ("['leiste', 'Die Seitenleiste links zeigt, was du selbst wählst. Alles andere findest du unter «Alle Werkzeuge».']", "['leiste', 'Die Leiste unten bringt dich zu Start, Browser, Mein Tag, Mein Plan und Mehr.']"),
+        ("['leiste', 'Die Seitenleiste links zeigt, was du selbst wählst. Alles andere findest du unter «Alle Werkzeuge».']", "['leiste', 'Die Leiste unten bringt dich zu Browser, Heute, Kurse und Mehr.']"),
         ("['maus', 'Rechtsklick für Kopieren, Einsetzen, Nachschlagen und Übersetzen.']", "['maus', 'Text markieren: Lumen bietet Nachschlagen und Übersetzen an.']"),
-        ("['hand', 'Mit zwei Fingern wischen: zurück und vor, auf den Tabs zum nächsten Tab.']", "['hand', 'Vom linken Rand wischen: eine Seite zurück.']"),
+        ("['hand', 'Mit zwei Fingern wischen: zurück und vor, auf den Tabs zum nächsten Tab.']", "['hand', 'Vom linken Rand wischen: eine Seite zurück. Im Browser vom rechten Rand: wieder vor.']"),
         ("  { k: 'mail', i: 'mail', b: 'Mail einrichten', s: 'Deine Adressen in Lumen lesen' },\n", ''),
         ("b: 'Startseite und Seitenleiste ordnen'", "b: 'Alle Werkzeuge ansehen'"),
         ("s: 'Drück ⌘ K und tipp «Wetter»'", "s: 'Unter «Mehr» oben «Wetter» tippen'"),

@@ -54,6 +54,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     @Published var url: URL?
     @Published var title = ""
     @Published var canGoBack = false
+    /// Zurückwischen von der ersten Seite zur Startseite: so weit ist die Seite schon nach rechts gezogen
+    @Published var gezogen: CGFloat = 0
+    private(set) var letzteSeite: URL?
+    private lazy var randWischen = RandWischen(self)
     @Published var canGoForward = false
     @Published var isLoading = false
     @Published var progress = 0.0
@@ -114,6 +118,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         wv.allowsBackForwardNavigationGestures = true
         wv.backgroundColor = UIColor(Theme.bg)
         wv.isOpaque = false
+        randWischen.anbringen(wv)
         wv.isFindInteractionEnabled = true            // «Auf der Seite suchen» wie in Safari (20.12.)
 
         observers = [
@@ -414,12 +419,18 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             if webView.canGoBack { webView.goBack() } else { goHome() }
             return
         }
-        webView.goBack()
+        if webView.canGoBack { webView.goBack() } else { goHome() }   // vor der ersten Seite liegt die Startseite
+    }
+    /// Von der Startseite wieder zur Seite, die zuletzt offen war (vom rechten Rand wischen); der Schutz prüft sie neu
+    func wiederVor() {
+        if let u = letzteSeite { open(url: u) }
     }
     func goForward() { webView.goForward() }
     func reload() { if blocked == nil { webView.reload() } else { goBack() } }
     func stop() { webView.stopLoading() }
     func goHome() {
+        if hasPage && blocked == nil, let u = webView.url, u.scheme?.hasPrefix("http") == true { letzteSeite = u }
+        else { letzteSeite = nil }
         blocked = nil
         hasPage = false
         webView.stopLoading()
@@ -946,6 +957,44 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 }
 
 /// Zeigt den Browser in SwiftUI an.
+/// Zurück und vor innerhalb einer Website wischt WebKit selbst (vom Rand, wie Safari). Hier nur, was dort fehlt:
+/// Auf der ersten Seite führt das Wischen vom linken Rand zur Browser-Startseite. Nur vom Rand, damit Web-Apps
+/// wie WhatsApp und Karten ihre eigenen Wischbewegungen behalten.
+@MainActor
+final class RandWischen: NSObject, UIGestureRecognizerDelegate {
+    private weak var model: BrowserModel?
+    init(_ model: BrowserModel) { self.model = model }
+
+    func anbringen(_ view: UIView) {
+        let g = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(ziehen(_:)))
+        g.edges = .left
+        g.delegate = self
+        view.addGestureRecognizer(g)
+    }
+
+    func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard let m = model else { return false }
+        return m.hasPage && m.blocked == nil && !m.webView.canGoBack
+    }
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+    @objc private func ziehen(_ g: UIScreenEdgePanGestureRecognizer) {
+        guard let m = model, let flaeche = g.view?.window else { return }
+        let weg = max(0, g.translation(in: flaeche).x), breite = flaeche.bounds.width
+        switch g.state {
+        case .began, .changed: m.gezogen = weg
+        case .ended where weg > breite * 0.35 || g.velocity(in: flaeche).x > 700:
+            withAnimation(.easeOut(duration: 0.2)) { m.gezogen = breite }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 210_000_000)
+                m.goHome()
+                m.gezogen = 0
+            }
+        default: withAnimation(.easeOut(duration: 0.2)) { m.gezogen = 0 }
+        }
+    }
+}
+
 struct WebViewContainer: UIViewRepresentable {
     @ObservedObject var model: BrowserModel
     func makeUIView(context: Context) -> WKWebView { model.webView }
