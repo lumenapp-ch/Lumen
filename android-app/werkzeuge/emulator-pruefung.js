@@ -48,15 +48,21 @@ async function js(name, code) {
 const oeffnen = () => sh(`am start -n ${PKG}/.MainActivity`);
 const LEISTE = 'https://app.lumen.internal/browser.html';
 
-// Öffnet eine Android-Seite und schaut, ob der Wächter sie wieder schliesst
-async function wirdAbgewehrt(name, befehl, erlaubt = false) {
-  sh('input keyevent 3'); await warte(1500);
-  sh(befehl); await warte(700); const zuerst = vorne();
+// Öffnet eine Android-Seite und schaut, ob der Wächter sie wieder schliesst.
+// beweis: Er muss das auch melden. Sonst sähe es gleich aus, wenn die Seite gar nie aufgeht.
+const gemeldet = () => (sh('logcat -d -s LumenWaechter').match(/abgewehrt:/g) || []).length;
+const WAECHTER_SEITE = `su 0 am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`; // darf nur das System öffnen
+const ADMIN_SEITE = `su 0 am start -n com.android.settings/.applications.specialaccess.deviceadmin.DeviceAdminAdd --ecn android.app.extra.DEVICE_ADMIN ${PKG}/.Admin`;
+async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false) {
+  sh('input keyevent 3'); await warte(1500); const vorher = beweis ? gemeldet() : 0;
+  const start = sh(befehl); if (/Error|Exception|denied|not found/i.test(start)) console.log(name, start.trim().slice(0, 400));
+  await warte(700); const zuerst = vorne();
   if (erlaubt) await warte(5000);
   const zuhause = () => { const v = vorne(); return v && !/settings|packageinstaller|vending|chrome|youtube|vpndialogs|permissioncontroller|^Application/i.test(v); };
   const weg = erlaubt ? zuhause() : await bis(zuhause, 9000, 500);
   foto(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40));
-  pruefe(name, erlaubt ? !weg : weg, `zuerst ${zuerst}, danach ${vorne()}`);
+  const belegt = !beweis || await bis(() => gemeldet() > vorher, 6000, 500);
+  pruefe(name, erlaubt ? !weg : weg && belegt, `${belegt ? '' : 'Wächter hat nichts gemeldet, '}zuerst ${zuerst}, danach ${vorne()}`);
 }
 
 // Android 10 bis 12: Der Emulator bringt eine sehr alte WebView mit, echte Handys haben eine aktuelle aus dem Play Store.
@@ -132,7 +138,7 @@ async function schutzPruefen(zusatz = '') {
   await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
   if (PLAY) { // Google Play: Lumen darf sich nicht gegen das Abschalten oder Löschen wehren
     await wirdAbgewehrt('App-Info von Lumen bleibt offen' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, true);
-    await wirdAbgewehrt('Wächter-Seite bleibt offen' + zusatz, `am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`, true);
+    await wirdAbgewehrt('Wächter-Seite bleibt offen' + zusatz, WAECHTER_SEITE, true);
     await wirdAbgewehrt('VPN-Einstellungen bleiben offen' + zusatz, 'am start -a android.settings.VPN_SETTINGS', true);
     if (!zusatz) await seitenGesperrt();
     return;
@@ -140,8 +146,8 @@ async function schutzPruefen(zusatz = '') {
   await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`);
   await wirdAbgewehrt('Löschen ist geschützt' + zusatz, `am start -a android.intent.action.DELETE -d ${app}`);
   if (zusatz) return;
-  await wirdAbgewehrt('Löschschutz ausschalten ist geschützt', `am start -n com.android.settings/.applications.specialaccess.deviceadmin.DeviceAdminAdd --ecn android.app.extra.DEVICE_ADMIN ${PKG}/.Admin`);
-  await wirdAbgewehrt('Wächter-Seite ist geschützt', `am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`);
+  await wirdAbgewehrt('Löschschutz ausschalten ist geschützt', ADMIN_SEITE, false, true);
+  await wirdAbgewehrt('Wächter-Seite ist geschützt', WAECHTER_SEITE, false, true);
   await wirdAbgewehrt('VPN-Einstellungen sind geschützt', 'am start -a android.settings.VPN_SETTINGS');
   if (/youtube/.test(sh('pm list packages com.google.android.youtube'))) await wirdAbgewehrt('YouTube-App wird gesperrt', 'monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1');
   await wirdAbgewehrt('Andere Einstellungen bleiben offen (Anzeige)', 'am start -a android.settings.DISPLAY_SETTINGS', true);
@@ -222,7 +228,7 @@ async function kind() {
   adb('install', '-r', 'test-apk/lumen-neuer.apk'); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); oeffnen();
   await bis(async () => (await js('wizard.html', `!!document.getElementById('kindAuf')&&!document.getElementById('kindAuf').classList.contains('hidden')`)) === true, 180000, 3000); await warte(3000);
   await js('wizard.html', `document.getElementById('kindAuf').click()`);
-  if (!await da(`!!document.getElementById('scan')`, 60000)) return pruefe('Kind: Einrichtung öffnet sich', false);
+  if (!await da(`!!document.getElementById('scan')`, 60000)) { pruefe('Kind: Einrichtung öffnet sich', false); foto('kind-fehlt'); adb('uninstall', PKG); return; }
   foto('kind-einrichten');
   await js('kind.html', `window.lumenKindCode('https://example.com/#i=xx')`); await warte(1500);
   pruefe('Kind: ein fremder QR-Code wird abgelehnt', !(await js('kind.html', `!!document.getElementById('teile')`)));
@@ -235,8 +241,8 @@ async function kind() {
   pruefe('Kind: Begrüssung ganz in der Sprache des Handys', new RegExp({ de: 'Hallo Lukas', en: 'Hello Lukas', fr: 'Bonjour Lukas', it: 'Ciao Lukas' }[L]).test(await text() || ''));
   await js('kind.html', `document.getElementById('los').click()`); await warte(8000); foto('kind-start');
   await wirdAbgewehrt('Kind: Chrome wird gesperrt', 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
-  await wirdAbgewehrt('Kind: Löschschutz ausschalten ist geschützt', `am start -n com.android.settings/.applications.specialaccess.deviceadmin.DeviceAdminAdd --ecn android.app.extra.DEVICE_ADMIN ${PKG}/.Admin`);
-  await wirdAbgewehrt('Kind: Wächter-Seite ist geschützt', `am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`);
+  await wirdAbgewehrt('Kind: Löschschutz ausschalten ist geschützt', ADMIN_SEITE, false, true);
+  await wirdAbgewehrt('Kind: Wächter-Seite ist geschützt', WAECHTER_SEITE, false, true);
   await wirdAbgewehrt('Kind: Andere Einstellungen bleiben offen (Anzeige)', 'am start -a android.settings.DISPLAY_SETTINGS', true);
   pruefe('Kind: Löschen scheitert am Löschschutz', /DEVICE_POLICY/i.test(adb('uninstall', PKG)));
   // Neue Seite: erst die Eltern fragen, ihr Code öffnet sie für eine Stunde; eine erlaubte Seite geht sofort auf

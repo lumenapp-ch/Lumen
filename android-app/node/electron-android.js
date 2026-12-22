@@ -158,7 +158,8 @@ class WebContents extends EventEmitter {
   getType() { return this._kind === 'window' ? 'window' : 'browserView'; }
   get hostWebContents() { return null; }
 }
-function wcWeich(opts) { return weich(new WebContents(opts), 'webContents'); }
+// Auch e.sender ist dieses Objekt: main.js vergleicht oft «e.sender === fenster.webContents»
+function wcWeich(opts) { const w = weich(new WebContents(opts), 'webContents'); alleWc.set(w.id, w); return w; }
 function wcById(id) { return alleWc.get(id) || null; }
 
 // ---------- Ansichten und Fenster ----------

@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import java.util.Locale
 
@@ -29,7 +30,9 @@ class Einstellungsschutz(private val w: Waechter) {
             e.className?.contains("DeviceAdminAdd") == true -> Loeschschutz.an(w)        // Löschschutz ausschalten oder Lumen löschen
             else -> namen.any { titel.contains(it) }                                     // Seite des Wächters in den Bedienungshilfen
         }
+        if (BuildConfig.DEBUG) Log.i("LumenWaechter", "Fenster $pkg ${e.className}: $titel")
         if (!abwehren) return
+        Log.i("LumenWaechter", "abgewehrt: ${e.className}")
         w.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
         main.postDelayed({ w.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }, 150)
         w.zeigen(Texte.t(w, "geschuetztKind"))

@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.util.Locale
@@ -49,6 +50,7 @@ class Einstellungsschutz(private val w: Waechter) {
     }
 
     private fun abwehren(text: String) {
+        Log.i("LumenWaechter", "abgewehrt: $fenster")
         w.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
         main.postDelayed({ w.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }, 150)
         if (w.zeigen(text)) Schutz.prefs(w).let { it.edit().putLong("versuche", it.getLong("versuche", 0) + 1).apply() }

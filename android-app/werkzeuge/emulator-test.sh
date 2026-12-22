@@ -18,6 +18,6 @@ adb logcat -c
 LOGPID=$!
 node android-app/werkzeuge/emulator-pruefung.js "$SPRACHE" test-ergebnis; ENDE=$?
 kill $LOGPID 2>/dev/null
-grep -aE "LumenNode|/Lumen|LumenWeb|LumenWc|E/AndroidRuntime|FATAL|Fatal signal|F/DEBUG|(Process|Start proc|Displayed).*ch.lumenapp.lumen" test-ergebnis/logcat.txt | grep -v "electron. fehlt" > "test-ergebnis/${SPRACHE%-*}-lumen-log.txt" || true
+grep -aE "LumenNode|LumenWaechter|/Lumen|LumenWeb|LumenWc|E/AndroidRuntime|FATAL|Fatal signal|F/DEBUG|(Process|Start proc|Displayed).*ch.lumenapp.lumen" test-ergebnis/logcat.txt | grep -v "electron. fehlt" > "test-ergebnis/${SPRACHE%-*}-lumen-log.txt" || true
 gzip -9 test-ergebnis/logcat.txt; mv test-ergebnis/logcat.txt.gz "test-ergebnis/${SPRACHE%-*}-logcat.gz"
 exit $ENDE
