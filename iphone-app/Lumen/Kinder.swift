@@ -163,7 +163,7 @@ final class Kinder: ObservableObject {
         guard let p = profil else { return }
         AppStore.shared.updateSettings(force: true) { s in
             s.enabled = true; s.blockDomains = true; s.blockKeywords = true; s.safeSearch = true
-            s.imageFilter = true; s.bildschirmPruefung = true; s.videoFilter = true; s.textFilter = true
+            s.imageFilter = true; s.bildschirmPruefung = true; s.messengerPruefen = true; s.videoFilter = true; s.textFilter = true
             s.strict = true; s.blockMediaDownloads = true; s.youtubeRuhig = true
             s.allowlist = []            // dort wäre der Filter ganz aus
             s.shopMode = p.alter >= 16

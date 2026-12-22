@@ -89,7 +89,7 @@ final class Guard: ObservableObject {
         Risk.scheduleWarnings()
         if mode == "focus" { focusKind = nil; mode = nil }
         open("sos")
-        if showBrowser { Navigation.shared.tab = .browser }
+        if showBrowser { Navigation.shared.browserZeigen() }
     }
 
     // MARK: Nachrichten aus der Notfall- und Fokus-Seite

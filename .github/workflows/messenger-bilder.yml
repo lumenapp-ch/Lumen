@@ -1,0 +1,34 @@
+# Baut Chats nach: Fotos, Videos und Status müssen sofort scharf erscheinen, Eindeutiges muss verdeckt werden,
+# und auf allen anderen Seiten bleibt der Filter streng.
+name: Bilder in Messengern
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['chrome-erweiterung/src/**', 'mac-app/main.js', 'mac-app/lib/**', 'mac-app/build/content-preload-src.js', 'mac-app/package-lock.json', 'mac-app/test/messenger-bilder-test.js', '.github/workflows/messenger-bilder.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Bauen
+        working-directory: mac-app
+        run: |
+          npm ci
+          node node_modules/electron/install.js
+          node build/build.mjs
+      - name: Werkzeuge
+        run: |
+          mkdir -p "$RUNNER_TEMP/werkzeuge" && cd "$RUNNER_TEMP/werkzeuge"
+          npm init -y >/dev/null
+          npm i --ignore-scripts --no-audit --no-fund playwright@1.63.0
+          echo "NODE_PATH=$RUNNER_TEMP/werkzeuge/node_modules" >> "$GITHUB_ENV"
+      - name: Bilder in Messengern
+        working-directory: mac-app
+        run: xvfb-run -a node test/messenger-bilder-test.js

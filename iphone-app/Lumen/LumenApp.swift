@@ -51,19 +51,19 @@ struct LumenApp: App {
 @MainActor
 final class Navigation: ObservableObject {
     static let shared = Navigation()
-    enum Tab: Hashable { case start, browser, day, plan, more }
-    enum DayPage: Hashable { case journal, bible }
+    enum Tab: Hashable { case start, browser, plan, more }
 
     @Published var tab: Tab = .browser   // Browser zuerst (Wunsch 21.12.): am iPhone ist Browsen das Wichtigste
     /// Hell oder dunkel (Darstellung): creme, weiss, dunkel oder system
     @Published var thema: String = Look.thema { didSet { Theme.thema = thema } }
     @Published var sprache: String = Look.sprache
+    /// Hinweis beim ersten Tippen auf die WhatsApp-Kachel
+    @Published var whatsappHinweis = false
     /// Vom Such-Widget: Browser zeigen und gleich die Tastatur öffnen
     @Published var sucheFokus = false
     /// Vom Evangelium-Widget: Seite «Heute» beim Evangelium öffnen
     var heuteAnker = ""
     var farbschema: ColorScheme? { thema == "dunkel" ? .dark : thema == "system" ? nil : .light }
-    @Published var dayPage: DayPage = .journal
     lazy var journal = PageModel(start: "tagebuch.html")
     lazy var startPage = PageModel(start: "start.html")
     lazy var blockedPage = PageModel(start: "blocked.html")
@@ -156,21 +156,23 @@ final class Navigation: ObservableObject {
     lazy var bible = PageModel(start: "bibel.html")
 
     func openInBrowser(_ input: String) {
-        tab = .browser
+        browserZeigen()
         BrowserModel.shared.open(input)
     }
     func openInBrowser(url: URL) {
-        tab = .browser
+        browserZeigen()
         BrowserModel.shared.open(url: url)
     }
-    func openJournal() {
-        tab = .day
-        dayPage = .journal
+    /// Der Browser selbst muss zu sehen sein, keine darüber geöffnete Seite (z. B. das Tagebuch)
+    func browserZeigen() {
+        pfade[.browser] = []
+        tab = .browser
     }
+    /// Tagebuch und Bibel als ganze Seite im jetzigen Reiter: Zurück führt dorthin, wo man war (vier Reiter, 22.12.)
+    func openJournal() { zeige("tagebuch") }
     /// ref z. B. "#Mt/5/8" (wie am Mac) oder leer.
     func openBible(_ ref: String) {
-        tab = .day
-        dayPage = .bible
+        zeige("bibel")
         if !ref.isEmpty { bible.load("bibel.html" + ref) }
     }
     /// Seiten aus der Mac-Seitenleiste (ui 'seite')
@@ -268,9 +270,6 @@ struct RootView: View {
                     Stapel(tab: .start) { StartView() }
                         .tabItem { Label("Heute", systemImage: "sun.horizon") }
                         .tag(Navigation.Tab.start)
-                    Stapel(tab: .day) { DayView() }
-                        .tabItem { Label("Mein Tag", systemImage: "sun.max") }
-                        .tag(Navigation.Tab.day)
                     if !kinder.aktiv {   // die Kurse sind für Erwachsene
                         Stapel(tab: .plan) { PlanView() }
                             .tabItem { Label("Kurse", systemImage: "graduationcap") }
@@ -355,6 +354,7 @@ struct ZielSeite: View {
     let id: String
 
     static let titel: [String: String] = [
+        "tagebuch": "Tagebuch", "bibel": "Bibel",
         "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
         "statistik": "Meine Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen",
         "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
@@ -380,6 +380,8 @@ struct ZielSeite: View {
         #if STANDARDBROWSER || DEBUG
         case "standardbrowser": StandardbrowserSeite()
         #endif
+        case "tagebuch": SeitenInhalt(model: nav.journal, bereich: "tagebuch")
+        case "bibel": SeitenInhalt(model: nav.bible)
         case "hilfe": SeitenInhalt(model: nav.helpPage)
         case "kalender": SeitenInhalt(model: nav.calendarPage, bereich: "kalender").onAppear { nav.calendarPage.run("typeof load === 'function' && load()") }
         case "karte": SeitenInhalt(model: nav.kartePage)
@@ -482,10 +484,11 @@ enum Vorschau {
             case "extern-gesperrt": LinksVonAussen.shared.oeffnen(URL(string: "https://xxx.example.com/")!)
             case "tagebuch": nav.openJournal()
             case "plan": nav.tab = .plan
-            case "browser", "suchen", "suchen-text":
+            case "browser", "browser-ganz", "suchen", "suchen-text", "whatsapp-hinweis":
+                _ = Look.handle("set", ["browserBild": v == "browser-ganz" ? "ganz" : "oben"], page: "darstellung.html")
                 nav.tab = .browser
                 Messenger.vorschau = true
-                Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen() }
+                Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen(); nav.whatsappHinweis = v == "whatsapp-hinweis" }
             case "notfall": nav.tab = .browser; nav.openSOS()
             case "einfuehrung": nav.showHelp = true
             // Bauprüfung: Sprung aus einem Widget, z. B. «ziel-suche», «ziel-evangelium», «ziel-bibel»

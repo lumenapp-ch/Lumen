@@ -781,14 +781,14 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
                                     in: nil, in: .page, completionHandler: nil)
     }
 
-    // Links nach aussen gehen in den geschützten Browser, Tagebuch und Bibel in „Mein Tag“.
+    // Links nach aussen gehen in den geschützten Browser, Tagebuch und Bibel als ganze Seite darüber.
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard let url = navigationAction.request.url else { return .cancel }
         if url.scheme == "lumen" {
             let page = url.lastPathComponent
             if page == start || webView.url == nil { return .allow }
-            // Ein Link aus einem Blatt (Heute, Kalender …) schliesst das Blatt
-            if ["tagebuch.html", "start.html", "bibel.html"].contains(page) { Navigation.shared.closePages() }
+            // Tagebuch und Bibel legen sich darüber: Zurück führt wieder zur Seite mit dem Link
+            if page == "start.html" { Navigation.shared.closePages() }
             if page == "tagebuch.html" { Navigation.shared.openJournal(); return .cancel }
             if page == "start.html" {
                 BrowserModel.shared.goHome()
@@ -814,27 +814,6 @@ struct PageContainer: UIViewRepresentable {
     let model: PageModel
     func makeUIView(context: Context) -> WKWebView { model.webView }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
-}
-
-struct DayView: View {
-    @EnvironmentObject var nav: Navigation
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Picker("", selection: $nav.dayPage) {
-                Text("Tagebuch").tag(Navigation.DayPage.journal)
-                Text("Bibel").tag(Navigation.DayPage.bible)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            ZStack {
-                if nav.dayPage == .journal { PrivatTor(bereich: "tagebuch", seite: nav.journal) { PageContainer(model: nav.journal) } }
-                PageContainer(model: nav.bible).opacity(nav.dayPage == .bible ? 1 : 0)
-            }
-        }
-        .background(Theme.bg)
-    }
 }
 
 // MARK: Abgleich (wie AB.tagebuch am Mac)

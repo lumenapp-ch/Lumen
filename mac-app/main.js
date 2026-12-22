@@ -24,6 +24,7 @@ const werbe = require('./lib/werbeblocker'); // Werbeblocker und Cookie-Banner (
 const webappIds = new Set(); // Messenger, Karte, Zoom: ohne Werbeblocker, damit sie sicher laufen
 const filter = require('./lib/filter');
 const { eigeneSeite } = require('./lib/eigene-seite');
+const { messengerSeite } = require('./lib/messenger-seiten');
 const dienste = require('./lib/dienste'); // Schutzregeln für schwierige Dienste und eigene Web-Apps (18.12.)
 const botPruefung = require('./lib/bot-pruefung'); // Menschen-Prüfungen (Cloudflare, hCaptcha …) unverändert lassen (21.12.)
 const anmeldung = require('./lib/anmeldung'); // Anmelden/Konto erstellen bei Google, Apple, Microsoft, Mail-Diensten (20.12.)
@@ -494,11 +495,13 @@ function verdictOf(sc) {
 // Wege). Bei einem bestätigten Treffer wird die Seite verwischt und ein Hinweis gezeigt. Alles bleibt auf dem Mac.
 const BP_CSS = 'html body > *:not(#lumen-bp){filter:blur(40px) grayscale(1)!important;pointer-events:none!important}';
 let bpLaeuft = false, bpSig = new WeakMap(), bpTestScores = null;
-const bpUrteil = sc => !!sc && ((sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
+// In Messengern zählt nur Eindeutiges (lib/messenger-seiten.js), sonst würde ein Ferienfoto den ganzen Chat verdecken
+const messengerOffen = (seite, rahmen) => !s.messengerPruefen && messengerSeite(seite, rahmen);
+const bpUrteil = (sc, nurEindeutig) => !!sc && (nurEindeutig ? (sc.porn + sc.hentai) >= 0.6 : (sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
 // Nur Teile prüfen, die sich seit dem letzten Urteil geändert haben (22.12., Akku). Ändert sich ein Viertel, wird auch das ganze Bild
 // nochmals geprüft. Gemerkt wird nur, was wirklich geprüft und unauffällig war; nach einem Fehler kommt der Teil wieder dran.
 const bpFinger = b => require('crypto').createHash('sha1').update(b.resize({ width: 48 }).toBitmap()).digest('hex');
-async function bpKachelnPruefen(bild, sauber = []) {
+async function bpKachelnPruefen(bild, sauber = [], nurEindeutig = false) {
   const { width: w, height: h } = bild.getSize();
   if (w < 50 || h < 50) return false;
   const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
@@ -511,7 +514,7 @@ async function bpKachelnPruefen(bild, sauber = []) {
     sauber[i] = null;
     const jpg = stuecke[i].resize({ width: 224, height: 224, quality: 'good' }).toJPEG(80);
     const e = bpTestScores ? { ok: true, scores: bpTestScores } : await classifyBytes(jpg, 'image/jpeg', false);
-    if (e && e.ok && bpUrteil(e.scores)) return true;
+    if (e && e.ok && bpUrteil(e.scores, nurEindeutig)) return true;
     if (e && e.ok) sauber[i] = finger[i];
   }
   return false;
@@ -539,12 +542,12 @@ async function bildschirmPruefen(wcTest, tab) {
     if (bild.isEmpty()) return 'leer';
     const sauber = wcTest ? [] : bpSig.get(wc) || [];
     bpSig.set(wc, sauber);
-    if (!(await bpKachelnPruefen(bild, sauber))) return 'ok';
+    if (!(await bpKachelnPruefen(bild, sauber, messengerOffen(url)))) return 'ok';
     // Bestätigen: nochmals ein frisches Bild (vermeidet Fehlalarme durch Zwischenzustände beim Laden)
     await new Promise(r => setTimeout(r, 400));
     if (wc.isDestroyed() || wc.getURL() !== url) return 'weg';
     bild = await bpAufnahme(wc);
-    if (!(await bpKachelnPruefen(bild))) return 'ok'; // zur Bestätigung alle Teile
+    if (!(await bpKachelnPruefen(bild, [], messengerOffen(url)))) return 'ok'; // zur Bestätigung alle Teile
     wc.__lumenBp = url;
     await wc.insertCSS(BP_CSS).catch(() => {});
     wc.executeJavaScript(`(() => { if (document.getElementById('lumen-bp')) return; const d = document.createElement('div'); d.id = 'lumen-bp';
@@ -743,7 +746,7 @@ ipcMain.handle('kf', async (e, msg) => {
       const vertraut = eigeneSeite(e.senderFrame && e.senderFrame.url); // eigene Lumen-Website: Film und Bilder ungeprüft
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
-      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
+      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
     }
     case 'classify': {
       const r = await classify(msg, (e.senderFrame && e.senderFrame.url) || e.sender.getURL());
@@ -816,7 +819,7 @@ const PROGRAMM = plattform.WIN ? /\.(pkg|mpkg|dmg|app|exe|msi|msix|msixbundle|ap
 const PROGRAMM_IN_ZIP = plattform.WIN ? /(^|\/)[^/]+\.app(\/|$)|\.(pkg|mpkg|dmg|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('(^|/)[^/]+\\.app(/|$)|\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
 const PROGRAMM_GRUND = 'Programme und Installer brauchen die Freigabe deiner Vertrauensperson.';
 const NEVER = /\.(torrent)$/i;
-const publicDl = d => ({ id: d.id, name: d.name, state: d.state, reason: d.reason || '', received: d.received, total: d.total, done: !!d.path, freigabe: !!d.wartet && !!s.pinHash, gefragt: d.gefragt || 0, gefragtWeg: d.gefragtWeg || '' });
+const publicDl = d => ({ id: d.id, name: d.name, state: d.state, reason: d.reason || '', received: d.received, total: d.total, done: !!d.path, freigabe: !!d.wartet && !!s.pinHash, gefragt: d.gefragt || 0, gefragtWeg: d.gefragtWeg || '', wartet: !!d.wartet, aktiv: d.aktiv || '' });
 // Programme, die auf die Freigabe warten, bleiben auch nach einem Neustart von Lumen liegen (die Vertrauensperson
 // antwortet vielleicht erst Stunden später). Sie liegen im Lumen-Ordner, nicht im Ordner Downloads.
 const wartendDir = () => path.join(app.getPath('userData'), 'wartende-downloads');
@@ -851,9 +854,29 @@ async function downloadFreigeben(arg) {
   let ok = ['ok', 'stunde', 'immer'].includes(cr);
   if (!ok) ok = await settings.checkPinAsync(s, given);
   if (ok !== true) { await new Promise(r => setTimeout(r, 1500)); return { ok: false, error: pinFehler(ok) || pinFehler(cr) || 'Passwort oder Code stimmt nicht.' }; }
+  if (!d.wartet || !fs.existsSync(d.wartet)) return { ok: false, error: 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.' }; // inzwischen gelöscht
   downloadAblegen(d);
   return { ok: true };
 }
+// Löschen (22.12.): einzeln oder alle, samt Datei (Papierkorb) oder nur aus der Liste. Eine Datei, die auf die Freigabe
+// wartet, löscht Lumen endgültig: Im Papierkorb wäre sie ohne Freigabe zugänglich. «Alle» lässt offene Anfragen und
+// laufende Downloads stehen.
+async function dlEntfernen(d, datei) {
+  if (d.aktiv) return false;
+  if (d.wartet) { try { fs.rmSync(d.wartet, { force: true }); } catch { return false; } d.wartet = null; }
+  else if (datei && d.path && fs.existsSync(d.path)) { try { await shell.trashItem(d.path); } catch { return false; } }
+  const i = downloads.indexOf(d); if (i >= 0) downloads.splice(i, 1);
+  return true;
+}
+async function dlLoeschen(arg) {
+  const datei = !!(arg && arg.datei);
+  const l = arg && arg.alle === true ? downloads.filter(d => !d.wartet && !d.aktiv) : downloads.filter(d => arg && d.id === arg.id);
+  let fehler = 0;
+  for (const d of l) if (!await dlEntfernen(d, datei)) fehler++;
+  wartendSpeichern(); sendDownloads(true);
+  return { ok: !fehler, fehler };
+}
+function dlAbbrechen(id) { const d = downloads.find(x => x.id === id); if (d && d.item) { try { d.item.cancel(); } catch {} } return true; }
 // Vertrauensperson um Freigabe bitten: direkt aufs Handy (Sofort-Meldung) oder als Nachricht mit Link
 const pushBereit = () => { try { const st = meldungStatus(); return meldungBereit() && !!(st && st.abos && st.abos.length); } catch { return false; } };
 async function anfrageSenden(daten, weg, text) {
@@ -898,7 +921,7 @@ async function freigabeLinkPruefen(url, wc) {
     return melde('Freigabe nicht möglich', r.ergebnis === 'zuviele' ? 'Zu viele falsche Versuche. Bitte später nochmals.' : r.ergebnis === 'keinWaechter' ? 'Der Lumen-Wächter antwortet gerade nicht. Bitte in einer Minute nochmals versuchen.' : 'Dieser Freigabe-Link passt nicht zu dieser Anfrage.');
   }
   if (d) {
-    if (!fs.existsSync(d.wartet)) return melde('Freigabe nicht möglich', 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.');
+    if (!d.wartet || !fs.existsSync(d.wartet)) return melde('Freigabe nicht möglich', 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.');
     downloadAblegen(d); openDownloads();
     if (wc && !wc.isDestroyed()) wc.loadURL(START); // der Link-Tab hat seine Arbeit getan
     return melde('Download freigegeben', `${d.name} liegt jetzt im Ordner Downloads.`);
@@ -1049,27 +1072,31 @@ function setupDownloads() {
     const name = item.getFilename().replace(plattform.WIN ? /[\/:\\<>"|?*\x00-\x1f]/g : /[\/:]/g, '_');
     const tmp = uniquePath(tmpDir, name);
     item.setSavePath(tmp);
-    const d = { id: ++dlSeq, name, state: 'Lädt …', received: 0, total: item.getTotalBytes(), fragen: dlFragenUrls.delete(item.getURL()) || dlImmerFragen() };
+    const d = { id: ++dlSeq, name, item, aktiv: 'laden', state: 'Lädt …', received: 0, total: item.getTotalBytes(), fragen: dlFragenUrls.delete(item.getURL()) || dlImmerFragen() };
     downloads.unshift(d);
     openDownloads(); sendDownloads(true);
     item.on('updated', () => { d.received = item.getReceivedBytes(); d.total = item.getTotalBytes(); sendDownloads(); });
-    item.once('done', async (ev, state) => {
-      if (state !== 'completed') { d.state = 'Abgebrochen'; fs.rmSync(tmp, { force: true }); return sendDownloads(true); }
+    const abschliessen = async state => {
+      if (state !== 'completed') { d.state = 'Abgebrochen'; fs.rmSync(tmp, { force: true }); return; }
       d.state = 'Wird geprüft …'; sendDownloads(true);
       let r;
       try { r = await checkDownload(tmp, name); } catch (err) { r = { ok: false, reason: 'Prüfung fehlgeschlagen.' }; }
       if (!r.ok && r.programm) { // bleibt bis zur Freigabe liegen (auch über einen Neustart hinweg)
         const w = uniquePath(wartendDir(), name);
         try { fs.renameSync(tmp, w); } catch { try { fs.copyFileSync(tmp, w); fs.rmSync(tmp, { force: true }); } catch {} }
-        d.wartet = fs.existsSync(w) ? w : tmp; d.at = Date.now(); d.state = 'Blockiert'; d.reason = r.reason; wartendSpeichern(); return sendDownloads(true);
+        d.wartet = fs.existsSync(w) ? w : tmp; d.at = Date.now(); d.state = 'Blockiert'; d.reason = r.reason; wartendSpeichern(); return;
       }
-      if (!r.ok) { fs.rmSync(tmp, { force: true }); d.state = 'Blockiert'; d.reason = r.reason; return sendDownloads(true); }
+      if (!r.ok) { fs.rmSync(tmp, { force: true }); d.state = 'Blockiert'; d.reason = r.reason; return; }
       let dest = d.fragen ? await dlOrtWaehlen(name) : null;
-      if (d.fragen && !dest) { fs.rmSync(tmp, { force: true }); d.state = 'Abgebrochen'; return sendDownloads(true); }
+      if (d.fragen && !dest) { fs.rmSync(tmp, { force: true }); d.state = 'Abgebrochen'; return; }
       if (dest) dlVerschieben(tmp, dest);
       else { dest = uniquePath(app.getPath('downloads'), name); try { fs.renameSync(tmp, dest); } catch { fs.copyFileSync(tmp, dest); fs.rmSync(tmp, { force: true }); } }
       quarantaene(dest);
-      d.path = dest; d.state = 'Fertig'; sendDownloads(true);
+      d.path = dest; d.state = 'Fertig';
+    };
+    item.once('done', async (ev, state) => {
+      d.item = null; d.aktiv = 'pruefen';
+      try { await abschliessen(state); } catch { d.state = 'Abgebrochen'; } finally { d.aktiv = ''; sendDownloads(true); } // erst jetzt lässt sich der Eintrag löschen
     });
   });
 }
@@ -1986,6 +2013,8 @@ ipcMain.handle('ui', (e, cmd, arg) => {
       break;
     }
     case 'downloads': return downloads.map(publicDl);
+    case 'dlLoeschen': return dlLoeschen(arg);
+    case 'dlAbbrechen': return dlAbbrechen(arg);
     case 'downloadFreigeben': return downloadFreigeben(arg);
     case 'downloadFragen': return downloadFragen(arg);
     case 'dlImmerFragen': if (typeof arg === 'boolean') { try { sicher.schreibenJson(dlFragenDatei(), { immer: arg }); } catch {} } return dlImmerFragen();
@@ -6424,7 +6453,7 @@ function scheduleDiaryReminders() {
 function openSettings(abschnitt) { settingsWin = innerPage('settings', typeof abschnitt === 'string' && /^s-[a-z]+$/.test(abschnitt) ? '#' + abschnitt : ''); }
 
 const LIST_KEYS = ['allowlist', 'blocklist', 'focusSites'];
-const BOOL_KEYS = ['bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
+const BOOL_KEYS = ['messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
 function normDomain(d) {
   d = String(d || '').trim().toLowerCase();
   try { if (d.includes('://')) d = new URL(d).hostname; } catch { return ''; }
@@ -6764,7 +6793,7 @@ function countDay(key, n = 1) {
 }
 // Für den Wochenbericht: wurde der Schutz gelockert? (nur Zahlen, keine Inhalte)
 function noteSettingsChange(a, b) {
-  const looser = ['zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
+  const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
     (b.allowlist || []).length > (a.allowlist || []).length || (b.appAusnahmen || []).length > (a.appAusnahmen || []).length || (b.blockedApps || []).length < (a.blockedApps || []).length ||
     (a.browserMinutes > 0 && (!b.browserMinutes || b.browserMinutes > a.browserMinutes)) || (a.strictness === 'strict' && b.strictness !== 'strict') ||
     (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });

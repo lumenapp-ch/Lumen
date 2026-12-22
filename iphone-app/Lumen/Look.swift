@@ -110,6 +110,7 @@ enum Look {
 
     private static func sichern(_ l: [String: Any]) {
         cache = l
+        defer { NotificationCenter.default.post(name: geaendertNotiz, object: nil) }
         if let d = try? JSONSerialization.data(withJSONObject: l) { try? d.write(to: file, options: .atomic) }
     }
     @discardableResult private static func melden(_ l: [String: Any]) -> [String: Any] {
@@ -117,6 +118,17 @@ enum Look {
         for p in PageModel.all.allObjects { p.stilSkript(); p.emit("look-changed", o) }
         return o
     }
+
+    /// Bild auf der Browser-Startseite: auf der ganzen Seite statt nur oben (Standard: oben)
+    static var browserBildGanz: Bool { (load()["browserBild"] as? String) == "ganz" }
+
+    /// Dasselbe Bild wie oben auf «Heute» (ui/look.js): eigenes Foto, wechselnd oder gewählt, sonst die Berge; bei «Kein Bild» nil
+    static var hintergrundDatei: URL? {
+        if let e = eigenesFoto { return URL(fileURLWithPath: e) }
+        if let b = bild { return Web.url("bilder/\(b).jpg") }
+        return load()["kopfbild"] as? Bool == false ? nil : Web.url("bilder/berge-nebelmeer.jpg")
+    }
+    static let geaendertNotiz = Notification.Name("LumenDarstellungGeaendert")
 
     /// Suchfeld im Browser oben statt unten (Standard: unten wie Safari)
     static var suchfeldOben: Bool { (load()["suchfeld"] as? String) == "oben" }
@@ -156,6 +168,7 @@ enum Look {
         pick("thema", ["creme", "weiss", "dunkel", "system"])
         pick("iphone", ["nativ", "lumen"])
         pick("suchfeld", ["unten", "oben"])
+        pick("browserBild", ["oben", "ganz"])
         pick("ausrichtung", ["katholisch", "christlich", "ohne"])
         let idOK = { (v: Any?) -> String? in (v as? String).flatMap { $0.range(of: "^[a-z0-9]{2,20}$", options: .regularExpression) != nil ? $0 : nil } }
         if let j = a["jahresheiliger"] as? [String: Any], let jahr = (j["jahr"] as? NSNumber)?.intValue, (1000...9999).contains(jahr), let id = idOK(j["id"]) { l["jahresheiliger"] = ["jahr": jahr, "id": id] }

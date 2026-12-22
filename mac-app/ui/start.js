@@ -181,6 +181,7 @@ function refresh() { if (L) L.today().then(t => {
     el.title = pg.fertig ? 'Deine Urkunde wartet' : '«' + pg.tag + '»';
   });
   window._prgPunkt = pgs.some(pg => !pg.fertig && !pg.erledigt); if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
+  if (window.lumenHeuteZeigen) window.lumenHeuteZeigen(t, pgs, h); // iPhone: «Jetzt dran» und die ruhige Liste (ios-bruecke.js)
   // Nur der eigene Leitsatz und was noch offen ist; die Fragen für den Tag stehen im Tagebuch
   $('frage').textContent = [t.leitsatz ? '„' + t.leitsatz + '“' : '', t.open.length ? 'Noch offen: ' + t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : '') : ''].filter(Boolean).join(' · ');
   $('diaryLabel').textContent = h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Morgenroutine abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';
