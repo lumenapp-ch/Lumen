@@ -6183,24 +6183,24 @@
         }
       }
     },
-    "Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur eindeutige Nacktheit. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.": {
+    "Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur Eindeutiges. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Normalement, les photos, vidéos et statuts dans WhatsApp, Telegram, Threema et Messenger s’affichent tout de suite, et Lumen ne masque que la nudité évidente. Si tu actives cette option, la sévérité complète s’applique aussi là : tout reste flou jusqu’à la vérification."
+            "value": "Normalement, les photos, vidéos et statuts dans WhatsApp, Telegram, Threema et Messenger s’affichent tout de suite, et Lumen ne masque que ce qui est clairement explicite. Si tu actives cette option, la sévérité complète s’applique aussi là : tout reste flou jusqu’à la vérification."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Normalmente foto, video e stati in WhatsApp, Telegram, Threema e Messenger appaiono subito e Lumen copre solo la nudità evidente. Se attivi questa opzione, anche lì vale la massima severità: tutto resta sfocato finché non è stato controllato."
+            "value": "Normalmente foto, video e stati in WhatsApp, Telegram, Threema e Messenger appaiono subito e Lumen copre solo ciò che è chiaramente esplicito. Se attivi questa opzione, anche lì vale la massima severità: tutto resta sfocato finché non è stato controllato."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Normally photos, videos and statuses in WhatsApp, Telegram, Threema and Messenger appear straight away, and Lumen covers only clear nudity. When this is on, full strictness applies there too: everything stays blurred until it has been checked."
+            "value": "Normally photos, videos and statuses in WhatsApp, Telegram, Threema and Messenger appear straight away, and Lumen covers only what is clearly explicit. When this is on, full strictness applies there too: everything stays blurred until it has been checked."
           }
         }
       }
