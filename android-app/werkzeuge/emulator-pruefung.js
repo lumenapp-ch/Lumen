@@ -4,7 +4,7 @@
 // Mit LUMEN_FASSUNG=play für die Fassung aus Google Play: mit Zustimmungs-Hinweisen, ohne eigene Updates, Löschschutz nur auf dem Handy eines Kindes.
 // «uiautomator dump» schaltet Bedienungshilfen kurz ab, auch den Lumen-Wächter. Darum nie benutzen, während der Schutz geprüft wird.
 'use strict';
-const { execFileSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const [sprache = 'de-CH', aus = 'test-ergebnis'] = process.argv.slice(2);
 const PKG = 'ch.lumenapp.lumen', L = sprache.slice(0, 2), PLAY = process.env.LUMEN_FASSUNG === 'play';
@@ -13,6 +13,12 @@ const adb = (...a) => { try { return execFileSync('adb', a, { timeout: 60000, ma
 const sh = c => adb('shell', c);
 let nr = 0;
 const foto = n => { try { fs.writeFileSync(`${aus}/${L}-${String(++nr).padStart(2, '0')}-${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 60000, maxBuffer: 5e7 })); } catch (e) { console.log('Foto', n, e.message); } };
+// Kurze Videos für die Angaben bei Google Play (Bedienungshilfe und VPN). Gibt eine Funktion zum Beenden zurück
+const film = n => {
+  if (!PLAY) return async () => {};
+  const p = spawn('adb', ['shell', 'screenrecord', '--time-limit', '170', '--bit-rate', '6000000', `/sdcard/${n}.mp4`], { stdio: 'ignore' }); p.on('error', () => {});
+  return async () => { sh('pkill -2 screenrecord'); await warte(3000); adb('pull', `/sdcard/${n}.mp4`, `${aus}/${L}-film-${n}.mp4`); sh(`rm -f /sdcard/${n}.mp4`); try { p.kill(); } catch {} };
+};
 const ergebnisse = [];
 const pruefe = (name, ok, dazu = '') => { ergebnisse.push([name, !!ok, dazu]); console.log((ok ? 'GUT    ' : 'FEHLER ') + name + (dazu ? '  (' + String(dazu).trim().slice(0, 200) + ')' : '')); };
 async function bis(f, ms, takt = 1000) { const e = Date.now() + ms; let r; while (!(r = await f()) && Date.now() < e) await warte(takt); return r; }
@@ -107,12 +113,13 @@ async function schutzEinschalten(seite = 'wizard.html', box = '#handyTeile', kin
     await klick(was); await warte(2500); await tippe(k => /button1$/.test(k.id)); await warte(3000);
   };
   // 1. Wächter: Liste der Bedienungshilfen → Lumen-Wächter → Schalter → Zulassen
+  let schnitt = kind ? async () => {} : film('waechter');
   if (PLAY) await zustimmen('waechter', 'AccessibilityService'); else { await klick('waechter'); await warte(3000); }
   await tippe(/^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i); await warte(1500);
   await tippe(k => /Switch/.test(k.c) || /switch_widget|main_switch/.test(k.id)); await warte(1500); foto('waechter-frage');
   await tippe(k => /permission_enable_allow_button|button1$/.test(k.id)); await warte(2500);
   pruefe('Lumen-Wächter lässt sich einschalten', await bis(dienstAn, 15000));
-  oeffnen(); await warte(3000);
+  oeffnen(); await warte(3000); await schnitt();
   // 2. Löschschutz
   if (!ohneAdmin) {
   await klick('admin'); await warte(3000); foto('loeschschutz-frage');
@@ -121,11 +128,12 @@ async function schutzEinschalten(seite = 'wizard.html', box = '#handyTeile', kin
   oeffnen(); await warte(3000);
   }
   // 3. Filter für das ganze Handy
+  schnitt = kind ? async () => {} : film('vpn');
   if (PLAY) await zustimmen('filter', 'VpnService'); else { await klick('filter'); await warte(3000); }
   foto('filter-frage');
   await tippe(k => /button1$/.test(k.id)); await warte(3000);
   pruefe('Systemfilter lässt sich einschalten', await bis(vpnAn, 15000));
-  await warte(2500);
+  await warte(2500); await schnitt();
   const s = await js(seite, `window.lumenAndroid('status')`);
   pruefe('Die Einrichtung sieht alle drei Teile', s && s.waechter && (ohneAdmin ? s.play && !s.admin : s.admin) && s.filter, JSON.stringify(s || null));
 }
@@ -135,7 +143,8 @@ async function seitenGesperrt() {
 }
 async function schutzPruefen(zusatz = '') {
   const app = `package:${PKG}`;
-  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
+  const schnitt = zusatz ? async () => {} : film('chrome');
+  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome'); await schnitt();
   if (PLAY) { // Google Play: Lumen darf sich nicht gegen das Abschalten oder Löschen wehren
     await wirdAbgewehrt('App-Info von Lumen bleibt offen' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, true);
     await wirdAbgewehrt('Wächter-Seite bleibt offen' + zusatz, WAECHTER_SEITE, true);
