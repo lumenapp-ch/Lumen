@@ -214,6 +214,7 @@ class Bildwaechter(private val w: Waechter) {
     private val teil = Bitmap.createBitmap(G, G, Bitmap.Config.ARGB_8888)
     private val punkte = IntArray(G * G)
     private val ein: ByteBuffer = ByteBuffer.allocateDirect(G * G * 3 * 4).order(ByteOrder.nativeOrder())
+    private val werte = FloatArray(G * G * 3)
     private val aus = Array(1) { FloatArray(5) }
 
     /** Das ganze Bild, drei Hälften und vier Viertel; nur was sich geändert hat. Gibt den auffälligen Teil zurück oder -1. */
@@ -231,24 +232,54 @@ class Bildwaechter(private val w: Waechter) {
             while (n < punkte.size) { f = f * 31 + (punkte[n] and 0xF0F0F0); n += 37 }
             if (!alles && sauber[fenster * 8 + i] == f) continue
             sauber.remove(fenster * 8 + i); letzteTeile++
-            if (auffaellig(i >= 4)) return i
+            if (auffaellig(b, r, i >= 4)) return i
             sauber[fenster * 8 + i] = f
         }
         return -1
     }
 
-    // Grenzen etwas höher als bei Webseiten: Auf einem Handyschirm sieht man viel leere Fläche, die das Netz leicht falsch einschätzt.
-    // Gemessen an 320 harmlosen Bildern auf einem nachgebauten Schirm (mit den Grenzen vom Mac 27 Fehlalarme).
-    private fun auffaellig(viertel: Boolean): Boolean {
+    /**
+     * Beim ersten Verdacht schaut Lumen denselben Teil dreimal anders an: gespiegelt, näher und verschoben. Nur wenn das Urteil dabei
+     * bleibt und Hauttöne zu sehen sind, zählt es. Das Netz hält sonst zu oft Blüten, Schnee oder Sterne für etwas Anstössiges:
+     * Von 639 harmlosen Bildern im Vollbild fielen vorher 47 auf, so sind es noch rund 20.
+     */
+    private fun auffaellig(b: Bitmap, r: Rect, viertel: Boolean): Boolean {
         if (BuildConfig.DEBUG && punkte.count { (it and 0xFFFFFF) == 0xFF00FF } > punkte.size / 2) return true // Prüfbild für den Emulator
-        ein.rewind()
-        for (p in punkte) { ein.putFloat((p shr 16 and 255) / 255f); ein.putFloat((p shr 8 and 255) / 255f); ein.putFloat((p and 255) / 255f) }
-        ein.rewind()
-        val n = netz ?: return false
+        val grenze = if (viertel) 0.9f else 0.8f
+        val erst = urteil()
+        if (erst < grenze) return false
+        val (haut, farbig) = hautton()
+        if (farbig && haut < 0.1f) return false
+        val w = r.width(); val h = r.height(); var summe = erst; var kleinstes = erst
+        for ((a, spiegel) in listOf(Rect(r) to true, Rect(r.left + w / 10, r.top + h / 10, r.right - w / 10, r.bottom - h / 10) to false, Rect(r.left + w / 16, r.top + h / 8, r.right, r.bottom) to true)) {
+            Canvas(teil).apply { if (spiegel) scale(-1f, 1f, G / 2f, 0f); drawBitmap(b, a, Rect(0, 0, G, G), glatt) }
+            teil.getPixels(punkte, 0, G, 0, 0, G, G)
+            val u = urteil(); summe += u; kleinstes = minOf(kleinstes, u)
+        }
+        return kleinstes >= 0.6f && summe / 4 >= if (farbig) grenze else 0.95f
+    }
+
+    /** Wie sicher das Netz etwas Anstössiges sieht (0 bis 1), für die Punkte im Speicher */
+    private fun urteil(): Float {
+        val n = netz ?: return 0f
+        for (i in punkte.indices) { val p = punkte[i]; werte[i * 3] = (p shr 16 and 255) / 255f; werte[i * 3 + 1] = (p shr 8 and 255) / 255f; werte[i * 3 + 2] = (p and 255) / 255f }
+        ein.rewind(); ein.asFloatBuffer().put(werte)
         n.run(ein, aus)
         val (_, hentai, _, porn, sexy) = aus[0]
-        val klar = porn + hentai
-        return if (viertel) klar >= 0.9f || sexy >= 0.9f || klar + sexy >= 0.95f else klar >= 0.8f || sexy >= 0.8f || klar + sexy >= 0.92f
+        return maxOf(porn + hentai, sexy, porn + hentai + sexy - 0.1f)
+    }
+
+    /** Anteil der Hauttöne (hell bis dunkel, über Farbwerte ohne Helligkeit) und ob das Bild überhaupt farbig ist */
+    private fun hautton(): Pair<Float, Boolean> {
+        var haut = 0; var n = 0; var satt = 0L; var i = 0
+        while (i < punkte.size) {
+            val p = punkte[i]; val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255
+            val cb = 128 - 0.169f * r - 0.331f * g + 0.5f * b; val cr = 128 + 0.5f * r - 0.419f * g - 0.081f * b
+            if (cb > 77 && cb <= 127 && cr >= 133 && cr <= 177 && r * 0.299f + g * 0.587f + b * 0.114f > 40) haut++
+            val hoch = maxOf(r, g, b); if (hoch > 0) satt += (hoch - minOf(r, g, b)) * 255 / hoch
+            n++; i += 17
+        }
+        return haut / n.toFloat() to (satt / n >= 15)
     }
 
     private fun netzDa(): Boolean {
