@@ -130,6 +130,14 @@ const bruecke = new Promise(fertig => {
   pruefe('Absender ist das Fenster', r.stdout.trim().split('\n').pop() || r.stderr, 'true');
 }
 
+// Eingebettete Rahmen behalten ihre eigene Herkunft (sonst bekäme fremde Werbung die Passwörter der Hauptseite)
+{
+  const r = spawnSync(process.execPath, ['-e', `const E=require(${JSON.stringify(path.join(A, 'node', 'electron-android.js'))});const w=new E.BrowserWindow({}).webContents;w._st.url=w.mainFrame.url='https://bank.example/';const o=E.__intern.ereignisObjekt;console.log(o(w,{},'').senderFrame===w.mainFrame,o(w,{},'').senderFrame.url,o(w,{},'https://werbung.example/').senderFrame.url,o(w).senderFrame===w.mainFrame);process.exit(0)`], { encoding: 'utf8', env: { ...process.env, LUMEN_ANDROID: '1', LUMEN_USERDATA: os.tmpdir() } });
+  pruefe('Herkunft eingebetteter Rahmen', r.stdout.trim().split('\n').pop() || r.stderr, 'true https://bank.example/ https://werbung.example/ false');
+  const { angedeutet } = require('../lib/passwoerter');
+  pruefe('Benutzername angedeutet', ['lukas@example.com', 'a@b.ch', 'lukas', ''].map(angedeutet), ['lu…@example.com', 'a…@b.ch', 'lu…', '']);
+}
+
 Promise.all([zipFertig, bruecke]).then(() => {
 console.log(schlecht ? `${schlecht} Fehler, ${gut} gut` : `Android: alle ${gut} Prüfungen gut`);
 process.exit(schlecht ? 1 : 0);

@@ -59,8 +59,8 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
 
         // Nachrichten aus der Seite (Electron-ipcRenderer) kommen über diesen Kanal; die Herkunft prüft Android selbst
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(web, "__lumenPort", setOf("*")) { _: WebView, msg: WebMessageCompat, origin: Uri, _: Boolean, reply: JavaScriptReplyProxy ->
-                nachricht(msg.data ?: "", origin, reply)
+            WebViewCompat.addWebMessageListener(web, "__lumenPort", setOf("*")) { _: WebView, msg: WebMessageCompat, origin: Uri, haupt: Boolean, reply: JavaScriptReplyProxy ->
+                nachricht(msg.data ?: "", origin, haupt, reply)
             }
         }
         web.addJavascriptInterface(SyncKanal(), "__lumenSync")
@@ -139,7 +139,7 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
     }
 
     // ---------- Seite → Node ----------
-    private fun nachricht(data: String, origin: Uri, reply: JavaScriptReplyProxy) {
+    private fun nachricht(data: String, origin: Uri, haupt: Boolean, reply: JavaScriptReplyProxy) {
         val m = try { JSONObject(data) } catch (e: Exception) { return }
         val vonLumen = origin.scheme == "https" && origin.host == Lumen.HOST
         when (m.optString("k")) {
@@ -151,6 +151,7 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
                     return
                 }
                 val o = JSONObject().put("t", m.optString("k")).put("wc", id).put("ch", ch).put("args", m.optJSONArray("args") ?: JSONArray())
+                    .put("rahmen", if (haupt) "" else "$origin/") // eingebettete Rahmen: Herkunft von Android, nicht von der Seite
                 f.bridge.requestAsync(o) { v ->
                     if (!inv) return@requestAsync
                     val r = JSONObject().put("k", "r").put("id", m.optInt("id"))

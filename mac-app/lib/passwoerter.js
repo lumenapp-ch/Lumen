@@ -145,4 +145,9 @@ function generate() {
   const part = () => Array.from(crypto.randomBytes(6), b => a[b % a.length]).join('');
   return [part(), part(), part()].join('-');
 }
-module.exports = { create, baseDomain, hostOf, generate, parseCsv };
+// Benutzername nur angedeutet («lu…@example.com»): für Knöpfe in Webseiten, die den ganzen Namen nicht lesen sollen (Android)
+function angedeutet(user) {
+  const t = String(user || ''), i = t.lastIndexOf('@'); if (!t) return '';
+  return i > 0 ? t.slice(0, Math.min(2, i)) + '…' + t.slice(i) : t.slice(0, 2) + '…';
+}
+module.exports = { create, baseDomain, hostOf, generate, parseCsv, angedeutet };

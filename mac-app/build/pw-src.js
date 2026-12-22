@@ -50,8 +50,9 @@ function place(el, target) { // rechts neben dem Passwortfeld, sonst darunter
 }
 async function fill(pw, a) {
   const v = await call('fill', { id: a.id }); if (!v) return;
-  const u = userFieldFor(pw); if (u && a.user) setVal(u, a.user);
-  setVal(pw, v); closeMenu(); if (chip) { chip.remove(); chip = null; }
+  const u = userFieldFor(pw), name = v.pw ? v.user : a.user; // Android: Name erst nach der Bestätigung
+  if (u && name) setVal(u, name);
+  setVal(pw, v.pw || v); closeMenu(); if (chip) { chip.remove(); chip = null; }
 }
 function newPwFields() { return [...document.querySelectorAll('input[type=password]')].filter(visible); }
 async function scan() {
