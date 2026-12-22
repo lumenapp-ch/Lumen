@@ -26,7 +26,7 @@ const LumenSpeicher = (() => {
     antrag: 'Ein Antrag zum Entfernen von Lumen wurde gestellt. Nach 24 Stunden Bedenkzeit kommt er zu dir.',
     antragGesendet: 'Der Antrag zum Entfernen von Lumen wartet jetzt auf deine Antwort.',
     schutzAus: 'Der Filter wurde ausgeschaltet.',
-    waechterAus: 'Der Lumen-Wächter war {d} Minuten aus, obwohl der Computer lief.',
+    waechterAus: 'Der Lumen-Wächter war {d} Minuten aus, obwohl das Gerät lief.',
     pinGeaendert: 'Dein Lumen-Passwort wurde ohne deinen Freigabe-Code geändert (mit dem Administrator-Passwort des Computers). Warst du das nicht, setze es mit einem Code aus dem Begleiter neu.'
   };
   // tr übersetzt die Texte (in der Seite window.t, im Service Worker das Wörterbuch aus sprachen.js)
