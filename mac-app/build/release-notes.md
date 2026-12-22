@@ -1,5 +1,12 @@
 **Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
 
+## Neu in Lumen 2.34.0
+
+**Mac und iPhone**
+- **Rückmeldung:** Du siehst vor dem Senden, wer deine Nachricht mitliest, und stimmst mit einem Häkchen zu.
+- **Dein Kind ist jünger als 16?** Lumen zeigt dir jetzt Schritt für Schritt, wie du das Laden im App Store erlaubst.
+- Die Datenschutzerklärung beschreibt jetzt auch das Backup des iPhones und die offenen Anfragen eines Kindes. In Impressum, Datenschutzerklärung und Nutzungsbedingungen steht neu, wer für Lumen verantwortlich ist.
+
 ## Neu in Lumen 2.33.0
 
 **Mac und iPhone**
