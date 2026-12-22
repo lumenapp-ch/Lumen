@@ -58,5 +58,6 @@ assert benutzt == set(gewichte), set(gewichte) - benutzt
 for s, namen in setzen: s.set_weights([gewichte[n] for n in namen])
 
 c = tf.lite.TFLiteConverter.from_keras_model(k); c.optimizations = [tf.lite.Optimize.DEFAULT] # Gewichte mit 8 Bit, wie im Original: halb so gross, praktisch gleiche Urteile
+c._experimental_disable_per_channel_quantization_for_dense_layers = True # sonst verlangt die letzte Schicht eine neuere Fassung, als die App mitbringt (2.16.1)
 open(ziel, "wb").write(c.convert())
 print("gebaut:", ziel, os.path.getsize(ziel), "Bytes, Reihenfolge: Drawing, Hentai, Neutral, Porn, Sexy")

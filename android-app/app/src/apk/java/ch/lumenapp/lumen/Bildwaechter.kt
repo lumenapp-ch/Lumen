@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
+import android.telecom.TelecomManager
 import android.util.Log
 import android.view.Display
 import android.view.Gravity
@@ -42,23 +43,25 @@ import java.nio.ByteOrder
  */
 class Bildwaechter(private val w: Waechter) {
     companion object {
-        val geht = Build.VERSION.SDK_INT >= 30
+        @Volatile private var kaputt = false // dieses Handy kann die Bilderkennung nicht laden: dann bietet Lumen sie auch nicht an
+        val geht get() = Build.VERSION.SDK_INT >= 30 && !kaputt
         private const val TAG = "LumenBilder"
         private const val G = 224
         /** Vorschlag beim ersten Einschalten: soziale Netzwerke und Video-Apps */
         private val VORSCHLAG = setOf("com.instagram.android", "com.instagram.barcelona", "com.instagram.lite", "com.facebook.katana", "com.facebook.lite", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill",
             "com.google.android.youtube", "com.twitter.android", "com.reddit.frontpage", "com.pinterest", "com.snapchat.android", "com.tumblr", "xyz.blueskyweb.app", "org.joinmastodon.android",
             "com.dailymotion.dailymotion", "com.vimeo.android.videoapp", "tv.twitch.android.app", "com.ninegag.android.app", "com.imgur.mobile", "com.bd.nproject", "sg.bigo.live", "com.vkontakte.android")
-        private val PRIVAT = Regex("(^|[^a-z])(whatsapp|signal|securesms|threema|telegram|messenger|messages|messaging|messaggi|nachrichten|orca|viber|wire|element|skype|teams|slack|" +
+        private val PRIVAT = Regex("(^|[^a-z])(dialer|contacts|stk|whatsapp|signal|securesms|threema|telegram|messenger|messages|messaging|messaggi|nachrichten|orca|viber|wire|element|skype|teams|slack|" +
             "(e-?)?mail|gmail|outlook|gm|protonmail|bitwarden|1password|keepass\\w*|lastpass|dashlane|authenticator\\d*|passw\\w*|health|gesundheit|santé|salute|" +
             "wallet|walletnfcrel|twint|paypal|revolut|wise|neon|yuh|klarna|n26|postfinance|raiffeisen|ubs|zkb|bcv|bcge|ing|commerzbank|sparkasse|volksbank|postbank)([^a-z]|$)|bank|banca|banque")
 
-        /** Diese Apps prüft Lumen nie, auch wenn sie jemand einträgt: Nachrichten, Mail, Banken, Passwörter, Gesundheit. */
+        /** Diese Apps prüft Lumen nie, auch wenn sie jemand einträgt: Telefon, Nachrichten, Mail, Banken, Passwörter, Gesundheit. */
         fun privat(ctx: Context, pkg: String, label: String): Boolean {
             if (pkg in VORSCHLAG) return false
-            if (pkg in schreibApps(ctx)) return true
+            if (pkg in schreibApps(ctx) || pkg == telefon(ctx)) return true
             return PRIVAT.containsMatchIn(pkg.lowercase()) || PRIVAT.containsMatchIn(label.lowercase())
         }
+        private fun telefon(ctx: Context) = try { ctx.getSystemService(TelecomManager::class.java).defaultDialerPackage } catch (e: Exception) { null }
         fun vorschlag(pkg: String) = pkg in VORSCHLAG
 
         private var schreib: Set<String> = emptySet()
@@ -82,7 +85,6 @@ class Bildwaechter(private val w: Waechter) {
     private var faden: HandlerThread? = null
     private var hinten: Handler? = null
     private var netz: Interpreter? = null
-    private var kaputt = false
     @Volatile private var laeuft = false
     private var namen = HashMap<String, Boolean>() // App → privat?
     private var namenStand = 0L
@@ -90,7 +92,7 @@ class Bildwaechter(private val w: Waechter) {
     // ---------- Wann geprüft wird ----------
     /** Bei jedem Ereignis und im Takt des Wächters: Ist eine gewählte App zu sehen, beginnt die Prüfung. */
     fun wecken(pkg: String, c: Schutz.Cfg) {
-        if (!geht || laeuft || kaputt || !c.enabled || pkg !in c.bilder) return
+        if (!geht || laeuft || !c.enabled || pkg !in c.bilder) return
         if (faden == null) { faden = HandlerThread("lumen-bilder").also { it.start() }; hinten = Handler(faden!!.looper) }
         laeuft = true
         hinten!!.post { sauber.clear(); runde() }
