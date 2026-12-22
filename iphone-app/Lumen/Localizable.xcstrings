@@ -8141,6 +8141,28 @@
         }
       }
     },
+    "Zuerst verstehen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’abord comprendre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima capire"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Understand first"
+          }
+        }
+      }
+    },
     "Zugriff erlauben": {
       "localizations": {
         "fr": {

@@ -341,7 +341,7 @@ final class Kinder: ObservableObject {
     /// Bereiche, die beim Kind nicht erscheinen: Kurse und Hilfen für Erwachsene, Begleiten, Abgleich, Mail
     var versteckt: Set<String> {
         guard let p = profil else { return [] }
-        var v: Set<String> = ["programm", "kurs", "warum", "begleiten", "haushalt", "mail", "abgleich", "rueckmeldung", "statistik", "hilfe", "whatsapp", "telegram", "threema", "zoom"]
+        var v: Set<String> = ["programm", "kurs", "warum", "verstehen", "begleiten", "haushalt", "mail", "abgleich", "rueckmeldung", "statistik", "hilfe", "whatsapp", "telegram", "threema", "zoom"]
         if p.alter < 16 { v.insert("beichte") }
         if p.nur { v.formUnion(["nachschlagen", "nachrichten"]) }   // Lexikon und Nachrichten kämen sonst an der Liste vorbei
         return v

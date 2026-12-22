@@ -114,6 +114,10 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
 .kk .mehr{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--fg)}.kk .mehr ol{margin:6px 0 0;padding-left:20px}
 .kk.bald{opacity:.75}.kgrid.klein{grid-template-columns:repeat(3,1fr)}.klein .kk .bild{height:100px}.klein .kk h2{font-size:19px}
 @media (max-width:720px){.vier,.zahlen,.opt,.kgrid{grid-template-columns:1fr}.khero h1{font-size:32px}}
+.verst{display:grid;grid-template-columns:210px 1fr;width:100%;padding:0;margin:18px 0 0;text-align:left;border:1px solid var(--bd);border-radius:20px;overflow:hidden;background:var(--card);color:var(--fg);cursor:pointer}
+.verst:hover{border-color:var(--acc)}.verst .vb{background:#d9cdb5 center/cover;min-height:132px}.verst .vt{padding:18px 22px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.verst b{font:600 22px/1.2 LumenTitel,Georgia,serif}.verst .vt span{font-size:15.5px;line-height:1.5}.verst i{font-style:normal;font-weight:700;color:var(--acc);font-size:15px}
+@media (max-width:720px){.verst{grid-template-columns:104px 1fr}.verst .vt{padding:14px 16px}.verst b{font-size:19px}.verst .vt span{font-size:14.5px}}
 @media print{body{padding:0}body:not(.druckPlan) .wrap>*:not(#fertig){display:none!important}body:not(.druckPlan) #fertig>*:not(.urkunde){display:none!important}.urkunde{box-shadow:none;margin:40px}body.druckPlan .wrap>*:not(#aktiv),body.druckPlan #aktiv>*:not(#schwer){display:none!important}body.druckPlan #schwer{border:0}body.druckPlan #schwer button,body.druckPlan #schwer textarea{display:none!important}}
 </style></head><body><div class="wrap">
 <div class="tabs hidden" id="tabs"></div>
@@ -121,6 +125,7 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <div class="khero" style="background-image:url('bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg')"><div class="in"><div class="lab">Kurse</div><h1>Freiheit wächst Schritt für Schritt</h1>
     <p>Kaum jemand ändert sein Leben mit einem grossen Vorsatz. Was wirklich trägt, sind kleine Schritte, jeden Tag, mit einem klaren Ziel und Menschen an deiner Seite. Genau dafür gibt es die Kurse in Lumen.</p>
     <button class="kgo zuKursen">Kurse ansehen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></div></div>
+  <button class="verst nur-kath nur-kampf" data-verst="1"><span class="vb" style="background-image:url('bilder/wald-fruehlingsweg-klein.jpg')"></span><span class="vt"><b>Zuerst verstehen</b><span>Was dahintersteckt, was wirklich hilft und wie dein Tag dich dabei trägt. Acht kurze Kapitel.</span><i>Jetzt lesen</i></span></button>
   <h2 class="ks">Warum ein Kurs hilft</h2><p class="small" style="margin:0 0 14px">Jeder Kurs in Lumen ist nach dem gebaut, was in der Forschung zu Gewohnheiten am besten belegt ist.</p>
   <div class="vier">
     <div class="kt"><div class="kn"><svg viewBox="0 0 24 24"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg></div><div><h3>Kleine Schritte jeden Tag</h3><p>Ein paar Minuten täglich verändern mehr als ein grosser Anlauf. Jeder Tag hat genau eine Aufgabe, nicht mehr.</p></div></div>
@@ -148,6 +153,7 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
 
 <div id="wahl">
   <div class="kopf"><div><h1 id="wahlH">Kurse</h1><p class="small" id="wahlP" style="margin:0">Geführte Kurse, die dich Schritt für Schritt begleiten. Jeder Tag öffnet sich erst an seinem Tag. Alles bleibt auf deinem Gerät. Du kannst mehrere Kurse gleichzeitig gehen.</p></div><div class="sp"></div><a class="small nur-kampf" id="warumKurs" style="cursor:pointer;color:var(--acc);white-space:nowrap">Warum ein Kurs hilft</a></div>
+  <button class="verst nur-kath nur-kampf" data-verst="1"><span class="vb" style="background-image:url('bilder/wald-fruehlingsweg-klein.jpg')"></span><span class="vt"><b>Zuerst verstehen</b><span>Was dahintersteckt, was wirklich hilft und wie dein Tag dich dabei trägt. Acht kurze Kapitel.</span><i>Jetzt lesen</i></span></button>
   <div class="kgrid" id="liste"></div>
   <h3 style="font:600 18px LumenTitel,Georgia,serif;margin:28px 0 0">Bald</h3>
   <div class="kgrid klein" id="baldListe">

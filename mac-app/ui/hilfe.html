@@ -118,6 +118,10 @@ details{background:#fffdf9;border:1px solid #eadfcd;border-radius:14px;padding:1
 summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}summary::-webkit-details-marker{display:none}
 summary::after{content:'+';color:#a8781f;font-weight:700;font-size:18px;line-height:1}details[open] summary::after{content:'–'}
 details p{margin:8px 0 2px;color:#4a5068}
+.angebot{display:grid;grid-template-columns:38% 1fr;margin:0 0 24px;border-radius:24px;overflow:hidden;background:#fffdf9;border:1px solid #eadfcd;box-shadow:0 18px 44px rgba(120,90,40,.12)}
+.angebot .ab{min-height:230px;background:url('bilder/wald-fruehlingsweg.jpg') center/cover}.angebot .at{padding:28px 32px}
+.angebot h2{font:560 28px/1.15 LumenTitel,Georgia,serif;margin:0 0 8px}.angebot p{font-size:16px;line-height:1.55;color:#4a5068;margin:0}.angebot .ak{display:flex;gap:16px;align-items:center;margin-top:18px}
+@media (max-width:700px){.angebot{grid-template-columns:1fr}.angebot .ab{min-height:150px}.angebot .at{padding:20px 22px}}
 /* Ausrichtung und Modus */
 .modus-glaube .nur-kampf{display:none!important}
 html.ar-ohne .nur-glaube{display:none!important}
@@ -141,6 +145,7 @@ html.ar-ohne .nur-glaube{display:none!important}
 <section id="start" class="hidden">
   <div class="skopf"><div class="ring"><svg viewBox="0 0 82 82"><circle cx="41" cy="41" r="35" fill="none" stroke="#eadfcd" stroke-width="7"/><circle id="ringI" cx="41" cy="41" r="35" fill="none" stroke="#a8781f" stroke-width="7" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" style="transition:stroke-dashoffset .6s ease"/></svg><b id="ringT">0/6</b></div>
     <div><h1>Deine ersten Schritte</h1><p id="startLead">Ein paar Minuten, und Lumen ist ganz deins. Tippe auf einen Schritt, um ihn gleich zu machen.</p></div></div>
+  <div class="angebot nur-kath nur-kampf hidden" id="angebot"><div class="ab"></div><div class="at"><h2>Zuerst verstehen</h2><p>Du hast dir viel vorgenommen. Diese Einführung zeigt dir, was dahintersteckt, was wirklich hilft und warum jeder frei werden kann. Acht kurze Kapitel, die du jederzeit unter «Kurse» wiederfindest.</p><div class="ak"><button class="go" id="angebotJa">Jetzt lesen</button><button class="zur" id="angebotNein">Später</button></div></div></div>
   <div class="schritte" id="schritte"></div>
   <div class="links"><button id="nochmal"></button><button id="ds"></button><button id="hilfeWeb"></button><button id="zumBrowser"></button></div>
   <div class="faq">

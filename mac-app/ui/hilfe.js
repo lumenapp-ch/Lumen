@@ -123,6 +123,7 @@ function zuStart() {
   zeigeStart();
 }
 function zeigeStart() {
+  $('angebot').classList.toggle('hidden', !!zustand.erledigt.verstehen); // einmaliges Angebot, bis es geöffnet oder weggetippt ist
   const l = SCHRITTE(), fertig = l.filter(x => zustand.erledigt[x.k]).length;
   $('schritte').innerHTML = l.map(x => `<button class="sch ${zustand.erledigt[x.k] ? 'fertig' : ''}" data-k="${x.k}"><span class="si">${svg(x.i)}</span><span class="st"><b>${x.b}</b><small>${x.s}</small></span><span class="hak">${svg('haken', 2.6)}</span></button>`).join('');
   $('ringT').textContent = `${fertig}/${l.length}`;
@@ -130,6 +131,8 @@ function zeigeStart() {
   $('startLead').textContent = fertig === l.length ? 'Geschafft! Lumen ist eingerichtet. Diese Seite findest du jederzeit unter Hilfe oder mit ⌘ K.' : 'Ein paar Minuten, und Lumen ist ganz deins. Tippe auf einen Schritt, um ihn gleich zu machen.';
 }
 $('schritte').onclick = e => { const b = e.target.closest('.sch'); if (!b) return; oeffne(b.dataset.k); zeigeStart(); };
+$('angebotJa').onclick = () => { oeffne('verstehen'); zeigeStart(); };
+$('angebotNein').onclick = () => { zustand.erledigt.verstehen = true; merken(); zeigeStart(); };
 $('nochmal').innerHTML = svg('nochmal', 2) + 'Rundgang nochmals ansehen';
 $('nochmal').onclick = () => { i = 0; kap = KAP(); $('start').classList.add('hidden'); $('tour').classList.remove('hidden'); zeige(); };
 $('ds').innerHTML = svg('schloss', 2) + 'Datenschutz und Bedingungen';
