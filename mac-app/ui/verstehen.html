@@ -1,0 +1,147 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Zuerst verstehen</title><link rel="stylesheet" href="style.css">
+<style>
+body{padding:0 0 80px;font-size:17px;line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:26px 24px 0}
+h1:focus{outline:none!important}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+/* Kopf mit Bild: Übersicht und jedes Kapitel */
+.kopfbild{position:relative;border-radius:26px;overflow:hidden;min-height:400px;display:flex;align-items:flex-end;background:#26304f center/cover;color:#fff}
+.kopfbild .in{position:relative;padding:32px 38px;max-width:680px}
+.kopfbild h1{font:600 46px/1.08 LumenTitel,Georgia,serif;margin:0 0 10px;color:#fff;letter-spacing:-.01em;text-wrap:balance}
+.kopfbild p{margin:0;color:#f4eee3;font-size:19px;line-height:1.5}
+.kopfbild .nr{font-weight:600;font-size:14.5px;color:#f3d98b;margin-bottom:8px}
+.kopfbild .haupt{margin-top:22px}
+.haupt{font:700 17px LumenText,sans-serif;padding:13px 28px;border-radius:14px}
+.zweit{font:600 16px LumenText,sans-serif;padding:12px 20px;border-radius:14px;background:transparent;color:var(--acc);border:1.5px solid var(--bd)}
+/* Übersicht */
+.vor{max-width:680px;margin:24px 0 22px;color:var(--fg)}
+.stand{display:flex;gap:6px;margin:0 0 18px;align-items:center;color:var(--mut);font-size:14.5px}
+.stand i{flex:1;max-width:44px;height:5px;border-radius:4px;background:var(--bd)}.stand i.ok{background:var(--acc)}.stand span{margin-left:8px}
+.karten{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.karte{display:grid;grid-template-columns:148px 1fr;min-height:128px;padding:0;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:20px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.karte:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(120,90,40,.14)}
+.karte .ph{background:#d9cdb5 center/cover}
+.karte .tx{padding:16px 18px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.karte b{font:600 20px/1.2 LumenTitel,Georgia,serif}
+.karte .u{font-size:15px;line-height:1.4;margin-top:4px}
+.karte .min{font-size:13.5px;color:var(--mut);margin-top:8px}.karte .min.ok{color:#5c7d4f;font-weight:600}
+.karte.licht{grid-column:1/-1;grid-template-columns:44% 1fr;min-height:216px;background:#26304f;border-color:#26304f;color:#fff}
+.karte.licht b{font-size:30px;color:#fff}.karte.licht .u{color:#e8e2d6;font-size:17px}.karte.licht .min,.karte.licht .min.ok{color:#f3d98b}
+.karte.licht .ph{background-position:center 28%}.karte.licht .tx{padding:24px 30px}
+.karte.letzte{grid-column:1/-1}
+.klein{color:var(--mut);font-size:15px;max-width:680px;margin:26px 0 0}
+/* Kapitel */
+.zurueck{display:inline-block;background:none;border:0;color:var(--acc);font-weight:600;font-size:16px;padding:6px 2px;margin:0 0 12px}
+.lesen{max-width:680px;margin:32px auto 0}
+.lesen p,.lesen li{color:var(--fg);font-size:18px;line-height:1.68}.lesen p{margin:0 0 16px}
+.lesen h2{font:600 26px/1.25 LumenTitel,Georgia,serif;margin:36px 0 10px;text-wrap:balance}
+.lesen ul{padding-left:20px;margin:0 0 16px}.lesen li{margin-bottom:10px}.lesen li::marker{color:var(--acc)}
+.lesen blockquote,.wort{margin:26px 0;padding:26px 30px;border-radius:20px;background:#f8ecd2;text-align:center;font:500 23px/1.45 LumenTitel,Georgia,serif;color:var(--fg);text-wrap:balance}
+.lesen cite{display:block;margin-top:10px;font:600 14.5px LumenText,sans-serif;color:var(--acc)}
+.wort p{font:400 17px/1.6 LumenText,sans-serif;margin:14px 0 0;text-wrap:pretty}
+.lesen .merk{margin:38px 0 0;font:600 25px/1.4 LumenTitel,Georgia,serif;color:var(--acc);text-wrap:balance}
+.frage{margin:26px 0 0;border:1px solid var(--bd);border-radius:20px;background:var(--card);padding:20px 24px}
+.frage b{font-size:15px;color:var(--mut)}.frage p{font:500 20px/1.45 LumenTitel,Georgia,serif;margin:4px 0 0}
+.unten{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
+details{margin-top:28px;border-top:1px solid var(--bd);padding-top:14px}summary{cursor:pointer;color:var(--mut);font-size:15px;font-weight:600}
+.lesen details li{font-size:14.5px;line-height:1.55;color:var(--mut);margin-bottom:6px}.lesen details ul{margin-top:10px}
+/* Kreislauf und Welle */
+.lesen .kreis{list-style:none;padding:0;margin:22px 0;counter-reset:k;position:relative}
+.kreis li{counter-increment:k;display:flex;align-items:center;gap:16px;margin:0;padding:9px 0;font-weight:600;position:relative}
+.kreis li::before{content:counter(k);flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 18px LumenTitel,Georgia,serif;background:#f0d594;color:#26304f;position:relative;z-index:1}
+.kreis li:nth-child(2)::before{background:#e6b477}.kreis li:nth-child(3)::before{background:#d48f5f;color:#fff}.kreis li:nth-child(4)::before{background:#a85c4e;color:#fff}.kreis li:nth-child(5)::before{background:#5a4a68;color:#fff}
+.kreis li:not(:last-child)::after{content:'';position:absolute;left:19px;top:50%;height:100%;width:2px;background:var(--bd)}
+.welle{margin:22px 0}.welle svg{display:block;width:100%;height:auto}
+/* Dein Tag */
+.zeit{position:relative;padding:0 0 26px 44px}
+.zeit::before{content:'';position:absolute;left:0;top:4px;width:26px;height:26px;border-radius:50%;background:var(--ton)}
+.zeit:not(:last-child)::after{content:'';position:absolute;left:12px;top:38px;bottom:4px;width:2px;background:var(--bd)}
+.lesen .zeit h2{margin:0 0 6px}
+.schritt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:9px;padding:13px 16px;border:1.5px solid var(--bd);border-radius:14px;background:var(--card);color:var(--fg);font-size:17px;line-height:1.4}
+.schritt i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #cdbf9f;display:grid;place-items:center}
+.schritt i svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.schritt[aria-pressed=true]{border-color:var(--acc)!important}.schritt[aria-pressed=true] i{background:var(--acc)!important;border-color:var(--acc)!important}.schritt[aria-pressed=true] svg{opacity:1}
+.schritt:disabled{opacity:.6}
+.meine{margin:26px 0 0;border-radius:20px;padding:22px 26px;background:#26304f;color:#fff}
+.meine b{font:600 21px LumenTitel,Georgia,serif;color:#fff}.lesen .meine li,.lesen .meine p{color:#f4eee3;font-size:17px;margin:4px 0 0}.meine ol{margin:8px 0 0;padding-left:22px}
+.meldung{min-height:26px;margin:12px 0 0!important;font-size:16px!important}
+@media (max-width:700px){
+  .wrap{padding:14px 16px 0}
+  .kopfbild{min-height:340px;border-radius:22px}.kopfbild .in{padding:22px}.kopfbild h1{font-size:35px}.kopfbild p{font-size:17px}
+  .karten{grid-template-columns:1fr;gap:12px}.karte{grid-template-columns:104px 1fr;min-height:108px}.karte .tx{padding:13px 15px}
+  .karte.licht{grid-template-columns:1fr;min-height:0}.karte.licht .ph{height:176px}.karte.licht .tx{padding:18px 20px 20px}.karte.licht b{font-size:26px}
+  .lesen{margin-top:24px}.lesen h2{font-size:23px;margin-top:30px}.lesen blockquote,.wort{padding:22px 18px;font-size:20px}.lesen .merk{font-size:22px}
+  .unten button{width:100%}.zeit{padding-left:38px}
+}
+@media (prefers-reduced-motion:reduce){.karte{transition:none}.karte:hover{transform:none}}
+</style></head><body><main class="wrap" id="app"></main>
+<script src="verstehen.js"></script>
+<script>
+// Zuerst verstehen: Übersicht, sieben Kapitel und «Dein Tag». Gelesenes steht nur in localStorage dieses Geräts,
+// die gewählten Schritte verschlüsselt im Tagebuch («Mein Plan für schwere Momente», Schlüssel tagesschritte).
+const V = window.LUMEN_VERSTEHEN, W = V.w, L = window.lumen, app = document.getElementById('app');
+const ALLE = V.tag.zeiten.flatMap(z => z.s), ZAHL = V.kap.length + 1, MAX = 3, TON = ['#f0c869', '#9db88f', '#e2a76f', '#b98aa0', '#4d5a86'];
+const satz = (s, ...a) => s.replace(/\{(\d)\}/g, (_, n) => a[n]);
+const bild = (n, gross) => `style="background-image:url('bilder/${n}${gross ? '' : '-klein'}.jpg')"`;
+// Der dunkle Verlauf steht am Element statt im Stylesheet: look.js würde ihn im dunklen Thema aufhellen
+const kopfbild = (n, lage) => `style="background-image:linear-gradient(180deg,rgba(16,21,38,.10) 0%,rgba(16,21,38,.28) 45%,rgba(16,21,38,.86) 100%),url('bilder/${n}.jpg');background-position:${lage || 'center'}"`;
+const SPEICHER = 'lumenVerstehen';
+let gelesen = []; try { gelesen = (JSON.parse(localStorage.getItem(SPEICHER)) || {}).gelesen || []; } catch {}
+const merken = n => { if (!gelesen.includes(n)) gelesen.push(n); try { localStorage.setItem(SPEICHER, JSON.stringify({ gelesen })); } catch {} };
+let wahl = [], eigenes = []; // eigenes: selbst geschriebene Zeilen aus dem Plan, sie bleiben beim Speichern stehen
+const titel = n => n === ZAHL ? V.tag : V.kap[n - 1];
+const kopf = (k, n) => `<button class="zurueck" data-geh="0">‹ ${W.uebersicht}</button><div class="kopfbild" ${kopfbild(k.bild, k.lage)}><div class="in"><div class="nr">${satz(W.kapitel, n, ZAHL)}</div><h1>${k.t}</h1><p>${k.u}</p></div></div>`;
+const quellen = q => `<details><summary>${W.quellen}</summary><ul>${q.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
+const WELLE = '<svg viewBox="0 0 680 150" aria-hidden="true"><defs><linearGradient id="wv" x1="0" x2="1"><stop offset="0" stop-color="#f0d594"/><stop offset=".48" stop-color="#d48f5f"/><stop offset="1" stop-color="#9db88f"/></linearGradient></defs><path d="M0 134C130 134 190 16 310 16S500 128 680 132V150H0Z" fill="url(#wv)" opacity=".3"/><path d="M0 134C130 134 190 16 310 16S500 128 680 132" fill="none" stroke="url(#wv)" stroke-width="5" stroke-linecap="round"/></svg>';
+
+function uebersicht() {
+  const naechstes = Array.from({ length: ZAHL }, (_, i) => i + 1).find(n => !gelesen.includes(n)) || 1;
+  app.innerHTML = `<div class="kopfbild" ${kopfbild('wald-fruehlingsweg')}><div class="in"><h1>${V.titel}</h1><p>${V.lead}</p><button class="haupt" data-geh="${naechstes}">${gelesen.length && gelesen.length < ZAHL ? W.weiterlesen : W.beginnen}</button></div></div>
+<p class="vor">${V.vor}</p>
+${gelesen.length ? `<div class="stand">${Array.from({ length: ZAHL }, (_, i) => `<i class="${gelesen.includes(i + 1) ? 'ok' : ''}"></i>`).join('')}<span>${satz(W.stand, gelesen.length, ZAHL)}</span></div>` : ''}
+<div class="karten">${Array.from({ length: ZAHL }, (_, i) => { const n = i + 1, k = titel(n), ok = gelesen.includes(n); return `<button class="karte${n === ZAHL - 1 ? ' licht' : n === ZAHL ? ' letzte' : ''}" data-geh="${n}"><span class="ph" ${bild(k.bild, n === ZAHL - 1)}></span><span class="tx"><b>${n}. ${k.t}</b><span class="u">${k.u}</span><span class="min${ok ? ' ok' : ''}">${ok ? '✓ ' + W.gelesen : satz(W.min, k.min || 2)}</span></span></button>`; }).join('')}</div>
+<p class="klein">${V.hinweis}</p><div class="unten"><button class="zweit" data-seite="anlaufstellen">${W.anlauf}</button><button class="zweit" data-warum="1">${W.mehr}</button></div>`;
+}
+function kapitel(n) {
+  const k = V.kap[n - 1];
+  app.innerHTML = `${kopf(k, n)}<article class="lesen">${k.h}<p class="merk">${k.m}</p>
+${k.b ? `<div class="wort">${k.b[0]}<cite>${k.b[1]}</cite><p>${k.b[2]}</p></div>` : ''}<div class="frage"><b>${W.frage}</b><p>${k.f}</p></div>
+<div class="unten"><button class="haupt" data-fertig="${n}">${satz(W.weiter, titel(n + 1).t)}</button>${k.beichte ? `<button class="zweit" data-seite="beichte">${W.beichte}</button>` : ''}${k.hilfe ? `<button class="zweit" data-seite="anlaufstellen">${W.anlauf}</button>` : ''}</div>${quellen(k.q)}</article>`;
+  for (const w of app.querySelectorAll('.welle')) w.innerHTML = WELLE;
+}
+function tag() {
+  const T = V.tag;
+  app.innerHTML = `${kopf(T, ZAHL)}<article class="lesen">${T.p.map(x => `<p>${x}</p>`).join('')}<div style="margin-top:30px">${T.zeiten.map((z, a) => `<section class="zeit" style="--ton:${TON[a]}"><h2>${z.n}</h2><p>${z.x}</p>${z.s.map(s => `<button class="schritt" data-schritt="${ALLE.indexOf(s)}" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>${s}</span></button>`).join('')}</section>`).join('')}</div>
+<div class="meine" id="meine" aria-live="polite"></div><div class="unten"><button class="haupt" id="sichern">${T.uebernehmen}</button><button class="zweit" data-seite="programm">${T.kurse}</button></div><p class="meldung" id="meldung" role="status"></p>
+<h2>${T.andersT}</h2><ul>${T.anders.map(x => `<li>${x}</li>`).join('')}</ul>${quellen(T.q)}</article>`;
+  malen();
+}
+function malen() {
+  for (const b of app.querySelectorAll('.schritt')) { const an = wahl.includes(+b.dataset.schritt); b.setAttribute('aria-pressed', an); b.disabled = !an && wahl.length >= MAX; }
+  const m = document.getElementById('meine'); if (!m) return;
+  m.innerHTML = `<b>${satz(V.tag.meine, wahl.length)}</b>${wahl.length ? `<ol>${wahl.map(i => `<li>${ALLE[i]}</li>`).join('')}</ol>` : `<p>${V.tag.leer}</p>`}`;
+}
+async function laden() {
+  let t = ''; try { t = await L.programm('tagesschritte') || ''; } catch {}
+  wahl = []; eigenes = [];
+  for (const z of String(t).split('\n').map(x => x.trim()).filter(Boolean)) { const i = ALLE.indexOf(z); if (i < 0) eigenes.push(z); else if (wahl.length < MAX && !wahl.includes(i)) wahl.push(i); else if (!wahl.includes(i)) eigenes.push(z); }
+  malen();
+}
+async function sichern() {
+  let ok = false; try { ok = await L.programm('tagesschritteSetzen', { text: [...wahl.map(i => ALLE[i]), ...eigenes].join('\n') }); } catch {}
+  if (ok) merken(ZAHL);
+  document.getElementById('meldung').textContent = ok ? V.tag.gespeichert : V.tag.fehler;
+}
+function geh(n, still) { if (n === 0) uebersicht(); else if (n === ZAHL) { tag(); laden(); } else kapitel(n); window.scrollTo(0, 0); if (!still) { const h = app.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.fertig) { merken(+d.fertig); geh(+d.fertig + 1); }
+  else if (d.geh) geh(+d.geh);
+  else if (d.schritt) { const i = +d.schritt; wahl = wahl.includes(i) ? wahl.filter(x => x !== i) : wahl.length < MAX ? [...wahl, i] : wahl; document.getElementById('meldung').textContent = ''; malen(); }
+  else if (d.seite) L.ui('seite', d.seite);
+  else if (d.warum) L.ui('openWarum');
+  else if (b.id === 'sichern') sichern();
+});
+geh(0, true);
+</script>
+<script src="look.js"></script></body></html>

@@ -24,6 +24,7 @@ const werbe = require('./lib/werbeblocker'); // Werbeblocker und Cookie-Banner (
 const webappIds = new Set(); // Messenger, Karte, Zoom: ohne Werbeblocker, damit sie sicher laufen
 const filter = require('./lib/filter');
 const { eigeneSeite } = require('./lib/eigene-seite');
+const { messengerSeite } = require('./lib/messenger-seiten');
 const dienste = require('./lib/dienste'); // Schutzregeln für schwierige Dienste und eigene Web-Apps (18.12.)
 const botPruefung = require('./lib/bot-pruefung'); // Menschen-Prüfungen (Cloudflare, hCaptcha …) unverändert lassen (21.12.)
 const anmeldung = require('./lib/anmeldung'); // Anmelden/Konto erstellen bei Google, Apple, Microsoft, Mail-Diensten (20.12.)
@@ -494,11 +495,13 @@ function verdictOf(sc) {
 // Wege). Bei einem bestätigten Treffer wird die Seite verwischt und ein Hinweis gezeigt. Alles bleibt auf dem Mac.
 const BP_CSS = 'html body > *:not(#lumen-bp){filter:blur(40px) grayscale(1)!important;pointer-events:none!important}';
 let bpLaeuft = false, bpSig = new WeakMap(), bpTestScores = null;
-const bpUrteil = sc => !!sc && ((sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
+// In Messengern zählt nur Eindeutiges (lib/messenger-seiten.js), sonst würde ein Ferienfoto den ganzen Chat verdecken
+const messengerOffen = (seite, rahmen) => !s.messengerPruefen && messengerSeite(seite, rahmen);
+const bpUrteil = (sc, nurEindeutig) => !!sc && (nurEindeutig ? (sc.porn + sc.hentai) >= 0.6 : (sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
 // Nur Teile prüfen, die sich seit dem letzten Urteil geändert haben (22.12., Akku). Ändert sich ein Viertel, wird auch das ganze Bild
 // nochmals geprüft. Gemerkt wird nur, was wirklich geprüft und unauffällig war; nach einem Fehler kommt der Teil wieder dran.
 const bpFinger = b => require('crypto').createHash('sha1').update(b.resize({ width: 48 }).toBitmap()).digest('hex');
-async function bpKachelnPruefen(bild, sauber = []) {
+async function bpKachelnPruefen(bild, sauber = [], nurEindeutig = false) {
   const { width: w, height: h } = bild.getSize();
   if (w < 50 || h < 50) return false;
   const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
@@ -511,7 +514,7 @@ async function bpKachelnPruefen(bild, sauber = []) {
     sauber[i] = null;
     const jpg = stuecke[i].resize({ width: 224, height: 224, quality: 'good' }).toJPEG(80);
     const e = bpTestScores ? { ok: true, scores: bpTestScores } : await classifyBytes(jpg, 'image/jpeg', false);
-    if (e && e.ok && bpUrteil(e.scores)) return true;
+    if (e && e.ok && bpUrteil(e.scores, nurEindeutig)) return true;
     if (e && e.ok) sauber[i] = finger[i];
   }
   return false;
@@ -539,14 +542,15 @@ async function bildschirmPruefen(wcTest, tab) {
     if (bild.isEmpty()) return 'leer';
     const sauber = wcTest ? [] : bpSig.get(wc) || [];
     bpSig.set(wc, sauber);
-    if (!(await bpKachelnPruefen(bild, sauber))) return 'ok';
+    if (!(await bpKachelnPruefen(bild, sauber, messengerOffen(url)))) return 'ok';
     // Bestätigen: nochmals ein frisches Bild (vermeidet Fehlalarme durch Zwischenzustände beim Laden)
     await new Promise(r => setTimeout(r, 400));
     if (wc.isDestroyed() || wc.getURL() !== url) return 'weg';
     bild = await bpAufnahme(wc);
-    if (!(await bpKachelnPruefen(bild))) return 'ok'; // zur Bestätigung alle Teile
+    if (!(await bpKachelnPruefen(bild, [], messengerOffen(url)))) return 'ok'; // zur Bestätigung alle Teile
     wc.__lumenBp = url;
     await wc.insertCSS(BP_CSS).catch(() => {});
+    if (vollbildWc === wc) vollbildVerlassen(wc); // im Vollbild wäre der Hinweis nicht zu sehen
     wc.executeJavaScript(`(() => { if (document.getElementById('lumen-bp')) return; const d = document.createElement('div'); d.id = 'lumen-bp';
       d.style.cssText = 'position:fixed;z-index:2147483647;left:50%;top:40%;transform:translate(-50%,-50%);max-width:420px;background:#fbf4e8;color:#26304f;font:15px/1.45 -apple-system,system-ui,sans-serif;padding:22px 24px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center';
       d.textContent = ${JSON.stringify(i18n.t('Lumen hat auf dieser Seite unpassende Bilder erkannt und sie verwischt.'))};
@@ -743,7 +747,7 @@ ipcMain.handle('kf', async (e, msg) => {
       const vertraut = eigeneSeite(e.senderFrame && e.senderFrame.url); // eigene Lumen-Website: Film und Bilder ungeprüft
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
-      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
+      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
     }
     case 'classify': {
       const r = await classify(msg, (e.senderFrame && e.senderFrame.url) || e.sender.getURL());
@@ -817,7 +821,7 @@ const PROGRAMM = plattform.ANDROID ? /\.(apk|apks|apkm|xapk|aab|jar|dex|sh)$/i :
 const PROGRAMM_IN_ZIP = plattform.ANDROID ? /\.(apk|apks|apkm|xapk|aab|dex)$/i : plattform.WIN ? /(^|\/)[^/]+\.app(\/|$)|\.(pkg|mpkg|dmg|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('(^|/)[^/]+\\.app(/|$)|\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
 const PROGRAMM_GRUND = 'Programme und Installer brauchen die Freigabe deiner Vertrauensperson.';
 const NEVER = /\.(torrent)$/i;
-const publicDl = d => ({ id: d.id, name: d.name, state: d.state, reason: d.reason || '', received: d.received, total: d.total, done: !!d.path, freigabe: !!d.wartet && !!s.pinHash, gefragt: d.gefragt || 0, gefragtWeg: d.gefragtWeg || '' });
+const publicDl = d => ({ id: d.id, name: d.name, state: d.state, reason: d.reason || '', received: d.received, total: d.total, done: !!d.path, freigabe: !!d.wartet && !!s.pinHash, gefragt: d.gefragt || 0, gefragtWeg: d.gefragtWeg || '', wartet: !!d.wartet, aktiv: d.aktiv || '' });
 // Programme, die auf die Freigabe warten, bleiben auch nach einem Neustart von Lumen liegen (die Vertrauensperson
 // antwortet vielleicht erst Stunden später). Sie liegen im Lumen-Ordner, nicht im Ordner Downloads.
 const wartendDir = () => path.join(app.getPath('userData'), 'wartende-downloads');
@@ -852,9 +856,29 @@ async function downloadFreigeben(arg) {
   let ok = ['ok', 'stunde', 'immer'].includes(cr);
   if (!ok) ok = await settings.checkPinAsync(s, given);
   if (ok !== true) { await new Promise(r => setTimeout(r, 1500)); return { ok: false, error: pinFehler(ok) || pinFehler(cr) || 'Passwort oder Code stimmt nicht.' }; }
+  if (!d.wartet || !fs.existsSync(d.wartet)) return { ok: false, error: 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.' }; // inzwischen gelöscht
   downloadAblegen(d);
   return { ok: true };
 }
+// Löschen (22.12.): einzeln oder alle, samt Datei (Papierkorb) oder nur aus der Liste. Eine Datei, die auf die Freigabe
+// wartet, löscht Lumen endgültig: Im Papierkorb wäre sie ohne Freigabe zugänglich. «Alle» lässt offene Anfragen und
+// laufende Downloads stehen.
+async function dlEntfernen(d, datei) {
+  if (d.aktiv) return false;
+  if (d.wartet) { try { fs.rmSync(d.wartet, { force: true }); } catch { return false; } d.wartet = null; }
+  else if (datei && d.path && fs.existsSync(d.path)) { try { await shell.trashItem(d.path); } catch { return false; } }
+  const i = downloads.indexOf(d); if (i >= 0) downloads.splice(i, 1);
+  return true;
+}
+async function dlLoeschen(arg) {
+  const datei = !!(arg && arg.datei);
+  const l = arg && arg.alle === true ? downloads.filter(d => !d.wartet && !d.aktiv) : downloads.filter(d => arg && d.id === arg.id);
+  let fehler = 0;
+  for (const d of l) if (!await dlEntfernen(d, datei)) fehler++;
+  wartendSpeichern(); sendDownloads(true);
+  return { ok: !fehler, fehler };
+}
+function dlAbbrechen(id) { const d = downloads.find(x => x.id === id); if (d && d.item) { try { d.item.cancel(); } catch {} } return true; }
 // Vertrauensperson um Freigabe bitten: direkt aufs Handy (Sofort-Meldung) oder als Nachricht mit Link
 const pushBereit = () => { try { const st = meldungStatus(); return meldungBereit() && !!(st && st.abos && st.abos.length); } catch { return false; } };
 async function anfrageSenden(daten, weg, text) {
@@ -899,7 +923,7 @@ async function freigabeLinkPruefen(url, wc) {
     return melde('Freigabe nicht möglich', r.ergebnis === 'zuviele' ? 'Zu viele falsche Versuche. Bitte später nochmals.' : r.ergebnis === 'keinWaechter' ? 'Der Lumen-Wächter antwortet gerade nicht. Bitte in einer Minute nochmals versuchen.' : 'Dieser Freigabe-Link passt nicht zu dieser Anfrage.');
   }
   if (d) {
-    if (!fs.existsSync(d.wartet)) return melde('Freigabe nicht möglich', 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.');
+    if (!d.wartet || !fs.existsSync(d.wartet)) return melde('Freigabe nicht möglich', 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.');
     downloadAblegen(d); openDownloads();
     if (wc && !wc.isDestroyed()) wc.loadURL(START); // der Link-Tab hat seine Arbeit getan
     return melde('Download freigegeben', `${d.name} liegt jetzt im Ordner Downloads.`);
@@ -1051,27 +1075,31 @@ function setupDownloads() {
     const name = item.getFilename().replace(plattform.WIN ? /[\/:\\<>"|?*\x00-\x1f]/g : /[\/:]/g, '_');
     const tmp = uniquePath(tmpDir, name);
     item.setSavePath(tmp);
-    const d = { id: ++dlSeq, name, state: 'Lädt …', received: 0, total: item.getTotalBytes(), fragen: dlFragenUrls.delete(item.getURL()) || dlImmerFragen() };
+    const d = { id: ++dlSeq, name, item, aktiv: 'laden', state: 'Lädt …', received: 0, total: item.getTotalBytes(), fragen: dlFragenUrls.delete(item.getURL()) || dlImmerFragen() };
     downloads.unshift(d);
     openDownloads(); sendDownloads(true);
     item.on('updated', () => { d.received = item.getReceivedBytes(); d.total = item.getTotalBytes(); sendDownloads(); });
-    item.once('done', async (ev, state) => {
-      if (state !== 'completed') { d.state = 'Abgebrochen'; fs.rmSync(tmp, { force: true }); return sendDownloads(true); }
+    const abschliessen = async state => {
+      if (state !== 'completed') { d.state = 'Abgebrochen'; fs.rmSync(tmp, { force: true }); return; }
       d.state = 'Wird geprüft …'; sendDownloads(true);
       let r;
       try { r = await checkDownload(tmp, name); } catch (err) { r = { ok: false, reason: 'Prüfung fehlgeschlagen.' }; }
       if (!r.ok && r.programm) { // bleibt bis zur Freigabe liegen (auch über einen Neustart hinweg)
         const w = uniquePath(wartendDir(), name);
         try { fs.renameSync(tmp, w); } catch { try { fs.copyFileSync(tmp, w); fs.rmSync(tmp, { force: true }); } catch {} }
-        d.wartet = fs.existsSync(w) ? w : tmp; d.at = Date.now(); d.state = 'Blockiert'; d.reason = r.reason; wartendSpeichern(); return sendDownloads(true);
+        d.wartet = fs.existsSync(w) ? w : tmp; d.at = Date.now(); d.state = 'Blockiert'; d.reason = r.reason; wartendSpeichern(); return;
       }
-      if (!r.ok) { fs.rmSync(tmp, { force: true }); d.state = 'Blockiert'; d.reason = r.reason; return sendDownloads(true); }
+      if (!r.ok) { fs.rmSync(tmp, { force: true }); d.state = 'Blockiert'; d.reason = r.reason; return; }
       let dest = d.fragen ? await dlOrtWaehlen(name) : null;
-      if (d.fragen && !dest) { fs.rmSync(tmp, { force: true }); d.state = 'Abgebrochen'; return sendDownloads(true); }
+      if (d.fragen && !dest) { fs.rmSync(tmp, { force: true }); d.state = 'Abgebrochen'; return; }
       if (dest) dlVerschieben(tmp, dest);
       else { dest = uniquePath(app.getPath('downloads'), name); try { fs.renameSync(tmp, dest); } catch { fs.copyFileSync(tmp, dest); fs.rmSync(tmp, { force: true }); } }
       quarantaene(dest);
-      d.path = dest; d.state = 'Fertig'; sendDownloads(true);
+      d.path = dest; d.state = 'Fertig';
+    };
+    item.once('done', async (ev, state) => {
+      d.item = null; d.aktiv = 'pruefen';
+      try { await abschliessen(state); } catch { d.state = 'Abgebrochen'; } finally { d.aktiv = ''; sendDownloads(true); } // erst jetzt lässt sich der Eintrag löschen
     });
   });
 }
@@ -1101,7 +1129,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -1289,9 +1317,34 @@ app.on('web-contents-created', (e, wc) => {
   wc.on('leave-html-full-screen', () => { if (vollbildWc === wc) vollbildWc = null; layout(); });
   wc.once('destroyed', () => { if (vollbildWc === wc) { vollbildWc = null; layout(); } });
 });
+// Die Seite im Vollbild, solange sie wirklich vorne ist. Ist inzwischen etwas anderes offen (neuer Tab, Werkzeug), endet das Vollbild.
+function vollbildView() {
+  if (!vollbildWc || vollbildWc.isDestroyed() || locked || overlay || splash || palette || asOffen) return null;
+  const v = inner ? inner.view : (vorneTabs().find(t => t.view.webContents === vollbildWc) || {}).view;
+  if (v && v.webContents === vollbildWc) return v;
+  const wc = vollbildWc; vollbildWc = null;
+  vollbildVerlassen(wc);
+  return null;
+}
+function vollbildVerlassen(wc) { wc.executeJavaScript('document.fullscreenElement && document.exitFullscreen().catch(() => {}); 0', true).catch(() => {}); }
+let vollbildAn = false;
 function layout() {
   if (!win) return;
   const [w, h] = win.getContentSize();
+  const voll = vollbildView();
+  // Verdeckte Fensterleiste: Ihr Ziehbereich würde sonst Klicks oben im Video abfangen
+  if (vollbildAn !== !!voll) { vollbildAn = !!voll; win.webContents.send('vollbild', vollbildAn); }
+  if (voll) {
+    // Die Seite nur anfassen, wenn sich etwas geändert hat: Früher wurde sie bei jedem Aufruf (Maus über einem Link, neue Nachricht)
+    // kurz auf die kleine Grösse gesetzt und wieder vergrössert, das Video sprang (22.12., test/vollbild-test.js).
+    const b = voll.getBounds();
+    if (b.x || b.y || b.width !== w || b.height !== h) voll.setBounds({ x: 0, y: 0, width: w, height: h });
+    voll.setVisible(true);
+    if (win.contentView.children.at(-1) !== voll) win.contentView.addChildView(voll);
+    for (const v of [sideView, vorView, linkView]) if (v) v.setVisible(false);
+    teilerOben = ''; // Vollbild ändert die Reihenfolge: danach neu legen
+    return;
+  }
   if (inner) {
     const showI = !overlay;
     inner.view.setVisible(showI);
@@ -1326,13 +1379,10 @@ function layout() {
     if (palette) { palette.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(palette); }
     if (asOffen && asView) { asView.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(asView); }
     if (linkView) {
-      const an = !!linkText && !locked && !overlay && !splash && !palette && !asOffen && !inner && !vorView && !(vollbildWc && !vollbildWc.isDestroyed());
+      const an = !!linkText && !locked && !overlay && !splash && !palette && !asOffen && !inner && !vorView;
       linkView.setVisible(an);
       if (an) { const f = zwei && linkTab ? (linkTab.id === teilung.l ? zwei.l : zwei.r) : { x: SIDE_W, width: w - SIDE_W }, bw = Math.min(520, Math.max(0, f.width - 20)); linkView.setBounds({ x: f.x, y: Math.max(BAR_HEIGHT, h - 26 - (zwei ? TEILER_R : 0)), width: bw, height: 26 }); win.contentView.addChildView(linkView); }
     }
-    const voll = vollbildWc && !vollbildWc.isDestroyed() && !locked && !overlay && !splash && !palette && !asOffen
-      ? (inner && inner.view.webContents === vollbildWc ? inner.view : ((!inner && vorneTabs().find(t => t.view.webContents === vollbildWc)) || {}).view) : null;
-    if (voll) { voll.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(voll); sideView.setVisible(false); if (vorView) vorView.setVisible(false); teilerOben = ''; } // Vollbild ändert die Reihenfolge: danach neu legen
     try { sideView.webContents.send('side', { nachr: nachrZahlen(), messenger: sichtbarAn(), start: wzStart(), leiste: wzLeiste(), abschnitt: wzAbschnitt(), zuletzt: wzZuletzt(), panel: sidePanel, inner: inner ? inner.name : null, url: (active() && active().view.webContents.getURL()) || '', gesperrt: !!(locked || overlay) }); } catch {}
   }
 }
@@ -1838,7 +1888,33 @@ function ermutigungPruefen(url) {
   l.push({ ...er, at: Date.now() }); try { sicher.schreiben(ermFile(), JSON.stringify(l.slice(-50))); } catch {}
   if (Notification.isSupported()) new Notification({ title: 'Eine Ermutigung für dich', body: 'Sie steht jetzt auf deiner Startseite.' }).show();
 }
-function ermutigungAktuell() { const l = ermutigungen(), x = l[l.length - 1]; return x && !x.weg && Date.now() - x.at < 14 * 86400000 ? { t: x.t, v: x.v, at: x.at } : null; }
+function ermutigungAktuell() { const l = ermutigungen(), x = l[l.length - 1]; return x && !x.weg && Date.now() - x.at < 14 * 86400000 ? { t: x.t, v: x.v, at: x.at, geschickt: x.geschickt || [], push: !!antwortHandys(x.v).length } : null; }
+// Antwort darauf («Danke», «Bete für mich»): direkt aufs Handy, wenn die Vertrauensperson Sofort-Meldungen eingeschaltet hat,
+// sonst als fertige Nachricht, die die Person selbst schickt. Bei mehreren verbundenen Handys nur an das mit dem Namen aus der Ermutigung.
+function antwortHandys(von) {
+  if (!pushBereit()) return [];
+  const abos = meldungStatus().abos, n = String(von || '').trim().toLowerCase();
+  return (abos.length === 1 ? abos : n ? abos.filter(a => String(a.g || '').toLowerCase().includes(n)) : []).map(a => a.id);
+}
+async function ermutigungAntwort(arg) {
+  const x = ermutigungAktuell(); if (!x || !arg) return { ok: false };
+  const text = String(arg.text || '').slice(0, 300), t = encodeURIComponent(text);
+  if (arg.weg === 'push') {
+    const an = antwortHandys(x.v); if (!an.length) return { ok: false };
+    const r = await settings.waechterFrage({ cmd: 'meldung-antwort', k: String(arg.art), an });
+    if (r.ergebnis !== 'ok' && r.ergebnis !== 'gerade') return { ok: false };
+    const l = ermutigungen(), y = l.find(z => z.at === x.at && z.t === x.t);
+    if (y) { y.geschickt = [...new Set([...(y.geschickt || []), String(arg.art)])]; try { sicher.schreiben(ermFile(), JSON.stringify(l)); } catch {} }
+    return { ok: true };
+  }
+  if (!text) return { ok: false };
+  if (arg.weg === 'whatsapp' && plattform.ANDROID) { shell.openExternal('whatsapp://send?text=' + t); return { ok: true }; } // am Handy die App, nicht WhatsApp Web
+  if (arg.weg === 'whatsapp') { closeInner(); newTab('https://wa.me/?text=' + t); return { ok: true }; }
+  if (arg.weg === 'sms') { shell.openExternal((plattform.ANDROID ? 'sms:?body=' : 'sms:?&body=') + t); return { ok: true }; }
+  if (arg.weg === 'mail') { shell.openExternal(`mailto:${encodeURIComponent(s.reportEmail || '')}?subject=${encodeURIComponent(i18n.t('Danke für deine Worte'))}&body=${t}`); return { ok: true }; }
+  clipboard.writeText(text);
+  return { ok: true, kopiert: true };
+}
 // Tab schliessen: Fragt die Seite «Änderungen gehen verloren?» (beforeunload), erst nachfragen wie in Chrome (20.12.)
 function closeTab(id, sofort) {
   const t = tabs.find(x => x.id === id);
@@ -1988,6 +2064,8 @@ ipcMain.handle('ui', (e, cmd, arg) => {
       break;
     }
     case 'downloads': return downloads.map(publicDl);
+    case 'dlLoeschen': return dlLoeschen(arg);
+    case 'dlAbbrechen': return dlAbbrechen(arg);
     case 'downloadFreigeben': return downloadFreigeben(arg);
     case 'downloadFragen': return downloadFragen(arg);
     case 'dlImmerFragen': if (typeof arg === 'boolean') { try { sicher.schreibenJson(dlFragenDatei(), { immer: arg }); } catch {} } return dlImmerFragen();
@@ -2315,7 +2393,7 @@ ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
       if (k === 'home') { closeInner(); if (!locked) { if (t) t.view.webContents.loadURL(START); else newTab(); } }
       else if (k === 'verlauf') openHistory();
       else if (k === 'downloads') openDownloads();
-      else if (['status', 'hilfe', 'warum', 'datenschutz'].includes(k)) openPage(k);
+      else if (['status', 'hilfe', 'warum', 'verstehen', 'datenschutz'].includes(k)) openPage(k);
       else if (k === 'sos') { if (!glaube()) startSos(); }
       else if (k === 'nachrichten' && locked) break;
       else seiteOeffnen(k);
@@ -2673,7 +2751,7 @@ function httpAnmeldenAntwort(sender, a) {
 // Android: Zum Einschalten des Schutzes geht man in die Android-Einstellungen, und bei wenig Speicher beendet Android Lumen dabei.
 // Dann geht die Einrichtung beim nächsten Öffnen beim Schutz weiter, statt halb fertig zu verschwinden.
 const einrichtungOffen = () => path.join(app.getPath('userData'), 'einrichtung-offen.json');
-const einrichtungWeiter = () => plattform.ANDROID && !!s.setupDone && !s.kind && !settings.isProtected() && fs.existsSync(einrichtungOffen());
+const einrichtungWeiter = () => plattform.ANDROID && !!s.setupDone && !s.kind && !settings.isProtected() && !fernWartet() && fs.existsSync(einrichtungOffen());
 function openWizard(weiter) {
   if (wizardWin && !wizardWin.isDestroyed()) return wizardWin.focus();
   wizardWin = new BrowserWindow({
@@ -2756,7 +2834,7 @@ function openOverlay(mode, extra = {}) {
 }
 function closeOverlay() { overlay = null; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
-if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib }));
+if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
@@ -2802,7 +2880,8 @@ ipcMain.on('ytfrei-ist', e => { e.returnValue = ytFreiAktiv(e.sender); });
 ipcMain.handle('ytfrei', (e, a) => {
   const wc = e.sender, v = ytVid(wc.getURL());
   if (!s.enabled || !v || !a || typeof a !== 'object' || a.v !== v) return false;
-  if (suchfilter.videoUrteil(a.titel, a.kanal, a.text) === 'bad') return false;
+  // Musikvideos, die YouTube selbst einschränkt, bleiben zu (22.12.): Das sind meist genau die freizügigen
+  if (suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) !== 'ok') return false;
   const neu = !ytFrei.has(wc.id);
   ytFrei.set(wc.id, { v, bis: Date.now() + 3 * 3600e3 });
   if (neu) {
@@ -2814,12 +2893,13 @@ ipcMain.handle('ytfrei', (e, a) => {
   setImmediate(() => { if (!wc.isDestroyed()) wc.reload(); });
   return true;
 });
-ipcMain.on('videosperre', e => { if (s.enabled && /(^|\.)youtube\.com$/.test(pwLib.hostOf(e.sender.getURL() || '') || '')) suchSperre(e.sender, 'video'); });
+ipcMain.on('videosperre', e => { if (s.enabled && (!e.senderFrame || e.senderFrame === e.sender.mainFrame) && suchfilter.videoSeite(pwLib.hostOf(e.sender.getURL() || '') || '')) suchSperre(e.sender, 'video'); });
 // Livestreams (Twitch, Kick, YouTube live …): Kategorie und Titel prüfen (lib/suchfilter.js); anhalten, wenn der Bildfilter wiederholt anschlägt
 ipcMain.on('livepruefung', (e, a) => { e.returnValue = s.enabled ? suchfilter.liveUrteil(a, s.strictness === 'strict') : 'ok'; });
 ipcMain.on('livesperre', e => { if (s.enabled && /^https:/.test(e.sender.getURL() || '') && tabs.some(t => t.view.webContents === e.sender)) suchSperre(e.sender, 'live'); });
 // Seiten-Suchfelder fragen hier nach (der Begriff wird nur geprüft, nicht gespeichert)
-ipcMain.on('videopruefung', (e, a) => { e.returnValue = s.enabled && a && typeof a === 'object' ? suchfilter.videoUrteil(a.titel, a.kanal, a.text) : 'ok'; });
+ipcMain.on('videopruefung', (e, a) => { e.returnValue = s.enabled && a && typeof a === 'object' ? suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) : 'ok'; });
+ipcMain.on('videoseite', (e, host) => { e.returnValue = suchfilter.videoSeite(host); });
 ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q === 'string' && suchfilter.bad(q)); });
 
 // ---- Gesperrte Seiten im Tagebuch vermerken (ohne Adresse, nur Zeit und Art) ----
@@ -3030,6 +3110,54 @@ function kursStand(dd) {
   const pf = ((plaene(dd) || {}).reinheit || {}).profil, ls = pf && pf.ls && pf.ls !== 'keine' ? pf.ls : null;
   return { aktiv: true, heute, start: k.start, tempo: k.tempo || 'woche', lektionen: kursLib.lektionen(k, heute), fertig: Object.keys(k.done || {}).length >= kursLib.N, vp: !!s.reportEmail, ar: arJetzt(), ls };
 }
+// ---------- Vertrauensperson aus der Ferne verbinden (lib/fern.js) ----------
+// Offener Link in fern.json (verschlüsselt, nur auf diesem Gerät): { i, d, p, link } und nach der Bestätigung { key, pw, vp, pwDa }.
+// Die Datei verschwindet, sobald das Passwort gilt und der Freigabe-Schlüssel beim Wächter liegt.
+const fern = require('./lib/fern');
+const fernFile = () => path.join(app.getPath('userData'), 'fern.json');
+function fernLesen() { const r = tagebuchDatei.lesen(fernFile(), safeStorage); return r.daten && r.daten.i ? r.daten : null; }
+const fernWartet = () => { const f = fernLesen(); return !!f && !f.key; }; // Link verschickt, Bestätigung fehlt noch: kein Passwort, also auch noch kein Schutz
+function fernSchreiben(d) { if (d) tagebuchDatei.schreiben(fernFile(), d, safeStorage, tagebuchDatei.lesen(fernFile(), safeStorage).verschluesselt); else try { fs.unlinkSync(fernFile()); } catch {} }
+function fernStand() {
+  const f = fernLesen();
+  return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ };
+}
+// Nach der Bestätigung: Passwort setzen, im geschützten Modus auch den Freigabe-Schlüssel ablegen
+async function fernAnwenden() {
+  let f = fernLesen(); if (!f || !f.key) return;
+  if (!f.pwDa) { await settings.save(settings.withPin({ ...s }, f.pw)); s = settings.load(); f = { ...f, pwDa: true }; fernSchreiben(f); broadcast('settings-changed', publicSettings()); }
+  if (!settings.isProtected() || !settings.daemonInstalled()) return;
+  await settings.saveRemoteKey(f.key); bgKennungMerken(Buffer.from(f.key, 'hex')); fernSchreiben(null);
+}
+function fernSeite(hash, frei) {
+  const w = innerPage('fern', hash);
+  if (w && frei) unlockedUntil.set(w.webContents.id, Date.now() + 10 * 60000);
+  return w;
+}
+// Bestätigung prüfen und merken: '' oder der Fehler aus lib/fern.js
+function fernBestaetigen(f, text) {
+  if (f.key) return '';
+  const a = fern.pruefen(f, text); if (a.fehler) return a.fehler;
+  fernSchreiben({ i: f.i, key: a.key, pw: a.pw, vp: a.vp }); return '';
+}
+async function fernBefehl(wc, arg) {
+  const cmd = arg && arg.cmd, f = fernLesen();
+  if (cmd === 'stand') return { ...fernStand(), offen: isUnlocked(wc) };
+  if (cmd === 'oeffnen') { if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' }; fernSeite('', true); return { ok: true }; }
+  if (cmd === 'mail' && f && f.link) { shell.openExternal(`mailto:?subject=${encodeURIComponent(i18n.t('Begleitest du mich mit Lumen?'))}&body=${encodeURIComponent(i18n.t('Willst du meine Vertrauensperson in Lumen sein? Öffne diesen Link auf deinem Handy:') + '\n\n' + f.link)}`); return { ok: true }; }
+  // Fertig verbinden macht den Schutz nur strenger: geht auch, wenn die Einstellungen schon zu sind
+  if (cmd === 'anwenden' && f && f.key) { try { await fernAnwenden(); } catch (err) { return { ok: false, error: /abgebrochen/.test(err.message) ? 'Abgebrochen.' : 'Nicht gespeichert: ' + err.message }; } return fernStand(); }
+  if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
+  if (cmd === 'neu') { if (!f) fernSchreiben(fern.neu(begleiterName())); return fernStand(); }
+  if (cmd === 'weg') { fernSchreiben(null); return fernStand(); }
+  if (cmd === 'pruefen') {
+    if (!f) return { ok: false, error: 'Bitte schick zuerst einen Link.' };
+    const fehler = fernBestaetigen(f, arg.text);
+    if (fehler) return { ok: false, error: fehler === 'andere' ? 'Diese Bestätigung gehört zu einem anderen Link.' : 'Das ist keine Bestätigung aus Lumen.' };
+    return fernStand();
+  }
+  return { ok: false };
+}
 // ---------- Ich begleite (Begleiter in der App, ab 2.10): Menschen begleiten, die selbst Lumen nutzen ----------
 // Getrennt vom eigenen Schutz: eigene verschlüsselte Datei (begleiten.json, nicht in Abgleich und Umzug), immer hinter
 // Touch ID / Windows Hello / eigenem Code (lib/privat.js, FEST). Keine Selbstfreigabe: Der eigene Freigabe-Schlüssel
@@ -3044,6 +3172,7 @@ async function bgKennungen() {
   if (plattform.SCHUTZ && fs.existsSync(settings.REMOTE_KEY)) { // Der Wächter kennt den Schlüssel; er nennt nur die Kennung
     try { const a = await settings.waechterFrage({ cmd: 'kennung' }, 12); if (a.ergebnis === 'ok' && /^[A-Za-z0-9_-]{11}$/.test(a.k)) l.add(a.k); } catch {}
   }
+  const f = fernLesen(); if (f) l.add(f.i); // eigener Link «aus der Ferne»: nicht selbst annehmen
   return [...l];
 }
 function bgEigeneAnfrage(id) {
@@ -3056,9 +3185,15 @@ function begleitenLinkPruefen(url, wc) {
   const u = String(url || '');
   if (!u.startsWith(begleiter.BASE)) return;
   const i = u.indexOf('#'); if (i < 0) return;
-  const frag = u.slice(i), m = /^#(?:.*&)?([kabx])=/.exec(frag); if (!m) return;
-  if (m[1] !== 'k' && !fs.existsSync(bgFile())) return; // wer den Bereich nicht nutzt, bekommt wie bisher die Web-App
-  innerPage('begleiten', frag);
+  const frag = u.slice(i), m = /^#(?:.*&)?([kabxvw])=/.exec(frag); if (!m) return;
+  // Bestätigung der Vertrauensperson: gehört zum eigenen Schutz, nicht zu «Ich begleite»
+  if (m[1] === 'w') {
+    const f = fernLesen(); if (!f) return;
+    // Einrichtung noch offen: dort geht es gleich weiter (fern-ui.js fragt nach), eine zweite Seite läge verdeckt dahinter
+    if (wizardWin && !wizardWin.isDestroyed() && !s.setupDone) { fernBestaetigen(f, frag); wizardWin.focus(); } else fernSeite(frag);
+  }
+  else if (!['k', 'v'].includes(m[1]) && !fs.existsSync(bgFile())) return; // wer den Bereich nicht nutzt, bekommt wie bisher die Web-App
+  else innerPage('begleiten', frag);
   if (wc && !wc.isDestroyed()) setTimeout(() => { try { if (wc.canGoBack()) wc.goBack(); else wc.loadURL(START); } catch {} }, 50);
 }
 ipcMain.handle('begleiten', async (e, cmd, arg) => {
@@ -3113,6 +3248,14 @@ ipcMain.handle('kurs', (e, cmd, arg) => {
   return kursStand(dd);
 });
 ipcMain.handle('programm', (e, cmd, arg) => {
+  // «Zuerst verstehen»: liest und schreibt nur die gewählten Tagesschritte im Plan für schwere Momente
+  if ((e.sender.getURL() || '').startsWith('lumen://app/verstehen.html')) {
+    const d = diaryLoad();
+    if (cmd === 'tagesschritte') return ((d.schwerePlan || {}).tagesschritte || {}).t || '';
+    if (cmd !== 'tagesschritteSetzen' || !arg || typeof arg.text !== 'string') return null;
+    (d.schwerePlan ||= {}).tagesschritte = { t: arg.text.slice(0, 4000), _t: Date.now() };
+    diarySave(); broadcastDiary(); return true;
+  }
   if (!(e.sender.getURL() || '').startsWith('lumen://app/programm')) return null;
   const dd = diaryLoad(), defs = progDefs(), P = plaene(dd), k = kirchenweg();
   const id = arg && typeof arg === 'object' ? String(arg.id || '') : String(arg || '');
@@ -3204,13 +3347,14 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['neuigkeiten', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
   if (cmd === 'openDiary') { openDiary(); return true; }
   if (cmd === 'sos') { startSos(); return true; }
   if (cmd === 'ermutigung') return ermutigungAktuell();
+  if (cmd === 'ermutigungAntwort') return ermutigungAntwort(arg);
   if (cmd === 'meinWort') return kmMeinWort();
   if (cmd === 'nachrichten') return nachrZahlen();
   if (cmd === 'ermutigungWeg') { const l = ermutigungen(); if (l.length) { l[l.length - 1].weg = true; try { sicher.schreiben(ermFile(), JSON.stringify(l)); } catch {} } return true; }
@@ -3817,7 +3961,7 @@ const abBereich = (name, key, st, erzwingen) => abLib.bereichAbgleichen({ ordner
 async function abJetzt(erzwingen) {
   const st = abLaden(); if (!st.an || abLaeuft) return { ok: false };
   const key = abSchluessel();
-  if (!key) { st.fehler = 'Der Schlüssel für den Abgleich fehlt auf diesem Mac. Bitte den Abgleich mit deinem Satz neu verbinden.'; abSpeichern(); return { ok: false, error: st.fehler }; }
+  if (!key) { st.fehler = 'Der Schlüssel für den Abgleich fehlt auf diesem Mac. Bitte schalte den Abgleich hier aus und verbinde neu.'; abSpeichern(); return { ok: false, error: st.fehler }; }
   if (!fs.existsSync(ICLOUD)) { st.fehler = 'iCloud Drive ist auf diesem Mac nicht erreichbar.'; abSpeichern(); return { ok: false, error: st.fehler }; }
   abLaeuft = true; const geaendert = [];
   try {
@@ -3840,7 +3984,7 @@ async function abJetzt(erzwingen) {
     }
     st.fehler = ''; st.zuletzt = Date.now();
   } catch (err) {
-    st.fehler = err.code === 'TRESOR' ? 'In iCloud wurde der Abgleich neu eingerichtet. Bitte hier mit dem neuen Satz neu verbinden.' : (err.message || 'Abgleich fehlgeschlagen.');
+    st.fehler = err.code === 'TRESOR' ? 'In iCloud wurde der Abgleich neu eingerichtet. Bitte hier ausschalten und neu verbinden.' : (err.message || 'Abgleich fehlgeschlagen.');
   } finally { abLaeuft = false; abSpeichern(); }
   if (geaendert.length) abMelden(geaendert);
   return { ok: !st.fehler, geaendert, error: st.fehler };
@@ -3848,7 +3992,7 @@ async function abJetzt(erzwingen) {
 function abBald() { if (!abLaden().an) return; clearTimeout(abT); abT = setTimeout(() => abJetzt(false).catch(() => {}), 20000); }
 function abStatus() {
   const st = abLaden(), alt = syncState();
-  return { an: !!st.an, icloud: fs.existsSync(ICLOUD), bereiche: st.bereiche, zuletzt: st.zuletzt || 0, fehler: st.fehler || '', fehlerB: st.fehlerB || {}, laeuft: abLaeuft, tresorDa: fs.existsSync(AB_TRESOR), alt: !!alt.on, verschluesselung: safeStorage.isEncryptionAvailable(), kannQr: true,
+  return { an: !!st.an, icloud: fs.existsSync(ICLOUD), bereiche: st.bereiche, zuletzt: st.zuletzt || 0, fehler: st.fehler || '', fehlerB: st.fehlerB || {}, laeuft: abLaeuft, tresorDa: abTresorDa(), windows: plattform.WIN, alt: !!alt.on, verschluesselung: safeStorage.isEncryptionAvailable(), kannQr: true,
     schutzOffen: st.bereiche.schutz ? Object.keys(st.schutzOffen || {}).map(k => schutzAb.NAMEN[k] || k) : [], passwortNoetig: !!s.pinHash };
 }
 async function abBestaetigen(wc, wofuer) {
@@ -3870,18 +4014,36 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
     if (!fs.existsSync(ICLOUD)) return { ok: false, error: 'iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-Account → iCloud → iCloud Drive).' };
     let meta = null; try { meta = JSON.parse(fs.readFileSync(AB_TRESOR, 'utf8')); } catch {}
     if (!meta && fs.existsSync(path.join(AB_ORDNER, '.tresor.json.icloud'))) { try { require('child_process').execFileSync('/usr/bin/brctl', ['download', AB_TRESOR], { timeout: 15000 }); } catch {} try { meta = JSON.parse(fs.readFileSync(AB_TRESOR, 'utf8')); } catch { return { ok: false, error: 'iCloud lädt den Abgleich gerade noch. Bitte in einer Minute nochmals versuchen.' }; } }
-    let key, neu = false;
-    if (meta) { try { key = abLib.tresorOeffnen(meta, satz); } catch { return { ok: false, error: 'Der Satz passt nicht. Bitte genau denselben Satz wie auf dem anderen Gerät eingeben.' }; } }
-    else {
-      if (satz.length < 10 || !/[a-zäöü]/i.test(satz)) return { ok: false, error: 'Der Satz braucht mindestens 10 Zeichen mit Buchstaben, z. B. vier Wörter.' };
-      if (!arg || arg.wiederholung !== satz) return { ok: false, error: 'Die beiden Eingaben sind nicht gleich.' };
-      const t = abLib.tresorNeu(satz); key = t.key; meta = t.meta; neu = true;
-      try { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(meta)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
-    }
-    abKey = key; Object.assign(st, { an: true, tresor: meta.id, verpackt: meta, schluessel: abEnc(key.toString('base64')), basis: {}, stand: {}, fehler: '' });
-    abSpeichern();
+    if (!meta) return { ok: false, error: 'In deinem iCloud liegt noch kein Abgleich. Schalte ihn zuerst auf dem anderen Gerät ein und versuch es in einer Minute nochmals.' };
+    let key;
+    try { key = abLib.tresorOeffnen(meta, satz); } catch { return { ok: false, error: 'Der Code passt nicht. Bitte nochmals genau vergleichen.' }; }
+    abEinschalten(key, meta);
     const r = await abJetzt(true);
-    return { ok: r.ok, neu, error: r.error, geaendert: r.geaendert };
+    return { ok: r.ok, error: r.error, geaendert: r.geaendert };
+  }
+  // Einschalten ohne eigenen Satz: Lumen erzeugt Schlüssel und Ersatz-Code selbst; mit { qr: true } kommt gleich der QR-Code mit
+  if (cmd === 'neu') {
+    if (st.an) return { ok: false, error: 'Der Abgleich ist schon an.' };
+    if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: 'Die Verschlüsselung des Macs ist gerade nicht verfügbar.' };
+    if (!fs.existsSync(ICLOUD)) return { ok: false, error: 'iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-Account → iCloud → iCloud Drive).' };
+    if (abTresorDa()) return { ok: false, vorhanden: true };
+    if (!(await abBestaetigen(e.sender, 'den Abgleich mit deinen anderen Geräten einschalten'))) return { ok: false, error: 'Nicht bestätigt.' };
+    if (abTresorDa()) return { ok: false, vorhanden: true }; // während der Bestätigung von einem anderen Gerät angelegt
+    const t = abLib.tresorNeuMitCode();
+    try { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(t.meta)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
+    abEinschalten(t.key, t.meta);
+    const r = arg && arg.qr ? abQrNeu(t.key, t.meta.id) : { ok: true, code: abCode = t.code };
+    abJetzt(true).catch(() => {});
+    return r;
+  }
+  if (cmd === 'neuAnfangen') { // Ersatz-Code verloren und kein Gerät mehr verbunden: bisherige Dateien beiseitelegen
+    if (st.an || !abTresorDa()) return abStatus();
+    const w = BrowserWindow.fromWebContents(e.sender) || win;
+    const q = await dialog.showMessageBox(w, { type: 'question', buttons: ['Neu anfangen', 'Abbrechen'], defaultId: 1, cancelId: 1, message: 'Abgleich neu anfangen?', detail: 'Auf deinen Geräten bleibt alles erhalten. Der bisherige Abgleich in iCloud wird beiseitegelegt, nicht gelöscht. Geräte, die noch damit verbunden sind, musst du danach neu verbinden.' });
+    if (q.response !== 0) return abStatus();
+    try { abLib.beiseitelegen(AB_ORDNER); } catch (err) { return { ...abStatus(), error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
+    st.fehler = ''; abSpeichern();
+    return abStatus();
   }
   if (cmd === 'jetzt') return abJetzt(true);
   if (cmd === 'bereich' && arg && abLib.BEREICHE.includes(arg.name)) {
@@ -3905,17 +4067,28 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
     st.schutzOffen = {}; abSpeichern();
     return abStatus();
   }
-  if (cmd === 'satz') {
-    const neu = String((arg && arg.neu) || ''), key = abSchluessel();
+  if (cmd === 'code' || cmd === 'codeNeu') { // Ersatz-Code zeigen oder einen neuen erstellen
+    const key = abSchluessel();
     if (!st.an || !key) return { ok: false, error: 'Der Abgleich ist nicht eingeschaltet.' };
-    if (neu.length < 10 || !/[a-zäöü]/i.test(neu)) return { ok: false, error: 'Der neue Satz braucht mindestens 10 Zeichen mit Buchstaben.' };
-    if (arg.wiederholung !== neu) return { ok: false, error: 'Die beiden Eingaben sind nicht gleich.' };
-    if (!(await abBestaetigen(e.sender, 'den Satz für den Abgleich ändern'))) return { ok: false, error: 'Nicht bestätigt.' };
-    const meta = abLib.tresorVerpacken(key, st.tresor, neu);
-    try { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(meta)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
-    st.verpackt = meta; abSpeichern();
-    return { ok: true };
+    if (!(await abBestaetigen(e.sender, cmd === 'code' ? 'den Ersatz-Code für den Abgleich zeigen' : 'einen neuen Ersatz-Code für den Abgleich erstellen'))) return { ok: false, error: 'Nicht bestätigt.' };
+    let meta = null; try { meta = JSON.parse(fs.readFileSync(AB_TRESOR, 'utf8')); } catch {}
+    if (!meta) { if (abTresorDa()) abHerunterladen('tresor', AB_TRESOR); return { ok: false, error: 'iCloud lädt den Abgleich gerade noch. Bitte in einer Minute nochmals versuchen.' }; }
+    if (meta.id !== st.tresor) return { ok: false, error: 'In iCloud wurde der Abgleich neu eingerichtet. Bitte hier ausschalten und neu verbinden.' };
+    if (cmd === 'code') { abCode = abLib.codeLesen(key, meta); return abCode ? { ok: true, code: abCode } : { ok: false, fehlt: true }; }
+    const code = abLib.codeNeu(), neu = abLib.tresorMitCode(key, st.tresor, code);
+    try { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(neu)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
+    st.verpackt = neu; abSpeichern(); abCode = code;
+    return { ok: true, code };
   }
+  if (cmd === 'codeKopieren') { // nur den eben gezeigten Code; nach zwei Minuten wieder aus der Zwischenablage
+    const code = abCode; if (!code) return { ok: false };
+    clipboard.writeText(code); clearTimeout(abClipT);
+    abClipT = setTimeout(abClipLeeren, 120000); abClipCode = code;
+    if (process.platform !== 'darwin') return { ok: true, offen: false };
+    const offen = await new Promise(x => require('child_process').execFile('/usr/bin/open', ['-b', 'com.apple.Passwords'], { timeout: 10000 }, err => x(!err))); // gibt es ab macOS 15
+    return { ok: true, offen };
+  }
+  if (cmd === 'codeZu') { abCode = null; return { ok: true }; }
   if (cmd === 'aus') {
     const w = BrowserWindow.fromWebContents(e.sender) || win;
     const q = await dialog.showMessageBox(w, { type: 'question', buttons: ['Nur auf diesem Mac ausschalten', 'Ausschalten und Daten in iCloud löschen', 'Abbrechen'], defaultId: 0, cancelId: 2, message: 'Abgleich ausschalten?', detail: 'Deine Daten auf diesem Mac bleiben in jedem Fall erhalten. Wenn du die Daten in iCloud löschst, hört der Abgleich auch auf deinen anderen Geräten auf.' });
@@ -3930,11 +4103,7 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
     const key = abSchluessel();
     if (!st.an || !key) return { ok: false, error: 'Der Abgleich ist nicht eingeschaltet.' };
     if (!(await abBestaetigen(e.sender, 'einen Code zeigen, mit dem sich ein weiteres Gerät verbindet'))) return { ok: false, error: 'Nicht bestätigt.' };
-    abKoppelnEnde();
-    const k = abLib.kopplungNeu(key, st.tresor);
-    try { abLib.schreibenSicher(path.join(AB_ORDNER, k.name), JSON.stringify(k.datei)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
-    abKoppeln = { kid: k.kid, name: k.name, bis: k.bis };
-    return { ok: true, text: k.text, bis: k.bis, kid: k.kid };
+    return abQrNeu(key, st.tresor);
   }
   if (cmd === 'qrStand') {
     if (!abKoppeln || !arg || arg.kid !== abKoppeln.kid) return { benutzt: false, abgelaufen: true };
@@ -3946,6 +4115,22 @@ ipcMain.handle('abgleich', async (e, cmd, arg) => {
   if (cmd === 'qrEnde') { abKoppelnEnde(); return { ok: true }; }
   return null;
 });
+let abCode = null, abClipT = null, abClipCode = null; // der gerade gezeigte und der zuletzt kopierte Ersatz-Code
+function abClipLeeren() { if (abClipCode && clipboard.readText() === abClipCode) clipboard.clear(); abClipCode = null; }
+app.on('will-quit', abClipLeeren); // auch wenn Lumen vor Ablauf der zwei Minuten beendet wird
+const abTresorDa = () => fs.existsSync(AB_TRESOR) || fs.existsSync(path.join(AB_ORDNER, '.tresor.json.icloud'));
+function abEinschalten(key, meta) {
+  const st = abLaden(); abKey = key; delete st.zuletzt;
+  Object.assign(st, { an: true, tresor: meta.id, verpackt: meta, schluessel: abEnc(key.toString('base64')), basis: {}, stand: {}, fehler: '' });
+  abSpeichern();
+}
+function abQrNeu(key, tresorId) {
+  abKoppelnEnde();
+  const k = abLib.kopplungNeu(key, tresorId);
+  try { abLib.schreibenSicher(path.join(AB_ORDNER, k.name), JSON.stringify(k.datei)); } catch (err) { return { ok: false, error: 'Konnte nicht in iCloud schreiben: ' + err.message }; }
+  abKoppeln = { kid: k.kid, name: k.name, bis: k.bis };
+  return { ok: true, text: k.text, bis: k.bis, kid: k.kid };
+}
 // Die Kopplungsdatei dieses Macs wieder entfernen (geschlossen, abgelaufen oder neuer Code)
 let abKoppeln = null;
 function abKoppelnEnde() {
@@ -4588,6 +4773,7 @@ function einfuehrungOeffne(k) {
   if (k === 'hintergrund') innerPage('darstellung', '#bildCard');
   else if (k === 'begleiter') openSettings('s-bericht');
   else if (k === 'status') openPage('status');
+  else if (k === 'verstehen') openPage('verstehen');
   else if (['patron', 'tagebuch', 'mail', 'werkzeuge', 'webapp-neu'].includes(k)) seiteOeffnen(k);
   else einfuehrungZurueck = false;
 }
@@ -6432,7 +6618,7 @@ function scheduleDiaryReminders() {
 function openSettings(abschnitt) { settingsWin = innerPage('settings', typeof abschnitt === 'string' && /^s-[a-z]+$/.test(abschnitt) ? '#' + abschnitt : ''); }
 
 const LIST_KEYS = ['allowlist', 'blocklist', 'focusSites'];
-const BOOL_KEYS = ['bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
+const BOOL_KEYS = ['messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
 function normDomain(d) {
   d = String(d || '').trim().toLowerCase();
   try { if (d.includes('://')) d = new URL(d).hostname; } catch { return ''; }
@@ -6582,7 +6768,9 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if (p.modus === 'glaube' || p.modus === 'kampf') next.modus = p.modus;
       if (p.setupDone) next.setupDone = true;
       let final = next;
-      if (typeof arg.newPin === 'string') {
+      const fv = arg.fern === true ? fernLesen() : null; // Einrichtung: Passwort aus der Verbindung aus der Ferne
+      if (fv && fv.key) final = settings.withPin(next, fv.pw);
+      else if (typeof arg.newPin === 'string') {
         if (arg.newPin && arg.newPin.length < 4) return { ok: false, error: 'Das Passwort braucht mindestens 4 Zeichen.' };
         final = settings.withPin(next, arg.newPin);
       }
@@ -6590,6 +6778,8 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if (plattform.ANDROID && p.setupDone && wizardWin && !wizardWin.isDestroyed() && wc === wizardWin.webContents) try { sicher.schreiben(einrichtungOffen(), JSON.stringify({ seit: Date.now() })); } catch {}
       noteSettingsChange(s, final);
       s = settings.load();
+      if (typeof arg.newPin === 'string' && arg.newPin) fernSchreiben(null); // neues Passwort vor Ort: ein offener Link gilt nicht mehr
+      if (fv && fv.key) { fernSchreiben({ ...fv, pwDa: true }); unlockedUntil.set(wc.id, Date.now() + 10 * 60000); }
       if (typeof arg.newPin === 'string' && arg.newPin) unlockedUntil.set(wc.id, Date.now() + 10 * 60000);
       cache.clear();
       broadcast('settings-changed', publicSettings());
@@ -6598,15 +6788,18 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       lookBroadcast(); try { nachrHintergrund(); } catch {}
       return { ok: true };
     }
+    case 'fern': return fernBefehl(wc, arg);
     case 'protect': {
-      if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
+      const fv = fernLesen();
+      if (!isUnlocked(wc) && !(fv && fv.key && !settings.isProtected())) return { ok: false, error: 'Gesperrt' };
       if (!plattform.SCHUTZ) return { ok: false, error: 'Nur auf dem Mac und unter Windows möglich.' };
       if (!s.pinHash) return { ok: false, error: 'Bitte zuerst ein Passwort festlegen.' };
       const appPath = plattform.appAusExe(process.execPath);
       if (!plattform.amRichtigenOrt(appPath)) return { ok: false, error: plattform.WIN ? 'Bitte Lumen zuerst mit dem Installationsprogramm (Lumen-Windows-Setup.exe) installieren.' : 'Bitte Lumen zuerst in den Ordner «Programme» verschieben.' };
       try { await settings.protect(s, appPath); } catch (err) { return { ok: false, error: 'Nicht eingerichtet: ' + err.message }; }
       s = settings.load();
-      return { ok: true };
+      if (fv && fv.key) try { await fernAnwenden(); } catch {} // sonst bleibt «Fertig verbinden» offen
+      return { ok: true, fern: !!(fv && fv.key), fernOffen: !!fernLesen() };
     }
     case 'unprotect': {
       if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
@@ -6775,7 +6968,7 @@ function countDay(key, n = 1) {
 }
 // Für den Wochenbericht: wurde der Schutz gelockert? (nur Zahlen, keine Inhalte)
 function noteSettingsChange(a, b) {
-  const looser = ['zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
+  const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
     (b.allowlist || []).length > (a.allowlist || []).length || (b.appAusnahmen || []).length > (a.appAusnahmen || []).length || (b.blockedApps || []).length < (a.blockedApps || []).length ||
     (a.browserMinutes > 0 && (!b.browserMinutes || b.browserMinutes > a.browserMinutes)) || (a.strictness === 'strict' && b.strictness !== 'strict') ||
     (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });
@@ -7280,7 +7473,7 @@ function fensterWeg() {
   zu(asView); asView = null; asViewBereit = false; asOffen = false;
   zu(sideView); sideView = null; sidePanel = false;
   zu(splash); splash = null;
-  vollbildWc = null;
+  vollbildWc = null; vollbildAn = false;
   win = null;
 }
 function createWindow() {
@@ -7319,6 +7512,7 @@ function createWindow() {
   };
   setTimeout(() => endSplash(true), 7000); // spätestens nach 7 Sekunden
   win.on('resize', layout);
+  for (const ev of ['enter-full-screen', 'leave-full-screen']) win.on(ev, () => { layout(); setTimeout(layout, 400); }); // Grösse nach dem Wechsel sicher übernehmen
   win.on('close', () => { if (tabsGeladen && tabs.length) tabsMerken(); }); // offene Tabs fürs nächste Öffnen merken, solange sie noch da sind
   win.on('closed', fensterWeg);
   // Wieder geöffnet (Fenster mit × zu, Lumen lief im Dock weiter): keine Startanimation, also unsichtbar bleiben,
@@ -7343,6 +7537,7 @@ function createWindow() {
     if ((!s.setupDone && !nurBegleiten) || process.env.LUMEN_WIZARD) openWizard();
     else if (einrichtungWeiter()) openWizard(true);
     else if (nurBegleiten) setTimeout(() => seiteOeffnen('begleiten'), 1200);
+    else if (s.setupDone && fernLesen()) setTimeout(() => { if (!inner && !locked && !overlay) fernSeite(); }, 4000); // Verbindung noch nicht fertig: daran erinnern
     setTimeout(nachrHintergrund, 8000); setTimeout(mailPruefen, 15000);
   });
 }

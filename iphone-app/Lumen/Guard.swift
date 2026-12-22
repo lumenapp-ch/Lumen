@@ -89,7 +89,7 @@ final class Guard: ObservableObject {
         Risk.scheduleWarnings()
         if mode == "focus" { focusKind = nil; mode = nil }
         open("sos")
-        if showBrowser { Navigation.shared.tab = .browser }
+        if showBrowser { Navigation.shared.browserZeigen() }
     }
 
     // MARK: Nachrichten aus der Notfall- und Fokus-Seite
@@ -145,6 +145,7 @@ final class Guard: ObservableObject {
             case "hintergrund": Navigation.shared.openSeite("darstellung")
             case "begleiter": Navigation.shared.openSeite("settings")
             case "status": Navigation.shared.openSeite("status")
+            case "verstehen": Navigation.shared.openSeite("verstehen")
             case "webapp-neu", "werkzeuge": Navigation.shared.openSeite("werkzeuge")
             case let k where ["patron", "tagebuch"].contains(k): Navigation.shared.openSeite(k)
             default: break

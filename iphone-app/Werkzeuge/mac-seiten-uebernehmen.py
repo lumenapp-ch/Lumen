@@ -28,7 +28,7 @@ SKIP = {'ui-preload.js', 'content-preload.js', 'classifier-preload.js', 'classif
 NUR_MAC = ('ki', 'assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
            'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'neuigkeiten', 'touchid', 'vorschlaege', 'websprache', 'fehler',
-           'wizard', 'wizard-vorschau', 'leiste-wahl', 'privat', 'linkziel', 'teiler')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
+           'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
 SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'}  # browser.css braucht ueberlagerung.html
 for f in src.iterdir():
     if f.name in SKIP or f.name.startswith('.'):
@@ -85,8 +85,9 @@ if yt.exists():
         "  // Am Mac synchron über IPC; hier rechnet der gleiche Suchfilter (suchfilter.js) direkt in der Seite\n"
         "  sendSync: (ch, a) => { const an = !__lumenCfg || __lumenCfg.text || __lumenCfg.active || __lumenCfg.video, S = globalThis.__lumenSuche; a = a || {};\n"
         "    if (ch === 'ytfrei-ist') return false;\n"
+        "    if (ch === 'videoseite') return !!(an && S && S.videoSeite(a));\n"
         "    if (!an || !S) return 'ok';\n"
-        "    if (ch === 'videopruefung') return S.videoUrteil(a.titel, a.kanal, a.text);\n"
+        "    if (ch === 'videopruefung') return S.videoUrteil(a.titel, a.kanal, a.text, a.kat);\n"
         "    if (ch === 'livepruefung') return S.liveUrteil(a, !__lumenCfg || __lumenCfg.strictness === 'strict');\n"
         "    return null; }\n"
         "};\n"
@@ -98,6 +99,10 @@ if yt.exists():
     # Texte in der Lumen-Sprache (am Mac build/lt.js über IPC); am iPhone setzt die App window.__lumenLT
     t = t.replace("const lt = require('./lt.js');",
         "const lt = (s, ...w) => { const v = (window.__lumenLT || {})[s] ?? s; return w.length ? v.replace(/\\{(\\d)\\}/g, (_, i) => w[+i] ?? '') : v; };")
+    # Angaben zum Video (Titel, Kanal, «Music») liest ein Hilfsskript in der Welt der Seite; am iPhone lädt es BrowserModel.swift
+    t = t.replace("  if (webFrame.executeJavaScript) webFrame.executeJavaScript(require('../lib/yt-angaben.js')).catch(() => {});\n", '')
+    (dst / 'yt-angaben.js').write_text(_sp.run(['node', '-e', 'process.stdout.write(require(process.argv[1]))', str(src.parent / 'lib' / 'yt-angaben.js')],
+                                               capture_output=True, text=True, check=True).stdout, encoding='utf-8')
     assert 'require(' not in t, 'yt-src.js: unbekannter Aufbau'
     t = t.replace("document.querySelector('ytd-page-manager')", "document.querySelector('ytd-page-manager') || document.querySelector('ytm-browse')")
     (dst / 'youtube.js').write_text('(() => {\n' + t + '\n})();\n', encoding='utf-8')
@@ -150,24 +155,18 @@ IPHONE_TEXTE = {
         ('Die Passwörter sind auf deinem Mac verschlüsselt. Sie verlassen das Gerät nur, wenn du den Abgleich einschaltest, und dann nur verschlüsselt. Lumen bietet nach dem Anmelden das Sichern an und füllt sie auf der richtigen Seite nach Touch ID aus.', 'Die Passwörter sind auf deinem iPhone verschlüsselt. Sie verlassen das Gerät nur, wenn du den Abgleich einschaltest, und dann nur verschlüsselt. Lumen bietet nach dem Anmelden das Sichern an und füllt sie auf der richtigen Seite nach Face ID aus.'),
     ],
     'abgleich.html': [
-        ('<h2>iPhone oder weiteres Gerät dazunehmen</h2>', '<h2>Weiteres Gerät dazunehmen</h2>'),
-        ('<li>Öffne Lumen auf dem iPhone: Mehr › Abgleich mit dem Mac › «QR-Code scannen».</li>', '<li>Öffne Lumen auf dem anderen iPhone: Mehr › Abgleich mit dem Mac › «QR-Code scannen».</li>'),
-        ('Passwörter, Mail-Konten, Haushaltsbuch und Mein Profil schaltest du mit Touch ID ein.', 'Passwörter, Mail-Konten, Haushaltsbuch, Mein Profil und den Dateitresor schaltest du mit Face ID ein.'),
-        ('Auf jedem weiteren Mac gibst du denselben Satz ein.', 'Auf jedem weiteren Gerät, Mac oder iPhone, gibst du denselben Satz ein. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
+        ('<li>Öffne Lumen auf dem iPhone: Mehr › Abgleich mit dem Mac.</li>', '<li>Öffne Lumen auf dem anderen iPhone: Mehr › Abgleich mit dem Mac.</li>'),
+        ('<h1 id="qrTitel">iPhone verbinden</h1>', '<h1 id="qrTitel">Weiteres Gerät verbinden</h1>'),
     ],
     'abgleich.js': [
         ('iCloud Drive ist auf diesem Mac nicht eingeschaltet. Schalte es unter Systemeinstellungen → Apple-Account → iCloud → iCloud Drive ein.', 'iCloud Drive ist auf diesem iPhone nicht eingeschaltet. Schalte es unter Einstellungen → Apple-Account → iCloud → iCloud Drive ein.'),
-        ('Was auf diesem Mac schon da ist, wird dazugenommen.', 'Was auf diesem iPhone schon da ist, wird dazugenommen. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
-        ('Auf jedem weiteren Mac gibst du denselben Satz ein.', 'Auf jedem weiteren Gerät, Mac oder iPhone, gibst du denselben Satz ein. Lumen fragt danach einmal nach dem Ordner: Wähle «iCloud Drive».'),
-        ('Gib denselben Satz auf deinen anderen Macs ein.', 'Gib denselben Satz auf deinem Mac und deinen anderen Geräten ein.'),
-        ('  for (const [k, [t, s]] of Object.entries(NAMEN)) {\n', '  for (const [k, [t, s]] of Object.entries(NAMEN)) {\n    if (!(k in st.bereiche)) continue; // nur Bereiche, die es am iPhone gibt\n'),
     ],
     'hilfe.js': [
         ('Lumen ist schnell zu bedienen, mit Tastatur, Maus oder Trackpad.', 'Lumen ist mit wenigen Fingertipps bedient.'),
         ("['suche', 'Mit <kbd>⌘</kbd> <kbd>K</kbd> findest du jede Funktion, jede Seite und jede Einstellung.']", "['suche', 'Unter «Mehr» findest du jede Funktion. Oben kannst du suchen.']"),
-        ("['leiste', 'Die Seitenleiste links zeigt, was du selbst wählst. Alles andere findest du unter «Alle Werkzeuge».']", "['leiste', 'Die Leiste unten bringt dich zu Start, Browser, Mein Tag, Mein Plan und Mehr.']"),
+        ("['leiste', 'Die Seitenleiste links zeigt, was du selbst wählst. Alles andere findest du unter «Alle Werkzeuge».']", "['leiste', 'Die Leiste unten bringt dich zu Browser, Heute, Kurse und Mehr.']"),
         ("['maus', 'Rechtsklick für Kopieren, Einsetzen, Nachschlagen und Übersetzen.']", "['maus', 'Text markieren: Lumen bietet Nachschlagen und Übersetzen an.']"),
-        ("['hand', 'Mit zwei Fingern wischen: zurück und vor, auf den Tabs zum nächsten Tab.']", "['hand', 'Vom linken Rand wischen: eine Seite zurück.']"),
+        ("['hand', 'Mit zwei Fingern wischen: zurück und vor, auf den Tabs zum nächsten Tab.']", "['hand', 'Vom linken Rand wischen: eine Seite zurück. Im Browser vom rechten Rand: wieder vor.']"),
         ("  { k: 'mail', i: 'mail', b: 'Mail einrichten', s: 'Deine Adressen in Lumen lesen' },\n", ''),
         ("b: 'Startseite und Seitenleiste ordnen'", "b: 'Alle Werkzeuge ansehen'"),
         ("s: 'Drück ⌘ K und tipp «Wetter»'", "s: 'Unter «Mehr» oben «Wetter» tippen'"),

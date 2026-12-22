@@ -35,12 +35,6 @@
  ],
  "datei": {
   "begleiter/app.js": [
-   "Begleiter auf {0} zurücksetzen",
-   "Begleiter auf {1} zurücksetzen",
-   "Begleiter auf {2} zurücksetzen",
-   "Begleiter auf {7} zurücksetzen",
-   "Begleiter auf {8} zurücksetzen",
-   "Begleiter auf {9} zurücksetzen",
    "{2} möchte {3}:"
   ],
   "iphone-app/Lumen/AllesFinden.swift": [

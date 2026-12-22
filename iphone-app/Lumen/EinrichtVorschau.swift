@@ -65,9 +65,9 @@ struct EinrichtVorschau: View {
                 .padding(3).overlay(hl("gruss"))
                 VStack(spacing: 5) {
                     if kampf {
-                        Text("Hilfe im Moment der Versuchung").font(.system(size: 6.5, weight: .semibold)).foregroundStyle(.white)
+                        Text("Hilfe im Moment der Versuchung").font(.system(size: 6.5, weight: .semibold)).foregroundStyle(Color(hex: dunkel ? 0xf3bcc2 : 0x8e2f3c))
                             .frame(maxWidth: .infinity).padding(.vertical, 5)
-                            .background(Capsule().fill(Color(hex: dunkel ? 0x3b4262 : 0x26304f)))
+                            .background(Capsule().fill(Color(hex: dunkel ? 0x4a2329 : 0xf7e4e3)))
                             .transition(.scale.combined(with: .opacity))
                     }
                     RoundedRectangle(cornerRadius: 6).fill(nativ ? line.opacity(0.7) : card).frame(height: 15)
@@ -99,8 +99,8 @@ struct EinrichtVorschau: View {
                 .overlay(hl("modus"))
                 Spacer(minLength: 0)
                 HStack {
-                    ForEach(["house.fill", "globe", "sun.max", "flag.fill", "square.grid.2x2.fill"], id: \.self) { s in
-                        Image(systemName: s).font(.system(size: 9)).foregroundStyle(s == "house.fill" ? acc : ink).frame(maxWidth: .infinity)
+                    ForEach(["globe", "sun.horizon", "graduationcap", "square.grid.2x2"], id: \.self) { s in
+                        Image(systemName: s).font(.system(size: 9)).foregroundStyle(s == "sun.horizon" ? acc : ink).frame(maxWidth: .infinity)
                     }
                 }
                 .padding(.vertical, 6)

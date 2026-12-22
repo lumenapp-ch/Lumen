@@ -11,6 +11,7 @@ struct FilterSettings: Codable, Equatable {
     var blockKeywords = true
     var safeSearch = true
     var imageFilter = true
+    var messengerPruefen = false    // true = Bilder in Chats erst nach der Prüfung zeigen, volle Strenge (wie Mac, 22.12.)
     var bildschirmPruefung = true   // sichtbaren Bereich zusätzlich prüfen (Grundschutz, wie Mac, 21.12.)
     var videoFilter = true
     var textFilter = true
@@ -45,6 +46,7 @@ struct FilterSettings: Codable, Equatable {
         blockKeywords = try c.decodeIfPresent(Bool.self, forKey: .blockKeywords) ?? d.blockKeywords
         safeSearch = try c.decodeIfPresent(Bool.self, forKey: .safeSearch) ?? d.safeSearch
         imageFilter = try c.decodeIfPresent(Bool.self, forKey: .imageFilter) ?? d.imageFilter
+        messengerPruefen = try c.decodeIfPresent(Bool.self, forKey: .messengerPruefen) ?? d.messengerPruefen
         bildschirmPruefung = try c.decodeIfPresent(Bool.self, forKey: .bildschirmPruefung) ?? d.bildschirmPruefung
         videoFilter = try c.decodeIfPresent(Bool.self, forKey: .videoFilter) ?? d.videoFilter
         textFilter = try c.decodeIfPresent(Bool.self, forKey: .textFilter) ?? d.textFilter
@@ -281,7 +283,7 @@ final class AppStore: ObservableObject {
         changeBase = nil
         let b = settings
         guard a != b else { return }
-        let off: [KeyPath<FilterSettings, Bool>] = [\.enabled, \.imageFilter, \.textFilter, \.videoFilter, \.safeSearch, \.blockDomains, \.focusGuard, \.riskLearning, \.youtubeRuhig]
+        let off: [KeyPath<FilterSettings, Bool>] = [\.messengerPruefen, \.enabled, \.imageFilter, \.textFilter, \.videoFilter, \.safeSearch, \.blockDomains, \.focusGuard, \.riskLearning, \.youtubeRuhig]
         let looser = off.contains { a[keyPath: $0] && !b[keyPath: $0] }
             || Set(b.allowlist).subtracting(a.allowlist).count > 0
             || (a.strict && !b.strict)
@@ -294,7 +296,14 @@ final class AppStore: ObservableObject {
 
     @discardableResult
     func setPin(_ pin: String) async -> Bool {
-        guard isUnlocked || !setupDone, pin.count >= 6 else { return false }
+        guard isUnlocked || !setupDone else { return false }
+        guard await setPinFern(pin) else { return false }
+        Fern.shared.verwerfen()   // neues Passwort vor Ort: ein offener Link gilt nicht mehr
+        return true
+    }
+    /// Passwort aus der Verbindung aus der Ferne: erlaubt hat sie, wer den Link bei offenen Einstellungen erstellt hat (Fern.neu).
+    func setPinFern(_ pin: String) async -> Bool {
+        guard pin.count >= 6 else { return false }
         let salt = UUID().uuidString
         let h = await Task.detached { Self.hash(pin, salt: salt) }.value
         lock = LockData(pinHash: h, pinSalt: salt)

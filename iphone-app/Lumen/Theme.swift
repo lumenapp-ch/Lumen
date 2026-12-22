@@ -36,6 +36,10 @@ enum Theme {
     static let text = dyn(0x26304f, weiss: 0x111111, dunkel: 0xece6da, ios: 0x000000, iosDunkel: 0xffffff)
     /// Dunkle Knopffläche mit weisser Schrift (Notfall, Hilfe in der Versuchung): bleibt auch im Dunkelmodus dunkel
     static let knopfDunkel = dyn(0x26304f, weiss: 0x111111, dunkel: 0x3b4262, ios: 0x1c1c1e, iosDunkel: 0x3a3a3c)
+    /// Notfall: ruhiges Weinrot, gut lesbar in jedem Stil; «Kraft» bei erhöhtem Risiko mit weisser Schrift
+    static let notfall = dyn(0x8e2f3c, weiss: 0x8e2f3c, dunkel: 0xf3bcc2, ios: 0x8e2f3c, iosDunkel: 0xf3bcc2)
+    static let notfallFlaeche = dyn(0xf7e4e3, weiss: 0xf7e4e3, dunkel: 0x4a2329, ios: 0xf7e4e3, iosDunkel: 0x4a2329)
+    static let notfallKraft = Color(hex: 0x8e2f3c)
     /// Browser-Startseite: warmes, ruhiges Licht in jedem hellen Stil
     static let startOben = dyn(0xfdf9f1, weiss: 0xffffff, dunkel: 0x1d1c1a, ios: 0xfdf9f1, iosDunkel: 0x000000)
     static let startUnten = dyn(0xf3e7d0, weiss: 0xf7f3ea, dunkel: 0x191816, ios: 0xf5ead6, iosDunkel: 0x000000)

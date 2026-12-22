@@ -6,6 +6,9 @@ struct SetupWizard: View {
     @EnvironmentObject var store: AppStore
     @State private var step = 0
     @State private var vpGelesen = false
+    @State private var vpHier = false
+    @State private var vpFern = false
+    @ObservedObject private var fern = Fern.shared
     @State private var pin = ""
     @State private var pin2 = ""
     @State private var pinError = ""
@@ -61,6 +64,9 @@ struct SetupWizard: View {
             if n == 7 { kind = true; return }
             step = n == 0 ? 0 : n + 1; vorname = "Lukas"
             if v.hasSuffix("b") { stil = "lumen"; store.updateSettings { $0.modus = "kampf" } }
+            // Vertrauensperson aus der Ferne: einrichtung3d Frage, 3e Link, 3f verbunden
+            if v.hasSuffix("d") { vpGelesen = true }
+            if v.hasSuffix("e") || v.hasSuffix("f") { vpFern = true; Fern.shared.vorschau(fertig: v.hasSuffix("f")) }
             if v.hasSuffix("c") { stil = "lumen"; thema = "dunkel"; farbe = "salbei" }
         }
         #endif
@@ -103,7 +109,7 @@ struct SetupWizard: View {
         }
     }
 
-    /// Schon Lumen auf einem anderen Gerät? Per QR-Code vom Mac oder mit dem Abgleich-Satz verbinden (2.24)
+    /// Schon Lumen auf einem anderen Gerät? Per QR-Code vom Mac oder mit dem Ersatz-Code verbinden
     private var geraete: some View {
         VStack(alignment: .leading, spacing: 16) {
             Image(systemName: "laptopcomputer.and.iphone").font(.system(size: 40, weight: .light)).foregroundStyle(Theme.accent)
@@ -114,12 +120,13 @@ struct SetupWizard: View {
             schutzWahl(true, "Eigener Schutz auf diesem iPhone", "Inhalte werden abgeglichen, der Schutz nicht. Das lässt sich später auf der Abgleich-Seite ändern.")
             Button(busy ? "Verbinde …" : "QR-Code am Mac scannen") { verbinden(nil) }
                 .buttonStyle(LumenButtonStyle()).disabled(busy)
-            Text("Am Mac: Einstellungen › Abgleich zwischen Geräten › «Code zeigen».").font(.footnote).foregroundStyle(Theme.muted)
-            SecureField("Oder den Abgleich-Satz eingeben", text: $abSatz)
+            Text("Am Mac: Einstellungen › Abgleich zwischen Geräten › «iPhone verbinden».").font(.footnote).foregroundStyle(Theme.muted)
+            TextField("Oder den Ersatz-Code eingeben", text: $abSatz)
+                .textInputAutocapitalization(.characters).autocorrectionDisabled()
                 .padding(12).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
             if !abSatz.isEmpty {
-                Button("Mit dem Satz verbinden") { verbinden(abSatz) }.buttonStyle(LumenButtonStyle(secondary: true)).disabled(busy)
+                Button("Mit dem Ersatz-Code verbinden") { verbinden(abSatz) }.buttonStyle(LumenButtonStyle(secondary: true)).disabled(busy)
             }
             if !abMsg.isEmpty { Text(I18n.satz(abMsg)).font(.footnote).foregroundStyle(Theme.bad) }
             Button("Nein, das ist mein erstes Gerät") { step = 2 }.buttonStyle(LumenButtonStyle(secondary: true))
@@ -272,14 +279,35 @@ struct SetupWizard: View {
                 .font(.footnote).foregroundStyle(Theme.muted)
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
-            Text("Frag sie, bevor du weitermachst. Ab dem nächsten Schritt macht sie am besten selbst weiter.").font(.callout.weight(.semibold))
+            Text("Frag sie, bevor du weitermachst.").font(.callout.weight(.semibold))
             Button("Weiter") { vpGelesen = true }.buttonStyle(LumenButtonStyle())
         }
     }
 
     private var password: some View {
+        if fern.verbunden || vpFern { return AnyView(vpAusDerFerne) }
         if !vpGelesen { return AnyView(vertrauensperson) }
+        if !vpHier { return AnyView(vpWo) }
         return AnyView(passwortFeld)
+    }
+
+    /// Ist sie da, legt sie das Passwort selbst fest. Sonst geht ein Link an sie (Fern.swift).
+    private var vpWo: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Ist deine Vertrauensperson gerade bei dir?").font(.title.weight(.semibold))
+            Button("Ja, sie ist hier") { vpHier = true }.buttonStyle(LumenButtonStyle())
+            Button("Nein, ich schicke ihr einen Link") { fern.neu(); vpFern = true }.buttonStyle(LumenButtonStyle(secondary: true))
+        }
+    }
+
+    private var vpAusDerFerne: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            FernInhalt(knopf: "Weiter") { step = 5 }
+            if !fern.verbunden {
+                Button("Später, weiter einrichten") { step = 5 }.font(.callout.weight(.semibold)).tint(Theme.accent).frame(maxWidth: .infinity)
+                Button("Sie ist doch hier") { fern.verwerfen(); vpGelesen = true; vpFern = false; vpHier = true }.font(.callout).tint(Theme.accent).frame(maxWidth: .infinity)
+            }
+        }
     }
 
     private var passwortFeld: some View {

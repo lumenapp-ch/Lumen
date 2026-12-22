@@ -379,5 +379,17 @@
   "en": "This data can only be opened on this phone. On a new phone you need a backup from Lumen; the Google backup is not enough.",
   "fr": "Ces données ne peuvent être ouvertes que sur ce téléphone. Sur un nouveau téléphone, il te faut une sauvegarde de Lumen ; la sauvegarde Google ne suffit pas.",
   "it": "Questi dati si possono aprire solo su questo telefono. Su un telefono nuovo ti serve un backup di Lumen; il backup di Google non basta."
+ },
+ "Dateien in den Papierkorb": {
+  "de": "Dateien löschen",
+  "en": "Delete files",
+  "fr": "Supprimer les fichiers",
+  "it": "Elimina i file"
+ },
+ "Ja. Wähle in der Einrichtung «Nein, ich schicke ihr einen Link». Sie öffnet den Link, tippt auf «Ja, gern» und schickt dir eine Bestätigung zurück. Öffne die Bestätigung in Lumen, und ihr seid verbunden. Beim nächsten Treffen setzt sie noch das Passwort des Computers oder den Code der Bildschirmzeit neu. Dann ist Lumen noch besser geschützt.": {
+  "de": "Ja. Wähle in der Einrichtung «Nein, ich schicke ihr einen Link». Sie öffnet den Link, tippt auf «Ja, gern» und schickt dir eine Bestätigung zurück. Öffne die Bestätigung in Lumen, und ihr seid verbunden.",
+  "en": "Yes. During setup, choose “No, I’ll send them a link”. They open the link, tap “Yes, gladly” and send you a confirmation back. Open the confirmation in Lumen and you’re connected.",
+  "fr": "Oui. Pendant la configuration, choisis « Non, je lui envoie un lien ». Elle ouvre le lien, touche « Oui, volontiers » et te renvoie une confirmation. Ouvre la confirmation dans Lumen, et vous êtes connectés.",
+  "it": "Sì. Durante la configurazione scegli «No, le invio un link». Lei apre il link, tocca «Sì, volentieri» e ti rimanda una conferma. Apri la conferma in Lumen e siete collegati."
  }
 }

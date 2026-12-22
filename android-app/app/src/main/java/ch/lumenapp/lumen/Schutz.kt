@@ -83,6 +83,7 @@ object Schutz {
             "sprache" -> Texte.setzen(a, m.optString("sprache"))
             "ausGemeldet" -> prefs(a).let { it.edit().putInt("ausMinuten", maxOf(0, it.getInt("ausMinuten", 0) - m.optInt("minuten"))).apply() }
             "entfernen" -> entfernen(a)
+            "dateiWeg" -> Dateien.ausDownloads(a, m.optString("path"))
             "ablegen" -> Dateien.inDownloads(a, m.optString("path"))
             "updateBereit" -> Aktualisieren.bereit(a, m.optString("datei"), m.optString("version"))
         }

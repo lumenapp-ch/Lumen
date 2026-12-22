@@ -12,7 +12,21 @@
     <div class="tf-sf" id="sfVorschau" aria-hidden="true"><div class="tf-sfl"><i></i><u></u></div><div class="tf-sfs"></div><div class="tf-sfk"><span></span><span></span><span></span><span></span><span></span></div></div>
   </div>
 </div>
+<div class="card" id="browserBildKarte"><h2>Bild auf der Browser-Startseite</h2>
+  <p>Der Browser zeigt dasselbe Hintergrundbild wie «Heute». «Oben» läuft es sanft aus, «Ganze Seite» füllt den Bildschirm. Mit «Kein Bild» bleibt die Seite ruhig und ohne Bild.</p>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div class="seg" id="browserBild"><button data-v="oben">Oben</button><button data-v="ganz">Ganze Seite</button></div>
+    <div class="tf-bb" id="bbVorschau" aria-hidden="true"><div class="tf-bbb"></div><i class="z"></i><b></b><u></u><div class="k"><s></s><s></s><s></s></div></div>
+  </div>
+</div>
 <style>
+.tf-bb{width:96px;height:180px;border-radius:16px;border:3px solid #1c1c1e;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding-top:52px;box-sizing:border-box;--rot-grund:#faf6ed;--rot-gruss:#26304f;--rot-feld:#fff;background:var(--rot-grund)}
+.tf-bb.tf-dunkel{--rot-grund:#191816;--rot-gruss:#ece6da;--rot-feld:#2b2a27}
+.tf-bbb{position:absolute;inset:0 0 auto;height:78px;background:center/cover;-webkit-mask:linear-gradient(#000 45%,transparent)}
+.tf-bb.tf-ganz .tf-bbb{height:100%;-webkit-mask:none;filter:brightness(.62)}.tf-bb.tf-ganz{--rot-gruss:#fff}.tf-bb.tf-ohne .tf-bbb{display:none}.tf-bb.tf-ohne{--rot-gruss:#26304f}.tf-bb.tf-ohne.tf-dunkel{--rot-gruss:#ece6da}
+.tf-bb>:not(.tf-bbb){position:relative}.tf-bb .z{width:22px;height:22px;border-radius:6px;background:#f7ead0;border:1px solid #d9b66a}
+.tf-bb b{width:44px;height:6px;border-radius:3px;background:var(--rot-gruss);margin:8px 0}.tf-bb u{width:72px;height:15px;border-radius:5px;background:var(--rot-feld);border:1px solid #c9a860;box-sizing:border-box}
+.tf-bb .k{display:flex;gap:7px;margin-top:11px}.tf-bb s{width:15px;height:15px;border-radius:4px;background:#5e9a62}.tf-bb s:nth-child(2){background:#d0584a}.tf-bb s:nth-child(3){background:#3a82d6}
 .tf-iv{width:150px;padding:8px;border-radius:12px;display:flex;flex-direction:column;gap:0;transition:background .25s}
 .tf-ivk{display:flex;align-items:center;gap:7px;padding:6px 7px;transition:all .25s}
 .tf-ivk i{width:16px;height:16px;border-radius:4px;flex:none}.tf-ivk b{height:6px;border-radius:3px;flex:1;max-width:80px}
@@ -52,6 +66,18 @@
       b.onpointerenter = () => sfZeig(b.dataset.v); b.onpointerleave = () => sfZeig(sf);
     });
     sfZeig(sf);
+    // Browser-Startseite: Vorschau mit dem Bild, das gerade gewählt ist
+    const bb = look.browserBild === 'ganz' ? 'ganz' : 'oben', bbV = document.getElementById('bbVorschau'), H = window.LUMEN_HINTERGRUND;
+    const j = H ? H.jetzt(new Date(), look, window.LUMEN_BILDER || {}) : { id: '' };
+    const bildUrl = j.eigen ? j.eigen.url : j.id ? `bilder/${j.id}-klein.jpg` : look.kopfbild !== false ? 'bilder/berge-nebelmeer-klein.jpg' : '';
+    bbV.firstElementChild.style.backgroundImage = bildUrl ? `url("${bildUrl}")` : '';
+    const bbZeig = w => { bbV.className = 'tf-bb tf-' + (bildUrl ? w : 'ohne') + (dunkel() ? ' tf-dunkel' : ''); };
+    document.querySelectorAll('#browserBild button').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === bb);
+      b.onclick = async () => { look = await L.look('set', { browserBild: b.dataset.v }) || look; render(); };
+      b.onpointerenter = () => bbZeig(b.dataset.v); b.onpointerleave = () => bbZeig(bb);
+    });
+    bbZeig(bb);
     // Im iPhone-Stil heisst «Creme» einfach «Hell» (Weiss ist dann dasselbe)
     const th = document.getElementById('thema');
     if (th) { const c = th.querySelector('[data-v=creme]'), w = th.querySelector('[data-v=weiss]'); if (c) c.textContent = window.t ? window.t(v === 'nativ' ? 'Hell' : 'Creme') : (v === 'nativ' ? 'Hell' : 'Creme'); if (w) w.style.display = v === 'nativ' ? 'none' : ''; }

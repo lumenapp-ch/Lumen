@@ -9,8 +9,17 @@
   let ready = false;
   const queue = [];
 
+  // Messenger (WhatsApp, Telegram, Threema …): Fotos, Videos und Status erscheinen sofort scharf, die Prüfung läuft im
+  // Hintergrund und verdeckt nur Eindeutiges, nicht schon leichte Kleidung (Wunsch 22.12.). cfg.messenger setzt die App.
+  const eindeutig = s => { const x = s.porn + s.hentai; return x >= 0.6 || (x >= 0.4 && x + s.sexy >= 0.9) ? 'bad' : 'ok'; };
+  const schlechte = new Set(); // schon verdeckte Bilder: beim Zurückscrollen gleich wieder verdeckt
+  function schlechtMerken(src) { if (!cfg.messenger || !src) return; schlechte.add(src); if (schlechte.size > 300) schlechte.delete(schlechte.values().next().value); }
+  // Noch ungeprüftes Bild gleich zeigen. Läuft vor dem Zeichnen, darum gibt es kein kurzes Unscharf-Aufblitzen.
+  function gleichZeigen(el, src) { if (cfg.messenger && !el.hasAttribute('data-kf')) el.setAttribute('data-kf', schlechte.has(src) ? 'bad' : 'ok'); }
+
   function verdict(s) {
     if (!s) return 'ok';
+    if (cfg.messenger) return eindeutig(s);
     const explicit = s.porn + s.hentai;
     // Kleidergeschäft: Produktfotos zeigen; Fotos mit Models in Unterwäsche (hoher «sexy»-Wert) bleiben verwischt
     if (cfg.shop && shopPage && cfg.strictness === 'strict') return (explicit >= 0.3 || s.sexy >= 0.85 || explicit + s.sexy >= 0.9) ? 'bad' : 'ok';
@@ -21,9 +30,10 @@
   function videoVerdict(s, anruf) {
     if (!s) return 'ok';
     const explicit = s.porn + s.hentai;
+    if (cfg.messenger) return eindeutig(s);
     if (anruf) return (explicit >= 0.45 || s.sexy >= 0.8) ? 'bad' : 'ok';
     // Musik- und Tanzvideos (von der YouTube-Prüfung markiert): freizügige Kleidung schon ab mittlerer Wertung
-    if (globalThis.__lumenYtStreng) return (explicit >= 0.25 || s.sexy >= 0.35 || explicit + s.sexy >= 0.5) ? 'bad' : 'ok';
+    if (globalThis.__lumenYtStreng || globalThis.__lumenMusik) return (explicit >= 0.25 || s.sexy >= 0.35 || explicit + s.sexy >= 0.5) ? 'bad' : 'ok';
     if (cfg.strictness === 'strict') return (explicit >= 0.35 || s.sexy >= 0.6 || explicit + s.sexy >= 0.75) ? 'bad' : 'ok';
     return (explicit >= 0.55 || s.sexy >= 0.85) ? 'bad' : 'ok';
   }
@@ -46,7 +56,7 @@
     }
     return shopPage;
   }
-  const unknownVerdict = () => (cfg.strictness === 'strict' ? 'bad' : 'ok');
+  const unknownVerdict = () => (cfg.strictness === 'strict' && !cfg.messenger ? 'bad' : 'ok');
 
   function send(msg) {
     return new Promise(resolve => {
@@ -59,9 +69,12 @@
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 224;
   const ctx = canvas.getContext('2d');
-  function snapshot(el) {
+  function snapshot(el, mitte) {
     ctx.clearRect(0, 0, 224, 224);
-    ctx.drawImage(el, 0, 0, 224, 224);
+    if (mitte) { // quadratischer Ausschnitt aus der Mitte: Tanzende sind im breiten Bild sonst zu klein und gestaucht
+      const b = el.videoWidth, h = el.videoHeight, q = Math.min(b, h);
+      ctx.drawImage(el, (b - q) / 2, (h - q) / 2, q, q, 0, 0, 224, 224);
+    } else ctx.drawImage(el, 0, 0, 224, 224);
     return canvas.toDataURL('image/jpeg', 0.8); // wirft bei fremden, geschützten Bildern
   }
 
@@ -121,7 +134,9 @@
     }
     if (img.__kfSrc !== src) return; // Bild hat inzwischen gewechselt
     img.__kfScores = r && r.ok ? r.scores : null;
-    setState(img, r && r.ok ? verdict(r.scores) : unknownVerdict());
+    const urteil = r && r.ok ? verdict(r.scores) : unknownVerdict();
+    if (urteil === 'bad') schlechtMerken(src);
+    setState(img, urteil);
   }
 
   // ---------- Hintergrundbilder (CSS) ----------
@@ -154,13 +169,15 @@
     if (!sig) { if (el.hasAttribute('data-kf-bg')) el.removeAttribute('data-kf-bg'); el.__kfBg = ''; return; }
     if (el.__kfBg === sig) return;
     el.__kfBg = sig;
-    el.setAttribute('data-kf-bg', 'wait');
+    if (!cfg.messenger) el.setAttribute('data-kf-bg', 'wait');
+    else if (liste.some(u => schlechte.has(u))) { el.setAttribute('data-kf-bg', 'bad'); return; }
+    else el.setAttribute('data-kf-bg', 'ok');
     let st = 'ok';
     for (const src of liste) {
       const r = await klassifiziereAdresse(src);
       if (el.__kfBg !== sig) return;
       const v = r && r.ok ? verdict(r.scores) : unknownVerdict();
-      if (v === 'bad') { st = 'bad'; break; }
+      if (v === 'bad') { st = 'bad'; schlechtMerken(src); break; }
     }
     if (st === 'bad' && el.getAttribute('data-kf-bg') !== 'bad') send({ type: 'imageHidden' });
     el.setAttribute('data-kf-bg', st);
@@ -195,6 +212,7 @@
   const videos = new Set();
   // Livestreams: Was als Nächstes kommt, weiss niemand (auch kein Titel). Darum öfter prüfen, ohne Schonfrist
   // verwischen und stumm schalten, und bei wiederholten Treffern den Stream ganz anhalten.
+  const MUSIK_STOPP = 4;
   const LIVE_INTERVAL = 1200;           // ms zwischen zwei Stichproben bei Livestreams
   const LIVE_FREI = 3;                  // saubere Stichproben, bis ein verwischter Livestream wieder frei ist
   const LIVE_STOPP = 2;                 // so viele Treffer-Phasen …
@@ -204,7 +222,7 @@
   // Hier wird nur das betroffene Bild verwischt, mit milderer Schwelle (Gesichter in Nahaufnahme, Sommerkleidung).
   const istAnruf = v => { try { return !!v.srcObject && typeof MediaStream !== 'undefined' && v.srcObject instanceof MediaStream; } catch { return false; } };
   function isLive(v) {
-    if (istAnruf(v)) return false;
+    if (istAnruf(v) || cfg.messenger) return false; // Chat-Videos haben oft keine Längenangabe, sind aber keine Livestreams
     if (v.duration === Infinity) return true;
     const h = location.hostname, p = location.pathname;
     if (/(^|\.)youtube\.com$/.test(h)) return !!v.closest('.html5-video-player.ytp-live');
@@ -257,7 +275,21 @@
         return;
       }
       v.__kfFail = 0;
-      const vd = videoVerdict(r.scores, istAnruf(v));
+      let vd = videoVerdict(r.scores, istAnruf(v));
+      const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
+      if (musik && vd !== 'bad' && !v.__kfTainted && v.readyState >= 2 && v.videoWidth > v.videoHeight * 1.2) {
+        try {
+          const m = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v, true) });
+          if (gen !== v.__kfGen) return;
+          if (m && m.ok) vd = videoVerdict(m.scores, false);
+        } catch {}
+      }
+      // Musikvideo ohne auffälligen Titel: Ein einzelner Treffer verwischt nur (Gesichter in Nahaufnahme täuschen die Erkennung),
+      // MUSIK_STOPP Treffer in den letzten 10 Stichproben beenden das Video.
+      if (globalThis.__lumenMusik && musik && !live) {
+        v.__kfMusik = (v.__kfMusik || []).concat(vd === 'bad').slice(-10);
+        if (v.__kfMusik.filter(Boolean).length >= MUSIK_STOPP && globalThis.__lumenVideoBad) { v.__kfMusik = []; setState(v, 'bad'); globalThis.__lumenVideoBad(); return; }
+      }
       if (live) {
         if (vd === 'bad') { v.__kfOk = 0; liveTreffer(v); return; }
         v.__kfOk = (v.__kfOk || 0) + 1;
@@ -270,7 +302,7 @@
       if (vd === 'bad') {
         v.__kfOk = 0; setState(v, 'bad');
         // YouTube: von Anfang an nur auffällige Bilder → anhalten (sonst liefe der Ton weiter). Erneutes Abspielen prüft frisch.
-        if (SOFORT && !v.__kfWarOk && v.__kfBad >= SOFORT_STOPP) v.pause();
+        if ((SOFORT || cfg.messenger) && !v.__kfWarOk && v.__kfBad >= SOFORT_STOPP) v.pause();
       } else {
         v.__kfWarOk = true;
         v.__kfOk = (v.__kfOk || 0) + 1;
@@ -290,12 +322,12 @@
     // Bild-im-Bild würde weiterlaufen, während die Seite verborgen ist und nicht mehr geprüft wird
     try { v.disablePictureInPicture = true; } catch {}
     for (const ev of ['loadeddata', 'seeked']) v.addEventListener(ev, () => sampleVideo(v));
-    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
+    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
     // Wiedergabe erst freigeben, wenn das Bild geprüft und unbedenklich ist
     v.addEventListener('play', async () => {
       if (!cfg.video || v.__kfHold || istAnruf(v)) return; // Anruf: nicht anhalten, nur verwischen bis geprüft
       if (v.__kfLiveStop && isLive(v)) { v.pause(); return; }
-      if (SOFORT) { v.__kfBad = 0; sampleVideo(v); return; } // nie anhalten, nur verwischt lassen bis geprüft
+      if (SOFORT || cfg.messenger) { v.__kfBad = 0; sampleVideo(v); return; } // nie anhalten, nur verwischt lassen bis geprüft
       if (v.getAttribute('data-kf') === 'ok') return;
       // Verwischter Livestream: darf verwischt und stumm weiterlaufen, bis wieder saubere Bilder kommen
       if (v.getAttribute('data-kf') === 'bad' && isLive(v)) { liveStumm(v); return; }
@@ -534,7 +566,9 @@
     if (el.tagName === 'image') { try { r = await send({ type: 'classify', src, dataUrl: snapshot(el) }); } catch { r = null; } }
     if (!r || !r.ok) r = await klassifiziereAdresse(src);
     if (el.__kfSrc !== src) return;
-    setState(el, r && r.ok ? verdict(r.scores) : unknownVerdict());
+    const urteil = r && r.ok ? verdict(r.scores) : unknownVerdict();
+    if (urteil === 'bad') schlechtMerken(src);
+    setState(el, urteil);
   }
   // Canvas: Zeichnungen, Spiele, Karten, Bildbetrachter. Grosse Flächen werden geprüft, solange sie sichtbar sind,
   // und erneut, wenn sich das Bild ändert. Eine Fläche, deren Inhalt die Seite nicht auslesen darf, gilt als «nicht prüfbar».
@@ -616,16 +650,16 @@
   function bildWechsel(img) {
     if (img.__kfLoadWatch) return;
     img.__kfLoadWatch = true;
-    img.addEventListener('load', () => { const src = img.currentSrc || img.src; if (img.__kfSrc && src !== img.__kfSrc) { img.removeAttribute('data-kf'); checkImage(img); } });
+    img.addEventListener('load', () => { const src = img.currentSrc || img.src; if (img.__kfSrc && src !== img.__kfSrc) { img.removeAttribute('data-kf'); gleichZeigen(img, src); checkImage(img); } });
   }
   function watch(el) {
     if (!ready) { queue.push(el); return; }
     const t = el.tagName;
-    if (t === 'IMG') { if (cfg.active) { bildWechsel(el); io.observe(el); } }
-    else if (t === 'VIDEO') { if (cfg.video) trackVideo(el); }
-    else if (t === 'CANVAS') { if (cfg.active && !canvase.has(el)) { canvase.add(el); if (grossGenug(el, CANVAS_MIN) && el !== canvas) { el.setAttribute('data-kf', 'wait'); checkCanvas(el); } } }
-    else if (t === 'OBJECT' || t === 'EMBED') { if (cfg.active && objektIstBild(el)) { if (!el.hasAttribute('data-kf')) el.setAttribute('data-kf', 'wait'); io.observe(el); } }
-    else if (t === 'INPUT' || t === 'image') { if (cfg.active) io.observe(el); }
+    if (t === 'IMG') { if (cfg.active) { gleichZeigen(el, el.currentSrc || el.src); bildWechsel(el); io.observe(el); } }
+    else if (t === 'VIDEO') { if (cfg.video) { gleichZeigen(el); trackVideo(el); } }
+    else if (t === 'CANVAS') { if (cfg.active && !canvase.has(el)) { canvase.add(el); if (grossGenug(el, CANVAS_MIN) && el !== canvas) { el.setAttribute('data-kf', cfg.messenger ? 'ok' : 'wait'); checkCanvas(el); } } }
+    else if (t === 'OBJECT' || t === 'EMBED') { if (cfg.active && objektIstBild(el)) { gleichZeigen(el, el.data || el.src); if (!el.hasAttribute('data-kf')) el.setAttribute('data-kf', 'wait'); io.observe(el); } }
+    else if (t === 'INPUT' || t === 'image') { if (cfg.active) { gleichZeigen(el, el.src); io.observe(el); } }
   }
   const SEL = 'img,video,canvas,object,embed,input[type="image"],svg image';
   function scan(node) {
@@ -650,8 +684,8 @@
       else if (m.type === 'attributes') {
         const el = m.target;
         if (el.tagName === 'IMG') { el.removeAttribute('data-kf'); el.__kfSrc = null; watch(el); }
-        else if (el.tagName === 'VIDEO') { el.removeAttribute('data-kf'); el.__kfOk = 0; sampleVideo(el); }
-        else if (el.tagName === 'SOURCE') { const v = el.parentElement; if (v && v.tagName === 'VIDEO') { v.removeAttribute('data-kf'); sampleVideo(v); } }
+        else if (el.tagName === 'VIDEO') { el.removeAttribute('data-kf'); if (cfg.video) gleichZeigen(el); el.__kfOk = 0; sampleVideo(el); }
+        else if (el.tagName === 'SOURCE') { const v = el.parentElement; if (v && v.tagName === 'VIDEO') { v.removeAttribute('data-kf'); if (cfg.video) gleichZeigen(v); sampleVideo(v); } }
         else if (/^(OBJECT|EMBED|INPUT|image)$/.test(el.tagName)) { el.removeAttribute('data-kf'); el.__kfSrc = null; watch(el); }
       } else {
         m.addedNodes.forEach(scan);
