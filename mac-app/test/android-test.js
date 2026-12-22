@@ -63,6 +63,20 @@ pruefe('falsche Baunummer-Signatur gilt nicht', upd.verifyBuild({ ...m, signatur
 const texte = require('../lib/android/texte.json');
 const W = Object.fromEntries(['en', 'fr', 'it'].map(l => [l, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', l + '.json'), 'utf8'))]));
 for (const [k, v] of Object.entries(texte)) for (const l of ['en', 'fr', 'it']) pruefe(`texte.json ${l}: ${k.slice(0, 50)}`, !!v[l]);
+// Fassung aus Google Play: alle Sätze in vier Sprachen, keiner verspricht dort einen Löschschutz oder nennt die Website
+const play = require('../lib/android/texte-play.json');
+for (const [k, v] of Object.entries(play)) {
+  pruefe('texte-play.json: Text gibt es in Lumen: ' + k.slice(0, 50), k in W.en || k in texte);
+  for (const l of ['de', 'en', 'fr', 'it']) pruefe(`texte-play.json ${l}: ${k.slice(0, 50)}`, !!v[l] && !/löschschutz|lösch|entfern|delet|remov|supprim|elimin|rimuov|apk/i.test(v[l]));
+}
+{
+  const M = require('../lib/meldung'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-play-')), raus = [];
+  const m = M.create({ dir, nurSelbst: true, ohneLuecken: true, senden: async () => ({ status: 0 }) });
+  m.zustand.abos.push({ id: 'a' });
+  for (const t of Object.keys(M.PAUSE)) if (m.melden(t)) raus.push(t);
+  pruefe('Google Play: Meldungen nur, wenn die Person sie selbst auslöst', raus.sort(), ['anfrage', 'hilfe', 'test', 'verbunden']);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 const js = fs.readFileSync(path.join(A, 'web', 'android.js'), 'utf8');
 const genannt = new Set([...js.matchAll(/T\('([^']+)'\)/g)].map(x => x[1]));
 for (const x of js.matchAll(/^\s*\['(?:waechter|admin|filter|akku|standard)', (.*)\],?$/gm)) for (const y of x[1].matchAll(/'([^']+)'/g)) genannt.add(y[1]);

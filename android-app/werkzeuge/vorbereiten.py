@@ -130,7 +130,16 @@ def handy_css():
 def libnode(paket):
     q = os.path.join(paket, 'android', 'libnode')
     if not os.path.isdir(q): q = os.path.join(paket, 'package', 'android', 'libnode')
-    for abi in os.listdir(os.path.join(q, 'bin')):
+    # LUMEN_LIBNODE: Ordner mit selbst gebauten libnode-<abi>.so für Speicherseiten von 16 KB (Google Play, libnode.yml)
+    eigen = os.environ.get('LUMEN_LIBNODE')
+    if eigen:
+        for d in os.listdir(eigen):
+            m = re.fullmatch(r'libnode-(.+)\.so', d)
+            if not m: continue
+            z = os.path.join(MAIN, 'jniLibs', m.group(1))
+            os.makedirs(z, exist_ok=True)
+            shutil.copyfile(os.path.join(eigen, d), os.path.join(z, 'libnode.so'))
+    for abi in [] if eigen else os.listdir(os.path.join(q, 'bin')):
         z = os.path.join(MAIN, 'jniLibs', abi)
         os.makedirs(z, exist_ok=True)
         shutil.copyfile(os.path.join(q, 'bin', abi, 'libnode.so'), os.path.join(z, 'libnode.so'))

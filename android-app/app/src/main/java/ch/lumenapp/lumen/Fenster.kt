@@ -64,7 +64,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
     /** Vorspann für jede Seite: Electron-Brücke + Preload der Mac-App. */
     fun preloadSkript(name: String): String = skripte.getOrPut(name) {
         val sb = StringBuilder(shim)
-        sb.append("\n;(function(){if(location.host!=='${Lumen.HOST}'||window.top!==window)return;document.documentElement.classList.add('android');" +
+        sb.append("\n;(function(){if(location.host!=='${Lumen.HOST}'||window.top!==window)return;document.documentElement.classList.add('android'${if (BuildConfig.PLAY) ",'play'" else ""});" +
             "const add=()=>{if(document.getElementById('lumenAndroidCss'))return;const l=document.createElement('link');l.id='lumenAndroidCss';l.rel='stylesheet';l.href='/android/android.css';(document.head||document.documentElement).appendChild(l);" +
             "const s=document.createElement('script');s.src='/android/android.js';(document.head||document.documentElement).appendChild(s);};" +
             "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();\n")
@@ -100,7 +100,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             val csp = csps.getOrPut(asset) { lumenCsp(html, pfad) } // vor den Ergänzungen: die kommen als eigene Dateien
             val kopf = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">"
             val stil = "<link rel=\"stylesheet\" href=\"/android/handy.css\"><link id=\"lumenAndroidCss\" rel=\"stylesheet\" href=\"/android/android.css\">"
-            html = html.replaceFirst(Regex("<html(?![^>]*class=)", RegexOption.IGNORE_CASE), "<html class=\"android\"")
+            html = html.replaceFirst(Regex("<html(?![^>]*class=)", RegexOption.IGNORE_CASE), if (BuildConfig.PLAY) "<html class=\"android play\"" else "<html class=\"android\"")
             val i = html.indexOf("<head>", ignoreCase = true)
             html = if (i >= 0) html.substring(0, i + 6) + kopf + html.substring(i + 6) else kopf + html
             val e = html.indexOf("</head>", ignoreCase = true) // nach den Regeln der Seite, damit die fürs Handy gelten

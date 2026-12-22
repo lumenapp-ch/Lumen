@@ -1,0 +1,86 @@
+{
+ "Legt die Einstellungen geschützt im System ab und startet den Wächter-Dienst für App-Sperren und Zeitlimits. macOS fragt dabei nach dem Administrator-Passwort. Damit der Schutz wirkt, sollte das tägliche Benutzerkonto ein Standardkonto sein und nur die Vertrauensperson das Administrator-Passwort kennen.": {
+  "de": "Danach gelten App-Sperren und Zeitlimits auch, wenn Lumen geschlossen ist, und Änderungen an den Schutz-Einstellungen brauchen das Passwort der Vertrauensperson. Oben unter «Schutz auf diesem Handy» muss dafür der Lumen-Wächter eingeschaltet sein.",
+  "en": "After that, app blocks and time limits also apply when Lumen is closed, and changes to the protection settings need the trusted person’s password. For this, the Lumen guard must be switched on above under “Protection on this phone”.",
+  "fr": "Ensuite, les blocages d’apps et les limites de temps s’appliquent aussi quand Lumen est fermé, et toute modification des réglages de protection demande le mot de passe de la personne de confiance. Pour cela, le Gardien Lumen doit être activé plus haut, sous « Protection sur ce téléphone ».",
+  "it": "Da quel momento i blocchi delle app e i limiti di tempo valgono anche quando Lumen è chiuso, e per cambiare le impostazioni di protezione serve la password della persona di fiducia. Per questo, più in alto sotto «Protezione su questo telefono», deve essere attivo il Guardiano Lumen."
+ },
+ "✓ Geschützt: Einstellungen und Wächter-Dienst sind im System verankert.": {
+  "de": "✓ Geschützt: Änderungen brauchen das Passwort der Vertrauensperson.",
+  "en": "✓ Protected: changes need the trusted person’s password.",
+  "fr": "✓ Protégé : les changements demandent le mot de passe de la personne de confiance.",
+  "it": "✓ Protetto: per le modifiche serve la password della persona di fiducia."
+ },
+ "Gegen Entfernen schützen": {
+  "de": "Schutz einschalten",
+  "en": "Switch on protection",
+  "fr": "Activer la protection",
+  "it": "Attivare la protezione"
+ },
+ "Lumen lässt sich nicht einfach löschen oder beenden": {
+  "de": "Gesperrte Seiten sind auch in anderen Apps gesperrt",
+  "en": "Blocked pages are blocked in other apps too",
+  "fr": "Les pages bloquées le sont aussi dans les autres apps",
+  "it": "Le pagine bloccate lo sono anche nelle altre app"
+ },
+ "Entfernen nur mit Zustimmung der Vertrauensperson": {
+  "de": "Schutz-Einstellungen ändern nur mit dem Passwort der Vertrauensperson",
+  "en": "Protection settings can only be changed with the trusted person’s password",
+  "fr": "Les réglages de protection ne changent qu’avec le mot de passe de la personne de confiance",
+  "it": "Le impostazioni di protezione si cambiano solo con la password della persona di fiducia"
+ },
+ "Schutz gegen Entfernen": {
+  "de": "Schutz",
+  "en": "Protection",
+  "fr": "Protection",
+  "it": "Protezione"
+ },
+ "Damit kann die Vertrauensperson eine Seite freigeben oder dem Entfernen zustimmen, ohne vorbeizukommen. Sie nennt dir einfach einen 6-stelligen Code.": {
+  "de": "Damit kann die Vertrauensperson eine Seite freigeben, ohne vorbeizukommen. Sie nennt dir einfach einen 6-stelligen Code.",
+  "en": "With this, the trusted person can allow a page without coming round. They simply tell you a 6-digit code.",
+  "fr": "Ainsi, la personne de confiance peut autoriser une page sans se déplacer. Elle te donne simplement un code à 6 chiffres.",
+  "it": "Così la persona di fiducia può sbloccare una pagina senza venire da te. Ti dice semplicemente un codice di 6 cifre."
+ },
+ "Lumen filtert ab jetzt. Den Schutz gegen Entfernen kannst du später beim Zahnrad oben in der Leiste einrichten.": {
+  "de": "Lumen filtert ab jetzt. Den Schutz kannst du später unter «Mehr» › Einstellungen einrichten.",
+  "en": "Lumen is filtering from now on. You can set up the protection later under “More” › Settings.",
+  "fr": "Lumen filtre dès maintenant. Tu pourras configurer la protection plus tard, sous « Plus » › Réglages.",
+  "it": "Lumen filtra da adesso. Puoi configurare la protezione più tardi in «Altro» › Impostazioni."
+ },
+ "Lumen-Wächter und Löschschutz braucht es für den Schutz. Schalte beide ein, dann geht es weiter.": {
+  "de": "Für App-Sperren und Zeitlimits braucht es den Lumen-Wächter. Schalte ihn ein oder überspringe diesen Schritt.",
+  "en": "App blocks and time limits need the Lumen guard. Turn it on or skip this step.",
+  "fr": "Les blocages d’apps et les limites de temps ont besoin du Gardien Lumen. Active-le ou passe cette étape.",
+  "it": "I blocchi delle app e i limiti di tempo hanno bisogno del Guardiano Lumen. Attivalo o salta questo passaggio."
+ },
+ "Zuerst oben unter «Schutz auf diesem Handy» den Lumen-Wächter und den Löschschutz einschalten.": {
+  "de": "Zuerst oben unter «Schutz auf diesem Handy» den Lumen-Wächter einschalten.",
+  "en": "First switch on the Lumen guard above under “Protection on this phone”.",
+  "fr": "Active d’abord le Gardien Lumen plus haut, sous « Protection sur ce téléphone ».",
+  "it": "Prima attiva il Guardiano Lumen più in alto, sotto «Protezione su questo telefono»."
+ },
+ "Sperrt gesperrte Apps und andere Browser, setzt Zeitlimits durch und schützt Lumen vor dem Abschalten. Dafür sieht er, welche App offen ist. Er speichert keine Bildschirminhalte und schickt nichts weg.": {
+  "de": "Sperrt gesperrte Apps und andere Browser und setzt Zeitlimits durch. Dafür sieht er, welche App offen ist. Er liest keine Bildschirminhalte und schickt nichts weg.",
+  "en": "Blocks the apps you have blocked and other browsers, and enforces time limits. To do so, it sees which app is open. It does not read your screen and sends nothing anywhere.",
+  "fr": "Bloque les apps que tu as bloquées et les autres navigateurs, et applique les limites de temps. Pour cela, il voit quelle app est ouverte. Il ne lit pas l’écran et n’envoie rien.",
+  "it": "Blocca le app che hai bloccato e gli altri browser e applica i limiti di tempo. Per farlo vede quale app è aperta. Non legge lo schermo e non invia nulla."
+ },
+ "Diese Teile braucht Lumen auf Android. Einschalten geht jederzeit. Ist der Schutz eingerichtet, geht Ausschalten nur mit der Vertrauensperson.": {
+  "de": "Diese Teile braucht Lumen auf Android. Du kannst sie jederzeit ein- und in den Android-Einstellungen wieder ausschalten.",
+  "en": "Lumen needs these parts on Android. You can turn them on at any time and turn them off again in the Android settings.",
+  "fr": "Lumen a besoin de ces éléments sur Android. Tu peux les activer à tout moment et les désactiver dans les paramètres Android.",
+  "it": "Lumen ha bisogno di queste parti su Android. Puoi attivarle in qualsiasi momento e disattivarle nelle impostazioni di Android."
+ },
+ "Entfernen geht nur mit ihrem Einverständnis und nach 24 Stunden Bedenkzeit.": {
+  "de": "Die Schutz-Einstellungen ändert man nur mit ihrem Passwort.",
+  "en": "The protection settings can only be changed with their password.",
+  "fr": "Les réglages de protection ne changent qu’avec son mot de passe.",
+  "it": "Le impostazioni di protezione si cambiano solo con la sua password."
+ },
+ "Lumen meldet dem Handy der Vertrauensperson sofort, wenn jemand Lumen umgehen will, wenn in kurzer Zeit mehrere Seiten gesperrt werden oder wenn du im Notfall um Hilfe bittest. Dazu einmal am Tag ein leises «Lumen läuft». In der Meldung stehen nur die Art und die Uhrzeit, nie eine Adresse. Sie geht verschlüsselt über den Mitteilungsdienst des Handys (Apple oder Google), ohne eigenen Server, und nur der Lumen Begleiter kann sie lesen.": {
+  "de": "Bittest du im Notfall um Hilfe oder um eine Freigabe, bekommt es deine Vertrauensperson sofort aufs Handy. Lumen schickt nur etwas, wenn du selbst darauf tippst, nie von allein. Die Meldung geht verschlüsselt über den Mitteilungsdienst des Handys (Apple oder Google), ohne eigenen Server, und nur der Lumen Begleiter kann sie lesen.",
+  "en": "When you ask for help in an emergency or for something to be allowed, your trusted person gets it on their phone straight away. Lumen only sends something when you tap it yourself, never on its own. The message is encrypted and goes through the phone’s notification service (Apple or Google), without a server of our own, and only the Lumen Companion can read it.",
+  "fr": "Quand tu demandes de l’aide en urgence ou une autorisation, ta personne de confiance le reçoit aussitôt sur son téléphone. Lumen n’envoie quelque chose que lorsque tu appuies toi-même, jamais tout seul. Le message passe, chiffré, par le service de notifications du téléphone (Apple ou Google), sans serveur à nous, et seul le Lumen Compagnon peut le lire.",
+  "it": "Quando chiedi aiuto in un’emergenza o chiedi uno sblocco, la tua persona di fiducia lo riceve subito sul telefono. Lumen invia qualcosa solo quando tocchi tu, mai da solo. Il messaggio passa, cifrato, dal servizio di notifiche del telefono (Apple o Google), senza un nostro server, e solo il Lumen Compagno può leggerlo."
+ }
+}

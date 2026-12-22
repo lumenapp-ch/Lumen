@@ -11,6 +11,8 @@ const WIN = process.platform === 'win32';
 const MAC = process.platform === 'darwin';
 const ANDROID = process.platform === 'android';
 const env = process.env;
+// Fassung aus Google Play: Updates bringt der Play Store, und Lumen lässt sich dort wie jede App löschen (Regeln von Google)
+const PLAY = ANDROID && env.LUMEN_PLAY === '1';
 
 const SYSTEM_DIR = ANDROID ? path.join(env.LUMEN_USERDATA || '/nicht-eingerichtet', '..', 'schutz') : WIN ? path.join(env.ProgramData || 'C:\\ProgramData', 'Lumen') : '/Library/Application Support/Lumen';
 const APP = WIN ? path.join(env.ProgramW6432 || env.ProgramFiles || 'C:\\Program Files', 'Lumen') : '/Applications/Lumen.app';
@@ -32,4 +34,4 @@ const amRichtigenOrt = appPath => ANDROID ? true : WIN ? path.resolve(appPath).t
 const SCHUTZ = MAC || WIN || ANDROID;
 const GERAET = ANDROID ? 'Handy' : WIN ? 'PC' : 'Mac';
 
-module.exports = { WIN, MAC, ANDROID, SYSTEM_DIR, APP, HOSTS, RESERVE, DIENST, AUFGABE, AUFGABE_OEFFNEN, appResources, appExe, appAusExe, amRichtigenOrt, SCHUTZ, GERAET };
+module.exports = { WIN, MAC, ANDROID, PLAY, SYSTEM_DIR, APP, HOSTS, RESERVE, DIENST, AUFGABE, AUFGABE_OEFFNEN, appResources, appExe, appAusExe, amRichtigenOrt, SCHUTZ, GERAET };

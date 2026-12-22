@@ -1,12 +1,13 @@
 // Prüft Lumen im Android-Emulator wie eine Person: einrichten, Schutz, Neustart, Update, Entfernen.
 // Bedient die Lumen-Seiten über die WebView-Schnittstelle der Test-App und die Android-Seiten über uiautomator.
 // Aufruf (aus emulator-test.sh): node emulator-pruefung.js <sprache, z. B. de-CH> <ausgabe-ordner>
+// Mit LUMEN_FASSUNG=play für die Fassung aus Google Play: ohne Löschschutz und eigene Updates, dafür mit Zustimmungs-Hinweisen.
 // «uiautomator dump» schaltet Bedienungshilfen kurz ab, auch den Lumen-Wächter. Darum nie benutzen, während der Schutz geprüft wird.
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const [sprache = 'de-CH', aus = 'test-ergebnis'] = process.argv.slice(2);
-const PKG = 'ch.lumenapp.lumen', L = sprache.slice(0, 2);
+const PKG = 'ch.lumenapp.lumen', L = sprache.slice(0, 2), PLAY = process.env.LUMEN_FASSUNG === 'play';
 const warte = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => { try { return execFileSync('adb', a, { timeout: 60000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'pipe'] }).toString(); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
 const sh = c => adb('shell', c);
@@ -91,29 +92,50 @@ async function einrichten() {
 }
 async function schutzEinschalten() {
   const klick = a => js('wizard.html', `document.querySelector('#handyTeile button[data-a="${a}"]').click()`);
+  // Google Play verlangt vor Bedienungshilfe und VPN einen Hinweis. «Nicht jetzt» darf nichts öffnen
+  const zustimmen = async (was, wort) => {
+    await klick(was); await warte(2500); foto(was + '-hinweis');
+    pruefe(`Hinweis vor «${was}» erscheint`, knoten(baum()).some(k => k.t.includes(wort)));
+    await tippe(k => /button2$/.test(k.id)); await warte(2000); pruefe(`«Nicht jetzt» bei «${was}» lässt alles aus`, vorne().includes(PKG) && !(was === 'filter' ? vpnAn() : dienstAn()), vorne());
+    await klick(was); await warte(2500); await tippe(k => /button1$/.test(k.id)); await warte(3000);
+  };
   // 1. Wächter: Liste der Bedienungshilfen → Lumen-Wächter → Schalter → Zulassen
-  await klick('waechter'); await warte(3000);
+  if (PLAY) await zustimmen('waechter', 'AccessibilityService'); else { await klick('waechter'); await warte(3000); }
   await tippe(/^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i); await warte(1500);
   await tippe(k => /Switch/.test(k.c) || /switch_widget|main_switch/.test(k.id)); await warte(1500); foto('waechter-frage');
   await tippe(k => /permission_enable_allow_button|button1$/.test(k.id)); await warte(2500);
   pruefe('Lumen-Wächter lässt sich einschalten', await bis(dienstAn, 15000));
   oeffnen(); await warte(3000);
   // 2. Löschschutz
+  if (!PLAY) {
   await klick('admin'); await warte(3000); foto('loeschschutz-frage');
   await tippe(k => /action_button$|restricted_action/.test(k.id) || /^(Diese App zur Geräteverwaltung aktivieren|Activate this device admin app|Aktivieren|Activer|Activer cette app.*|Attiva|Attiva questa app.*)$/i.test(k.t)); await warte(2500);
   pruefe('Löschschutz lässt sich einschalten', await bis(() => /ch\.lumenapp\.lumen/.test(sh('dumpsys device_policy | grep -i lumen')), 10000));
   oeffnen(); await warte(3000);
+  }
   // 3. Filter für das ganze Handy
-  await klick('filter'); await warte(3000); foto('filter-frage');
+  if (PLAY) await zustimmen('filter', 'VpnService'); else { await klick('filter'); await warte(3000); }
+  foto('filter-frage');
   await tippe(k => /button1$/.test(k.id)); await warte(3000);
   pruefe('Systemfilter lässt sich einschalten', await bis(vpnAn, 15000));
   await warte(2500);
   const s = await js('wizard.html', `window.lumenAndroid('status')`);
-  pruefe('Die Einrichtung sieht alle drei Teile', s && s.waechter && s.admin && s.filter, JSON.stringify(s || null));
+  pruefe('Die Einrichtung sieht alle drei Teile', s && s.waechter && (PLAY ? s.play && !s.admin : s.admin) && s.filter, JSON.stringify(s || null));
+}
+async function seitenGesperrt() {
+  const p = sh('ping -c1 -W3 pornhub.com'); pruefe('Gesperrte Seite ist im ganzen Handy gesperrt', /unknown host/i.test(p), p);
+  const q = sh('ping -c1 -W3 example.com'); pruefe('Erlaubte Seite wird gefunden', /PING example\.com/.test(q), q);
 }
 async function schutzPruefen(zusatz = '') {
   const app = `package:${PKG}`;
   await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
+  if (PLAY) { // Google Play: Lumen darf sich nicht gegen das Abschalten oder Löschen wehren
+    await wirdAbgewehrt('App-Info von Lumen bleibt offen' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, true);
+    await wirdAbgewehrt('Wächter-Seite bleibt offen' + zusatz, `am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`, true);
+    await wirdAbgewehrt('VPN-Einstellungen bleiben offen' + zusatz, 'am start -a android.settings.VPN_SETTINGS', true);
+    if (!zusatz) await seitenGesperrt();
+    return;
+  }
   await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`);
   await wirdAbgewehrt('Löschen ist geschützt' + zusatz, `am start -a android.intent.action.DELETE -d ${app}`);
   if (zusatz) return;
@@ -123,8 +145,7 @@ async function schutzPruefen(zusatz = '') {
   if (/youtube/.test(sh('pm list packages com.google.android.youtube'))) await wirdAbgewehrt('YouTube-App wird gesperrt', 'monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1');
   await wirdAbgewehrt('Andere Einstellungen bleiben offen (Anzeige)', 'am start -a android.settings.DISPLAY_SETTINGS', true);
   await wirdAbgewehrt('Andere Bedienungshilfen bleiben erreichbar', 'am start -a android.settings.ACCESSIBILITY_SETTINGS', true);
-  const p = sh('ping -c1 -W3 pornhub.com'); pruefe('Gesperrte Seite ist im ganzen Handy gesperrt', /unknown host/i.test(p), p);
-  const q = sh('ping -c1 -W3 example.com'); pruefe('Erlaubte Seite wird gefunden', /PING example\.com/.test(q), q);
+  await seitenGesperrt();
   pruefe('Deinstallieren über den Computer scheitert am Löschschutz', /DEVICE_POLICY/i.test(adb('uninstall', PKG)));
 }
 async function browserPruefen() {
@@ -179,13 +200,25 @@ async function entfernen() {
   await tippe(k => /button1$/.test(k.id)); await warte(4000);
   pruefe('Lumen ist entfernt', await bis(() => !sh(`pm list packages ${PKG}`).includes(PKG), 30000)); foto('entfernt');
 }
+// Google Play: Den Update bringt der Play Store (hier: adb), und Lumen lässt sich normal löschen
+async function updatePlay() {
+  pruefe('Update lässt sich darüber installieren', /Success/.test(adb('install', '-r', 'test-apk/lumen-neuer.apk')));
+  pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 60000, 2000));
+  pruefe('Nach dem Update läuft der Systemfilter weiter', await bis(vpnAn, 60000, 2000));
+  oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
+}
+async function entfernenPlay() {
+  sh('input keyevent 3'); sh(`am start -a android.intent.action.DELETE -d package:${PKG}`); await warte(3000); foto('entfernen-frage');
+  await tippe(k => /button1$/.test(k.id)); await warte(4000);
+  pruefe('Lumen lässt sich normal löschen', await bis(() => !sh(`pm list packages ${PKG}`).includes(PKG), 30000));
+}
 async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-App)
   const apk = fs.readdirSync('apk').find(f => f.endsWith('.apk'));
   adb('install', '-r', 'apk/' + apk); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); oeffnen(); await warte(75000); foto('ausgabe-version');
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
-  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', update], ['Entfernen', entfernen], ['Ausgabe', ausgabeVersion]]) {
+  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Ausgabe', ausgabeVersion]]) {
     if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }

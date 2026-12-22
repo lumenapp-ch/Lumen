@@ -67,7 +67,9 @@ function berechtigung(k, l) {
 }
 
 let saetze = null;
-const laden = () => { if (!saetze) { try { saetze = JSON.parse(fs.readFileSync(path.join(__dirname, 'texte.json'), 'utf8')); } catch { saetze = {}; } } return saetze; };
+const laden = () => { if (!saetze) { try { saetze = JSON.parse(fs.readFileSync(path.join(__dirname, 'texte.json'), 'utf8')); } catch { saetze = {}; }
+  // Fassung aus Google Play: ohne Löschschutz und eigene Updates lauten einige Sätze anders
+  if (process.env.LUMEN_PLAY === '1') try { Object.assign(saetze, JSON.parse(fs.readFileSync(path.join(__dirname, 'texte-play.json'), 'utf8'))); } catch {} } return saetze; };
 
 // T: Wörterbuch der Sprache (deutscher Text → Übersetzung; Deutsch leer), alle: sämtliche deutschen Texte
 function anpassen(T, l, alle = Object.keys(T)) {

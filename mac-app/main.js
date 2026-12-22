@@ -3950,6 +3950,7 @@ function abKoppelnEnde() {
 // ---- Statusseite ----
 let latestCache = { t: 0, v: null, m: null };
 async function latestManifest() {
+  if (plattform.PLAY) return null; // Updates bringt der Play Store
   if (Date.now() - latestCache.t < 10 * 60000) return latestCache.m;
   try {
     const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).lumenUpdate.manifest;

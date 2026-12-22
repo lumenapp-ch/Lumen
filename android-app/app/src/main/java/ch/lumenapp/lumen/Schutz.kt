@@ -1,7 +1,6 @@
 package ch.lumenapp.lumen
 
 import android.app.AppOpsManager
-import android.app.admin.DevicePolicyManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
@@ -12,8 +11,6 @@ import android.graphics.Canvas
 import android.net.Uri
 import android.net.VpnService
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
@@ -93,11 +90,8 @@ object Schutz {
         val p = prefs(a)
         val s = try { JSONObject(p.getString("s", "{}")!!) } catch (e: Exception) { JSONObject() }
         p.edit().putString("s", s.put("geschuetzt", false).toString()).putBoolean("filterGewollt", false).putLong("entfernenBis", System.currentTimeMillis() + 3 * 60_000).putLong("stand", System.currentTimeMillis()).commit()
-        try { (a.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).removeActiveAdmin(ComponentName(a, Admin::class.java)) } catch (e: Exception) { }
         Systemfilter.ausschalten()
-        Handler(Looper.getMainLooper()).postDelayed({
-            try { a.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:" + a.packageName))) } catch (e: Exception) { }
-        }, 1200)
+        Loeschschutz.aufheben(a)
     }
 
     fun anfrage(a: MainActivity, m: JSONObject, antwort: (Any?) -> Unit) {
@@ -169,7 +163,6 @@ object Schutz {
         val l = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
         return l.split(':').any { it.startsWith(ctx.packageName + "/") }
     }
-    fun adminAn(ctx: Context) = (ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).isAdminActive(ComponentName(ctx, Admin::class.java))
     fun akkuOk(ctx: Context) = (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
 
     fun standardBrowser(ctx: Context) = try { ctx.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_BROWSER) } catch (e: Exception) { false }
@@ -179,7 +172,7 @@ object Schutz {
     } catch (e: Exception) { false }
 
     fun status(ctx: Context): JSONObject = JSONObject()
-        .put("waechter", waechterAn(ctx)).put("admin", adminAn(ctx)).put("filter", Systemfilter.laeuft)
+        .put("waechter", waechterAn(ctx)).put("play", BuildConfig.PLAY).put("admin", Loeschschutz.an(ctx)).put("filter", Systemfilter.laeuft)
         .put("filterBereit", VpnService.prepare(ctx) == null).put("akku", akkuOk(ctx))
         .put("geschuetzt", cfg(ctx).geschuetzt).put("privatesDns", Systemfilter.privatesDnsFest(ctx))
         .put("standard", standardBrowser(ctx)).put("eingeschraenkt", !waechterAn(ctx) && eingeschraenkt(ctx))
@@ -187,7 +180,8 @@ object Schutz {
         .put("ausMinuten", if (Waechter.verbunden) prefs(ctx).getInt("ausMinuten", 0) else luecke(ctx))
 
     /** Android-Liste der Bedienungshilfen; der Lumen-Wächter wird kurz hervorgehoben, wo der Hersteller das vorsieht. */
-    fun waechterSeite(a: MainActivity) {
+    fun waechterSeite(a: MainActivity) = Zustimmung.fragen(a, "waechter") { if (it) waechterOeffnen(a) }
+    private fun waechterOeffnen(a: MainActivity) {
         val name = ComponentName(a, Waechter::class.java).flattenToString()
         a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).putExtra(":settings:fragment_args_key", name)
             .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", name) }))
@@ -200,15 +194,12 @@ object Schutz {
             "waechter" -> { waechterSeite(a); antwort(true) }
             "appInfo" -> { a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.packageName))); antwort(true) }
             "standard" -> a.standardFragen { ok -> antwort(ok) }
-            "admin" -> {
-                a.startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                    .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(a, Admin::class.java))
-                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, Texte.t(a, "adminWarum")))
-                antwort(true)
-            }
+            "admin" -> { Loeschschutz.einschalten(a); antwort(true) }
             "filter" -> a.systemfilterStarten { ok -> antwort(ok) }
             "akku" -> {
-                try { a.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.packageName))) }
+                // Google Play erlaubt die direkte Frage nur wenigen Apps: dort die Android-Liste öffnen
+                if (BuildConfig.PLAY) a.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                else try { a.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.packageName))) }
                 catch (e: Exception) { a.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                 antwort(true)
             }

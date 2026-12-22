@@ -1,0 +1,128 @@
+# Lumen für Google Play: baut die eigene Fassung (AAB zum Hochladen) und prüft sie im Android-Emulator.
+# Unterschiede zur Fassung von der Website: android-app/app/src/play. Lädt nichts zu Google hoch, das macht die Person selbst.
+name: Android für Google Play
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['android-app/**', '.github/workflows/android-play.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-play-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '20' }
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with: { gradle-version: '8.11.1' }
+      - name: Node holen (selbst gebaut für 16 KB, siehe libnode.yml)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p /tmp/nm /tmp/libnode && cd /tmp/nm
+          npm pack nodejs-mobile-react-native@18.20.4 --silent
+          tar xzf nodejs-mobile-react-native-18.20.4.tgz package/android/libnode
+          # Fehlt der eigene Baustein noch, wird mit dem fertigen gebaut; «Regeln von Google Play prüfen» schlägt dann fehl
+          gh release download android-libnode -R "$GITHUB_REPOSITORY" -D /tmp/libnode -p 'libnode-*.so' || echo "::warning::android-libnode fehlt noch, zuerst libnode.yml laufen lassen"
+          ls -l /tmp/libnode
+      - name: Hilfsmittel für Unicode-Ausdrücke (nodejs-mobile hat kein ICU)
+        run: |
+          mkdir -p /tmp/rx /tmp/bab
+          cd /tmp/rx && npm init -y >/dev/null && npm i --silent regexpu-core@6
+          cd /tmp/bab && npm init -y >/dev/null && npm i --silent @babel/core@7 @babel/plugin-transform-unicode-property-regex@7 @babel/plugin-transform-unicode-sets-regex@7
+      - name: Mac-Seiten übernehmen
+        run: |
+          [ -z "$(ls /tmp/libnode)" ] || export LUMEN_LIBNODE=/tmp/libnode
+          python3 android-app/werkzeuge/vorbereiten.py /tmp/nm/package /tmp/rx/node_modules
+          NODE_PATH=/tmp/bab/node_modules node android-app/werkzeuge/regex.js android-app/app/src/main/assets/node/mac
+          python3 android-app/werkzeuge/vorbereiten.py --liste
+      - name: NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+      - name: Signierschlüssel (derselbe wie für die Website)
+        env:
+          KEYSTORE: ${{ secrets.LUMEN_ANDROID_KEYSTORE }}
+          KEYPASS: ${{ secrets.LUMEN_ANDROID_KEYPASS }}
+        run: |
+          [ -n "$KEYSTORE" ] || { echo "Kein LUMEN_ANDROID_KEYSTORE: Test-Schlüssel, das AAB taugt nicht für Google Play"; exit 0; }
+          echo "$KEYSTORE" | base64 -d > android-app/lumen.jks
+          printf 'storeFile=lumen.jks\nstorePassword=%s\nkeyAlias=lumen\nkeyPassword=%s\n' "$KEYPASS" "$KEYPASS" > android-app/signierung.properties
+      - name: Bauen
+        working-directory: android-app
+        run: |
+          V=$(node -p "require('../mac-app/package.json').version"); mkdir -p ../aab ../apk ../test-apk
+          gradle bundleRelease assembleRelease assembleDebug -Pplay -Pabis=arm64-v8a,x86_64 --no-daemon --stacktrace
+          cp app/build/outputs/bundle/release/app-release.aab "../aab/Lumen-Play-$V.aab"
+          cp app/build/outputs/apk/release/app-release.apk "../apk/Lumen-Play-$V.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk ../test-apk/lumen-test.apk
+          gradle assembleDebug -Pplay -Pabis=arm64-v8a,x86_64 -PtestPlus=1 --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../test-apk/lumen-neuer.apk
+      - name: Regeln von Google Play prüfen
+        run: |
+          B="$ANDROID_HOME/build-tools/35.0.0"; A=$(ls apk/*.apk)
+          "$B/aapt2" dump badging "$A" | grep -E "^package|targetSdk|uses-permission" | tee rechte.txt
+          grep -q "targetSdkVersion:'36'" rechte.txt
+          ! grep -E "REQUEST_INSTALL_PACKAGES|REQUEST_DELETE_PACKAGES|QUERY_ALL_PACKAGES|REQUEST_IGNORE_BATTERY" rechte.txt
+          "$B/aapt2" dump xmltree --file AndroidManifest.xml "$A" > manifest.txt; ! grep -E "BIND_DEVICE_ADMIN|InstallAntwort" manifest.txt
+          "$B/aapt2" dump xmltree --file res/xml/waechter.xml "$A" | grep -i canRetrieveWindowContent | grep -i false
+          rm -rf so && mkdir so && (cd so && unzip -q "../$A" 'lib/*')
+          for f in $(find so -name '*.so'); do echo "$f $(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done | tee so.txt
+          ! grep -E " 0x(1000|2000) " so.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: play-aab, path: aab/, retention-days: 14 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: play-apk, path: apk/, retention-days: 3 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: play-test-apk, path: test-apk/, retention-days: 3 }
+
+  testen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sprache: de-CH, api: 34, bild: google_apis }
+          - { sprache: en-GB, api: 36, bild: google_apis }
+          - { sprache: fr-CH, api: 36, bild: google_apis_ps16k } # Speicherseiten von 16 KB
+          - { sprache: it-CH, api: 33, bild: google_apis }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: play-apk, path: apk }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: play-test-apk, path: test-apk }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '22' }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Im Emulator starten
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env: { LUMEN_FASSUNG: play }
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.bild }}
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android-app/werkzeuge/emulator-test.sh ${{ matrix.sprache }}
+      - name: Protokoll zeigen
+        if: always()
+        run: cat test-ergebnis/*-ergebnis.txt; tail -200 test-ergebnis/*-lumen-log.txt || true
+      - name: Bildschirmfotos ablegen (Entwurf «android-test», nicht öffentlich)
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=play-${{ matrix.sprache }}-api${{ matrix.api }}
+          (cd test-ergebnis && zip -q "../emulator-test-$V.zip" *)
+          for i in 1 2 3; do gh release upload android-test "emulator-test-$V.zip" --clobber && break; sleep 10; done || true

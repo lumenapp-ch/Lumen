@@ -12,7 +12,7 @@ import android.app.PendingIntent
 /** Nach dem Neustart des Handys oder einem Update: Systemfilter wieder einschalten und nach dem Wächter sehen. */
 class Start : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) aktualisiert(context)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && !BuildConfig.PLAY) aktualisiert(context)
         val c = Schutz.cfg(context)
         if (c.enabled && c.systemWide && VpnService.prepare(context) == null && Schutz.prefs(context).getBoolean("filterGewollt", false))
             try { Systemfilter.starten(context) } catch (e: Exception) { }

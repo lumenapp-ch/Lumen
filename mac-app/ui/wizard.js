@@ -153,7 +153,7 @@ function handyTeile(name) {
   if (name !== 'protect') { window.lumenHandySchutz(null); $('next').disabled = false; return; }
   window.lumenHandySchutz(box, st => {
     if (steps[i].dataset.step !== 'protect') return;
-    const da = !!(st.waechter && st.admin); $('next').disabled = !da;
+    const da = !!(st.waechter && (st.admin || st.play)); $('next').disabled = !da;
     $('protMsg').style.color = '#857a6a'; $('protMsg').textContent = da ? '' : 'Lumen-Wächter und Löschschutz braucht es für den Schutz. Schalte beide ein, dann geht es weiter.';
   });
 }

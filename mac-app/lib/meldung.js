@@ -22,6 +22,8 @@ const MAX_ABOS = 5;
 const MIN = 60000, STD = 60 * MIN, TAG = 24 * STD;
 // Wie oft dieselbe Art höchstens gemeldet wird (sonst stumpft die Vertrauensperson ab)
 const PAUSE = { umgehung: 30 * MIN, sperren: 30 * MIN, hilfe: 2 * MIN, anfrage: MIN, leben: 0, zurueck: 0, test: 0, verbunden: 0 };
+// Fassung aus Google Play (opts.nurSelbst): nur was die Person selbst auslöst, nie automatisch etwas über sie
+const SELBST = ['hilfe', 'anfrage', 'test', 'verbunden'];
 const SPERREN_ANZAHL = 3, SPERREN_FENSTER = 10 * MIN;
 const LEBEN_AB = 9;               // Lebenszeichen einmal am Tag, sobald der Mac nach 9 Uhr läuft
 const WAECHTER_AUS_AB = 3 * MIN;  // so lange darf der Wächter ohne Neustart des Macs fehlen (Updates dauern Sekunden)
@@ -146,7 +148,7 @@ function create(opts = {}) {
 
   // Eine Meldung vormerken und gleich versuchen zu senden
   function melden(t, k = '', d = 0, x = null) {
-    if (!st.abos.length || !(t in PAUSE)) return false;
+    if (!st.abos.length || !(t in PAUSE) || (opts.nurSelbst && !SELBST.includes(t))) return false;
     const art = t + ':' + k, jetzt = now();
     if (PAUSE[t] && st.zuletzt[art] && jetzt - st.zuletzt[art] < PAUSE[t]) return false;
     st.zuletzt[art] = jetzt;
