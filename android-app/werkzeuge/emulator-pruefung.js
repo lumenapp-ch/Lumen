@@ -171,15 +171,19 @@ async function browserPruefen() {
   pruefe('Zurück-Taste schliesst «Downloads»', await bis(async () => { const l = await seiten(); return l.length > 0 && !l.some(p => /downloads\.html/.test(p.url)); }, 15000, 1000));
 }
 // Bildschirmfotos für den Play Store: aufgeräumte Statusleiste, dann die wichtigsten Seiten
+function statusleiste(aufgeraeumt) {
+  const demo = x => sh(`am broadcast -a com.android.systemui.demo -e command ${x}`);
+  if (!aufgeraeumt) return demo('exit');
+  sh('settings put global sysui_demo_allowed 1'); demo('enter');
+  for (const x of ['clock -e hhmm 0941', 'notifications -e visible false', 'battery -e level 100 -e plugged false', 'network -e wifi show -e level 4 -e fully true']) demo(x);
+}
 async function ladenbilder() {
-  const demo = x => sh(`am broadcast -a com.android.systemui.demo ${x}`);
-  sh('settings put global sysui_demo_allowed 1'); demo('-e command enter');
-  for (const x of ['clock -e hhmm 0941', 'notifications -e visible false', 'battery -e level 100 -e plugged false', 'network -e wifi show -e level 4 -e fully true']) demo('-e command ' + x);
-  oeffnen(); await warte(3000);
+  statusleiste(true); oeffnen(); await warte(3000);
   for (const [k, name] of [['home', 'start'], ['programm', 'plan'], ['heute'], ['anlaufstellen'], ['bibel'], ['gebete'], ['tagebuch'], ['beichte']]) {
     await js(LEISTE, k === 'home' ? `window.lumen.ui('home')` : `window.lumen.ui('seite','${k}')`); await warte(7000); foto('laden-' + (name || k));
   }
-  demo('-e command exit'); await js(LEISTE, `window.lumen.ui('home')`);
+  sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`); await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000); await warte(3000); foto('laden-gesperrt');
+  statusleiste(false); await js(LEISTE, `window.lumen.ui('home')`);
 }
 async function neustart() {
   sh('svc power reboot'); await warte(20000); // herunterfahren wie mit der Taste; «adb reboot» reisst Android ab, bevor es die VPN-Erlaubnis gespeichert hat
@@ -244,7 +248,7 @@ async function kind() {
   await js('kind.html', `window.lumenKindCode('https://example.com/#i=xx')`); await warte(1500);
   pruefe('Kind: ein fremder QR-Code wird abgelehnt', !(await js('kind.html', `!!document.getElementById('teile')`)));
   await js('kind.html', `window.lumenKindCode(${JSON.stringify(qr)})`);
-  pruefe('Kind: der QR-Code der Eltern wird gelesen', await da(`!!document.getElementById('teile')`)); await warte(3000); foto('kind-teile');
+  pruefe('Kind: der QR-Code der Eltern wird gelesen', await da(`!!document.getElementById('teile')`)); statusleiste(true); await warte(3000); foto('kind-teile'); statusleiste(false);
   await schutzEinschalten('kind.html', '#teile', true);
   await bis(async () => (await js('kind.html', `!document.getElementById('weiter').disabled`)) === true, 15000);
   await js('kind.html', `document.getElementById('weiter').click()`);
