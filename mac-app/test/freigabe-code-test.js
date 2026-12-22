@@ -48,6 +48,19 @@ const falsch = () => { const gut = [-1, 0, 1].map(d => totp.code(key, totp.windo
   assert.strictEqual(stand().status, 'gesendet');
   for (let i = 0; i < 20; i++) { if (i % 5 === 0) t += 3600000; await senden('code', { code: falsch() }); }
   assert.strictEqual(stand(), null);
+  // Handy eines Kindes: jeder Elternteil hat einen eigenen Schlüssel, mehrere offene Anfragen zählen als ein Versuch
+  t += 25 * 3600000;
+  const zwei = crypto.randomBytes(20), l = ['aa', 'bb', 'cc'].map((x, i) => ({ a: x.repeat(8), z: 's' + i + '.ch' }));
+  fs.writeFileSync(path.join(dir, 'freigabe.key'), key.toString('hex') + '\n' + zwei.toString('hex'));
+  const antwort = async mehr => { const id = crypto.randomBytes(16).toString('hex'); fs.writeFileSync(path.join(schutz.INBOX, 'freigabeCode-' + id + '.json'), JSON.stringify({ cmd: 'freigabeCode', id, ...mehr })); await schutz.inbox(); return JSON.parse(fs.readFileSync(path.join(dir, 'antwort', id + '.json'))); };
+  let r = await antwort({ code: begleiter.anfrageCode(zwei, l[1].a, l[1].z, 'immer'), l });
+  assert.deepStrictEqual([r.ergebnis, r.a], ['immer', l[1].a]);
+  for (const k of [key, zwei]) assert.strictEqual((await antwort({ code: totp.code(k, totp.windowNow(t)), l })).ergebnis, 'ok');
+  const vorher = JSON.parse(fs.readFileSync(path.join(dir, 'code-versuche.json'))).length;
+  assert.strictEqual((await antwort({ code: '1', l })).ergebnis, 'falsch');
+  assert.ok(JSON.parse(fs.readFileSync(path.join(dir, 'code-versuche.json'))).length <= vorher + 1);
+  fs.writeFileSync(path.join(dir, 'freigabe.key'), key.toString('hex'));
+  assert.strictEqual((await antwort({ code: begleiter.anfrageCode(zwei, l[0].a, l[0].z, 'stunde'), l })).ergebnis, 'falsch', 'entfernter Elternteil');
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('freigabe-code-test: ok');
 })().catch(e => { console.log('FEHLER', e.message); process.exit(1); });

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="waechter_beschreibung">Der Lumen-Wächter sperrt Apps, die du in Lumen gesperrt hast, und setzt Zeitlimits und Sperrzeiten durch. Er sieht nur, welche App vorne ist. Er liest keine Bildschirminhalte und keine Nachrichten und schickt nichts weg. Du kannst ihn hier jederzeit ausschalten.</string>
+    <string name="waechter_beschreibung">Der Lumen-Wächter sperrt Apps, die du in Lumen gesperrt hast, und setzt Zeitlimits und Sperrzeiten durch. Er sieht nur, welche App vorne ist. Er liest keine Bildschirminhalte und keine Nachrichten und schickt nichts weg. Du kannst ihn hier jederzeit ausschalten. Nur auf dem Handy eines Kindes, das die Eltern eingerichtet haben, geht das mit ihrem Code in Lumen.</string>
 </resources>

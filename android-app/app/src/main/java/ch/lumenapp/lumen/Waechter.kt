@@ -19,7 +19,7 @@ import android.widget.Toast
 /**
  * Der Lumen-Wächter auf Android (Bedienungshilfe): merkt, welche App vorne ist,
  * sperrt gesperrte Apps, andere Browser und VPN-Apps, setzt Zeitlimits und Sperrzeit durch
- * und schützt die Seiten, auf denen man Lumen abschalten oder löschen könnte (Einstellungsschutz.kt, nicht im Play Store).
+ * und schützt die Seiten, auf denen man Lumen abschalten oder löschen könnte (Einstellungsschutz.kt; aus dem Play Store nur beim Handy eines Kindes).
  */
 class Waechter : AccessibilityService() {
     companion object {
@@ -29,7 +29,7 @@ class Waechter : AccessibilityService() {
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val einstellungen = Einstellungsschutz(this) // in der Play-Fassung ohne Wirkung (src/play)
+    private val einstellungen = Einstellungsschutz(this) // in der Play-Fassung nur auf dem Handy eines Kindes (src/play)
     private var vorne = ""
     private var seit = 0L
     private var browser: Set<String> = emptySet()

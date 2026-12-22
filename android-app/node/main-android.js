@@ -11,7 +11,7 @@
         enabled: s.enabled !== false, blockedApps: s.blockedApps || [], appLimits: s.appLimits || [], quietFrom: s.quietFrom || '', quietTo: s.quietTo || '',
         systemWide: s.systemWide !== false, blockExtended: !!s.blockExtended, blockKeywords: s.blockKeywords !== false, blockDomains: s.blockDomains !== false,
         safeSearch: s.safeSearch !== false, allowlist: s.allowlist || [], blocklist: s.blocklist || [],
-        fremdeBrowser: s.fremdeBrowserSperren !== false, vpnSperren: s.vpnSperren !== false, ausnahmen: s.appAusnahmen || [], geschuetzt: settings.isProtected()
+        fremdeBrowser: s.fremdeBrowserSperren !== false, vpnSperren: s.vpnSperren !== false, ausnahmen: s.appAusnahmen || [], geschuetzt: settings.isProtected(), kind: !!s.kind
       } });
     } catch (e) { console.log('[android] melden', e); }
   };
@@ -62,10 +62,17 @@
   setInterval(() => { schutzTakt().catch(e => console.log('[schutz] Takt', e && e.message)); }, 60000).unref();
   setInterval(() => { if (win && !win.isDestroyed() && win.isFocused() && !locked) nutzung.sek += 30; }, 30000).unref();
 
+  // Handy eines Kindes: Den Löschschutz gibt es dort auch in der Fassung aus Google Play, sobald ein Code der Eltern gescannt ist
+  kindMelden = was => ab.post({ t: 'android', op: 'kind', was });
+  kindTeilen = text => ab.request({ t: 'android', op: 'teilen', text }, 10000);
+  kindBereit = async () => {
+    const st = (await ab.request({ t: 'android', op: 'status' }, 10000)) || {};
+    if (!st.waechter || !st.admin) throw new Error('Schalte zuerst den Lumen-Wächter und den Löschschutz ein.');
+  };
   const einrichten = settings.protect, aufheben = settings.unprotect;
   settings.protect = async function (...a) {
     const st = (await ab.request({ t: 'android', op: 'status' }, 10000)) || {};
-    if (!st.waechter || !(st.admin || plattform.PLAY)) throw new Error('Zuerst oben unter «Schutz auf diesem Handy» den Lumen-Wächter und den Löschschutz einschalten.');
+    if (!st.waechter || !(st.admin || (plattform.PLAY && !s.kind))) throw new Error('Zuerst oben unter «Schutz auf diesem Handy» den Lumen-Wächter und den Löschschutz einschalten.');
     const r = await einrichten(...a); schutzStarten(); setTimeout(melden, 50); return r; };
   settings.unprotect = async function (...a) {
     if (blick) { try { blick.close(); } catch {} blick = null; }

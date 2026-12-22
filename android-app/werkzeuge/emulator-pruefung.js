@@ -1,7 +1,7 @@
 // Prüft Lumen im Android-Emulator wie eine Person: einrichten, Schutz, Neustart, Update, Entfernen.
 // Bedient die Lumen-Seiten über die WebView-Schnittstelle der Test-App und die Android-Seiten über uiautomator.
 // Aufruf (aus emulator-test.sh): node emulator-pruefung.js <sprache, z. B. de-CH> <ausgabe-ordner>
-// Mit LUMEN_FASSUNG=play für die Fassung aus Google Play: ohne Löschschutz und eigene Updates, dafür mit Zustimmungs-Hinweisen.
+// Mit LUMEN_FASSUNG=play für die Fassung aus Google Play: mit Zustimmungs-Hinweisen, ohne eigene Updates, Löschschutz nur auf dem Handy eines Kindes.
 // «uiautomator dump» schaltet Bedienungshilfen kurz ab, auch den Lumen-Wächter. Darum nie benutzen, während der Schutz geprüft wird.
 'use strict';
 const { execFileSync } = require('child_process');
@@ -90,8 +90,9 @@ async function einrichten() {
   }
   pruefe('Einrichtung ist fertig', await bis(async () => !(await seiten()).some(p => /wizard\.html/.test(p.url)), 20000));
 }
-async function schutzEinschalten() {
-  const klick = a => js('wizard.html', `document.querySelector('#handyTeile button[data-a="${a}"]').click()`);
+async function schutzEinschalten(seite = 'wizard.html', box = '#handyTeile', kind = false) {
+  const ohneAdmin = PLAY && !kind;
+  const klick = a => js(seite, `document.querySelector('${box} button[data-a="${a}"]').click()`);
   // Google Play verlangt vor Bedienungshilfe und VPN einen Hinweis. «Nicht jetzt» darf nichts öffnen
   const zustimmen = async (was, wort) => {
     await klick(was); await warte(2500); foto(was + '-hinweis');
@@ -107,7 +108,7 @@ async function schutzEinschalten() {
   pruefe('Lumen-Wächter lässt sich einschalten', await bis(dienstAn, 15000));
   oeffnen(); await warte(3000);
   // 2. Löschschutz
-  if (!PLAY) {
+  if (!ohneAdmin) {
   await klick('admin'); await warte(3000); foto('loeschschutz-frage');
   await tippe(k => /action_button$|restricted_action/.test(k.id) || /^(Diese App zur Geräteverwaltung aktivieren|Activate this device admin app|Aktivieren|Activer|Activer cette app.*|Attiva|Attiva questa app.*)$/i.test(k.t)); await warte(2500);
   pruefe('Löschschutz lässt sich einschalten', await bis(() => /ch\.lumenapp\.lumen/.test(sh('dumpsys device_policy | grep -i lumen')), 10000));
@@ -119,8 +120,8 @@ async function schutzEinschalten() {
   await tippe(k => /button1$/.test(k.id)); await warte(3000);
   pruefe('Systemfilter lässt sich einschalten', await bis(vpnAn, 15000));
   await warte(2500);
-  const s = await js('wizard.html', `window.lumenAndroid('status')`);
-  pruefe('Die Einrichtung sieht alle drei Teile', s && s.waechter && (PLAY ? s.play && !s.admin : s.admin) && s.filter, JSON.stringify(s || null));
+  const s = await js(seite, `window.lumenAndroid('status')`);
+  pruefe('Die Einrichtung sieht alle drei Teile', s && s.waechter && (ohneAdmin ? s.play && !s.admin : s.admin) && s.filter, JSON.stringify(s || null));
 }
 async function seitenGesperrt() {
   const p = sh('ping -c1 -W3 pornhub.com'); pruefe('Gesperrte Seite ist im ganzen Handy gesperrt', /unknown host/i.test(p), p);
@@ -212,13 +213,58 @@ async function entfernenPlay() {
   await tippe(k => /button1$/.test(k.id)); await warte(4000);
   pruefe('Lumen lässt sich normal löschen', await bis(() => !sh(`pm list packages ${PKG}`).includes(PKG), 30000));
 }
+// Handy eines Kindes: Die Eltern scannen ihren QR-Code (hier direkt übergeben, der Emulator hat keine Kamera), danach schützt sich Lumen auch in der Play-Fassung
+async function kind() {
+  const totp = require('../../mac-app/lib/totp'), begleiter = require('../../mac-app/lib/begleiter'), crypto = require('crypto');
+  const key = crypto.randomBytes(20), code = () => totp.code(key, totp.windowNow(Date.now()));
+  const qr = begleiter.BASE + 'begleiter/#i=' + begleiter.enc({ v: 1, k: totp.base32(key), n: 'Lukas', e: 'Mama', t: Math.floor(Date.now() / 1000), a: 12, r: { nur: 1, sm: 1, yt: 1, ab: '', bis: '', s: ['example.com'] } });
+  const text = () => js('kind.html', 'document.body.innerText'), da = (was, ms = 20000) => bis(async () => (await js('kind.html', was)) === true, ms);
+  adb('install', '-r', 'test-apk/lumen-neuer.apk'); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); oeffnen();
+  await bis(async () => (await js('wizard.html', `!!document.getElementById('kindAuf')&&!document.getElementById('kindAuf').classList.contains('hidden')`)) === true, 180000, 3000); await warte(3000);
+  await js('wizard.html', `document.getElementById('kindAuf').click()`);
+  if (!await da(`!!document.getElementById('scan')`, 60000)) return pruefe('Kind: Einrichtung öffnet sich', false);
+  foto('kind-einrichten');
+  await js('kind.html', `window.lumenKindCode('https://example.com/#i=xx')`); await warte(1500);
+  pruefe('Kind: ein fremder QR-Code wird abgelehnt', !(await js('kind.html', `!!document.getElementById('teile')`)));
+  await js('kind.html', `window.lumenKindCode(${JSON.stringify(qr)})`);
+  pruefe('Kind: der QR-Code der Eltern wird gelesen', await da(`!!document.getElementById('teile')`)); await warte(3000); foto('kind-teile');
+  await schutzEinschalten('kind.html', '#teile', true);
+  await bis(async () => (await js('kind.html', `!document.getElementById('weiter').disabled`)) === true, 15000);
+  await js('kind.html', `document.getElementById('weiter').click()`);
+  pruefe('Kind: der Kinderschutz ist eingeschaltet', await da(`!!document.getElementById('los')`, 40000), await text()); foto('kind-fertig');
+  pruefe('Kind: Begrüssung ganz in der Sprache des Handys', new RegExp({ de: 'Hallo Lukas', en: 'Hello Lukas', fr: 'Bonjour Lukas', it: 'Ciao Lukas' }[L]).test(await text() || ''));
+  await js('kind.html', `document.getElementById('los').click()`); await warte(8000); foto('kind-start');
+  await wirdAbgewehrt('Kind: Chrome wird gesperrt', 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
+  await wirdAbgewehrt('Kind: Löschschutz ausschalten ist geschützt', `am start -n com.android.settings/.applications.specialaccess.deviceadmin.DeviceAdminAdd --ecn android.app.extra.DEVICE_ADMIN ${PKG}/.Admin`);
+  await wirdAbgewehrt('Kind: Wächter-Seite ist geschützt', `am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`);
+  await wirdAbgewehrt('Kind: Andere Einstellungen bleiben offen (Anzeige)', 'am start -a android.settings.DISPLAY_SETTINGS', true);
+  pruefe('Kind: Löschen scheitert am Löschschutz', /DEVICE_POLICY/i.test(adb('uninstall', PKG)));
+  // Neue Seite: erst die Eltern fragen, ihr Code öffnet sie für eine Stunde; eine erlaubte Seite geht sofort auf
+  const auf = u => sh(`am start -a android.intent.action.VIEW -d ${u} ${PKG}`), offen = (re, ms = 45000) => bis(async () => (await seiten()).some(p => re.test(p.url)), ms, 2000);
+  auf('https://example.com'); pruefe('Kind: erlaubte Seite öffnet sich', await offen(/^https:\/\/example\.com/));
+  auf('https://www.iana.org/'); pruefe('Kind: neue Seite muss zuerst angefragt werden', await offen(/blocked\.html#noch/)); await warte(2000); foto('kind-eltern-fragen');
+  const oeffne = c => js('blocked.html', `window.lumenBlocked.release("${c}","hour").then(r=>JSON.stringify(r||null))`);
+  console.log('falscher Code:', await oeffne('000000')); pruefe('Kind: falscher Code öffnet nichts', await offen(/blocked\.html#noch/, 3000));
+  console.log('Code der Eltern:', await oeffne(code())); pruefe('Kind: Code der Eltern öffnet die Seite', await offen(/iana\.org/)); foto('kind-seite-offen');
+  // Regeln und Beenden nur mit dem Code der Eltern (jeder gilt einmal, darum auf den nächsten warten)
+  await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(3000);
+  await js(LEISTE, `window.lumen.ui('seite','settings')`);
+  pruefe('Kind: Einstellungen fragen nach dem Code', await da(`!!document.querySelector('#auf,#f')`)); await js('kind.html', `document.querySelector('#auf')&&document.querySelector('#auf').click()`);
+  pruefe('Kind: ohne Code lässt sich nichts beenden', (await js('kind.html', `window.lumen.kind('beenden').then(r=>r.ok)`)) === false);
+  const w = totp.windowNow(Date.now()); await bis(() => totp.windowNow(Date.now()) > w, 320000, 1000); await warte(2000);
+  await js('kind.html', `document.getElementById('c').value='${code()}';document.getElementById('f').requestSubmit()`);
+  pruefe('Kind: Code der Eltern öffnet die Regeln', await da(`!!document.getElementById('ende')`), await text()); foto('kind-regeln');
+  await js('kind.html', `document.getElementById('ende').click();document.getElementById('ende').click()`);
+  pruefe('Kind: beenden führt zurück zur Einrichtung', await offen(/wizard\.html/));
+  pruefe('Kind: danach lässt sich Lumen normal löschen', await bis(() => /Success/.test(adb('uninstall', PKG)), 20000, 3000));
+}
 async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-App)
   const apk = fs.readdirSync('apk').find(f => f.endsWith('.apk'));
   adb('install', '-r', 'apk/' + apk); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); oeffnen(); await warte(75000); foto('ausgabe-version');
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
-  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Ausgabe', ausgabeVersion]]) {
+  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ['Ausgabe', ausgabeVersion]]) {
     if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }

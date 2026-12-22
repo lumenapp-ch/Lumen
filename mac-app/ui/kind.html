@@ -1,0 +1,22 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen und deine Eltern</title><link rel="stylesheet" href="style.css"><style>
+body{padding:28px 18px 70px}.wrap{max-width:640px;margin:0 auto}
+h1{font:600 28px/1.15 LumenTitel,Georgia,serif;margin:0 0 8px}h2{font:600 18px LumenTitel,Georgia,serif;margin:0 0 8px}
+.lead{font-size:15.5px;margin:0 0 18px}.klein{font-size:13px}
+.los{width:100%;padding:13px 16px;font-size:16px;font-weight:700;border-radius:13px;margin:4px 0 10px;min-height:48px}
+.link{border:0;background:none;color:var(--acc);font-weight:700;padding:12px 0;min-height:44px}
+ol.s{margin:0;padding:0;list-style:none;counter-reset:s}ol.s li{counter-increment:s;display:flex;gap:12px;padding:8px 0;font-size:15px;line-height:1.4}
+ol.s li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--bd);color:var(--acc);font-weight:700;font-size:13px}
+ol.s li.adr{counter-increment:none;padding:0 0 8px 38px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}ol.s li.adr::before{display:none}
+ul.p{margin:0;padding:0;list-style:none}ul.p li{display:flex;gap:10px;padding:6px 0;font-size:15px;line-height:1.4}
+ul.p li::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;margin-top:8px;background:var(--acc)}ul.nein li::before{background:none;border:1.5px solid var(--mut)}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}.sw:last-child{border-bottom:0}.sw .t{flex:1;min-width:0}.sw small{display:block;color:var(--mut);font-size:12.5px}.sw img{width:32px;height:32px;flex:none}
+.tog{appearance:none;width:42px;height:24px;border-radius:12px;background:#ddd2bf;position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.tog:checked{background:var(--acc)}.tog:checked::after{left:21px}.tog:disabled{opacity:.5}
+.zeit{display:flex;gap:10px;margin:0 0 8px}.zeit label{flex:1}.zeit input{width:100%;font:inherit;border:1px solid var(--bd);border-radius:9px;padding:9px;margin-top:4px}
+.code{display:flex;gap:8px}.code input{flex:1;min-width:0;font-size:18px;letter-spacing:4px;text-align:center;min-height:46px}
+#msg.oben:not(:empty){position:sticky;top:8px;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(120,90,40,.16);margin:0 0 12px}
+video{width:100%;border-radius:14px;background:#26304f;display:block;aspect-ratio:1;object-fit:cover;margin:0 0 10px}
+textarea{min-height:120px}.apps{max-height:340px;overflow:auto}
+</style></head><body><div class="wrap" id="w"></div>
+<script src="qr.js"></script><script src="kind.js"></script><script src="look.js"></script></body></html>

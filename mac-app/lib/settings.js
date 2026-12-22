@@ -58,6 +58,7 @@ const DEFAULTS = {
   riskLearning: true,       // schwierige Zeiten lernen und dann strenger sein
   reportEmail: '',          // Wochenbericht an die Vertrauensperson
   reportDay: 1,             // 0 = Sonntag, 1 = Montag …
+  kind: null,               // Handy eines Kindes (lib/kinder.js): Profil, Regeln und Eltern, ohne deren Schlüssel
   setupDone: false
 };
 

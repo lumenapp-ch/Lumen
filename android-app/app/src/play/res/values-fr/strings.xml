@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="waechter_beschreibung">Le Gardien Lumen bloque les apps que tu as bloquées dans Lumen et applique les limites de temps et les horaires bloqués. Il voit seulement quelle app est au premier plan. Il ne lit ni l’écran ni tes messages et n’envoie rien. Tu peux le désactiver ici à tout moment.</string>
+    <string name="waechter_beschreibung">Le Gardien Lumen bloque les apps que tu as bloquées dans Lumen et applique les limites de temps et les horaires bloqués. Il voit seulement quelle app est au premier plan. Il ne lit ni l’écran ni tes messages et n’envoie rien. Tu peux le désactiver ici à tout moment. Seulement sur le téléphone d’un enfant configuré par ses parents, il faut leur code dans Lumen.</string>
 </resources>

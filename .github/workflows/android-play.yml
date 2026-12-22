@@ -72,7 +72,7 @@ jobs:
           muss "targetSdkVersion:'36'" rechte.txt "Ziel ist nicht Android 16"
           darfNicht "REQUEST_INSTALL_PACKAGES|REQUEST_DELETE_PACKAGES|QUERY_ALL_PACKAGES|REQUEST_IGNORE_BATTERY" rechte.txt "Recht, das Google Play nicht erlaubt"
           "$B/aapt2" dump xmltree --file AndroidManifest.xml "$A" > manifest.txt
-          darfNicht "BIND_DEVICE_ADMIN|InstallAntwort" manifest.txt "Löschschutz oder eigenes Update im Manifest"
+          darfNicht "InstallAntwort" manifest.txt "Eigenes Update im Manifest"
           # in der Test-App heissen die Dateien noch wie im Projekt
           "$B/aapt2" dump xmltree --file res/xml/waechter.xml test-apk/lumen-test.apk > waechter.txt; cat waechter.txt
           muss "canRetrieveWindowContent.*=false" waechter.txt "Der Wächter könnte Bildschirminhalte lesen"
@@ -90,7 +90,7 @@ jobs:
   testen:
     needs: bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

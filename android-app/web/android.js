@@ -52,6 +52,7 @@
       }
       if (k === 'tag') L.ui('openDiary');
       if (k === 'plan') L.ui('seite', 'programm');
+      if (k === 'bibel') L.ui('seite', 'bibel');
       if (k === 'mehr') L.ui('seite', 'werkzeuge');
     };
     const markieren = () => {
@@ -60,6 +61,12 @@
       const k = n === 'tagebuch' ? 'tag' : n === 'programm' ? 'plan' : n ? 'mehr' : (!a || !a.url) ? 'start' : 'browser';
       for (const b of nav.querySelectorAll('button')) b.classList.toggle('on', b.dataset.k === k);
     };
+    // Handy eines Kindes: «Mein Plan» ist für Erwachsene, dort steht die Bibel
+    let kind = false;
+    L.settings('get').then(s => {
+      if (!s || !s.kind) return; kind = true;
+      const b = nav.querySelector('[data-k="plan"]'); b.dataset.k = 'bibel'; b.innerHTML = SVG(I.lesen) + `<span>${T('Bibel')}</span>`;
+    });
     L.on('tabs', t => { tabs = t || []; markieren(); });
     L.on('inner', i => { inner = i; markieren(); });
 
@@ -75,7 +82,7 @@
       const a = tabs.find(t => t.active);
       const r = [['newTab', 'Neuer Tab', I.neu], ['forward', 'Vorwärts', I.vor], ['reload', 'Neu laden', I.laden], ['star', a && a.bookmarked ? 'Gemerkt' : 'Merken', I.stern],
         ['reader', 'Lesemodus', I.lesen], ['ueBtn', 'Übersetzen', I.ue], ['wbBtn', 'Werbeblocker', I.schild], ['pwBtn', 'Passwörter', I.schluessel],
-        ['hist', 'Verlauf', I.uhr], ['dl', 'Downloads', I.dl], ['sucheBtn', 'Suchen', I.suche], ['profilBtn', 'Mein Profil', I.person], ['fbBtn', 'Rückmeldung', I.rede], ['settings', 'Einstellungen', I.zahnrad]];
+        ['hist', 'Verlauf', I.uhr], ['dl', 'Downloads', I.dl], ['sucheBtn', 'Suchen', I.suche], ['profilBtn', 'Mein Profil', I.person], ['fbBtn', 'Rückmeldung', I.rede], ['settings', kind ? 'Für die Eltern' : 'Einstellungen', I.zahnrad]].filter(x => !kind || x[0] !== 'fbBtn');
       sheet.innerHTML = '<div class="box"><div class="griff"></div><div class="reihe">' + r.map(([id, t, i]) => `<button data-id="${id}">${SVG(i)}<span>${T(t)}</span></button>`).join('') + '</div>' +
         (tabs.length ? '<h3>' + T('Offene Tabs') + '</h3><div class="tabs">' + tabs.map(t => `<div class="tabz${t.active ? ' on' : ''}" data-t="${t.id}"><span></span><button data-x="${t.id}" title="${T('Schliessen')}">×</button></div>`).join('') + '</div>' : '') + '</div>';
       sheet.querySelectorAll('.tabz span').forEach((s, i) => { s.textContent = tabs[i].title || tabs[i].url || T('Startseite'); });
@@ -103,6 +110,10 @@
     ['akku', 'Im Hintergrund weiterlaufen', 'Damit das Handy Lumen nicht zum Stromsparen beendet.', 'Erlauben', ''],
     ['standard', 'Lumen als Standardbrowser', 'Links aus Mail und Nachrichten öffnen sich dann geschützt in Lumen.', 'Festlegen', '']
   ];
+  const KIND = { // Handy eines Kindes: andere Worte
+    waechter: 'Schliesst gesperrte Apps und andere Browser und verhindert, dass dein Kind Lumen abschaltet. Er speichert keine Bildschirminhalte und schickt nichts weg.',
+    admin: 'Dein Kind kann Lumen nicht löschen. Aufheben geht mit deinem Eltern-Code.'
+  };
   let schutzUhr = null;
   window.lumenHandySchutz = function (box, melden, voll) {
     clearInterval(schutzUhr); schutzUhr = null;
@@ -112,12 +123,13 @@
     const zeichnen = async () => {
       const st = (await A('status')) || {};
       if (melden) melden(st);
-      const teile = TEILE.filter(x => !(st.play && x[0] === 'admin')); // Google Play erlaubt keinen Löschschutz
+      // Google Play erlaubt den Löschschutz nur auf dem Handy eines Kindes (Loeschschutz.erlaubt in Admin.kt)
+      const teile = TEILE.filter(x => !(st.play && x[0] === 'admin')).map(x => (st.kind && KIND[x[0]] ? [x[0], x[1], KIND[x[0]], x[3], x[4]] : x));
       const jetzt = JSON.stringify([...teile.map(x => !!st[x[0]]), !!st.eingeschraenkt, !!st.privatesDns]);
       if (jetzt === stand) return; // nichts geändert: Knöpfe nicht unter dem Finger austauschen
       stand = jetzt;
       const link = (a, t) => `<button type="button" class="hsLink" data-a="${a}">${T(t)}</button>`;
-      box.innerHTML = (voll ? `<h2>${T('Schutz auf diesem Handy')}</h2><p class="h2s">${T('Diese Teile braucht Lumen auf Android. Einschalten geht jederzeit. Ist der Schutz eingerichtet, geht Ausschalten nur mit der Vertrauensperson.')}</p>` : '') +
+      box.innerHTML = (voll ? `<h2>${T('Schutz auf diesem Handy')}</h2><p class="h2s">${st.kind ? T('Diese Teile haben deine Eltern für dich eingeschaltet.') : T('Diese Teile braucht Lumen auf Android. Einschalten geht jederzeit. Ist der Schutz eingerichtet, geht Ausschalten nur mit der Vertrauensperson.')}</p>` : '') +
         teile.map(([k, t, d, b, h]) => `<div class="hs${st[k] ? ' an' : ''}"><span class="hsP">${st[k] ? '✓' : '!'}</span><div class="hsT"><b>${T(t)}</b>${st[k] && !voll ? '' : `<small>${T(d)}</small>`}` +
           (h && !st[k] ? `<small class="hsWie">${T(h)}</small>` + (st.eingeschraenkt ? `<small class="hsWie">${T('Der Schalter ist grau oder gesperrt? Öffne die App-Info von Lumen, tippe oben rechts auf ⋮ und wähle «Eingeschränkte Einstellungen zulassen». Danach geht es.')} ${link('appInfo', 'App-Info öffnen')}</small>` : '') : '') +
           `</div>${st[k] ? `<em>${T('aktiv')}</em>` : `<button type="button" data-a="${k}">${T(b)}</button>`}</div>`).join('') +
@@ -163,6 +175,12 @@
       d.innerHTML = `<div class="grp">Lumen</div><div class="grid"><div class="card" id="lumenEinst" role="button" tabindex="0"><span class="tile gold">${SVG(I.zahnrad)}</span><div><b>${T('Einstellungen')}</b><small>${T('Schutz, Darstellung, Zeiten')}</small></div></div></div>`;
       g.parentNode.insertBefore(d, g);
       $('lumenEinst').onclick = () => L.ui('seite', 'einstellungen');
+      L.settings('get').then(s => {
+        if (!s || !s.kind) return;
+        const k = document.createElement('div'); k.className = 'card'; k.id = 'lumenKind'; k.setAttribute('role', 'button'); k.tabIndex = 0;
+        k.innerHTML = `<span class="tile gold">${SVG(I.person)}</span><div><b>${T('Lumen und deine Eltern')}</b><small>${T('Was sie sehen und was nicht')}</small></div>`;
+        k.onclick = () => L.ui('seite', 'kind'); $('lumenEinst').before(k);
+      });
     };
     if (document.readyState === 'complete') los(); else window.addEventListener('load', los);
     setTimeout(los, 600);

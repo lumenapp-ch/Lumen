@@ -9,8 +9,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import java.util.Locale
 
 /**
- * Schützt die Android-Seiten, auf denen man Lumen abschalten oder löschen könnte. Nur in der Fassung von der Website:
- * Google Play erlaubt das nicht, dort steht unter src/play eine leere Fassung.
+ * Schützt die Android-Seiten, auf denen man Lumen abschalten oder löschen könnte. Fassung von der Website;
+ * für Google Play steht unter src/play eine schmale, die nur auf dem Handy eines Kindes wirkt.
  */
 class Einstellungsschutz(private val w: Waechter) {
     private val main = Handler(Looper.getMainLooper())

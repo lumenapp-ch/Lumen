@@ -263,6 +263,15 @@ function setupFilter() {
       if (wc) setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#abend'); });
       return cb({ cancel: true });
     }
+    if (d.resourceType === 'mainFrame' && s.kind && kinder.rueckmeldeSeite(cu)) {
+      if (Notification.isSupported()) new Notification({ title: 'Lumen', body: i18n.t('Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät.') }).show();
+      return cb({ cancel: true });
+    }
+    if (d.resourceType === 'mainFrame' && s.kind && kinder.istNoch(s.kind, cu) && !hilfeSeite(cu) && !eigeneSeite(cu)) { // Handy eines Kindes: neue Seite, erst die Eltern fragen
+      const wc = d.webContents;
+      if (wc) { lastBlocked.set(wc.id, d.url); setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#noch'); }); }
+      return cb({ cancel: true });
+    }
     if (d.resourceType === 'mainFrame' && s.enabled && s.youtubeRuhig !== false) { // Shorts als normales Video öffnen
       const m = /^https:\/\/(?:www\.|m\.)?youtube\.com\/shorts\/([\w-]{6,})/.exec(d.url);
       if (m) return cb({ redirectURL: 'https://www.youtube.com/watch?v=' + m[1] });
@@ -602,11 +611,12 @@ async function classify(msg, ref) {
 
 function hostAllowed(host) {
   host = (host || '').toLowerCase().replace(/^www\./, '');
-  return effS().allowlist.some(d => host === d || host.endsWith('.' + d));
+  return effS(true).allowlist.some(d => host === d || host.endsWith('.' + d));
 }
 // ---- Freigabe-Code aus der Ferne (Code-App der Vertrauensperson) ----
 const totp = require('./lib/totp');
 const begleiter = require('./lib/begleiter');
+const kinder = require('./lib/kinder');
 // ---- Anfragen an die Vertrauensperson (Lumen Begleiter) ----
 // Pro gesperrter Adresse eine offene Anfrage; der Antwort-Code gilt nur für diese (prüft allein der Wächter).
 let anfragenFile = null, anfragen = null;
@@ -645,8 +655,9 @@ const HILFE_HOSTS = (() => {
   } catch { return []; }
 })();
 const hilfeSeite = u => { try { const h = new URL(u).hostname.toLowerCase().replace(/^www\./, ''); return HILFE_HOSTS.some(d => h === d || h.endsWith('.' + d)); } catch { return false; } };
-function effS() {
-  const now = Date.now(), t = [...HILFE_HOSTS];
+// inhalt: Seiten, auf denen auch Bilder und Texte ungeprüft bleiben. Dazu gehören die von Eltern geöffneten nicht.
+function effS(inhalt) {
+  const now = Date.now(), t = [...HILFE_HOSTS, ...(s.kind && !inhalt ? kinder.offeneHosts(s.kind) : [])];
   for (const [h, until] of tempAllow) if (until > now) t.push(h); else tempAllow.delete(h);
   return { ...s, allowlist: [...(s.allowlist || []), ...t] };
 }
@@ -656,15 +667,17 @@ function pinFehler(r) {
   return '';
 }
 // ---- Schutzregeln für schwierige Dienste (lib/dienste.js), im Browser wie als Web-App ----
+// Handy eines Kindes: von den Eltern auf Anfrage geöffnete Dienste laufen mit Schutz statt gesperrt
+const dienstS = () => (s.kind ? { ...s, dienstRegeln: kinder.dienstRegeln(s.kind, s.dienstRegeln) } : s);
 const dienstFrei = new Map(); // Regel-Schlüssel -> freigegeben bis
 function dienstZiel(wc, url) {
-  const st = dienste.stufe(url, s);
+  const st = dienste.stufe(url, dienstS());
   if (st === 'offen') return null;
   const sperre = art => { if (wc) { lastBlocked.set(wc.id, url); setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#' + art); }); } return { cancel: true }; };
   if (st === 'zu') return sperre('dienstzu');
   if (st === 'freigabe') return (dienstFrei.get(dienste.schluessel(url)) || 0) > Date.now() ? null : sperre('dienst');
-  if (dienste.teilZu(url, s)) return sperre('dienstteil');
-  const z = dienste.startZiel(url, s);
+  if (dienste.teilZu(url, dienstS())) return sperre('dienstteil');
+  const z = dienste.startZiel(url, dienstS());
   return z ? { redirect: z } : null;
 }
 function dienstHaken(wc) {
@@ -677,7 +690,7 @@ function dienstHaken(wc) {
   });
   wc.on('dom-ready', () => {
     if (wc.isDestroyed() || !s.enabled) return;
-    const url = wc.getURL(); if (!/^https?:/.test(url) || dienste.stufe(url, s) !== 'schutz') return;
+    const url = wc.getURL(); if (!/^https?:/.test(url) || dienste.stufe(url, dienstS()) !== 'schutz') return;
     let d = null; try { d = dienste.finde(new URL(url).hostname); } catch {}
     if (d && d.css) wc.insertCSS(d.css).catch(() => {});
     if (d && d.js) wc.executeJavaScript(d.js).catch(() => {});
@@ -690,12 +703,13 @@ setInterval(() => {
     try {
       if (wc.isDestroyed() || wc.session !== ses) continue;
       const u = wc.getURL(); if (!/^https?:/.test(u)) continue;
-      const st = dienste.stufe(u, s);
+      const st = dienste.stufe(u, dienstS());
       if (st === 'zu' || (st === 'freigabe' && (dienstFrei.get(dienste.schluessel(u)) || 0) <= Date.now())) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + (st === 'zu' ? '#dienstzu' : '#dienst')); }
     } catch {}
   }
 }, 20000);
 async function releaseBlocked(wc, arg) {
+  if (s.kind) return kindFreigeben(wc, arg);
   const url = lastBlocked.get(wc.id);
   if (!url) return { ok: false, error: 'Keine gesperrte Seite gefunden.' };
   if (!s.pinHash) return { ok: false, error: 'Es ist noch kein Passwort der Vertrauensperson festgelegt.' };
@@ -713,7 +727,7 @@ async function releaseBlocked(wc, arg) {
 // Gesperrte Adresse freigeben (Passwort, Code oder Freigabe-Link sind schon geprüft)
 async function freigabeAnwenden(url, mode) {
   let host = ''; try { host = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return { ok: false }; }
-  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten, der Filter bleibt dabei an
+  if (dienste.stufe(url, dienstS()) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten, der Filter bleibt dabei an
     dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.FREIGABE_MIN * 60000);
     countDay('freigaben');
     return { ok: true, minuten: dienste.FREIGABE_MIN };
@@ -743,7 +757,7 @@ ipcMain.handle('kf', async (e, msg) => {
       const vertraut = eigeneSeite(e.senderFrame && e.senderFrame.url); // eigene Lumen-Website: Film und Bilder ungeprüft
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
-      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
+      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter && !(s.kind && kinder.textFrei(s.kind, msg.host)), strictness: s.strictness, shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
     }
     case 'classify': {
       const r = await classify(msg, (e.senderFrame && e.senderFrame.url) || e.sender.getURL());
@@ -887,6 +901,7 @@ async function downloadFragen(arg) {
 // Freigabe-Link aus dem Begleiter in Lumen geöffnet: Download oder gesperrte Seite ohne Abtippen freigeben
 const freigabeErledigt = new Set();
 async function freigabeLinkPruefen(url, wc) {
+  if (s.kind) return; // Handy eines Kindes: Die Eltern antworten mit einem Code (kindFreigeben)
   const f = begleiter.freigabeAus(url); if (!f || freigabeErledigt.has(f.a + f.c)) return;
   freigabeErledigt.add(f.a + f.c);
   const melde = (titel, text) => { if (Notification.isSupported()) new Notification({ title: i18n.t(titel), body: i18n.t(text) }).show(); };
@@ -1101,9 +1116,10 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { neuigkeiten: 'Neuigkeiten', kind: 'Lumen und deine Eltern', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
+  if (kindWeg(name)) { name = 'kind'; hash = ''; } // für Erwachsene: dort steht, was auf diesem Handy gilt
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
   if (inner && inner.name === name && inner.view.webContents && !inner.view.webContents.isDestroyed()) { if (hash) { if (zu) inner.warte = hash; else inner.view.webContents.loadURL('lumen://app/' + name + '.html' + hash); } layout(); inner.view.webContents.focus(); return inner.shim; }
   closeInner(true);
@@ -1351,7 +1367,7 @@ let wzCache = null;
 function wzStart() {
   if (!wzCache) wzCache = wzLaden().start;
   if (!Array.isArray(wzCache)) wzCache = WZ_STANDARD.slice();
-  return wzCache.filter(k => (WZ_ALLE.includes(k) || istWebApp(k)) && (!MESSENGER.includes(k) || messengerAn().includes(k)) && (k !== 'zuhause' || s.zuhauseSchutz)).slice(0, 10);
+  return wzCache.filter(k => (WZ_ALLE.includes(k) || istWebApp(k)) && (!MESSENGER.includes(k) || messengerAn().includes(k)) && (k !== 'zuhause' || s.zuhauseSchutz) && !kindWeg(k)).slice(0, 10);
 }
 // Nach dem Update auf die aufgeräumte Leiste: einmal fragen, was in die Seitenleiste soll (wer sie schon gewählt hat, wird nicht gefragt)
 function maybeLeiste() {
@@ -1367,7 +1383,7 @@ let wzDaten = null;
 const wzFile = () => path.join(app.getPath('userData'), 'werkzeuge.json');
 function wzLaden() { if (!wzDaten) { try { wzDaten = sicher.lesenStreng(wzFile()) || {}; } catch { wzDaten = {}; } } return wzDaten; }
 function wzSpeichern() { try { sicher.schreiben(wzFile(), JSON.stringify({ ...wzLaden(), start: wzCache || wzLaden().start })); } catch {} }
-const wzGueltig = k => (WZ_ALLE.includes(k) || istWebApp(k)) && (!MESSENGER.includes(k) || messengerAn().includes(k)) && (k !== 'zuhause' || s.zuhauseSchutz);
+const wzGueltig = k => (WZ_ALLE.includes(k) || istWebApp(k)) && (!MESSENGER.includes(k) || messengerAn().includes(k)) && (k !== 'zuhause' || s.zuhauseSchutz) && !kindWeg(k);
 function wzLeiste() {
   const d = wzLaden(), l = Array.isArray(d.leiste) ? d.leiste : [...WZ_LEISTE_STANDARD, ...messengerAn(), ...webAppsLaden().map(w => w.id)];
   return wzKappen([...new Set(l)].filter(wzGueltig));
@@ -1422,8 +1438,9 @@ function startNeuLaden() { for (const t of tabs) { try { if (t.view.webContents.
 ipcMain.handle('werkzeuge', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/werkzeuge')) return null;
   if (cmd === 'start') return wzStart();
+  if (cmd === 'versteckt') return s.kind ? kinder.versteckt(s.kind) : [];
   if (cmd === 'messenger') return sichtbarAn();
-  if (cmd === 'webapps') return webAppsLaden().map(w => ({ id: w.id, name: waName(w.name), host: w.host, stufe: dienste.stufe(w.url, s) }));
+  if (cmd === 'webapps') return webAppsLaden().map(w => ({ id: w.id, name: waName(w.name), host: w.host, stufe: dienste.stufe(w.url, dienstS()) }));
   if (cmd === 'webappPruefen') { const u = waAdresse(arg); return u ? { ...waPruefen(u), url: u } : { ok: false, leer: true }; }
   if (cmd === 'webappNeu') return webAppNeu(arg);
   if (cmd === 'webappWeg') return webAppWeg(String(arg || ''));
@@ -1449,7 +1466,7 @@ function seiteOeffnen(arg) {
   if (arg === 'leiste-waehlen') return innerPage('werkzeuge', '#leiste');
   if (arg === 'darstellung-sprache') return innerPage('darstellung', '#sprache');
   if (['tagebuch', 'bibel', 'nachrichten'].includes(arg)) wzBenutzt(arg);
-  if (arg === 'tagebuch') openDiary(); else if (arg === 'verlaufSeite') openHistory(); else if (arg === 'bibel') { closeInner(); if (t) t.view.webContents.loadURL('lumen://app/bibel.html'); } else if (arg === 'nachrichten') { closeInner(); newTab('https://www.srf.ch/news'); } else if (arg === 'settings') openSettings(); else if (SEITEN.includes(arg) || istWebApp(arg)) openPage(arg); else if (arg === 'webapp-neu') innerPage('werkzeuge', '#neu');
+  if (arg === 'tagebuch') openDiary(); else if (arg === 'verlaufSeite') openHistory(); else if (arg === 'bibel') { closeInner(); if (t) t.view.webContents.loadURL('lumen://app/bibel.html'); } else if (arg === 'nachrichten') { if (kindWeg(arg)) return innerPage('kind'); closeInner(); newTab('https://www.srf.ch/news'); } else if (arg === 'settings') openSettings(); else if (SEITEN.includes(arg) || istWebApp(arg)) openPage(arg); else if (arg === 'webapp-neu') innerPage('werkzeuge', '#neu');
 }
 // Webseiten zoomen: ⌘+ / ⌘− / ⌘0, Trackpad und Knopf in der Leiste. Chromium merkt sich die Stufe je Webseite.
 const ZOOM_STUFEN = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
@@ -1938,6 +1955,9 @@ ipcMain.handle('ui', (e, cmd, arg) => {
       try { sicher.schreiben(path.join(app.getPath('userData'), 'nur-begleiten.json'), JSON.stringify({ seit: Date.now() })); } catch {}
       wizardWin.close(); setTimeout(() => seiteOeffnen('begleiten'), 300); break;
     }
+    case 'kindEinrichten': // Einrichtung: «Handy eines Kindes»
+      if (plattform.ANDROID && wizardWin && e.sender === wizardWin.webContents && !s.setupDone) wizardWin.loadURL('lumen://app/kind.html#einrichten');
+      break;
     case 'closeWizard': if (wizardWin && !wizardWin.isDestroyed()) wizardWin.close(); setTimeout(maybeTour, 700); break; // Einführung direkt nach der Einrichtung
     case 'restart': app.relaunch(); app.exit(0); break;
     case 'updateNow': if (updateQuitAt) quitForUpdate(); break;
@@ -2100,7 +2120,7 @@ function vorschlagOk(u) {
   if (!s.enabled) return true;
   try { if (filter.check(u, effS(), DATA) === 'block') return false; } catch { return false; }
   try { if (suchfilter.badUrl(u)) return false; } catch {}
-  try { const st = dienste.stufe(u, s); if (st === 'zu' || st === 'freigabe') return false; } catch {}
+  try { const st = dienste.stufe(u, dienstS()); if (st === 'zu' || st === 'freigabe') return false; } catch {}
   return true;
 }
 function adressVorschlaege(text) {
@@ -2752,7 +2772,7 @@ function openOverlay(mode, extra = {}) {
 function closeOverlay() { overlay = null; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib }));
-if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, dienstS()), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
@@ -2820,6 +2840,7 @@ ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q 
 // ---- Gesperrte Seiten im Tagebuch vermerken (ohne Adresse, nur Zeit und Art) ----
 const lastNote = new Map();
 function noteBlocked(art, host) {
+  if (s.kind) return; // Handy eines Kindes: kein Vermerk im Tagebuch
   const key = art + ':' + host;
   if (Date.now() - (lastNote.get(key) || 0) < 3 * 60000) return; // dieselbe Seite nicht mehrfach
   lastNote.set(key, Date.now());
@@ -2847,13 +2868,13 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   if (cmd === 'diary') { openDiary(); return true; }
   if (cmd && typeof cmd === 'object' && cmd.ruhe) return taRuheSeite(e.sender, cmd.ruhe);
   if (cmd && typeof cmd === 'object' && cmd.release) return releaseBlocked(e.sender, cmd.release);
-  if (cmd && typeof cmd === 'object' && cmd.anfrage) return anfrageErstellen(e.sender, cmd.anfrage);
+  if (cmd && typeof cmd === 'object' && cmd.anfrage) return s.kind ? kindFragen(e.sender, cmd.anfrage) : anfrageErstellen(e.sender, cmd.anfrage);
   const c = diaryLoad().config || {};
   let host = ''; try { host = new URL(lastBlocked.get(e.sender.id)).hostname.replace(/^www\./, ''); } catch {}
   const z = fzActive();
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
-  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: dienste.FREIGABE_MIN,
+  return { kind: !!s.kind, dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, dienstS()) : '', zurueck, minuten: dienste.FREIGABE_MIN,
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
 
@@ -3032,6 +3053,7 @@ function kursStand(dd) {
 const bgFile = () => path.join(app.getPath('userData'), 'begleiten.json');
 const bgKennungFile = () => path.join(app.getPath('userData'), 'eigene-kennung.json');
 let bgFehler = false;
+const begleiterKennung = key => require('./lib/meldung').personKennung(key);
 function bgKennungMerken(key) { try { sicher.schreiben(bgKennungFile(), JSON.stringify({ k: require('./lib/meldung').personKennung(key) }), 0o600); } catch {} }
 async function bgKennungen() {
   const l = new Set();
@@ -3199,7 +3221,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['neuigkeiten', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['neuigkeiten', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung', 'kind'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
@@ -4217,9 +4239,9 @@ function waAehnlich(b) {
 }
 function waPruefen(url) {
   if (s.enabled && (filter.check(url, s, DATA) === 'block' || suchfilter.badUrl(url))) return { ok: false, fehler: 'Diese Seite ist in Lumen gesperrt und lässt sich nicht hinzufügen.' };
-  const st = dienste.stufe(url, s);
-  if (st === 'zu') return { ok: false, fehler: dienste.regelText(url, s) };
-  return { ok: true, name: dienste.name(url), stufe: st, text: dienste.regelText(url, s) };
+  const st = dienste.stufe(url, dienstS());
+  if (st === 'zu') return { ok: false, fehler: dienste.regelText(url, dienstS()) };
+  return { ok: true, name: dienste.name(url), stufe: st, text: dienste.regelText(url, dienstS()) };
 }
 // Web-Apps von einem anderen Gerät oder aus einer Sicherung: neue durchlaufen dieselbe Prüfung wie beim Hinzufügen hier
 function waVonAussen(liste, vorhanden) {
@@ -6415,7 +6437,7 @@ function scheduleDiaryReminders() {
   }, 20000);
 }
 
-function openSettings(abschnitt) { settingsWin = innerPage('settings', typeof abschnitt === 'string' && /^s-[a-z]+$/.test(abschnitt) ? '#' + abschnitt : ''); }
+function openSettings(abschnitt) { if (s.kind) { settingsWin = innerPage('kind', '#eltern'); return; } settingsWin = innerPage('settings', typeof abschnitt === 'string' && /^s-[a-z]+$/.test(abschnitt) ? '#' + abschnitt : ''); }
 
 const LIST_KEYS = ['allowlist', 'blocklist', 'focusSites'];
 const BOOL_KEYS = ['bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
@@ -6426,9 +6448,128 @@ function normDomain(d) {
   return /^[a-z0-9.-]+\.[a-z0-9-]+$/.test(d) ? d : '';
 }
 
+// ---------- Handy eines Kindes (Android, lib/kinder.js; am iPhone Kinder.swift) ----------
+const kindWeg = name => !!s && !!s.kind && kinder.versteckt(s.kind).includes(name);
+let kindNeu = null;    // gescannter Code der Eltern, bis der Schutz eingerichtet ist (nur im Speicher)
+let kindDarfBis = 0;   // aus den offenen Einstellungen: dieses Handy darf zum Handy eines Kindes werden
+let kindTeilen = async text => { clipboard.writeText(text); return true; };  // Android ersetzt es durch «Teilen»
+let kindBereit = async () => {};
+let kindMelden = () => {};                                                   // Android: Löschschutz freischalten und aufheben
+const kindSchluessel = () => { try { return fs.readFileSync(settings.REMOTE_KEY, 'utf8').trim().split(/\s+/).filter(Boolean); } catch { return []; } };
+const kindId = hex => begleiterKennung(Buffer.from(hex, 'hex'));
+async function kindSichern(p) {
+  try { await settings.save({ ...s, ...kinder.einstellungen(p), kind: p }); } catch (err) { return { ok: false, error: 'Nicht gespeichert: ' + err.message }; }
+  s = settings.load(); cache.clear();
+  broadcast('settings-changed', publicSettings()); checkTime(); try { layout(); } catch {} lookBroadcast();
+  return { ok: true };
+}
+function kindSehen(wc) { // für die Seite: Regeln und Eltern, nie ein Schlüssel
+  const p = kindNeu ? kinder.profilAus(kindNeu) : s.kind;
+  return { ok: true, aktiv: !!s.kind, neu: !!kindNeu, offen: !!s.kind && isUnlocked(wc), profil: p && { ...p, frei: undefined, offen: kinder.immerOffen(p) } };
+}
+async function kindScan(wc, text) {
+  const c = kinder.lesen(text);
+  if (c.fehler) return { ok: false, error: c.fehler === 'abgelaufen' ? 'Dieser Code ist abgelaufen. Tippe auf dem Handy der Eltern auf «Neuen Code zeigen».' : 'Das ist kein Code der Eltern aus Lumen.' };
+  if (!s.kind) {
+    if (s.setupDone && kindDarfBis < Date.now()) return { ok: false, error: 'Öffne zuerst die Einstellungen mit dem Passwort.' };
+    kindNeu = c; kindMelden('einrichten');
+    return kindSehen(wc);
+  }
+  if (s.kind.eltern.some(x => x.id === c.id)) { const r = await kindSichern(kinder.erneuern(s.kind, c)); return r.ok ? { ...kindSehen(wc), geaendert: true } : r; }
+  if (!isUnlocked(wc)) return { ok: false, error: 'Dieser Code gehört zu einer neuen Begleitperson. Öffne zuerst die Einstellungen mit dem Eltern-Code.' };
+  if (s.kind.eltern.length >= kinder.MAX_ELTERN) return { ok: false, error: 'Das hat nicht geklappt.' };
+  try { await settings.saveRemoteKey([...kindSchluessel(), c.key].join('\n')); } catch { return { ok: false, error: 'Das hat nicht geklappt.' }; }
+  const r = await kindSichern({ ...s.kind, eltern: [...s.kind.eltern, kinder.elternteil(c, Date.now())] });
+  return r.ok ? { ...kindSehen(wc), weitere: true } : r;
+}
+// Schutz einrichten. Das Passwort ist zufällig und niemandem bekannt: Die Einstellungen öffnet nur noch ein Code der Eltern.
+async function kindFertig(wc) {
+  if (!kindNeu) return { ok: false, error: 'Scanne zuerst den Code der Eltern.' };
+  const c = kindNeu, vorher = s, p = kinder.profilAus(c);
+  const next = settings.withPin({ ...s, ...kinder.einstellungen(p), kind: p, quietFrom: '', quietTo: '', browserMinutes: 0, setupDone: true }, crypto.randomBytes(20).toString('hex'));
+  try {
+    await kindBereit(); // wirft, wenn Lumen-Wächter oder Löschschutz fehlen
+    if (settings.isProtected()) await settings.unprotect(); // bisheriger Schutz eines Erwachsenen samt Vertrauensperson
+    // Der Schlüssel zuerst: Sonst gäbe es nach einem Absturz einen Schutz, den niemand öffnen kann
+    fs.mkdirSync(settings.SYSTEM_DIR, { recursive: true }); await settings.saveRemoteKey(c.key);
+    s = next; await settings.protect(next, '');
+  } catch (err) { if (!settings.isProtected()) try { await settings.removeRemoteKey(); } catch {} s = vorher; return { ok: false, error: err.message }; }
+  s = settings.load(); kindNeu = null; kindDarfBis = 0; unlockedUntil.clear(); cache.clear();
+  anfragen = {}; anfragenFile = path.join(app.getPath('userData'), 'anfragen.json'); anfragenSave();
+  broadcast('settings-changed', publicSettings()); lookBroadcast();
+  return kindSehen(wc);
+}
+async function kindBeenden() { // Tagebuch und Notizen bleiben, danach beginnt Lumen wieder bei der Einrichtung
+  try { await settings.unprotect(); await settings.save({ ...settings.DEFAULTS }); } catch (err) { return { ok: false, error: 'Nicht möglich: ' + err.message }; }
+  s = settings.load(); unlockedUntil.clear(); cache.clear(); anfragen = {}; anfragenSave(); kindMelden('ende');
+  broadcast('settings-changed', publicSettings()); lookBroadcast();
+  setTimeout(() => { closeInner(); startNeuLaden(); openWizard(); }, 300);
+  return { ok: true };
+}
+ipcMain.handle('kind', async (e, cmd, arg) => {
+  const wc = e.sender;
+  if (!plattform.ANDROID || !(wc.getURL() || '').startsWith('lumen://app/kind')) return null;
+  switch (cmd) {
+    case 'info': return kindSehen(wc);
+    case 'scan': return kindScan(wc, arg);
+    case 'fertig': return kindFertig(wc);
+    case 'abbrechen': kindNeu = null; if (wizardWin && wc === wizardWin.webContents) wizardWin.loadURL('lumen://app/wizard.html'); else closeInner(); return { ok: true };
+    case 'starten': if (wizardWin && !wizardWin.isDestroyed() && wc === wizardWin.webContents) wizardWin.close(); else closeInner(); startNeuLaden(); return { ok: true };
+    case 'code': {
+      const r = await codeFragen(String(arg || '').replace(/\s/g, ''));
+      if (r !== 'ok') { await new Promise(x => setTimeout(x, 1500)); return { ok: false, error: pinFehler(r) || 'Der Code stimmt nicht. Schau noch einmal genau hin.' }; }
+      unlockedUntil.set(wc.id, Date.now() + 10 * 60000);
+      return kindSehen(wc);
+    }
+  }
+  if (!s.kind || !isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
+  switch (cmd) {
+    case 'sperren': unlockedUntil.delete(wc.id); return kindSehen(wc);
+    case 'aendern': { const r = await kindSichern(kinder.aendern(s.kind, arg || {})); return r.ok ? kindSehen(wc) : r; }
+    case 'apps': return { ok: true, apps: (await listMacApps()).map(a => ({ name: a.name, label: a.label, icon: a.icon, gewaehlt: (s.kind.apps || []).includes(a.name), fest: a.blocked && !(s.kind.apps || []).includes(a.name) })) };
+    case 'elternWeg': {
+      if (s.kind.eltern.length < 2) return { ok: false, error: 'Das hat nicht geklappt.' };
+      try { await settings.saveRemoteKey(kindSchluessel().filter(k => kindId(k) !== arg).join('\n')); } catch { return { ok: false, error: 'Das hat nicht geklappt.' }; }
+      const r = await kindSichern({ ...s.kind, eltern: s.kind.eltern.filter(x => x.id !== arg) }); return r.ok ? kindSehen(wc) : r;
+    }
+    case 'beenden': return kindBeenden();
+  }
+  return null;
+});
+// «Eltern fragen»: Das Kind schickt den Link selbst (Nachrichten, WhatsApp …). Es geht nur mit, was in kinder.anfrage steht.
+async function kindFragen(wc, arg) {
+  const url = lastBlocked.get(wc.id); let host = ''; try { host = new URL(url).hostname; } catch {}
+  if (!host) return { ok: false, error: 'Keine gesperrte Seite gefunden.' };
+  const art = String(arg.art || ''), A = anfragenLoad(), ziel = kinder.ziel(host);
+  const q = A[url] && A[url].ziel === ziel && A[url].art === art ? A[url] : { a: crypto.randomBytes(8).toString('hex'), ziel, art, at: Date.now() };
+  A[url] = q; anfragenSave();
+  const o = kinder.anfrage(s.kind, q, url, art, arg.grund);
+  const text = [i18n.t(`Darf ich ${ziel} öffnen?`), o.g, i18n.t('Zum Antworten auf den Link tippen:'), begleiter.BASE + 'begleiter/#a=' + begleiter.enc(o)].filter(Boolean).join('\n');
+  return { ok: !!(await kindTeilen(text)) };
+}
+// Code der Eltern: Antwort auf eine Anfrage (1 Stunde oder immer) oder ihr laufender Code (diese Seite, 1 Stunde)
+async function kindFreigeben(wc, arg) {
+  const code = String(arg.pin || '').replace(/\s/g, ''), jetzt = lastBlocked.get(wc.id), A = anfragenLoad();
+  if (!/^\d{6}$/.test(code)) return { ok: false, error: 'Der Code hat 6 Ziffern.' };
+  const l = Object.entries(A).sort((x, y) => (y[0] === jetzt) - (x[0] === jetzt) || y[1].at - x[1].at).slice(0, 30);
+  const r = await settings.waechterFrage({ cmd: 'freigabeCode', code, l: l.map(([, q]) => ({ a: q.a, z: q.ziel })) });
+  if (!['ok', 'stunde', 'immer'].includes(r.ergebnis)) { await new Promise(x => setTimeout(x, 1500)); return { ok: false, error: pinFehler(r.ergebnis) || 'Der Code stimmt nicht. Schau noch einmal genau hin.' }; }
+  const treffer = r.ergebnis !== 'ok' && l.find(([, q]) => q.a === r.a), url = treffer ? treffer[0] : jetzt;
+  if (!url) return { ok: false, error: 'Keine gesperrte Seite gefunden.' };
+  const ziel = treffer ? treffer[1].ziel : kinder.ziel(new URL(url).hostname);
+  const text = treffer ? treffer[1].art === 'text' : /#text$/.test(wc.getURL());
+  if (treffer) { delete A[url]; anfragenSave(); } // jede Antwort gilt nur einmal
+  const g = await kindSichern(kinder.oeffnen(s.kind, ziel, r.ergebnis === 'immer', text)); if (!g.ok) return g;
+  lastBlocked.delete(wc.id); setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(url); });
+  return { ok: true };
+}
+
 ipcMain.handle('settings', async (e, cmd, arg) => {
   const wc = e.sender;
   switch (cmd) {
+    case 'kindStart': // aus den offenen Einstellungen: dieses Handy zum Handy eines Kindes machen
+      if (!plattform.ANDROID || s.kind || !isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
+      kindDarfBis = Date.now() + 15 * 60000; innerPage('kind', '#neu'); return { ok: true };
     case 'get': return { ...publicSettings(), unlocked: isUnlocked(wc), usage: usageInfo(), erkannt: (settings.readUsage().erkannt || []).slice(0, 8), festplatte: festplatteVerschluesselt() };
     case 'adminStatus': { // nur lesen: ist das eigene Konto Admin, welche anderen Admin-Konten gibt es
       if (plattform.WIN) return { win: true, admin: await adminAbgeben.istAdmin(), andere: [] };

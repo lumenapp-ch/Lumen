@@ -29,7 +29,7 @@ import kotlin.concurrent.thread
 object Schutz {
     data class Cfg(
         val enabled: Boolean, val blocked: Set<String>, val limits: Map<String, Int>, val quietFrom: String, val quietTo: String,
-        val browserSperre: Boolean, val systemWide: Boolean, val geschuetzt: Boolean, val vpnSperren: Boolean, val ausnahmen: Set<String>, val roh: JSONObject, val entfernen: Boolean
+        val browserSperre: Boolean, val systemWide: Boolean, val geschuetzt: Boolean, val vpnSperren: Boolean, val ausnahmen: Set<String>, val roh: JSONObject, val entfernen: Boolean, val kind: Boolean
     )
 
     @Volatile private var cache: Cfg? = null
@@ -54,10 +54,13 @@ object Schutz {
         o.optJSONArray("appLimits")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { l -> limits[l.optString("app").lowercase()] = l.optInt("minutes") } }
         val c = Cfg(o.optBoolean("enabled", true), blocked, limits, o.optString("quietFrom"), o.optString("quietTo"),
             blocked.any { it in MAC_BROWSER } || o.optBoolean("fremdeBrowser", true), o.optBoolean("systemWide", true), o.optBoolean("geschuetzt", false) && !entfernen,
-            o.optBoolean("vpnSperren", true), ausnahmen, o, entfernen)
+            o.optBoolean("vpnSperren", true), ausnahmen, o, entfernen, o.optBoolean("kind", false))
         cache = c; cacheStand = stand
         return c
     }
+
+    /** Handy eines Kindes, oder die Eltern richten es gerade ein */
+    fun kind(ctx: Context) = cfg(ctx).kind || System.currentTimeMillis() < prefs(ctx).getLong("kindBis", 0)
 
     fun inSperrzeit(c: Cfg): Boolean {
         fun m(x: String) = Regex("^(\\d{1,2}):(\\d{2})$").find(x)?.groupValues?.let { it[1].toInt() * 60 + it[2].toInt() }
@@ -80,6 +83,8 @@ object Schutz {
             "sprache" -> Texte.setzen(a, m.optString("sprache"))
             "ausGemeldet" -> prefs(a).let { it.edit().putInt("ausMinuten", maxOf(0, it.getInt("ausMinuten", 0) - m.optInt("minuten"))).apply() }
             "entfernen" -> entfernen(a)
+            "kind" -> if (m.optString("was") == "ende") { prefs(a).edit().remove("kindBis").commit(); Loeschschutz.ausschalten(a) }
+                else prefs(a).edit().putLong("kindBis", System.currentTimeMillis() + 60 * 60_000).commit()
             "ablegen" -> Dateien.inDownloads(a, m.optString("path"))
             "updateBereit" -> Aktualisieren.bereit(a, m.optString("datei"), m.optString("version"))
         }
@@ -98,6 +103,10 @@ object Schutz {
         when (m.optString("op")) {
             "apps" -> thread { val l = appListe(a); a.runOnUiThread { antwort(l) } }
             "status" -> antwort(status(a))
+            // «Eltern fragen»: Das Kind wählt selbst, womit es die Nachricht schickt
+            "teilen" -> antwort(try {
+                a.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m.optString("text")), null)); true
+            } catch (e: Exception) { false })
             else -> antwort(null)
         }
     }
@@ -172,7 +181,7 @@ object Schutz {
     } catch (e: Exception) { false }
 
     fun status(ctx: Context): JSONObject = JSONObject()
-        .put("waechter", waechterAn(ctx)).put("play", BuildConfig.PLAY).put("admin", Loeschschutz.an(ctx)).put("filter", Systemfilter.laeuft)
+        .put("waechter", waechterAn(ctx)).put("play", BuildConfig.PLAY && !Loeschschutz.erlaubt(ctx)).put("kind", kind(ctx)).put("admin", Loeschschutz.an(ctx)).put("filter", Systemfilter.laeuft)
         .put("filterBereit", VpnService.prepare(ctx) == null).put("akku", akkuOk(ctx))
         .put("geschuetzt", cfg(ctx).geschuetzt).put("privatesDns", Systemfilter.privatesDnsFest(ctx))
         .put("standard", standardBrowser(ctx)).put("eingeschraenkt", !waechterAn(ctx) && eingeschraenkt(ctx))

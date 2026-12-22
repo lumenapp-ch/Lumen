@@ -25,6 +25,7 @@ async function render() {
   (s.unlocked ? $('rmSlot') : $('rmHome')).append($('rmCard'));
   $('rmCard').classList.toggle('card', !s.unlocked);
   if (!s.unlocked) { summary(s); $('unlockPin').focus(); return; }
+  $('kindBox').classList.toggle('hidden', s.platform !== 'android'); $('kindStart').onclick = () => k.settings('kindStart');
   sauber();
   if (location.hash && !window.__sprung) { const z = document.getElementById(location.hash.slice(1)); if (z) { window.__sprung = 1; setTimeout(() => z.scrollIntoView({ block: 'start' }), 80); } } // aus der Schnellsuche (⌘K)
   const prot0 = s.protected && s.daemon;

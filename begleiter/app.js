@@ -332,7 +332,7 @@ function kind(arg) {
   if (arg === 'neu' || !kindForm) kindForm = arg !== 'neu' && P.key && P.kind ? { n: P.name, a: P.kind.a, r: JSON.parse(JSON.stringify(P.kind.r)) } : { n: '', a: '12', r: kindVorschlag('12'), neu: true };
   const F = kindForm, R = F.r;
   const an = (k, t, u) => `<label class="wahlz"><input type="checkbox" data-r="${k}"${R[k] ? ' checked' : ''}><span>${t}<em>${u}</em></span></label>`;
-  app.innerHTML = (S.personen.length ? `<a class="back" href="#heute">‹ Heute</a>` : `<a class="back" href="#einrichten">‹ Zurück</a>`) + kopf(F.neu ? 'Kind schützen' : 'Regeln ändern', F.neu ? 'iPhone deines Kindes' : F.n) +
+  app.innerHTML = (S.personen.length ? `<a class="back" href="#heute">‹ Heute</a>` : `<a class="back" href="#einrichten">‹ Zurück</a>`) + kopf(F.neu ? 'Kind schützen' : 'Regeln ändern', F.neu ? 'Handy deines Kindes' : F.n) +
     `<div class="card"><label for="kN" style="margin-top:0">Vorname deines Kindes</label><input type="text" id="kN" maxlength="25" value="${esc(F.n)}" placeholder="z. B. Mia" autocomplete="off">
       <label>Alter</label><div class="alter">${KIND_ALTER.map(([k, t]) => `<button class="chip${k === F.a ? ' on' : ''}" data-alter="${k}" aria-pressed="${k === F.a}">${t}</button>`).join('')}</div></div>
      <div class="card"><div class="lbl">Unser Vorschlag für dieses Alter</div>
@@ -344,7 +344,7 @@ function kind(arg) {
       <p class="small" style="margin:10px 0 0">Bilder, Videos und Texte prüft Lumen immer streng. Hilfsangebote für Kinder sind immer offen.</p></div>
      <div class="card${R.nur ? '' : ' hidden'}" id="kSeitenK"><div class="lbl">Erlaubte Seiten am Anfang</div><p class="small">Das ist nur ein Vorschlag. Schau dir die Seiten kurz selbst an und nimm weg, was du nicht willst. Eine Adresse pro Zeile.</p>
       <textarea id="kS" rows="6" autocapitalize="none" autocorrect="off" spellcheck="false" translate="no">${esc((R.s || []).join('\n'))}</textarea></div>
-     ${F.neu ? `<div class="card"><div class="lbl">Zuerst Lumen laden</div><p class="small" style="margin:0">Lade Lumen auf das iPhone deines Kindes, bevor du weitergehst. Der QR-Code gilt nur 10 Minuten.</p>
+     ${F.neu ? `<div class="card"><div class="lbl">Zuerst Lumen laden</div><p class="small" style="margin:0">Lade Lumen auf das Handy deines Kindes, bevor du weitergehst. Der QR-Code gilt nur 10 Minuten.</p>
       ${F.a === '16' ? '' : `<details class="af"><summary><span class="af-k"><span class="af-16" aria-hidden="true">16+</span><span>Dein Kind ist jünger als 16?</span></span></summary><p>Kein Problem. Lumen ist als Browser im App Store ab 16 freigegeben, und du kannst für dein Kind eine Ausnahme erlauben.</p>
        <ol><li><div class="af-b af-1" aria-hidden="true"><span><img src="${ICON}" alt=""><i></i><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="11" width="13" height="9" rx="2.4"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></b></span></div><div><b>Dein Kind fragt an</b><span>Es tippt im App Store bei Lumen auf «Laden» und schickt dir eine Anfrage.</span></div></li><li><div class="af-b af-2" aria-hidden="true"><u></u><span><img src="${ICON}" alt=""><b>?</b></span></div><div><b>Du wirst gefragt</b><span>Die Anfrage kommt in «Nachrichten» an. Antworte innert 24 Stunden, sonst muss dein Kind nochmals fragen.</span></div></li><li><div class="af-b af-3" aria-hidden="true"><span><img src="${ICON}" alt=""><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></span></div><div><b>Du erlaubst es</b><span>Gleich dort oder auf dem iPhone deines Kindes mit deinem Apple-Account.</span></div></li></ol>
        <div class="af-v"><div class="lbl">So klappt es</div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Dein Kind hat einen eigenen Apple-Account in eurer Familienfreigabe</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Du stehst in den Kontakten deines Kindes</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Eure Geräte haben die neuste Software</span></div></div>
@@ -376,7 +376,7 @@ function kindqr() {
   if (S.ich) daten.e = S.ich;
   app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('QR-Code zeigen', tr('für {a}', P.name)) +
     `<div class="card center" id="kQ">${self.lumenQrSvg(BASE + '#i=' + encJson(daten))}<p class="small" style="margin:8px 0 0">Gilt 10 Minuten</p></div>
-     <div class="card"><div class="lbl">Auf dem iPhone deines Kindes</div><ol style="padding-left:20px;margin:0"><li>Lumen öffnen</li><li>«iPhone eines Kindes» antippen</li><li>Diesen Code scannen</li></ol>
+     <div class="card"><div class="lbl">Auf dem Handy deines Kindes</div><ol style="padding-left:20px;margin:0"><li>Lumen öffnen</li><li>Beim Einrichten wählen, dass es das Handy eines Kindes ist</li><li>Diesen Code scannen</li></ol>
       <p class="small" style="margin:10px 0 0">Ist Lumen dort schon eingerichtet? Dann öffne in Lumen die Einstellungen und tippe auf «QR-Code der Eltern scannen».</p></div>
      <div class="tip">Scanne den Code selbst und lass ihn von niemandem fotografieren. Er enthält deinen Schlüssel.</div>
      <a class="btn pri" href="#heute">Fertig</a>`;
@@ -389,7 +389,7 @@ function kindqr() {
 }
 // Einrichtungs-Code mit der Kamera statt in Lumen gescannt
 function kindcode() {
-  app.innerHTML = kopf('Code für Lumen') + `<div class="card"><p>Dieser Code gehört in die Lumen-App auf dem iPhone deines Kindes. Öffne dort Lumen, tippe auf «iPhone eines Kindes» und scanne ihn noch einmal.</p><p class="small">Hier wurde nichts gespeichert.</p><a class="btn" href="#heute">Weiter</a></div>`;
+  app.innerHTML = kopf('Code für Lumen') + `<div class="card"><p>Dieser Code gehört in die Lumen-App auf dem Handy deines Kindes. Öffne dort Lumen, wähle, dass es das Handy eines Kindes ist, und scanne ihn noch einmal.</p><p class="small">Hier wurde nichts gespeichert.</p><a class="btn" href="#heute">Weiter</a></div>`;
 }
 // Anfrage eines Kindes, aber ohne passenden Schlüssel hier (z. B. Link in Safari geöffnet, das Kind ist in der Lumen-App angelegt)
 let fremd = null;
@@ -407,14 +407,14 @@ function heuteKind() {
     `<div class="card"><div class="lbl">Anfragen</div>${offen.length ? offen.map(x => `<a class="li" href="#anfrage/${x.a}" style="text-decoration:none;color:inherit">${SVG.uhr}<div><span translate="no">${esc(x.z)}</span>${x.g ? `<em translate="no">«${esc(x.g)}»</em>` : ''}</div>${SVG.pfeil}</a>`).join('') : '<p class="small" style="margin:0">Keine offene Anfrage. Dein Kind schickt dir den Link per Nachricht.</p>'}
       <label for="lIn">Link aus einer Nachricht einfügen</label><input type="text" id="lIn" placeholder="https://…" autocomplete="off"><button class="btn" id="lOk">Öffnen</button></div>
      <div class="card"><div class="lbl">Eltern-Code</div><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div>
-      <p class="small center" style="margin:8px 0 0">Er öffnet auf dem iPhone deines Kindes eine gesperrte Seite für 1 Stunde oder die Einstellungen. Gib ihn am besten selbst ein.</p></div>
+      <p class="small center" style="margin:8px 0 0">Er öffnet auf dem Handy deines Kindes eine gesperrte Seite für 1 Stunde oder die Einstellungen. Gib ihn am besten selbst ein.</p></div>
      <div class="card"><div class="lbl">Regeln, die du gewählt hast</div>${z(1, r.nur ? 'Nur erlaubte Seiten' : 'Alle Seiten mit Filter', r.nur ? 'Jede neue Seite fragt dein Kind bei dir an' : 'Bilder, Videos und Texte werden streng geprüft')}
       ${z(1, r.sm ? 'Soziale Medien gesperrt' : 'Soziale Medien mit Schutzregeln', r.yt ? 'YouTube gesperrt' : 'YouTube im eingeschränkten Modus')}${z(0, r.ab ? tr('Abendruhe von {a} bis {b}', r.ab, r.bis) : 'Keine Abendruhe', 'im Lumen-Browser')}
-      <a class="btn" href="#kind">Regeln ändern</a><a class="btn" href="#kindqr">QR-Code zeigen</a><p class="small" style="margin:10px 0 0">Geänderte Regeln gelten, sobald das iPhone deines Kindes den neuen Code gescannt hat.</p></div>
+      <a class="btn" href="#kind">Regeln ändern</a><a class="btn" href="#kindqr">QR-Code zeigen</a><p class="small" style="margin:10px 0 0">Geänderte Regeln gelten, sobald das Handy deines Kindes den neuen Code gescannt hat.</p></div>
      <div class="card"><div class="lbl">Gut zu wissen</div>
-      <details><summary>Was du siehst und was nicht</summary><p>Du siehst nur, welche Seite dein Kind anfragt und was es dazu schreibt. Tagebuch, Nachrichten, Suchen und besuchte Seiten siehst du nicht. Dein Kind sieht dieselbe Liste auf seinem iPhone.</p></details>
-      <details><summary>Zweiter Elternteil</summary><p>Er legt das Kind in seinem eigenen Lumen genauso an. Dann öffnest du auf dem iPhone deines Kindes die Einstellungen in Lumen und tippst auf «Weitere Begleitperson». So könnt ihr beide freigeben, auch wenn ein Handy verloren geht.</p></details>
-      <details><summary>Damit Lumen nicht gelöscht wird</summary><p>Lumen kann sich nicht selbst vor dem Löschen schützen und keine anderen Apps sperren. Das stellst du in Apples Bildschirmzeit ein. Lumen zeigt die Schritte auf dem iPhone deines Kindes unter Einstellungen › Ganzes iPhone schützen.</p></details></div>
+      <details><summary>Was du siehst und was nicht</summary><p>Du siehst nur, welche Seite dein Kind anfragt und was es dazu schreibt. Tagebuch, Nachrichten, Suchen und besuchte Seiten siehst du nicht. Dein Kind sieht dieselbe Liste auf seinem Handy.</p></details>
+      <details><summary>Zweiter Elternteil</summary><p>Er legt das Kind in seinem eigenen Lumen genauso an. Dann öffnest du auf dem Handy deines Kindes die Einstellungen in Lumen und scannst dort den Code der weiteren Begleitperson. So könnt ihr beide freigeben, auch wenn ein Handy verloren geht.</p></details>
+      <details><summary>Damit Lumen nicht gelöscht wird</summary><p>Auf dem iPhone kann Lumen sich nicht selbst vor dem Löschen schützen und keine anderen Apps sperren. Das stellst du dort in Apples Bildschirmzeit ein. Lumen zeigt die Schritte unter Einstellungen › Ganzes iPhone schützen. Auf anderen Handys richtet Lumen beides beim Einrichten selbst ein.</p></details></div>
      <button class="btn nein" id="kWeg">Kind entfernen</button>`;
   codeLaufen($('c'), $('cb'), $('cr'));
   $('lOk').onclick = () => linkOeffnen($('lIn').value);
@@ -533,7 +533,7 @@ function einrichtenLeer() {
     `<div class="card"><h2>${weitere ? 'Noch jemanden begleiten' : 'Willkommen'}</h2><p>${H ? 'Hier begleitest du jemanden, der Lumen nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Das ist ganz getrennt von deinem eigenen Schutz: Was du hier tust, ändert nichts an Lumen auf diesem Gerät.' : 'Mit dieser kleinen App begleitest du jemanden, der Lumen auf dem Computer nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Es braucht kein Konto, und alles bleibt auf deinem Handy.'}</p>
      <p><b>So richtest du sie ein:</b></p><ol style="padding-left:20px;margin:0 0 6px"><li>Öffne auf dem Computer in Lumen die Einstellungen (mit deinem Passwort).</li><li>Unter «Vertrauensperson» bei «Freigabe aus der Ferne» den QR-Code anzeigen.</li><li>${H ? (H.qrDa ? 'Tippe unten auf «QR-Code scannen».' : 'Scanne ihn mit der Handy-Kamera, kopiere den Link und füge ihn unten ein.') : 'Scanne ihn mit der Kamera dieses Handys und öffne den Link.'}</li></ol></div>
      ${H && H.qrDa ? `<button class="btn pri" id="qrOk">QR-Code scannen</button>` : ''}
-     <div class="card" style="margin-top:12px"><h2>iPhone deines Kindes schützen</h2><p>Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.</p><a class="btn" href="#kind">Kind hinzufügen</a></div>
+     <div class="card" style="margin-top:12px"><h2>Handy deines Kindes schützen</h2><p>Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.</p><a class="btn" href="#kind">Kind hinzufügen</a></div>
 ${weitere ? '' : `<div class="card"><h2>Deine Rolle</h2><p>Du bist extrem wichtig. Ein Filter allein hält nicht lange. Was wirklich trägt, ist ein Mensch, der treu dranbleibt. Dass dich jemand gefragt hat, ist ein grosser Vertrauensbeweis.</p><div class="lbl">Was hilft</div><ul style="padding-left:20px;margin:4px 0 10px"><li>Bleib erreichbar und frag regelmässig nach, zum Beispiel einmal pro Woche.</li><li>Wenn er oder sie fällt: ruhig bleiben, zuhören, fragen, was geholfen hätte, und zum Weitermachen ermutigen.</li><li>Gib Seiten nur frei, wenn du dir sicher bist. Im Zweifel lieber nachfragen.</li></ul><div class="lbl">Was du lassen solltest</div><ul style="padding-left:20px;margin:4px 0 0"><li>Nicht verurteilen, nicht beschämen, keine Einzelheiten verlangen.</li><li>Das Passwort für dich behalten und nie weitergeben, auch nicht auf Bitten in einem schweren Moment.</li></ul></div>`}
      ${istApp() || H ? `<div class="card"><div class="lbl">Link einfügen</div><p class="small">${H ? 'Hast du einen Link aus Lumen bekommen oder kommst du aus der Begleiter-Web-App («Verbindung kopieren»)? Füge ihn hier ein.' : 'Hast du den QR-Code mit der Kamera gescannt? Halte den gelben Link gedrückt, wähle «Kopieren» und füge ihn hier ein.'}</p><textarea id="lIn" rows="2" placeholder="https://…" autocomplete="off" spellcheck="false"></textarea><button class="btn${H && H.qrDa ? '' : ' pri'}" id="lOk">Link öffnen</button></div>` : ''}
      <div class="card"><div class="lbl">Oder Schlüssel eintippen</div><input type="text" id="kIn" placeholder="z. B. ABCD EFGH …" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -619,7 +619,7 @@ async function anfrage(id) {
       if (a.kd) {
         const tx = tr(a.antwort === 'immer' ? 'Du darfst {a} immer öffnen. Dein Code: {b}' : 'Du darfst {a} für 1 Stunde öffnen. Dein Code: {b}', zielName, zeigCode(c)) + '\n' + tr('Öffne die Seite in Lumen und gib den Code ein.');
         app.innerHTML = html + `<div class="card"><div class="lbl">Dein Code für ${esc(wer)}</div><div class="code">${zeigCode(c)}</div><p class="small center">Er gilt nur für diese Seite und nur einmal.</p>${teilenKnoepfe(tx, tr('Lumen: Freigabe'))}
-          <button class="btn" id="neu">Antwort ändern</button></div><div class="tip">Seid ihr gerade zusammen? Dann tippe den Code direkt auf dem iPhone deines Kindes ein.</div>`;
+          <button class="btn" id="neu">Antwort ändern</button></div><div class="tip">Seid ihr gerade zusammen? Dann tippe den Code direkt auf dem Handy deines Kindes ein.</div>`;
         $('neu').onclick = () => { delete a.antwort; save(); anfrage(id); };
         return;
       }

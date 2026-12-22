@@ -12,7 +12,7 @@ object Zustimmung {
         if (!BuildConfig.PLAY || (was == "filter" && VpnService.prepare(a) == null)) { weiter(true); return }
         if (a.isFinishing || a.isDestroyed) { weiter(false); return }
         AlertDialog.Builder(a)
-            .setTitle(Texte.t(a, was + "Titel")).setMessage(Texte.t(a, was + "Hinweis"))
+            .setTitle(Texte.t(a, was + "Titel")).setMessage(Texte.t(a, was + (if (was == "waechter" && Schutz.kind(a)) "HinweisKind" else "Hinweis")))
             .setPositiveButton(Texte.t(a, "zustimmen")) { _, _ -> weiter(true) }
             .setNegativeButton(Texte.t(a, "nichtJetzt")) { _, _ -> weiter(false) }
             .setOnCancelListener { weiter(false) }

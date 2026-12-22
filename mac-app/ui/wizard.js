@@ -319,9 +319,10 @@ $('nbLesen').onclick = () => { const f = $('nbFenster'); f.querySelector('iframe
 $('nbZu').onclick = () => $('nbFenster').close();
 // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (Einrichten geht später jederzeit über die Einstellungen)
 $('nurBegleiten').onclick = () => k.ui('nurBegleiten');
+$('kindAuf').onclick = () => k.ui('kindEinrichten'); // Eltern richten das Handy ihres Kindes ein (kind.html)
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('next').disabled && document.activeElement.tagName !== 'BUTTON') $('next').click(); });
 k.settings('get').then(s => {
-  platform = s.platform;
+  platform = s.platform; $('kindAuf').classList.toggle('hidden', platform !== 'android');
   if (s.festplatte === false) { $('fvHint').classList.remove('hidden'); if (s.platform === 'win32') $('fvName').textContent = 'BitLocker'; }
   show();
 });

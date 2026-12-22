@@ -273,7 +273,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
     fun zurueck(): Boolean {
         weitereFenster.lastOrNull { it.shown }?.let {
             // Nebenfenster wie «Downloads» gehen mit der Zurück-Taste zu; die Einrichtung bleibt offen
-            if (it.web.canGoBack()) it.web.goBack() else if (!it.url.contains("wizard.html")) zuBrowser(it)
+            if (it.web.canGoBack()) it.web.goBack() else if (!it.url.contains("wizard.html") && !it.url.contains("kind.html")) zuBrowser(it)
             return true
         }
         val v = vorne() ?: return false
