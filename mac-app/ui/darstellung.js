@@ -50,7 +50,9 @@ function bilderZeigen() {
     b.onclick = () => { thema = key; bilderZeigen(); }; leiste.append(b);
   }
   const g = $('gal'); g.textContent = '';
-  const none = document.createElement('button'); none.className = 'pic none' + (!look.bild ? ' on' : ''); none.textContent = 'Kein Bild'; none.onclick = () => set({ bild: '' }); g.append(none);
+  const none = document.createElement('button'); none.className = 'pic none mini' + (!look.bild && look.kopfbild === false ? ' on' : ''); none.innerHTML = '<i class="k"></i><i></i><i></i><span></span>'; none.lastChild.textContent = 'Kein Bild'; none.onclick = () => set({ bild: '', kopfbild: false });
+  // Standard seit 22.12.: Bergfoto nur oben hinter Gruss und Suche (kleine Vorschau der Startseite)
+  const berge = document.createElement('button'); berge.className = 'pic none mini berge' + (!look.bild && look.kopfbild !== false ? ' on' : ''); berge.innerHTML = '<i class="k"></i><i></i><i></i><span></span>'; berge.lastChild.textContent = 'Berge oben (Standard)'; berge.onclick = () => set({ bild: '', kopfbild: true }); g.append(berge, none);
   for (const id of proThema[thema] || []) {
     const b = BILDER[id];
     const el = document.createElement('button'); el.className = 'pic' + (look.bild === id ? ' on' : ''); el.title = b.titel;
@@ -80,7 +82,8 @@ function mvZeichnen(mv, l) {
   let acc = ruhig ? '#8a2b22' : (MV_FARBE[l.farbe] || MV_FARBE.gold);
   if (th === 'dunkel' && !ruhig) acc = { '#a8781f': '#d9b46a' }[acc] || acc;
   const st = mv.style;
-  st.setProperty('--mbg', bg); st.setProperty('--mcard', card); st.setProperty('--mfg', fg); st.setProperty('--mmut', mut); st.setProperty('--mbd', bd); st.setProperty('--macc', acc);
+  st.setProperty('--mbg', bg); st.setProperty('--mcard', card); st.setProperty('--mfg', fg); st.setProperty('--mmut', mut); st.setProperty('--mbd', bd); st.setProperty('--macc', acc); st.setProperty('--mbt', ruhig ? fg : acc === MV_FARBE.gold ? '#26304f' : th === 'dunkel' && acc === '#d9b46a' ? '#3b4262' : acc);
+  mv.classList.toggle('berge', !window.lumenIOS && !l.bild && l.kopfbild !== false);
   st.setProperty('--mk', { normal: 1, gross: 1.12, sehrgross: 1.25, riesig: 1.5, maximal: 1.75 }[l.schrift] || 1);
   const kontrast = l.kontrast === true || l.kontrast === 'an';
   mv.classList.toggle('kontrast', kontrast);
@@ -105,7 +108,7 @@ for (const [segId, key] of Object.entries(MV_SEGS)) {
   const links = document.createElement('div'); links.className = 'links';
   while (card.firstChild) links.append(card.firstChild);
   const mv = document.createElement('div'); mv.className = 'tf-mv'; mv.dataset.key = key; mv.setAttribute('aria-hidden', 'true');
-  mv.innerHTML = '<div class="t"><span class="lg">L</span><span class="gr"></span><span class="uh"></span></div><div class="k"><small>Heute</small><b>Hl. Lazarus</b><span>Ein Wort für deinen Tag.</span><span class="bt">Tagebuch</span></div><div class="ic"><i></i><i></i><i></i><i></i></div><span class="hw"></span>';
+  mv.innerHTML = '<div class="t"><span class="gr"></span><span class="uh"></span></div><div class="k"><small>Heute</small><b>Hl. Lazarus</b><span>Ein Wort für deinen Tag.</span><span class="bt">Tagebuch</span></div><div class="ic"><i></i><i></i><i></i><i></i></div><span class="hw"></span>';
   card.classList.add('mitV'); card.append(links, mv); mvs.push(mv);
   seg.addEventListener('mouseover', e => { const b = e.target.closest('button[data-v]'); if (b) { mv.dataset.hover = b.dataset.v; mvZeichnen(mv, { ...look, [key]: b.dataset.v }); } });
   seg.addEventListener('mouseleave', () => { delete mv.dataset.hover; mvZeichnen(mv, look); });

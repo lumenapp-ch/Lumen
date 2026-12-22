@@ -1843,7 +1843,7 @@
 "Für Kinder und Jugendliche, 24 Stunden": "Per bambini e ragazzi, 24 ore su 24",
 "Für Kinder, Jugendliche und Familien, rund um die Uhr. Kindernotruf: 114.": "Per bambini, ragazzi e famiglie, 24 ore su 24. Emergenza infanzia: 114.",
 "Für Kinder, Jugendliche und junge Erwachsene, rund um die Uhr.": "Per bambini, ragazzi e giovani adulti, 24 ore su 24.",
-"Für Knöpfe, Überschriften und die Karte auf der Startseite. «Kirchenjahr» wechselt von selbst: violett im Advent und in der Fastenzeit, gold an Weihnachten und Ostern, grün im Jahreskreis, rot an Märtyrerfesten.": "Per pulsanti, titoli e la scheda nella pagina iniziale. «Anno liturgico» cambia da solo: viola in Avvento e Quaresima, oro a Natale e Pasqua, verde nel Tempo ordinario, rosso alle feste dei martiri.",
+"Für Knöpfe und Überschriften. «Kirchenjahr» wechselt von selbst: violett im Advent und in der Fastenzeit, gold an Weihnachten und Ostern, grün im Jahreskreis, rot an Märtyrerfesten.": "Per pulsanti e titoli. «Anno liturgico» cambia da solo: viola in Avvento e Quaresima, oro a Natale e Pasqua, verde nel Tempo ordinario, rosso alle feste dei martiri.",
 "Für Lumen auf dem iPhone gilt alles oben Gesagte genauso: Es gibt keinen Server von Lumen, keine Werbung, keine Statistik, und deine Daten bleiben auf dem iPhone. Unterschiede zum Mac:": "Tutto ciò che è detto sopra vale anche per Lumen su iPhone: nessun server di Lumen, nessuna pubblicità, nessuna statistica, e i tuoi dati restano sull’iPhone. Differenze rispetto al Mac:",
 "Für alle, die körperliche, psychische oder sexuelle Gewalt erlebt haben, und ihre Angehörigen. Eine Anzeige ist nicht nötig. Bei akuter Gefahr: 117.": "Per chiunque abbia subito violenza fisica, psicologica o sessuale, e per i suoi familiari. Non serve una denuncia. In caso di pericolo immediato: 117.",
 "Für andere da sein": "Esserci per gli altri",
@@ -7456,5 +7456,9 @@
 "Damit lässt sich der Schutz von Lumen aufheben. In den Einstellungen steht, wie ihr es umstellt.": "Così si può togliere la protezione di Lumen. Nelle impostazioni è spiegato come cambiarlo.",
 "Installieren unter Windows (SmartScreen)": "Installazione su Windows (SmartScreen)",
 "Microsoft (Microsoft Corporation, USA), über Windows": "Microsoft (Microsoft Corporation, USA), tramite Windows",
-"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows verifica da sé presso Microsoft se conosce il programma di installazione, come per ogni programma scaricato da Internet (Microsoft viene a sapere l’identificativo del file, la sua provenienza e il tuo indirizzo IP); Lumen non invia nulla per questo"
+"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows verifica da sé presso Microsoft se conosce il programma di installazione, come per ogni programma scaricato da Internet (Microsoft viene a sapere l’identificativo del file, la sua provenienza e il tuo indirizzo IP); Lumen non invia nulla per questo",
+"Der Browser, der auf deiner Seite steht.": "Il browser che sta dalla tua parte.",
+"Berge oben (Standard)": "Montagne in alto (predefinito)",
+"geschafft": "completato",
+"Noch offen: {0}": "Ancora da fare: {0}"
 }

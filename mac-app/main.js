@@ -6587,6 +6587,7 @@ function lookPruefen(l, arg) {
   if (Number.isFinite(+arg.glasStaerke) && arg.glasStaerke !== null && arg.glasStaerke !== '') l.glasStaerke = Math.max(0, Math.min(100, Math.round(+arg.glasStaerke)));
   if ('illu' in arg) l.illu = !!arg.illu;
   if ('bildKlar' in arg) l.bildKlar = !!arg.bildKlar;
+  if ('kopfbild' in arg) l.kopfbild = !!arg.kopfbild; // Berge oben auf der Startseite, wenn kein eigenes Bild gewählt ist
   if ('sekunden' in arg) l.sekunden = !!arg.sekunden;
   if (['warm', 'ruhig'].includes(arg.stil)) l.stil = arg.stil;
   if (['creme', 'weiss', 'dunkel', 'system'].includes(arg.thema)) l.thema = arg.thema;

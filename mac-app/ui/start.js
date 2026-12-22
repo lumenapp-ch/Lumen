@@ -50,7 +50,7 @@ async function heuteKarte() {
     else if (kj) { $('hName').textContent = kj.fest || kj.zeit; $('hText').textContent = ''; }
     chipsSetzen(['Lesung', 'Psalm', 'Evangelium']); weiter.textContent = 'Heute lesen ';
   }
-  requestAnimationFrame(() => { if ($('hName').getBoundingClientRect().height > 60) $('hText').style.webkitLineClamp = '3'; });
+  requestAnimationFrame(() => { if ($('hName').getBoundingClientRect().height > 90) $('hText').style.webkitLineClamp = '5'; });
   if (window.lumenPatronFest) window.lumenPatronFest(window.lumenPatron);
 }
 if (window.lumenAdventskranz) { const kr = lumenAdventskranz(now, 'B'); if (kr) { $('heuteCard').insertAdjacentHTML('beforeend', kr); $('hName').style.paddingRight = '120px'; } }
@@ -58,7 +58,7 @@ heuteKarte();
 $('heuteCard').onclick = e => { e.preventDefault(); L && L.heute && L.heute(); };
 $('statBtn').onclick = e => { e.stopPropagation(); L && L.statistik && L.statistik(); };
 $('fz').onclick = () => L && L.fokus && L.fokus();
-$('prg').onclick = e => { e.preventDefault(); L && L.programm && L.programm(); };
+const kursOeffnen = () => L && L.programm && L.programm();
 // Symbole unter der Heute-Karte öffnen die Bereiche direkt
 let startZahl = {};
 async function symbole() {
@@ -81,8 +81,8 @@ function wortBand() {
   // Ohne Konfession: eine zweite Lebensweisheit aus der Gedanken-Sammlung (nicht dieselbe wie auf der Karte)
   if (ar === 'ohne' && window.LUMEN_GEDANKEN) { const G = window.LUMEN_GEDANKEN, n = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 0, 1)) / 864e5) + 35, g = G[((n % G.length) + G.length) % G.length], m = /^(\d? ?[A-ZÄÖÜ][a-zäöü]*) (\d+),(\d+)/.exec(g[2]); w = { text: g[1], ref: g[2], bible: m ? '#' + encodeURIComponent(m[1]) + '/' + m[2] + '/' + m[3] : null }; }
   if (window._meinWort) w = window._meinWort; // selbst gewählter Vers (Zwei-Finger-Klick in der Bibel)
-  document.querySelector('.band .label').textContent = { katholisch: 'Wort für heute', christlich: 'Bibelwort für heute', ohne: 'Weisheit für heute' }[ar];
-  const q = $('verse'); q.textContent = window.zitat(w.text);
+  document.querySelector('.band').setAttribute('aria-label', (window.t || String)({ katholisch: 'Wort für heute', christlich: 'Bibelwort für heute', ohne: 'Weisheit für heute' }[ar]));
+  const q = $('verse'), wort = document.createElement('span'); wort.textContent = window.zitat(w.text); q.textContent = ''; q.append(wort);
   const c = document.createElement('cite');
   if (w.bible) { const a = document.createElement('a'); a.href = 'lumen://app/bibel.html' + w.bible; a.textContent = (ar === 'ohne' ? 'Bibel, ' : '') + w.ref + (ar === 'katholisch' && (window.LUMEN_LANG || 'de') === 'de' ? ' (Allioli)' : ''); c.append(a); } else c.textContent = w.ref;
   q.append(c);
@@ -95,7 +95,6 @@ document.addEventListener('lumen-symstil', () => symbole()); // App- oder Linien
 
 const PHASES = [[1, 3, 'Der Anfang'], [4, 14, 'Die ersten zwei Wochen'], [15, 30, 'Falsche Sicherheit'], [31, 90, 'Neue Gewohnheiten festigen'], [91, 1e9, 'Freiheit leben']];
 $('openDiary').onclick = () => L && L.openDiary();
-$('sos').onclick = () => L && L.sos();
 
 function ermutigung() {
   if (!L || !L.ermutigung) return;
@@ -159,37 +158,32 @@ function refresh() { if (L) L.today().then(t => {
   $('phase').textContent = (PHASES.find(p => t.day >= p[0] && t.day <= p[1]) || PHASES[0])[2];
   $('goal').textContent = t.streak >= t.goal ? 'Ziel erreicht. Gott sei Dank!' : `Noch ${t.goal - t.streak} Tage bis zu deinem Ziel`;
   if (t.critical) { $('wegDot').style.display = 'block'; $('warn').style.display = 'block'; $('warn').textContent = `Kritische Phase: bisher meist um Tag ${t.median} schwer. Bleib wachsam.`; }
-  const pct = ([a, b]) => b ? Math.round(100 * a / b) : 0;
-  $('pR').style.width = pct(t.routine) + '%'; $('tR').textContent = `${t.routine[0]}/${t.routine[1]}`;
-  $('pT').style.width = pct(t.tasks) + '%'; $('tT').textContent = t.tasks[1] ? `${t.tasks[0]}/${t.tasks[1]}` : '–';
-  const beads = $('beads'); beads.innerHTML = '';
+  const von = (a, b) => `${a} von ${b}`;
+  $('tR').textContent = von(...t.routine);
+  $('tT').textContent = t.tasks[1] ? von(...t.tasks) : '–';
   $('aveL').textContent = { katholisch: 'Ave Maria', christlich: 'Gebet', ohne: 'Stille' }[window.lumenAusrichtung || 'katholisch'];
-  for (const k of ['m', 't', 'a']) { const b = document.createElement('i'); if ((t.ave[k] || 0) >= 3) b.className = 'on'; beads.append(b); }
+  $('tA').textContent = von(['m', 't', 'a'].filter(k => (t.ave[k] || 0) >= 3).length, 3);
   const wz = t.wochenziel;
   $('wzRow').classList.toggle('hidden', !wz || wz.neu);
-  if (wz && !wz.neu) { $('wzT').textContent = wz.titel.length > 14 ? 'Wochenziel' : wz.titel; $('wzT').title = wz.titel; $('pW').style.width = Math.min(100, Math.round(100 * wz.ist / wz.n)) + '%'; $('tW').textContent = `${wz.ist}/${wz.n}`; }
+  if (wz && !wz.neu) { $('wzT').textContent = $('wzT').title = wz.titel; $('tW').textContent = von(wz.ist, wz.n); }
+  const reihe = (el, links, rechts) => { el.classList.remove('hidden'); el.firstChild.textContent = el.title = links; el.lastChild.textContent = rechts; };
   const fz = $('fz');
-  if (t.fokus) { fz.style.display = 'block'; fz.className = 'fz' + (t.fokus.aktiv ? ' aktiv' : ''); fz.textContent = t.fokus.aktiv ? `Fokuszeit: ${t.fokus.titel} bis ${t.fokus.bis} Uhr` : `Heute ${t.fokus.von}–${t.fokus.bis} Uhr: ${t.fokus.titel}`; } else fz.style.display = 'none';
+  fz.classList.toggle('hidden', !t.fokus); fz.classList.toggle('aktiv', !!(t.fokus && t.fokus.aktiv));
+  if (t.fokus) { if (t.fokus.aktiv) reihe(fz, `Fokuszeit: ${t.fokus.titel} bis ${t.fokus.bis} Uhr`, ''); else reihe(fz, `Heute ${t.fokus.von}–${t.fokus.bis} Uhr: ${t.fokus.titel}`, ''); }
+  // Kurse und Pläne: eine Zeile je Kurs, der Name des Tages steht beim Darüberfahren
   const pgs = (t.programme || (t.programm ? [t.programm] : [])).filter(p => !p.bald), prg = $('prg');
-  document.querySelectorAll('.prg.extra').forEach(x => x.remove());
-  if (pgs.length) {
-    let last = prg;
-    pgs.forEach((pg, i) => {
-      const el = i ? prg.cloneNode(true) : prg; if (i) { el.removeAttribute('id'); el.classList.add('extra'); el.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); last.after(el); el.onclick = prg.onclick; }
-      last = el;
-      el.style.display = 'flex'; el.className = 'prg' + (i ? ' extra' : '') + (pg.erledigt ? ' ok' : '');
-      const N = el.querySelector('.pr b'), R = el.querySelectorAll('circle')[1], Lb = el.querySelector('.pl'), T = el.querySelector('.pn');
-      if (pg.fertig) { N.textContent = '✓'; R.style.strokeDashoffset = 0; Lb.textContent = pg.titel + ' · geschafft'; T.textContent = 'Deine Urkunde wartet'; }
-      else { N.textContent = pg.n; R.style.strokeDashoffset = 119.4 * (1 - pg.n / pg.len); Lb.textContent = `${pg.titel} · Tag ${pg.n}`; T.textContent = '«' + pg.tag + '»'; }
-    });
-  } else prg.style.display = 'none';
+  document.querySelectorAll('.z.extra').forEach(x => x.remove()); prg.classList.add('hidden');
+  let last = prg;
+  pgs.forEach((pg, i) => {
+    const el = i ? prg.cloneNode(true) : prg; if (i) { el.removeAttribute('id'); el.classList.add('extra'); last.after(el); }
+    last = el; el.onclick = kursOeffnen;
+    reihe(el, pg.titel, pg.fertig ? 'geschafft' : `Tag ${pg.n}` + (pg.erledigt ? ' ✓' : ''));
+    el.title = pg.fertig ? 'Deine Urkunde wartet' : '«' + pg.tag + '»';
+  });
   window._prgPunkt = pgs.some(pg => !pg.fertig && !pg.erledigt); if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
-  const fr = t.leitsatz ? '„' + t.leitsatz + '“' : (window.lumenImpulse ? lumenImpulse(t.day, new Date(), !!t.critical).frage : '');
-  $('frage').textContent = fr;
-  if (t.open.length) $('frage').textContent = (fr ? fr + ' · ' : '') + 'Noch offen: ' + t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : '');
-  if (h >= 18 && !t.abend) { $('todayTitle').textContent = 'Zeit für den Abend'; $('diaryLabel').textContent = 'Abendreflexion schreiben'; }
-  else if (h < 11 && t.routine[0] < t.routine[1]) { $('todayTitle').textContent = 'Starte gut in den Tag'; $('diaryLabel').textContent = 'Morgenroutine abhaken'; }
-  else if (!t.tasks[1]) { $('todayTitle').textContent = 'Heute'; $('diaryLabel').textContent = 'Ziele für heute eintragen'; }
+  // Nur der eigene Leitsatz und was noch offen ist; die Fragen für den Tag stehen im Tagebuch
+  $('frage').textContent = [t.leitsatz ? '„' + t.leitsatz + '“' : '', t.open.length ? 'Noch offen: ' + t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : '') : ''].filter(Boolean).join(' · ');
+  $('diaryLabel').textContent = h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Morgenroutine abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';
 }); }
 refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); window.lumenModus = () => refresh(); window.addEventListener('focus', refresh);
 
@@ -209,7 +203,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) hideW
 $('wx').onclick = () => L && L.wetterOpen && L.wetterOpen();
 function wetter() { if (L && L.wetter) L.wetter().then(w => {
   if (!w || !w.ort) { $('wxT').textContent = ''; $('wxOrt').textContent = 'Wetter'; return; }
-  $('wxOrt').textContent = w.ort; $('wxT').textContent = w.temp != null ? w.temp + '°' : ''; if (w.icon) $('wxIc').textContent = w.icon;
+  $('wxOrt').textContent = w.ort; $('wxT').textContent = w.temp != null ? w.temp + '°' : '';
   $('wx').title = (w.text ? w.text + ' in ' : '') + w.ort;
 }); }
 wetter(); setInterval(() => { if (!document.hidden) wetter(); }, 60000); window.addEventListener('focus', wetter);
