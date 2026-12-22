@@ -9,7 +9,7 @@ Lumen ist ein lokaler Inhaltsfilter für Mac, Windows, iPhone und Android: ein e
 
 ## Updates
 
-Eine Versionsnummer für alle Geräte: `mac-app/package.json`. Ändert sie sich auf `main`, baut `release.yml` iPhone und Android zur Prüfung, dann Mac, Windows und Android, und veröffentlicht alles im selben Release. iPhone-Updates kommen über TestFlight, sobald die Apple-Secrets gesetzt sind; Android lädt `latest-android.json` und fragt einmal «Installieren».
+Eine Versionsnummer für alle Geräte: `mac-app/package.json`. Ändert sie sich auf `main`, baut `release.yml` iPhone und Windows zur Prüfung, dann den Mac, und veröffentlicht alles im selben Release. iPhone-Updates kommen über TestFlight, sobald die Apple-Secrets gesetzt sind; Android ist pausiert (Repo-Variable `LUMEN_ANDROID`).
 
 Der Wächterdienst lädt `latest.json` (Windows: `latest-win.json`) aus dem neuesten Release, prüft die Ed25519-Signatur und die SHA-256-Prüfsummen und installiert erst dann. Der private Signaturschlüssel liegt nie in diesem Repository.
 

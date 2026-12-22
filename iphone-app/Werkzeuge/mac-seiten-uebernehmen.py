@@ -456,6 +456,8 @@ def datenschutz_iphone():
     # Zeile «Windows Hello» und Windows-Ordner
     s, n = re.subn(r'<tr>\s*<td>Windows Hello für private Bereiche \(Windows\)</td>.*?</tr>\s*', '', s, flags=re.S)
     if not n: print('Hinweis: Zeile Windows Hello nicht gefunden')
+    s, n = re.subn(r'<tr>\s*<td>Installieren unter Windows \(SmartScreen\)</td>.*?</tr>\s*', '', s, flags=re.S)
+    if not n: print('Hinweis: Zeile Installieren unter Windows nicht gefunden')
     s = re.sub(r', unter Windows (?:unter|in) <code>[^<]*</code>', '', s)
     p.write_text(s, encoding='utf-8')
     ersetzen_uebersetzt('datenschutz.html', [

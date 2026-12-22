@@ -9,15 +9,16 @@ const P = require('../plattform');
 const run = (cmd, args) => new Promise((res, rej) => execFile(cmd, args, { windowsHide: true, maxBuffer: 1 << 24, timeout: 10 * 60000 }, (e, out, err) => e ? rej(new Error(String(err || e.message).trim())) : res(out)));
 const SYS32 = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
 
-async function checkAndInstall(log, hooks, { manifestUrl, installedVersion, verifyManifest, cmpVersion }) {
+async function checkAndInstall(log, hooks, { manifestUrl, installedPkg, verifyManifest, verifyBuild, istNeuer, buildVon }) {
   const url = manifestUrl();
   if (!url) return 'kein Update-Ort eingestellt';
-  const cur = installedVersion();
+  const pkg = installedPkg(), cur = pkg && pkg.version;
   const res = await fetch(url, { redirect: 'follow' });
   if (!res.ok) return 'Manifest nicht erreichbar: ' + res.status;
   const m = await res.json();
   if (!verifyManifest(m, true)) { log('Update abgelehnt: Signatur ungültig'); return 'Signatur ungültig'; }
-  if (cur && cmpVersion(m.version, cur) <= 0) return 'aktuell (' + cur + ')';
+  if (m.build != null && !verifyBuild(m, true)) { log('Update abgelehnt: Signatur der Baunummer ungültig'); return 'Signatur ungültig'; }
+  if (pkg && !istNeuer(m, pkg, true)) return 'aktuell (' + cur + ')';
   const entry = m.win;
   if (!entry || !/^https:\/\//.test(entry.url)) return 'keine Datei für Windows';
 
@@ -38,8 +39,12 @@ async function checkAndInstall(log, hooks, { manifestUrl, installedVersion, veri
     fs.mkdirSync(neuDir);
     await run(path.join(SYS32, 'tar.exe'), ['-xf', zip, '-C', neuDir]);
     const fresh = path.join(neuDir, 'Lumen');
-    const v = JSON.parse(fs.readFileSync(path.join(P.appResources(fresh), 'package.json'), 'utf8')).version;
-    if (v !== m.version) throw new Error('Version im Paket passt nicht');
+    const neuPkg = JSON.parse(fs.readFileSync(path.join(P.appResources(fresh), 'package.json'), 'utf8'));
+    if (neuPkg.version !== m.version) throw new Error('Version im Paket passt nicht');
+    if (m.build != null && buildVon(neuPkg) !== m.build) throw new Error('Baunummer im Paket passt nicht');
+    // Das Deinstallationsprogramm schreibt nur das Installationsprogramm; es muss ein Update überleben («Apps» in Windows)
+    const deinst = 'Lumen deinstallieren.exe';
+    if (fs.existsSync(path.join(P.APP, deinst))) fs.copyFileSync(path.join(P.APP, deinst), path.join(fresh, deinst));
     if (hooks.beforeReplace) await hooks.beforeReplace(m.version);
     fs.rmSync(alt, { recursive: true, force: true });
     // Ordner in Gebrauch? Ein paar Mal versuchen (Lumen schliesst sich gerade)

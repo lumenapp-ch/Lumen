@@ -117,7 +117,7 @@ function zeigeEditor() {
   const n = notiz(), ed = $('ed');
   ed.querySelector('.nichts')?.remove();
   for (const x of ed.children) if (x.id !== 'toast') x.classList.toggle('hidden', !n && true);
-  if (!n) { const leer = el('div', 'nichts'); leer.innerHTML = '<div><b>Notizen</b>Gedanken, Listen und Ideen, sicher auf deinem Mac.<br><br></div>'; const b = el('button', '', 'Neue Notiz'); b.onclick = neueNotiz; leer.firstChild.append(b); ed.append(leer); return; }
+  if (!n) { const leer = el('div', 'nichts'); leer.innerHTML = '<div><div><b>Notizen</b>Gedanken, Listen und Ideen, sicher auf deinem Mac.<br><br></div></div>'; const b = el('button', '', 'Neue Notiz'); b.onclick = neueNotiz; leer.firstChild.append(b); ed.append(leer); return; }
   $('papier').classList.toggle('hidden', !n.geloescht);
   $('tool').classList.toggle('hidden', !!n.geloescht);
   titel.textContent = n.titel || ''; text.innerHTML = n.html || '';

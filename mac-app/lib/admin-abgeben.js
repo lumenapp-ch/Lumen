@@ -1,4 +1,4 @@
-// Administrator-Recht abgeben (nur Mac, 21.12.): Wer das Admin-Passwort kennt, kann jeden Schutz aufheben.
+// Administrator-Recht abgeben (Assistent nur Mac, 21.12.; unter Windows nur die Erkennung): Wer das Admin-Passwort kennt, kann jeden Schutz aufheben.
 // Lumen erkennt ein Admin-Konto und stellt es mit einem Assistenten auf «Standard» um. Reihenfolge, damit sich
 // niemand aussperrt: erst ein Admin-Konto der Vertrauensperson sicherstellen (neu anlegen oder bestehendes prüfen),
 // dann das eigene Konto aus der Gruppe «admin» nehmen. Beides in einem einzigen Admin-Schritt, mit Prüfung dazwischen.
@@ -12,7 +12,10 @@ const NAME_OK = /^[a-z_][a-z0-9_.-]{0,30}$/;
 
 function benutzer() { try { return os.userInfo().username; } catch { return process.env.USER || ''; } }
 
+// Windows: Gehört das angemeldete Konto zur Gruppe «Administratoren»? (S-1-5-32-544, auch wenn die Rechte gerade ruhen)
+const istAdminAusWhoami = text => /\bS-1-5-32-544\b/.test(String(text));
 async function istAdmin(name = benutzer()) {
+  if (process.platform === 'win32') return istAdminAusWhoami((await run(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'whoami.exe'), ['/groups', '/fo', 'csv', '/nh'])).out);
   if (process.platform !== 'darwin' || !NAME_OK.test(name)) return false;
   const r = await run('/usr/sbin/dseditgroup', ['-o', 'checkmember', '-m', name, 'admin']);
   return /^yes\b/.test(r.out.trim());
@@ -97,4 +100,4 @@ async function abgeben(runAsAdmin, opt) {
   return { ok: true, konto, neu: !!opt.neu };
 }
 
-module.exports = { istAdmin, andereAdmins, passwortStimmt, abgeben, benutzer };
+module.exports = { istAdminAusWhoami, istAdmin, andereAdmins, passwortStimmt, abgeben, benutzer };

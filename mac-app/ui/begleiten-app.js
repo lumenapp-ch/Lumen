@@ -468,7 +468,7 @@ async function meldungZeile() {
   const k = await kennung(P.key), leben = Object.values(await lebenLesen()).filter(x => x.p === k), l = (await meldungenLesen()).filter(x => x.p === k);
   const zuletzt = leben.reduce((m, x) => Math.max(m, x.z), 0), alt = zuletzt && Date.now() - zuletzt > ZWEI_TAGE;
   const neu = l.find(x => x.t !== 'leben' && x.t !== 'test' && x.t !== 'verbunden' && Date.now() - x.an < 3 * 86400000);
-  el.innerHTML = `<a class="li${alt || neu ? ' warn' : ''}" href="#meldungen" style="text-decoration:none;color:inherit">${alt || neu ? SVG.warn : SVG.glocke}<div>${alt ? `<span class="dot bad"></span>${tr('Seit {a} Tagen kein Lebenszeichen', Math.floor((Date.now() - zuletzt) / 86400000))}` : neu ? `<span class="dot bad"></span>${esc(LumenSpeicher.text(neu, name(), tr).text)}` : zuletzt ? `<span class="dot"></span>Lumen läuft` : 'Sofort-Meldungen an'}<em>${alt ? 'Mac aus, in den Ferien oder Lumen gestoppt? Frag am besten nach.' : neu ? vor(neu.an) + ', ' + zeitVon(neu.z) : zuletzt ? tr('letztes Lebenszeichen {a}, {b}', vor(zuletzt), zeitVon(zuletzt)) : 'Noch keine Meldung angekommen'}</em></div>${SVG.pfeil}</a>`;
+  el.innerHTML = `<a class="li${alt || neu ? ' warn' : ''}" href="#meldungen" style="text-decoration:none;color:inherit">${alt || neu ? SVG.warn : SVG.glocke}<div>${alt ? `<span class="dot bad"></span>${tr('Seit {a} Tagen kein Lebenszeichen', Math.floor((Date.now() - zuletzt) / 86400000))}` : neu ? `<span class="dot bad"></span>${esc(LumenSpeicher.text(neu, name(), tr).text)}` : zuletzt ? `<span class="dot"></span>Lumen läuft` : 'Sofort-Meldungen an'}<em>${alt ? 'Computer aus, in den Ferien oder Lumen gestoppt? Frag am besten nach.' : neu ? vor(neu.an) + ', ' + zeitVon(neu.z) : zuletzt ? tr('letztes Lebenszeichen {a}, {b}', vor(zuletzt), zeitVon(zuletzt)) : 'Noch keine Meldung angekommen'}</em></div>${SVG.pfeil}</a>`;
 }
 const zeitVon = t => new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 async function meldungen() {
@@ -476,7 +476,7 @@ async function meldungen() {
   const alle = await meldungenLesen(), l = alle.filter(x => !k || x.p === k || !x.p);
   const leben = Object.values(await lebenLesen()).filter(x => !k || x.p === k);
   app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('Meldungen', name()) +
-    (leben.length ? `<div class="card"><div class="lbl">Geräte</div>${leben.map(x => { const alt = Date.now() - x.z > ZWEI_TAGE; return `<div class="li${alt ? ' warn' : ''}">${alt ? SVG.warn : SVG.schild}<div><span class="dot${alt ? ' bad' : ''}"></span>${esc(x.g || 'Mac')}<em>${tr('letztes Lebenszeichen {a}, {b}', vor(x.z), zeitVon(x.z))}${alt ? ' · ' + tr('bitte nachfragen') : ''}</em></div></div>`; }).join('')}</div>` : '') +
+    (leben.length ? `<div class="card"><div class="lbl">Geräte</div>${leben.map(x => { const alt = Date.now() - x.z > ZWEI_TAGE; return `<div class="li${alt ? ' warn' : ''}">${alt ? SVG.warn : SVG.schild}<div><span class="dot${alt ? ' bad' : ''}"></span>${esc(x.g || 'Computer')}<em>${tr('letztes Lebenszeichen {a}, {b}', vor(x.z), zeitVon(x.z))}${alt ? ' · ' + tr('bitte nachfragen') : ''}</em></div></div>`; }).join('')}</div>` : '') +
     (l.length ? `<div class="card list">${l.slice(0, 60).map(x => { const tx = LumenSpeicher.text(x, name(), tr); return `<div class="li${tx.warn ? ' warn' : ''}">${tx.warn ? SVG.warn : SVG.glocke}<div>${esc(tx.titel)}<em>${esc(tx.text)} · ${datum(new Date(x.z).toLocaleDateString('sv-SE'))}, ${zeitVon(x.z)}</em></div></div>`; }).join('')}</div>`
       : `<div class="card empty">Noch keine Meldung.${S.push ? '' : '<br><a href="#hilfe/meldungen">Sofort-Meldungen einschalten</a>'}</div>`) +
     `<p class="small center">Meldungen enthalten nur die Art und die Uhrzeit, nie eine Adresse. Sie bleiben auf diesem Handy.</p>`;
@@ -518,20 +518,20 @@ async function pushEinschalten(box) {
     const sub = await pushAbo();
     S.push = { seit: S.push ? S.push.seit : Date.now() }; save();
     const link = await kopplungsLink(P, sub);
-    zeig(`<p><b>Fast fertig.</b> Schick diesen Link an ${esc(name())}. ${esc(name())} öffnet ihn in Lumen auf dem Mac, dann ist das Handy verbunden und eine erste Meldung kommt hier an.</p>
-      <p class="small">Der Link ist verschlüsselt und passt nur zu diesem Mac. Du kannst ihn auch selbst am Mac in Lumen unter Einstellungen, «Sofort-Meldungen», einfügen.</p>${teilenKnoepfe(tr('Bitte öffne diesen Link in Lumen auf deinem Mac, damit ich Sofort-Meldungen bekomme:') + ' ' + link, tr('Lumen: Sofort-Meldungen'))}`);
+    zeig(`<p><b>Fast fertig.</b> Schick diesen Link an ${esc(name())}. ${esc(name())} öffnet ihn in Lumen auf dem Computer, dann ist das Handy verbunden und eine erste Meldung kommt hier an.</p>
+      <p class="small">Der Link ist verschlüsselt und passt nur zu diesem Computer. Du kannst ihn auch selbst am Computer in Lumen unter Einstellungen, «Sofort-Meldungen», einfügen.</p>${teilenKnoepfe(tr('Bitte öffne diesen Link in Lumen auf deinem Computer, damit ich Sofort-Meldungen bekomme:') + ' ' + link, tr('Lumen: Sofort-Meldungen'))}`);
   } catch (e) { zeig(`<p class="small">Das hat nicht geklappt (${esc(e.message || e)}). Bitte später nochmals versuchen.</p>`); }
 }
 
 function mlink() {
-  app.innerHTML = kopf('Link für Lumen') + `<div class="card"><p>Dieser Link verbindet ein Handy mit Lumen für Sofort-Meldungen. Er gehört <b>in Lumen auf dem Mac</b>: dort öffnen oder in den Einstellungen unter «Sofort-Meldungen» einfügen.</p><a class="btn" href="#heute">Weiter</a></div>`;
+  app.innerHTML = kopf('Link für Lumen') + `<div class="card"><p>Dieser Link verbindet ein Handy mit Lumen für Sofort-Meldungen. Er gehört <b>in Lumen auf dem Computer</b>: dort öffnen oder in den Einstellungen unter «Sofort-Meldungen» einfügen.</p><a class="btn" href="#heute">Weiter</a></div>`;
 }
 
 function einrichtenLeer() {
   const weitere = S.personen.length > 0;
   app.innerHTML = (weitere ? `<a class="back" href="#heute">‹ Heute</a>` + kopf('Weitere Person', 'zusätzlich begleiten') : kopf(H ? 'Ich begleite' : 'Lumen Begleiter', 'für Vertrauenspersonen')) +
-    `<div class="card"><h2>${weitere ? 'Noch jemanden begleiten' : 'Willkommen'}</h2><p>${H ? 'Hier begleitest du jemanden, der Lumen nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Das ist ganz getrennt von deinem eigenen Schutz: Was du hier tust, ändert nichts an Lumen auf diesem Gerät.' : 'Mit dieser kleinen App begleitest du jemanden, der Lumen auf dem Mac nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Es braucht kein Konto, und alles bleibt auf deinem Handy.'}</p>
-     <p><b>So richtest du sie ein:</b></p><ol style="padding-left:20px;margin:0 0 6px"><li>Öffne auf dem Mac in Lumen die Einstellungen (mit deinem Passwort).</li><li>Unter «Vertrauensperson» bei «Freigabe aus der Ferne» den QR-Code anzeigen.</li><li>${H ? (H.qrDa ? 'Tippe unten auf «QR-Code scannen».' : 'Scanne ihn mit der Handy-Kamera, kopiere den Link und füge ihn unten ein.') : 'Scanne ihn mit der Kamera dieses Handys und öffne den Link.'}</li></ol></div>
+    `<div class="card"><h2>${weitere ? 'Noch jemanden begleiten' : 'Willkommen'}</h2><p>${H ? 'Hier begleitest du jemanden, der Lumen nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Das ist ganz getrennt von deinem eigenen Schutz: Was du hier tust, ändert nichts an Lumen auf diesem Gerät.' : 'Mit dieser kleinen App begleitest du jemanden, der Lumen auf dem Computer nutzt. Du gibst Seiten frei, liest den Wochenbericht und schickst Ermutigungen. Es braucht kein Konto, und alles bleibt auf deinem Handy.'}</p>
+     <p><b>So richtest du sie ein:</b></p><ol style="padding-left:20px;margin:0 0 6px"><li>Öffne auf dem Computer in Lumen die Einstellungen (mit deinem Passwort).</li><li>Unter «Vertrauensperson» bei «Freigabe aus der Ferne» den QR-Code anzeigen.</li><li>${H ? (H.qrDa ? 'Tippe unten auf «QR-Code scannen».' : 'Scanne ihn mit der Handy-Kamera, kopiere den Link und füge ihn unten ein.') : 'Scanne ihn mit der Kamera dieses Handys und öffne den Link.'}</li></ol></div>
      ${H && H.qrDa ? `<button class="btn pri" id="qrOk">QR-Code scannen</button>` : ''}
      <div class="card" style="margin-top:12px"><h2>iPhone deines Kindes schützen</h2><p>Wähle das Alter und zeig deinem Kind einen QR-Code. Danach gibst du Seiten von hier aus frei.</p><a class="btn" href="#kind">Kind hinzufügen</a></div>
 ${weitere ? '' : `<div class="card"><h2>Deine Rolle</h2><p>Du bist extrem wichtig. Ein Filter allein hält nicht lange. Was wirklich trägt, ist ein Mensch, der treu dranbleibt. Dass dich jemand gefragt hat, ist ein grosser Vertrauensbeweis.</p><div class="lbl">Was hilft</div><ul style="padding-left:20px;margin:4px 0 10px"><li>Bleib erreichbar und frag regelmässig nach, zum Beispiel einmal pro Woche.</li><li>Wenn er oder sie fällt: ruhig bleiben, zuhören, fragen, was geholfen hätte, und zum Weitermachen ermutigen.</li><li>Gib Seiten nur frei, wenn du dir sicher bist. Im Zweifel lieber nachfragen.</li></ul><div class="lbl">Was du lassen solltest</div><ul style="padding-left:20px;margin:4px 0 0"><li>Nicht verurteilen, nicht beschämen, keine Einzelheiten verlangen.</li><li>Das Passwort für dich behalten und nie weitergeben, auch nicht auf Bitten in einem schweren Moment.</li></ul></div>`}
@@ -563,7 +563,7 @@ async function einrichten() {
     <p class="small">Übernimm ihn nur, wenn du den QR-Code gerade selbst in Lumen gescannt hast.</p>
     <button class="btn pri" id="neuP">${esc(wer)} zusätzlich begleiten</button>
     <button class="btn" id="ja">Statt ${esc(P.name || 'der bisherigen Person')} verwenden</button><a class="btn" href="#heute">Abbrechen</a>
-    <p class="small">«Statt» ersetzt den Schlüssel: Codes für den bisherigen Mac gelten dann nicht mehr.</p></div>`;
+    <p class="small">«Statt» ersetzt den Schlüssel: Codes für den bisherigen Computer gelten dann nicht mehr.</p></div>`;
   $('neuP').onclick = () => { P = personNeu({ key: a.key, name: a.n }); save(); waehle(P.id); save(); angekommen = null; fertig(); };
   $('ja').onclick = () => { P.key = a.key; if (a.n) P.name = a.n; save(); angekommen = null; fertig(); };
   function fertig() {
@@ -673,7 +673,7 @@ async function bericht(bis) {
     (d.ao ? zeile('Antrag zum Entfernen', 'wartet auf dich', true) : '') +
     (d.ma !== undefined ? zeile('Sofort-Meldungen', d.ma ? `${d.ma} ${d.ma === 1 ? 'Handy' : 'Handys'} verbunden` : 'kein Handy verbunden', !d.ma) : '') +
     zeile('Lumen-Wächter', d.gs ? (d.wa ? `${d.wa} Min. aus` : 'lief immer') : 'nicht eingerichtet', !d.gs || d.wa > 0) +
-    `<div class="seal ${ok ? 'ok' : 'no'}">${SVG.schild.replace('<svg', '<svg')}${ok ? 'Echt: versiegelt von Lumen auf dem Mac' : P.key ? 'Ohne gültiges Siegel. Im Zweifel nachfragen.' : 'Siegel kann ohne Einrichtung nicht geprüft werden.'}</div></div>`;
+    `<div class="seal ${ok ? 'ok' : 'no'}">${SVG.schild.replace('<svg', '<svg')}${ok ? 'Echt: versiegelt von Lumen auf dem Computer' : P.key ? 'Ohne gültiges Siegel. Im Zweifel nachfragen.' : 'Siegel kann ohne Einrichtung nicht geprüft werden.'}</div></div>`;
   const tips = [];
   if (d.g || d.wa || (!d.gs)) tips.push(`Der Schutz war nicht die ganze Zeit aktiv. Frag ${esc(wer)} ruhig und ohne Vorwurf, was passiert ist.`);
   if (d.gl) tips.push('Der Schutz wurde gelockert. Das geht nur mit deinem Passwort. Weisst du noch, wofür?');
@@ -700,7 +700,7 @@ function ermutigen() {
      <div class="card"><div class="lbl">Deine Worte an ${esc(name())}</div><textarea id="t" maxlength="500" placeholder="Ein paar Worte …"></textarea>
      <label for="v">Dein Name (freiwillig)</label><input type="text" id="v" maxlength="40" value="${esc(S.ich || '')}" placeholder="z. B. Paul">
      <button class="btn pri" id="los">Weiter zum Senden</button><div id="senden"></div></div>
-     <p class="small center">Öffnet ${esc(name())} den Link in Lumen auf dem Mac, erscheint die Ermutigung still auf der Startseite.</p>`;
+     <p class="small center">Öffnet ${esc(name())} den Link in Lumen auf dem Computer, erscheint die Ermutigung still auf der Startseite.</p>`;
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const t = $('t'); t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + tr(b.dataset.v); b.classList.add('on'); });
   app.querySelector('[data-wort]').onclick = e => { const t = $('t'); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + tr(WORTE[Math.floor(Math.random() * WORTE.length)]); e.target.classList.add('on'); };
   $('los').onclick = () => {
@@ -719,13 +719,13 @@ function fuerDich() {
   $('tab').classList.add('hidden');
   app.innerHTML = kopf('Ein Wort für dich', e.v ? tr('von {a}', e.v) : 'von deiner Vertrauensperson') +
     `<div class="card"><p class="serif" style="font-size:21px;line-height:1.4;white-space:pre-wrap">${esc(e.t)}</p></div>
-     <p class="small center">Öffnest du diesen Link in Lumen auf dem Mac, steht die Ermutigung auch auf deiner Startseite.</p>`;
+     <p class="small center">Öffnest du diesen Link in Lumen auf dem Computer, steht die Ermutigung auch auf deiner Startseite.</p>`;
 }
 
 async function entfernen() {
   const wer = name();
   app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('Antrag zum Entfernen', wer) +
-    `<div class="card"><p>${esc(wer)} hat beantragt, Lumen vom Mac zu entfernen. Nach 24 Stunden Bedenkzeit wurde der Antrag nochmals bestätigt.</p>
+    `<div class="card"><p>${esc(wer)} hat beantragt, Lumen vom Computer zu entfernen. Nach 24 Stunden Bedenkzeit wurde der Antrag nochmals bestätigt.</p>
       <p><b>Du entscheidest.</b> Wenn du nicht einverstanden bist, tu einfach nichts. Dann bleibt Lumen, und der Antrag verfällt nach 7 Tagen.</p>
       <div class="tip">Am besten sprecht ihr zuerst miteinander. Frag, was dahintersteht. Ist es ein schwerer Moment, oder eine überlegte Entscheidung?</div></div>` +
     (P.key ? `<div class="card"><div class="lbl">Wenn du zustimmst</div><p class="small">Ruf ${esc(wer)} an und nenn den aktuellen Code. Er gilt nur etwa eine Minute.</p><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div></div>`
@@ -777,17 +777,17 @@ function hilfe(scrollZu) {
       <details open><summary>Deine Rolle</summary><p>Du bist kein Aufpasser, sondern ein Freund an der Seite. ${esc(name())} hat dich selbst gewählt. Lumen gibt dir nur das in die Hand, was ${esc(name())} mit dir teilen will: Freigaben, Zahlen und eine Verbindung für gute Worte.</p></details>
       <details><summary>Wenn eine Anfrage kommt</summary><ul><li>Mit eingeschalteten Sofort-Meldungen kommt sie direkt als Mitteilung, sonst als Link per Nachricht.</li><li>Gibst du frei, schickst du einen Freigabe-Link zurück. Ein Tipp darauf in Lumen genügt, niemand muss einen Code abtippen.</li><li>Schau dir die Seite in Ruhe an. Im Zweifel nur für 1 Stunde erlauben.</li><li>Programme und Installer nur freigeben, wenn du weisst, wofür sie sind.</li><li>«Immer erlauben» nur, wenn die Seite wirklich harmlos ist.</li><li>Ablehnen ist in Ordnung. Sag kurz und freundlich, warum.</li></ul></details>
       <details><summary>Wenn der Bericht einen schweren Tag zeigt</summary><ul><li>Kein Vorwurf, keine Predigt. Scham macht es schlimmer.</li><li>Frag nach dem Moment davor: müde, allein, gestresst?</li><li>Erinnere an den Neuanfang. Jeder Tag zählt neu.</li></ul></details>
-      <details><summary>Warnzeichen im Bericht</summary><p>Rot markiert ist, wenn Lumen gelöscht wurde, der Wächter aus war oder der Schutz gelockert wurde. Das kann harmlose Gründe haben (z. B. ein Mac-Update). Frag einfach nach.</p></details>
+      <details><summary>Warnzeichen im Bericht</summary><p>Rot markiert ist, wenn Lumen gelöscht wurde, der Wächter aus war oder der Schutz gelockert wurde. Das kann harmlose Gründe haben (z. B. ein Computer-Update). Frag einfach nach.</p></details>
       <details><summary>Antrag zum Entfernen</summary><p>Lumen lässt sich nur mit deiner Zustimmung entfernen. Nach 24 Stunden Bedenkzeit bekommst du eine Nachricht. Stimmst du zu, nennst du den Code am Telefon. Tust du nichts, bleibt Lumen.</p></details>
-      <details><summary>Sofort-Meldungen</summary><p>Lumen meldet dir sofort, wenn jemand Lumen umgehen will (z. B. löschen, VPN, fremder Browser, falsches Passwort), wenn in kurzer Zeit mehrere Seiten gesperrt werden oder wenn ${esc(name())} im Notfall um Hilfe bittet. Einmal am Tag kommt ein leises «Lumen läuft». Bleibt es mehr als 2 Tage aus, ist der Mac vielleicht nur aus, oder Lumen läuft nicht mehr. Frag einfach nach, ohne Vorwurf.</p></details>
-      <details><summary>Datenschutz</summary><p>Es gibt keinen Server und kein Konto. Anfragen, Berichte und Ermutigungen reisen nur in den Links, die ihr euch selbst schickt. Der Teil des Links, der die Daten trägt, wird nie an eine Webseite gesendet. ${H ? 'Alles bleibt verschlüsselt in Lumen auf diesem Gerät. Es geht weder in den Abgleich zwischen deinen Geräten noch in die Sicherung.' : 'Alles bleibt im Speicher dieses Browsers auf deinem Handy.'}</p><p>Sofort-Meldungen gehen vom Mac über den Mitteilungsdienst deines Handys (Apple oder Google) direkt hierher. Sie sind verschlüsselt, nur dieser Begleiter kann sie lesen, und sie enthalten nur die Art, die Uhrzeit und den Namen des Macs. Bittet die Person dich selbst um eine Freigabe, steht in der Meldung zusätzlich, worum es geht (Name der Seite oder Datei) und ihr Grund.</p></details>
+      <details><summary>Sofort-Meldungen</summary><p>Lumen meldet dir sofort, wenn jemand Lumen umgehen will (z. B. löschen, VPN, fremder Browser, falsches Passwort), wenn in kurzer Zeit mehrere Seiten gesperrt werden oder wenn ${esc(name())} im Notfall um Hilfe bittet. Einmal am Tag kommt ein leises «Lumen läuft». Bleibt es mehr als 2 Tage aus, ist der Computer vielleicht nur aus, oder Lumen läuft nicht mehr. Frag einfach nach, ohne Vorwurf.</p></details>
+      <details><summary>Datenschutz</summary><p>Es gibt keinen Server und kein Konto. Anfragen, Berichte und Ermutigungen reisen nur in den Links, die ihr euch selbst schickt. Der Teil des Links, der die Daten trägt, wird nie an eine Webseite gesendet. ${H ? 'Alles bleibt verschlüsselt in Lumen auf diesem Gerät. Es geht weder in den Abgleich zwischen deinen Geräten noch in die Sicherung.' : 'Alles bleibt im Speicher dieses Browsers auf deinem Handy.'}</p><p>Sofort-Meldungen gehen vom Computer über den Mitteilungsdienst deines Handys (Apple oder Google) direkt hierher. Sie sind verschlüsselt, nur dieser Begleiter kann sie lesen, und sie enthalten nur die Art, die Uhrzeit und den Namen des Computers. Bittet die Person dich selbst um eine Freigabe, steht in der Meldung zusätzlich, worum es geht (Name der Seite oder Datei) und ihr Grund.</p></details>
       <details${H ? ' hidden' : ''}><summary>Als App auf den Home-Bildschirm</summary><p>${ios ? 'In Safari unten auf «Teilen» tippen, dann «Zum Home-Bildschirm».' : 'Im Browser-Menü «Zum Startbildschirm hinzufügen» wählen.'} Öffne Links aus Nachrichten und E-Mails im selben Browser, dann landet alles hier.</p></details>
      </div>
      ${H ? `<div class="card" id="meldungenKarte"><div class="lbl">Sofort-Meldungen</div>
       <p class="small">Sofort-Meldungen kommen ohne eigenen Server nur in der Begleiter-Web-App an, nicht hier in Lumen. Wenn du sie willst: Öffne die Web-App, lege sie auf den Home-Bildschirm und füge dort die Verbindung ein. Alles andere kannst du weiter hier machen.</p>
       <a class="btn" data-extern="1" href="${esc(BASE)}">Begleiter-Web-App öffnen</a>${S.personen.some(x => x.key) ? '<button class="btn" id="zurWeb">Verbindung für die Web-App kopieren</button>' : ''}
       <label for="ich">Dein Vorname (für Ermutigungen)</label><input type="text" id="ich" maxlength="25" value="${esc(S.ich || '')}" placeholder="z. B. Paul"></div>` : `<div class="card" id="meldungenKarte"><div class="lbl">Sofort-Meldungen</div>
-      <p class="small">${S.push ? 'Auf diesem Handy eingeschaltet. Für jede Person, die du begleitest, schickst du einmal einen Link an ihren Mac.' : 'Erfahre sofort, wenn jemand Lumen umgehen will, wenn mehrere Seiten gesperrt werden oder wenn ' + esc(name()) + ' um Hilfe bittet.'}</p>
+      <p class="small">${S.push ? 'Auf diesem Handy eingeschaltet. Für jede Person, die du begleitest, schickst du einmal einen Link an ihren Computer.' : 'Erfahre sofort, wenn jemand Lumen umgehen will, wenn mehrere Seiten gesperrt werden oder wenn ' + esc(name()) + ' um Hilfe bittet.'}</p>
       <div id="pushBox"></div>${P.key ? `<button class="btn pri" id="pushOk">${S.push ? 'Link für ' + esc(name()) + ' erstellen' : 'Sofort-Meldungen einschalten'}</button>` : ''}
       <label for="ich">Dein Vorname (erscheint in Lumen als Name dieses Handys)</label><input type="text" id="ich" maxlength="25" value="${esc(S.ich || '')}" placeholder="z. B. Paul"></div>`}
      <div class="card"><div class="lbl">Einstellungen</div>

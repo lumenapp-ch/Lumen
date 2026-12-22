@@ -2,9 +2,9 @@
 // Gegenstück zu lib/daemon.js am Mac: App-Sperren, Zeitlimits, Sperrzeiten, systemweite Sperrliste (hosts),
 // Freigabe-Codes, Löschschutz mit Reserve-Kopie, Antrag zum Entfernen und signierte Updates.
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const crypto = require('crypto');
-const { execFile, spawn } = require('child_process');
+const { execFile, execFileSync, spawn } = require('child_process');
 const P = require('../plattform');
 const prozesse = require('./prozesse');
 const netz = require('./netzschutz');
@@ -75,13 +75,14 @@ let usage = readJson(USAGE) || {};
 function saveUsage() { try { fs.writeFileSync(USAGE, JSON.stringify(usage)); } catch (e) { log('usage', e.message); } }
 const beendet = new Map(); // pid → Zeit (nicht jede Sekunde neu versuchen)
 function kill(p, why) {
-  if (Date.now() - (beendet.get(p.pid) || 0) < 4000) return;
+  if (Date.now() - (beendet.get(p.pid) || 0) < 4000) return false;
   beendet.set(p.pid, Date.now());
-  prozesse.beenden(p.pid); log('beendet', p.pid, p.exe, why);
+  prozesse.beenden(p.pid); log('beendet', p.pid, p.exe, why); return true;
 }
 
 // Für die Einstellungen: was zuletzt als unbekannter Browser oder VPN gesperrt wurde (nur Namen)
 function erkannt(n) {
+  melden(n.art === 'vpn' ? 'vpn' : n.art === 'proxy' ? 'proxy' : 'browser');
   const l = (usage.erkannt || []).filter(x => x.name !== n.name);
   l.unshift({ name: n.name, art: n.art, grund: n.grund, t: Date.now() });
   usage.erkannt = l.slice(0, 8);
@@ -122,7 +123,7 @@ async function tick() {
       continue;
     }
     if (u === 'lumen') { if (!seen.has('lumen')) { usage.browser = (usage.browser || 0) + TICK; seen.add('lumen'); } continue; }
-    if (u === 'kopie') { kill(p, 'Lumen-Kopie ausserhalb von Programme'); continue; }
+    if (u === 'kopie' || u === 'node') { if (kill(p, u === 'node' ? 'Lumen als Node-Werkzeug gestartet' : 'Lumen-Kopie ausserhalb von Programme')) melden('kopie'); continue; }
     if (u.gesperrt) { kill(p, 'gesperrt (' + u.gesperrt + ')'); continue; }
     if (u.limit) {
       const name = limitNamen.get(u.limit).app;
@@ -153,7 +154,27 @@ function neuStarten() {
 const PENDING = path.join(DIR, 'update.json');
 let reopen = false;
 const lumenProcs = async () => (await prozesse.liste()).filter(p => String(p.exe).toLowerCase() === 'lumen.exe' && p.sitzung !== 0 && p.pid !== process.pid);
-const schutz = require('../schutz').create({ log, win: true });
+// ---------- Sofort-Meldungen an die Vertrauensperson (direkt an den Mitteilungsdienst des Handys, ohne eigenen Server) ----------
+// Abos und Schlüssel liegen in einem eigenen Ordner, den nur SYSTEM und Administratoren lesen dürfen.
+const GEHEIM = path.join(DIR, 'geheim');
+function geheimOrdner() {
+  try {
+    fs.mkdirSync(GEHEIM, { recursive: true });
+    execFileSync(path.join(SYS32, 'icacls.exe'), [GEHEIM, '/inheritance:r', '/grant:r', '*S-1-5-18:(OI)(CI)F', '*S-1-5-32-544:(OI)(CI)F', '/Q'], { windowsHide: true, timeout: 15000 });
+    return true;
+  } catch (e) { log('Geheim-Ordner', e.message); return false; }
+}
+// Mit «Schnellstart» fährt Windows nicht ganz herunter: os.uptime() zählt dann über das Ausschalten hinweg weiter und
+// ein ausgeschalteter PC sähe aus wie ein beendeter Wächter. Massgebend ist das letzte Einschalten (Kernel-Boot, 27).
+let eingeschaltet = 0;
+const einschaltenLesen = () => require('./admin').ps("$e = Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Boot'; Id = 27 } -MaxEvents 1 -ErrorAction Stop; [string][DateTimeOffset]::new($e.TimeCreated).ToUnixTimeMilliseconds()", 30000)
+  .then(o => { const t = +String(o).trim(); if (t > 0 && t <= Date.now()) eingeschaltet = t; }).catch(() => {});
+const uptime = () => eingeschaltet ? Math.min(os.uptime(), (Date.now() - eingeschaltet) / 1000) : os.uptime();
+let meldung = null; // wird beim Start des Wächters gesetzt
+function melden(art) { try { if (meldung) meldung.melden('umgehung', art); } catch (e) { log('meldung', e.message); } }
+let updateJetzt = () => {}; // wird unten gesetzt, sobald runUpdate steht
+if (require.main === module && geheimOrdner()) meldung = require('../meldung').create({ log, dir: DIR, geheimDir: GEHEIM, uptime });
+const schutz = require('../schutz').create({ log, win: true, meldung, onUpdate: () => updateJetzt() });
 const updateHooks = {
   async beforeReplace(version) {
     schutz.pause(true);
@@ -201,8 +222,14 @@ if (require.main === module) {
   })();
   setInterval(() => schutz.guard().catch(e => log('Löschschutz', e.message)), 4000);
   setInterval(() => schutz.inbox().catch(e => log('Antrag', e.message)), 1000);
+  // Sofort-Meldungen: Lebenszeichen, Lücken erkennen, Warteschlange nachschicken
+  const meldungTick = () => { try { if (meldung) meldung.tick(readJson(SETTINGS)); } catch (e) { log('meldung', e.message); } };
+  einschaltenLesen().finally(() => { setTimeout(meldungTick, 15000); setInterval(meldungTick, 60000); });
   const updater = require('../updater');
+  let updateLaeuft = false, updateZuletzt = 0;
   const runUpdate = async () => {
+    if (updateLaeuft) return;
+    updateLaeuft = true; updateZuletzt = Date.now();
     try {
       const r = await updater.checkAndInstall(log, updateHooks);
       if (String(r).startsWith('installiert')) {
@@ -211,7 +238,10 @@ if (require.main === module) {
         neuStarten();
       }
     } catch (e) { log('Update-Fehler', e.message); }
+    finally { updateLaeuft = false; }
   };
+  // Auf Wunsch aus der App (Statusseite), höchstens jede Minute
+  updateJetzt = () => { if (Date.now() - updateZuletzt > 60 * 1000) { log('Update-Suche auf Wunsch'); runUpdate(); } };
   setTimeout(runUpdate, 60 * 1000);
   setInterval(runUpdate, 3600 * 1000);
   tick().catch(e => log('Fehler', e.message));

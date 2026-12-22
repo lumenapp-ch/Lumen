@@ -1,4 +1,4 @@
-; Installationsprogramm für Lumen unter Windows (NSIS).
+﻿; Installationsprogramm für Lumen unter Windows (NSIS).
 ; Bauen: makensis /DQUELLE=<Ordner mit Lumen.exe> /DVERSION=<x.y.z> /DAUSGABE=<Lumen-Windows-Setup.exe> lumen.nsi
 ; Installiert für alle Konten nach «C:\Program Files\Lumen» (nur mit Administratorrechten änderbar),
 ; meldet Lumen als Browser bei Windows an und legt Verknüpfungen an.
@@ -34,10 +34,10 @@ VIAddVersionKey "LegalCopyright" "Lumen"
 !define MUI_ICON "..\Lumen.ico"
 !define MUI_UNICON "..\Lumen.ico"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "Willkommen bei Lumen"
-!define MUI_WELCOMEPAGE_TEXT "Lumen ist ein geschützter Browser mit Tagebuch, Bibel und vielen Werkzeugen. Alles läuft auf diesem PC, nichts wird an Lumen gesendet.$\r$\n$\r$\nLumen wird für alle Konten auf diesem PC installiert. Danach richtest du Lumen beim ersten Start in wenigen Schritten ein.$\r$\n$\r$\nTipp: Die Person am PC sollte ein Standardkonto benutzen. Das Administratorkonto hält die Vertrauensperson."
+!define MUI_WELCOMEPAGE_TITLE "$(T_WILLKOMMEN)"
+!define MUI_WELCOMEPAGE_TEXT "$(T_WILLKOMMEN_TEXT)"
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Lumen jetzt starten"
+!define MUI_FINISHPAGE_RUN_TEXT "$(T_STARTEN)"
 !define MUI_FINISHPAGE_RUN_FUNCTION StarteLumen
 
 !insertmacro MUI_PAGE_WELCOME
@@ -45,11 +45,39 @@ VIAddVersionKey "LegalCopyright" "Lumen"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+; Sprache: wie Windows, sonst Englisch (die erste)
+!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "German"
+!insertmacro MUI_LANGUAGE "French"
+!insertmacro MUI_LANGUAGE "Italian"
+LangString T_WILLKOMMEN ${LANG_GERMAN} "Willkommen bei Lumen"
+LangString T_WILLKOMMEN_TEXT ${LANG_GERMAN} "Lumen ist ein geschützter Browser mit Tagebuch, Bibel und vielen Werkzeugen. Deine Inhalte bleiben auf diesem PC.$\r$\n$\r$\nLumen wird für alle Konten auf diesem PC installiert. Danach richtest du Lumen beim ersten Start in wenigen Schritten ein.$\r$\n$\r$\nTipp: Arbeite mit einem Standardkonto. Das Administratorkonto hält deine Vertrauensperson."
+LangString T_STARTEN ${LANG_GERMAN} "Lumen jetzt starten"
+LangString T_BIT ${LANG_GERMAN} "Lumen braucht ein 64-Bit-Windows (Windows 10 oder 11)."
+LangString T_BESCHREIBUNG ${LANG_GERMAN} "Der Browser, der auf deiner Seite steht."
+LangString T_GESCHUETZT ${LANG_GERMAN} "Lumen ist geschützt und lässt sich hier nicht entfernen.$\r$\n$\r$\nSo geht es: Stell in Lumen unter Einstellungen bei «Lumen entfernen» den Antrag. Nach 24 Stunden bestätigst du ihn nochmals, und die Vertrauensperson gibt ihn mit ihrem Code frei. Dann entfernt sich Lumen selbst. Die Vertrauensperson kann den Schutz auch in den Einstellungen aufheben."
+LangString T_WILLKOMMEN ${LANG_ENGLISH} "Welcome to Lumen"
+LangString T_WILLKOMMEN_TEXT ${LANG_ENGLISH} "Lumen is a protected browser with a journal, the Bible and many tools. Your content stays on this PC.$\r$\n$\r$\nLumen is installed for all accounts on this PC. When you start it for the first time, you set it up in a few steps.$\r$\n$\r$\nTip: use a standard account. Your trusted person keeps the administrator account."
+LangString T_STARTEN ${LANG_ENGLISH} "Start Lumen now"
+LangString T_BIT ${LANG_ENGLISH} "Lumen needs 64-bit Windows (Windows 10 or 11)."
+LangString T_BESCHREIBUNG ${LANG_ENGLISH} "The browser that is on your side."
+LangString T_GESCHUETZT ${LANG_ENGLISH} "Lumen is protected and cannot be removed here.$\r$\n$\r$\nHow it works: in Lumen, make the request under Settings, “Remove Lumen”. After 24 hours you confirm it again, and your trusted person approves it with their code. Lumen then removes itself. Your trusted person can also turn off the protection in the settings."
+LangString T_WILLKOMMEN ${LANG_FRENCH} "Bienvenue dans Lumen"
+LangString T_WILLKOMMEN_TEXT ${LANG_FRENCH} "Lumen est un navigateur protégé avec un journal, la Bible et de nombreux outils. Tes contenus restent sur ce PC.$\r$\n$\r$\nLumen est installé pour tous les comptes de ce PC. Au premier démarrage, tu le configures en quelques étapes.$\r$\n$\r$\nConseil : utilise un compte standard. Ta personne de confiance garde le compte administrateur."
+LangString T_STARTEN ${LANG_FRENCH} "Démarrer Lumen maintenant"
+LangString T_BIT ${LANG_FRENCH} "Lumen a besoin d’un Windows 64 bits (Windows 10 ou 11)."
+LangString T_BESCHREIBUNG ${LANG_FRENCH} "Le navigateur qui est de ton côté."
+LangString T_GESCHUETZT ${LANG_FRENCH} "Lumen est protégé et ne peut pas être retiré ici.$\r$\n$\r$\nVoici comment faire : dans Lumen, fais la demande sous Réglages, « Retirer Lumen ». Après 24 heures, tu la confirmes encore une fois et ta personne de confiance l’accepte avec son code. Lumen se retire alors lui-même. Ta personne de confiance peut aussi lever la protection dans les réglages."
+LangString T_WILLKOMMEN ${LANG_ITALIAN} "Benvenuto in Lumen"
+LangString T_WILLKOMMEN_TEXT ${LANG_ITALIAN} "Lumen è un browser protetto con diario, Bibbia e molti strumenti. I tuoi contenuti restano su questo PC.$\r$\n$\r$\nLumen viene installato per tutti gli account di questo PC. Al primo avvio lo configuri in pochi passaggi.$\r$\n$\r$\nConsiglio: usa un account standard. L’account amministratore lo tiene la tua persona di fiducia."
+LangString T_STARTEN ${LANG_ITALIAN} "Avvia Lumen adesso"
+LangString T_BIT ${LANG_ITALIAN} "Lumen richiede Windows a 64 bit (Windows 10 o 11)."
+LangString T_BESCHREIBUNG ${LANG_ITALIAN} "Il browser che sta dalla tua parte."
+LangString T_GESCHUETZT ${LANG_ITALIAN} "Lumen è protetto e non si può rimuovere da qui.$\r$\n$\r$\nEcco come fare: in Lumen, fai la richiesta in Impostazioni, «Rimuovi Lumen». Dopo 24 ore la confermi di nuovo e la tua persona di fiducia la approva con il suo codice. Poi Lumen si rimuove da solo. La tua persona di fiducia può anche togliere la protezione nelle impostazioni."
 
 Function .onInit
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "Lumen braucht ein 64-Bit-Windows (Windows 10 oder 11)."
+    MessageBox MB_ICONSTOP "$(T_BIT)"
     Abort
   ${EndIf}
   SetRegView 64
@@ -105,7 +133,7 @@ Section "Lumen"
   WriteRegStr HKLM "${CLIENT}\DefaultIcon" "" "$INSTDIR\Lumen.exe,0"
   WriteRegStr HKLM "${CLIENT}\shell\open\command" "" '"$INSTDIR\Lumen.exe"'
   WriteRegStr HKLM "${CLIENT}\Capabilities" "ApplicationName" "Lumen"
-  WriteRegStr HKLM "${CLIENT}\Capabilities" "ApplicationDescription" "Der Browser, der auf deiner Seite steht."
+  WriteRegStr HKLM "${CLIENT}\Capabilities" "ApplicationDescription" "$(T_BESCHREIBUNG)"
   WriteRegStr HKLM "${CLIENT}\Capabilities" "ApplicationIcon" "$INSTDIR\Lumen.exe,0"
   WriteRegStr HKLM "${CLIENT}\Capabilities\URLAssociations" "http" "LumenURL"
   WriteRegStr HKLM "${CLIENT}\Capabilities\URLAssociations" "https" "LumenURL"
@@ -126,7 +154,7 @@ Function un.onInit
   ${GetOptions} $0 "/LUMENFREIGABE" $2
   ${If} ${Errors}
   ${AndIf} ${FileExists} "$1\Lumen\settings.json"
-    MessageBox MB_ICONINFORMATION "Lumen ist geschützt und lässt sich hier nicht entfernen.$\r$\n$\r$\nSo geht es: In Lumen unter Einstellungen → Schutz den Antrag zum Entfernen stellen. Nach 24 Stunden bestätigt die Vertrauensperson mit ihrem Freigabe-Code, dann entfernt sich Lumen selbst. Die Vertrauensperson kann den Schutz auch in den Einstellungen aufheben."
+    MessageBox MB_ICONINFORMATION "$(T_GESCHUETZT)"
     Abort
   ${EndIf}
 FunctionEnd

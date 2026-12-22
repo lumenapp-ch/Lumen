@@ -16,7 +16,8 @@
   const de = document.documentElement;
   if (de) { de.lang = L; de.style.setProperty('--zitat', `"${Q[0]}" "${Q[1]}"`); } // für <q> im CSS: quotes:var(--zitat)
   const sammeln = window.LUMEN_SAMMELN; // nur für das Werkzeug, das Texte zum Übersetzen sammelt
-  if (L === 'de' && !sammeln) { window.t = s => s; return; }
+  // Deutsch braucht kein Wörterbuch; nur unter Windows liefert main.js eines (PC statt Mac …)
+  if (L === 'de' && !sammeln && !Object.keys(T).length) { window.t = s => s; return; }
 
   const norm = s => String(s).replace(/\s+/g, ' ').trim();
   const NUM = /\d+(?:[.,'’:]\d+)*/g;

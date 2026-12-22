@@ -32,13 +32,16 @@ function buildVon(pkg) {
 function signedText2(m) {
   return ['lumen-build-2', m.version, m.build, m.arm64 && m.arm64.sha256, m.x64 && m.x64.sha256].join('\n');
 }
-function verifyBuild(m) {
+function signedText2Win(m) {
+  return ['lumen-build-2', 'win', m.version, m.build, m.win && m.win.sha256].join('\n');
+}
+function verifyBuild(m, win = false) {
   if (!m || !Number.isInteger(m.build) || !m.signature2) return false;
-  try { return crypto.verify(null, Buffer.from(signedText2(m)), PUBKEY, Buffer.from(m.signature2, 'base64')); } catch { return false; }
+  try { return crypto.verify(null, Buffer.from(win ? signedText2Win(m) : signedText2(m)), PUBKEY, Buffer.from(m.signature2, 'base64')); } catch { return false; }
 }
 // Ist das Manifest neuer als das Installierte? Mit Baunummer (signiert) zählt sie, sonst wie früher die Version.
-function istNeuer(m, pkg) {
-  if (m && m.build != null) return verifyBuild(m) && m.build > buildVon(pkg);
+function istNeuer(m, pkg, win = false) {
+  if (m && m.build != null) return verifyBuild(m, win) && m.build > buildVon(pkg);
   return !!(m && pkg && pkg.version) ? cmpVersion(m.version, pkg.version) > 0 : !!m;
 }
 function signedText(m) {
@@ -60,7 +63,6 @@ function macosReicht(noetig, da) {
 function installedPkg() {
   try { return JSON.parse(fs.readFileSync(path.join(P.appResources(APP), 'package.json'), 'utf8')); } catch { return null; }
 }
-function installedVersion() { const p = installedPkg(); return p ? p.version : null; }
 function manifestUrl() {
   try {
     const u = JSON.parse(fs.readFileSync(path.join(P.appResources(APP), 'package.json'), 'utf8')).lumenUpdate.manifest;
@@ -69,7 +71,7 @@ function manifestUrl() {
 }
 
 async function checkAndInstall(log, hooks = {}) {
-  if (P.WIN) return require('./win/update').checkAndInstall(log, hooks, { manifestUrl, installedVersion, verifyManifest, cmpVersion });
+  if (P.WIN) return require('./win/update').checkAndInstall(log, hooks, { manifestUrl, installedPkg, verifyManifest, verifyBuild, istNeuer, buildVon });
   const url = manifestUrl();
   if (!url) return 'kein Update-Ort eingestellt';
   const pkg = installedPkg(), cur = pkg && pkg.version;
@@ -127,4 +129,4 @@ async function checkAndInstall(log, hooks = {}) {
   }
 }
 
-module.exports = { checkAndInstall, verifyManifest, verifyBuild, istNeuer, buildVon, buildAusVersion, signedText, signedText2, signedTextWin, cmpVersion, macosReicht };
+module.exports = { checkAndInstall, verifyManifest, verifyBuild, istNeuer, buildVon, buildAusVersion, signedText, signedText2, signedText2Win, signedTextWin, cmpVersion, macosReicht };
