@@ -7336,6 +7336,7 @@ function istStandardWin() {
 // Windows: Ist Lumen nicht Standardbrowser, einmal pro Woche freundlich fragen (öffnet die Windows-Einstellungen)
 async function askDefaultBrowserWin() {
   if (!app.isPackaged) return;
+  if (wizardWin && !wizardWin.isDestroyed()) { setTimeout(askDefaultBrowserWin, 5 * 60000); return; } // nicht mitten in der Einrichtung fragen
   if (await istStandardWin()) return;
   const f = path.join(app.getPath('userData'), 'standardbrowser.json');
   let last = 0; try { last = JSON.parse(fs.readFileSync(f, 'utf8')).am || 0; } catch {}
