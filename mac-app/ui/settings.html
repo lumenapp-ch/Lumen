@@ -153,7 +153,7 @@ details.mehr textarea{margin-top:4px}
     <p>Für jede App: erlaubt, mit Zeitlimit pro Tag oder ganz gesperrt. Gilt auch, wenn Lumen geschlossen ist. In der Sperrzeit sind auch Apps mit Zeitlimit zu.</p>
     <div class="such"><input type="text" id="appSearch" placeholder="App suchen …"><div class="chips" id="appFilter"><button data-f="all" class="on">Alle</button><button data-f="blocked">Gesperrt</button><button data-f="limit">Zeitlimit</button><button data-f="allowed">Erlaubt</button></div></div>
     <div class="liste" id="apps"><p class="leer">Apps werden geladen …</p></div>
-    <div class="inapp">
+    <div class="inapp" data-win="aus">
       <b>Apple TV, Bücher und Musik erlauben, aber nur passende Inhalte?</b>
       <p>In diese Apps kann Lumen nicht hineinschauen, ihre Inhalte sind von Apple verschlüsselt. Dafür hat macOS einen eigenen Altersfilter. So geht es: Bildschirmzeit öffnen → «Inhalt &amp; Datenschutz» einschalten → «Store-Einschränkungen»: Filme und TV-Sendungen auf «ab 12» oder strenger, «Explizite Bücher» und «Explizite Musik, Podcasts &amp; News» ausschalten, «Musikvideos» ausschalten. Dann einen Bildschirmzeit-Code festlegen, den nur die Vertrauensperson kennt.</p>
       <button class="sec" id="openST">Bildschirmzeit öffnen</button>
@@ -303,7 +303,18 @@ details.mehr textarea{margin-top:4px}
           <button type="button" id="adminLos">Jetzt umstellen</button>
           <div id="adminMsg" class="msg"></div>
         </div>
-        <details class="mehr"><summary>Lieber von Hand? So geht es Schritt für Schritt</summary>
+        <div id="adminWin" class="hidden">
+          <p>Wer ein Administrator-Konto auf diesem PC hat, kann jeden Schutz aufheben, auch den von Lumen. Darum ist der stärkste Schritt: Du arbeitest mit einem Standardkonto, und nur die Vertrauensperson hat ein Administrator-Konto. Sie sitzt dazu neben dir.</p>
+          <ol>
+            <li>Öffne in Windows <b>Einstellungen › Konten › Andere Benutzer</b> und wähle <b>Konto hinzufügen</b>. Das Passwort für das neue Konto wählt nur die Vertrauensperson.</li>
+            <li>Klicke beim neuen Konto auf <b>Kontotyp ändern</b> und wähle <b>Administrator</b>.</li>
+            <li>Die Vertrauensperson meldet sich einmal mit dem neuen Konto an, öffnet dieselbe Seite und stellt dein Konto auf <b>Standardbenutzer</b>.</li>
+            <li>Danach den PC neu starten. Deine Daten bleiben, wie sie sind; nur Installieren und Systemänderungen brauchen jetzt die Vertrauensperson.</li>
+          </ol>
+          <p style="font-size:13px"><b>Bewahrt dieses Passwort sicher auf.</b> Lumen kann es nicht wiederherstellen.</p>
+          <button type="button" class="sec" id="kontenOeffnen">Konten in den Windows-Einstellungen öffnen</button>
+        </div>
+        <details class="mehr" data-win="aus"><summary>Lieber von Hand? So geht es Schritt für Schritt</summary>
         <p>Wer das Administrator-Passwort des Macs kennt, kann jeden Schutz aufheben, auch den von Lumen. Darum ist der stärkste Schritt: Du arbeitest mit einem Standardkonto, und nur die Vertrauensperson kennt das Administrator-Passwort.</p>
         <ol>
           <li>Die Vertrauensperson öffnet <b>Systemeinstellungen › Benutzer:innen &amp; Gruppen</b> und legt mit <b>Benutzer:in hinzufügen</b> ein neues Konto vom Typ <b>Administrator</b> an. Das Passwort dafür wählt nur sie.</li>

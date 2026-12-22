@@ -1,0 +1,110 @@
+{
+ "Das Haushaltsbuch liess sich mit dem Schlüsselbund dieses Macs nicht öffnen. Lumen ändert nichts an der Datei. Ein Neustart des Macs hilft oft.": {
+  "de": "Das Haushaltsbuch liess sich auf diesem PC nicht öffnen. Lumen ändert nichts an der Datei. Ein Neustart des PCs hilft oft.",
+  "en": "The household budget could not be opened on this PC. Lumen doesn’t change the file. Restarting the PC often helps.",
+  "fr": "Le budget du ménage n’a pas pu être ouvert sur ce PC. Lumen ne modifie rien au fichier. Redémarrer le PC aide souvent.",
+  "it": "Il bilancio familiare non si è potuto aprire su questo PC. Lumen non modifica il file. Spesso aiuta riavviare il PC."
+ },
+ "Dein Tagebuch ist verschlüsselt und liess sich gerade nicht öffnen. Lumen hat nichts daran verändert. Bitte Lumen neu starten und, falls der Mac nach dem Schlüsselbund fragt, «Immer erlauben» wählen.": {
+  "de": "Dein Tagebuch ist verschlüsselt und liess sich gerade nicht öffnen. Lumen hat nichts daran verändert. Bitte Lumen neu starten.",
+  "en": "Your journal is encrypted and couldn’t be opened right now. Lumen hasn’t changed anything. Please restart Lumen.",
+  "fr": "Ton journal est chiffré et n’a pas pu être ouvert pour l’instant. Lumen n’y a rien changé. Merci de redémarrer Lumen.",
+  "it": "Il tuo diario è cifrato e al momento non si è potuto aprire. Lumen non l’ha modificato. Riavvia Lumen."
+ },
+ "Der orange Punkt oben rechts ist normal.": {
+  "de": "Das Mikrofon-Zeichen in der Taskleiste ist normal.",
+  "en": "The microphone sign in the taskbar is normal.",
+  "fr": "Le symbole de micro dans la barre des tâches est normal.",
+  "it": "Il simbolo del microfono nella barra delle applicazioni è normale."
+ },
+ "macOS zeigt ihn bei jeder App, die auf ein Wort wartet. Nur Siri hat dafür einen eigenen Chip von Apple. Lumen erkennt deine Stimme nur auf diesem Mac, speichert nichts und sendet nichts.": {
+  "de": "Windows zeigt es bei jeder App, die auf ein Wort wartet. Lumen erkennt deine Stimme nur auf diesem PC, speichert nichts und sendet nichts.",
+  "en": "Windows shows it for every app that is waiting for a word. Lumen recognises your voice only on this PC, stores nothing and sends nothing.",
+  "fr": "Windows l’affiche pour chaque app qui attend un mot. Lumen reconnaît ta voix uniquement sur ce PC, n’enregistre rien et n’envoie rien.",
+  "it": "Windows lo mostra per ogni app che aspetta una parola. Lumen riconosce la tua voce solo su questo PC, non salva nulla e non invia nulla."
+ },
+ "<b>Der orange Punkt oben rechts ist normal.</b> macOS zeigt ihn bei jeder App, die auf ein Wort wartet. Nur Siri hat dafür einen eigenen Chip von Apple. Lumen erkennt deine Stimme nur auf diesem Mac, speichert nichts und sendet nichts.": {
+  "de": "<b>Das Mikrofon-Zeichen in der Taskleiste ist normal.</b> Windows zeigt es bei jeder App, die auf ein Wort wartet. Lumen erkennt deine Stimme nur auf diesem PC, speichert nichts und sendet nichts.",
+  "en": "<b>The microphone sign in the taskbar is normal.</b> Windows shows it for every app that is waiting for a word. Lumen recognises your voice only on this PC, stores nothing and sends nothing.",
+  "fr": "<b>Le symbole de micro dans la barre des tâches est normal.</b> Windows l’affiche pour chaque app qui attend un mot. Lumen reconnaît ta voix uniquement sur ce PC, n’enregistre rien et n’envoie rien.",
+  "it": "<b>Il simbolo del microfono nella barra delle applicazioni è normale.</b> Windows lo mostra per ogni app che aspetta una parola. Lumen riconosce la tua voce solo su questo PC, non salva nulla e non invia nulla."
+ },
+ "Ja. Mit <kbd>Tab</kbd> gehst du von Knopf zu Knopf, mit der Eingabetaste oder der Leertaste drückst du ihn, mit <kbd>Esc</kbd> schliesst du ein Fenster. Ein goldener Rahmen zeigt immer, wo du gerade bist. VoiceOver (<kbd>⌘</kbd> <kbd>F5</kbd>) liest alle Knöpfe, Fenster und Meldungen vor. Grössere Schrift und hohen Kontrast stellst du unter Lumen → Darstellung ein.": {
+  "de": "Ja. Mit <kbd>Tab</kbd> gehst du von Knopf zu Knopf, mit der Eingabetaste oder der Leertaste drückst du ihn, mit <kbd>Esc</kbd> schliesst du ein Fenster. Ein goldener Rahmen zeigt immer, wo du gerade bist. Die Sprachausgabe von Windows (<kbd>Windows</kbd> <kbd>Strg</kbd> <kbd>Enter</kbd>) liest alle Knöpfe, Fenster und Meldungen vor. Grössere Schrift und hohen Kontrast stellst du unter Lumen → Darstellung ein.",
+  "en": "Yes. With <kbd>Tab</kbd> you move from button to button, with Return or the space bar you press it, with <kbd>Esc</kbd> you close a window. A golden frame always shows where you are. The Windows Narrator (<kbd>Windows</kbd> <kbd>Ctrl</kbd> <kbd>Enter</kbd>) reads out all buttons, windows and messages. You set larger text and high contrast under Lumen → Appearance.",
+  "fr": "Oui. Avec <kbd>Tab</kbd>, tu passes d’un bouton à l’autre, avec la touche Entrée ou la barre d’espace tu l’actionnes, avec <kbd>Esc</kbd> tu fermes une fenêtre. Un cadre doré montre toujours où tu te trouves. Le Narrateur de Windows (<kbd>Windows</kbd> <kbd>Ctrl</kbd> <kbd>Entrée</kbd>) lit tous les boutons, fenêtres et messages. Tu règles les grands caractères et le contraste élevé sous Lumen → Apparence.",
+  "it": "Sì. Con <kbd>Tab</kbd> passi da un pulsante all’altro, con Invio o la barra spaziatrice lo premi, con <kbd>Esc</kbd> chiudi una finestra. Una cornice dorata mostra sempre dove ti trovi. L’Assistente vocale di Windows (<kbd>Windows</kbd> <kbd>Ctrl</kbd> <kbd>Invio</kbd>) legge tutti i pulsanti, le finestre e i messaggi. Caratteri più grandi e contrasto elevato li imposti in Lumen → Aspetto."
+ },
+ "Kann ich Lumen ohne Maus, mit VoiceOver oder grosser Schrift bedienen?": {
+  "de": "Kann ich Lumen ohne Maus, mit der Sprachausgabe oder grosser Schrift bedienen?",
+  "en": "Can I use Lumen without a mouse, with Narrator or large text?",
+  "fr": "Puis-je utiliser Lumen sans souris, avec le Narrateur ou en grands caractères ?",
+  "it": "Posso usare Lumen senza mouse, con l’Assistente vocale o con caratteri grandi?"
+ },
+ "Lumen muss Standardbrowser sein: Systemeinstellungen → Schreibtisch & Dock → Standard-Webbrowser → Lumen. Oder im Menü «Lumen» → «Lumen als Standardbrowser festlegen».": {
+  "de": "Lumen muss Standardbrowser sein: Windows-Einstellungen → Apps → Standard-Apps → Lumen → «Als Standard festlegen».",
+  "en": "Lumen must be the default browser: Windows Settings → Apps → Default apps → Lumen → “Set default”.",
+  "fr": "Lumen doit être le navigateur par défaut : Paramètres Windows → Applications → Applications par défaut → Lumen → « Définir par défaut ».",
+  "it": "Lumen deve essere il browser predefinito: Impostazioni di Windows → App → App predefinite → Lumen → «Imposta predefinita»."
+ },
+ "Mit dem Passwort kannst du dich oben rechts im WLAN-Menü des Mac verbinden.": {
+  "de": "Mit dem Passwort kannst du dich unten rechts in der Taskleiste über das WLAN-Zeichen verbinden.",
+  "en": "With the password you can connect using the Wi-Fi sign at the bottom right of the taskbar.",
+  "fr": "Avec le mot de passe, tu peux te connecter en bas à droite de la barre des tâches, avec le symbole Wi-Fi.",
+  "it": "Con la password puoi collegarti in basso a destra nella barra delle applicazioni, con il simbolo Wi-Fi."
+ },
+ "Tipp für ein Bildschirmfoto: Drück ⇧⌘4 und zieh einen Rahmen. Das Bild liegt danach auf dem Schreibtisch, und du kannst es in die Mail ziehen. Lumen schickt nur, was du hier schreibst, und nur wenn du auf «Senden» klickst. Die Nachricht geht über den Formular-Dienst Web3Forms an kontakt.lumen@icloud.com. Ein Bild kannst du anhängen, wenn du «per Mail» sendest.": {
+  "de": "Tipp für ein Bildschirmfoto: Drück Windows+Umschalt+S und zieh einen Rahmen. Danach kannst du das Bild mit Strg+V in die Mail einfügen. Lumen schickt nur, was du hier schreibst, und nur wenn du auf «Senden» klickst. Die Nachricht geht über den Formular-Dienst Web3Forms an kontakt.lumen@icloud.com. Ein Bild kannst du anhängen, wenn du «per Mail» sendest.",
+  "en": "Tip for a screenshot: press Windows+Shift+S and drag a frame. You can then paste the picture into an email with Ctrl+V. Lumen only sends what you write here, and only when you click “Send”. The message goes through the form service Web3Forms to kontakt.lumen@icloud.com. You can attach a picture if you send “by email”.",
+  "fr": "Astuce pour une capture d’écran : appuie sur Windows+Maj+S et trace un cadre. Tu peux ensuite coller l’image dans un e-mail avec Ctrl+V. Lumen n’envoie que ce que tu écris ici, et seulement quand tu cliques sur « Envoyer ». Le message passe par le service de formulaires Web3Forms vers kontakt.lumen@icloud.com. Tu peux joindre une image si tu envoies « par e-mail ».",
+  "it": "Suggerimento per uno screenshot: premi Windows+Maiusc+S e traccia un riquadro. Poi puoi incollare l’immagine in un’email con Ctrl+V. Lumen invia solo ciò che scrivi qui, e solo quando clicchi su «Invia». Il messaggio passa dal servizio di moduli Web3Forms a kontakt.lumen@icloud.com. Puoi allegare un’immagine se invii «per email»."
+ },
+ "iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-Account → iCloud → iCloud Drive).": {
+  "de": "iCloud Drive ist auf diesem PC nicht eingerichtet. Hole «iCloud» von Apple aus dem Microsoft Store und schalte dort iCloud Drive ein.",
+  "en": "iCloud Drive is not set up on this PC. Get Apple’s “iCloud” app from the Microsoft Store and turn on iCloud Drive there.",
+  "fr": "iCloud Drive n’est pas configuré sur ce PC. Installe « iCloud » d’Apple depuis le Microsoft Store et active iCloud Drive.",
+  "it": "iCloud Drive non è configurato su questo PC. Installa «iCloud» di Apple dal Microsoft Store e attiva lì iCloud Drive."
+ },
+ "iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-ID → iCloud → iCloud Drive).": {
+  "de": "iCloud Drive ist auf diesem PC nicht eingerichtet. Hole «iCloud» von Apple aus dem Microsoft Store und schalte dort iCloud Drive ein.",
+  "en": "iCloud Drive is not set up on this PC. Get Apple’s “iCloud” app from the Microsoft Store and turn on iCloud Drive there.",
+  "fr": "iCloud Drive n’est pas configuré sur ce PC. Installe « iCloud » d’Apple depuis le Microsoft Store et active iCloud Drive.",
+  "it": "iCloud Drive non è configurato su questo PC. Installa «iCloud» di Apple dal Microsoft Store e attiva lì iCloud Drive."
+ },
+ "iCloud Drive ist auf diesem Mac nicht eingeschaltet. Schalte es unter Systemeinstellungen → Apple-Account → iCloud → iCloud Drive ein.": {
+  "de": "iCloud Drive ist auf diesem PC nicht eingerichtet. Hole «iCloud» von Apple aus dem Microsoft Store und schalte dort iCloud Drive ein.",
+  "en": "iCloud Drive is not set up on this PC. Get Apple’s “iCloud” app from the Microsoft Store and turn on iCloud Drive there.",
+  "fr": "iCloud Drive n’est pas configuré sur ce PC. Installe « iCloud » d’Apple depuis le Microsoft Store et active iCloud Drive.",
+  "it": "iCloud Drive non è configurato su questo PC. Installa «iCloud» di Apple dal Microsoft Store e attiva lì iCloud Drive."
+ },
+ "Im Dock ablegen": {
+  "de": "Minimieren",
+  "en": "Minimise",
+  "fr": "Réduire",
+  "it": "Riduci a icona"
+ },
+ "Diese Daten lassen sich nur auf diesem Mac öffnen. Auf einem neuen Mac brauchst du eine Sicherung aus Lumen, Time Machine allein genügt nicht.": {
+  "de": "Diese Daten lassen sich nur auf diesem PC öffnen. Auf einem neuen PC brauchst du eine Sicherung aus Lumen, eine gewöhnliche Kopie der Dateien genügt nicht.",
+  "en": "This data can only be opened on this PC. On a new PC you need a backup made in Lumen; an ordinary copy of the files is not enough.",
+  "fr": "Ces données ne s’ouvrent que sur ce PC. Sur un nouveau PC, il te faut une sauvegarde faite dans Lumen ; une simple copie des fichiers ne suffit pas.",
+  "it": "Questi dati si aprono solo su questo PC. Su un nuovo PC ti serve un backup fatto in Lumen; una semplice copia dei file non basta."
+ },
+ "Nichts gefunden. Ohne Internet hilft das macOS-Lexikon.": {
+  "de": "Nichts gefunden.",
+  "en": "Nothing found.",
+  "fr": "Rien trouvé.",
+  "it": "Nessun risultato."
+ },
+ "Lumen: Für ein neues Passwort der Vertrauensperson ist das Administrator-Passwort dieses Macs nötig.": {
+  "de": "Lumen: Für ein neues Passwort der Vertrauensperson ist das Administrator-Passwort dieses PCs nötig.",
+  "en": "Lumen: a new password for the trusted person needs this PC’s administrator password.",
+  "fr": "Lumen : pour un nouveau mot de passe de la personne de confiance, il faut le mot de passe administrateur de ce PC.",
+  "it": "Lumen: per una nuova password della persona di fiducia serve la password dell’amministratore di questo PC."
+ },
+ "Mac": {
+  "de": "PC",
+  "en": "PC",
+  "fr": "PC",
+  "it": "PC"
+ }
+}

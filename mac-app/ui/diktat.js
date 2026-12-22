@@ -138,7 +138,7 @@
     clearTimeout(idleT); idleT = setTimeout(() => { if (!aktiv && window.lumenWhisper) window.lumenWhisper.freigeben(); }, 180000); // Speicher nach 3 Minuten freigeben
   }
   document.addEventListener('keydown', e => {
-    if (e.altKey && e.metaKey && (e.code === 'KeyD')) { e.preventDefault(); aktiv ? stopp() : start(); }
+    if (e.altKey && (e.metaKey || (/Win/.test(navigator.platform) && e.ctrlKey)) && (e.code === 'KeyD')) { e.preventDefault(); aktiv ? stopp() : start(); }
     else if (e.key === 'Escape' && aktiv) { e.preventDefault(); e.stopPropagation(); stopp(); }
   }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden && aktiv) stopp(); });

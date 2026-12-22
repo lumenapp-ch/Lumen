@@ -1,0 +1,3 @@
+# Dateien überall genau so auschecken, wie sie im Repo liegen (Windows würde sonst Zeilenenden ändern,
+# und Prüfungen wie begleiten-test.js oder Prüfsummen schlügen dort fehl)
+* -text

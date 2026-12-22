@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   bauen:
-    # pausiert: auf Arbeitszweigen nur mit Repo-Variable LUMEN_WINDOWS_ANDROID = an; von Hand oder aus dem Release immer
-    if: github.event_name != 'push' || vars.LUMEN_WINDOWS_ANDROID == 'an'
+    # pausiert: auf Arbeitszweigen nur mit Repo-Variable LUMEN_ANDROID = an; von Hand oder aus dem Release immer
+    if: github.event_name != 'push' || vars.LUMEN_ANDROID == 'an'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:

@@ -65,6 +65,23 @@ const json = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch
   ok(beendet, 'gesperrte App «testsperre» wurde beendet');
   if (!beendet) kind.kill();
 
+  // Lumen als Node-Werkzeug missbraucht: der Wächter beendet es
+  { const n = spawn(P.appExe(P.APP), ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
+    let weg = false; n.on('exit', () => { weg = true; });
+    await warte(1000); ok(!weg, 'Lumen als Node gestartet');
+    for (let i = 0; i < 20 && !weg; i++) await warte(1500);
+    ok(weg, 'Lumen als Node-Werkzeug wurde beendet'); if (!weg) n.kill(); }
+
+  // Sofort-Meldungen: Zustand da, Schlüssel nur für SYSTEM und Administratoren lesbar
+  { const status = path.join(P.SYSTEM_DIR, 'meldung-status.json'), geheim = path.join(P.SYSTEM_DIR, 'geheim', 'meldung.json');
+    for (let i = 0; i < 40 && !fs.existsSync(status); i++) await warte(1500);
+    const st = json(status); ok(st && Array.isArray(st.abos), 'Sofort-Meldungen bereit: ' + JSON.stringify(st));
+    ok(fs.existsSync(geheim) && !fs.existsSync(path.join(P.SYSTEM_DIR, 'meldung.json')), 'Abos liegen im geschützten Ordner');
+    let a = ''; try { a = execFileSync('icacls.exe', [geheim]).toString(); } catch (e) { a = 'BUILTIN\\Users ' + e.message; }
+    ok(!/S-1-5-32-545|Benutzer|BUILTIN\\Users/i.test(a), 'Abos für Benutzer nicht lesbar'); console.log(a.trim());
+    const r = await settings.waechterFrage({ cmd: 'hilfe' }); ok(r && r.ergebnis === 'keinAbo', 'Hilfe-Knopf: der Wächter antwortet (' + JSON.stringify(r) + ')'); }
+  ok(await L('admin-abgeben').istAdmin() === true, 'Administrator-Konto erkannt');
+
   // Löschschutz: gelöschte App wird zurückgelegt
   try { fs.renameSync(P.APP, P.APP + '.weg'); } catch (e) { console.log('Umbenennen nicht möglich:', e.message); }
   let zurueck = false; for (let i = 0; i < 20 && !zurueck; i++) { await warte(1500); zurueck = fs.existsSync(P.appExe(P.APP)); }
@@ -95,6 +112,23 @@ const json = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch
   ok(!fs.readFileSync(P.HOSTS, 'utf8').includes('>>> Lumen'), 'hosts wieder sauber');
   let task = true; try { execFileSync('schtasks.exe', ['/Query', '/TN', 'Lumen\\Waechter'], { stdio: 'ignore' }); } catch { task = false; }
   ok(!task, 'Aufgabe entfernt');
+  // Update: neues Paket auspacken und Lumen ersetzen (Netz und Signatur nachgestellt; die Signatur prüft datenverlust-test.js)
+  { const crypto = require('crypto'), os = require('os'), t = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-upd-'));
+    const updater = L('updater'), up = L('win/update');
+    fs.cpSync(P.APP, path.join(t, 'Lumen'), { recursive: true });
+    fs.rmSync(path.join(t, 'Lumen', 'Lumen deinstallieren.exe'), { force: true });
+    const pj = path.join(P.appResources(path.join(t, 'Lumen')), 'package.json'), p = json(pj); p.version = '99.0.0'; delete p.lumenBuild; fs.writeFileSync(pj, JSON.stringify(p));
+    execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-a', '-c', '-f', 'l.zip', 'Lumen'], { cwd: t });
+    const zip = fs.readFileSync(path.join(t, 'l.zip')), alt = global.fetch;
+    const m = { version: '99.0.0', build: updater.buildAusVersion('99.0.0'), win: { url: 'https://test.invalid/l.zip', sha256: crypto.createHash('sha256').update(zip).digest('hex') } };
+    global.fetch = async u => ({ ok: true, status: 200, json: async () => m, arrayBuffer: async () => zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.length) });
+    try {
+      const inst = () => json(path.join(P.appResources(P.APP), 'package.json'));
+      const r = await up.checkAndInstall(console.log, {}, { manifestUrl: () => 'https://test.invalid/m', installedPkg: inst, verifyManifest: () => true, verifyBuild: () => true, buildVon: updater.buildVon, istNeuer: (a, b) => a.build > updater.buildVon(b) });
+      ok(r === 'installiert 99.0.0' && inst().version === '99.0.0', 'Update eingespielt: ' + r);
+      ok(fs.existsSync(path.join(P.APP, 'Lumen deinstallieren.exe')), 'Deinstallationsprogramm überlebt das Update');
+      ok(/BUILTIN\\Users:.*\(RX\)|Users:\(I\)\(RX\)/i.test(execFileSync('icacls.exe', [P.appExe(P.APP)]).toString()), 'Lumen nach dem Update für Benutzer nur lesbar');
+    } catch (e) { ok(false, 'Update: ' + e.message); } finally { global.fetch = alt; fs.rmSync(t, { recursive: true, force: true }); } }
   console.log(fehler ? `${fehler} Prüfungen fehlgeschlagen` : 'Alle Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

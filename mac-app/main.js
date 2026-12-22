@@ -102,7 +102,7 @@ function serveUi(ses) {
     if (u.pathname.startsWith('/__vp/')) return serveVp(req, u.pathname.slice(6));
     if (u.pathname.startsWith('/__dt/')) return serveDt(u.pathname.slice(6));
     if (u.pathname === '/webapps.js') return new Response(webAppsSkript(), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
-    if (u.pathname === '/sprache.js') return new Response(i18n.sprachSkript(), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
+    if (u.pathname === '/sprache.js') return new Response(i18n.sprachSkript(u.search === '?roh'), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
     const file = path.normalize(path.join(UI, decodeURIComponent(u.pathname)));
     if (!file.startsWith(UI)) return new Response('Nicht gefunden', { status: 404 });
     // Diktieren: ONNX-Laufzeit braucht die richtigen Typen für .mjs und .wasm
@@ -1085,9 +1085,11 @@ function tabState(t) {
     canBack: wc.navigationHistory.canGoBack(), canForward: wc.navigationHistory.canGoForward(), active: t.id === activeId, geteilt: teilungSeite(t.id),
     bookmarked: bookmarks.some(b => b.url === wc.getURL()), ton: wc.isCurrentlyAudible(), stumm: wc.isAudioMuted() };
 }
-// Heruntergeladene Dateien als «aus dem Internet» markieren (wie Safari und Chrome), damit macOS beim Öffnen prüft und fragt
+// Heruntergeladene Dateien als «aus dem Internet» markieren (wie Safari und Chrome), damit macOS oder Windows beim Öffnen prüft und fragt
 function quarantaene(f, url) {
-  if (process.platform !== 'darwin' || !f) return;
+  if (!f) return;
+  if (plattform.WIN) { try { fs.writeFileSync(f + ':Zone.Identifier', '[ZoneTransfer]\r\nZoneId=3\r\n'); } catch {} return; } // Windows (SmartScreen) prüft und fragt beim Öffnen
+  if (process.platform !== 'darwin') return;
   const wert = '0083;' + Math.floor(Date.now() / 1000).toString(16) + ';Lumen;' + require('crypto').randomUUID().toUpperCase();
   try { require('child_process').execFile('/usr/bin/xattr', ['-w', 'com.apple.quarantine', wert, f], () => {}); } catch {}
 }
@@ -3947,7 +3949,7 @@ async function latestManifest() {
   if (Date.now() - latestCache.t < 10 * 60000) return latestCache.m;
   try {
     const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).lumenUpdate.manifest;
-    const r = await net.fetch(m, { cache: 'no-store' }); const j = r.ok ? await r.json() : null;
+    const r = await net.fetch(plattform.WIN ? m.replace(/latest\.json$/, 'latest-win.json') : m, { cache: 'no-store' }); const j = r.ok ? await r.json() : null;
     latestCache = { t: Date.now(), v: j ? j.version : null, m: j };
   } catch { latestCache = { t: Date.now(), v: null, m: null }; }
   return latestCache.m;
@@ -3956,7 +3958,7 @@ async function latestVersion() { await latestManifest(); return latestCache.v; }
 // Neuer als diese Version? Über die signierte Baunummer (auch nach einem Neustart der Versionsnummer), sonst über die Version
 function updateNeu(m) {
   if (!m) return false;
-  try { return require('./lib/updater').istNeuer(m, START_PKG || { version: app.getVersion() }); }
+  try { return require('./lib/updater').istNeuer(m, START_PKG || { version: app.getVersion() }, plattform.WIN); }
   catch { return String(m.version).localeCompare(String(START_VERSION || app.getVersion()), undefined, { numeric: true }) > 0; }
 }
 // «Nach Updates suchen»: frisch nachsehen und den Wächter bitten, ein neues Update sofort zu holen (statt erst zur vollen Stunde)
@@ -4022,18 +4024,18 @@ async function zuhausePruefen(vonHand) {
 setInterval(() => { if (s && s.zuhauseSchutz) zuhausePruefen(false).catch(() => {}); }, 3 * 3600000);
 setTimeout(() => { if (s && s.zuhauseSchutz) zuhausePruefen(false).catch(() => {}); }, 90000);
 
-// ---- Administrator-Konto (nur Mac, 21.12.): Mit Admin-Rechten lässt sich jeder Schutz aufheben. ----
+// ---- Administrator-Konto (21.12., Windows ab 2.36): Mit Admin-Rechten lässt sich jeder Schutz aufheben. ----
 // Ist der Schutz eingerichtet und das tägliche Konto noch Administrator, erinnert Lumen alle 3 Tage daran
 // und bietet den Assistenten an (Einstellungen › Schutz und Passwort).
 const adminAbgeben = require('./lib/admin-abgeben');
 const adminHinweisDatei = () => path.join(app.getPath('userData'), 'admin-hinweis.json');
 async function adminHinweis() {
-  if (process.platform !== 'darwin' || !settings.isProtected() || !(await adminAbgeben.istAdmin())) return;
+  if (!plattform.SCHUTZ || !settings.isProtected() || !(await adminAbgeben.istAdmin())) return;
   let z = {}; try { z = JSON.parse(fs.readFileSync(adminHinweisDatei(), 'utf8')) || {}; } catch {}
   if (Date.now() - (+z.zuletzt || 0) < 3 * 86400000) return;
   try { sicher.schreiben(adminHinweisDatei(), JSON.stringify({ zuletzt: Date.now() })); } catch {}
   if (!Notification.isSupported()) return;
-  const n = new Notification({ title: i18n.t('Dein Mac-Konto ist Administrator'), body: i18n.t('Damit lässt sich der Schutz von Lumen aufheben. Lumen stellt es mit wenigen Klicks um.') });
+  const n = new Notification({ title: i18n.t('Dein Mac-Konto ist Administrator'), body: i18n.t(plattform.WIN ? 'Damit lässt sich der Schutz von Lumen aufheben. In den Einstellungen steht, wie ihr es umstellt.' : 'Damit lässt sich der Schutz von Lumen aufheben. Lumen stellt es mit wenigen Klicks um.') });
   n.on('click', () => { if (!locked && !overlay) openSettings('s-schutz'); });
   n.show();
 }
@@ -4502,7 +4504,7 @@ function nachrMenu() {
   items.push({ type: 'separator' },
     { label: 'Mitteilungen am Mac zeigen', type: 'checkbox', checked: e.mitteilungen !== false, click: m => nachrEinstSetzen('mitteilungen', m.checked) },
     { label: 'Absender und Text in Mitteilungen zeigen', type: 'checkbox', checked: e.inhalt !== false, enabled: e.mitteilungen !== false, click: m => nachrEinstSetzen('inhalt', m.checked) },
-    { label: 'Zahl am Dock-Symbol', type: 'checkbox', checked: e.dock !== false, click: m => { nachrEinstSetzen('dock', m.checked); nachrSenden(); } },
+    ...(plattform.WIN ? [] : [{ label: 'Zahl am Dock-Symbol', type: 'checkbox', checked: e.dock !== false, click: m => { nachrEinstSetzen('dock', m.checked); nachrSenden(); } }]),
     { label: 'Messenger im Hintergrund offen halten', type: 'checkbox', checked: e.hintergrund !== false, click: m => { nachrEinstSetzen('hintergrund', m.checked); nachrHintergrund(); } },
     { type: 'separator' }, { label: 'Unangemessene Nachrichten zeigt Lumen nie an.', enabled: false });
   Menu.buildFromTemplate(items).popup({ window: win });
@@ -6366,6 +6368,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
   switch (cmd) {
     case 'get': return { ...publicSettings(), unlocked: isUnlocked(wc), usage: usageInfo(), erkannt: (settings.readUsage().erkannt || []).slice(0, 8), festplatte: festplatteVerschluesselt() };
     case 'adminStatus': { // nur lesen: ist das eigene Konto Admin, welche anderen Admin-Konten gibt es
+      if (plattform.WIN) return { win: true, admin: await adminAbgeben.istAdmin(), andere: [] };
       if (process.platform !== 'darwin') return { admin: false, andere: [] };
       const admin = await adminAbgeben.istAdmin();
       return { admin, andere: admin && isUnlocked(wc) ? await adminAbgeben.andereAdmins() : [] };
@@ -6375,8 +6378,9 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       const r = await adminAbgeben.abgeben(settings.runAsAdmin, { neu: !!(arg && arg.neu), konto: arg && arg.konto, passwort: arg && arg.passwort, eigenesPasswort: arg && arg.eigenesPasswort });
       return r;
     }
-    case 'openBenutzer': // harmlos: öffnet nur die Systemeinstellungen «Benutzer:innen & Gruppen»
+    case 'openBenutzer': // harmlos: öffnet nur die Systemeinstellungen «Benutzer:innen & Gruppen» bzw. in Windows die Konten
       if (process.platform === 'darwin') shell.openExternal('x-apple.systempreferences:com.apple.preferences.users');
+      else if (plattform.WIN) shell.openExternal('ms-settings:otherusers');
       return { ok: true };
     case 'openFileVault': // harmlos: öffnet nur die Systemeinstellungen (auch im Einrichtungs-Assistenten)
       if (process.platform === 'darwin') shell.openExternal('x-apple.systempreferences:com.apple.preference.security?FileVault');
@@ -6403,7 +6407,9 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
     case 'pinVergessenAdmin': { // Passwort vergessen: neuer Wert mit dem Administrator-Passwort des Macs (macOS fragt selbst)
       const pin = String(arg && arg.pin || '');
       if (pin.length < 4) return { ok: false, error: 'Das Passwort braucht mindestens 4 Zeichen.' };
-      if (plattform.WIN) return { ok: false, error: 'Unter Windows bitte den Code aus dem Begleiter nehmen.' };
+      // Windows fragt in einem Administrator-Konto nur «Ja/Nein», nicht nach dem Passwort. Darum geht dieser Weg nur im
+      // Standardkonto, wo die Vertrauensperson ihr Administrator-Passwort wirklich eingeben muss.
+      if (plattform.WIN && (!settings.isProtected() || await adminAbgeben.istAdmin())) return { ok: false, error: 'Unter Windows bitte den Code aus dem Begleiter nehmen.' };
       // Sind Freigabe-Codes eingerichtet, setzt nur die Vertrauensperson ein neues Passwort (mit ihrem Code).
       // Sonst könnte jeder mit dem Administrator-Passwort den Schutz übernehmen.
       if (settings.isProtected() && fs.existsSync(settings.REMOTE_KEY)) return { ok: false, error: 'Ein neues Passwort gibt es nur mit einem Code aus dem Begleiter der Vertrauensperson.' };
@@ -6696,7 +6702,7 @@ function removalJob(job) {
 const REMOVAL_WAIT = 24 * 3600 * 1000;
 // ---------- Sofort-Meldungen an die Vertrauensperson (Abo, Schlüssel und Versand liegen allein beim Wächter) ----------
 const MELDUNG_STATUS = path.join(REMOVAL_DIR, 'meldung-status.json');
-function meldungBereit() { return plattform.SCHUTZ && !plattform.WIN && settings.isProtected() && settings.daemonInstalled() && fs.existsSync(path.join(REMOVAL_DIR, 'antrag')); }
+function meldungBereit() { return plattform.SCHUTZ && settings.isProtected() && settings.daemonInstalled() && fs.existsSync(path.join(REMOVAL_DIR, 'antrag')); }
 function meldungStatus() { try { return JSON.parse(fs.readFileSync(MELDUNG_STATUS, 'utf8')) || null; } catch { return null; } }
 function meldungAuftrag(job) { if (!meldungBereit()) return; try { removalJob(job); } catch {} }
 function meldungBlobAus(text) {

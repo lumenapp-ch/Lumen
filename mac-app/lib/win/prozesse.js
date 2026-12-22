@@ -45,7 +45,8 @@ async function details(pids) {
   if (!pids.length) return [];
   const script = `$r = @(); foreach ($p in (Get-Process -Id @(${pids.map(Number).join(',')}) -ErrorAction SilentlyContinue)) {
   $v = $null; try { if ($p.Path) { $v = (Get-Item -LiteralPath $p.Path -ErrorAction Stop).VersionInfo } } catch {}
-  $r += [pscustomobject]@{ id = $p.Id; p = $p.Path; pr = $(if ($v) { $v.ProductName } else { '' }); d = $(if ($v) { $v.FileDescription } else { '' }); o = $(if ($v) { $v.OriginalFilename } else { '' }) } }
+  $c = ''; if ($p.ProcessName -eq 'Lumen' -or ($v -and $v.ProductName -eq 'Lumen')) { try { $c = [string](Get-CimInstance Win32_Process -Filter "ProcessId=$($p.Id)" -ErrorAction Stop).CommandLine } catch {} }
+  $r += [pscustomobject]@{ id = $p.Id; c = $c; p = $p.Path; pr = $(if ($v) { $v.ProductName } else { '' }); d = $(if ($v) { $v.FileDescription } else { '' }); o = $(if ($v) { $v.OriginalFilename } else { '' }) } }
 ConvertTo-Json -InputObject $r -Compress`;
   try { const j = JSON.parse(await ps(script, 60000) || '[]'); return Array.isArray(j) ? j : [j]; } catch { return []; }
 }
@@ -76,7 +77,17 @@ function namenVon(p, d, verkn) {
   return n;
 }
 
-// Urteil für einen Prozess: null (in Ruhe lassen), 'lumen', 'kopie' (Lumen-Kopie ausserhalb von Programme),
+// Lumen als Node-Werkzeug missbraucht (ELECTRON_RUN_AS_NODE von einem Benutzer gesetzt)? Dann liefe beliebiger Code unter
+// Lumens Namen. Windows zeigt die Umgebung fremder Prozesse nicht, darum am Aufruf erkennen: ein Skript oder ein
+// Node-Schalter als Argument. Das echte Lumen startet ohne solche Argumente, seine Hilfsprozesse mit --type=….
+function alsNode(aufruf) {
+  const arg = (String(aufruf || '').match(/"[^"]*"|[^\s"]+/g) || []).slice(1).map(a => a.replace(/^"|"$/g, ''));
+  if (arg.some(a => /^--type=/.test(a))) return false;
+  if (arg.some(a => /^https?:/i.test(a) || /\.html?$/i.test(a))) return false; // Link oder Seite aus einem anderen Programm
+  return arg.some(a => /\.(c|m)?js$/i.test(a) || /^(-|-e|-p|-pe|-i|-r|--eval|--print|--interactive|--require|--import|--test|--check|-c|--input-type.*|--eval=.*|--print=.*|--require=.*|--import=.*)$/.test(a));
+}
+
+// Urteil für einen Prozess: null (in Ruhe lassen), 'lumen', 'node' (Lumen als Node-Werkzeug missbraucht), 'kopie' (Lumen-Kopie ausserhalb von Programme),
 // { gesperrt: Name } oder { limit: Name }
 function urteil(p, d, ctx) {
   const { blocked, limits, verkn, app, reserve, systemRoot } = ctx;
@@ -86,8 +97,10 @@ function urteil(p, d, ctx) {
   const istLumen = exe === 'lumen.exe' || (d && /^lumen$/i.test(String(d.pr || '').trim()));
   if (istLumen) {
     if (!pfad) return 'lumen';
-    if (pfad.startsWith(app.toLowerCase() + '\\')) return 'lumen';
-    if (pfad.startsWith(reserve.toLowerCase() + '\\')) return null; // der Wächter selbst
+    const inApp = pfad.startsWith(app.toLowerCase() + '\\'), inReserve = pfad.startsWith(reserve.toLowerCase() + '\\');
+    if (inReserve && p.sitzung === 0) return null; // der Wächter selbst (läuft als Dienst)
+    if ((inApp || inReserve) && alsNode(d.c)) return 'node';
+    if (inApp) return 'lumen';
     return 'kopie';
   }
   if (pfad && systemRoot && pfad.startsWith(systemRoot.toLowerCase() + '\\') && !BROWSER_EXE[exe]) return null;
@@ -101,4 +114,4 @@ function beenden(pid) {
   return new Promise(resolve => execFile('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, timeout: 15000 }, () => resolve()));
 }
 
-module.exports = { liste, details, startmenue, namenVon, urteil, beenden, parseTasklist, BROWSER_EXE, NIE };
+module.exports = { alsNode, liste, details, startmenue, namenVon, urteil, beenden, parseTasklist, BROWSER_EXE, NIE };

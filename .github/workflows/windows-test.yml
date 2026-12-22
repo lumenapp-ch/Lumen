@@ -8,6 +8,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   windows:
     runs-on: windows-latest
@@ -33,6 +36,15 @@ jobs:
           node test/pdftext-test.mjs
           $env:LUMEN_OUT = "$env:RUNNER_TEMP\out"
           node build/pack-win.mjs
+      - name: Texte und Seiten in der App prüfen (vier Sprachen)
+        working-directory: mac-app
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = '1'
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          node node_modules/electron/install.js
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\bilder" | Out-Null
+          node test/windows-app-test.js "$env:RUNNER_TEMP\bilder"
       - name: Installationsprogramm bauen
         shell: pwsh
         run: |
@@ -64,6 +76,17 @@ jobs:
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\bilder" | Out-Null
           $bmp.Save("$env:RUNNER_TEMP\bilder\lumen-windows.png")
           Get-Process Lumen | Stop-Process -Force
+      # Verkleinert als Text ins Protokoll (Artefakte lassen sich nicht überall herunterladen)
+      - name: Bilder ins Protokoll
+        if: always()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in (Get-ChildItem "$env:RUNNER_TEMP\bilder" -Include *.png, *-de.jpg -Recurse -ErrorAction SilentlyContinue)) {
+            $i = [System.Drawing.Image]::FromFile($f.FullName); $b = New-Object System.Drawing.Bitmap $i, 1000, ([int](1000 * $i.Height / $i.Width))
+            $m = New-Object System.IO.MemoryStream; $b.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg); $i.Dispose()
+            Write-Output "BILD-ANFANG $($f.BaseName)"; Write-Output ([Convert]::ToBase64String($m.ToArray())); Write-Output 'BILD-ENDE'
+          }
       - name: Schutz, Wächter und Sperren prüfen
         shell: pwsh
         run: node mac-app\build\windows\smoke-test.js

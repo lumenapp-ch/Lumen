@@ -115,7 +115,7 @@ function defaultSenden(endpoint, kopf, body) {
 
 function create(opts = {}) {
   const DIR = opts.dir || '/Library/Application Support/Lumen';
-  const FILE = path.join(DIR, 'meldung.json');          // Abos mit Schlüsseln, Warteschlange: nur root
+  const FILE = path.join(opts.geheimDir || DIR, 'meldung.json'); // Abos mit Schlüsseln, Warteschlange: nur root (Windows: eigener Ordner)
   const STATUS = path.join(DIR, 'meldung-status.json'); // für die App: nur Anzahl, Gerätenamen und Zeiten
   const KEY = path.join(DIR, 'freigabe.key');
   const now = opts.now || (() => Date.now());

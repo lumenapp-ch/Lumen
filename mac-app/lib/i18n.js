@@ -8,7 +8,8 @@ const path = require('path');
 
 const SPRACHEN = ['de', 'fr', 'it', 'en'];
 const DIR = path.join(__dirname, '..', 'i18n');
-let sprache = 'de', land = '', T = {}, muster = [], skript = null;
+let sprache = 'de', land = '', T = {}, roh = {}, leer = true, muster = [], skript = null;
+const WIN = process.platform === 'win32' || !!(process.env.LUMEN_TEST && process.env.LUMEN_TEXTE_WIN);
 
 const norm = s => String(s).replace(/\s+/g, ' ').trim();
 const NUM = /\d+(?:[.,'’:]\d+)*/g;
@@ -18,9 +19,18 @@ function setzen(l) {
   sprache = SPRACHEN.includes(l) ? l : 'de';
   T = {};
   if (sprache !== 'de') { try { T = JSON.parse(fs.readFileSync(path.join(DIR, sprache + '.json'), 'utf8')); } catch {} }
+  roh = T;
+  // Windows: aus den Mac-Texten die Fassung für Windows machen (PC, Windows-Einstellungen, Windows Hello …)
+  if (WIN) {
+    try {
+      const alle = sprache === 'de' ? Object.keys(JSON.parse(fs.readFileSync(path.join(DIR, 'en.json'), 'utf8'))) : Object.keys(T);
+      T = require('./win/texte').anpassen(T, sprache, alle);
+    } catch {}
+  }
   muster = [];
   for (const k in T) if (/\{\d\}/.test(k)) muster.push([new RegExp('^' + esc(k).replace(/\\\{(\d)\\\}/g, '(.*?)') + '$'), T[k], k.replace(/\{\d\}/g, '').length]);
   muster.sort((a, b) => b[2] - a[2]); // genauere Muster (mehr fester Text) zuerst, sonst schnappt «{0} von {1}» ganze Sätze weg
+  leer = !Object.keys(T).length;
   skript = null;
   return sprache;
 }
@@ -55,16 +65,19 @@ function such(k) {
   return undefined;
 }
 function t(s) {
-  if (sprache === 'de' || s == null || typeof s !== 'string') return s;
+  if (leer || s == null || typeof s !== 'string') return s;
   // mehrzeilige Texte absatzweise übersetzen (Dialoge)
   if (/\n/.test(s)) { const ganz = such(norm(s)); if (ganz !== undefined) return ganz; return s.split(/(\n+)/).map(x => /^\n+$/.test(x) ? x : t(x)).join(''); }
   const v = such(norm(s));
   return v === undefined ? s : s.match(/^\s*/)[0] + v + s.match(/\s*$/)[0];
 }
 
+const seitenSkript = w => 'window.LUMEN_LANG=' + JSON.stringify(sprache) + ';window.LUMEN_LAND=' + JSON.stringify(land) + ';window.LUMEN_T=' + JSON.stringify(w) + ';';
 // sprache.js für die Lumen-Seiten
-function sprachSkript() {
-  if (skript === null) skript = 'window.LUMEN_LANG=' + JSON.stringify(sprache) + ';window.LUMEN_LAND=' + JSON.stringify(land) + ';window.LUMEN_T=' + JSON.stringify(T) + ';';
+// «roh»: unverändertes Wörterbuch für die Rechtstexte (sie nennen Mac und Windows schon selbst)
+function sprachSkript(ohneAnpassung = false) {
+  if (ohneAnpassung) return seitenSkript(roh);
+  if (skript === null) skript = seitenSkript(T);
   return skript;
 }
 

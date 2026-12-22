@@ -41,7 +41,7 @@ const name = (kontakt.match(/\n([^\n*]+?)\s*\nE-Mail:/) || [])[1] || '';
 const mail = (kontakt.match(/E-Mail:\s*(\S+)/) || [])[1] || '';
 const nachsatz = kontakt.split('\n\n').slice(-1)[0].trim();
 const imHtml = imSecs.map(s => `<h3>${s.h}</h3>${md(s.body)}`).join('');
-const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Datenschutz, Nutzungsbedingungen und Impressum</title><link rel="stylesheet" href="style.css"><script src="sprache.js"></script><script src="i18n.js"></script>
+const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Datenschutz, Nutzungsbedingungen und Impressum</title><link rel="stylesheet" href="style.css"><script src="sprache.js?roh"></script><script src="i18n.js"></script>
 <!-- Erzeugt mit build/datenschutz-seite.js aus DATENSCHUTZ.md, NUTZUNGSBEDINGUNGEN.md und IMPRESSUM.md. Text bitte dort ändern. -->
 <style>
 html{scroll-behavior:smooth}

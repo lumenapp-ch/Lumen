@@ -5907,7 +5907,6 @@
 "Handys entfernen": "Retirer les téléphones",
 "Alle entfernen": "Tout retirer",
 "Zum Entfernen das Passwort der Vertrauensperson nochmals eingeben:": "Pour retirer, saisis encore une fois le mot de passe de la personne de confiance :",
-"Sofort-Meldungen gibt es vorerst nur am Mac.": "Les alertes instantanées n’existent pour l’instant que sur Mac.",
 "Dafür muss zuerst der geschützte Modus eingerichtet sein (unten bei «Schutz und Passwort»).": "Pour cela, le mode protégé doit d’abord être mis en place (plus bas, sous « Protection et mot de passe »).",
 "Zuerst die Freigabe-Codes einrichten und den Begleiter damit verbinden.": "Configure d’abord les codes de déblocage et connecte le Compagnon avec eux.",
 "Kein Handy mehr verbunden: Die Mitteilungen wurden auf dem Handy abgeschaltet oder der Begleiter gelöscht.": "Plus aucun téléphone connecté : les notifications ont été désactivées sur le téléphone ou le Compagnon a été supprimé.",
@@ -7461,5 +7460,14 @@
 "Lumen ist ein geschützter Browser und ein Begleiter für jeden Tag. Die Prüfung läuft nur auf deinem Gerät.": "Lumen est un navigateur protégé et un compagnon pour chaque jour. La vérification se fait uniquement sur ton appareil.",
 "Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe.": "En utilisant Lumen, tu acceptes les conditions d’utilisation : aucun filtre n’est parfait, et Lumen ne remplace pas une aide professionnelle.",
 "Nutzungsbedingungen lesen": "Lire les conditions d’utilisation",
-"Einverstanden und beginnen": "Accepter et commencer"
+"Einverstanden und beginnen": "Accepter et commencer",
+"Wer ein Administrator-Konto auf diesem PC hat, kann jeden Schutz aufheben, auch den von Lumen. Darum ist der stärkste Schritt: Du arbeitest mit einem Standardkonto, und nur die Vertrauensperson hat ein Administrator-Konto. Sie sitzt dazu neben dir.": "Qui a un compte administrateur sur ce PC peut lever toute protection, y compris celle de Lumen. Le pas le plus efficace est donc celui-ci : tu travailles avec un compte standard, et seule la personne de confiance a un compte administrateur. Elle est assise à côté de toi pour le faire.",
+"Öffne in Windows <b>Einstellungen › Konten › Andere Benutzer</b> und wähle <b>Konto hinzufügen</b>. Das Passwort für das neue Konto wählt nur die Vertrauensperson.": "Ouvre dans Windows <b>Paramètres › Comptes › Autres utilisateurs</b> et choisis <b>Ajouter un compte</b>. Seule la personne de confiance choisit le mot de passe du nouveau compte.",
+"Klicke beim neuen Konto auf <b>Kontotyp ändern</b> und wähle <b>Administrator</b>.": "Clique sur <b>Changer le type de compte</b> pour le nouveau compte et choisis <b>Administrateur</b>.",
+"Die Vertrauensperson meldet sich einmal mit dem neuen Konto an, öffnet dieselbe Seite und stellt dein Konto auf <b>Standardbenutzer</b>.": "La personne de confiance se connecte une fois avec le nouveau compte, ouvre la même page et met ton compte sur <b>Utilisateur standard</b>.",
+"Danach den PC neu starten. Deine Daten bleiben, wie sie sind; nur Installieren und Systemänderungen brauchen jetzt die Vertrauensperson.": "Redémarre ensuite le PC. Tes données restent telles quelles ; seules les installations et les modifications du système demandent désormais la personne de confiance.",
+"<b>Bewahrt dieses Passwort sicher auf.</b> Lumen kann es nicht wiederherstellen.": "<b>Conservez ce mot de passe en lieu sûr.</b> Lumen ne peut pas le récupérer.",
+"Konten in den Windows-Einstellungen öffnen": "Ouvrir les comptes dans les paramètres Windows",
+"⚠︎ Dein Windows-Konto ist Administrator": "⚠︎ Ton compte Windows est administrateur",
+"Damit lässt sich der Schutz von Lumen aufheben. In den Einstellungen steht, wie ihr es umstellt.": "Cela permet de lever la protection de Lumen. Les réglages expliquent comment changer cela."
 }

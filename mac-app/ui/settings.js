@@ -72,7 +72,7 @@ async function render() {
   // Festplatten-Verschlüsselung (FileVault bzw. BitLocker)
   const win = s.platform === 'win32', fv = win ? 'BitLocker (Geräteverschlüsselung)' : 'FileVault';
   $('fvBox').classList.toggle('hidden', s.festplatte == null);
-  if (!win) adminZeigen(prot);
+  adminZeigen(prot);
   $('fvTitel').textContent = s.festplatte ? '✓ ' + fv + ' ist eingeschaltet' : '⚠︎ ' + fv + ' ist ausgeschaltet';
   $('fvText').textContent = s.festplatte
     ? 'Die Festplatte ist verschlüsselt. Das Tagebuch ist zusätzlich von Lumen verschlüsselt.'
@@ -83,13 +83,20 @@ async function render() {
 
 $('fvOeffnen').onclick = () => k.settings('openFileVault');
 $('benutzerOeffnen').onclick = () => k.settings('openBenutzer');
+$('kontenOeffnen').onclick = () => k.settings('openBenutzer');
 
-// Administrator-Recht abgeben: Lumen erkennt ein Admin-Konto und stellt es mit dem Assistenten um (nur Mac)
+// Administrator-Recht abgeben: Lumen erkennt ein Admin-Konto und stellt es mit dem Assistenten um (unter Windows: Schritt für Schritt von Hand)
 async function adminZeigen(prot) {
   const st = await k.settings('adminStatus');
   const box = $('adminBox');
   if (!st || (!st.admin && !prot)) { box.classList.add('hidden'); return; }
   box.classList.remove('hidden');
+  $('adminWin').classList.toggle('hidden', !(st.admin && st.win));
+  if (st.admin && st.win) {
+    $('adminTitel').textContent = '⚠︎ Dein Windows-Konto ist Administrator';
+    $('adminText').textContent = ''; $('adminForm').classList.add('hidden');
+    return;
+  }
   if (!st.admin) {
     $('adminTitel').textContent = '✓ Dein Mac-Konto ist ein Standardkonto';
     $('adminText').textContent = 'Gut so: Ohne das Administrator-Passwort der Vertrauensperson lässt sich Lumen nicht aufheben.';
@@ -320,7 +327,7 @@ const mlFmt = ms => new Date(ms).toLocaleString((window.LUMEN_LOCALE || 'de-CH')
 async function meldungRender() {
   const m = await k.meldung('get'); if (!m) return;
   const st = $('meldungState'), liste = $('meldungAbos'); liste.textContent = '';
-  if (!m.bereit) st.textContent = /Win/.test(navigator.platform) ? 'Sofort-Meldungen gibt es vorerst nur am Mac.' : 'Dafür muss zuerst der geschützte Modus eingerichtet sein (unten bei «Schutz und Passwort»).';
+  if (!m.bereit) st.textContent = 'Dafür muss zuerst der geschützte Modus eingerichtet sein (unten bei «Schutz und Passwort»).';
   else if (!m.codes) st.textContent = 'Zuerst die Freigabe-Codes einrichten und den Begleiter damit verbinden.';
   else if (!m.abos.length) st.textContent = m.entfernt ? 'Kein Handy mehr verbunden: Die Mitteilungen wurden auf dem Handy abgeschaltet oder der Begleiter gelöscht.' : 'Noch kein Handy verbunden.';
   else st.textContent = `✓ ${m.abos.length === 1 ? 'Ein Handy bekommt' : m.abos.length + ' Handys bekommen'} Sofort-Meldungen.` + (m.schlange ? ` ${m.schlange} ${m.schlange === 1 ? 'Meldung wartet' : 'Meldungen warten'} auf Internet.` : '');
