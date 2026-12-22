@@ -60,6 +60,10 @@ jobs:
           name: mac-uebersetzer
           path: ${{ runner.temp }}/mac-helfer
           retention-days: 5
+      - name: Ablage der Schutz-Einstellungen prüfen (Regeln und echter Schlüsselbund)
+        run: |
+          swiftc -o "$RUNNER_TEMP/ablage-test" iphone-app/Lumen/SchutzAblage.swift iphone-app/Werkzeuge/schutzablage-test/main.swift
+          "$RUNNER_TEMP/ablage-test"
       - name: Für den iPhone-Simulator bauen (ohne Signatur)
         run: |
           A=$(uname -m)

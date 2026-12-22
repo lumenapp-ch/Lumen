@@ -103,11 +103,11 @@ enum Day {
 final class AppStore: ObservableObject {
     static let shared = AppStore()
 
-    @Published var settings: FilterSettings { didSet { save(settings, "settings") ; DomainFilter.shared.prepare(settings) } }
+    @Published var settings: FilterSettings { didSet { save(settings, "settings", schutz: true) ; DomainFilter.shared.prepare(settings) } }
     @Published var bookmarks: [Bookmark] { didSet { save(bookmarks, "bookmarks") } }
     @Published var stats: Stats { didSet { save(stats, "stats") } }
-    @Published private(set) var lock: LockData { didSet { save(lock, "lock") } }
-    @Published var setupDone: Bool { didSet { UserDefaults.standard.set(setupDone, forKey: "setupDone") } }
+    @Published private(set) var lock: LockData { didSet { save(lock, "lock", schutz: true) } }
+    @Published var setupDone: Bool { didSet { UserDefaults.standard.set(setupDone, forKey: "setupDone"); eingerichtetMerken() } }
     /// Einrichtung «Ich will nur jemanden begleiten»: Lumen zeigt nur den Bereich «Ich begleite», ohne eigenen Schutz
     @Published var nurBegleiten: Bool = UserDefaults.standard.bool(forKey: "nurBegleiten") { didSet { UserDefaults.standard.set(nurBegleiten, forKey: "nurBegleiten") } }
     @Published private(set) var unlockedUntil = Date.distantPast
@@ -115,12 +115,59 @@ final class AppStore: ObservableObject {
     static let unlockMinutes = 5.0
 
     private init() {
-        settings = Self.load("settings") ?? FilterSettings()
+        let schutz = Self.schutzLaden()
+        settings = schutz.settings
         bookmarks = Self.load("bookmarks") ?? Self.startLesezeichen()
         stats = Self.load("stats") ?? Stats()
-        lock = Self.load("lock") ?? LockData()
-        setupDone = UserDefaults.standard.bool(forKey: "setupDone")
+        lock = schutz.lock
+        setupDone = schutz.eingerichtet
+        // Beide Ablagen auf denselben Stand bringen (erstes Update, Neuinstallation, abweichende Datei)
+        if schutz.abgleichen {
+            save(settings, "settings", schutz: true)
+            save(lock, "lock", schutz: true)
+            UserDefaults.standard.set(setupDone, forKey: "setupDone")
+            eingerichtetMerken()
+        }
         DomainFilter.shared.prepare(settings)
+    }
+
+    /// Schutz-Einstellungen und Passwort-Prüfwert: Der Schlüsselbund geht vor, die Datei ist die Kopie.
+    private static func schutzLaden() -> (settings: FilterSettings, lock: LockData, eingerichtet: Bool, abgleichen: Bool) {
+        func lies<T: Decodable>(_ name: String, _ typ: T.Type) -> (Data?, lesbar: Bool) {
+            switch SchutzAblage.lesen(name) {
+            case .daten(let d): return ((try? JSONDecoder().decode(typ, from: d)) != nil ? d : nil, true)
+            case .fehlt: return (nil, true)
+            case .fehler: return (nil, false)
+            }
+        }
+        let (e, ok1) = lies("settings", FilterSettings.self), (l, ok2) = lies("lock", LockData.self)
+        let (f, ok3) = lies("setupDone", Bool.self)
+        let decoder = JSONDecoder()
+        let ablage = SchutzStand(einstellungen: e, sperre: l, eingerichtet: f.flatMap { try? decoder.decode(Bool.self, from: $0) } ?? false)
+        /// Eine kaputte Datei beiseitelegen statt überschreiben
+        func ausDatei<T: Decodable>(_ name: String, _ typ: T.Type) -> Data? {
+            let u = dir.appendingPathComponent(name + ".json")
+            guard let d = try? Data(contentsOf: u) else { return nil }
+            if (try? decoder.decode(typ, from: d)) != nil { return d }
+            let weg = dir.appendingPathComponent(name + ".json.kaputt")
+            try? FileManager.default.removeItem(at: weg)
+            try? FileManager.default.moveItem(at: u, to: weg)
+            return nil
+        }
+        let datei = SchutzStand(einstellungen: ausDatei("settings", FilterSettings.self),
+                                sperre: ausDatei("lock", LockData.self),
+                                eingerichtet: UserDefaults.standard.bool(forKey: "setupDone"))
+        let mitPasswort = l.flatMap { try? decoder.decode(LockData.self, from: $0) }?.pinHash != nil
+        let gilt = SchutzAblage.massgebend(ablage: ablage, datei: datei, mitPasswort: mitPasswort)
+        return (gilt.einstellungen.flatMap { try? decoder.decode(FilterSettings.self, from: $0) } ?? FilterSettings(),
+                gilt.sperre.flatMap { try? decoder.decode(LockData.self, from: $0) } ?? LockData(),
+                gilt.eingerichtet,
+                // Ist der Schlüsselbund gerade nicht lesbar, nichts überschreiben.
+                ok1 && ok2 && ok3 && gilt != SchutzStand() && (ablage != datei))
+    }
+
+    private func eingerichtetMerken() {
+        if setupDone, let d = try? JSONEncoder().encode(true) { SchutzAblage.schreiben(d, "setupDone") } else { SchutzAblage.loeschen("setupDone") }
     }
 
     /// Erste Lesezeichen in der Sprache des iPhones (Tagesevangelium und Nachrichten passend zur Sprache)
@@ -147,8 +194,9 @@ final class AppStore: ObservableObject {
         guard let data = try? Data(contentsOf: dir.appendingPathComponent(name + ".json")) else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
     }
-    private func save<T: Encodable>(_ value: T, _ name: String) {
+    private func save<T: Encodable>(_ value: T, _ name: String, schutz: Bool = false) {
         guard let data = try? JSONEncoder().encode(value) else { return }
+        if schutz { SchutzAblage.schreiben(data, name) }
         try? data.write(to: Self.dir.appendingPathComponent(name + ".json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
