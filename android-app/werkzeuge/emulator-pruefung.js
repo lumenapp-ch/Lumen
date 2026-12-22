@@ -119,13 +119,17 @@ async function browserPruefen() {
   await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(5000); foto('einstellungen');
   sh(`am start -a android.intent.action.VIEW -d https://example.com ${PKG}`);
   pruefe('Webseite öffnet sich in Lumen', await bis(async () => (await seiten()).some(p => /example\.com/.test(p.url) && /Example/.test(p.title)), 45000, 2000)); foto('webseite');
+  pruefe('Bildschirmprüfung sieht die Seite', await bis(() => /aufnahme \d+ [1-9]\d+x[1-9]\d+/.test(sh('logcat -d -s LumenWc | grep aufnahme | tail -3')), 20000, 2000));
+  sh(`am start -a android.intent.action.VIEW -d http://neverssl.com ${PKG}`);
+  pruefe('Auch eine Seite ohne https öffnet sich', await bis(async () => (await seiten()).some(p => /neverssl/.test(p.url) && /neverssl/i.test(p.title)), 45000, 2000));
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`);
   pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); foto('gesperrt');
   sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`);
   pruefe('Download landet geprüft im Ordner «Downloads»', await bis(() => /basicapi/.test(sh('ls /sdcard/Download')), 150000, 3000), sh('ls /sdcard/Download')); foto('download');
 }
 async function neustart() {
-  adb('reboot'); await warte(15000); adb('wait-for-device');
+  sh('svc power reboot'); await warte(20000); // herunterfahren wie mit der Taste; «adb reboot» reisst Android ab, bevor es die VPN-Erlaubnis gespeichert hat
+  adb('wait-for-device');
   await bis(() => /1/.test(sh('getprop sys.boot_completed')), 240000, 3000); await warte(25000); sh('input keyevent 82');
   pruefe('Nach dem Neustart läuft der Wächter von selbst', await bis(dienstAn, 60000, 2000));
   pruefe('Nach dem Neustart läuft der Systemfilter von selbst', await bis(vpnAn, 60000, 2000));
@@ -141,7 +145,7 @@ async function update() {
   sh(extra({ op: 'updateBereit', datei, version: '99.0' })); await warte(3000); foto('update-frage');
   await tippe(k => /button1$/.test(k.id)); await warte(1500);
   await tippe(k => /button1$/.test(k.id)); await warte(3000); foto('update-erlauben'); // «Weiter» zur Erlaubnis
-  await tippe(k => /Switch/.test(k.c) || /switch_widget/.test(k.id)); await warte(1500); sh('input keyevent 4'); await warte(3000); foto('update-installieren');
+  await tippe(k => /Switch/.test(k.c) || /switch_widget/.test(k.id) || /Dieser Quelle|Allow from this|cette source|questa (fonte|origine)/i.test(k.t)); await warte(1500); sh('input keyevent 4'); await warte(3000); foto('update-installieren');
   await tippe(k => /button1$|ok_button$/.test(k.id), 30000);
   const neu = await bis(() => { const m = /versionCode=(\d+)/.exec(sh(`dumpsys package ${PKG}`)); return m && +m[1] > +vorher[1] ? m[1] : ''; }, 90000, 2000);
   pruefe('Update lässt sich aus Lumen installieren', neu, `${vorher[1]} → ${neu}`);

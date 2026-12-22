@@ -88,6 +88,7 @@ class Nachbau {
       case 'loadURL': w.url = toWeb(m.url); p.goto(w.url).catch(() => {}); return;
       case 'reload': p.reload().catch(() => {}); return;
       case 'send': p.evaluate(([c, a]) => window.__lumenIpc && window.__lumenIpc.emit(c, a), [m.ch, m.args]).catch(() => {}); return;
+      case 'capture': { const jpg = (await p.screenshot({ type: 'jpeg', quality: 60 })).toString('base64'); return { w: 448, h: 900, teile: Array(5).fill({ klein: jpg.slice(0, 400), jpg }) }; }
       case 'exec': try { return { value: await p.evaluate(m.code) ?? null }; } catch (e) { return { error: e.message }; }
       case 'attach': w.dabei = true; w.ordnung = (m.order || []).indexOf(m.wc); return;
       case 'detach': w.dabei = false; return;
@@ -133,6 +134,17 @@ class Nachbau {
     if (['waechter', 'admin', 'filter', 'akku', 'standard'].includes(m.a)) { this.geraet[m.a] = true; return true; }
     return true;
   }
+  // Dateien und Videos für die Prüfung kommen stückweise (BrueckenStrom.kt)
+  async strom(w, r, q, pfad) {
+    const MB = 1024 * 1024, m = /bytes=(\d+)-/.exec(q.headers().range || ''), teile = []; let von = m ? +m[1] : 0, gesamt = 0, typ = '';
+    for (;;) {
+      const v = await this.fragen({ t: 'protocol', wc: w.id, url: 'lumen://app/' + pfad, max: MB, headers: { range: `bytes=${von}-${von + MB - 1}` } });
+      if (v.status !== 206 && v.status !== 200) return r.fulfill({ status: 404, body: '' });
+      const b = Buffer.from(v.body || '', 'base64'), k = /\/(\d+)$/.exec(v.headers['content-range'] || ''); gesamt = v.status === 206 && k ? +k[1] : b.length; typ = v.headers['content-type'] || '';
+      if (m) return r.fulfill({ status: 206, headers: { 'content-type': typ, 'accept-ranges': 'bytes', 'content-range': `bytes ${von}-${von + b.length - 1}/${gesamt}` }, body: b });
+      teile.push(b); von += b.length; if (!b.length || von >= gesamt) return r.fulfill({ status: 200, headers: { 'content-type': typ }, body: Buffer.concat(teile) });
+    }
+  }
   async anfrage(w, r) {
     const q = r.request(), u = new URL(q.url());
     if (u.origin !== ORIGIN) {
@@ -144,6 +156,7 @@ class Nachbau {
     }
     const pfad = decodeURIComponent(u.pathname).replace(/^\//, '') || 'start.html';
     if (pfad.startsWith('__sync/')) { const b = JSON.parse(q.postData() || '{}'); const v = await this.fragen({ t: 'send', wc: w.id, ch: b.ch, args: b.args }); return r.fulfill({ contentType: 'text/plain', body: v && v.value !== undefined ? JSON.stringify(v.value) : 'null' }); }
+    if (/^__(dl|vp)\//.test(pfad)) return this.strom(w, r, q, pfad);
     if (Nachbau.DYNAMISCH.test(pfad)) {
       const v = await this.fragen({ t: 'protocol', wc: w.id, url: 'lumen://app/' + pfad + u.search, headers: q.headers() });
       return r.fulfill({ status: v.status || 200, headers: v.headers || {}, body: Buffer.from(v.body || '', 'base64') });

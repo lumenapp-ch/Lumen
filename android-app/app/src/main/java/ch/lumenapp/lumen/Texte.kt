@@ -29,10 +29,10 @@ object Texte {
 
     private val T = mapOf(
         "geschuetzt" to listOf(
-            "Lumen ist geschützt. Entfernen geht nur mit dem Antrag in Lumen (Einstellungen).",
-            "Lumen is protected. You can only remove it with the request in Lumen (Settings).",
-            "Lumen est protégé. Pour le supprimer, passe par la demande dans Lumen (Réglages).",
-            "Lumen è protetto. Puoi rimuoverlo solo con la richiesta in Lumen (Impostazioni)."),
+            "Lumen ist geschützt. Entfernen geht nur mit dem Antrag in Lumen.",
+            "Lumen is protected. To remove it, use the request in Lumen.",
+            "Lumen est protégé. Pour le supprimer, fais la demande dans Lumen.",
+            "Lumen è protetto. Per rimuoverlo, fai la richiesta in Lumen."),
         "dnsFest" to listOf(
             "Solange Lumen geschützt ist, bleibt das private DNS auf «Automatisch».",
             "While Lumen is protected, private DNS stays on “Automatic”.",
@@ -74,10 +74,10 @@ object Texte {
             "Le pagine bloccate lo sono anche nelle altre app."),
         "filterAus" to listOf("Der Lumen-Filter ist aus", "The Lumen filter is off", "Le filtre Lumen est désactivé", "Il filtro Lumen è disattivato"),
         "filterAusText" to listOf(
-            "Tippe hier und schalte ihn in Lumen unter Einstellungen wieder ein.",
-            "Tap here and turn it back on in Lumen under Settings.",
-            "Appuie ici et réactive-le dans Lumen, sous Réglages.",
-            "Premi qui e riattivalo in Lumen, nelle Impostazioni."),
+            "Tippe hier, um ihn wieder einzuschalten.",
+            "Tap here to turn it back on.",
+            "Appuie ici pour le réactiver.",
+            "Tocca qui per riattivarlo."),
         "updateDa" to listOf("Lumen {0} ist bereit", "Lumen {0} is ready", "Lumen {0} est prêt", "Lumen {0} è pronto"),
         "updateText" to listOf(
             "Die neue Version ist geladen und geprüft. Jetzt installieren? Lumen schliesst sich dabei kurz.",

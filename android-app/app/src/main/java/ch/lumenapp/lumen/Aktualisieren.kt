@@ -14,7 +14,6 @@ import java.io.File
  */
 object Aktualisieren {
     private var offen: AlertDialog? = null
-    private var wartet: File? = null // Erlaubnis zum Installieren fehlt noch
 
     fun bereit(a: MainActivity, datei: String, version: String) {
         val f = File(datei)
@@ -33,7 +32,8 @@ object Aktualisieren {
         if (!a.packageManager.canRequestPackageInstalls()) {
             AlertDialog.Builder(a).setMessage(Texte.t(a, "updateErlauben"))
                 .setPositiveButton(Texte.t(a, "weiter")) { _, _ ->
-                    wartet = f
+                    // merken auf dem Gerät: Android beendet Lumen, sobald die Erlaubnis gegeben ist
+                    Schutz.prefs(a).edit().putString("updateWartet", f.path).putLong("updateWartetSeit", System.currentTimeMillis()).commit()
                     a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName)))
                 }.setNegativeButton(Texte.t(a, "spaeter"), null).show()
             return
@@ -45,8 +45,10 @@ object Aktualisieren {
 
     /** Zurück aus den Android-Einstellungen: ist die Erlaubnis jetzt da, geht es gleich weiter. */
     fun weiter(a: MainActivity) {
-        val f = wartet ?: return
-        wartet = null
-        if (f.exists() && a.packageManager.canRequestPackageInstalls()) installieren(a, f)
+        val p = Schutz.prefs(a)
+        val f = File(p.getString("updateWartet", null) ?: return)
+        val frisch = System.currentTimeMillis() - p.getLong("updateWartetSeit", 0) < 15 * 60_000
+        p.edit().remove("updateWartet").remove("updateWartetSeit").apply()
+        if (frisch && f.exists() && a.packageManager.canRequestPackageInstalls()) installieren(a, f)
     }
 }

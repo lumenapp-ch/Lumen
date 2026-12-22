@@ -12,7 +12,9 @@
     if (v && typeof v === 'object' && !(v instanceof Date)) { var o = {}; for (var k in v) if (typeof v[k] !== 'function') o[k] = enc(v[k]); return o; }
     return v;
   }
+  var LUMEN = 'https://app.lumen.internal'; // main.js nennt Dateien lumen://app/__dl/… (geladene Datei), __vp/… (Video), __dt/… (Dateitresor)
   function dec(v) {
+    if (typeof v === 'string' && v.slice(0, 14) === 'lumen://app/__' && location.origin === LUMEN) return LUMEN + v.slice(11);
     if (v && typeof v === 'object') {
       if (typeof v.__buf === 'string') { var s = atob(v.__buf), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
       if (Array.isArray(v)) return v.map(dec);

@@ -136,7 +136,11 @@ class WebContents extends EventEmitter {
   copyImageAt() {}
   findInPage(text, o) { this._cmd('find', { text: String(text), weiter: !!(o && o.findNext === false), vor: !(o && o.forward === false) }); return 1; }
   stopFindInPage() { this._cmd('find', { text: '' }); }
-  capturePage() { return Promise.resolve(nativeImage.createEmpty()); }
+  // Bild der sichtbaren Seite für die Bildschirmprüfung (main.js): Android liefert das Ganze und die vier Viertel fertig verkleinert
+  capturePage() {
+    if (this._destroyed) return Promise.resolve(nativeImage.createEmpty());
+    return bridge.request({ t: 'wc', op: 'capture', wc: this.id }, 5000).then(aufnahme, () => nativeImage.createEmpty());
+  }
   openDevTools() {} closeDevTools() {} isDevToolsOpened() { return false; }
   setIgnoreMenuShortcuts() {}
   invalidate() {}
@@ -342,6 +346,17 @@ const nativeImage = {
   createFromBuffer: b => weich({ isEmpty: () => !b || !b.length, toDataURL: () => 'data:image/png;base64,' + Buffer.from(b || []).toString('base64'), toPNG: () => b, resize() { return this; }, getSize: () => ({ width: 0, height: 0 }) }, 'nativeImage'),
   createFromDataURL: d => nativeImage.createFromBuffer(Buffer.from(String(d).split(',')[1] || '', 'base64'))
 };
+// Aufnahme einer Seite: crop() trifft eines der fertigen Teile (Reihenfolge wie bpKachelnPruefen in main.js), resize() ändert nichts mehr
+function aufnahme(r) {
+  if (!r || !r.w || !Array.isArray(r.teile) || r.teile.length !== 5) return nativeImage.createEmpty();
+  const buf = (t, k) => Buffer.from(String(t && t[k] || ''), 'base64');
+  const bild = (t, w, h) => weich({
+    isEmpty: () => false, getSize: () => ({ width: w, height: h }), resize() { return this; },
+    toBitmap: () => buf(t, 'klein'), toJPEG: () => buf(t, 'jpg'), toDataURL: () => 'data:image/jpeg;base64,' + String(t.jpg || ''),
+    crop: q => bild(q.width === w && q.height === h ? r.teile[0] : r.teile[1 + (q.x > 0 ? 1 : 0) + (q.y > 0 ? 2 : 0)], q.width, q.height)
+  }, 'nativeImage');
+  return bild(r.teile[0], r.w, r.h);
+}
 const shell = weich({
   openExternal: url => { bridge.post({ t: 'shell', op: 'openExternal', url: String(url) }); return Promise.resolve(); },
   openPath: p => { bridge.post({ t: 'shell', op: 'openPath', path: String(p) }); return Promise.resolve(''); },
@@ -496,13 +511,25 @@ async function anfrage(m) {
   }
   return {};
 }
+// Bis zu so viele Bytes lesen. Kennt der Server keine Bereiche (200 statt 206), geht es nur mit einer ganzen, kleinen Datei.
+async function hoechstens(r, max) {
+  if (!r.body) return Buffer.alloc(0);
+  const grenze = r.status === 206 ? max : 16 * 1024 * 1024, teile = []; let n = 0;
+  const leser = r.body.getReader();
+  for (;;) {
+    const { done, value } = await leser.read(); if (done) return Buffer.concat(teile);
+    teile.push(Buffer.from(value)); n += value.length;
+    if (n >= grenze) { leser.cancel().catch(() => {}); return r.status === 206 ? Buffer.concat(teile).subarray(0, max) : null; }
+  }
+}
 async function protokoll(m) {
   const wc = wcById(m.wc);
   const ses = wc ? wc.session : session.defaultSession;
   const fn = ses._protocols.lumen || session.defaultSession._protocols.lumen;
   if (!fn) return { status: 404 };
   const r = await fn(new Request(m.url, { headers: m.headers || {} }));
-  const b = Buffer.from(await r.arrayBuffer());
+  const b = m.max ? await hoechstens(r, m.max) : Buffer.from(await r.arrayBuffer());
+  if (!b) return { status: 502 };
   const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
   return { status: r.status, headers: h, body: b.toString('base64') };
 }

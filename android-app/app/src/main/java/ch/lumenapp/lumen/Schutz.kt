@@ -32,11 +32,11 @@ import kotlin.concurrent.thread
 object Schutz {
     data class Cfg(
         val enabled: Boolean, val blocked: Set<String>, val limits: Map<String, Int>, val quietFrom: String, val quietTo: String,
-        val browserSperre: Boolean, val systemWide: Boolean, val geschuetzt: Boolean, val vpnSperren: Boolean, val ausnahmen: Set<String>, val roh: JSONObject
+        val browserSperre: Boolean, val systemWide: Boolean, val geschuetzt: Boolean, val vpnSperren: Boolean, val ausnahmen: Set<String>, val roh: JSONObject, val entfernen: Boolean
     )
 
-    private var cache: Cfg? = null
-    private var cacheStand = -1L
+    @Volatile private var cache: Cfg? = null
+    @Volatile private var cacheStand = -1L
     // Mac-Namen der gesperrten Browser: dann sind auf Android alle anderen Browser gesperrt
     private val MAC_BROWSER = setOf("safari", "google chrome", "firefox", "microsoft edge", "opera", "brave browser", "vivaldi", "arc", "tor browser", "duckduckgo", "chromium")
 
@@ -45,7 +45,9 @@ object Schutz {
     fun cfg(ctx: Context): Cfg {
         val p = prefs(ctx)
         val stand = p.getLong("stand", 0)
-        cache?.let { if (stand == cacheStand) return it }
+        // Das Entfernen ist bestätigt: Bis Android gefragt hat, wehrt der Wächter den Löschen-Dialog nicht ab, auch wenn Lumen inzwischen Einstellungen schickt
+        val entfernen = System.currentTimeMillis() < p.getLong("entfernenBis", 0)
+        cache?.let { if (stand == cacheStand && it.entfernen == entfernen) return it }
         val o = try { JSONObject(p.getString("s", "{}")!!) } catch (e: Exception) { JSONObject() }
         val blocked = HashSet<String>()
         o.optJSONArray("blockedApps")?.let { a -> for (i in 0 until a.length()) blocked.add(a.optString(i).lowercase()) }
@@ -54,8 +56,8 @@ object Schutz {
         val limits = HashMap<String, Int>()
         o.optJSONArray("appLimits")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { l -> limits[l.optString("app").lowercase()] = l.optInt("minutes") } }
         val c = Cfg(o.optBoolean("enabled", true), blocked, limits, o.optString("quietFrom"), o.optString("quietTo"),
-            blocked.any { it in MAC_BROWSER } || o.optBoolean("fremdeBrowser", true), o.optBoolean("systemWide", true), o.optBoolean("geschuetzt", false),
-            o.optBoolean("vpnSperren", true), ausnahmen, o)
+            blocked.any { it in MAC_BROWSER } || o.optBoolean("fremdeBrowser", true), o.optBoolean("systemWide", true), o.optBoolean("geschuetzt", false) && !entfernen,
+            o.optBoolean("vpnSperren", true), ausnahmen, o, entfernen)
         cache = c; cacheStand = stand
         return c
     }
@@ -90,7 +92,7 @@ object Schutz {
     private fun entfernen(a: MainActivity) {
         val p = prefs(a)
         val s = try { JSONObject(p.getString("s", "{}")!!) } catch (e: Exception) { JSONObject() }
-        p.edit().putString("s", s.put("geschuetzt", false).toString()).putBoolean("filterGewollt", false).putLong("stand", System.currentTimeMillis()).commit()
+        p.edit().putString("s", s.put("geschuetzt", false).toString()).putBoolean("filterGewollt", false).putLong("entfernenBis", System.currentTimeMillis() + 3 * 60_000).putLong("stand", System.currentTimeMillis()).commit()
         try { (a.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).removeActiveAdmin(ComponentName(a, Admin::class.java)) } catch (e: Exception) { }
         Systemfilter.ausschalten()
         Handler(Looper.getMainLooper()).postDelayed({

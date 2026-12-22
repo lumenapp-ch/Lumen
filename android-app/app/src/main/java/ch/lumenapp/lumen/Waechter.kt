@@ -134,7 +134,7 @@ class Waechter : AccessibilityService() {
         nm.createNotificationChannel(NotificationChannel("schutz", "Lumen", NotificationManager.IMPORTANCE_DEFAULT))
         nm.notify(8, Notification.Builder(this, "schutz").setSmallIcon(R.drawable.ic_mitteilung).setAutoCancel(true)
             .setContentTitle(Texte.t(this, "filterAus")).setContentText(Texte.t(this, "filterAusText"))
-            .setContentIntent(PendingIntent.getActivity(this, 8, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
+            .setContentIntent(PendingIntent.getActivity(this, 8, Intent(this, MainActivity::class.java).putExtra("filterFragen", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)).build())
     }
 
     private fun zaehlen(pkg: String, sek: Long) {

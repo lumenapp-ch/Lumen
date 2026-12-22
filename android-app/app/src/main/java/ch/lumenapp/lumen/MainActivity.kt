@@ -73,6 +73,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun neuerIntent(i: Intent) {
         i.getStringExtra("mitteilung")?.let { fenster.bridge.send(JSONObject().put("t", "notifyClick").put("id", it)) }
+        // Mitteilung «Der Lumen-Filter ist aus» angetippt: Android gleich um die Erlaubnis bitten
+        if (i.getBooleanExtra("filterFragen", false)) { i.removeExtra("filterFragen"); val c = Schutz.cfg(this); if (c.enabled && c.systemWide && !Systemfilter.laeuft) systemfilterStarten {} }
         // Nur in der Test-Version (Emulator-Prüfung): neue Version installieren und Entfernen anstossen, ohne auf GitHub oder 24 Stunden zu warten
         if (BuildConfig.DEBUG) i.getStringExtra("lumenTest")?.let { Schutz.vonNode(this, JSONObject(it)) }
         val d = i.data

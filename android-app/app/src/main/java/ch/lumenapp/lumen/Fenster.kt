@@ -83,6 +83,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
         if (pfad.contains("..")) return fehlt()
         // Webseiten dürfen nichts von Lumen laden oder einbetten (wie lumenFuerTab in main.js): sonst erkennen sie, wer Lumen benutzt
         if (!req.isForMainFrame && !wc.url.startsWith(Lumen.BASE) && !(req.requestHeaders["Referer"] ?: "").startsWith(Lumen.ORIGIN)) return fehlt()
+        if (pfad.startsWith("__dl/") || pfad.startsWith("__vp/")) return strom(wc, req, "lumen://app/$pfad")
         if (pfad == "webapps.js" || pfad == "sprache.js" || pfad.startsWith("__")) {
             val r = bridge.request(JSONObject().put("t", "protocol").put("wc", wc.id).put("url", "lumen://app/$pfad" + (req.url.encodedQuery?.let { "?$it" } ?: ""))
                 .put("headers", JSONObject(req.requestHeaders as Map<*, *>)), 10000) as? JSONObject ?: return fehlt()
@@ -113,6 +114,19 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             val s = activity.assets.open(asset)
             WebResourceResponse(Lumen.mime(pfad), "utf-8", 200, "OK", mapOf("Access-Control-Allow-Origin" to Lumen.ORIGIN, "Cache-Control" to "no-cache"), s)
         } catch (e: Exception) { fehlt() }
+    }
+    /** Geladene Dateien und Videos für die Prüfung: stückweise, mit Bereichen (die WebView überspringt den Anfang selbst). */
+    private fun strom(wc: Wc, req: WebResourceRequest, url: String): WebResourceResponse {
+        val range = req.requestHeaders.entries.firstOrNull { it.key.equals("Range", true) }?.value
+        val m = range?.let { Regex("bytes=(\\d+)-(\\d*)").find(it) }
+        val von = m?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+        val erstes = BrueckenStrom.stueck(bridge, wc.id, url, von) ?: return fehlt()
+        if (von > 0 && von >= erstes.gesamt) return fehlt()
+        val s = BrueckenStrom({ p -> BrueckenStrom.stueck(bridge, wc.id, url, p) }, erstes)
+        if (m == null) return WebResourceResponse(erstes.typ, null, 200, "OK", mapOf("Cache-Control" to "no-store", "Accept-Ranges" to "bytes"), s)
+        val bis = (m.groupValues[2].toLongOrNull() ?: Long.MAX_VALUE).coerceAtMost(erstes.gesamt - 1)
+        return WebResourceResponse(erstes.typ, null, 206, "Partial Content",
+            mapOf("Cache-Control" to "no-store", "Accept-Ranges" to "bytes", "Content-Range" to "bytes $von-$bis/${erstes.gesamt}"), s)
     }
     private val csps = ConcurrentHashMap<String, String>()
     /** Schutzregeln für Lumen-Seiten, gleich wie lumenCsp() in main.js. */
@@ -189,6 +203,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             "focus" -> wc.web.requestFocus()
             "send" -> wc.send(m.optString("ch"), m.optJSONArray("args") ?: JSONArray())
             "exec" -> wc.exec(m.optString("code")) { r -> antwort?.invoke(r) }
+            "capture" -> Aufnahme.machen(activity.window, wc.web) { r -> if (BuildConfig.DEBUG) Log.i("LumenWc", "aufnahme $id ${r?.optInt("w")}x${r?.optInt("h")}"); antwort?.invoke(r) }
             "insertCSS" -> wc.insertCSS(m.optString("css"))
             "setZoom" -> wc.web.settings.textZoom = (m.optDouble("zoom", 1.0) * 100).toInt()
             "setUserAgent" -> wc.web.settings.userAgentString = m.optString("ua").replace(Regex(" (Electron|Lumen)/\\S+"), "")
@@ -223,7 +238,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
                 layout()
             }
         }
-        if (m.optString("op") != "exec") antwort?.invoke(null)
+        if (m.optString("op") !in setOf("exec", "capture")) antwort?.invoke(null)
     }
 
     /** Am Mac liegen die Ansichten nebeneinander; auf dem Handy füllt eine Ansicht den Platz zwischen Leiste oben und unten. */

@@ -15,6 +15,10 @@ MAC = os.path.join(REPO, 'mac-app')
 MAIN = os.path.join(ANDROID, 'app', 'src', 'main')
 ASSETS = os.path.join(MAIN, 'assets')
 HOST = 'app.lumen.internal'
+# pdf.js braucht Neuerungen, die eine ältere «Android System WebView» (vor 2024) noch nicht kennt; auch im eigenen Worker
+PDF_AELTER = ('if(!Promise.withResolvers)Promise.withResolvers=function(){let resolve,reject;const promise=new this((a,b)=>{resolve=a;reject=b});return{promise,resolve,reject}};'
+    'if(!Promise.try)Promise.try=function(f,...a){return new this(r=>r(f(...a)))};'
+    'if(!AbortSignal.any)AbortSignal.any=l=>{const c=new AbortController();for(const s of l){if(s.aborted){c.abort(s.reason);break}s.addEventListener("abort",()=>c.abort(s.reason),{once:true,signal:c.signal})}return c.signal};\n')
 
 def text_anpassen(name, s):
     """Lumen-Adressen (lumen://app/…) auf die Android-Adresse umstellen."""
@@ -33,6 +37,8 @@ def text_anpassen(name, s):
         # Lumen-Seiten sind auf Android https-Seiten: die Webseiten-Teile dort nicht ausführen
         s = s.replace('/^https?:$/.test(location.protocol)', "(/^https?:$/.test(location.protocol) && location.host !== '%s')" % HOST)
         s = s.replace('/^https:$/.test(location.protocol)', "(/^https:$/.test(location.protocol) && location.host !== '%s')" % HOST)
+    if name in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
+        s = PDF_AELTER + s
     return s
 
 def ui_kopieren():
@@ -42,7 +48,7 @@ def ui_kopieren():
         os.makedirs(os.path.join(ziel, rel), exist_ok=True)
         for d in dateien:
             q, z = os.path.join(wurzel, d), os.path.join(ziel, rel, d)
-            if d.endswith(('.html', '.js', '.css')) and os.path.getsize(q) < 8_000_000:
+            if d.endswith(('.html', '.js', '.mjs', '.css')) and os.path.getsize(q) < 8_000_000:
                 with open(q, encoding='utf-8') as f: s = f.read()
                 with open(z, 'w', encoding='utf-8') as f: f.write(text_anpassen(d, s))
             else:
