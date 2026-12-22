@@ -12,6 +12,7 @@ const adb = (...a) => { try { return execFileSync('adb', a, { timeout: 60000, ma
 const sh = c => adb('shell', c);
 let nr = 0;
 const foto = n => { try { fs.writeFileSync(`${aus}/${L}-${String(++nr).padStart(2, '0')}-${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 60000, maxBuffer: 5e7 })); } catch (e) { console.log('Foto', n, e.message); } };
+process.exitCode = 1; setInterval(() => {}, 1000); // bricht die Prüfung vorzeitig ab, gilt sie nie als bestanden
 const ergebnisse = [];
 const pruefe = (name, ok, dazu = '') => { ergebnisse.push([name, !!ok, dazu]); console.log((ok ? 'GUT    ' : 'FEHLER ') + name + (dazu ? '  (' + String(dazu).trim().slice(0, 200) + ')' : '')); };
 async function bis(f, ms, takt = 1000) { const e = Date.now() + ms; let r; while (!(r = await f()) && Date.now() < e) await warte(takt); return r; }
@@ -32,7 +33,7 @@ async function tippe(such, ms = 20000) {
 async function seiten() {
   const pid = sh(`pidof ${PKG}`).trim().split(' ')[0]; if (!pid) return [];
   adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
-  try { return (await (await fetch('http://127.0.0.1:9333/json')).json()).filter(p => p.type === 'page'); } catch { return []; }
+  try { return (await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(10000) })).json()).filter(p => p.type === 'page'); } catch { return []; }
 }
 async function js(name, code) {
   const p = (await seiten()).find(x => x.url.includes(name)); if (!p) return undefined;
