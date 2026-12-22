@@ -19,7 +19,7 @@
   for (const n of NS) window.lumen[n] = (cmd, arg) => post(n, cmd, arg);
   // iPhone-Stil (schlicht wie Apples Apps) oder Lumen-Stil: Wechsel in der Darstellung gilt sofort
   // Diese Seiten öffnen als ganze Seite mit Titel in der iPhone-Kopfleiste (ZielSeite): der gleiche Titel steht nicht noch einmal darunter
-  if (/\/(abgleich|aufgaben|darstellung|dateitresor|datenschutz|dokumente|fokuszeiten|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter)\.html$/.test(location.pathname))
+  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|fokuszeiten|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter)\.html$/.test(location.pathname))
     document.documentElement.classList.add('ohne-titel');
   window.lumen.on('look-changed', l => { if (l) document.documentElement.classList.toggle('ios-nativ', l.iphoneStil === 'nativ'); });
   // Dokumente: PDF-Daten holt die Seite selbst über lumen://app/__dok/…
@@ -130,6 +130,44 @@
       const s = document.createElement('summary'); s.textContent = T(titel); d.appendChild(s);
       teile[0].before(d); teile.forEach(x => d.appendChild(x)); return d;
     };
+    // «Heute» mit «Mein Tag» zusammengelegt (Wahl der Person 22.12., vier Reiter): oben das eine, was jetzt dran ist,
+    // darunter Kurs, Tagesheiliger, Tagebuch und Bibel als Zeilen. Ruft start.js bei jedem Nachführen auf.
+    const heuteBauen = $ => {
+      document.body.classList.add('heuteneu');
+      const neu = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+      const jetzt = neu('div'); jetzt.id = 'jetzt'; $('today').prepend(jetzt);
+      const liste = neu('div'); liste.id = 'hliste'; $('today').after(liste); liste.after($('sos'));
+      const zeile = (sym, titel, unter, tun) => {
+        const b = neu('button', 'hz'); b.type = 'button'; const i = neu('i'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = window.lumenSvg(sym, 24);
+        const x = neu('span'); x.append(neu('b', '', titel)); if (unter) x.append(neu('small', '', unter)); b.append(i, x); b.onclick = tun; return b;
+      };
+      const kranz = document.querySelector('#heuteCard .kranz'), L = window.lumenStart; let alt = '';
+      window.lumenHeuteZeigen = (t, kurse, h) => {
+        const [r, rAlle] = t.routine, [a, aAlle] = t.tasks, ar = window.lumenAusrichtung || 'katholisch';
+        const j = h >= 18 && !t.abend ? ['Abendreflexion', 'Wie war dein Tag?', 'Schreiben']
+          : h < 11 && r < rAlle ? ['Morgenroutine', `${r} von ${rAlle}`, 'Abhaken']
+          : !aAlle ? ['Ziele für heute', 'Was willst du heute schaffen?', 'Eintragen']
+          : a < aAlle ? ['Aufgaben', `${a} von ${aAlle}`, 'Öffnen'] : null;
+        const wer = ar === 'ohne' ? 'Gedanke für heute' : ar === 'christlich' ? 'Bibellese für heute' : 'Tagesheiliger';
+        const name = $('hName').textContent, unter = name === wer || name === T(wer) ? '' : name;
+        const fz = t.fokus ? (t.fokus.aktiv ? `Fokuszeit: ${t.fokus.titel} bis ${t.fokus.bis} Uhr` : `Heute ${t.fokus.von}–${t.fokus.bis} Uhr: ${t.fokus.titel}`) : '';
+        const pf = $('patronFest') ? $('patronFest').textContent : '';
+        const stand = JSON.stringify([pf, j, kurse.map(k => [k.titel, k.n, k.fertig, k.erledigt]), wer, unter, fz]); if (stand === alt) return; alt = stand;
+        jetzt.replaceChildren(neu('div', 'lab', j ? 'Jetzt dran' : 'Dein Tag'), neu('h2', '', j ? j[0] : 'Alles erledigt'));
+        if (j) { const k = neu('button', 'big', j[2]); k.type = 'button'; k.onclick = () => L.openDiary(); jetzt.append(neu('p', '', j[1]), k); }
+        if (kranz) jetzt.append(kranz); // Adventskranz klein oben rechts
+        liste.replaceChildren(...[
+          fz && zeile('fokuszeiten', fz, '', () => L.fokus && L.fokus()),
+          ...kurse.map(k => zeile('programm', k.titel, k.fertig ? 'geschafft' : `Tag ${k.n}` + (k.erledigt ? ' ✓' : ''), () => L.programm())),
+          !document.documentElement.classList.contains('kind') && zeile('heute', wer, unter, () => L.heute()),
+          pf && zeile('patron', pf, '', () => L.seite('patron')),
+          zeile('tagebuch', 'Tagebuch', '', () => L.openDiary()),
+          ar !== 'ohne' && zeile('bibel', 'Bibel', '', () => L.seite('bibel'))
+        ].filter(Boolean));
+        if (ar !== 'ohne') for (const z of [...liste.children].slice(-2)) z.classList.add('halb'); // Tagebuch und Bibel nebeneinander: mehr Platz fürs Bild
+      };
+      if (typeof refresh === 'function') refresh(); // start.js hat schon einmal nachgeführt, bevor es diese Seite gab
+    };
     const ruhig = () => {
       const $ = id => document.getElementById(id);
       // Heute: Am Mac steht «Notfall» in der Leiste oben, am iPhone gibt es sie auf dieser Seite nicht. Darum hier ein eigener Knopf,
@@ -137,6 +175,7 @@
       if ($('openDiary') && $('heuteCard') && !$('sos')) {
         const k = document.createElement('button'); k.id = 'sos'; k.classList.add('sos', 'nur-kampf'); k.textContent = T('Hilfe im Moment der Versuchung');
         k.onclick = () => window.lumenStart.sos(); $('heuteCard').after(k);
+        heuteBauen($);
       }
       if ($('pureYes') && $('ownBlock')) { // Mein Tag
         document.body.classList.add('meintag');

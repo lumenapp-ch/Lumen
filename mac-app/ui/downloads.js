@@ -9,7 +9,9 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 const neuFragen = new Set(); // «Nochmals senden» gedrückt: Formular wieder zeigen
 const gefragt = d => (d.gefragt && !neuFragen.has(d.id) ? d.gefragt : 0);
-function zustand(d) { return [d.state, d.done, d.freigabe, gefragt(d)].join('|'); }
+const loeschFrage = new Set(); // «Löschen» gedrückt: Rückfrage in der Karte zeigen
+const loeschFehler = new Map();
+function zustand(d) { return [d.state, d.done, d.freigabe, gefragt(d), d.wartet, d.aktiv, loeschFrage.has(d.id), loeschFehler.get(d.id) || ''].join('|'); }
 
 function statusText(d) {
   return d.state === 'Lädt …' && d.total ? `${tt('Lädt …')} ${fmt(d.received)} ${tt('von')} ${fmt(d.total)}` : d.state + (d.reason ? ': ' + d.reason : '');
@@ -63,6 +65,37 @@ function freigabeTeil(d, info) {
   return box;
 }
 
+const KORB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2"/><path d="M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 10.5v6"/></svg>';
+const KORB_FEHLER = 'Die Datei liess sich nicht löschen. Vielleicht ist sie gerade geöffnet.';
+async function loeschen(d, datei) {
+  const r = await k.ui('dlLoeschen', { id: d.id, datei });
+  if (r && r.ok) { loeschFrage.delete(d.id); loeschFehler.delete(d.id); } else loeschFehler.set(d.id, KORB_FEHLER);
+  render(letzte); fokusNachLoeschen();
+}
+// Tastatur und VoiceOver: Nach dem Löschen steht der Fokus nicht im Leeren
+function fokusNachLoeschen() { if (document.activeElement === document.body) { const b = document.querySelector('.korb, #immerFragen'); if (b) b.focus(); } }
+function frageZeigen(d, an) {
+  if (an) loeschFrage.add(d.id); else { loeschFrage.delete(d.id); loeschFehler.delete(d.id); }
+  render(letzte);
+  const c = karten.get(d.id), b = c && c.card.querySelector(an ? '.weg button' : '.korb'); if (b) b.focus();
+}
+// Rückfrage: fertige Datei in den Papierkorb oder nur aus der Liste; eine zurückgehaltene Datei wird ganz gelöscht
+function loeschTeil(d) {
+  const box = el('div', 'weg'), reihe = el('div', 'reihe');
+  const knopf = (cls, text, fn) => { const b = el('button', cls, text); b.onclick = fn; reihe.append(b); };
+  if (d.wartet) {
+    box.append(el('div', 'st', 'Die zurückgehaltene Datei und die Anfrage dazu werden gelöscht. Brauchst du sie doch noch, lädst du sie einfach nochmals herunter.'));
+    knopf('', 'Löschen', () => loeschen(d, true));
+  } else {
+    knopf('', 'In den Papierkorb', () => loeschen(d, true));
+    knopf('sec', 'Nur aus der Liste', () => loeschen(d, false));
+  }
+  knopf('sec', 'Abbrechen', () => frageZeigen(d, false));
+  box.append(reihe);
+  if (loeschFehler.get(d.id)) { const f = el('div', 'st bad', loeschFehler.get(d.id)); f.setAttribute('role', 'alert'); box.append(f); }
+  return box;
+}
+
 function karteBauen(d) {
   const card = el('div', 'card item');
   const ic = el('div', 'ic', d.state === 'Blockiert' ? (d.freigabe ? '⏳' : '⛔') : d.done ? '✓' : '⤓');
@@ -79,14 +112,45 @@ function karteBauen(d) {
     if (/\.(pdf|txt|md)$/i.test(d.name)) { const l = el('button', '', 'In Lumen lesen'); l.onclick = () => k.ui('openDok', d.id); acts.append(l); }
     acts.append(o, f, su);
   }
-  if (d.freigabe) info.append(freigabeTeil(d, fragInfo));
-  card.append(ic, info, acts);
+  if (d.aktiv === 'laden') { const a = el('button', 'sec', 'Abbrechen'); a.onclick = () => k.ui('dlAbbrechen', d.id); acts.append(a); }
+  else if (!d.aktiv) { // Fertig oder zurückgehalten: mit Rückfrage. Gesperrt oder abgebrochen: es gibt keine Datei, nur die Zeile
+    const frage = d.done || d.wartet, l = el('button', 'sec korb'); l.innerHTML = KORB;
+    l.title = frage ? 'Löschen' : 'Aus der Liste entfernen'; l.setAttribute('aria-label', l.title);
+    l.onclick = () => (frage ? frageZeigen(d, true) : loeschen(d, false));
+    acts.append(l);
+  }
+  if (loeschFrage.has(d.id) && !d.aktiv) info.append(loeschTeil(d));
+  else if (d.freigabe) info.append(freigabeTeil(d, fragInfo));
+  card.append(ic, info); if (acts.children.length && !loeschFrage.has(d.id)) card.append(acts); // während der Rückfrage stehen nur deren Knöpfe da
   return { card, st, key: zustand(d) };
 }
 
 let letzte = [];
+// «Alle löschen»: laufende Downloads und offene Anfragen an die Vertrauensperson bleiben stehen
+const loeschbar = () => letzte.filter(d => !d.aktiv && !d.wartet);
+let alleOffen = false;
+function alleZeigen(an) {
+  alleOffen = an; alleNachfuehren();
+  const b = document.querySelector(an ? '#alleFrage button' : '#alle'); if (b) b.focus();
+}
+function alleNachfuehren() {
+  const l = loeschbar(), genug = l.length > 1; if (!genug) alleOffen = false;
+  document.getElementById('alle').classList.toggle('hidden', !genug || alleOffen);
+  document.getElementById('alleFrage').classList.toggle('hidden', !alleOffen);
+  document.getElementById('allePapier').classList.toggle('hidden', !l.some(d => d.done));
+}
+async function alleLoeschen(datei) {
+  const r = await k.ui('dlLoeschen', { alle: true, datei });
+  document.getElementById('alleFehler').textContent = r && r.ok ? '' : 'Nicht alle Dateien liessen sich löschen. Vielleicht ist eine davon gerade geöffnet.';
+  alleOffen = false; alleNachfuehren(); fokusNachLoeschen();
+}
+document.getElementById('alle').onclick = () => { document.getElementById('alleFehler').textContent = ''; alleZeigen(true); };
+document.getElementById('allePapier').onclick = () => alleLoeschen(true);
+document.getElementById('alleListe').onclick = () => alleLoeschen(false);
+document.getElementById('alleNein').onclick = () => alleZeigen(false);
+
 function render(list) {
-  letzte = list || [];
+  letzte = list || []; alleNachfuehren();
   const box = document.getElementById('list');
   if (!letzte.length) { karten.clear(); box.textContent = ''; box.append(el('p', '', 'Noch keine Downloads.')); return; }
   const p = box.querySelector(':scope > p'); if (p) p.remove();
