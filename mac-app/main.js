@@ -763,9 +763,9 @@ ipcMain.handle('kf', async (e, msg) => {
 let bookmarks = [];
 let bookmarksFile = null;
 const DEFAULT_BOOKMARKS = [
-  { url: 'https://catholon.com/', title: 'catholon.com' },
+  { url: 'https://www.wikipedia.org/', title: 'Wikipedia' },
   { url: 'lumen://app/bibel.html', title: 'Bibel (Allioli)' },
-  { url: 'https://www.vaticannews.va/de/tagesevangelium.html', title: 'Tagesevangelium' },
+  { url: 'https://www.deepl.com/', title: 'DeepL' },
   { url: 'https://www.srf.ch/news', title: 'SRF News' }
 ];
 function loadBookmarks() {

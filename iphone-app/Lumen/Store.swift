@@ -123,14 +123,14 @@ final class AppStore: ObservableObject {
         DomainFilter.shared.prepare(settings)
     }
 
-    /// Erste Lesezeichen in der Sprache des iPhones (Tagesevangelium und Nachrichten passend zur Sprache)
+    /// Erste Lesezeichen in der Sprache des iPhones (Wikipedia und Nachrichten passend zur Sprache)
     private static func startLesezeichen() -> [Bookmark] {
         let l = String((Locale.preferredLanguages.first ?? "de").prefix(2))
-        let evangelium = ["fr": "fr/evangile-du-jour.html", "it": "it/vangelo-del-giorno.html", "en": "en/word-of-the-day.html"][l] ?? "de/tagesevangelium.html"
+        let wiki = ["fr", "it", "en"].contains(l) ? l : "de"
         let news = ["fr": "https://www.rts.ch/info/", "it": "https://www.rsi.ch/info/", "en": "https://www.swissinfo.ch/eng/"][l] ?? "https://www.srf.ch/news"
         return [
-            Bookmark(title: "catholon.com", url: "https://catholon.com/"),
-            Bookmark(title: String(localized: "Tagesevangelium"), url: "https://www.vaticannews.va/" + evangelium),
+            Bookmark(title: "Wikipedia", url: "https://\(wiki).wikipedia.org/"),
+            Bookmark(title: "DeepL", url: "https://www.deepl.com/"),
             Bookmark(title: String(localized: "Nachrichten"), url: news)
         ]
     }
