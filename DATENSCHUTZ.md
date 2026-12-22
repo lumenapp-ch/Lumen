@@ -178,6 +178,8 @@ Die Website von Lumen (lumenapp-ch.github.io/Lumen), Download, Updates und der L
 
 Die Website selbst setzt **keine Cookies**, misst **keine Besuche** und bindet **keine fremden Dienste** ein (auch keine Schriften oder Videos von anderen Servern). Die Knöpfe zum Herunterladen führen direkt zu den Dateien bei GitHub.
 
+Die Links zu den Konten von Lumen in den **sozialen Medien** (z. B. Instagram, TikTok, YouTube) und der Knopf «Per WhatsApp senden» sind gewöhnliche Links. Erst wenn du einen anklickst, öffnet sich der Dienst; er erfährt dann deine IP-Adresse und wendet seine eigenen Datenschutzbestimmungen an. «Per Mail senden» öffnet dein eigenes Mail-Programm. Wem du Lumen weiterempfiehlst, erfährt der Herausgeber nicht.
+
 Auf der Seite **«Rückmeldung»** kannst du Lumen ohne Konto schreiben. Erst wenn du auf «Senden» klickst, gehen dein Text und, falls ausgefüllt, Gerät und Mail-Adresse an den Formular-Dienst Web3Forms, der dabei auch deine IP-Adresse erfährt. Danach gilt dasselbe wie bei «Rückmeldung geben» in Abschnitt 4.
 
 ## 12. Zweck, Rechtsgrundlage und Speicherdauer
