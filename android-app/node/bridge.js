@@ -1,17 +1,18 @@
 // Verbindung zur Android-Seite: eine lokale Socket-Verbindung (nur 127.0.0.1, mit Geheimwort), Zeilen mit JSON.
 'use strict';
 const net = require('net');
-let sock = null, puffer = '', handler = null;
+let sock = null, offen = false, puffer = '', handler = null;
 const warte = new Map(); let nextRid = 1;
 const vorStart = [];
 function senden(o) {
   const z = JSON.stringify(o) + '\n';
-  if (sock) sock.write(z); else vorStart.push(z);
+  if (offen) sock.write(z); else vorStart.push(z); // erst nach dem Geheimwort: Android trennt sonst die Verbindung, und Lumen beendet sich
 }
 function verbinden(port, token) {
   sock = net.connect({ host: '127.0.0.1', port: +port }, () => {
     sock.setNoDelay(true);
     sock.write(JSON.stringify({ t: 'hello', token }) + '\n');
+    offen = true;
     for (const z of vorStart.splice(0)) sock.write(z);
   });
   sock.setEncoding('utf8');

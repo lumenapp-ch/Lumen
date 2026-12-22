@@ -58,8 +58,10 @@ async function wirdAbgewehrt(name, befehl, erlaubt = false) {
 
 async function einrichten() {
   oeffnen();
-  pruefe('Lumen startet, die Einrichtung erscheint', await bis(async () => (await seiten()).some(p => /wizard\.html/.test(p.url)), 180000, 3000));
-  await warte(6000); foto('einrichtung');
+  const da = await bis(async () => (await seiten()).some(p => /wizard\.html/.test(p.url)), 180000, 3000);
+  pruefe('Lumen startet, die Einrichtung erscheint', da); foto('einrichtung');
+  if (!da) { einrichten.gescheitert = true; return; } // alles Weitere wäre sinnlos
+  await warte(6000); foto('einrichtung-da');
   const st = () => js('wizard.html', `(()=>{const n=document.getElementById('next');return n?{n:n.textContent,aus:n.disabled,sprache:document.documentElement.lang,schutz:!!document.querySelector('#handyTeile button')&&document.querySelector('#handyTeile').offsetParent!==null}:null})()`);
   const sp = await st(); pruefe('Einrichtung in der Sprache des Handys', sp && sp.sprache.startsWith(L), sp && sp.sprache);
   for (let i = 0; i < 26; i++) {
@@ -155,11 +157,12 @@ async function entfernen() {
 }
 async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-App)
   const apk = fs.readdirSync('apk').find(f => f.endsWith('.apk'));
-  adb('install', '-r', 'apk/' + apk); oeffnen(); await warte(75000); foto('ausgabe-version');
+  adb('install', '-r', 'apk/' + apk); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); oeffnen(); await warte(75000); foto('ausgabe-version');
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
   for (const [name, f] of [['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', update], ['Entfernen', entfernen], ['Ausgabe', ausgabeVersion]]) {
+    if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }
   const schlecht = ergebnisse.filter(e => !e[1]);

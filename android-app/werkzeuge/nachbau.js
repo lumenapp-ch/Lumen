@@ -57,6 +57,7 @@ class Nachbau {
   fragen(o) { const id = this.id++; return new Promise(r => { this.offen.set(id, r); this.senden({ ...o, id }); }); }
   async zeile(m, s) {
     if (m.t === 'hello') { if (m.token === this.token) this.sock = s; else s.destroy(); return; }
+    if (this.sock !== s) { this.log.push('Erste Zeile ist nicht das Geheimwort: ' + m.t); s.destroy(); return; } // wie Bridge.kt
     if (m.t === 'reply') { const f = this.offen.get(m.id); this.offen.delete(m.id); if (f) f(m.value); return; }
     this.meldungen.push(m);
     let v = null;

@@ -104,7 +104,13 @@ let aus = {}; try { aus = JSON.parse(r.stdout.trim().split('\n').pop()); } catch
 pruefe('Schutz', aus, { vorher: false, nachher: true, pinWeg: 'waechter', apps: ['YouTube'], falsch: false, richtig: true, antrag: 'wartet', zuFrueh: 'wartet', gesendet: 'gesendet', falscherCode: 'falsch0', entfernt: 1, danach: [false, null, ['YouTube']] });
 fs.rmSync(ordner, { recursive: true, force: true });
 
-zipFertig.then(() => {
+// Die Brücke schickt zuerst das Geheimwort, auch wenn main.js schon beim Laden etwas meldet (sonst trennt Android, und Lumen schliesst sich gleich nach dem Start)
+const bruecke = new Promise(fertig => {
+  const srv = require('net').createServer(s => { let t = ''; s.on('data', d => { t += d; if (t.split('\n').length > 3) { srv.close(); fertig(t.trim().split('\n').map(z => JSON.parse(z).t)); } }); s.on('error', () => {}); });
+  srv.listen(0, '127.0.0.1', () => require('child_process').spawn(process.execPath, ['-e', `const b=require(${JSON.stringify(path.join(__dirname, '..', '..', 'android-app', 'node', 'bridge.js'))});b.post({t:'vorher'});b.verbinden(${srv.address().port},'wort');b.post({t:'gleich'});setTimeout(()=>process.exit(0),3000)`]));
+}).then(l => pruefe('Brücke: Geheimwort zuerst', l, ['hello', 'vorher', 'gleich']));
+
+Promise.all([zipFertig, bruecke]).then(() => {
 console.log(schlecht ? `${schlecht} Fehler, ${gut} gut` : `Android: alle ${gut} Prüfungen gut`);
 process.exit(schlecht ? 1 : 0);
 });
