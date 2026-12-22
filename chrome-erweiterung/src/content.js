@@ -293,10 +293,15 @@
         else if (kirche) vd = deutlich(r.scores, 0.75, 0.85, 0.95) && deutlich(mitte || r.scores, 0.75, 0.85, 0.95) ? 'bad' : 'ok';
         else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
       }
+      // YouTubes Angaben zum neuen Video fehlen noch (kommen meist in der ersten halben Sekunde): Lumen weiss noch nicht, ob es kirchlich,
+      // Musik oder etwas anderes ist. Das Bild bleibt unscharf, geurteilt wird bei der nächsten Stichprobe, höchstens zweimal aufgeschoben.
+      if (vd === 'bad' && SOFORT && !v.hasAttribute('data-kf') && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && (v.__kfOffen = (v.__kfOffen || 0) + 1) <= 2) return;
       // Kirchliches Video: erst zwei deutliche Treffer hintereinander zählen, ein einzelner ändert nichts
       if (kirche) {
+        // Beim Laden, Starten und Springen folgen zwei Prüfungen fast gleichzeitig: Sie sehen dasselbe Bild und zählen als eine
+        if (vd === 'bad' && v.__kfKirche === 1 && Date.now() - v.__kfKircheZeit < 800) return;
         v.__kfKirche = vd === 'bad' ? (v.__kfKirche || 0) + 1 : 0;
-        if (v.__kfKirche === 1) return;
+        if (v.__kfKirche === 1) { v.__kfKircheZeit = Date.now(); return; }
       }
       // Musikvideo ohne auffälligen Titel: Ein einzelner Treffer verwischt nur (Gesichter in Nahaufnahme täuschen die Erkennung),
       // MUSIK_STOPP Treffer in den letzten 10 Stichproben beenden das Video.
@@ -336,7 +341,7 @@
     // Bild-im-Bild würde weiterlaufen, während die Seite verborgen ist und nicht mehr geprüft wird
     try { v.disablePictureInPicture = true; } catch {}
     for (const ev of ['loadeddata', 'seeked']) v.addEventListener(ev, () => sampleVideo(v));
-    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfKirche = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
+    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfKirche = 0; v.__kfOffen = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
     // Wiedergabe erst freigeben, wenn das Bild geprüft und unbedenklich ist
     v.addEventListener('play', async () => {
       if (!cfg.video || v.__kfHold || istAnruf(v)) return; // Anruf: nicht anhalten, nur verwischen bis geprüft

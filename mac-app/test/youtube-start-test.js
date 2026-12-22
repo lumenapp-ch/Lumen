@@ -117,6 +117,10 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     await urteil('() => Date.now() % 3000 < 700', 60); // ein Bild auffällig (Ganzes und Mitte), das nächste wieder nicht
     id = await auf(sacres); await w(1800); let l = await spur(id, 6000);
     pruefe(l.every(k => k === 'ok'), 'kirchliches Video: einzelne Fehlalarme verdecken nichts ' + l.join());
+    // Laden, Starten und Springen prüfen dasselbe Bild mehrmals kurz hintereinander: zählt als ein Treffer
+    await urteil('() => (global.__erst ??= Date.now(), Date.now() - global.__erst < 600)', 60);
+    id = await auf(sacres); await w(300); l = await spur(id, 6000);
+    pruefe(l.every(k => !k || k === 'ok') && l.at(-1) === 'ok', 'kirchliches Video: dasselbe Bild zählt nur einmal ' + l.join());
     await urteil('n => n > 3', 60);
     id = await auf(sacres); await w(7000); x = await stand(id);
     pruefe(x.weg || (x.kf === 'bad' && /blur/.test(x.filter)), 'kirchliches Video: anhaltend Auffälliges wird verdeckt ' + JSON.stringify(x));
