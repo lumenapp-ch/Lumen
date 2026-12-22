@@ -118,9 +118,6 @@ enum Look {
         return o
     }
 
-    /// «Kein Bild» ausdrücklich gewählt
-    static var keinBild: Bool { eigenesFoto == nil && bild == nil && load()["kopfbild"] as? Bool == false }
-
     /// Suchfeld im Browser oben statt unten (Standard: unten wie Safari)
     static var suchfeldOben: Bool { (load()["suchfeld"] as? String) == "oben" }
 

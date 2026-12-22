@@ -21,8 +21,8 @@ const DIR = path.join(__dirname, '..'), BILDER = process.argv[2];
   const jpg = n => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(DIR, 'ui', 'bilder', n)).toString('base64');
   let app = await start();
   try {
-    // Bestehende Wahl bleibt, auch beim Öffnen
-    assert.match(app.splash, /\?bild=berge-fuji$/);
+    // Bestehende Wahl bleibt; das Öffnen selbst zeigt nur den Schriftzug
+    assert.match(app.splash, /\?grund=creme$/);
     await app.bis(S, `${kopf}.includes('bilder/berge-fuji.jpg')`, 'gewähltes Bild oben');
     await app.js(S, `lumenStart.seite('darstellung')`); await app.bis(D, `document.querySelectorAll('#gal .pic').length > 5`, 'Darstellung');
     // Wechselt von selbst
@@ -43,7 +43,7 @@ const DIR = path.join(__dirname, '..'), BILDER = process.argv[2];
     assert.strictEqual(look().bildArt, 'eigen'); assert.ok(look().eigenMass[0] >= 30 && look().eigenMass[0] <= 62);
     assert.strictEqual(await app.js(S, `Promise.resolve(lumenLook.look()).then(l => 'eigenMass' in l && typeof l.eigenesFoto)`), 'string');
     await app.close(); app = await start();
-    assert.match(app.splash, /\?eigen=\d+$/, 'Öffnen mit dem eigenen Foto');
+    assert.match(app.splash, /\?grund=creme$/, 'Öffnen ohne Bild, auch mit eigenem Foto');
     // Entfernen löscht die Datei, danach gilt wieder das gewählte Bild
     await app.js(S, `lumenStart.seite('darstellung')`); await app.bis(D, `!!window.look || document.querySelectorAll('#gal .pic').length > 5`, 'Darstellung'); await app.js(D, `document.getElementById('eigenWeg').click()`);
     await app.bis(S, `${kopf}.includes('berge-fuji.jpg')`, 'wieder das gewählte Bild'); assert.ok(!fs.existsSync(path.join(ud, 'hintergrund-eigen.jpg'))); assert.strictEqual(look().bildArt, 'fest');
