@@ -331,5 +331,53 @@
   "en": "Lumen downloads updates by itself. You only tap “Install” and then see what’s new.",
   "fr": "Lumen télécharge les mises à jour tout seul. Tu n’as plus qu’à appuyer sur « Installer », puis tu vois ce qui est nouveau.",
   "it": "Lumen scarica gli aggiornamenti da solo. Devi solo premere «Installa» e poi vedi le novità."
+ },
+ "<b>Code vor die Kamera halten</b>oder ein Bild hierher ziehen, mit ⌘V einfügen": {
+  "de": "<b>Code vor die Kamera halten</b>oder unten ein Bild wählen",
+  "en": "<b>Hold the code in front of the camera</b>or choose an image below",
+  "fr": "<b>Tiens le code devant la caméra</b>ou choisis une image ci-dessous",
+  "it": "<b>Tieni il codice davanti alla fotocamera</b>o scegli un’immagine qui sotto"
+ },
+ "Der Text ist kopiert. Setze ihn mit ⌘V ein.": {
+  "de": "Der Text ist kopiert. Drücke lange ins Textfeld und wähle «Einfügen».",
+  "en": "The text is copied. Press and hold in the text field and choose “Paste”.",
+  "fr": "Le texte est copié. Appuie longuement dans le champ et choisis « Coller ».",
+  "it": "Il testo è copiato. Tieni premuto nel campo e scegli «Incolla»."
+ },
+ "Tipp: Enter rechnet aus, Esc löscht, ↑ holt die letzte Rechnung. Ein Klick auf das Ergebnis kopiert es.": {
+  "de": "Tipp: Tippe auf das Ergebnis, um es zu kopieren.",
+  "en": "Tip: tap the result to copy it.",
+  "fr": "Astuce : appuie sur le résultat pour le copier.",
+  "it": "Suggerimento: premi sul risultato per copiarlo."
+ },
+ "Übersetzt die Seite im aktiven Tab. Neu laden zeigt wieder das Original. Auch per Rechtsklick auf der Seite möglich.": {
+  "de": "Übersetzt die Seite im aktiven Tab. Neu laden zeigt wieder das Original.",
+  "en": "Translates the page in the active tab. Reload to see the original again.",
+  "fr": "Traduit la page de l’onglet actif. Recharge pour revoir l’original.",
+  "it": "Traduce la pagina nella scheda attiva. Ricarica per rivedere l’originale."
+ },
+ "Der Text geht erst beim Übersetzen an den Übersetzungsdienst von Google, ohne Konto und ohne deinen Namen. Tagebuch und andere Daten bleiben auf deinem PC.": {
+  "de": "Der Text geht erst beim Übersetzen an den Übersetzungsdienst von Google, ohne Konto und ohne deinen Namen. Tagebuch und andere Daten bleiben auf deinem Handy.",
+  "en": "The text only goes to Google’s translation service when you translate, without an account and without your name. Your journal and other data stay on your phone.",
+  "fr": "Le texte n’est envoyé au service de traduction de Google qu’au moment de traduire, sans compte et sans ton nom. Ton journal et tes autres données restent sur ton téléphone.",
+  "it": "Il testo va al servizio di traduzione di Google solo quando traduci, senza account e senza il tuo nome. Il diario e gli altri dati restano sul tuo telefono."
+ },
+ "Lumen merkt sich deine Antwort für diese Web-App. Ändern kannst du sie per Rechtsklick auf die Web-App in der Seitenleiste.": {
+  "de": "Lumen merkt sich deine Antwort für diese Web-App.",
+  "en": "Lumen remembers your answer for this web app.",
+  "fr": "Lumen retient ta réponse pour cette app web.",
+  "it": "Lumen ricorda la tua risposta per questa web app."
+ },
+ "Mit eingeschaltetem Abgleich gilt es auf Mac und iPhone gleich.": {
+  "de": "Du kannst es jederzeit wieder ausschalten.",
+  "en": "You can switch it off again at any time.",
+  "fr": "Tu peux le désactiver à tout moment.",
+  "it": "Puoi disattivarlo in qualsiasi momento."
+ },
+ "Diese Daten lassen sich nur auf diesem Mac öffnen. Auf einem neuen Mac brauchst du eine Sicherung aus Lumen, Time Machine allein genügt nicht.": {
+  "de": "Diese Daten lassen sich nur auf diesem Handy öffnen. Auf einem neuen Handy brauchst du eine Sicherung aus Lumen, die Sicherung von Google genügt nicht.",
+  "en": "This data can only be opened on this phone. On a new phone you need a backup from Lumen; the Google backup is not enough.",
+  "fr": "Ces données ne peuvent être ouvertes que sur ce téléphone. Sur un nouveau téléphone, il te faut une sauvegarde de Lumen ; la sauvegarde Google ne suffit pas.",
+  "it": "Questi dati si possono aprire solo su questo telefono. Su un telefono nuovo ti serve un backup di Lumen; il backup di Google non basta."
  }
 }

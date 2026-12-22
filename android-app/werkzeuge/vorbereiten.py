@@ -110,6 +110,17 @@ def liste_schreiben():
     with open(os.path.join(ziel, 'dateien.txt'), 'w') as f: f.write('\n'.join(sorted(liste)) + '\n')
     return len(liste)
 
+def handy_css():
+    """Die Handy-Anpassungen der Lumen-Seiten gibt es schon fürs iPhone. Android übernimmt sie, ohne Apples eigenen Stil."""
+    with open(os.path.join(REPO, 'iphone-app', 'WebEigen', 'ios.css'), encoding='utf-8') as f: s = f.read()
+    s = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
+    # Nur iPhone: Apple-Stil, Titel in der Kopfleiste, Passwörter vom System, Updates über den App Store
+    weg = ('ios-nativ', 'ohne-titel', 'data-w="passwoerter"', '#updSuchen')
+    zeilen = [z for z in s.split('\n') if z.strip() and not any(w in z for w in weg)]
+    s = '\n'.join(zeilen)
+    assert s.count('{') == s.count('}'), 'ios.css liess sich nicht übernehmen'
+    with open(os.path.join(ASSETS, 'android', 'handy.css'), 'w', encoding='utf-8') as f: f.write(s + '\n')
+
 def libnode(paket):
     q = os.path.join(paket, 'android', 'libnode')
     if not os.path.isdir(q): q = os.path.join(paket, 'package', 'android', 'libnode')
@@ -129,6 +140,7 @@ if __name__ == '__main__':
     ui_kopieren()
     for d in os.listdir(os.path.join(ANDROID, 'web')):
         shutil.copyfile(os.path.join(ANDROID, 'web', d), os.path.join(ASSETS, 'android', d))
+    handy_css()
     web, sync = kanaele()
     if len(sys.argv) > 2: shutil.copytree(sys.argv[2], os.path.join(ASSETS, 'node', 'node_modules'))
     n = node_projekt()

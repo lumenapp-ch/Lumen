@@ -126,6 +126,27 @@
     if (ziel) { if (seite === 'settings.html') ziel.prepend(box); else ziel.after(box); window.lumenHandySchutz(box, null, true); }
   }
 
+  // Passwörter mit der App «Passwörter» von Apple austauschen geht nur am Mac
+  if (seite === 'passwoerter.html') document.querySelectorAll('.nurmac:not(#pkBox)').forEach(e => e.remove());
+
+  // Notizen: eine Spalte nach der anderen (Ordner, Liste, Notiz) mit Zurück-Knöpfen, wie am iPhone
+  if (seite === 'notizen.html' && document.querySelector('.app')) {
+    const app = document.querySelector('.app');
+    const zeige = v => { app.classList.remove('v-side', 'v-list', 'v-ed'); app.classList.add('v-' + v); };
+    const knopf = v => { const b = document.createElement('button'); b.className = 'ios-zurueck'; b.textContent = '‹'; b.setAttribute('aria-label', T('Zurück')); b.onclick = e => { e.stopPropagation(); zeige(v); }; return b; };
+    const einbauen = () => {
+      const such = document.querySelector('#list .search'); if (such && !such.querySelector('.ios-zurueck')) such.prepend(knopf('side'));
+      const tool = $('tool'); if (tool && !tool.querySelector('.ios-zurueck')) tool.prepend(knopf('list'));
+    };
+    zeige('list'); einbauen(); new MutationObserver(einbauen).observe(app, { childList: true, subtree: true });
+    app.addEventListener('click', e => {
+      const t = e.target;
+      if (t.closest('.ios-zurueck') || t.closest('.mehr') || t.closest('input')) return;
+      if (t.closest('#side .it')) setTimeout(() => zeige('list'), 0);
+      else if (t.closest('#list .n') || t.closest('#list .neu') || t.closest('.nichts button')) setTimeout(() => zeige('ed'), 0);
+    }, true);
+  }
+
   // «Mehr» (Alle Werkzeuge): Einstellungen gleich oben
   function werkzeuge() {
     const los = () => {

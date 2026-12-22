@@ -17,7 +17,7 @@ val bau: Int = run {
     Regex("\"lumenBuild\"\\s*:\\s*(\\d+)").find(f.readText())?.groupValues?.get(1)?.toInt()
         ?: (teile.getOrElse(0) { 0 } * 10000 + minOf(teile.getOrElse(1) { 0 }, 99) * 100 + minOf(teile.getOrElse(2) { 0 }, 99))
 }
-val code = 3000000 + bau
+val code = 3000000 + bau + (findProperty("testPlus")?.toString()?.toInt() ?: 0) // testPlus: neuere Test-App, um das Update zu prüfen
 
 val signierung = Properties().apply {
     val f = rootProject.file("signierung.properties")

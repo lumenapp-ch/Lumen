@@ -137,6 +137,9 @@
     return sd.apply(this, a);
   };
 
+  // Das Handy hat keine Seitenleiste, also auch nicht danach fragen
+  maybeLeiste = function () {};
+
   // Apps auf dem Handy statt Programme am Mac (Liste «Apps sperren»)
   listMacApps = async function () {
     const r = (await ab.request({ t: 'android', op: 'apps' }, 30000)) || [];

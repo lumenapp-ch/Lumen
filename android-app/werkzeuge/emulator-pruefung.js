@@ -1,0 +1,169 @@
+// Prüft Lumen im Android-Emulator wie eine Person: einrichten, Schutz, Neustart, Update, Entfernen.
+// Bedient die Lumen-Seiten über die WebView-Schnittstelle der Test-App und die Android-Seiten über uiautomator.
+// Aufruf (aus emulator-test.sh): node emulator-pruefung.js <sprache, z. B. de-CH> <ausgabe-ordner>
+// «uiautomator dump» schaltet Bedienungshilfen kurz ab, auch den Lumen-Wächter. Darum nie benutzen, während der Schutz geprüft wird.
+'use strict';
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const [sprache = 'de-CH', aus = 'test-ergebnis'] = process.argv.slice(2);
+const PKG = 'ch.lumenapp.lumen', L = sprache.slice(0, 2);
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const adb = (...a) => { try { return execFileSync('adb', a, { timeout: 60000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'pipe'] }).toString(); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
+const sh = c => adb('shell', c);
+let nr = 0;
+const foto = n => { try { fs.writeFileSync(`${aus}/${L}-${String(++nr).padStart(2, '0')}-${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 60000, maxBuffer: 5e7 })); } catch (e) { console.log('Foto', n, e.message); } };
+const ergebnisse = [];
+const pruefe = (name, ok, dazu = '') => { ergebnisse.push([name, !!ok, dazu]); console.log((ok ? 'GUT    ' : 'FEHLER ') + name + (dazu ? '  (' + String(dazu).trim().slice(0, 200) + ')' : '')); };
+async function bis(f, ms, takt = 1000) { const e = Date.now() + ms; let r; while (!(r = await f()) && Date.now() < e) await warte(takt); return r; }
+const vorne = () => (/mCurrentFocus=Window\{\S+ \S+ ([^\s}]+)/.exec(sh('dumpsys window | grep mCurrentFocus')) || [])[1] || '';
+const dienstAn = () => /ch\.lumenapp\.lumen/.test(sh('dumpsys accessibility | grep -A3 "Bound services"'));
+const vpnAn = () => /tun\d/.test(sh('ip addr show | grep "10.111.222"') + sh('ip -o link | grep tun'));
+
+// ---- Android-Seiten: Text suchen und antippen ----
+function baum() { sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1'); return sh('cat /sdcard/u.xml'); }
+function knoten(x) { return [...x.matchAll(/<node [^>]*>/g)].map(m => { const g = k => (new RegExp(' ' + k + '="([^"]*)"').exec(m[0]) || [])[1] || ''; const b = g('bounds').match(/\d+/g).map(Number); return { t: g('text').replace(/&amp;/g, '&'), d: g('content-desc'), id: g('resource-id'), c: g('class'), an: g('checked') === 'true', x: (b[0] + b[2]) >> 1, y: (b[1] + b[3]) >> 1, h: b[3] - b[1] }; }); }
+async function tippe(such, ms = 20000) {
+  const n = await bis(async () => { const l = knoten(baum()).filter(k => k.h > 0); return such instanceof RegExp ? l.find(k => such.test(k.t) || such.test(k.d)) : l.find(such); }, ms, 700);
+  if (!n) { console.log('nicht gefunden:', String(such), '| zu sehen:', knoten(baum()).map(k => k.t).filter(Boolean).slice(0, 25).join(' | ')); return false; }
+  sh(`input tap ${n.x} ${n.y}`); await warte(1200); return true;
+}
+
+// ---- Lumen-Seiten über die WebView-Schnittstelle (nur Test-App) ----
+async function seiten() {
+  const pid = sh(`pidof ${PKG}`).trim().split(' ')[0]; if (!pid) return [];
+  adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
+  try { return (await (await fetch('http://127.0.0.1:9333/json')).json()).filter(p => p.type === 'page'); } catch { return []; }
+}
+async function js(name, code) {
+  const p = (await seiten()).find(x => x.url.includes(name)); if (!p) return undefined;
+  const ws = new WebSocket(p.webSocketDebuggerUrl);
+  return new Promise(res => {
+    const t = setTimeout(() => { ws.close(); res(undefined); }, 15000);
+    ws.onopen = () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: code, awaitPromise: true, returnByValue: true } }));
+    ws.onmessage = m => { const o = JSON.parse(m.data); if (o.id !== 1) return; clearTimeout(t); ws.close(); if (o.result && o.result.exceptionDetails) console.log('js', name, JSON.stringify(o.result.exceptionDetails).slice(0, 300)); res(o.result && o.result.result ? o.result.result.value : undefined); };
+    ws.onerror = () => { clearTimeout(t); res(undefined); };
+  });
+}
+const oeffnen = () => sh(`am start -n ${PKG}/.MainActivity`);
+const LEISTE = 'https://app.lumen.internal/browser.html';
+
+// Öffnet eine Android-Seite und schaut, ob der Wächter sie wieder schliesst
+async function wirdAbgewehrt(name, befehl, erlaubt = false) {
+  sh('input keyevent 3'); await warte(1500);
+  sh(befehl); await warte(700); const zuerst = vorne();
+  const weg = await bis(() => !/settings|packageinstaller|vending|chrome|youtube|vpndialogs/i.test(vorne()), erlaubt ? 5000 : 9000, 500);
+  foto(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40));
+  pruefe(name, erlaubt ? !weg : weg, `zuerst ${zuerst}, danach ${vorne()}`);
+}
+
+async function einrichten() {
+  oeffnen();
+  pruefe('Lumen startet, die Einrichtung erscheint', await bis(async () => (await seiten()).some(p => /wizard\.html/.test(p.url)), 180000, 3000));
+  await warte(6000); foto('einrichtung');
+  const st = () => js('wizard.html', `(()=>{const n=document.getElementById('next');return n?{n:n.textContent,aus:n.disabled,sprache:document.documentElement.lang,schutz:!!document.querySelector('#handyTeile button')&&document.querySelector('#handyTeile').offsetParent!==null}:null})()`);
+  const sp = await st(); pruefe('Einrichtung in der Sprache des Handys', sp && sp.sprache.startsWith(L), sp && sp.sprache);
+  for (let i = 0; i < 26; i++) {
+    const z = await st(); if (!z) break;
+    await js('wizard.html', `for(const f of ['pin1','pin2']){const e=document.getElementById(f);if(e&&!e.value){e.value='drei blaue Berge';e.dispatchEvent(new Event('input',{bubbles:true}))}}`);
+    if (z.schutz && !einrichten.fertig) { einrichten.fertig = true; foto('schutz-vorher'); await schutzEinschalten(); foto('schutz-nachher'); }
+    await js('wizard.html', `document.getElementById('next').click()`); await warte(1800);
+    if (i === 2) foto('einrichtung-aussehen');
+  }
+  pruefe('Einrichtung ist fertig', await bis(async () => !(await seiten()).some(p => /wizard\.html/.test(p.url)), 20000));
+}
+async function schutzEinschalten() {
+  const klick = a => js('wizard.html', `document.querySelector('#handyTeile button[data-a="${a}"]').click()`);
+  // 1. Wächter: Liste der Bedienungshilfen → Lumen-Wächter → Schalter → Zulassen
+  await klick('waechter'); await warte(3000);
+  await tippe(/^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i); await warte(1500);
+  await tippe(k => /Switch/.test(k.c) || /switch_widget|main_switch/.test(k.id)); await warte(1500); foto('waechter-frage');
+  await tippe(k => /permission_enable_allow_button|button1$/.test(k.id)); await warte(2500);
+  pruefe('Lumen-Wächter lässt sich einschalten', await bis(dienstAn, 15000));
+  oeffnen(); await warte(3000);
+  // 2. Löschschutz
+  await klick('admin'); await warte(3000); foto('loeschschutz-frage');
+  await tippe(k => /action_button$|restricted_action/.test(k.id) || /^(Diese App zur Geräteverwaltung aktivieren|Activate this device admin app|Aktivieren|Activer.*|Attiva.*)$/i.test(k.t)); await warte(2500);
+  pruefe('Löschschutz lässt sich einschalten', await bis(() => /ch\.lumenapp\.lumen/.test(sh('dumpsys device_policy | grep -i lumen')), 10000));
+  oeffnen(); await warte(3000);
+  // 3. Filter für das ganze Handy
+  await klick('filter'); await warte(3000); foto('filter-frage');
+  await tippe(k => /button1$/.test(k.id)); await warte(3000);
+  pruefe('Systemfilter lässt sich einschalten', await bis(vpnAn, 15000));
+  await warte(2500);
+  const s = await js('wizard.html', `window.lumenAndroid('status')`);
+  pruefe('Die Einrichtung sieht alle drei Teile', s && s.waechter && s.admin && s.filter, JSON.stringify(s || null));
+}
+async function schutzPruefen(zusatz = '') {
+  const app = `package:${PKG}`;
+  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
+  await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`);
+  await wirdAbgewehrt('Löschen ist geschützt' + zusatz, `am start -a android.intent.action.DELETE -d ${app}`);
+  if (zusatz) return;
+  await wirdAbgewehrt('Löschschutz ausschalten ist geschützt', `am start -n com.android.settings/.applications.specialaccess.deviceadmin.DeviceAdminAdd --ecn android.app.extra.DEVICE_ADMIN ${PKG}/.Admin`);
+  await wirdAbgewehrt('Wächter-Seite ist geschützt', `am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`);
+  await wirdAbgewehrt('VPN-Einstellungen sind geschützt', 'am start -a android.settings.VPN_SETTINGS');
+  if (/youtube/.test(sh('pm list packages com.google.android.youtube'))) await wirdAbgewehrt('YouTube-App wird gesperrt', 'monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1');
+  await wirdAbgewehrt('Andere Einstellungen bleiben offen (Anzeige)', 'am start -a android.settings.DISPLAY_SETTINGS', true);
+  await wirdAbgewehrt('Andere Bedienungshilfen bleiben erreichbar', 'am start -a android.settings.ACCESSIBILITY_SETTINGS', true);
+  const p = sh('ping -c1 -W3 pornhub.com'); pruefe('Gesperrte Seite ist im ganzen Handy gesperrt', /unknown host/i.test(p), p);
+  const q = sh('ping -c1 -W3 example.com'); pruefe('Erlaubte Seite wird gefunden', /PING example\.com/.test(q), q);
+  pruefe('Deinstallieren über den Computer scheitert am Löschschutz', /DEVICE_POLICY/i.test(adb('uninstall', PKG)));
+}
+async function browserPruefen() {
+  oeffnen(); await warte(6000); foto('start');
+  await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(5000); foto('einstellungen');
+  sh(`am start -a android.intent.action.VIEW -d https://example.com ${PKG}`);
+  pruefe('Webseite öffnet sich in Lumen', await bis(async () => (await seiten()).some(p => /example\.com/.test(p.url) && /Example/.test(p.title)), 45000, 2000)); foto('webseite');
+  sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`);
+  pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); foto('gesperrt');
+  sh(`am start -a android.intent.action.VIEW -d https://www.rfc-editor.org/rfc/pdfrfc/rfc2119.txt.pdf ${PKG}`);
+  pruefe('Download landet geprüft im Ordner «Downloads»', await bis(() => /rfc2119/.test(sh('ls /sdcard/Download')), 60000, 2000), sh('ls /sdcard/Download')); foto('download');
+}
+async function neustart() {
+  adb('reboot'); await warte(15000); adb('wait-for-device');
+  await bis(() => /1/.test(sh('getprop sys.boot_completed')), 240000, 3000); await warte(25000); sh('input keyevent 82');
+  pruefe('Nach dem Neustart läuft der Wächter von selbst', await bis(dienstAn, 60000, 2000));
+  pruefe('Nach dem Neustart läuft der Systemfilter von selbst', await bis(vpnAn, 60000, 2000));
+  await schutzPruefen(' (nach Neustart)');
+}
+const extra = o => `am start -n ${PKG}/.MainActivity --activity-single-top --es lumenTest '${JSON.stringify(o)}'`;
+async function update() {
+  const vorher = /versionCode=(\d+)/.exec(sh(`dumpsys package ${PKG}`)) || [];
+  const datei = `/data/data/${PKG}/cache/update/neu.apk`;
+  adb('push', 'test-apk/lumen-neuer.apk', '/data/local/tmp/neu.apk');
+  sh(`chmod 644 /data/local/tmp/neu.apk; run-as ${PKG} mkdir -p cache/update; run-as ${PKG} cp /data/local/tmp/neu.apk cache/update/neu.apk`);
+  oeffnen(); await warte(20000);
+  sh(extra({ op: 'updateBereit', datei, version: '99.0' })); await warte(3000); foto('update-frage');
+  await tippe(k => /button1$/.test(k.id)); await warte(1500);
+  await tippe(k => /button1$/.test(k.id)); await warte(3000); foto('update-erlauben'); // «Weiter» zur Erlaubnis
+  await tippe(k => /Switch/.test(k.c) || /switch_widget/.test(k.id)); await warte(1500); sh('input keyevent 4'); await warte(3000); foto('update-installieren');
+  await tippe(k => /button1$|ok_button$/.test(k.id), 30000);
+  const neu = await bis(() => { const m = /versionCode=(\d+)/.exec(sh(`dumpsys package ${PKG}`)); return m && +m[1] > +vorher[1] ? m[1] : ''; }, 90000, 2000);
+  pruefe('Update lässt sich aus Lumen installieren', neu, `${vorher[1]} → ${neu}`);
+  await warte(8000); foto('update-fertig');
+  pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 40000, 2000));
+  pruefe('Nach dem Update läuft der Systemfilter weiter', await bis(vpnAn, 40000, 2000));
+  oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
+  await wirdAbgewehrt('Schutz gilt nach dem Update weiter', `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);
+}
+async function entfernen() {
+  oeffnen(); await warte(8000);
+  sh(extra({ op: 'entfernen' })); await warte(4000); foto('entfernen-frage');
+  pruefe('Beim Entfernen ist der Löschschutz aufgehoben', !/ch\.lumenapp\.lumen/.test(sh('dumpsys device_policy | grep -i lumen')));
+  await tippe(k => /button1$/.test(k.id)); await warte(4000);
+  pruefe('Lumen ist entfernt', await bis(() => !sh(`pm list packages ${PKG}`).includes(PKG), 30000)); foto('entfernt');
+}
+async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-App)
+  const apk = fs.readdirSync('apk').find(f => f.endsWith('.apk'));
+  adb('install', '-r', 'apk/' + apk); oeffnen(); await warte(75000); foto('ausgabe-version');
+  pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
+}
+(async () => {
+  for (const [name, f] of [['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', update], ['Entfernen', entfernen], ['Ausgabe', ausgabeVersion]]) {
+    console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
+  }
+  const schlecht = ergebnisse.filter(e => !e[1]);
+  fs.writeFileSync(`${aus}/${L}-ergebnis.txt`, ergebnisse.map(e => (e[1] ? 'GUT     ' : 'FEHLER  ') + e[0] + (e[2] ? '  (' + String(e[2]).trim().slice(0, 300) + ')' : '')).join('\n') + '\n');
+  console.log(schlecht.length ? `${schlecht.length} von ${ergebnisse.length} Prüfungen nicht bestanden` : `alle ${ergebnisse.length} Prüfungen gut`);
+  process.exit(schlecht.length ? 1 : 0);
+})();

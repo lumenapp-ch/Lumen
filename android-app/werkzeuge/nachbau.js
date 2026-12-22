@@ -153,7 +153,7 @@ class Nachbau {
     if (ext === 'html') {
       let h = body.toString('utf8');
       const csp = Nachbau.csp(h, pfad); // gleiche Schutzregeln wie Fenster.kt
-      h = h.replace(/<html(?![^>]*class=)/i, '<html class="android"').replace(/<head>/i, x => x + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link id="lumenAndroidCss" rel="stylesheet" href="/android/android.css">');
+      h = h.replace(/<html(?![^>]*class=)/i, '<html class="android"').replace(/<head>/i, x => x + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">').replace(/<\/head>/i, x => '<link rel="stylesheet" href="/android/handy.css"><link id="lumenAndroidCss" rel="stylesheet" href="/android/android.css">' + x);
       const j = h.lastIndexOf('</body>'), fuss = '<script src="/android/android.js"></script>';
       body = j >= 0 ? h.slice(0, j) + fuss + h.slice(j) : h + fuss;
       return r.fulfill({ contentType: 'text/html', body, headers: { 'Content-Security-Policy': csp } });
@@ -177,7 +177,7 @@ class Nachbau {
     const ansicht = [...this.seiten.values()].filter(w => w.kind === 'view' && w.dabei && w.sichtbar && !(w.bounds.x === 0 && w.bounds.y > 0) && w.bounds.width).sort((a, b) => a.ordnung - b.ordnung).pop();
     const bild = async w => 'data:image/png;base64,' + (await w.page.screenshot()).toString('base64');
     const p = await this.ctx.newPage(), voll = ansicht && !ansicht.bounds.x && !ansicht.bounds.y;
-    await p.setContent(`<body style="margin:0"><img src="${await bild(neben[0])}" style="width:100%;display:block">${ansicht ? `<img src="${await bild(ansicht)}" style="position:absolute;left:0;top:${voll ? 0 : this.oben}px;width:100%">` : ''}`);
+    await p.setContent(`<meta name="viewport" content="width=device-width"><body style="margin:0"><img src="${await bild(neben[0])}" style="width:100%;display:block">${ansicht ? `<img src="${await bild(ansicht)}" style="position:absolute;left:0;top:${voll ? 0 : this.oben}px;width:100%">` : ''}`);
     await p.screenshot({ path: datei }); await p.close();
   }
 }

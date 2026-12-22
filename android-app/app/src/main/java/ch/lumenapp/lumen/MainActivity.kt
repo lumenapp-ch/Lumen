@@ -73,6 +73,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun neuerIntent(i: Intent) {
         i.getStringExtra("mitteilung")?.let { fenster.bridge.send(JSONObject().put("t", "notifyClick").put("id", it)) }
+        // Nur in der Test-Version (Emulator-Prüfung): neue Version installieren und Entfernen anstossen, ohne auf GitHub oder 24 Stunden zu warten
+        if (BuildConfig.DEBUG) i.getStringExtra("lumenTest")?.let { Schutz.vonNode(this, JSONObject(it)) }
         val d = i.data
         if (i.action == Intent.ACTION_VIEW && d != null && (d.scheme == "http" || d.scheme == "https"))
             fenster.bridge.send(JSONObject().put("t", "appEvent").put("name", "open-url").put("url", d.toString()))

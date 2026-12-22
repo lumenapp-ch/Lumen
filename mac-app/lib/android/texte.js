@@ -41,7 +41,7 @@ const REGELN = {
 // Auf dem Handy gibt es weder Maus noch Tastenkürzel: «(⌘K)» fällt weg, aus «klicken» wird «tippen»
 const TASTEN = /\s*\((?:Mac )?[⌘⌥⌃⇧]+\s?[^\s)]{0,3}\)/g;
 const TIPPEN = {
-  de: [[/\bRechtsklick\b/g, 'langes Drücken'], [/^langes Drücken\b/g, 'Langes Drücken'], [/\bklicke mit der rechten Maustaste\b/g, 'drücke lange darauf'], [/\bDoppelklick\b/g, 'Doppeltippen'],
+  de: [[/\bRechtsklick\b/g, 'langes Drücken'], [/(^|[.!?] )langes Drücken\b/g, '$1Langes Drücken'], [/\bklicke mit der rechten Maustaste\b/g, 'drücke lange darauf'], [/\bDoppelklick\b/g, 'Doppeltippen'],
     [/\bmit einem Klick\b/g, 'mit einem Tipp'], [/\b([Aa]n|)([Kk])lick(e|st|en|t|)\b/g, (m, an, k, e) => an + (k === 'K' ? 'T' : 't') + 'ipp' + e], [/\bangeklickt\b/g, 'angetippt'], [/\bgeklickt\b/g, 'getippt']],
   en: [[/\b([Rr])ight-click(ing)?\b/g, (m, r, i) => (r === 'R' ? 'L' : 'l') + 'ong-press' + (i || '')], [/\b([Dd])ouble-click\b/g, '$1ouble-tap'], [/\b([Cc])lick(ing|ed|s|)\b/g, (m, c, e) => (c === 'C' ? 'T' : 't') + 'ap' + (/^[ie]/.test(e) ? 'p' : '') + e]],
   fr: [[/\b(un |)clic droit\b/g, '$1appui long'], [/\bClic droit\b/g, 'Appui long'], [/\bDouble-clic\b/g, 'Double appui'], [/\b(en un|d’un) clic\b/g, '$1 geste'],

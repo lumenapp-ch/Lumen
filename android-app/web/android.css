@@ -4,7 +4,7 @@ textarea,input,select{font-size:16px!important}
 
 /* ---------- Browser-Leiste (browser.html) ---------- */
 html.android body:has(#toolbar){--oben:58px;--unten:64px}
-html.android header:has(#toolbar){height:auto;background:#fffdf9;border-bottom:1px solid var(--bd)}
+html.android header:has(#toolbar){height:auto;padding:0!important;gap:0!important;flex-wrap:nowrap!important;background:#fffdf9;border-bottom:1px solid var(--bd)}
 html.android #tabsRow,html.android #bmbar{display:none!important}
 html.android #toolbar{height:58px;padding:0 8px;gap:2px}
 html.android #toolbar > :is(#forward,#reload,#reader,#star,#zoomBtn,#sucheBtn,#wbBtn,#ueBtn,#pwBtn,#hist,#dl,#nachrBtn,#settings,#diary,#time,#risk,#asBtn,#tmBtn,#fbBtn,#mehrBtn,#profilBtn){display:none!important}
@@ -139,3 +139,8 @@ html.android body:has(#s-schutz) nav .kopf,html.android body:has(#s-schutz) nav 
 html.android body:has(#s-schutz) nav a{flex:none;padding:7px;margin:0}
 html.android body:has(#s-schutz) .ab{scroll-margin-top:64px}
 html.android body:has(#s-schutz) .save{margin:20px -14px 0;padding:12px 14px}
+/* Passwörter und Wetter: Kopfzeile umbrechen statt quetschen */
+html.android body:has(#imp) .bar{flex-wrap:wrap}
+html.android body:has(#imp) .bar .q{flex:1 0 100%}
+html.android .kopf:has(#ort){flex-wrap:wrap}
+html.android .kopf #ort{flex:1 0 100%}

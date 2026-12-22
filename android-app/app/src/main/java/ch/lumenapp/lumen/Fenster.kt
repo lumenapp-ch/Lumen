@@ -97,11 +97,13 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             // Handy-Breite und Android-Anpassungen gleich in die Seite schreiben
             var html = activity.assets.open(asset).bufferedReader().readText()
             val csp = csps.getOrPut(asset) { lumenCsp(html, pfad) } // vor den Ergänzungen: die kommen als eigene Dateien
-            val kopf = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">" +
-                "<link id=\"lumenAndroidCss\" rel=\"stylesheet\" href=\"/android/android.css\">"
+            val kopf = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">"
+            val stil = "<link rel=\"stylesheet\" href=\"/android/handy.css\"><link id=\"lumenAndroidCss\" rel=\"stylesheet\" href=\"/android/android.css\">"
             html = html.replaceFirst(Regex("<html(?![^>]*class=)", RegexOption.IGNORE_CASE), "<html class=\"android\"")
             val i = html.indexOf("<head>", ignoreCase = true)
             html = if (i >= 0) html.substring(0, i + 6) + kopf + html.substring(i + 6) else kopf + html
+            val e = html.indexOf("</head>", ignoreCase = true) // nach den Regeln der Seite, damit die fürs Handy gelten
+            html = if (e >= 0) html.substring(0, e) + stil + html.substring(e) else stil + html
             val j = html.lastIndexOf("</body>", ignoreCase = true)
             val fuss = "<script src=\"/android/android.js\"></script>"
             html = if (j >= 0) html.substring(0, j) + fuss + html.substring(j) else html + fuss
