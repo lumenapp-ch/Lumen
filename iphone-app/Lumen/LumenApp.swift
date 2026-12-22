@@ -36,6 +36,9 @@ struct LumenApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
+                .modifier(LinksEmpfang())
+                #endif
                 .environmentObject(store)
                 .environmentObject(nav)
                 .tint(Theme.accent)
@@ -186,6 +189,9 @@ final class Navigation: ObservableObject {
         case "hilfe": showHelp = true
         case "status": showStatus = true
         case "home": tab = .start
+        #if STANDARDBROWSER || DEBUG
+        case "standardbrowser": if Standardbrowser.da { zeige(name) }
+        #endif
         default:
             if name.hasPrefix("w_"), let u = WebApps.url(name) { WebApps.benutzt(name); openInBrowser(u); break }
             if let u = Messenger.urls[name], Messenger.an.contains(name) { WebApps.benutzt(name); openInBrowser(u); break }
@@ -275,6 +281,9 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(nav.farbschema)
+        #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
+        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { startbild = false } }   // Link angetippt: gleich die Seite, ohne Animation
+        #endif
         .onAppear {
             Theme.thema = nav.thema
             Guard.shared.start()
@@ -326,7 +335,7 @@ struct ZielSeite: View {
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
-        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "touchid": "Face ID und Code"]
+        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser"]
 
     var body: some View {
         inhalt
@@ -341,6 +350,9 @@ struct ZielSeite: View {
         case "settings": SettingsView(eingebettet: true).environmentObject(AppStore.shared)
         case "touchid": PrivatEinstellungen(eingebettet: true)
         case "kindinfo": KindInfoSeite()
+        #if STANDARDBROWSER || DEBUG
+        case "standardbrowser": StandardbrowserSeite()
+        #endif
         case "hilfe": SeitenInhalt(model: nav.helpPage)
         case "kalender": SeitenInhalt(model: nav.calendarPage, bereich: "kalender").onAppear { nav.calendarPage.run("typeof load === 'function' && load()") }
         case "karte": SeitenInhalt(model: nav.kartePage)
@@ -427,6 +439,14 @@ enum Vorschau {
             case "kind-dienst": nav.openInBrowser("https://www.youtube.com/")
             case "start": nav.tab = .start
             case "mehr": nav.tab = .more
+            case "mehr-standard":   // ganz nach unten, dort steht «Standardbrowser»
+                nav.tab = .more
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                nav.mehrPage.run("window.scrollTo(0, 99999)")
+            // Link aus einer anderen App (Standardbrowser): normal, unverschlüsselt und gesperrt
+            case "extern": LinksVonAussen.shared.oeffnen(URL(string: "https://de.wikipedia.org/wiki/Bibel")!)
+            case "extern-http": LinksVonAussen.shared.oeffnen(URL(string: "http://neverssl.com/")!)
+            case "extern-gesperrt": LinksVonAussen.shared.oeffnen(URL(string: "https://xxx.example.com/")!)
             case "tagebuch": nav.openJournal()
             case "plan": nav.tab = .plan
             case "browser", "suchen", "suchen-text":

@@ -170,3 +170,5 @@ Der Code hat 6 Ziffern. || Le code a 6 chiffres. || Il codice ha 6 cifre. || The
 Der Code stimmt nicht. Schau noch einmal genau hin. || Le code est incorrect. Vérifie-le encore une fois. || Il codice non è corretto. Controllalo ancora una volta. || The code is wrong. Take another close look.
 Lumen und deine Eltern || Lumen et tes parents || Lumen e i tuoi genitori || Lumen and your parents
 Was sie sehen und was nicht || Ce qu’ils voient et ce qu’ils ne voient pas || Cosa vedono e cosa no || What they can and can’t see
+Standardbrowser || Navigateur par défaut || Browser predefinito || Default browser
+Links aus anderen Apps in Lumen öffnen || Ouvrir dans Lumen les liens d’autres apps || Aprire in Lumen i link di altre app || Open links from other apps in Lumen

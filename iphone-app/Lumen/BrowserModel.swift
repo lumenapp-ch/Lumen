@@ -211,6 +211,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     private weak var rulesTarget: WKUserContentController?
     private var allowWatch: AnyCancellable?
     private var rulesId = ""
+    private var regelnDa = false
+    /// Wartet, bis die Sperrliste aktiv ist (nach einem Kaltstart über einen Link), höchstens 8 Sekunden
+    func regelnAbwarten() async {
+        _ = webView   // legt den Browser an und lädt die Liste
+        for _ in 0..<80 where !regelnDa { try? await Task.sleep(nanoseconds: 100_000_000) }
+    }
     /// Zuletzt gesperrte Adresse (nur im Speicher), für die Freigabe durch die Vertrauensperson.
     private var lastBlocked: URL?
     /// Für eine Stunde freigegebene Seiten
@@ -244,6 +250,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             guard let self, self.rulesId == id else { return }
             ucc.removeAllContentRuleLists()
             ucc.add(list)
+            self.regelnDa = true
             // alte, nicht mehr gebrauchte Listen aufräumen
             rs?.getAvailableContentRuleListIdentifiers { ids in
                 for o in ids ?? [] where o != id && o.hasPrefix("lumen-sperrliste") {

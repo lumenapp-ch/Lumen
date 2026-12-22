@@ -303,6 +303,23 @@ Suchfeld nach unten|Champ de recherche en bas|Campo di ricerca in basso|Search b
 Suchfeld nach oben|Champ de recherche en haut|Campo di ricerca in alto|Search bar at the top
 Alle|Toutes|Tutte|All
 Vorschläge|Suggestions|Suggerimenti|Suggestions
+Standardbrowser|Navigateur par défaut|Browser predefinito|Default browser
+Links immer geschützt öffnen|Ouvrir les liens toujours en sécurité|Aprire i link sempre protetti|Always open links safely
+Mach Lumen zu deinem Standardbrowser. Dann öffnen sich Links aus Nachrichten, Mail und vielen anderen Apps in Lumen statt in Safari.|Fais de Lumen ton navigateur par défaut. Les liens depuis Messages, Mail et beaucoup d'autres apps s'ouvrent alors dans Lumen au lieu de Safari.|Imposta Lumen come browser predefinito. I link da Messaggi, Mail e molte altre app si aprono allora in Lumen invece che in Safari.|Make Lumen your default browser. Links from Messages, Mail and many other apps will then open in Lumen instead of Safari.
+Lumen ist dein Standardbrowser.|Lumen est ton navigateur par défaut.|Lumen è il tuo browser predefinito.|Lumen is your default browser.
+Tippe unten auf **Standard-Apps öffnen**.|Touche **Ouvrir les apps par défaut** ci-dessous.|Tocca **Apri le app predefinite** qui sotto.|Tap **Open Default Apps** below.
+Wähle **Browser-App**.|Choisis **Navigateur**.|Scegli **App per il browser**.|Choose **Browser App**.
+Tippe unten auf **iPhone-Einstellungen öffnen**.|Touche **Ouvrir les réglages de l'iPhone** ci-dessous.|Tocca **Apri le impostazioni dell'iPhone** qui sotto.|Tap **Open iPhone Settings** below.
+Wähle **Standard-Browser-App**.|Choisis **App de navigateur par défaut**.|Scegli **App browser di default**.|Choose **Default Browser App**.
+Wähle **Lumen**.|Choisis **Lumen**.|Scegli **Lumen**.|Choose **Lumen**.
+Wähle dort «Browser-App» und dann «Lumen».|Choisis-y « Navigateur », puis « Lumen ».|Scegli lì «App per il browser» e poi «Lumen».|There, choose “Browser App” and then “Lumen”.
+Wähle dort «Standard-Browser-App» und dann «Lumen».|Choisis-y « App de navigateur par défaut », puis « Lumen ».|Scegli lì «App browser di default» e poi «Lumen».|There, choose “Default Browser App” and then “Lumen”.
+Standard-Apps öffnen|Ouvrir les apps par défaut|Apri le app predefinite|Open Default Apps
+iPhone-Einstellungen öffnen|Ouvrir les réglages de l'iPhone|Apri le impostazioni dell'iPhone|Open iPhone Settings
+Gut zu wissen: Manche Apps wie Instagram oder Facebook zeigen Links in einem eigenen Fenster innerhalb der App. Diese Links kommen nicht zu Lumen.|Bon à savoir : certaines apps comme Instagram ou Facebook affichent les liens dans leur propre fenêtre, à l'intérieur de l'app. Ces liens n'arrivent pas dans Lumen.|Buono a sapersi: alcune app come Instagram o Facebook mostrano i link in una propria finestra all'interno dell'app. Questi link non arrivano a Lumen.|Good to know: some apps, such as Instagram or Facebook, show links in their own window inside the app. Those links don't reach Lumen.
+Lumen ist noch nicht eingerichtet|Lumen n'est pas encore configuré|Lumen non è ancora configurato|Lumen isn't set up yet
+Eigenen Schutz einrichten|Configurer ma propre protection|Configura la mia protezione|Set up my own protection
+Lumen öffnet Links, sobald dein eigener Schutz auf diesem iPhone eingerichtet ist.|Lumen ouvre les liens dès que ta propre protection est configurée sur cet iPhone.|Lumen apre i link non appena la tua protezione è configurata su questo iPhone.|Lumen opens links once your own protection is set up on this iPhone.
 Dieser Code ist abgelaufen. Tippe auf dem Handy der Eltern auf «Neuen Code zeigen».|Ce code a expiré. Sur le téléphone des parents, touche « Montrer un nouveau code ».|Questo codice è scaduto. Sul telefono dei genitori tocca «Mostra un nuovo codice».|This code has expired. On the parents’ phone, tap “Show a new code”.
 Das ist kein Code der Eltern aus Lumen.|Ce n’est pas un code des parents de Lumen.|Questo non è un codice dei genitori di Lumen.|This isn’t a parents’ code from Lumen.
 Dieser Code gehört zu einer neuen Begleitperson. Öffne zuerst die Einstellungen mit dem Eltern-Code.|Ce code appartient à un nouvel accompagnant. Ouvre d’abord les réglages avec le code des parents.|Questo codice appartiene a un nuovo accompagnatore. Apri prima le impostazioni con il codice dei genitori.|This code belongs to a new companion. First open the settings with the parent code.
