@@ -830,6 +830,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         return nil
     }
 
+    var laufendeZiele: Set<String> { Set(direkt.values.map(\.lastPathComponent)) }
     private func direktZiel(_ download: WKDownload, _ name: String) -> URL? {
         let u = uniqueDestination(Self.downloadsFolder, name)
         if let u { direkt[ObjectIdentifier(download)] = u }
@@ -927,6 +928,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         if let temp = wallet.removeValue(forKey: ObjectIdentifier(download)) { try? FileManager.default.removeItem(at: temp) }
+        direkt.removeValue(forKey: ObjectIdentifier(download))
         if let info = downloads.removeValue(forKey: ObjectIdentifier(download)) {
             try? FileManager.default.removeItem(at: info.temp)
         }

@@ -617,6 +617,72 @@
         }
       }
     },
+    "Alle Downloads löschen?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer tous les téléchargements ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare tutti i download?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all downloads?"
+          }
+        }
+      }
+    },
+    "Alle löschen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina tutto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all"
+          }
+        }
+      }
+    },
+    "Alle löschen …": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina tutto…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all…"
+          }
+        }
+      }
+    },
     "Als Lesezeichen sichern": {
       "localizations": {
         "fr": {
@@ -1409,6 +1475,28 @@
         }
       }
     },
+    "Das Löschen hat nicht geklappt.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La suppression a échoué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’eliminazione non è riuscita."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting didn’t work."
+          }
+        }
+      }
+    },
     "Das Passwort deiner Vertrauensperson bleibt davon unberührt. Dein Gesicht sieht Lumen nie, es bleibt im iPhone.": {
       "localizations": {
         "fr": {
@@ -1603,6 +1691,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "What they can’t see there"
+          }
+        }
+      }
+    },
+    "Datei löschen?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le fichier ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare il file?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete file?"
           }
         }
       }
@@ -2069,6 +2179,28 @@
         }
       }
     },
+    "Die Dateien werden endgültig von diesem iPhone gelöscht.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers seront définitivement supprimés de cet iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I file verranno eliminati definitivamente da questo iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The files will be permanently deleted from this iPhone."
+          }
+        }
+      }
+    },
     "Die Einstellungen schützt ein Passwort, das deine Vertrauensperson festlegt.": {
       "localizations": {
         "fr": {
@@ -2395,6 +2527,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "This code has expired. On the parents’ phone, tap “Show a new code”."
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargements"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads"
           }
         }
       }
@@ -5541,6 +5695,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "No app blocked yet."
+          }
+        }
+      }
+    },
+    "Noch keine Downloads.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de téléchargements."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessun download."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No downloads yet."
           }
         }
       }

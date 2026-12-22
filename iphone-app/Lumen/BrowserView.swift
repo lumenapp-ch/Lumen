@@ -10,6 +10,7 @@ struct BrowserView: View {
     @State private var address = ""
     @State private var editing = false
     @State private var showBookmarks = false
+    @State private var showDownloads = false
     @FocusState private var focused: Bool
     @State private var vor: [AdressVorschlag] = []
     @State private var ergaenzt: String?
@@ -97,8 +98,9 @@ struct BrowserView: View {
                 .ignoresSafeArea(.keyboard)
         }
         .sheet(isPresented: $showBookmarks) { BookmarksSheet() }
+        .sheet(isPresented: $showDownloads) { DownloadsSheet() }
         #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
-        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { showBookmarks = false; focused = false; mitte = false } }
+        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { showBookmarks = false; showDownloads = false; focused = false; mitte = false } }
         #endif
         .sheet(isPresented: Binding(get: { model.popup != nil }, set: { if !$0 { model.popupSchliessen() } })) {
             AnmeldeFenster(model: model)
@@ -289,6 +291,7 @@ struct BrowserView: View {
         let seite = model.hasPage && model.blocked == nil
         Button { showBookmarks = true } label: { Label("Lesezeichen", systemImage: "book") }
         Button { nav.showHistory = true } label: { Label("Verlauf", systemImage: "clock.arrow.circlepath") }
+        Button { showDownloads = true } label: { Label("Downloads", systemImage: "arrow.down.circle") }
         if !seite { Button { nav.openJournal() } label: { Label("Tagebuch", systemImage: "pencil.line") } }   // auf einer Seite steht es in der Leiste
         Divider()
         if seite {

@@ -176,3 +176,4 @@ Standardbrowser || Navigateur par défaut || Browser predefinito || Default brow
 Links aus anderen Apps in Lumen öffnen || Ouvrir dans Lumen les liens d’autres apps || Aprire in Lumen i link di altre app || Open links from other apps in Lumen
 Google und andere || Google et autres || Google e altri || Google and others
 Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät. || Les retours à Lumen, ce sont tes parents qui les écrivent sur leur propre appareil. || I feedback a Lumen li scrivono i tuoi genitori sul loro dispositivo. || Your parents send feedback to Lumen from their own device.
+Sie wird endgültig von diesem iPhone gelöscht. || Il sera définitivement supprimé de cet iPhone. || Verrà eliminato definitivamente da questo iPhone. || It will be permanently deleted from this iPhone.

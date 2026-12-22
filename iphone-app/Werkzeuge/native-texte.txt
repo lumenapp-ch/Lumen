@@ -384,3 +384,11 @@ Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kei
 Nutzungsbedingungen lesen|Lire les conditions d’utilisation|Leggi le condizioni d’uso|Read the terms of use
 Einverstanden und einrichten|Accepter et configurer|Accetta e configura|Agree and set up
 Nutzungsbedingungen|Conditions d’utilisation|Condizioni d’uso|Terms of use
+Downloads|Téléchargements|Download|Downloads
+Noch keine Downloads.|Pas encore de téléchargements.|Ancora nessun download.|No downloads yet.
+Alle löschen …|Tout supprimer…|Elimina tutto…|Delete all…
+Alle löschen|Tout supprimer|Elimina tutto|Delete all
+Datei löschen?|Supprimer le fichier ?|Eliminare il file?|Delete file?
+Alle Downloads löschen?|Supprimer tous les téléchargements ?|Eliminare tutti i download?|Delete all downloads?
+Die Dateien werden endgültig von diesem iPhone gelöscht.|Les fichiers seront définitivement supprimés de cet iPhone.|I file verranno eliminati definitivamente da questo iPhone.|The files will be permanently deleted from this iPhone.
+Das Löschen hat nicht geklappt.|La suppression a échoué.|L’eliminazione non è riuscita.|Deleting didn’t work.
