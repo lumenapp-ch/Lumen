@@ -1126,7 +1126,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -3052,6 +3052,50 @@ function kursStand(dd) {
   const pf = ((plaene(dd) || {}).reinheit || {}).profil, ls = pf && pf.ls && pf.ls !== 'keine' ? pf.ls : null;
   return { aktiv: true, heute, start: k.start, tempo: k.tempo || 'woche', lektionen: kursLib.lektionen(k, heute), fertig: Object.keys(k.done || {}).length >= kursLib.N, vp: !!s.reportEmail, ar: arJetzt(), ls };
 }
+// ---------- Vertrauensperson aus der Ferne verbinden (lib/fern.js) ----------
+// Offener Link in fern.json (verschlüsselt, nur auf diesem Gerät): { i, d, p, link } und nach der Bestätigung { key, pw, vp, pwDa }.
+// Die Datei verschwindet, sobald das Passwort gilt und der Freigabe-Schlüssel beim Wächter liegt.
+const fern = require('./lib/fern');
+const fernFile = () => path.join(app.getPath('userData'), 'fern.json');
+function fernLesen() { const r = tagebuchDatei.lesen(fernFile(), safeStorage); return r.daten && r.daten.i ? r.daten : null; }
+function fernSchreiben(d) { if (d) tagebuchDatei.schreiben(fernFile(), d, safeStorage, fs.existsSync(fernFile())); else try { fs.unlinkSync(fernFile()); } catch {} }
+function fernStand() {
+  const f = fernLesen();
+  return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ };
+}
+// Nach der Bestätigung: Passwort setzen, im geschützten Modus auch den Freigabe-Schlüssel ablegen
+async function fernAnwenden() {
+  let f = fernLesen(); if (!f || !f.key) return;
+  if (!f.pwDa) { await settings.save(settings.withPin({ ...s }, f.pw)); s = settings.load(); f = { ...f, pwDa: true }; fernSchreiben(f); broadcast('settings-changed', publicSettings()); }
+  if (!settings.isProtected() || !settings.daemonInstalled()) return;
+  await settings.saveRemoteKey(f.key); bgKennungMerken(Buffer.from(f.key, 'hex')); fernSchreiben(null);
+}
+function fernSeite(hash, frei) {
+  const w = innerPage('fern', hash);
+  if (w && frei) unlockedUntil.set(w.webContents.id, Date.now() + 10 * 60000);
+  return w;
+}
+async function fernBefehl(wc, arg) {
+  const cmd = arg && arg.cmd, f = fernLesen();
+  if (cmd === 'stand') return { ...fernStand(), offen: isUnlocked(wc) };
+  if (cmd === 'oeffnen') { if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' }; fernSeite('', true); return { ok: true }; }
+  if (cmd === 'mail' && f && f.link) { shell.openExternal(`mailto:?subject=${encodeURIComponent(i18n.t('Begleitest du mich mit Lumen?'))}&body=${encodeURIComponent(i18n.t('Willst du meine Vertrauensperson in Lumen sein? Öffne diesen Link auf deinem Handy:') + '\n\n' + f.link)}`); return { ok: true }; }
+  // Fertig verbinden macht den Schutz nur strenger: geht auch, wenn die Einstellungen schon zu sind
+  if (cmd === 'anwenden' && f && f.key) { try { await fernAnwenden(); } catch (err) { return { ok: false, error: /abgebrochen/.test(err.message) ? 'Abgebrochen.' : 'Nicht gespeichert: ' + err.message }; } return fernStand(); }
+  if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
+  if (cmd === 'neu') { if (!f) fernSchreiben(fern.neu(begleiterName())); return fernStand(); }
+  if (cmd === 'weg') { fernSchreiben(null); return fernStand(); }
+  if (cmd === 'pruefen') {
+    if (!f) return { ok: false, error: 'Bitte schick zuerst einen Link.' };
+    if (!f.key) {
+      const a = fern.pruefen(f, arg.text);
+      if (a.fehler) return { ok: false, error: a.fehler === 'andere' ? 'Diese Bestätigung gehört zu einem anderen Link.' : 'Das ist keine Bestätigung aus Lumen.' };
+      fernSchreiben({ i: f.i, key: a.key, pw: a.pw, vp: a.vp });
+    }
+    return fernStand();
+  }
+  return { ok: false };
+}
 // ---------- Ich begleite (Begleiter in der App, ab 2.10): Menschen begleiten, die selbst Lumen nutzen ----------
 // Getrennt vom eigenen Schutz: eigene verschlüsselte Datei (begleiten.json, nicht in Abgleich und Umzug), immer hinter
 // Touch ID / Windows Hello / eigenem Code (lib/privat.js, FEST). Keine Selbstfreigabe: Der eigene Freigabe-Schlüssel
@@ -3066,6 +3110,7 @@ async function bgKennungen() {
   if (plattform.SCHUTZ && fs.existsSync(settings.REMOTE_KEY)) { // Der Wächter kennt den Schlüssel; er nennt nur die Kennung
     try { const a = await settings.waechterFrage({ cmd: 'kennung' }, 12); if (a.ergebnis === 'ok' && /^[A-Za-z0-9_-]{11}$/.test(a.k)) l.add(a.k); } catch {}
   }
+  const f = fernLesen(); if (f) l.add(f.i); // eigener Link «aus der Ferne»: nicht selbst annehmen
   return [...l];
 }
 function bgEigeneAnfrage(id) {
@@ -3078,9 +3123,11 @@ function begleitenLinkPruefen(url, wc) {
   const u = String(url || '');
   if (!u.startsWith(begleiter.BASE)) return;
   const i = u.indexOf('#'); if (i < 0) return;
-  const frag = u.slice(i), m = /^#(?:.*&)?([kabx])=/.exec(frag); if (!m) return;
-  if (m[1] !== 'k' && !fs.existsSync(bgFile())) return; // wer den Bereich nicht nutzt, bekommt wie bisher die Web-App
-  innerPage('begleiten', frag);
+  const frag = u.slice(i), m = /^#(?:.*&)?([kabxvw])=/.exec(frag); if (!m) return;
+  // Bestätigung der Vertrauensperson: gehört zum eigenen Schutz, nicht zu «Ich begleite»
+  if (m[1] === 'w') { if (!fernLesen()) return; fernSeite(frag); }
+  else if (!['k', 'v'].includes(m[1]) && !fs.existsSync(bgFile())) return; // wer den Bereich nicht nutzt, bekommt wie bisher die Web-App
+  else innerPage('begleiten', frag);
   if (wc && !wc.isDestroyed()) setTimeout(() => { try { if (wc.canGoBack()) wc.goBack(); else wc.loadURL(START); } catch {} }, 50);
 }
 ipcMain.handle('begleiten', async (e, cmd, arg) => {
@@ -6592,13 +6639,16 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if (p.modus === 'glaube' || p.modus === 'kampf') next.modus = p.modus;
       if (p.setupDone) next.setupDone = true;
       let final = next;
-      if (typeof arg.newPin === 'string') {
+      const fv = arg.fern === true ? fernLesen() : null; // Einrichtung: Passwort aus der Verbindung aus der Ferne
+      if (fv && fv.key) final = settings.withPin(next, fv.pw);
+      else if (typeof arg.newPin === 'string') {
         if (arg.newPin && arg.newPin.length < 4) return { ok: false, error: 'Das Passwort braucht mindestens 4 Zeichen.' };
         final = settings.withPin(next, arg.newPin);
       }
       try { await settings.save(final); } catch (err) { return { ok: false, error: 'Nicht gespeichert: ' + err.message }; }
       noteSettingsChange(s, final);
       s = settings.load();
+      if (fv && fv.key) { fernSchreiben({ ...fv, pwDa: true }); unlockedUntil.set(wc.id, Date.now() + 10 * 60000); }
       if (typeof arg.newPin === 'string' && arg.newPin) unlockedUntil.set(wc.id, Date.now() + 10 * 60000);
       cache.clear();
       broadcast('settings-changed', publicSettings());
@@ -6607,15 +6657,18 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       lookBroadcast(); try { nachrHintergrund(); } catch {}
       return { ok: true };
     }
+    case 'fern': return fernBefehl(wc, arg);
     case 'protect': {
-      if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
+      const fv = fernLesen();
+      if (!isUnlocked(wc) && !(fv && fv.key && !settings.isProtected())) return { ok: false, error: 'Gesperrt' };
       if (!plattform.SCHUTZ) return { ok: false, error: 'Nur auf dem Mac und unter Windows möglich.' };
       if (!s.pinHash) return { ok: false, error: 'Bitte zuerst ein Passwort festlegen.' };
       const appPath = plattform.appAusExe(process.execPath);
       if (!plattform.amRichtigenOrt(appPath)) return { ok: false, error: plattform.WIN ? 'Bitte Lumen zuerst mit dem Installationsprogramm (Lumen-Windows-Setup.exe) installieren.' : 'Bitte Lumen zuerst in den Ordner «Programme» verschieben.' };
       try { await settings.protect(s, appPath); } catch (err) { return { ok: false, error: 'Nicht eingerichtet: ' + err.message }; }
       s = settings.load();
-      return { ok: true };
+      if (fv && fv.key) try { await fernAnwenden(); } catch {} // sonst bleibt «Fertig verbinden» offen
+      return { ok: true, fern: !!(fv && fv.key), fernOffen: !!fernLesen() };
     }
     case 'unprotect': {
       if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
@@ -7351,6 +7404,7 @@ function createWindow() {
     const nurBegleiten = !s.setupDone && fs.existsSync(path.join(app.getPath('userData'), 'nur-begleiten.json'));
     if ((!s.setupDone && !nurBegleiten) || process.env.LUMEN_WIZARD) openWizard();
     else if (nurBegleiten) setTimeout(() => seiteOeffnen('begleiten'), 1200);
+    else if (s.setupDone && fernLesen()) setTimeout(() => { if (!inner && !locked && !overlay) fernSeite(); }, 4000); // Verbindung noch nicht fertig: daran erinnern
     setTimeout(nachrHintergrund, 8000); setTimeout(mailPruefen, 15000);
   });
 }

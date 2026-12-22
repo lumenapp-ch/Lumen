@@ -308,6 +308,7 @@ $('begleiterBtn').onclick = async () => {
   $('remoteMsg').textContent = 'Der bisherige Code in der Code-App bleibt gültig.';
   remoteZeigen(r);
 };
+$('fernBtn').onclick = () => k.settings('fern', { cmd: 'oeffnen' });
 $('remoteSetup').onclick = async () => {
   $('remoteMsg').textContent = 'Einen Moment …';
   const r = await k.settings('remoteSetup');
