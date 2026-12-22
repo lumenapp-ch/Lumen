@@ -313,7 +313,7 @@ struct BrowserView: View {
         GeometryReader { g in
             ScrollView {
                 VStack(spacing: 0) {
-                    Zeichen().frame(width: 84, height: 84)   // dasselbe Zeichen wie in der Animation beim Öffnen
+                    Zeichen().frame(width: 84, height: 84)   // das App-Symbol
                         .shadow(color: Color(hex: 0xb8862b).opacity(0.2), radius: 14, y: 7)
                         .accessibilityHidden(true)
                     Text(gruss).font(.system(size: 30, weight: .bold, design: .serif)).foregroundStyle(Theme.titel)
