@@ -1,5 +1,5 @@
 // Erstellt latest.json für ein Update: node build/release.mjs <version> <github-owner> <privater-schluessel.pem> [ordner-mit-zips]
-import fs from 'node:fs'; import crypto from 'node:crypto';
+import fs from 'node:fs'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process';
 const [version, owner, keyFile, dir = '/tmp/work/release'] = process.argv.slice(2);
 const base = `https://github.com/${owner}/Lumen/releases/download/v${version}`;
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
@@ -15,6 +15,10 @@ if (pkg.version !== version) throw new Error(`Version ${version} passt nicht zu 
 const { buildVon, signedText2 } = (await import('../lib/updater.js')).default;
 m.build = buildVon(pkg);
 m.signature2 = crypto.sign(null, Buffer.from(signedText2(m)), key).toString('base64');
+// Nötige macOS-Version, damit ältere Macs das Update gar nicht erst laden (nur ein Hinweis, geprüft wird im Paket selbst)
+const plist = execFileSync('unzip', ['-p', dir + '/Lumen-mac-Intel.zip', 'Lumen.app/Contents/Info.plist'], { encoding: 'utf8' });
+const macos = (plist.match(/<key>LSMinimumSystemVersion<\/key>\s*<string>([\d.]+)<\/string>/) || [])[1];
+if (macos) m.macos = macos; else console.warn('LSMinimumSystemVersion nicht gefunden');
 fs.writeFileSync(dir + '/latest.json', JSON.stringify(m, null, 2));
 console.log(JSON.stringify(m, null, 2));
 

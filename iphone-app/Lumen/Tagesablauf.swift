@@ -129,8 +129,8 @@ struct TagesKarte: View {
     private func laden() { tag = Tagesablauf.ansicht() }
 
     var body: some View {
-        Group {
-            if let k = tag["karte"] as? [String: Any], let teil = k["teil"] as? String { karte(k, teil) }
+        VStack(spacing: 0) {   // kein Group: leer würde es nie «onAppear» bekommen
+            if let k = tag["karte"] as? [String: Any], let teil = k["teil"] as? String { karte(k, teil).padding(.top, 30) }
         }
         .onAppear(perform: laden)
         .onReceive(takt) { _ in laden() }

@@ -334,6 +334,9 @@ struct SetupWizard: View {
                 GuideStep(n: 3, text: "**Erlaubte Apps**: Safari ausschalten.")
             }
             .card()
+            #if STANDARDBROWSER || DEBUG
+            if Standardbrowser.da { StandardbrowserInhalt(kurz: true).card() }
+            #endif
             Text("Die ausführliche Anleitung steht in Lumen unter Einstellungen › Ganzes iPhone schützen.")
                 .font(.footnote).foregroundStyle(Theme.muted)
             Button("Lumen starten") {

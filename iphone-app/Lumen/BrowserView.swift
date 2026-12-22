@@ -97,6 +97,9 @@ struct BrowserView: View {
                 .ignoresSafeArea(.keyboard)
         }
         .sheet(isPresented: $showBookmarks) { BookmarksSheet() }
+        #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
+        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { showBookmarks = false; focused = false; mitte = false } }
+        #endif
         .sheet(isPresented: Binding(get: { model.popup != nil }, set: { if !$0 { model.popupSchliessen() } })) {
             AnmeldeFenster(model: model)
         }
@@ -319,7 +322,7 @@ struct BrowserView: View {
                     // Beim Tippen ausgeblendet, sonst schneidet die Tastatur die Kacheln an
                     WebAppKacheln().padding(.top, 38)
                         .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
-                    TagesKarte().padding(.top, 30)   // «Mein Tagesablauf»: eine Sache, die jetzt dran ist
+                    TagesKarte()   // «Mein Tagesablauf»: eine Sache, die jetzt dran ist
                         .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
                 }
                 .padding(.horizontal, 28).padding(.vertical, 60)

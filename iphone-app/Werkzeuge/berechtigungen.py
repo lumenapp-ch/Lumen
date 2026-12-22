@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Schaltet Funktionen frei, die Apple einzeln erlauben muss, und schreibt die passende Berechtigungsdatei (für testflight.yml).
+
+Aufruf: berechtigungen.py <Ziel .entitlements> [--family ja] [--browser pruefung|ja]
+Ausgabe: Bedingungen für den Swift-Compiler, leer = nichts freigeschaltet.
+  --family ja        Family Controls (FAMILY_CONTROLS)
+  --browser pruefung http/https-Links annehmen, ohne Berechtigung: mit dieser Fassung prüft Apple den Antrag (LINKS_VON_AUSSEN)
+  --browser ja       Standardbrowser mit Berechtigung und Seite in der App (STANDARDBROWSER)
+"""
+import argparse, plistlib
+from pathlib import Path
+
+a = argparse.ArgumentParser()
+a.add_argument('ziel')
+a.add_argument('--family', default='')
+a.add_argument('--browser', default='')
+a.add_argument('--info', default=str(Path(__file__).resolve().parent.parent / 'Lumen-Info.plist'))
+o = a.parse_args()
+if o.browser not in ('', 'nein', 'pruefung', 'ja'):
+    a.error('--browser: pruefung oder ja')
+
+rechte, bedingungen = {}, []
+if o.family == 'ja':
+    rechte['com.apple.developer.family-controls'] = True
+    bedingungen.append('FAMILY_CONTROLS')
+if o.browser in ('pruefung', 'ja'):
+    bedingungen.append('STANDARDBROWSER' if o.browser == 'ja' else 'LINKS_VON_AUSSEN')
+    if o.browser == 'ja':
+        rechte['com.apple.developer.web-browser'] = True
+    # Erst jetzt meldet sich Lumen beim iPhone als Ziel für Weblinks
+    p = Path(o.info)
+    info = plistlib.loads(p.read_bytes())
+    info['CFBundleURLTypes'] = [{'CFBundleTypeRole': 'Viewer', 'CFBundleURLName': 'Web', 'CFBundleURLSchemes': ['http', 'https']}]
+    p.write_bytes(plistlib.dumps(info, sort_keys=False))
+if rechte:
+    Path(o.ziel).write_bytes(plistlib.dumps(rechte))
+print(' '.join(bedingungen))
