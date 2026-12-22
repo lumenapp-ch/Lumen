@@ -26,4 +26,11 @@ for (const l of ['fr', 'it', 'en']) { const T = JSON.parse(lies(`mac-app/i18n/${
 // 6. Texte in SwiftUI stehen im Wörterbuch des iPhones
 const nat = new Set(lies('iphone-app/Werkzeuge/native-texte.txt').split('\n').map(z => z.split('|')[0]));
 for (const m of sw.matchAll(/(?:Text|Button|Toggle|header: \{ Text|localized:|text:|titel:) ?\(?"((?:[^"\\\n]|\\\([^)\n]*\))+)"/g)) { const k = m[1]; if (!k.includes('\\(')) assert.ok(nat.has(k), 'fehlt in native-texte.txt: ' + k); }
+// 7. «Ich begleite»: Vertrauensperson und Kind getrennt. Ein neuer Schlüssel ersetzt nie den eines Kindes, und beim Umzug bleibt ein Kind ein Kind.
+assert.ok(app.includes("const inB = b => S.personen.filter(x => !!x.kind === (b === 'kind'));"));
+assert.ok(/function einrichtenLeer\(start\) \{[^\n]*\n\s*if \(P\.key\) P = personNeu\(\);/.test(app), 'Einrichten beginnt immer mit einer neuen Person');
+const einr = app.slice(app.indexOf('async function einrichten()'));
+assert.ok(einr.indexOf("bereich('person')") > 0 && einr.indexOf("bereich('person')") < einr.indexOf('P.key = a.key'), 'Schlüssel einer Person landet nie bei einem Kind');
+assert.ok(app.includes("'&kd=' + encJson(x.kind)") && (app.match(/kindAus\(q\.get\('kd'\)\)/g) || []).length === 2);
+for (const h of ['begleiter/index.html', 'mac-app/ui/begleiten.html']) assert.ok(lies(h).includes('data-r="regeln"'), h);
 console.log('kinder-test: ok');

@@ -10,6 +10,7 @@ struct BrowserView: View {
     @State private var address = ""
     @State private var editing = false
     @State private var showBookmarks = false
+    @State private var showDownloads = false
     @FocusState private var focused: Bool
     @State private var vor: [AdressVorschlag] = []
     @State private var ergaenzt: String?
@@ -21,6 +22,10 @@ struct BrowserView: View {
     /// Browser-Startseite (keine Seite offen): getippt wird direkt im Feld in der Mitte, keine zweite Leiste (echtes iPhone, 21.12.)
     @FocusState private var mitte: Bool
     @State private var eingabe = ""
+    @StateObject private var grund = BrowserHintergrund()
+    @State private var zeichenUnten: CGFloat = 340
+    /// Bild auf der ganzen Seite: helle Schrift darüber
+    private var aufBild: Bool { grund.ganz && grund.bild != nil }
     private var ruhig: Bool { !model.hasPage && model.blocked == nil }
 
     var body: some View {
@@ -30,7 +35,10 @@ struct BrowserView: View {
                 if oben && !ruhig { addressBar }
                 ZStack {
                     Theme.bg.ignoresSafeArea()
+                    if model.gezogen > 0 { emptyPage }   // liegt darunter, während die erste Seite weggewischt wird
                     WebViewContainer(model: model)
+                        .offset(x: model.gezogen)
+                        .shadow(color: .black.opacity(model.gezogen > 0 ? 0.18 : 0), radius: 10)
                         .opacity(model.hasPage && model.blocked == nil ? 1 : 0)
                     // Sperrseite aus der Mac-App (blocked.html)
                     PageContainer(model: nav.blockedPage)
@@ -38,7 +46,9 @@ struct BrowserView: View {
                         .allowsHitTesting(model.blocked != nil)
                     if model.blocked == nil && !model.hasPage {
                         emptyPage
+                        if model.letzteSeite != nil { randStreifen(.trailing) { model.wiederVor() } }
                     }
+                    if model.blocked != nil { randStreifen(.leading) { model.goBack() } }
                     if model.gesichert != nil && model.toast == nil {
                         VStack {
                             Spacer()
@@ -97,8 +107,9 @@ struct BrowserView: View {
                 .ignoresSafeArea(.keyboard)
         }
         .sheet(isPresented: $showBookmarks) { BookmarksSheet() }
+        .sheet(isPresented: $showDownloads) { DownloadsSheet() }
         #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
-        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { showBookmarks = false; focused = false; mitte = false } }
+        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { showBookmarks = false; showDownloads = false; focused = false; mitte = false } }
         #endif
         .sheet(isPresented: Binding(get: { model.popup != nil }, set: { if !$0 { model.popupSchliessen() } })) {
             AnmeldeFenster(model: model)
@@ -254,7 +265,7 @@ struct BrowserView: View {
         return HStack {
             Button { model.goBack() } label: { Image(systemName: "chevron.backward") }
                 .accessibilityLabel("Zurück")
-                .disabled(!model.canGoBack && model.blocked == nil)
+                .disabled(!seite && model.blocked == nil)
             Spacer()
             Button { model.goForward() } label: { Image(systemName: "chevron.forward") }
                 .accessibilityLabel("Vorwärts")
@@ -289,6 +300,7 @@ struct BrowserView: View {
         let seite = model.hasPage && model.blocked == nil
         Button { showBookmarks = true } label: { Label("Lesezeichen", systemImage: "book") }
         Button { nav.showHistory = true } label: { Label("Verlauf", systemImage: "clock.arrow.circlepath") }
+        Button { showDownloads = true } label: { Label("Downloads", systemImage: "arrow.down.circle") }
         if !seite { Button { nav.openJournal() } label: { Label("Tagebuch", systemImage: "pencil.line") } }   // auf einer Seite steht es in der Leiste
         Divider()
         if seite {
@@ -314,9 +326,15 @@ struct BrowserView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     Zeichen().frame(width: 84, height: 84)   // das App-Symbol
+                        .background(GeometryReader { z in
+                            Color.clear
+                                .onAppear { zeichenUnten = z.frame(in: .global).maxY }
+                                .onChange(of: z.frame(in: .global).maxY) { _, y in zeichenUnten = y }
+                        })
                         .shadow(color: Color(hex: 0xb8862b).opacity(0.2), radius: 14, y: 7)
                         .accessibilityHidden(true)
-                    Text(gruss).font(.system(size: 30, weight: .bold, design: .serif)).foregroundStyle(Theme.titel)
+                    Text(gruss).font(.system(size: 30, weight: .bold, design: .serif)).foregroundStyle(aufBild ? Color.white : Theme.titel)
+                        .shadow(color: .black.opacity(aufBild ? 0.45 : 0), radius: 6, y: 1)
                         .padding(.top, 24).accessibilityAddTraits(.isHeader)
                     suchfeldMitte.padding(.top, 26).zIndex(1)
                     if !store.bookmarks.isEmpty {
@@ -330,7 +348,7 @@ struct BrowserView: View {
                         .opacity(mitte && !vor.isEmpty ? 0 : 1)   // dort stehen dann die Vorschläge
                     }
                     // Beim Tippen ausgeblendet, sonst schneidet die Tastatur die Kacheln an
-                    WebAppKacheln().padding(.top, 38)
+                    WebAppKacheln(aufBild: aufBild).padding(.top, 38)
                         .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
                     TagesKarte()   // «Mein Tagesablauf»: eine Sache, die jetzt dran ist
                         .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
@@ -342,10 +360,14 @@ struct BrowserView: View {
                 .animation(.easeInOut(duration: 0.2), value: mitte)
             }
         }
-        .background(Theme.startflaeche.ignoresSafeArea())
+        .background(BrowserHintergrundFlaeche(grund: grund, bis: zeichenUnten))
+        .onAppear { grund.neu() }
+        .onReceive(NotificationCenter.default.publisher(for: Look.geaendertNotiz)) { _ in grund.neu() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in grund.neu() }   // «Wechselt von selbst»
         .overlay(alignment: .topTrailing) {
-            HStack(spacing: 4) {
-                Menu { mehrEintraege } label: { Image(systemName: "ellipsis").font(.system(size: 19)).foregroundStyle(Theme.accent).frame(width: 44, height: 44) }
+            HStack(spacing: 8) {
+                Menu { mehrEintraege } label: { Image(systemName: "ellipsis").font(.system(size: 19)).foregroundStyle(Theme.accent).frame(width: 42, height: 42)
+                    .background(Circle().fill(grund.bild == nil ? Color.clear : Theme.card.opacity(0.92))) }
                     .accessibilityLabel("Mehr")
                 if store.settings.modus != "glaube" { notfallKnopf }
             }
@@ -412,31 +434,55 @@ struct BrowserView: View {
                     Text(b.title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
                         .fixedSize(horizontal: ganz, vertical: false)
                         .padding(.horizontal, 14).frame(height: 36)
-                        .background(Theme.accent.opacity(0.13)).clipShape(Capsule())
+                        .background(aufBild ? AnyShapeStyle(Theme.card.opacity(0.92)) : AnyShapeStyle(Theme.accent.opacity(0.13))).clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
         }
     }
 
+    /// Notfall mit Symbol und Namen, damit man den Knopf versteht (echtes iPhone, 22.12.); bei erhöhtem Risiko kräftig und pulsierend
     private var notfallKnopf: some View {
-        Button { nav.openSOS() } label: {
-            Circle().fill(Color(hex: 0xe9b44c)).frame(width: 11, height: 11)
-                .frame(width: 42, height: 42)
-                .background(risk.state == 2 ? Theme.accent : Theme.knopfDunkel)
-                .clipShape(Circle())
-                .scaleEffect(risk.state == 2 ? 1.06 : 1)
-                .animation(risk.state == 2 ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default, value: risk.state)
+        let wach = risk.state == 2
+        return Button { nav.openSOS() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "lifepreserver").font(.system(size: 17, weight: .semibold))
+                Text("Notfall").font(.subheadline.weight(.bold)).lineLimit(1).fixedSize()
+            }
+            .foregroundStyle(wach ? Color.white : Theme.notfall)
+            .padding(.leading, 11).padding(.trailing, 14)
+            .frame(height: 42)
+            .background(wach ? Theme.notfallKraft : Theme.notfallFlaeche)
+            .clipShape(Capsule())
+            .scaleEffect(wach ? 1.04 : 1)
+            .animation(wach ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default, value: risk.state)
         }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // neben dem Suchfeld muss Platz bleiben
         .accessibilityLabel("Notfall")
+    }
+
+    /// Schmaler Streifen am Rand, von dem aus man wischt (Sperrseite zurück, Startseite wieder vor)
+    private func randStreifen(_ kante: HorizontalAlignment, _ tun: @escaping () -> Void) -> some View {
+        Color.clear.frame(width: 18).contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 12).onEnded { w in
+                let weg = kante == .leading ? w.translation.width : -w.translation.width
+                if weg > 70, weg > abs(w.translation.height) * 1.5 { tun() }
+            })
+            .frame(maxWidth: .infinity, alignment: kante == .leading ? .leading : .trailing)
+            .accessibilityHidden(true)
     }
 }
 
 /// Eigene Web-Apps und gewählte Messenger als App-Kacheln (wie der Home-Bildschirm des iPhones)
 struct WebAppKacheln: View {
     @EnvironmentObject var nav: Navigation
+    /// steht auf dem Hintergrundbild: weisse Namen mit Schatten
+    var aufBild = false
     @State private var apps: [[String: Any]] = []
     @State private var alle = false
+    /// Beim ersten Mal sagen, dass WhatsApp in seiner eigenen App aufgeht und Lumen dort nichts filtert
+    @AppStorage("whatsappErklaert") private var whatsappErklaert = false
     @State private var ruht: Set<String> = []   // «Mein Tagesablauf»: ruht gerade, blass
     /// Ruhig bleiben: eine Reihe mit den drei meistbenutzten, der Rest hinter «Alle»
     private var gezeigt: [[String: Any]] { alle || apps.count <= 3 ? apps : Array(apps.prefix(3)) }
@@ -454,7 +500,13 @@ struct WebAppKacheln: View {
         return Data(base64Encoded: String(s[s.index(after: k)...])).flatMap { UIImage(data: $0) }
     }
 
-    private func kachel(_ name: String, icon: String, ton: String) -> some View {
+    private func beschriftung(_ t: Text, _ farbe: Color) -> some View {
+        t.font(aufBild ? .caption.weight(.semibold) : .caption).foregroundStyle(aufBild ? Color.white : farbe).lineLimit(1)
+            .shadow(color: .black.opacity(aufBild ? 0.6 : 0), radius: 3, y: 1)
+    }
+
+    /// `app`: die Kachel öffnet eine andere App (WhatsApp), ein kleiner Pfeil zeigt es (Wunsch 22.12.)
+    private func kachel(_ name: String, icon: String, ton: String, app: Bool = false) -> some View {
         VStack(spacing: 6) {
             Group {
                 if let i = bild(icon) {
@@ -468,7 +520,16 @@ struct WebAppKacheln: View {
             .frame(width: 58, height: 58)
             .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border.opacity(0.6)))
-            Text(name).font(.caption).foregroundStyle(Theme.text).lineLimit(1)
+            .overlay(alignment: .topTrailing) {
+                if app {
+                    Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.accent)
+                        .frame(width: 22, height: 22)
+                        .background(Theme.card, in: Circle())
+                        .overlay(Circle().stroke(Theme.border))
+                        .offset(x: 7, y: -7)
+                }
+            }
+            beschriftung(Text(name), Theme.text)
         }
         .frame(maxWidth: .infinity)
     }
@@ -481,21 +542,41 @@ struct WebAppKacheln: View {
                     .background(Theme.card)
                     .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(Theme.border))
-                Text(text).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                beschriftung(Text(text), Theme.muted)
             }
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
     }
 
+    private func hinweisZu(_ dann: @escaping () -> Void) {
+        whatsappErklaert = true
+        nav.whatsappHinweis = false
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)   // erst das Blatt schliessen lassen
+            dann()
+        }
+    }
+
     @ViewBuilder private var felder: some View {
         ForEach(Array(gezeigt.enumerated()), id: \.offset) { _, w in
             let id = w["id"] as? String ?? ""
-            Button { nav.openSeite(id) } label: {
-                kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy")
+            Button {
+                if id == "whatsapp", !whatsappErklaert { nav.whatsappHinweis = true } else { nav.openSeite(id) }
+            } label: {
+                kachel(w["name"] as? String ?? "", icon: w["icon"] as? String ?? "", ton: w["ton"] as? String ?? "navy", app: id == "whatsapp")
                     .opacity(ruht.contains(id) ? 0.4 : 1)
             }
             .buttonStyle(.plain)
+            .accessibilityHint(id == "whatsapp" ? Text("Öffnet die WhatsApp-App") : Text(verbatim: ""))
+            #if DEBUG
+            // Nur in der Test-App: ausprobieren, ob WhatsApp Web am iPhone in Lumen brauchbar ist (22.12.)
+            .contextMenu {
+                if id == "whatsapp" {
+                    Button { nav.openInBrowser("https://web.whatsapp.com/") } label: { Text("In Lumen öffnen (Versuch)") }
+                }
+            }
+            #endif
         }
         if gezeigt.count < apps.count {
             knopf("square.grid.2x2", "Alle") { withAnimation(.easeInOut(duration: 0.25)) { alle = true } }
@@ -512,6 +593,11 @@ struct WebAppKacheln: View {
             } else {
                 LazyVGrid(columns: spalten, spacing: 16) { felder }
             }
+        }
+        .sheet(isPresented: $nav.whatsappHinweis) {
+            WhatsAppHinweis(logo: bild(apps.first { $0["id"] as? String == "whatsapp" }?["icon"] as? String ?? ""),
+                            oeffnen: { hinweisZu { nav.openSeite("whatsapp") } },
+                            hinzufuegen: { hinweisZu { nav.openSeite("webapp-neu") } })
         }
         .onAppear(perform: laden)
         .onReceive(NotificationCenter.default.publisher(for: WebApps.geaendertNotiz)) { _ in laden() }

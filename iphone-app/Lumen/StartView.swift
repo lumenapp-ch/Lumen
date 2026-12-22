@@ -25,6 +25,7 @@ struct StartView: View {
 
     var body: some View {
         PageContainer(model: nav.startPage)
+            .ignoresSafeArea(edges: .top) // das Bild reicht bis unter die Uhr, die Seite hält selbst Abstand (ios.css, --oben)
             .background(Theme.bg)
             .onAppear { nav.startPage.run("typeof refresh === 'function' && refresh()") }
             // Tage beim Verlassen der Startseite wieder verbergen

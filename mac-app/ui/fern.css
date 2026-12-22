@@ -1,0 +1,7 @@
+.fernreihe{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+#fern h2{font:600 24px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px}#fern .lead{font-size:16px;margin:0 0 16px}
+.fernzweit{border:1.5px solid #eadfcd;border-radius:14px;padding:12px 22px;font:700 15px LumenText,sans-serif;color:#26304f;background:#fffdf9;cursor:pointer}
+.fernmehr{margin:0 0 16px}.fernmehr summary{cursor:pointer;color:#a8781f;font-weight:700;font-size:14.5px}.fernmehr canvas{width:180px;height:180px;margin-top:10px;border-radius:12px;border:1px solid #eadfcd;background:#fff;display:block}
+.fernlabel{display:block;font-weight:700;font-size:14.5px}.fernlabel input{display:block;width:100%;box-sizing:border-box;margin-top:7px;font-weight:400}
+.fernmsg{min-height:20px;font-size:14px;color:#a33b2b;margin:10px 0 0}.fernklein{font-size:14px;color:var(--mut,#857a6a);margin:0}
+#fern .go{border:0;border-radius:14px;padding:12px 26px;font:700 15px LumenText,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,#d9b46a,#a8781f)}#fern button:disabled{opacity:.55}

@@ -24,11 +24,11 @@ enum Begleiten {
         return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &e)
     }
 
-    /// Anfrage aus einer Nachricht (lumenapp://begleiten#a=…), die Seite holt sie nach dem Entsperren ab
+    /// Anfrage (#a=) oder Einladung zum Begleiten (#v=) aus einer Nachricht (lumenapp://begleiten#…), die Seite holt sie nach dem Entsperren ab
     private static var link: String?
     static func oeffnen(_ url: URL) {
         guard url.scheme == "lumenapp", url.host == "begleiten", !Kinder.shared.aktiv, let f = url.fragment,
-              f.range(of: "^a=[A-Za-z0-9_-]{8,4000}$", options: .regularExpression) != nil else { return }
+              f.range(of: "^[av]=[A-Za-z0-9_-]{8,4000}$", options: .regularExpression) != nil else { return }
         link = "#" + f
         if AppStore.shared.setupDone { Navigation.shared.openSeite("begleiten") }
         else if AppStore.shared.nurBegleiten { Navigation.shared.seite("begleiten").load("begleiten.html") }
@@ -58,7 +58,7 @@ enum Begleiten {
         case "gesichert":
             return Privat.shared.geschuetzt("begleiten")
         case "kennungen":
-            return RemoteCode.kennung().map { [$0] } ?? [String]()
+            return [RemoteCode.kennung(), Fern.shared.offen?.i].compactMap { $0 }   // dazu der eigene offene Link: nicht selbst annehmen
         case "eigeneAnfrage":
             return false   // Am iPhone stellt Lumen keine Anfragen (kein Anfrage-Kasten auf der Sperrseite)
         case "extern":
