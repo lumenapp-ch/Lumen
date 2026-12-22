@@ -14,7 +14,7 @@
     const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), a = mins(l.abendAb), b = 6 * 60;
     return a > b ? (m >= a || m < b) : (m >= a && m < b);
   }
-  // Akzentfarben (eigene Wahl oder nach Kirchenjahr), Glas, Dichte, Illustrationen
+  // Akzentfarben (eigene Wahl oder nach Kirchenjahr), Dichte, Illustrationen
   const PAL = { gold: ['#a8781f', '#fbf0da', '#d9b46a'], salbei: ['#4f7a4a', '#e8f0e3', '#94b88a'], himmelblau: ['#3f6f9f', '#e5eef7', '#8fb0d2'], weinrot: ['#8e2f3c', '#f6e6e7', '#c98a93'], violett: ['#6b4a8c', '#f1e9f5', '#b89acb'], rosa: ['#a8577a', '#f8e9ef', '#dba3bb'] };
   const KJ = { v: 'violett', w: 'gold', g: 'salbei', r: 'weinrot', ro: 'rosa', s: 'violett' };
   function farbe(l) {
@@ -32,14 +32,6 @@
 .prog .bar i{background:linear-gradient(90deg,${mittel},${a})!important}.beads i.on{background:${a}!important;border-color:${a}!important}
 .band{background:linear-gradient(90deg,${hell},#fbf7f0 50%,${hell})!important;border-color:${mittel}!important}
 input:focus,#q:focus{border-color:${a}!important}`;
-    if (l.glas) { // Stärke 0–100: je höher, desto durchsichtiger und weicher
-      const g = Math.max(0, Math.min(100, l.glasStaerke == null ? 50 : +l.glasStaerke)), o = (0.9 - g * 0.007).toFixed(2), o2 = (0.95 - g * 0.005).toFixed(2), bl = Math.round(6 + g * 0.2);
-      c += `body.bild .main{background:rgba(255,253,249,${o})!important;backdrop-filter:blur(${bl}px) saturate(1.4);border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 8px 30px rgba(30,30,50,.12)!important}
-body.bild .top>div:not(.sp),body.bild .wx{background:rgba(255,253,249,${o})!important;backdrop-filter:blur(${bl}px)}
-body.bild #q{background:rgba(255,253,249,${o2})!important;backdrop-filter:blur(${bl}px)}body.bild .band{background:rgba(251,244,232,${o2})!important;backdrop-filter:blur(${bl}px)}
-body.bild .ic{color:#fff!important;font-weight:700!important;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 10px rgba(0,0,0,.4)!important}body.bild #anpassen{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.card{background:rgba(255,253,249,${o2});backdrop-filter:blur(${bl}px)}`;
-    }
     if (l.dichte === 'kompakt') c += `.top{margin-bottom:12px!important}.kopf{padding-top:24px!important}body.kopfbild .kopf{padding:44px 0 20px!important}.wrap{padding-top:22px!important}#q{height:42px!important}.z{padding:7px 0!important}.heute h2{font-size:28px!important;margin:4px 0 8px!important}.heute p{font-size:15px!important}.icons{margin:18px 0 16px -13px!important}.ic div{width:42px!important;height:42px!important}.band{padding-top:12px!important;padding-bottom:14px!important}.band blockquote{font-size:17px!important}.card{padding:12px 14px;margin-bottom:10px}`;
     if (l.dichte === 'luftig') c += `.top{margin-bottom:30px!important}body.kopfbild .kopf{padding:120px 0 46px!important}.wrap{padding-top:52px!important}#q{height:58px!important}.z{padding:15px 0!important}.icons{margin:46px 0 42px -13px!important}.ic{width:88px!important}.ic div{width:58px!important;height:58px!important}.card{padding:22px 24px;margin-bottom:20px}`;
     if (l.illu !== false) c += `.leer,.empty{text-align:center}.leer::before,.empty::before{content:"";display:block;width:200px;height:128px;margin:8px auto 6px;background:url("illu.svg") no-repeat center/contain;opacity:.95}`;
@@ -245,10 +237,12 @@ body.bild .ic{color:#fff!important;font-weight:700!important;text-shadow:0 1px 3
       window.lumenName = look.anzeigeName || ''; if (window.lumenGruss) window.lumenGruss(window.lumenName);
       window.lumenPatron = look.patron || ''; window.lumenNovene = look.novene || null; if (window.lumenPatronFest) window.lumenPatronFest(window.lumenPatron);
       window.lumenUhrArt = look.uhr || 'digital'; window.lumenUhrSek = !!look.sekunden; if (window.lumenUhr) window.lumenUhr();
-      document.body && document.body.classList.toggle('bild', !!look.bild);
-      document.body && document.body.classList.toggle('kopfbild', !look.bild && look.kopfbild !== false); // Berge oben (Standard seit 22.12.), wenn kein eigenes Bild gewählt ist
-      document.body && document.body.classList.toggle('bildklar', !!look.bild && !!look.bildKlar);
-      if (document.body) document.body.style.setProperty('--bild', look.bild ? `url("bilder/${look.bild}.jpg")` : 'none');
+      // Bild oben hinter dem Gruss: gewählt, «Wechselt von selbst» oder eigenes Foto; sonst die Berge (Standard seit 22.12.), bei «Kein Bild» nichts
+      const H = window.LUMEN_HINTERGRUND, b = H ? H.jetzt(new Date(), look, window.LUMEN_BILDER || {}) : { id: '' };
+      if (document.body) {
+        if (b.id || b.eigen) document.body.style.setProperty('--kopf', H.kopf(b.id, false, b.eigen)); else document.body.style.removeProperty('--kopf');
+        document.body.classList.toggle('kopfbild', !!(b.id || b.eigen) || look.kopfbild !== false);
+      }
     }
   }
   const load = () => api.look('get').then(l => { look = l; apply(); });

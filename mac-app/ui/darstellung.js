@@ -6,13 +6,12 @@ function seg(id, val, key) { $(id).querySelectorAll('button').forEach(b => { b.c
 function render() {
   seg('abend', look.abend, 'abend'); seg('schrift', look.schrift, 'schrift'); seg('kontrast', look.kontrast ? 'an' : 'aus', 'kontrast'); seg('uhr', look.uhr || 'digital', 'uhr'); seg('farbe', look.farbe || 'gold', 'farbe'); seg('dichte', look.dichte || 'normal', 'dichte'); seg('stil', look.stil || 'warm', 'stil'); seg('thema', look.thema || 'creme', 'thema'); seg('ausrichtung', look.ausrichtung || 'katholisch', 'ausrichtung'); seg('sprache', look.sprache || 'de', 'sprache'); seg('symbole', look.symbole === 'linie' ? 'linie' : 'app', 'symbole'); symVor(); sprVor(look.sprache || 'de');
   $('arInfo').textContent = { katholisch: 'Mit Tagesheiligem, Mein Patron, Lesungen der Messe, Kirchenjahr mit Farben, Ave Maria und Rosenkranz.', christlich: 'Mit Bibellese, Bibelwort, Gebet am Morgen, Mittag und Abend und den christlichen Festen. Ohne Heilige.', ohne: 'Mit einem Gedanken für jeden Tag, Weisheiten aus der Bibel und Momenten der Stille. Weihnachten und Ostern bleiben im Kalender.' }[look.ausrichtung || 'katholisch']; $('farbe').closest('.card').classList.toggle('hidden', look.stil === 'ruhig');
-  $('glas').checked = !!look.glas; $('glasStaerke').value = look.glasStaerke == null ? 50 : look.glasStaerke; $('glasWrap').style.opacity = look.glas ? 1 : .4; $('illu').checked = look.illu !== false; glasVorschau();
+  $('illu').checked = look.illu !== false;
   $('abendAb').value = look.abendAb || '20:00'; $('abWrap').style.opacity = look.abend === 'auto' ? 1 : .4;
   $('anim').checked = look.anim !== false; $('sekunden').checked = !!look.sekunden; $('wischen').checked = look.wischen !== false;
   if (document.activeElement !== $('name')) $('name').value = look.anzeigeName || '';
   $('bildCard').classList.toggle('hidden', !Object.keys(BILDER).length);
-  $('bildKlar').checked = !!look.bildKlar; $('bildKlar').closest('label').style.opacity = look.bild ? 1 : .4;
-  bilderZeigen();
+  bilderZeigen(); bildArtZeigen();
 }
 $('abendAb').onchange = () => set({ abendAb: $('abendAb').value });
 $('anim').onchange = () => set({ anim: $('anim').checked });
@@ -23,18 +22,7 @@ L.look('get').then(l => { look = l || {}; render(); });
 $('name').onchange = () => set({ name: $('name').value });
 $('name').onkeydown = e => { if (e.key === 'Enter') $('name').blur(); };
 
-$('glas').onchange = () => { glasVorschau(); set({ glas: $('glas').checked }); };
 $('illu').onchange = () => set({ illu: $('illu').checked });
-// Live-Vorschau beim Glas-Regler (Wunsch 17.12.): gleiche Formel wie look.js
-function glasVorschau() {
-  const an = $('glas').checked, g = +$('glasStaerke').value, o = (0.9 - g * 0.007).toFixed(2), bl = Math.round(6 + g * 0.2);
-  const bild = look.bild || (look.bilder || [])[0];
-  $('glasV').style.backgroundImage = bild ? `url("bilder/${bild}-klein.jpg")` : '';
-  for (const k of document.querySelectorAll('#glasV .gk')) { k.style.background = an ? `rgba(255,253,249,${o})` : '#fffdf9'; k.style.backdropFilter = an ? `blur(${bl}px) saturate(1.4)` : 'none'; k.style.border = an ? '1px solid rgba(255,255,255,.6)' : '1px solid #eadfcd'; }
-}
-let glasT = null;
-$('glasStaerke').oninput = () => { glasVorschau(); clearTimeout(glasT); const v = +$('glasStaerke').value; glasT = setTimeout(() => set({ glasStaerke: v, glas: true }), 120); };
-
 // Bildbibliothek nach Themen (1.58): Themen-Leiste oben, darunter die Bilder des gewählten Themas
 const THEMEN = window.LUMEN_BILDTHEMEN || [];
 let thema = null;
@@ -65,7 +53,62 @@ function bilderZeigen() {
   $('credit').textContent = cur ? `Gewählt: ${cur.titel}. ${cur.quelle}` : '';
 }
 
-$('bildKlar').onchange = () => set({ bildKlar: $('bildKlar').checked });
+// Bild bleibt gleich, wechselt von selbst oder ist ein eigenes Foto (22.12.), mit Live-Vorschau daneben
+const HG = window.LUMEN_HINTERGRUND, TZ = [['morgen', 'Morgen', 7], ['tag', 'Tag', 12], ['abend', 'Abend', 0], ['nacht', 'Nacht', 23]];
+const AT = { fest: 'Du wählst ein Bild, und es bleibt, bis du ein anderes nimmst. Am Anfang sind es die Berge.', wechsel: 'Jeden Tag ein neues Bild, passend zu Morgen, Tag, Abend und Nacht, zur Jahreszeit und zum Kirchenjahr.', eigen: 'Ein Bild von dir. Es erscheint auch, wenn Lumen sich öffnet.' };
+let bvZeit = null;
+function bildArtZeigen() {
+  const art = look.bildArt || 'fest', jetzt = new Date(); seg('bildArt', art, 'bildArt');
+  $('bildArtText').textContent = art === 'wechsel' && look.ausrichtung === 'ohne' ? 'Jeden Tag ein neues Bild, passend zu Morgen, Tag, Abend und Nacht und zur Jahreszeit.' : AT[art];
+  $('bwWechsel').classList.toggle('hidden', art !== 'wechsel'); $('bwHeute').classList.toggle('hidden', art !== 'wechsel'); $('bwEigen').classList.toggle('hidden', art !== 'eigen'); $('bwFest').classList.toggle('hidden', art !== 'fest');
+  const zeit = HG.tageszeit(jetzt), bv = $('bv'), kopf = bv.querySelector('.kopf'), name = look.anzeigeName || '';
+  const std = z => { const d = new Date(jetzt); if (z === 'abend') { for (let h = 15; h < 22; h++) { d.setHours(h, 0); if (HG.tageszeit(d) === 'abend') break; } } else d.setHours(TZ.find(t => t[0] === z)[2], 0); return d; };
+  let bild = 'berge-nebelmeer', wann = 'Guten Tag';
+  if (art === 'wechsel') {
+    const an = bvZeit || zeit, box = $('bwTag'); box.textContent = '';
+    for (const [k, n] of TZ) {
+      const r = HG.wechsel(std(k), look, BILDER), b = document.createElement('button'); b.className = an === k ? 'on' : ''; b.style.backgroundImage = `url("bilder/${r.id}-klein.jpg")`;
+      b.innerHTML = '<span><b></b><em style="font-style:normal"></em></span>'; b.querySelector('b').textContent = n; b.querySelector('em').textContent = r.name || BILDER[r.id].titel; b.onclick = () => { bvZeit = k; bildArtZeigen(); }; box.append(b);
+      if (an === k) { bild = r.id; wann = { morgen: 'Guten Morgen', tag: 'Guten Tag', abend: 'Guten Abend', nacht: 'Gute Nacht' }[k]; }
+    }
+    // das nächste Fest mit eigenem Bild
+    let nf = null; for (let i = 1; i < 120 && !nf; i++) { const d = new Date(jetzt); d.setDate(d.getDate() + i); d.setHours(12, 0); const f = HG.fest(d, look.ausrichtung || 'katholisch', 'tag'); if (f && !['Advent', 'Fastenzeit', 'Passionszeit'].includes(f.name)) nf = [d, f]; }
+    $('bwNaechst').textContent = nf ? `Als Nächstes: ${nf[1].name} am ${nf[0].toLocaleDateString(window.LUMEN_LOCALE || 'de-CH', { day: 'numeric', month: 'long' })}` : '';
+    const wahl = look.bildThemen && look.bildThemen.length ? look.bildThemen : HG.THEMEN, th = $('bwThemen'); th.textContent = '';
+    for (const [k, n] of THEMEN) { if (['weltall', 'winter', 'kirche'].includes(k)) continue; const b = document.createElement('button'); b.className = 'thema' + (wahl.includes(k) ? ' on' : ''); b.textContent = n; b.setAttribute('aria-pressed', wahl.includes(k)); b.onclick = () => { const neu = wahl.includes(k) ? wahl.filter(x => x !== k) : [...wahl, k]; if (neu.length) set({ bildThemen: neu }); }; th.append(b); }
+  }
+  const b = HG.jetzt(jetzt, look, BILDER), eigen = b.eigen; // ohne Foto gilt das gewählte Bild
+  if (art !== 'wechsel' && b.id) bild = b.id;
+  const nichts = art !== 'wechsel' && !eigen && !b.id && look.kopfbild === false;
+  kopf.style.background = nichts ? 'none' : HG.kopf(bild, true, eigen); kopf.style.color = nichts ? '#26304f' : '#fff';
+  $('bvGr').textContent = wann + (name ? ', ' + name : ''); $('eigenWeg').classList.toggle('hidden', !look.eigenesFoto); $('eigenKnopf').textContent = look.eigenesFoto ? 'Anderes Foto' : 'Foto auswählen';
+}
+// Eigenes Foto: verkleinert, vom Bildfilter auf dem Gerät geprüft, dann gespeichert
+const eigenMsg = t => { $('eigenMsg').textContent = t; };
+$('eigenKnopf').onclick = () => $('eigenDatei').click();
+$('eigenWeg').onclick = async () => { if (await L.look('foto', '')) { look = await L.look('get') || look; render(); eigenMsg(''); } };
+$('eigenDatei').onchange = async () => {
+  const f = $('eigenDatei').files[0]; $('eigenDatei').value = ''; if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    eigenMsg('Wird geprüft …'); $('eigenKnopf').disabled = true;
+    const r = await L.look('foto', { foto: c.toDataURL('image/jpeg', 0.86), mass: eigenMessen(c) });
+    if (r === true) { look = await L.look('get') || look; render(); }
+    eigenMsg(r === true ? '' : r === 'gesperrt' ? 'Dieses Bild lässt Lumen nicht zu.' : 'Konnte das Bild nicht speichern.');
+  } catch { eigenMsg('Dieses Bild kann Lumen nicht öffnen.'); }
+  $('eigenKnopf').disabled = false;
+};
+// Wie dunkel muss der Schleier sein, damit weisse Schrift lesbar bleibt? Gleiche Rechnung wie für MASS in hintergrund.js: hellste Stellen im Streifen
+function eigenMessen(bild) {
+  const y = 40, w = 120, h = Math.max(1, Math.round(w * bild.height / bild.width)), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const k = c.getContext('2d'); k.drawImage(bild, 0, 0, w, h);
+  const hoch = Math.max(1, Math.min(h, Math.round(w * .18))), oben = Math.round((h - hoch) * y / 100), d = k.getImageData(Math.round(w * .12), oben, Math.round(w * .76), hoch).data, v = [];
+  for (let i = 0; i < d.length; i += 4) v.push(.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]);
+  const hell = v.sort((a, b) => a - b)[Math.floor(v.length * .95)];
+  return [Math.round(100 * Math.max(.3, Math.min(.62, hell > 28 ? (hell - 112) / (hell - 28) : 0))), y];
+}
+
 
 // ---------- Kleine Vorschau neben jeder Einstellung ----------
 // Zeigt die aktuelle Wahl; fährt man über einen anderen Knopf, zeigt sie diese Möglichkeit, bevor man klickt.
@@ -83,7 +126,9 @@ function mvZeichnen(mv, l) {
   if (th === 'dunkel' && !ruhig) acc = { '#a8781f': '#d9b46a' }[acc] || acc;
   const st = mv.style;
   st.setProperty('--mbg', bg); st.setProperty('--mcard', card); st.setProperty('--mfg', fg); st.setProperty('--mmut', mut); st.setProperty('--mbd', bd); st.setProperty('--macc', acc); st.setProperty('--mbt', ruhig ? fg : acc === MV_FARBE.gold ? '#26304f' : th === 'dunkel' && acc === '#d9b46a' ? '#3b4262' : acc);
-  mv.classList.toggle('berge', !l.bild && l.kopfbild !== false);
+  const bo = HG.jetzt(new Date(), l, BILDER), mitBild = !!(bo.id || bo.eigen); // das Bild oben, wie auf der Startseite
+  mv.classList.toggle('berge', mitBild || l.kopfbild !== false);
+  if (mitBild) st.setProperty('--mkopf', HG.kopf(bo.id, true, bo.eigen)); else st.removeProperty('--mkopf');
   st.setProperty('--mk', { normal: 1, gross: 1.12, sehrgross: 1.25, riesig: 1.5, maximal: 1.75 }[l.schrift] || 1);
   const kontrast = l.kontrast === true || l.kontrast === 'an';
   mv.classList.toggle('kontrast', kontrast);

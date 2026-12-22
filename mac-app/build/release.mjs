@@ -15,6 +15,10 @@ if (pkg.version !== version) throw new Error(`Version ${version} passt nicht zu 
 const { buildVon, signedText2 } = (await import('../lib/updater.js')).default;
 m.build = buildVon(pkg);
 m.signature2 = crypto.sign(null, Buffer.from(signedText2(m)), key).toString('base64');
+// Was neu ist, in vier Sprachen: Lumen zeigt es vor dem Update (data/neuigkeiten.json, eigene Signatur)
+const { fuerManifest, signedText3 } = (await import('../lib/neuigkeiten.js')).default;
+m.neu = fuerManifest('mac');
+m.signature3 = crypto.sign(null, Buffer.from(signedText3('mac', m)), key).toString('base64');
 // Nötige macOS-Version, damit ältere Macs das Update gar nicht erst laden (nur ein Hinweis, geprüft wird im Paket selbst)
 const plist = execFileSync('unzip', ['-p', dir + '/Lumen-mac-Intel.zip', 'Lumen.app/Contents/Info.plist'], { encoding: 'utf8' });
 const macos = (plist.match(/<key>LSMinimumSystemVersion<\/key>\s*<string>([\d.]+)<\/string>/) || [])[1];

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Animation beim Öffnen (Wunsch 21.12.), wie am Mac (mac-app/ui/splash.html), am Handy etwas kürzer und ohne Ton:
 /// das Bergfoto der Website wird hell, der Schriftzug «Lumen» kommt, sein Kreuz leuchtet auf, der Satz kommt, dann öffnet sich Lumen (Wahl 22.12., Entwurf B).
-/// Statt der Berge erscheint das Hintergrundbild, das unter «Darstellung» gewählt ist; bei «Kein Bild» die Farbe der Seite.
+/// Statt der Berge erscheint das Hintergrundbild, das unter «Darstellung» gewählt ist (auch das wechselnde oder das eigene Foto); bei «Kein Bild» die Farbe der Seite.
 /// Nur beim echten Start, nicht beim Zurückkommen aus dem Hintergrund. Antippen überspringt sie.
 struct Startanimation: View {
     let fertig: () -> Void
@@ -55,6 +55,7 @@ struct Startanimation: View {
 
     /// Einmal je Programmstart bestimmt
     private static let hintergrund: Hintergrund = {
+        if let pfad = Look.eigenesFoto, let b = UIImage(contentsOfFile: pfad) { return .bild(b, schleier: schleier(b)) }
         if let name = Look.bild, let b = UIImage(contentsOfFile: Web.url("bilder/\(name).jpg").path) {
             return .bild(b, schleier: schleier(b))
         }

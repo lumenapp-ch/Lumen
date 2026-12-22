@@ -292,6 +292,8 @@ function create(opts = {}) {
       if (job.cmd === 'schutzStrenger' || job.cmd === 'schutzLockern') { schutzAbgleichen(job); continue; }
       // «Nach Updates suchen» auf der Statusseite: sofort nachsehen statt erst zur vollen Stunde
       if (job.cmd === 'update') { if (typeof opts.onUpdate === 'function') { try { opts.onUpdate(); } catch (e) { log('update', e.message); } } continue; }
+      // «Jetzt aktualisieren», «Später», «Überspringen» auf der Seite «Neuigkeiten»
+      if (job.cmd === 'update-wahl') { if (typeof opts.onUpdateWahl === 'function') { try { opts.onUpdateWahl(job); } catch (e) { log('update', e.message); } } continue; }
       if (meldung) { try { if (meldung.auftrag(job, antworten, pinStimmt)) continue; } catch (e) { log('meldung', e.message); continue; } }
       const t = now();
       if (job.cmd === 'start' && !st) { st = { status: 'wartet', seit: t }; event('antrag'); melden('umgehung', 'antrag'); log('Antrag zum Entfernen gestellt'); }

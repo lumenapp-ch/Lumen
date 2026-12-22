@@ -101,6 +101,7 @@ function serveUi(ses) {
     if (u.pathname.startsWith('/__dl/')) return serveDl(req, u.pathname.slice(6));
     if (u.pathname.startsWith('/__vp/')) return serveVp(req, u.pathname.slice(6));
     if (u.pathname.startsWith('/__dt/')) return serveDt(u.pathname.slice(6));
+    if (u.pathname.startsWith('/__eigen/')) return serveEigen();
     if (u.pathname === '/webapps.js') return new Response(webAppsSkript(), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
     if (u.pathname === '/sprache.js') return new Response(i18n.sprachSkript(u.search === '?roh'), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
     const file = path.normalize(path.join(UI, decodeURIComponent(u.pathname)));
@@ -1098,7 +1099,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -2748,6 +2749,7 @@ function openOverlay(mode, extra = {}) {
 }
 function closeOverlay() { overlay = null; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
+if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
@@ -3195,7 +3197,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['neuigkeiten', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
@@ -3766,7 +3768,7 @@ const AB = {
     }
   },
   darstellung: {
-    lesen() { return { ...lookLoad() }; },
+    lesen() { const { eigenMass, ...l } = lookLoad(); return l; }, // eigenes Foto bleibt auf dem Gerät; wo es fehlt, gilt das gewählte Bild
     zusammen(key, l, f, b, fernZuerst) { return abLib.dreiWegeObjekt(key, l, f, b, fernZuerst); },
     schreiben(m) { lookCache = lookPruefen({ ...lookLoad() }, m); try { abSchreibeJson('darstellung.json', lookCache); } catch {} lookBroadcast(); }
   }
@@ -3969,12 +3971,70 @@ async function updateSuchen() {
   const neu = updateNeu(m);
   let waechter = false;
   if (neu) { try { if (settings.daemonInstalled() && fs.existsSync(path.join(REMOVAL_DIR, 'antrag'))) { removalJob({ cmd: 'update' }); waechter = true; } } catch {} }
-  updateSuche = { at: Date.now(), latest, neu, waechter, offline: !latest };
+  updateSuche = { at: Date.now(), latest, neu, waechter, art: updateInfo().modus, offline: !latest };
   return updateSuche;
 }
 ipcMain.handle('updateSuchen', async e => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/status')) return null;
   return updateSuchen();
+});
+// ---- Neuigkeiten: vor jedem Update zeigen, was neu ist, und die Person wählen lassen ----
+// Der Wächter fragt wie bisher stündlich nach Updates und legt das Ergebnis im Systemordner ab (lib/update-wahl.js).
+// Lumen liest es nur und schickt die Wahl zurück. Android ersetzt dieses Objekt (android-app/node/main-android.js).
+const neuigkeitenLib = require('./lib/neuigkeiten'), updateWahlLib = require('./lib/update-wahl');
+const updQuelle = {
+  geraet: plattform.WIN ? 'win' : 'mac',
+  bereit: () => plattform.SCHUTZ && settings.daemonInstalled() && fs.existsSync(path.join(settings.SYSTEM_DIR, 'antrag')),
+  info: () => updateWahlLib.infoLesen(settings.SYSTEM_DIR),
+  wahl: job => removalJob({ cmd: 'update-wahl', ...job })
+};
+function updateInfo() {
+  let r = null; try { if (updQuelle.bereit()) r = updQuelle.info(); } catch {}
+  const jetzt = neuigkeitenLib.buildVon({ version: START_VERSION || app.getVersion(), build: START_PKG && START_PKG.lumenBuild });
+  if (r) return { modus: r.modus, waechter: true, jetzt, da: r.da && r.da.build > jetzt ? r.da : null };
+  // Ohne eingerichteten Schutz gibt es keinen Wächter: nur zeigen, was «Nach Updates suchen» gefunden hat
+  const m = latestCache.m; let da = null;
+  if (m && updateNeu(m)) { const build = m.build || neuigkeitenLib.buildAusVersion(m.version), l = neuigkeitenLib.ausManifest(updQuelle.geraet, m, require('./lib/updater').PUBKEY); da = { version: m.version, build, schutz: neuigkeitenLib.istSchutz(l, jetzt, build), neu: neuigkeitenLib.seit(l, jetzt, build) }; }
+  return { modus: '', waechter: false, jetzt, da };
+}
+// Nach einem Update einmal zeigen, was neu ist (nicht bei einer frischen Installation)
+const neuGesehenDatei = () => path.join(app.getPath('userData'), 'neuigkeiten-gesehen.json');
+let ebenAktualisiert = false;
+function neuigkeitenStart() {
+  const v = updateInfo().jetzt, g = sicher.lesenJson(neuGesehenDatei());
+  ebenAktualisiert = !!s.setupDone && (!g || !(g.build >= v)) && neuigkeitenListe().some(e => e.build === v && e.punkte.length);
+  if (!g || g.build !== v) try { sicher.schreibenJson(neuGesehenDatei(), { build: v }); } catch {}
+}
+const neuigkeitenListe = () => neuigkeitenLib.fuerGeraet(neuigkeitenLib.alle(), updQuelle.geraet);
+let updateInfoZuletzt = '', schutzGemeldet = 0;
+function updateInfoSenden(immer) {
+  if (!win || win.isDestroyed()) return;
+  const { modus, waechter, da } = updateInfo();
+  let u = null;
+  if (waechter && da && modus === 'fragen' && !da.weg && !(da.spaeterBis > Date.now())) u = { art: 'da', version: da.version, schutz: !!da.schutz };
+  else if (ebenAktualisiert) u = { art: 'neu', version: START_VERSION || app.getVersion() };
+  const t = JSON.stringify(u); if (t !== updateInfoZuletzt || immer) { updateInfoZuletzt = t; win.webContents.send('update-info', u); }
+  if (u && u.schutz && schutzGemeldet !== da.build) { // ein Schutz-Update meldet sich einmal auch als Mitteilung
+    schutzGemeldet = da.build;
+    if (Notification.isSupported()) { const n = new Notification({ title: 'Schutz-Update für Lumen', body: 'Es behebt eine Lücke im Schutz. Sieh dir an, was neu ist.' }); n.on('click', () => { if (win && !win.isDestroyed()) { win.show(); if (!locked && !overlay) openPage('neuigkeiten'); } }); n.show(); }
+  }
+}
+ipcMain.handle('neuigkeiten', async (e, cmd, arg) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/neuigkeiten')) return null;
+  const i = updateInfo();
+  if (cmd === 'holen') {
+    if (ebenAktualisiert && !i.da) { ebenAktualisiert = false; updateInfoSenden(); }
+    const L = i18n.sprache();
+    return { version: START_VERSION || app.getVersion(), geraet: updQuelle.geraet, modus: i.modus, waechter: i.waechter, da: i.da && { ...i.da, neu: neuigkeitenLib.inSprache(i.da.neu, L) },
+      bisher: neuigkeitenLib.inSprache(neuigkeitenListe().filter(x => x.build <= i.jetzt && x.punkte.length).slice(0, 6), L) };
+  }
+  if (cmd === 'website') { closeInner(); newTab(begleiter.BASE + ({ fr: 'fr/', it: 'it/', en: 'en/' }[i18n.sprache()] || '')); return true; }
+  if (!i.waechter) return false;
+  if (cmd === 'modus' && ['fragen', 'automatisch'].includes(arg)) updQuelle.wahl({ modus: arg });
+  else if (['jetzt', 'spaeter', 'weg'].includes(cmd) && i.da && arg === i.da.build) updQuelle.wahl({ wahl: cmd, build: arg });
+  else return false;
+  setTimeout(updateInfoSenden, 2500);
+  return true;
 });
 ipcMain.handle('status', async e => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/')) return null;
@@ -3984,7 +4044,7 @@ ipcMain.handle('status', async e => {
   const st = syncState();
   const u = settings.readUsage();
   return {
-    version: START_VERSION || app.getVersion(), latest: await latestVersion(), updateDa: updateNeu(latestCache.m), updateSuche: updateSuche && Date.now() - updateSuche.at < 30 * 60000 ? updateSuche : null, mac, win: plattform.WIN,
+    version: START_VERSION || app.getVersion(), latest: await latestVersion(), updateDa: updateNeu(latestCache.m), updateArt: (i => !i.waechter ? 'hand' : i.modus)(updateInfo()), updateSuche: updateSuche && Date.now() - updateSuche.at < 30 * 60000 ? updateSuche : null, mac, win: plattform.WIN,
     enabled: !!s.enabled, imageFilter: !!s.imageFilter, textFilter: !!s.textFilter, videoFilter: !!s.videoFilter, safeSearch: !!s.safeSearch,
     blockDomains: !!s.blockDomains, blockExtended: !!s.blockExtended, listDate, hasPin: !!s.pinHash,
     protected: settings.isProtected(), daemon: settings.daemonInstalled(), alive: watcherAlive(), lastBeat: u.updated || 0, hosts,
@@ -6538,8 +6598,11 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
 });
 
 // ---------- Darstellung (persönlich, ohne Passwort): Abendmodus, Schrift, Animationen, Startbild, Sprache ----------
-const LOOK_DEFAULT = { ausrichtung: 'katholisch', thema: 'creme', stil: 'warm', farbe: 'gold', dichte: 'normal', glas: false, illu: true, uhr: 'digital', abend: 'aus', abendAb: '20:00', schrift: 'normal', kontrast: false, anim: true, bild: '', sprache: 'de', wischen: true };
+const LOOK_DEFAULT = { ausrichtung: 'katholisch', thema: 'creme', stil: 'warm', farbe: 'gold', dichte: 'normal', illu: true, uhr: 'digital', abend: 'aus', abendAb: '20:00', schrift: 'normal', kontrast: false, anim: true, bild: '', bildArt: 'fest', sprache: 'de', wischen: true };
 const LOOK_BILDER = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'ui', 'bilder', 'liste.json'), 'utf8')); } catch { return []; } })();
+// Regeln für «Wechselt von selbst» (ui/hintergrund.js): gleiche Datei wie auf der Startseite, damit das Öffnen dasselbe Bild zeigt
+const HINTERGRUND = require('./ui/hintergrund.js');
+const lookThemen = () => { const m = {}; const t = fs.readFileSync(path.join(__dirname, 'ui', 'bilder.js'), 'utf8'); require('vm').runInNewContext(t, { window: m }); return m; };
 let lookCache = null;
 // Vorname für den Gruss: selbst eingetragen, sonst aus dem Mac-Benutzerkonto (vollständiger Name)
 let nameAuto = null;
@@ -6552,7 +6615,31 @@ function macVorname() {
   if (/^(root|admin|administrator|user|benutzer)$/i.test(nameAuto)) nameAuto = '';
   return nameAuto.slice(0, 30);
 }
-function lookOut() { const l = lookLoad(); return { ...l, modus: (s && s.modus) || 'kampf', anzeigeName: l.name != null ? l.name : (pfS().available() && pfS().vorname()) || macVorname(), bilder: LOOK_BILDER }; }
+function lookOut() { const l = lookLoad(); return { ...l, ...eigenOut(), modus: (s && s.modus) || 'kampf', anzeigeName: l.name != null ? l.name : (pfS().available() && pfS().vorname()) || macVorname(), bilder: LOOK_BILDER }; }
+// Eigenes Foto als Hintergrund (22.12.): bleibt als eigene Datei auf diesem Gerät. Nicht im Abgleich und nicht in der Umzugsdatei.
+const eigenDatei = () => path.join(app.getPath('userData'), 'hintergrund-eigen.jpg');
+function eigenOut() { // Adresse mit Änderungszeit, damit ein neues Foto sofort erscheint; mass = [Schleier, Bildmitte] in Prozent
+  try { return { eigenesFoto: '/__eigen/' + Math.round(fs.statSync(eigenDatei()).mtimeMs) + '.jpg', eigenesMass: lookLoad().eigenMass || [55, 40] }; } catch { return { eigenesFoto: '', eigenesMass: null }; }
+}
+function serveEigen() {
+  try { return new Response(fs.readFileSync(eigenDatei()), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' } }); } catch { return new Response('', { status: 404 }); }
+}
+// Speichert das Foto erst nach dem Bildfilter, auch wenn er gerade aus ist (wie beim Profilbild) → true, false oder 'gesperrt'
+async function eigenSetzen(arg) {
+  if (arg === '') {
+    try { fs.rmSync(eigenDatei(), { force: true }); } catch { return false; }
+    lookSpeichern({ ...lookLoad(), bildArt: 'fest', eigenMass: undefined }); return true;
+  }
+  const m = arg && typeof arg.foto === 'string' && arg.foto.length < 6e6 && /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(arg.foto);
+  if (!m) return false;
+  const bytes = Buffer.from(m[1], 'base64');
+  try { const r = await classifyBytes(bytes, 'image/jpeg'); if (!r.ok || verdictOf(r.scores) === 'bad') return 'gesperrt'; } catch { return 'gesperrt'; }
+  const zahl = (v, von, bis, sonst) => Number.isFinite(v) ? Math.round(Math.max(von, Math.min(bis, v))) : sonst, mass = Array.isArray(arg.mass) ? arg.mass : [];
+  try { sicher.schreiben(eigenDatei(), bytes, 0o600); } catch { return false; }
+  lookSpeichern({ ...lookLoad(), bildArt: 'eigen', eigenMass: [zahl(mass[0], 30, 62, 55), zahl(mass[1], 0, 100, 40)] });
+  return true;
+}
+function lookSpeichern(l) { lookCache = l; try { sicher.schreiben(path.join(app.getPath('userData'), 'darstellung.json'), JSON.stringify(l)); } catch {} return lookBroadcast(); }
 function lookBroadcast() { const out = lookOut(); for (const w of require('electron').webContents.getAllWebContents()) if (!w.isDestroyed() && w.getURL().startsWith('lumen://app/')) w.send('look-changed', out); return out; }
 function lookLoad() {
   if (!lookCache) {
@@ -6583,10 +6670,9 @@ function lookPruefen(l, arg) {
   if (['de', 'fr', 'it', 'en'].includes(arg.sprache)) l.sprache = arg.sprache;
   if (['gold', 'salbei', 'himmelblau', 'weinrot', 'kirchenjahr'].includes(arg.farbe)) l.farbe = arg.farbe;
   if (['normal', 'kompakt', 'luftig'].includes(arg.dichte)) l.dichte = arg.dichte;
-  if ('glas' in arg) l.glas = !!arg.glas;
-  if (Number.isFinite(+arg.glasStaerke) && arg.glasStaerke !== null && arg.glasStaerke !== '') l.glasStaerke = Math.max(0, Math.min(100, Math.round(+arg.glasStaerke)));
   if ('illu' in arg) l.illu = !!arg.illu;
-  if ('bildKlar' in arg) l.bildKlar = !!arg.bildKlar;
+  if (['fest', 'wechsel', 'eigen'].includes(arg.bildArt)) l.bildArt = arg.bildArt; // bleibt gleich, wechselt von selbst, eigenes Foto
+  if (Array.isArray(arg.bildThemen)) { const t = [...new Set(arg.bildThemen)].filter(x => typeof x === 'string' && /^[a-z]{2,20}$/.test(x)).slice(0, 20); if (t.length) l.bildThemen = t; }
   if ('kopfbild' in arg) l.kopfbild = !!arg.kopfbild; // Berge oben auf der Startseite, wenn kein eigenes Bild gewählt ist
   if ('sekunden' in arg) l.sekunden = !!arg.sekunden;
   if (['warm', 'ruhig'].includes(arg.stil)) l.stil = arg.stil;
@@ -6601,6 +6687,7 @@ ipcMain.handle('look', (e, cmd, arg) => {
   const url = e.sender.getURL() || '';
   if (!url.startsWith('lumen://app/')) return null;
   if (cmd === 'get') return lookOut();
+  if (cmd === 'foto') return url.startsWith('lumen://app/darstellung') ? eigenSetzen(arg) : null;
   if (cmd === 'set' && arg && url.startsWith('lumen://app/wizard')) arg = { ...(typeof arg.name === 'string' ? { name: arg.name } : {}), ...(arg.ausrichtung ? { ausrichtung: arg.ausrichtung } : {}), ...(arg.sprache ? { sprache: arg.sprache } : {}), ...(arg.thema ? { thema: arg.thema } : {}), ...(arg.farbe ? { farbe: arg.farbe } : {}) };
   if (cmd === 'set' && arg && url.startsWith('lumen://app/patron')) arg = { patron: arg.patron, ...(arg.jahresheiliger ? { jahresheiliger: arg.jahresheiliger } : {}), ...(arg.novene ? { novene: arg.novene } : {}) };
   if (cmd === 'set' && arg && (url.startsWith('lumen://app/darstellung') || url.startsWith('lumen://app/wizard') || url.startsWith('lumen://app/patron'))) {
@@ -7034,6 +7121,7 @@ function restoreSession() {
 }
 function checkTime() {
   checkUpdateReady();
+  updateInfoSenden();
   if (settings.isProtected()) reloadSettings();
   const u = usageInfo();
   let next = null;
@@ -7077,6 +7165,7 @@ function buildMenu() {
     { label: 'Lumen', submenu: [
       { label: 'Über Lumen', role: 'about' },
       { label: 'Nach Updates suchen …', click: () => { if (!locked && !overlay) pageWins.status = innerPage('status', '#update'); } },
+      { label: 'Was ist neu …', click: () => openPage('neuigkeiten') },
       { label: 'Einstellungen …', accelerator: 'CmdOrCtrl+,', click: () => seiteOeffnen('einstellungen') },
       { label: 'Schutz und Filter (Vertrauensperson) …', click: openSettings },
       { label: 'Status …', click: () => openPage('status', 'Lumen – Status', 640, 760) },
@@ -7147,9 +7236,11 @@ function buildMenu() {
 }
 
 function lookDunkel() { try { const l = lookLoad(); return l.thema === 'dunkel' || (l.thema === 'system' && require('electron').nativeTheme.shouldUseDarkColors); } catch { return false; } }
-// Öffnen (Wunsch 22.12.): das gewählte Hintergrundbild, sonst die Berge; bei «Kein Bild» ruhig auf der Farbe der Seite
+// Öffnen (Wunsch 22.12.): dasselbe Bild wie auf der Startseite (gewählt, wechselnd oder eigenes Foto), sonst die Berge; bei «Kein Bild» ruhig auf der Farbe der Seite
 function splashBild() {
-  const l = lookLoad();
+  const l = lookLoad(), eigen = l.bildArt === 'eigen' && eigenOut().eigenesFoto;
+  if (eigen) return '?eigen=' + eigen.replace(/\D/g, '');
+  if (l.bildArt === 'wechsel') { try { return '?bild=' + encodeURIComponent(HINTERGRUND.wechsel(new Date(), l, lookThemen().LUMEN_BILDER).id); } catch {} }
   if (LOOK_BILDER.includes(l.bild)) return '?bild=' + encodeURIComponent(l.bild);
   if (l.kopfbild === false) return '?grund=' + (lookDunkel() ? 'dunkel' : l.thema === 'weiss' ? 'weiss' : 'creme');
   return '';
@@ -7269,6 +7360,8 @@ app.whenReady().then(() => {
   buildMenu();
   createClassifier();
   createWindow();
+  try { neuigkeitenStart(); } catch (e) { console.error('Neuigkeiten', e.message); }
+  setTimeout(() => updateInfoSenden(true), 6000);
   setInterval(checkTime, 15000);
   setInterval(checkUpdateComing, 4000);
   scheduleDiaryReminders();
