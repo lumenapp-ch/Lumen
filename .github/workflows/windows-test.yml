@@ -10,8 +10,6 @@ permissions:
   contents: read
 jobs:
   windows:
-    # pausiert: auf Arbeitszweigen nur mit Repo-Variable LUMEN_WINDOWS_ANDROID = an; von Hand oder aus dem Release immer
-    if: github.event_name != 'push' || vars.LUMEN_WINDOWS_ANDROID == 'an'
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
