@@ -7496,5 +7496,15 @@
 "Stil «Warm» oder «Ruhig», Akzentfarbe und Schriftgrösse.": "“Warm” or “Calm” style, accent colour and text size.",
 "Aus über 300 ruhigen Bildern": "From over 300 calm pictures",
 "Eigenes Foto als Hintergrund (nur wenn du eines auswählst)": "Your own photo as background (only if you choose one)",
-"lokal, als verkleinerte Datei im Lumen-Ordner, ohne Aufnahmeort. Der Bildfilter prüft das Foto auf dem Gerät, bevor Lumen es speichert. Es wird nie hochgeladen und kommt weder in den Abgleich zwischen Geräten noch in die Umzugsdatei. Unter Darstellung löschst du es mit «Entfernen»": "stored locally as a reduced-size file in the Lumen folder, without the location where it was taken. The image filter checks the photo on the device before Lumen saves it. It is never uploaded and is not included in the sync between devices or in a move file. You can delete it under Appearance with “Remove”"
+"lokal, als verkleinerte Datei im Lumen-Ordner, ohne Aufnahmeort. Der Bildfilter prüft das Foto auf dem Gerät, bevor Lumen es speichert. Es wird nie hochgeladen und kommt weder in den Abgleich zwischen Geräten noch in die Umzugsdatei. Unter Darstellung löschst du es mit «Entfernen»": "stored locally as a reduced-size file in the Lumen folder, without the location where it was taken. The image filter checks the photo on the device before Lumen saves it. It is never uploaded and is not included in the sync between devices or in a move file. You can delete it under Appearance with “Remove”",
+"Aus der Liste entfernen": "Remove from the list",
+"Nur aus der Liste": "Only from the list",
+"Alle löschen …": "Delete all…",
+"Alle Downloads löschen?": "Delete all downloads?",
+"Laufende Downloads und offene Anfragen an deine Vertrauensperson bleiben.": "Downloads in progress and open requests to your trusted person are kept.",
+"Dateien in den Papierkorb": "Move files to bin",
+"Nur die Liste leeren": "Only clear the list",
+"Die zurückgehaltene Datei und die Anfrage dazu werden gelöscht. Brauchst du sie doch noch, lädst du sie einfach nochmals herunter.": "The held-back file and its request will be deleted. If you need it after all, simply download it again.",
+"Die Datei liess sich nicht löschen. Vielleicht ist sie gerade geöffnet.": "The file couldn’t be deleted. It may be open at the moment.",
+"Nicht alle Dateien liessen sich löschen. Vielleicht ist eine davon gerade geöffnet.": "Some files couldn’t be deleted. One of them may be open at the moment."
 }

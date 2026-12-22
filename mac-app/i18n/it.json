@@ -7526,5 +7526,15 @@
 "Stil «Warm» oder «Ruhig», Akzentfarbe und Schriftgrösse.": "Stile «Caldo» o «Calmo», colore d’accento e dimensione del testo.",
 "Aus über 300 ruhigen Bildern": "Tra oltre 300 immagini tranquille",
 "Eigenes Foto als Hintergrund (nur wenn du eines auswählst)": "La tua foto come sfondo (solo se ne scegli una)",
-"lokal, als verkleinerte Datei im Lumen-Ordner, ohne Aufnahmeort. Der Bildfilter prüft das Foto auf dem Gerät, bevor Lumen es speichert. Es wird nie hochgeladen und kommt weder in den Abgleich zwischen Geräten noch in die Umzugsdatei. Unter Darstellung löschst du es mit «Entfernen»": "in locale, come file ridotto nella cartella di Lumen, senza il luogo dello scatto. Il filtro immagini controlla la foto sul dispositivo prima che Lumen la salvi. Non viene mai caricata in rete e non entra né nella sincronizzazione tra dispositivi né in un file di trasloco. La elimini in Aspetto con «Rimuovi»"
+"lokal, als verkleinerte Datei im Lumen-Ordner, ohne Aufnahmeort. Der Bildfilter prüft das Foto auf dem Gerät, bevor Lumen es speichert. Es wird nie hochgeladen und kommt weder in den Abgleich zwischen Geräten noch in die Umzugsdatei. Unter Darstellung löschst du es mit «Entfernen»": "in locale, come file ridotto nella cartella di Lumen, senza il luogo dello scatto. Il filtro immagini controlla la foto sul dispositivo prima che Lumen la salvi. Non viene mai caricata in rete e non entra né nella sincronizzazione tra dispositivi né in un file di trasloco. La elimini in Aspetto con «Rimuovi»",
+"Aus der Liste entfernen": "Togli dall’elenco",
+"Nur aus der Liste": "Solo dall’elenco",
+"Alle löschen …": "Elimina tutto…",
+"Alle Downloads löschen?": "Eliminare tutti i download?",
+"Laufende Downloads und offene Anfragen an deine Vertrauensperson bleiben.": "I download in corso e le richieste aperte alla tua persona di fiducia restano.",
+"Dateien in den Papierkorb": "Sposta i file nel cestino",
+"Nur die Liste leeren": "Svuota solo l’elenco",
+"Die zurückgehaltene Datei und die Anfrage dazu werden gelöscht. Brauchst du sie doch noch, lädst du sie einfach nochmals herunter.": "Il file trattenuto e la relativa richiesta verranno eliminati. Se ti serve ancora, scaricalo semplicemente di nuovo.",
+"Die Datei liess sich nicht löschen. Vielleicht ist sie gerade geöffnet.": "Non è stato possibile eliminare il file. Forse è aperto in questo momento.",
+"Nicht alle Dateien liessen sich löschen. Vielleicht ist eine davon gerade geöffnet.": "Non è stato possibile eliminare tutti i file. Forse uno di essi è aperto in questo momento."
 }

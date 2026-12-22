@@ -7542,5 +7542,15 @@
 "Stil «Warm» oder «Ruhig», Akzentfarbe und Schriftgrösse.": "Style « Chaleureux » ou « Calme », couleur d’accent et taille du texte.",
 "Aus über 300 ruhigen Bildern": "Parmi plus de 300 images paisibles",
 "Eigenes Foto als Hintergrund (nur wenn du eines auswählst)": "Ta propre photo en arrière-plan (seulement si tu en choisis une)",
-"lokal, als verkleinerte Datei im Lumen-Ordner, ohne Aufnahmeort. Der Bildfilter prüft das Foto auf dem Gerät, bevor Lumen es speichert. Es wird nie hochgeladen und kommt weder in den Abgleich zwischen Geräten noch in die Umzugsdatei. Unter Darstellung löschst du es mit «Entfernen»": "en local, sous forme de fichier réduit dans le dossier Lumen, sans le lieu de prise de vue. Le filtre d’images vérifie la photo sur l’appareil avant que Lumen ne l’enregistre. Elle n’est jamais envoyée sur Internet et ne fait partie ni de la synchronisation entre appareils ni d’un fichier de déménagement. Tu la supprimes sous Affichage avec « Retirer »"
+"lokal, als verkleinerte Datei im Lumen-Ordner, ohne Aufnahmeort. Der Bildfilter prüft das Foto auf dem Gerät, bevor Lumen es speichert. Es wird nie hochgeladen und kommt weder in den Abgleich zwischen Geräten noch in die Umzugsdatei. Unter Darstellung löschst du es mit «Entfernen»": "en local, sous forme de fichier réduit dans le dossier Lumen, sans le lieu de prise de vue. Le filtre d’images vérifie la photo sur l’appareil avant que Lumen ne l’enregistre. Elle n’est jamais envoyée sur Internet et ne fait partie ni de la synchronisation entre appareils ni d’un fichier de déménagement. Tu la supprimes sous Affichage avec « Retirer »",
+"Aus der Liste entfernen": "Retirer de la liste",
+"Nur aus der Liste": "Seulement de la liste",
+"Alle löschen …": "Tout supprimer…",
+"Alle Downloads löschen?": "Supprimer tous les téléchargements ?",
+"Laufende Downloads und offene Anfragen an deine Vertrauensperson bleiben.": "Les téléchargements en cours et les demandes ouvertes à ta personne de confiance restent.",
+"Dateien in den Papierkorb": "Mettre les fichiers à la corbeille",
+"Nur die Liste leeren": "Seulement vider la liste",
+"Die zurückgehaltene Datei und die Anfrage dazu werden gelöscht. Brauchst du sie doch noch, lädst du sie einfach nochmals herunter.": "Le fichier retenu et la demande correspondante seront supprimés. Si tu en as quand même besoin, télécharge-le simplement à nouveau.",
+"Die Datei liess sich nicht löschen. Vielleicht ist sie gerade geöffnet.": "Le fichier n’a pas pu être supprimé. Il est peut-être ouvert.",
+"Nicht alle Dateien liessen sich löschen. Vielleicht ist eine davon gerade geöffnet.": "Certains fichiers n’ont pas pu être supprimés. L’un d’eux est peut-être ouvert."
 }

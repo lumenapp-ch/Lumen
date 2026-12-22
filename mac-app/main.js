@@ -816,7 +816,7 @@ const PROGRAMM = plattform.WIN ? /\.(pkg|mpkg|dmg|app|exe|msi|msix|msixbundle|ap
 const PROGRAMM_IN_ZIP = plattform.WIN ? /(^|\/)[^/]+\.app(\/|$)|\.(pkg|mpkg|dmg|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('(^|/)[^/]+\\.app(/|$)|\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
 const PROGRAMM_GRUND = 'Programme und Installer brauchen die Freigabe deiner Vertrauensperson.';
 const NEVER = /\.(torrent)$/i;
-const publicDl = d => ({ id: d.id, name: d.name, state: d.state, reason: d.reason || '', received: d.received, total: d.total, done: !!d.path, freigabe: !!d.wartet && !!s.pinHash, gefragt: d.gefragt || 0, gefragtWeg: d.gefragtWeg || '' });
+const publicDl = d => ({ id: d.id, name: d.name, state: d.state, reason: d.reason || '', received: d.received, total: d.total, done: !!d.path, freigabe: !!d.wartet && !!s.pinHash, gefragt: d.gefragt || 0, gefragtWeg: d.gefragtWeg || '', wartet: !!d.wartet, aktiv: d.aktiv || '' });
 // Programme, die auf die Freigabe warten, bleiben auch nach einem Neustart von Lumen liegen (die Vertrauensperson
 // antwortet vielleicht erst Stunden später). Sie liegen im Lumen-Ordner, nicht im Ordner Downloads.
 const wartendDir = () => path.join(app.getPath('userData'), 'wartende-downloads');
@@ -851,9 +851,29 @@ async function downloadFreigeben(arg) {
   let ok = ['ok', 'stunde', 'immer'].includes(cr);
   if (!ok) ok = await settings.checkPinAsync(s, given);
   if (ok !== true) { await new Promise(r => setTimeout(r, 1500)); return { ok: false, error: pinFehler(ok) || pinFehler(cr) || 'Passwort oder Code stimmt nicht.' }; }
+  if (!d.wartet || !fs.existsSync(d.wartet)) return { ok: false, error: 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.' }; // inzwischen gelöscht
   downloadAblegen(d);
   return { ok: true };
 }
+// Löschen (22.12.): einzeln oder alle, samt Datei (Papierkorb) oder nur aus der Liste. Eine Datei, die auf die Freigabe
+// wartet, löscht Lumen endgültig: Im Papierkorb wäre sie ohne Freigabe zugänglich. «Alle» lässt offene Anfragen und
+// laufende Downloads stehen.
+async function dlEntfernen(d, datei) {
+  if (d.aktiv) return false;
+  if (d.wartet) { try { fs.rmSync(d.wartet, { force: true }); } catch { return false; } d.wartet = null; }
+  else if (datei && d.path && fs.existsSync(d.path)) { try { await shell.trashItem(d.path); } catch { return false; } }
+  const i = downloads.indexOf(d); if (i >= 0) downloads.splice(i, 1);
+  return true;
+}
+async function dlLoeschen(arg) {
+  const datei = !!(arg && arg.datei);
+  const l = arg && arg.alle === true ? downloads.filter(d => !d.wartet && !d.aktiv) : downloads.filter(d => arg && d.id === arg.id);
+  let fehler = 0;
+  for (const d of l) if (!await dlEntfernen(d, datei)) fehler++;
+  wartendSpeichern(); sendDownloads(true);
+  return { ok: !fehler, fehler };
+}
+function dlAbbrechen(id) { const d = downloads.find(x => x.id === id); if (d && d.item) { try { d.item.cancel(); } catch {} } return true; }
 // Vertrauensperson um Freigabe bitten: direkt aufs Handy (Sofort-Meldung) oder als Nachricht mit Link
 const pushBereit = () => { try { const st = meldungStatus(); return meldungBereit() && !!(st && st.abos && st.abos.length); } catch { return false; } };
 async function anfrageSenden(daten, weg, text) {
@@ -898,7 +918,7 @@ async function freigabeLinkPruefen(url, wc) {
     return melde('Freigabe nicht möglich', r.ergebnis === 'zuviele' ? 'Zu viele falsche Versuche. Bitte später nochmals.' : r.ergebnis === 'keinWaechter' ? 'Der Lumen-Wächter antwortet gerade nicht. Bitte in einer Minute nochmals versuchen.' : 'Dieser Freigabe-Link passt nicht zu dieser Anfrage.');
   }
   if (d) {
-    if (!fs.existsSync(d.wartet)) return melde('Freigabe nicht möglich', 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.');
+    if (!d.wartet || !fs.existsSync(d.wartet)) return melde('Freigabe nicht möglich', 'Die Datei ist nicht mehr da. Bitte nochmals herunterladen.');
     downloadAblegen(d); openDownloads();
     if (wc && !wc.isDestroyed()) wc.loadURL(START); // der Link-Tab hat seine Arbeit getan
     return melde('Download freigegeben', `${d.name} liegt jetzt im Ordner Downloads.`);
@@ -1049,27 +1069,31 @@ function setupDownloads() {
     const name = item.getFilename().replace(plattform.WIN ? /[\/:\\<>"|?*\x00-\x1f]/g : /[\/:]/g, '_');
     const tmp = uniquePath(tmpDir, name);
     item.setSavePath(tmp);
-    const d = { id: ++dlSeq, name, state: 'Lädt …', received: 0, total: item.getTotalBytes(), fragen: dlFragenUrls.delete(item.getURL()) || dlImmerFragen() };
+    const d = { id: ++dlSeq, name, item, aktiv: 'laden', state: 'Lädt …', received: 0, total: item.getTotalBytes(), fragen: dlFragenUrls.delete(item.getURL()) || dlImmerFragen() };
     downloads.unshift(d);
     openDownloads(); sendDownloads(true);
     item.on('updated', () => { d.received = item.getReceivedBytes(); d.total = item.getTotalBytes(); sendDownloads(); });
-    item.once('done', async (ev, state) => {
-      if (state !== 'completed') { d.state = 'Abgebrochen'; fs.rmSync(tmp, { force: true }); return sendDownloads(true); }
+    const abschliessen = async state => {
+      if (state !== 'completed') { d.state = 'Abgebrochen'; fs.rmSync(tmp, { force: true }); return; }
       d.state = 'Wird geprüft …'; sendDownloads(true);
       let r;
       try { r = await checkDownload(tmp, name); } catch (err) { r = { ok: false, reason: 'Prüfung fehlgeschlagen.' }; }
       if (!r.ok && r.programm) { // bleibt bis zur Freigabe liegen (auch über einen Neustart hinweg)
         const w = uniquePath(wartendDir(), name);
         try { fs.renameSync(tmp, w); } catch { try { fs.copyFileSync(tmp, w); fs.rmSync(tmp, { force: true }); } catch {} }
-        d.wartet = fs.existsSync(w) ? w : tmp; d.at = Date.now(); d.state = 'Blockiert'; d.reason = r.reason; wartendSpeichern(); return sendDownloads(true);
+        d.wartet = fs.existsSync(w) ? w : tmp; d.at = Date.now(); d.state = 'Blockiert'; d.reason = r.reason; wartendSpeichern(); return;
       }
-      if (!r.ok) { fs.rmSync(tmp, { force: true }); d.state = 'Blockiert'; d.reason = r.reason; return sendDownloads(true); }
+      if (!r.ok) { fs.rmSync(tmp, { force: true }); d.state = 'Blockiert'; d.reason = r.reason; return; }
       let dest = d.fragen ? await dlOrtWaehlen(name) : null;
-      if (d.fragen && !dest) { fs.rmSync(tmp, { force: true }); d.state = 'Abgebrochen'; return sendDownloads(true); }
+      if (d.fragen && !dest) { fs.rmSync(tmp, { force: true }); d.state = 'Abgebrochen'; return; }
       if (dest) dlVerschieben(tmp, dest);
       else { dest = uniquePath(app.getPath('downloads'), name); try { fs.renameSync(tmp, dest); } catch { fs.copyFileSync(tmp, dest); fs.rmSync(tmp, { force: true }); } }
       quarantaene(dest);
-      d.path = dest; d.state = 'Fertig'; sendDownloads(true);
+      d.path = dest; d.state = 'Fertig';
+    };
+    item.once('done', async (ev, state) => {
+      d.item = null; d.aktiv = 'pruefen';
+      try { await abschliessen(state); } catch { d.state = 'Abgebrochen'; } finally { d.aktiv = ''; sendDownloads(true); } // erst jetzt lässt sich der Eintrag löschen
     });
   });
 }
@@ -1986,6 +2010,8 @@ ipcMain.handle('ui', (e, cmd, arg) => {
       break;
     }
     case 'downloads': return downloads.map(publicDl);
+    case 'dlLoeschen': return dlLoeschen(arg);
+    case 'dlAbbrechen': return dlAbbrechen(arg);
     case 'downloadFreigeben': return downloadFreigeben(arg);
     case 'downloadFragen': return downloadFragen(arg);
     case 'dlImmerFragen': if (typeof arg === 'boolean') { try { sicher.schreibenJson(dlFragenDatei(), { immer: arg }); } catch {} } return dlImmerFragen();
