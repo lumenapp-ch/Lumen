@@ -119,6 +119,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android-app/werkzeuge/webansicht-holen.sh
+      - name: Ältere Version holen (prüft, ob der Wächter ein Update übersteht)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: mkdir -p alt && (gh release download android-test -R "$GITHUB_REPOSITORY" -p Lumen-2.39.0.apk -D alt || echo "::warning::keine ältere Version gefunden")
       - name: Im Emulator starten
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:

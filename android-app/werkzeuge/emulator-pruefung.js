@@ -354,13 +354,22 @@ async function kind() {
   pruefe('Kind: beenden führt zurück zur Einrichtung', await offen(/wizard\.html/));
   pruefe('Kind: danach lässt sich Lumen normal löschen', await bis(() => /Success/.test(adb('uninstall', PKG)), 20000, 3000));
 }
+// Update von einer schon herausgegebenen Version: Der Wächter muss eingeschaltet bleiben, auch wenn er neue Rechte braucht (alt/ füllt android.yml)
+async function vonAlterVersion() {
+  const apk = d => (fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.apk')).map(f => d + '/' + f)[0] : ''), alt = apk('alt'); if (!alt) return console.log('keine ältere Version da');
+  console.log(alt, adb('install', '-r', alt)); oeffnen(); await warte(20000); sh('input keyevent 3');
+  sh(`settings put secure enabled_accessibility_services ${PKG}/${PKG}.Waechter; settings put secure accessibility_enabled 1`);
+  const vorher = await bis(dienstAn, 30000, 1000), r = adb('install', '-r', apk('apk')); await warte(4000);
+  pruefe('Update von der älteren Version: der Wächter bleibt eingeschaltet', vorher && /Success/.test(r) && await bis(dienstAn, 40000, 2000), `${alt} vorher ${!!vorher} ${r.trim()}`);
+  adb('uninstall', PKG);
+}
 async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-App)
   const apk = fs.readdirSync('apk').find(f => f.endsWith('.apk'));
   adb('install', '-r', 'apk/' + apk); sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); oeffnen(); await warte(75000); foto('ausgabe-version');
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
-  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], PLAY ? ['Ladenbilder', ladenbilder] : ['Bilder', bilderPruefen], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ['Ausgabe', ausgabeVersion]]) {
+  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], PLAY ? ['Ladenbilder', ladenbilder] : ['Bilder', bilderPruefen], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ...(PLAY ? [] : [['Alte Version', vonAlterVersion]]), ['Ausgabe', ausgabeVersion]]) {
     if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }
