@@ -19,6 +19,7 @@ const film = n => {
   const p = spawn('adb', ['shell', 'screenrecord', '--time-limit', '170', '--bit-rate', '6000000', `/sdcard/${n}.mp4`], { stdio: 'ignore' }); p.on('error', () => {});
   return async () => { sh('pkill -2 screenrecord'); await warte(3000); adb('pull', `/sdcard/${n}.mp4`, `${aus}/${L}-film-${n}.mp4`); sh(`rm -f /sdcard/${n}.mp4`); try { p.kill(); } catch {} };
 };
+process.exitCode = 1; setInterval(() => {}, 1000); // bricht die Prüfung vorzeitig ab, gilt sie nie als bestanden
 const ergebnisse = [];
 const pruefe = (name, ok, dazu = '') => { ergebnisse.push([name, !!ok, dazu]); console.log((ok ? 'GUT    ' : 'FEHLER ') + name + (dazu ? '  (' + String(dazu).trim().slice(0, 200) + ')' : '')); };
 async function bis(f, ms, takt = 1000) { const e = Date.now() + ms; let r; while (!(r = await f()) && Date.now() < e) await warte(takt); return r; }
@@ -39,7 +40,7 @@ async function tippe(such, ms = 20000) {
 async function seiten() {
   const pid = sh(`pidof ${PKG}`).trim().split(' ')[0]; if (!pid) return [];
   adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
-  try { return (await (await fetch('http://127.0.0.1:9333/json')).json()).filter(p => p.type === 'page'); } catch { return []; }
+  try { return (await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(10000) })).json()).filter(p => p.type === 'page'); } catch { return []; }
 }
 async function js(name, code) {
   const p = (await seiten()).find(x => x.url.includes(name)); if (!p) return undefined;
