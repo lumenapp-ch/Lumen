@@ -4357,28 +4357,6 @@
         }
       }
     },
-    "In Lumen öffnen (Versuch)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir dans Lumen (essai)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri in Lumen (prova)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open in Lumen (trial)"
-          }
-        }
-      }
-    },
     "In der Liste alle Apps ankreuzen, die gesperrt sein sollen. Lumen selbst kann nicht gelöscht werden, solange das aktiv ist.": {
       "localizations": {
         "fr": {

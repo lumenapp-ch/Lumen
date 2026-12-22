@@ -394,7 +394,6 @@ Instagram, Facebook und Co.|Instagram, Facebook, etc.|Instagram, Facebook e simi
 Öffne sie hier in Lumen, dann läuft der Filter mit.|Ouvre-les ici dans Lumen, le filtre reste alors actif.|Aprili qui in Lumen, così il filtro resta attivo.|Open them here in Lumen and the filter stays on.
 WhatsApp öffnen|Ouvrir WhatsApp|Apri WhatsApp|Open WhatsApp
 Andere in Lumen hinzufügen|Ajouter d’autres apps dans Lumen|Aggiungi altre app in Lumen|Add others in Lumen
-In Lumen öffnen (Versuch)|Ouvrir dans Lumen (essai)|Apri in Lumen (prova)|Open in Lumen (trial)
 Downloads|Téléchargements|Download|Downloads
 Noch keine Downloads.|Pas encore de téléchargements.|Ancora nessun download.|No downloads yet.
 Alle löschen …|Tout supprimer…|Elimina tutto…|Delete all…
