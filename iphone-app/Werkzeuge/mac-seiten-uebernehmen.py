@@ -201,6 +201,7 @@ IPHONE_TEXTE = {
         ("'bleibt auf diesem Mac'", "'bleibt auf diesem iPhone'"),
     ],
     'kontakte.js': [
+        ("'Android, Google und andere'", "'Google und andere'"),
         ("'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud.'",
          "'iPhone-Kontakte (iCloud)', 'Alle Kontakte aus der Kontakte-App dieses iPhones, also auch die aus iCloud.'"),
         ("'Exportiere deine Kontakte auf dem Handy (Kontakte-App → Exportieren) oder unter contacts.google.com als Datei (.vcf) und wähl sie hier oder zieh sie ins Fenster. Lumen erkennt Doppelte.'",

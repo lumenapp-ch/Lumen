@@ -18,6 +18,7 @@
     const d = daten();
     if (d.text.trim().length < 3) return meld('Schreib bitte ein paar Worte.');
     if (d.antwort && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.antwort)) return meld('Die Mail-Adresse sieht nicht richtig aus. Lass das Feld leer, wenn du keine Antwort brauchst.');
+    if (!$('ja').checked) { $('ja').focus(); return meld('Setz zuerst das Häkchen bei «Ich bin einverstanden».'); }
     $('senden').disabled = true; meld('Wird gesendet …', true);
     let ok = false;
     try {
@@ -31,7 +32,7 @@
     if (ok) {
       meld('', true);
       $('dankeMehr').textContent = tt(d.antwort ? 'Wir lesen jede Nachricht und berücksichtigen sie, damit Lumen für dich persönlich besser wird. Wir antworten dir an die Adresse, die du angegeben hast.' : 'Wir lesen jede Nachricht und berücksichtigen sie, damit Lumen für dich persönlich besser wird.');
-      $('text').value = ''; $('antwort').value = '';
+      $('text').value = ''; $('antwort').value = ''; $('ja').checked = false;
       $('form').classList.add('hidden'); $('danke').classList.remove('hidden'); $('danke').focus();
       window.scrollTo({ top: 0 });
     }

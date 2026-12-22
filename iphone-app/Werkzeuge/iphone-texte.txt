@@ -175,3 +175,5 @@ Auch Privates durchsuchen || Chercher aussi dans le privé || Cerca anche nel pr
 Gesucht wird nur auf deinem iPhone. || La recherche se fait uniquement sur ton iPhone. || La ricerca avviene solo sul tuo iPhone. || The search runs only on your iPhone.
 Standardbrowser || Navigateur par défaut || Browser predefinito || Default browser
 Links aus anderen Apps in Lumen öffnen || Ouvrir dans Lumen les liens d’autres apps || Aprire in Lumen i link di altre app || Open links from other apps in Lumen
+Google und andere || Google et autres || Google e altri || Google and others
+Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät. || Les retours à Lumen, ce sont tes parents qui les écrivent sur leur propre appareil. || I feedback a Lumen li scrivono i tuoi genitori sul loro dispositivo. || Your parents send feedback to Lumen from their own device.

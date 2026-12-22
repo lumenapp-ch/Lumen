@@ -520,6 +520,11 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if navigationAction.shouldPerformDownload { return .download }
 
         let isMain = navigationAction.targetFrame?.isMainFrame ?? true
+        // iPhone eines Kindes: keine Rückmeldung an den Herausgeber (in der App ist sie ausgeblendet, hier die Website)
+        if isMain, Kinder.shared.aktiv, DomainFilter.rueckmeldeSeite(url) {
+            showToast("Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät.")
+            return .cancel
+        }
         // Hilfsangebote sind für Kinder auch in der Abendruhe offen
         let hilfe = Kinder.shared.aktiv && DomainFilter.hostMatches(DomainFilter.cleanHost(url), Anlauf.hosts)
         // Abendruhe: nur noch kirchliche und immer erlaubte Seiten

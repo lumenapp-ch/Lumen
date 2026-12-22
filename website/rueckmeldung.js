@@ -13,6 +13,7 @@
     var text = f.text.value.trim(), mail = f.email.value.trim(), art = (f.querySelector('input[name=art]:checked') || {}).value || 'fehler';
     if (text.length < 3) { meld(T.kurz, false); f.text.focus(); return; }
     if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { meld(T.mailFalsch, false); f.email.focus(); return; }
+    if (!f.ja.checked) { meld(T.ja, false); f.ja.focus(); return; }
     if (f.botcheck.checked) return;
     var geraet = f.geraet.value;
     var nachricht = text.slice(0, 6000) + '\n\n---\nWebsite (' + document.documentElement.lang + ')' + (geraet ? ' · ' + geraet : '');

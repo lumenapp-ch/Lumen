@@ -2,7 +2,7 @@
 
 **Herausgeber von Lumen**
 
-Lumen App, Schweiz  
+Jonathan Schweizer (Lumen App), Schweiz  
 E-Mail: kontakt.lumen@icloud.com
 
 Lumen ist ein privates, nicht kommerzielles Projekt und kostenlos.

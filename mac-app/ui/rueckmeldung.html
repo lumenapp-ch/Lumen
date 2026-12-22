@@ -46,7 +46,8 @@ textarea{width:100%;min-height:150px;resize:vertical;font:inherit;font-size:14px
   <input type="email" id="antwort" placeholder="leer lassen = ohne Antwort" autocomplete="off">
   <label class="sw"><input type="checkbox" id="technik" checked><span>Technische Angaben mitsenden<small>Hilft, Fehler schneller zu finden. Sonst nichts, keine Daten aus Tagebuch, Verlauf oder Einstellungen.</small></span></label>
   <span class="tech" id="techText">…</span>
-  <div class="row"><button id="senden">Senden</button><button class="sec hidden" id="perMail">Lieber per Mail senden</button><small id="info">Ohne Namen. Der Formular-Dienst erfährt beim Senden deine IP-Adresse und schreibt sie in die Nachricht an uns. Wir benutzen sie nicht.</small></div>
+  <label class="sw"><input type="checkbox" id="ja"><span>Ich bin einverstanden<small>Deine Nachricht geht über den Formular-Dienst Web3Forms und über Gmail (Google) an Lumen. Die KI Claude von Anthropic liest sie mit, um die Rückmeldungen zu ordnen. Web3Forms sieht dabei deine IP-Adresse und schreibt sie in die Nachricht. Wir benutzen sie nicht.</small></span></label>
+  <div class="row"><button id="senden">Senden</button><button class="sec hidden" id="perMail">Lieber per Mail senden</button><small id="info">Mehr dazu unter «Datenschutz und Impressum».</small></div>
   <div class="ok" id="ok" role="status"></div>
 </div>
 <p class="hint">Tipp für ein Bildschirmfoto: Drück ⇧⌘4 und zieh einen Rahmen. Das Bild liegt danach auf dem Schreibtisch, und du kannst es in die Mail ziehen. Lumen schickt nur, was du hier schreibst, und nur wenn du auf «Senden» klickst. Die Nachricht geht über den Formular-Dienst Web3Forms an kontakt.lumen@icloud.com. Ein Bild kannst du anhängen, wenn du «per Mail» sendest.</p>

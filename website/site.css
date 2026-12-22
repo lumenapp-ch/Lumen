@@ -243,6 +243,7 @@ footer .brand{font-size:20px;margin-bottom:6px}
 .rm .zwei{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .rm .honig{position:absolute;left:-9999px}
 .rm .info{font-size:14px;color:var(--mut);margin:18px 0 0}
+.rm .ja{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;cursor:pointer}.rm .ja input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}.rm .ja small{display:block;color:var(--mut);font-size:14px;line-height:1.45}
 .rm .zeile{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px}
 .rmok{font-size:15px;color:#4f7a4a;margin-top:10px;min-height:1.4em}.rmok.err{color:#a9503f}
 .rmdanke{text-align:center;padding:36px 24px}.rmdanke .haken{width:76px;height:76px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--warm);color:var(--acc);font-size:40px;font-weight:700}

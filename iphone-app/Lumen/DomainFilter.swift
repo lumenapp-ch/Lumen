@@ -64,6 +64,12 @@ final class DomainFilter: @unchecked Sendable {
         return p == "/lumen" || p.hasPrefix("/lumen/")
     }
 
+    /// Rückmeldeformular der eigenen Website (alle Sprachen): auf dem iPhone eines Kindes zu, damit der Herausgeber nichts von ihm bekommt
+    static func rueckmeldeSeite(_ url: URL?) -> Bool {
+        guard let u = url, u.host?.lowercased() == "lumenapp-ch.github.io" else { return false }
+        return u.lastPathComponent.lowercased().hasPrefix("rueckmeldung")
+    }
+
     static func cleanHost(_ url: URL) -> String {
         var h = (url.host ?? "").lowercased()
         if h.hasPrefix("www.") { h.removeFirst(4) }
