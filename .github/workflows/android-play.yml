@@ -29,7 +29,7 @@ jobs:
           mkdir -p /tmp/nm /tmp/libnode && cd /tmp/nm
           npm pack nodejs-mobile-react-native@18.20.4 --silent
           tar xzf nodejs-mobile-react-native-18.20.4.tgz package/android/libnode
-          # Fehlt der eigene Baustein noch, wird mit dem fertigen gebaut; «Regeln von Google Play prüfen» schlägt dann fehl
+          # Fehlt der eigene Baustein noch, wird mit dem fertigen gebaut; «seiten16» schlägt dann fehl
           gh release download android-libnode -R "$GITHUB_REPOSITORY" -D /tmp/libnode -p 'libnode-*.so' || echo "::warning::android-libnode fehlt noch, zuerst libnode.yml laufen lassen"
           ls -l /tmp/libnode
       - name: Hilfsmittel für Unicode-Ausdrücke (nodejs-mobile hat kein ICU)
@@ -76,9 +76,6 @@ jobs:
           # in der Test-App heissen die Dateien noch wie im Projekt
           "$B/aapt2" dump xmltree --file res/xml/waechter.xml test-apk/lumen-test.apk > waechter.txt; cat waechter.txt
           muss "canRetrieveWindowContent.*=false" waechter.txt "Der Wächter könnte Bildschirminhalte lesen"
-          mkdir so && unzip -q "$A" 'lib/*' -d so
-          for f in $(find so -name '*.so'); do echo "$f $(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done | tee so.txt
-          darfNicht " 0x(1000|2000) " so.txt "Bibliothek nicht für Speicherseiten von 16 KB"
           exit $schlecht
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: play-aab, path: aab/, retention-days: 14 }
@@ -86,6 +83,21 @@ jobs:
         with: { name: play-apk, path: apk/, retention-days: 3 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: play-test-apk, path: test-apk/, retention-days: 3 }
+
+  # Google Play verlangt Speicherseiten von 16 KB. Eigener Schritt, damit die Emulatoren auch ohne fertigen Node-Baustein prüfen
+  seiten16:
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: play-apk, path: apk }
+      - name: Bibliotheken prüfen
+        run: |
+          mkdir so && unzip -q apk/*.apk 'lib/*' -d so
+          for f in $(find so -name '*.so'); do echo "$f $(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done | tee so.txt
+          test -s so.txt
+          if grep -E " 0x(1000|2000) " so.txt; then echo "::error::Bibliothek nicht für Speicherseiten von 16 KB"; exit 1; fi
 
   testen:
     needs: bauen
