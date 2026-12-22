@@ -1,5 +1,21 @@
 [
   {
+    "version": "2.40.1",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Kirchliche Videos auf YouTube laufen wieder ruhig: Gesichter und helle Gewänder verdeckt Lumen dort viel seltener aus Versehen.",
+        "en": "Church videos on YouTube play smoothly again: Lumen now covers faces and light-coloured vestments by mistake far less often.",
+        "fr": "Les vidéos religieuses sur YouTube défilent à nouveau sans gêne : Lumen y masque bien plus rarement par erreur des visages ou des vêtements clairs.",
+        "it": "I video religiosi su YouTube scorrono di nuovo tranquilli: Lumen copre molto più di rado per errore volti e paramenti chiari." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Bei anderen unauffälligen YouTube-Videos schaut Lumen zweimal hin, bevor es etwas verdeckt. Musikvideos prüft es weiterhin streng.",
+        "en": "With other harmless-looking YouTube videos, Lumen looks twice before covering anything. Music videos are still checked strictly.",
+        "fr": "Pour les autres vidéos YouTube d’apparence anodine, Lumen regarde deux fois avant de masquer. Les clips musicaux restent contrôlés strictement.",
+        "it": "Con gli altri video YouTube dall’aspetto innocuo, Lumen guarda due volte prima di coprire qualcosa. I video musicali restano controllati con rigore." }
+    ]
+  },
+  {
     "version": "2.40.0",
     "schutz": false,
     "punkte": [

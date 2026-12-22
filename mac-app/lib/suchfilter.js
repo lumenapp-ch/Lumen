@@ -122,7 +122,7 @@ function badUrl(urlStr) { const q = queryOf(urlStr); return !!q && bad(q); }
 
 // YouTube-Videos: Titel, Kanal und Beschreibung prüfen.
 // 'bad' = ganzes Video sperren; 'streng' = Musik-/Tanzvideo am Titel erkannt, ein auffälliges Bild sperrt es;
-// 'musik' = von der Plattform als Musik eingeordnet (kat), Bilder strenger prüfen, mehrere Treffer sperren; 'ok' = normal prüfen.
+// 'musik' = von der Plattform als Musik eingeordnet (kat), Bilder strenger prüfen, mehrere Treffer sperren; 'kirche' = kirchliches Video, nur Deutliches zählt; 'ok' = normal prüfen.
 const KLEIDUNG = /(bikini|badeanzug|swim ?suit|swimwear|lingerie|dessous|unterw(ä|ae)sche|underwear|hot ?pants|crop ?top|bauchfrei|try[- ]?on|haul.*(bikini|dessous|lingerie)|twerk|booty|sexy|stripper|strip ?dance|pole ?dance|lap ?dance|bodypaint|thirst ?trap|onlyfans|asmr.*(girlfriend|kiss)|leggings ?(try|haul)|yoga ?pants|beach ?body|bikini ?body|hot ?girls?|hottest)/i;
 const NAMEN = /(katja ?krasavice|shakira)/i;
 // Bekannte Namen, deren Musikvideos regelmässig freizügige Kleidung oder solchen Tanz zeigen (22.12.): Das Musikvideo wird gesperrt,
@@ -134,6 +134,9 @@ const KUENSTLER_TITEL = new RegExp('(?:^|[,&+]\\s*|(?:^|[^\\p{L}])(?:ft|feat|fea
 const MUSIK = /(official( [\w-]+)?( music)? video|music ?video|musikvideo|videoclip|clip officiel|\(official\)|\[official\]|official mv|\bm\/?v\b|vevo|dance ?video|choreo(graphy|grafie)?|dance cover|tanzvideo|live performance|reggaeton|perreo)/i;
 // Geistliche und klassische Musik: auch als «Music» eingeordnet, aber normal prüfen
 const SAKRAL = /(gregorian|grégorien|gregorian[oi]|choral|chorał|\bchor\b|chöre|kirchenchor|\bchoir\b|ch(?:oe|œ)ur|\bcoro\b|hymn|psalm|lobpreis|worship|kirchenlied|rosenkranz|rosary|rosaire|rosario|ave maria|salve regina|te deum|requiem|kyrie|gloria in|litanei|litany|magnificat|marienlied|weihnachtslied|adventslied|orgel|orchest|symphon|sinfoni|philharmoni|concerto|sonat[ea]|kantate|cantata|oratori|\bbach\b|mozart|beethoven|händel|haydn|schubert|vivaldi|palestrina|bruckner)/iu;
+// Kirchliche Videos (Titel oder Kanal): Messen, Predigten, Berichte mit vielen Gesichtern. Die Bilderkennung hält Gesichter und helle
+// Gewänder oft für Nacktheit (22.12., «SALUS ANIMARUM»: 13 von 70 Bildern). Hier zählt nur, was deutlich und anhaltend auffällt.
+const KIRCHE = /(?:^|[^\p{L}])(fsspx|sspx|fssp|icrsp|ewtn|k-tv|radio (?:maria|horeb)|(?:saint|st\.?|san|hl\.?)[- ]pie x|pius x|pius(?:bruder|brüder)\p{L}*|petrusbruder\p{L}*|lefebvre|katholi\p{L}*|catholi\p{L}*|cattolic\p{L}*|católic\p{L}*|\p{L}*kirche|kirchlich\p{L}*|church|églises?|chiesa|vati[ck]an\p{L}*|vaticano|papst|pope|pape|bischof\p{L}*|bischöf\p{L}*|bishops?|évêques?|vescov[oi]|priester\p{L}*|priests?|prêtres?|sacerdot\p{L}*|predigt\p{L}*|homélies?|homily|homilies|sermons?|omeli[ae]|katechismus|katechese\p{L}*|catechism\p{L}*|catéchis\p{L}*|catechismo|(?:heilige|lateinische|alte) messe|(?:holy|latin) mass|(?:sainte )?messe (?:traditionnelle|tridentine|en latin)|sainte messe|santa messa|gottesdienst\p{L}*|liturg\p{L}*|eucharist\p{L}*|abtei|abbaye|abbey|abbazia|kloster\p{L}*|monaster\p{L}*|monastère|rosenkranz\p{L}*|rosary|rosaire|bibelstunde|pfarrei\p{L}*)(?=$|[^\p{L}])/iu;
 // Seiten, die vor allem Videos zeigen: Dort sperrt ein unpassendes Video die Seite; überall sonst wird nur das Video verdeckt.
 const VIDEOSEITEN = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|dailymotion\.com|rumble\.com|odysee\.com|bitchute\.com|vevo\.com|veoh\.com|bilibili\.(?:com|tv)|ok\.ru|vk\.com|vkvideo\.ru|rutube\.ru|nicovideo\.jp)$/i;
 const videoSeite = host => VIDEOSEITEN.test(String(host || ''));
@@ -146,7 +149,8 @@ function videoUrteil(titel, kanal, text, kat) {
   if (KUENSTLER_NAME.test(k) || KUENSTLER_TITEL.test(t) || (KUENSTLER_NAME.test(t) && (musik || amTitel))) return 'bad';
   if (amTitel) return 'streng';
   if (KUENSTLER_NAME.test(t)) return 'musik';
-  return musik && !SAKRAL.test(t + ' ' + k) ? 'musik' : 'ok';
+  if (musik && !SAKRAL.test(t + ' ' + k)) return 'musik';
+  return KIRCHE.test(t + ' ' + k) ? 'kirche' : 'ok';
 }
 
 // Livestreams (Twitch, Kick, YouTube live …): Kategorie und Titel prüfen
