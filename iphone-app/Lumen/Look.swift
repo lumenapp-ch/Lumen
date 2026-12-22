@@ -52,6 +52,15 @@ enum Look {
     /// Bewegte Übergänge an (Darstellung)
     static var animationen: Bool { load()["anim"] as? Bool ?? true }
 
+    /// Gewähltes Hintergrundbild, sonst nil (für das Öffnen, 22.12.)
+    static var bild: String? {
+        guard let b = load()["bild"] as? String, bilder.contains(b) else { return nil }
+        return b
+    }
+
+    /// «Kein Bild» ausdrücklich gewählt
+    static var keinBild: Bool { bild == nil && load()["kopfbild"] as? Bool == false }
+
     /// Suchfeld im Browser oben statt unten (Standard: unten wie Safari)
     static var suchfeldOben: Bool { (load()["suchfeld"] as? String) == "oben" }
 
