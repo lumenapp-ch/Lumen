@@ -46,6 +46,12 @@ jobs:
     if: needs.vorab.outputs.exists == 'no'
     uses: ./.github/workflows/sprachen-pruefen.yml
 
+  # YouTube-Videos müssen sofort starten: läuft in der echten App, ohne Internet (22.12.)
+  youtube:
+    needs: vorab
+    if: needs.vorab.outputs.exists == 'no'
+    uses: ./.github/workflows/youtube-start.yml
+
   # Android: APK bauen und im Emulator starten
   android:
     needs: vorab
@@ -54,9 +60,9 @@ jobs:
     secrets: inherit
 
   release:
-    needs: [vorab, iphone, sprachen, android]
+    needs: [vorab, iphone, sprachen, youtube, android]
     # Android darf fehlen, solange Windows/Android pausiert sind
-    if: ${{ !cancelled() && needs.iphone.result == 'success' && needs.sprachen.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.iphone.result == 'success' && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}

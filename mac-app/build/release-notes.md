@@ -1,5 +1,10 @@
 **Lumen für Mac und iPhone** – Browser mit Inhaltsfilter und Tagebuch. Läuft ganz auf deinem Gerät, dein Tagebuch bleibt privat.
 
+## Neu in Lumen 2.35.1
+
+**Mac und iPhone**
+- **YouTube-Videos starten sofort:** Lumen hält sie nicht mehr an, bevor das erste Bild geprüft ist. Bis dahin bleibt das Bild unscharf, Auffälliges wird wie bisher verwischt oder gesperrt.
+
 ## Neu in Lumen 2.35.0
 
 **Mac und iPhone**
