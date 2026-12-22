@@ -83,7 +83,7 @@ function mvZeichnen(mv, l) {
   if (th === 'dunkel' && !ruhig) acc = { '#a8781f': '#d9b46a' }[acc] || acc;
   const st = mv.style;
   st.setProperty('--mbg', bg); st.setProperty('--mcard', card); st.setProperty('--mfg', fg); st.setProperty('--mmut', mut); st.setProperty('--mbd', bd); st.setProperty('--macc', acc); st.setProperty('--mbt', ruhig ? fg : acc === MV_FARBE.gold ? '#26304f' : th === 'dunkel' && acc === '#d9b46a' ? '#3b4262' : acc);
-  mv.classList.toggle('berge', !window.lumenIOS && !l.bild && l.kopfbild !== false);
+  mv.classList.toggle('berge', !l.bild && l.kopfbild !== false);
   st.setProperty('--mk', { normal: 1, gross: 1.12, sehrgross: 1.25, riesig: 1.5, maximal: 1.75 }[l.schrift] || 1);
   const kontrast = l.kontrast === true || l.kontrast === 'an';
   mv.classList.toggle('kontrast', kontrast);
