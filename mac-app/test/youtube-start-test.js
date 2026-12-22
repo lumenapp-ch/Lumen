@@ -28,6 +28,10 @@ window.starten = (id, titel, warten) => {
   v.play().catch(() => {});
 };
 v.addEventListener('timeupdate', () => { if (!window.lief && v.currentTime > 0.2) window.lief = performance.now() - window.t0; });
+if (P.get('kat')) { // YouTubes eigene Angaben zum Video, wie sie der echte Player liefert
+  const id = P.get('v') || location.pathname.split('/').pop();
+  document.getElementById('movie_player').getPlayerResponse = () => ({ videoDetails: { videoId: id, title: P.get('t'), author: P.get('k') || 'Kanal', shortDescription: '' }, microformat: { playerMicroformatRenderer: { category: P.get('kat') } } });
+}
 starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
 </script>`;
 
@@ -46,7 +50,9 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     await app.evaluate(({ session, ipcMain }, { SEITE, VIDEO }) => {
       session.fromPartition('persist:lumen').protocol.handle('https', q => {
         const u = new URL(q.url);
-        if (u.hostname !== 'www.youtube.com') return new Response('', { status: 404 });
+        if (u.hostname === 'nachrichten.example') return new Response('<!doctype html><title>Nachrichten</title><h1>Bericht</h1><iframe width="640" height="360" allow="autoplay" src="https://www.youtube-nocookie.com/embed/abcdefghijk?' + u.searchParams.get('q') + '"></iframe>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+        if (u.hostname === 'player.vimeo.com' && u.pathname !== '/daten.webm') return new Response(SEITE, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+        if (!['www.youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com'].includes(u.hostname)) return new Response('', { status: 404 });
         if (u.pathname === '/daten.webm') return new Response(Buffer.from(VIDEO, 'base64'), { headers: { 'content-type': 'video/webm' } });
         return new Response(SEITE, { headers: { 'content-type': 'text/html; charset=utf-8' } });
       });
@@ -104,6 +110,30 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     await urteil('() => false');
     id = await auf('&t=' + encodeURIComponent('Bikini Haul Try On')); await w(3500); x = await stand(id);
     pruefe(/blocked/.test(x.weg || ''), 'unpassender Titel wird gesperrt ' + JSON.stringify(x));
+
+    // Musikvideos ohne auffälligen Titel, eingebettete Videos, andere Anbieter (22.12.)
+    const E = encodeURIComponent;
+    await urteil('() => false');
+    id = await auf('&kat=Music&k=shakiraVEVO&t=' + E('Waka Waka')); await w(3500); x = await stand(id);
+    pruefe(/blocked/.test(x.weg || ''), 'Kanal aus den YouTube-Angaben erkannt und gesperrt ' + JSON.stringify(x));
+    id = await auf('&kat=Music&t=' + E('Sommernacht')); await w(4000); x = await stand(id);
+    pruefe(!x.steht && x.pausen === 0 && x.kf === 'ok', 'unauffälliges Musikvideo läuft ohne Anhalten ' + JSON.stringify(x));
+    await urteil('n => n === 2', 60);
+    id = await auf('&kat=Music&t=' + E('Sommernacht')); await w(6000); x = await stand(id);
+    pruefe(!x.weg && !x.steht, 'Musikvideo: ein einzelner Treffer sperrt nicht ' + JSON.stringify(x));
+    await urteil('n => n > 2', 60);
+    id = await auf('&kat=Music&t=' + E('Sommernacht')); await w(8000); x = await stand(id);
+    pruefe(/blocked/.test(x.weg || ''), 'Musikvideo: wiederholte Treffer sperren ' + JSON.stringify(x));
+    await urteil('() => false');
+    const imRahmen = () => app.evaluate(async ({ webContents }) => { for (const wc of webContents.getAllWebContents()) for (const f of wc.mainFrame ? wc.mainFrame.framesInSubtree : []) if (/embed/.test(f.url)) return f.executeJavaScript("({ zu: !!document.getElementById('lumen-video-zu'), video: !!document.querySelector('video') })"); return null; });
+    id = await T('newTab', 'https://nachrichten.example/?q=' + E('kat=Music&t=' + E('Predigt zum Advent'))); await w(4000); x = await imRahmen();
+    pruefe(x && !x.zu && x.video, 'eingebettetes harmloses Video bleibt ' + JSON.stringify(x));
+    await T('tabJs', id, `location.href = 'https://nachrichten.example/?q=' + encodeURIComponent('kat=Music&k=shakiraVEVO&t=Waka'); 1`); await w(4000); x = await imRahmen();
+    pruefe(x && x.zu && !x.video, 'eingebettetes unpassendes Video: nur der Rahmen ist zu ' + JSON.stringify(x));
+    id = await T('newTab', 'https://player.vimeo.com/video/1?t=' + E('Shakira live')); await w(4500); x = await stand(id);
+    pruefe(/blocked/.test(x.weg || ''), 'Vimeo: unpassender Titel wird gesperrt ' + JSON.stringify(x));
+    id = await T('newTab', 'https://player.vimeo.com/video/2?t=' + E('Predigt zum Advent')); await w(4500); x = await stand(id);
+    pruefe(!x.weg && !x.steht, 'Vimeo: harmloses Video läuft ' + JSON.stringify(x));
   } finally { await app.close().catch(() => {}); fs.rmSync(home, { recursive: true, force: true }); }
   assert.deepStrictEqual(fehler, []);
   console.log('YouTube startet sofort: alles in Ordnung');

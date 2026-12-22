@@ -193,6 +193,7 @@ k.on('werbeblocker', w => { $('wbBtn').classList.toggle('aus', !w.an); $('wbBtn'
 $('zoomBtn').onclick = () => k.ui('zoomMenu');
 let zoomJetzt = 100, zoomT = 0;
 if (k.on) k.on('zoom', p => { zoomJetzt = p; if (zoomT) return; $('zoomBtn').textContent = '🔍 ' + p + ' %'; $('zoomBtn').classList.toggle('hidden', p === 100); });
+if (k.on) k.on('vollbild', an => document.documentElement.classList.toggle('vollbild', !!an));
 // Beim Zoomen (zwei Finger, ⌘+/⌘−) erscheint die Grösse kurz hervorgehoben, auch bei 100 %
 if (k.on) k.on('zoomHinweis', p => {
   const b = $('zoomBtn'); b.textContent = '🔍 ' + p + ' %'; b.classList.remove('hidden'); b.classList.add('hinweis');

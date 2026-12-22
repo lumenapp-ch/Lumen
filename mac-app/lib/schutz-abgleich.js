@@ -7,7 +7,7 @@
 // minuten = kleinere Zahl ist strenger (0 = aus, also am lockersten) · wert = keine Richtung, jede Änderung zählt als Lockern
 const FELDER = {
   enabled: 'an', blockDomains: 'an', blockExtended: 'an', blockKeywords: 'an', safeSearch: 'an', imageFilter: 'an',
-  bildschirmPruefung: 'an', videoFilter: 'an', textFilter: 'an', strict: 'an', focusGuard: 'an', youtubeRuhig: 'an', riskLearning: 'an',
+  bildschirmPruefung: 'an', messengerPruefen: 'an', videoFilter: 'an', textFilter: 'an', strict: 'an', focusGuard: 'an', youtubeRuhig: 'an', riskLearning: 'an',
   allowlist: 'weniger', blocklist: 'mehr', focusSites: 'mehr', messenger: 'weniger',
   focusMinutes: 'minuten', focusLongMinutes: 'minuten',
   eveningFrom: 'wert', eveningTo: 'wert', shopMode: 'wert', dienstRegeln: 'wert', modus: 'wert',
@@ -145,7 +145,7 @@ const NAMEN = {
   safeSearch: 'Sichere Suche', imageFilter: 'Bildfilter', bildschirmPruefung: 'Bildschirm prüfen', videoFilter: 'Videofilter',
   textFilter: 'Textfilter', strict: 'Strenge Stufe', focusGuard: 'Fokus-Wächter', youtubeRuhig: 'YouTube in Ruhe',
   riskLearning: 'Schwierige Zeiten lernen', allowlist: 'Immer erlaubte Seiten', blocklist: 'Eigene gesperrte Seiten',
-  focusSites: 'Ablenkende Seiten', messenger: 'Messenger', focusMinutes: 'Minuten bis zur Unterbrechung',
+  focusSites: 'Ablenkende Seiten', messenger: 'Messenger', messengerPruefen: 'Bilder in Messengern erst nach der Prüfung', focusMinutes: 'Minuten bis zur Unterbrechung',
   focusLongMinutes: 'Minuten bis zur Pause', eveningFrom: 'Abendruhe ab', eveningTo: 'Abendruhe bis', shopMode: 'Einkaufen',
   dienstRegeln: 'Regeln für Dienste', modus: 'Ausrichtung', systemWide: 'Sperrliste für alle Apps', vpnSperren: 'VPN sperren',
   fremdeBrowserSperren: 'Andere Browser sperren', telegramNurKontakte: 'Telegram nur Kontakte', blockedApps: 'Gesperrte Apps',

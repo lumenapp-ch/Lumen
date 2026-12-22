@@ -121,16 +121,32 @@ function queryOf(urlStr) {
 function badUrl(urlStr) { const q = queryOf(urlStr); return !!q && bad(q); }
 
 // YouTube-Videos: Titel, Kanal und Beschreibung prüfen.
-// 'bad' = ganzes Video sperren, 'streng' = Musik-/Tanzvideo, Bilder strenger prüfen, 'ok' = normal prüfen.
+// 'bad' = ganzes Video sperren; 'streng' = Musik-/Tanzvideo am Titel erkannt, ein auffälliges Bild sperrt es;
+// 'musik' = von der Plattform als Musik eingeordnet (kat), Bilder strenger prüfen, mehrere Treffer sperren; 'ok' = normal prüfen.
 const KLEIDUNG = /(bikini|badeanzug|swim ?suit|swimwear|lingerie|dessous|unterw(ä|ae)sche|underwear|hot ?pants|crop ?top|bauchfrei|try[- ]?on|haul.*(bikini|dessous|lingerie)|twerk|booty|sexy|stripper|strip ?dance|pole ?dance|lap ?dance|bodypaint|thirst ?trap|onlyfans|asmr.*(girlfriend|kiss)|leggings ?(try|haul)|yoga ?pants|beach ?body|bikini ?body|hot ?girls?|hottest)/i;
 const NAMEN = /(katja ?krasavice|shakira)/i;
+// Bekannte Namen, deren Musikvideos regelmässig freizügige Kleidung oder solchen Tanz zeigen (22.12.): Das Musikvideo wird gesperrt,
+// Berichte und Interviews nur strenger geprüft. Mehrdeutige Namen (Madonna, Pitbull, Annalisa …) gehören nicht hierher.
+const KUENSTLER = '(?:beyonc[eé]|jennifer ?lopez|j\\.? ?lo|nicki ?minaj|cardi ?b|megan ?thee ?stallion|doja ?cat|rihanna|miley ?cyrus|anitta|karol ?g|becky ?g|natti ?natasha|ariana ?grande|sabrina ?carpenter|dua ?lipa|britney ?spears|lady ?gaga|katy ?perry|christina ?aguilera|(?:the )?pussycat ?dolls|nicole ?scherzinger|iggy ?azalea|ice ?spice|sexyy ?red|tinashe|tate ?mcrae|ava ?max|bebe ?rexha|rita ?ora|shirin ?david|kylie ?minogue|camila ?cabello|fifth ?harmony|maluma|bad ?bunny|ozuna|daddy ?yankee|j ?balvin|chris ?brown|aya ?nakamura|nora ?fatehi|hyuna)';
+const KUENSTLER_NAME = new RegExp('(?:^|[^\\p{L}])' + KUENSTLER + '(?=$|[^\\p{L}]|at ?vevo|vevo|official|tv)', 'iu');
+// «Name - Titel», «… ft. Name»: so heissen Musikvideos, keine Berichte
+const KUENSTLER_TITEL = new RegExp('(?:^|[,&+]\\s*|(?:^|[^\\p{L}])(?:ft|feat|featuring|with|x)\\.?\\s+)' + KUENSTLER + '(?:\\s*[-–—|]\\s|\\s*[,&+]|\\s+(?:ft|feat|x)[. ]|\\s*[)\\]]|\\s*$)', 'iu');
 const MUSIK = /(official( [\w-]+)?( music)? video|music ?video|musikvideo|videoclip|clip officiel|\(official\)|\[official\]|official mv|\bm\/?v\b|vevo|dance ?video|choreo(graphy|grafie)?|dance cover|tanzvideo|live performance|reggaeton|perreo)/i;
-function videoUrteil(titel, kanal, text) {
-  const t = String(titel || '').slice(0, 300), k = String(kanal || '').slice(0, 120), d = String(text || '').slice(0, 1500);
+// Geistliche und klassische Musik: auch als «Music» eingeordnet, aber normal prüfen
+const SAKRAL = /(gregorian|grégorien|gregorian[oi]|choral|chorał|\bchor\b|chöre|kirchenchor|\bchoir\b|ch(?:oe|œ)ur|\bcoro\b|hymn|psalm|lobpreis|worship|kirchenlied|rosenkranz|rosary|rosaire|rosario|ave maria|salve regina|te deum|requiem|kyrie|gloria in|litanei|litany|magnificat|marienlied|weihnachtslied|adventslied|orgel|orchest|symphon|sinfoni|philharmoni|concerto|sonat[ea]|kantate|cantata|oratori|\bbach\b|mozart|beethoven|händel|haydn|schubert|vivaldi|palestrina|bruckner)/iu;
+// Seiten, die vor allem Videos zeigen: Dort sperrt ein unpassendes Video die Seite; überall sonst wird nur das Video verdeckt.
+const VIDEOSEITEN = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|dailymotion\.com|rumble\.com|odysee\.com|bitchute\.com|vevo\.com|veoh\.com|bilibili\.(?:com|tv)|ok\.ru|vk\.com|vkvideo\.ru|rutube\.ru|nicovideo\.jp)$/i;
+const videoSeite = host => VIDEOSEITEN.test(String(host || ''));
+function videoUrteil(titel, kanal, text, kat) {
+  const t = String(titel || '').normalize('NFKC').slice(0, 300), k = String(kanal || '').normalize('NFKC').slice(0, 120), d = String(text || '').slice(0, 1500);
   if (bad(t) || KLEIDUNG.test(t) || NAMEN.test(t + ' ' + k)) return 'bad';
   if (KLEIDUNG.test(d.slice(0, 400))) return 'bad';
-  if (MUSIK.test(t + ' ' + k) || MUSIK.test(d.slice(0, 300))) return 'streng';
-  return 'ok';
+  const musik = /^(music|musik|musique|musica)$/i.test(String(kat || '').trim());
+  const amTitel = MUSIK.test(t + ' ' + k) || MUSIK.test(d.slice(0, 300));
+  if (KUENSTLER_NAME.test(k) || KUENSTLER_TITEL.test(t) || (KUENSTLER_NAME.test(t) && (musik || amTitel))) return 'bad';
+  if (amTitel) return 'streng';
+  if (KUENSTLER_NAME.test(t)) return 'musik';
+  return musik && !SAKRAL.test(t + ' ' + k) ? 'musik' : 'ok';
 }
 
 // Livestreams (Twitch, Kick, YouTube live …): Kategorie und Titel prüfen
@@ -141,7 +157,7 @@ function liveUrteil(a, strict) {
   const kat = String(a.kategorie || '').slice(0, 300), pfad = String(a.pfad || '').slice(0, 300);
   if (LIVE_KAT.test(kat) || /\/(directory\/category|category)\/[^/]*(pools|hot-tubs|bikini|beaches)/i.test(pfad)) return 'bad';
   if (strict && (LIVE_KAT_STRENG.test(kat) || /\/(directory\/category|category)\/asmr/i.test(pfad))) return 'bad';
-  return videoUrteil(a.titel, a.kanal, a.text);
+  return videoUrteil(a.titel, a.kanal, a.text, a.kat);
 }
 
-module.exports = { bad, badUrl, queryOf, normal, videoUrteil, liveUrteil };
+module.exports = { bad, badUrl, queryOf, normal, videoUrteil, videoSeite, liveUrteil };

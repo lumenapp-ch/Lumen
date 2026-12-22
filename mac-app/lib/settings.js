@@ -39,6 +39,7 @@ const DEFAULTS = {
   fremdeBrowserSperren: true, // unbekannte Browser am Aufbau erkennen und sperren (Wächter)
   appAusnahmen: [],          // Apps oder VPN-Verbindungen, die trotzdem erlaubt sind (Name oder Kennung)
   messenger: [],            // Web-Messenger in Lumen: 'whatsapp', 'telegram', 'threema'
+  messengerPruefen: false,  // true = Bilder in Chats erst nach der Prüfung zeigen, volle Strenge (lib/messenger-seiten.js, 22.12.)
   modus: 'kampf', // 'glaube' = ohne Reinheits-Teile (Zähler, Notfall, Plan «Freiheit», Frühwarnung); in der Einrichtung gewählt
   telegramNurKontakte: true, // Telegram-Gruppen und -Kanäle sperren, bis die Vertrauensperson sie einzeln freigibt
   dienstRegeln: {},        // Schutzregeln je Dienst/Web-App, nur Abweichungen (lib/dienste.js)

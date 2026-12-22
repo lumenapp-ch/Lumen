@@ -165,6 +165,14 @@ enum Program {
     }
 
     static func handle(_ cmd: String, _ arg: Any?, page: String) -> Any? {
+        // «Zuerst verstehen»: liest und schreibt nur die gewählten Tagesschritte im Plan für schwere Momente (wie am Mac)
+        if page == "verstehen.html" {
+            var sp = Diary.shared.data["schwerePlan"] as? [String: Any] ?? [:]
+            if cmd == "tagesschritte" { return (sp["tagesschritte"] as? [String: Any])?["t"] as? String ?? "" }
+            guard cmd == "tagesschritteSetzen", let text = (arg as? [String: Any])?["text"] as? String else { return nil }
+            sp["tagesschritte"] = ["t": String(text.prefix(4000)), "_t": Date().timeIntervalSince1970 * 1000] as [String: Any]
+            Diary.shared.setTop("schwerePlan", sp); Diary.shared.changed(); return true
+        }
         guard page == "programm.html" else { return nil }
         let a = arg as? [String: Any] ?? [:]
         let id = arg is [String: Any] ? "\(a["id"] ?? "")" : (arg as? String ?? "")

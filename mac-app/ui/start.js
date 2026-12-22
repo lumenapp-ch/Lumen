@@ -90,7 +90,7 @@ function wortBand() {
 wortBand();
 if (L && L.meinWort) L.meinWort().then(w => { if (w && w.text) { window._meinWort = { text: w.text, ref: w.ref, bible: w.bible }; wortBand(); } }).catch(() => {});
 // Wechsel der Ausrichtung: Karte, Band, Symbole und Tageszeile neu
-document.addEventListener('lumen-ausrichtung', () => { heuteKarte(); wortBand(); symbole(); refresh(); });
+document.addEventListener('lumen-ausrichtung', () => { heuteKarte(); wortBand(); symbole(); refresh(); ermutigung(); });
 document.addEventListener('lumen-symstil', () => symbole()); // App- oder Linien-Symbole (21.12.)
 
 const PHASES = [[1, 3, 'Der Anfang'], [4, 14, 'Die ersten zwei Wochen'], [15, 30, 'Falsche Sicherheit'], [31, 90, 'Neue Gewohnheiten festigen'], [91, 1e9, 'Freiheit leben']];
@@ -101,7 +101,43 @@ function ermutigung() {
   L.ermutigung().then(e => {
     $('erm').classList.toggle('hidden', !e); if (!e) return;
     $('ermV').textContent = 'Von ' + (e.v || 'deiner Vertrauensperson'); $('ermT').textContent = e.t;
+    ermAntworten(e);
   });
+}
+// Antworten mit einem Tipp: direkt aufs Handy der Vertrauensperson, wenn es verbunden ist, sonst als fertige Nachricht zum Schicken
+const ERM_ANTWORT = {
+  danke: ['Danke', 'Danke geschickt', 'Danke für deine Worte! Sie tun mir gut.'],
+  gebet: ['Bete für mich', 'Gebetsbitte geschickt', 'Danke für deine Worte! Bitte bete für mich.'],
+  reden: ['Melde dich bei mir', 'Bitte geschickt', 'Danke für deine Worte! Magst du dich bei mir melden?']
+};
+let ermStand = '';
+function ermAntworten(e) {
+  const A = $('ermA'), W = $('ermW'), T = x => (window.t ? window.t(x) : x);
+  const arten = ['danke', window.lumenAusrichtung === 'ohne' ? 'reden' : 'gebet'], da = e.geschickt || [];
+  const stand = JSON.stringify([e.at, arten, da, !!e.push]); if (!L.ermutigungAntwort || stand === ermStand) return; ermStand = stand;
+  A.replaceChildren(); W.replaceChildren(); W.classList.add('hidden');
+  const knopf = (txt, tun) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = () => tun(b); return b; };
+  const hinweis = txt => { const s = document.createElement('small'); s.setAttribute('role', 'status'); s.textContent = txt; return s; };
+  const wege = (art, b) => { // selbst schicken: Lumen legt nur den Text bereit
+    const text = T(ERM_ANTWORT[art][2]), offen = b.getAttribute('aria-expanded') === 'true';
+    A.querySelectorAll('button').forEach(x => x.setAttribute('aria-expanded', String(x === b && !offen)));
+    W.classList.toggle('hidden', offen); if (offen) return;
+    const weg = w => () => L.ermutigungAntwort({ art, weg: w, text }).then(r => { if (r && r.kopiert) { W.querySelectorAll('small').forEach(x => x.remove()); W.append(hinweis('Kopiert. Füg es in eine Nachricht ein.')); } });
+    const sms = /Win/.test(navigator.platform) ? [] : [knopf('SMS', weg('sms'))]; // «Nachrichten» gibt es nur auf Apple-Geräten
+    W.replaceChildren(hinweis('Wie möchtest du es schicken?'), knopf('WhatsApp', weg('whatsapp')), ...sms, knopf('E-Mail', weg('mail')), knopf('Kopieren', weg('kopie')));
+  };
+  for (const art of arten) {
+    const b = knopf(ERM_ANTWORT[art][da.includes(art) ? 1 : 0], async () => {
+      if (window.lumenIOS) { await L.ermutigungAntwort({ art, weg: 'teilen', text: T(ERM_ANTWORT[art][2]) }); return ermutigung(); }
+      if (!e.push) return wege(art, b);
+      b.disabled = true; b.textContent = 'Wird gesendet …';
+      const r = await L.ermutigungAntwort({ art, weg: 'push' }).catch(() => null);
+      if (r && r.ok) return ermutigung();
+      b.disabled = false; b.textContent = ERM_ANTWORT[art][0]; wege(art, b); // Wächter antwortet nicht: von Hand schicken
+    });
+    if (da.includes(art)) b.disabled = true;
+    A.append(b);
+  }
 }
 $('ermX').onclick = () => { $('erm').classList.add('hidden'); L && L.ermutigungWeg && L.ermutigungWeg(); };
 ermutigung(); window.addEventListener('focus', ermutigung);
@@ -181,6 +217,7 @@ function refresh() { if (L) L.today().then(t => {
     el.title = pg.fertig ? 'Deine Urkunde wartet' : '«' + pg.tag + '»';
   });
   window._prgPunkt = pgs.some(pg => !pg.fertig && !pg.erledigt); if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
+  if (window.lumenHeuteZeigen) window.lumenHeuteZeigen(t, pgs, h); // iPhone: «Jetzt dran» und die ruhige Liste (ios-bruecke.js)
   // Nur der eigene Leitsatz und was noch offen ist; die Fragen für den Tag stehen im Tagebuch
   $('frage').textContent = [t.leitsatz ? '„' + t.leitsatz + '“' : '', t.open.length ? 'Noch offen: ' + t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : '') : ''].filter(Boolean).join(' · ');
   $('diaryLabel').textContent = h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Morgenroutine abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';

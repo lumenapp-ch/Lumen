@@ -85,6 +85,8 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
 .qrbox{display:flex;gap:22px;align-items:center;background:#fffdf9;border:1.5px solid #eadfcd;border-radius:18px;padding:16px 18px}
 .qrbox canvas{flex:none;border-radius:10px;border:1px solid #eadfcd;width:150px;height:150px}
 .qrbox ol{margin:0;padding-left:18px;font-size:14px;color:#5d6278;line-height:1.55}.qrbox li{margin:3px 0}
+.qrtitel{display:block;font-size:16px;color:#26304f;margin-bottom:5px}.qrzwei{margin:9px 0 0;padding-top:9px;border-top:1px solid #eadfcd;font-size:13.5px;color:#5d6278}
+.qrbox details{margin-top:8px;font-size:13px;color:#6b5f48}.qrbox summary{cursor:pointer;color:#8a6420}.qrbox details p{margin:6px 0 0}
 .key{font:600 13px ui-monospace,Menlo,monospace;color:#26304f;letter-spacing:.04em;margin-top:6px;-webkit-user-select:text;user-select:text}
 /* Fertig */
 .sum{list-style:none;margin:0;padding:4px 18px;overflow:auto;min-height:0;flex:0 1 auto;font-size:13.5px;background:#fffdf9;border:1.5px solid #eadfcd;border-radius:18px}
@@ -183,7 +185,7 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
 .fb.sel{border-color:#c9a254;background:#fff8e6;box-shadow:0 0 0 3px rgba(217,180,106,.16)}
 .fb i{width:20px;height:20px;border-radius:50%;display:block}
 #gVerbinden{text-align:left;margin-top:14px}#gVerbinden .name{display:block;text-align:left;margin:0 0 6px}#gVerbinden .name .feld{display:block;text-align:left;width:100%;max-width:none;margin-top:6px;box-sizing:border-box}#gVerbinden .nbhinweis{text-align:left;margin:0 0 12px;padding:0}
-</style></head><body><div class="rahmen"><div class="wrap">
+</style><link rel="stylesheet" href="fern.css"></head><body><div class="rahmen"><div class="wrap">
 <div class="prog" id="prog"><div class="bar"><i id="barI"></i></div><small id="stepTxt"></small></div>
 
 <div class="steps">
@@ -205,11 +207,11 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <p class="lead">Dann holt dieser Mac deine Inhalte und denselben Schutz dazu. Verschlüsselt über dein eigenes iCloud Drive, ohne Konto und ohne Lumen-Server.</p>
   <div class="choices" data-group="geraete">
     <button class="choice sel" data-value="nein"><i class="r"></i><div class="t"><b>Nein, das ist mein erstes Gerät</b><span>Den Abgleich kannst du später jederzeit einschalten.</span></div></button>
-    <button class="choice" data-value="ja"><i class="r"></i><div class="t"><b>Ja, verbinden</b><span>Mit dem Abgleich-Satz, den du auf dem anderen Gerät gewählt hast.</span></div></button>
+    <button class="choice" data-value="ja"><i class="r"></i><div class="t"><b>Ja, verbinden</b><span>Mit dem Ersatz-Code, den dein anderes Gerät zeigt.</span></div></button>
   </div>
   <div id="gVerbinden" class="hidden">
-    <label class="name">Abgleich-Satz<input class="feld" type="password" id="gSatz" autocomplete="off" placeholder="z. B. vier Wörter"></label>
-    <p class="nbhinweis">Noch keinen Satz? Schalte den Abgleich zuerst auf dem anderen Gerät ein (am iPhone unter Mehr › Abgleich mit dem Mac). Hat dein anderes Gerät schon einen Mac verbunden, zeigt der dort einen QR-Code für dein iPhone.</p>
+    <label class="name">Ersatz-Code<input class="feld" type="text" id="gSatz" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></label>
+    <p class="nbhinweis">Du findest ihn auf dem anderen Gerät: am iPhone unter Mehr › Abgleich mit dem Mac, am Computer unter Einstellungen › Abgleich zwischen Geräten. Hast du früher selbst einen Satz gewählt, gib diesen ein.</p>
     <div class="choices" data-group="schutzWahl">
       <button class="choice sel" data-value="gleich"><i class="r"></i><div class="t"><b>Gleicher Schutz wie auf meinen anderen Geräten <em>empfohlen</em></b><span>Strenger gilt sofort überall. Lockern geht nur mit dem Passwort der Vertrauensperson.</span></div></button>
       <button class="choice" data-value="eigen"><i class="r"></i><div class="t"><b>Eigener Schutz auf diesem Mac</b><span>Inhalte werden abgeglichen, der Schutz nicht. Das lässt sich später auf der Abgleich-Seite ändern.</span></div></button>
@@ -268,7 +270,21 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <p class="lead">Sie ist der wichtigste Teil von Lumen. Ein Filter allein hält nicht lange. Was wirklich hilft, ist ein Mensch, der mit dir geht.</p>
   <ul class="liste"><li><span data-i="schloss"></span>Nur sie kennt das Passwort. So lockerst du den Schutz nicht in einem schwachen Moment.</li><li><span data-i="handy"></span>Sie gibt Seiten frei und bekommt einmal pro Woche einen Bericht, nur mit Zahlen. Dein Tagebuch sieht sie nie.</li><li><span data-i="weg"></span>Sie ist kein Aufpasser, sondern ein Weggefährte. Wer seinen Kampf teilt, nimmt ihm viel von seiner Macht.</li></ul>
   <div class="hint"><span data-i="info"></span><span><b>Wer eignet sich?</b> Ein Mensch, dem du vertraust und der dich nicht verurteilt: eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. <b>Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin.</b> Wenn du fällst, ist er oder sie selbst verletzt und kann dich nicht ruhig begleiten. Freigaben und Wochenberichte machen aus Liebe Kontrolle, und aus Scham wirst du weniger ehrlich. So leidet eure Beziehung, statt zu wachsen.</span></div>
-  <p class="lead" style="margin-top:12px"><b>Frag sie, bevor du weitermachst. Ab dem nächsten Schritt macht sie am besten selbst weiter.</b></p>
+  <p class="lead" style="margin-top:12px"><b>Frag sie, bevor du weitermachst.</b></p>
+</section>
+
+<section class="step" data-step="wo">
+  <div class="ico" data-i="handy"></div>
+  <h1>Ist deine Vertrauensperson gerade bei dir?</h1>
+  <div class="choices" data-group="wo">
+    <button class="choice sel" data-value="hier"><i class="r"></i><div class="t"><b>Ja, sie ist hier</b></div></button>
+    <button class="choice" data-value="fern"><i class="r"></i><div class="t"><b>Nein, ich schicke ihr einen Link</b></div></button>
+  </div>
+</section>
+
+<section class="step" data-step="fern">
+  <div class="ico" data-i="handy"></div>
+  <div id="fernBox"></div>
 </section>
 
 <section class="step" data-step="pin">
@@ -374,7 +390,7 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <div class="ico" data-i="handy"></div>
   <h1>Freigabe-Code fürs Handy</h1>
   <p class="lead">Damit kann die Vertrauensperson eine Seite freigeben oder dem Entfernen zustimmen, ohne vorbeizukommen. Sie nennt dir einfach einen 6-stelligen Code.</p>
-  <div class="qrbox hidden" id="qrBox"><canvas id="qr" width="300" height="300"></canvas><div><ol id="qrSchritte"><li>Die Vertrauensperson öffnet die Kamera ihres Handys und richtet sie auf diesen QR-Code.</li><li>Sie tippt auf den Link. Es öffnet sich der <b>Lumen Begleiter</b>, eine kleine App für ihr Handy.</li><li>Fertig. Dort sieht sie den Code, deine Anfragen und den Wochenbericht.</li></ol><p><a href="#" id="qrWechsel">Lieber eine Code-App wie Google Authenticator?</a></p><div class="key" id="qrKey"></div></div></div>
+  <div class="qrbox hidden" id="qrBox"><canvas id="qr" width="300" height="300"></canvas><div><div id="qrLumen"><b class="qrtitel">Am einfachsten mit der Lumen-App</b><ol><li>Auf dem Handy der Vertrauensperson Lumen öffnen, dann «Ich begleite».</li><li>«Vertrauensperson» wählen und auf «QR-Code scannen» tippen.</li><li>Diesen Code scannen. Fertig.</li></ol><p class="qrzwei"><b>Keine Lumen-App?</b> Mit der Handy-Kamera scannen und auf den Link tippen.</p></div><div id="qrCodeApp" class="hidden"><ol><li>Auf dem Handy eine Code-App öffnen, z. B. Google Authenticator oder Microsoft Authenticator.</li><li>«Code hinzufügen» wählen und diesen QR-Code scannen.</li><li>Fertig. Der Eintrag heisst «Lumen».</li></ol></div><details><summary>Andere Wege</summary><p><a href="#" id="qrWechsel">Lieber eine Code-App wie Google Authenticator?</a></p><p>Oder Schlüssel von Hand eingeben:</p><div class="key" id="qrKey"></div></details></div></div>
   <div class="fehl" id="remoteMsg"></div>
 </section>
 
@@ -391,4 +407,4 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
 <dialog id="nbFenster" aria-label="Nutzungsbedingungen"><iframe title="Nutzungsbedingungen"></iframe><button class="go" type="button" id="nbZu">Schliessen</button></dialog>
 <aside id="vorschau" class="tf-vs" aria-label="Vorschau"></aside>
 </div>
-<script src="symbole.js"></script><script src="leiste-wahl.js"></script><script src="qr.js"></script><script src="kirchenjahr.js"></script><script src="wizard-vorschau.js"></script><script src="wizard.js"></script><script src="look.js"></script></body></html>
+<script src="symbole.js"></script><script src="leiste-wahl.js"></script><script src="qr.js"></script><script src="fern-ui.js"></script><script src="kirchenjahr.js"></script><script src="wizard-vorschau.js"></script><script src="wizard.js"></script><script src="look.js"></script></body></html>

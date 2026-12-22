@@ -24,9 +24,13 @@ permissions:
 jobs:
   vorab:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # schon geprüften iPhone-Bau suchen
     outputs:
       version: ${{ steps.v.outputs.version }}
       exists: ${{ steps.v.outputs.exists }}
+      iphone_lauf: ${{ steps.iphone.outputs.lauf }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Version lesen
@@ -37,11 +41,19 @@ jobs:
           V=$(node -p "require('./mac-app/package.json').version")
           echo "version=$V" >> "$GITHUB_OUTPUT"
           if gh release view "v$V" >/dev/null 2>&1; then echo "exists=yes" >> "$GITHUB_OUTPUT"; else echo "exists=no" >> "$GITHUB_OUTPUT"; fi
+      # Mac-Rechner sind knapp: Hat der Arbeitszweig genau diesen Stand (gleicher Git-Baum, also jede Datei gleich)
+      # schon fehlerfrei fürs iPhone gebaut, gilt dieser Lauf. Bei der kleinsten Abweichung wird neu gebaut.
+      - name: Schon geprüften iPhone-Bau suchen
+        id: iphone
+        if: steps.v.outputs.exists == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/iphone-lauf-suchen.sh >> "$GITHUB_OUTPUT"
 
-  # iPhone: muss mit dem neuen Stand fehlerfrei bauen (Mac von GitHub)
+  # iPhone: muss mit dem neuen Stand fehlerfrei bauen (Mac von GitHub), ausser genau dieser Stand ist schon geprüft
   iphone:
     needs: vorab
-    if: needs.vorab.outputs.exists == 'no' && inputs.ohne_iphone != 'ja'
+    if: needs.vorab.outputs.exists == 'no' && inputs.ohne_iphone != 'ja' && needs.vorab.outputs.iphone_lauf == ''
     uses: ./.github/workflows/iphone-build.yml
     # Intel-Macs von GitHub sind meist sofort frei; Apple-Silicon-Runner warten oft lange
     with:
@@ -111,7 +123,7 @@ jobs:
   release:
     needs: [vorab, iphone, sprachen, youtube, windows, android]
     # Android darf fehlen, solange es pausiert ist
-    if: ${{ !cancelled() && needs.windows.result == 'success' && (needs.iphone.result == 'success' || inputs.ohne_iphone == 'ja') && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.vorab.result == 'success' && needs.windows.result == 'success' && (needs.iphone.result == 'success' || needs.vorab.outputs.iphone_lauf != '' || inputs.ohne_iphone == 'ja') && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -142,7 +154,11 @@ jobs:
       - name: Mac-Übersetzer holen (im iPhone-Lauf auf einem Mac gebaut)
         if: steps.v.outputs.exists == 'no' && inputs.ohne_iphone != 'ja'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with: { name: mac-uebersetzer, path: mac-helfer }
+        with:
+          name: mac-uebersetzer
+          path: mac-helfer
+          run-id: ${{ needs.vorab.outputs.iphone_lauf || github.run_id }}
+          github-token: ${{ github.token }}
       # Ausnahme ohne iPhone-Prüfung: nur aus einem erfolgreichen iPhone-Lauf dieses Repos mit gleichem Übersetzer-Quelltext
       - name: Früheren Mac-Übersetzer prüfen
         if: steps.v.outputs.exists == 'no' && inputs.ohne_iphone == 'ja'
@@ -238,6 +254,7 @@ jobs:
   # iPhone: an TestFlight senden (von dort aktualisiert sich die App selbst). Läuft erst, wenn die Apple-Secrets gesetzt sind.
   testflight:
     needs: [vorab, release]
-    if: needs.vorab.outputs.exists == 'no'
+    # !cancelled(): läuft auch, wenn der iPhone-Bau übernommen und darum übersprungen wurde
+    if: ${{ !cancelled() && needs.vorab.outputs.exists == 'no' && needs.release.result == 'success' && inputs.ohne_iphone != 'ja' }}
     uses: ./.github/workflows/testflight.yml
     secrets: inherit
