@@ -1835,7 +1835,7 @@
 "Für Kinder und Jugendliche, 24 Stunden": "For children and young people, 24 hours",
 "Für Kinder, Jugendliche und Familien, rund um die Uhr. Kindernotruf: 114.": "For children, teenagers and families, around the clock. Child emergency line: 114.",
 "Für Kinder, Jugendliche und junge Erwachsene, rund um die Uhr.": "For children, teenagers and young adults, around the clock.",
-"Für Knöpfe, Überschriften und die Karte auf der Startseite. «Kirchenjahr» wechselt von selbst: violett im Advent und in der Fastenzeit, gold an Weihnachten und Ostern, grün im Jahreskreis, rot an Märtyrerfesten.": "For buttons, headings and the card on the start page. “Church year” changes by itself: purple in Advent and Lent, gold at Christmas and Easter, green in Ordinary Time, red on feasts of martyrs.",
+"Für Knöpfe und Überschriften. «Kirchenjahr» wechselt von selbst: violett im Advent und in der Fastenzeit, gold an Weihnachten und Ostern, grün im Jahreskreis, rot an Märtyrerfesten.": "For buttons and headings. “Church year” changes by itself: purple in Advent and Lent, gold at Christmas and Easter, green in Ordinary Time, red on feasts of martyrs.",
 "Für Lumen auf dem iPhone gilt alles oben Gesagte genauso: Es gibt keinen Server von Lumen, keine Werbung, keine Statistik, und deine Daten bleiben auf dem iPhone. Unterschiede zum Mac:": "Everything said above applies equally to Lumen on the iPhone: there is no Lumen server, no advertising, no statistics, and your data stays on the iPhone. Differences from the Mac:",
 "Für alle, die körperliche, psychische oder sexuelle Gewalt erlebt haben, und ihre Angehörigen. Eine Anzeige ist nicht nötig. Bei akuter Gefahr: 117.": "For anyone who has experienced physical, psychological or sexual violence, and their relatives. No police report is needed. In immediate danger: 117.",
 "Für andere da sein": "Being there for others",
@@ -7426,5 +7426,9 @@
 "Damit lässt sich der Schutz von Lumen aufheben. In den Einstellungen steht, wie ihr es umstellt.": "This makes it possible to remove Lumen’s protection. The settings explain how to change it.",
 "Installieren unter Windows (SmartScreen)": "Installing on Windows (SmartScreen)",
 "Microsoft (Microsoft Corporation, USA), über Windows": "Microsoft (Microsoft Corporation, USA), via Windows",
-"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows itself checks with Microsoft whether it knows the installer, as with every program from the internet (Microsoft learns the file’s identifier, where it came from and your IP address); Lumen itself sends nothing for this"
+"Windows prüft selbst bei Microsoft, ob es das Installationsprogramm kennt, wie bei jedem Programm aus dem Internet (Microsoft erfährt dabei die Kennung der Datei, ihre Herkunft und deine IP-Adresse); Lumen selbst schickt dafür nichts": "Windows itself checks with Microsoft whether it knows the installer, as with every program from the internet (Microsoft learns the file’s identifier, where it came from and your IP address); Lumen itself sends nothing for this",
+"Der Browser, der auf deiner Seite steht.": "The browser that is on your side.",
+"Berge oben (Standard)": "Mountains at the top (standard)",
+"geschafft": "done",
+"Noch offen: {0}": "Still open: {0}"
 }
