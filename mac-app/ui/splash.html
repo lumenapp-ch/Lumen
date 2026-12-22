@@ -26,8 +26,9 @@ const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (t, a, b) => cl((t - a) / (b - a));
 const wahl = new URLSearchParams(location.search), grund = wahl.get('grund');
 const bild = /^[a-z0-9-]+$/.test(wahl.get('bild') || '') ? wahl.get('bild') : ''; // selbst gewähltes Hintergrundbild
-const FOTO = `bilder/${bild || 'berge-nebelmeer'}.jpg`;
-if (grund) document.documentElement.classList.add('ohne', grund); else if (bild) { $('bg').style.backgroundImage = `url("${FOTO}")`; schleier(null); } // kräftig, bis das Bild gemessen ist
+const eigen = /^\d+$/.test(wahl.get('eigen') || '') ? wahl.get('eigen') : ''; // eigenes Foto
+const FOTO = eigen ? `/__eigen/${eigen}.jpg` : `bilder/${bild || 'berge-nebelmeer'}.jpg`, anders = !!(bild || eigen);
+if (grund) document.documentElement.classList.add('ohne', grund); else if (anders) { $('bg').style.backgroundImage = `url("${FOTO}")`; schleier(null); } // kräftig, bis das Bild gemessen ist
 const eo = x => 1 - Math.pow(1 - x, 3);                  // sanft auslaufen
 
 // Der weisse Schriftzug soll auf jedem Bild lesbar sein: Je heller das Bild oben links ist, desto kräftiger der dunkle Schleier.
@@ -64,7 +65,7 @@ function setT(t) {
 setT(0); // sofort richtig hinlegen, damit nichts oben links aufblitzt
 if (!/render/.test(location.search)) {
   const foto = new Image(); if (!grund) foto.src = FOTO; // erst beginnen, wenn das Foto da ist (höchstens 1 Sekunde warten)
-  Promise.all([document.fonts.ready, Promise.race([grund ? 0 : foto.decode().then(() => bild && schleier(foto), () => bild && schleier(null)), new Promise(r => setTimeout(r, 1000))])]).then(() => {
+  Promise.all([document.fonts.ready, Promise.race([grund ? 0 : foto.decode().then(() => anders && schleier(foto), () => anders && schleier(null)), new Promise(r => setTimeout(r, 1000))])]).then(() => {
     const t0 = performance.now(); (function f() { const t = (performance.now() - t0) / 1000; setT(Math.min(t, TOTAL)); if (t < TOTAL) requestAnimationFrame(f); else document.title = 'fertig'; })(); });
-} else { setT(0); if (bild) { const foto = new Image(); foto.src = FOTO; foto.decode().then(() => schleier(foto)); } }
+} else { setT(0); if (anders) { const foto = new Image(); foto.src = FOTO; foto.decode().then(() => schleier(foto)); } }
 </script></body></html>

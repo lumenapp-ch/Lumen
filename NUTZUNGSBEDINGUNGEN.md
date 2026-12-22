@@ -52,7 +52,7 @@ Haushaltsbuch und Rechner sind Hilfen für den Alltag und keine Finanz- oder Ste
 
 ## 9. Updates und Weiterführung
 
-Lumen aktualisiert sich automatisch. Es gibt keinen Anspruch auf bestimmte Funktionen, auf Updates oder darauf, dass Lumen weitergeführt wird. Der Anbieter kann Funktionen ändern oder Lumen einstellen.
+Lumen sucht selbst nach Updates. Wichtige Schutz-Updates installieren sich nach einer kurzen Frist auch ohne deine Zustimmung. Es gibt keinen Anspruch auf bestimmte Funktionen, auf Updates oder darauf, dass Lumen weitergeführt wird. Der Anbieter kann Funktionen ändern oder Lumen einstellen.
 
 ## 10. Haftung
 

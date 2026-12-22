@@ -7,7 +7,7 @@ body{background:#faf6ee}
 /* Kopf: Gruss, Uhr, Wetter und Suche; auf Wunsch über dem Bergfoto wie auf der Website. «tf-» = behält seine Farben auch im Dunkelmodus */
 .kopf{width:100%;padding:44px 0 0}.kopf .innen{max-width:1040px;margin:0 auto;padding:0 28px;box-sizing:border-box}
 body.kopfbild .kopf{padding:92px 0 34px}
-body.kopfbild .tf-kopf{background:linear-gradient(rgba(20,28,52,.45),rgba(20,28,52,.42)),#5d5570 url(bilder/berge-nebelmeer.jpg) center 34%/cover}
+body.kopfbild .tf-kopf{background:var(--kopf,linear-gradient(rgba(20,28,52,.45),rgba(20,28,52,.42)),#5d5570 url(bilder/berge-nebelmeer.jpg) center 34%/cover)}
 body.kopfbild .tf-kopf .top h1,body.kopfbild .tf-kopf .date,body.kopfbild .tf-kopf .dig,body.kopfbild .tf-kopf .wx,body.kopfbild .tf-kopf .wx b,body.kopfbild .tf-kopf .wx span{color:#fff!important;text-shadow:0 1px 14px rgba(15,22,45,.5)}
 body.kopfbild .kopf .top h1{font-size:42px}body.kopfbild #q{border-color:transparent}
 .top{display:flex;align-items:flex-end;gap:14px;margin-bottom:22px}
@@ -43,7 +43,6 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
 .uhr{margin-right:12px;display:flex;align-items:center;flex-shrink:0}.uhr .dig{white-space:nowrap;display:inline-flex;align-items:baseline;font:500 30px/1.15 var(--schrift-titel);color:var(--fg);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .uhr .dig i{display:inline-block;width:.62em;text-align:center;font-style:normal}.uhr .dig b{display:inline-block;width:.3em;text-align:center;font-weight:inherit}
 .uhr svg{width:50px;height:50px;filter:drop-shadow(0 3px 8px rgba(120,90,40,.12))}
-body.bild .uhr .dig{text-shadow:0 0 8px #fffdf9,0 0 16px #fffdf9}
 .icons{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;margin:34px 0 30px -13px;position:relative}
 .ic{display:flex;flex-direction:column;align-items:center;gap:7px;width:76px;padding:6px 0;text-decoration:none;color:var(--fg);font-size:12px;cursor:pointer;background:none;border:0;font-family:inherit;position:relative}
 .ic div{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:var(--acc);background:#fffdf9;border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(120,90,40,.10);transition:transform .15s}
@@ -71,14 +70,6 @@ body.bild .uhr .dig{text-shadow:0 0 8px #fffdf9,0 0 16px #fffdf9}
 .band cite{font:normal 14px var(--schrift-text);color:var(--mut)}
 .band cite a{color:var(--acc);text-decoration:none}
 @media (max-width:820px){.main{grid-template-columns:1fr;gap:28px}.main .heute{padding-right:0}.main .today{border-left:0!important;border-top:1px solid #dfd3bd!important;padding:24px 0 0}.top{flex-wrap:wrap}.kopf{padding-top:26px}body.kopfbild .kopf{padding:44px 0 24px}}
-body.bild{background:linear-gradient(180deg,rgba(251,244,232,.10),rgba(251,244,232,.28) 60%,rgba(251,244,232,.45)),var(--bild) center/cover fixed}
-body.bild.bildklar{background:var(--bild) center/cover fixed}
-body.bild .z b,body.bild .band cite,body.bild .top .date,body.bild .wx span{color:var(--fg)}
-body.bild .ic>span,body.bild .ic,body.bild #anpassen{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)!important}
-body.bild .top>div:not(.sp),body.bild .wx{background:rgba(255,253,249,.82);backdrop-filter:blur(6px);padding:8px 14px;border-radius:14px}
-body.bild .ic{font-weight:600}
-body.bild .main{background:rgba(255,253,249,.9);backdrop-filter:blur(6px);border-radius:14px;padding:26px 28px}
-body.bild .band{background:rgba(255,253,249,.9);backdrop-filter:blur(6px);border:0;border-radius:14px;padding:16px 28px;margin-bottom:22px}
 .heute:has(.kranz) h2{min-height:58px}.heute .kranz{position:absolute;top:-6px;right:44px;pointer-events:none}
 @keyframes lkFl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.08) translateY(-.4px)}}html.anim .lkFl{transform-origin:center bottom;transform-box:fill-box;animation:lkFl 2.6s ease-in-out 3} /* dreimal flackern, dann ruhig: endlos zeichnete der Mac die ganze Seite dauernd neu (Akku, 22.12.) */
 .today.ta>:not(#ta){display:none!important}
@@ -141,7 +132,7 @@ body.bild .band{background:rgba(255,253,249,.9);backdrop-filter:blur(6px);border
 </div>
 </div>
 <script src="verses.js"></script><script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="jahreszeit.js"></script><script src="patrone.js"></script><script src="symbole.js"></script><script src="webapps.js"></script><script src="start.js"></script>
-<script src="look.js"></script>
+<script src="bilder.js"></script><script src="hintergrund.js"></script><script src="look.js"></script>
 <script>
 // Startseite passt immer ohne Scrollen auf den Bildschirm (Wunsch 17.12.): bei wenig Platz wird alles gleichmässig verkleinert
 (() => {

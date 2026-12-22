@@ -6,6 +6,10 @@ const base = `https://github.com/${owner}/Lumen/releases/download/v${version}`;
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const m = { version, android: { url: `${base}/Lumen-Android.apk`, sha256: sha(dir + '/Lumen-Android.apk') } };
 m.signature = crypto.sign(null, Buffer.from([m.version, 'android', m.android.sha256].join('\n')), readKey(keyFile)).toString('base64');
+// Was neu ist, in vier Sprachen: Lumen zeigt es vor dem Update (data/neuigkeiten.json, eigene Signatur)
+const { fuerManifest, signedText3 } = (await import('../lib/neuigkeiten.js')).default;
+m.neu = fuerManifest('android');
+m.signature3 = crypto.sign(null, Buffer.from(signedText3('android', m)), readKey(keyFile)).toString('base64');
 fs.writeFileSync(dir + '/latest-android.json', JSON.stringify(m, null, 2));
 console.log(JSON.stringify(m, null, 2));
 
