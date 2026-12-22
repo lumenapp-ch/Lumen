@@ -164,7 +164,7 @@ ${alt}
 ${id === 'start' ? `<script type="application/ld+json">${strukturdaten(l, beschreibung)}</script>\n` : ''}
 <link rel="icon" href="${pre}img/icon-64.png">
 <link rel="apple-touch-icon" href="${pre}img/apple-touch-icon.png">
-<link rel="preload" href="${pre}fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${pre}fonts/lumen-schrift-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${pre}site.css">
 ${id === 'start' && l === 'de' ? `<script>
 // Lumen-Begleiter-Links und Home-Bildschirm-Symbole von früher (Begleiter lag bis Dez. 2026 hier) weiterleiten
@@ -174,13 +174,13 @@ if (/^#([kabexmfi]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(locati
 <body>
 <a class="skip" href="#inhalt">${u.skip}</a>
 <div class="top" id="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="${pre}img/lumen-192.png" alt="" width="36" height="36">Lumen</a>
+  <a class="brand" href="index.html"><img src="${pre}img/schriftzug.svg" alt="Lumen" width="116" height="33"></a>
   <button class="menu" aria-expanded="false" aria-controls="nav">${u.menu}</button>
   <nav class="nav" id="nav" aria-label="${u.hauptmenu}">${nav}<a class="btn pri" href="index.html#download">${u.download}</a><span class="spr" role="group" aria-label="${u.sprache}">${wahl}</span></nav>
 </div></div>
 ${id === 'start' ? `<main id="inhalt">${inhalt}${weitersagen(l)}</main>` : inhalt}
 <footer><div class="wrap">
-  <div><a class="brand" href="index.html"><img src="${pre}img/lumen-192.png" alt="" width="30" height="30">Lumen</a>
+  <div><a class="brand" href="index.html"><img src="${pre}img/schriftzug.svg" alt="Lumen" width="116" height="33"></a>
   <div>${u.claim}</div>
   <div class="help">${u.krise}</div>
   ${sozialFuss(l)}</div>
@@ -219,7 +219,7 @@ function rechtsSeite(l, md_datei, u, id, datei) {
   const toc = secs.map((s2, i) => `<a href="#s${i + 1}"><b>${i + 1}</b>${h(s2.h)}</a>`).join('');
   const abs = secs.map((s2, i) => `<h2 id="s${i + 1}">${i + 1}. ${h(s2.h)}</h2>\n${uebersetze(md(s2.body), l)}`).join('\n');
   return seite({ titel: u[3], beschreibung: u[4], seite: id },
-    `<main class="page legal" id="inhalt"><div class="wrap"><div class="eyebrow">${u[0]}</div><h1>${u[1]}</h1><p class="mut">${u[2]} ${esc(stand)}</p>${uebersetze(md(intro), l)}<h2>${wort(esc(kurz.h), l)}</h2><div class="kacheln">${kacheln}</div><nav class="toc" aria-label="${u[5]}">${toc}</nav>${abs}</div></main>`, l, datei);
+    `<main class="page legal" id="inhalt"><div class="wrap"><h1>${u[1]}</h1><p class="mut">${u[2]} ${esc(stand)}</p>${uebersetze(md(intro), l)}<h2>${wort(esc(kurz.h), l)}</h2><div class="kacheln">${kacheln}</div><nav class="toc" aria-label="${u[5]}">${toc}</nav>${abs}</div></main>`, l, datei);
 }
 const datenschutz = (l = 'de') => rechtsSeite(l, 'DATENSCHUTZ.md', UI[l].ds, 'datenschutz', 'datenschutz.html');
 const nutzungsbedingungen = (l = 'de') => rechtsSeite(l, 'NUTZUNGSBEDINGUNGEN.md', UI[l].nb, 'nutzungsbedingungen', 'nutzungsbedingungen.html');
@@ -228,7 +228,7 @@ function impressum(l = 'de') {
   const u = UI[l].im;
   const im = fs.readFileSync(path.join(R, 'IMPRESSUM.md'), 'utf8').replace(/^# .*\n/, '');
   return seite({ titel: u[1], beschreibung: u[2], seite: 'impressum' },
-    `<main class="page legal" id="inhalt"><div class="wrap"><div class="eyebrow">${u[0]}</div><h1>${u[0]}</h1>${uebersetze(md(im), l)}</div></main>`, l, 'impressum.html');
+    `<main class="page legal" id="inhalt"><div class="wrap"><h1>${u[0]}</h1>${uebersetze(md(im), l)}</div></main>`, l, 'impressum.html');
 }
 
 function bald() {
