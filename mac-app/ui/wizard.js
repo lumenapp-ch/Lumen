@@ -281,8 +281,7 @@ $('next').onclick = async () => {
       ev.preventDefault();
       const app = $('qrWechsel').dataset.app !== '1'; $('qrWechsel').dataset.app = app ? '1' : '';
       window.lumenQR($('qr'), app ? r.uri : (r.begleiter || r.uri));
-      $('qrSchritte').innerHTML = app ? '<li>Auf dem Handy eine Code-App öffnen, z. B. Google Authenticator oder Microsoft Authenticator.</li><li>«Code hinzufügen» wählen und diesen QR-Code scannen.</li><li>Fertig. Der Eintrag heisst «Lumen».</li>'
-        : '<li>Die Vertrauensperson öffnet die Kamera ihres Handys und richtet sie auf diesen QR-Code.</li><li>Sie tippt auf den Link. Es öffnet sich der <b>Lumen Begleiter</b>, eine kleine App für ihr Handy.</li><li>Fertig. Dort sieht sie den Code, deine Anfragen und den Wochenbericht.</li>';
+      $('qrLumen').classList.toggle('hidden', app); $('qrCodeApp').classList.toggle('hidden', !app);
       $('qrWechsel').textContent = app ? 'Lieber den Lumen Begleiter?' : 'Lieber eine Code-App wie Google Authenticator?';
     };
     $('qrBox').classList.remove('hidden'); remoteDone = true; return show(0);

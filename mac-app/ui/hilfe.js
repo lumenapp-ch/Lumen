@@ -35,7 +35,7 @@ const I = {
 };
 const svg = (n, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.7}" stroke-linecap="round" stroke-linejoin="round">${I[n] || (window.LUMEN_SYM && window.LUMEN_SYM[n]) || ''}</svg>`;
 const S = (k, ton) => `<span class="t-${ton || 'gold'}">${window.lumenSvg ? window.lumenSvg(k, 25) : ''}</span>`;
-const fenster = (adr, inhalt) => `<div class="fen"><div class="leiste"><i></i><i></i><i></i><div class="adr">${svg('schloss', 2.2)}${adr}</div></div><div class="inhalt">${inhalt}</div></div>`;
+const fenster = (adr, inhalt) => `<div class="fen"><div class="leiste"><i data-win="aus"></i><i data-win="aus"></i><i data-win="aus"></i><div class="adr">${svg('schloss', 2.2)}${adr}</div></div><div class="inhalt">${inhalt}</div></div>`;
 
 // ---------- Kapitel ----------
 const KAP = () => [

@@ -295,8 +295,7 @@ function remoteZeigen(r, art = 'begleiter') {
   remoteQ = r; $('remoteShow').classList.remove('hidden'); $('remoteKey').textContent = r.key;
   const b = art === 'begleiter' && r.begleiter;
   window.lumenQR($('remoteQR'), b ? r.begleiter : r.uri);
-  $('remoteHow').textContent = b ? 'Mit der Kamera des Handys scannen und den Link öffnen. Der Begleiter ist dann eingerichtet. Tipp: danach «Zum Home-Bildschirm» wählen.'
-    : 'iPhone: Kamera auf den Code richten → «Passwörter» öffnen → Bestätigungscode hinzufügen.';
+  $('remoteLumen').classList.toggle('hidden', !b); $('remoteHow').classList.toggle('hidden', !!b);
   $('remoteSwitch').textContent = b ? 'Lieber eine Code-App? QR-Code für Code-App zeigen' : 'QR-Code für den Lumen Begleiter zeigen';
   $('remoteSwitch').parentElement.classList.toggle('hidden', !(r.uri && r.begleiter));
   $('remoteSwitch').dataset.art = b ? 'app' : 'begleiter';
