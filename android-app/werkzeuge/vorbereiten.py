@@ -139,7 +139,9 @@ def libnode(paket):
             z = os.path.join(MAIN, 'jniLibs', m.group(1))
             os.makedirs(z, exist_ok=True)
             shutil.copyfile(os.path.join(eigen, d), os.path.join(z, 'libnode.so'))
-    for abi in [] if eigen else os.listdir(os.path.join(q, 'bin')):
+    # Was nicht selbst gebaut ist (z. B. weil libnode.yml noch läuft), kommt fertig von nodejs-mobile
+    for abi in os.listdir(os.path.join(q, 'bin')):
+        if eigen and os.path.exists(os.path.join(eigen, f'libnode-{abi}.so')): continue
         z = os.path.join(MAIN, 'jniLibs', abi)
         os.makedirs(z, exist_ok=True)
         shutil.copyfile(os.path.join(q, 'bin', abi, 'libnode.so'), os.path.join(z, 'libnode.so'))
