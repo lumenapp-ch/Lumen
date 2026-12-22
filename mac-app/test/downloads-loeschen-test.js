@@ -1,4 +1,5 @@
 // Downloads löschen (22.12.): Papierkorb, nur aus der Liste, zurückgehaltene Datei, alle zusammen, abbrechen.
+// Unter Windows mit dem echten Papierkorb, sonst mit einem Ordner als Ersatz.
 // Läuft mit Electron und Playwright, unter Linux mit Bildschirm: xvfb-run -a node test/downloads-loeschen-test.js [Ordner für Bilder]
 const assert = require('assert');
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
@@ -7,7 +8,9 @@ const w = ms => new Promise(r => setTimeout(r, ms));
 const bis = async (fn, was, ms = 20000) => { for (const t = Date.now(); Date.now() - t < ms; await w(200)) if (await fn()) return; throw new Error('Zeit abgelaufen: ' + was); };
 (async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-dl-')), bilder = process.argv[2];
-  fs.mkdirSync(path.join(home, '.config', 'Lumen'), { recursive: true });
+  const WIN = process.platform === 'win32', ud = path.join(home, 'Lumen'), ordner = path.join(home, 'Downloads');
+  fs.mkdirSync(ud); fs.mkdirSync(ordner);
+  fs.writeFileSync(path.join(ud, 'darstellung.json'), JSON.stringify({ sprache: 'de' }));
   const korb = path.join(home, 'Korb'); fs.mkdirSync(korb);
   const srv = http.createServer((q, r) => {
     const name = decodeURIComponent(q.url.slice(1));
@@ -17,14 +20,14 @@ const bis = async (fn, was, ms = 20000) => { for (const t = Date.now(); Date.now
     r.end('Einkaufsliste: Brot, Milch, Äpfel.\n');
   }).listen(0);
   const basis = 'http://127.0.0.1:' + srv.address().port;
-  const app = await _electron.launch({ executablePath: require('electron'), args: [path.join(__dirname, '..'), '--no-sandbox'], env: { ...process.env, HOME: home, LUMEN_TEST: '1', LANG: 'de_CH.UTF-8', LANGUAGE: 'de' } });
+  const app = await _electron.launch({ executablePath: require('electron'), args: [path.join(__dirname, '..'), '--user-data-dir=' + ud, '--no-sandbox'], env: { ...process.env, HOME: home, LUMEN_TEST: '1' } });
   try {
     await bis(() => app.windows().some(x => /browser\.html/.test(x.url())), 'Browserleiste'); await w(5000);
     const bar = app.windows().find(x => /browser\.html/.test(x.url()));
     await bar.click('#addr'); await bar.keyboard.type(basis + '/'); await bar.keyboard.press('Enter'); await w(1500);
-    // Papierkorb durch einen Ordner ersetzen
-    await app.evaluate(({ shell }, k) => { shell.trashItem = async p => { if (global.__korbKaputt) throw new Error('belegt'); const f = process.getBuiltinModule('fs'); f.renameSync(p, k + '/' + p.split('/').pop()); }; }, korb);
-    const ordner = await app.evaluate(({ app: a }) => a.getPath('downloads'));
+    assert.strictEqual(path.resolve(await app.evaluate(({ app: a }) => a.getPath('userData'))), path.resolve(ud)); // nie die echten Daten anfassen
+    await app.evaluate(({ app: a }, o) => a.setPath('downloads', o), ordner);
+    await app.evaluate(({ shell }, [k, win]) => { const echt = shell.trashItem.bind(shell); shell.trashItem = async p => { if (global.__korbKaputt) throw new Error('belegt'); if (win) return echt(p); process.getBuiltinModule('fs').renameSync(p, process.getBuiltinModule('path').join(k, process.getBuiltinModule('path').basename(p))); }; }, [korb, WIN]);
     const lade = n => app.evaluate(({ webContents }, [b, u]) => webContents.getAllWebContents().find(x => x.getURL().startsWith(b)).downloadURL(u), [basis, basis + '/' + encodeURIComponent(n)]);
     let dl; const seite = async () => { await bis(() => (dl = app.windows().find(x => /downloads\.html/.test(x.url()))), 'Downloads-Fenster'); return dl; };
     const karte = n => dl.locator('.item', { hasText: n });
@@ -37,7 +40,8 @@ const bis = async (fn, was, ms = 20000) => { for (const t = Date.now(); Date.now
     await karte('a.txt').locator('.korb').click();
     if (bilder) { await w(400); await dl.screenshot({ path: path.join(bilder, '1-einzeln.png') }); }
     await karte('a.txt').getByText('In den Papierkorb').click(); await bis(async () => !(await karte('a.txt').count()), 'a weg');
-    assert.ok(!da('a.txt') && fs.existsSync(path.join(korb, 'a.txt')), 'a liegt im Papierkorb');
+    assert.ok(!da('a.txt') && (WIN || fs.existsSync(path.join(korb, 'a.txt'))), 'a liegt im Papierkorb');
+    if (WIN) { assert.strictEqual(await karte('b.txt').getByText('Im Explorer').count(), 1, 'Windows-Wörter'); assert.strictEqual(await dl.getByText('Finder').count(), 0); }
     // 2. Nur aus der Liste
     await karte('b.txt').locator('.korb').click(); await karte('b.txt').getByText('Nur aus der Liste').click();
     await bis(async () => !(await karte('b.txt').count()), 'b weg'); assert.ok(da('b.txt'), 'Datei b bleibt');
@@ -56,7 +60,7 @@ const bis = async (fn, was, ms = 20000) => { for (const t = Date.now(); Date.now
     await karte('langsam.txt').getByText('Abbrechen').click(); await fertig('langsam.txt');
     await karte('langsam.txt').locator('.korb').click(); await bis(async () => !(await karte('langsam.txt').count()), 'langsam weg');
     // 6. Zurückgehaltenes Programm: endgültig gelöscht, NICHT im Papierkorb (sonst käme man ohne Freigabe daran)
-    const halt = await app.evaluate(({ app: a }) => a.getPath('userData') + '/wartende-downloads');
+    const halt = path.join(ud, 'wartende-downloads');
     assert.deepStrictEqual(fs.readdirSync(halt), ['spiel.jar']);
     await karte('spiel.jar').locator('.korb').click();
     if (bilder) { await w(400); await dl.screenshot({ path: path.join(bilder, '3-zurueckgehalten.png') }); }
