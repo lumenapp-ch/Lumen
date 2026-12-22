@@ -57,11 +57,18 @@ const LEISTE = 'https://app.lumen.internal/browser.html';
 // Öffnet eine Android-Seite und schaut, ob der Wächter sie wieder schliesst.
 // beweis: Er muss das auch melden. Sonst sähe es gleich aus, wenn die Seite gar nie aufgeht.
 const gemeldet = () => (sh('logcat -d -s LumenWaechter').match(/abgewehrt:/g) || []).length;
-const WAECHTER_SEITE = `su 0 am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --ecn android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`; // darf nur das System öffnen
-const ADMIN_SEITE = `su 0 am start -n com.android.settings/.applications.specialaccess.deviceadmin.DeviceAdminAdd --ecn android.app.extra.DEVICE_ADMIN ${PKG}/.Admin`;
+const WAECHTER_SEITE = `su 0 am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --es android.intent.extra.COMPONENT_NAME ${PKG}/${PKG}.Waechter`; // darf nur das System öffnen
+// Wie eine Person über die Liste gehen: Liste öffnen, Eintrag antippen. Das Ablesen hält den Wächter kurz an, darum vor dem Antippen warten.
+const ueberListe = (liste, eintrag) => async () => {
+  sh(liste); await warte(2500); const k = await bis(() => knoten(baum()).find(x => x.h > 0 && eintrag.test(x.t)), 15000, 1000);
+  if (!k) { console.log('nicht in der Liste:', String(eintrag), knoten(baum()).map(x => x.t).filter(Boolean).slice(0, 20).join(' | ')); return ''; }
+  await bis(dienstAn, 15000, 500); await warte(3000); return sh(`input tap ${k.x} ${k.y}`);
+};
+const ADMIN_SEITE = ueberListe("su 0 am start -n 'com.android.settings/.Settings$DeviceAdminSettingsActivity'", /^Lumen$/);
+const WAECHTER_LISTE = ueberListe('am start -a android.settings.ACCESSIBILITY_SETTINGS', /^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i);
 async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false) {
   sh('input keyevent 3'); await warte(1500); const vorher = beweis ? gemeldet() : 0;
-  const start = sh(befehl); if (/Error|Exception|denied|not found/i.test(start)) console.log(name, start.trim().slice(0, 400));
+  const start = typeof befehl === 'function' ? await befehl() : sh(befehl); if (/Error|Exception|denied|not found/i.test(start)) console.log(name, start.trim().slice(0, 400));
   await warte(700); const zuerst = vorne();
   if (erlaubt) await warte(5000);
   const zuhause = () => { const v = vorne(); return v && !/settings|packageinstaller|vending|chrome|youtube|vpndialogs|permissioncontroller|^Application/i.test(v); };
@@ -157,6 +164,7 @@ async function schutzPruefen(zusatz = '') {
   if (zusatz) return;
   await wirdAbgewehrt('Löschschutz ausschalten ist geschützt', ADMIN_SEITE, false, true);
   await wirdAbgewehrt('Wächter-Seite ist geschützt', WAECHTER_SEITE, false, true);
+  await wirdAbgewehrt('Wächter-Seite über die Liste ist geschützt', WAECHTER_LISTE, false, true);
   await wirdAbgewehrt('VPN-Einstellungen sind geschützt', 'am start -a android.settings.VPN_SETTINGS');
   if (/youtube/.test(sh('pm list packages com.google.android.youtube'))) await wirdAbgewehrt('YouTube-App wird gesperrt', 'monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1');
   await wirdAbgewehrt('Andere Einstellungen bleiben offen (Anzeige)', 'am start -a android.settings.DISPLAY_SETTINGS', true);
@@ -267,6 +275,7 @@ async function kind() {
   await wirdAbgewehrt('Kind: Chrome wird gesperrt', 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
   await wirdAbgewehrt('Kind: Löschschutz ausschalten ist geschützt', ADMIN_SEITE, false, true);
   await wirdAbgewehrt('Kind: Wächter-Seite ist geschützt', WAECHTER_SEITE, false, true);
+  await wirdAbgewehrt('Kind: Wächter-Seite über die Liste ist geschützt', WAECHTER_LISTE, false, true);
   await wirdAbgewehrt('Kind: Andere Einstellungen bleiben offen (Anzeige)', 'am start -a android.settings.DISPLAY_SETTINGS', true);
   pruefe('Kind: Löschen scheitert am Löschschutz', /DEVICE_POLICY/i.test(adb('uninstall', PKG)));
   // Neue Seite: erst die Eltern fragen, ihr Code öffnet sie für eine Stunde; eine erlaubte Seite geht sofort auf
