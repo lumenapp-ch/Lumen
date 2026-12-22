@@ -186,17 +186,18 @@ object Schutz {
         .put("nutzung", nutzung(ctx)).put("lumenSek", if (prefs(ctx).getString("tag", "") == heute()) prefs(ctx).getLong("z:" + ctx.packageName, 0) else 0)
         .put("ausMinuten", if (Waechter.verbunden) prefs(ctx).getInt("ausMinuten", 0) else luecke(ctx))
 
+    /** Android-Liste der Bedienungshilfen; der Lumen-Wächter wird kurz hervorgehoben, wo der Hersteller das vorsieht. */
+    fun waechterSeite(a: MainActivity) {
+        val name = ComponentName(a, Waechter::class.java).flattenToString()
+        a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).putExtra(":settings:fragment_args_key", name)
+            .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", name) }))
+    }
+
     // ---------- Befehle aus der Seite ----------
     fun vonSeite(a: MainActivity, wc: Wc, m: JSONObject, antwort: (Any?) -> Unit) {
         when (m.optString("a")) {
             "status" -> antwort(status(a))
-            "waechter" -> { 
-                // Android hebt den Lumen-Wächter in der Liste kurz hervor, wo der Hersteller das vorsieht
-                val name = ComponentName(a, Waechter::class.java).flattenToString()
-                a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).putExtra(":settings:fragment_args_key", name)
-                    .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", name) }))
-                antwort(true)
-            }
+            "waechter" -> { waechterSeite(a); antwort(true) }
             "appInfo" -> { a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.packageName))); antwort(true) }
             "standard" -> a.standardFragen { ok -> antwort(ok) }
             "admin" -> {

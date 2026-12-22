@@ -87,7 +87,7 @@ async function schutzEinschalten() {
   oeffnen(); await warte(3000);
   // 2. Löschschutz
   await klick('admin'); await warte(3000); foto('loeschschutz-frage');
-  await tippe(k => /action_button$|restricted_action/.test(k.id) || /^(Diese App zur Geräteverwaltung aktivieren|Activate this device admin app|Aktivieren|Activer.*|Attiva.*)$/i.test(k.t)); await warte(2500);
+  await tippe(k => /action_button$|restricted_action/.test(k.id) || /^(Diese App zur Geräteverwaltung aktivieren|Activate this device admin app|Aktivieren|Activer|Activer cette app.*|Attiva|Attiva questa app.*)$/i.test(k.t)); await warte(2500);
   pruefe('Löschschutz lässt sich einschalten', await bis(() => /ch\.lumenapp\.lumen/.test(sh('dumpsys device_policy | grep -i lumen')), 10000));
   oeffnen(); await warte(3000);
   // 3. Filter für das ganze Handy
@@ -146,11 +146,14 @@ async function update() {
   await tippe(k => /button1$/.test(k.id)); await warte(1500);
   await tippe(k => /button1$/.test(k.id)); await warte(3000); foto('update-erlauben'); // «Weiter» zur Erlaubnis
   await tippe(k => /Switch/.test(k.c) || /switch_widget/.test(k.id) || /Dieser Quelle|Allow from this|cette source|questa (fonte|origine)/i.test(k.t)); await warte(1500); sh('input keyevent 4'); await warte(3000); foto('update-installieren');
-  await tippe(k => /button1$|ok_button$/.test(k.id), 30000);
+  // «Aktualisieren»: erst einige Sekunden nach dem Ablesen antippen, wie ein Mensch (das Ablesen hält den Wächter kurz an)
+  const ok = await bis(() => knoten(baum()).find(k => k.h > 0 && /button1$|ok_button$/.test(k.id)), 30000, 1000); await warte(7000); console.log('Wächter vor dem Update:', dienstAn());
+  if (ok) sh(`input tap ${ok.x} ${ok.y}`);
   const neu = await bis(() => { const m = /versionCode=(\d+)/.exec(sh(`dumpsys package ${PKG}`)); return m && +m[1] > +vorher[1] ? m[1] : ''; }, 90000, 2000);
   pruefe('Update lässt sich aus Lumen installieren', neu, `${vorher[1]} → ${neu}`);
-  await warte(8000); foto('update-fertig');
-  pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 40000, 2000));
+  await warte(5000); console.log('Bedienungshilfen gleich nach dem Update:', sh('settings get secure enabled_accessibility_services; dumpsys accessibility | grep -iE "bound services|enabled services|binding services|crashed services"'));
+  await warte(3000); foto('update-fertig');
+  pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 40000, 2000), sh('logcat -d -s Lumen | grep -a "neu anmelden"').trim());
   pruefe('Nach dem Update läuft der Systemfilter weiter', await bis(vpnAn, 40000, 2000));
   oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
   await wirdAbgewehrt('Schutz gilt nach dem Update weiter', `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);

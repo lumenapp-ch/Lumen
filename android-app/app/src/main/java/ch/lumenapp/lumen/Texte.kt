@@ -78,6 +78,12 @@ object Texte {
             "Tap here to turn it back on.",
             "Appuie ici pour le réactiver.",
             "Tocca qui per riattivarlo."),
+        "waechterAus" to listOf("Der Lumen-Wächter ist aus", "The Lumen guard is off", "Le Gardien Lumen est désactivé", "Il Guardiano Lumen è disattivato"),
+        "waechterAusText" to listOf(
+            "Tippe hier und schalte ihn aus und wieder ein.",
+            "Tap here, then turn it off and on again.",
+            "Appuie ici, désactive-le puis réactive-le.",
+            "Tocca qui, disattivalo e riattivalo."),
         "updateDa" to listOf("Lumen {0} ist bereit", "Lumen {0} is ready", "Lumen {0} est prêt", "Lumen {0} è pronto"),
         "updateText" to listOf(
             "Die neue Version ist geladen und geprüft. Jetzt installieren? Lumen schliesst sich dabei kurz.",
