@@ -287,7 +287,6 @@ footer .brand{font-size:20px;margin-bottom:6px}
 .mg li b{display:block;color:var(--fg);font-size:15px;font-weight:800;margin-bottom:1px}
 .mg li i{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--acc);border:1px solid var(--bd);border-radius:6px;padding:0 5px;position:absolute;right:0;top:11px}
 .mg li.mac b{padding-right:40px}
-.mg li.pc b{padding-right:72px}
 .mehr-n{text-align:center;color:var(--mut);font-size:14.5px;margin:18px 0 0}
 @media (max-width:1000px){.mehr-g{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.mehr-g{grid-template-columns:1fr}}
@@ -311,21 +310,3 @@ footer .brand{font-size:20px;margin-bottom:6px}
 .sf{display:flex;gap:10px;margin-top:16px}
 .sf a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--card)}
 @media (max-width:640px){.wk{flex-direction:column}.wk .btn{justify-content:center}}
-
-/* Hinweis zur Windows-Warnung unter dem Download (2.36) */
-.winh{margin:26px 0 0;background:var(--card);border:2px solid var(--acc2);border-radius:22px;padding:26px 28px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
-.winh h3{margin:0 0 8px}.winh p{margin:0;color:var(--fg2);font-size:15.5px}
-.winh ol{list-style:none;margin:0;padding:0;counter-reset:w}
-.winh li{counter-increment:w;position:relative;padding:5px 0 5px 44px;min-height:34px;font-size:16.5px;line-height:1.45}
-.winh li::before{content:counter(w);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--warm);font-weight:700;display:grid;place-items:center;font-size:15px}
-.winh .winh-m{margin-top:10px;padding-left:44px}
-/* Gezeichnete Windows-Meldung in der Anleitung */
-.wfs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 4px}
-.wf{background:#1f5fa8;color:#fff;border-radius:6px;padding:16px;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;font-size:13px;line-height:1.35}
-.steps .wf b,.wf b{color:#fff;font-size:15.5px;font-weight:600;margin-bottom:10px}
-.wf u{text-underline-offset:3px}.wf s{display:block;width:75%;height:22px;border-top:3px solid #ffffff55;border-bottom:3px solid #ffffff55;margin-top:4px}
-.wf em{margin-top:auto;align-self:flex-end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-style:normal}
-.wf i{font-style:normal;border:1px solid #ffffffb0;padding:5px 10px}.wf>i{margin-top:auto;align-self:flex-end}
-.wf .hier{outline:3px solid #ffd977;outline-offset:3px;border-radius:2px}
-@media(max-width:820px){.winh{grid-template-columns:1fr;gap:16px;padding:22px 20px}}
-@media(max-width:560px){.wfs{grid-template-columns:1fr}}

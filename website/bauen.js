@@ -107,7 +107,7 @@ function strukturdaten(l, beschreibung) {
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Lumen', alternateName: 'Lumen Browser mit Schutz', url: BASIS, inLanguage: SPRACHEN },
     { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Lumen', alternateName: 'Lumen Browser mit Schutz',
       description: UI[l].app || beschreibung, url: url(l, 'index.html'), image: BASIS + 'img/vorschau-' + l + '.jpg',
-      applicationCategory: 'BrowserApplication', operatingSystem: 'macOS, Windows', inLanguage: SPRACHEN, isAccessibleForFree: true,
+      applicationCategory: 'BrowserApplication', operatingSystem: 'macOS', inLanguage: SPRACHEN, isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' }, publisher: herausgeber, author: herausgeber }
   ]).replace(/</g, '\\u003c');
 }

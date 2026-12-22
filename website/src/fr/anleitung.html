@@ -1,4 +1,4 @@
-<!-- titel: Guide – Lumen | beschreibung: Comment installer et configurer Lumen sur Mac, Windows et iPhone, étape par étape. | seite: anleitung -->
+<!-- titel: Guide – Lumen | beschreibung: Comment installer et configurer Lumen sur Mac et iPhone, étape par étape. | seite: anleitung -->
 <main class="page" id="inhalt">
   <div class="wrap">
     <div class="eyebrow">Guide</div>
@@ -10,7 +10,6 @@
     <h2 id="installieren">1. Installer</h2>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" aria-controls="mac" id="t-mac">Mac</button>
-      <button role="tab" aria-selected="false" aria-controls="win" id="t-win">Windows</button>
       <button role="tab" aria-selected="false" aria-controls="iph" id="t-iph">iPhone</button>
     </div>
     <div id="mac" role="tabpanel" aria-labelledby="t-mac">
@@ -20,17 +19,6 @@
         <li><b>Première ouverture.</b> Ouvre Lumen. macOS indique que l’app ne peut pas être vérifiée. Clique sur « Terminé ».</li>
         <li><b>Ouvrir quand même.</b> Ouvre Réglages Système › Confidentialité et sécurité. Fais défiler tout en bas et clique sur « Ouvrir quand même » à côté de Lumen. Confirme avec ton mot de passe. Ce n’est nécessaire que la toute première fois.</li>
       </ol>
-    </div>
-
-    <div id="win" role="tabpanel" aria-labelledby="t-win" hidden>
-      <ol class="steps">
-        <li><b>Télécharger.</b> Clique sur « Télécharger pour Windows » sur la <a href="index.html#download">page d’accueil</a>. Il te faut Windows 10 ou 11 en 64 bits. Si ton navigateur t’avertit déjà, choisis « Conserver » pour le fichier.</li>
-        <li><b>Ouvrir.</b> Ouvre « Lumen-Windows-Setup.exe » dans le dossier « Téléchargements » par un double-clic.</li>
-        <li><b>Exécuter quand même.</b> Windows indique « Windows a protégé votre ordinateur ». Clique sur « Informations complémentaires », puis sur « Exécuter quand même ». Ce n’est nécessaire qu’à la première installation.<span class="wfs" aria-hidden="true"><span class="wf"><b>Windows a protégé votre ordinateur</b><u class="hier">Informations complémentaires</u><i>Ne pas exécuter</i></span><span class="wf"><b>Windows a protégé votre ordinateur</b><s></s><em><i class="hier">Exécuter quand même</i><i>Ne pas exécuter</i></em></span></span></li>
-        <li><b>Installer.</b> Réponds « Oui » à la question de Windows et suis le programme d’installation. Lumen démarre ensuite et te guide dans la configuration.</li>
-      </ol>
-      <div class="box tip"><b>Pourquoi cet avertissement ?</b> Windows avertit pour les programmes qu’il ne connaît pas encore et qui n’ont pas de signature payante. Lumen est gratuit et s’en passe. Clique sur « Exécuter quand même » uniquement si tu as téléchargé Lumen depuis ce site.</div>
-      <div class="box"><b>Pas de bouton « Exécuter quand même » ?</b> Sur certains PC récents, le « Contrôle intelligent des applications » (Smart App Control) est activé. Il bloque complètement Lumen et ne permet aucune exception pour un seul programme. Tu peux le désactiver dans Sécurité Windows › Contrôle des applications et du navigateur › Contrôle intelligent des applications. Cela vaut alors pour tous les programmes du PC et, selon ta version de Windows, on ne peut le réactiver qu’en réinstallant Windows. Prends donc le temps d’y réfléchir.</div>
     </div>
 
     <div id="iph" role="tabpanel" aria-labelledby="t-iph" hidden>
@@ -59,7 +47,6 @@
     <p>Lumen protège au mieux si tu travailles sur l’ordinateur avec un <b>compte standard</b> et que le compte administrateur reste chez la personne de confiance. Sinon, on pourrait contourner la protection par les réglages du système.</p>
     <div class="box">
       <p><b>Mac :</b> Réglages Système › Utilisateurs et groupes › « Ajouter un utilisateur ». Crée un nouveau compte administrateur pour la personne de confiance, puis transforme ton propre compte en compte standard.</p>
-      <p><b>Windows :</b> Paramètres › Comptes › Autres utilisateurs › « Ajouter un compte ». Crée un compte pour la personne de confiance et mets-le sur « Administrateur » avec « Changer le type de compte ». Elle se connecte une fois avec ce compte et met le tien sur « Utilisateur standard ».</p>
       <p style="margin:0"><b>iPhone :</b> il n’y a pas de comptes d’utilisateur. La personne de confiance configure à la place une fois Temps d’écran. Elle bloque ainsi des apps et des contenus, et Lumen ne peut pas simplement être supprimé ou contourné. Elle seule connaît le code.</p>
       <ol class="steps">
         <li>Ouvrir <b>Réglages › Temps d’écran</b> et l’activer.</li>
@@ -110,7 +97,6 @@
 
     <h2 id="entfernen">Retirer Lumen</h2>
     <p>Lumen ne peut volontairement pas être supprimé si facilement. Dans les réglages, tu fais une demande sous « Retirer Lumen ». Après 24 heures de réflexion, tu la confirmes à nouveau, et la personne de confiance la valide avec son code. Lumen se retire alors complètement.</p>
-    <p><b>Windows :</b> tant que la protection n’est pas encore configurée, tu retires Lumen comme n’importe quel programme : Paramètres › Applications › Lumen › « Désinstaller ». Ensuite, cela ne passe plus que par la demande.</p>
 
     <div class="box tip">Encore des questions ? Consulte l’<a href="hilfe.html">aide</a> ou écris à <a href="mailto:kontakt.lumen@icloud.com">kontakt.lumen@icloud.com</a>.</div>
   </div>
@@ -119,8 +105,4 @@
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => { const on = x === b; x.setAttribute('aria-selected', on); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
 }));
-// Der Link «anleitung.html#windows» öffnet gleich den richtigen Reiter; wer an einem Windows-PC liest, sieht ihn ohnehin zuerst
-const zuWindows = () => { document.getElementById('t-win').click(); };
-if (location.hash === '#windows') { zuWindows(); document.getElementById('installieren').scrollIntoView(); }
-else if (/Windows NT/.test(navigator.userAgent)) zuWindows();
 </script>
