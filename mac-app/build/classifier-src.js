@@ -138,5 +138,6 @@ async function abarbeiten() {
   try { for (let job; (job = eilig.shift() || normal.shift());) { await (job.video ? runVideo(job) : job.frame ? runFrame(job) : job.pdf ? runPdf(job) : run(job)); } } finally { laeuft = false; }
 }
 window.kfc.onClassify(job => { (job.prio ? eilig : normal).push(job); chain = chain.then(abarbeiten); });
-// Gleich beim Start das Modell laden und einmal rechnen lassen: Die erste Rechnung (Grafik-Shader) dauert sonst beim ersten Video Sekunden
-getModel().then(m => { ctx.fillStyle = '#888'; ctx.fillRect(0, 0, SIZE, SIZE); return m.classify(canvas, 1); }).catch(() => {});
+// Gleich beim Start das Modell laden und einmal rechnen lassen: Die erste Rechnung (Grafik-Shader) dauert sonst beim ersten Video Sekunden.
+// Auf einer eigenen Fläche: Auf der gemeinsamen übermalte es das erste Bild, das schon wartete, und dieses galt als harmlos (22.12., test/erste-bildpruefung-test.js)
+getModel().then(m => { const c = document.createElement('canvas'); c.width = c.height = SIZE; const x = c.getContext('2d'); x.fillStyle = '#888'; x.fillRect(0, 0, SIZE, SIZE); return m.classify(c, 1); }).catch(() => {});
