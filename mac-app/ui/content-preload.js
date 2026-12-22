@@ -6836,7 +6836,7 @@ var require_content2 = __commonJS({
         if (!cfg.video || v.__kfBusy && !force) return;
         v.__kfBusy = true;
         try {
-          const live = isLive(v);
+          const live = isLive(v), gen = v.__kfGen;
           let r = null;
           if (v.readyState >= 2 && v.videoWidth) {
             try {
@@ -6851,9 +6851,10 @@ var require_content2 = __commonJS({
                 return;
               }
             }
-          } else if (v.poster) {
+          } else if (v.poster && !SOFORT) {
             r = await send({ type: "classify", src: v.poster });
           } else return;
+          if (gen !== v.__kfGen) return;
           if (!r || !r.ok) {
             v.__kfFail = (v.__kfFail || 0) + 1;
             if (live && v.__kfFail >= 4) {
@@ -6887,7 +6888,9 @@ var require_content2 = __commonJS({
           if (vd === "bad") {
             v.__kfOk = 0;
             setState(v, "bad");
+            if (SOFORT && !v.__kfWarOk && v.__kfBad >= SOFORT_STOPP) v.pause();
           } else {
+            v.__kfWarOk = true;
             v.__kfOk = (v.__kfOk || 0) + 1;
             if (v.getAttribute("data-kf") !== "bad" || v.__kfOk >= 2) setState(v, "ok");
           }
@@ -6895,6 +6898,8 @@ var require_content2 = __commonJS({
           v.__kfBusy = false;
         }
       }
+      const SOFORT = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
+      const SOFORT_STOPP = 3;
       function trackVideo(v) {
         if (videos.has(v)) return;
         videos.add(v);
@@ -6904,6 +6909,9 @@ var require_content2 = __commonJS({
         }
         for (const ev of ["loadeddata", "seeked"]) v.addEventListener(ev, () => sampleVideo(v));
         v.addEventListener("emptied", () => {
+          v.__kfGen = (v.__kfGen || 0) + 1;
+          v.__kfWarOk = false;
+          v.__kfBad = 0;
           v.__kfLiveStop = false;
           v.__kfLiveHits = [];
           v.__kfLivePhase = false;
@@ -6912,6 +6920,11 @@ var require_content2 = __commonJS({
           if (!cfg.video || v.__kfHold || istAnruf(v)) return;
           if (v.__kfLiveStop && isLive(v)) {
             v.pause();
+            return;
+          }
+          if (SOFORT) {
+            v.__kfBad = 0;
+            sampleVideo(v);
             return;
           }
           if (v.getAttribute("data-kf") === "ok") return;

@@ -233,7 +233,7 @@
     if (!cfg.video || (v.__kfBusy && !force)) return;
     v.__kfBusy = true;
     try {
-      const live = isLive(v);
+      const live = isLive(v), gen = v.__kfGen;
       let r = null;
       if (v.readyState >= 2 && v.videoWidth) {
         try { r = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v) }); }
@@ -245,9 +245,10 @@
           r = /^https?:/i.test(src) ? await send({ type: 'classify', src: 'video-frame', videoUrl: src, t: v.currentTime }) : null;
           if ((!r || !r.ok) && live) { liveStumm(v); setState(v, 'bad'); return; }
         }
-      } else if (v.poster) {
+      } else if (v.poster && !SOFORT) { // läuft das Video schon, zählt nur sein Bild, nicht das Vorschaubild
         r = await send({ type: 'classify', src: v.poster });
       } else return;
+      if (gen !== v.__kfGen) return; // inzwischen anderes Video geladen: Das Urteil gehört zum alten
       // Technischer Fehler bei der Prüfung: nochmals versuchen statt das Video zu verwischen
       if (!r || !r.ok) {
         v.__kfFail = (v.__kfFail || 0) + 1;
@@ -266,25 +267,35 @@
       if (vd === 'bad' && globalThis.__lumenYtStreng && globalThis.__lumenVideoBad) { setState(v, 'bad'); globalThis.__lumenVideoBad(); return; }
       // Schon der erste auffällige Bildausschnitt verwischt (früher erst der zweite, das liess Szenen bis 7 s sichtbar; 21.12.)
       v.__kfBad = vd === 'bad' ? (v.__kfBad || 0) + 1 : 0;
-      if (vd === 'bad') { v.__kfOk = 0; setState(v, 'bad'); }
-      else {
+      if (vd === 'bad') {
+        v.__kfOk = 0; setState(v, 'bad');
+        // YouTube: von Anfang an nur auffällige Bilder → anhalten (sonst liefe der Ton weiter). Erneutes Abspielen prüft frisch.
+        if (SOFORT && !v.__kfWarOk && v.__kfBad >= SOFORT_STOPP) v.pause();
+      } else {
+        v.__kfWarOk = true;
         v.__kfOk = (v.__kfOk || 0) + 1;
         // nach einem Treffer erst nach zwei sauberen Stichproben wieder freigeben
         if (v.getAttribute('data-kf') !== 'bad' || v.__kfOk >= 2) setState(v, 'ok');
       }
     } finally { v.__kfBusy = false; }
   }
+  // YouTube: Titel, Kanal und Beschreibung prüft build/yt-src.js. Darum startet dort jedes Video sofort, das Bild bleibt unscharf,
+  // bis es geprüft ist. Lumen darf ein YouTube-Video vor der Prüfung NIE anhalten: Angehalten lädt YouTube nicht zuverlässig weiter,
+  // dann gibt es kein Bild zum Prüfen, und das Video bleibt stehen (22.12., test/youtube-start-test.js).
+  const SOFORT = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
+  const SOFORT_STOPP = 3; // war noch kein Bild unauffällig, hält Lumen nach so vielen auffälligen Bildern hintereinander an
   function trackVideo(v) {
     if (videos.has(v)) return;
     videos.add(v);
     // Bild-im-Bild würde weiterlaufen, während die Seite verborgen ist und nicht mehr geprüft wird
     try { v.disablePictureInPicture = true; } catch {}
     for (const ev of ['loadeddata', 'seeked']) v.addEventListener(ev, () => sampleVideo(v));
-    v.addEventListener('emptied', () => { v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
+    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
     // Wiedergabe erst freigeben, wenn das Bild geprüft und unbedenklich ist
     v.addEventListener('play', async () => {
       if (!cfg.video || v.__kfHold || istAnruf(v)) return; // Anruf: nicht anhalten, nur verwischen bis geprüft
       if (v.__kfLiveStop && isLive(v)) { v.pause(); return; }
+      if (SOFORT) { v.__kfBad = 0; sampleVideo(v); return; } // nie anhalten, nur verwischt lassen bis geprüft
       if (v.getAttribute('data-kf') === 'ok') return;
       // Verwischter Livestream: darf verwischt und stumm weiterlaufen, bis wieder saubere Bilder kommen
       if (v.getAttribute('data-kf') === 'bad' && isLive(v)) { liveStumm(v); return; }

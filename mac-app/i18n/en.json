@@ -4309,7 +4309,7 @@
 "Verzeichnis christlicher Fachleute für psychologische Beratung, Psychotherapie, Psychiatrie und Supervision, herausgegeben vom Netzwerk «Psychologie und Glaube» der VBG.": "Directory of Christian professionals in psychological counselling, psychotherapy, psychiatry and supervision, published by the VBG network “Psychology and Faith”.",
 "Verzeichnis katholischer Therapeuten, viele auch per Video.": "Directory of Catholic therapists, many also by video.",
 "Veränderung": "Change",
-"Videos erst nach der Prüfung abspielen<small>Prüft laufend Einzelbilder, z. B. bei YouTube</small>": "Only play videos after checking<small>Continuously checks individual frames, e.g. on YouTube</small>",
+"Videos erst nach der Prüfung abspielen<small>YouTube startet sofort und bleibt unscharf, bis das erste Bild geprüft ist. Danach prüft Lumen laufend weiter.</small>": "Only play videos after checking<small>YouTube starts right away and stays blurred until the first frame has been checked. Lumen then keeps checking.</small>",
 "Videos mit Erklärung": "Videos with explanation",
 "Videos prüfen": "Check videos",
 "Videotreffen im Browser": "Video meetings in the browser",
