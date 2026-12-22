@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="waechter_name">Lumen Guard</string>
+    <string name="waechter_beschreibung">Lumen Guard blocks the apps you have blocked in Lumen, enforces time limits and blocked times, and prevents Lumen from being switched off or deleted without a request. It only looks at which app is in front and, on settings pages, whether they concern Lumen. It does not read messages and sends nothing anywhere.</string>
+    <string name="filter_zweck">Local content filter for name resolution</string>
+</resources>

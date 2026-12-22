@@ -33,6 +33,12 @@ object NodeRunner {
         return ziel
     }
 
+    /** Sprachen des Handys, die erste zuerst (z. B. «de-CH,en-GB»): bestimmt Sprache und Land beim ersten Start. */
+    private fun sprachen(): String {
+        val l = android.content.res.Resources.getSystem().configuration.locales
+        return (0 until l.size()).joinToString(",") { l[it].toLanguageTag() }.ifEmpty { "de-CH" }
+    }
+
     fun start(ctx: Context, port: Int, token: String, safeKey: String) {
         if (gestartet) return
         gestartet = true
@@ -40,7 +46,7 @@ object NodeRunner {
         val daten = File(ctx.filesDir, "lumen").apply { mkdirs() }
         File(ctx.cacheDir, "tmp").mkdirs()
         val t = Thread(null, {
-            val code = startNode(arrayOf("node", File(dir, "start.js").absolutePath, port.toString(), token, daten.absolutePath, BuildConfig.VERSION_NAME, safeKey))
+            val code = startNode(arrayOf("node", File(dir, "start.js").absolutePath, port.toString(), token, daten.absolutePath, BuildConfig.VERSION_NAME, safeKey, sprachen()))
             Log.w("Lumen", "Node beendet: $code")
         }, "lumen-node", 16L * 1024 * 1024)
         t.isDaemon = true

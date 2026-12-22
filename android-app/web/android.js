@@ -106,14 +106,14 @@
     const zeichnen = async () => {
       const st = (await A('status')) || {};
       if (melden) melden(st);
-      if (JSON.stringify(st) === stand) return; // nichts geändert: Knöpfe nicht unter dem Finger austauschen
-      stand = JSON.stringify(st);
+      const jetzt = JSON.stringify([...TEILE.map(x => !!st[x[0]]), !!st.eingeschraenkt, !!st.privatesDns]);
+      if (jetzt === stand) return; // nichts geändert: Knöpfe nicht unter dem Finger austauschen
+      stand = jetzt;
       const link = (a, t) => `<button type="button" class="hsLink" data-a="${a}">${T(t)}</button>`;
       box.innerHTML = (voll ? `<h2>${T('Schutz auf diesem Handy')}</h2><p class="h2s">${T('Diese Teile braucht Lumen auf Android. Einschalten geht jederzeit. Ist der Schutz eingerichtet, geht Ausschalten nur mit der Vertrauensperson.')}</p>` : '') +
         TEILE.map(([k, t, d, b, h]) => `<div class="hs${st[k] ? ' an' : ''}"><span class="hsP">${st[k] ? '✓' : '!'}</span><div class="hsT"><b>${T(t)}</b>${st[k] && !voll ? '' : `<small>${T(d)}</small>`}` +
           (h && !st[k] ? `<small class="hsWie">${T(h)}</small>` + (st.eingeschraenkt ? `<small class="hsWie">${T('Der Schalter ist grau oder gesperrt? Öffne die App-Info von Lumen, tippe oben rechts auf ⋮ und wähle «Eingeschränkte Einstellungen zulassen». Danach geht es.')} ${link('appInfo', 'App-Info öffnen')}</small>` : '') : '') +
           `</div>${st[k] ? `<em>${T('aktiv')}</em>` : `<button type="button" data-a="${k}">${T(b)}</button>`}</div>`).join('') +
-        (voll && st.filter ? `<p class="h2s hsTipp">${T('Tipp für die Vertrauensperson: In den Android-Einstellungen unter «VPN» bei Lumen «Durchgehend aktives VPN» und «Verbindungen ohne VPN blockieren» einschalten.')} ${link('vpnEinstellungen', 'VPN-Einstellungen öffnen')}</p>` : '') +
         (st.privatesDns ? `<p class="hsWarn">${T('«Privates DNS» ist fest eingestellt. Dann geht die Namensauflösung am Filter vorbei. Bitte unter Netzwerk › Privates DNS auf «Automatisch» stellen.')} ${link('dnsEinstellungen', 'Öffnen')}</p>` : '');
       for (const b of box.querySelectorAll('button[data-a]')) b.onclick = async e => { e.preventDefault(); await A(b.dataset.a); setTimeout(zeichnen, 600); };
     };

@@ -15,6 +15,11 @@
       } });
     } catch (e) { console.log('[android] melden', e); }
   };
+  // Hinweise, die Android selbst zeigt, in der Sprache von Lumen
+  const sprache = () => ab.post({ t: 'android', op: 'sprache', sprache: i18n.sprache() });
+  const is = i18n.setzen;
+  i18n.setzen = function (...a) { const r = is.apply(this, a); sprache(); return r; };
+  sprache();
   const bc = broadcast;
   broadcast = function (ch, data) { bc(ch, data); if (ch === 'settings-changed') melden(); };
   const rs = reloadSettings;
@@ -117,6 +122,13 @@
   app.whenReady().then(() => { setTimeout(androidUpdate, 30000); setInterval(() => { updGemeldet = ''; androidUpdate(); }, 6 * 3600000); });
   const suchen = updateSuchen;
   updateSuchen = async function () { const r = await suchen(); if (r.neu && !r.waechter) androidUpdate(true); return r; }; // ohne Schutz gibt es keinen Briefkasten
+
+  // Geprüfte Downloads zusätzlich in den Ordner «Downloads» des Handys legen (Lumens eigener Ordner ist für andere Apps unsichtbar)
+  const gelegt = new Set(), sd = sendDownloads;
+  sendDownloads = function (...a) {
+    for (const d of downloads) if (d.state === 'Fertig' && d.path && !gelegt.has(d.path)) { gelegt.add(d.path); ab.post({ t: 'android', op: 'ablegen', path: d.path }); }
+    return sd.apply(this, a);
+  };
 
   // Apps auf dem Handy statt Programme am Mac (Liste «Apps sperren»)
   listMacApps = async function () {

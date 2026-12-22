@@ -287,16 +287,6 @@
   "fr": "Définir",
   "it": "Imposta"
  },
- "Tipp für die Vertrauensperson: In den Android-Einstellungen unter «VPN» bei Lumen «Durchgehend aktives VPN» und «Verbindungen ohne VPN blockieren» einschalten.": {
-  "en": "Tip for the trusted person: in the Android settings under “VPN”, switch on “Always-on VPN” and “Block connections without VPN” for Lumen.",
-  "fr": "Conseil pour la personne de confiance : dans les paramètres Android, sous « VPN », active pour Lumen « VPN permanent » et « Bloquer les connexions sans VPN ».",
-  "it": "Consiglio per la persona di fiducia: nelle impostazioni di Android, sotto «VPN», attiva per Lumen «VPN sempre attiva» e «Blocca connessioni senza VPN»."
- },
- "VPN-Einstellungen öffnen": {
-  "en": "Open VPN settings",
-  "fr": "Ouvrir les paramètres VPN",
-  "it": "Apri le impostazioni VPN"
- },
  "«Privates DNS» ist fest eingestellt. Dann geht die Namensauflösung am Filter vorbei. Bitte unter Netzwerk › Privates DNS auf «Automatisch» stellen.": {
   "en": "“Private DNS” is set to a fixed provider, so look-ups bypass the filter. Please set Network › Private DNS to “Automatic”.",
   "fr": "Le « DNS privé » est réglé sur un fournisseur fixe. Les requêtes contournent alors le filtre. Règle Réseau › DNS privé sur « Automatique ».",

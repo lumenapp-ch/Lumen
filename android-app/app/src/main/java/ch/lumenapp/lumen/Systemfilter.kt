@@ -45,8 +45,10 @@ class Systemfilter : VpnService() {
 
         fun starten(ctx: Context) {
             val i = Intent(ctx, Systemfilter::class.java)
-            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+            ctx.startForegroundService(i)
         }
+
+        fun ausschalten() { instanz?.stoppen() }
 
         /** Ist «Privates DNS» fest eingestellt? Dann ginge die Namensauflösung am Filter vorbei. */
         fun privatesDnsFest(ctx: Context): Boolean = try {
@@ -69,7 +71,7 @@ class Systemfilter : VpnService() {
         if (aktiv) return START_STICKY
         instanz = this
         try {
-            val b = Builder().setSession("Lumen-Filter").addAddress("10.111.222.1", 32).addDnsServer(DNS_IP).addRoute(DNS_IP, 32).setBlocking(true)
+            val b = Builder().setSession(Texte.t(this, "filterName")).addAddress("10.111.222.1", 32).addDnsServer(DNS_IP).addRoute(DNS_IP, 32).setBlocking(true)
             try { b.addDisallowedApplication(packageName) } catch (e: Exception) { }
             tun = b.establish()
         } catch (e: Exception) { Log.w("Lumen", "Systemfilter", e) }
@@ -81,10 +83,10 @@ class Systemfilter : VpnService() {
 
     private fun vordergrund() {
         val nm = getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel("filter") == null) nm.createNotificationChannel(NotificationChannel("filter", "Lumen-Filter", NotificationManager.IMPORTANCE_MIN))
+        if (nm.getNotificationChannel("filter") == null) nm.createNotificationChannel(NotificationChannel("filter", Texte.t(this, "filterName"), NotificationManager.IMPORTANCE_MIN))
         val pi = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val n = Notification.Builder(this, "filter").setSmallIcon(R.drawable.ic_mitteilung).setContentTitle("Lumen-Filter ist aktiv")
-            .setContentText("Gesperrte Seiten sind auch in anderen Apps gesperrt.").setContentIntent(pi).setOngoing(true).build()
+        val n = Notification.Builder(this, "filter").setSmallIcon(R.drawable.ic_mitteilung).setContentTitle(Texte.t(this, "filterAn"))
+            .setContentText(Texte.t(this, "filterText")).setContentIntent(pi).setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(7, n)
     }
 

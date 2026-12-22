@@ -26,6 +26,10 @@ def text_anpassen(name, s):
         s = s.replace("location.protocol === 'lumen:' && location.host === 'app'", "location.host === '%s'" % HOST)
         s = s.replace("location.protocol !== 'lumen:'", "location.host !== '%s'" % HOST)
     if name == 'content-preload.js':
+        # Auf Android läuft das Preload in derselben Welt wie die Seite: den Schatten-Teil sofort aufrufen statt als Text einspielen
+        alt = 'webFrame.executeJavaScript("(" + require_schatten().toString() + ")(" + JSON.stringify(schattenCss) + ")");'
+        assert alt in s, 'content-preload.js hat sich geändert (Schatten-Teil)'
+        s = s.replace(alt, 'require_schatten()(schattenCss);')
         # Lumen-Seiten sind auf Android https-Seiten: die Webseiten-Teile dort nicht ausführen
         s = s.replace('/^https?:$/.test(location.protocol)', "(/^https?:$/.test(location.protocol) && location.host !== '%s')" % HOST)
         s = s.replace('/^https:$/.test(location.protocol)', "(/^https:$/.test(location.protocol) && location.host !== '%s')" % HOST)

@@ -2,40 +2,51 @@ package ch.lumenapp.lumen
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import java.io.File
 
 /**
- * Updates auf Android: Lumen (Node) lädt die neue Version von GitHub, prüft Signatur und Prüfsumme
- * und meldet sie hier. Android lässt Apps ausserhalb des Play Store nicht still aktualisieren:
- * die Person tippt einmal auf «Installieren». Beim ersten Mal fragt Android, ob Lumen Apps installieren darf.
+ * Updates auf Android: Lumen (Node) lädt die neue Version, prüft Signatur und Prüfsumme und meldet sie hier.
+ * Android lässt Apps ausserhalb des Play Store nicht still aktualisieren: die Person tippt einmal auf «Installieren».
+ * Beim ersten Mal fragt Android, ob Lumen Apps installieren darf. Android nimmt nur eine Version mit demselben Schlüssel an.
  */
 object Aktualisieren {
     private var offen: AlertDialog? = null
+    private var wartet: File? = null // Erlaubnis zum Installieren fehlt noch
 
     fun bereit(a: MainActivity, datei: String, version: String) {
         val f = File(datei)
-        if (!f.exists() || !f.canonicalPath.startsWith(File(a.cacheDir, "update").canonicalPath)) return
+        if (!f.exists() || !f.canonicalPath.startsWith(File(a.cacheDir, "update").canonicalPath + File.separator)) return
+        if (a.isFinishing || a.isDestroyed) return
         offen?.dismiss()
         offen = AlertDialog.Builder(a)
-            .setTitle("Lumen $version ist bereit")
-            .setMessage("Die neue Version ist geladen und geprüft. Jetzt installieren? Lumen schliesst sich kurz und startet neu.")
-            .setPositiveButton("Installieren") { _, _ -> installieren(a, f) }
-            .setNegativeButton("Später", null)
+            .setTitle(Texte.t(a, "updateDa", version))
+            .setMessage(Texte.t(a, "updateText"))
+            .setPositiveButton(Texte.t(a, "installieren")) { _, _ -> installieren(a, f) }
+            .setNegativeButton(Texte.t(a, "spaeter"), null)
             .show()
     }
 
-    fun installieren(a: MainActivity, f: File) {
-        if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
-            // Einmal erlauben: Einstellungen › Apps › Lumen › Unbekannte Apps installieren
-            a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName)))
+    private fun installieren(a: MainActivity, f: File) {
+        if (!a.packageManager.canRequestPackageInstalls()) {
+            AlertDialog.Builder(a).setMessage(Texte.t(a, "updateErlauben"))
+                .setPositiveButton(Texte.t(a, "weiter")) { _, _ ->
+                    wartet = f
+                    a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName)))
+                }.setNegativeButton(Texte.t(a, "spaeter"), null).show()
             return
         }
         val uri = FileProvider.getUriForFile(a, a.packageName + ".dateien", f)
         a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Zurück aus den Android-Einstellungen: ist die Erlaubnis jetzt da, geht es gleich weiter. */
+    fun weiter(a: MainActivity) {
+        val f = wartet ?: return
+        wartet = null
+        if (f.exists() && a.packageManager.canRequestPackageInstalls()) installieren(a, f)
     }
 }

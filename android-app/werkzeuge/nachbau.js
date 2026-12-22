@@ -68,6 +68,7 @@ class Nachbau {
     if (m.t === 'biometricDa' || m.t === 'biometric') return { ok: false };
     if (m.t === 'dialog') return this.o.dialog ? this.o.dialog(m) : { canceled: true, response: 0 };
     if (m.t === 'android') {
+      if (m.op === 'sprache') this.sprache = m.sprache;
       if (m.op === 'einstellungen') { this.geraet.geschuetzt = !!m.s.geschuetzt; this.einst = m.s; }
       if (m.op === 'apps') return [{ pkg: 'com.whatsapp', label: 'WhatsApp', icon: '' }, { pkg: 'com.google.android.youtube', label: 'YouTube', icon: '' }];
       if (m.op === 'status') return { ...this.geraet };
@@ -86,7 +87,7 @@ class Nachbau {
       case 'loadURL': w.url = toWeb(m.url); p.goto(w.url).catch(() => {}); return;
       case 'reload': p.reload().catch(() => {}); return;
       case 'send': p.evaluate(([c, a]) => window.__lumenIpc && window.__lumenIpc.emit(c, a), [m.ch, m.args]).catch(() => {}); return;
-      case 'exec': try { return { value: await p.evaluate(c => (0, eval)(c), m.code) ?? null }; } catch (e) { return { error: e.message }; }
+      case 'exec': try { return { value: await p.evaluate(m.code) ?? null }; } catch (e) { return { error: e.message }; }
       case 'attach': w.dabei = true; w.ordnung = (m.order || []).indexOf(m.wc); return;
       case 'detach': w.dabei = false; return;
       case 'visible': w.sichtbar = m.v; return;
@@ -146,16 +147,25 @@ class Nachbau {
       const v = await this.fragen({ t: 'protocol', wc: w.id, url: 'lumen://app/' + pfad + u.search, headers: q.headers() });
       return r.fulfill({ status: v.status || 200, headers: v.headers || {}, body: Buffer.from(v.body || '', 'base64') });
     }
-    const datei = path.join(ASSETS, pfad.startsWith('android/') ? pfad : 'ui/' + pfad);
+    const datei = path.join(ASSETS, pfad.startsWith('android/') ? pfad : 'ui/' + this.lokal(pfad));
     if (!fs.existsSync(datei)) return r.fulfill({ status: 404, body: '' });
     let body = fs.readFileSync(datei); const ext = path.extname(datei).slice(1);
     if (ext === 'html') {
       let h = body.toString('utf8');
-      h = h.replace(/<head>/i, x => x + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link id="lumenAndroidCss" rel="stylesheet" href="/android/android.css">');
+      const csp = Nachbau.csp(h, pfad); // gleiche Schutzregeln wie Fenster.kt
+      h = h.replace(/<html(?![^>]*class=)/i, '<html class="android"').replace(/<head>/i, x => x + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link id="lumenAndroidCss" rel="stylesheet" href="/android/android.css">');
       const j = h.lastIndexOf('</body>'), fuss = '<script src="/android/android.js"></script>';
       body = j >= 0 ? h.slice(0, j) + fuss + h.slice(j) : h + fuss;
+      return r.fulfill({ contentType: 'text/html', body, headers: { 'Content-Security-Policy': csp } });
     }
     return r.fulfill({ contentType: MIME[ext] || 'application/octet-stream', body, headers: { 'Access-Control-Allow-Origin': ORIGIN } });
+  }
+  // Inhalte je Sprache, wie lokaleDatei() in Fenster.kt
+  lokal(pfad) {
+    const sp = this.sprache || 'de'; if (sp === 'de') return pfad;
+    const a = pfad.replace(/\.([^.]+)$/, '.' + sp + '.$1'), b = path.join(path.dirname(pfad), sp, path.basename(pfad));
+    if (fs.existsSync(path.join(ASSETS, 'ui', a))) return a;
+    return /(^|\/)bibel$/.test(path.dirname(pfad)) && fs.existsSync(path.join(ASSETS, 'ui', b)) ? b : pfad;
   }
   // Seite mit diesem Namen (z. B. «wizard»), sobald sie da ist
   finde(name) { return this.bis(() => [...this.seiten.values()].map(w => w.page).find(p => p && new RegExp('/' + name + '\\.html').test(p.url())), 25000, name + ' öffnet sich nicht'); }
@@ -171,6 +181,11 @@ class Nachbau {
     await p.screenshot({ path: datei }); await p.close();
   }
 }
+Nachbau.csp = (html, seite) => {
+  const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => ` 'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`).join('');
+  return `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'${hashes}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; ` +
+    `connect-src 'self' data: blob:${seite === 'rueckmeldung.html' ? ' https://api.web3forms.com' : ''}; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'`;
+};
 Nachbau.DYNAMISCH = /^(webapps\.js|sprache\.js|__dl\/|__)/;
 module.exports = { Nachbau, warte };
 

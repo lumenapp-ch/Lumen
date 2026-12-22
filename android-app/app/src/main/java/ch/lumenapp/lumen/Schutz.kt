@@ -1,6 +1,8 @@
 package ch.lumenapp.lumen
 
+import android.app.AppOpsManager
 import android.app.admin.DevicePolicyManager
+import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -9,7 +11,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
 import android.net.VpnService
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
 import org.json.JSONArray
@@ -26,7 +32,7 @@ import kotlin.concurrent.thread
 object Schutz {
     data class Cfg(
         val enabled: Boolean, val blocked: Set<String>, val limits: Map<String, Int>, val quietFrom: String, val quietTo: String,
-        val browserSperre: Boolean, val systemWide: Boolean, val geschuetzt: Boolean, val roh: JSONObject
+        val browserSperre: Boolean, val systemWide: Boolean, val geschuetzt: Boolean, val vpnSperren: Boolean, val ausnahmen: Set<String>, val roh: JSONObject
     )
 
     private var cache: Cfg? = null
@@ -43,10 +49,13 @@ object Schutz {
         val o = try { JSONObject(p.getString("s", "{}")!!) } catch (e: Exception) { JSONObject() }
         val blocked = HashSet<String>()
         o.optJSONArray("blockedApps")?.let { a -> for (i in 0 until a.length()) blocked.add(a.optString(i).lowercase()) }
+        val ausnahmen = HashSet<String>()
+        o.optJSONArray("ausnahmen")?.let { a -> for (i in 0 until a.length()) ausnahmen.add(a.optString(i).lowercase()) }
         val limits = HashMap<String, Int>()
         o.optJSONArray("appLimits")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { l -> limits[l.optString("app").lowercase()] = l.optInt("minutes") } }
         val c = Cfg(o.optBoolean("enabled", true), blocked, limits, o.optString("quietFrom"), o.optString("quietTo"),
-            blocked.any { it in MAC_BROWSER }, o.optBoolean("systemWide", true), o.optBoolean("geschuetzt", false), o)
+            blocked.any { it in MAC_BROWSER } || o.optBoolean("fremdeBrowser", true), o.optBoolean("systemWide", true), o.optBoolean("geschuetzt", false),
+            o.optBoolean("vpnSperren", true), ausnahmen, o)
         cache = c; cacheStand = stand
         return c
     }
@@ -69,8 +78,24 @@ object Schutz {
                 p.edit().putString("s", s.toString()).putLong("stand", System.currentTimeMillis()).apply()
                 Systemfilter.einstellungenGeaendert(a)
             }
+            "sprache" -> Texte.setzen(a, m.optString("sprache"))
+            "ausGemeldet" -> prefs(a).let { it.edit().putInt("ausMinuten", maxOf(0, it.getInt("ausMinuten", 0) - m.optInt("minuten"))).apply() }
+            "entfernen" -> entfernen(a)
+            "ablegen" -> Dateien.inDownloads(a, m.optString("path"))
             "updateBereit" -> Aktualisieren.bereit(a, m.optString("datei"), m.optString("version"))
         }
+    }
+
+    /** Der Antrag ist bestätigt: Schutz ganz aufheben, dann fragt Android selbst, ob Lumen gelöscht werden soll. */
+    private fun entfernen(a: MainActivity) {
+        val p = prefs(a)
+        val s = try { JSONObject(p.getString("s", "{}")!!) } catch (e: Exception) { JSONObject() }
+        p.edit().putString("s", s.put("geschuetzt", false).toString()).putBoolean("filterGewollt", false).putLong("stand", System.currentTimeMillis()).commit()
+        try { (a.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).removeActiveAdmin(ComponentName(a, Admin::class.java)) } catch (e: Exception) { }
+        Systemfilter.ausschalten()
+        Handler(Looper.getMainLooper()).postDelayed({
+            try { a.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:" + a.packageName))) } catch (e: Exception) { }
+        }, 1200)
     }
 
     fun anfrage(a: MainActivity, m: JSONObject, antwort: (Any?) -> Unit) {
@@ -108,6 +133,35 @@ object Schutz {
         return ctx.packageManager.queryIntentActivities(i, PackageManager.MATCH_ALL).map { it.activityInfo.packageName }.toSet() - ctx.packageName
     }
 
+    /** Alle Apps, die ein VPN aufbauen können (ausser Lumen): sie würden den Systemfilter ersetzen. */
+    fun vpnApps(ctx: Context): Set<String> = try {
+        ctx.packageManager.queryIntentServices(Intent("android.net.VpnService"), PackageManager.MATCH_ALL).map { it.serviceInfo.packageName }.toSet() - ctx.packageName
+    } catch (e: Exception) { emptySet() }
+
+    // ---------- War der Wächter aus? ----------
+    // Der Wächter schreibt jede Minute ein Lebenszeichen. Gezählt wird nur Zeit, in der das Handy wach war
+    // (uptimeMillis steht im Tiefschlaf still); nach einem Neustart beginnt die Zählung neu.
+    private fun start(ctx: Context) = try { Settings.Global.getInt(ctx.contentResolver, Settings.Global.BOOT_COUNT) } catch (e: Exception) { 0 }
+    fun puls(ctx: Context) { prefs(ctx).edit().putLong("puls", SystemClock.uptimeMillis()).putInt("pulsStart", start(ctx)).apply() }
+    fun luecke(ctx: Context): Int {
+        val p = prefs(ctx)
+        val puls = p.getLong("puls", 0)
+        if (puls == 0L || p.getInt("pulsStart", -1) != start(ctx) || !cfg(ctx).geschuetzt) { puls(ctx); return p.getInt("ausMinuten", 0) }
+        val min = ((SystemClock.uptimeMillis() - puls) / 60000).toInt()
+        if (min < 2) return p.getInt("ausMinuten", 0)
+        val summe = p.getInt("ausMinuten", 0) + min
+        p.edit().putInt("ausMinuten", summe).putLong("puls", puls + min * 60000L).apply()
+        return summe
+    }
+
+    /** Nutzungszeit von heute in Sekunden, je App. */
+    private fun nutzung(ctx: Context): JSONObject {
+        val p = prefs(ctx); val o = JSONObject()
+        if (p.getString("tag", "") == heute()) for ((k, v) in p.all) if (k.startsWith("z:") && v is Long && k != "z:" + ctx.packageName) o.put(k.substring(2), v)
+        return o
+    }
+    fun heute(): String = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
+
     // ---------- Status für die Seite «Schutz auf diesem Handy» ----------
     fun waechterAn(ctx: Context): Boolean {
         val l = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
@@ -116,20 +170,37 @@ object Schutz {
     fun adminAn(ctx: Context) = (ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).isAdminActive(ComponentName(ctx, Admin::class.java))
     fun akkuOk(ctx: Context) = (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
 
+    fun standardBrowser(ctx: Context) = try { ctx.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_BROWSER) } catch (e: Exception) { false }
+    /** Ab Android 13 sperrt Android die Bedienungshilfe für Apps, die nicht aus einem App-Laden kommen, bis man es in der App-Info erlaubt. */
+    private fun eingeschraenkt(ctx: Context) = Build.VERSION.SDK_INT >= 33 && try {
+        ctx.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow("android:access_restricted_settings", android.os.Process.myUid(), ctx.packageName) != AppOpsManager.MODE_ALLOWED
+    } catch (e: Exception) { false }
+
     fun status(ctx: Context): JSONObject = JSONObject()
         .put("waechter", waechterAn(ctx)).put("admin", adminAn(ctx)).put("filter", Systemfilter.laeuft)
         .put("filterBereit", VpnService.prepare(ctx) == null).put("akku", akkuOk(ctx))
         .put("geschuetzt", cfg(ctx).geschuetzt).put("privatesDns", Systemfilter.privatesDnsFest(ctx))
+        .put("standard", standardBrowser(ctx)).put("eingeschraenkt", !waechterAn(ctx) && eingeschraenkt(ctx))
+        .put("nutzung", nutzung(ctx)).put("lumenSek", if (prefs(ctx).getString("tag", "") == heute()) prefs(ctx).getLong("z:" + ctx.packageName, 0) else 0)
+        .put("ausMinuten", if (Waechter.verbunden) prefs(ctx).getInt("ausMinuten", 0) else luecke(ctx))
 
     // ---------- Befehle aus der Seite ----------
     fun vonSeite(a: MainActivity, wc: Wc, m: JSONObject, antwort: (Any?) -> Unit) {
         when (m.optString("a")) {
             "status" -> antwort(status(a))
-            "waechter" -> { a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); antwort(true) }
+            "waechter" -> { 
+                // Android hebt den Lumen-Wächter in der Liste kurz hervor, wo der Hersteller das vorsieht
+                val name = ComponentName(a, Waechter::class.java).flattenToString()
+                a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).putExtra(":settings:fragment_args_key", name)
+                    .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", name) }))
+                antwort(true)
+            }
+            "appInfo" -> { a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.packageName))); antwort(true) }
+            "standard" -> a.standardFragen { ok -> antwort(ok) }
             "admin" -> {
                 a.startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                     .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(a, Admin::class.java))
-                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Damit Lumen nicht einfach gelöscht werden kann. Entfernen geht dann nur mit dem Antrag in Lumen."))
+                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, Texte.t(a, "adminWarum")))
                 antwort(true)
             }
             "filter" -> a.systemfilterStarten { ok -> antwort(ok) }
@@ -138,7 +209,6 @@ object Schutz {
                 catch (e: Exception) { a.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                 antwort(true)
             }
-            "vpnEinstellungen" -> { a.startActivity(Intent(Settings.ACTION_VPN_SETTINGS)); antwort(true) }
             "dnsEinstellungen" -> { a.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)); antwort(true) }
             else -> antwort(null)
         }

@@ -101,10 +101,12 @@ class MainActivity : AppCompatActivity() {
     // ---------- Rechte ----------
     private var rechteCb: ((Boolean) -> Unit)? = null
     private val rechteAnfrage = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        rechteCb?.invoke(r.values.any { it }); rechteCb = null
+        rechteCb?.invoke(if (alleNoetig) r.isNotEmpty() && r.values.all { it } else r.values.any { it }); rechteCb = null
     }
-    fun rechte(perms: Array<String>, cb: (Boolean) -> Unit) {
-        if (perms.any { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }) { cb(true); return }
+    private var alleNoetig = false
+    fun rechte(perms: Array<String>, alle: Boolean = false, cb: (Boolean) -> Unit) {
+        alleNoetig = alle
+        if (perms.count { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED } >= (if (alle) perms.size else 1)) { cb(true); return }
         rechteCb = cb; rechteAnfrage.launch(perms)
     }
 
@@ -176,6 +178,25 @@ class MainActivity : AppCompatActivity() {
         if (ok) { Schutz.prefs(this).edit().putBoolean("filterGewollt", true).apply(); Systemfilter.starten(this) }
         vpnCb?.invoke(ok); vpnCb = null
     }
+    private var standardCb: ((Boolean) -> Unit)? = null
+    private val standardFrage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { standardCb?.invoke(Schutz.standardBrowser(this)); standardCb = null }
+    /** Lumen als Standardbrowser vorschlagen: Android fragt die Person selbst. */
+    fun standardFragen(cb: (Boolean) -> Unit) {
+        try {
+            val rm = getSystemService(android.app.role.RoleManager::class.java)
+            standardCb = cb; standardFrage.launch(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_BROWSER))
+        } catch (e: Exception) {
+            standardCb = null
+            try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } catch (e: Exception) { }
+            cb(false)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Aktualisieren.weiter(this) // zurück aus den Einstellungen: ein erlaubtes Update geht weiter
+    }
+
     fun systemfilterStarten(cb: (Boolean) -> Unit) {
         val i = android.net.VpnService.prepare(this)
         if (i == null) { Schutz.prefs(this).edit().putBoolean("filterGewollt", true).apply(); Systemfilter.starten(this); cb(true); return }
