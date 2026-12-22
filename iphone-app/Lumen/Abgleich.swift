@@ -199,7 +199,7 @@ enum Abgleich {
         case "webapps": WebApps.abSchreiben(m, alt: l)
         case "profil": await Profil.abSchreiben(m, alt: l)
         case "darstellung":
-            var x = m; for k in ["bilder", "modus", "anzeigeName"] { x.removeValue(forKey: k) }
+            var x = m; for k in nurHierDarstellung { x.removeValue(forKey: k) }
             _ = Look.handle("set", x, page: "darstellung.html")
         case "dateitresor": await Dateitresor.abSchreiben(m)
         case "verlauf": History.abSchreiben(m)
@@ -225,10 +225,12 @@ enum Abgleich {
         AppStore.shared.updateSettings(force: true) { $0 = neu }
     }
 
+    /// Gehört nicht in den Abgleich: mitgelieferte Listen und das eigene Foto (bleibt auf dem Gerät)
+    private static let nurHierDarstellung = ["bilder", "modus", "anzeigeName", "eigenesFoto", "eigenesMass", "eigenMass"]
     /// Darstellung: nur gespeicherte Werte vergleichen, nicht die mitgelieferten Bilderlisten
     private static func ohneExtras(_ n: String, _ o: Any) -> Any {
         guard n == "darstellung", var d = o as? [String: Any] else { return o }
-        for k in ["bilder", "modus", "anzeigeName"] { d.removeValue(forKey: k) }
+        for k in nurHierDarstellung { d.removeValue(forKey: k) }
         return d
     }
 

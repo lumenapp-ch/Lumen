@@ -101,6 +101,7 @@ function serveUi(ses) {
     if (u.pathname.startsWith('/__dl/')) return serveDl(req, u.pathname.slice(6));
     if (u.pathname.startsWith('/__vp/')) return serveVp(req, u.pathname.slice(6));
     if (u.pathname.startsWith('/__dt/')) return serveDt(u.pathname.slice(6));
+    if (u.pathname.startsWith('/__eigen/')) return serveEigen();
     if (u.pathname === '/webapps.js') return new Response(webAppsSkript(), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
     if (u.pathname === '/sprache.js') return new Response(i18n.sprachSkript(u.search === '?roh'), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
     const file = path.normalize(path.join(UI, decodeURIComponent(u.pathname)));
@@ -3766,7 +3767,7 @@ const AB = {
     }
   },
   darstellung: {
-    lesen() { return { ...lookLoad() }; },
+    lesen() { const { eigenMass, ...l } = lookLoad(); return l; }, // eigenes Foto bleibt auf dem Gerät; wo es fehlt, gilt das gewählte Bild
     zusammen(key, l, f, b, fernZuerst) { return abLib.dreiWegeObjekt(key, l, f, b, fernZuerst); },
     schreiben(m) { lookCache = lookPruefen({ ...lookLoad() }, m); try { abSchreibeJson('darstellung.json', lookCache); } catch {} lookBroadcast(); }
   }
@@ -6538,8 +6539,11 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
 });
 
 // ---------- Darstellung (persönlich, ohne Passwort): Abendmodus, Schrift, Animationen, Startbild, Sprache ----------
-const LOOK_DEFAULT = { ausrichtung: 'katholisch', thema: 'creme', stil: 'warm', farbe: 'gold', dichte: 'normal', glas: false, illu: true, uhr: 'digital', abend: 'aus', abendAb: '20:00', schrift: 'normal', kontrast: false, anim: true, bild: '', sprache: 'de', wischen: true };
+const LOOK_DEFAULT = { ausrichtung: 'katholisch', thema: 'creme', stil: 'warm', farbe: 'gold', dichte: 'normal', illu: true, uhr: 'digital', abend: 'aus', abendAb: '20:00', schrift: 'normal', kontrast: false, anim: true, bild: '', bildArt: 'fest', sprache: 'de', wischen: true };
 const LOOK_BILDER = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'ui', 'bilder', 'liste.json'), 'utf8')); } catch { return []; } })();
+// Regeln für «Wechselt von selbst» (ui/hintergrund.js): gleiche Datei wie auf der Startseite, damit das Öffnen dasselbe Bild zeigt
+const HINTERGRUND = require('./ui/hintergrund.js');
+const lookThemen = () => { const m = {}; const t = fs.readFileSync(path.join(__dirname, 'ui', 'bilder.js'), 'utf8'); require('vm').runInNewContext(t, { window: m }); return m; };
 let lookCache = null;
 // Vorname für den Gruss: selbst eingetragen, sonst aus dem Mac-Benutzerkonto (vollständiger Name)
 let nameAuto = null;
@@ -6552,7 +6556,31 @@ function macVorname() {
   if (/^(root|admin|administrator|user|benutzer)$/i.test(nameAuto)) nameAuto = '';
   return nameAuto.slice(0, 30);
 }
-function lookOut() { const l = lookLoad(); return { ...l, modus: (s && s.modus) || 'kampf', anzeigeName: l.name != null ? l.name : (pfS().available() && pfS().vorname()) || macVorname(), bilder: LOOK_BILDER }; }
+function lookOut() { const l = lookLoad(); return { ...l, ...eigenOut(), modus: (s && s.modus) || 'kampf', anzeigeName: l.name != null ? l.name : (pfS().available() && pfS().vorname()) || macVorname(), bilder: LOOK_BILDER }; }
+// Eigenes Foto als Hintergrund (22.12.): bleibt als eigene Datei auf diesem Gerät. Nicht im Abgleich und nicht in der Umzugsdatei.
+const eigenDatei = () => path.join(app.getPath('userData'), 'hintergrund-eigen.jpg');
+function eigenOut() { // Adresse mit Änderungszeit, damit ein neues Foto sofort erscheint; mass = [Schleier, Bildmitte] in Prozent
+  try { return { eigenesFoto: '/__eigen/' + Math.round(fs.statSync(eigenDatei()).mtimeMs) + '.jpg', eigenesMass: lookLoad().eigenMass || [55, 40] }; } catch { return { eigenesFoto: '', eigenesMass: null }; }
+}
+function serveEigen() {
+  try { return new Response(fs.readFileSync(eigenDatei()), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' } }); } catch { return new Response('', { status: 404 }); }
+}
+// Speichert das Foto erst nach dem Bildfilter, auch wenn er gerade aus ist (wie beim Profilbild) → true, false oder 'gesperrt'
+async function eigenSetzen(arg) {
+  if (arg === '') {
+    try { fs.rmSync(eigenDatei(), { force: true }); } catch { return false; }
+    lookSpeichern({ ...lookLoad(), bildArt: 'fest', eigenMass: undefined }); return true;
+  }
+  const m = arg && typeof arg.foto === 'string' && arg.foto.length < 6e6 && /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(arg.foto);
+  if (!m) return false;
+  const bytes = Buffer.from(m[1], 'base64');
+  try { const r = await classifyBytes(bytes, 'image/jpeg'); if (!r.ok || verdictOf(r.scores) === 'bad') return 'gesperrt'; } catch { return 'gesperrt'; }
+  const zahl = (v, von, bis, sonst) => Number.isFinite(v) ? Math.round(Math.max(von, Math.min(bis, v))) : sonst, mass = Array.isArray(arg.mass) ? arg.mass : [];
+  try { sicher.schreiben(eigenDatei(), bytes, 0o600); } catch { return false; }
+  lookSpeichern({ ...lookLoad(), bildArt: 'eigen', eigenMass: [zahl(mass[0], 30, 62, 55), zahl(mass[1], 0, 100, 40)] });
+  return true;
+}
+function lookSpeichern(l) { lookCache = l; try { sicher.schreiben(path.join(app.getPath('userData'), 'darstellung.json'), JSON.stringify(l)); } catch {} return lookBroadcast(); }
 function lookBroadcast() { const out = lookOut(); for (const w of require('electron').webContents.getAllWebContents()) if (!w.isDestroyed() && w.getURL().startsWith('lumen://app/')) w.send('look-changed', out); return out; }
 function lookLoad() {
   if (!lookCache) {
@@ -6583,10 +6611,9 @@ function lookPruefen(l, arg) {
   if (['de', 'fr', 'it', 'en'].includes(arg.sprache)) l.sprache = arg.sprache;
   if (['gold', 'salbei', 'himmelblau', 'weinrot', 'kirchenjahr'].includes(arg.farbe)) l.farbe = arg.farbe;
   if (['normal', 'kompakt', 'luftig'].includes(arg.dichte)) l.dichte = arg.dichte;
-  if ('glas' in arg) l.glas = !!arg.glas;
-  if (Number.isFinite(+arg.glasStaerke) && arg.glasStaerke !== null && arg.glasStaerke !== '') l.glasStaerke = Math.max(0, Math.min(100, Math.round(+arg.glasStaerke)));
   if ('illu' in arg) l.illu = !!arg.illu;
-  if ('bildKlar' in arg) l.bildKlar = !!arg.bildKlar;
+  if (['fest', 'wechsel', 'eigen'].includes(arg.bildArt)) l.bildArt = arg.bildArt; // bleibt gleich, wechselt von selbst, eigenes Foto
+  if (Array.isArray(arg.bildThemen)) { const t = [...new Set(arg.bildThemen)].filter(x => typeof x === 'string' && /^[a-z]{2,20}$/.test(x)).slice(0, 20); if (t.length) l.bildThemen = t; }
   if ('kopfbild' in arg) l.kopfbild = !!arg.kopfbild; // Berge oben auf der Startseite, wenn kein eigenes Bild gewählt ist
   if ('sekunden' in arg) l.sekunden = !!arg.sekunden;
   if (['warm', 'ruhig'].includes(arg.stil)) l.stil = arg.stil;
@@ -6601,6 +6628,7 @@ ipcMain.handle('look', (e, cmd, arg) => {
   const url = e.sender.getURL() || '';
   if (!url.startsWith('lumen://app/')) return null;
   if (cmd === 'get') return lookOut();
+  if (cmd === 'foto') return url.startsWith('lumen://app/darstellung') ? eigenSetzen(arg) : null;
   if (cmd === 'set' && arg && url.startsWith('lumen://app/wizard')) arg = { ...(typeof arg.name === 'string' ? { name: arg.name } : {}), ...(arg.ausrichtung ? { ausrichtung: arg.ausrichtung } : {}), ...(arg.sprache ? { sprache: arg.sprache } : {}), ...(arg.thema ? { thema: arg.thema } : {}), ...(arg.farbe ? { farbe: arg.farbe } : {}) };
   if (cmd === 'set' && arg && url.startsWith('lumen://app/patron')) arg = { patron: arg.patron, ...(arg.jahresheiliger ? { jahresheiliger: arg.jahresheiliger } : {}), ...(arg.novene ? { novene: arg.novene } : {}) };
   if (cmd === 'set' && arg && (url.startsWith('lumen://app/darstellung') || url.startsWith('lumen://app/wizard') || url.startsWith('lumen://app/patron'))) {
@@ -7147,9 +7175,11 @@ function buildMenu() {
 }
 
 function lookDunkel() { try { const l = lookLoad(); return l.thema === 'dunkel' || (l.thema === 'system' && require('electron').nativeTheme.shouldUseDarkColors); } catch { return false; } }
-// Öffnen (Wunsch 22.12.): das gewählte Hintergrundbild, sonst die Berge; bei «Kein Bild» ruhig auf der Farbe der Seite
+// Öffnen (Wunsch 22.12.): dasselbe Bild wie auf der Startseite (gewählt, wechselnd oder eigenes Foto), sonst die Berge; bei «Kein Bild» ruhig auf der Farbe der Seite
 function splashBild() {
-  const l = lookLoad();
+  const l = lookLoad(), eigen = l.bildArt === 'eigen' && eigenOut().eigenesFoto;
+  if (eigen) return '?eigen=' + eigen.replace(/\D/g, '');
+  if (l.bildArt === 'wechsel') { try { return '?bild=' + encodeURIComponent(HINTERGRUND.wechsel(new Date(), l, lookThemen().LUMEN_BILDER).id); } catch {} }
   if (LOOK_BILDER.includes(l.bild)) return '?bild=' + encodeURIComponent(l.bild);
   if (l.kopfbild === false) return '?grund=' + (lookDunkel() ? 'dunkel' : l.thema === 'weiss' ? 'weiss' : 'creme');
   return '';

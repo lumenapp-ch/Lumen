@@ -1,6 +1,9 @@
 // Hintergrundbilder der Startseite (gemeinfrei oder frei lizenziert, eingebaut), nach Themen sortiert
 window.LUMEN_BILDTHEMEN = [["berge", "Berge"], ["wasser", "Seen und Flüsse"], ["meer", "Meer und Küste"], ["wald", "Wald und Wiesen"], ["blumen", "Blumen"], ["tiere", "Tiere"], ["himmel", "Himmel und Licht"], ["winter", "Winter"], ["weltall", "Weltall"], ["stadt", "Städte"], ["kirche", "Kirchen und Glaube"], ["kunst", "Kunst"]];
 window.LUMEN_BILDER = {
+  "tiere-weisse-taube": {"titel": "Weisse Taube", "quelle": "Foto: Pexels (Nr. 75973), frei nutzbar (Pexels-Lizenz)", "thema": "tiere"},
+  "blumen-weisse-lilie": {"titel": "Weisse Lilie", "quelle": "Foto: Pexels (Nr. 1033141), frei nutzbar (Pexels-Lizenz)", "thema": "blumen"},
+  "kirche-krippe": {"titel": "Krippe mit Figuren", "quelle": "Foto: Pexels (Nr. 1652405), frei nutzbar (Pexels-Lizenz)", "thema": "kirche"},
   "matterhorn": {"titel": "Matterhorn von der Domhütte", "quelle": "Foto: chil (Camptocamp.org), Wikimedia Commons, CC BY-SA 3.0", "thema": "berge"},
   "berge-ceresole": {"titel": "Bergseen bei Ceresole Reale, Piemont", "quelle": "Foto: Pexels (Nr. 1562), frei nutzbar (Pexels-Lizenz)", "thema": "berge"},
   "berge-nebelmeer": {"titel": "Gipfel über dem Nebelmeer", "quelle": "Foto: Pexels (Nr. 7919), frei nutzbar (Pexels-Lizenz)", "thema": "berge"},

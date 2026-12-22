@@ -63,7 +63,7 @@ const KAP = () => [
     szene: () => `<div class="werk"><div class="wz"><span>${S('mail', 'blau')}<i class="badge">2</i></span>Mail</div><div class="wz"><span>${S('kalender', 'rot')}</span>Kalender</div><div class="wz"><span>${S('whatsapp', 'salbei')}<i class="badge">1</i></span>WhatsApp</div><div class="wz"><span>${S('karte', 'salbei')}</span>Karte</div><div class="wz"><span>${S('wetter', 'blau')}</span>Wetter</div><div class="wz"><span>${S('aufgaben', 'salbei')}</span>Aufgaben</div><div class="wz"><span>${S('passwoerter', 'navy')}</span>Passwörter</div><div class="wz"><span>${S('uebersetzer', 'lila')}</span>Übersetzer</div></div>`,
     probe: ['Mail einrichten', 'mail'] },
   { kurz: 'Gestalten', h: 'Mach Lumen zu deinem', lead: 'Farben, Schrift und Bilder: Lumen passt sich dir an.',
-    punkte: [['bild', 'Über 180 ruhige Bilder für die Startseite, nach Themen sortiert.'], ['pinsel', 'Stil «Warm» oder «Ruhig», Akzentfarbe, Glas-Look und Schriftgrösse.'], ['sonne', 'Hell oder dunkel, ganz wie es dir gefällt.']],
+    punkte: [['bild', 'Über 300 ruhige Bilder für die Startseite. Wenn du magst, wechseln sie jeden Tag, oder du nimmst ein eigenes Foto.'], ['pinsel', 'Stil «Warm» oder «Ruhig», Akzentfarbe und Schriftgrösse.'], ['sonne', 'Hell oder dunkel, ganz wie es dir gefällt.']],
     szene: () => `<div class="bilder"><div style="background-image:url(bilder/berge-alpengluehen-klein.jpg)" class="on"></div><div style="background-image:url(bilder/meer-kielwasser-klein.jpg)"></div><div style="background-image:url(bilder/kirche-goldene-kuppeln-klein.jpg)"></div><div style="background-image:url(bilder/wald-fruehlingsweg-klein.jpg)"></div><div style="background-image:url(bilder/blumen-sonnenblume-klein.jpg)"></div><div style="background-image:url(bilder/winter-raureif-beeren-klein.jpg)"></div></div><div class="farben"><i style="background:#a8781f"></i><i style="background:#4f7a4a"></i><i style="background:#3f6f9f"></i><i style="background:#8e2f3c"></i><i style="background:#6b4a8c"></i></div>`,
     probe: ['Bild wählen', 'hintergrund'] },
   { kurz: 'Vertrauensperson', h: 'Nicht allein', lead: 'Deine Vertrauensperson hält die Schlüssel. Sie sieht nie dein Tagebuch, nur das Nötigste.',
@@ -74,7 +74,7 @@ const KAP = () => [
 
 // ---------- Erste Schritte ----------
 const SCHRITTE = () => [
-  { k: 'hintergrund', i: 'bild', b: 'Ein Bild für die Startseite wählen', s: 'Aus über 180 ruhigen Bildern' },
+  { k: 'hintergrund', i: 'bild', b: 'Ein Bild für die Startseite wählen', s: 'Aus über 300 ruhigen Bildern' },
   ausr() === 'ohne' ? null : { k: 'patron', i: 'heilig', b: 'Deinen Patron wählen', s: 'Ein Begleiter durchs Jahr' },
   { k: 'tagebuch', i: 'buch', b: 'Den ersten Tagebucheintrag machen', s: 'Routine und Ziele für heute' },
   { k: 'mail', i: 'mail', b: 'Mail einrichten', s: 'Deine Adressen in Lumen lesen' },
