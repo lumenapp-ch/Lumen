@@ -182,7 +182,8 @@ final class Navigation: ObservableObject {
         if let art = Tagesablauf.ruhtSeite(name) { BrowserModel.shared.zeigeRuhe(art, seite: name); return }
         switch name {
         case "tagebuch": openJournal()
-        case "webapp-neu": seite("werkzeuge").load("werkzeuge.html#neu"); blatt = Blatt(id: "werkzeuge")   // direkt zum Eingabefeld
+        case "webapp-neu" where !Kinder.shared.aktiv: zeige("dienste")   // Schalter für alles, was in Lumen läuft
+        case "webapp-adresse", "webapp-neu": seite("werkzeuge").load("werkzeuge.html#neu"); blatt = Blatt(id: "werkzeuge")   // direkt zum Eingabefeld
         case "bibel": openBible("")
         case "nachrichten": openInBrowser("https://www.srf.ch/news")
         case "settings": showSettings = true
@@ -370,7 +371,7 @@ struct ZielSeite: View {
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
-        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser"]
+        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "dienste": "Dienste in Lumen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser"]
 
     var body: some View {
         inhalt
@@ -385,6 +386,7 @@ struct ZielSeite: View {
         case "settings": SettingsView(eingebettet: true).environmentObject(AppStore.shared)
         case "touchid": PrivatEinstellungen(eingebettet: true)
         case "kindinfo": KindInfoSeite()
+        case "dienste": DiensteSeite()
         #if STANDARDBROWSER || DEBUG
         case "standardbrowser": StandardbrowserSeite()
         #endif

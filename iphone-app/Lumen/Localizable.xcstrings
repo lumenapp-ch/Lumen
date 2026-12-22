@@ -793,6 +793,28 @@
         }
       }
     },
+    "Andere Webseite hinzufügen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un autre site"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un altro sito"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add another website"
+          }
+        }
+      }
+    },
     "Andere in Lumen hinzufügen": {
       "localizations": {
         "fr": {
@@ -1361,6 +1383,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Browser"
+          }
+        }
+      }
+    },
+    "Chats": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discussions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chats"
+          }
+        }
+      }
+    },
+    "Chats und Netzwerke": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discussions et réseaux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat e social network"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chats and networks"
           }
         }
       }
@@ -2025,24 +2091,24 @@
         }
       }
     },
-    "Deine Chats in Lumen": {
+    "Deine Dienste in Lumen": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tes discussions dans Lumen"
+            "value": "Tes services dans Lumen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le tue chat in Lumen"
+            "value": "I tuoi servizi in Lumen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your chats in Lumen"
+            "value": "Your services in Lumen"
           }
         }
       }
@@ -2531,6 +2597,28 @@
         }
       }
     },
+    "Die Suche bleibt zu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recherche reste bloquée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ricerca resta bloccata"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search stays blocked"
+          }
+        }
+      }
+    },
     "Die Vertrauensperson kann eine Seite auch aus der Ferne freigeben: Sie nennt dir am Telefon einen 6-stelligen Code aus ihrer Code-App.": {
       "localizations": {
         "fr": {
@@ -2703,6 +2791,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "The new rules now apply."
+          }
+        }
+      }
+    },
+    "Dienste in Lumen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Services dans Lumen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servizi in Lumen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Services in Lumen"
           }
         }
       }
@@ -3209,6 +3319,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parent code"
+          }
+        }
+      }
+    },
+    "Entdecken bleibt zu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explorer reste bloqué"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esplora resta bloccato"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explore stays blocked"
           }
         }
       }
@@ -6007,6 +6139,28 @@
         }
       }
     },
+    "Netzwerke": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseaux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Social network"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Networks"
+          }
+        }
+      }
+    },
     "Neu einrichten": {
       "localizations": {
         "fr": {
@@ -6381,28 +6535,6 @@
         }
       }
     },
-    "Nur Nachrichten und Leute, denen du folgst": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seulement les messages et les personnes que tu suis"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo i messaggi e le persone che segui"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only messages and people you follow"
-          }
-        }
-      }
-    },
     "Nur Zahlen, das Tagebuch bleibt privat. Am gewählten Tag ab 9 Uhr bereitet Lumen die E-Mail vor; du musst sie nur noch abschicken.": {
       "localizations": {
         "fr": {
@@ -6443,6 +6575,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Only allowed websites"
+          }
+        }
+      }
+    },
+    "Nur mit Freigabe, je 30 Minuten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seulement avec autorisation, 30 minutes à la fois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo con autorizzazione, 30 minuti alla volta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only with approval, 30 minutes at a time"
           }
         }
       }
@@ -6865,6 +7019,50 @@
         }
       }
     },
+    "Reels bleiben zu. Chats gehen hier vielleicht nicht.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Reels restent bloqués. Les discussions ne marchent peut-être pas ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I Reels restano bloccati. Le chat qui potrebbero non funzionare."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reels stay blocked. Chats may not work here."
+          }
+        }
+      }
+    },
+    "Reels und Entdecken bleiben zu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reels et Explorer restent bloqués"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reels ed Esplora restano bloccati"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reels and Explore stay blocked"
+          }
+        }
+      }
+    },
     "Safari prüft damit die Adressen, aber nicht Bilder, Videos und Texte. Das kann nur der Lumen-Browser.": {
       "localizations": {
         "fr": {
@@ -6905,6 +7103,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan it with this iPhone."
+          }
+        }
+      }
+    },
+    "Schalte ein, was du brauchst. Der Filter läuft überall mit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active ce dont tu as besoin. Le filtre reste actif partout."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva ciò che ti serve. Il filtro è sempre attivo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on what you need. The filter runs in all of them."
           }
         }
       }
@@ -7833,50 +8053,6 @@
         }
       }
     },
-    "Telegram in Lumen": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram dans Lumen"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram in Lumen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram in Lumen"
-          }
-        }
-      }
-    },
-    "Telegram und Instagram laufen gefiltert in Lumen.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram et Instagram s’ouvrent dans Lumen, avec le filtre."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram e Instagram si aprono in Lumen, con il filtro."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram and Instagram run inside Lumen, with the filter on."
-          }
-        }
-      }
-    },
     "Termin": {
       "localizations": {
         "fr": {
@@ -8207,6 +8383,28 @@
         }
       }
     },
+    "Von deiner Vertrauensperson gesperrt": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqué par ta personne de confiance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloccato dalla tua persona di fiducia"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocked by your trusted person"
+          }
+        }
+      }
+    },
     "Vorname (für die Begrüssung, freiwillig)": {
       "localizations": {
         "fr": {
@@ -8401,6 +8599,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "What you search for and which websites you visit"
+          }
+        }
+      }
+    },
+    "Was eingeschaltet ist, steht auf der Browser-Startseite.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui est activé apparaît sur la page d’accueil du navigateur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che è attivo appare nella pagina iniziale del browser."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whatever is on appears on the browser start page."
           }
         }
       }
@@ -9351,24 +9571,24 @@
         }
       }
     },
-    "web.telegram.org, Fotos und Videos laufen durch den Filter": {
+    "«Beliebt» und «Alle» bleiben zu": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "web.telegram.org, photos et vidéos passent par le filtre"
+            "value": "« Populaire » et « Tous » restent bloqués"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "web.telegram.org, foto e video passano dal filtro"
+            "value": "«Popolari» e «Tutti» restano bloccati"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "web.telegram.org, photos and videos go through the filter"
+            "value": "“Popular” and “All” stay blocked"
           }
         }
       }

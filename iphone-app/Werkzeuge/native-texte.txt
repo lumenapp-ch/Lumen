@@ -116,7 +116,6 @@ Strenge|Sévérité|Severità|Strictness
 Suchen oder Adresse eingeben|Rechercher ou saisir une adresse|Cerca o inserisci un indirizzo|Search or enter address
 Tagebuch|Journal|Diario|Journal
 Tagebuch, Bibel und das Wort für jeden Tag, wie am Mac.|Journal, Bible et la parole de chaque jour, comme sur le Mac.|Diario, Bibbia e la parola di ogni giorno, come sul Mac.|Journal, Bible and the word for every day, just like on the Mac.
-Telegram in Lumen|Telegram dans Lumen|Telegram in Lumen|Telegram in Lumen
 Texte prüfen|Vérifier les textes|Controllare i testi|Check texts
 Video-, Musik- und Archiv-Downloads sperren|Bloquer les téléchargements de vidéos, musique et archives|Blocca i download di video, musica e archivi|Block video, music and archive downloads
 Videos prüfen|Vérifier les vidéos|Controllare i video|Check videos
@@ -136,7 +135,6 @@ Zugriff erlauben|Autoriser l’accès|Consenti l’accesso|Allow access
 Zusätzliche ablenkende Seiten speichern|Enregistrer d’autres sites distrayants|Salva altri siti che distraggono|Save additional distracting sites
 Bilder und Videos erst nach der Prüfung zeigen|Afficher les images et vidéos seulement après vérification|Mostra immagini e video solo dopo il controllo|Show pictures and videos only after checking
 Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur Eindeutiges. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.|Normalement, les photos, vidéos et statuts dans WhatsApp, Telegram, Threema et Messenger s’affichent tout de suite, et Lumen ne masque que ce qui est clairement explicite. Si tu actives cette option, la sévérité complète s’applique aussi là : tout reste flou jusqu’à la vérification.|Normalmente foto, video e stati in WhatsApp, Telegram, Threema e Messenger appaiono subito e Lumen copre solo ciò che è chiaramente esplicito. Se attivi questa opzione, anche lì vale la massima severità: tutto resta sfocato finché non è stato controllato.|Normally photos, videos and statuses in WhatsApp, Telegram, Threema and Messenger appear straight away, and Lumen covers only what is clearly explicit. When this is on, full strictness applies there too: everything stays blurred until it has been checked.
-web.telegram.org, Fotos und Videos laufen durch den Filter|web.telegram.org, photos et vidéos passent par le filtre|web.telegram.org, foto e video passano dal filtro|web.telegram.org, photos and videos go through the filter
 ✎ Tagebuch|✎ Journal|✎ Diario|✎ Journal
 Ablenkende Seiten: %lld Min.|Sites distrayants : %lld min|Siti che distraggono: %lld min|Distracting sites: %lld min
 Bisher ausgeblendet: %lld Seiten, %lld Bilder|Masqués jusqu’ici : %lld sites, %lld images|Finora nascosti: %lld siti, %lld immagini|Hidden so far: %lld sites, %lld pictures
@@ -424,13 +422,25 @@ QR-Code|Code QR|Codice QR|QR code
 Vertrauensperson nicht am selben Ort?|Ta personne de confiance est ailleurs ?|La persona di fiducia non è con te?|Trusted person somewhere else?
 Später, weiter einrichten|Plus tard, continuer la configuration|Più tardi, continua la configurazione|Later, carry on setting up
 Sie ist doch hier|Elle est finalement là|In realtà è qui|They’re here after all
-Deine Chats in Lumen|Tes discussions dans Lumen|Le tue chat in Lumen|Your chats in Lumen
-Telegram und Instagram laufen gefiltert in Lumen.|Telegram et Instagram s’ouvrent dans Lumen, avec le filtre.|Telegram e Instagram si aprono in Lumen, con il filtro.|Telegram and Instagram run inside Lumen, with the filter on.
 Alle Chats, Gruppen und Kanäle|Toutes tes discussions, groupes et canaux|Tutte le chat, i gruppi e i canali|All your chats, groups and channels
 Fotos und Videos werden gefiltert|Les photos et vidéos sont filtrées|Foto e video vengono filtrati|Photos and videos are filtered
 In Lumen nutzen|Utiliser dans Lumen|Usa in Lumen|Use in Lumen
 Kommt auf die Startseite|Ajouté à la page d’accueil|Aggiunto alla pagina iniziale|Added to the start page
 Den Code zum Anmelden schickt Telegram meistens in seine App. Lass sie bis dahin installiert.|Telegram envoie le plus souvent le code de connexion dans son app. Garde-la installée jusque-là.|Di solito Telegram invia il codice di accesso nella sua app. Tienila installata fino ad allora.|Telegram usually sends the sign-in code to its own app. Keep it installed until then.
-Nur Nachrichten und Leute, denen du folgst|Seulement les messages et les personnes que tu suis|Solo i messaggi e le persone che segui|Only messages and people you follow
 Öffnet seine eigene App, dort filtert Lumen nicht|Ouvre sa propre app, où Lumen ne filtre pas|Apre la sua app, dove Lumen non filtra|Opens its own app, where Lumen can’t filter
 Neue Nachrichten melden sich hier nicht von selbst.|Les nouveaux messages ne s’annoncent pas ici.|Qui i nuovi messaggi non vengono segnalati.|You won’t get alerts for new messages here.
+Deine Dienste in Lumen|Tes services dans Lumen|I tuoi servizi in Lumen|Your services in Lumen
+Dienste in Lumen|Services dans Lumen|Servizi in Lumen|Services in Lumen
+Schalte ein, was du brauchst. Der Filter läuft überall mit.|Active ce dont tu as besoin. Le filtre reste actif partout.|Attiva ciò che ti serve. Il filtro è sempre attivo.|Turn on what you need. The filter runs in all of them.
+Was eingeschaltet ist, steht auf der Browser-Startseite.|Ce qui est activé apparaît sur la page d’accueil du navigateur.|Ciò che è attivo appare nella pagina iniziale del browser.|Whatever is on appears on the browser start page.
+Chats|Discussions|Chat|Chats
+Netzwerke|Réseaux|Social network|Networks
+Chats und Netzwerke|Discussions et réseaux|Chat e social network|Chats and networks
+Andere Webseite hinzufügen|Ajouter un autre site|Aggiungi un altro sito|Add another website
+Reels und Entdecken bleiben zu|Reels et Explorer restent bloqués|Reels ed Esplora restano bloccati|Reels and Explore stay blocked
+Reels bleiben zu. Chats gehen hier vielleicht nicht.|Les Reels restent bloqués. Les discussions ne marchent peut-être pas ici.|I Reels restano bloccati. Le chat qui potrebbero non funzionare.|Reels stay blocked. Chats may not work here.
+Entdecken bleibt zu|Explorer reste bloqué|Esplora resta bloccato|Explore stays blocked
+Die Suche bleibt zu|La recherche reste bloquée|La ricerca resta bloccata|Search stays blocked
+«Beliebt» und «Alle» bleiben zu|« Populaire » et « Tous » restent bloqués|«Popolari» e «Tutti» restano bloccati|“Popular” and “All” stay blocked
+Nur mit Freigabe, je 30 Minuten|Seulement avec autorisation, 30 minutes à la fois|Solo con autorizzazione, 30 minuti alla volta|Only with approval, 30 minutes at a time
+Von deiner Vertrauensperson gesperrt|Bloqué par ta personne de confiance|Bloccato dalla tua persona di fiducia|Blocked by your trusted person

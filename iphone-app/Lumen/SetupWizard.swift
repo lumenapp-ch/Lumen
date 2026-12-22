@@ -46,13 +46,17 @@ struct SetupWizard: View {
                         case 1: geraete
                         case 2: strictness
                         case 3: aussehen
-                        case 4: EinrichtChats { step = 5 }
+                        case 4: EinrichtChats()
                         case 5: password
                         case 6: privat
                         default: done
                         } }
                     }
                     .padding(28)
+                }
+                // Lange Liste: «Weiter» bleibt immer sichtbar
+                if step == 4 && !kind {
+                    Button("Weiter") { step = 5 }.buttonStyle(LumenButtonStyle()).padding(.horizontal, 28).padding(.vertical, 10)
                 }
             }
         }
