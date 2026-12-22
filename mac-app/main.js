@@ -3077,6 +3077,7 @@ ipcMain.handle('begleiten', async (e, cmd, arg) => {
       const u = String(arg || '');
       if (/^https:\/\/wa\.me\//.test(u)) { closeInner(); newTab(u); return true; } // WhatsApp im Lumen-Browser (nie an einem fremden Browser vorbei)
       if (/^https:\/\/lumenapp-ch\.github\.io\//.test(u)) { closeInner(); newTab(u); return true; }
+      if (u === 'https://support.apple.com/125399') { closeInner(); newTab(u); return true; } // Altersfreigabe: Ausnahme für das Kind
       if (/^(mailto|sms):/.test(u)) { shell.openExternal(u); return true; }
       return false;
     }

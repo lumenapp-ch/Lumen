@@ -68,7 +68,7 @@ enum Begleiten {
                 if await UIApplication.shared.open(url, options: [.universalLinksOnly: true]) { return true }
                 Navigation.shared.closePages(); Navigation.shared.openInBrowser(url: url); return true
             }
-            if url.host == "lumenapp-ch.github.io" { Navigation.shared.closePages(); Navigation.shared.openInBrowser(url: url); return true }
+            if url.host == "lumenapp-ch.github.io" || s == "https://support.apple.com/125399" { Navigation.shared.closePages(); Navigation.shared.openInBrowser(url: url); return true }
             return false
         case "link":
             defer { link = nil }
