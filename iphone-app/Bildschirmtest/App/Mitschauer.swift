@@ -12,6 +12,8 @@ final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserv
     @MainActor @Published var laeuft = false
     @MainActor @Published var meldung = ""
 
+    @MainActor private var endeGeplant: Task<Void, Never>?
+
     private let schlange = DispatchQueue(label: "bildschirmtest.pruefen", qos: .utility)
     private var stream: SCStream?
     // Ab hier nur auf der Schlange benutzt
@@ -50,17 +52,36 @@ final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserv
         p.present()
     }
 
-    @MainActor func stoppe() {
+    // MARK: Nur bei bestimmten Apps (Automation in «Kurzbefehle»)
+
+    @MainActor func appGeoeffnet() {
+        endeGeplant?.cancel(); endeGeplant = nil
+        Self.ereignis("Automation: App geöffnet")
+    }
+
+    @MainActor func appGeschlossen() {
+        guard stream != nil else { return }
+        Self.ereignis("Automation: App geschlossen")
+        endeGeplant?.cancel()
+        endeGeplant = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(30))
+            if !Task.isCancelled { stoppe("Automation: App geschlossen") }
+        }
+    }
+
+    @MainActor func stoppe(_ grund: String = "In der Test-App gestoppt") {
         guard let s = stream else { return }
         Task { @MainActor in
             try? await s.stopCapture()
-            beendet("In der Test-App gestoppt")
+            beendet(grund)
         }
     }
 
     @MainActor private func beendet(_ grund: String) {
+        guard stream != nil else { return }
         stream = nil
         laeuft = false
+        endeGeplant?.cancel(); endeGeplant = nil
         schlange.async { self.uhr?.cancel(); self.uhr = nil; self.neustes = nil }
         Protokoll.shared.beende(grund)
         SCContentSharingPicker.shared.isActive = false
