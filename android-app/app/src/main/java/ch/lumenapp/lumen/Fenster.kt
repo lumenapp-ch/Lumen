@@ -267,13 +267,19 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
     /** Was gerade vorne zu sehen ist (für die Zurück-Taste). */
     fun vorne(): Wc? = wcs.values.filter { it.kind == "view" && it.attached && it.web.visibility == View.VISIBLE }.maxByOrNull { root.indexOfChild(it.web) }
 
+    // als Anfrage der Seite selbst schicken: so schliesst main.js nur diese Seite (sonst hielt es das Hauptfenster für ein Nebenfenster und schloss es)
+    private fun zuBrowser(wc: Wc) = bridge.requestAsync(JSONObject().put("t", "invoke").put("wc", wc.id).put("ch", "ui").put("args", JSONArray().put("closeToBrowser"))) {}
+
     fun zurueck(): Boolean {
-        weitereFenster.lastOrNull { it.shown }?.let { if (it.web.canGoBack()) it.web.goBack(); return true }
+        weitereFenster.lastOrNull { it.shown }?.let {
+            // Nebenfenster wie «Downloads» gehen mit der Zurück-Taste zu; die Einrichtung bleibt offen
+            if (it.web.canGoBack()) it.web.goBack() else if (!it.url.contains("wizard.html")) zuBrowser(it)
+            return true
+        }
         val v = vorne() ?: return false
         val fw = fensterWc ?: return false
         if (v.preload == "ui-preload.js" && v.bounds.optInt("x") > 0) {
-            // als Anfrage der Seite selbst schicken: so schliesst main.js nur diese Seite (sonst hielt es das Hauptfenster für ein Nebenfenster und schloss es)
-            bridge.requestAsync(JSONObject().put("t", "invoke").put("wc", v.id).put("ch", "ui").put("args", JSONArray().put("closeToBrowser"))) {}
+            zuBrowser(v)
             return true
         }
         if (v.preload == "content-preload.js" && v.web.canGoBack()) { v.web.goBack(); return true }

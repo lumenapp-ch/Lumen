@@ -24,6 +24,12 @@
   // Zurück-Taste von Android: Lumen-Seiten schliessen wie der Pfeil oben links
   window.__lumenZurueck = () => { L.ui('closeToBrowser'); };
 
+  // «Downloads» ist am Mac ein eigenes Fenster mit Schliessen-Knopf; auf dem Handy füllt es den Bildschirm und braucht einen Pfeil
+  if (seite === 'downloads.html') {
+    const b = document.createElement('button'); b.id = 'zurueckPfeil'; b.setAttribute('aria-label', T('Zurück')); b.innerHTML = SVG('<path d="m15 18-6-6 6-6"/>') + `<span>${T('Zurück')}</span>`;
+    b.onclick = window.__lumenZurueck; document.body.prepend(b);
+  }
+
   if (seite === 'browser.html') browserLeiste();
   if (seite === 'werkzeuge.html') werkzeuge();
   // Einrichten: Die Vorschau steht am Handy direkt unter der Wahl des Aussehens

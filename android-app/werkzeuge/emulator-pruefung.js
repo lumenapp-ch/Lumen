@@ -126,6 +126,8 @@ async function browserPruefen() {
   pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); foto('gesperrt');
   sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`);
   pruefe('Download landet geprüft im Ordner «Downloads»', await bis(() => /basicapi/.test(sh('ls /sdcard/Download')), 150000, 3000), sh('ls /sdcard/Download')); foto('download');
+  sh('input keyevent 4');
+  pruefe('Zurück-Taste schliesst «Downloads»', await bis(async () => { const l = await seiten(); return l.length > 0 && !l.some(p => /downloads\.html/.test(p.url)); }, 15000, 1000));
 }
 async function neustart() {
   sh('svc power reboot'); await warte(20000); // herunterfahren wie mit der Taste; «adb reboot» reisst Android ab, bevor es die VPN-Erlaubnis gespeichert hat

@@ -76,7 +76,7 @@ function render() {
   if (innerPage) { $('back').disabled = false; $('forward').disabled = true; if (document.activeElement !== $('addr')) $('addr').value = 'Lumen · ' + innerPage.title + (innerPage.laedt ? ' · ' + (window.t ? window.t('wird geladen …') : 'wird geladen …') : ''); return; }
   if (a) {
     $('back').disabled = !a.canBack; $('forward').disabled = !a.canForward;
-    if (document.activeElement !== $('addr')) $('addr').value = a.url;
+    if (document.activeElement !== $('addr')) $('addr').value = /^lumen:/.test(a.url) ? 'Lumen' + (a.title ? ' · ' + a.title : '') : a.url; // z. B. die Sperrseite
     $('star').classList.toggle('on', !!a.bookmarked);
     const st = window.t ? window.t(a.bookmarked ? 'Lesezeichen entfernen (⌘D)' : 'Lesezeichen setzen (⌘D)') : (a.bookmarked ? 'Lesezeichen entfernen (⌘D)' : 'Lesezeichen setzen (⌘D)');
     $('star').title = st; $('star').setAttribute('aria-label', st);
