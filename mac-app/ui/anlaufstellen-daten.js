@@ -2,16 +2,34 @@
 // Jede Stelle mit Quelle und Prüfdatum. Texte auf Deutsch, übersetzt über i18n. web/chat/mail können je Sprache verschieden sein ({ de, fr, it, en }).
 // tags: gratis, anonym, 24h, christlich, online, englisch; sprachen: Sprachen des Angebots (falls bekannt)
 window.LUMEN_ANLAUF = {
-  geprueft: '2026-12-19',
+  geprueft: '2026-12-22',
   laender: [
     { id: 'ch', name: 'Schweiz' }, { id: 'de', name: 'Deutschland' }, { id: 'at', name: 'Österreich' },
-    { id: 'fr', name: 'Frankreich' }, { id: 'it', name: 'Italien' }, { id: 'online', name: 'Online, überall' }
+    { id: 'fr', name: 'Frankreich' }, { id: 'it', name: 'Italien' },
+    { id: 'gb', name: 'Grossbritannien' }, { id: 'ie', name: 'Irland' }, { id: 'us', name: 'USA' }, { id: 'ca', name: 'Kanada' }, { id: 'online', name: 'Online, überall' }
   ],
   gruppen: [
     { id: 'krise', name: 'Krise und Gespräch' }, { id: 'porno', name: 'Pornografie und Sexsucht' }, { id: 'seelsorge', name: 'Seelsorge' },
     { id: 'sucht', name: 'Sucht' }, { id: 'gruppen', name: 'Selbsthilfegruppen' }, { id: 'psyche', name: 'Psyche' },
     { id: 'jung', name: 'Junge Menschen' }, { id: 'familie', name: 'Familie' }, { id: 'gewalt', name: 'Gewalt' }
   ],
+  // Länderkürzel aus den Geräteeinstellungen (CH, DE …) → Land in dieser Liste, sonst «online»
+  landFuer(code) {
+    const c = String(code || '').toLowerCase(), l = c === 'li' ? 'ch' : c;
+    return this.laender.some(x => x.id === l) ? l : 'online';
+  },
+  // Krisentelefon (rund um die Uhr) und Notruf je Land, auch für die Krisen-Hilfe von Lumi
+  krise: {
+    ch: { name: 'Die Dargebotene Hand', tel: '143', not: '144 oder 112' },
+    de: { name: 'TelefonSeelsorge', tel: '0800 111 0 111', not: '112' },
+    at: { name: 'Telefonseelsorge', tel: '142', not: '144 oder 112' },
+    fr: { name: 'Die nationale Suizidprävention', tel: '3114', not: '15 oder 112' },
+    it: { name: 'Telefono Amico', tel: '02 2327 2327', not: '112' },
+    gb: { name: 'Samaritans', tel: '116 123', not: '999 oder 112' },
+    ie: { name: 'Samaritans', tel: '116 123', not: '112 oder 999' },
+    us: { name: '988 Lifeline', tel: '988', not: '911' },
+    ca: { name: '988 Helpline', tel: '988', not: '911' }
+  },
   // Notfall-Kacheln oben (rot = Lebensgefahr)
   notfall: {
     ch: [
@@ -34,13 +52,33 @@ window.LUMEN_ANLAUF = {
     fr: [
       { tel: '15', titel: 'SAMU', s: 'Lebensgefahr, Unfall', rot: true },
       { tel: '17', titel: 'Polizei', s: 'Akute Gefahr, Gewalt', rot: true },
-      { tel: '112', titel: 'Europäischer Notruf', s: 'Lebensgefahr, auch auf Englisch', rot: true }
+      { tel: '112', titel: 'Europäischer Notruf', s: 'Lebensgefahr, auch auf Englisch', rot: true },
+      { tel: '3114', titel: 'Suizidprävention', s: 'Tag und Nacht, gratis', mehr: 'fr-3114' }
     ],
     it: [
       { tel: '112', titel: 'Notruf', s: 'Lebensgefahr, Unfall', rot: true },
       { tel: '118', titel: 'Rettungsdienst', s: 'Medizinischer Notfall', rot: true },
       { tel: '02 2327 2327', titel: 'Telefono Amico', s: 'Tag und Nacht, gratis', mehr: 'it-ta' },
       { tel: '19696', titel: 'Telefono Azzurro', s: 'Für Kinder und Jugendliche, 24 Stunden', mehr: 'it-az' }
+    ],
+    gb: [
+      { tel: '999', titel: 'Notruf', s: 'Lebensgefahr, Polizei, Rettung', rot: true },
+      { tel: '116 123', titel: 'Samaritans', s: 'Tag und Nacht, gratis', mehr: 'gb-sam' },
+      { tel: '0800 1111', titel: 'Childline', s: 'Für Kinder und Jugendliche, 24 Stunden', mehr: 'gb-child' }
+    ],
+    ie: [
+      { tel: '112', titel: 'Notruf', s: 'Lebensgefahr, Polizei, Rettung', rot: true },
+      { tel: '116 123', titel: 'Samaritans', s: 'Tag und Nacht, gratis', mehr: 'ie-sam' },
+      { tel: '1800 66 66 66', titel: 'Childline', s: 'Für Kinder und Jugendliche', mehr: 'ie-child' }
+    ],
+    us: [
+      { tel: '911', titel: 'Notruf', s: 'Lebensgefahr, Polizei, Rettung', rot: true },
+      { tel: '988', titel: '988 Lifeline', s: 'Tag und Nacht, gratis', mehr: 'us-988' }
+    ],
+    ca: [
+      { tel: '911', titel: 'Notruf', s: 'Lebensgefahr, Polizei, Rettung', rot: true },
+      { tel: '988', titel: '988 Helpline', s: 'Tag und Nacht', mehr: 'ca-988' },
+      { tel: '1 800 668 6868', titel: 'Kids Help Phone', s: 'Für junge Menschen, 24 Stunden', mehr: 'ca-khp' }
     ]
   },
   stellen: [
@@ -170,6 +208,9 @@ window.LUMEN_ANLAUF = {
       text: 'Begleitung bei Pornografiesucht, einzeln oder in Gruppen per Video, auch für Partner und Eltern.',
       web: { de: 'https://www.coeur-hackeur.fr/' }, tags: ['online'], sprachen: 'FR', quelle: 'coeur-hackeur.fr, liberame.ch' },
 
+    { id: 'fr-3114', land: 'fr', gruppe: 'krise', name: '3114', tel: '3114',
+      text: 'Nationale Nummer zur Suizidprävention, rund um die Uhr, auch für Angehörige. Fachleute hören zu und helfen weiter.', web: { de: 'https://www.sante.fr/le-numero-national-de-prevention-du-suicide-0' }, tags: ['gratis', '24h'], sprachen: 'FR', quelle: 'sante.fr' },
+
     // ---------- Italien ----------
     { id: 'it-ta', land: 'it', gruppe: 'krise', name: 'Telefono Amico', tel: '02 2327 2327',
       text: 'Zuhören rund um die Uhr. WhatsApp 324 011 72 52, täglich 18 bis 21 Uhr.', web: { de: 'https://www.telefonoamico.it/' }, tags: ['gratis', '24h'], sprachen: 'IT', quelle: 'telefonoamico.it' },
@@ -178,19 +219,48 @@ window.LUMEN_ANLAUF = {
     { id: 'it-1522', land: 'it', gruppe: 'gewalt', name: '1522', tel: '1522',
       text: 'Nationale Nummer gegen Gewalt und Stalking, rund um die Uhr.', web: { de: 'https://www.1522.eu/' }, tags: ['gratis', '24h'], sprachen: 'IT', quelle: 'istat.it' },
 
+    // ---------- Grossbritannien ----------
+    { id: 'gb-sam', land: 'gb', gruppe: 'krise', name: 'Samaritans', tel: '116 123',
+      text: 'Ein offenes Ohr bei Sorgen und Krisen, rund um die Uhr. Bei dringenden gesundheitlichen Fragen: NHS, Telefon 111.', web: { de: 'https://www.samaritans.org/' }, tags: ['gratis', '24h'], sprachen: 'EN', quelle: 'samaritans.org, annafreud.org' },
+    { id: 'gb-child', land: 'gb', gruppe: 'jung', name: 'Childline', tel: '0800 1111',
+      text: 'Für alle unter 19 Jahren, rund um die Uhr am Telefon und im Chat.', web: { de: 'https://www.childline.org.uk/' }, tags: ['gratis', '24h'], sprachen: 'EN', quelle: 'childline.org.uk, annafreud.org' },
+
+    // ---------- Irland ----------
+    { id: 'ie-sam', land: 'ie', gruppe: 'krise', name: 'Samaritans', tel: '116 123',
+      text: 'Ein offenes Ohr bei Sorgen und Krisen, rund um die Uhr.', web: { de: 'https://www.samaritans.org/' }, tags: ['gratis', '24h'], sprachen: 'EN', quelle: 'hse.ie' },
+    { id: 'ie-text', land: 'ie', gruppe: 'krise', name: 'Text About It',
+      text: 'Hilfe per SMS, rund um die Uhr: Schick das Wort HELLO an 50808.', web: { de: 'https://www2.hse.ie/mental-health/services-support/get-urgent-help/' }, tags: ['gratis', '24h'], sprachen: 'EN', quelle: 'hse.ie' },
+    { id: 'ie-child', land: 'ie', gruppe: 'jung', name: 'Childline', tel: '1800 66 66 66',
+      text: 'Für Kinder und Jugendliche, am Telefon und im Chat.', web: { de: 'https://www.childline.ie/' }, tags: ['gratis'], sprachen: 'EN', quelle: 'hse.ie' },
+
+    // ---------- USA ----------
+    { id: 'us-988', land: 'us', gruppe: 'krise', name: '988 Lifeline', tel: '988',
+      text: 'Hilfe bei Suizidgedanken und seelischer Not, rund um die Uhr am Telefon, per SMS an 988 und im Chat. Auch auf Spanisch.', web: { de: 'https://988lifeline.org/' }, tags: ['gratis', '24h'], sprachen: 'EN · ES', quelle: 'samhsa.gov, 988lifeline.org' },
+    { id: 'us-samhsa', land: 'us', gruppe: 'sucht', name: 'SAMHSA National Helpline', tel: '1 800 662 4357',
+      text: 'Vermittelt bei Sucht und seelischen Problemen Behandlung und Gruppen in deiner Nähe, rund um die Uhr. Keine Beratung am Telefon.', web: { de: 'https://www.samhsa.gov/find-help/helplines/national-helpline' }, tags: ['gratis', '24h'], sprachen: 'EN · ES', quelle: 'samhsa.gov' },
+    { id: 'us-childhelp', land: 'us', gruppe: 'gewalt', name: 'Childhelp', tel: '1 800 422 4453',
+      text: 'Hilfe bei Gewalt gegen Kinder, rund um die Uhr am Telefon, per SMS und im Chat.', web: { de: 'https://www.childhelphotline.org/' }, tags: ['24h'], sprachen: 'EN · ES', quelle: 'childhelphotline.org' },
+
+    // ---------- Kanada ----------
+    { id: 'ca-988', land: 'ca', gruppe: 'krise', name: '988 Helpline', tel: '988',
+      text: 'Hilfe bei Suizidgedanken, rund um die Uhr am Telefon und per SMS an 988, auf Englisch und Französisch.', web: { de: 'https://988.ca/', fr: 'https://988.ca/fr/a-propos-de-nous' }, tags: ['24h'], sprachen: 'EN · FR', quelle: 'canada.ca' },
+    { id: 'ca-khp', land: 'ca', gruppe: 'jung', name: 'Kids Help Phone', tel: '1 800 668 6868',
+      text: 'Für junge Menschen von 5 bis 29 Jahren, rund um die Uhr. Per SMS: Schick das Wort CONNECT an 686868.', web: { de: 'https://kidshelpphone.ca/' }, tags: ['gratis', '24h'], sprachen: 'EN · FR', quelle: 'canada.ca' },
+
     // ---------- Online, überall ----------
-    { id: 'on-ir', land: 'online', gruppe: 'porno', name: 'Integrity Restored',
+    // «auch»: erscheint zusätzlich in diesen Ländern
+    { id: 'on-ir', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'porno', name: 'Integrity Restored',
       text: 'Katholische Hilfe bei Pornografie für Betroffene und Ehepartner.', web: { de: 'https://www.integrityrestored.com/' }, tags: ['christlich', 'englisch'], sprachen: 'EN', quelle: 'usccb.org' },
-    { id: 'on-cir', land: 'online', gruppe: 'porno', name: 'Catholic in Recovery',
+    { id: 'on-cir', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'porno', name: 'Catholic in Recovery',
       text: 'Katholische Zwölf-Schritte-Gruppen online, auch für Pornografie und für Angehörige.', web: { de: 'https://catholicinrecovery.com/' }, tags: ['christlich', 'englisch', 'online'], sprachen: 'EN', quelle: 'usccb.org' },
-    { id: 'on-ex90', land: 'online', gruppe: 'porno', name: 'Exodus 90',
+    { id: 'on-ex90', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'porno', name: 'Exodus 90',
       text: 'Katholisches 90-Tage-Programm für Männer in kleinen Gruppen.', web: { de: 'https://exodus90.com/' }, tags: ['christlich', 'englisch'], sprachen: 'EN', quelle: 'usccb.org' },
-    { id: 'on-fi', land: 'online', gruppe: 'porno', name: 'Free Indeed!',
+    { id: 'on-fi', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'porno', name: 'Free Indeed!',
       text: 'Christliche App mit Gemeinschaft und Werkzeugen gegen Pornografie, gratis mit freiwilligem Abo.', web: { de: 'https://apps.apple.com/app/free-indeed/id1669226287' }, webText: 'Im App Store', tags: ['christlich', 'englisch'], sprachen: 'EN', quelle: 'apps.apple.com' },
-    { id: 'on-strive', land: 'online', gruppe: 'porno', name: 'Strive 21',
+    { id: 'on-strive', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'porno', name: 'Strive 21',
       text: '21 Tage mit täglichem Video und einer Aufgabe, mit dem katholischen Autor Matt Fradd. Gratis.',
       web: { de: 'https://www.covenanteyes.com/strive/' }, tags: ['christlich', 'gratis', 'englisch'], sprachen: 'EN', quelle: 'covenanteyes.com, liberame.ch' },
-    { id: 'on-ct', land: 'online', gruppe: 'psyche', name: 'CatholicTherapists.com',
+    { id: 'on-ct', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'psyche', name: 'CatholicTherapists.com',
       text: 'Verzeichnis katholischer Therapeuten, viele auch per Video.',
       web: { de: 'https://www.catholictherapists.com/' }, webText: 'Fachperson suchen', tags: ['christlich', 'englisch', 'online'], sprachen: 'EN', quelle: 'catholictherapists.com' },
     { id: 'de-fsspx', land: 'de', gruppe: 'seelsorge', name: 'Piusbruderschaft: Beichte und Begleitung',
@@ -217,15 +287,15 @@ window.LUMEN_ANLAUF = {
     { id: 'it-fssp', land: 'it', gruppe: 'seelsorge', name: 'Petrusbruderschaft: Beichte und Begleitung',
       text: 'Priester der Priesterbruderschaft St. Petrus für Beichte und geistliche Begleitung, mit Kirchen und Messzeiten weltweit, auch in Italien.',
       web: { de: 'https://www.fssp.org/de/wo-wir-sind/hauser-und-apostolate/', fr: 'https://www.fssp.org/fr/nous-trouver/maisons-et-apostolats/', en: 'https://www.fssp.org/en/find-us/where-are-we/' }, tags: ['christlich'], sprachen: 'IT', quelle: 'fssp.org' },
-    { id: 'on-fsspx', land: 'online', gruppe: 'seelsorge', name: 'Piusbruderschaft weltweit',
+    { id: 'on-fsspx', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'seelsorge', name: 'Piusbruderschaft weltweit',
       text: 'Messorte und Priester der Priesterbruderschaft St. Pius X. weltweit, für Beichte und geistliche Begleitung.',
-      web: { de: 'https://fsspx.news/de/messorte', fr: 'https://fsspx.news/fr/centres-messe' }, tags: ['christlich'], quelle: 'liberame.ch' },
-    { id: 'on-fssp', land: 'online', gruppe: 'seelsorge', name: 'Petrusbruderschaft weltweit',
+      web: { de: 'https://fsspx.news/de/messorte', fr: 'https://fsspx.news/fr/centres-messe', en: 'https://fsspx.news/en/mass-centers-and-schools' }, tags: ['christlich'], quelle: 'liberame.ch' },
+    { id: 'on-fssp', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'seelsorge', name: 'Petrusbruderschaft weltweit',
       text: 'Häuser und Messorte der Priesterbruderschaft St. Petrus auf der ganzen Welt, für Beichte und geistliche Begleitung.',
       web: { de: 'https://www.fssp.org/de/wo-wir-sind/hauser-und-apostolate/', fr: 'https://www.fssp.org/fr/nous-trouver/maisons-et-apostolats/', en: 'https://www.fssp.org/en/find-us/where-are-we/' }, tags: ['christlich'], sprachen: 'DE · FR · EN', quelle: 'fssp.org' },
-    { id: 'on-sa', land: 'online', gruppe: 'gruppen', name: 'Sexaholics Anonymous',
+    { id: 'on-sa', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'gruppen', name: 'Sexaholics Anonymous',
       text: 'Weltweite Zwölf-Schritte-Gemeinschaft bei Sexsucht, mit Treffen vor Ort und online.', web: { de: 'https://www.sa.org/' }, tags: ['gratis', 'anonym', 'englisch'], quelle: 'usccb.org, sa.org' },
-    { id: 'on-ftnd', land: 'online', gruppe: 'porno', name: 'Fight the New Drug',
+    { id: 'on-ftnd', land: 'online', auch: ['gb', 'ie', 'us', 'ca'], gruppe: 'porno', name: 'Fight the New Drug',
       text: 'Nicht religiös: Aufklärung über die Folgen von Pornografie, mit dem Begleitprogramm Fortify.', web: { de: 'https://fightthenewdrug.org/' }, tags: ['englisch'], sprachen: 'EN', quelle: 'usccb.org' }
   ]
 };

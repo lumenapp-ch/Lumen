@@ -40,7 +40,7 @@ const fenster = (adr, inhalt) => `<div class="fen"><div class="leiste"><i></i><i
 // ---------- Kapitel ----------
 const KAP = () => [
   { kurz: 'Willkommen', h: 'Willkommen bei Lumen', lead: 'Lumen ist dein Browser mit eingebautem Schutz und ein Begleiter für jeden Tag. In zwei Minuten zeigen wir dir das Wichtigste.',
-    punkte: [['schild', 'Unpassendes wird gesperrt oder verwischt, bevor du es siehst.'], ['herz', 'Alles wird nur auf diesem Mac geprüft. Nichts verlässt ihn.'], ['hand', 'Am Schluss machst du deine ersten Schritte gleich selbst.']],
+    punkte: [['schild', 'Unpassendes wird gesperrt oder verwischt. Kein Filter erkennt alles.'], ['herz', 'Die Prüfung läuft nur auf deinem Gerät.'], ['hand', 'Am Schluss machst du deine ersten Schritte gleich selbst.']],
     szene: () => `<div class="logo-g"><img src="icon-gross.png" alt=""></div><div class="satz">Der Browser, <span class="g">der auf deiner Seite steht.</span></div>`, weiter: 'Rundgang starten' },
   { kurz: 'Sicher surfen', h: 'Sicher surfen', lead: 'Du surfst wie gewohnt. Lumen schaut im Hintergrund mit, ganz ohne Server.',
     punkte: [['auge', 'Anstössige Bilder und Videos werden verwischt, unpassende Seiten gesperrt. Auf der Sperrseite findest du Hilfe.'], ['play', 'YouTube-Videos prüft Lumen beim Abspielen. Unauffällige laufen sofort.'], ['werbung', 'Werbung und Cookie-Fenster blendet Lumen von selbst aus.']],

@@ -12,7 +12,9 @@ enum I18n {
         var t = "{}"
         if l != "de", let s = try? String(contentsOf: Web.url("i18n/\(l).json"), encoding: .utf8) { t = s }
         let lang = (try? JSONSerialization.data(withJSONObject: [l], options: [])).flatMap { String(data: $0, encoding: .utf8) } ?? "[\"de\"]"
-        let js = "window.LUMEN_LANG=\(lang)[0];window.LUMEN_T=\(t);"
+        // Land aus den iPhone-Einstellungen, nur für die Notrufnummern (bleibt auf dem Gerät)
+        let land = (Locale.current.region?.identifier ?? "").filter { $0.isASCII && $0.isLetter }
+        let js = "window.LUMEN_LANG=\(lang)[0];window.LUMEN_LAND='\(land)';window.LUMEN_T=\(t);"
         cache = (l, js)
         return js
     }

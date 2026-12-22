@@ -3326,7 +3326,14 @@ function umzugSpeichern() {
   if (hist && histFile) { clearTimeout(histT); try { sicher.schreiben(histFile, JSON.stringify(hist)); } catch {} }
 }
 // ---- Umzug und Sicherung: alles in einer verschlüsselten Datei (Seite «Sicherung») ----
+const sicherungStandDatei = () => path.join(app.getPath('userData'), 'sicherung-stand.json');
 ipcMain.handle('umzug', async (e, cmd, pw) => {
+  // Hinweis in Dateitresor, Passwörtern und Haushaltsbuch: wann zuletzt gesichert, läuft der Abgleich dafür?
+  if (cmd === 'stand') {
+    const b = (/^lumen:\/\/app\/(dateitresor|passwoerter|haushalt)\.html/.exec(e.sender.getURL() || '') || [])[1]; if (!b) return null;
+    let letzte = 0; try { letzte = +sicher.lesenStreng(sicherungStandDatei()).letzte || 0; } catch {}
+    return { letzte, abgleich: !!(abLaden().an && abLaden().bereiche[b]) };
+  }
   if (!(e.sender.getURL() || '').startsWith('lumen://app/sicherung')) return null;
   const w = BrowserWindow.fromWebContents(e.sender) || win, dir = app.getPath('userData');
   if (typeof pw !== 'string' || !pw) return { ok: false, error: 'Bitte das Passwort eingeben.' }; // ältere Sicherungen dürfen kürzere Passwörter haben
@@ -3340,6 +3347,7 @@ ipcMain.handle('umzug', async (e, cmd, pw) => {
       const fehlt = [], out = umzugLib.packen(dir, safeStorage, pw, { fehlt });
       sicher.schreiben(r.filePath, JSON.stringify(out), 0o600);
       umzugLib.oeffnen(JSON.parse(fs.readFileSync(r.filePath, 'utf8')), pw); // gleich nachlesen: lässt sie sich wirklich öffnen?
+      if (!fehlt.length) { try { sicher.schreiben(sicherungStandDatei(), JSON.stringify({ letzte: Date.now() })); } catch {} }
       return { ok: true, file: path.basename(r.filePath), anzahl: out.anzahl, fehlt: fehlt.length };
     } catch (err) { return { ok: false, error: 'Konnte nicht speichern: ' + err.message }; }
   }
@@ -5759,13 +5767,18 @@ ipcMain.handle('webSprache', async (e, pcm, lang) => {
   return { text };
 });
 // ---------- KI-Hilfe (1.98): eigenes KI-Modell, läuft ganz auf dem Mac (lib/ki.js, ki-motor/) ----------
-let kiObj = null, kiQuelle = null;
+let kiObj = null, kiQuelle = null, kiLand = '';
+// Krisentelefon und Notruf des Landes: aus den Anlaufstellen (dort gewählt) oder aus den Geräteeinstellungen
+function kiKrise() {
+  const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, 'ui', 'anlaufstellen-daten.js'), 'utf8'), { window: w });
+  const A = w.LUMEN_ANLAUF; return A.krise[kiLand || A.landFuer(i18n.land())] || null;
+}
 function ki() {
   if (kiObj) return kiObj;
   kiObj = require('./lib/ki').erstellen({
     app, net, utilityProcess, textfilter, motorDir: path.join(__dirname, 'ki-motor'),
     urlOk: u => { try { return !(s.enabled !== false && (filter.check(u, effS(), DATA) === 'block' || suchfilter.badUrl(u))); } catch { return false; } },
-    sprache: () => i18n.sprache(), ausrichtung: () => arJetzt()
+    sprache: () => i18n.sprache(), ausrichtung: () => arJetzt(), krise: kiKrise
   });
   kiObj.hoeren(m => kiAnSeiten({ ...m, art: m.typ, typ: 'download' }));
   return kiObj;
@@ -5794,7 +5807,7 @@ function kiBibel(stelle) {
 ipcMain.handle('ki', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/ki.html')) return null;
   const K = ki();
-  if (cmd === 'start') { let q = null; try { q = pageQ.ki ? JSON.parse(pageQ.ki) : null; } catch {} pageQ.ki = ''; try { K.vorwaermen(); } catch {} return { q, stand: K.stand() }; }
+  if (cmd === 'start') { kiLand = typeof arg === 'string' && /^[a-z]{2,8}$/.test(arg) ? arg : ''; let q = null; try { q = pageQ.ki ? JSON.parse(pageQ.ki) : null; } catch {} pageQ.ki = ''; try { K.vorwaermen(); } catch {} return { q, stand: K.stand() }; }
   if (cmd === 'stand') return K.stand();
   if (cmd === 'laden' && typeof arg === 'string') return K.herunterladen(arg);
   if (cmd === 'abbrechen') return K.abbrechen();
@@ -7217,6 +7230,7 @@ function createWindow() {
 
 app.whenReady().then(() => {
   i18n.setzen(lookLoad().sprache);
+  try { i18n.landSetzen(app.getLocaleCountryCode()); } catch {} // für die Notrufnummern (Anlaufstellen, Lumi)
   if (helloWin) helloWin.verfuegbar().catch(() => {}); // Windows Hello eingerichtet? (für die privaten Bereiche)
   { const pm = require('electron').powerMonitor; for (const ev of ['lock-screen', 'suspend', 'user-did-resign-active']) pm.on(ev, () => privatSperren()); } // Bildschirm gesperrt, Ruhezustand, Benutzer gewechselt
   settings.init(app.getPath('userData'));

@@ -130,7 +130,7 @@ function show(richtung = 1) {
   $('barI').style.width = name === 'done' ? '100%' : (pos / (v.length + 1) * 100) + '%';
   $('stepTxt').textContent = name === 'done' ? 'Fertig' : `Schritt ${pos} von ${v.length}`;
   $('back').style.visibility = i > 0 && name !== 'done' && name !== 'remote' && !(name === 'protect' && protectedNow) ? 'visible' : 'hidden';
-  $('next').textContent = { welcome: 'Einrichtung beginnen', protect: 'Jetzt schützen', remote: remoteDone ? 'Gescannt, weiter' : 'QR-Code anzeigen', done: 'Lumen starten' }[name] || 'Weiter';
+  $('next').textContent = { welcome: 'Einverstanden und beginnen', protect: 'Jetzt schützen', remote: remoteDone ? 'Gescannt, weiter' : 'QR-Code anzeigen', done: 'Lumen starten' }[name] || 'Weiter';
   $('skip').classList.toggle('hidden', !(name === 'protect' || (name === 'remote' && !remoteDone)));
   if (name === 'done') zusammenfassung();
   if (name === 'pin') setTimeout(() => $('pin1').focus(), 250);
@@ -298,6 +298,8 @@ $('skip').onclick = () => {
   i = steps.findIndex(s => s.dataset.step === 'done'); show(1);
 };
 $('back').onclick = zurueck;
+$('nbLesen').onclick = () => { const f = $('nbFenster'); f.querySelector('iframe').src = 'datenschutz.html#nutzung'; f.showModal(); };
+$('nbZu').onclick = () => $('nbFenster').close();
 // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (Einrichten geht später jederzeit über die Einstellungen)
 $('nurBegleiten').onclick = () => k.ui('nurBegleiten');
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('next').disabled && document.activeElement.tagName !== 'BUTTON') $('next').click(); });

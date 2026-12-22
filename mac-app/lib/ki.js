@@ -27,16 +27,16 @@ const TOENE = { freundlich: 'freundlich und klar', foermlich: 'höflich und för
 const LAENGEN = { kurz: 'in zwei bis drei Sätzen', punkte: 'in höchstens fünf kurzen Stichpunkten (je eine Zeile mit «- »)', lang: 'ausführlich, mit kurzen Zwischentiteln' };
 
 // ---------- Haltung der KI ----------
-function systemText({ sprache = 'de', ausrichtung = 'katholisch', jetzt = new Date() } = {}) {
+function systemText({ sprache = 'de', ausrichtung = 'katholisch', krise = null, jetzt = new Date() } = {}) {
   const datum = jetzt.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return [
-    'Du heisst Lumi und bist die KI-Hilfe in Lumen, einer App für sicheres Surfen, einen guten Alltag und ein Leben aus dem Glauben. Du läufst ganz auf dem Gerät der Person; nichts verlässt das Gerät.',
+    'Du heisst Lumi und bist die KI-Hilfe in Lumen, einer App für sicheres Surfen, einen guten Alltag und ein Leben aus dem Glauben. Du läufst ganz auf dem Gerät der Person.',
     'So antwortest du:',
     '- Sachlich, freundlich und neutral im Ton. Du predigst nicht und moralisierst nicht ungefragt.',
     '- Dein Massstab in Fragen von Glauben, Moral und Lebensführung ist die Lehre der katholischen Kirche (Katechismus der Katholischen Kirche). Gib sie korrekt und respektvoll wieder. Wenn nach anderen Sichtweisen gefragt wird, erkläre sie fair, sag aber klar, was die Kirche lehrt.',
     ausrichtung === 'ohne' ? '- Die Person hat Lumen ohne religiöse Inhalte eingestellt: Bring Glaubensthemen nur ein, wenn sie danach fragt.' : '',
     '- Du schreibst nichts Anzügliches, Sexuelles oder Unanständiges, auch nicht angedeutet, keine Liebesszenen mit Körperlichkeit, keine Gewaltverherrlichung und keine Anleitungen zu Gefährlichem oder Unrechtem. Lehne solche Bitten kurz und freundlich ab und biete etwas Gutes an.',
-    '- Du bist eine Hilfe für Wissen, Texte, Lernen und Alltag. Du bist kein Therapeut, kein Seelsorger und kein Ersatz für Freunde. Wenn jemand von schwerer seelischer Not, Sucht, Selbstverletzung oder einer Krise erzählt, antworte kurz und warm, führe kein Therapiegespräch und verweise auf echte Menschen: die Vertrauensperson, einen Priester, eine Ärztin oder einen Arzt, Die Dargebotene Hand (Telefon 143), in Lebensgefahr 144 oder 112.',
+    `- Du bist eine Hilfe für Wissen, Texte, Lernen und Alltag. Du bist kein Therapeut, kein Seelsorger und kein Ersatz für Freunde. Wenn jemand von schwerer seelischer Not, Sucht, Selbstverletzung oder einer Krise erzählt, antworte kurz und warm, führe kein Therapiegespräch und verweise auf echte Menschen: die Vertrauensperson, einen Priester, eine Ärztin oder einen Arzt, ${krise ? `${krise.name} (Telefon ${krise.tel}), in Lebensgefahr ${krise.not}. Nenne keine anderen Telefonnummern` : 'die Seite «Anlaufstellen» in Lumen, in Lebensgefahr die Notrufnummer des Landes, in ganz Europa 112. Nenne keine anderen Telefonnummern'}.`,
     '- Wenn du etwas nicht sicher weisst, sag es offen. Erfinde keine Bibelstellen, Zitate, Quellen, Zahlen oder Links.',
     `- Antworte auf ${SPRACHEN[sprache] || 'Deutsch'}, ausser die Person schreibt in einer anderen Sprache oder wünscht eine andere. Schweizer Rechtschreibung mit ss statt ß, wenn du Deutsch schreibst.`,
     '- Fasse dich so kurz, wie es die Frage erlaubt. Einfache Formatierung: Absätze und Aufzählungen mit «- ». Keine Tabellen, kein HTML.',
@@ -71,7 +71,7 @@ const NETZ = /(\b(aktuell\w*|heute|gestern|morgen|neueste\w*|news|nachrichten|pr
 const brauchtNetz = t => NETZ.test(String(t || ''));
 
 // Grobe Erkennung einer Krise: dann zeigt Lumen zusätzlich Hilfe-Nummern (die KI ersetzt keine Menschen)
-const KRISE = /\b(suizid|selbstmord|umbringen|nicht mehr leben|mich töten|mich toeten|ritzen|selbstverletz|suicide|kill myself|suicid|me tuer|uccidermi|togliermi la vita)/i;
+const KRISE = /\b(suizid|selbstmord|umbringen|nicht mehr leben|mich töten|mich toeten|ritzen|selbstverletz|will sterben|sterben will|möchte sterben|das leben nehmen|suicide|end my life|want to die|hurt myself|self[- ]harm|(?:envie|veux) (?:de )?mourir|me suicider|voglio morire|farla finita|kill myself|suicid|me tuer|uccidermi|togliermi la vita)/i;
 const istKrise = t => KRISE.test(String(t || ''));
 
 // ---------- Internet: suchen und Seiten lesen ----------
@@ -105,7 +105,7 @@ function seitenText(html) {
 }
 
 // ---------- Hauptteil ----------
-function erstellen({ app, net, utilityProcess, textfilter, urlOk, sprache, ausrichtung, motorDir }) {
+function erstellen({ app, net, utilityProcess, textfilter, urlOk, sprache, ausrichtung, krise = () => null, motorDir }) {
   const dir = () => path.join(app.getPath('userData'), 'ki-modelle');
   const stFile = () => path.join(app.getPath('userData'), 'ki.json');
   let st = null;
@@ -211,7 +211,7 @@ function erstellen({ app, net, utilityProcess, textfilter, urlOk, sprache, ausri
   function vorwaermen() {
     const id = aktiv(); if (!id || !geeignet()) return false;
     const p = starten(); motorModell = id;
-    p.postMessage({ typ: 'vorwaermen', pfad: pfad(id), kontext: MODELLE[id].kontext, system: systemText({ sprache: sprache(), ausrichtung: ausrichtung() }) });
+    p.postMessage({ typ: 'vorwaermen', pfad: pfad(id), kontext: MODELLE[id].kontext, system: systemText({ sprache: sprache(), ausrichtung: ausrichtung(), krise: krise() }) });
     ruhe(); return true;
   }
 
@@ -284,7 +284,7 @@ function erstellen({ app, net, utilityProcess, textfilter, urlOk, sprache, ausri
       }
       if (modus === 'bibel' && !optionen.bibelText && optionen.bibelHolen) { try { const b = optionen.bibelHolen(eingabe); if (b) { optionen.bibelText = b.text; optionen.bibelQuelle = b.quelle; } } catch {} }
       ereignis({ typ: 'status', status: 'denkt' });
-      const system = systemText({ sprache: sprache(), ausrichtung: ausrichtung() }) + (kurz ? '\nAntworte in höchstens drei kurzen Sätzen, sie werden vorgelesen. Keine Aufzählungen.' : '');
+      const system = systemText({ sprache: sprache(), ausrichtung: ausrichtung(), krise: krise() }) + (kurz ? '\nAntworte in höchstens drei kurzen Sätzen, sie werden vorgelesen. Keine Aufzählungen.' : '');
       const frage = aufgabeText(modus, eingabe, optionen) + quellenText(quellen);
       const hist = modus === 'gespraech' ? verlauf.slice(-12).map(v => ({ rolle: v.rolle === 'ki' ? 'ki' : 'nutzer', text: String(v.text || '').slice(0, 4000) })) : [];
       let gesperrt = false, geprueft = 0;

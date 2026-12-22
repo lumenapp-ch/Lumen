@@ -26,7 +26,7 @@ Lumen prüft Adressen, Texte, Bilder und Videos direkt auf dem Gerät, mit Liste
 
 ## 4. Keine Therapie und keine Fachberatung
 
-Der 90-Tage-Weg, der Kurs, die Impulse, die KI-Hilfe und alle anderen Inhalte begleiten und ermutigen. Sie ersetzen keine Fachperson. Bei Sucht, Depression, Gedanken an Suizid oder anderen ernsten Belastungen hol dir bitte Hilfe bei einer Fachstelle. Im Notfall: Telefon 144 oder 112, in einer Krise die Dargebotene Hand unter 143. Unter «Anlaufstellen» findest du in Lumen Fachstellen in deiner Nähe. Glaubensinhalte sind geistliche Anregungen und ersetzen kein Gespräch mit einem Seelsorger.
+Der 90-Tage-Weg, der Kurs, die Impulse, die KI-Hilfe und alle anderen Inhalte begleiten und ermutigen. Sie ersetzen keine Fachperson. Bei Sucht, Depression, Gedanken an Suizid oder anderen ernsten Belastungen hol dir bitte Hilfe bei einer Fachstelle. Im Notfall gilt in der Schweiz Telefon 144 oder 112, in einer Krise die Dargebotene Hand unter 143. Unter «Anlaufstellen» findest du in Lumen Notrufnummern und Fachstellen für weitere Länder. Die KI-Hilfe Lumi kann sich irren. Prüfe wichtige Antworten nach, vor allem zu Gesundheit, Recht und Geld. Glaubensinhalte sind geistliche Anregungen und ersetzen kein Gespräch mit einem Seelsorger.
 
 ## 5. Die Vertrauensperson
 
@@ -36,13 +36,19 @@ Du wählst deine Vertrauensperson selbst. Sie kennt das Passwort, gibt gesperrte
 
 Du darfst Lumen nutzen: für dich selbst, auf Geräten von Kindern, für die du sorgst, und auf Geräten anderer Erwachsener nur mit deren ausdrücklichem und freiwilligem Einverständnis. Verboten ist, mit Lumen andere Menschen heimlich zu überwachen, zum Beispiel einen Partner oder Mitarbeitende, und Lumen gegen geltendes Recht einzusetzen. Auf Geräten deines Arbeitgebers gelten zusätzlich dessen Regeln.
 
+Richtest du Lumen für ein Kind ein, bist du dazu als Mutter, Vater oder andere sorgeberechtigte Person berechtigt und stimmst diesen Bedingungen für das Kind zu. Erklär deinem Kind, was Lumen macht.
+
 ## 7. Deine Daten
 
-Deine Daten bleiben auf deinem Gerät. Was Lumen wann an fremde Dienste schickt, steht in der Datenschutzerklärung. Für Sicherungen bist du selbst verantwortlich. Der Anbieter hat keinen Zugriff auf deine Daten und kann verlorene Daten nicht wiederherstellen.
+Deine Daten bleiben auf deinem Gerät. Was Lumen wann an fremde Dienste schickt, steht in der Datenschutzerklärung. Für Sicherungen bist du selbst verantwortlich. Dateitresor, Passwörter und Haushaltsbuch lassen sich nur auf dem Gerät öffnen, auf dem sie gespeichert sind. Sichere sie vor einem Gerätewechsel in Lumen oder schalte den Abgleich ein, und behalte wichtige Originale. Der Anbieter hat keinen Zugriff auf deine Daten und kann verlorene Daten nicht wiederherstellen.
 
 ## 8. Fremde Inhalte und Dienste
 
 Lumen zeigt Websites und nutzt Dienste anderer Anbieter, zum Beispiel für Suche, Karten, Wetter oder Übersetzung. Für deren Inhalte sind diese Anbieter verantwortlich, und es gelten ihre Bedingungen. Die Adressen von Anlaufstellen und Beichtgelegenheiten sind sorgfältig zusammengestellt, aber ohne Gewähr. Bitte prüfe Zeiten und Angaben vor einem Besuch.
+
+Routen und Navigation sind eine Hilfe und können falsch oder veraltet sein. Es gelten immer die Verkehrsregeln und die Signale vor Ort. Bedien Lumen nicht beim Fahren.
+
+Haushaltsbuch und Rechner sind Hilfen für den Alltag und keine Finanz- oder Steuerberatung. Erinnerungen, Wecker und Ablaufdaten können ausfallen, zum Beispiel wenn das Gerät aus ist oder Mitteilungen gesperrt sind. Verlass dich bei wichtigen Terminen, Fristen und Medikamenten nicht allein auf Lumen.
 
 ## 9. Updates und Weiterführung
 

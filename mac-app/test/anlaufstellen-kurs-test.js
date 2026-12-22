@@ -15,11 +15,21 @@ for (const x of A.stellen) {
   for (const u of links) assert(/^https:\/\//.test(u), x.id + ' nur https: ' + u);
   if (x.tel) assert(/^[+\d][\d ]*$/.test(x.tel), x.id + ' Nummer ' + x.tel);
 }
-for (const l of ['ch', 'de', 'at', 'fr', 'it']) {
+for (const l of ['ch', 'de', 'at', 'fr', 'it', 'gb', 'ie', 'us', 'ca']) {
   assert(A.notfall[l] && A.notfall[l].length >= 2, 'Notfall ' + l);
   assert(A.stellen.some(x => x.land === l), 'Stellen für ' + l);
 }
 assert(/^\d{4}-\d\d-\d\d$/.test(A.geprueft));
+// Land aus den Geräteeinstellungen, Krisentelefon und Notruf je Land (auch für Lumi)
+for (const [c, l] of [['CH', 'ch'], ['LI', 'ch'], ['US', 'us'], ['GB', 'gb'], ['AU', 'online'], ['', 'online'], [undefined, 'online']]) assert.strictEqual(A.landFuer(c), l, 'Land ' + c);
+for (const l of laender) if (l !== 'online') {
+  const k = A.krise[l]; assert(k && k.name && k.tel && k.not, 'Krise ' + l);
+  assert(A.notfall[l].some(n => n.tel === k.tel), 'Krisentelefon als Kachel ' + l);
+  assert(A.stellen.some(x => x.land === l && x.tel === k.tel), 'Krisentelefon als Stelle ' + l);
+  assert(A.notfall[l].some(n => n.rot && k.not.split(' oder ').includes(n.tel)), 'Notruf ' + l);
+}
+for (const l of Object.keys(A.notfall)) for (const n of A.notfall[l]) if (n.mehr) assert(ids.has(n.mehr), 'mehr ' + n.mehr);
+for (const x of A.stellen) for (const l of x.auch || []) assert(laender.includes(l), x.id + ' auch ' + l);
 
 const K = lade('ui/kurs-daten.js', 'LUMEN_KURS');
 assert.strictEqual(K.lektionen.length, 12);

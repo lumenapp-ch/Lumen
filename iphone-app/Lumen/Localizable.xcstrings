@@ -2729,6 +2729,28 @@
         }
       }
     },
+    "Einverstanden und einrichten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accepter et configurer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accetta e configura"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agree and set up"
+          }
+        }
+      }
+    },
     "Eltern": {
       "localizations": {
         "fr": {
@@ -5171,6 +5193,28 @@
         }
       }
     },
+    "Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En utilisant Lumen, tu acceptes les conditions d’utilisation : aucun filtre n’est parfait, et Lumen ne remplace pas une aide professionnelle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usando Lumen accetti le condizioni d’uso: nessun filtro è perfetto, e Lumen non sostituisce un aiuto professionale."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By using Lumen you agree to the terms of use: no filter is perfect, and Lumen does not replace professional help."
+          }
+        }
+      }
+    },
     "Mit einem Bildschirmzeit-Code, den nur die Vertrauensperson kennt, lässt sich Lumen nicht mehr löschen und der Zugriff nicht mehr ausschalten.": {
       "localizations": {
         "fr": {
@@ -5673,6 +5717,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Only they know the password, so you cannot loosen the protection in a weak moment."
+          }
+        }
+      }
+    },
+    "Nutzungsbedingungen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d’utilisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condizioni d’uso"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of use"
+          }
+        }
+      }
+    },
+    "Nutzungsbedingungen lesen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire les conditions d’utilisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi le condizioni d’uso"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the terms of use"
           }
         }
       }

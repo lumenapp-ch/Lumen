@@ -90,10 +90,11 @@ table.imp select{font-size:12.5px;padding:3px 6px;border-radius:7px;border:1px s
 .symwahl button.on{border-color:var(--acc);background:#fff3d6;color:var(--acc)}.symwahl svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:900px){.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
-<div class="top"><div><h1>Haushaltsbuch</h1><div class="sub">Einnahmen und Ausgaben, nur auf diesem Mac und verschlüsselt.</div></div>
+<div class="top"><div><h1>Haushaltsbuch</h1><div class="sub">Einnahmen und Ausgaben, verschlüsselt auf diesem Mac.</div></div>
 <button class="pill" id="auge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Beträge verbergen</span></button>
 <div class="mon"><button id="heuteBtn" class="heute hidden">Heute</button><button id="vor" aria-label="Vorheriger Monat">‹</button><span id="monName" aria-live="polite"></span><button id="nach" aria-label="Nächster Monat">›</button></div></div>
 <div class="fehler hidden" id="fehler"></div>
+<div id="sicherhinweis"></div>
 
 <div class="kpi">
 <div class="k"><small>Einnahmen</small><div class="v plus geld" id="kEin"></div><div class="d" id="kEinD"></div></div>
@@ -126,7 +127,7 @@ table.imp select{font-size:12.5px;padding:3px 6px;border-radius:7px;border:1px s
 </div></div>
 
 <div class="werk">
-<span class="schutz"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verschlüsselt gespeichert, nichts verlässt den Mac</span>
+<span class="schutz"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verschlüsselt auf deinem Mac gespeichert</span>
 <button class="pill" id="wdhBtn">Wiederkehrende und Abos</button>
 <button class="pill" id="katBtn">Kategorien und Budgets</button>
 <button class="pill" id="impBtn">Kontoauszug importieren</button>
@@ -135,4 +136,4 @@ table.imp select{font-size:12.5px;padding:3px 6px;border-radius:7px;border:1px s
 </div>
 <div class="blatt hidden" id="blatt" role="dialog" aria-modal="true"><div class="in" id="blattIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="haushalt.js"></script><script src="look.js"></script></body></html>
+<script src="haushalt.js"></script><script src="sicherungshinweis.js"></script><script src="look.js"></script></body></html>
