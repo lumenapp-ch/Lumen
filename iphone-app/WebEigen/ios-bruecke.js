@@ -132,7 +132,12 @@
     };
     const ruhig = () => {
       const $ = id => document.getElementById(id);
-      if ($('openDiary') && $('sos')) { const h = $('heuteCard'); if (h) h.after($('sos')); } // Heute: Notfall vor der Tageskarte, so bleibt er sichtbar, auch wenn sie abends lang ist
+      // Heute: Am Mac steht «Notfall» in der Leiste oben, am iPhone gibt es sie auf dieser Seite nicht. Darum hier ein eigener Knopf,
+      // vor der Tageskarte, so bleibt er sichtbar, auch wenn sie abends lang ist
+      if ($('openDiary') && $('heuteCard') && !$('sos')) {
+        const k = document.createElement('button'); k.id = 'sos'; k.className = 'sos nur-kampf'; k.textContent = T('Hilfe im Moment der Versuchung');
+        k.onclick = () => window.lumenStart.sos(); $('heuteCard').after(k);
+      }
       if ($('pureYes') && $('ownBlock')) { // Mein Tag
         document.body.classList.add('meintag');
         const h = new Date().getHours(), jetzt = h >= 4 && h < 11 ? 'routinePct' : h >= 11 && h < 17 ? 'taskPct' : 'abend';

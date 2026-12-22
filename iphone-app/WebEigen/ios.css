@@ -105,8 +105,9 @@ body:has(#openDiary) .heute h2{font-size:26px;margin:8px 0 6px}
 body:has(#openDiary) .heute p{font-size:15px;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2!important;overflow:hidden;opacity:.8}
 body:has(#openDiary) .heute .kranz{transform:scale(.75);transform-origin:top right}
 body:has(#openDiary) .today .label{margin-bottom:10px}
+body:has(#openDiary) .main .c{border-radius:0;padding-left:0;padding-right:0} /* seit 2.37 ohne Karten: Linien statt runder Ränder */
 body:has(#openDiary) #openDiary{background:none!important;box-shadow:none!important;color:inherit!important;border:1.5px solid rgba(128,128,128,.3)!important;padding:11px!important;font-size:15px!important;margin-top:12px}
-body:has(#openDiary) .band{background:none!important;border:0!important;padding:8px 24px 0;margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+body:has(#openDiary) .band{background:none!important;border:0!important;padding:8px 0 0;margin-bottom:calc(84px + env(safe-area-inset-bottom))}
 body:has(#openDiary) .band blockquote{font-size:17px}
 /* «Alle Werkzeuge» am iPhone: nur zum Hinzufügen von Web-Apps, ohne Startseiten-Häuschen */
 body:has(#g) .star,body:has(#g) p.h,body:has(#g) #zahl{display:none!important}
