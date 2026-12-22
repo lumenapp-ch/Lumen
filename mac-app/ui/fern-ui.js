@@ -1,7 +1,7 @@
 // Vertrauensperson aus der Ferne verbinden: gleiche Oberfläche in der Einrichtung (wizard.html) und auf fern.html.
 // Bewusst kurz (Wunsch 22.12.): ein Satz, ein Knopf. window.lumenFern(box, { einrichtung, fertig }) zeichnet den jetzigen Stand.
 window.lumenFern = (box, o = {}) => {
-  const frage = (cmd, mehr) => window.lumen.settings('fern', { cmd, ...mehr });
+  const frage = (cmd, mehr) => window.lumen.settings('fern', { cmd, ...mehr }).catch(() => ({ ok: false }));
   const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; };
   const knopf = (text, klasse, fn) => { const b = el('button', klasse, text); b.type = 'button'; b.onclick = async () => { b.disabled = true; try { await fn(b); } finally { b.disabled = false; } }; return b; };
   const msg = el('p', 'fernmsg'); msg.setAttribute('role', 'status');

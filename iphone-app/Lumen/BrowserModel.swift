@@ -550,6 +550,11 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if navigationAction.shouldPerformDownload { return .download }
 
         let isMain = navigationAction.targetFrame?.isMainFrame ?? true
+        // Links zum Verbinden von Vertrauenspersonen gehen in Lumen selbst auf, nicht auf der Website
+        if isMain, DomainFilter.eigeneSeite(url), let f = url.fragment, !Kinder.shared.aktiv {
+            if f.hasPrefix("w="), Fern.shared.offen != nil { Fern.shared.oeffnen(url); return .cancel }
+            if f.hasPrefix("v="), let u = URL(string: "lumenapp://begleiten#" + f) { Begleiten.oeffnen(u); return .cancel }
+        }
         // iPhone eines Kindes: keine Rückmeldung an den Herausgeber (in der App ist sie ausgeblendet, hier die Website)
         if isMain, Kinder.shared.aktiv, DomainFilter.rueckmeldeSeite(url) {
             showToast("Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät.")

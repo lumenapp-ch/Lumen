@@ -683,6 +683,28 @@
         }
       }
     },
+    "Alles bereit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est prêt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto pronto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All set"
+          }
+        }
+      }
+    },
     "Als Lesezeichen sichern": {
       "localizations": {
         "fr": {
@@ -701,6 +723,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add bookmark"
+          }
+        }
+      }
+    },
+    "Als QR-Code zeigen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher en code QR"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra come codice QR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show as QR code"
           }
         }
       }
@@ -965,6 +1009,94 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove companion?"
+          }
+        }
+      }
+    },
+    "Beim nächsten Treffen richtet sie auch die Bildschirmzeit ein. Dann ist Lumen noch besser geschützt.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lors de votre prochaine rencontre, elle réglera aussi le temps d’écran. Lumen sera alors encore mieux protégé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al prossimo incontro imposterà anche Tempo di utilizzo. Così Lumen sarà protetto ancora meglio."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next time you meet, they’ll also set up Screen Time. Then Lumen is even better protected."
+          }
+        }
+      }
+    },
+    "Bestätigung bekommen? Tippe sie an oder füge sie hier ein.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmation reçue ? Touche-la ou colle-la ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai ricevuto la conferma? Toccala o incollala qui."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got the confirmation? Tap it or paste it here."
+          }
+        }
+      }
+    },
+    "Bestätigung einfügen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller la confirmation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla la conferma"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste confirmation"
+          }
+        }
+      }
+    },
+    "Bestätigung fehlt noch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmation en attente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manca ancora la conferma"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for confirmation"
           }
         }
       }
@@ -1933,6 +2065,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your trusted person"
+          }
+        }
+      }
+    },
+    "Deine Vertrauensperson begleitet dich ab jetzt.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta personne de confiance t’accompagne dès maintenant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da adesso la tua persona di fiducia ti accompagna."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your trusted person is now with you."
           }
         }
       }
@@ -3235,6 +3389,28 @@
         }
       }
     },
+    "Frag sie, bevor du weitermachst.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande-lui avant de continuer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiediglielo prima di continuare."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask them before you carry on."
+          }
+        }
+      }
+    },
     "Frag sie, bevor du weitermachst. Ab dem nächsten Schritt macht sie am besten selbst weiter.": {
       "localizations": {
         "fr": {
@@ -4357,6 +4533,50 @@
         }
       }
     },
+    "Ist deine Vertrauensperson gerade bei dir?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta personne de confiance est-elle avec toi en ce moment ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua persona di fiducia è con te adesso?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is your trusted person with you right now?"
+          }
+        }
+      }
+    },
+    "Ja, sie ist hier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, elle est là"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, è qui"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, they’re here"
+          }
+        }
+      }
+    },
     "Jetzt alles sperren": {
       "localizations": {
         "fr": {
@@ -4661,6 +4881,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "It’s best to read this together."
+          }
+        }
+      }
+    },
+    "Link schicken": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer le lien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia il link"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send link"
           }
         }
       }
@@ -5079,6 +5321,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Turns this iPhone into a child’s iPhone, with protection by age and approvals from the parents."
+          }
+        }
+      }
+    },
+    "Magst du mich mit Lumen begleiten? Öffne einfach diesen Link:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu veux bien m’accompagner avec Lumen ? Ouvre simplement ce lien :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti va di accompagnarmi con Lumen? Apri semplicemente questo link:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will you support me with Lumen? Just open this link:"
           }
         }
       }
@@ -5607,6 +5871,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "No, this is my first device"
+          }
+        }
+      }
+    },
+    "Nein, ich schicke ihr einen Link": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, je lui envoie un lien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, le invio un link"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, I’ll send them a link"
           }
         }
       }
@@ -6315,6 +6601,28 @@
         }
       }
     },
+    "Per Link verbinden": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter par lien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega con un link"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect by link"
+          }
+        }
+      }
+    },
     "Private Bereiche schützen": {
       "localizations": {
         "fr": {
@@ -6333,6 +6641,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protect private areas"
+          }
+        }
+      }
+    },
+    "QR-Code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code QR"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice QR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code"
           }
         }
       }
@@ -6421,6 +6751,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan it with this iPhone."
+          }
+        }
+      }
+    },
+    "Schick deiner Vertrauensperson diesen Link": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie ce lien à ta personne de confiance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia questo link alla tua persona di fiducia"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send this link to your trusted person"
           }
         }
       }
@@ -6689,6 +7041,28 @@
         }
       }
     },
+    "Sie ist doch hier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle est finalement là"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In realtà è qui"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They’re here after all"
+          }
+        }
+      }
+    },
     "Sie ist kein Aufpasser, sondern ein Weggefährte. Wer seinen Kampf teilt, nimmt ihm viel von seiner Macht.": {
       "localizations": {
         "fr": {
@@ -6707,6 +7081,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "They are not a guard but a companion on the way. Sharing your struggle takes away much of its power."
+          }
+        }
+      }
+    },
+    "Sie öffnet ihn und schickt dir eine Bestätigung zurück.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle l’ouvre et te renvoie une confirmation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo apre e ti rimanda una conferma."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They open it and send you a confirmation back."
           }
         }
       }
@@ -6817,6 +7213,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Block list for Safari"
+          }
+        }
+      }
+    },
+    "Später": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più tardi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        }
+      }
+    },
+    "Später, weiter einrichten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard, continuer la configuration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più tardi, continua la configurazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later, carry on setting up"
           }
         }
       }
@@ -7499,6 +7939,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "History"
+          }
+        }
+      }
+    },
+    "Vertrauensperson nicht am selben Ort?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta personne de confiance est ailleurs ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La persona di fiducia non è con te?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trusted person somewhere else?"
           }
         }
       }

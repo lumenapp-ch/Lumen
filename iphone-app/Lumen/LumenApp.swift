@@ -254,6 +254,7 @@ struct RootView: View {
     @EnvironmentObject var store: AppStore
     @EnvironmentObject var nav: Navigation
     @ObservedObject private var kinder = Kinder.shared
+    @ObservedObject private var fern = Fern.shared
     @Environment(\.scenePhase) private var scenePhase
     /// Animation beim Öffnen: einmal je Programmstart
     @State private var startbild = Startanimation.gewuenscht
@@ -300,6 +301,7 @@ struct RootView: View {
             if url.scheme == "lumenapp" {
                 startbild = false   // wer vom Widget kommt, will gleich ans Ziel
                 if url.host == "begleiten" { Begleiten.oeffnen(url) }   // «In Lumen öffnen» auf der Begleiter-Seite
+                else if url.host == "verbinden" { Fern.shared.oeffnen(url) }   // Bestätigung der Vertrauensperson
                 else if store.setupDone { WidgetZiel.oeffnen(url, nav: nav) }
                 return
             }
@@ -323,7 +325,12 @@ struct RootView: View {
             #endif
             Task { await kinder.wiederherstellen() }
             if store.setupDone { nav.introOnce() }
+            // Link verschickt, Bestätigung fehlt noch: beim Start daran erinnern
+            if store.setupDone, fern.offen != nil {
+                Task { try? await Task.sleep(nanoseconds: 4_000_000_000); if fern.offen != nil, !nav.showHelp, Guard.shared.mode == nil { fern.zeigen = true } }
+            }
         }
+        .sheet(isPresented: $fern.zeigen) { FernBlatt() }
         .onChange(of: store.setupDone) { _, done in if done { nav.introOnce() } }
         .onChange(of: scenePhase) { _, p in Privat.shared.phase(p); 
             #if FAMILY_CONTROLS || DEBUG

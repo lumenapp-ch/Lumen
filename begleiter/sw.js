@@ -1,7 +1,7 @@
 // Offline: die wenigen Dateien des Begleiters zwischenspeichern; neue Version lädt im Hintergrund nach.
 // Dazu Sofort-Meldungen: Lumen schickt sie verschlüsselt über den Mitteilungsdienst des Handys hierher.
 importScripts('speicher.js', 'sprachen.js');
-const V = 'begleiter-12';
+const V = 'begleiter-13';
 const DATEIEN = ['./', 'index.html', 'app.js', 'qr.js', 'speicher.js', 'sprachen.js', 'i18n.js', 'kurs-daten.js', 'kurs-sprachen.js', 'style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-64.png', 'apple-touch-icon.png', 'lumen-schrift-normal.woff2', 'lumen-schrift-kursiv.woff2', 'source-sans-3-latin-wght-normal.woff2', 'source-sans-3-latin-wght-kursiv.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });

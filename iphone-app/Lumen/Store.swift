@@ -296,7 +296,14 @@ final class AppStore: ObservableObject {
 
     @discardableResult
     func setPin(_ pin: String) async -> Bool {
-        guard isUnlocked || !setupDone, pin.count >= 6 else { return false }
+        guard isUnlocked || !setupDone else { return false }
+        guard await setPinFern(pin) else { return false }
+        Fern.shared.verwerfen()   // neues Passwort vor Ort: ein offener Link gilt nicht mehr
+        return true
+    }
+    /// Passwort aus der Verbindung aus der Ferne: erlaubt hat sie, wer den Link bei offenen Einstellungen erstellt hat (Fern.neu).
+    func setPinFern(_ pin: String) async -> Bool {
+        guard pin.count >= 6 else { return false }
         let salt = UUID().uuidString
         let h = await Task.detached { Self.hash(pin, salt: salt) }.value
         lock = LockData(pinHash: h, pinSalt: salt)

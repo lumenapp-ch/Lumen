@@ -3058,7 +3058,7 @@ function kursStand(dd) {
 const fern = require('./lib/fern');
 const fernFile = () => path.join(app.getPath('userData'), 'fern.json');
 function fernLesen() { const r = tagebuchDatei.lesen(fernFile(), safeStorage); return r.daten && r.daten.i ? r.daten : null; }
-function fernSchreiben(d) { if (d) tagebuchDatei.schreiben(fernFile(), d, safeStorage, fs.existsSync(fernFile())); else try { fs.unlinkSync(fernFile()); } catch {} }
+function fernSchreiben(d) { if (d) tagebuchDatei.schreiben(fernFile(), d, safeStorage, tagebuchDatei.lesen(fernFile(), safeStorage).verschluesselt); else try { fs.unlinkSync(fernFile()); } catch {} }
 function fernStand() {
   const f = fernLesen();
   return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ };
@@ -6648,6 +6648,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       try { await settings.save(final); } catch (err) { return { ok: false, error: 'Nicht gespeichert: ' + err.message }; }
       noteSettingsChange(s, final);
       s = settings.load();
+      if (typeof arg.newPin === 'string' && arg.newPin) fernSchreiben(null); // neues Passwort vor Ort: ein offener Link gilt nicht mehr
       if (fv && fv.key) { fernSchreiben({ ...fv, pwDa: true }); unlockedUntil.set(wc.id, Date.now() + 10 * 60000); }
       if (typeof arg.newPin === 'string' && arg.newPin) unlockedUntil.set(wc.id, Date.now() + 10 * 60000);
       cache.clear();

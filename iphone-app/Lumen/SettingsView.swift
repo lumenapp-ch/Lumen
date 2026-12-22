@@ -358,6 +358,7 @@ struct SettingsForm: View {
             section9
             section10
             if store.hasPin { RemoteCodeSection() }
+            FernSection()
             Section {
                 Button("QR-Code der Eltern scannen …") { kindFrage = true }
             } header: { Text("iPhone eines Kindes") } footer: { Text("Macht aus diesem iPhone das iPhone eines Kindes, mit Schutz nach Alter und Freigaben der Eltern.") }
