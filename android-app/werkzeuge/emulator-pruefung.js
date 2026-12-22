@@ -58,6 +58,17 @@ async function wirdAbgewehrt(name, befehl, erlaubt = false) {
   pruefe(name, erlaubt ? !weg : weg, `zuerst ${zuerst}, danach ${vorne()}`);
 }
 
+// Android 10 bis 12: Der Emulator bringt eine sehr alte WebView mit, echte Handys haben eine aktuelle aus dem Play Store.
+// Zuerst muss Lumen das erklären, nach dem Update der WebView läuft alles normal (emulator-test.sh legt sie in webview/ bereit).
+async function alteWebansicht() {
+  const neu = fs.existsSync('webview') ? fs.readdirSync('webview').filter(f => f.endsWith('.apk')).sort() : []; if (!neu.length) return;
+  oeffnen(); await warte(5000);
+  pruefe('Alte Webansicht: Lumen erklärt, was zu tun ist', await bis(() => knoten(baum()).some(k => /Android System WebView/.test(k.t)), 30000, 1500)); foto('alte-webansicht');
+  sh('input keyevent 3');
+  for (const f of neu) console.log(f, adb('install', '-r', '-g', 'webview/' + f).trim().slice(0, 300)); // library vor webview
+  await warte(5000);
+  const v = sh('dumpsys webviewupdate').match(/Current WebView package.*\(([^)]*)/); pruefe('Neue Webansicht ist aktiv', v && /\b1\d\d\./.test(v[1]), v && v[0]);
+}
 async function einrichten() {
   oeffnen();
   const lebt = await bis(() => sh(`pidof ${PKG}`).trim(), 20000);
@@ -174,7 +185,7 @@ async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-Ap
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
-  for (const [name, f] of [['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', update], ['Entfernen', entfernen], ['Ausgabe', ausgabeVersion]]) {
+  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', update], ['Entfernen', entfernen], ['Ausgabe', ausgabeVersion]]) {
     if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }

@@ -102,6 +102,13 @@ object Texte {
             "Non è stato possibile installare l’aggiornamento. Riprova più tardi."),
         "updateFertig" to listOf("Lumen ist aktualisiert", "Lumen has been updated", "Lumen est à jour", "Lumen è aggiornato"),
         "updateFertigText" to listOf("Tippe hier, um Lumen zu öffnen.", "Tap here to open Lumen.", "Appuie ici pour ouvrir Lumen.", "Tocca qui per aprire Lumen."),
+        "webAlt" to listOf("Fast bereit", "Almost ready", "Presque prêt", "Quasi pronto"),
+        "webAltText" to listOf(
+            "Lumen braucht eine neuere Version von «Android System WebView». Das ist ein Baustein von Android, mit dem Apps Webseiten anzeigen. Aktualisiere ihn im Play Store und öffne Lumen danach wieder.",
+            "Lumen needs a newer version of “Android System WebView”. This is the part of Android that apps use to show web pages. Update it in the Play Store, then open Lumen again.",
+            "Lumen a besoin d’une version plus récente d’« Android System WebView ». C’est l’élément d’Android qui permet aux apps d’afficher des pages web. Mets-le à jour dans le Play Store, puis rouvre Lumen.",
+            "Lumen ha bisogno di una versione più recente di «Android System WebView». È il componente di Android con cui le app mostrano le pagine web. Aggiornalo nel Play Store e poi riapri Lumen."),
+        "webAltKnopf" to listOf("Im Play Store aktualisieren", "Update in the Play Store", "Mettre à jour dans le Play Store", "Aggiorna nel Play Store"),
         "installieren" to listOf("Installieren", "Install", "Installer", "Installa"),
         "spaeter" to listOf("Später", "Later", "Plus tard", "Più tardi"),
         "weiter" to listOf("Weiter", "Continue", "Continuer", "Continua"),

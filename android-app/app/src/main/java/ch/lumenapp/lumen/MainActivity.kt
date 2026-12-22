@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val webGeht = Webansicht.aktuell(this)
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
         if (NodeRunner.laeuft) {
             // Android hat die Ansicht neu erstellt, Node hängt aber noch an der alten Verbindung: Lumen sauber neu starten
@@ -49,6 +50,7 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(s.left, s.top, s.right, maxOf(s.bottom, ime.bottom))
             insets
         }
+        if (!webGeht) { root.addView(Webansicht.hinweis(this)); return }
         fenster = Fenster(this, root)
         fenster.bridge.start {
             root.post { fenster.groesseMelden(erstes = true) }
@@ -72,6 +74,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun neuerIntent(i: Intent) {
+        if (!::fenster.isInitialized) return
         i.getStringExtra("mitteilung")?.let { fenster.bridge.send(JSONObject().put("t", "notifyClick").put("id", it)) }
         // Mitteilung «Der Lumen-Filter ist aus» angetippt: Android gleich um die Erlaubnis bitten
         if (i.getBooleanExtra("filterFragen", false)) { i.removeExtra("filterFragen"); val c = Schutz.cfg(this); if (c.enabled && c.systemWide && !Systemfilter.laeuft) systemfilterStarten {} }
@@ -199,6 +202,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!::fenster.isInitialized) { if (Webansicht.aktuell(this)) neuStarten(); return } // Android System WebView ist inzwischen aktualisiert
         Aktualisieren.weiter(this) // zurück aus den Einstellungen: ein erlaubtes Update geht weiter
         Pflege.nachsehen(this)
         getSystemService(android.app.NotificationManager::class.java).cancel(10) // «Lumen ist aktualisiert» ist erledigt
