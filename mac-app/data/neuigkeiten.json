@@ -1,5 +1,21 @@
 [
   {
+    "version": "2.40.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Fotos, Videos und Status erscheinen in Chats wie WhatsApp und Telegram sofort scharf. Lumen verdeckt dort nur eindeutige Nacktheit.",
+        "en": "Photos, videos and statuses in chats such as WhatsApp and Telegram appear sharp straight away. There, Lumen covers only clear nudity.",
+        "fr": "Dans les discussions comme WhatsApp et Telegram, les photos, vidéos et statuts s’affichent tout de suite nettement. Lumen n’y masque que la nudité évidente.",
+        "it": "Nelle chat come WhatsApp e Telegram, foto, video e stati appaiono subito nitidi. Lì Lumen copre solo la nudità evidente." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Deine Vertrauensperson kann in den Einstellungen unter «Messenger» wieder die volle Strenge einschalten. Auf dem iPhone eines Kindes gilt sie immer.",
+        "en": "Your trusted person can switch full strictness back on in the settings under “Messengers”. On a child’s iPhone it always applies.",
+        "fr": "Ta personne de confiance peut réactiver la sévérité complète dans les réglages, sous « Messageries ». Sur l’iPhone d’un enfant, elle s’applique toujours.",
+        "it": "La tua persona di fiducia può riattivare la massima severità nelle impostazioni, alla voce «Messaggistica». Sull’iPhone di un bambino vale sempre." }
+    ]
+  },
+  {
     "version": "2.39.0",
     "schutz": false,
     "punkte": [
