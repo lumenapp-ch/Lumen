@@ -85,8 +85,9 @@ if yt.exists():
         "  // Am Mac synchron über IPC; hier rechnet der gleiche Suchfilter (suchfilter.js) direkt in der Seite\n"
         "  sendSync: (ch, a) => { const an = !__lumenCfg || __lumenCfg.text || __lumenCfg.active || __lumenCfg.video, S = globalThis.__lumenSuche; a = a || {};\n"
         "    if (ch === 'ytfrei-ist') return false;\n"
+        "    if (ch === 'videoseite') return !!(an && S && S.videoSeite(a));\n"
         "    if (!an || !S) return 'ok';\n"
-        "    if (ch === 'videopruefung') return S.videoUrteil(a.titel, a.kanal, a.text);\n"
+        "    if (ch === 'videopruefung') return S.videoUrteil(a.titel, a.kanal, a.text, a.kat);\n"
         "    if (ch === 'livepruefung') return S.liveUrteil(a, !__lumenCfg || __lumenCfg.strictness === 'strict');\n"
         "    return null; }\n"
         "};\n"
@@ -98,6 +99,10 @@ if yt.exists():
     # Texte in der Lumen-Sprache (am Mac build/lt.js über IPC); am iPhone setzt die App window.__lumenLT
     t = t.replace("const lt = require('./lt.js');",
         "const lt = (s, ...w) => { const v = (window.__lumenLT || {})[s] ?? s; return w.length ? v.replace(/\\{(\\d)\\}/g, (_, i) => w[+i] ?? '') : v; };")
+    # Angaben zum Video (Titel, Kanal, «Music») liest ein Hilfsskript in der Welt der Seite; am iPhone lädt es BrowserModel.swift
+    t = t.replace("  if (webFrame.executeJavaScript) webFrame.executeJavaScript(require('../lib/yt-angaben.js')).catch(() => {});\n", '')
+    (dst / 'yt-angaben.js').write_text(_sp.run(['node', '-e', 'process.stdout.write(require(process.argv[1]))', str(src.parent / 'lib' / 'yt-angaben.js')],
+                                               capture_output=True, text=True, check=True).stdout, encoding='utf-8')
     assert 'require(' not in t, 'yt-src.js: unbekannter Aufbau'
     t = t.replace("document.querySelector('ytd-page-manager')", "document.querySelector('ytd-page-manager') || document.querySelector('ytm-browse')")
     (dst / 'youtube.js').write_text('(() => {\n' + t + '\n})();\n', encoding='utf-8')

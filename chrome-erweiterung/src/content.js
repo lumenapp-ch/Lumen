@@ -33,7 +33,7 @@
     if (cfg.messenger) return eindeutig(s);
     if (anruf) return (explicit >= 0.45 || s.sexy >= 0.8) ? 'bad' : 'ok';
     // Musik- und Tanzvideos (von der YouTube-Prüfung markiert): freizügige Kleidung schon ab mittlerer Wertung
-    if (globalThis.__lumenYtStreng) return (explicit >= 0.25 || s.sexy >= 0.35 || explicit + s.sexy >= 0.5) ? 'bad' : 'ok';
+    if (globalThis.__lumenYtStreng || globalThis.__lumenMusik) return (explicit >= 0.25 || s.sexy >= 0.35 || explicit + s.sexy >= 0.5) ? 'bad' : 'ok';
     if (cfg.strictness === 'strict') return (explicit >= 0.35 || s.sexy >= 0.6 || explicit + s.sexy >= 0.75) ? 'bad' : 'ok';
     return (explicit >= 0.55 || s.sexy >= 0.85) ? 'bad' : 'ok';
   }
@@ -69,9 +69,12 @@
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 224;
   const ctx = canvas.getContext('2d');
-  function snapshot(el) {
+  function snapshot(el, mitte) {
     ctx.clearRect(0, 0, 224, 224);
-    ctx.drawImage(el, 0, 0, 224, 224);
+    if (mitte) { // quadratischer Ausschnitt aus der Mitte: Tanzende sind im breiten Bild sonst zu klein und gestaucht
+      const b = el.videoWidth, h = el.videoHeight, q = Math.min(b, h);
+      ctx.drawImage(el, (b - q) / 2, (h - q) / 2, q, q, 0, 0, 224, 224);
+    } else ctx.drawImage(el, 0, 0, 224, 224);
     return canvas.toDataURL('image/jpeg', 0.8); // wirft bei fremden, geschützten Bildern
   }
 
@@ -209,6 +212,7 @@
   const videos = new Set();
   // Livestreams: Was als Nächstes kommt, weiss niemand (auch kein Titel). Darum öfter prüfen, ohne Schonfrist
   // verwischen und stumm schalten, und bei wiederholten Treffern den Stream ganz anhalten.
+  const MUSIK_STOPP = 4;
   const LIVE_INTERVAL = 1200;           // ms zwischen zwei Stichproben bei Livestreams
   const LIVE_FREI = 3;                  // saubere Stichproben, bis ein verwischter Livestream wieder frei ist
   const LIVE_STOPP = 2;                 // so viele Treffer-Phasen …
@@ -271,7 +275,21 @@
         return;
       }
       v.__kfFail = 0;
-      const vd = videoVerdict(r.scores, istAnruf(v));
+      let vd = videoVerdict(r.scores, istAnruf(v));
+      const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
+      if (musik && vd !== 'bad' && !v.__kfTainted && v.readyState >= 2 && v.videoWidth > v.videoHeight * 1.2) {
+        try {
+          const m = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v, true) });
+          if (gen !== v.__kfGen) return;
+          if (m && m.ok) vd = videoVerdict(m.scores, false);
+        } catch {}
+      }
+      // Musikvideo ohne auffälligen Titel: Ein einzelner Treffer verwischt nur (Gesichter in Nahaufnahme täuschen die Erkennung),
+      // MUSIK_STOPP Treffer in den letzten 10 Stichproben beenden das Video.
+      if (globalThis.__lumenMusik && musik && !live) {
+        v.__kfMusik = (v.__kfMusik || []).concat(vd === 'bad').slice(-10);
+        if (v.__kfMusik.filter(Boolean).length >= MUSIK_STOPP && globalThis.__lumenVideoBad) { v.__kfMusik = []; setState(v, 'bad'); globalThis.__lumenVideoBad(); return; }
+      }
       if (live) {
         if (vd === 'bad') { v.__kfOk = 0; liveTreffer(v); return; }
         v.__kfOk = (v.__kfOk || 0) + 1;
@@ -304,7 +322,7 @@
     // Bild-im-Bild würde weiterlaufen, während die Seite verborgen ist und nicht mehr geprüft wird
     try { v.disablePictureInPicture = true; } catch {}
     for (const ev of ['loadeddata', 'seeked']) v.addEventListener(ev, () => sampleVideo(v));
-    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
+    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
     // Wiedergabe erst freigeben, wenn das Bild geprüft und unbedenklich ist
     v.addEventListener('play', async () => {
       if (!cfg.video || v.__kfHold || istAnruf(v)) return; // Anruf: nicht anhalten, nur verwischen bis geprüft

@@ -105,9 +105,11 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         ucc.addUserScript(WKUserScript(source: Self.schattenScript(), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
         // Suchfilter in der Seite (für die YouTube- und Livestream-Prüfung, gleicher Code wie am Mac)
         ucc.addUserScript(WKUserScript(source: "(() => { var module = { exports: {} }; var exports = module.exports;\n" + Web.text("suchfilter.js") + "\nglobalThis.__lumenSuche = module.exports; })();",
-                                       injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world))
-        // «YouTube in Ruhe»: gleiches Skript wie am Mac
-        ucc.addUserScript(WKUserScript(source: Web.text("youtube.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
+                                       injectionTime: .atDocumentStart, forMainFrameOnly: false, in: world))
+        // «YouTube in Ruhe» und Videoprüfung (auch eingebettete Videos und andere Anbieter): gleiches Skript wie am Mac
+        ucc.addUserScript(WKUserScript(source: Web.text("youtube.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: world))
+        // Titel, Kanal und Einordnung des YouTube-Videos: Hilfsskript in der Welt der Seite selbst (mac-app/lib/yt-angaben.js)
+        ucc.addUserScript(WKUserScript(source: Web.text("yt-angaben.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: .page))
         // «Passwort sichern?» und Ausfüllen nach Face ID: gleiches Skript wie am Mac (build/pw-src.js → WebEigen/passwort.js)
         ucc.addUserScript(WKUserScript(source: Passwoerter.skript(), injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
 

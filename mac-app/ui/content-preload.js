@@ -7,16 +7,16 @@ var __commonJS = (cb, mod) => function __require() {
   }
 };
 
-// ../chrome-erweiterung/src/content.css
+// chrome-erweiterung/src/content.css
 var require_content = __commonJS({
-  "../chrome-erweiterung/src/content.css"(exports, module2) {
+  "chrome-erweiterung/src/content.css"(exports, module2) {
     module2.exports = 'html:not([data-kf-off]) img:not([data-kf="ok"]),\nhtml:not([data-kf-off]) input[type="image"]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) svg image:not([data-kf="ok"]),\nhtml:not([data-kf-off]) canvas[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) object[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) embed[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-novideo]) video:not([data-kf="ok"]) {\n  filter: blur(28px) !important;\n  clip-path: inset(0) !important;\n}\nhtml:not([data-kf-off]) img[data-kf="bad"],\nhtml:not([data-kf-off]) input[type="image"][data-kf="bad"],\nhtml:not([data-kf-off]) svg image[data-kf="bad"],\nhtml:not([data-kf-off]) canvas[data-kf="bad"],\nhtml:not([data-kf-off]) object[data-kf="bad"],\nhtml:not([data-kf-off]) embed[data-kf="bad"],\nhtml:not([data-kf-novideo]) video[data-kf="bad"] {\n  filter: blur(48px) grayscale(1) brightness(0.55) !important;\n  clip-path: inset(0) !important;\n}\n/* Beitr\xE4ge, die die Seite selbst als \xABnur f\xFCr Erwachsene\xBB markiert (Reddit u. \xE4.) */\nhtml:not([data-kf-off]) shreddit-post[nsfw],\nhtml:not([data-kf-off]) shreddit-post[over-18],\nhtml:not([data-kf-off]) [data-nsfw="true"],\nhtml:not([data-kf-off]) [data-over18="true"] {\n  display: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-text="bad"] {\n  filter: blur(7px) grayscale(1) !important;\n  opacity: 0.35 !important;\n  pointer-events: none !important;\n  user-select: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-bg="wait"],\nhtml:not([data-kf-off]) [data-kf-bg="bad"] {\n  background-image: none !important;\n  border-image-source: none !important;\n  -webkit-mask-image: none !important;\n  mask-image: none !important;\n  list-style-image: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-bg="wait"]::before,\nhtml:not([data-kf-off]) [data-kf-bg="wait"]::after,\nhtml:not([data-kf-off]) [data-kf-bg="bad"]::before,\nhtml:not([data-kf-off]) [data-kf-bg="bad"]::after {\n  background-image: none !important;\n  content: none !important;\n}\n';
   }
 });
 
-// lib/bot-pruefung.js
+// mac-app/lib/bot-pruefung.js
 var require_bot_pruefung = __commonJS({
-  "lib/bot-pruefung.js"(exports, module2) {
+  "mac-app/lib/bot-pruefung.js"(exports, module2) {
     var RAHMEN = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha|geo\.captcha-delivery\.com|([a-z0-9-]+\.)*arkoselabs\.com|([a-z0-9-]+\.)*funcaptcha\.com)(\/|$)/i;
     function pruefRahmen(url, ursprung) {
       url = String(url || "");
@@ -35,9 +35,9 @@ var require_bot_pruefung = __commonJS({
   }
 });
 
-// lib/eigene-seite.js
+// mac-app/lib/eigene-seite.js
 var require_eigene_seite = __commonJS({
-  "lib/eigene-seite.js"(exports, module2) {
+  "mac-app/lib/eigene-seite.js"(exports, module2) {
     var HOST = "lumenapp-ch.github.io";
     var PFAD = /^\/lumen(\/|$)/i;
     function eigeneSeite(url) {
@@ -53,9 +53,9 @@ var require_eigene_seite = __commonJS({
   }
 });
 
-// ../chrome-erweiterung/src/schatten.js
+// chrome-erweiterung/src/schatten.js
 var require_schatten = __commonJS({
-  "../chrome-erweiterung/src/schatten.js"(exports, module2) {
+  "chrome-erweiterung/src/schatten.js"(exports, module2) {
     module2.exports = function lumenSchatten(CSS) {
       if (window.__lumenSchatten) return;
       window.__lumenSchatten = true;
@@ -103,9 +103,9 @@ var require_schatten = __commonJS({
   }
 });
 
-// lib/wischen.js
+// mac-app/lib/wischen.js
 var require_wischen = __commonJS({
-  "lib/wischen.js"(exports, module2) {
+  "mac-app/lib/wischen.js"(exports, module2) {
     function lumenWischen(ipc) {
       if (window.top !== window) return;
       const SCHWELLE = 150;
@@ -224,9 +224,9 @@ var require_wischen = __commonJS({
   }
 });
 
-// build/seitenrechte-src.js
+// mac-app/build/seitenrechte-src.js
 var require_seitenrechte_src = __commonJS({
-  "build/seitenrechte-src.js"(exports, module2) {
+  "mac-app/build/seitenrechte-src.js"(exports, module2) {
     module2.exports = function seitenrechte(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol)) return;
       let st;
@@ -304,9 +304,9 @@ var require_seitenrechte_src = __commonJS({
   }
 });
 
-// lib/anmeldung.js
+// mac-app/lib/anmeldung.js
 var require_anmeldung = __commonJS({
-  "lib/anmeldung.js"(exports, module2) {
+  "mac-app/lib/anmeldung.js"(exports, module2) {
     var HOSTS = /* @__PURE__ */ new Set([
       // Google
       "accounts.google.com",
@@ -399,9 +399,9 @@ var require_anmeldung = __commonJS({
   }
 });
 
-// build/kennung-src.js
+// mac-app/build/kennung-src.js
 var require_kennung_src = __commonJS({
-  "build/kennung-src.js"(exports, module2) {
+  "mac-app/build/kennung-src.js"(exports, module2) {
     module2.exports = function kennung() {
       if (!/^https?:$/.test(location.protocol) || require_anmeldung().googleAnmeldung(location.href)) return;
       try {
@@ -442,9 +442,9 @@ var require_kennung_src = __commonJS({
   }
 });
 
-// build/websprache-src.js
+// mac-app/build/websprache-src.js
 var require_websprache_src = __commonJS({
-  "build/websprache-src.js"(exports, module2) {
+  "mac-app/build/websprache-src.js"(exports, module2) {
     module2.exports = function websprache(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol)) return;
       try {
@@ -618,9 +618,9 @@ var require_websprache_src = __commonJS({
   }
 });
 
-// build/passkeys-src.js
+// mac-app/build/passkeys-src.js
 var require_passkeys_src = __commonJS({
-  "build/passkeys-src.js"(exports, module2) {
+  "mac-app/build/passkeys-src.js"(exports, module2) {
     module2.exports = function passkeys(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol) || window.top !== window) return;
       let da;
@@ -731,9 +731,9 @@ var require_passkeys_src = __commonJS({
   }
 });
 
-// lib/nachrichten-hook.js
+// mac-app/lib/nachrichten-hook.js
 var require_nachrichten_hook = __commonJS({
-  "lib/nachrichten-hook.js"(exports, module2) {
+  "mac-app/lib/nachrichten-hook.js"(exports, module2) {
     module2.exports = `(() => { if (window.__lumenN) return; window.__lumenN = 1;
   const melden = (t, o) => { try { console.debug('LUMEN-N' + JSON.stringify({ t: String(t || '').slice(0, 200), b: String((o && o.body) || '').slice(0, 400), g: String((o && o.tag) || '').slice(0, 100) })); } catch (e) {} };
   class N extends EventTarget {
@@ -750,9 +750,9 @@ var require_nachrichten_hook = __commonJS({
   }
 });
 
-// build/lt.js
+// mac-app/build/lt.js
 var require_lt = __commonJS({
-  "build/lt.js"(exports, module2) {
+  "mac-app/build/lt.js"(exports, module2) {
     var TEXTE = [
       "Anmelden als {0}",
       "Gespeicherte Anmeldung w\xE4hlen",
@@ -793,9 +793,9 @@ var require_lt = __commonJS({
   }
 });
 
-// build/pw-src.js
+// mac-app/build/pw-src.js
 var require_pw_src = __commonJS({
-  "build/pw-src.js"() {
+  "mac-app/build/pw-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var lt = require_lt();
     var call = (cmd, arg) => ipcRenderer2.invoke("pw", cmd, arg).catch(() => null);
@@ -1054,9 +1054,9 @@ var require_pw_src = __commonJS({
   }
 });
 
-// build/pf-src.js
+// mac-app/build/pf-src.js
 var require_pf_src = __commonJS({
-  "build/pf-src.js"() {
+  "mac-app/build/pf-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var lt = require_lt();
     var call = (cmd, arg) => ipcRenderer2.invoke("pf", cmd, arg).catch(() => null);
@@ -1224,9 +1224,31 @@ var require_pf_src = __commonJS({
   }
 });
 
-// build/yt-src.js
+// mac-app/lib/yt-angaben.js
+var require_yt_angaben = __commonJS({
+  "mac-app/lib/yt-angaben.js"(exports, module2) {
+    module2.exports = `(() => {
+  if (!/(^|\\.)youtube(-nocookie)?\\.com$/.test(location.hostname) || window.__lumenYtAngaben) return;
+  window.__lumenYtAngaben = true;
+  let alt = '', zuletzt = '';
+  const lesen = () => { try {
+    const p = document.getElementById('movie_player') || document.querySelector('.html5-video-player');
+    const r = p && p.getPlayerResponse && p.getPlayerResponse(), d = r && r.videoDetails;
+    if (!d || !d.videoId || d.videoId === alt) return;
+    const m = r.microformat && r.microformat.playerMicroformatRenderer;
+    const kat = (m && m.category) || (d.musicVideoType ? 'Music' : '');
+    const neu = JSON.stringify({ v: d.videoId, titel: String(d.title || '').slice(0, 300), kanal: String(d.author || '').slice(0, 120), text: String(d.shortDescription || '').slice(0, 1500), kat });
+    if (neu !== zuletzt) { zuletzt = neu; document.documentElement.setAttribute('data-lumen-yt', neu); }
+    if (kat) alt = d.videoId;
+  } catch {} };
+  setInterval(lesen, 400); lesen();
+})();`;
+  }
+});
+
+// mac-app/build/yt-src.js
 var require_yt_src = __commonJS({
-  "build/yt-src.js"() {
+  "mac-app/build/yt-src.js"() {
     var { ipcRenderer: ipcRenderer2, webFrame: webFrame2 } = require("electron");
     var lt = require_lt();
     var CSS = `
@@ -1286,59 +1308,152 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
       }).catch(() => {
       });
     }
-    if (/(^|\.)youtube\.com$/.test(location.hostname)) {
-      let zuletzt = "";
+    var oben = (() => {
+      try {
+        return window === window.top;
+      } catch {
+        return false;
+      }
+    })();
+    var rahmenZu = false;
+    function videoSperren() {
+      document.querySelectorAll("video").forEach((v) => {
+        try {
+          v.pause();
+        } catch {
+        }
+      });
+      if (oben) {
+        ipcRenderer2.send("videosperre");
+        return;
+      }
+      if (rahmenZu || !document.body) return;
+      rahmenZu = true;
+      const d = document.createElement("div");
+      d.id = "lumen-video-zu";
+      d.textContent = "\u{1F512} Lumen";
+      d.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fbf4e8;color:#26304f;font:600 18px Georgia,serif";
+      document.body.replaceChildren(d);
+    }
+    if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
+      const musikSeite = location.hostname === "music.youtube.com";
       const txt = (sel) => {
         const el = document.querySelector(sel);
         return el ? (el.textContent || "").trim() : "";
       };
+      const videoId = () => {
+        const m = /^\/(?:embed|live|shorts|v)\/([\w-]{6,})/.exec(location.pathname);
+        return m ? m[1] : /^\/watch/.test(location.pathname) ? new URLSearchParams(location.search).get("v") : null;
+      };
+      const angaben = () => {
+        try {
+          return JSON.parse(document.documentElement.getAttribute("data-lumen-yt") || "null");
+        } catch {
+          return null;
+        }
+      };
+      const EINTRAEGE = "ytd-video-renderer,ytd-rich-item-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,ytd-playlist-video-renderer,ytd-playlist-panel-video-renderer,yt-lockup-view-model,ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-playlist-video-renderer,ytm-playlist-panel-video-renderer,ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer";
+      const listen = () => {
+        const kanalSeite = /^\/(@|channel\/|c\/|user\/)/.test(location.pathname) ? document.title.replace(/ - YouTube$/, "") : "";
+        document.querySelectorAll(EINTRAEGE).forEach((r) => {
+          const t = ((r.querySelector("#video-title,h3,h4,.media-item-headline,.title,a[title]") || {}).textContent || "").trim();
+          if (!t) return;
+          const k = kanalSeite + " " + ((r.querySelector("ytd-channel-name,#channel-name,yt-content-metadata-view-model,#byline,ytm-badge-and-byline-renderer,.secondary-flex-columns,.subtitle") || {}).textContent || "").replace(/\s+/g, " ").trim();
+          const s = t + "|" + k;
+          if (r.__lumenGeprueft === s) return;
+          r.__lumenGeprueft = s;
+          const zu = ipcRenderer2.sendSync("videopruefung", { titel: t, kanal: k, text: "" }) === "bad";
+          if (zu) {
+            r.style.display = "none";
+            r.__lumenZu = true;
+          } else if (r.__lumenZu) {
+            r.style.display = "";
+            r.__lumenZu = false;
+          }
+        });
+      };
       const pruefen = () => {
         globalThis.__lumenYtStreng = false;
-        const v = /^\/watch/.test(location.pathname) && new URLSearchParams(location.search).get("v");
-        document.querySelectorAll("ytd-video-renderer,ytd-rich-item-renderer,ytd-compact-video-renderer,yt-lockup-view-model").forEach((r) => {
-          if (r.__lumenGeprueft) return;
-          const t = (r.querySelector("#video-title,h3,a[title]") || {}).textContent || "";
-          if (!t.trim()) return;
-          r.__lumenGeprueft = true;
-          const k = (r.querySelector("ytd-channel-name,#channel-name") || {}).textContent || "";
-          if (ipcRenderer2.sendSync("videopruefung", { titel: t, kanal: k, text: "" }) === "bad") r.style.display = "none";
-        });
-        if (!v) {
-          zuletzt = "";
-          return;
-        }
-        const titel = txt("ytd-watch-metadata h1") || document.title.replace(/ - YouTube$/, "");
-        if (!titel || /^\(?\d*\)?\s*YouTube$/.test(titel)) return;
-        const kanal = txt("ytd-watch-metadata ytd-channel-name a") || txt("#owner #channel-name");
-        const text = txt("ytd-watch-metadata #description-inline-expander") || txt("#description");
-        const u = ipcRenderer2.sendSync("videopruefung", { titel, kanal, text });
+        globalThis.__lumenMusik = musikSeite;
+        listen();
+        const v = videoId();
+        if (!v || rahmenZu) return;
+        const a = angaben(), passt = a && a.v === v ? a : null;
+        const titel = passt && passt.titel || txt("ytd-watch-metadata h1") || document.title.replace(/ - YouTube( Music)?$/, "");
+        if (!titel || /^\(?\d*\)?\s*YouTube( Music)?$/.test(titel)) return;
+        const kanal = passt && passt.kanal || txt("ytd-watch-metadata ytd-channel-name a") || txt("#owner #channel-name") || txt("ytm-slim-owner-renderer");
+        const text = passt && passt.text || txt("ytd-watch-metadata #description-inline-expander") || txt("#description");
+        const kat = passt && passt.kat || (musikSeite ? "music" : "");
+        const u = ipcRenderer2.sendSync("videopruefung", { titel, kanal, text, kat });
         if (u === "bad") {
-          const vid = document.querySelector("video");
-          if (vid) vid.pause();
-          ipcRenderer2.send("videosperre");
+          videoSperren();
           return;
         }
         globalThis.__lumenYtStreng = u === "streng" || ipcRenderer2.sendSync("ytfrei-ist") === true;
-        sperrHinweis(v, titel, kanal, text);
-        zuletzt = v;
+        globalThis.__lumenMusik = u === "musik";
+        if (u === "ok" && oben) sperrHinweis(v, titel, kanal, text, kat);
       };
       const versucht = /* @__PURE__ */ new Set();
-      const sperrHinweis = (v, titel, kanal, text) => {
+      const sperrHinweis = (v, titel, kanal, text, kat) => {
         const err = [...document.querySelectorAll("#movie_player .ytp-error, yt-playability-error-supported-renderers")].some((el) => el.offsetParent && el.getClientRects().length);
         if (!err || versucht.has(v) || ipcRenderer2.sendSync("ytfrei-ist") === true) return;
         versucht.add(v);
-        ipcRenderer2.invoke("ytfrei", { v, titel, kanal, text }).catch(() => {
+        ipcRenderer2.invoke("ytfrei", { v, titel, kanal, text, kat }).catch(() => {
         });
       };
       globalThis.__lumenVideoBad = () => {
-        if (globalThis.__lumenYtStreng) {
-          const vid = document.querySelector("video");
-          if (vid) vid.pause();
-          ipcRenderer2.send("videosperre");
-        }
+        if (globalThis.__lumenYtStreng || globalThis.__lumenMusik) videoSperren();
       };
+      if (!/(^|\.)youtube\.com$/.test(location.hostname)) ipcRenderer2.invoke("kf", { type: "getPageConfig", host: location.hostname }).catch(() => {
+      });
+      if (webFrame2.executeJavaScript) webFrame2.executeJavaScript(require_yt_angaben()).catch(() => {
+      });
       document.addEventListener("yt-navigate-finish", () => setTimeout(pruefen, 400));
+      const beobachten = () => new MutationObserver(pruefen).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lumen-yt"] });
+      if (document.documentElement) beobachten();
+      else document.addEventListener("DOMContentLoaded", beobachten);
       setInterval(pruefen, 1200);
+    } else if (/^https?:$/.test(location.protocol) && !/(^|\.)(twitch\.tv|kick\.com)$/.test(location.hostname)) {
+      let an = false, videoSeite = null, adresse = location.href, ogGilt = true;
+      const meta = (n) => {
+        const el = document.querySelector(`meta[property="${n}"],meta[name="${n}"],meta[itemprop="${n}"]`);
+        return el ? el.content || "" : "";
+      };
+      const pruefen = () => {
+        if (location.href !== adresse) {
+          adresse = location.href;
+          ogGilt = false;
+        }
+        if (!an || rahmenZu || document.hidden) return;
+        const laeuft = [...document.querySelectorAll("video")].some((v) => !v.paused && v.offsetWidth >= 240 && v.offsetHeight >= 130 && !v.srcObject);
+        if (!laeuft) return;
+        if (videoSeite === null) videoSeite = ipcRenderer2.sendSync("videoseite", location.hostname) === true;
+        const h1 = document.querySelector("h1");
+        const titel = [document.title, ogGilt ? meta("og:title") : "", videoSeite && h1 ? h1.textContent.trim() : ""].filter((x, i, l) => x && l.indexOf(x) === i);
+        const text = videoSeite && ogGilt ? meta("og:description") : "", kat = ogGilt ? meta("genre") : "", kanal = ogGilt ? meta("author") : "";
+        const u = titel.map((t) => ipcRenderer2.sendSync("videopruefung", { titel: t, kanal, text, kat }));
+        if (videoSeite && u.includes("bad")) {
+          videoSperren();
+          return;
+        }
+        globalThis.__lumenYtStreng = videoSeite && u.includes("streng");
+        globalThis.__lumenMusik = !globalThis.__lumenYtStreng && u.some((x) => x !== "ok");
+      };
+      globalThis.__lumenVideoBad = () => {
+        if (videoSeite) videoSperren();
+        else document.querySelectorAll("video").forEach((v) => {
+          try {
+            v.pause();
+          } catch {
+          }
+        });
+      };
+      ipcRenderer2.invoke("kf", { type: "getPageConfig", host: location.hostname }).then((c) => {
+        an = !!(c && c.video && !c.messenger);
+      }).catch(() => {
+      });
+      setInterval(pruefen, 1500);
+      document.addEventListener("play", () => setTimeout(pruefen, 50), true);
     }
     globalThis.__lumenLiveStop = () => {
       ipcRenderer2.send("livesperre");
@@ -1363,6 +1478,7 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
         const text = meta("og:description") || meta("description");
         const u = ipcRenderer2.sendSync("livepruefung", { pfad: location.pathname, kategorie, titel, kanal, text });
         globalThis.__lumenYtStreng = u === "streng";
+        globalThis.__lumenMusik = u === "musik";
         if (u === "bad") {
           gesperrt = true;
           document.querySelectorAll("video").forEach((v) => {
@@ -1396,9 +1512,9 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
   }
 });
 
-// node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
+// mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
 var require_dist = __commonJS({
-  "node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
+  "mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
     "use strict";
     var electron = require("electron");
     var SCRIPT_ID = "ghostery-adblocker-script";
@@ -1606,9 +1722,9 @@ var require_dist = __commonJS({
   }
 });
 
-// node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
+// mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
 var require_autoconsent_cjs = __commonJS({
-  "node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
+  "mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
     "use strict";
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -6496,9 +6612,9 @@ var require_autoconsent_cjs = __commonJS({
   }
 });
 
-// build/cookies-src.js
+// mac-app/build/cookies-src.js
 var require_cookies_src = __commonJS({
-  "build/cookies-src.js"() {
+  "mac-app/build/cookies-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var AutoConsent = require_autoconsent_cjs().default;
     if (/^https?:/.test(location.href)) {
@@ -6533,9 +6649,9 @@ var require_cookies_src = __commonJS({
   }
 });
 
-// ../chrome-erweiterung/src/content.js
+// chrome-erweiterung/src/content.js
 var require_content2 = __commonJS({
-  "../chrome-erweiterung/src/content.js"() {
+  "chrome-erweiterung/src/content.js"() {
     (() => {
       if (window.__lumen) return;
       window.__lumen = true;
@@ -6571,7 +6687,7 @@ var require_content2 = __commonJS({
         const explicit = s.porn + s.hentai;
         if (cfg.messenger) return eindeutig(s);
         if (anruf) return explicit >= 0.45 || s.sexy >= 0.8 ? "bad" : "ok";
-        if (globalThis.__lumenYtStreng) return explicit >= 0.25 || s.sexy >= 0.35 || explicit + s.sexy >= 0.5 ? "bad" : "ok";
+        if (globalThis.__lumenYtStreng || globalThis.__lumenMusik) return explicit >= 0.25 || s.sexy >= 0.35 || explicit + s.sexy >= 0.5 ? "bad" : "ok";
         if (cfg.strictness === "strict") return explicit >= 0.35 || s.sexy >= 0.6 || explicit + s.sexy >= 0.75 ? "bad" : "ok";
         return explicit >= 0.55 || s.sexy >= 0.85 ? "bad" : "ok";
       }
@@ -6608,9 +6724,12 @@ var require_content2 = __commonJS({
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 224;
       const ctx = canvas.getContext("2d");
-      function snapshot(el) {
+      function snapshot(el, mitte) {
         ctx.clearRect(0, 0, 224, 224);
-        ctx.drawImage(el, 0, 0, 224, 224);
+        if (mitte) {
+          const b = el.videoWidth, h = el.videoHeight, q = Math.min(b, h);
+          ctx.drawImage(el, (b - q) / 2, (h - q) / 2, q, q, 0, 0, 224, 224);
+        } else ctx.drawImage(el, 0, 0, 224, 224);
         return canvas.toDataURL("image/jpeg", 0.8);
       }
       async function istCode(img) {
@@ -6804,6 +6923,7 @@ var require_content2 = __commonJS({
         bgTimer = setTimeout(scanBg, 250);
       };
       const videos = /* @__PURE__ */ new Set();
+      const MUSIK_STOPP = 4;
       const LIVE_INTERVAL = 1200;
       const LIVE_FREI = 3;
       const LIVE_STOPP = 2;
@@ -6886,7 +7006,25 @@ var require_content2 = __commonJS({
             return;
           }
           v.__kfFail = 0;
-          const vd = videoVerdict(r.scores, istAnruf(v));
+          let vd = videoVerdict(r.scores, istAnruf(v));
+          const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
+          if (musik && vd !== "bad" && !v.__kfTainted && v.readyState >= 2 && v.videoWidth > v.videoHeight * 1.2) {
+            try {
+              const m = await send({ type: "classify", src: "video-frame", dataUrl: snapshot(v, true) });
+              if (gen !== v.__kfGen) return;
+              if (m && m.ok) vd = videoVerdict(m.scores, false);
+            } catch {
+            }
+          }
+          if (globalThis.__lumenMusik && musik && !live) {
+            v.__kfMusik = (v.__kfMusik || []).concat(vd === "bad").slice(-10);
+            if (v.__kfMusik.filter(Boolean).length >= MUSIK_STOPP && globalThis.__lumenVideoBad) {
+              v.__kfMusik = [];
+              setState(v, "bad");
+              globalThis.__lumenVideoBad();
+              return;
+            }
+          }
           if (live) {
             if (vd === "bad") {
               v.__kfOk = 0;
@@ -6934,6 +7072,7 @@ var require_content2 = __commonJS({
           v.__kfGen = (v.__kfGen || 0) + 1;
           v.__kfWarOk = false;
           v.__kfBad = 0;
+          v.__kfMusik = [];
           v.__kfLiveStop = false;
           v.__kfLiveHits = [];
           v.__kfLivePhase = false;
@@ -7837,7 +7976,7 @@ var require_content2 = __commonJS({
   }
 });
 
-// build/content-preload-src.js
+// mac-app/build/content-preload-src.js
 var { ipcRenderer, webFrame } = require("electron");
 var css = require_content();
 var bot = require_bot_pruefung();

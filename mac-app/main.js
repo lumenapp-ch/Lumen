@@ -2849,7 +2849,8 @@ ipcMain.on('ytfrei-ist', e => { e.returnValue = ytFreiAktiv(e.sender); });
 ipcMain.handle('ytfrei', (e, a) => {
   const wc = e.sender, v = ytVid(wc.getURL());
   if (!s.enabled || !v || !a || typeof a !== 'object' || a.v !== v) return false;
-  if (suchfilter.videoUrteil(a.titel, a.kanal, a.text) === 'bad') return false;
+  // Musikvideos, die YouTube selbst einschränkt, bleiben zu (22.12.): Das sind meist genau die freizügigen
+  if (suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) !== 'ok') return false;
   const neu = !ytFrei.has(wc.id);
   ytFrei.set(wc.id, { v, bis: Date.now() + 3 * 3600e3 });
   if (neu) {
@@ -2861,12 +2862,13 @@ ipcMain.handle('ytfrei', (e, a) => {
   setImmediate(() => { if (!wc.isDestroyed()) wc.reload(); });
   return true;
 });
-ipcMain.on('videosperre', e => { if (s.enabled && /(^|\.)youtube\.com$/.test(pwLib.hostOf(e.sender.getURL() || '') || '')) suchSperre(e.sender, 'video'); });
+ipcMain.on('videosperre', e => { if (s.enabled && (!e.senderFrame || e.senderFrame === e.sender.mainFrame) && suchfilter.videoSeite(pwLib.hostOf(e.sender.getURL() || '') || '')) suchSperre(e.sender, 'video'); });
 // Livestreams (Twitch, Kick, YouTube live …): Kategorie und Titel prüfen (lib/suchfilter.js); anhalten, wenn der Bildfilter wiederholt anschlägt
 ipcMain.on('livepruefung', (e, a) => { e.returnValue = s.enabled ? suchfilter.liveUrteil(a, s.strictness === 'strict') : 'ok'; });
 ipcMain.on('livesperre', e => { if (s.enabled && /^https:/.test(e.sender.getURL() || '') && tabs.some(t => t.view.webContents === e.sender)) suchSperre(e.sender, 'live'); });
 // Seiten-Suchfelder fragen hier nach (der Begriff wird nur geprüft, nicht gespeichert)
-ipcMain.on('videopruefung', (e, a) => { e.returnValue = s.enabled && a && typeof a === 'object' ? suchfilter.videoUrteil(a.titel, a.kanal, a.text) : 'ok'; });
+ipcMain.on('videopruefung', (e, a) => { e.returnValue = s.enabled && a && typeof a === 'object' ? suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) : 'ok'; });
+ipcMain.on('videoseite', (e, host) => { e.returnValue = suchfilter.videoSeite(host); });
 ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q === 'string' && suchfilter.bad(q)); });
 
 // ---- Gesperrte Seiten im Tagebuch vermerken (ohne Adresse, nur Zeit und Art) ----
