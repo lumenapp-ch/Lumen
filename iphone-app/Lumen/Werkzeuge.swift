@@ -31,6 +31,9 @@ enum Werkzeuge {
         case "start": return start()
         case "messenger": return Messenger.an
         case "amIPhone": return Array(nichtAmIPhone)
+        #if STANDARDBROWSER || DEBUG
+        case "standardbrowser": return Standardbrowser.da
+        #endif
         case "webapps": return WebApps.liste()
         case "beliebt": return WebApps.beliebt()
         case "webappPruefen": return await WebApps.pruefen(arg)

@@ -97,6 +97,9 @@ struct BrowserView: View {
                 .ignoresSafeArea(.keyboard)
         }
         .sheet(isPresented: $showBookmarks) { BookmarksSheet() }
+        #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
+        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { showBookmarks = false; focused = false; mitte = false } }
+        #endif
         .sheet(isPresented: Binding(get: { model.popup != nil }, set: { if !$0 { model.popupSchliessen() } })) {
             AnmeldeFenster(model: model)
         }
