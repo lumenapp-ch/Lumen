@@ -445,3 +445,27 @@ html.th-dunkel body.heuteneu .page #sos{--rot-flaeche:#4a2329;--rot-schrift:#f3b
 #jetzt .kranz{position:absolute;top:-6px;right:0;transform:scale(.8);transform-origin:top right;pointer-events:none}
 .meintag .sos{border-color:transparent!important;--rot-flaeche:#f7e4e3;--rot-schrift:#8e2f3c;background:var(--rot-flaeche)!important;color:var(--rot-schrift)!important}
 html.th-dunkel .meintag .sos{--rot-flaeche:#4a2329;--rot-schrift:#f3bcc2}
+
+/* «Heute» nicht mehr kopflastig (echtes iPhone, 22.12.): Das Bild reicht bis unter die Uhr und nimmt allen freien Platz,
+   der Gruss steht unten im Bild, das Zitat ganz am Boden. Wird es eng (abends, grosse Schrift), scrollt die Seite. */
+body.heuteneu{--oben:env(safe-area-inset-top,0px)}
+body.heuteneu .page{zoom:1!important;min-height:100vh!important}
+body.heuteneu .page .kopf{position:relative;box-sizing:border-box;padding:calc(var(--oben) + 26px) 0 0!important}
+body.heuteneu.kopfbild .page .kopf{flex:1 0 auto;min-height:calc(var(--oben) + 190px);display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--oben) + 40px) 0 20px!important}
+body.heuteneu .kopf .innen{position:relative;width:100%;padding:0 24px}
+body.heuteneu .page .top{margin-bottom:0!important}
+/* Uhr und Akku des iPhones bleiben lesbar, wie auf der Browser-Startseite; unten dunkler hinter dem Gruss */
+body.heuteneu.kopfbild .kopf::before{content:'';position:absolute;inset:0;pointer-events:none;--rot-hell:rgba(255,255,255,.62);
+  background:linear-gradient(var(--rot-hell),transparent) top/100% calc(var(--oben) + 34px) no-repeat,linear-gradient(transparent,rgba(16,22,42,.5)) bottom/100% 150px no-repeat}
+html.th-dunkel body.heuteneu.kopfbild .kopf::before{--rot-hell:rgba(0,0,0,.5)}
+body.heuteneu .page .wrap{flex:none;padding:22px 24px 0!important}
+body.heuteneu:not(.kopfbild) .page .wrap{flex:1}
+body.heuteneu .page .main{gap:16px}
+body.heuteneu .page #sos{margin:2px auto 12px}
+body.heuteneu .page .band{margin:auto 0 0!important;padding:4px 0 14px!important;text-align:center}
+body.heuteneu .page .band blockquote{justify-content:center}
+body.heuteneu .page .band blockquote>span{flex-basis:100%}
+body.heuteneu #ganz{padding-top:calc(64px + var(--oben))}
+body.heuteneu #hliste{display:flex;flex-wrap:wrap;column-gap:20px;margin-top:2px}
+body.heuteneu #hliste .hz{flex:1 0 100%;min-height:54px;padding:7px 0}
+body.heuteneu #hliste .hz.halb{flex:1 1 calc(50% - 10px);width:auto}

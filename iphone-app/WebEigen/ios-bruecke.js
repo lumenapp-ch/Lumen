@@ -164,6 +164,7 @@
           zeile('tagebuch', 'Tagebuch', '', () => L.openDiary()),
           ar !== 'ohne' && zeile('bibel', 'Bibel', '', () => L.seite('bibel'))
         ].filter(Boolean));
+        if (ar !== 'ohne') for (const z of [...liste.children].slice(-2)) z.classList.add('halb'); // Tagebuch und Bibel nebeneinander: mehr Platz fürs Bild
       };
       if (typeof refresh === 'function') refresh(); // start.js hat schon einmal nachgeführt, bevor es diese Seite gab
     };
