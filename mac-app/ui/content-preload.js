@@ -8022,7 +8022,7 @@ if (!unberuehrt) {
   require_websprache_src()(ipcRenderer);
   require_passkeys_src()(ipcRenderer);
 }
-if (/^(web\.whatsapp\.com|web\.telegram\.org|web\.threema\.ch)$/.test(location.host)) webFrame.executeJavaScript(require_nachrichten_hook()).catch(() => {
+if (/^(web\.whatsapp\.com|web\.telegram\.org|web\.threema\.(ch|com))$/.test(location.host)) webFrame.executeJavaScript(require_nachrichten_hook()).catch(() => {
 });
 globalThis.chrome = { runtime: {
   sendMessage: (m, cb) => {

@@ -490,7 +490,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     /// Chats: Fotos, Videos und Status erscheinen sofort, Lumen verdeckt nur Eindeutiges (Mac: lib/messenger-seiten.js, 22.12.)
     static func messengerSeite(_ url: URL?) -> Bool {
         guard let url, url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else { return false }
-        return ["web.whatsapp.com", "web.telegram.org", "web.threema.ch", "www.messenger.com", "messenger.com", "messages.google.com"].contains(host)
+        return ["web.whatsapp.com", "web.telegram.org", "web.threema.ch", "web.threema.com", "www.messenger.com", "messenger.com", "messages.google.com"].contains(host)
     }
     /// Auf dem iPhone eines Kindes gilt immer die volle Strenge.
     private func messengerOffen(_ url: URL?) -> Bool {
