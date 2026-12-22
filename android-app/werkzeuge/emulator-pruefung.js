@@ -127,7 +127,13 @@ async function schutzEinschalten(seite = 'wizard.html', box = '#handyTeile', kin
   await tippe(k => /Switch/.test(k.c) || /switch_widget|main_switch/.test(k.id)); await warte(1500); foto('waechter-frage');
   await tippe(k => /permission_enable_allow_button|button1$/.test(k.id)); await warte(2500);
   pruefe('Lumen-Wächter lässt sich einschalten', await bis(dienstAn, 15000));
-  oeffnen(); await warte(3000); await schnitt();
+  await schnitt();
+  if (!kind) { // Bei wenig Speicher beendet Android Lumen, während man in den Einstellungen ist: Die Einrichtung muss danach beim Schutz weitergehen
+    sh(`run-as ${PKG} kill -9 $(pidof ${PKG})`); await warte(4000); oeffnen();
+    pruefe('Einrichtung geht nach einem Abbruch beim Schutz weiter', await bis(async () => (await js(seite, `!!document.querySelector('[data-step=protect].on ${box} button[data-a="filter"]')`)) === true, 120000, 2000)); foto('einrichtung-weiter');
+    pruefe('Der Wächter läuft danach weiter', await bis(dienstAn, 30000));
+  }
+  oeffnen(); await warte(3000);
   // 2. Löschschutz
   if (!ohneAdmin) {
   await klick('admin'); await warte(3000); foto('loeschschutz-frage');

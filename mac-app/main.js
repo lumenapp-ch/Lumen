@@ -1958,7 +1958,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'kindEinrichten': // Einrichtung: «Handy eines Kindes»
       if (plattform.ANDROID && wizardWin && e.sender === wizardWin.webContents && !s.setupDone) wizardWin.loadURL('lumen://app/kind.html#einrichten');
       break;
-    case 'closeWizard': if (wizardWin && !wizardWin.isDestroyed()) wizardWin.close(); setTimeout(maybeTour, 700); break; // Einführung direkt nach der Einrichtung
+    case 'closeWizard': try { fs.unlinkSync(einrichtungOffen()); } catch {} if (wizardWin && !wizardWin.isDestroyed()) wizardWin.close(); setTimeout(maybeTour, 700); break; // Einführung direkt nach der Einrichtung
     case 'restart': app.relaunch(); app.exit(0); break;
     case 'updateNow': if (updateQuitAt) quitForUpdate(); break;
     case 'toggleBookmark': lesezeichenUmschalten(t); break;
@@ -2690,14 +2690,19 @@ function httpAnmeldenAntwort(sender, a) {
   if (a.abbrechen) x.fertig_(null); else x.fertig_(String(a.name || '').slice(0, 300), String(a.passwort || '').slice(0, 300));
 }
 
-function openWizard() {
+// Android: Zum Einschalten des Schutzes geht man in die Android-Einstellungen, und bei wenig Speicher beendet Android Lumen dabei.
+// Dann geht die Einrichtung beim nächsten Öffnen beim Schutz weiter, statt halb fertig zu verschwinden.
+const einrichtungOffen = () => path.join(app.getPath('userData'), 'einrichtung-offen.json');
+const einrichtungWeiter = () => plattform.ANDROID && !!s.setupDone && !s.kind && !settings.isProtected() && fs.existsSync(einrichtungOffen());
+function openWizard(weiter) {
   if (wizardWin && !wizardWin.isDestroyed()) return wizardWin.focus();
   wizardWin = new BrowserWindow({
     width: 1120, height: 720, resizable: false, title: 'Lumen einrichten', backgroundColor: '#fbf4e8', parent: win || undefined, modal: !!win,
     webPreferences: { preload: path.join(__dirname, 'ui', 'ui-preload.js'), sandbox: true, devTools: false }
   });
   wizardWin.setMenuBarVisibility(false);
-  wizardWin.loadURL('lumen://app/wizard.html');
+  if (weiter === true) unlockedUntil.set(wizardWin.webContents.id, Date.now() + 10 * 60000); // wie beim ersten Mal: Das Passwort wurde eben erst gewählt, geschützt ist noch nichts
+  wizardWin.loadURL('lumen://app/wizard.html' + (weiter === true ? '#weiter' : ''));
 }
 // ---- Notfall und Fokus-Wächter ----
 const DISTRACT = ['srf.ch', '20min.ch', 'blick.ch', 'watson.ch', 'nzz.ch', 'tagesanzeiger.ch', 'bazonline.ch', 'luzernerzeitung.ch', 'aargauerzeitung.ch', 'nau.ch', 'cash.ch',
@@ -6724,6 +6729,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
         final = settings.withPin(next, arg.newPin);
       }
       try { await settings.save(final); } catch (err) { return { ok: false, error: 'Nicht gespeichert: ' + err.message }; }
+      if (plattform.ANDROID && p.setupDone && wizardWin && !wizardWin.isDestroyed() && wc === wizardWin.webContents) try { sicher.schreiben(einrichtungOffen(), JSON.stringify({ seit: Date.now() })); } catch {}
       noteSettingsChange(s, final);
       s = settings.load();
       if (typeof arg.newPin === 'string' && arg.newPin) unlockedUntil.set(wc.id, Date.now() + 10 * 60000);
@@ -7477,6 +7483,7 @@ function createWindow() {
     checkTime();
     const nurBegleiten = !s.setupDone && fs.existsSync(path.join(app.getPath('userData'), 'nur-begleiten.json'));
     if ((!s.setupDone && !nurBegleiten) || process.env.LUMEN_WIZARD) openWizard();
+    else if (einrichtungWeiter()) openWizard(true);
     else if (nurBegleiten) setTimeout(() => seiteOeffnen('begleiten'), 1200);
     setTimeout(nachrHintergrund, 8000); setTimeout(mailPruefen, 15000);
   });

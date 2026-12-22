@@ -6,6 +6,10 @@ on:
     branches: ['claude/**']
     paths: ['android-app/**', '.github/workflows/android-play.yml']
   workflow_dispatch:
+    inputs:
+      emulatoren:
+        description: 'Nur diese Emulatoren (JSON-Liste mit sprache, api, bild), leer = alle vier'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -107,11 +111,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { sprache: de-CH, api: 34, bild: google_apis }
-          - { sprache: en-GB, api: 36, bild: google_apis }
-          - { sprache: fr-CH, api: 36, bild: google_apis_ps16k } # Speicherseiten von 16 KB
-          - { sprache: it-CH, api: 33, bild: google_apis }
+        # fr-CH mit Speicherseiten von 16 KB
+        include: ${{ fromJSON(inputs.emulatoren || '[{"sprache":"de-CH","api":34,"bild":"google_apis"},{"sprache":"en-GB","api":36,"bild":"google_apis"},{"sprache":"fr-CH","api":36,"bild":"google_apis_ps16k"},{"sprache":"it-CH","api":33,"bild":"google_apis"}]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -132,6 +133,7 @@ jobs:
           arch: x86_64
           target: ${{ matrix.bild }}
           profile: pixel_6
+          ram-size: 4096M # sonst beendet Android Lumen wegen zu wenig Speicher
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android-app/werkzeuge/emulator-test.sh ${{ matrix.sprache }}
