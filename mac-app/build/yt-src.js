@@ -63,6 +63,7 @@ if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
   const txt = sel => { const el = document.querySelector(sel); return el ? (el.textContent || '').trim() : ''; };
   const videoId = () => { const m = /^\/(?:embed|live|shorts|v)\/([\w-]{6,})/.exec(location.pathname); return m ? m[1] : /^\/watch/.test(location.pathname) ? new URLSearchParams(location.search).get('v') : null; };
   const angaben = () => { try { return JSON.parse(document.documentElement.getAttribute('data-lumen-yt') || 'null'); } catch { return null; } };
+  globalThis.__lumenYtBekannt = () => { const v = videoId(), a = angaben(); return !v || !!(a && a.v === v); };
   const EINTRAEGE = 'ytd-video-renderer,ytd-rich-item-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,ytd-playlist-video-renderer,ytd-playlist-panel-video-renderer,yt-lockup-view-model,' +
     'ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-playlist-video-renderer,ytm-playlist-panel-video-renderer,ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer';
   // Listen (Suche, Vorschläge, Kanal, Playlist): Einträge mit freizügigem Titel oder Kanal ausblenden
@@ -93,7 +94,8 @@ if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
     const u = ipcRenderer.sendSync('videopruefung', { titel, kanal, text, kat });
     if (u === 'bad') { videoSperren(); return; }
     // Ohne YouTube-Sperrmodus geladen: jedes Bild streng prüfen, ausser bei kirchlichen Videos (YouTube sperrt dort oft Harmloses)
-    globalThis.__lumenKirche = u === 'kirche';
+    // Gehören die Angaben noch zum vorherigen Video, tut es auch der Titel auf der Seite: dann nicht nachsichtiger sein
+    globalThis.__lumenKirche = u === 'kirche' && (!a || !!passt);
     globalThis.__lumenYtStreng = u === 'streng' || (u !== 'kirche' && ipcRenderer.sendSync('ytfrei-ist') === true);
     globalThis.__lumenMusik = u === 'musik';
     if ((u === 'ok' || u === 'kirche') && oben) sperrHinweis(v, titel, kanal, text, kat);

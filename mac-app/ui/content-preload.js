@@ -1352,6 +1352,10 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
           return null;
         }
       };
+      globalThis.__lumenYtBekannt = () => {
+        const v = videoId(), a = angaben();
+        return !v || !!(a && a.v === v);
+      };
       const EINTRAEGE = "ytd-video-renderer,ytd-rich-item-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,ytd-playlist-video-renderer,ytd-playlist-panel-video-renderer,yt-lockup-view-model,ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-playlist-video-renderer,ytm-playlist-panel-video-renderer,ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer";
       const listen = () => {
         const kanalSeite = /^\/(@|channel\/|c\/|user\/)/.test(location.pathname) ? document.title.replace(/ - YouTube$/, "") : "";
@@ -1390,7 +1394,7 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
           videoSperren();
           return;
         }
-        globalThis.__lumenKirche = u === "kirche";
+        globalThis.__lumenKirche = u === "kirche" && (!a || !!passt);
         globalThis.__lumenYtStreng = u === "streng" || u !== "kirche" && ipcRenderer2.sendSync("ytfrei-ist") === true;
         globalThis.__lumenMusik = u === "musik";
         if ((u === "ok" || u === "kirche") && oben) sperrHinweis(v, titel, kanal, text, kat);
@@ -7029,9 +7033,14 @@ var require_content2 = __commonJS({
             } else if (kirche) vd = deutlich(r.scores, 0.75, 0.85, 0.95) && deutlich(mitte || r.scores, 0.75, 0.85, 0.95) ? "bad" : "ok";
             else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
           }
+          if (vd === "bad" && SOFORT && !v.hasAttribute("data-kf") && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && (v.__kfOffen = (v.__kfOffen || 0) + 1) <= 2) return;
           if (kirche) {
+            if (vd === "bad" && v.__kfKirche === 1 && Date.now() - v.__kfKircheZeit < 800) return;
             v.__kfKirche = vd === "bad" ? (v.__kfKirche || 0) + 1 : 0;
-            if (v.__kfKirche === 1) return;
+            if (v.__kfKirche === 1) {
+              v.__kfKircheZeit = Date.now();
+              return;
+            }
           }
           if (globalThis.__lumenMusik && musik && !live) {
             v.__kfMusik = (v.__kfMusik || []).concat(vd === "bad").slice(-10);
@@ -7091,6 +7100,7 @@ var require_content2 = __commonJS({
           v.__kfBad = 0;
           v.__kfMusik = [];
           v.__kfKirche = 0;
+          v.__kfOffen = 0;
           v.__kfLiveStop = false;
           v.__kfLiveHits = [];
           v.__kfLivePhase = false;
