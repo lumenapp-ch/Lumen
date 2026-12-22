@@ -1,8 +1,7 @@
 name: iPhone-App bauen (Prüfung)
+# Läuft nicht bei jedem Push: Mac-Rechner von GitHub sind knapp. Von Hand starten, wenn ein Stand fertig ist.
+# release.yml verlangt in jedem Fall einen fehlerfreien iPhone-Bau genau dieses Stands.
 on:
-  push:
-    branches: ['claude/**']
-    paths: ['iphone-app/**', 'mac-app/native/**', '.github/workflows/iphone-build.yml']
   workflow_call:
     inputs:
       runner:
