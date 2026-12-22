@@ -84,7 +84,7 @@
             <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="@string/filter_zweck" />
         </service>
-        <!-- Updates: gibt nur die geladene neue Version an den Paket-Installer weiter -->
+        <!-- Geprüfte Downloads mit einer anderen App öffnen -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.dateien"
@@ -92,6 +92,7 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/dateien" />
         </provider>
+        <receiver android:name=".InstallAntwort" android:exported="false" />
         <receiver android:name=".Start" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -18,7 +18,7 @@ function weich(obj, name) {
   return new Proxy(obj, {
     get(t, p, r) {
       if (p in t || typeof p === 'symbol') return Reflect.get(t, p, r);
-      if (p === 'then' || p === 'toJSON') return undefined;
+      if (p === 'then' || p === 'toJSON' || p[0] === '_') return undefined; // _… und __lumen…: eigene Merker von main.js, noch nicht gesetzt
       const k = name + '.' + String(p);
       if (!gemeldet.has(k)) { gemeldet.add(k); log('fehlt:', k); }
       return stumm(k);
@@ -51,6 +51,16 @@ class NavigationHistory {
   length() { return this.wc._st.length || 1; }
   clear() { this.wc._cmd('clearHistory'); }
 }
+// Alle WebViews teilen sich auf Android einen Prozess: Das Laden der Bilderkennung hielte sonst die erste Seite viele Sekunden auf.
+// Sie lädt darum gleich nach der ersten Lumen-Seite; Aufträge bis dahin gehen nicht verloren, sondern warten.
+let ersteSeite = false; const nachErster = [];
+const ersteSeiteDa = () => { if (ersteSeite) return; ersteSeite = true; for (const f of nachErster.splice(0)) f(); };
+function spaeterLaden(wc, url) {
+  wc._warten = wc._warten || [];
+  wc.once('did-finish-load', () => { const l = wc._warten || []; wc._warten = null; for (const o of l) wc._cmd('send', o); });
+  const los = () => wc._cmd('loadURL', { url: toAndroid(url) });
+  if (ersteSeite) los(); else { nachErster.push(los); setTimeout(ersteSeiteDa, 12000); }
+}
 class WebContents extends EventEmitter {
   constructor(opts = {}) {
     super();
@@ -58,6 +68,7 @@ class WebContents extends EventEmitter {
     this.id = nextWcId++;
     this._st = { url: '', title: '', loading: false, canBack: false, canFwd: false };
     this._destroyed = false;
+    this._warten = null; // Aufträge an eine Seite, die erst später lädt (spaeterLaden)
     this._zoom = 1;
     this._openHandler = null;
     this.session = opts.session || session.defaultSession;
@@ -74,7 +85,7 @@ class WebContents extends EventEmitter {
   loadURL(url) {
     url = String(url);
     this._st.url = url; this.mainFrame.url = url; this._st.loading = true;
-    this._cmd('loadURL', { url: toAndroid(url) });
+    if (/\/classifier\.html$/.test(url)) spaeterLaden(this, url); else this._cmd('loadURL', { url: toAndroid(url) });
     return new Promise(res => { const f = () => { this.removeListener('did-fail-load', f); this.removeListener('did-finish-load', f); res(); }; this.once('did-finish-load', f); this.once('did-fail-load', f); setTimeout(f, 20000); });
   }
   loadFile(f) { return this.loadURL('file://' + f); }
@@ -100,7 +111,7 @@ class WebContents extends EventEmitter {
     this._destroyed = true; alleWc.delete(this.id);
     this.emit('destroyed');
   }
-  send(channel, ...args) { this._cmd('send', { ch: channel, args: sicher(args) }); }
+  send(channel, ...args) { const o = { ch: channel, args: sicher(args) }; if (this._warten) this._warten.push(o); else this._cmd('send', o); }
   executeJavaScript(code) {
     if (this._destroyed) return Promise.reject(new Error('zerstört'));
     return bridge.request({ t: 'wc', op: 'exec', wc: this.id, code: String(code) }, 30000).then(r => {
@@ -564,6 +575,7 @@ bridge.onMessage(async m => {
       if (m.st) { Object.assign(wc._st, m.st); if (m.st.url != null) wc.mainFrame.url = m.st.url; }
       const ev = ereignisObjekt(wc);
       try { wc.emit(m.name, ev, ...(m.args || [])); } catch (e) { log('event', m.name, e && e.stack); }
+      if (m.name === 'did-finish-load' && /\/(start|wizard)\.html/.test(wc._st.url)) setTimeout(ersteSeiteDa, 300);
       if (m.name === 'did-finish-load') try { wc.emit('dom-ready', ev); } catch {}
       return { prevented: !!ev.defaultPrevented };
     }

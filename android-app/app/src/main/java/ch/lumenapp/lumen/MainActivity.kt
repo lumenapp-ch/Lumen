@@ -201,6 +201,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         Aktualisieren.weiter(this) // zurück aus den Einstellungen: ein erlaubtes Update geht weiter
         Pflege.nachsehen(this)
+        getSystemService(android.app.NotificationManager::class.java).cancel(10) // «Lumen ist aktualisiert» ist erledigt
     }
 
     fun systemfilterStarten(cb: (Boolean) -> Unit) {

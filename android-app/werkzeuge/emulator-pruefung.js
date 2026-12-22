@@ -66,6 +66,8 @@ async function einrichten() {
   if (!da) { einrichten.gescheitert = true; return; } // alles Weitere wäre sinnlos
   await warte(6000); foto('einrichtung-da');
   const st = () => js('wizard.html', `(()=>{const n=document.getElementById('next');return n?{n:n.textContent,aus:n.disabled,sprache:document.documentElement.lang,schutz:!!document.querySelector('#handyTeile button')&&document.querySelector('#handyTeile').offsetParent!==null}:null})()`);
+  // Auf einem langsamen Emulator braucht die Seite nach dem Erscheinen noch eine Weile
+  await bis(st, 120000, 2000);
   const sp = await st(); pruefe('Einrichtung in der Sprache des Handys', sp && sp.sprache.startsWith(L), sp && sp.sprache);
   for (let i = 0; i < 26; i++) {
     const z = await st(); if (!z) break;

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Freigegeben wird immer nur eine einzelne Datei: die geladene neue Version für den Paket-Installer und Dateien, die die Person öffnet -->
+<!-- Freigegeben wird immer nur eine einzelne Datei, die die Person öffnet -->
 <paths>
-    <cache-path name="update" path="update/" />
     <cache-path name="tmp" path="tmp/" />
     <files-path name="downloads" path="lumen/Downloads/" />
     <files-path name="dokumente" path="lumen/Dokumente/" />

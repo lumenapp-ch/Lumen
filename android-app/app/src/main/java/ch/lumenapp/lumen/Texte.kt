@@ -95,6 +95,13 @@ object Texte {
             "Android asks once whether Lumen may install apps. Turn it on and go back to continue.",
             "Android demande une fois si Lumen peut installer des apps. Active l’option et reviens en arrière pour continuer.",
             "Android chiede una volta se Lumen può installare app. Attiva l’opzione e torna indietro per continuare."),
+        "updateFehler" to listOf(
+            "Das Update liess sich nicht installieren. Versuche es später nochmals.",
+            "The update could not be installed. Please try again later.",
+            "La mise à jour n’a pas pu être installée. Réessaie plus tard.",
+            "Non è stato possibile installare l’aggiornamento. Riprova più tardi."),
+        "updateFertig" to listOf("Lumen ist aktualisiert", "Lumen has been updated", "Lumen est à jour", "Lumen è aggiornato"),
+        "updateFertigText" to listOf("Tippe hier, um Lumen zu öffnen.", "Tap here to open Lumen.", "Appuie ici pour ouvrir Lumen.", "Tocca qui per aprire Lumen."),
         "installieren" to listOf("Installieren", "Install", "Installer", "Installa"),
         "spaeter" to listOf("Später", "Later", "Plus tard", "Più tardi"),
         "weiter" to listOf("Weiter", "Continue", "Continuer", "Continua"),
