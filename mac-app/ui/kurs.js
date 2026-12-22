@@ -66,6 +66,7 @@ function fragenText(l, n) {
   K.checkin.vp.forEach(f => zeilen.push('• ' + T(f)));
   zeilen.push('', T('Fragen für unser Gespräch:'));
   l.vp.forEach((f, i) => zeilen.push(`${i + 1}. ${T(f)}`));
+  if (l.z) { zeilen.push('', T(l.z.t)); l.z.vp.forEach((f, i) => zeilen.push(`${i + 1}. ${T(f)}`)); }
   zeilen.push('', T('Im Lumen Begleiter findest du unter «Hilfe» den Leitfaden zu dieser Lektion.'));
   return zeilen.join('\n');
 }
@@ -105,6 +106,11 @@ function lektion() {
   const u = karte('uebung', 'stern', 'Übung für diese Woche');
   u.append(el('h3', '', T(l.ut)), el('p', '', T(l.u)));
   box.append(u);
+  if (l.z) { // zweite Übung, zu zweit im Gespräch
+    const z = karte('uebung', 'sprech', 'Übung zu zweit');
+    z.append(el('h3', '', T(l.z.t))); for (const p of l.z.p) z.append(el('p', 'zp', T(p)));
+    z.append(liste(el('ol'), l.z.f)); box.append(z);
+  }
   // Gespräch
   const g = karte('gespraech', 'sprech', 'Fürs Gespräch mit deiner Vertrauensperson');
   g.append(liste(el('ol'), l.f));

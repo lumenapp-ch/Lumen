@@ -20,6 +20,18 @@ const SPOTIFY_JS = `(() => { if (window.__lumenSpotify) return; window.__lumenSp
   }, 1500);
 })()`;
 
+// Bluesky: «Entdecken» und fremde Feeds sind auf der Startseite nur ein Reiter ohne eigene Adresse. Das CSS blendet sie aus,
+// dieses Skript wechselt einmal auf den Reiter der Leute, denen man folgt (Namen aus den Sprachdateien von Bluesky).
+const BLUESKY_JS = `(() => { if (window.__lumenBluesky) return; window.__lumenBluesky = 1;
+  const FOLGE = ['Following', 'Folge ich', 'Abonnements', 'Seguito'];
+  let n = 0;
+  const t = setInterval(() => {
+    const el = FOLGE.map(x => document.querySelector('[data-testid="homeScreenFeedTabs-' + x + '"]')).find(Boolean);
+    const reiter = el && el.closest('[role="tab"]');
+    if (reiter && el.getClientRects().length) { clearInterval(t); reiter.click(); } else if (++n > 600) clearInterval(t);
+  }, 500);
+})()`;
+
 const DIENSTE = [
   { id: 'instagram', name: 'Instagram', hosts: ['instagram.com'], stufe: 'schutz',
     text: 'Nur Nachrichten und Leute, denen du folgst. Entdecken, Reels und Suche bleiben zu.',
@@ -39,6 +51,14 @@ const DIENSTE = [
   { id: 'reddit', name: 'Reddit', hosts: ['reddit.com'], stufe: 'schutz',
     text: 'Nur Foren, denen du folgst. «Beliebt» und «Alle» bleiben zu. Bilder und Videos erst nach Prüfung.',
     zu: [/^\/r\/(popular|all)(\/|$)/, /^\/explore(\/|$)/], css: 'a[href^="/r/popular"],a[href^="/r/all"],a[href^="/explore"]{display:none!important}' },
+  { id: 'bluesky', name: 'Bluesky', hosts: ['bsky.app'], stufe: 'schutz',
+    text: 'Nur Leute, denen du folgst. Entdecken, Suche und fremde Feeds bleiben zu. Bilder und Videos erst nach Prüfung.',
+    zu: [/^\/search(\/|$)/, /^\/feeds(\/|$)/, /^\/topics?(\/|$)/, /^\/hashtag\//, /^\/video-feed(\/|$)/, /^\/profile\/[^/]+\/feed\//],
+    css: 'a[href^="/search"],a[href="/feeds"],a[href^="/topic"],a[href^="/hashtag/"],a[href^="/video-feed"],[data-testid="customFeedPage"],[role="tab"]:has([data-testid="homeScreenFeedTabs-Discover"]),[role="tab"]:has([data-testid="homeScreenFeedTabs-Entdecken"]),[role="tab"]:has([data-testid="homeScreenFeedTabs-Découvertes"]),[role="tab"]:has([data-testid="homeScreenFeedTabs-Scopri"]){display:none!important}', js: BLUESKY_JS },
+  { id: 'pinterest', name: 'Pinterest', hosts: ['pinterest.com', 'pinterest.ch', 'pinterest.de', 'pinterest.at', 'pinterest.fr', 'pinterest.it', 'pinterest.co.uk', 'pinterest.ie', 'pinterest.es', 'pinterest.pt', 'pinterest.ca', 'pinterest.com.au', 'pinterest.nz', 'pinterest.se', 'pinterest.dk', 'pin.it'], stufe: 'schutz',
+    text: '«Entdecken» bleibt zu. Startseite, Merklisten und Suche sind offen. Bilder und Videos erst nach Prüfung.',
+    zu: [/^\/ideas(\/|$)/, /^\/today(\/|$)/, /^\/explore(\/|$)/],
+    css: 'a[href^="/ideas"],a[href^="/today"],a[href^="/explore"],a[href*="pinterest."][href*="/ideas/"],a[href*="pinterest."][href*="/today/"]{display:none!important}' },
   { id: 'spotify', name: 'Spotify', hosts: ['spotify.com'], stufe: 'schutz',
     text: 'Lieder mit «E»-Zeichen (anstössiger Text) werden ausgeblendet und übersprungen.', js: SPOTIFY_JS },
   { id: 'microsoft', name: 'Microsoft 365', stufe: 'offen', text: 'Outlook, Word, Excel und Co. Läuft durch den Lumen-Filter wie Mail. Bing und MSN gehören nicht dazu.',
@@ -58,6 +78,9 @@ const BELIEBT = [
   { k: 'x', name: 'X', url: 'https://x.com/home' },
   { k: 'threads', name: 'Threads', url: 'https://www.threads.net/' },
   { k: 'reddit', name: 'Reddit', url: 'https://www.reddit.com/' },
+  { k: 'pinterest', name: 'Pinterest', url: 'https://www.pinterest.com/' },
+  { k: 'bluesky', name: 'Bluesky', url: 'https://bsky.app/' },
+  { k: 'discord', name: 'Discord', url: 'https://discord.com/channels/@me' },
   { k: 'linkedin', name: 'LinkedIn', url: 'https://www.linkedin.com/feed/' },
   { k: 'spotify', name: 'Spotify', url: 'https://open.spotify.com/' },
   { k: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/' },
@@ -67,6 +90,7 @@ const BELIEBT = [
   { k: 'notion', name: 'Notion', url: 'https://www.notion.so/' },
   { k: 'gkalender', name: 'Google Kalender', url: 'https://calendar.google.com/' },
   { k: 'gdrive', name: 'Google Drive', url: 'https://drive.google.com/' },
+  { k: 'gchat', name: 'Google Chat', url: 'https://chat.google.com/' },
   { k: 'duolingo', name: 'Duolingo', url: 'https://www.duolingo.com/learn' },
   { k: 'outlook', name: 'Outlook', url: 'https://outlook.office.com/mail/', gruppe: 'Microsoft 365', icons: [MSICON('outlook')] },
   { k: 'word', name: 'Word', url: 'https://www.office.com/launch/word', gruppe: 'Microsoft 365', icons: [MSICON('word')] },

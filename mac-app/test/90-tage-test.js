@@ -48,6 +48,12 @@ for (const s of sprachen) {
     tage.forEach((t, i) => { for (const f of ['t', 'i', 'vor', 'a', 'f']) assert(!GOTT.test(t[f] || ''), `ohne Tag ${i + 1} ${f}: ${(t[f] || '').match(GOTT)}`); });
   }
 }
+// «Was brauche ich wirklich?»: kurz an Tag 4, ganz an Tag 27, Rückfrage an Tag 35 und 42, in jeder Sprache gleich
+for (const s of sprachen) {
+  const m = {}; lies('programme' + s + '.json').reinheit.tage.forEach((t, i) => { if (t.apps) m[i + 1] = t.apps; });
+  assert.deepStrictEqual(m, { 4: 'eine', 27: 'wahl', 35: 'rueck', 42: 'noch' }, (s || 'de') + ' App-Übung');
+}
+assert(planKeys.has('appwahl'), 'Meine Apps im Plan');
 // Wöchentlicher Rückblick an jedem 7. Tag
 for (let n = 7; n <= 84; n += 7) assert(/Woche|Wochen/.test(de.tage[n - 1].t) || /Wochenrückblick/.test(de.tage[n - 1].a), 'Rückblick Tag ' + n);
 console.log('90-Tage-Weg ok:', sprachen.map(s => s || 'de').join(', '));

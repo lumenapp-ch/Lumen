@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.41.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Neu im 90-Tage-Weg: «Was brauche ich wirklich?». Du gehst deine Apps durch und entscheidest: Bleibt, nur am Computer, sperren oder löschen.",
+        "en": "New in the 90-day path: “What do I really need?”. Go through your apps and decide: keep, computer only, block or delete.",
+        "fr": "Nouveau dans le parcours de 90 jours : « De quoi ai-je vraiment besoin ? ». Passe tes apps en revue : garder, sur l’ordinateur, bloquer ou supprimer.",
+        "it": "Novità nel percorso di 90 giorni: «Di che cosa ho davvero bisogno?». Passi in rassegna le tue app e decidi: resta, solo al computer, blocca o elimina." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Im Kurs «Gemeinsam unterwegs» verzichtet ihr zu zweit eine Woche lang auf eine App. So geht keiner allein.",
+        "en": "In the “Walking together” course, you both go without one app for a week. That way nobody walks alone.",
+        "fr": "Dans le cours « En chemin ensemble », vous renoncez à deux à une app pendant une semaine. Ainsi, personne n’avance seul.",
+        "it": "Nel corso «In cammino insieme» rinunciate in due a un’app per una settimana. Così nessuno cammina da solo." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Pinterest und Bluesky haben jetzt eigene Schutzregeln: «Entdecken» bleibt zu, und Bluesky zeigt nur Leute, denen du folgst.",
+        "en": "Pinterest and Bluesky now have their own protection rules: “Explore” stays closed, and Bluesky only shows people you follow.",
+        "fr": "Pinterest et Bluesky ont maintenant leurs propres règles de protection : « Explorer » reste fermé et Bluesky ne montre que les personnes que tu suis.",
+        "it": "Pinterest e Bluesky hanno ora regole di protezione proprie: «Esplora» resta chiuso e Bluesky mostra solo le persone che segui." },
+      { "geraete": ["iphone"],
+        "de": "Telegram, Instagram und viele andere schaltest du jetzt mit einem Knopf in Lumen ein oder aus.",
+        "en": "You can now turn Telegram, Instagram and many others on or off in Lumen with one switch.",
+        "fr": "Tu actives ou désactives maintenant Telegram, Instagram et bien d’autres dans Lumen avec un seul bouton.",
+        "it": "Ora attivi o disattivi Telegram, Instagram e molti altri in Lumen con un solo pulsante." }
+    ]
+  },
+  {
     "version": "2.40.1",
     "schutz": true,
     "punkte": [

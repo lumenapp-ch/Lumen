@@ -37,6 +37,7 @@ for (const [i, l] of K.lektionen.entries()) {
   assert(l.t && l.kurz && l.p.length >= 2 && l.u && l.tip, 'Lektion ' + (i + 1));
   assert(l.v && l.v.length === 2 && l.g, 'Vers/Gedanke ' + (i + 1));
   assert.strictEqual(l.f.length, 3); assert.strictEqual(l.vp.length, 3);
+  if (l.z) assert(l.z.t && l.z.an && l.z.p.length && l.z.f.length === l.z.vp.length, 'Übung zu zweit ' + (i + 1));
 }
 assert.strictEqual(fs.readFileSync(path.join(__dirname, '../ui/kurs-daten.js'), 'utf8'),
   fs.readFileSync(path.join(__dirname, '../../begleiter/kurs-daten.js'), 'utf8'), 'Begleiter-Kopie weicht ab');

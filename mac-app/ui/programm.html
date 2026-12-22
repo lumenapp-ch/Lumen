@@ -55,6 +55,20 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}
 .bwoche i.d{background:#5c7d4f;color:#fff}.bwoche i.h{outline:2px solid var(--fg);outline-offset:-2px;font-weight:700;color:var(--fg)}.bwoche i.d.h{color:#fff}.bwoche i.spaeter{opacity:.45}
 .beweg .bhin{font-size:14px;line-height:1.55;margin-top:10px}
 .beweg .bliste{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.55;color:var(--mut)}.beweg .bliste li.h{color:var(--fg);font-weight:700}
+.heute p.imp{white-space:pre-line}
+/* «Was brauche ich wirklich?»: Apps durchgehen und entscheiden (Tag 4, 27, 35, 42) */
+.appw{margin-top:14px;border-top:1px solid var(--bd);padding-top:12px;font-size:15.5px;line-height:1.55}.appw p{color:var(--fg);margin:0 0 6px}.appw p.s{margin-top:16px}
+.appw ol{margin:0;padding-left:22px;line-height:1.65}
+.app1{border-top:1px solid var(--bd);padding:14px 0}.app1:first-child{border-top:0}
+.app1 .n{display:flex;align-items:center;gap:8px;font:600 18px LumenTitel,Georgia,serif;margin-bottom:8px}.app1 .n span{flex:1;min-width:0;overflow-wrap:anywhere}
+.app1 .n button{background:none;border:0;color:var(--mut);min-width:40px;min-height:40px;padding:0;font-size:16px}
+.awahl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.awahl.drei{grid-template-columns:repeat(3,1fr)}
+.awahl button{background:#fff;color:var(--fg);border:1.5px solid var(--bd);border-radius:12px;min-height:46px;padding:8px 6px;font-size:14.5px;font-weight:600;line-height:1.2}
+.awahl button.an{background:#26304f;border-color:#26304f;color:#fff}
+.ahin{margin-top:9px;font-size:14.5px;background:#f7f3ea;border-radius:12px;padding:10px 14px}.ahin input{margin-top:7px}
+.appw input{font-size:16px;border-radius:10px;padding:10px 12px}.aneu{display:flex;gap:8px;margin:4px 0 0}.aneu input{flex:1;min-width:0}
+.appw details{margin-top:16px}.appw summary{cursor:pointer;font-weight:700}
+@media(max-width:560px){.awahl{grid-template-columns:1fr 1fr}.awahl.drei{grid-template-columns:1fr}}
 .box.hilfe{background:#f4f6fb;border-color:#d8deec}
 .zusatz{font-size:15.5px;line-height:1.65;margin:-8px 0 18px;padding:12px 16px;border-radius:12px;background:#f7f3ea}
 .abend ol{margin:4px 0 0;padding-left:20px;line-height:1.7;font-size:15px}
@@ -217,7 +231,8 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
       <div class="planfeld hidden" id="hBewFeld"></div></div>
     <div class="box vor hidden" id="hVorBox"><div class="lab">Mein Vorsatz für heute</div><div class="t" id="hVor"></div></div>
     <div class="box"><div class="lab">Übung</div><label class="auf"><input type="checkbox" id="hAufCb"><div class="t" id="hAuf"></div></label>
-      <div id="hPlan" class="hidden"><button class="sec mini" id="hPlanBtn" style="margin-top:10px">In meinen Plan schreiben</button><div class="planfeld hidden" id="hPlanFeld"></div></div></div>
+      <div id="hPlan" class="hidden"><button class="sec mini" id="hPlanBtn" style="margin-top:10px">In meinen Plan schreiben</button><div class="planfeld hidden" id="hPlanFeld"></div></div>
+      <div class="appw hidden" id="hApps"></div></div>
     <div class="box abend"><div class="lab">Am Abend · 2 Minuten</div>
       <ol><li>Wofür bin ich heute dankbar?</li><li>Wo wurde es eng, und was hat geholfen?</li><li>Was nehme ich mir für morgen vor?</li></ol>
       <div class="heutefrage hidden" id="hFrageW"><b>Frage von heute:</b> <span id="hFrage"></span></div>
