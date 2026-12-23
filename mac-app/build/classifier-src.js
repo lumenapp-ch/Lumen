@@ -1,10 +1,17 @@
 import * as tf from '@tensorflow/tfjs';
+import { setWasmPaths } from '@tensorflow/tfjs-backend-wasm';
 import { load } from 'nsfwjs/core';
 import { MobileNetV2Model } from 'nsfwjs/models/mobilenet_v2';
-import { MobileNetV2MidModel } from 'nsfwjs/models/mobilenet_v2_mid';
+import { bildmodell } from './bildmodell.js';
 let modelP = null;
 const getModel = () => modelP || (modelP = (async () => {
-  try { await tf.setBackend('webgl'); } catch { await tf.setBackend('cpu'); }
+  // Mit Grafikkarte über WebGL. Ohne (gesperrter Treiber, virtueller Computer) über WebAssembly, das ist rund zehnmal schneller als reines JavaScript.
+  const wasm = async () => {
+    const datei = new URL('tfjs-backend-wasm-simd.wasm', location.href).href;
+    setWasmPaths(Object.fromEntries(['tfjs-backend-wasm.wasm', 'tfjs-backend-wasm-simd.wasm', 'tfjs-backend-wasm-threaded-simd.wasm'].map(n => [n, datei])));
+    return tf.setBackend('wasm');
+  };
+  if (!await tf.setBackend('webgl').catch(() => false) && !await wasm().catch(() => false)) await tf.setBackend('cpu');
   await tf.ready(); tf.enableProdMode();
   return load('MobileNetV2', { modelDefinitions: [MobileNetV2Model] });
 })());
@@ -16,27 +23,31 @@ async function werte(modell, flaeche) {
   const p = Object.fromEntries((await modell.classify(flaeche, 5)).map(x => [x.className, x.probability]));
   return { porn: p.Porn || 0, hentai: p.Hentai || 0, sexy: p.Sexy || 0, neutral: p.Neutral || 0, drawing: p.Drawing || 0 };
 }
-// Zweite Meinung für auffällige Standbilder (23.12.): Das kleine Modell hielt auf nau.ch Hockeyspieler, Autos und Ladenregale für
-// anzüglich (80 von 990 Bildern zu Unrecht). Ein zweites, etwas grösseres Modell sieht sich darum jedes Bild mit einem Verdacht nochmals
-// an, ganz und als Quadrat aus der Mitte. Nur wenn es beide Male praktisch nichts findet, wird das Bild frei; im Zweifel bleibt es verdeckt.
-// Umgekehrt meldet es Badebilder, die das erste nur schwach auffällig fand. Videobilder bleiben ohne zweite Meinung (eigene Regeln in content.js).
-const VERDACHT = 0.1, NICHTS = 0.06;
-let zweitesP = null;
-const zweites = () => zweitesP || (zweitesP = getModel().then(() => load('MobileNetV2Mid', { modelDefinitions: [MobileNetV2MidModel] })).catch(e => { zweitesP = null; throw e; }));
-const canvas2 = document.createElement('canvas'); canvas2.width = canvas2.height = SIZE;
-const ctx2 = canvas2.getContext('2d', { willReadFrequently: true });
-const summe = s => s.porn + s.hentai + s.sexy;
-async function zweiteMeinung(erste, bild, w, h) {
-  if (summe(erste) < VERDACHT) return erste;
-  try {
-    const m = await zweites(), q = Math.min(w, h);
-    const sieh = (x, y, b, c) => { ctx2.imageSmoothingQuality = 'high'; ctx2.fillStyle = '#fff'; ctx2.fillRect(0, 0, SIZE, SIZE); ctx2.drawImage(bild, x, y, b, c, 0, 0, SIZE, SIZE); return werte(m, canvas2); };
-    const ganz = await sieh(0, 0, w, h), mitte = w === h ? ganz : await sieh((w - q) / 2, (h - q) / 2, q, q);
-    const sicher = erste.sexy >= 0.93 || erste.porn + erste.hentai >= 0.9; // sehr deutlich: bleibt, was immer das zweite Modell sagt
-    if (!sicher && Math.max(summe(ganz), summe(mitte)) < NICHTS) return summe(ganz) > summe(mitte) ? ganz : mitte;
-    if (!verdict(erste, true) && verdict(ganz, true) && ganz.sexy >= 0.15) return ganz;
-  } catch { /* zweites Modell nicht da: Das erste Urteil gilt */ }
-  return erste;
+// Urteil nach dem Massstab von Lumen (23.12.): Das alte Modell (NSFWJS) hielt 28 von 100 harmlosen Bildern für anzüglich, das neue
+// (build/bildmodell.js) noch 2 bis 3, bei etwas mehr Treffern. Das neue entscheidet darum über leicht Bekleidetes und Aufreizendes.
+// Für Eindeutiges zählen beide: Was das alte für eindeutig hält, wird nur frei, wenn das neue praktisch sicher ist, dass es harmlos ist.
+// Ist sich das alte ganz sicher (EINDEUTIG), behält es das letzte Wort: Eindeutiges wurde nie an echten Bildern gemessen.
+// Gilt für Standbilder und Videobilder. Fehlt das neue Modell oder kann das Gerät nur mit reinem JavaScript rechnen, gilt das alte Urteil allein (strenger).
+const GRENZE = 0.6, SEHR_SICHER = 0.9, HARMLOS = 0.05, EINDEUTIG = 0.97, LANGSAM = 4000;
+let massstabP = null, zeiten = [];
+const massstab = () => massstabP || (massstabP = (async () => {
+  await getModel();
+  if (tf.getBackend() === 'cpu') return null;
+  const r = await fetch(new URL('bild-modell.bin', location.href).href);
+  if (!r.ok) throw new Error('Bildmodell fehlt');
+  return bildmodell(new Uint8Array(await r.arrayBuffer()));
+})().catch(e => { console.warn('Lumen: neues Bildmodell nicht geladen', e && e.message); return null; }));
+// So umgerechnet, dass die Schwellen überall in Lumen passen: 0.6 → 0.45 (streng), 0.9 → 0.85 (normal)
+const aufreizend = p => p < GRENZE ? p * 0.7 : p < SEHR_SICHER ? 0.45 + (p - GRENZE) / (SEHR_SICHER - GRENZE) * 0.4 : 0.85 + (p - SEHR_SICHER) / (1 - SEHR_SICHER) * 0.15;
+async function urteil(flaeche) {
+  const alt = await werte(await getModel(), flaeche), neu = await massstab();
+  if (!neu) return alt;
+  // Sehr langsame Geräte: Das neue Modell sieht nur noch an, was das alte verdächtig findet
+  if (zeiten.length > 4 && Math.min(...zeiten.slice(-3)) > LANGSAM && alt.porn + alt.hentai + alt.sexy < 0.1) return alt;
+  let p;
+  try { const t = performance.now(); p = await neu(flaeche); zeiten = [...zeiten.slice(-9), performance.now() - t]; } catch (e) { console.warn('Lumen: neues Bildmodell', e && e.message); return alt; }
+  const f = p < HARMLOS && alt.porn + alt.hentai < EINDEUTIG ? 0.2 : 1, sexy = aufreizend(p), porn = alt.porn * f, hentai = alt.hentai * f;
+  return { porn, hentai, sexy, neutral: Math.max(0, 1 - Math.max(sexy, porn + hentai)), drawing: alt.drawing };
 }
 // Bewegte Bilder (GIF, WebP, PNG): bis zu 8 Einzelbilder über die ganze Länge prüfen, das ungünstigste zählt.
 // Früher sah Lumen nur das erste Bild, das oft harmlos ist.
@@ -47,7 +58,7 @@ function bewegt(bytes, type) {
   if (b[0] === 0x89 && b[1] === 0x50 && /png|apng/.test(type || 'png')) return 'image/png';
   return '';
 }
-async function runBewegt(id, bytes, typ, video) {
+async function runBewegt(id, bytes, typ) {
   if (typeof ImageDecoder === 'undefined') return false;
   let dec;
   try {
@@ -59,9 +70,8 @@ async function runBewegt(id, bytes, typ, video) {
     for (let i = 0; i < proben; i++) {
       const { image } = await dec.decode({ frameIndex: Math.floor(i * n / proben) });
       ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(image, 0, 0, SIZE, SIZE);
-      let sc = await werte(await getModel(), canvas);
-      if (!video) sc = await zweiteMeinung(sc, image, image.displayWidth, image.displayHeight);
       image.close();
+      const sc = await urteil(canvas);
       if (sc.porn + sc.hentai + sc.sexy > schlimmst.porn + schlimmst.hentai + schlimmst.sexy) Object.assign(schlimmst, sc);
     }
     dec.close();
@@ -69,29 +79,22 @@ async function runBewegt(id, bytes, typ, video) {
     return true;
   } catch { try { dec && dec.close(); } catch {} return false; }
 }
-async function run({ id, bytes, type, prio }) {
-  const video = !!prio || /;\s*video/.test(type || ''); // Mac: prio, iPhone: Zusatz im Typ
+async function run({ id, bytes, type }) {
   try {
     if (/svg/.test(type)) return window.kfc.reply(id, { ok: true, scores: null });
     const bt = bewegt(bytes, type);
-    if (bt && await runBewegt(id, bytes, bt, video)) return;
+    if (bt && await runBewegt(id, bytes, bt)) return;
     const bmp = await createImageBitmap(new Blob([bytes], { type }));
     ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(bmp, 0, 0, SIZE, SIZE);
-    let sc = await werte(await getModel(), canvas);
-    if (!video) sc = await zweiteMeinung(sc, bmp, bmp.width, bmp.height);
     bmp.close();
-    window.kfc.reply(id, { ok: true, scores: sc });
+    window.kfc.reply(id, { ok: true, scores: await urteil(canvas) });
   } catch (e) { window.kfc.reply(id, { ok: false, error: String(e && e.message || e) }); }
 }
 function verdict(sc, strict) {
   const ex = sc.porn + sc.hentai;
   return strict ? (ex >= 0.3 || sc.sexy >= 0.45 || ex + sc.sexy >= 0.6) : (ex >= 0.55 || sc.sexy >= 0.85);
 }
-async function scoreCanvas() {
-  const preds = await (await getModel()).classify(canvas, 5);
-  const p = Object.fromEntries(preds.map(x => [x.className, x.probability]));
-  return { porn: p.Porn || 0, hentai: p.Hentai || 0, sexy: p.Sexy || 0 };
-}
+const scoreCanvas = () => urteil(canvas);
 // Video-Datei prüfen: viele Einzelbilder über die ganze Länge verteilt
 async function runVideo({ id, video, strict }) {
   const v = document.createElement('video');
@@ -169,4 +172,4 @@ async function abarbeiten() {
 window.kfc.onClassify(job => { (job.prio ? eilig : normal).push(job); chain = chain.then(abarbeiten); });
 // Gleich beim Start das Modell laden und einmal rechnen lassen: Die erste Rechnung (Grafik-Shader) dauert sonst beim ersten Video Sekunden.
 // Auf einer eigenen Fläche: Auf der gemeinsamen übermalte es das erste Bild, das schon wartete, und dieses galt als harmlos (22.12., test/erste-bildpruefung-test.js)
-getModel().then(m => { const c = document.createElement('canvas'); c.width = c.height = SIZE; const x = c.getContext('2d'); x.fillStyle = '#888'; x.fillRect(0, 0, SIZE, SIZE); return m.classify(c, 1).then(() => zweites()).then(z => z.classify(c, 1)); }).catch(() => {});
+getModel().then(m => { const c = document.createElement('canvas'); c.width = c.height = SIZE; const x = c.getContext('2d'); x.fillStyle = '#888'; x.fillRect(0, 0, SIZE, SIZE); return m.classify(c, 1).then(massstab).then(neu => neu && neu(c)); }).catch(() => {});

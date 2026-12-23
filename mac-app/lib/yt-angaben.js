@@ -1,5 +1,5 @@
 // Läuft in der Welt der YouTube-Seite selbst (Mac, Windows: build/yt-src.js; iPhone: BrowserModel.swift) und legt Titel, Kanal und
-// YouTubes eigene Einordnung («Music») am <html>-Element ab. Daran erkennt Lumen Musikvideos auch ohne «Official Video» im Titel,
+// YouTubes eigene Einordnung («Music», nur für Erwachsene) am <html>-Element ab. Daran erkennt Lumen Musikvideos auch ohne «Official Video» im Titel,
 // am Handy und in eingebetteten Videos. Es wird nichts zusätzlich geladen und nichts verschickt.
 module.exports = `(() => {
   if (!/(^|\\.)youtube(-nocookie)?\\.com$/.test(location.hostname) || window.__lumenYtAngaben) return;
@@ -11,7 +11,7 @@ module.exports = `(() => {
     if (!d || !d.videoId || d.videoId === alt) return;
     const m = r.microformat && r.microformat.playerMicroformatRenderer;
     const kat = (m && m.category) || (d.musicVideoType ? 'Music' : '');
-    const neu = JSON.stringify({ v: d.videoId, titel: String(d.title || '').slice(0, 300), kanal: String(d.author || '').slice(0, 120), text: String(d.shortDescription || '').slice(0, 1500), kat });
+    const neu = JSON.stringify({ v: d.videoId, titel: String(d.title || '').slice(0, 300), kanal: String(d.author || '').slice(0, 120), text: String(d.shortDescription || '').slice(0, 1500), kat, ab18: !!m && m.isFamilySafe === false });
     if (neu !== zuletzt) { zuletzt = neu; document.documentElement.setAttribute('data-lumen-yt', neu); }
     if (kat) alt = d.videoId;
   } catch {} };

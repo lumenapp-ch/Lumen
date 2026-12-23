@@ -37,9 +37,10 @@ const seiten = {
     await T('tabsSchlafen'); assert.ok(!(await T('tabStand', a)).weg, 'gerade benutzt: bleibt wach');
     // Playwright hält jede Seite als «wird aufgenommen»; ohne Playwright ist das false
     await app.evaluate(({ webContents }) => { for (const x of webContents.getAllWebContents()) x.isBeingCaptured = () => false; });
-    await T('tabsSchlafen', 0); await w(1200);
-    const st = await T('tabStand', a);
-    assert.ok(st.schlaeft && st.weg, 'unbenutzter Tab schläft'); assert.strictEqual(st.url, U('/b'), 'Adresse bleibt'); assert.strictEqual(st.titel, 'Zwei', 'Titel bleibt');
+    // Auf langsamen Rechnern lädt die Seite noch oder der Prozess endet später: nachfragen statt einmal warten
+    let st; for (let i = 0; i < 15; i++) { await T('tabsSchlafen', 0); await w(1200); st = await T('tabStand', a); if (st.schlaeft && st.weg) break; }
+    const lage = () => app.evaluate(({ webContents }) => webContents.getAllWebContents().map(x => [x.getURL().slice(0, 60), x.getOSProcessId(), x.isLoading(), x.isCurrentlyAudible(), x.isAudioMuted(), x.isCrashed()]));
+    assert.ok(st.schlaeft && st.weg, 'unbenutzter Tab schläft: ' + (st.schlaeft && st.weg ? '' : JSON.stringify([st, await lage()]))); assert.strictEqual(st.url, U('/b'), 'Adresse bleibt'); assert.strictEqual(st.titel, 'Zwei', 'Titel bleibt');
     assert.ok(!(await T('tabStand', f)).weg, 'angefangene Eingabe: bleibt wach');
     assert.ok(!(await T('tabStand', g)).weg, 'getippt: bleibt wach');
     assert.ok(!(await T('tabStand', l)).weg, 'Seite will vor dem Verlassen fragen: bleibt wach');

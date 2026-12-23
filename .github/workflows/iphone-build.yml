@@ -59,7 +59,9 @@ jobs:
       # Hilfsprogramm der Mac-App für Apples Übersetzung (Swift, braucht Xcode): der Release-Lauf legt es in Lumen.app
       - name: Mac-Übersetzer bauen (Apple-Übersetzung auf dem Gerät)
         run: bash mac-app/native/uebersetzer/bauen.sh "$RUNNER_TEMP/mac-helfer"
-      - name: Mac-Übersetzer aufbewahren
+      - name: Mac-Hilfsprogramm für Kontakte und Kalender bauen
+        run: bash mac-app/native/daten/bauen.sh "$RUNNER_TEMP/mac-helfer"
+      - name: Mac-Hilfsprogramme aufbewahren
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mac-uebersetzer
