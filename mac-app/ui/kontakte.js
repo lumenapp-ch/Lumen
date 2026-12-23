@@ -85,7 +85,7 @@ function gefiltert() {
 // Auf schmalen Bildschirmen ist entweder die Liste oder die Person zu sehen (kontakte.html, @media)
 function person(id) { if (!offen) listeY = scrollY; gewaehlt = id; bearbeiten = null; gebetAuf = false; offen = true; zeichne(); if (innerWidth <= 760) scrollTo(0, 0); }
 function zurListe() { offen = false; bearbeiten = null; zeichne(); scrollTo(0, listeY); }
-function zeichne() { document.body.classList.toggle('offen', !!bearbeiten || (offen && !!D().kontakte.length)); document.body.classList.toggle('leer', !D().kontakte.length); document.body.classList.toggle('formular', !!bearbeiten); gruppenLeiste(); liste(); syncZeile(); baldStreifen(); inhalt(); }
+function zeichne() { document.body.classList.toggle('offen', !!bearbeiten || (offen && !!D().kontakte.length)); document.body.classList.toggle('ohne-kontakte', !D().kontakte.length); document.body.classList.toggle('formular', !!bearbeiten); gruppenLeiste(); liste(); syncZeile(); baldStreifen(); inhalt(); }
 function gruppenLeiste() {
   const w = $('gruppen'); w.textContent = '';
   const knopf = (wert, text) => { const b = el('button', 'pill' + (gruppe === wert ? ' on' : ''), text); b.setAttribute('aria-pressed', gruppe === wert); b.onclick = () => { gruppe = gruppe === wert && wert ? '' : wert; zeichne(); }; w.append(b); };

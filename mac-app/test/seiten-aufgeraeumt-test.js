@@ -43,6 +43,9 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(await punkte('dots', '<i></i><i class="y"></i><i class="n"></i>'), 3, 'Tagebuch: leer, rein und gefallen sehen verschieden aus');
     p = await seite('statistik');
     assert.strictEqual(await punkte('strip', '<i></i><i class="r"></i><i class="f"></i>'), 3, 'Statistik: leer, rein und gefallen sehen verschieden aus');
+    // Leeres Adressbuch: Das Bild für leere Listen gehört nicht an die ganze Seite (schob alles nach unten, 23.12.)
+    p = await seite('kontakte');
+    assert.strictEqual(await p.evaluate(() => getComputedStyle(document.body, '::before').content), 'none', 'Kontakte: kein Bild über der ganzen Seite');
     // ---------- Schutz und Filter ----------
     p = await seite('settings');
     const auf = () => p.$$eval('main .auf', l => l.map(e => e.id));
