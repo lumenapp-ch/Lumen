@@ -341,6 +341,9 @@ struct RootView: View {
             #if FAMILY_CONTROLS || DEBUG
             if p == .active { AppBlocker.shared.pruefeZugriff() }
             #endif
+            #if WIDGETS_EIGENE || DEBUG
+            if p == .active { WidgetDaten.uebernehmen() } else if p == .inactive { Task { await WidgetDaten.schreiben() } }
+            #endif
         }
     }
 }

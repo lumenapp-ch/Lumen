@@ -39,7 +39,8 @@ class Apple(http.server.BaseHTTPRequestHandler):
             daten = {'data': {
                 '/v1/apps': [{'attributes': {'bundleId': 'ch.lumenapp.lumen'}}],
                 '/v1/bundleIds': [{'id': str(n), 'attributes': {'identifier': 'ch.lumenapp.lumen' + e, 'seedId': 'TEAM123456'}} for n, e in enumerate(['', '.Sperrliste', '.Widgets'])],
-                '/v1/bundleIds/0/bundleIdCapabilities': [{'attributes': {'capabilityType': 'DECLARED_AGE_RANGE'}}],
+                '/v1/bundleIds/0/bundleIdCapabilities': [{'attributes': {'capabilityType': 'DECLARED_AGE_RANGE'}}, {'attributes': {'capabilityType': 'APP_GROUPS'}}],
+                '/v1/bundleIds/2/bundleIdCapabilities': [{'attributes': {'capabilityType': 'APP_GROUPS'}}],
             }.get(pfad, [])}
         self.send_response(code); self.end_headers(); self.wfile.write(json.dumps(daten).encode())
 
@@ -67,6 +68,7 @@ lauf('APPSTORE_KEY_P8 sieht falsch aus', APPSTORE_KEY_P8='abc')
 lauf('lässt sich nicht lesen', APPSTORE_KEY_P8='-----BEGIN PRIVATE KEY-----\nxx\n-----END PRIVATE KEY-----')
 lauf('fehlt die App', antworten={'/v1/apps': (200, {'data': []})})
 lauf('Safari-Sperrliste fehlt', antworten={'/v1/bundleIds': (200, {'data': []})})
+lauf('Widgets fehlt «App Groups»', antworten={'/v1/bundleIds/2/bundleIdCapabilities': (200, {'data': []})})
 lauf('Zustimmung zu einem Vertrag', antworten={'/v1/apps': (403, {'errors': [{'code': 'FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED'}]})})
 lauf('Apple lehnt den Schlüssel ab', antworten={'/v1/apps': (401, {})})
 lauf('keine Zertifikate anlegen', antworten={'/v1/certificates': (403, {})})

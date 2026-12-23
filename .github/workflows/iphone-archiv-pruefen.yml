@@ -10,7 +10,7 @@ on:
         default: 'macos-26-intel'
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/iphone-archiv-pruefen.yml', 'iphone-app/Werkzeuge/archivieren.sh', 'iphone-app/Werkzeuge/berechtigungen.py', 'iphone-app/Lumen/Altersabfrage.swift', 'iphone-app/Werkzeuge/alter-test/**']
+    paths: ['.github/workflows/iphone-archiv-pruefen.yml', 'iphone-app/Werkzeuge/archivieren.sh', 'iphone-app/Werkzeuge/berechtigungen.py', 'iphone-app/Lumen/Altersabfrage.swift', 'iphone-app/LumenWidgets/**', 'iphone-app/Lumen/WidgetDaten.swift', 'iphone-app/Werkzeuge/alter-test/**']
 permissions:
   contents: read
 concurrency:
@@ -32,13 +32,15 @@ jobs:
         run: |
           swiftc -o "$RUNNER_TEMP/alter-test" iphone-app/Lumen/Altersabfrage.swift iphone-app/Werkzeuge/alter-test/main.swift
           "$RUNNER_TEMP/alter-test"
-      - name: Archiv vom ersten Tag (Altersabfrage an, Rest wartet auf Apples Erlaubnis)
+      - name: Archiv vom ersten Tag (Altersabfrage und eigene Widgets an, Rest wartet auf Apples Erlaubnis)
         env:
           LUMEN_ALTERSABFRAGE: ja
+          LUMEN_WIDGETS_EIGENE: ja
         run: iphone-app/Werkzeuge/archivieren.sh "$RUNNER_TEMP/tag1.xcarchive" MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=1
       - name: Archiv mit allen Erlaubnissen (App-Sperren, Standardbrowser)
         env:
           LUMEN_ALTERSABFRAGE: ja
+          LUMEN_WIDGETS_EIGENE: ja
           LUMEN_FAMILY_CONTROLS: ja
           LUMEN_STANDARDBROWSER: ja
         run: iphone-app/Werkzeuge/archivieren.sh "$RUNNER_TEMP/alles.xcarchive" MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=1

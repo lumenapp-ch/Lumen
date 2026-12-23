@@ -87,6 +87,10 @@ def iphone():
         if APP in ids:
             faehig = [c['attributes'].get('capabilityType', '') for c in holen(tok, f"/v1/bundleIds/{ids[APP]['id']}/bundleIdCapabilities")['data']]
             hinweis('Eingeschaltete Fähigkeiten der App: ' + (', '.join(sorted(faehig)) or 'keine'))
+            for i in (APP, APP + '.Widgets'):
+                f = faehig if i == APP else [c['attributes'].get('capabilityType', '') for c in holen(tok, f"/v1/bundleIds/{ids[i]['id']}/bundleIdCapabilities")['data']] if i in ids else ['APP_GROUPS']
+                if 'APP_GROUPS' not in f:
+                    nein(f'Bei der Bundle-ID {i} fehlt «App Groups» (gemeinsamer Speicher für die Widgets)')
             # Wie Apple die Altersabfrage in dieser Liste nennt, ist nicht dokumentiert: darum nur ein Hinweis
             if not any('AGE' in f and 'RANGE' in f for f in faehig):
                 hinweis('Bitte nachsehen: Bei der Bundle-ID der App muss «Declared Age Range» angekreuzt sein, sonst scheitert das Hochladen')

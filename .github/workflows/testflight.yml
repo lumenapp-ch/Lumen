@@ -2,7 +2,8 @@
 # Von Hand starten (Actions → «iPhone an TestFlight senden» → Run workflow) oder von release.yml bei jedem Update.
 # Secrets: APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, APPSTORE_KEY_P8 (API-Schlüssel mit Zugriff «Admin», nötig für die
 # Cloud-Signatur), APPLE_TEAM_ID. Repo-Variable LUMEN_FAMILY_CONTROLS = ja erst, wenn Apple Family Controls erlaubt hat.
-# Altersabfrage (USA): immer dabei, ausser die Repo-Variable LUMEN_ALTERSABFRAGE steht auf «nein».
+# Altersabfrage (USA) und Widgets mit eigenen Inhalten: immer dabei, ausser die Repo-Variable LUMEN_ALTERSABFRAGE bzw.
+# LUMEN_WIDGETS_EIGENE steht auf «nein».
 # Repo-Variable LUMEN_STANDARDBROWSER = ja erst, wenn Apple Lumen als Standardbrowser erlaubt hat (com.apple.developer.web-browser).
 name: iPhone an TestFlight senden
 on:
@@ -49,6 +50,7 @@ jobs:
       KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
       TEAM: ${{ secrets.APPLE_TEAM_ID }}
       LUMEN_ALTERSABFRAGE: ${{ vars.LUMEN_ALTERSABFRAGE || 'ja' }}
+      LUMEN_WIDGETS_EIGENE: ${{ vars.LUMEN_WIDGETS_EIGENE || 'ja' }}
       LUMEN_FAMILY_CONTROLS: ${{ vars.LUMEN_FAMILY_CONTROLS }}
       LUMEN_STANDARDBROWSER: ${{ inputs.standardbrowser || vars.LUMEN_STANDARDBROWSER }}
     steps:

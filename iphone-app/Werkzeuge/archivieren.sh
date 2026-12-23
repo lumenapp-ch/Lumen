@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Baut das iPhone-Archiv für den App Store. Genutzt von testflight.yml (danach Signatur und Versand) und iphone-archiv-pruefen.yml (ohne Konto).
 # Aufruf: archivieren.sh <Ziel .xcarchive> [weitere Build-Einstellungen für xcodebuild …]
-# Umgebung: LUMEN_ALTERSABFRAGE (ja/nein), LUMEN_FAMILY_CONTROLS (ja), LUMEN_STANDARDBROWSER (pruefung/ja)
+# Umgebung: LUMEN_ALTERSABFRAGE (ja/nein), LUMEN_WIDGETS_EIGENE (ja/nein), LUMEN_FAMILY_CONTROLS (ja), LUMEN_STANDARDBROWSER (pruefung/ja)
 #
 # Das Archiv wird nur ad hoc signiert, damit die Berechtigungen darin stehen. Mit automatischer Signatur verlangt Apple schon beim
 # Archivieren ein angemeldetes Test-iPhone und legt auf jedem frischen GitHub-Rechner ein neues Entwicklungszertifikat an, bis die
@@ -10,7 +10,7 @@ set -euo pipefail
 ZIEL="$1"; shift
 HIER="$(cd "$(dirname "$0")" && pwd)"
 T="${RUNNER_TEMP:-$(mktemp -d)}"
-RECHTE="$T/Lumen.entitlements"; rm -f "$RECHTE"
+RECHTE="$T/Lumen.entitlements"; RECHTE_W="$T/LumenWidgets.entitlements"; rm -f "$RECHTE" "$RECHTE_W"
 
 if [ "${LUMEN_ALTERSABFRAGE:-}" = "ja" ]; then
   SDK=$(xcrun --sdk iphoneos --show-sdk-version)
@@ -18,11 +18,12 @@ if [ "${LUMEN_ALTERSABFRAGE:-}" = "ja" ]; then
     echo "::error::Die Altersabfrage braucht das iOS-SDK ab 26.4, dieser Rechner hat $SDK. Runner macos-26-intel nehmen."; exit 1
   fi
 fi
-BED=$(python3 "$HIER/berechtigungen.py" "$RECHTE" --alter "${LUMEN_ALTERSABFRAGE:-}" --family "${LUMEN_FAMILY_CONTROLS:-}" --browser "${LUMEN_STANDARDBROWSER:-}")
+BED=$(python3 "$HIER/berechtigungen.py" "$RECHTE" --alter "${LUMEN_ALTERSABFRAGE:-}" --widgets "${LUMEN_WIDGETS_EIGENE:-}" --widgets-ziel "$RECHTE_W" --family "${LUMEN_FAMILY_CONTROLS:-}" --browser "${LUMEN_STANDARDBROWSER:-}")
 echo "Eingeschaltet: ${BED:-nichts}"
 # LUMEN_BEDINGUNGEN statt SWIFT_ACTIVE_COMPILATION_CONDITIONS: Das ersetzte auch die Bedingung LUMEN_WIDGET der Widgets, und ihr Bau schlüge fehl
 EINST=("LUMEN_BEDINGUNGEN=$BED")
 [ ! -f "$RECHTE" ] || EINST+=("LUMEN_RECHTE=$RECHTE")
+[ ! -f "$RECHTE_W" ] || EINST+=("LUMEN_RECHTE_WIDGETS=$RECHTE_W")
 
 LOG="$T/archiv.log"
 if ! xcodebuild -project "$HIER/../Lumen.xcodeproj" -scheme Lumen -configuration Release -destination 'generic/platform=iOS' \
@@ -51,6 +52,9 @@ pruefe() { # <eingeschaltet ja/nein> <Berechtigung oder -> <Framework oder -> <N
   fi
 }
 pruefe "${LUMEN_ALTERSABFRAGE:-nein}" com.apple.developer.declared-age-range DeclaredAgeRange "Altersabfrage"
+pruefe "${LUMEN_WIDGETS_EIGENE:-nein}" com.apple.security.application-groups - "Eigene Widgets"
+if codesign -d --entitlements - --xml "$APP/PlugIns/LumenWidgets.appex" 2>/dev/null | grep -q "group.ch.lumenapp.lumen"; then G=ja; else G=nein; fi
+[ "$G" = "${LUMEN_WIDGETS_EIGENE:-nein}" ] || fehler "Gemeinsamer Speicher der Widgets: im Archiv $G, erwartet ${LUMEN_WIDGETS_EIGENE:-nein}"
 pruefe "${LUMEN_FAMILY_CONTROLS:-nein}" com.apple.developer.family-controls FamilyControls "App-Sperren"
 pruefe "${LUMEN_STANDARDBROWSER:-nein}" com.apple.developer.web-browser - "Standardbrowser"
 if plutil -extract CFBundleURLTypes json -o - "$APP/Info.plist" | grep -q '"https"'; then W=ja; else W=nein; fi

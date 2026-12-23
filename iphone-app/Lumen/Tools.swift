@@ -107,6 +107,27 @@ enum Tasks {
         }
     }
 
+    #if WIDGETS_EIGENE || DEBUG
+    /// Fürs Widget: Fälliges zuerst, dann Aufgaben ohne Datum; Spätere erst am Tag selbst
+    static func fuersWidget() -> [WidgetStand.Aufgabe] {
+        let h = Diary.todayKey()
+        let sicht = liste.filter { x in
+            let d = x["datum"] as? String ?? ""
+            return doneToday(x) || (x["erledigt"] as? Bool != true && d <= h)
+        }
+        let rang = { (x: [String: Any]) -> String in
+            let d = x["datum"] as? String ?? "", z = x["zeit"] as? String ?? ""
+            return (doneToday(x) ? "2" : d.isEmpty ? "1" : "0") + d + (z.isEmpty ? "99" : z)
+        }
+        return sicht.sorted { rang($0) < rang($1) }.prefix(20).map { .init(id: $0["id"] as? String ?? "", titel: $0["t"] as? String ?? "", fertig: doneToday($0)) }
+    }
+    /// Im Widget angetippt. Eine erledigte Wiederholung steht schon auf dem nächsten Datum, sie bleibt dort.
+    static func umschalten(_ id: String) {
+        guard let x = liste.first(where: { $0["id"] as? String == id }), (x["wdh"] as? String ?? "").isEmpty || !doneToday(x) else { return }
+        _ = handle("erledigt", ["id": id, "an": x["erledigt"] as? Bool != true], page: "aufgaben.html")
+    }
+    #endif
+
     /// Aufgaben eines Monats für den Kalender
     /// Aufgaben mit Datum im Zeitraum [von, bis) für den Kalender (wie Mac 1.92)
     static func bereich(_ von: String, _ bis: String) -> [String: Any] {

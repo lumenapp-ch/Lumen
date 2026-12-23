@@ -2,7 +2,7 @@
 import Foundation
 
 /// Texte der Widgets (Texte-<sprache>.json, erzeugt von Werkzeuge/widget-texte.js). Alles liegt im Widget, nichts kommt aus dem Internet
-/// und nichts aus den Daten der Person: Andere sehen den Bildschirm mit.
+/// und nichts aus den Daten der Person: Andere sehen den Bildschirm mit. Eigene Inhalte stehen getrennt davon in EigeneDaten.swift.
 struct Texte {
     let sprache: String
     private let d: [String: Any]
@@ -64,6 +64,13 @@ struct Texte {
         f.setLocalizedDateFormatFromTemplate(kurz ? "dMMMM" : "EEEEdMMMM")
         let s = f.string(from: tag)
         return s.prefix(1).uppercased() + s.dropFirst()
+    }
+
+    func zeit(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.locale = locale
+        f.dateFormat = "HH:mm"
+        return f.string(from: d)
     }
 
     static let kalender: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = .current; return c }()
