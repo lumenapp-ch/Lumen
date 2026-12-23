@@ -1,0 +1,19 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Dein Wochenbericht</title><link rel="stylesheet" href="style.css">
+<style>
+main{max-width:600px;margin:0 auto;padding:30px 24px 48px}
+h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 18px;margin-bottom:14px}
+.card h2{font:600 16px LumenText,sans-serif;margin:0 0 6px}.card p{margin:0;color:var(--mut)}
+.zeile{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--bd)}.zeile:first-of-type{border-top:0}
+.zeile b{text-align:right;white-space:nowrap}.zeile.gross{font-size:16px}
+.tage{display:flex;gap:8px;margin:6px 0 10px}.tage div{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.tage i{display:block;height:10px;border-radius:5px;background:var(--bd);margin-bottom:4px}.tage i.g{background:#5f9b4f}.tage i.f{background:#d99a4e}
+.knoepfe{display:flex;gap:10px;flex-wrap:wrap}.knoepfe button{flex:1 1 220px}
+.klein{font-size:13px;color:var(--mut);margin:12px 2px 0}#msg{min-height:20px;margin:10px 2px 0;font-weight:600}
+</style></head><body><main>
+<h1>Dein Wochenbericht</h1><p class="sub" id="sub"></p>
+<div class="card"><h2>Das sieht deine Vertrauensperson</h2><p class="klein" style="margin:0 0 8px">Zahlen der letzten sieben Tage. Mehr steht nicht darin.</p><div class="tage" id="tage"></div><div id="zeilen"></div></div>
+<div class="card"><h2>Das sieht sie nie</h2><p>Tagebuch, besuchte Seiten, Suchen und Bilder.</p></div>
+<div class="knoepfe" id="knoepfe"></div>
+<p class="klein" id="klein"></p><p id="msg" role="status"></p>
+</main><script src="wochenbericht.js"></script><script src="look.js"></script></body></html>

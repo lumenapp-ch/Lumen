@@ -164,6 +164,12 @@ test('Wächter-Briefkasten: Kopplung, falsches Passwort, Siegel mit Anzahl Handy
   const i2 = id(); job('s', { cmd: 'siegel', id: i2, p: Buffer.from(JSON.stringify({ von: '2026-12-14', bis: '2026-12-20' })).toString('base64url') });
   await schutz.inbox();
   assert.strictEqual(JSON.parse(Buffer.from(antwort(i2).p, 'base64url')).ma, 1);
+  // Wochenbericht von selbst: versiegelt und als Meldung hinausgeschickt; ausschalten meldet er auch
+  const wb = id(); job('wb', { cmd: 'meldung-bericht', id: wb, p: Buffer.from(JSON.stringify({ von: '2026-12-14', bis: '2026-12-20', r: 6 })).toString('base64url') });
+  await schutz.inbox(); await warte();
+  assert.strictEqual(antwort(wb).ergebnis, 'ok'); assert.ok(u.m.zustand.zuletzt['bericht:2026-12-20']); assert.ok(!antwort(wb).p, 'die App bekommt den Bericht nicht zurück');
+  const wf = id(); job('wf', { cmd: 'meldung-bericht', id: wf, p: 'unsinn' }); await schutz.inbox(); assert.strictEqual(antwort(wf).ergebnis, 'falsch');
+  const wa = id(); job('wa', { cmd: 'meldung-bericht-aus', id: wa }); await schutz.inbox(); await warte(); assert.strictEqual(antwort(wa).ergebnis, 'ok'); assert.ok(u.m.zustand.zuletzt['bericht:aus']);
   const i3 = id(); job('h', { cmd: 'hilfe', id: i3 }); await schutz.inbox(); await warte();
   assert.strictEqual(antwort(i3).ergebnis, 'ok'); assert.ok(u.m.zustand.zuletzt['hilfe:']);
 });

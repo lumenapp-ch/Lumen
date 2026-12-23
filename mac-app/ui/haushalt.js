@@ -50,7 +50,7 @@ function zeichne() {
   const quellen = Object.entries(m.einQuellen).sort((a, b) => b[1] - a[1]).map(([k]) => kat(k).name);
   $('kEinD').textContent = quellen.length ? quellen.slice(0, 3).join(', ') : 'Noch keine Einnahmen';
   $('kAus').replaceChildren(el('i', '', W()), document.createTextNode(fmt(m.aus)));
-  if (m.budget) { $('kAusD').textContent = 'von ' + fmt(m.budget) + ' Budget'; $('kAusBar').classList.remove('hidden'); const p = Math.min(100, m.aus / m.budget * 100); const b = $('kAusBar').firstChild; b.style.width = p + '%'; b.style.background = m.aus > m.budget ? '#c2614c' : ''; }
+  if (m.budget) { $('kAusD').textContent = m.ausBudget === m.aus ? 'von ' + fmt(m.budget) + ' Budget' : 'Budgets: ' + fmt(m.ausBudget) + ' von ' + fmt(m.budget); $('kAusBar').classList.remove('hidden'); const p = Math.min(100, m.ausBudget / m.budget * 100); const b = $('kAusBar').firstChild; b.style.width = p + '%'; b.style.background = m.ausBudget > m.budget ? '#c2614c' : ''; }
   else { $('kAusD').textContent = m.anzahl ? m.anzahl + ' Buchungen' : 'Budget festlegen unter «Kategorien und Budgets»'; $('kAusBar').classList.add('hidden'); }
   $('kUebrigL').textContent = V.heute.startsWith(ym) ? 'Übrig diesen Monat' : 'Übrig im ' + MONATE[mo - 1];
   $('kUebrig').replaceChildren(el('i', '', W()), document.createTextNode(fmt(m.uebrig)));
@@ -111,7 +111,7 @@ function liste() {
 function donut() {
   const m = V.monat, box = $('donut'); box.replaceChildren();
   const teile = Object.entries(m.proKat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  if (!teile.length) { box.append(el('div', 'leer', 'Sobald du Ausgaben einträgst, siehst du hier, wohin das Geld geht.')); $('bud').replaceChildren(); budgets(); return; }
+  if (!teile.length) { box.append(el('div', 'leer schlicht', 'Sobald du Ausgaben einträgst, siehst du hier, wohin das Geld geht.')); $('bud').replaceChildren(); budgets(); return; }
   const gesamt = teile.reduce((a, [, v]) => a + v, 0), haupt = teile.slice(0, 6), rest = teile.slice(6).reduce((a, [, v]) => a + v, 0);
   const segs = haupt.map(([k, v]) => ({ k, v, farbe: kat(k).farbe, name: kat(k).name })); if (rest) segs.push({ k: '', v: rest, farbe: '#c9b48c', name: 'Weitere' });
   let off = 25, kreise = '';
@@ -131,7 +131,7 @@ function donut() {
 function budgets() {
   const box = $('bud'); box.replaceChildren();
   const mitBudget = V.daten.kategorien.filter(k => k.art === 'aus' && k.budget && k.id !== 'sparen');
-  if (!mitBudget.length) { const p = el('div', 'leer'); p.style.padding = '10px 0 0'; p.textContent = 'Lege Budgets fest, dann siehst du hier, wie viel noch übrig ist.'; const b = el('button', 'pill', 'Budgets festlegen'); b.style.marginTop = '8px'; b.onclick = kategorienBlatt; p.append(el('br'), b); box.append(p); return; }
+  if (!mitBudget.length) { const p = el('div', 'leer schlicht'); p.style.padding = '10px 0 0'; p.textContent = 'Lege Budgets fest, dann siehst du hier, wie viel noch übrig ist.'; const b = el('button', 'pill', 'Budgets festlegen'); b.style.marginTop = '8px'; b.onclick = kategorienBlatt; p.append(el('br'), b); box.append(p); return; }
   for (const k of mitBudget.sort((a, b) => (V.monat.proKat[b.id] || 0) / b.budget - (V.monat.proKat[a.id] || 0) / a.budget)) {
     const v = V.monat.proKat[k.id] || 0, r = el('div', 'r'), kopf = el('div'); kopf.append(el('b', '', k.name));
     const sp = el('span', 'geld', fmtKurz(v) + ' von ' + fmtKurz(k.budget)); if (v > k.budget) { sp.append(' · '); sp.append(el('b', 'minus', fmtKurz(v - k.budget) + ' drüber')); }
@@ -142,7 +142,7 @@ function budgets() {
 }
 function ziele() {
   const box = $('ziele'); box.replaceChildren();
-  if (!V.ziele.length) { box.append(el('div', 'leer', 'Ein Ziel, auf das du hinsparst, z. B. ein Velo, Ferien oder ein Notgroschen.')); return; }
+  if (!V.ziele.length) { box.append(el('div', 'leer schlicht', 'Ein Ziel, auf das du hinsparst, z. B. ein Velo, Ferien oder ein Notgroschen.')); return; }
   for (const z of V.ziele) {
     const w = el('div', 'ziel'), kopf = el('div', 'kopf'), dot = el('i'); dot.style.cssText = `width:10px;height:10px;border-radius:3px;background:${z.farbe}`;
     const info = el('span', 'geld', fmt(z.stand) + (z.ziel ? ' von ' + fmt(z.ziel) : '') + (z.bis ? ' · bis ' + MONATE[+z.bis.slice(5) - 1] + ' ' + z.bis.slice(0, 4) : ''));
@@ -182,8 +182,13 @@ document.querySelectorAll('#add .seg button').forEach(b => b.onclick = () => {
   katManuell = false; katListe($('aKat'), art); vorschlagen();
 });
 $('aKat').onchange = () => { katManuell = true; };
-let vT = null;
-function vorschlagen() { clearTimeout(vT); vT = setTimeout(async () => { if (katManuell) return; const k = await H('vorschlag', { text: $('aText').value, art }); if (k && [...$('aKat').options].some(o => o.value === k)) $('aKat').value = k; }, 200); }
+let vT = null, vorschlagTreffer = false;
+async function vorschlagHolen() {
+  clearTimeout(vT); vT = null; if (katManuell) return;
+  const k = await H('vorschlag', { text: $('aText').value, art }); if (katManuell) return;
+  vorschlagTreffer = !!k && [...$('aKat').options].some(o => o.value === k); if (vorschlagTreffer) $('aKat').value = k;
+}
+function vorschlagen() { clearTimeout(vT); vT = setTimeout(vorschlagHolen, 200); }
 $('aText').oninput = () => {
   vorschlagen();
   // Bekannter Text aus der Liste: Kategorie und letzten Betrag übernehmen
@@ -198,9 +203,11 @@ $('aBetrag').oninput = rechnen;
 async function eintragen() {
   await rechnen();
   if (!rechenWert || rechenWert <= 0) { $('aBetrag').focus(); toast('Bitte einen Betrag eingeben.'); return; }
-  const r = await tun('buchen', { b: { datum: $('aDatum').value || V.heute, betrag: rechenWert, art, text: $('aText').value, kat: $('aKat').value } });
+  if (vT) await vorschlagHolen(); // schnell getippt und Enter: zuerst die passende Kategorie abwarten
+  // Gelernt wird nur, was die Person gewählt hat oder was Lumen erkannt hat, nicht die voreingestellte Kategorie
+  const r = await tun('buchen', { b: { datum: $('aDatum').value || V.heute, betrag: rechenWert, art, text: $('aText').value, kat: $('aKat').value }, ...(katManuell || vorschlagTreffer ? {} : { nichtLernen: true }) });
   if (!r) return;
-  $('aBetrag').value = ''; $('aText').value = ''; $('rechnung').textContent = ''; katManuell = false; rechenWert = null;
+  $('aBetrag').value = ''; $('aText').value = ''; $('rechnung').textContent = ''; katManuell = vorschlagTreffer = false; rechenWert = null;
   katListe($('aKat'), art); $('aBetrag').focus(); toast('Eingetragen.');
 }
 $('aGo').onclick = eintragen;
@@ -290,7 +297,7 @@ function wdhBlatt() {
     const weg = btn('×', 'mini', async () => { await tun('wiederkehrend', { w: { id: w.id, weg: true } }); wdhBlatt(); }); weg.setAttribute('aria-label', w.text + ' entfernen'); weg.title = 'Entfernen (bisherige Buchungen bleiben)';
     z.append(ic, n, b, p, ed, weg); x.append(z);
   }
-  if (!V.daten.wiederkehrend.length) x.append(el('div', 'leer', 'Noch keine. Tipp: Beim Ändern einer Buchung kannst du «Wiederholen» wählen.'));
+  if (!V.daten.wiederkehrend.length) x.append(el('div', 'leer schlicht', 'Noch keine. Tipp: Beim Ändern einer Buchung kannst du «Wiederholen» wählen.'));
   knopfe(x, btn('Schliessen', 'sec', zu), btn('+ Neu', '', () => wdhForm(null)));
 }
 function naechsterTermin(w, heute) {
@@ -397,7 +404,7 @@ async function importBlatt() {
       const tx = td(z.text || '–'); tx.title = z.doppelt ? 'Schon im Haushaltsbuch' : '';
       tr.append(td(cb), td(datumText(z.datum).toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'))), tx, td(s), bt); t.append(tr);
     }
-    box.replaceChildren(t); if (!zeilen.length) box.replaceChildren(el('div', 'leer', 'Keine Buchungen erkannt. Wähle oben die passenden Spalten.')); zaehle();
+    box.replaceChildren(t); if (!zeilen.length) box.replaceChildren(el('div', 'leer schlicht', 'Keine Buchungen erkannt. Wähle oben die passenden Spalten.')); zaehle();
   }
   function zaehle() { const n = zeilen.filter(z => z.an).length, d = zeilen.filter(z => z.doppelt).length; info.replaceChildren(el('span', '', zeilen.length + ' erkannt'), el('span', '', d + ' schon vorhanden'), el('b', '', n + ' werden übernommen')); go.disabled = !n; go.textContent = n + ' übernehmen'; }
   const go = btn('Übernehmen', '', async () => { const res = await tun('importUebernehmen', { liste: zeilen.filter(z => z.an).map(({ an, doppelt, ...z }) => z) }); if (res) { zu(); toast(res.importiert + ' Buchungen übernommen.'); } });

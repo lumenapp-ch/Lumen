@@ -193,20 +193,22 @@ enum Reading {
     }
 
     /// Ganze Seite im Browser übersetzen (Textknoten ersetzen, wie am Mac)
-    static func seiteUebersetzen(_ ziel: String) async {
+    @discardableResult
+    static func seiteUebersetzen(_ ziel: String) async -> Bool {
         let wv = BrowserModel.shared.webView
         let sammle = """
         const out = [], nodes = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => { const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/.test(p.tagName) || p.isContentEditable) return 2; return n.nodeValue.trim().length > 1 ? 1 : 2; } });
         let n; while ((n = w.nextNode()) && nodes.length < 2500) { nodes.push(n); out.push(n.nodeValue.trim()); } window.__lumenTx = nodes; return out;
         """
         do {
-            guard let texte = try await wv.callAsyncJavaScript(sammle, contentWorld: .defaultClient) as? [String], !texte.isEmpty else { return }
+            guard let texte = try await wv.callAsyncJavaScript(sammle, contentWorld: .defaultClient) as? [String], !texte.isEmpty else { return false }
             let tr = try await liste(texte, ziel: ziel)
             _ = try await wv.callAsyncJavaScript("""
             (window.__lumenTx || []).forEach((n, i) => { if (t[i]) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), t[i]); });
             const b = document.createElement('div'); b.textContent = 'Von Lumen übersetzt · Neu laden zeigt das Original'; b.style.cssText = 'position:fixed;bottom:14px;left:14px;right:14px;text-align:center;z-index:2147483647;background:#26304f;color:#fff;font:600 13px -apple-system,sans-serif;padding:10px 12px;border-radius:12px;opacity:.92'; document.body.append(b); setTimeout(() => b.remove(), 6000);
             """, arguments: ["t": tr], contentWorld: .defaultClient)
-        } catch {}
+            return true
+        } catch { return false }
     }
 
     static func uebersetzer(_ cmd: String, _ arg: Any?, page: String) async -> Any? {

@@ -48,6 +48,7 @@
 (() => {
   const L = window.lumen, box = document.getElementById('iphoneStil'), iv = document.getElementById('ivVorschau');
   let look = {};
+  if (document.documentElement.classList.contains('ipad')) box.querySelector('[data-v=nativ]').textContent = 'iPad';
   const dunkel = () => look.thema === 'dunkel' || (look.thema === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   const zeig = v => { iv.className = 'tf-iv tf-' + v + (dunkel() ? ' tf-dunkel' : ''); };
   function render() {

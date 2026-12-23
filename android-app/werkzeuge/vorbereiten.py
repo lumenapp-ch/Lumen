@@ -88,7 +88,7 @@ def node_projekt():
                 kopiere(q, os.path.join('mac', os.path.relpath(q, MAC)))
     # Skripte aus ui/, die main.js selbst lädt (require oder lesen), z. B. assistent-kern.js, anlaufstellen-daten.js
     with open(os.path.join(MAC, 'main.js'), encoding='utf-8') as f: mjs = f.read()
-    ui_js = set(re.findall(r"require\('\./ui/([\w.-]+\.js)'\)", mjs)) | set(re.findall(r"path\.join\(__dirname, 'ui', '([\w.-]+\.js)'\)", mjs))
+    ui_js = {d if d.endswith('.js') else d + '.js' for d in re.findall(r"require\('\./ui/([\w.-]+)'\)", mjs)} | set(re.findall(r"path\.join\(__dirname, 'ui', '([\w.-]+\.js)'\)", mjs))
     fertig = set()
     while ui_js:  # auch, was diese Skripte selbst laden (z. B. assistent-sprachen.js)
         d = ui_js.pop()

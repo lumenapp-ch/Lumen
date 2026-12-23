@@ -1,5 +1,5 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Downloads</title><link rel="stylesheet" href="style.css">
-<style>body{padding:18px}.item{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px}.item .n{font-weight:600;word-break:break-all}
+<style>body{padding:26px 18px 70px}.wrap{max-width:860px;margin:0 auto}h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.wrap>p{font-size:13px;color:var(--mut);line-height:1.5;margin:0 0 16px}.item{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px}.item .n{font-weight:600;word-break:break-all}
 .st{font-size:12.5px;color:var(--mut)}.st.bad{color:var(--bad)}.st.ok{color:#2f6f3e}.acts{margin-left:auto;display:flex;gap:6px}.acts button{padding:5px 10px;font-size:12.5px}
 .ic{font-size:22px;width:28px;text-align:center;align-self:flex-start}.info{flex:1;min-width:0}
 .frei{margin-top:10px;display:grid;gap:8px}.frei input{width:100%;box-sizing:border-box;padding:6px 9px;font-size:12.5px}.frei button{padding:6px 11px;font-size:12.5px}
@@ -10,9 +10,9 @@
 .alle{padding:12px 14px;margin-bottom:12px}.reihe{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.weg .reihe:first-child{margin-top:10px}.weg .st{margin-top:8px}.alle .reihe{margin-top:8px}
 .item{flex-wrap:wrap}.item .info{flex:1 1 200px}.acts{flex-wrap:wrap}.acts .korb{padding:5px 7px;line-height:0}.korb svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .hidden{display:none!important}</style></head>
-<body><h1>Downloads</h1><p>Bilder, Videos und Archive werden geprüft, bevor sie im Ordner Downloads landen. Programme und Installer gibt deine Vertrauensperson frei. Sie muss dafür nicht bei dir sein: Frag sie direkt aus Lumen, sie schickt dir einen Freigabe-Link.</p>
+<body><div class="wrap"><h1>Downloads</h1><p>Bilder, Videos und Archive werden geprüft, bevor sie im Ordner Downloads landen. Programme und Installer gibt deine Vertrauensperson frei. Sie muss dafür nicht bei dir sein: Frag sie direkt aus Lumen, sie schickt dir einen Freigabe-Link.</p>
 <div class="kopfzeile"><label class="fragen"><input type="checkbox" id="immerFragen"> Jedes Mal fragen, wo gespeichert wird</label><button class="sec hidden" id="alle">Alle löschen …</button></div>
 <div class="card alle hidden" id="alleFrage"><b>Alle Downloads löschen?</b><div class="st">Laufende Downloads und offene Anfragen an deine Vertrauensperson bleiben.</div><div class="reihe"><button id="allePapier">Dateien in den Papierkorb</button><button class="sec" id="alleListe">Nur die Liste leeren</button><button class="sec" id="alleNein">Abbrechen</button></div></div>
 <div class="st bad" id="alleFehler" role="alert"></div>
-<div id="list"></div>
+<div id="list"></div></div>
 <script src="downloads.js"></script><script src="look.js"></script></body></html>

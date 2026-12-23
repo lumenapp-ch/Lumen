@@ -77,10 +77,11 @@
     document.body.append(sheet);
     const zu = () => sheet.classList.add('hidden');
     sheet.onclick = e => { if (e.target === sheet) zu(); };
-    const tun = id => { zu(); const el = $(id); if (el) el.click(); };
+    const tun = id => { zu(); if (id === '@lesezeichen') return L.ui('seite', 'lesezeichen'); if (id === '@spaeterLesen') return L.ui('spaeterLesen'); const el = $(id); if (el) el.click(); };
     mehr.onclick = () => {
       const a = tabs.find(t => t.active);
       const r = [['newTab', 'Neuer Tab', I.neu], ['forward', 'Vorwärts', I.vor], ['reload', 'Neu laden', I.laden], ['star', a && a.bookmarked ? 'Gemerkt' : 'Merken', I.stern],
+        ...(a && a.url && !inner ? [['@spaeterLesen', a.gemerkt ? 'Nicht mehr merken' : 'Später lesen', I.uhr]] : []), ['@lesezeichen', 'Lesezeichen', I.stern],
         ['reader', 'Lesemodus', I.lesen], ['ueBtn', 'Übersetzen', I.ue], ['wbBtn', 'Werbeblocker', I.schild], ['pwBtn', 'Passwörter', I.schluessel],
         ['hist', 'Verlauf', I.uhr], ['dl', 'Downloads', I.dl], ['sucheBtn', 'Suchen', I.suche], ['profilBtn', 'Mein Profil', I.person], ['fbBtn', 'Rückmeldung', I.rede], ['settings', kind ? 'Für die Eltern' : 'Einstellungen', I.zahnrad]].filter(x => !kind || x[0] !== 'fbBtn');
       sheet.innerHTML = '<div class="box"><div class="griff"></div><div class="reihe">' + r.map(([id, t, i]) => `<button data-id="${id}">${SVG(i)}<span>${T(t)}</span></button>`).join('') + '</div>' +
@@ -225,10 +226,11 @@
     const los = () => {
       if ($('lumenEinst')) return;
       const g = $('g'); if (!g) return;
-      const d = document.createElement('div');
-      d.innerHTML = `<div class="grp">Lumen</div><div class="grid"><div class="card" id="lumenEinst" role="button" tabindex="0"><span class="tile gold">${SVG(I.zahnrad)}</span><div><b>${T('Einstellungen')}</b><small>${T('Schutz, Darstellung, Zeiten')}</small></div></div></div>`;
+      const d = document.createElement('div'); d.className = 'k'; d.id = 'lumenKasten';
+      const e = (id, ton, i, t) => `<div class="i" id="${id}" role="button" tabindex="0"><span class="tile ${ton}">${SVG(i)}</span><b>${T(t)}</b></div>`;
+      d.innerHTML = '<div class="grp">Lumen</div><div class="r">' + e('lumenEinst', 'gold', I.zahnrad, 'Einstellungen') + e('lumenLz', 'sonne', I.stern, 'Lesezeichen') + '</div>';
       g.parentNode.insertBefore(d, g);
-      $('lumenEinst').onclick = () => L.ui('seite', 'einstellungen');
+      for (const [id, ziel] of [['lumenEinst', 'einstellungen'], ['lumenLz', 'lesezeichen']]) { $(id).onclick = () => L.ui('seite', ziel); $(id).onkeydown = ev => { if (ev.key === 'Enter') L.ui('seite', ziel); }; }
       L.settings('get').then(s => {
         if (!s || !s.kind) return;
         const k = document.createElement('div'); k.className = 'card'; k.id = 'lumenKind'; k.setAttribute('role', 'button'); k.tabIndex = 0;

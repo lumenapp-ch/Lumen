@@ -1,6 +1,8 @@
 // Lumen-Kalender (1.89+): eigene Termine, Apple-Kalender, Kirchenjahr, Tagebuch-Tage und Aufgaben in einer Ansicht
 const $ = id => document.getElementById(id), L = window.lumen;
 const ar = () => window.lumenAusrichtung || 'katholisch';
+// Jeder Teil einzeln, damit i18n.js ihn übersetzt («Advent · Violett» steht so in keinem Wörterbuch)
+const stuecke = (a, b) => b ? [el('span', '', a), el('span', '', ' · '), el('span', '', b)] : [el('span', '', a)];
 const jahr = d => window.lumenJahr ? lumenJahr(d, ar()) : lumenKirchenjahr(d);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -94,7 +96,7 @@ function evChip(t, mitZeit = true) {
   const f = farbTon(t.farbe), c = el('div', 'ev' + (t.a ? ' g' : ''));
   c.style.setProperty('--evc', f.c); c.style.setProperty('--evb', f.b); c.style.setProperty('--evf', f.f);
   if (!t.a && mitZeit) c.append(el('span', 'u', hm(t.S)));
-  c.append(document.createTextNode(t.t));
+  { const n = el('span', '', t.t); n.translate = false; c.append(n); } // eigene Worte nie übersetzen
   if (t.quelle === 'geb') { const i = el('span', 'u'); i.innerHTML = t.geb ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-1px"><path d="M4 21h16v-8H4zM12 13V8"/></svg>' : '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-1px"><path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/></svg>'; c.prepend(i); }
   c.title = (t.a ? 'Ganztägig' : hm(t.S) + '–' + hm(t.E)) + ' · ' + t.t + (t.ort ? ' · ' + t.ort : '') + (t.quelle === 'apple' ? ' (' + t.c + ')' : '') + (t.heilig ? ' · ' + t.heilig : '') + (t.quelle === 'geb' ? ' · Kontakt öffnen' : '');
   c.addEventListener('click', e => { e.stopPropagation(); oeffnen(t); });
@@ -121,7 +123,7 @@ function zeitband() {
   if (!ebenen.kirchenjahr) return;
   const d = ansicht === 'monat' ? (basis.getMonth() === new Date().getMonth() && basis.getFullYear() === new Date().getFullYear() ? new Date() : new Date(basis.getFullYear(), basis.getMonth(), 15)) : sel, kj = jahr(d);
   if (kj.farbCode && ar() === 'katholisch') z.append(el('i', 'lf c-' + kj.farbCode));
-  z.append(document.createTextNode(kj.zeit + (kj.extra ? ' · ' + kj.extra : '')));
+  z.append(...stuecke(kj.zeit, kj.extra));
 }
 function mini() {
   const m = miniMonat || new Date(sel.getFullYear(), sel.getMonth(), 1), w = $('mini'); w.textContent = '';
@@ -275,13 +277,14 @@ function liste(v) {
   if (!n) w.append(el('div', 'leer', such ? 'Keine Termine gefunden.' : 'In den nächsten Wochen steht nichts an.'));
   v.append(w);
 }
+const eigen = s => { const b = el('b', '', s); b.translate = false; return b; }, T = s => window.t ? window.t(s) : s;
 function detail() {
   const a = $('det'), d = sel, k = key(d), x = (daten.days || {})[k] || {}; a.textContent = '';
   a.append(el('h3', '', d.toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'), { weekday: 'long' })), el('div', 'wt', d.toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'), { day: 'numeric', month: 'long', year: 'numeric' })));
   if (ebenen.kirchenjahr) {
     const kj = jahr(d), pf = patronFest(d), c = el('div', 'kj'), zt = el('div', 'zt');
     if (kj.farbCode && ar() === 'katholisch') zt.append(el('i', 'lc c-' + kj.farbCode));
-    zt.append(document.createTextNode(kj.zeit + (kj.farbCode && ar() === 'katholisch' ? ' · ' + kj.farbe : ''))); c.append(zt);
+    zt.append(...stuecke(kj.zeit, kj.farbCode && ar() === 'katholisch' && kj.farbe)); c.append(zt);
     if (kj.fest && kj.fest !== 'Sonntag') c.append(el('div', 'fn', kj.fest)); else if (kj.sonntag) c.append(el('div', 'fn', 'Sonntag'));
     if (kj.heilige) c.append(el('p', '', 'Gedenken: ' + kj.heilige));
     if (pf) c.append(el('p', '', pf));
@@ -294,10 +297,10 @@ function detail() {
   if (!tt.length && !au.length) a.append(el('p', '', 'Keine Termine.'));
   for (const t of tt) {
     const r = el('div', 'de'), st = el('i', 'st'); st.style.setProperty('--evc', t.farbe);
-    const tx = el('div', 'tx'); tx.append(el('b', '', t.t), el('span', '', (t.a ? 'Ganztägig' : hm(t.S) + '–' + hm(t.E)) + (t.ort ? ' · ' + t.ort : '') + (t.wdh ? ' · wiederholt sich' : '')));
+    const tx = el('div', 'tx'); tx.append(eigen(t.t), el('span', '', (t.a ? T('Ganztägig') : hm(t.S) + '–' + hm(t.E)) + (t.ort ? ' · ' + t.ort : '') + (t.wdh ? ' · ' + T('wiederholt sich') : '')));
     r.append(st, tx, el('span', 'quelle', t.quelle === 'apple' ? t.c : t.quelle === 'geb' ? 'Kontakte' : 'Lumen')); r.onclick = () => oeffnen(t); a.append(r);
   }
-  for (const t of au) { const r = el('div', 'de'), st = el('i', 'st'); st.style.setProperty('--evc', '#bfb3a0'); const tx = el('div', 'tx'); tx.append(el('b', '', (t.erledigt ? '✓ ' : '○ ') + t.t), el('span', '', 'Aufgabe' + (t.zeit ? ' · ' + t.zeit : ''))); r.append(st, tx); a.append(r); }
+  for (const t of au) { const r = el('div', 'de'), st = el('i', 'st'); st.style.setProperty('--evc', '#bfb3a0'); const tx = el('div', 'tx'); tx.append(eigen((t.erledigt ? '✓ ' : '○ ') + t.t), el('span', '', T('Aufgabe') + (t.zeit ? ' · ' + t.zeit : ''))); r.append(st, tx); a.append(r); }
   if (ebenen.tagebuch || wegAn) {
     const ch = el('div', 'tb'), dot = (c, t) => { const s = el('span'); s.append(el('i', 'pk ' + c), document.createTextNode(t)); ch.append(s); };
     if (ebenen.tagebuch) { if (x.eintrag) dot('e', 'Tagebuch ausgefüllt'); if (x.notfall) dot('x', x.notfall + '× Notfall-Hilfe'); if (x.woche) dot('w', 'Wochenrückblick'); }
@@ -385,22 +388,45 @@ function dialog(t, v) {
   $('fW').value = v.wdhArt || ''; $('fWB').value = v.wdhBis || ''; $('fE').value = v.erin == null ? '' : String(v.erin);
   $('fO').value = v.ort || ''; $('fN').value = v.notiz || '';
   $('fWeg').classList.toggle('hidden', !t); $('fFehler').textContent = ''; $('fOk').disabled = false;
-  farbWahl(); zielWahl(); felder();
-  $('schleier').classList.remove('hidden'); setTimeout(() => $('fT').focus(), 30);
+  altBeginn = $('fD').value; farbWahl(); zielWahl(); felder();
+  frageZu(); anfang = eingaben(); $('schleier').classList.remove('hidden'); setTimeout(() => $('fT').focus(), 30);
 }
 const zu = () => { $('schleier').classList.add('hidden'); bearbeitet = null; };
+// Rückfrage unten im Fenster, an der Stelle der Knöpfe
+function frage(text, knoepfe) {
+  $('fFrageT').textContent = text; $('fFrageK').textContent = '';
+  for (const [n, fn, cls] of knoepfe) { const b = el('button', cls || '', n); b.type = 'button'; b.onclick = () => { frageZu(); if (fn) fn(); }; $('fFrageK').append(b); }
+  $('fAk').classList.add('hidden'); $('fFrage').classList.remove('hidden'); $('fFrageK').lastChild.focus(); $('fFrage').scrollIntoView({ block: 'nearest' });
+}
+function frageZu() { $('fFrage').classList.add('hidden'); $('fAk').classList.remove('hidden'); }
+// Ein Klick daneben oder Escape wirft nichts Getipptes weg, ohne zu fragen
+let anfang = '';
+const eingaben = () => JSON.stringify([...$('dlg').querySelectorAll('input:not([type=radio]),select,textarea')].map(e => e.type === 'checkbox' ? e.checked : e.value).concat(gewFarbe, gewZiel));
+function schliessen() {
+  if (!$('fFrage').classList.contains('hidden')) return frageZu();
+  if (eingaben() === anfang) return zu();
+  frage('Deine Eingaben verwerfen?', [['Verwerfen', zu, 'sec'], ['Weiter bearbeiten']]);
+}
 $('fGanz').onchange = felder; $('fW').onchange = felder; $('fE').onchange = felder;
-$('fD').onchange = () => { if ($('fD2').value < $('fD').value) $('fD2').value = $('fD').value; };
+// Das Ende wandert mit dem Beginn mit, in beide Richtungen: Die Dauer bleibt, ein Termin geht nicht plötzlich über mehrere Tage
+let altBeginn = '';
+$('fD').onfocus = () => { if ($('fD').value) altBeginn = $('fD').value; };
+$('fD').onchange = () => {
+  const neu = $('fD').value; if (!neu) return;
+  const tage = altBeginn && $('fD2').value ? Math.max(0, Math.round((vonKey($('fD2').value) - vonKey(altBeginn)) / 864e5)) : 0;
+  $('fD2').value = key(plusTage(vonKey(neu), tage)); altBeginn = neu;
+};
 $('fV').onchange = () => { if ($('fD2').value === $('fD').value && $('fB').value <= $('fV').value) { const [h, m] = $('fV').value.split(':').map(Number); $('fB').value = String(Math.min(23, h + 1)).padStart(2, '0') + ':' + String(m).padStart(2, '0'); } };
 $('fAbbr').onclick = zu;
-$('schleier').addEventListener('mousedown', e => { if (e.target === $('schleier')) zu(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('schleier').classList.contains('hidden')) { e.preventDefault(); e.stopPropagation(); zu(); } }, true);
+$('schleier').addEventListener('mousedown', e => { if (e.target === $('schleier')) { e.preventDefault(); schliessen(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('schleier').classList.contains('hidden')) { e.preventDefault(); e.stopPropagation(); schliessen(); } }, true);
 $('dlg').onsubmit = async e => {
   e.preventDefault();
   const t = $('fT').value.trim(); if (!t) { $('fFehler').textContent = 'Gib dem Termin einen Titel.'; $('fT').focus(); return; }
   const ganz = $('fGanz').checked, d1 = $('fD').value, d2 = $('fD2').value || d1, v = $('fV').value || '09:00', b = $('fB').value || '10:00';
   if (!d1) { $('fFehler').textContent = 'Wähle ein Datum.'; return; }
   if (d2 < d1 || (!ganz && d2 === d1 && b <= v)) { $('fFehler').textContent = 'Das Ende liegt vor dem Beginn.'; return; }
+  if ($('fW').value && $('fWB').value && $('fWB').value < d1) { $('fFehler').textContent = 'Die Wiederholung endet vor dem Beginn.'; return; }
   const x = { t, ganz, datum: d1, bisDatum: d2, von: ganz ? '' : v, bis: ganz ? '' : b, ort: $('fO').value.trim(), notiz: $('fN').value.trim() };
   $('fOk').disabled = true;
   let r;
@@ -410,13 +436,16 @@ $('dlg').onsubmit = async e => {
   if (!r || !r.ok) { $('fOk').disabled = false; $('fFehler').textContent = (r && r.error) || 'Konnte nicht gespeichert werden.'; return; }
   zu(); sel = vonKey(d1); if (ansicht === 'monat') basis = new Date(sel.getFullYear(), sel.getMonth(), 1); laden();
 };
-$('fWeg').onclick = async () => {
-  const t = bearbeitet; if (!t) return;
-  if ($('fWeg').dataset.sicher !== '1') { $('fWeg').dataset.sicher = '1'; $('fWeg').textContent = t.wdh ? 'Alle Wiederholungen löschen?' : 'Wirklich löschen?'; setTimeout(() => { $('fWeg').dataset.sicher = ''; $('fWeg').textContent = 'Termin löschen'; }, 4000); return; }
-  $('fWeg').dataset.sicher = ''; $('fWeg').textContent = 'Termin löschen';
-  const r = await L.calendar(t.quelle === 'apple' ? 'appleLoeschen' : 'loeschen', { id: t.id, c: t.c });
+async function loeschen(t, nur) {
+  const r = await L.calendar(t.quelle === 'apple' ? 'appleLoeschen' : 'loeschen', { id: t.id, c: t.c, ...(nur ? { nur } : {}) });
   if (!r || !r.ok) { $('fFehler').textContent = (r && r.error) || 'Konnte nicht gelöscht werden.'; return; }
   zu(); laden();
+}
+$('fWeg').onclick = () => {
+  const t = bearbeitet; if (!t) return;
+  if (!t.wdh || t.quelle === 'apple') return frage('Diesen Termin löschen?', [['Löschen', () => loeschen(t), 'sec'], ['Abbrechen']]);
+  const tag = t.S.toLocaleDateString(window.LUMEN_LOCALE || 'de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
+  frage('Dieser Termin wiederholt sich. Was möchtest du löschen?', [[`Nur ${tag}`, () => loeschen(t, key(t.S)), 'sec'], ['Alle Wiederholungen', () => loeschen(t), 'sec'], ['Abbrechen']]);
 };
 
 $('neu').onclick = () => neu(sel);
@@ -432,3 +461,5 @@ setInterval(() => { if (ansicht === 'tag' || ansicht === 'woche') render(); }, 6
 
 // Abgleich zwischen Geräten: Termine vom anderen Gerät sofort zeigen
 window.lumen.on('abgleich', d => { if (d && (d.geaendert || []).includes('kalender')) laden(); });
+window.lumenNichtNeu = () => !$('schleier').classList.contains('hidden');
+lumenNeuerTag();

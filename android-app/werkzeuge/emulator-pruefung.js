@@ -93,7 +93,15 @@ async function alteWebansicht() {
 async function einrichten() {
   oeffnen();
   const lebt = await bis(() => sh(`pidof ${PKG}`).trim(), 20000);
-  const da = lebt && await bis(async () => (await seiten()).some(p => /wizard\.html/.test(p.url)), 180000, 3000);
+  // Auf dem frischen Emulator erneuern sich die Google-Play-Dienste gerade. Die WebView holt bei ihnen die Emoji-Schrift, und Android
+  // beendet dann Lumen mit («depends on provider … FontsProvider»). Nur in diesem Fall einmal neu öffnen, wie es ein Mensch täte.
+  let neu = false;
+  const da = lebt && await bis(async () => {
+    if (!neu && !sh(`pidof ${PKG}`).trim() && /Killing \d+:ch\.lumenapp\.lumen\/.*depends on provider com\.google\.android\.gms/.test(sh('logcat -d -s ActivityManager'))) {
+      neu = true; console.log('Play-Dienste haben sich erneuert und Lumen mit beendet: einmal neu geöffnet'); oeffnen();
+    }
+    return (await seiten()).some(p => /wizard\.html/.test(p.url));
+  }, 180000, 3000);
   pruefe('Lumen startet, die Einrichtung erscheint', da); foto('einrichtung');
   if (!da) { einrichten.gescheitert = true; return; } // alles Weitere wäre sinnlos
   await warte(6000); foto('einrichtung-da');
@@ -104,6 +112,7 @@ async function einrichten() {
   for (let i = 0; i < 26; i++) {
     const z = await st(); if (!z) break;
     await js('wizard.html', `for(const f of ['pin1','pin2']){const e=document.getElementById(f);if(e&&!e.value){e.value='drei blaue Berge';e.dispatchEvent(new Event('input',{bubbles:true}))}}`);
+    await js('wizard.html', `(()=>{const e=document.querySelector('.step.on [data-value="kampf"]');if(e)e.click()})()`); // sonst gibt es keinen Notfall-Knopf
     if (z.schutz && !einrichten.fertig) { einrichten.fertig = true; foto('schutz-vorher'); await schutzEinschalten(); foto('schutz-nachher'); }
     await js('wizard.html', `document.getElementById('next').click()`); await warte(1800);
     if (i === 2) foto('einrichtung-aussehen');
@@ -183,13 +192,15 @@ async function schutzPruefen(zusatz = '') {
 async function browserPruefen() {
   oeffnen(); await warte(6000); foto('start');
   await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(5000); foto('einstellungen');
+  await js(LEISTE, `window.lumen.ui('seite','lesezeichen')`);
+  pruefe('Lesezeichen öffnen sich', await bis(async () => (await seiten()).some(p => /lesezeichen\.html/.test(p.url)), 20000, 1500)); await warte(2500); foto('lesezeichen');
   sh(`am start -a android.intent.action.VIEW -d https://example.com ${PKG}`);
   pruefe('Webseite öffnet sich in Lumen', await bis(async () => (await seiten()).some(p => /example\.com/.test(p.url) && /Example/.test(p.title)), 45000, 2000)); foto('webseite');
   pruefe('Bildschirmprüfung sieht die Seite', await bis(() => /aufnahme \d+ [1-9]\d+x[1-9]\d+/.test(sh('logcat -d -s LumenWc | grep aufnahme | tail -3')), 20000, 2000));
   sh(`am start -a android.intent.action.VIEW -d http://neverssl.com ${PKG}`);
   pruefe('Auch eine Seite ohne https öffnet sich', await bis(async () => (await seiten()).some(p => /neverssl/.test(p.url) && /neverssl/i.test(p.title)), 45000, 2000));
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`);
-  pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); foto('gesperrt');
+  pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); await warte(2500); foto('gesperrt');
   sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`);
   pruefe('Download landet geprüft im Ordner «Downloads»', await bis(() => /basicapi/.test(sh('ls /sdcard/Download')), 150000, 3000), sh('ls /sdcard/Download')); foto('download');
   sh('input keyevent 4');
@@ -289,6 +300,9 @@ async function update() {
   pruefe('Nach dem Update läuft der Systemfilter weiter', await bis(vpnAn, 40000, 2000));
   oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
   await wirdAbgewehrt('Schutz gilt nach dem Update weiter', `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);
+  oeffnen(); await warte(3000); // erst ganz am Schluss: Die Notfall-Pause dauert zwölf Minuten
+  await js(LEISTE, `window.lumen.ui('sos')`);
+  pruefe('Notfall-Hilfe erscheint mit Knöpfen', await bis(async () => (await js(LEISTE, `(()=>{const h=document.getElementById('sosHelfer');return h&&h.offsetParent!==null?h.querySelectorAll('button').length:0})()`)) > 0, 15000, 1000)); await warte(4000); foto('notfall'); // die Seite blendet weich ein
 }
 async function entfernen() {
   oeffnen(); await warte(8000);

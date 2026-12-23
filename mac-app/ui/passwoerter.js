@@ -43,7 +43,7 @@ function detail() {
   const d = $('det'); d.innerHTML = '';
   if (modus === 'form') return formular(d);
   const i = items.find(x => x.id === selId);
-  if (!i) { d.append(el('p', 'leer', items.length ? 'Wähle links eine Anmeldung.' : 'Tippe auf «+ Neu», um eine Anmeldung von Hand zu speichern.')); return; }
+  if (!i) { d.append(el('p', 'leer schlicht', items.length ? 'Wähle links eine Anmeldung.' : 'Tippe auf «+ Neu», um eine Anmeldung von Hand zu speichern.')); return; }
   const hd = el('div', 'hd'), t = el('div'); t.append(el('h2', '', i.host), el('small', '', 'Zuletzt geändert ' + datum(i.u))); hd.append(av(i), t); d.append(hd);
   const feld = (lab, wert, ...kn) => { const f = el('div', 'f'), g = el('div', 'g'); g.append(el('label', '', lab)); const v = typeof wert === 'string' ? el('div', 'v', wert) : wert; g.append(v); f.append(g, ...kn); d.append(f); return v; };
   feld('Benutzername', i.user || '–', ...(i.user ? [knopf('kopie', 'Benutzername kopieren', async () => { await P('kopieren', i.user); msg('Benutzername kopiert.'); })] : []));

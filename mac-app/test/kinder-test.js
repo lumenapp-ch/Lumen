@@ -19,7 +19,7 @@ const D = require('../lib/dienste');
 for (const m of sw.matchAll(/\("([a-z]+)", \[("[^\]]+)\]\)/g)) for (const h of m[2].match(/[a-z.]+\.[a-z]+/g)) assert.strictEqual(D.schluessel(`https://${h}/`), m[1], h);
 assert.strictEqual(D.stufe('https://m.youtube.com/', { dienstRegeln: { 'youtube.com': 'zu' } }), 'zu');
 // 5. Sperrseite für Kinder: jeder Satz in fr/it/en
-const bl = lies('mac-app/ui/blocked.js'), teil = bl.slice(bl.indexOf('function kindSeite'), bl.indexOf('B.info().then'));
+const bl = lies('mac-app/ui/blocked.js'), teil = bl.slice(bl.indexOf('function kindSeite'), bl.indexOf('B.info().then', bl.indexOf('function kindSeite')));
 const saetze = [...teil.matchAll(/'([A-ZÄÖÜ][^'\n]{12,})'/g)].map(m => m[1]);
 assert.ok(saetze.length > 10);
 for (const l of ['fr', 'it', 'en']) { const T = JSON.parse(lies(`mac-app/i18n/${l}.json`)); for (const s of saetze) assert.ok(T[s], `${l}: fehlt: ${s}`); }

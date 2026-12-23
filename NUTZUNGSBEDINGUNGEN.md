@@ -1,6 +1,6 @@
 # Nutzungsbedingungen für Lumen
 
-Stand: 22. Dezember 2026
+Stand: 23. Dezember 2026
 
 Diese Bedingungen gelten für die App **Lumen** für Mac, Windows, iPhone und Android, die Web-App **Lumen Begleiter** und die **Website von Lumen**.
 
@@ -26,7 +26,7 @@ Lumen prüft Adressen, Texte, Bilder und Videos direkt auf dem Gerät, mit Liste
 
 ## 4. Keine Therapie und keine Fachberatung
 
-Der 90-Tage-Weg, der Kurs, die Impulse, die KI-Hilfe und alle anderen Inhalte begleiten und ermutigen. Sie ersetzen keine Fachperson. Bei Sucht, Depression, Gedanken an Suizid oder anderen ernsten Belastungen hol dir bitte Hilfe bei einer Fachstelle. Im Notfall gilt in der Schweiz Telefon 144 oder 112, in einer Krise die Dargebotene Hand unter 143. Unter «Anlaufstellen» findest du in Lumen Notrufnummern und Fachstellen für weitere Länder. Die KI-Hilfe Lumi kann sich irren. Prüfe wichtige Antworten nach, vor allem zu Gesundheit, Recht und Geld. Glaubensinhalte sind geistliche Anregungen und ersetzen kein Gespräch mit einem Seelsorger.
+Der 90-Tage-Weg, der Kurs, die Impulse und alle anderen Inhalte begleiten und ermutigen. Sie ersetzen keine Fachperson. Bei Sucht, Depression, Gedanken an Suizid oder anderen ernsten Belastungen hol dir bitte Hilfe bei einer Fachstelle. Im Notfall gilt in der Schweiz Telefon 144 oder 112, in einer Krise die Dargebotene Hand unter 143. Unter «Anlaufstellen» findest du in Lumen Notrufnummern und Fachstellen für weitere Länder. Glaubensinhalte sind geistliche Anregungen und ersetzen kein Gespräch mit einem Seelsorger.
 
 ## 5. Die Vertrauensperson
 
@@ -60,7 +60,7 @@ Lumen wird so angeboten, wie es ist. Soweit das Gesetz es erlaubt, haftet der An
 
 ## 11. Rechte an Lumen
 
-Der Programmcode von Lumen steht unter der MIT-Lizenz. Der Name «Lumen», das Logo und die Texte von Lumen sind davon nicht erfasst: Wer Lumen verändert weitergibt, darf es nicht als Lumen ausgeben. Teile anderer Urheber (Schriften, Bilder, Bibelübersetzungen, Programmbausteine) gelten unter deren Lizenzen, siehe Impressum.
+Du darfst Lumen kostenlos installieren und privat nutzen und den Link zum Download gerne weitergeben. Der Programmcode ist öffentlich lesbar, alle Rechte daran bleiben aber beim Anbieter: Ohne seine schriftliche Erlaubnis darf niemand Lumen oder Teile davon kopieren, verändern, weitergeben oder für ein eigenes Produkt verwenden. Das gilt auch für den Namen «Lumen», das Logo und die Texte von Lumen. Versionen bis 2.41.1 sind unter der MIT-Lizenz erschienen und bleiben es. Was das Gesetz in jedem Fall erlaubt, bleibt erlaubt. Teile anderer Urheber (Schriften, Bilder, Bibelübersetzungen, Programmbausteine) gelten unter deren Lizenzen, siehe Impressum.
 
 ## 12. App Store und Google Play
 

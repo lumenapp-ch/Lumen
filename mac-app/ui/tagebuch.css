@@ -37,7 +37,7 @@ textarea.journal{font:17px/1.75 LumenTitel,Georgia,serif;background:repeating-li
 .dots{grid-column:1/-1;display:flex;gap:4px;margin-top:12px}
 .dots i{flex:1;height:10px;border-radius:5px;background:#efe6d6;cursor:pointer;transition:transform .15s}
 .dots i:hover{transform:scaleY(1.6)}
-.dots i.y{background:var(--acc)}.dots i.n{background:#d9b9a8}.dots i.sel{outline:2px solid var(--fg);outline-offset:1px}
+.dots i.y{background:var(--acc)!important}.dots i.n{background:#d9b9a8}.dots i.sel{outline:2px solid var(--fg);outline-offset:1px}
 .word{display:flex;flex-direction:column;justify-content:center;background:#fffdf9}
 .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:8px}
 blockquote{margin:0;font:italic 17px/1.6 LumenTitel,Georgia,serif;color:var(--fg)}
@@ -86,7 +86,7 @@ label.f{margin-top:14px;color:var(--fg)}
 .pure{display:flex;gap:14px;justify-content:center}
 .choice{display:flex;align-items:center;gap:10px;font-size:16px;padding:14px 22px;border-radius:14px;background:#fff;color:var(--fg);border:1px solid var(--bd);transition:all .2s}
 .choice span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f3ead8}
-.choice.yes.on{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 8px 22px rgba(168,120,31,.35)}
+.choice.yes.on{background:var(--acc)!important;color:#fff;border-color:var(--acc);box-shadow:0 8px 22px rgba(168,120,31,.35)}
 .choice.yes.on span{background:rgba(255,255,255,.25)}
 .choice.no.on{background:#f3e3da;border-color:#c99c88}
 .pureMsg{margin:14px auto 0;max-width:560px;color:var(--fg);font:italic 15px/1.6 LumenTitel,Georgia,serif;min-height:1em}
@@ -130,7 +130,7 @@ button.add:hover{background:#fbf0da}
 .note label.f{margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chips button{background:#fbf0da;color:var(--fg);border:1px solid #efdcb5;border-radius:16px;padding:4px 11px;font-size:12.5px}
-.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chips button.on{background:var(--acc)!important;color:#fff;border-color:var(--acc)}
 .hint{font-size:12px;color:var(--mut)}
 .moment{border-left:3px solid #e6c77f;padding:6px 0 6px 14px;margin-bottom:12px}
 .mh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
@@ -216,6 +216,7 @@ button.small{padding:5px 12px;font-size:12.5px}
 .cal .d .s{position:absolute;left:6px;bottom:5px;width:8px;height:8px;border-radius:50%;background:#26304f;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 .legend{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--mut);margin:10px 0 16px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;background:#f4ede0;margin-right:5px;vertical-align:-2px}
+.legend i:not([class]){box-shadow:inset 0 0 0 1px var(--bd)}
 .legend i.y{background:#c99a3c}.legend i.n{background:#e8cbbd}.legend i.s{background:#26304f;border-radius:50%;width:9px;height:9px}
 .ostats.four{grid-template-columns:repeat(4,1fr)}
 .mt2{margin-top:12px}
@@ -300,3 +301,15 @@ main.readonly .block{pointer-events:none;opacity:.92}
 #routine .check:hover .rdel{opacity:.7}
 #routine .check .rdel:hover{opacity:1;color:#a9503f}
 main.readonly #routine .rdel,main.readonly #addRoutine{display:none}
+/* Reiter Morgen / Durch den Tag / Abend (23.12.), Kopf etwas schmaler */
+.reiter{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f3e8d2;border-radius:16px;padding:4px;margin:0 0 18px}
+.reiter button{display:flex;flex-wrap:wrap;gap:0 9px;justify-content:center;align-items:baseline;padding:9px 6px;border:0;border-radius:12px;background:transparent;font:700 14.5px LumenText,-apple-system,sans-serif;color:#6f5f42}
+.reiter button.on{background:#fffdf9;color:var(--fg);box-shadow:0 2px 8px rgba(120,90,30,.12)}
+.reiter button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.reiter small{font-weight:600;font-size:12.5px;color:var(--acc)}
+.mitreiter .hero{margin-bottom:16px}.mitreiter .hero .card{padding:14px 20px}
+.mitreiter .ring{width:92px;height:92px}.mitreiter .ring .num b{font-size:30px}
+.mitreiter .badges{margin:12px 0}
+.mitreiter .doppelt{display:none}
+.mitreiter[data-reiter=morgen]>.block:not([data-zeit=morgen]),.mitreiter[data-reiter=tag]>.block:not([data-zeit=tag]),.mitreiter[data-reiter=abend]>.block:not([data-zeit=abend]){display:none}
+.mitreiter:not([data-reiter=abend])>.endeask{display:none}

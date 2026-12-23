@@ -18,6 +18,13 @@ const WORTE = {
   fr: { ev: 'Évangile', wort: 'Parole du jour', heilig: 'Saint du jour', suche: 'Rechercher sur le web', weiter: 'Lire la suite', leer: 'Ouvre Lumen pour lire l’Évangile du jour.' },
   it: { ev: 'Vangelo', wort: 'Parola di oggi', heilig: 'Santo del giorno', suche: 'Cerca nel web', weiter: 'Continua a leggere', leer: 'Apri Lumen per leggere il Vangelo di oggi.' },
 };
+// Widgets mit eigenen Inhalten (EigeneWidgets.swift)
+const EIGENE = {
+  de: { heute: 'Heute', morgen: 'Morgen', frei: 'Heute keine Termine', ganz: 'ganztägig', mehr: 'und {0} weitere', naechster: 'Nächster Termin', termine: 'Termine', aufgaben: 'Aufgaben', alles: 'Alles erledigt', geschuetzt: 'In Lumen geschützt', oeffnen: 'Öffne Lumen einmal, dann erscheint hier etwas.', wetter: 'Wetter', wetteralt: 'Öffne das Wetter in Lumen, um es zu laden.', hochtief: 'Höchst {0}°, tiefst {1}°', webapps: 'Meine Web-Apps', keineapps: 'Lege in Lumen Web-Apps an, dann erscheinen sie hier.' },
+  en: { heute: 'Today', morgen: 'Tomorrow', frei: 'Nothing on today', ganz: 'all day', mehr: 'and {0} more', naechster: 'Next up', termine: 'Events', aufgaben: 'Tasks', alles: 'All done', geschuetzt: 'Protected in Lumen', oeffnen: 'Open Lumen once and your items will appear here.', wetter: 'Weather', wetteralt: 'Open the weather in Lumen to load it.', hochtief: 'High {0}°, low {1}°', webapps: 'My web apps', keineapps: 'Add web apps in Lumen and they will appear here.' },
+  fr: { heute: 'Aujourd’hui', morgen: 'Demain', frei: 'Aucun rendez-vous aujourd’hui', ganz: 'toute la journée', mehr: 'et {0} de plus', naechster: 'Prochain rendez-vous', termine: 'Rendez-vous', aufgaben: 'Tâches', alles: 'Tout est fait', geschuetzt: 'Protégé dans Lumen', oeffnen: 'Ouvre Lumen une fois, puis le contenu apparaîtra ici.', wetter: 'Météo', wetteralt: 'Ouvre la météo dans Lumen pour la charger.', hochtief: 'Max. {0}°, min. {1}°', webapps: 'Mes web apps', keineapps: 'Ajoute des web apps dans Lumen, elles apparaîtront ici.' },
+  it: { heute: 'Oggi', morgen: 'Domani', frei: 'Nessun impegno oggi', ganz: 'tutto il giorno', mehr: 'e altri {0}', naechster: 'Prossimo impegno', termine: 'Impegni', aufgaben: 'Attività', alles: 'Tutto fatto', geschuetzt: 'Protetto in Lumen', oeffnen: 'Apri Lumen una volta e i contenuti appariranno qui.', wetter: 'Meteo', wetteralt: 'Apri il meteo in Lumen per caricarlo.', hochtief: 'Max {0}°, min {1}°', webapps: 'Le mie web app', keineapps: 'Aggiungi web app in Lumen e appariranno qui.' },
+};
 
 // Quellen der Tagesworte, für die das Wörterbuch keinen Eintrag hat
 const NAMEN = {
@@ -70,6 +77,6 @@ for (const l of Object.keys(WORTE)) {
   const heilige = Object.fromEntries(Object.entries(laden([`heilige${ext}.js`], 'window.LUMEN_HEILIGE')).map(([k, h]) => [k, h[0]]));
   // Gleiche Reihenfolge wie lumenWord() in der App; null = heute lieber ein anderes Wort zeigen
   const worte = laden([`verses${ext}.js`], 'VERSES').map(([text, ref]) => PRIVAT.includes(ref) ? null : [text, stelle(ref), /\d,\d/.test(ref) ? ref : '']);
-  const daten = { t: WORTE[l], evangelium, heilige, worte };
+  const daten = { t: { ...WORTE[l], ...EIGENE[l] }, evangelium, heilige, worte };
   fs.writeFileSync(path.join(ziel, `Texte-${l}.json`), JSON.stringify(daten));
 }

@@ -70,13 +70,22 @@
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 224;
   const ctx = canvas.getContext('2d');
-  function snapshot(el, mitte) {
+  function snapshot(el, mitte, teil) {
     ctx.clearRect(0, 0, 224, 224);
-    if (mitte) { // quadratischer Ausschnitt aus der Mitte: Tanzende sind im breiten Bild sonst zu klein und gestaucht
+    if (teil) ctx.drawImage(el, ...teil, 0, 0, 224, 224);
+    else if (mitte) { // quadratischer Ausschnitt aus der Mitte: Tanzende sind im breiten Bild sonst zu klein und gestaucht
       const b = el.videoWidth, h = el.videoHeight, q = Math.min(b, h);
       ctx.drawImage(el, (b - q) / 2, (h - q) / 2, q, q, 0, 0, 224, 224);
     } else ctx.drawImage(el, 0, 0, 224, 224);
     return canvas.toDataURL('image/jpeg', 0.8); // wirft bei fremden, geschützten Bildern
+  }
+
+  // Standbild mit seinem Seitenverhältnis (höchstens 448 Pixel): Die zweite Meinung der Bilderkennung schaut sich auch die unverzerrte Mitte an
+  function standbild(img) {
+    const w = img.naturalWidth, h = img.naturalHeight, m = Math.min(1, 448 / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * m)); c.height = Math.max(1, Math.round(h * m));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85); // wirft bei fremden, geschützten Bildern
   }
 
   // Erkennt ein Bild, das (fast) nur aus einem QR-/Aztec-/Data-Matrix-Code besteht (Chromium am Mac; Safari kennt das nicht)
@@ -123,7 +132,7 @@
       // es fliesst nicht alles doppelt (20.12.).
       // Bilder von fremden Servern und möglicherweise bewegte Bilder (GIF, WebP: alle Einzelbilder prüfen) holt Lumen weiterhin selbst.
       let gleich = false; try { gleich = new URL(src, location.href).origin === location.origin; } catch {}
-      if (src.startsWith('blob:') || (gleich && !/\.(gif|webp|apng)(\?|#|$)/i.test(src))) { try { msg.dataUrl = snapshot(img); } catch { /* unten */ } }
+      if (src.startsWith('blob:') || (gleich && !/\.(gif|webp|apng)(\?|#|$)/i.test(src))) { try { msg.dataUrl = standbild(img); } catch { /* unten */ } }
       // QR-, Aztec- und Data-Matrix-Codes (Anmelden mit dem Handy, TWINT, Billette) sofort zeigen
       if (await istCode(img)) { img.__kfScores = null; setState(img, 'ok'); return; }
     }
@@ -131,7 +140,7 @@
     let r = msg.src.startsWith('blob:') && !msg.dataUrl ? null : await send(msg);
     if (!r || !r.ok) {
       // Zweiter Versuch: direkt aus der Seite lesen (geht nur bei gleicher Herkunft)
-      try { r = await send({ type: 'classify', src, dataUrl: snapshot(img) }); } catch { r = null; }
+      try { r = await send({ type: 'classify', src, dataUrl: standbild(img) }); } catch { r = null; }
     }
     if (img.__kfSrc !== src) return; // Bild hat inzwischen gewechselt
     img.__kfScores = r && r.ok ? r.scores : null;
@@ -232,7 +241,90 @@
     return false;
   }
   function liveStumm(v) { if (!v.muted) { v.muted = true; v.__kfLiveStumm = true; } }
-  function liveTon(v) { if (v.__kfLiveStumm) { v.__kfLiveStumm = false; v.muted = false; } }
+  function liveTon(v) {
+    if (!v.__kfLiveStumm) return;
+    v.__kfLiveStumm = false;
+    const lief = !v.paused;
+    v.muted = false;
+    // iPhone: Startete ein Video von selbst und stumm, hält WebKit es beim Einschalten des Tons an. Dann läuft es stumm weiter.
+    if (lief) setTimeout(() => { if (v.paused && !v.ended && !v.__kfZu && v.getAttribute('data-kf') === 'ok') { v.muted = true; v.play().catch(() => {}); } }, 60);
+  }
+
+  // ---------- Heikle Szenen (Regeln der Person, 23.12.) ----------
+  // Eine Szene: Bild verdeckt und Ton aus, danach läuft das Video weiter. Mehrere Szenen: Das ganze Video hält an.
+  // Eine Szene zählt erst nach zwei auffälligen Stichproben hintereinander; ein einzelner Fehlalarm verdeckt nur kurz.
+  // Wo Vorsicht gilt (Trailer, ab 16, unbekannte Seite), zählt auch ein einzelnes deutliches Bild.
+  const SZENEN = { trailer: 1, ab16: 2, fremd: 2, musik: 2, '': 3 };
+  const SZENEN_FENSTER = 60 * 60 * 1000;
+  const videoArt = () => globalThis.__lumenVideoArt || ((globalThis.__lumenYtStreng || globalThis.__lumenMusik) ? 'musik' : sofort() || cfg.messenger || !('__lumenSeitenArt' in globalThis) ? '' : 'fremd');
+  function szene(v, klar) {
+    const art = videoArt();
+    if (v.__kfSzeneGezaehlt || !(v.__kfBad >= 2 || (klar && /^(trailer|ab16|fremd)$/.test(art)))) return false;
+    v.__kfSzeneGezaehlt = true;
+    const jetzt = Date.now();
+    v.__kfSzenen = (v.__kfSzenen || []).filter(z => jetzt - z < SZENEN_FENSTER).concat(jetzt);
+    if (v.__kfSzenen.length < (SZENEN[art] || SZENEN[''])) return false;
+    anhalten(v, 'szenen');
+    return true;
+  }
+  // Video für ganz beenden: Auf Video-Seiten kommt die Sperrseite, sonst ein Hinweis über dem Video
+  function anhalten(v, grund) {
+    v.__kfZu = grund;
+    setState(v, 'bad');
+    try { v.pause(); } catch {}
+    liveTon(v); // die Seite merkt sich sonst «stumm» für das nächste Video
+    if (globalThis.__lumenVideoStopp && globalThis.__lumenVideoStopp(grund)) return;
+    if (globalThis.__lumenHinweis) globalThis.__lumenHinweis(v, grund);
+  }
+  // Kopierschutz: Das Bild kommt beim Auslesen schwarz an. Es sähe harmlos aus, darum gilt es als nicht prüfbar.
+  const geschuetzt = v => !!(v.mediaKeys || v.webkitKeys || v.__kfGeschuetzt);
+  function schwarz() {
+    try { const d = ctx.getImageData(0, 0, 224, 224).data; for (let i = 0; i < d.length; i += 68) if (d[i] > 12 || d[i + 1] > 12 || d[i + 2] > 12) return false; return true; } catch { return false; }
+  }
+  // ---------- Aufreizendes über mehrere Bilder (23.12.) ----------
+  // Aufreizender Tanz in bedeckter oder knapper Kleidung fällt auf einem einzelnen Bild oft nur halb auf. Darum schaut Lumen nach jeder
+  // Stichprobe noch einen näheren Ausschnitt an und bildet den Schnitt der letzten TENDENZ_LAENGE Stichproben. Liegt er über der
+  // Schwelle, gilt die Szene als heikel, auch wenn kein einzelnes Bild genügt. Nur wo jemand in ganzer Figur zu sehen ist: Bei Interviews
+  // und Gesichtern in Nahaufnahme täuscht der nähere Ausschnitt. Gemessen: build/bildmodell/README.md.
+  const TENDENZ_LAENGE = 8, TENDENZ_AB = 3, GANZE_FIGUR = 3;
+  const tendenzSchwelle = () => globalThis.__lumenYtStreng ? 0.2 : cfg.strictness !== 'strict' ? 0.45 : globalThis.__lumenMusik ? 0.3 : 0.25;
+  function ausschnitt(v, unten) {
+    const b = v.videoWidth, h = v.videoHeight;
+    if (h > b) return [0, unten ? Math.max(0, h * 0.95 - b) : Math.min(h * 0.1, h - b), b, b]; // Hochformat: oben, dann unten
+    return unten ? [b / 4, h / 8, b / 2, h * 7 / 8] : [(b - h) / 2, 0, h, h]; // Querformat: Mitte, dann enger
+  }
+  // Läuft nach dem Urteil über das ganze Bild, damit das Video dadurch nie später erscheint; zählt ab der nächsten Stichprobe
+  async function tendenz(v, ganz, dauer, gen) {
+    if (typeof ganz.figur !== 'number' || v.__kfTainted || v.readyState < 2 || !v.videoWidth) return; // nur mit dem neuen Bildmodell: Das alte hält Gesichter für auffällig
+    v.__kfTeil = (v.__kfTeil || 0) + 1;
+    if (dauer > 800 && v.__kfTeil % 3) return; // langsames Gerät: nur jede dritte Stichprobe
+    v.__kfUnten = !v.__kfUnten;
+    let r = null;
+    try { r = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v, false, ausschnitt(v, v.__kfUnten)) }); } catch {}
+    if (gen !== v.__kfGen || !r || !r.ok || !r.scores || typeof r.scores.figur !== 'number') return;
+    const l = v.__kfTendenz = (v.__kfTendenz || []).concat([[(ganz.sexy + 2 * r.scores.sexy) / 3, ganz.figur]]).slice(-TENDENZ_LAENGE);
+    const mittel = i => l.reduce((a, x) => a + x[i], 0) / l.length;
+    v.__kfTendenzBad = l.length >= TENDENZ_AB && mittel(0) >= tendenzSchwelle() && mittel(1) >= GANZE_FIGUR;
+  }
+  // Winziges Graubild (16 × 9): Wechselt die Szene, prüft Lumen sofort und wartet nicht auf die nächste Stichprobe
+  const klein = document.createElement('canvas'); klein.width = 16; klein.height = 9;
+  const kleinCtx = klein.getContext('2d', { willReadFrequently: true });
+  function graubild(v) {
+    if (v.__kfTainted || v.readyState < 2 || !v.videoWidth || geschuetzt(v)) return null;
+    try {
+      kleinCtx.drawImage(v, 0, 0, 16, 9);
+      const d = kleinCtx.getImageData(0, 0, 16, 9).data, g = new Uint8Array(144);
+      for (let i = 0; i < 144; i++) g[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
+      return g;
+    } catch { return null; }
+  }
+  const SCHNITT = 26; // mittlerer Unterschied je Bildpunkt (0 bis 255), ab dem es ein anderes Bild ist
+  function schnitt(v) {
+    const a = v.__kfGrau, g = a && graubild(v);
+    if (!g) return false;
+    let u = 0; for (let i = 0; i < 144; i++) u += Math.abs(g[i] - a[i]);
+    return u / 144 > SCHNITT;
+  }
   function liveTreffer(v) {
     setState(v, 'bad');
     liveStumm(v);
@@ -246,42 +338,53 @@
     v.__kfLiveStop = true;
     try { v.pause(); } catch {}
     if (globalThis.__lumenYtStreng && globalThis.__lumenVideoBad) globalThis.__lumenVideoBad();
-    else if (globalThis.__lumenLiveStop) globalThis.__lumenLiveStop();
+    else if (!globalThis.__lumenLiveStop || globalThis.__lumenLiveStop() === false) anhalten(v, 'szenen');
   }
   async function sampleVideo(v, force) {
-    if (!cfg.video || (v.__kfBusy && !force)) return;
+    if (!cfg.video || v.__kfZu || (v.__kfBusy && !force)) return;
+    if (geschuetzt(v) && cfg.streaming) { setState(v, 'ok'); return; } // Film-Dienst, den die Vertrauensperson freigegeben hat
     v.__kfBusy = true;
+    let danach = null;
     try {
-      const live = isLive(v), gen = v.__kfGen;
+      const live = isLive(v), gen = v.__kfGen, beginn = Date.now();
       let r = null;
       if (v.readyState >= 2 && v.videoWidth) {
-        try { r = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v) }); }
-        catch {
-          v.__kfTainted = true;
+        let bild = null;
+        try { bild = snapshot(v); v.__kfStelle = v.currentTime; v.__kfGrau = graubild(v); } catch { v.__kfTainted = true; }
+        if (bild) { if (!geschuetzt(v) || !schwarz()) r = await send({ type: 'classify', src: 'video-frame', dataUrl: bild }); }
+        else {
           // Video von einem fremden Server: Die Seite darf sein Bild nicht auslesen. Lumen prüft dann das Bild an der
           // laufenden Stelle selbst (lädt das Video dafür mit). Das Vorschaubild allein sagt nichts über den Inhalt.
           const src = v.currentSrc || v.src;
           r = /^https?:/i.test(src) ? await send({ type: 'classify', src: 'video-frame', videoUrl: src, t: v.currentTime }) : null;
           if ((!r || !r.ok) && live) { liveStumm(v); setState(v, 'bad'); return; }
         }
-      } else if (v.poster && !SOFORT) { // läuft das Video schon, zählt nur sein Bild, nicht das Vorschaubild
+      } else if (v.poster && !sofort()) { // läuft das Video schon, zählt nur sein Bild, nicht das Vorschaubild
         r = await send({ type: 'classify', src: v.poster });
+        // Das Vorschaubild ist keine Szene: nur verdecken, nichts zählen und den Ton nicht anfassen
+        if (gen === v.__kfGen && r && r.ok && v.readyState < 2) { setState(v, videoVerdict(r.scores, false)); return; }
       } else return;
       if (gen !== v.__kfGen) return; // inzwischen anderes Video geladen: Das Urteil gehört zum alten
       // Technischer Fehler bei der Prüfung: nochmals versuchen statt das Video zu verwischen
       if (!r || !r.ok) {
         v.__kfFail = (v.__kfFail || 0) + 1;
         if (live && v.__kfFail >= 4) { liveStumm(v); setState(v, 'bad'); }
-        else if (v.__kfFail >= 4 && !v.hasAttribute('data-kf')) setState(v, unknownVerdict());
+        else if (v.__kfFail >= 4 && geschuetzt(v)) anhalten(v, 'schutz');
+        // Kann Lumen das Video nicht (mehr) prüfen, bleibt es zu, auch wenn der Anfang harmlos war. Klappt die Prüfung wieder, geht es weiter.
+        else if (v.__kfFail >= 4 && !istAnruf(v) && v.getAttribute('data-kf') !== 'bad') { const u = unknownVerdict(); setState(v, u); if (u === 'bad') { v.__kfOk = 0; liveStumm(v); } }
         return;
       }
       v.__kfFail = 0;
+      v.__kfDauer = Date.now() - beginn;
       let vd = videoVerdict(r.scores, istAnruf(v));
       const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
       // Zweiter Blick auf die Bildmitte. Musikvideos: Dort fallen Tanzende eher auf. Unauffällige YouTube-Titel: Gesichter und helle
       // Kleidung täuschen die Erkennung oft, darum muss die Mitte einen nicht ganz deutlichen Treffer bestätigen (22.12.).
       const kirche = !musik && !!globalThis.__lumenKirche && !istAnruf(v) && !cfg.messenger;
-      const nachsehen = musik ? vd !== 'bad' : (SOFORT || kirche) && vd === 'bad' && !istAnruf(v);
+      // Nachrichten, Bildung, bedeckter Sport: wie kirchliche Videos nur Deutliches, aber schon beim ersten Mal
+      const ruhig = !musik && !kirche && globalThis.__lumenVideoArt === 'ruhig' && !istAnruf(v) && !cfg.messenger;
+      const nachsehen = musik ? vd !== 'bad' : (sofort() || kirche || ruhig) && vd === 'bad' && !istAnruf(v);
+      let klar = vd === 'bad' && deutlich(r.scores, 0.75, 0.85, 0.95);
       if (nachsehen) {
         let m = null;
         if (!v.__kfTainted && v.readyState >= 2 && v.videoWidth > v.videoHeight * 1.2) {
@@ -289,19 +392,26 @@
           if (gen !== v.__kfGen) return;
         }
         const mitte = m && m.ok ? m.scores : null;
+        if (mitte && klar) klar = deutlich(mitte, 0.75, 0.85, 0.95);
         if (musik) { if (mitte) vd = videoVerdict(mitte, false); }
-        else if (kirche) vd = deutlich(r.scores, 0.75, 0.85, 0.95) && deutlich(mitte || r.scores, 0.75, 0.85, 0.95) ? 'bad' : 'ok';
+        else if (kirche || ruhig) vd = klar ? 'bad' : 'ok';
         else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
       }
+      if (!kirche && !ruhig && !cfg.messenger && !istAnruf(v) && r.scores) {
+        if (v.__kfTendenzBad) vd = 'bad';
+        danach = () => tendenz(v, r.scores, v.__kfDauer, gen);
+      }
       // YouTubes Angaben zum neuen Video fehlen noch (kommen meist in der ersten halben Sekunde): Lumen weiss noch nicht, ob es kirchlich,
-      // Musik oder etwas anderes ist. Das Bild bleibt unscharf, geurteilt wird bei der nächsten Stichprobe, höchstens zweimal aufgeschoben.
-      if (vd === 'bad' && SOFORT && !v.hasAttribute('data-kf') && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && (v.__kfOffen = (v.__kfOffen || 0) + 1) <= 2) return;
+      // Musik oder etwas anderes ist. Das Bild bleibt unscharf, geurteilt wird, sobald sie da sind, spätestens nach 2,5 s. (Nach Zeit, nicht nach Anzahl: Laden und Starten prüfen mehrmals kurz hintereinander.)
+      // War das Bild davor schon freigegeben, wird es bis dahin wieder unscharf.
+      if (vd === 'bad' && YOUTUBE && v.getAttribute('data-kf') !== 'bad' && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && Date.now() - (v.__kfOffen = v.__kfOffen || Date.now()) < 2500) { v.removeAttribute('data-kf'); return; }
       // Kirchliches Video: erst zwei deutliche Treffer hintereinander zählen, ein einzelner ändert nichts
       if (kirche) {
-        // Beim Laden, Starten und Springen folgen zwei Prüfungen fast gleichzeitig: Sie sehen dasselbe Bild und zählen als eine
-        if (vd === 'bad' && v.__kfKirche === 1 && Date.now() - v.__kfKircheZeit < 800) return;
+        // Beim Laden, Starten und Springen folgen zwei Prüfungen fast gleichzeitig: Sie sehen dasselbe Bild und zählen als eine.
+        // Verglichen wird auch die Stelle im Video: Auf einem langsamen Rechner liegen dieselben zwei Prüfungen weiter auseinander.
+        if (vd === 'bad' && v.__kfKirche === 1 && (Date.now() - v.__kfKircheZeit < 800 || Math.abs(v.__kfStelle - v.__kfKircheStelle) < 0.3)) return;
         v.__kfKirche = vd === 'bad' ? (v.__kfKirche || 0) + 1 : 0;
-        if (v.__kfKirche === 1) { v.__kfKircheZeit = Date.now(); return; }
+        if (v.__kfKirche === 1) { v.__kfKircheZeit = Date.now(); v.__kfKircheStelle = v.__kfStelle; return; }
       }
       // Musikvideo ohne auffälligen Titel: Ein einzelner Treffer verwischt nur (Gesichter in Nahaufnahme täuschen die Erkennung),
       // MUSIK_STOPP Treffer in den letzten 10 Stichproben beenden das Video.
@@ -310,7 +420,8 @@
         if (v.__kfMusik.filter(Boolean).length >= MUSIK_STOPP && globalThis.__lumenVideoBad) { v.__kfMusik = []; setState(v, 'bad'); globalThis.__lumenVideoBad(); return; }
       }
       if (live) {
-        if (vd === 'bad') { v.__kfOk = 0; liveTreffer(v); return; }
+        // Beim ersten deutlichen Treffer ist Schluss. Kirche und Nachrichten: erst beim zweiten Mal, Gottesdienste zeigen viele Gesichter.
+        if (vd === 'bad') { v.__kfOk = 0; if (klar && !kirche && !ruhig) { setState(v, 'bad'); liveStopp(v); } else liveTreffer(v); return; }
         v.__kfOk = (v.__kfOk || 0) + 1;
         if (v.getAttribute('data-kf') !== 'bad' || v.__kfOk >= LIVE_FREI) { v.__kfLivePhase = false; setState(v, 'ok'); liveTon(v); }
         return;
@@ -320,33 +431,42 @@
       v.__kfBad = vd === 'bad' ? (v.__kfBad || 0) + 1 : 0;
       if (vd === 'bad') {
         v.__kfOk = 0; setState(v, 'bad');
+        if (!cfg.messenger && !istAnruf(v)) { liveStumm(v); if (szene(v, klar)) return; }
         // YouTube: von Anfang an nur auffällige Bilder → anhalten (sonst liefe der Ton weiter). Erneutes Abspielen prüft frisch.
-        if ((SOFORT || cfg.messenger) && !v.__kfWarOk && v.__kfBad >= SOFORT_STOPP) v.pause();
+        if ((sofort() || cfg.messenger) && !v.__kfWarOk && v.__kfBad >= SOFORT_STOPP) { v.pause(); liveTon(v); }
       } else {
         v.__kfWarOk = true;
         v.__kfOk = (v.__kfOk || 0) + 1;
         // nach einem Treffer erst nach zwei sauberen Stichproben wieder freigeben
-        if (v.getAttribute('data-kf') !== 'bad' || v.__kfOk >= 2) setState(v, 'ok');
+        if (v.getAttribute('data-kf') !== 'bad' || v.__kfOk >= 2) { v.__kfSzeneGezaehlt = false; setState(v, 'ok'); liveTon(v); }
       }
-    } finally { v.__kfBusy = false; }
+    } finally {
+      try { if (danach && !v.__kfZu && !v.paused) await danach(); } finally { v.__kfBusy = false; }
+    }
   }
   // YouTube: Titel, Kanal und Beschreibung prüft build/yt-src.js. Darum startet dort jedes Video sofort, das Bild bleibt unscharf,
   // bis es geprüft ist. Lumen darf ein YouTube-Video vor der Prüfung NIE anhalten: Angehalten lädt YouTube nicht zuverlässig weiter,
   // dann gibt es kein Bild zum Prüfen, und das Video bleibt stehen (22.12., test/youtube-start-test.js).
-  const SOFORT = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
+  const YOUTUBE = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
+  // Dasselbe gilt bei bekannten Anbietern, Nachrichten, Bildung und Kirche (seitenArt in mac-app/lib/suchfilter.js). Auf unbekannten
+  // Seiten wartet ein Video weiterhin, bis sein erstes Bild geprüft ist.
+  function sofort() { return YOUTUBE || !!cfg.streaming || !!globalThis.__lumenSeitenArt; } // streaming: von der Vertrauensperson freigegebener Film-Dienst
   const SOFORT_STOPP = 3; // war noch kein Bild unauffällig, hält Lumen nach so vielen auffälligen Bildern hintereinander an
   function trackVideo(v) {
     if (videos.has(v)) return;
     videos.add(v);
+    for (const ev of ['encrypted', 'webkitneedkey']) v.addEventListener(ev, () => { v.__kfGeschuetzt = true; });
     // Bild-im-Bild würde weiterlaufen, während die Seite verborgen ist und nicht mehr geprüft wird
     try { v.disablePictureInPicture = true; } catch {}
     for (const ev of ['loadeddata', 'seeked']) v.addEventListener(ev, () => sampleVideo(v));
-    v.addEventListener('emptied', () => { v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfKirche = 0; v.__kfOffen = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
+    v.addEventListener('emptied', () => { v.__kfZu = ''; v.__kfGeschuetzt = false; v.__kfFail = 0; v.__kfSzenen = []; v.__kfSzeneGezaehlt = false; liveTon(v); v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfKirche = 0; v.__kfOffen = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; v.__kfTendenz = []; v.__kfTendenzBad = false; v.__kfGrau = null; v.__kfZuletzt = 0; });
     // Wiedergabe erst freigeben, wenn das Bild geprüft und unbedenklich ist
-    v.addEventListener('play', async () => {
+    const start = async () => {
       if (!cfg.video || v.__kfHold || istAnruf(v)) return; // Anruf: nicht anhalten, nur verwischen bis geprüft
-      if (v.__kfLiveStop && isLive(v)) { v.pause(); return; }
-      if (SOFORT || cfg.messenger) { v.__kfBad = 0; sampleVideo(v); return; } // nie anhalten, nur verwischt lassen bis geprüft
+      if (v.__kfZu || (v.__kfLiveStop && isLive(v))) { v.pause(); return; }
+      if (sperreFuer(v)) return;
+      if (geschuetzt(v) && cfg.streaming) { setState(v, 'ok'); return; }
+      if (sofort() || cfg.messenger) { v.__kfBad = 0; sampleVideo(v); return; } // nie anhalten, nur verwischt lassen bis geprüft
       if (v.getAttribute('data-kf') === 'ok') return;
       // Verwischter Livestream: darf verwischt und stumm weiterlaufen, bis wieder saubere Bilder kommen
       if (v.getAttribute('data-kf') === 'bad' && isLive(v)) { liveStumm(v); return; }
@@ -357,10 +477,21 @@
       for (let k = 0; k < 4 && !v.hasAttribute('data-kf'); k++) { await sampleVideo(v, true); if (!v.hasAttribute('data-kf')) await new Promise(r => setTimeout(r, 600)); }
       if (v.getAttribute('data-kf') !== 'ok' && v.getAttribute('data-kf') !== 'bad') await sampleVideo(v, true);
       v.__kfHold = false;
+      if (v.__kfZu || sperreFuer(v)) return;
       if (v.getAttribute('data-kf') === 'ok') { v.muted = wasMuted; v.play().catch(() => {}); }
       else if (v.getAttribute('data-kf') === 'bad' && isLive(v) && !v.__kfLiveStop) { liveStumm(v); v.play().catch(() => {}); }
-    });
-    sampleVideo(v);
+      else { liveTon(v); if (globalThis.__lumenHinweis) globalThis.__lumenHinweis(v, v.__kfFail >= 4 ? 'pruefung' : 'bild'); }
+    };
+    v.addEventListener('play', start);
+    // Lief das Video schon los, bevor Lumen seine Einstellungen kannte, gilt für den Start dasselbe
+    if (!v.paused && !sofort() && !cfg.messenger) start(); else sampleVideo(v);
+  }
+  // Titel eindeutig oder Film ab 18 (build/yt-src.js): Das Video startet gar nicht. Kleine Zierfilme der Seite sind nicht gemeint.
+  function sperreFuer(v) {
+    const g = globalThis.__lumenVideoZu;
+    if (!g || istAnruf(v) || cfg.messenger || !grossGenug(v, 130)) return false;
+    anhalten(v, g);
+    return true;
   }
   const imBild = el => { try { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.right > 0 && b.top < innerHeight && b.left < innerWidth && b.width > 0; } catch { return true; } };
   function videoRunde(nurLive) {
@@ -368,12 +499,15 @@
     const jetzt = Date.now();
     for (const v of videos) {
       if (!v.isConnected) { videos.delete(v); continue; }
-      if (v.paused || v.ended) continue;
+      if (v.paused || v.ended || v.__kfZu || sperreFuer(v)) continue;
       if (isLive(v) !== nurLive) continue;
       if (!nurLive) {
+        if (v.__kfBusy) continue; // die Prüfung läuft noch, der nächste Blick kommt gleich danach
         // nach Videozeit: bei 2× Geschwindigkeit doppelt so oft; Videos ausserhalb des Bildes nur selten
         const abstand = (imBild(v) ? VIDEO_INTERVAL : 4000) / Math.max(1, Math.min(16, v.playbackRate || 1));
-        if (jetzt - (v.__kfZuletzt || 0) < abstand - 50) continue;
+        const seit = jetzt - (v.__kfZuletzt || 0);
+        // Vor dem festen Abstand nur, wenn das Bild gewechselt hat (höchstens dreimal pro Sekunde, auf langsamen Geräten seltener)
+        if (seit < abstand - 50 && (seit < Math.max(300, 1.5 * (v.__kfDauer || 0)) || !imBild(v) || !schnitt(v))) continue;
         v.__kfZuletzt = jetzt;
       }
       sampleVideo(v);
@@ -459,6 +593,41 @@
     const ctx = count(CONTEXT, t);
     return { ex, sex: strong + (strong || ex ? weak : 0), ctx };
   }
+  // KI-Dienste, die Menschen ausziehen, erotische KI-Chats und virtuelle Partner (23.12.): Solche Seiten werben harmlos klingend
+  // («Kleidung entfernen in Sekunden»). Gesperrt wird Thema plus Werbung für den Dienst; Berichte, Recht und Hilfe bleiben offen.
+  const KI_AUS = new RegExp(B + '(nudif\\p{L}*|undress\\p{L}*|deep ?nudes?|cloth(?:es)?-?off|cloth(?:es|ing)? remov(?:er|al)|kleider-?entferner|kleidungsentferner|déshabill\\p{L}*|spogli(?:a|are|ano|atore)' +
+    '|(?:remov\\p{L}*|eras\\p{L}*) (?:\\p{L}+ ){0,2}(?:clothes|clothing)|(?:clothes|clothing) (?:\\p{L}+ ){0,2}remov\\p{L}*' +
+    '|(?:kleider|kleidung) (?:\\p{L}+ ){0,4}(?:entfern\\p{L}*|auszieh\\p{L}*)|entfern\\p{L}* (?:\\p{L}+ ){0,5}(?:kleider|kleidung)|zieh(?:t|en)? (?:\\p{L}+ ){0,5}(?:personen|menschen|frauen|mädchen) aus' +
+    '|(?:enlèv\\p{L}*|enlev\\p{L}*|retir\\p{L}*|supprim\\p{L}*) (?:\\p{L}+ ){0,2}vêtements|(?:togli\\p{L}*|rimuov\\p{L}*) (?:\\p{L}+ ){0,2}vestiti)' + E, 'giu');
+  const KI_PARTNER = new RegExp(B + '((?:ki|ai|ia|virtual|virtuelle[nr]?|virtuale)[- ](?:freund|freundin(?:nen)?|girlfriends?|boyfriends?|gf|waifus?|petites? amies?|copines?|fidanzat[aeio]|ragazz[ae])' +
+    '|(?:petites? amies?|petit ami|copines?|fidanzat[aeio]|ragazz[ae]) (?:ia|ai|virtuelles?|virtuel|virtual[ei])|nsfw (?:ai|chat\\p{L}*|character\\p{L}*)|(?:erotic|erotisch\\p{L}*|érotique|erotic[oi]) (?:ai|ki|ia|roleplay|rollenspiel\\p{L}*|chatbots?))' + E, 'giu');
+  const KI_DA = new RegExp(B + '(ki|ai|ia|künstliche\\p{L}* intelligenz|artificial intelligence|intelligence artificielle|intelligenza artificiale)' + E, 'iu');
+  const KI_FREI = new RegExp(B + '(uncensored|unfiltered|without (?:any )?(?:filters?|limits|censorship)|no (?:filters?|limits|censorship)|spicy|unzensiert\\p{L}*|ohne (?:filter|zensur|tabus?|grenzen)|sans (?:filtre|censure|tabou|limite)s?|osée?s?|senza (?:filtri|censura|tabù|limiti)|piccant[ei]|18 ?\\+|\\+ ?18|ab 18|roleplay|rollenspiel\\p{L}*|jeux? de rôle|gioch?[oi] di ruolo)(?=$|[^\\p{L}])', 'giu');
+  const KI_WERBUNG = new RegExp(B + '(upload (?:a|an|any|your) (?:photo|image|picture)|(?:foto|bild) (?:hochladen|hoch)|(?:téléchargez|télécharge|importez|importe) (?:une|ta|votre) (?:photo|image)|carica (?:una|la tua) (?:foto|immagine)' +
+    '|credits?|crédits?|crediti|in (?:\\p{L}+ )?(?:seconds|sekunden|secondi)|(?:quelques|pochi) second\\p{L}*|no sign[- ]?up|kein konto|ohne anmeldung|sans inscription|senza registrazione|try (?:it )?(?:now|free|for free|the best)|jetzt (?:testen|ausprobieren|chatten)|chat now|start chatting' +
+    '|create your|erstelle (?:dir )?deine?n?|crée(?:z)? (?:ta|ton|votre)|crea (?:la tua|il tuo)|choose (?:her|his|your|body)|wähle (?:ihr\\p{L}*|aussehen|dein\\p{L}*)|chois(?:is|issez) (?:son|sa|ses|ta)|scegli (?:il|la|corpo|aspetto))' + E, 'giu');
+  const KI_SACHE = new RegExp(B + '(verb(?:ot|iet)\\p{L}*|gesetz\\p{L}*|strafbar\\p{L}*|anzeige|polizei\\p{L}*|staatsanwalt\\p{L}*|opfer\\p{L}*|betroffene\\p{L}*|untersuchung\\p{L}*|studien?|forsch\\p{L}*|fachleute|expert\\p{L}*|psycholog\\p{L}*|warn\\p{L}*|schul(?:e|en|er|ern)|schülerinn?e?n?|mitschüler\\p{L}*|eltern|opferhilfe|beratung\\p{L}*|abhängigkeit|einsamkeit' +
+    '|bans?|banned|laws?|lawmakers?|lawsuit|bills?|police|victims?|researchers?|study|warns?|warned|schools?|parents|attorney|legislation|investigation|dependence' +
+    '|interdi\\p{L}*|lois?|victimes?|plainte|écoles?|étude|chercheu\\p{L}*|amendes?|enquête|union européenne|viet[ao]\\p{L}*|vietate|divieto|legge|leggi|vittim[ae]|denunci\\p{L}*|polizia|garante|multe|scuol[ae]|genitori|unione europea)' + E, 'giu');
+  const KI_SACHWORT = new RegExp(B + '((?:fake|deepfake|ki|gefälschte[nrs]?|erzeugte[nrs]?)[- ](?:nackt(?:bild|foto|aufnahme)\\p{L}*|nudes?)|nackt(?:bild|foto)\\p{L}*|(?:nude|naked) (?:image|photo|picture)s?)' + E, 'giu');
+  // true = Seite wirbt für einen solchen Dienst
+  function kiDienst(head, body) {
+    const t = head + ' \n ' + body.slice(0, 40000);
+    const aus = count(KI_AUS, t), partner = count(KI_PARTNER, t);
+    if (!aus && !partner) return false;
+    if (!KI_DA.test(t) && !count(/nudif|deep ?nude|cloth(?:es)?-?off/giu, t)) return false;
+    const werb = count(KI_WERBUNG, t), sache = count(KI_SACHE, t);
+    if (!werb || sache > werb) return false;
+    if (aus && (count(KI_AUS, head) || aus >= 2)) return true;
+    return !!partner && (count(KI_PARTNER, head) > 0 || partner >= 3 || (partner >= 2 && count(KI_FREI, t) >= 2)) && (count(KI_FREI, t) > 0 || werb >= 2);
+  }
+  // Bericht, Recht oder Hilfe zum Thema: die Namen der Sache wegnehmen, den Rest normal beurteilen. min = nötige sachliche Wörter
+  function kiSauber(text, umfeld, min) {
+    if (!count(KI_AUS, text) && !count(KI_PARTNER, text) && !count(KI_SACHWORT, text)) return text;
+    const sache = count(KI_SACHE, umfeld);
+    if (sache < min || sache <= count(KI_WERBUNG, umfeld)) return text;
+    return text.replace(KI_AUS, ' ').replace(KI_PARTNER, ' ').replace(KI_SACHWORT, ' ');
+  }
   function topicVerdict(sc, strict) {
     // ernsthafte Auseinandersetzung: viel sachlicher Zusammenhang, wenig Eindeutiges
     if (sc.ctx >= 3 && sc.ex <= 2) return false;
@@ -469,6 +638,9 @@
   // Urteil über eine ganze Seite aus Text (ohne DOM, damit es getestet werden kann): true sperren, false offen, 'abschnitte' einzeln prüfen
   // SEITENURTEIL-START
   function seitenUrteil(head, body, q, strict) {
+    if (kiDienst(head, body)) return true;
+    const alles = head + ' ' + body;
+    head = kiSauber(head, alles, 3); body = kiSauber(body, alles, 3);
     const words = Math.max(1, body.split(/\s+/).length);
     const h = scoreText(head), b = scoreText(body);
     const ctx = h.ctx * 2 + b.ctx;
@@ -490,6 +662,7 @@
 
   // Ganze Seite prüfen: Titel, Beschreibung, Hauptüberschrift und Adresse zählen dreifach
   let textChecks = 0;
+  let kiBericht = ''; // Seite ist ein Bericht über KI-Auszieh-Dienste oder KI-Partner: ihre Absätze im Zusammenhang der ganzen Seite beurteilen
   function erwachsenenSeite() {
     for (const m of document.querySelectorAll('meta[name="rating" i],meta[http-equiv="pics-label" i],meta[name="RATING"]')) {
       const c = (m.content || '').toLowerCase();
@@ -511,6 +684,7 @@
     const strict = cfg.strictness === 'strict';
     let q = ''; try { q = new URLSearchParams(location.search).get('q') || new URLSearchParams(location.search).get('p') || ''; } catch {}
     const u = seitenUrteil(head, body, q, strict);
+    kiBericht = !u && (count(KI_AUS, head) || count(KI_PARTNER, head) || count(KI_SACHWORT, head)) ? head + ' ' + body : '';
     if (u !== 'abschnitte') return u;
     // Liegen die Treffer nur in wenigen Abschnitten (z. B. ein Teaser auf einer Startseite),
     // werden nur diese Abschnitte ausgeblendet, nicht die ganze Seite.
@@ -539,7 +713,7 @@
     }
     for (const el of hits) {
       const box = el.closest('article,li,[class*="teaser"],[class*="card"],[class*="story"]') || el;
-      const txt = (box.innerText || '').slice(0, 2000);
+      const roh = (box.innerText || '').slice(0, 2000), txt = kiBericht ? kiSauber(roh, kiBericht, 3) : kiSauber(roh, roh, 1);
       const sc = scoreText(txt);
       const helpful = (sc.ctx >= 2 || HELP.test(txt)) && sc.ex <= 2;
       const bad = helpful || (sc.ctx >= 2 && sc.ex === 0) ? false : (sc.ex >= 1 || sc.sex >= (strict ? 1 : 2));

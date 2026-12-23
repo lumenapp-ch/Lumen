@@ -101,6 +101,7 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
     // ---------- an Node melden ----------
     private fun zustand(): JSONObject = JSONObject()
         .put("url", Lumen.toNode(url)).put("title", titel).put("canBack", web.canGoBack()).put("canFwd", web.canGoForward())
+        .also { o -> val l = web.copyBackForwardList(); o.put("index", maxOf(0, l.currentIndex)).put("verlauf", JSONArray((0 until l.size).map { Lumen.toNode(l.getItemAtIndex(it).url) })) }
     private fun ereignis(name: String, vararg args: Any?, laden: Boolean? = null) {
         val st = zustand(); if (laden != null) st.put("loading", laden)
         val a = JSONArray(); for (x in args) a.put(x ?: JSONObject.NULL)

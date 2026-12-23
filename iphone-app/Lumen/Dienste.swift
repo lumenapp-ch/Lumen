@@ -27,7 +27,7 @@ if (typeof URL === 'undefined') {
   URL.prototype.toString = function () { return this.href; };
 }
 """#
-    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln)] }
+    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln), "allowlist": AppStore.shared.settings.allowlist] }
     private static func call(_ fn: String, _ args: [Any]) -> JSValue? {
         ctx?.objectForKeyedSubscript("D")?.objectForKeyedSubscript(fn)?.call(withArguments: args)
     }
@@ -37,6 +37,10 @@ if (typeof URL === 'undefined') {
     static func startZiel(_ url: String) -> String? { call("startZiel", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
     static func name(_ url: String) -> String { call("name", [url])?.toString() ?? "" }
     static func regelText(_ url: String) -> String { call("regelText", [url, settingsJS()])?.toString() ?? "" }
+    /// So lange gilt eine Freigabe (30 Minuten, Streaming 3 Stunden)
+    static func minuten(_ url: String) -> Int { max(1, Int(call("minuten", [url])?.toInt32() ?? 30)) }
+    /// Film-Dienst mit Kopierschutz (Netflix, Disney+ …)?
+    static func streaming(_ url: String) -> Bool { call("streaming", [url])?.toBool() ?? false }
     static func basis(_ host: String) -> String { call("basis", [host])?.toString() ?? host }
     static func schluessel(_ url: String) -> String? { call("schluessel", [url]).flatMap { $0.isString ? $0.toString() : nil } }
     /// Seitenstil des Dienstes (blendet z. B. Reels aus), falls Schutz gilt
@@ -66,7 +70,7 @@ if (typeof URL === 'undefined') {
               let l = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]] else { return [] }
         return l
     }
-    /// Freigaben auf Zeit (30 Min.) für Dienste mit Stufe «freigabe»
+    /// Freigaben auf Zeit (30 Min., Streaming 3 Std.) für Dienste mit Stufe «freigabe»
     static var frei: [String: Date] = [:]
     static func istFrei(_ url: String) -> Bool { schluessel(url).map { (frei[$0] ?? .distantPast) > Date() } ?? false }
 }
@@ -124,6 +128,23 @@ enum WebApps {
     static func liste() -> [[String: Any]] {
         laden().map { ["id": $0["id"] ?? "", "name": name($0["name"]), "host": $0["host"] ?? "", "stufe": Dienste.stufe($0["url"] as? String ?? "")] }
     }
+    #if WIDGETS_EIGENE || DEBUG
+    /// Fürs Widget: die ersten acht Web-Apps in der Reihenfolge von Lumen, Logos klein gerechnet (Widgets haben wenig Speicher)
+    static func fuersWidget() -> [WidgetStand.App] {
+        laden().filter { Dienste.stufe($0["url"] as? String ?? "") != "zu" }.prefix(8).map { w in
+            let icon = w["icon"] as? String ?? ""
+            let bild = icon.hasPrefix("data:image/") ? icon.firstIndex(of: ",").flatMap { Data(base64Encoded: String(icon[icon.index(after: $0)...])) }.flatMap(UIImage.init(data:)) : nil
+            let klein = bild.flatMap { b -> Data? in
+                let m = max(b.size.width, b.size.height), s = min(1, 120 / max(m, 1)), g = CGSize(width: b.size.width * s, height: b.size.height * s)
+                guard m > 0 else { return nil }
+                let art = UIGraphicsImageRendererFormat(); art.scale = 1
+                return UIGraphicsImageRenderer(size: g, format: art).pngData { _ in b.draw(in: CGRect(origin: .zero, size: g)) }
+            }
+            return .init(id: w["id"] as? String ?? "", name: name(w["name"]), bild: klein)
+        }
+    }
+    #endif
+
     static func beliebt() -> [[String: Any]] {
         let da = Set(laden().compactMap { $0["id"] as? String })
         return Dienste.beliebt().map { x -> [String: Any] in

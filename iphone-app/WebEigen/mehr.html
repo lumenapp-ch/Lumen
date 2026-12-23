@@ -84,7 +84,7 @@ function bauen() {
   for (const g of gruppen) if (g[0] === 'Persönlich') g[1].unshift(['touchid', T('Face ID und Code'), T('Private Bereiche schützen')]);
   // Telegram und Co. sind auch Web-Apps (Wunsch 21.12.)
   const wa = [...['whatsapp', 'telegram', 'threema', 'zoom'].filter(k => messenger.includes(k) && !fehlt.includes(k)).map(k => [k, name(k), '']), ...(window.LUMEN_WEBAPPS || []).map(w => [w.id, w.name, w.host])];
-  gruppen.splice(3, 0, ['Web-Apps', [...wa, ['werkzeuge', 'Web-App hinzufügen', 'Zum Beispiel Notion oder Outlook']]]);
+  gruppen.splice(gruppen.findIndex(([g]) => g === 'Planen und Kontakt') + 1, 0, ['Web-Apps', [...wa, ['werkzeuge', 'Web-App hinzufügen', 'Zum Beispiel Notion oder Outlook']]]);
   gruppen.push(['Lumen', [['hilfe', 'Einführung', 'Lumen kennenlernen'], ['status', 'Status', 'Läuft alles?'], ['datenschutz', 'Datenschutz', 'Datenschutz, Bedingungen, Impressum'], ['abgleich', 'Abgleich mit dem Mac', 'Tagebuch, Notizen und mehr auf allen Geräten'], ['rueckmeldung', 'Rückmeldung geben', 'Fehler, Ideen, Dank'], ['settings', 'Einstellungen', 'Schutz, Vertrauensperson, Freigaben'], ...(standard ? [['standardbrowser', 'Standardbrowser', 'Links aus anderen Apps in Lumen öffnen']] : [])]]);
   // iPhone eines Kindes: nichts für Erwachsene, dafür «Lumen und deine Eltern»
   if (kind) { gruppen = gruppen.map(([g, l]) => [g, l.filter(([k]) => !fehlt.includes(k))]); gruppen[gruppen.length - 1][1].unshift(['kindinfo', 'Lumen und deine Eltern', 'Was sie sehen und was nicht']); }
@@ -122,7 +122,9 @@ function zeigen() {
   const kurz = (titel, ks, mehr) => { const li = ks.filter(k => da.has(k)); return li.length || mehr ? `${titel ? `<div class="grp">${esc(T(titel))}</div>` : ''}<div class="box">${li.map(k => row(k, da.get(k)[1], '')).join('')}${mehr || ''}</div>` : ''; };
   const alleZeile = `<div class="row" id="alleAuf" role="button" aria-expanded="${alleAn}"><div class="t navy">${window.lumenSvg('werkzeuge', 20)}</div><div class="x"><b>${esc(T('Alle Werkzeuge'))}</b></div><span class="ch auf" aria-hidden="true">›</span></div>`;
   let h = q ? '' : kurz('Glaube und Weg', ['tagebuch', 'bibel', 'heute', 'gebete', 'beichte', 'anlaufstellen']) + kurz('Werkzeuge', ['tagesablauf', 'kalender', 'aufgaben', 'notizen', 'dokumente'], alleZeile);
-  if (q || alleAn) for (const [g, l] of gruppen) {
+  // Beim Suchen auch, was kein eigenes Symbol mehr hat (Nachschlagen, Gemeinsam unterwegs, Fokuszeiten)
+  const dazu = q && !kind ? window.LUMEN_SUCHE_DAZU.map(([g, l]) => [T(g), l.map(([k, s]) => [k, name(k), s])]) : [];
+  if (q || alleAn) for (const [g, l] of [...gruppen, ...dazu]) {
     const li = l.filter(([k, t, s]) => !q || (t + ' ' + (s || '') + ' ' + T(t) + ' ' + T(s || '')).toLowerCase().includes(q));
     if (li.length) h += `<div class="grp">${esc(g)}</div><div class="box">${li.map(([k, t, s]) => row(k, t, s)).join('')}</div>`;
   }

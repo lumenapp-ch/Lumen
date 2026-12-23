@@ -1,0 +1,23 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Vorsicht, vermutlich eine Betrugsseite</title><link rel="stylesheet" href="style.css">
+<style>
+/* Warnung vor Betrugsseiten (23.12.) */
+body{min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 55%,#f2e6d0 100%)}
+main{width:min(620px,100%);background:#fffdf9;border:1px solid var(--bd);border-radius:22px;box-shadow:0 24px 60px rgba(120,90,40,.16);padding:38px 38px 32px}
+main svg{width:48px;height:48px;fill:none;stroke:#a33b2b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:22px}
+h1{font:600 28px/1.2 LumenTitel,Georgia,serif;margin:0 0 14px}
+p{font-size:16.5px;line-height:1.5;color:#5f574b;margin:0 0 16px}
+#host{background:#f7eee2;color:#26304f;border-radius:12px;padding:12px 14px;margin:0 0 16px;word-break:break-all;font-size:15.5px;font-weight:600}
+#host:empty{display:none}
+p.klein{font-size:13.5px;margin:0 0 6px}
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;flex-wrap:wrap}
+#zurueck{padding:11px 22px;border-radius:12px;font-size:15.5px;font-weight:600}
+#oeffnen{border:0;background:none;color:#7a6f60;text-decoration:underline;padding:8px 0;font-size:14px}
+</style></head><body><main role="alert">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.1"/></svg>
+<h1>Vorsicht, vermutlich eine Betrugsseite</h1>
+<p>Diese Seite steht auf einer Liste bekannter Betrugsseiten. Solche Seiten geben sich oft als Bank, Post oder Paketdienst aus, um an Passwörter oder Kartendaten zu kommen.</p>
+<div id="host"></div>
+<p class="klein">Die Prüfung läuft auf deinem Gerät. Niemand erfährt, welche Seite du öffnen wolltest.</p>
+<p class="klein">Solche Listen irren sich manchmal. Öffne die Seite nur, wenn du sie gut kennst.</p>
+<div class="zeile"><button id="zurueck">Zurück</button><button id="oeffnen">Trotzdem öffnen</button></div>
+</main><script src="betrug.js"></script><script src="look.js"></script></body></html>

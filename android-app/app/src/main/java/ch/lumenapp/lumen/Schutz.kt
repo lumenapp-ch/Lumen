@@ -105,6 +105,8 @@ object Schutz {
     fun anfrage(a: MainActivity, m: JSONObject, antwort: (Any?) -> Unit) {
         when (m.optString("op")) {
             "apps" -> thread { val l = appListe(a); a.runOnUiThread { antwort(l) } }
+            // Womit sich die Vertrauensperson im Notfall erreichen lässt (helferCmd in main.js)
+            "wege" -> antwort(JSONArray(listOf("tel:117", "sms:117", "whatsapp://send").filter { Intent(Intent.ACTION_VIEW, Uri.parse(it)).resolveActivity(a.packageManager) != null }.map { it.substringBefore(':') }))
             "status" -> antwort(status(a))
             // «Eltern fragen»: Das Kind wählt selbst, womit es die Nachricht schickt
             "teilen" -> antwort(try {

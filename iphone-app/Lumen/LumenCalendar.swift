@@ -102,7 +102,8 @@ enum LumenCalendar {
             erinnerungenPlanen()
             return r
         case "loeschen":
-            let r = t("(id => T.loeschen(id))", [String(describing: a["id"] ?? "")])
+            let id = String(describing: a["id"] ?? "")
+            let r = datumOK(a["nur"]).map { t("((id, tag) => T.einmalWeg(id, tag))", [id, $0]) } ?? t("(id => T.loeschen(id))", [id])
             erinnerungenPlanen()
             return r
         case "ebenen":
@@ -285,6 +286,32 @@ extension LumenCalendar {
         }
         return ["termine": laden()["termine"] ?? [Any](), "vorkommen": t("((a, b) => T.vorkommen(a, b))", [heute, nach]) ?? [Any](), "apple": apple]
     }
+    #if WIDGETS_EIGENE || DEBUG
+    /// Fürs Widget: die nächsten fünf Tage, eigene Termine und der Apple-Kalender, wie sie in Lumen eingeblendet sind (fragt nie nach dem Zugriff)
+    static func fuersWidget() async -> [WidgetStand.Termin] {
+        let cal = Calendar(identifier: .gregorian), von = Day.key(Date()), bis = Day.key(cal.date(byAdding: .day, value: 5, to: Date())!)
+        let ebenen = laden()["ebenen"] as? [String: Any] ?? [:]
+        let lokal = DateFormatter(); lokal.locale = Locale(identifier: "en_US_POSIX"); lokal.dateFormat = "yyyy-MM-dd'T'HH:mm"
+        let farben = ["gold": "#a8781f", "salbei": "#4f7a4a", "himmel": "#3f6f9f", "wein": "#8e2f3c", "violett": "#6b4a8c", "navy": "#26304f"]   // wie kalender.js
+        var l: [WidgetStand.Termin] = []
+        if ebenen["termine"] as? Bool != false {
+            for x in t("((a, b) => T.vorkommen(a, b))", [von, bis]) as? [[String: Any]] ?? [] {
+                guard let a = (x["s"] as? String).flatMap({ lokal.date(from: String($0.prefix(16))) }), let b = (x["e"] as? String).flatMap({ lokal.date(from: String($0.prefix(16))) }) else { continue }
+                l.append(.init(titel: x["t"] as? String ?? "", von: a, bis: b, ganz: x["a"] as? Bool ?? false, farbe: farben[x["farbe"] as? String ?? ""] ?? "#a8781f"))
+            }
+        }
+        if ebenen["apple"] as? Bool != false, Diary.shared.config["appleCal"] as? Bool == true, EKEventStore.authorizationStatus(for: .event) == .fullAccess {
+            let r = await appleLesen(von, bis), iso = ISO8601DateFormatter.lumen
+            let kal = Dictionary((r["kalender"] as? [[String: Any]] ?? []).map { ($0["name"] as? String ?? "", $0["farbe"] as? String ?? "#3f6f9f") }) { a, _ in a }
+            for x in r["events"] as? [[String: Any]] ?? [] {
+                guard let a = (x["s"] as? String).flatMap(iso.date(from:)), let b = (x["e"] as? String).flatMap(iso.date(from:)) else { continue }
+                l.append(.init(titel: x["t"] as? String ?? "", von: a, bis: b, ganz: x["a"] as? Bool ?? false, farbe: kal[x["c"] as? String ?? ""] ?? "#3f6f9f"))
+            }
+        }
+        return Array(l.sorted { $0.von < $1.von }.prefix(60))
+    }
+    #endif
+
     static func abLesen() -> [String: Any] { ["termine": laden()["termine"] ?? []] }
     static func abSchreiben(_ m: [String: Any]) {
         _ = t("""

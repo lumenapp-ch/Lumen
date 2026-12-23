@@ -226,10 +226,14 @@ function create(opts = {}) {
     const key = schluessel(); if (!key) return antworten(id, 'keinSchluessel');
     const b = begleiter.dec(job.p);
     if (!b || typeof b !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(b.von || '') || !/^\d{4}-\d{2}-\d{2}$/.test(b.bis || '')) return antworten(id, 'falsch');
+    const selbst = job.cmd === 'meldung-bericht'; // Wochenbericht von selbst: gleich aufs Handy der Vertrauensperson
+    if (selbst && !(meldung && meldung.zustand.abos.length)) return antworten(id, 'keinAbo');
     const ev = readJson(EVENTS) || {}, summe = art => Object.entries(ev[art] || {}).filter(([k]) => k >= b.von && k <= b.bis).reduce((n, [, v]) => n + (+v || 0), 0);
     const daten = { ...b, g: summe('geloescht'), an: summe('antrag'), ws: 1, ma: meldung ? meldung.zustand.abos.length : 0 };
     const p = begleiter.enc(daten);
-    antworten(id, 'ok', { p, s: begleiter.siegel(key, p) });
+    const s = begleiter.siegel(key, p);
+    if (selbst) return antworten(id, meldung.melden('bericht', b.bis, 0, { p, s }) ? 'ok' : 'gerade');
+    antworten(id, 'ok', { p, s });
   }
 
   // «Ich begleite» in Lumen: nur die Kennung des Schlüssels nennen (HMAC, nicht umkehrbar), damit die App ihn als
@@ -297,7 +301,7 @@ function create(opts = {}) {
       if (job.cmd === 'pinNeu') { pinNeu(job); continue; }
       if (job.cmd === 'freigabeCode') { codePruefen(job); continue; }
       if (job.cmd === 'anfrage') { anfragePruefen(job); continue; }
-      if (job.cmd === 'siegel') { siegeln(job); continue; }
+      if (job.cmd === 'siegel' || job.cmd === 'meldung-bericht') { siegeln(job); continue; }
       if (job.cmd === 'kennung') { kennungNennen(job); continue; }
       if (job.cmd === 'schutzStrenger' || job.cmd === 'schutzLockern') { schutzAbgleichen(job); continue; }
       // «Nach Updates suchen» auf der Statusseite: sofort nachsehen statt erst zur vollen Stunde

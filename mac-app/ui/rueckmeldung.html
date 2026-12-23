@@ -5,7 +5,7 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.sub{margin:0 0 18px}
 .art{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}@media (max-width:520px){.art{grid-template-columns:1fr}}
 .art button{display:block;text-align:left;background:var(--card);color:var(--fg);border:1.5px solid var(--bd);border-radius:14px;padding:11px 13px;cursor:pointer;font:inherit}
 .art button b{display:block;font-size:14px;margin-top:4px}.art button small{display:block;color:var(--mut);font-size:12px}
-.art button .e{font-size:18px}
+.art button .e{color:var(--acc);display:block;height:22px}
 .art button[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 .art button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 textarea{width:100%;min-height:150px;resize:vertical;font:inherit;font-size:14px;border-radius:12px;padding:10px 12px;box-sizing:border-box}
@@ -36,9 +36,9 @@ textarea{width:100%;min-height:150px;resize:vertical;font:inherit;font-size:14px
 </div>
 <div class="card" id="form">
   <div class="art" role="radiogroup" aria-label="Worum geht es?">
-    <button type="button" role="radio" data-art="fehler" aria-checked="true"><span class="e">🛠</span><b>Etwas geht nicht</b><small>Ein Fehler oder etwas Seltsames</small></button>
-    <button type="button" role="radio" data-art="idee" aria-checked="false"><span class="e">💡</span><b>Eine Idee</b><small>Was Lumen besser machen würde</small></button>
-    <button type="button" role="radio" data-art="lob" aria-checked="false"><span class="e">🙏</span><b>Danke sagen</b><small>Was dir gefällt</small></button>
+    <button type="button" role="radio" data-art="fehler" aria-checked="true"><span class="e"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 1 5-1l-2.7 2.7 1 2 2 .9 2-2.6a4.5 4.5 0 0 1-6.3 5.2L8 21a2.1 2.1 0 0 1-3-3l7.3-7.5a4.5 4.5 0 0 1 2.2-4z"/></svg></span><b>Etwas geht nicht</b><small>Ein Fehler oder etwas Seltsames</small></button>
+    <button type="button" role="radio" data-art="idee" aria-checked="false"><span class="e"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.9 1.2-.9 2H9.4c0-.8-.3-1.5-.9-2z"/></svg></span><b>Eine Idee</b><small>Was Lumen besser machen würde</small></button>
+    <button type="button" role="radio" data-art="lob" aria-checked="false"><span class="e"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></svg></span><b>Danke sagen</b><small>Was dir gefällt</small></button>
   </div>
   <label for="text" class="vh">Deine Nachricht</label>
   <textarea id="text" placeholder="Was ist passiert? Was hast du erwartet?"></textarea>

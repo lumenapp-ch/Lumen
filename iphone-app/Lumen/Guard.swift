@@ -13,19 +13,19 @@ final class Guard: ObservableObject {
     @Published private(set) var mode: String?        // nil | "sos" | "focus"
     private var focusKind: String?
     private var extra: [String: Any] = [:]
-    private var distract = 0, browse = 0, away = 0
-    private var graceUntil = Date.distantPast
-    private var lastHost = ""
+    private var browse = 0, kurz = 0, away = 0
+    private var nachsehen: Task<Void, Never>?
+
     private var timer: Timer?
 
     lazy var page = PageModel(start: "ueberlagerung.html")
 
     static let distractSites = ["srf.ch", "20min.ch", "blick.ch", "watson.ch", "nzz.ch", "tagesanzeiger.ch", "bazonline.ch", "luzernerzeitung.ch", "aargauerzeitung.ch", "nau.ch", "cash.ch",
         "spiegel.de", "bild.de", "welt.de", "n-tv.de", "tagesschau.de", "zdf.de", "faz.net", "sueddeutsche.de", "focus.de", "t-online.de", "stern.de", "zeit.de", "orf.at", "krone.at",
-        "cnn.com", "bbc.com", "bbc.co.uk", "nytimes.com", "theguardian.com", "foxnews.com", "reuters.com", "apnews.com", "aljazeera.com", "news.google.com", "msn.com", "yahoo.com", "gmx.ch", "web.de",
+        "cnn.com", "bbc.com", "bbc.co.uk", "nytimes.com", "theguardian.com", "foxnews.com", "reuters.com", "apnews.com", "aljazeera.com", "news.google.com", "msn.com",
         "youtube.com", "reddit.com", "instagram.com", "facebook.com", "tiktok.com", "x.com", "twitter.com", "threads.net", "9gag.com", "twitch.tv", "pinterest.com", "tumblr.com", "vimeo.com", "dailymotion.com",
         "amazon.de", "amazon.com", "galaxus.ch", "digitec.ch", "zalando.ch", "aliexpress.com", "temu.com", "wish.com", "ricardo.ch", "tutti.ch", "ebay.de", "ebay.ch", "anibis.ch",
-        "transfermarkt.de", "transfermarkt.ch", "kicker.de", "sport1.de", "ran.de", "chess.com", "wikipedia.org"]
+        "transfermarkt.de", "transfermarkt.ch", "kicker.de", "sport1.de", "ran.de"]
     // Kirchliches zählt nie als Ablenkung
     static let churchSites = ["vaticannews.va", "vatican.va", "catholon.com", "kath.ch", "katholisch.de", "domradio.de", "kath.net", "catholicnewsagency.com", "ewtn.de", "ewtn.com",
         "die-tagespost.de", "kirche-in-not.ch", "kirche-in-not.de", "petrusbruderschaft.de", "fssp.org", "pius.info", "bistum-chur.ch", "bistum-basel.ch", "bistum-stgallen.ch",
@@ -82,9 +82,10 @@ final class Guard: ObservableObject {
 
     // MARK: Notfall
 
-    func startSos(showBrowser: Bool = true) {
+    func startSos(showBrowser: Bool = true, vonSelbst: Bool = false) {
         if AppStore.shared.settings.modus == "glaube" { return }   // wie Mac: im Glaubens-Modus kein Notfall
-        Diary.shared.startSos()
+        Versuche.leeren()
+        Diary.shared.startSos(vonSelbst: vonSelbst)
         Diary.shared.changed()
         Risk.scheduleWarnings()
         if mode == "focus" { focusKind = nil; mode = nil }
@@ -103,6 +104,14 @@ final class Guard: ObservableObject {
             startSos()
         case "sosWon":
             if mode == "sos", Diary.shared.sosWon() { close() }
+        case "sosEnde":   // nach der Pause von selbst: «Für heute genug» oder «Weiter mit Lumen»
+            guard mode == "sos", !Diary.shared.sosActive else { break }
+            close()
+            if arg as? String == "genug" {
+                BrowserModel.shared.goHome()
+                Navigation.shared.closePages()
+                Navigation.shared.tab = .start
+            }
         case "sosNote":
             return Diary.shared.sosNote(arg)
         case "closeOverlay":
@@ -153,21 +162,16 @@ final class Guard: ObservableObject {
         case "closePage", "closeToBrowser":
             Navigation.shared.closePages()
         case "focusDone":
-            guard mode == "focus", let a = arg as? [String: Any] else { break }
-            let hilft = a["hilft"] as? Bool ?? false
-            let kind = focusKind
+            guard mode == "focus" else { break }
             Diary.shared.log { d in
                 var list = d["fokus"] as? [[String: Any]] ?? []
-                list.append(["zeit": Diary.timeNow(), "art": kind.map { $0 as Any } ?? NSNull(),
-                             "ziel": String((a["ziel"] as? String ?? "").prefix(300)), "hilft": hilft,
-                             "naechster": String((a["next"] as? String ?? "").prefix(300))])
+                list.append(["zeit": Diary.timeNow(), "art": "long"])
                 d["fokus"] = list
             }
             Diary.shared.changed()
-            distract = 0
             browse = 0
-            if a["action"] as? String == "continue" && hilft { graceUntil = Date().addingTimeInterval(10 * 60) }
-            else if kind == "distract" { BrowserModel.shared.goHome() }
+            kurz = 0
+            if arg as? String != "weiter" { BrowserModel.shared.goHome() }
             close()
         default:
             break
@@ -215,31 +219,54 @@ final class Guard: ObservableObject {
             && b.hasPage && b.blocked == nil && isWeb
         if !watching {
             away += 15
-            if away >= 10 * 60 { distract = 0; browse = 0 }
+            if away >= 10 * 60 { browse = 0; kurz = 0 }
             return
         }
         away = 0
         browse += 15
         Report.count("seconds", 15)
-        let host = (url?.host ?? "").lowercased()
-        let text = b.title + " " + (url?.absoluteString.removingPercentEncoding ?? "")
-        let church = Self.hostIn(host, Self.churchSites)
-            || Self.churchWords.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
-        if !church && Self.hostIn(host, Self.distractSites + s.focusSites) {
-            distract += 15
-            lastHost = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        Atempause.da(url?.host ?? "")
+        let adresse = url?.absoluteString ?? ""
+        videoStand { stand in
+            let g = Guard.shared
+            if stand == "kurz" || Suche.atem("kurzSeite", [adresse]) as? Bool == true { g.kurz += 15 }
+            g.videoFrage(stand)
+            // Ist es so weit, schaut Lumen alle 2 Sekunden, ob das Video zu Ende ist: Die Frage kommt zwischen den Videos
+            guard g.reif, g.mode == nil, g.nachsehen == nil else { return }
+            g.nachsehen = Task { @MainActor in
+                while !Task.isCancelled, g.reif, g.mode == nil {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    g.videoStand { g.videoFrage($0) }
+                }
+                g.nachsehen = nil
+            }
         }
-        if Date() < graceUntil { return }
-        // In schwierigen Zeiten ist Lumen strenger (wie am Mac).
-        let risky = Risk.now(leadMinutes: 0) != nil
-        let mins = max(1, risky ? min(5, s.focusMinutes) : s.focusMinutes)
-        let longMins = risky ? min(20, s.focusLongMinutes) : s.focusLongMinutes
-        if distract >= mins * 60 {
-            focusKind = "distract"
-            open("focus", extra: ["kind": "distract", "minutes": distract / 60, "host": lastHost])
-        } else if longMins > 0 && browse >= longMins * 60 {
-            focusKind = "long"
-            open("focus", extra: ["kind": "long", "minutes": browse / 60])
+    }
+
+    /// Nach etwa einer Stunde, bei Kurzvideos am laufenden Band schon nach einer Viertelstunde (KURZ_MIN in atempause.js)
+    private var reif: Bool {
+        let lang = AppStore.shared.settings.focusLongMinutes
+        return lang > 0 && (browse >= lang * 60 || kurz >= 15 * 60)
+    }
+
+    /// Was läuft gerade? "lang" = ausgesuchtes Video, auch kurz angehalten; "kurz" = Kurzvideo; "" = nichts
+    private func videoStand(_ fertig: @escaping @MainActor (String) -> Void) {
+        let web = BrowserModel.shared.webView
+        web.evaluateJavaScript(Suche.atem("videoStand", []) as? String ?? "''") { r, _ in
+            let stand = r as? String ?? ""
+            if !stand.isEmpty { Task { @MainActor in fertig(stand) }; return }
+            // Eingebettete Videos stecken in einem Rahmen, den das Skript nicht sieht
+            web.requestMediaPlaybackState { z in Task { @MainActor in fertig(z == .playing ? "lang" : "") } }
         }
+    }
+
+    private func videoFrage(_ stand: String) {
+        let s = AppStore.shared.settings, b = BrowserModel.shared
+        guard reif, stand != "lang", mode == nil, s.enabled, s.focusGuard, b.hasPage, b.blocked == nil,
+              UIApplication.shared.applicationState == .active, Navigation.shared.tab == .browser else { return }
+        let nurKurz = browse < s.focusLongMinutes * 60
+        focusKind = nurKurz ? "kurz" : "long"
+        b.webView.pauseAllMediaPlayback { }
+        open("focus", extra: ["kind": nurKurz ? "kurz" : "long", "minutes": (nurKurz ? kurz : browse) / 60])
     }
 }

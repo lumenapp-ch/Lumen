@@ -2,7 +2,7 @@
 // Kein eigener Server: Der Wächter schickt die Meldung direkt an den Mitteilungsdienst des Handys
 // (Apple, Google oder Mozilla) als Web-Push. Der Inhalt ist nach RFC 8291 verschlüsselt, nur der Lumen Begleiter
 // auf dem Handy der Vertrauensperson kann ihn lesen. Der Inhalt ist absichtlich klein: Art, Uhrzeit, Gerät,
-// nie eine Adresse oder ein Bild. Ausnahme: Bittet die Person selbst um eine Freigabe (Download oder gesperrte Seite),
+// nie eine Adresse oder ein Bild. Der Wochenbericht (nur mit Zustimmung) enthält dazu seine Zahlen. Ausnahme: Bittet die Person selbst um eine Freigabe (Download oder gesperrte Seite),
 // trägt die Meldung genau das, was sie sonst im Anfrage-Link schicken würde (Name der Datei oder Seite, Grund).
 //
 // Kopplung: Der Begleiter erzeugt auf dem Handy selbst ein Schlüsselpaar (VAPID) und ein Mitteilungs-Abo und schickt
@@ -21,7 +21,7 @@ const DIENSTE = [/(^|\.)push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^android\
 const MAX_ABOS = 5;
 const MIN = 60000, STD = 60 * MIN, TAG = 24 * STD;
 // Wie oft dieselbe Art höchstens gemeldet wird (sonst stumpft die Vertrauensperson ab)
-const PAUSE = { umgehung: 30 * MIN, sperren: 30 * MIN, hilfe: 2 * MIN, anfrage: MIN, antwort: MIN, leben: 0, zurueck: 0, test: 0, verbunden: 0 };
+const PAUSE = { umgehung: 30 * MIN, sperren: 30 * MIN, hilfe: 2 * MIN, anfrage: MIN, antwort: MIN, bericht: MIN, leben: 0, zurueck: 0, test: 0, verbunden: 0 };
 // Antwort auf eine Ermutigung (Knöpfe auf der Startseite): nur die Art, nie freier Text
 const ANTWORTEN = ['danke', 'gebet', 'reden'];
 // Fassung aus Google Play (opts.nurSelbst): nur was die Person selbst auslöst, nie automatisch etwas über sie
@@ -227,6 +227,9 @@ function create(opts = {}) {
         if (!st.abos.length || (nur && !nur.length)) { antwort('keinAbo'); return true; }
         antwort(melden('antwort', job.k, 0, null, nur) ? 'ok' : 'gerade');
         return true;
+      }
+      case 'meldung-bericht-aus': { // «Ausschalten» auf der Seite «Dein Wochenbericht»: Das erfährt die Vertrauensperson
+        antwort(st.abos.length ? (melden('bericht', 'aus') ? 'ok' : 'gerade') : 'keinAbo'); return true;
       }
       case 'meldung-test': { const ok = melden('test'); antwort(st.abos.length ? (ok ? 'ok' : 'gerade') : 'keinAbo'); return true; }
       case 'meldung-loeschen': {

@@ -53,6 +53,19 @@ final class Fern: ObservableObject {
         return URL(string: Begleiter.base + "begleiter/#v=" + Self.b64url(d))
     }
 
+    // MARK: Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»)
+
+    /// Einmal pro Woche auf der Startseite daran erinnern (gleich wie vpFrage in main.js). «Später» schweigt wieder eine Woche.
+    static func vpFrage(_ tun: String) -> Bool {
+        let store = AppStore.shared
+        guard store.setupDone, !store.hasPin, !Kinder.shared.aktiv, shared.offen == nil else { return false }
+        let d = UserDefaults.standard, k = "vpFrageSeit", jetzt = Date().timeIntervalSince1970
+        var seit = d.double(forKey: k)
+        if tun == "spaeter" || tun == "oeffnen" || seit <= 0 || seit > jetzt { seit = jetzt; d.set(seit, forKey: k) }
+        if tun == "oeffnen" { shared.neu(); shared.zeigen = true; return true }
+        return jetzt - seit >= 7 * 86400
+    }
+
     // MARK: Bestätigung
 
     /// lumenapp://verbinden#w=… oder derselbe Link im Browser von Lumen. Prüft selbst; ein fremder Link bewirkt nichts.

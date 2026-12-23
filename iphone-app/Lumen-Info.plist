@@ -23,6 +23,12 @@
 	<array>
 		<string>whatsapp</string>
 	</array>
+	<!-- Nur ein Lumen-Fenster: Browser und Seiten gibt es je einmal, ein zweites Fenster (iPad) nähme sie dem ersten weg -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

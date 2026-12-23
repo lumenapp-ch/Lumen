@@ -19,7 +19,7 @@
   for (const n of NS) window.lumen[n] = (cmd, arg) => post(n, cmd, arg);
   // iPhone-Stil (schlicht wie Apples Apps) oder Lumen-Stil: Wechsel in der Darstellung gilt sofort
   // Diese Seiten öffnen als ganze Seite mit Titel in der iPhone-Kopfleiste (ZielSeite): der gleiche Titel steht nicht noch einmal darunter
-  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|fokuszeiten|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter)\.html$/.test(location.pathname))
+  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter)\.html$/.test(location.pathname))
     document.documentElement.classList.add('ohne-titel');
   window.lumen.on('look-changed', l => { if (l) document.documentElement.classList.toggle('ios-nativ', l.iphoneStil === 'nativ'); });
   // Dokumente: PDF-Daten holt die Seite selbst über lumen://app/__dok/…
@@ -54,6 +54,7 @@
   };
   for (const n of ['openDiary', 'sos', 'calendar', 'look', 'heute', 'fokus', 'mail', 'statistik', 'programm', 'karte', 'symbole', 'ermutigung', 'ermutigungWeg', 'meinWort', 'nachrichten'])
     window.lumenStart[n] = () => post('start', n);
+  window.lumenStart.vpFrage = tun => post('start', 'vpFrage', tun ? String(tun) : null);
   window.lumenStart.ermutigungAntwort = a => post('start', 'ermutigungAntwort', { art: String(a.art), text: String(a.text || '').slice(0, 300) });
   // Seite „gesperrt“ (wie window.lumenBlocked am Mac)
   window.lumenBlocked = {
@@ -61,6 +62,7 @@
     sos: () => post('blocked', 'sos'),
     diary: () => post('blocked', 'diary'),
     fokusEnde: () => post('blocked', 'fokusEnde'),
+    atem: cmd => post('blocked', 'atem', cmd === 'weiter' ? 'weiter' : 'info'),
     schlafPlus: () => post('blocked', 'schlafPlus'),
     ruhe: (cmd, art) => post('blocked', 'ruhe', { cmd: String(cmd), art: String(art) }),
     release: (pin, mode) => post('blocked', 'release', { pin: String(pin), mode: mode === 'always' ? 'always' : 'hour' }),
@@ -145,7 +147,8 @@
       const kranz = document.querySelector('#heuteCard .kranz'), L = window.lumenStart; let alt = '';
       window.lumenHeuteZeigen = (t, kurse, h) => {
         const [r, rAlle] = t.routine, [a, aAlle] = t.tasks, ar = window.lumenAusrichtung || 'katholisch';
-        const j = h >= 18 && !t.abend ? ['Abendreflexion', 'Wie war dein Tag?', 'Schreiben']
+        const j = t.zurueck ? ['Guten Morgen', 'Eine kurze Frage zu gestern', 'Kurz zurückschauen']
+          : h >= 18 && !t.abend ? ['Abendreflexion', 'Wie war dein Tag?', 'Schreiben']
           : h < 11 && r < rAlle ? ['Morgenroutine', `${r} von ${rAlle}`, 'Abhaken']
           : !aAlle ? ['Ziele für heute', 'Was willst du heute schaffen?', 'Eintragen']
           : a < aAlle ? ['Aufgaben', `${a} von ${aAlle}`, 'Öffnen'] : null;
@@ -215,11 +218,21 @@
           const neu = document.createElement('a'); neu.textContent = T('Weiteren Kurs beginnen'); neu.setAttribute('role', 'button');
           neu.onclick = () => { const n = document.querySelector('#tabs .neu'); if (n) { n.click(); scrollTo(0, 0); } }; zeile(neu);
         }
-        const bald = $('baldListe'); if (bald) { const t = bald.previousElementSibling; const d = einklappen('Bald', [bald]); if (d && t && t.tagName === 'H3') t.remove(); }
       }
     };
     const alles = () => { falten(); ruhig(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alles); else alles();
   }
+  // Setzt die Seite selbst den Fokus in ein Feld, rollt iOS es nicht immer über die Tastatur (Tagebuch › Eigene Punkte und Notizen)
+  document.addEventListener('focusin', e => {
+    const f = e.target; if (!f.matches || !f.matches('textarea,input,[contenteditable]')) return;
+    // Je nach iOS wird die ganze Seite kleiner oder nur der sichtbare Teil, und beides erst nach und nach
+    const zeigen = () => {
+      if (document.activeElement !== f) return;
+      const v = window.visualViewport, unten = v ? v.offsetTop + v.height : innerHeight, r = f.getBoundingClientRect();
+      if (unten - r.top < Math.min(r.height, 120)) f.scrollIntoView({ block: 'center' });
+    };
+    for (const t of [450, 1000]) setTimeout(zeigen, t);
+  });
   window.__lumenEmit = (ch, data) => (listeners[ch] || []).forEach(fn => { try { fn(data); } catch (e) {} });
 })();

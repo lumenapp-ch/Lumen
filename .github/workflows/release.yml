@@ -113,6 +113,12 @@ jobs:
     if: needs.vorab.outputs.exists == 'no'
     uses: ./.github/workflows/youtube-start.yml
 
+  # Alle Prüfungen aus mac-app/test, auch gegen Datenverlust (23.12.): Fällt eine durch, erscheint kein Update
+  pruefungen:
+    needs: vorab
+    if: needs.vorab.outputs.exists == 'no'
+    uses: ./.github/workflows/alle-pruefungen.yml
+
   # Android: APK bauen und im Emulator starten
   android:
     needs: vorab
@@ -121,9 +127,9 @@ jobs:
     secrets: inherit
 
   release:
-    needs: [vorab, iphone, sprachen, youtube, windows, android]
+    needs: [vorab, iphone, sprachen, youtube, pruefungen, windows, android]
     # Android darf fehlen, solange es pausiert ist
-    if: ${{ !cancelled() && needs.vorab.result == 'success' && needs.windows.result == 'success' && (needs.iphone.result == 'success' || needs.vorab.outputs.iphone_lauf != '' || inputs.ohne_iphone == 'ja') && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.vorab.result == 'success' && needs.windows.result == 'success' && (needs.iphone.result == 'success' || needs.vorab.outputs.iphone_lauf != '' || inputs.ohne_iphone == 'ja') && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && needs.pruefungen.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -169,9 +175,9 @@ jobs:
           [[ "$LAUF" =~ ^[0-9]+$ ]] || { echo "uebersetzer_lauf fehlt"; exit 1; }
           read -r SHA ERGEBNIS PFAD HERKUNFT < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$LAUF" --jq '[.head_sha,.conclusion,.path,.head_repository.full_name]|join(" ")')
           [ "$ERGEBNIS" = success ] && [ "$PFAD" = .github/workflows/iphone-build.yml ] && [ "${HERKUNFT,,}" = "${GITHUB_REPOSITORY,,}" ] || { echo "Kein erfolgreicher iPhone-Lauf: $ERGEBNIS $PFAD"; exit 1; }
-          ALT=$(gh api "repos/$GITHUB_REPOSITORY/contents/mac-app/native?ref=$SHA" --jq '.[]|select(.name=="uebersetzer").sha')
-          NEU=$(git rev-parse HEAD:mac-app/native/uebersetzer)
-          [ -n "$ALT" ] && [ "$ALT" = "$NEU" ] || { echo "Übersetzer hat sich seither geändert"; exit 1; }
+          ALT=$(gh api "repos/$GITHUB_REPOSITORY/contents/mac-app?ref=$SHA" --jq '.[]|select(.name=="native").sha')
+          NEU=$(git rev-parse HEAD:mac-app/native)
+          [ -n "$ALT" ] && [ "$ALT" = "$NEU" ] || { echo "Mac-Hilfsprogramme haben sich seither geändert"; exit 1; }
       - name: Früheren Mac-Übersetzer holen
         if: steps.v.outputs.exists == 'no' && inputs.ohne_iphone == 'ja'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -180,13 +186,15 @@ jobs:
           path: mac-helfer
           run-id: ${{ inputs.uebersetzer_lauf }}
           github-token: ${{ github.token }}
-      - name: Mac-Übersetzer in Lumen.app legen
+      - name: Mac-Hilfsprogramme in Lumen.app legen (Übersetzer, Kontakte und Kalender)
         if: steps.v.outputs.exists == 'no'
         run: |
-          H="mac-helfer/Lumen Uebersetzer Helper.app"
-          test -f "$H/Contents/MacOS/Lumen Uebersetzer Helper" || { echo "Mac-Übersetzer fehlt"; exit 1; }
-          chmod +x "$H/Contents/MacOS/Lumen Uebersetzer Helper"   # Artefakte verlieren das Ausführrecht
-          for A in arm64 x64; do cp -R "$H" "$RUNNER_TEMP/out/Lumen-darwin-$A/Lumen.app/Contents/Frameworks/"; done
+          for N in "Lumen Uebersetzer Helper" "Lumen Daten Helper"; do
+            H="mac-helfer/$N.app"
+            test -f "$H/Contents/MacOS/$N" || { echo "$N fehlt"; exit 1; }
+            chmod +x "$H/Contents/MacOS/$N"   # Artefakte verlieren das Ausführrecht
+            for A in arm64 x64; do cp -R "$H" "$RUNNER_TEMP/out/Lumen-darwin-$A/Lumen.app/Contents/Frameworks/"; done
+          done
       - name: Signieren, beglaubigen und packen
         if: steps.v.outputs.exists == 'no'
         env:

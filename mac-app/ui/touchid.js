@@ -8,14 +8,14 @@ function zeigen(e) {
   const box = $('liste'); box.innerHTML = '';
   for (const b of e.bereiche) {
     const l = document.createElement('label'); l.className = 'sw';
-    const t = document.createElement('span'); t.className = 't'; t.textContent = b.t;
+    const titel = document.createElement('span'); titel.className = 't'; titel.textContent = b.t;
     if (b.fest) { // Passwörter: immer geschützt
-      const f = document.createElement('span'); f.className = 'fest'; f.textContent = '🔒 ' + (window.t ? t('immer') : 'immer');
-      l.classList.add('festZeile'); l.append(t, f); box.append(l); continue;
+      const f = document.createElement('span'); f.className = 'fest'; f.textContent = '🔒 ' + (window.t ? window.t('immer') : 'immer');
+      l.classList.add('festZeile'); l.append(titel, f); box.append(l); continue;
     }
     const c = document.createElement('input'); c.type = 'checkbox'; c.className = 'tog'; c.checked = b.an;
     c.onchange = async () => zeigen(await P('setzen', { k: b.k, wert: c.checked }));
-    l.append(t, c); box.append(l);
+    l.append(titel, c); box.append(l);
   }
   $('cSet').textContent = e.hatCode ? 'Code ändern' : 'Code festlegen';
   $('cDel').classList.toggle('hidden', !e.hatCode);

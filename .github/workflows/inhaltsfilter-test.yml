@@ -3,7 +3,7 @@ name: Inhaltsfilter prüfen
 on:
   push:
     branches: ['claude/**']
-    paths: ['mac-app/lib/dienste.js', 'mac-app/test/dienste-regeln-test.js', 'mac-app/lib/suchfilter.js', 'mac-app/lib/yt-angaben.js', 'mac-app/lib/filter.js', 'mac-app/lib/textfilter.js', 'mac-app/lib/werbeblocker.js', 'mac-app/build/content-preload-src.js', 'mac-app/test/website-test.js', 'mac-app/lib/bot-pruefung.js', 'mac-app/lib/passkeys.js', 'mac-app/test/passkeys-test.js', 'chrome-erweiterung/src/content.js', 'iphone-app/Lumen/Suche.swift', 'mac-app/test/inhaltsfilter-test.js', '.github/workflows/inhaltsfilter-test.yml']
+    paths: ['mac-app/lib/dienste.js', 'mac-app/test/dienste-regeln-test.js', 'mac-app/lib/suchfilter.js', 'mac-app/lib/yt-angaben.js', 'mac-app/lib/filter.js', 'mac-app/lib/textfilter.js', 'mac-app/lib/werbeblocker.js', 'mac-app/build/content-preload-src.js', 'mac-app/test/website-test.js', 'mac-app/lib/bot-pruefung.js', 'mac-app/lib/passkeys.js', 'mac-app/test/passkeys-test.js', 'chrome-erweiterung/src/content.js', 'iphone-app/Lumen/Suche.swift', 'mac-app/data/domains.txt', 'iphone-app/WebEigen/**', 'mac-app/test/inhaltsfilter-test.js', 'mac-app/test/ki-dienste-test.js', '.github/workflows/inhaltsfilter-test.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,9 @@ jobs:
       - name: Inhaltsfilter
         working-directory: mac-app
         run: node test/inhaltsfilter-test.js
+      - name: KI-Dienste (Ausziehen, erotische Chats)
+        working-directory: mac-app
+        run: node test/ki-dienste-test.js
       - name: Websites (Sicherheitsdienste, Zahlungsseiten, Chrome-Kennung)
         working-directory: mac-app
         run: node test/website-test.js
