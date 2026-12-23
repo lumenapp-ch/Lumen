@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id);
-const MOODS = ['😣', '😕', '😐', '🙂', '😊'];
+const MOODS = ['schwer', 'mühsam', 'okay', 'gut', 'sehr gut'];
+const zeit = min => min >= 60 ? `${Math.floor(min / 60)} Std. ${min % 60} Min.` : `${min} Min.`;
+const proz = (a, b) => b ? Math.round(100 * a / b) + ' %' : '–';
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 let data = null, span = 30;
 function tile(box, val, label) { const t = document.createElement('div'); t.className = 't'; const b = document.createElement('b'); b.textContent = val; const s = document.createElement('span'); s.textContent = label; t.append(b, s); box.append(t); }
@@ -19,22 +21,22 @@ function render() {
     fok += (x.fokus || []).length;
     if (x.moodM != null) mM.push(x.moodM); if (x.moodA != null) mA.push(x.moodA);
   }
-  const T = $('tiles'); T.innerHTML = '';
-  const G = document.documentElement.classList.contains('modus-glaube');
-  if (!G) { tile(T, rein, 'reine Tage eingetragen'); tile(T, best, 'längste Serie im Zeitraum'); tile(T, fall, 'Tage gefallen'); }
-  tile(T, rDays ? Math.round(100 * rFull / rDays) + '%' : 'keine', 'ganze Morgenroutine');
-  tile(T, ave, 'Tage mit allen drei Ave'); tile(T, bew, 'Mal Bewegung'); if (!G) tile(T, nf ? `${sieg}/${nf}` : '0', 'Notfall-Hilfe: widerstanden/genutzt'); tile(T, dank, 'Tage Dankbarkeit');
-  tile(T, surfDays ? Math.round(surf / surfDays / 60) + ' Min.' : '0 Min.', 'Browserzeit pro Tag (Ø)'); tile(T, surf ? Math.round(100 * abl / surf) + '%' : '0 %', 'davon Ablenkung'); tile(T, fok, 'Fokus-Unterbrechungen');
-  const st = $('strip'); st.innerHTML = '';
+  const R = $('tRein'), W = $('tGew'), Z = $('tZeit'); R.innerHTML = W.innerHTML = Z.innerHTML = '';
+  tile(R, rein, rein === 1 ? 'reiner Tag' : 'reine Tage'); tile(R, best, 'Tage längste Serie'); tile(R, fall, fall === 1 ? 'Tag gefallen' : 'Tage gefallen');
+  tile(R, nf ? `${sieg} von ${nf}` : '0', nf ? 'Mal widerstanden mit Notfall-Hilfe' : 'Mal Notfall-Hilfe');
+  if (routine.length) tile(W, proz(rFull, rDays), 'ganze Morgenroutine');
+  tile(W, ave, 'Tage mit allen drei Ave'); tile(W, dank, 'Tage Dankbarkeit'); tile(W, bew, 'Mal Bewegung');
+  tile(Z, zeit(surfDays ? Math.round(surf / surfDays / 60) : 0), 'im Schnitt'); tile(Z, proz(abl, surf), 'davon Ablenkung'); tile(Z, fok, 'Fokus-Unterbrechungen');
+  const st = $('strip'); st.innerHTML = ''; st.classList.toggle('kurz', span <= 30);
   for (const [k, x] of days) { const i = document.createElement('i'); if (x.rein === true) i.className = 'r'; else if (x.rein === false) i.className = 'f'; if (k === key(now)) i.classList.add('h'); i.title = k; st.append(i); }
   const ch = $('chart'); ch.innerHTML = '';
   const last = days.slice(-Math.min(span, 60)); const max = Math.max(60, ...last.map(([, x]) => (x.zeit && x.zeit.surf) || 0));
   for (const [k, x] of last) { const d = document.createElement('div'); const v = (x.zeit && x.zeit.surf) || 0; d.style.height = (100 * v / max) + '%'; if (x.zeit && x.zeit.ablenkung > v / 2) d.className = 'ab'; d.title = `${k}: ${Math.round(v / 60)} Min.`; ch.append(d); }
-  $('chartLeg').textContent = `Letzte ${last.length} Tage · höchster Wert ${Math.round(max / 60)} Min. · rot = mehr als die Hälfte Ablenkung`;
+  $('chartLeg').textContent = `Letzte ${last.length} Tage, höchster Wert ${zeit(Math.round(max / 60))}`;
   const M = $('mood'); M.innerHTML = '';
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const am = avg(mM), aa = avg(mA);
-  tile(M, am == null ? 'noch offen' : MOODS[Math.round(am)], 'Stimmung am Morgen (Ø)'); tile(M, aa == null ? 'noch offen' : MOODS[Math.round(aa)], 'Stimmung am Abend (Ø)');
+  tile(M, am == null ? 'noch offen' : MOODS[Math.round(am)], 'am Morgen, im Schnitt'); tile(M, aa == null ? 'noch offen' : MOODS[Math.round(aa)], 'am Abend, im Schnitt');
 }
 for (const b of document.querySelectorAll('#seg button')) b.onclick = () => { span = +b.dataset.v; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); render(); };
 window.lumen.diary('get').then(d => { data = d || { days: {} }; render(); });

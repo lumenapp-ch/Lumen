@@ -34,7 +34,7 @@
 input:focus,#q:focus{border-color:${a}!important}`;
     if (l.dichte === 'kompakt') c += `.top{margin-bottom:12px!important}.kopf{padding-top:24px!important}body.kopfbild .kopf{padding:44px 0 20px!important}.wrap{padding-top:22px!important}#q{height:42px!important}.z{padding:7px 0!important}.heute h2{font-size:28px!important;margin:4px 0 8px!important}.heute p{font-size:15px!important}.icons{margin:18px 0 16px -13px!important}.ic div{width:42px!important;height:42px!important}.band{padding-top:12px!important;padding-bottom:14px!important}.band blockquote{font-size:17px!important}.card{padding:12px 14px;margin-bottom:10px}`;
     if (l.dichte === 'luftig') c += `.top{margin-bottom:30px!important}body.kopfbild .kopf{padding:120px 0 46px!important}.wrap{padding-top:52px!important}#q{height:58px!important}.z{padding:15px 0!important}.icons{margin:46px 0 42px -13px!important}.ic{width:88px!important}.ic div{width:58px!important;height:58px!important}.card{padding:22px 24px;margin-bottom:20px}`;
-    if (l.illu !== false) c += `.leer,.empty{text-align:center}.leer::before,.empty::before{content:"";display:block;width:200px;height:128px;margin:8px auto 6px;background:url("illu.svg") no-repeat center/contain;opacity:.95}`;
+    if (l.illu !== false) c += `.leer:not(.schlicht),.empty:not(.schlicht){text-align:center}.leer:not(.schlicht)::before,.empty:not(.schlicht)::before{content:"";display:block;width:200px;height:128px;margin:8px auto 6px;background:url("illu.svg") no-repeat center/contain;opacity:.95}`;
     return c;
   }
   function applyTheme() {
@@ -116,7 +116,8 @@ input:focus,#q:focus{border-color:${a}!important}`;
       if (!art) { if (/^--(acc|bad|rot)/.test(p)) continue; art = /^--(fg|mut|ink|text)/.test(p) ? 'fg' : /^--(bd|linie|line|border)/.test(p) ? 'bd' : 'bg'; }
       if (art === 'svg') { const m = v.match(/#([0-9a-f]{3,8})\b|rgba?\([^)]*\)/i); if (!m) continue; const c = document.createElement('i'); c.style.color = m[0]; const [r, g, b] = (c.style.color.match(/\d+/g) || [0, 0, 0]).map(Number); art = rgbHsl(r, g, b)[2] > .7 ? 'bg' : 'fg'; }
       const neu = farbenIn(v, art, th);
-      if (neu !== v) out += `${p}:${neu}!important;`;
+      // Im Dunkeln auch unveränderte Flächen festhalten: sonst gewinnt die umgerechnete Grundregel (.x) gegen «an» (.x.on)
+      if (neu !== v || (art === 'bg' && p.startsWith('background') && th.startsWith('dunkel'))) out += `${p}:${neu}!important;`;
     }
     // Kurzschreibweisen mit Variablen (background:var(--fg)) liefern einzeln keinen Wert
     for (const p of ['background', 'border', 'border-color', 'background-color']) {

@@ -50,13 +50,14 @@ window.LUMEN_TON = { begleiten:'terra', gebete:'gold', zoom:'blau', whatsapp:'sa
 window.lumenSvg = (k, s) => `<svg viewBox="0 0 24 24" width="${s || 20}" height="${s || 20}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${window.LUMEN_SYM[k]}</svg>`;
 // Werkzeuge nach Thema (für Seitenleiste und «Alle Werkzeuge»)
 window.LUMEN_NAMEN = { begleiten: 'Ich begleite', gebete: 'Gebete', beichte: 'Beichte', zoom: 'Zoom', whatsapp: 'WhatsApp', telegram: 'Telegram', threema: 'Threema', home: 'Start', tagebuch: 'Tagebuch', heute: 'Tagesheiliger', bibel: 'Bibel', programm: 'Kurse', kurs: 'Gemeinsam unterwegs', anlaufstellen: 'Anlaufstellen', kalender: 'Kalender', mail: 'Mail', karte: 'Karte', dokumente: 'Dokumente', dateitresor: 'Dateitresor', uebersetzer: 'Übersetzer', nachschlagen: 'Nachschlagen', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', timer: 'Timer', sprachassistent: 'Sprachassistent', rechner: 'Rechner', ki: 'Lumi', qr: 'QR-Codes', wetter: 'Wetter', tagesablauf: 'Mein Tagesablauf', fokuszeiten: 'Fokuszeiten', passwoerter: 'Passwörter', profil: 'Mein Profil', patron: 'Mein Patron', sicherung: 'Sicherung', nachrichten: 'Nachrichten', statistik: 'Statistik', settings: 'Einstellungen', alle: 'Alle Werkzeuge', darstellung: 'Darstellung', weg: 'Mein Weg', zuhause: 'Zuhause schützen' };
-// Aufräumen 19.12.: vier Themen für Werkzeuge; «Persönlich» (Einstellungs-Dinge) erscheint nur in ⌘K und den Einstellungen
+// Themen (Wahl 23.12., «Kästen»): sechs Themen für Werkzeuge; «Persönlich» (Einstellungs-Dinge) erscheint nur in ⌘K und den Einstellungen
 window.LUMEN_GRUPPEN = [
-  ['Glaube und Weg', [['tagebuch', 'Ziele, Abend, Dankbarkeit'], ['programm', 'Dein Plan für jeden Tag'], ['kurs', 'Kurs mit deiner Vertrauensperson'], ['anlaufstellen', 'Beratung, Seelsorge, Notfall'], ['beichte', 'Kirchen und Kapellen in deiner Nähe'], ['heute', 'Heiliger, Lesungen, Evangelium'], ['gebete', 'Mitbeten, Rosenkranz'], ['patron', 'Dein Begleiter durchs Jahr'], ['bibel', 'Allioli-Bibel'], ['statistik', 'Dein Weg in Zahlen']]],
-  ['Alltag', [['kalender', 'Termine und Kirchenjahr'], ['aufgaben', 'Erinnerungen'], ['notizen', 'Gedanken und Listen'], ['haushalt', 'Einnahmen und Ausgaben'], ['kontakte', 'Adressen und Geburtstage'], ['rechner', 'Rechnen und umrechnen'], ['qr', 'Lesen und erstellen'], ['karte', 'Orte und Wege'], ['wetter', 'Heute und morgen'], ['nachrichten', 'Ruhige Nachrichten']]],
-  ['Mail und Chats', [['mail', 'Posteingang'], ['whatsapp', 'Chats mit Bildfilter'], ['telegram', 'Chats mit Bildfilter'], ['threema', 'Chats mit Bildfilter'], ['zoom', 'Videotreffen im Browser']]],
-  ['Lernen und Arbeiten', [['dokumente', 'PDFs lesen und scannen'], ['dateitresor', 'Ausweise, Verträge, Scans'], ['uebersetzer', 'Texte übersetzen'], ['nachschlagen', 'Wörter erklären'], ['ki', 'Deine KI-Hilfe: fragen, Texte, zusammenfassen'], ['timer', 'Lernzeit und Wecker'], ['sprachassistent', '«Hey Lumen» und Sprachbefehle']]],
-  ['Für andere da sein', [['begleiten', 'Menschen begleiten, die selbst Lumen nutzen']]],
+  ['Mein Weg', [['tagebuch', 'Ziele, Abend, Dankbarkeit'], ['programm', 'Dein Plan für jeden Tag'], ['kurs', 'Kurs mit deiner Vertrauensperson'], ['statistik', 'Dein Weg in Zahlen']]],
+  ['Glaube', [['heute', 'Heiliger, Lesungen, Evangelium'], ['gebete', 'Mitbeten, Rosenkranz'], ['bibel', 'Allioli-Bibel'], ['patron', 'Dein Begleiter durchs Jahr'], ['beichte', 'Kirchen und Kapellen in deiner Nähe']]],
+  ['Hilfe und Begleitung', [['anlaufstellen', 'Beratung, Seelsorge, Notfall'], ['begleiten', 'Menschen begleiten, die selbst Lumen nutzen']]],
+  ['Planen und Kontakt', [['kalender', 'Termine und Kirchenjahr'], ['aufgaben', 'Erinnerungen'], ['notizen', 'Gedanken und Listen'], ['timer', 'Lernzeit und Wecker'], ['mail', 'Posteingang'], ['kontakte', 'Adressen und Geburtstage'], ['whatsapp', 'Chats mit Bildfilter'], ['telegram', 'Chats mit Bildfilter'], ['threema', 'Chats mit Bildfilter'], ['zoom', 'Videotreffen im Browser']]],
+  ['Dokumente und Wissen', [['dokumente', 'PDFs lesen und scannen'], ['dateitresor', 'Ausweise, Verträge, Scans'], ['uebersetzer', 'Texte übersetzen'], ['nachschlagen', 'Wörter erklären'], ['ki', 'Deine KI-Hilfe: fragen, Texte, zusammenfassen']]],
+  ['Praktisches', [['karte', 'Orte und Wege'], ['wetter', 'Heute und morgen'], ['nachrichten', 'Ruhige Nachrichten'], ['haushalt', 'Einnahmen und Ausgaben'], ['rechner', 'Rechnen und umrechnen'], ['qr', 'Lesen und erstellen'], ['sprachassistent', '«Hey Lumen» und Sprachbefehle']]],
   ['Persönlich', [['profil', 'Adresse und Zahlung'], ['passwoerter', 'Sicher gespeichert'], ['tagesablauf', 'Morgen, Arbeit, Abend, Ruhetag'], ['fokuszeiten', 'Ablenkung sperren'], ['sicherung', 'Umzug auf neuen Mac'], ['zuhause', 'Fernseher, Konsolen, Gäste'], ['darstellung', 'Bild und Schrift']]]
 ];
 window.LUMEN_NUR_SUCHE = ['Persönlich'];
@@ -229,7 +230,7 @@ window.lumenWebApps = (l, m) => {
     const l = gr(an).map(([g, x]) => [g, x.filter(([k]) => !MS.includes(k))]).filter(([, x]) => x.length), w = window.LUMEN_WEBAPPS;
     const msg = MS.filter(k => (an || []).includes(k)).map(k => [k, HOST[k]]);
     if (!w.length && !msg.length) return l;
-    const i = l.findIndex(([g]) => g === 'Mail und Chats'), j = i >= 0 ? i + 1 : Math.min(2, l.length);
+    const i = l.findIndex(([g]) => g === 'Planen und Kontakt'), j = i >= 0 ? i + 1 : Math.min(2, l.length);
     const eig = w.filter(x => x.gruppe !== 'Microsoft 365'), ms = w.filter(x => x.gruppe === 'Microsoft 365');
     const neu = []; if (eig.length || msg.length) neu.push(['Meine Web-Apps', [...msg, ...eig.map(x => [x.id, x.host])]]); if (ms.length) neu.push(['Microsoft 365', ms.map(x => [x.id, x.host])]);
     return [...l.slice(0, j), ...neu, ...l.slice(j)];

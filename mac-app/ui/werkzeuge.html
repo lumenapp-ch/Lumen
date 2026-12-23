@@ -1,21 +1,28 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Alle Werkzeuge</title><link rel="stylesheet" href="style.css">
 <style>
-body{padding:26px 18px 70px}.wrap{max-width:900px;margin:0 auto}
-h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.h{margin:0 0 8px;color:var(--mut);font-size:14px}
-.grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a8781f;font-weight:800;margin:22px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.card{display:flex;align-items:center;gap:12px;padding:12px 38px 12px 12px;border:1px solid #efe3c8;border-radius:14px;background:#fffdf9;position:relative;cursor:pointer;text-align:left;font-family:inherit;color:var(--fg);transition:transform .12s, box-shadow .12s}
-.card:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(120,90,30,.10)}
-.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
-.card b{font-size:14.5px;display:block}.card small{display:block;color:var(--mut);font-size:12px;font-weight:600;margin-top:1px}
-.star,.pin{position:absolute;right:7px;top:7px;border:1px solid #eadfc6;background:#fffdf9;color:#c9b68c;border-radius:9px;width:28px;height:26px;display:grid;place-items:center;cursor:pointer;padding:0}.star.on,.pin.on{background:#a8781f;border-color:#a8781f;color:#fff}.pin{top:auto;bottom:7px;border:1px solid #eadfc6;background:#fffdf9;color:#c9b68c;border-radius:9px;width:28px;height:26px;display:grid;place-items:center;cursor:pointer;padding:0}.star:hover{filter:brightness(1.05)}
-.zahl{font-size:13px;color:var(--mut);margin-top:2px}
-.fix{position:absolute;right:10px;top:10px;font-size:11px;color:var(--mut)}
+body{padding:26px 18px 70px}.wrap{max-width:1120px;margin:0 auto}
+.kopfz{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin-bottom:16px}.kopfz h1{font:600 28px LumenTitel,Georgia,serif;margin:0;flex:1 1 auto}
+#suche{width:280px;height:38px;border-radius:19px;padding:0 18px;font-size:14.5px;background:#fffdf9;border:1px solid #eadfcd}#suche:focus{border-color:#a8781f;outline:none}
+#anpassen{height:38px;border-radius:19px;padding:0 18px;font-weight:700}
+.ks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.k{background:#fffdf9;border:1px solid #efe3c8;border-radius:20px;padding:14px 16px 12px;grid-column:span 6}
+.k.s4{grid-column:span 4}.k.s5{grid-column:span 5}.k.s7{grid-column:span 7}.k.s8{grid-column:span 8}.k.s12{grid-column:span 12}
+@media (max-width:900px){.k,.k.s4,.k.s5,.k.s7,.k.s8{grid-column:span 6}.k.s12{grid-column:span 12}}
+@media (max-width:640px){.k,.k.s4,.k.s5,.k.s7,.k.s8,.k.s12{grid-column:span 12}#suche{flex:1 1 160px;width:auto}}
+.grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a8781f;font-weight:800;margin:0 0 8px 6px}
+.r{display:flex;flex-wrap:wrap;gap:8px 0}
+.i{width:86px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:6px 2px;border-radius:14px;position:relative;cursor:pointer;color:var(--fg)}
+.i:hover{background:#fbf1dc}.i:focus-visible{outline:2px solid #a8781f;outline-offset:-1px}
+.i>b{font:600 12.5px/1.2 LumenText,sans-serif;width:98px;margin:0 -8px;overflow-wrap:break-word}
+.tile{display:grid;place-items:center;flex:none}
+.i .tile{width:54px;height:54px;border-radius:15px}.i .plus{background:#f7ead0;color:#a8781f;font:400 30px/1 LumenText,sans-serif}
+.hilfetext{flex:1 1 180px;margin:4px 6px 4px 14px;font-size:13.5px;align-self:center}
+.star,.pin{display:none;position:absolute;top:0;width:26px;height:26px;border-radius:50%;border:1px solid #dcc79d;background:#fffdf9;color:#8a7443;place-items:center;padding:0;cursor:pointer}
+.star{left:4px}.pin{right:4px}.star.on,.pin.on{background:#a8781f!important;border-color:#a8781f!important;color:#fff!important}
+.anp .star,.anp .pin{display:grid}.anp .i[data-k]{cursor:default}.anp .i[data-k]:hover{background:none}.anp .r{gap:12px 0}
+.anph{margin:-4px 0 14px;font-size:14px;color:var(--mut)}
 .weiss{background:#fff;box-shadow:inset 0 0 0 1px #eadfcd;overflow:hidden}.gold{background:#f7ead0;color:#a8781f}.sonne{background:#fbecc4;color:#b7811a}.rot{background:#f6e1db;color:#a9503f}.salbei{background:#e3eedf;color:#4f7a4a}.blau{background:#e0eaf3;color:#3f6690}.lila{background:#ebe3f2;color:#6c4f8e}.terra{background:#f6e3d4;color:#b0602e}.navy{background:#e3e6ef;color:#26304f}
-#suche{width:100%;box-sizing:border-box;height:42px;border-radius:21px;padding:0 18px;margin:6px 0 0;font-size:14.5px;background:#fffdf9;border:1px solid #eadfcd}#suche:focus{border-color:#a8781f;outline:none}
-.leistehin{border:1px solid #e6cf9c;background:#fff8e6;border-radius:14px;padding:12px 14px;margin:12px 0 0;font:600 13.5px/1.45 LumenText,sans-serif}
-#msg{min-height:18px;font-size:13px;color:#a9503f;margin-top:6px}
-.card.add{border:2px dashed #dcc79d;background:transparent;color:#a8781f;padding-right:12px}.card.add b{color:#a8781f}
+#msg{font-size:13.5px;color:#a9503f;margin:-6px 0 12px}#msg:empty{display:none}
 .weg{border:0;background:none;color:var(--mut);font:600 11.5px LumenText,sans-serif;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.weg:hover{color:#a9503f}
 .tag{display:inline-block;font:800 10.5px LumenText,sans-serif;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:1px}.tag.s{background:#f6e3d4;color:#b0602e}.tag.f{background:#f6e1db;color:#a9503f}
 #dim{position:fixed;inset:0;background:rgba(38,48,79,.28);display:flex;overflow:auto;z-index:20;padding:20px}
@@ -33,10 +40,8 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.h{margin:0 0 8px;color
 .btns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .klein{font-size:12px;color:var(--mut);margin-top:8px}
 </style></head><body><div class="wrap">
-<h1>Alle Werkzeuge</h1>
-<p class="h">Mit der Nadel kommt ein Werkzeug in deine Seitenleiste, mit dem Häuschen auf die Startseite (bis 10). Rechtsklick geht auch.</p>
-<div class="zahl"><span id="zahlL"></span> · <span id="zahl"></span></div><div id="msg"></div>
-<input id="suche" placeholder="Werkzeug suchen …" autocomplete="off" aria-label="Werkzeug suchen">
+<div class="kopfz"><h1>Alle Werkzeuge</h1><input id="suche" type="text" placeholder="Werkzeug suchen …" autocomplete="off" aria-label="Werkzeug suchen"><button class="sec" id="anpassen" aria-pressed="false">Anpassen</button></div>
+<p class="anph hidden" id="anph"></p><div id="msg" role="status"></div>
 <div id="g"></div>
 </div><div id="dim" class="hidden"><div class="dlg" role="dialog" aria-labelledby="dT">
   <h2 id="dT">Web-App hinzufügen</h2>

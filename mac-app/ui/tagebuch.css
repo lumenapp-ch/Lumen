@@ -300,3 +300,15 @@ main.readonly .block{pointer-events:none;opacity:.92}
 #routine .check:hover .rdel{opacity:.7}
 #routine .check .rdel:hover{opacity:1;color:#a9503f}
 main.readonly #routine .rdel,main.readonly #addRoutine{display:none}
+/* Reiter Morgen / Durch den Tag / Abend (23.12.), Kopf etwas schmaler */
+.reiter{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f3e8d2;border-radius:16px;padding:4px;margin:0 0 18px}
+.reiter button{display:flex;flex-wrap:wrap;gap:0 9px;justify-content:center;align-items:baseline;padding:9px 6px;border:0;border-radius:12px;background:transparent;font:700 14.5px LumenText,-apple-system,sans-serif;color:#6f5f42}
+.reiter button.on{background:#fffdf9;color:var(--fg);box-shadow:0 2px 8px rgba(120,90,30,.12)}
+.reiter button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.reiter small{font-weight:600;font-size:12.5px;color:var(--acc)}
+.mitreiter .hero{margin-bottom:16px}.mitreiter .hero .card{padding:14px 20px}
+.mitreiter .ring{width:92px;height:92px}.mitreiter .ring .num b{font-size:30px}
+.mitreiter .badges{margin:12px 0}
+.mitreiter .doppelt{display:none}
+.mitreiter[data-reiter=morgen]>.block:not([data-zeit=morgen]),.mitreiter[data-reiter=tag]>.block:not([data-zeit=tag]),.mitreiter[data-reiter=abend]>.block:not([data-zeit=abend]){display:none}
+.mitreiter:not([data-reiter=abend])>.endeask{display:none}

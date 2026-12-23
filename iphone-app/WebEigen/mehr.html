@@ -84,7 +84,7 @@ function bauen() {
   for (const g of gruppen) if (g[0] === 'Persönlich') g[1].unshift(['touchid', T('Face ID und Code'), T('Private Bereiche schützen')]);
   // Telegram und Co. sind auch Web-Apps (Wunsch 21.12.)
   const wa = [...['whatsapp', 'telegram', 'threema', 'zoom'].filter(k => messenger.includes(k) && !fehlt.includes(k)).map(k => [k, name(k), '']), ...(window.LUMEN_WEBAPPS || []).map(w => [w.id, w.name, w.host])];
-  gruppen.splice(3, 0, ['Web-Apps', [...wa, ['werkzeuge', 'Web-App hinzufügen', 'Zum Beispiel Notion oder Outlook']]]);
+  gruppen.splice(gruppen.findIndex(([g]) => g === 'Planen und Kontakt') + 1, 0, ['Web-Apps', [...wa, ['werkzeuge', 'Web-App hinzufügen', 'Zum Beispiel Notion oder Outlook']]]);
   gruppen.push(['Lumen', [['hilfe', 'Einführung', 'Lumen kennenlernen'], ['status', 'Status', 'Läuft alles?'], ['datenschutz', 'Datenschutz', 'Datenschutz, Bedingungen, Impressum'], ['abgleich', 'Abgleich mit dem Mac', 'Tagebuch, Notizen und mehr auf allen Geräten'], ['rueckmeldung', 'Rückmeldung geben', 'Fehler, Ideen, Dank'], ['settings', 'Einstellungen', 'Schutz, Vertrauensperson, Freigaben'], ...(standard ? [['standardbrowser', 'Standardbrowser', 'Links aus anderen Apps in Lumen öffnen']] : [])]]);
   // iPhone eines Kindes: nichts für Erwachsene, dafür «Lumen und deine Eltern»
   if (kind) { gruppen = gruppen.map(([g, l]) => [g, l.filter(([k]) => !fehlt.includes(k))]); gruppen[gruppen.length - 1][1].unshift(['kindinfo', 'Lumen und deine Eltern', 'Was sie sehen und was nicht']); }

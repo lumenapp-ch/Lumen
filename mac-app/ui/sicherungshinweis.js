@@ -10,9 +10,9 @@
   const T = s => (window.t ? window.t(s) : s);
   const css = document.createElement('style');
   css.textContent = `#sicherhinweis{margin:0 0 14px;font-size:13px;line-height:1.5}#sicherhinweis.leise{color:var(--mut);font-size:12.5px}
-#sicherhinweis.laut{background:var(--card);border:1px solid var(--bd);border-left:4px solid #d9b46a;border-radius:14px;padding:12px 16px}
-#sicherhinweis b{display:block;font-size:14px;margin-bottom:2px}#sicherhinweis p{margin:0;color:inherit;font-size:inherit}
-#sicherhinweis .kn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#sicherhinweis .kn button{font-size:13px;padding:7px 14px}`;
+#sicherhinweis.laut{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:9px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#sicherhinweis b{font-size:13.5px}#sicherhinweis .warum{background:none;border:0;padding:0;color:var(--acc);font-weight:700;font-size:13px}#sicherhinweis.laut p{flex-basis:100%;order:9}#sicherhinweis p{margin:0;color:inherit;font-size:inherit}
+#sicherhinweis .kn{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}#sicherhinweis .kn button{font-size:13px;padding:5px 13px}`;
   document.head.append(css);
   const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
   const original = seite === 'dateitresor' ? T('Behalte wichtige Originale zusätzlich an einem anderen Ort.') : '';
@@ -28,7 +28,10 @@
         : 'Diese Daten lassen sich nur auf diesem Mac öffnen. Auf einem neuen Mac brauchst du eine Sicherung aus Lumen, Time Machine allein genügt nicht.';
     if (Date.now() - ruhe < SPAETER * TAG) return leise(text);
     box.className = 'laut';
-    const teile = [el('b', T(tage > ALT ? `Letzte Sicherung vor ${tage} Tagen` : 'Sichere Lumen vor einem Gerätewechsel')), el('p', [T(text), original].filter(Boolean).join(' '))];
+    // Eine schmale Zeile (23.12.); die Erklärung kommt auf «Warum?»
+    const p = el('p', [T(text), original].filter(Boolean).join(' ')), w = el('button', T('Warum?'), 'warum');
+    p.hidden = true; w.type = 'button'; w.setAttribute('aria-expanded', 'false'); w.onclick = () => { p.hidden = !p.hidden; w.setAttribute('aria-expanded', String(!p.hidden)); };
+    const teile = [el('b', T(tage > ALT ? `Letzte Sicherung vor ${tage} Tagen` : 'Sichere Lumen vor einem Gerätewechsel')), w, p];
     const kn = el('div', '', 'kn');
     if (!kind) { const b = el('button', T(iphone ? 'Zum Abgleich' : 'Jetzt sichern')); b.type = 'button'; b.onclick = () => k.ui('seite', iphone ? 'abgleich' : 'sicherung'); kn.append(b); }
     const s = el('button', T(kind ? 'Verstanden' : 'Später'), 'sec'); s.type = 'button';
