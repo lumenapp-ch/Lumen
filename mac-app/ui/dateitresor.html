@@ -61,12 +61,12 @@ html,body{height:100%}body{overflow:hidden}
 .exp{background:#fff6e2;border:1px solid #f0dcae;border-radius:12px;padding:12px 13px;margin-bottom:13px}
 .exp b{display:block;margin-bottom:6px}.exp .row2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .pill{background:#fff;border:1px solid #ecd7a6;border-radius:20px;padding:3px 10px;font-size:12px;color:var(--fg);font-family:inherit;cursor:pointer}
-.pill.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pill.on{background:var(--acc)!important;color:#fff;border-color:var(--acc)}
 .nr{display:flex;gap:6px;align-items:center}.nr input{flex:1}.nr button{background:none;border:0;color:var(--acc);font-size:12px;padding:4px}
 .sw{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd);font-size:13.5px}.sw small{display:block;color:var(--mut);font-size:12px}
 .tg{margin-left:auto;width:38px;height:22px;border-radius:11px;background:#d8cfbf;position:relative;flex:none;border:0;padding:0;cursor:pointer}
 .tg:after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
-.tg[aria-checked=true]{background:var(--acc)}.tg[aria-checked=true]:after{left:18px}
+.tg[aria-checked=true]{background:var(--acc)!important}.tg[aria-checked=true]:after{left:18px}
 .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.acts .weg{color:var(--bad);border-color:#e3b8b0}
 .textbox{white-space:pre-wrap;background:#f8f4ec;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:12.5px;max-height:220px;overflow:auto;color:#4a4436}
 .blatt{position:fixed;inset:0;background:rgba(38,48,79,.28);display:flex;align-items:flex-start;justify-content:center;padding:60px 20px;z-index:60;overflow:auto}
@@ -105,4 +105,4 @@ html,body{height:100%}body{overflow:hidden}
 <div class="blatt hidden" id="blatt" role="dialog" aria-modal="true"><div class="in" id="blattIn"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="symbole.js"></script>
-<script type="module" src="dateitresor.js"></script><script src="sicherungshinweis.js"></script><script src="look.js"></script><script src="a11y.js"></script></body></html>
+<script src="sichern.js"></script><script type="module" src="dateitresor.js"></script><script src="sicherungshinweis.js"></script><script src="look.js"></script><script src="a11y.js"></script></body></html>

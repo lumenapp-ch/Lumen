@@ -23,12 +23,12 @@ Wer in der Schweiz in einer akuten Krise ist, wendet sich an die Dargebotene Han
 - Karten, Ortssuche und Routen: © OpenStreetMap-Mitwirkende (ODbL), Routen über den Dienst der FOSSGIS. Fahrplandaten: transport.opendata.ch.
 - Nachschlagen: Wikipedia und Wiktionary (CC BY-SA 4.0).
 - Sperrlisten: StevenBlack-Hosts, Erweiterung «porn» (MIT, mit Listen unter CC BY 4.0), und Block List Project (Unlicense). Werbeblocker am Mac: EasyList (CC BY-SA 3.0), Filterlisten von uBlock Origin (GPL-3.0) und die Liste von Peter Lowe.
+- Betrugsseiten: Phishing.Database (MIT-Lizenz), ohne die bekanntesten Seiten nach der Tranco-Liste.
 - Wetterdaten: Open-Meteo (CC BY 4.0).
 - Bilderkennung auf dem Gerät: TinyCLIP von Microsoft (MIT-Lizenz) mit einer eigenen Entscheidungsstufe von Lumen, angelernt mit Open Images von Google (CC BY 4.0), dazu NSFWJS und TensorFlow.js (MIT- bzw. Apache-Lizenz).
 - Spracherkennung auf dem Gerät (Diktieren und Sprachassistent): Whisper von OpenAI (MIT-Lizenz), ausgeführt mit Transformers.js und ONNX Runtime (Apache- bzw. MIT-Lizenz).
 - QR-Codes: qrcode (MIT-Lizenz) und jsQR (Apache-Lizenz).
 - Texterkennung auf dem Gerät (Dateitresor, Scannen): Tesseract und tesseract.js mit den Tesseract-Sprachdaten (Apache-Lizenz).
-- KI-Hilfe Lumi (Mac): Qwen3-Modelle (Apache-Lizenz), ausgeführt mit node-llama-cpp und llama.cpp (MIT-Lizenz).
 - Wechselkurse: Europäische Zentralbank (Referenzkurse).
 - iPhone: Texterkennung und Dokumenten-Scanner von Apple (Vision, VisionKit), auf dem Gerät.
 - Alle Programmteile von anderen mit ihren Lizenztexten stehen in der App unter «Lizenzen und Quellen» (im Hilfe-Menü und unter Datenschutz und Impressum).

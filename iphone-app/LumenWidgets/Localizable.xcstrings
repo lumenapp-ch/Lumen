@@ -1,6 +1,50 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Aufgabe": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task"
+          }
+        }
+      }
+    },
+    "Aufgabe abhaken": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cocher la tâche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spunta attività"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick off task"
+          }
+        }
+      }
+    },
     "Aufgaben": {
       "localizations": {
         "fr": {
@@ -63,6 +107,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "Today’s Gospel, even without internet."
+          }
+        }
+      }
+    },
+    "Das Wetter an deinem Ort in Lumen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La météo du lieu choisi dans Lumen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il meteo del luogo scelto in Lumen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The weather for the place you chose in Lumen."
+          }
+        }
+      }
+    },
+    "Deine Aufgaben, direkt hier abhaken.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes tâches, à cocher directement ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue attività, da spuntare direttamente qui."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your tasks. Tick them off right here."
+          }
+        }
+      }
+    },
+    "Deine Web-Apps, geschützt in Lumen geöffnet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes web apps, ouvertes avec protection dans Lumen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue web app, aperte in modo protetto in Lumen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your web apps, opened with protection in Lumen."
           }
         }
       }
@@ -463,6 +573,28 @@
         }
       }
     },
+    "Meine Web-Apps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes web apps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mie web app"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My web apps"
+          }
+        }
+      }
+    },
     "Notizen": {
       "localizations": {
         "fr": {
@@ -529,6 +661,28 @@
         }
       }
     },
+    "Termine": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendez-vous"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impegni"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events"
+          }
+        }
+      }
+    },
     "Timer und Wecker": {
       "localizations": {
         "fr": {
@@ -547,6 +701,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Timer and alarm"
+          }
+        }
+      }
+    },
+    "Was heute noch ansteht, aus dem Lumen-Kalender.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui t’attend encore aujourd’hui, dans le calendrier Lumen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa c’è ancora oggi, dal calendario di Lumen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What’s still on today, from the Lumen calendar."
           }
         }
       }

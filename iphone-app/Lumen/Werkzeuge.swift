@@ -3,12 +3,12 @@ import Foundation
 /// Werkzeuge wie in der Mac-Seitenleiste (Mac 1.29–1.74): Liste, Startsymbole, Messenger und eigene Web-Apps.
 @MainActor
 enum Werkzeuge {
-    static let alle = ["tagebuch", "programm", "kurs", "begleiten", "anlaufstellen", "beichte", "heute", "gebete", "patron", "bibel", "statistik", "kalender", "mail", "whatsapp", "telegram", "threema", "zoom",
-                       "aufgaben", "notizen", "haushalt", "kontakte", "dateitresor", "rechner", "qr", "karte", "wetter", "nachrichten", "dokumente", "uebersetzer", "nachschlagen", "timer", "tagesablauf", "fokuszeiten",
+    static let alle = ["tagebuch", "programm", "begleiten", "anlaufstellen", "beichte", "heute", "gebete", "patron", "bibel", "statistik", "kalender", "mail", "whatsapp", "telegram", "threema", "zoom",
+                       "aufgaben", "notizen", "haushalt", "kontakte", "dateitresor", "rechner", "qr", "karte", "wetter", "dokumente", "uebersetzer", "timer", "tagesablauf",
                        "passwoerter", "profil", "sicherung", "zuhause", "darstellung", "sprachassistent"]
     static let standard = ["tagebuch", "heute", "bibel", "programm", "kalender", "karte"]
     /// Seiten, die es am iPhone nicht gibt: Umzug (Mac), Sprachassistent (iOS hört nicht im Hintergrund; dafür Siri-Kurzbefehle)
-    static var nichtAmIPhone: Set<String> { Set(["sicherung", "sprachassistent", "zuhause", "ki"]).union(Kinder.shared.versteckt) }
+    static var nichtAmIPhone: Set<String> { Set(["sicherung", "sprachassistent", "zuhause"]).union(Kinder.shared.versteckt).union(Alter.versteckt) }
 
     private static let file: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Lumen", isDirectory: true)
@@ -16,10 +16,13 @@ enum Werkzeuge {
         return u.appendingPathComponent("werkzeuge.json")
     }()
     private static var startCache: [String]?
+    static let favoritenNotiz = Notification.Name("LumenFavoritenGeaendert")
 
     static func start() -> [String] {
         if startCache == nil, let d = try? Data(contentsOf: file), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
-            startCache = o["start"] as? [String]
+            // Seit 23.12. ohne eigenes Symbol: an derselben Stelle steht die Seite, auf der sie jetzt sind (wie am Mac)
+            var seen = Set<String>()
+            startCache = (o["start"] as? [String])?.map { ["kurs": "programm", "fokuszeiten": "tagesablauf"][$0] ?? $0 }.filter { seen.insert($0).inserted }
         }
         let l = startCache ?? standard
         return Array(l.filter { (alle.contains($0) || WebApps.ist($0)) && !nichtAmIPhone.contains($0) && (!Messenger.alle.contains($0) || Messenger.an.contains($0)) }.prefix(10))
@@ -47,6 +50,7 @@ enum Werkzeuge {
             startCache = Array(a.filter { (alle.contains($0) || WebApps.ist($0)) && seen.insert($0).inserted }.prefix(10))
             if let d = try? JSONSerialization.data(withJSONObject: ["start": startCache!]) { try? d.write(to: file, options: .atomic) }
             Navigation.shared.startPage.run("typeof refresh === 'function' && refresh()")
+            NotificationCenter.default.post(name: favoritenNotiz, object: nil)
             return startCache
         default: return nil
         }
@@ -57,6 +61,7 @@ enum Werkzeuge {
         switch cmd {
         case "symbole": return .some(start())
         case "ermutigung": return .some(Begleiter.ermutigung())
+        case "vpFrage": return .some(Fern.vpFrage(arg as? String ?? ""))
         case "ermutigungWeg": Begleiter.ermutigungWeg(); return .some(true)
         case "meinWort": return .some(NSNull())
         case "nachrichten": return .some([String: Any]())

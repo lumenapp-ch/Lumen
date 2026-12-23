@@ -8,7 +8,6 @@ const MOODS = [['😣', 'schwer'], ['😕', 'mühsam'], ['😐', 'okay'], ['🙂
 
 let data = { days: {}, config: {} };
 let cur = todayKey();
-let saveT = null;
 
 function todayKey(d = new Date()) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -34,16 +33,16 @@ function isEmpty(d) {
 }
 
 function save() {
-  clearTimeout(saveT);
   $('saved').textContent = '…';
-  saveT = setTimeout(async () => {
-    const d = data.days[cur];
-    await L.diary('saveDay', { date: cur, day: isEmpty(d) ? null : d });
-    if (isEmpty(d)) delete data.days[cur];
-    $('saved').textContent = 'Gespeichert ✓';
-    renderStreak();
-  }, 350);
+  tagSpeichern.bald();
 }
+const tagSpeichern = lumenVerzoegert(async () => {
+  const k = cur, d = data.days[k];
+  await L.diary('saveDay', { date: k, day: isEmpty(d) ? null : d });
+  if (isEmpty(d) && cur === k) delete data.days[k];
+  $('saved').textContent = 'Gespeichert ✓';
+  renderStreak(); renderReiter();
+}, 350);
 
 // ---------- Kopf ----------
 function renderDate() {
@@ -73,14 +72,18 @@ function bestStreak() {
   for (const k of keys) { run = prev && addDays(prev, 1) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; }
   return best;
 }
+const letzte30 = () => Array.from({ length: 30 }, (_, i) => addDays(todayKey(), -i));
 function renderStreak() {
   const n = streakAt(todayKey()), best = bestStreak(), goal = +cfg().goal || 30;
-  $('streak').textContent = n; $('best').textContent = best; $('goal').textContent = goal;
+  const tage30 = lumenNachFall.reineTage(data.days, letzte30()), nach = n === 0 && tage30;
+  $('streak').textContent = nach || n; $('streakL').textContent = nach ? 'in 30 Tagen' : 'Tage'; $('best').textContent = best; $('goal').textContent = goal;
   const C = 2 * Math.PI * 52, f = $('ringfg');
-  f.style.strokeDasharray = C; f.style.strokeDashoffset = C * (1 - Math.min(1, n / goal));
-  $('streakMsg').textContent = n === 0 ? 'Jeder Tag ist ein neuer Anfang. Heute kannst du beginnen.'
+  f.style.strokeDasharray = C; f.style.strokeDashoffset = C * (1 - Math.min(1, nach ? nach / 30 : n / goal));
+  $('streakMsg').textContent = nach ? `Heute ist Tag 1. Deine ${nach} reinen Tage in den letzten 30 bleiben.`
+    : n === 0 ? 'Jeder Tag ist ein neuer Anfang. Heute kannst du beginnen.'
     : n >= goal ? 'Ziel erreicht. Gott sei Dank! Setz dir ein neues Ziel.'
     : n === 1 ? 'Der erste Schritt ist getan. Bleib dran.'
+    : goal - n === 1 ? 'Noch ein Tag bis zu deinem Ziel. Schritt für Schritt.'
     : `Noch ${goal - n} Tage bis zu deinem Ziel. Schritt für Schritt.`;
   renderMilestones(n);
   renderPrior();
@@ -411,8 +414,27 @@ function renderPure() {
   if (!open && dayState(cur) === 'heute' && r == null) { const a = document.createElement('button'); a.className = 'link'; a.textContent = ' Zeit ändern'; a.onclick = () => { const d = day(); delete d.ende; $('endeAsk').classList.remove('hidden'); $('endeTime').value = endeHeute(); $('endeTime').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; $('pureMsg').append(a); }
   // Nach einem Fall: ehrlicher, aufrichtender Hinweis aus der Forschung (gegen Scham-Spirale)
   let fh = $('fallHelp'); if (!fh) { fh = document.createElement('div'); fh.id = 'fallHelp'; fh.className = 'fallhelp'; $('pureMsg').after(fh); }
+  if (r === false && dayState(cur) !== 'zu') {
+    if (fh.dataset.tag !== cur) { // beim Tippen in anderen Feldern nicht neu aufbauen, sonst gehen die Häkchen verloren
+      fh.dataset.tag = cur; const c = cfg(), name = ((c.helfer || [])[0] || {}).n || (/\p{L}/u.test(c.contact || '') ? c.contact : '');
+      lumenNachFall.abend(fh, { tage: lumenNachFall.reineTage(data.days, letzte30()), name, helfer: (cmd, arg) => L.diary('helfer', { cmd, arg }) });
+    }
+    return;
+  }
+  delete fh.dataset.tag; fh.className = 'fallhelp';
   if (r === false) { const m = lumenMotivation('fall', keyToDate(cur).getDate()); fh.innerHTML = '<b></b> <span></span><small></small>'; fh.querySelector('b').textContent = m.h + '.'; fh.querySelector('span').textContent = m.t; fh.querySelector('small').textContent = m.q; fh.classList.remove('hidden'); }
   else fh.classList.add('hidden');
+}
+// Am Morgen nach einem Fall einmal die Frage nach dem Vorher (ab 4 Uhr, vorher ist noch «gestern Abend»)
+function renderNachFall() {
+  const k = $('nfMorgen'), g = data.days[addDays(todayKey(), -1)] || {};
+  const offen = cur === todayKey() && new Date().getHours() >= 4 && g.rein === false && !g.nach;
+  if (offen === !k.classList.contains('hidden')) return;
+  k.classList.toggle('hidden', !offen); if (!offen) return;
+  lumenNachFall.morgen(k.querySelector('div'), arg => L.diary('nachFall', arg), async ja => {
+    const f = await L.diary('get'); if (f) { data.config = f.config; g.nach = ((f.days || {})[addDays(todayKey(), -1)] || {}).nach; }
+    k.querySelector('div').replaceChildren(Object.assign(document.createElement('p'), { className: 'nf-gut', textContent: ja ? 'Steht in deinem Plan. Er erscheint beim Notfall.' : 'In Ordnung. Heute ist ein neuer Tag.' }));
+  });
 }
 function renderWissen() {
   const n = streakAt(todayKey());
@@ -432,7 +454,7 @@ function renderMoments() {
   const d = data.days[cur] || {}, box = $('moments'); box.innerHTML = '';
   const nf = d.notfall || [], fk = d.fokus || [], sp = d.sperren || [];
   $('momentsPill').textContent = nf.length + fk.length + sp.length ? `${nf.length} Notfall · ${sp.length} gesperrt · ${fk.length} Fokus` : 'keine';
-  if (!nf.length && !fk.length && !sp.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Hier erscheint automatisch, wenn du den Notfall-Knopf drückst oder der Fokus-Wächter dich unterbricht.'; box.append(p); }
+  if (!nf.length && !fk.length && !sp.length) { const p = document.createElement('p'); p.className = 'empty schlicht'; p.textContent = 'Hier erscheint automatisch, wenn du den Notfall-Knopf drückst oder nach langem Surfen eine Pause kommt.'; box.append(p); }
   nf.forEach((e, i) => {
     const el = document.createElement('div'); el.className = 'moment';
     const h = document.createElement('div'); h.className = 'mh';
@@ -442,7 +464,7 @@ function renderMoments() {
     for (const t of e.gefuehle || []) { const c = document.createElement('span'); c.className = 'tag feel'; c.textContent = t; h.append(c); }
     for (const t of e.ausloeser || []) { const c = document.createElement('span'); c.className = 'tag'; c.textContent = t; h.append(c); }
     const ta = document.createElement('textarea'); ta.rows = 2; ta.value = e.gedanken || ''; ta.placeholder = 'Gedanken und Schwierigkeiten …';
-    let tt = null; ta.oninput = () => { e.gedanken = ta.value; clearTimeout(tt); tt = setTimeout(() => L.diary('noteMoment', { date: cur, i, gedanken: ta.value }), 400); };
+    const k = cur, sp = lumenVerzoegert(() => L.diary('noteMoment', { date: k, i, gedanken: ta.value }), 400); ta.oninput = () => { e.gedanken = ta.value; sp.bald(); };
     el.append(h, ta); box.append(el);
   });
   for (const e of sp) {
@@ -458,6 +480,7 @@ function renderMoments() {
     h.innerHTML = `<b>${f.zeit}</b><span class="tag focus">${f.art === 'long' ? 'Pause' : f.art === 'fokuszeit-beendet' ? 'Fokuszeit beendet' : 'Fokus'}</span>`;
     const p = document.createElement('p'); p.className = 'fk';
     if (f.art === 'fokuszeit-beendet') { p.textContent = `«${f.ziel}» wurde vorzeitig beendet. Was hat dich rausgeholt?`; el.append(h, p); box.append(el); continue; }
+    if (f.art === 'long' && !f.ziel && !f.naechster) { p.textContent = 'Pause nach langem Surfen.'; el.append(h, p); box.append(el); continue; }
     p.textContent = `Wollte: ${f.ziel || '–'} · Hilfreich: ${f.hilft ? 'ja' : 'nein'} · Nächster Schritt: ${f.naechster || '–'}`;
     el.append(h, p); box.append(el);
   }
@@ -475,7 +498,7 @@ function renderMoments() {
   const o = document.createElement('div');
   o.innerHTML = `<h3>Letzte 7 Tage</h3><div class="ostats"><div><b>${n}</b><span>Notfall-Momente</span></div><div><b>${won}</b><span>davon widerstanden</span></div><div><b>${blk}</b><span>gesperrte Seiten</span></div></div>`;
   if (top.length || topF.length || when) { const p = document.createElement('p'); p.className = 'oinsight';
-    p.textContent = (topF.length ? `Meist fühlst du dich dabei ${topF.join(', ')}. ` : '') + (top.length ? `Häufigste Auslöser: ${top.join(', ')}. ` : '') + (when ? `Am schwierigsten ist es meist ${when[0]}.` : ''); o.append(p); }
+    p.textContent = [topF.length ? `Meist fühlst du dich dabei ${topF.join(', ')}.` : '', top.length ? `Häufigste Auslöser: ${top.join(', ')}.` : '', when ? `Am schwierigsten ist es meist ${when[0]}.` : ''].filter(Boolean).map(window.t).join(' '); o.append(p); }
   $('overview').append(o);
   L.diary('risk').then(r => {
     if (!r || !r.learning) return;
@@ -499,7 +522,7 @@ function render() {
   const d = day();
   if (cur === todayKey()) routineMigrieren();
   ownAuf = false;
-  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderPure(); renderStreak();
+  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderPure(); renderNachFall(); renderStreak();
   renderMood('moodM', 'moodM'); renderMood('moodA', 'moodA');
   for (const id of ['leitsatz', 'minus', 'plus', 'gefuehle', 'notizen']) $(id).value = d[id] || '';
   for (let i = 0; i < 3; i++) $('dank' + i).value = (d.dank || [])[i] || '';
@@ -508,10 +531,40 @@ function render() {
   renderWeg(d); renderWoche(d); renderMove(d); renderWissen();
   const why = cfg().why;
   $('whyBox').classList.toggle('hidden', !why); $('whyTxt').textContent = why || '';
-  applyReadonly(); renderEndeAsk();
+  applyReadonly(); renderEndeAsk(); renderReiter();
 }
-setInterval(() => { renderPure(); applyReadonly(); renderEndeAsk(); }, 60000);
-function go(k) { if (k > todayKey()) return; if (isEmpty(data.days[cur])) delete data.days[cur]; cur = k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+setInterval(() => { renderPure(); renderNachFall(); applyReadonly(); renderEndeAsk(); renderReiter(); }, 60000);
+lumenNeuerTag();
+
+// ---------- Reiter Morgen / Durch den Tag / Abend (Wahl 23.12.) ----------
+// Öffnet bei der jetzigen Tageszeit. Am iPhone klappt ios-bruecke.js die Abschnitte schon ein, dort ohne Reiter.
+const mitReiter = !window.lumenIOS;
+const reiterJetzt = () => { const h = new Date().getHours(); return finishOpen(todayKey()) ? 'abend' : h >= 4 && h < 11 ? 'morgen' : h >= 11 && h < 17 ? 'tag' : 'abend'; };
+function reiterWahl(z) {
+  document.querySelector('main').dataset.reiter = z;
+  for (const b of $('reiter').children) { const an = b.dataset.z === z; b.classList.toggle('on', an); b.setAttribute('aria-selected', String(an)); b.tabIndex = an ? 0 : -1; }
+}
+function renderReiter() {
+  if (!mitReiter) return;
+  const d = day(), von = (a, b) => b ? `${a} von ${b}` : '';
+  const r = routineList(), t = d.tasks.flat().filter(x => x.t);
+  $('rzMorgen').textContent = von(r.filter(x => d.routine[x]).length, r.length);
+  $('rzTag').textContent = von(SLOTS.filter(([k]) => ((d.ave || {})[k] || 0) >= 3).length + t.filter(x => x.d).length, SLOTS.length + t.length);
+  const glaube = document.documentElement.classList.contains('modus-glaube');
+  $('rzAbend').textContent = glaube ? '' : d.rein != null ? '✓' : dayState(cur) === 'heute' && !finishOpen(cur) ? `ab ${endeHeute()} Uhr` : '';
+}
+if (mitReiter) {
+  $('reiter').classList.remove('hidden'); document.querySelector('main').classList.add('mitreiter');
+  $('momentsBlock').before($('momentsBlock').nextElementSibling); // zuerst der Abend, dann die schwierigen Momente
+  $('phBar').after($('badges')); // Meilensteine zum Weg, damit der Kopf schmal bleibt
+  for (const b of $('reiter').children) b.onclick = () => reiterWahl(b.dataset.z);
+  $('reiter').onkeydown = e => {
+    const i = [...$('reiter').children].indexOf(document.activeElement), n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+    const b = i >= 0 && $('reiter').children[n]; if (b) { e.preventDefault(); b.focus(); b.click(); }
+  };
+  reiterWahl(reiterJetzt());
+}
+function go(k) { if (k > todayKey()) return; tagSpeichern.sofort(); if (isEmpty(data.days[cur])) delete data.days[cur]; cur = k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 $('prev').onclick = () => go(addDays(cur, -1));
 $('next').onclick = () => go(addDays(cur, 1));
 $('today').onclick = () => go(todayKey());
@@ -590,7 +643,7 @@ $('sos').onclick = async () => {
   };
   tick(); tmr = setInterval(tick, 1000);
   $('sosWhy').textContent = cfg().why || 'Trage dein Warum unter ⚙︎ ein. Es hilft, sich in schweren Momenten daran zu erinnern.';
-  $('sosContact').textContent = cfg().contact ? `Schreib oder ruf jetzt ${cfg().contact} an. Ein ehrliches Wort nimmt der Versuchung die Kraft.` : 'Melde dich bei deiner Vertrauensperson. Ein ehrliches Wort nimmt der Versuchung die Kraft.';
+  lumenHelfer($('sosHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }), () => L.ui('sosAnlauf'));
   $('sosModal').classList.remove('hidden');
 };
 
@@ -615,7 +668,8 @@ $('cfg').onclick = () => {
   editPlans = (c.plaene || []).map(p => ({ ...p })); if (!editPlans.length) editPlans = [{ wenn: 'Allein am Abend', dann: 'gehe ich zu den anderen oder rufe jemanden an' }, { wenn: 'müde', dann: 'lege ich das Gerät weg und gehe schlafen' }];
   $('wennList').innerHTML = ''; for (const w of [...FEELINGS, ...TRIGGERS]) { const o = document.createElement('option'); o.value = w; $('wennList').append(o); }
   renderPlanEditor();
-  $('cWhy').value = c.why || ''; $('cContact').value = c.contact || '';
+  $('cWhy').value = c.why || '';
+  lumenHelferFormular($('cHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
   $('cAbschluss').value = c.abschlussAb || '21:00';
   $('cMorning').value = c.morning ?? '07:00'; $('cEvening').value = c.evening ?? '21:30'; $('cGoal').value = c.goal || 30;
   $('bMsg').textContent = cfg().lastBackup ? 'Letzte Sicherung: ' + keyToDate(cfg().lastBackup).toLocaleDateString((window.LUMEN_LOCALE || 'de-CH')) : 'Noch keine Sicherung erstellt.';
@@ -630,7 +684,7 @@ $('cSave').onclick = async () => {
     areas: a.length === 3 ? a : DEFAULT_AREAS,
     plaene: editPlans.filter(p => p.wenn.trim() && p.dann.trim()).map(p => ({ wenn: p.wenn.trim(), dann: p.dann.trim().replace(/\.$/, '') })),
     alternativen: $('cAlt').value.split('\n').map(x => x.trim()).filter(Boolean),
-    why: $('cWhy').value.trim(), contact: $('cContact').value.trim(),
+    why: $('cWhy').value.trim(),
     morning: $('cMorning').value, evening: $('cEvening').value, abschlussAb: clampAbschluss($('cAbschluss').value),
     goal: Math.max(1, parseInt($('cGoal').value, 10) || 30)
   };
@@ -647,10 +701,12 @@ L.diary('get').then(d => { data = d || data; data.days ||= {}; render(); setTime
 // ---------- Notiz im Notfall (wird ins Tagebuch geschrieben) ----------
 const FEELINGS = ['müde', 'gelangweilt', 'einsam', 'gestresst', 'überfordert', 'traurig', 'wütend', 'ängstlich', 'leer', 'unruhig', 'abgelehnt', 'unzufrieden'];
 const TRIGGERS = ['Allein am Abend', 'Im Bett mit Handy', 'Nichts zu tun', 'Etwas gesehen', 'Social Media', 'Streit', 'Misserfolg', 'Arbeit, Druck', 'Wenig Schlaf', 'Gedanken, Fantasie', 'Alkohol'];
-let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosT = null;
+let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosSenden = null;
+const sosSpeichern = lumenVerzoegert(async () => { await sosSenden({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400);
 function setupSosNote(send, d) {
   sosSel = { gefuehle: (d.gefuehle || []).slice(), ausloeser: (d.ausloeser || []).slice(), drang: d.drang || 0 };
-  const push = () => { clearTimeout(sosT); $('sosSaved').textContent = '…'; sosT = setTimeout(async () => { await send({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400); };
+  sosSenden = send;
+  const push = () => { $('sosSaved').textContent = '…'; sosSpeichern.bald(); };
   const chips = (id, list, key) => {
     const box = $(id); box.innerHTML = '';
     for (const t of list) {

@@ -9,15 +9,29 @@ enum Mime {
         var typ: String { (h("Content-Type") ?? "text/plain").split(separator: ";").first.map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? "text/plain" }
         func param(_ kopfName: String, _ p: String) -> String? {
             guard let v = h(kopfName) else { return nil }
+            var stuecke: [(Int, String, Bool)] = []   // lange Namen in Teilen: filename*0*=…; filename*1*=… (RFC 2231)
             for teil in Mime.parameterTeile(v).dropFirst() {
                 let kv = teil.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+                if kv.count == 2, kv[0].lowercased().hasPrefix(p.lowercased() + "*") {
+                    let rest = kv[0].dropFirst(p.count + 1), nr = rest.prefix { $0.isNumber }
+                    if let n = Int(nr) {
+                        var w = kv[1]
+                        if w.hasPrefix("\"") && w.hasSuffix("\"") && w.count >= 2 { w = String(w.dropFirst().dropLast()) }
+                        stuecke.append((n, w, rest.hasSuffix("*")))
+                        continue
+                    }
+                }
                 guard kv.count == 2, kv[0].lowercased() == p.lowercased() || kv[0].lowercased() == p.lowercased() + "*" else { continue }
                 var w = kv[1]
                 if w.hasPrefix("\"") && w.hasSuffix("\"") && w.count >= 2 { w = String(w.dropFirst().dropLast()) }
                 if kv[0].hasSuffix("*"), let r = w.range(of: "''") { w = String(w[r.upperBound...]).removingPercentEncoding ?? w }
                 return w
             }
-            return nil
+            if stuecke.isEmpty { return nil }
+            stuecke.sort { $0.0 < $1.0 }
+            var ganz = stuecke.map(\.1).joined()
+            if stuecke[0].2, let r = ganz.range(of: "'[^']*'", options: .regularExpression) { ganz = String(ganz[r.upperBound...]) }
+            return stuecke.contains { $0.2 } ? ganz.removingPercentEncoding ?? ganz : ganz
         }
     }
 
@@ -77,10 +91,9 @@ enum Mime {
     static func dekodiert(_ t: Teil) -> Data {
         let cte = (t.h("Content-Transfer-Encoding") ?? "").lowercased()
         if cte.contains("base64") {
-            let s = String(decoding: t.koerper, as: UTF8.self).filter { !$0.isWhitespace }
-            var b = String(s.prefix(s.count - s.count % 4))
-            if b.isEmpty { b = s }
-            return Data(base64Encoded: b) ?? Data()
+            let s = Data(t.koerper.filter { $0 > 0x20 })   // auf Bytes statt Zeichen: auch 20 MB grosse Anhänge gehen rasch
+            let b = s.prefix(s.count - s.count % 4)
+            return Data(base64Encoded: b.isEmpty ? s : Data(b), options: .ignoreUnknownCharacters) ?? Data()
         }
         if cte.contains("quoted-printable") { return qp(t.koerper, unterstrich: false) }
         return t.koerper
@@ -157,18 +170,25 @@ enum Mime {
         return nil
     }
 
+    struct Anhang: Sendable { var name: String; var typ: String; var daten: Data; var imText = false }
     struct Mail {
         var betreff = "", von: [Adresse] = [], an: [Adresse] = [], datum: Date?
         var text = "", html = "", messageId = "", references: [String] = []
+        var kopie: [Adresse] = [], blindkopie: [Adresse] = [], antwortAn: [Adresse] = []
         var bilder: [(cid: String, typ: String, daten: Data)] = []
+        var anhaenge: [Anhang] = []
         var werbung = false
     }
-    static func lesen(_ d: Data) -> Mail {
+    private static let endung = ["image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf", "text/plain": "txt",
+                                 "text/html": "html", "text/calendar": "ics", "text/vcard": "vcf", "text/csv": "csv", "message/rfc822": "eml", "application/zip": "zip"]
+    static func lesen(_ d: Data, mitAnhaengen: Bool = false) -> Mail {
         let t = zerlegen(d)
-        var m = Mail()
+        var m = Mail(), cids: [String] = []
         m.betreff = wort(t.h("Subject") ?? "")
-        m.von = adressen(t.h("From").map(wort))
-        m.an = adressen(t.h("To").map(wort))
+        // erst trennen, dann Namen entschlüsseln: sonst zerreisst ein Komma im Namen die Liste
+        m.von = adressen(t.h("From"))
+        m.an = adressen(t.h("To"))
+        m.kopie = adressen(t.h("Cc")); m.blindkopie = adressen(t.h("Bcc")); m.antwortAn = adressen(t.h("Reply-To"))
         m.datum = datum(t.h("Date"))
         m.messageId = t.h("Message-ID") ?? ""
         m.references = (t.h("References") ?? "").split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init).filter { $0.hasPrefix("<") }
@@ -178,16 +198,23 @@ enum Mime {
             guard tiefe < 8 else { return }
             let typ = p.typ
             if typ.hasPrefix("multipart/") { for u in unterTeile(p) { gehe(u, tiefe: tiefe + 1) }; return }
-            if typ == "message/rfc822" { return }
             let anhang = (p.h("Content-Disposition") ?? "").lowercased().hasPrefix("attachment")
             if typ == "text/plain" && !anhang && m.text.isEmpty { m.text = text(dekodiert(p), charset: p.param("Content-Type", "charset")); return }
             if typ == "text/html" && !anhang && m.html.isEmpty { m.html = text(dekodiert(p), charset: p.param("Content-Type", "charset")); return }
-            if typ.hasPrefix("image/"), m.bilder.count < 40 {
-                let cid = (p.h("Content-ID") ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "<> "))
-                let d = dekodiert(p); if d.count < 4_000_000 { m.bilder.append((cid, typ, d)) }
-            }
+            guard mitAnhaengen else { return }
+            let name = p.param("Content-Disposition", "filename") ?? p.param("Content-Type", "name")
+            // Weitere Textteile ohne Namen (z. B. eine zweite Fassung) sind kein Anhang
+            if typ.hasPrefix("text/") && !anhang && name == nil { return }
+            let d = dekodiert(p)
+            let cid = (p.h("Content-ID") ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "<> "))
+            if typ.hasPrefix("image/"), m.bilder.count < 40, d.count < 4_000_000 { m.bilder.append((cid, typ, d)) }
+            guard m.anhaenge.count < 100 else { return }
+            let nr = m.anhaenge.count + 1
+            cids.append(cid)
+            m.anhaenge.append(Anhang(name: name.map(wort) ?? "Anhang \(nr)." + (endung[typ] ?? "dat"), typ: typ, daten: d))
         }
         gehe(t, tiefe: 0)
+        for (i, c) in cids.enumerated() where !c.isEmpty { m.anhaenge[i].imText = m.html.contains("cid:" + c) }
         return m
     }
     /// Kurze Vorschau aus den ersten Kilobytes
@@ -209,24 +236,52 @@ enum Mime {
         guard s.unicodeScalars.contains(where: { $0.value > 126 || $0.value < 32 }) else { return s }
         return "=?UTF-8?B?" + Data(s.utf8).base64EncodedString() + "?="
     }
-    static func bauen(vonName: String, von: String, an: String, betreff: String, text: String, inReplyTo: String? = nil, references: [String] = []) -> Data {
+    /// Empfängerliste für den Kopf: Namen mit Umlauten verschlüsselt, Adressen einzeln, nie mit Zeilenumbruch
+    static func adressKopf(_ l: String) -> String {
+        adressen(l.replacingOccurrences(of: "[\\r\\n]+", with: " ", options: .regularExpression)).map { a in
+            if a.name.isEmpty { return a.adresse }
+            let n = kopfWort(a.name.replacingOccurrences(of: "\"", with: ""))
+            return (n.hasPrefix("=?") ? n : "\"" + n + "\"") + " <" + a.adresse + ">"
+        }.joined(separator: ",\r\n ")
+    }
+    private static let b64Zeilen: Data.Base64EncodingOptions = [.lineLength76Characters, .endLineWithCarriageReturn, .endLineWithLineFeed]
+    /// «blindkopie» nur für den eigenen Entwurf; beim Senden steht sie nie im Kopf
+    static func bauen(vonName: String, von: String, an: String, kopie: String = "", blindkopie: String = "", betreff: String, text: String, anhaenge: [Anhang] = [], inReplyTo: String? = nil, references: [String] = []) -> Data {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "EEE, d MMM yyyy HH:mm:ss Z"
         let domain = von.split(separator: "@").last.map(String.init) ?? "lumen.local"
         let n = kopfWort(vonName.replacingOccurrences(of: "\"", with: ""))
         let absender = vonName.isEmpty ? von : (n.hasPrefix("=?") ? n : "\"" + n + "\"") + " <" + von + ">"
         var k = [
             "From: " + absender,
-            "To: " + an,
             "Subject: " + kopfWort(betreff),
             "Date: " + f.string(from: Date()),
             "Message-ID: <" + UUID().uuidString.lowercased() + "@" + domain + ">",
-            "MIME-Version: 1.0",
-            "Content-Type: text/plain; charset=utf-8",
-            "Content-Transfer-Encoding: base64"
+            "MIME-Version: 1.0"
         ]
+        for (n, l) in [("To", an), ("Cc", kopie), ("Bcc", blindkopie)] {
+            let w = adressKopf(l)
+            if !w.isEmpty { k.append(n + ": " + w) }
+        }
         if let inReplyTo, !inReplyTo.isEmpty { k.append("In-Reply-To: " + inReplyTo) }
         if !references.isEmpty { k.append("References: " + references.joined(separator: " ")) }
-        let b64 = Data(text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\n", with: "\r\n").utf8).base64EncodedString(options: [.lineLength76Characters, .endLineWithCarriageReturn, .endLineWithLineFeed])
-        return Data((k.joined(separator: "\r\n") + "\r\n\r\n" + b64 + "\r\n").utf8)
+        let b64 = Data(text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\n", with: "\r\n").utf8).base64EncodedString(options: b64Zeilen)
+        let textKopf = "Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64"
+        if anhaenge.isEmpty { return Data((k.joined(separator: "\r\n") + "\r\n" + textKopf + "\r\n\r\n" + b64 + "\r\n").utf8) }
+        let grenze = "lumen-" + UUID().uuidString.lowercased()
+        k.append("Content-Type: multipart/mixed; boundary=\"" + grenze + "\"")
+        var out = Data((k.joined(separator: "\r\n") + "\r\n\r\n--" + grenze + "\r\n" + textKopf + "\r\n\r\n" + b64 + "\r\n").utf8)
+        let erlaubt = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._")
+        for a in anhaenge {
+            let einfach = a.name.unicodeScalars.map { $0.value < 127 && $0.value > 31 && $0 != "\"" && $0 != "\\" ? String($0) : "_" }.joined()
+            let voll = a.name.addingPercentEncoding(withAllowedCharacters: erlaubt) ?? "file"
+            var teil = "--" + grenze + "\r\nContent-Type: " + (a.typ.isEmpty ? "application/octet-stream" : a.typ) + "\r\n"
+            teil += "Content-Disposition: attachment; filename=\"" + einfach + "\"; filename*=utf-8''" + voll + "\r\n"
+            teil += "Content-Transfer-Encoding: base64\r\n\r\n"
+            out.append(Data(teil.utf8))
+            out.append(a.daten.base64EncodedData(options: b64Zeilen))
+            out.append(Data("\r\n".utf8))
+        }
+        out.append(Data(("--" + grenze + "--\r\n").utf8))
+        return out
     }
 }

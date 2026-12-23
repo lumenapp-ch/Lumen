@@ -1,7 +1,7 @@
 // Abgleich zwischen Geräten: verbinden (QR-Code oder Ersatz-Code), Bereiche ein/aus, Ersatz-Code ansehen
 const $ = id => document.getElementById(id), A = (c, a) => window.lumen.abgleich(c, a);
 const NAMEN = {
-  schutz: ['Schutz', 'Filter, gesperrte und erlaubte Seiten, Fokus-Wächter und Abendruhe. Standardmässig auf allen Geräten gleich'],
+  schutz: ['Schutz', 'Filter, gesperrte und erlaubte Seiten, Atempause und Abendruhe. Standardmässig auf allen Geräten gleich'],
   tagebuch: ['Tagebuch und Kurse', 'Tage, Routine, Pläne und Meilensteine'],
   notizen: ['Notizen', 'Mit Ordnern, Bildern und Papierkorb'],
   passwoerter: ['Passwörter', 'Gespeicherte Anmeldungen'],
@@ -10,6 +10,7 @@ const NAMEN = {
   haushalt: ['Haushaltsbuch', 'Buchungen, Budgets, Sparziele und Daueraufträge'],
   kontakte: ['Kontakte', 'Adressbuch mit Geburtstagen'],
   lesezeichen: ['Lesezeichen', 'Im Lumen-Browser'],
+  spaeterlesen: ['Später lesen', 'Gemerkte Seiten'],
   webapps: ['Eigene Web-Apps', 'In der Seitenleiste'],
   profil: ['Mein Profil', 'Adresse, Zahlungsangaben und Profilbild'],
   darstellung: ['Darstellung', 'Hintergrund, Hell und Dunkel, Schrift, Uhr'],

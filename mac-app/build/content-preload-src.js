@@ -56,14 +56,19 @@ if (location.href.startsWith('lumen://app/start')) {
     ermutigungAntwort: a => ipcRenderer.invoke('startInfo', 'ermutigungAntwort', a),
     meinWort: () => ipcRenderer.invoke('startInfo', 'meinWort'),
     nachrichten: () => ipcRenderer.invoke('startInfo', 'nachrichten'),
+    vpFrage: (tun) => ipcRenderer.invoke('startInfo', 'vpFrage', tun),
     tag: (cmd, arg) => ipcRenderer.invoke('startInfo', 'tag', { cmd: String(cmd), arg })
   });
+}
+if (location.href.startsWith('lumen://app/betrug.html')) {
+  require('electron').contextBridge.exposeInMainWorld('lumenBetrug', { cmd: c => ipcRenderer.invoke('betrug', String(c)) });
 }
 if (location.href.startsWith('lumen://app/blocked')) {
   require('electron').contextBridge.exposeInMainWorld('lumenBlocked', {
     info: () => ipcRenderer.invoke('blockedPage'),
     sos: () => ipcRenderer.invoke('blockedPage', 'sos'),
     diary: () => ipcRenderer.invoke('blockedPage', 'diary'),
+    atem: cmd => ipcRenderer.invoke('blockedPage', { atem: cmd === 'weiter' ? 'weiter' : 'info' }),
     fokusEnde: () => ipcRenderer.invoke('fokus', 'beenden'),
     schlafPlus: () => ipcRenderer.invoke('fokus', 'schlafPlus'),
     ruhe: (cmd, art) => ipcRenderer.invoke('blockedPage', { ruhe: { cmd: String(cmd), art: String(art) } }),

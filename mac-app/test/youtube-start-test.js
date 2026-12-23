@@ -76,6 +76,8 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
 
     await urteil('() => false');
     let id = await auf(); await w(4000); let x = await stand(id);
+    // Der allererste Aufbau nach dem Programmstart dauert auf einem belegten Rechner auch mal länger: dann zählt der zweite, mit derselben Grenze
+    if (x.lief >= 1500) { console.log('erster Start langsam (' + x.lief + ' ms), nochmals'); id = await auf('&n=2'); await w(4000); x = await stand(id); }
     pruefe(!x.steht && x.pausen === 0 && x.lief && x.lief < 1500, 'startet sofort und ohne Anhalten ' + JSON.stringify(x));
     pruefe(x.kf === 'ok' && x.filter === 'none', 'nach der Prüfung scharf');
 
@@ -106,8 +108,12 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     await urteil('() => false'); await T('tabJs', id, 'document.querySelector("video").play().then(() => 1, () => 0)'); await w(3500); x = await stand(id);
     pruefe(!x.steht && x.kf === 'ok', 'erneut abspielen prüft frisch und läuft ' + JSON.stringify(x));
     await urteil('() => true');
-    id = await auf('&t=' + encodeURIComponent('Musikvideo (Official Music Video)')); await w(4000); x = await stand(id);
-    pruefe(/blocked/.test(x.weg || ''), 'Musikvideo mit auffälligem Bild wird gesperrt ' + JSON.stringify(x));
+    // Ohne YouTubes Angaben wartet Lumen bis zu 2,5 s, dazu kommt die Rechenzeit: gesperrt nach rund 3,5 s, auf langsamen Rechnern später.
+    // Darum zählt nicht ein fester Zeitpunkt, sondern: höchstens 8 s, und bis dahin ist das Bild nie scharf.
+    id = await auf('&t=' + encodeURIComponent('Musikvideo (Official Music Video)'));
+    let offen = 0;
+    for (const t = Date.now(); Date.now() - t < 8000; await w(50)) { x = await stand(id); if (x.weg) break; if (x.filter === 'none') offen++; }
+    pruefe(/blocked/.test(x.weg || '') && !offen, 'Musikvideo mit auffälligem Bild wird gesperrt und ist vorher nie scharf ' + JSON.stringify({ ...x, offen }));
     await urteil('() => false');
     id = await auf('&t=' + encodeURIComponent('Bikini Haul Try On')); await w(3500); x = await stand(id);
     pruefe(/blocked/.test(x.weg || ''), 'unpassender Titel wird gesperrt ' + JSON.stringify(x));

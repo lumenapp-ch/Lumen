@@ -70,9 +70,10 @@
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 224;
   const ctx = canvas.getContext('2d');
-  function snapshot(el, mitte) {
+  function snapshot(el, mitte, teil) {
     ctx.clearRect(0, 0, 224, 224);
-    if (mitte) { // quadratischer Ausschnitt aus der Mitte: Tanzende sind im breiten Bild sonst zu klein und gestaucht
+    if (teil) ctx.drawImage(el, ...teil, 0, 0, 224, 224);
+    else if (mitte) { // quadratischer Ausschnitt aus der Mitte: Tanzende sind im breiten Bild sonst zu klein und gestaucht
       const b = el.videoWidth, h = el.videoHeight, q = Math.min(b, h);
       ctx.drawImage(el, (b - q) / 2, (h - q) / 2, q, q, 0, 0, 224, 224);
     } else ctx.drawImage(el, 0, 0, 224, 224);
@@ -280,6 +281,50 @@
   function schwarz() {
     try { const d = ctx.getImageData(0, 0, 224, 224).data; for (let i = 0; i < d.length; i += 68) if (d[i] > 12 || d[i + 1] > 12 || d[i + 2] > 12) return false; return true; } catch { return false; }
   }
+  // ---------- Aufreizendes über mehrere Bilder (23.12.) ----------
+  // Aufreizender Tanz in bedeckter oder knapper Kleidung fällt auf einem einzelnen Bild oft nur halb auf. Darum schaut Lumen nach jeder
+  // Stichprobe noch einen näheren Ausschnitt an und bildet den Schnitt der letzten TENDENZ_LAENGE Stichproben. Liegt er über der
+  // Schwelle, gilt die Szene als heikel, auch wenn kein einzelnes Bild genügt. Nur wo jemand in ganzer Figur zu sehen ist: Bei Interviews
+  // und Gesichtern in Nahaufnahme täuscht der nähere Ausschnitt. Gemessen: build/bildmodell/README.md.
+  const TENDENZ_LAENGE = 8, TENDENZ_AB = 3, GANZE_FIGUR = 3;
+  const tendenzSchwelle = () => globalThis.__lumenYtStreng ? 0.2 : cfg.strictness !== 'strict' ? 0.45 : globalThis.__lumenMusik ? 0.3 : 0.25;
+  function ausschnitt(v, unten) {
+    const b = v.videoWidth, h = v.videoHeight;
+    if (h > b) return [0, unten ? Math.max(0, h * 0.95 - b) : Math.min(h * 0.1, h - b), b, b]; // Hochformat: oben, dann unten
+    return unten ? [b / 4, h / 8, b / 2, h * 7 / 8] : [(b - h) / 2, 0, h, h]; // Querformat: Mitte, dann enger
+  }
+  // Läuft nach dem Urteil über das ganze Bild, damit das Video dadurch nie später erscheint; zählt ab der nächsten Stichprobe
+  async function tendenz(v, ganz, dauer, gen) {
+    if (typeof ganz.figur !== 'number' || v.__kfTainted || v.readyState < 2 || !v.videoWidth) return; // nur mit dem neuen Bildmodell: Das alte hält Gesichter für auffällig
+    v.__kfTeil = (v.__kfTeil || 0) + 1;
+    if (dauer > 800 && v.__kfTeil % 3) return; // langsames Gerät: nur jede dritte Stichprobe
+    v.__kfUnten = !v.__kfUnten;
+    let r = null;
+    try { r = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v, false, ausschnitt(v, v.__kfUnten)) }); } catch {}
+    if (gen !== v.__kfGen || !r || !r.ok || !r.scores || typeof r.scores.figur !== 'number') return;
+    const l = v.__kfTendenz = (v.__kfTendenz || []).concat([[(ganz.sexy + 2 * r.scores.sexy) / 3, ganz.figur]]).slice(-TENDENZ_LAENGE);
+    const mittel = i => l.reduce((a, x) => a + x[i], 0) / l.length;
+    v.__kfTendenzBad = l.length >= TENDENZ_AB && mittel(0) >= tendenzSchwelle() && mittel(1) >= GANZE_FIGUR;
+  }
+  // Winziges Graubild (16 × 9): Wechselt die Szene, prüft Lumen sofort und wartet nicht auf die nächste Stichprobe
+  const klein = document.createElement('canvas'); klein.width = 16; klein.height = 9;
+  const kleinCtx = klein.getContext('2d', { willReadFrequently: true });
+  function graubild(v) {
+    if (v.__kfTainted || v.readyState < 2 || !v.videoWidth || geschuetzt(v)) return null;
+    try {
+      kleinCtx.drawImage(v, 0, 0, 16, 9);
+      const d = kleinCtx.getImageData(0, 0, 16, 9).data, g = new Uint8Array(144);
+      for (let i = 0; i < 144; i++) g[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
+      return g;
+    } catch { return null; }
+  }
+  const SCHNITT = 26; // mittlerer Unterschied je Bildpunkt (0 bis 255), ab dem es ein anderes Bild ist
+  function schnitt(v) {
+    const a = v.__kfGrau, g = a && graubild(v);
+    if (!g) return false;
+    let u = 0; for (let i = 0; i < 144; i++) u += Math.abs(g[i] - a[i]);
+    return u / 144 > SCHNITT;
+  }
   function liveTreffer(v) {
     setState(v, 'bad');
     liveStumm(v);
@@ -299,12 +344,13 @@
     if (!cfg.video || v.__kfZu || (v.__kfBusy && !force)) return;
     if (geschuetzt(v) && cfg.streaming) { setState(v, 'ok'); return; } // Film-Dienst, den die Vertrauensperson freigegeben hat
     v.__kfBusy = true;
+    let danach = null;
     try {
-      const live = isLive(v), gen = v.__kfGen;
+      const live = isLive(v), gen = v.__kfGen, beginn = Date.now();
       let r = null;
       if (v.readyState >= 2 && v.videoWidth) {
         let bild = null;
-        try { bild = snapshot(v); } catch { v.__kfTainted = true; }
+        try { bild = snapshot(v); v.__kfStelle = v.currentTime; v.__kfGrau = graubild(v); } catch { v.__kfTainted = true; }
         if (bild) { if (!geschuetzt(v) || !schwarz()) r = await send({ type: 'classify', src: 'video-frame', dataUrl: bild }); }
         else {
           // Video von einem fremden Server: Die Seite darf sein Bild nicht auslesen. Lumen prüft dann das Bild an der
@@ -329,6 +375,7 @@
         return;
       }
       v.__kfFail = 0;
+      v.__kfDauer = Date.now() - beginn;
       let vd = videoVerdict(r.scores, istAnruf(v));
       const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
       // Zweiter Blick auf die Bildmitte. Musikvideos: Dort fallen Tanzende eher auf. Unauffällige YouTube-Titel: Gesichter und helle
@@ -350,16 +397,21 @@
         else if (kirche || ruhig) vd = klar ? 'bad' : 'ok';
         else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
       }
+      if (!kirche && !ruhig && !cfg.messenger && !istAnruf(v) && r.scores) {
+        if (v.__kfTendenzBad) vd = 'bad';
+        danach = () => tendenz(v, r.scores, v.__kfDauer, gen);
+      }
       // YouTubes Angaben zum neuen Video fehlen noch (kommen meist in der ersten halben Sekunde): Lumen weiss noch nicht, ob es kirchlich,
       // Musik oder etwas anderes ist. Das Bild bleibt unscharf, geurteilt wird, sobald sie da sind, spätestens nach 2,5 s. (Nach Zeit, nicht nach Anzahl: Laden und Starten prüfen mehrmals kurz hintereinander.)
       // War das Bild davor schon freigegeben, wird es bis dahin wieder unscharf.
       if (vd === 'bad' && YOUTUBE && v.getAttribute('data-kf') !== 'bad' && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && Date.now() - (v.__kfOffen = v.__kfOffen || Date.now()) < 2500) { v.removeAttribute('data-kf'); return; }
       // Kirchliches Video: erst zwei deutliche Treffer hintereinander zählen, ein einzelner ändert nichts
       if (kirche) {
-        // Beim Laden, Starten und Springen folgen zwei Prüfungen fast gleichzeitig: Sie sehen dasselbe Bild und zählen als eine
-        if (vd === 'bad' && v.__kfKirche === 1 && Date.now() - v.__kfKircheZeit < 800) return;
+        // Beim Laden, Starten und Springen folgen zwei Prüfungen fast gleichzeitig: Sie sehen dasselbe Bild und zählen als eine.
+        // Verglichen wird auch die Stelle im Video: Auf einem langsamen Rechner liegen dieselben zwei Prüfungen weiter auseinander.
+        if (vd === 'bad' && v.__kfKirche === 1 && (Date.now() - v.__kfKircheZeit < 800 || Math.abs(v.__kfStelle - v.__kfKircheStelle) < 0.3)) return;
         v.__kfKirche = vd === 'bad' ? (v.__kfKirche || 0) + 1 : 0;
-        if (v.__kfKirche === 1) { v.__kfKircheZeit = Date.now(); return; }
+        if (v.__kfKirche === 1) { v.__kfKircheZeit = Date.now(); v.__kfKircheStelle = v.__kfStelle; return; }
       }
       // Musikvideo ohne auffälligen Titel: Ein einzelner Treffer verwischt nur (Gesichter in Nahaufnahme täuschen die Erkennung),
       // MUSIK_STOPP Treffer in den letzten 10 Stichproben beenden das Video.
@@ -388,7 +440,9 @@
         // nach einem Treffer erst nach zwei sauberen Stichproben wieder freigeben
         if (v.getAttribute('data-kf') !== 'bad' || v.__kfOk >= 2) { v.__kfSzeneGezaehlt = false; setState(v, 'ok'); liveTon(v); }
       }
-    } finally { v.__kfBusy = false; }
+    } finally {
+      try { if (danach && !v.__kfZu && !v.paused) await danach(); } finally { v.__kfBusy = false; }
+    }
   }
   // YouTube: Titel, Kanal und Beschreibung prüft build/yt-src.js. Darum startet dort jedes Video sofort, das Bild bleibt unscharf,
   // bis es geprüft ist. Lumen darf ein YouTube-Video vor der Prüfung NIE anhalten: Angehalten lädt YouTube nicht zuverlässig weiter,
@@ -405,7 +459,7 @@
     // Bild-im-Bild würde weiterlaufen, während die Seite verborgen ist und nicht mehr geprüft wird
     try { v.disablePictureInPicture = true; } catch {}
     for (const ev of ['loadeddata', 'seeked']) v.addEventListener(ev, () => sampleVideo(v));
-    v.addEventListener('emptied', () => { v.__kfZu = ''; v.__kfGeschuetzt = false; v.__kfFail = 0; v.__kfSzenen = []; v.__kfSzeneGezaehlt = false; liveTon(v); v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfKirche = 0; v.__kfOffen = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; });
+    v.addEventListener('emptied', () => { v.__kfZu = ''; v.__kfGeschuetzt = false; v.__kfFail = 0; v.__kfSzenen = []; v.__kfSzeneGezaehlt = false; liveTon(v); v.__kfGen = (v.__kfGen || 0) + 1; v.__kfWarOk = false; v.__kfBad = 0; v.__kfMusik = []; v.__kfKirche = 0; v.__kfOffen = 0; v.__kfLiveStop = false; v.__kfLiveHits = []; v.__kfLivePhase = false; v.__kfTendenz = []; v.__kfTendenzBad = false; v.__kfGrau = null; v.__kfZuletzt = 0; });
     // Wiedergabe erst freigeben, wenn das Bild geprüft und unbedenklich ist
     const start = async () => {
       if (!cfg.video || v.__kfHold || istAnruf(v)) return; // Anruf: nicht anhalten, nur verwischen bis geprüft
@@ -448,9 +502,12 @@
       if (v.paused || v.ended || v.__kfZu || sperreFuer(v)) continue;
       if (isLive(v) !== nurLive) continue;
       if (!nurLive) {
+        if (v.__kfBusy) continue; // die Prüfung läuft noch, der nächste Blick kommt gleich danach
         // nach Videozeit: bei 2× Geschwindigkeit doppelt so oft; Videos ausserhalb des Bildes nur selten
         const abstand = (imBild(v) ? VIDEO_INTERVAL : 4000) / Math.max(1, Math.min(16, v.playbackRate || 1));
-        if (jetzt - (v.__kfZuletzt || 0) < abstand - 50) continue;
+        const seit = jetzt - (v.__kfZuletzt || 0);
+        // Vor dem festen Abstand nur, wenn das Bild gewechselt hat (höchstens dreimal pro Sekunde, auf langsamen Geräten seltener)
+        if (seit < abstand - 50 && (seit < Math.max(300, 1.5 * (v.__kfDauer || 0)) || !imBild(v) || !schnitt(v))) continue;
         v.__kfZuletzt = jetzt;
       }
       sampleVideo(v);

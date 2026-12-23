@@ -44,10 +44,10 @@ async function urteil(flaeche) {
   if (!neu) return alt;
   // Sehr langsame Geräte: Das neue Modell sieht nur noch an, was das alte verdächtig findet
   if (zeiten.length > 4 && Math.min(...zeiten.slice(-3)) > LANGSAM && alt.porn + alt.hentai + alt.sexy < 0.1) return alt;
-  let p;
-  try { const t = performance.now(); p = await neu(flaeche); zeiten = [...zeiten.slice(-9), performance.now() - t]; } catch (e) { console.warn('Lumen: neues Bildmodell', e && e.message); return alt; }
+  let p, figur;
+  try { const t = performance.now(); ({ p, figur } = await neu(flaeche)); zeiten = [...zeiten.slice(-9), performance.now() - t]; } catch (e) { console.warn('Lumen: neues Bildmodell', e && e.message); return alt; }
   const f = p < HARMLOS && alt.porn + alt.hentai < EINDEUTIG ? 0.2 : 1, sexy = aufreizend(p), porn = alt.porn * f, hentai = alt.hentai * f;
-  return { porn, hentai, sexy, neutral: Math.max(0, 1 - Math.max(sexy, porn + hentai)), drawing: alt.drawing };
+  return { porn, hentai, sexy, neutral: Math.max(0, 1 - Math.max(sexy, porn + hentai)), drawing: alt.drawing, figur }; // figur gibt es nur, wenn das neue Modell geurteilt hat
 }
 // Bewegte Bilder (GIF, WebP, PNG): bis zu 8 Einzelbilder über die ganze Länge prüfen, das ungünstigste zählt.
 // Früher sah Lumen nur das erste Bild, das oft harmlos ist.

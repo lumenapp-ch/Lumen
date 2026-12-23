@@ -36,4 +36,4 @@ jobs:
           tar xzf rc.tgz
           RC=$(find . -name rcodesign -type f | head -1)
           bash mac-app/build/mac-signieren.sh "$RC" "$RUNNER_TEMP/out/Lumen-darwin-arm64/Lumen.app" "$RUNNER_TEMP/out/Lumen-darwin-x64/Lumen.app"
-          for a in arm64 x64; do "$RC" print-signature-info "$RUNNER_TEMP/out/Lumen-darwin-$a/Lumen.app" | grep -E "team_name|code_signature_flags|designated" | head -6; done
+          for a in arm64 x64; do "$RC" print-signature-info "$RUNNER_TEMP/out/Lumen-darwin-$a/Lumen.app" | grep -E "code_signature_flags|designated" | head -6; done

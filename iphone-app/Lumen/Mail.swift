@@ -151,6 +151,7 @@ enum Mail {
     private static func fehlerText(_ e: Error, _ user: String) -> String {
         let m = (e as? MailFehler)?.text ?? e.localizedDescription
         let d = (user.split(separator: "@").last.map(String.init) ?? "").lowercased()
+        if m.range(of: "\\b552\\b|message size|size limit|too large|exceeds", options: [.regularExpression, .caseInsensitive]) != nil { return "Die Mail ist deinem Anbieter zu gross. Sende weniger oder kleinere Anhänge." }
         let auth = (e as? MailFehler)?.auth == true || m.range(of: "AUTHENTICATIONFAILED|authentication failed|invalid credentials|login failed|\\b535\\b|\\b534\\b|Invalid login|Username and Password not accepted", options: [.regularExpression, .caseInsensitive]) != nil
         if auth {
             if ["icloud.com", "me.com", "mac.com"].contains(d) { return "Apple hat die Anmeldung abgelehnt. Gib das App-Passwort ein (sieht so aus: abcd-efgh-ijkl-mnop), nicht dein normales Apple-Passwort. Erstelle sonst ein neues." }
@@ -247,6 +248,19 @@ enum Mail {
         return (out, shown, hidden)
     }
 
+    /// Ganze Mail holen; die Anhänge bleiben zum Öffnen und Weiterleiten kurz im Arbeitsspeicher
+    private static func holen(_ k: Konto, _ ordner: String, _ uid: Int) async throws -> Mime.Mail {
+        let roh: Data = try await mitImap(k) { i, _ in
+            try i.waehlen(ordner)
+            let r = try i.befehl("UID FETCH \(uid) (UID FLAGS BODY[])")
+            guard let x = i.abrufe(r).first else { throw MailFehler("Nicht gefunden.") }
+            return x.daten
+        }
+        let m = Mime.lesen(roh, mitAnhaengen: true)
+        MailAnhang.merken(MailAnhang.key(k.id, ordner, uid), m.anhaenge)
+        return m
+    }
+
     // MARK: Befehle der Seite (wie ipcMain 'mail' am Mac)
 
     static var vorlage = ""
@@ -306,6 +320,8 @@ enum Mail {
             for k in konten { out[k.id] = (try? await mitImap(k) { i, _ in try eigene(i) }) ?? [] }
             return out
         case "liste": return await liste(a)
+        case "dateiWaehlen": return await MailAnhang.waehlen(schon: (a["schon"] as? NSNumber)?.intValue ?? 0)
+        case "anhangWeg": MailAnhang.weg(a); return true
         default: break
         }
         guard let k = kontoMit(a["konto"]) ?? konten.first else { return ["ok": false, "error": "Kein Mail-Konto eingerichtet."] }
@@ -314,13 +330,7 @@ enum Mail {
             case "lesen":
                 guard let uid = (a["uid"] as? NSNumber)?.intValue else { return nil }
                 let ordner = a["ordner"] as? String ?? "INBOX"
-                let roh: Data = try await mitImap(k) { i, _ in
-                    try i.waehlen(ordner)
-                    let r = try i.befehl("UID FETCH \(uid) (UID FLAGS BODY[])")
-                    guard let x = i.abrufe(r).first else { throw MailFehler("Nicht gefunden.") }
-                    return x.daten
-                }
-                let m = Mime.lesen(roh)
+                let m = try await holen(k, ordner, uid)
                 Task { try? await Task.sleep(nanoseconds: 1_500_000_000); await pruefen() }
                 if AppStore.shared.settings.enabled && TextFilter.bad(m.betreff + " " + String(m.text.prefix(20000))) {
                     AppStore.shared.stats.pages += 1
@@ -337,6 +347,9 @@ enum Mail {
                 r["fromAddr"] = m.von.first?.adresse ?? ""
                 r["to"] = an; r["toAddr"] = anAdr; r["date"] = iso(m.datum)
                 r["html"] = html; r["text"] = m.text; r["hidden"] = hidden; r["shown"] = shown
+                let liste: ([Mime.Adresse]) -> [[String: String]] = { l in l.map { ["n": $0.name, "a": $0.adresse] } }
+                r["anListe"] = liste(m.an); r["ccListe"] = liste(m.kopie); r["bccListe"] = liste(m.blindkopie); r["antwortAn"] = liste(m.antwortAn)
+                r["anhaenge"] = MailAnhang.liste(m.anhaenge)
                 r["messageId"] = m.messageId; r["references"] = m.references; r["konto"] = k.id; r["kontoUser"] = k.user
                 return r
             case "loeschen":
@@ -353,18 +366,22 @@ enum Mail {
                 Task { try? await Task.sleep(nanoseconds: 1_500_000_000); await pruefen() }
                 return ["ok": true]
             case "senden":
-                guard let to = a["to"] as? String, !to.isEmpty else { return nil }
+                let (an, kopie, blind) = MailAnhang.empfaenger(a)
                 let von = ([k.user] + k.aliase).first { $0.lowercased() == (a["von"] as? String ?? "").lowercased() } ?? k.user
-                let empf = Mime.adressen(String(to.prefix(500))).map(\.adresse).filter { $0.contains("@") }
+                let empf = Mime.adressen([an, kopie, blind].filter { !$0.isEmpty }.joined(separator: ", ")).map(\.adresse).filter { $0.contains("@") }
+                if let f = MailAnhang.fehler(a["anhaenge"]) { return ["ok": false, "error": f] }
                 guard !empf.isEmpty else { return ["ok": false, "error": "Bitte eine gültige Adresse eingeben."] }
-                let roh = Mime.bauen(vonName: k.name, von: von, an: String(to.prefix(500)), betreff: String((a["subject"] as? String ?? "").prefix(300)),
-                                     text: String((a["text"] as? String ?? "").prefix(200_000)), inReplyTo: a["inReplyTo"] as? String, references: a["references"] as? [String] ?? [])
+                let roh = Mime.bauen(vonName: k.name, von: von, an: an, kopie: kopie, betreff: String((a["subject"] as? String ?? "").prefix(300)),
+                                     text: String((a["text"] as? String ?? "").prefix(200_000)), anhaenge: MailAnhang.zumSenden(a["anhaenge"]), inReplyTo: a["inReplyTo"] as? String, references: a["references"] as? [String] ?? [])
                 try await smtp(k) { s in try s.senden(von: von, an: empf, roh: roh) }
                 if let e = a["entwurf"] as? [String: Any], let uid = (e["uid"] as? NSNumber)?.intValue { try? await entwurfWeg(k, e["ordner"] as? String ?? "", uid) }
                 return ["ok": true]
             case "entwurf":
                 let von = ([k.user] + k.aliase).first { $0.lowercased() == (a["von"] as? String ?? "").lowercased() } ?? k.user
-                let roh = Mime.bauen(vonName: k.name, von: von, an: String((a["to"] as? String ?? "").prefix(500)), betreff: String((a["subject"] as? String ?? "").prefix(300)), text: String((a["text"] as? String ?? "").prefix(200_000)))
+                let (an, kopie, blind) = MailAnhang.empfaenger(a)
+                if let f = MailAnhang.fehler(a["anhaenge"]) { return ["ok": false, "error": f] }
+                let roh = Mime.bauen(vonName: k.name, von: von, an: an, kopie: kopie, blindkopie: blind, betreff: String((a["subject"] as? String ?? "").prefix(300)),
+                                     text: String((a["text"] as? String ?? "").prefix(200_000)), anhaenge: MailAnhang.zumSenden(a["anhaenge"]))
                 let ok: Bool = try await mitImap(k) { i, p in
                     guard let o = try sonderOrdner(i, p)["drafts"] else { return false }
                     let r = try i.befehl("APPEND \"\(o)\" (\\Draft \\Seen) {\(roh.count)}", literal: roh)
@@ -374,6 +391,12 @@ enum Mail {
                 if !ok { return ["ok": false, "error": "Dieses Konto hat keinen Ordner «Entwürfe»."] }
                 if let alt = a["alt"] as? [String: Any], let uid = (alt["uid"] as? NSNumber)?.intValue { try? await entwurfWeg(k, alt["ordner"] as? String ?? "", uid) }
                 return ["ok": true]
+            case "anhangPruefen", "anhangZeigen", "anhangOeffnen", "anhangSichern", "anhaengeVon":
+                guard let uid = (a["uid"] as? NSNumber)?.intValue else { return nil }
+                let o = a["ordner"] as? String ?? "INBOX", key = MailAnhang.key(k.id, o, uid)
+                let alle: [Mime.Anhang]
+                if let da = MailAnhang.gemerkt(key) { alle = da } else { alle = try await holen(k, o, uid).anhaenge }
+                return await MailAnhang.handle(cmd, a, key: key, alle: alle)
             default: return nil
             }
         } catch { return ["ok": false, "error": fehlerText(error, k.user)] }

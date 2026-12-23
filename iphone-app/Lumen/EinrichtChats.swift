@@ -36,7 +36,7 @@ struct EinrichtChats: View {
                     if telegram { Image(systemName: "checkmark").fontWeight(.bold) }
                     if telegram { Text("Kommt auf die Startseite") } else { Text("In Lumen nutzen") }
                 }
-                .font(.body.weight(.semibold)).foregroundStyle(.white)
+                .font(.body.weight(.semibold)).foregroundStyle(telegram ? Color.white : Theme.aufAccent)
                 .padding(.vertical, 13).padding(.horizontal, 16).frame(maxWidth: .infinity)
                 .background(telegram ? Color(hex: 0x4f7a4a) : Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }

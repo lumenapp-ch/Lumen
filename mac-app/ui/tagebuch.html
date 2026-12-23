@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Mein Tagebuch</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="tagebuch.css">
+<link rel="stylesheet" href="tagebuch.css"><link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="nachfall.css">
 </head><body>
 <header>
   <div class="brand"><img src="128.png" alt=""><div><h1>Mein Tagebuch</h1><small>Jeden Tag ein Schritt im Licht</small></div></div>
@@ -16,10 +16,11 @@
 <main>
   <div id="endeAsk" class="endeask hidden"><b>Wann endet dein Tag heute?</b> Ab dann kannst du ihn abschliessen. <input type="time" id="endeTime" min="17:00" max="23:30"><button id="endeOk">Passt</button></div>
   <div id="roNote" class="ronote hidden">🔒 Dieser Tag ist abgeschlossen. Du kannst ihn ansehen, aber nicht mehr ändern.</div>
+  <section class="card nur-kampf hidden" id="nfMorgen" aria-label="Neu anfangen"><h2>Guten Morgen</h2><p>Gestern bist du gefallen, heute gehst du weiter. Eine kurze Frage, damit es das nächste Mal leichter wird.</p><div></div></section>
   <section class="hero">
     <div class="card streak">
       <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" id="ringfg"/></svg>
-        <div class="num"><b id="streak">0</b><span>Tage</span></div></div>
+        <div class="num"><b id="streak">0</b><span id="streakL">Tage</span></div></div>
       <div class="streak-txt">
         <h2>in Reinheit</h2>
         <p id="streakMsg"></p>
@@ -40,7 +41,13 @@
     </div>
   </section>
 
-  <section class="block">
+  <div class="reiter hidden" id="reiter" role="tablist" aria-label="Tageszeit">
+    <button role="tab" data-z="morgen"><span>Morgen</span><small id="rzMorgen"></small></button>
+    <button role="tab" data-z="tag"><span>Durch den Tag</span><small id="rzTag"></small></button>
+    <button role="tab" data-z="abend"><span>Abend</span><small id="rzAbend"></small></button>
+  </div>
+
+  <section class="block" data-zeit="morgen">
     <div class="card phase" id="phase">
       <div class="ph-top"><div><div class="label" id="phLabel">Dein Weg</div><h2 id="phTitle"></h2></div><span class="pill" id="phDay"></span></div>
       <div class="ph-bar" id="phBar"></div>
@@ -54,8 +61,8 @@
     </div>
   </section>
 
-  <section class="block">
-    <div class="bhead"><span class="sun">☀︎</span><h2>Morgen</h2><span class="pill" id="routinePct">0 %</span></div>
+  <section class="block" data-zeit="morgen">
+    <div class="bhead doppelt"><span class="sun">☀︎</span><h2>Morgen</h2><span class="pill" id="routinePct">0 %</span></div>
     <div class="card impuls" id="impuls">
       <div class="label" id="impLabel">Impuls für heute</div>
       <p class="impG" id="impG"></p>
@@ -88,7 +95,7 @@
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" data-zeit="tag">
     <div class="bhead"><span class="sun">✿</span><h2 id="aveH">Ave Maria durch den Tag</h2><span class="pill" id="avePct">0 von 3</span>
       <button class="link" id="aveTxt">Gebetstext zeigen</button></div>
     <div class="card">
@@ -97,13 +104,13 @@
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" data-zeit="tag">
     <div class="bhead"><span class="sun">✦</span><h2>Verantwortung heute</h2><span class="pill" id="taskPct">0 von 0</span>
       <button class="link" id="carry">Offenes von gestern übernehmen</button></div>
     <div class="grid3" id="tasks"></div>
   </section>
 
-  <section class="block" id="ownBlock">
+  <section class="block" id="ownBlock" data-zeit="tag">
     <div class="bhead" id="ownKopf" style="cursor:pointer" title="Ein- oder ausklappen"><span class="sun">✎</span><h2>Eigene Punkte und Notizen</h2><span class="ownZu">＋ öffnen</span></div>
     <div class="card">
       <div id="own"></div>
@@ -113,7 +120,7 @@
     </div>
   </section>
 
-  <section class="block" id="momentsBlock">
+  <section class="block" id="momentsBlock" data-zeit="abend">
     <div class="bhead"><span class="sun">⛨</span><h2>Schwierige Momente</h2><span class="pill" id="momentsPill"></span></div>
     <div class="card">
       <div id="moments"></div>
@@ -121,8 +128,8 @@
     </div>
   </section>
 
-  <section class="block">
-    <div class="bhead"><span class="sun">☾</span><h2>Abend</h2></div>
+  <section class="block" data-zeit="abend">
+    <div class="bhead doppelt"><span class="sun">☾</span><h2>Abend</h2></div>
     <div class="card woche hidden" id="woche">
       <div class="label">Sonntag · Wochenrückblick</div>
       <h3>Fünf Minuten für deine Woche</h3>
@@ -189,17 +196,7 @@
   <h2>Jetzt nicht. Du schaffst das.</h2>
   <p class="lead">Der Drang wird schwächer, wenn du ihm nicht nachgibst. Meistens dauert er nur ein paar Minuten.</p>
   <div class="timer"><b id="tmr">12:00</b><span id="tmrTxt">Der Browser ist jetzt 12 Minuten gesperrt. Nutze die Zeit für die Schritte unten.</span></div>
-    <div class="note">
-      <label class="f" style="margin-top:0">Wie fühle ich mich gerade?</label>
-      <div class="chips feel" id="sosFeel"></div>
-      <label class="f">Was hat es ausgelöst?</label>
-      <div class="chips trig" id="sosTrig"></div>
-      <label class="f">Wie stark ist der Drang? <b id="sosDrangV" class="drangv">–</b></label>
-      <div class="drang" id="sosDrang"></div>
-      <label class="f">Meine Gedanken</label>
-      <textarea id="sosNote" rows="3" placeholder="Was geht in mir vor? Was ist passiert, bevor der Drang kam? Wird automatisch im Tagebuch gespeichert."></textarea>
-      <span class="hint" id="sosSaved"></span>
-    </div>
+    <div id="sosHelfer"></div>
   <div class="plans hidden"><div class="plans-h">Deine Wenn-Dann-Pläne</div><div id="sosPlans"></div></div>
     <div class="wavebox">
       <button class="sec" id="waveBtn">〰 Drang-Welle begleiten (3 Minuten)</button>
@@ -214,12 +211,22 @@
       <label class="f">Tu jetzt stattdessen etwas Gutes:</label>
       <div class="chips alts" id="sosAlt"></div>
     </div>
+    <div class="note">
+      <label class="f" style="margin-top:0">Wie fühle ich mich gerade?</label>
+      <div class="chips feel" id="sosFeel"></div>
+      <label class="f">Was hat es ausgelöst?</label>
+      <div class="chips trig" id="sosTrig"></div>
+      <label class="f">Wie stark ist der Drang? <b id="sosDrangV" class="drangv">–</b></label>
+      <div class="drang" id="sosDrang"></div>
+      <label class="f">Meine Gedanken</label>
+      <textarea id="sosNote" rows="3" placeholder="Was geht in mir vor? Was ist passiert, bevor der Drang kam? Wird automatisch im Tagebuch gespeichert."></textarea>
+      <span class="hint" id="sosSaved"></span>
+    </div>
     <ol class="steps">
     <li><b>Aufstehen und den Ort wechseln.</b> Geh in einen Raum mit anderen Menschen oder nach draussen.</li>
     <li><b>Bewegen.</b> 20 Liegestützen, kaltes Wasser ins Gesicht, ein kurzer Spaziergang.</li>
     <li><b>Beten.</b> <span class="prayer">Heiliger Erzengel Michael, verteidige uns im Kampfe! Gegen die Bosheit und die Nachstellungen des Teufels sei unser Schutz. «Gott gebiete ihm!», so bitten wir flehentlich. Du aber, Fürst der himmlischen Heerscharen, stosse den Satan und die anderen bösen Geister, die zum Verderben der Seelen die Welt durchziehen, mit der Kraft Gottes in die Hölle. Amen.</span>
       <span class="prayer short">O Maria, ohne Sünde empfangen, bitte für uns, die wir zu dir unsere Zuflucht nehmen.</span></li>
-    <li><b>Jemandem schreiben.</b> <span id="sosContact">Melde dich bei deiner Vertrauensperson.</span></li>
     <li><b>Denk an dein Warum.</b> <span id="sosWhy">Trage es unter ⚙︎ ein.</span></li>
   </ol>
 </div></div>
@@ -265,8 +272,8 @@
   <datalist id="wennList"></datalist>
   <label class="f">Meine guten Alternativen im Notfall (eine pro Zeile)</label>
   <textarea id="cAlt" rows="4"></textarea>
-  <label class="f">Meine Vertrauensperson (Name oder Nummer)</label>
-  <input type="text" id="cContact">
+  <label class="f">Meine Vertrauensperson im Notfall</label>
+  <div id="cHelfer"></div>
   <div class="grid3 tight">
     <div><label class="f">Erinnerung am Morgen</label><input type="time" id="cMorning"></div>
     <div><label class="f">Erinnerung am Abend</label><input type="time" id="cEvening"></div>
@@ -290,5 +297,5 @@
   </div>
 </div></div>
 
-<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="sos.js"></script><script src="tagebuch.js"></script>
+<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="sichern.js"></script><script src="nachfall.js"></script><script src="tagebuch.js"></script>
 <script src="diktat.js"></script><script src="look.js"></script></body></html>
