@@ -27,7 +27,7 @@
       const k = el('div', 'l'); if (!l.length) k.append(el('p', 'leerh', leer));
       for (const x of l) {
         const z = zeile(x.titel, [host(x.url), wann(x.at), x.min ? T('{0} Min.').replace('{0}', x.min) : ''].filter(Boolean).join(' · '), () => K('oeffnen', { url: x.url, spaeter: true }));
-        z.append(knopf(x.gelesen ? 'Nochmals lesen' : 'Gelesen', 'mini', () => K('gelesen', { url: x.url, an: !x.gelesen })), knopf('Entfernen', 'mini weg', () => K('spaeterWeg', { url: x.url })));
+        z.append(knopf(x.gelesen ? 'Nochmals lesen' : 'Als gelesen abhaken', 'mini', () => K('gelesen', { url: x.url, an: !x.gelesen })), knopf('Entfernen', 'mini weg', () => K('spaeterWeg', { url: x.url })));
         k.append(z);
       }
       return k;
@@ -38,7 +38,7 @@
 
   // ---------- Lesezeichen ----------
   function ordnerFeld(b) { // vorhandenen Ordner wählen oder einen neuen eintippen
-    const l = el('label', '', 'Ordner'), i = el('input'); i.type = 'text'; i.maxLength = 40; i.value = b.ordner || ''; i.placeholder = 'Kein Ordner'; i.setAttribute('list', 'ordnerNamen'); l.append(i); return [l, i];
+    const l = el('label', '', 'Ordner wählen oder neu anlegen'), i = el('input'); i.type = 'text'; i.maxLength = 40; i.value = b.ordner || ''; i.placeholder = 'Kein Ordner'; i.setAttribute('list', 'ordnerNamen'); l.append(i); return [l, i];
   }
   function form(b) {
     const f = el('form', 'form'), l = el('label', '', 'Name'), n = el('input'); n.type = 'text'; n.maxLength = 120; n.value = b.title; l.append(n);
