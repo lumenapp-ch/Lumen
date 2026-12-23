@@ -171,9 +171,23 @@ enum Zwischenfrage {
             return true
         }
         guard a["cmd"] as? String == "holen" else { return NSNull() }
-        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         let stand: Any = sauber(UserDefaults.standard.dictionary(forKey: schluessel)).map { $0 as Any } ?? NSNull()
-        return ["stand": stand, "ruhig": ruhig, "key": Rueckmeldung.schluessel, "technik": "Lumen \(v) · \(UIDevice.current.model) · \(Look.sprache)"] as [String: Any]
+        return ["stand": stand, "ruhig": ruhig, "key": Rueckmeldung.schluessel, "technik": geraet] as [String: Any]
+    }
+
+    private static var geraet: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        return "Lumen \(v) · \(UIDevice.current.model) · \(Look.sprache)"
+    }
+
+    /// Sperrseite, «War diese Sperre richtig?»: was die Seite nach «Einverstanden und senden» melden darf. Nie bei Kindern und unter 18.
+    /// Adresse ohne Zugangsdaten, Suchwörter und Anker.
+    static func melden(_ url: URL?) -> Any {
+        guard !Kinder.shared.aktiv, !Alter.unter18, let u = url, let c = URLComponents(url: u, resolvingAgainstBaseURL: false),
+              c.scheme == "https" || c.scheme == "http", let host = c.host, !host.isEmpty else { return NSNull() }
+        var a = (host.hasPrefix("www.") ? String(host.dropFirst(4)) : host) + c.percentEncodedPath
+        if a.hasSuffix("/") { a.removeLast() }
+        return ["adresse": String(a.prefix(300)), "key": Rueckmeldung.schluessel, "technik": geraet]
     }
 
     /// Nicht, wenn heute oder gestern ein Notfall, eine Sperre oder ein Fall war. Aus dem Tagebuch geht nur dieses Ja oder Nein an die Seite.

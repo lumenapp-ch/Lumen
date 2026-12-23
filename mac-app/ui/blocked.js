@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 const ruhtArt = (/^#ruht-(ablenkung|shopping|mail|chat)$/.exec(location.hash) || [])[1]; // «Mein Tagesablauf»: Ruhe, kein Schutz
 const kind = ruhtArt ? 'ruht' : location.hash.slice(1) || 'explizit';
 const B = window.lumenBlocked;
+addEventListener('hashchange', () => location.reload()); // zweite Sperre anderer Art im selben Tab: Chromium wechselt sonst nur den Anker, und die alte Seite bliebe stehen
 // Knopf-Zeilen der Liste: Titel und kleine Zeile darunter setzen, ohne Symbol und Pfeil zu verlieren
 const SVG = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -148,6 +149,49 @@ $('fragMail').onclick = () => fragen('mail');
 $('relHour').onclick = () => release('hour');
 $('relAlways').onclick = () => release('always');
 $('relPin').onkeydown = e => { if (e.key === 'Enter') release('hour'); };
+// «War diese Sperre richtig?»: nur, wenn Lumen den Text einer Seite selbst beurteilt hat, denn dort kommen Irrtümer vor. Nicht bei Kindern
+// (kindSeite) und nicht nach mehreren Sperren kurz hintereinander: Sonst lädt die Frage im schwachen Moment zum Verhandeln ein.
+// Ein «Nein» öffnet nie etwas. Es bietet nur an, die Adresse zu melden; öffnen kann weiterhin allein die Vertrauensperson.
+const RF = 'lumenSperrfrage', RF_FENSTER = 15 * 60000, RF_RUHE = 7 * 86400000;
+const rfLesen = () => { try { const x = JSON.parse(localStorage.getItem(RF)) || {}; return { t: Array.isArray(x.t) ? x.t : [], ruhe: +x.ruhe || 0 }; } catch { return { t: [], ruhe: 0 }; } };
+const rfSchreiben = x => { try { localStorage.setItem(RF, JSON.stringify(x)); } catch {} };
+if (['explizit', 'text', 'suche', 'warnung', 'video', 'live'].includes(kind)) { // nur Zeitpunkte, keine Adressen
+  const x = rfLesen(), n = Date.now(); rfSchreiben({ ...x, t: [...x.t.filter(z => z <= n && n - z < RF_FENSTER), n].slice(-5) });
+}
+function sperrfrage(i) {
+  const m = i.melden, x = rfLesen(), jetzt = Date.now();
+  if (kind !== 'text' || !m || !m.adresse || !m.key || i.warnung || x.t.length > 2 || (x.ruhe > jetzt && x.ruhe <= jetzt + RF_RUHE)) return;
+  const T = s => (window.t ? window.t(s) : s), ort = $('rf');
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = T(txt); return e; };
+  const knopf = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.onclick = fn; return b; };
+  const zeigen = (...teile) => { ort.replaceChildren(...teile); ort.tabIndex = -1; ort.focus({ preventScroll: true }); ort.scrollIntoView({ block: 'nearest' }); };
+  const reihe = (cls, ...k) => { const d = el('div', cls); d.append(...k); return d; };
+  const ja = () => { rfSchreiben({ ...rfLesen(), ruhe: Date.now() + RF_RUHE }); zeigen(el('p', '', 'Danke. Gut, dass du hier stehen bleibst.')); };
+  const nein = () => {
+    const adr = el('div', 'adr'), err = el('p', 'err'); adr.translate = false; adr.textContent = m.adresse; err.hidden = true;
+    const s = knopf('', 'Einverstanden und senden', async () => {
+      s.disabled = true; s.textContent = T('Wird gesendet …'); err.hidden = true;
+      if (await melden(m).catch(() => false)) return fertig();
+      s.disabled = false; s.textContent = T('Einverstanden und senden'); err.textContent = T('Das Senden hat nicht geklappt. Prüf deine Internetverbindung und versuch es nochmals.'); err.hidden = false;
+    });
+    zeigen(el('h2', '', 'Danke für den Hinweis'), el('p', '', 'Die Seite bleibt zu. Schick uns die Adresse, dann schauen wir nach, was los war. War es ein Irrtum, beheben wir ihn für alle.'), adr,
+      el('small', '', 'Gesendet wird nur diese Adresse, dazu Lumen-Version, Gerät und Sprache. Sie geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude hilft beim Prüfen.'),
+      err, reihe('kn breit', knopf('sec', 'Nicht senden', () => ort.classList.add('hidden')), s));
+  };
+  const fertig = () => {
+    const vp = !$('rel').classList.contains('hidden');
+    zeigen(el('h2', '', 'Danke, wir schauen es an'), el('p', '', vp ? 'Eilt es? Deine Vertrauensperson kann die Seite öffnen.' : 'War es ein Irrtum, kommt die Verbesserung mit einem der nächsten Updates.'),
+      ...(vp ? [reihe('kn breit', knopf('sec', 'Vertrauensperson fragen', () => { $('rel').open = true; $('rel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }))] : []));
+  };
+  ort.replaceChildren(reihe('ja', el('h2', '', 'War diese Sperre richtig?'), reihe('kn', knopf('sec', 'Ja', ja), knopf('sec', 'Nein', nein))));
+  ort.classList.remove('hidden');
+}
+// Direkt aus dieser Seite an den Formular-Dienst, wie bei «Rückmeldung geben». Die Mail an Lumen ist immer deutsch.
+async function melden(m) {
+  const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: m.key, subject: 'Lumen: Sperre falsch', from_name: 'Lumen', message: `Zu Unrecht gesperrt (Text der Seite): ${m.adresse}\n\n---\n${m.technik}`, botcheck: '' }) });
+  const j = await r.json().catch(() => ({})); return r.ok && j.success !== false;
+}
 // iPhone eines Kindes (Kinder.swift): andere Worte, statt der Vertrauensperson die Eltern, kein Vermerk im Tagebuch
 function kindSeite(i) {
   const T = s => (window.t ? window.t(s) : s), fragen = !['abend', 'schlaf', 'fokus', 'suche', 'video', 'live', 'dienstteil'].includes(kind) && !!i.host;
@@ -194,6 +238,7 @@ if (B && kind !== 'ruht') B.info().then(i => {
   if (!('push' in i)) $('frag').classList.add('hidden'); // iPhone: Anfrage an den Begleiter gibt es dort (noch) nicht, nur Code oder Passwort
   if (i.push) { $('fragPush').classList.remove('hidden'); $('fragKopie').textContent = 'Als Nachricht'; }
   if (i.mail === false) $('fragMail').classList.add('hidden');
+  sperrfrage(i);
   if (i.why) { $('why').classList.remove('hidden'); $('whyTxt').textContent = i.why; }
   const pl = (i.plaene || []).filter(p => p.wenn && p.dann).slice(0, 3);
   if (pl.length) {

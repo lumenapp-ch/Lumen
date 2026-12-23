@@ -126,12 +126,12 @@ function serveUi(ses) {
 // Sicherheit (21.12.): Jede Lumen-Seite bekommt Schutzregeln (Content-Security-Policy). Lumen-Seiten haben über window.lumen
 // Zugriff auf Tagebuch, Passwörter und Mail; sollte je fremder Text als Code in eine Seite geraten (z. B. aus einer Mail
 // oder einer Kontakte-Datei), läuft er so nicht: nur Skripte aus Lumen selbst, keine eingebetteten Skripte oder
-// onclick-Attribute, keine Verbindungen zu fremden Diensten (ausser dem Formular der Rückmeldung und der Zwischenfrage auf der Startseite), nicht in fremde Seiten
+// onclick-Attribute, keine Verbindungen zu fremden Diensten (ausser dem Formular der Rückmeldung, der Zwischenfrage auf der Startseite und der Rückfrage auf der Sperrseite), nicht in fremde Seiten
 // einbettbar. Eingebettete <script>-Blöcke der eigenen Seiten werden per Prüfsumme erlaubt.
 const cspCache = new Map();
 function lumenCsp(html, seite) {
   const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
-  const connect = seite === '/rueckmeldung.html' || seite === '/start.html' ? ' https://api.web3forms.com' : '';
+  const connect = seite === '/rueckmeldung.html' || seite === '/start.html' || seite === '/blocked.html' ? ' https://api.web3forms.com' : '';
   return ["default-src 'self'", `script-src 'self' 'wasm-unsafe-eval'${hashes.length ? ' ' + hashes.join(' ') : ''}`, "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:", "media-src 'self' data: blob: https:", "font-src 'self' data:", `connect-src 'self' data: blob:${connect}`,
     "worker-src 'self' blob:", "frame-src 'self' blob: data:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self'"].join('; ');
@@ -3317,6 +3317,8 @@ function noteBlocked(art, host) {
   diaryLog(d => { (d.sperren ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), art }); });
   broadcastDiary();
 }
+// Für die Rückfrage «War diese Sperre richtig?»: Adresse ohne Zugangsdaten, Suchwörter und Anker
+const ohneAnhang = url => { try { const u = new URL(url); return (u.hostname.replace(/^www\./, '') + u.pathname).replace(/\/$/, '').slice(0, 300); } catch { return ''; } };
 const ANFRAGE_ARTEN = { explizit: 'Anstössige Inhalte erkannt', text: 'Text der Seite ist anstössig', kanal: 'Neuer Telegram-Kanal oder neue Gruppe', eigene: 'Steht auf der eigenen Sperrliste', dienst: 'Braucht eine Freigabe (z. B. TikTok)' };
 async function anfrageErstellen(wc, arg) {
   const url = lastBlocked.get(wc.id);
@@ -3350,7 +3352,8 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const z = fzActive();
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
-  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
+  return { melden: /^https?:/.test(bu) ? { adresse: ohneAnhang(bu), key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() } : null,
+    dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
     warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
@@ -3782,12 +3785,12 @@ function zfSauber(a) {
   return { seit: z(a.seit), naechste: z(a.naechste), runde: z(a.runde), weg: z(a.weg), nie: a.nie === true, tage: (Array.isArray(a.tage) ? a.tage : []).map(String).filter(t => /^\d{4}-\d\d-\d\d$/.test(t)).slice(-3),
     wunsch: /^[a-z-]{1,24}$/.test(a.wunsch) ? a.wunsch : '', wunschBuild: z(a.wunschBuild) };
 }
+const geraetText = () => `Lumen ${app.getVersion()} · ${plattform.WIN ? 'Windows' : 'Mac'} · ${i18n.sprache()}`;
 function zwischenfrage(arg) {
   if (!s.setupDone || locked || !arg) return null;
   if (arg.cmd === 'setzen') { const n = zfSauber(arg.stand); if (!n) return false; try { sicher.schreibenJson(zfDatei(), n); return true; } catch { return false; } }
   if (arg.cmd !== 'holen') return null;
-  return { stand: zfSauber(sicher.lesenJson(zfDatei())), ruhig: zfRuhig(), build: updateInfo().jetzt, wuensche: neuigkeitenLib.wuensche(updQuelle.geraet), key: RUECKMELDUNG_SCHLUESSEL,
-    technik: `Lumen ${app.getVersion()} · ${plattform.WIN ? 'Windows' : 'Mac'} · ${i18n.sprache()}` };
+  return { stand: zfSauber(sicher.lesenJson(zfDatei())), ruhig: zfRuhig(), build: updateInfo().jetzt, wuensche: neuigkeitenLib.wuensche(updQuelle.geraet), key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() };
 }
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
