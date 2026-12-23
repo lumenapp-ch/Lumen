@@ -51,6 +51,9 @@ h1{font:500 36px/1.15 LumenTitel,Georgia,"Times New Roman",serif;margin:0 0 12px
 .kindfrage button{border-radius:11px;padding:12px 14px;font-size:15px;font-weight:700}.kindfrage #kfSenden{width:100%;margin-top:10px}
 .kindfrage .row{display:flex;gap:8px}.kindfrage .row input{flex:1;min-width:0}.kindfrage .row button{flex:none}
 .kindfrage .err{color:#b0412e;font-size:13.5px;margin:8px 0 0}.kindfrage .err:empty{display:none}.kindfrage .ok{color:#4f7a4a;font-size:14px;margin:10px 0 0}
+.vorw{background:#fffdf9;border:2px solid #e2b553;border-radius:18px;padding:16px 18px;margin:0 0 22px;color:#26304f}
+.vorw b{display:block;font-size:17px;line-height:1.4}.vorw span{display:block;color:#7a6f60;font-size:14.5px;margin:4px 0 14px}
+.vorw button{width:100%;min-height:46px;border-radius:13px;font-size:16px;font-weight:700}
 .hidden{display:none!important}
 /* Kleines Fenster: Bild als Band oben */
 @media (max-width:880px){
@@ -71,6 +74,7 @@ h1{font:500 36px/1.15 LumenTitel,Georgia,"Times New Roman",serif;margin:0 0 12px
   <h1 id="title">Halt. Hier geht es nicht weiter.</h1>
   <p class="lead" id="lead">Diese Seite hätte dir nicht gutgetan. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.</p>
   <div class="links hidden" id="abendLinks"><a href="lumen://app/tagebuch.html">Tagebuch</a><a href="lumen://app/bibel.html">Bibel</a><a href="https://www.vaticannews.va/de/tagesevangelium.html">Tagesevangelium</a></div>
+  <div class="vorw hidden" id="vorw"><b>Beim nächsten Versuch macht Lumen 12 Minuten Pause.</b><span>Damit du Abstand gewinnst.</span><button id="vorwPause">Jetzt Pause machen</button></div>
   <div class="why hidden" id="why"><b>Dein Warum</b><p id="whyTxt"></p></div>
   <div class="plans hidden" id="plans"><b>Deine Pläne</b><div id="planList"></div></div>
   <div class="kindfrage hidden" id="kindFrage">

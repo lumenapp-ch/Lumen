@@ -56,6 +56,7 @@ const DEFAULTS = {
   eveningTo: '06:00',
   youtubeRuhig: true,       // YouTube ohne Empfehlungen, Shorts und Autoplay
   shopMode: true,           // Kleidergeschäfte: Produktbilder zeigen, Fotos mit Models bleiben verwischt
+  versuchePause: true,      // Notfall-Pause von selbst nach mehreren eindeutigen Versuchen (lib/versuche.js)
   riskLearning: true,       // schwierige Zeiten lernen und dann strenger sein
   reportEmail: '',          // Wochenbericht an die Vertrauensperson
   reportDay: 1,             // 0 = Sonntag, 1 = Montag …

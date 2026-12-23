@@ -326,6 +326,7 @@
   "mac-app/lib/werbeblocker-bundle.js",
   "mac-app/lib/textfilter.js",
   "mac-app/lib/suchfilter.js",
+  "mac-app/lib/versuche.js",
   "mac-app/lib/ki.js",
   "iphone-app/WebEigen/classifier.js",
   "mac-app/ui/beichte-daten.js"

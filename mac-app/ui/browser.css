@@ -152,3 +152,5 @@ button#dl.ausgelagert.laedt{display:inline-grid!important}
 #suchZahl{font-size:12px;color:#8a7f70;min-width:46px;text-align:right;white-space:nowrap}
 #suchZahl.keine{color:#b3412f}
 .sosmelden{margin:-4px 0 16px}
+#sosDanach p{margin:0 0 10px;font-size:16px}#sosDanach button{display:block;width:100%;min-height:48px;border-radius:13px;font-size:16px;font-weight:700;margin:0 0 10px}#sosDanach{margin:0 0 16px}
+#ovSos.vonselbst .ovbtns{display:none}

@@ -253,8 +253,13 @@ function setupFilter() {
     if (d.resourceType === 'mainFrame' && d.webContents) d.webContents.__lumenPost = d.method === 'POST'; // abgeschicktes Formular: Tab nie schlafen legen (neu laden schickte es nochmals)
     const cu = ohneUebersetzung(d.url); // übersetzte Seiten werden wie das Original geprüft
     const r = filter.check(cu, effS(), DATA);
+    const vs = d.resourceType === 'mainFrame' && !hilfeSeite(cu) ? versuchSeite(d, cu) : '';
     if (s.enabled && (/^(mainFrame|subFrame)$/.test(d.resourceType) || (/^(xhr|fetch|other)$/.test(d.resourceType) && /search|suggest|complete|query|such/i.test(d.url.split('?')[0]))) && suchfilter.badUrl(cu) && !hilfeSeite(cu)) {
       if (d.resourceType === 'mainFrame') suchSperre(d.webContents);
+      return cb({ cancel: true });
+    }
+    if (vs && r !== 'block') { // offene Suche in dieselbe Richtung: Vorwarnung, oder die Pause beginnt gerade
+      const wc = d.webContents; setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(vs === 'pause' ? START : BLOCKED + '#warnung'); });
       return cb({ cancel: true });
     }
     if (d.resourceType === 'mainFrame' && inSchlaf() && !eveningAllowed(cu)) {
@@ -317,7 +322,7 @@ function setupFilter() {
   ses.webRequest.onHeadersReceived({ urls: ['https://*/*'], types: ['mainFrame'] }, (d, cb) => { pruefseiteMerken(d); cb({}); });
   ses.setDisplayMediaRequestHandler(bildschirmTeilen); // Bildschirm teilen nur auf Videoanruf-Seiten (21.12.)
   ses.setPermissionCheckHandler((wc, perm, origin, d) => { const st = seitenRechtStand(wc, perm, origin, d); return st === null ? !(RECHT_FRAGBAR[perm] && istFragWc(wc)) : st; });
-  ses.setPermissionRequestHandler((wc, perm, cb, d) => seitenRechtFragen(wc, perm, d, cb) || cb(['fullscreen', 'clipboard-sanitized-write'].includes(perm) || (['speaker-selection', 'storage-access', 'top-level-storage-access'].includes(perm) && istTabWc(wc)) || (perm === 'openExternal' && anmeldung.appLinkDirekt(d && d.externalURL)) || (perm === 'geolocation' && !!inner && inner.name === 'karte' && inner.view.webContents === wc && MAPS_OK(String((d && d.requestingUrl) || wc.getURL()))) ||
+  ses.setPermissionRequestHandler((wc, perm, cb0, d, cb = perm === 'media' ? ja => { if (ja) anrufMerken(wc); cb0(ja); } : cb0) => seitenRechtFragen(wc, perm, d, cb) || cb(['fullscreen', 'clipboard-sanitized-write'].includes(perm) || (['speaker-selection', 'storage-access', 'top-level-storage-access'].includes(perm) && istTabWc(wc)) || (perm === 'openExternal' && anmeldung.appLinkDirekt(d && d.externalURL)) || (perm === 'geolocation' && !!inner && inner.name === 'karte' && inner.view.webContents === wc && MAPS_OK(String((d && d.requestingUrl) || wc.getURL()))) ||
     (perm === 'display-capture' && teilenErlaubt(wc, (d && d.requestingUrl) || wc.getURL())) || (['media', 'display-capture'].includes(perm) && !!inner && istWebApp(inner.name) && webappDef(inner.name).kamera && inner.view.webContents === wc && webappDef(inner.name).ok(String((d && d.requestingUrl) || wc.getURL()))) || (['media', 'display-capture', 'notifications'].includes(perm) && !!inner && MESSENGER.includes(inner.name) && inner.view.webContents === wc && WEBAPPS[inner.name].ok(String((d && d.requestingUrl) || wc.getURL()))))); // Standort nur für Google Maps; Kamera/Mikrofon nur für Zoom und Messenger in ihrer Lumen-Seite. Lautsprecher wählen (Videoanrufe) und eingebettete Anmeldungen (Storage Access, z. B. SharePoint in Teams) in Tabs: erlaubt (20.12.)
 }
 
@@ -1843,7 +1848,7 @@ function newTab(url = START, hintergrund, spaeter, fremdWc) {
   wc.on('did-navigate', () => { t.getippt = false; delete wc.__lumenBp; bpSig.delete(wc); }); // neu geladene Seite: Verwischung ist weg, also frisch prüfen
   wc.on('did-navigate', (e, u) => recordHistory(wc, u));
   for (const ev of ['did-navigate', 'did-navigate-in-page']) wc.on(ev, (e, u) => { ermutigungPruefen(u); meldungLinkPruefen(u); freigabeLinkPruefen(u, wc).catch(() => {}); begleitenLinkPruefen(u, wc); });
-  wc.on('did-navigate-in-page', (e, u, main) => { if (main && s.enabled && suchfilter.badUrl(u)) return suchSperre(wc); if (main) recordHistory(wc, u); });
+  wc.on('did-navigate-in-page', (e, u, main) => { if (main && s.enabled && suchfilter.badUrl(u)) return suchSperre(wc, 'suche', suchfilter.queryOf(u)); if (main) recordHistory(wc, u); });
   wc.on('page-title-updated', (e, title) => updateHistoryTitle(wc.getURL(), title));
   if (spaeter) t.spaeter = { u: url, ti: String(spaeter.ti || '') }; // wiederhergestellter Tab: lädt erst, wenn man ihn anklickt (spart Speicher beim Start)
   else if (!fremdWc) wc.loadURL(url);
@@ -1993,7 +1998,7 @@ ipcMain.handle('titelfarbe', (e, f) => {
 ipcMain.handle('ui', (e, cmd, arg) => {
   const t = active();
   switch (cmd) {
-    case 'navigate': closeInner(); if (t && !locked && !overlay) { const ziel = toUrl(arg); if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) suchSperre(t.view.webContents); else t.view.webContents.loadURL(ziel); } break;
+    case 'navigate': closeInner(); if (t && !locked && !overlay) { const ziel = toUrl(arg); getippt(t.view.webContents); if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) suchSperre(t.view.webContents, 'suche', suchfilter.queryOf(ziel) || arg); else t.view.webContents.loadURL(ziel); } break;
     case 'back': if (inner) { innerZurueck(); break; } if (t) tabZurueck(t.view.webContents); break;
     case 'forward': if (t) t.view.webContents.navigationHistory.goForward(); break;
     case 'reload': if (inner && webappDef(inner.name)) { const iw = inner.view.webContents; iw.__waVersuche = 0; if (iw.isCrashed() || iw.__waTimer || istFehlerSeite(iw.getURL())) waNeuLaden(iw, inner.name); else iw.reload(); break; } if (t) tabNeuLaden(t.view.webContents); break; // in einer Web-App lädt der Knopf die Web-App neu, nicht den Tab dahinter
@@ -2060,6 +2065,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'openHelp': openPage('hilfe', 'Lumen – Einführung', 760, 720); break;
     case 'sos': startSos(); break;
     case 'sosWon': if (Date.now() >= sosUntil()) { const e = sosEntry(); if (e) e.widerstanden = true; diaryLog(d => { d.siege = (d.siege || 0) + 1; }); broadcastDiary(); closeOverlay(); } break;
+    case 'sosEnde': if (Date.now() >= sosUntil()) { closeOverlay(); if (arg === 'genug') { closeInner(); if (t) t.view.webContents.loadURL(START); if (win) win.minimize(); } } break; // nach der Pause von selbst
     case 'sosNote': return sosNote(arg);
     case 'move': return noteMove(arg);
     case 'helfer': return helferCmd(arg);
@@ -2093,7 +2099,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'profilbild': return profilBild();
     case 'timerStand': return tmStand(); // laufender Timer als kleine Anzeige oben in der Leiste, auf jedem Tab (Wunsch 19.12.)
     case 'openTimer': openPage('timer'); break;
-    case 'state': return { tabs: tabs.filter(t => lebt(t.view)).map(tabState), locked, usage: usageInfo(), bookmarks, overlay: overlay ? { mode: overlay, ...focusInfo(), kind: focusKind, until: sosUntil(), ...(() => { const e = sosEntry() || {}; return { gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0 }; })() } : null };
+    case 'state': return { tabs: tabs.filter(t => lebt(t.view)).map(tabState), locked, usage: usageInfo(), bookmarks, overlay: overlay ? { mode: overlay, ...focusInfo(), kind: focusKind, until: sosUntil(), ...(() => { const e = sosEntry() || {}; return { vonSelbst: !!e.vonSelbst, gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0 }; })() } : null };
   }
   return true;
 });
@@ -2274,7 +2280,8 @@ function vorOeffnen(url) {
   if (win && !win.isDestroyed()) win.webContents.send('adresseZu');
   const t = active(); closeInner();
   if (!t || locked || overlay || !/^https?:\/\//i.test(String(url || ''))) return;
-  if (s.enabled && suchfilter.badUrl(url)) return suchSperre(t.view.webContents);
+  if (s.enabled && suchfilter.badUrl(url)) return suchSperre(t.view.webContents, 'suche', suchfilter.queryOf(url));
+  getippt(t.view.webContents);
   t.view.webContents.loadURL(url);
 }
 ipcMain.handle('adresse', (e, cmd, arg) => {
@@ -2359,7 +2366,8 @@ function schnellNavigieren(arg) {
   if (locked || overlay) return;
   const ziel = toUrl(arg);
   const t = active();
-  if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) { if (t) suchSperre(t.view.webContents); return; }
+  if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) { if (t) suchSperre(t.view.webContents, 'suche', suchfilter.queryOf(ziel) || arg); return; }
+  if (t) getippt(t.view.webContents);
   if (t) t.view.webContents.loadURL(ziel); else newTab(ziel);
 }
 ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
@@ -2843,13 +2851,66 @@ async function helferCmd(a) {
 function broadcastDiary() { if (diaryWin && !diaryWin.isDestroyed()) diaryWin.webContents.send('diary-changed'); }
 // Modus (Wahl 17.12.): 'glaube' = sicher surfen und im Glauben wachsen, ohne Reinheits-Teile; 'kampf' = alles (Standard für Bestehende)
 const glaube = () => s && s.modus === 'glaube';
-function startSos() {
+// ---- Notfall-Pause von selbst (23.12.): mehrere eindeutige Versuche innert 15 Minuten (Regeln in lib/versuche.js) ----
+// Es zählt nur, was jemand selbst sucht oder öffnet: Adresszeile, Suchfeld, Treffer einer Suche. Weiterleitungen, aufgesprungene
+// Fenster, Werbung, Links aus Mail und Chats zählen nie. Gespeichert werden nur Uhrzeit und Punkte.
+const versucheLib = require('./lib/versuche');
+let vZaehler = null, vWartet = null;
+const versucheZ = () => vZaehler || (vZaehler = versucheLib.zaehler(diaryLoad().versuche));
+const versucheAn = () => !!(s && s.enabled && s.setupDone && s.versuchePause !== false && !glaube());
+const versucheSichern = () => { diaryLoad().versuche = versucheZ().liste(); diarySave(); };
+function versuch(was, p) {
+  if (!p || !versucheAn() || overlay === 'sos') return '';
+  const st = versucheZ().versuch(was, p); if (st === null) return '';
+  versucheSichern();
+  if (st === 'pause' && !vWartet) vWartet = setTimeout(() => pauseVonSelbst(Date.now()), 300);
+  return st;
+}
+function getippt(wc) { if (wc && !wc.isDestroyed()) wc.__lumenGetippt = Date.now(); }
+const vAnfragen = new Set();
+function versuchSeite(d, url) {
+  if (vAnfragen.has(d.id)) return ''; // gleiche Nummer: Weiterleitung
+  vAnfragen.add(d.id); if (vAnfragen.size > 400) vAnfragen.delete(vAnfragen.values().next().value);
+  const wc = d.webContents; if (!wc || wc.isDestroyed() || !versucheAn() || !istTabWc(wc)) return '';
+  const selbst = Date.now() - (wc.__lumenGetippt || 0) < 4000 || /^lumen:\/\/app\/(start|blocked)/.test(wc.getURL() || '');
+  wc.__lumenGetippt = 0;
+  const host = hostVonUrl(url).replace(/^www\./, ''), von = hostVonUrl(d.referrer).replace(/^www\./, ''), q = suchfilter.queryOf(url);
+  if (q && (selbst || (von && von === host))) return versuch('s:' + q, versucheLib.suche(q));
+  return !q && (selbst || /^(google\.[a-z.]+|bing\.com|duckduckgo\.com|ecosia\.org|startpage\.com|qwant\.com|swisscows\.com|search\.brave\.com|[a-z.]*search\.yahoo\.com)$/.test(von)) ? versuch('h:' + host, versucheLib.seite(host)) : '';
+}
+// Läuft gerade ein Anruf (Mikrofon oder Kamera erlaubt und Ton zu hören), wartet die Pause, bis er zu Ende ist
+const anrufe = new Map(); // webContents-ID → { host, laut }
+function anrufMerken(wc) { try { anrufe.set(wc.id, { host: hostVonUrl(wc.getURL()), laut: Date.now() }); } catch {} }
+function imAnruf(id) {
+  for (const [i, a] of anrufe) {
+    const wc = webContents.fromId(i);
+    if (!wc || wc.isDestroyed() || hostVonUrl(wc.getURL()) !== a.host) { anrufe.delete(i); continue; }
+    if (wc.isCurrentlyAudible()) a.laut = Date.now();
+    if ((id == null || id === i) && Date.now() - a.laut < 60000) return true;
+  }
+  return false;
+}
+function pauseVonSelbst(seit) {
+  vWartet = null;
+  if (!versucheAn() || overlay === 'sos') return;
+  if (imAnruf() || Date.now() - seit < 0) { vWartet = setTimeout(() => pauseVonSelbst(seit), 5000); return; }
+  startSos(true);
+}
+// Ton und Video der Tabs halten an, die Seiten selbst bleiben, wie sie sind
+function medienHalten() {
+  for (const t of tabs) {
+    const wc = t.view.webContents; if (!wc || wc.isDestroyed() || !/^https?:/.test(wc.getURL()) || imAnruf(wc.id)) continue;
+    for (const f of wc.mainFrame.framesInSubtree) f.executeJavaScript("document.querySelectorAll('video,audio').forEach(m => { try { m.pause(); } catch {} }); 0").catch(() => {});
+  }
+}
+function startSos(vonSelbst = false) {
   if (glaube()) return;
+  versucheZ().leeren(); versucheSichern(); medienHalten();
   const dd = diaryLoad();
   if (!(dd.sosUntil > Date.now())) {
     dd.sosUntil = Date.now() + SOS_MIN * 60000;
     const k = todayStr(); dd.days[k] ||= {};
-    (dd.days[k].notfall ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), gedanken: '', ausloeser: [], widerstanden: false });
+    (dd.days[k].notfall ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), gedanken: '', ausloeser: [], widerstanden: false, ...(vonSelbst === true ? { vonSelbst: true } : {}) });
     dd.sosEntry = { day: k, i: dd.days[k].notfall.length - 1 };
     diarySave();
   }
@@ -2861,14 +2922,14 @@ function openOverlay(mode, extra = {}) {
   if (overlay === 'focus' && mode === 'sos') return; // Fokus-Fragen zuerst beantworten
   overlay = mode; sosHilfe = false; layout();
   const e = sosEntry() || {};
-  win.webContents.send('overlay', { mode, ...focusInfo(), until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, ...extra });
+  win.webContents.send('overlay', { mode, ...focusInfo(), until: sosUntil(), vonSelbst: !!e.vonSelbst, gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, ...extra });
   win.show(); win.focus();
 }
 function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
-if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
@@ -2890,12 +2951,13 @@ function focusTick() {
 }
 
 // ---- Suche mit unpassenden Begriffen: sofort sperren (ohne Suchbegriff zu speichern) ----
-function suchSperre(wc, art = 'suche') {
+function suchSperre(wc, art = 'suche', q = '') {
   if (!wc || wc.isDestroyed()) return;
+  if (art === 'suche' && q) versuch('s:' + q, versucheLib.suche(q));
   stats.pages++; countDay('pages'); noteBlocked(art, '');
   setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#' + art); });
 }
-ipcMain.on('suchsperre', e => { if (s.enabled) suchSperre(e.sender); });
+ipcMain.on('suchsperre', e => { if (!s.enabled) return; const q = e.sender.__lumenSuche; e.sender.__lumenSuche = ''; suchSperre(e.sender, 'suche', q); });
 // YouTube-Sperrmodus (Restricted Mode) sperrt auch harmlose Videos (z. B. «Traditio» der FSSPX: «Video nicht verfügbar»).
 // Ein einzelnes Video darf dann ohne diesen Modus laden, aber nur wenn Lumens eigene Titelprüfung es durchlässt;
 // das Video wird danach streng Bild für Bild geprüft (ein auffälliges Bild sperrt es). Gilt nur für diesen Tab und dieses Video.
@@ -2932,7 +2994,7 @@ ipcMain.on('livesperre', e => { if (s.enabled && /^https:/.test(e.sender.getURL(
 // Seiten-Suchfelder fragen hier nach (der Begriff wird nur geprüft, nicht gespeichert)
 ipcMain.on('videopruefung', (e, a) => { e.returnValue = s.enabled && a && typeof a === 'object' ? suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) : 'ok'; });
 ipcMain.on('videoseite', (e, host) => { e.returnValue = suchfilter.videoSeite(host); });
-ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q === 'string' && suchfilter.bad(q)); });
+ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q === 'string' && suchfilter.bad(q)); if (e.returnValue) e.sender.__lumenSuche = q.slice(0, 300); });
 
 // ---- Gesperrte Seiten im Tagebuch vermerken (ohne Adresse, nur Zeit und Art) ----
 const lastNote = new Map();
@@ -2971,6 +3033,7 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
   return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: dienste.FREIGABE_MIN,
+    warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
 
@@ -6619,7 +6682,7 @@ function scheduleDiaryReminders() {
 function openSettings(abschnitt) { settingsWin = innerPage('settings', typeof abschnitt === 'string' && /^s-[a-z]+$/.test(abschnitt) ? '#' + abschnitt : ''); }
 
 const LIST_KEYS = ['allowlist', 'blocklist', 'focusSites'];
-const BOOL_KEYS = ['messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
+const BOOL_KEYS = ['messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard', 'versuchePause'];
 function normDomain(d) {
   d = String(d || '').trim().toLowerCase();
   try { if (d.includes('://')) d = new URL(d).hostname; } catch { return ''; }
@@ -6966,7 +7029,7 @@ function countDay(key, n = 1) {
 }
 // Für den Wochenbericht: wurde der Schutz gelockert? (nur Zahlen, keine Inhalte)
 function noteSettingsChange(a, b) {
-  const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
+  const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig', 'versuchePause'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
     (b.allowlist || []).length > (a.allowlist || []).length || (b.appAusnahmen || []).length > (a.appAusnahmen || []).length || (b.blockedApps || []).length < (a.blockedApps || []).length ||
     (a.browserMinutes > 0 && (!b.browserMinutes || b.browserMinutes > a.browserMinutes)) || (a.strictness === 'strict' && b.strictness !== 'strict') ||
     (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });

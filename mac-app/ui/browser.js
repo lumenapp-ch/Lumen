@@ -286,12 +286,16 @@ function showOverlay(d) {
     window.sosChanged = sel => lumenPlans(d.plaene || [], sel); sosChanged(sosSel);
     lumenWave(a => k.ui('sosNote', a), () => sosSel.drang);
     $('sosWhy').textContent = d.why || 'Trage dein Warum im Tagebuch unter ⚙︎ ein.';
+    $('ovSos').classList.toggle('vonselbst', !!d.vonSelbst);
     clearInterval(tmr);
     const tick = () => {
       const left = Math.max(0, Math.ceil(((d.until || 0) - Date.now()) / 1000));
       $('tmr').textContent = left ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : '✓';
       $('sosWon').disabled = left > 0;
       $('tmrTxt').textContent = left ? 'Der Browser bleibt gesperrt, bis die Zeit um ist. Nutze sie für die Schritte unten.' : 'Geschafft. Gott sei Dank! Du kannst jetzt weitermachen.';
+      $('sosTitel').textContent = !d.vonSelbst ? 'Jetzt nicht. Du schaffst das.' : left ? 'Lumen macht Pause' : 'Zwölf Minuten geschafft';
+      if (left && d.vonSelbst) $('tmrTxt').textContent = 'Der Browser bleibt gesperrt, bis die Zeit um ist. Deine offenen Seiten bleiben, wie sie sind.';
+      $('sosDanach').classList.toggle('hidden', !!left || !d.vonSelbst);
       if (!left) clearInterval(tmr);
     };
     tick(); tmr = setInterval(tick, 1000);
@@ -335,6 +339,8 @@ $('fBack').onclick = () => done(fState.info.kind === 'long' && fState.hilft ? 'c
 $('fCont').onclick = () => done('continue');
 $('sosBtn').onclick = () => k.ui('sos');
 $('sosWon').onclick = () => k.ui('sosWon');
+$('sosGenug').onclick = () => k.ui('sosEnde', 'genug');
+$('sosWeiter').onclick = () => k.ui('sosEnde');
 document.querySelectorAll('[data-ui]').forEach(b => b.onclick = () => k.ui(b.dataset.ui));
 k.on('overlay', showOverlay);
 k.ui('state').then(st => { if (st.overlay) showOverlay(st.overlay); });
