@@ -16,6 +16,9 @@ final class BrowserSeite: ObservableObject, Identifiable {
     var beobachter: [NSKeyValueObservation] = []
     /// false: Startseite
     var hatSeite = false
+    /// Host, der hier zuletzt wirklich geladen hat (für die Atempause). ansicht.url taugt dafür nicht: Nach load() steht dort
+    /// schon die neue Adresse, bevor decidePolicyFor fragt. nil: Startseite oder Sperrseite
+    var geladen: String?
     /// Beim Wählen zu laden (im Hintergrund geöffnet, umgeleitet oder aus dem letzten Start)
     var wartend: URL?
     /// Verlauf der Seite, wenn ihre Ansicht für den Speicher geschlossen wurde
