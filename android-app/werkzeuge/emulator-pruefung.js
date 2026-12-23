@@ -105,6 +105,7 @@ async function einrichten() {
   for (let i = 0; i < 26; i++) {
     const z = await st(); if (!z) break;
     await js('wizard.html', `for(const f of ['pin1','pin2']){const e=document.getElementById(f);if(e&&!e.value){e.value='drei blaue Berge';e.dispatchEvent(new Event('input',{bubbles:true}))}}`);
+    await js('wizard.html', `(()=>{const e=document.querySelector('.step.on [data-value="kampf"]');if(e)e.click()})()`); // sonst gibt es keinen Notfall-Knopf
     if (z.schutz && !einrichten.fertig) { einrichten.fertig = true; foto('schutz-vorher'); await schutzEinschalten(); foto('schutz-nachher'); }
     await js('wizard.html', `document.getElementById('next').click()`); await warte(1800);
     if (i === 2) foto('einrichtung-aussehen');
