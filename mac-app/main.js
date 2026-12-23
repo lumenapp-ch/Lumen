@@ -362,8 +362,6 @@ function chromeMarke(kopf) {
 }
 
 // ---------- Bilderkennung (lokal, im verborgenen Fenster) ----------
-let jobId = 0;
-const jobs = new Map();
 const cache = new Map();
 // ---------- Kamera, Mikrofon, Mitteilungen, Einfügen und Standort: in normalen Tabs einmal pro Seite fragen (20.12.) ----------
 // Wie in Chrome: «meet.google.com möchte deine Kamera benutzen» → Erlauben / Nicht erlauben, die Antwort gilt für diese Seite.
@@ -460,27 +458,21 @@ ipcMain.on('seitenRechtStand', e => {
 function seitenRechteVon(url) { const o = rechtUrsprung(url); const r = o && rechteLaden()[o]; return r && Object.keys(r).length ? o : ''; }
 function seitenRechteZuruecksetzen(o) { const l = rechteLaden(); if (l[o]) { delete l[o]; rechteSpeichern(); } }
 
-function createClassifier() {
-  classifierWin = new BrowserWindow({
-    show: false,
-    webPreferences: { preload: path.join(__dirname, 'ui', 'classifier-preload.js'), backgroundThrottling: false, sandbox: true }
-  });
-  classifierWin.loadURL('lumen://app/classifier.html');
-  classifierWin.on('closed', () => { classifierWin = null; });
-}
-ipcMain.on('classified', (e, { id, result }) => {
-  const j = jobs.get(id);
-  if (j) { jobs.delete(id); j(result); }
+// Bilderkennung in einem unsichtbaren Fenster. Stürzt sie ab oder hängt sie, startet sie von selbst neu (lib/erkennung.js).
+const bildMotor = require('./lib/erkennung')({
+  starten: ({ weg }) => {
+    const w = classifierWin = new BrowserWindow({
+      show: false,
+      webPreferences: { preload: path.join(__dirname, 'ui', 'classifier-preload.js'), backgroundThrottling: false, sandbox: true }
+    });
+    w.webContents.on('render-process-gone', () => setImmediate(weg)); // erst nach dem Ereignis abräumen
+    w.on('closed', () => { if (classifierWin === w) classifierWin = null; weg(); });
+    return { bereit: w.loadURL('lumen://app/classifier.html'), senden: a => w.webContents.send('classify', a), beenden: () => { if (!w.isDestroyed()) w.destroy(); } };
+  }
 });
-function classifierJob(payload, timeout = 30000) {
-  if (!classifierWin) createClassifier();
-  const id = ++jobId;
-  return new Promise(resolve => {
-    jobs.set(id, resolve);
-    classifierWin.webContents.send('classify', { id, ...payload });
-    setTimeout(() => { if (jobs.has(id)) { jobs.delete(id); resolve({ ok: false, error: 'timeout' }); } }, timeout);
-  });
-}
+app.on('child-process-gone', (e, d) => { if (d.type === 'GPU' && d.reason !== 'clean-exit') bildMotor.neuStarten(); });
+ipcMain.on('classified', (e, { id, result }) => { if (classifierWin && e.sender === classifierWin.webContents) bildMotor.antwort(id, result); });
+const classifierJob = (payload, timeout) => bildMotor.pruefen(payload, timeout);
 const classifyBytes = (bytes, type, prio) => classifierJob({ bytes, type, prio: !!prio });
 function verdictOf(sc) {
   if (!sc) return 'ok';
@@ -754,7 +746,8 @@ ipcMain.handle('kf', async (e, msg) => {
     }
     case 'classify': {
       const r = await classify(msg, (e.senderFrame && e.senderFrame.url) || e.sender.getURL());
-      return r;
+      // Bilderkennung ausgefallen: verdecken, in jeder Stufe und auch in Chats
+      return r.ausfall ? { ok: true, scores: { porn: 1, hentai: 0, sexy: 0, neutral: 0, drawing: 0 } } : r;
     }
     case 'imageHidden': stats.images++; countDay('images'); return true;
     case 'blockPage':
@@ -1012,7 +1005,7 @@ async function checkDownload(file, nameEcht) {
   if (PROGRAMM.test(name)) return { ok: false, programm: true, reason: PROGRAMM_GRUND };
   if (IMG.test(name)) {
     const r = await classifierJob({ bytes: fs.readFileSync(file), type: '' }, 5 * 60000);
-    if (!r.ok) return strict ? { ok: false, reason: 'Bild konnte nicht geprüft werden.' } : { ok: true };
+    if (!r.ok) return strict || r.ausfall ? { ok: false, reason: 'Bild konnte nicht geprüft werden.' } : { ok: true };
     return verdictOf(r.scores) === 'bad' ? { ok: false, reason: 'Das Bild ist unangemessen.' } : { ok: true };
   }
   if (VID.test(name)) {
@@ -1036,7 +1029,7 @@ async function checkDownload(file, nameEcht) {
         if (pw == null) return { ok: false, reason: 'Das PDF ist mit einem Passwort geschützt und wurde nicht geprüft.' };
         r = await classifierJob({ pdf: 'lumen://app/__dl/' + token, strict, passwort: pw }, 10 * 60000);
       }
-      if (!r.ok) return strict ? { ok: false, reason: 'Das PDF konnte nicht geprüft werden.' } : { ok: true };
+      if (!r.ok) return strict || r.ausfall ? { ok: false, reason: 'Das PDF konnte nicht geprüft werden.' } : { ok: true };
       if (r.bad) return { ok: false, reason: `Unangemessene Seiten gefunden (${r.badFrames} von ${r.frames} geprüften Seiten).` };
       if (r.text && textfilter.bad(r.text, strict)) return { ok: false, reason: 'Das PDF enthält unpassende Texte.' };
       return { ok: true };
@@ -6459,7 +6452,7 @@ async function mailCleanHtml(msg) { // Bilder prüfen: nur unbedenkliche Bilder 
     } catch {}
     if (!bytes || bytes.length > 5e6) { repl.set(src, ''); continue; }
     let ok = bytes.length < 2500; // Zähl-Pixel und winzige Symbole
-    if (!ok) { try { const r = await classifyBytes(bytes, type); ok = r.ok && verdictOf(r.scores) !== 'bad'; if (!ok && !r.ok) ok = !strict; } catch { ok = false; } }
+    if (!ok) { try { const r = await classifyBytes(bytes, type); ok = r.ok && verdictOf(r.scores) !== 'bad'; if (!ok && !r.ok) ok = !strict && !r.ausfall; } catch { ok = false; } }
     if (ok) { shown++; repl.set(src, `data:${/^image\//.test(type) ? type.split(';')[0] : 'image/png'};base64,${bytes.toString('base64')}`); }
     else { hidden++; repl.set(src, ''); }
   }
@@ -7530,7 +7523,7 @@ app.whenReady().then(() => {
   loadBookmarks();
   setupDownloads();
   buildMenu();
-  createClassifier();
+  bildMotor.start();
   createWindow();
   try { neuigkeitenStart(); } catch (e) { console.error('Neuigkeiten', e.message); }
   setTimeout(() => updateInfoSenden(true), 6000);

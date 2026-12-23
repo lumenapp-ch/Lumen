@@ -481,6 +481,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     // MARK: Messenger
 
+    /// Bilderkennung ausgefallen: verdecken, in jeder Stufe und auch in Chats (wie main.js)
+    static func beiAusfallVerdeckt(_ r: [String: Any]) -> [String: Any] {
+        r["ausfall"] == nil ? r : ["ok": true, "scores": ["porn": 1.0, "hentai": 0.0, "sexy": 0.0]]
+    }
     /// Chats: Fotos, Videos und Status erscheinen sofort, Lumen verdeckt nur Eindeutiges (Mac: lib/messenger-seiten.js, 22.12.)
     static func messengerSeite(_ url: URL?) -> Bool {
         guard let url, url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else { return false }
@@ -510,9 +514,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         case "classify":
             if let v = m["videoUrl"] as? String, let u = URL(string: v) { // Video von einem fremden Server
                 if s.enabled, DomainFilter.shared.check(u, effectiveSettings()) == .block { return ["ok": true, "scores": ["porn": 1.0, "hentai": 0.0, "sexy": 0.0]] }
-                return await Classifier.shared.classifyVideoFrame(u, at: (m["t"] as? NSNumber)?.doubleValue ?? 0, referer: message.frameInfo.request.url?.absoluteString)
+                return Self.beiAusfallVerdeckt(await Classifier.shared.classifyVideoFrame(u, at: (m["t"] as? NSNumber)?.doubleValue ?? 0, referer: message.frameInfo.request.url?.absoluteString))
             }
-            return await Classifier.shared.classify(src: m["src"] as? String ?? "", dataUrl: m["dataUrl"] as? String)
+            return Self.beiAusfallVerdeckt(await Classifier.shared.classify(src: m["src"] as? String ?? "", dataUrl: m["dataUrl"] as? String))
         case "imageHidden":
             store.stats.images += 1
             Report.count("images")
