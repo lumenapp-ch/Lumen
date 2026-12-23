@@ -1,0 +1,66 @@
+name: Bildschirmtest vorprüfen
+# Macs mit Xcode 27 sind knapp. Auf dem gut verfügbaren Intel-Mac (Xcode 26) lässt sich schon viel prüfen: Bilderkennung
+# vergleichen und den Swift-Code übersetzen. Apples Bildschirm-Aufnahme für iOS 27 fehlt dort, darum nur eine Attrappe
+# nach Apples Dokumentation. Ersetzt den echten Bau nicht.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['iphone-app/Bildschirmtest/**', '.github/workflows/vorpruefung-bildschirmtest.yml']
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Swift-Code prüfen
+        run: |
+          xcodebuild -version
+          cat > "$RUNNER_TEMP/ScreenCaptureKit.swift" <<'S'
+          import CoreMedia
+          import Foundation
+          public class SCContentFilter: NSObject {}
+          public class SCStreamConfiguration: NSObject {
+            public var width = 0; public var height = 0; public var minimumFrameInterval = CMTime.zero
+          }
+          @objc public enum SCStreamOutputType: Int { case screen, audio, microphone }
+          @objc public protocol SCStreamDelegate: NSObjectProtocol {
+            @objc optional func stream(_ stream: SCStream, didStopWithError error: any Error)
+            @objc optional func streamDidBecomeActive(_ stream: SCStream)
+            @objc optional func streamDidBecomeInactive(_ stream: SCStream)
+          }
+          @objc public protocol SCStreamOutput: NSObjectProtocol {
+            @objc optional func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType)
+          }
+          public class SCStream: NSObject {
+            public init(filter: SCContentFilter, configuration: SCStreamConfiguration, delegate: (any SCStreamDelegate)?) {}
+            public func addStreamOutput(_ o: any SCStreamOutput, type: SCStreamOutputType, sampleHandlerQueue: DispatchQueue?) throws {}
+            public func startCapture() async throws {}
+            public func stopCapture() async throws {}
+          }
+          @objc public protocol SCContentSharingPickerObserver: NSObjectProtocol {
+            func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?)
+            func contentSharingPicker(_ picker: SCContentSharingPicker, didUpdateWith filter: SCContentFilter, for stream: SCStream?)
+            func contentSharingPickerStartDidFailWithError(_ error: any Error)
+          }
+          public class SCContentSharingPicker: NSObject {
+            nonisolated(unsafe) public static let shared = SCContentSharingPicker()
+            public var isActive = false
+            public func add(_ o: any SCContentSharingPickerObserver) {}
+            public func remove(_ o: any SCContentSharingPickerObserver) {}
+            public func present() {}
+          }
+          S
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path); T=arm64-apple-ios26.0; cd "$RUNNER_TEMP"
+          xcrun swiftc -swift-version 5 -sdk "$SDK" -target $T -emit-module -module-name ScreenCaptureKit -parse-as-library ScreenCaptureKit.swift
+          xcrun swiftc -swift-version 5 -sdk "$SDK" -target $T -I . -typecheck -module-name Bildschirmtest "$GITHUB_WORKSPACE"/iphone-app/Bildschirmtest/App/*.swift
+          xcrun coremlcompiler compile "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/App/Bilderkennung.mlpackage" .
+          plutil -lint "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/Info.plist" "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/Bildschirmtest.xcodeproj/project.pbxproj"
+          xcodebuild -list -project "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/Bildschirmtest.xcodeproj"
+      - name: Bilderkennung mit der von Lumen vergleichen
+        if: always()
+        run: |
+          P=$(ls /usr/local/bin/python3.1[0-3] 2>/dev/null | tail -1); P=${P:-python3}
+          "$P" -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install coremltools==9.0 pillow
+          "$RUNNER_TEMP/v/bin/python" iphone-app/Bildschirmtest/Pruefung/vergleichen.py
