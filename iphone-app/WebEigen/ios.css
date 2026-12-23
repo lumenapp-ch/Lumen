@@ -179,6 +179,12 @@ html.ios-nativ.th-dunkel:not(.tf-n) #q{background:#1c1c1e!important}
 html.ios-nativ.th-dunkel:not(.tf-n) .grp{color:#8e8e93!important}
 html.ios-nativ.th-dunkel:not(.tf-n) .box .row+.row::before{border-top-color:#38383a}
 html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!important}
+/* Kalender: im dunklen iOS-Aussehen neutrales Grau statt des bläulichen vom Mac */
+html.ios-nativ.th-dunkel:not(.tf-n){--side:#1c1c1e!important;--line:#38383a!important}
+html.ios-nativ.th-dunkel:not(.tf-n) body:has(#mini) :is(.seg,.nav,.heute-b){background:#2c2c2e!important}html.ios-nativ.th-dunkel:not(.tf-n) body:has(#mini) .seg button.on{background:#48484a!important}
+@media (min-width:701px){html.ios-nativ.th-dunkel:not(.tf-n) body:has(#mini) .mon .tag{background:#1c1c1e!important}}
+/* Langer Monatsname neben der Jahreszahl («décembre 2026») */
+@media (max-width:430px){body:has(#mini) .top #titel{font-size:19px!important}body:has(#mini) .top #titel small{margin-left:3px;font-size:12px!important}html.ios-nativ body:has(#mini) .top #titel{font-size:17px!important;margin:0}}
 
 /* ---- Zweispaltige Werkzeuge am iPhone: Spalten untereinander statt gequetscht (Qualitätsprüfung 21.12.) ---- */
 @media (max-width:700px){

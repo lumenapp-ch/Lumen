@@ -77,13 +77,17 @@ function gefiltert() {
   return l.sort((a, b) => (b.geaendert || 0) - (a.geaendert || 0));
 }
 function zeichneListe() {
-  const box = $('list'), hatFokus = document.activeElement && document.activeElement.id === 'such';
-  box.innerHTML = '';
-  const s = el('div', 'search'), i = el('input'); i.id = 'such'; i.type = 'text'; i.placeholder = 'Notizen durchsuchen'; i.value = suche;
-  i.oninput = () => { suche = i.value; zeichneListe(); };
-  const neu = el('button', 'neu', '+'); neu.title = 'Neue Notiz'; neu.onclick = neueNotiz; if (ansicht === 'papier') neu.style.display = 'none';
-  s.append(i, neu); box.append(s);
-  if (hatFokus) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  // Das Suchfeld bleibt stehen: neu gebaut verlöre es beim schnellen Tippen Buchstaben
+  const box = $('list'); let s = box.querySelector(':scope > .search');
+  if (!s) {
+    s = el('div', 'search'); const i = el('input'); i.id = 'such'; i.type = 'text'; i.placeholder = 'Notizen durchsuchen';
+    i.oninput = () => { suche = i.value; zeichneListe(); };
+    const neu = el('button', 'neu', '+'); neu.title = 'Neue Notiz'; neu.onclick = neueNotiz;
+    s.append(i, neu); box.replaceChildren(s);
+  }
+  while (s.nextSibling) s.nextSibling.remove();
+  if ($('such').value !== suche) $('such').value = suche;
+  s.lastChild.style.display = ansicht === 'papier' ? 'none' : '';
   const l = gefiltert();
   if (ansicht === 'papier' && l.length) { const a = el('div', 'plus', 'Papierkorb leeren'); a.style.textAlign = 'right'; a.onclick = async () => { await N('papierkorbLeeren'); D = await N('liste'); aktiv = null; alles(); toast('Papierkorb geleert.'); }; box.append(a); }
   if (!l.length) { box.append(el('div', 'leer', suche ? 'Nichts gefunden.' : ansicht === 'papier' ? 'Der Papierkorb ist leer.' : ansicht === 'pin' ? 'Noch nichts angeheftet. Wichtige Notizen heftest du mit der Nadel oben an.' : 'Hier ist noch nichts. Mit + legst du eine neue Notiz an.')); return; }
