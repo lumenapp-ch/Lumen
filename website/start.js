@@ -1,0 +1,132 @@
+// Startseite: Film, Uhr in der Nacht, Suche zum Ausprobieren, Mitatmen, 90 Tage. Ohne dieses Skript bleibt alles lesbar.
+// Alle Texte stehen in der Seite selbst (data-… und #texte), damit jede Sprache ihre eigenen hat.
+(() => {
+  const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
+  const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches, handy = matchMedia('(max-width:700px)').matches;
+  const X = JSON.parse($('#texte').textContent);
+  if (handy) $$('.alles details').forEach(d => { d.open = false; });
+
+  const v = $('.film video'), f = $('.film button');
+  f.onclick = () => { f.hidden = true; v.controls = true; v.play(); v.focus(); };
+
+  // Uhr: läuft mit dem Scrollen von 22:47 durch die Nacht bis 06:30
+  const nt = $('.nt'), uhr = $('.uhr'), zeilen = $$('.zl p');
+  const punkte = [[0, 1367], [.2, 1367], [.42, 1418], [.66, 1512], [.86, 1830], [1, 1830]];
+  const mal = () => {
+    const r = nt.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = ruhig ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    let i = 0; while (i < punkte.length - 2 && p > punkte[i + 1][0]) i++;
+    const [a, x] = punkte[i], [b, y] = punkte[i + 1], m = Math.round(x + (y - x) * Math.min(1, (p - a) / (b - a))) % 1440;
+    uhr.textContent = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const z = p < .26 ? 0 : p < .5 ? 1 : p < .76 ? 2 : 3;
+    zeilen.forEach((e, k) => e.classList.toggle('an', k === z));
+    nt.style.setProperty('--d', Math.min(1, Math.max(0, (p - .68) / .14)).toFixed(3));
+  };
+  let wartet = false;
+  addEventListener('scroll', () => { if (!wartet) { wartet = true; requestAnimationFrame(() => { wartet = false; mal(); }); } }, { passive: true });
+  addEventListener('resize', mal); mal();
+
+  // Suche zum Ausprobieren
+  const feld = $('.feld'), bilder = $$('.gitter figure'), halt = $('.halt'), sagt = $('.sagt'), knoepfe = $$('.wahl button');
+  let lauf = 0;
+  const leer = () => { bilder.forEach(b => { b.className = ''; }); halt.hidden = true; };
+  const suche = async k => {
+    const n = ++lauf, warte = ms => new Promise(r => setTimeout(r, ruhig ? 0 : ms)), knopf = knoepfe.find(b => b.dataset.p === k), t = knopf.textContent;
+    knoepfe.forEach(b => b.setAttribute('aria-pressed', b.dataset.p === k));
+    leer(); sagt.textContent = sagt.dataset.prueft;
+    for (let i = 1; i <= t.length; i++) { feld.textContent = t.slice(0, i); await warte(32); if (n !== lauf) return; }
+    await warte(350); if (n !== lauf) return;
+    if (k === 'heikel') halt.hidden = false;
+    else for (const [i, b] of bilder.entries()) { b.className = k === 'news' && i === 4 ? 'zu' : 'ok'; await warte(170); if (n !== lauf) return; }
+    sagt.textContent = knopf.dataset.sagt;
+  };
+  knoepfe.forEach(b => { b.onclick = () => suche(b.dataset.p); });
+  $('[data-zurueck]').onclick = () => suche('berge');
+
+  // Drei Atemzüge
+  const kreis = $('.kreis'), kt = $('b', kreis), wsag = $('.wsag'), start = $('#wstart');
+  const A = X.atem, vorher = kt.innerHTML, anfangen = start.textContent;
+  let atem = null;
+  const ende = fertig => { clearInterval(atem); atem = null; kreis.className = 'kreis'; kt.innerHTML = fertig ? A.gut : vorher; start.textContent = fertig ? A.nochmal : anfangen; wsag.textContent = fertig ? A.ende : ''; };
+  const atmen = () => {
+    if (atem) return ende(false);
+    let t = 0; start.textContent = A.stopp;
+    if (handy) kreis.scrollIntoView({ block: 'center', behavior: ruhig ? 'auto' : 'smooth' });
+    const tick = () => {
+      if (t >= 30) return ende(true);
+      const p = t % 10;
+      if (p === 0) { kreis.className = 'kreis ein'; wsag.textContent = A.zuege[t / 10]; }
+      if (p === 4) kreis.className = 'kreis aus';
+      kt.textContent = p < 4 ? A.ein : A.aus; t++;
+    };
+    tick(); atem = setInterval(tick, 1000);
+  };
+  start.onclick = atmen;
+  $('[data-welle]').onclick = () => { $('#welle').scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth' }); if (!atem) setTimeout(atmen, ruhig ? 0 : 900); };
+
+  // 90 Tage: drei Tage als Kostprobe, der Regler rastet dort ein
+  const D = X.tage, regler = $('#tagr'), st = $$('.balken i'), halte = $$('.halte button'), tag = n => X.tag.replace('#', n);
+  const nah = n => D.reduce((a, b) => Math.abs(b[0] - n) < Math.abs(a[0] - n) ? b : a);
+  st.forEach((e, i) => { if (D.some(d => d[0] === i + 1)) e.dataset.halt = ''; });
+  const zeig = () => {
+    const w = +regler.value, [n, a, b, c] = nah(w);
+    st.forEach((e, i) => { e.className = i + 1 === n ? 'h2e' : i + 1 <= w ? 'd' : ''; });
+    halte.forEach(h => h.setAttribute('aria-pressed', +h.dataset.tag === n));
+    if ($('#tnr').textContent !== tag(n)) { $('#tnr').textContent = tag(n); $('#tti').textContent = a; $('#ttx').textContent = b; $('#tau').textContent = c; }
+    regler.setAttribute('aria-valuetext', tag(n) + ': ' + a);
+  };
+  const geh = n => { regler.value = nah(n)[0]; zeig(); };
+  regler.oninput = zeig; regler.onchange = () => geh(+regler.value); zeig();
+  regler.onkeydown = e => {
+    const r = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!r) return;
+    e.preventDefault(); const i = D.indexOf(nah(+regler.value)) + r; if (D[i]) geh(D[i][0]);
+  };
+  st.forEach((e, i) => { e.onclick = () => geh(i + 1); });
+  halte.forEach(h => { h.onclick = () => geh(+h.dataset.tag); });
+
+  $$('.mehrk').forEach(b => { b.onclick = () => { (b.previousElementSibling.matches('.bald') ? b.previousElementSibling : b.closest('.gt')).classList.add('ganz'); }; });
+
+  // Abschnitte kommen beim Scrollen sanft herein
+  if (!ruhig && 'IntersectionObserver' in window) {
+    const s = $('.h'); s.classList.add('warte');
+    const o = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      o.unobserve(e.target);
+      if (e.target === s) { s.classList.remove('warte'); s.classList.add('da'); } else e.target.classList.add('auf1');
+    }), { rootMargin: '0px 0px -12% 0px' });
+    o.observe(s);
+    $$('.satz h2,h2.g,.vz .gr,.wl .gr,.ds .gr,.reihe img,.buehne,.fenster,.gem .f,.fam ol,.k3').forEach(e => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('auf0'); o.observe(e); } });
+  }
+
+  // Laptop: eine App antippen, und sie erscheint auf dem Bildschirm
+  const lap = $('.lap'), schirm = $('.deckel img'), quelle = $('.deckel source'), apps = $$('.apps button');
+  const bild = (k, h) => (h ? quelle.srcset : schirm.getAttribute('src')).replace(/[a-z]+(-handy)?((?:-\w\w)?\.webp)$/, k + '$1$2');
+  const lade = k => { const i = new Image(); i.src = bild(k, matchMedia('(max-width:700px)').matches); return i; };
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); apps.forEach(b => lade(b.dataset.app)); } }, { rootMargin: '600px' }).observe(lap);
+  let appLauf = 0;
+  apps.forEach(b => { b.onclick = async () => {
+    const n = ++appLauf, k = b.dataset.app;
+    apps.forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('.lapt').textContent = b.dataset.text;
+    if (b.dataset.klein) $('.lapt').append(Object.assign(document.createElement('small'), { textContent: b.dataset.klein }));
+    schirm.classList.add('weg');
+    await Promise.all([lade(k).decode().catch(() => {}), new Promise(r => setTimeout(r, ruhig ? 0 : 160))]);
+    if (n !== appLauf) return;
+    quelle.srcset = bild(k, true); schirm.src = bild(k); schirm.alt = schirm.dataset.alt.replace('#', b.textContent);
+    schirm.classList.remove('weg');
+  }; });
+
+  // Link an den eigenen Computer: am Handy über «Teilen», sonst öffnet sich die Mail aus dem Link
+  $$('[data-senden]').forEach(a => { a.onclick = e => {
+    if (!navigator.share) return;
+    e.preventDefault(); navigator.share({ title: 'Lumen', url: document.querySelector('link[rel=canonical]').href }).catch(() => {});
+  }; });
+
+  // Weitersagen: Link kopieren
+  const k = $('#kopieren'), ks = $('span', k), kt0 = ks.textContent; let kz;
+  k.onclick = async () => {
+    try { await navigator.clipboard.writeText(k.dataset.link); ks.textContent = k.dataset.ok; } catch { ks.textContent = k.dataset.nicht; }
+    clearTimeout(kz); kz = setTimeout(() => { ks.textContent = kt0; }, 2500);
+  };
+})();

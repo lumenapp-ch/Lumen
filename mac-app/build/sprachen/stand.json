@@ -66,27 +66,39 @@
   "it": "56cfd433d909c208"
  },
  "website/src/anleitung.html": {
-  "de": "39b4b96132088557",
-  "en": "1187d14b33524d59",
-  "fr": "497217964885364a",
-  "it": "823326373e03d552"
+  "de": "1ff6b7121d90dba3",
+  "en": "bbdb07612f2254c0",
+  "fr": "9188b9520fe7d1a4",
+  "it": "b48c3d36e457870f"
+ },
+ "website/src/eltern.html": {
+  "de": "5ffe112676b8c959",
+  "en": "6c84eeb3aed2fa5e",
+  "fr": "9c75b90914593684",
+  "it": "3473018231867f09"
  },
  "website/src/hilfe.html": {
-  "de": "16c857c35f7974b4",
-  "en": "7d26f4557d41d1bb",
-  "fr": "a643f40a5864b84a",
-  "it": "d9751db9b889f49f"
+  "de": "04d258013d9ebb97",
+  "en": "4d8a704ad707721f",
+  "fr": "14254cc4d34b302c",
+  "it": "bc1605a15ab6e21a"
  },
  "website/src/index.html": {
-  "de": "07561ed261355ba1",
-  "en": "48200d32c0400f54",
-  "fr": "ba280b6c2360a7fc",
-  "it": "185f5c067b170006"
+  "de": "ce529030c606dbaa",
+  "en": "fea46d4a23794fdd",
+  "fr": "61b0bc5d82d6dfe9",
+  "it": "cc89daf67744d9a2"
  },
  "website/src/rueckmeldung.html": {
-  "de": "52f340dfdefffc25",
-  "en": "3bc3268fd1ca24c3",
-  "fr": "a5ba259d01f434ca",
-  "it": "ec22e6aae119e03a"
+  "de": "213c38a1ea5f2f52",
+  "en": "0118eb5f764c0341",
+  "fr": "29ea8021bb9a11da",
+  "it": "c92f1eb378a95b74"
+ },
+ "website/src/saeulen.html": {
+  "de": "3a965007f564d32f",
+  "en": "2860dea74a306a34",
+  "fr": "1fe232b6aba0508f",
+  "it": "da32472139081069"
  }
 }

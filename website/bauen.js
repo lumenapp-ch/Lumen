@@ -17,7 +17,7 @@ const BASIS = 'https://lumenapp-ch.github.io/Lumen/';
 const GOOGLE_BESTAETIGUNG = 'OYx8Rst_upd07Iwu0IsloDFNU4KpWWyW-JwYz_i3rdU';
 
 // SCHALTER: true = Website offline. Statt der Startseite erscheint in allen vier Sprachen «Wir arbeiten gerade an dieser Seite»,
-// der Film wird nicht ausgeliefert, und Suchmaschinen sollen nichts aufnehmen. Online bleiben, was App und Vertrauenspersonen
+// Säulen, Eltern und der Film werden nicht ausgeliefert, und Suchmaschinen sollen nichts aufnehmen. Online bleiben, was App und Vertrauenspersonen
 // brauchen: Begleiter samt alten Links, Hilfe, Anleitung, Rückmeldung, Datenschutz, Nutzungsbedingungen, Impressum.
 // Wieder einschalten: auf false setzen, mehr nicht. Ganze Website lokal ansehen: LUMEN_VORSCHAU=1 node website/bauen.js
 const BALD = true && !process.env.LUMEN_VORSCHAU;
@@ -25,28 +25,28 @@ const BALD = true && !process.env.LUMEN_VORSCHAU;
 // Sprachen: Deutsch liegt oben, die anderen in Unterordnern (fr/, it/, en/) mit eigenen Seiten in src/<sprache>/.
 const SPRACHEN = ['de', 'fr', 'it', 'en'];
 const UI = {
-  de: { name: 'Deutsch', nav: ['Funktionen', 'Anleitung', 'Hilfe'], download: 'Download', menu: 'Menü', skip: 'Zum Inhalt', hauptmenu: 'Hauptmenü', fuss: 'Fusszeile', sprache: 'Sprache',
-    claim: 'Kostenlos, ohne Konto, ohne Werbung.', krise: 'In einer Krise: Die Dargebotene Hand, Telefon 143 · Notfall 144 / 112',
+  de: { name: 'Deutsch', ja: 'Ja', nav: ['Die Säulen', 'Für Eltern', 'Fragen'], download: 'Kostenlos laden', menu: 'Menü', zu: 'Schliessen', start: 'Lumen, zur Startseite', skip: 'Zum Inhalt', hauptmenu: 'Hauptmenü', fuss: 'Fusszeile', sprache: 'Sprache',
+    claim: 'Kostenlos, ohne Konto, ohne Werbung.', krise: 'In einer Krise (Schweiz): Die Dargebotene Hand, Telefon 143 · Notfall 144 / 112',
     links: ['Anleitung', 'Hilfe', 'Begleiter', 'Datenschutz', 'Impressum', 'Kontakt', 'Nutzungsbedingungen', 'Rückmeldung'],
     ds: ['Datenschutz', 'Datenschutzerklärung', 'Stand:', 'Datenschutz – Lumen', 'Datenschutzerklärung für Lumen, den Lumen Begleiter und diese Website.', 'Inhalt'],
     nb: ['Nutzungsbedingungen', 'Nutzungsbedingungen', 'Stand:', 'Nutzungsbedingungen – Lumen', 'Nutzungsbedingungen für Lumen, den Lumen Begleiter und diese Website.', 'Inhalt'],
     im: ['Impressum', 'Impressum – Lumen', 'Impressum von Lumen.'],
     locale: 'de_CH', app: 'Kostenloser Browser mit eingebautem Inhaltsfilter, Tagebuch, Glaube und Vertrauensperson. Alles bleibt auf deinem Gerät.' },
-  fr: { name: 'Français', nav: ['Fonctions', 'Guide', 'Aide'], download: 'Télécharger', menu: 'Menu', skip: 'Aller au contenu', hauptmenu: 'Menu principal', fuss: 'Pied de page', sprache: 'Langue',
-    claim: 'Gratuit, sans compte, sans publicité.', krise: 'En cas de crise : La Main Tendue, téléphone 143 · Urgence 144 / 112',
-    links: ['Guide', 'Aide', 'Compagnon', 'Confidentialité', 'Mentions légales', 'Contact', 'Conditions d’utilisation', 'Retour'],
+  fr: { name: 'Français', ja: 'Oui', nav: ['Les piliers', 'Pour les parents', 'Questions'], download: 'Télécharger', menu: 'Menu', zu: 'Fermer', start: 'Lumen, page d’accueil', skip: 'Aller au contenu', hauptmenu: 'Menu principal', fuss: 'Pied de page', sprache: 'Langue',
+    claim: 'Gratuit, sans compte, sans publicité.', krise: 'En cas de crise (Suisse) : La Main Tendue, téléphone 143 · Urgence 144 / 112',
+    links: ['Guide', 'Aide', 'Compagnon', 'Confidentialité', 'Mentions légales', 'Contact', 'Conditions d’utilisation', 'Ton avis'],
     ds: ['Confidentialité', 'Politique de confidentialité', 'Mise à jour :', 'Confidentialité – Lumen', 'Politique de confidentialité de Lumen, du Lumen Compagnon et de ce site.', 'Sommaire'],
     nb: ['Conditions d’utilisation', 'Conditions d’utilisation', 'Mise à jour :', 'Conditions d’utilisation – Lumen', 'Conditions d’utilisation de Lumen, du Lumen Compagnon et de ce site.', 'Sommaire'],
     im: ['Mentions légales', 'Mentions légales – Lumen', 'Mentions légales de Lumen.'],
     locale: 'fr_CH', app: 'Navigateur gratuit avec filtre de contenu intégré, journal, foi et personne de confiance. Tout reste sur ton appareil.' },
-  it: { name: 'Italiano', nav: ['Funzioni', 'Guida', 'Aiuto'], download: 'Download', menu: 'Menu', skip: 'Vai al contenuto', hauptmenu: 'Menu principale', fuss: 'Piè di pagina', sprache: 'Lingua',
-    claim: 'Gratis, senza account, senza pubblicità.', krise: 'In caso di crisi: Telefono Amico, telefono 143 · Emergenza 144 / 112',
+  it: { name: 'Italiano', ja: 'Sì', nav: ['I pilastri', 'Per i genitori', 'Domande'], download: 'Scarica gratis', menu: 'Menu', zu: 'Chiudi', start: 'Lumen, pagina iniziale', skip: 'Vai al contenuto', hauptmenu: 'Menu principale', fuss: 'Piè di pagina', sprache: 'Lingua',
+    claim: 'Gratis, senza account, senza pubblicità.', krise: 'In caso di crisi (Svizzera): Telefono Amico, telefono 143 · Emergenza 144 / 112',
     links: ['Guida', 'Aiuto', 'Compagno', 'Privacy', 'Note legali', 'Contatto', 'Condizioni d’uso', 'Feedback'],
     ds: ['Privacy', 'Informativa sulla privacy', 'Aggiornata al', 'Privacy – Lumen', 'Informativa sulla privacy di Lumen, del Lumen Compagno e di questo sito.', 'Indice'],
     nb: ['Condizioni d’uso', 'Condizioni d’uso', 'Aggiornate al', 'Condizioni d’uso – Lumen', 'Condizioni d’uso di Lumen, del Lumen Compagno e di questo sito.', 'Indice'],
     im: ['Note legali', 'Note legali – Lumen', 'Note legali di Lumen.'],
     locale: 'it_CH', app: 'Browser gratuito con filtro dei contenuti integrato, diario, fede e persona di fiducia. Tutto resta sul tuo dispositivo.' },
-  en: { name: 'English', nav: ['Features', 'Guide', 'Help'], download: 'Download', menu: 'Menu', skip: 'Skip to content', hauptmenu: 'Main menu', fuss: 'Footer', sprache: 'Language',
+  en: { name: 'English', ja: 'Yes', nav: ['The pillars', 'For parents', 'Questions'], download: 'Get it free', menu: 'Menu', zu: 'Close', start: 'Lumen, home page', skip: 'Skip to content', hauptmenu: 'Main menu', fuss: 'Footer', sprache: 'Language',
     claim: 'Free, no account, no ads.', krise: 'In a crisis (Switzerland): Die Dargebotene Hand, phone 143 · Emergency 144 / 112',
     links: ['Guide', 'Help', 'Companion', 'Privacy', 'Legal notice', 'Contact', 'Terms of use', 'Feedback'],
     ds: ['Privacy', 'Privacy policy', 'Last updated:', 'Privacy – Lumen', 'Privacy policy for Lumen, the Lumen Companion and this website.', 'Contents'],
@@ -67,39 +67,38 @@ const SOZIAL = [
 const sozialDa = SOZIAL.filter(s => process.env.LUMEN_SOZIAL === 'alle' || (s.zeigen && s.url));
 const TEILEN = {
   de: { titel: 'Kennst du jemanden, dem Lumen guttun würde?', knoepfe: ['Per WhatsApp senden', 'Per Mail senden', 'Link kopieren'], kopiert: 'Link kopiert', nicht: 'Kopieren ging nicht',
-    betreff: 'Lumen, ein Browser mit Schutz', text: 'Schau dir Lumen an: ein kostenloser Browser mit eingebautem Schutz, ohne Konto und ohne Werbung.', folgen: 'Lumen in den sozialen Medien', auf: 'Lumen auf #' },
+    betreff: 'Lumen, ein Browser mit Schutz', am: ['Lumen am Computer laden', 'Öffne diese Seite am Computer und lade Lumen:'], text: 'Schau dir Lumen an: ein kostenloser Browser mit eingebautem Schutz, ohne Konto und ohne Werbung.', folgen: 'Lumen in den sozialen Medien', auf: 'Lumen auf #' },
   fr: { titel: 'Tu connais quelqu’un à qui Lumen ferait du bien ?', knoepfe: ['Envoyer par WhatsApp', 'Envoyer par e-mail', 'Copier le lien'], kopiert: 'Lien copié', nicht: 'Copie impossible',
-    betreff: 'Lumen, un navigateur qui protège', text: 'Découvre Lumen : un navigateur gratuit avec protection intégrée, sans compte et sans publicité.', folgen: 'Lumen sur les réseaux sociaux', auf: 'Lumen sur #' },
+    betreff: 'Lumen, un navigateur qui protège', am: ['Télécharger Lumen sur l’ordinateur', 'Ouvre cette page sur ton ordinateur et télécharge Lumen :'], text: 'Découvre Lumen : un navigateur gratuit avec protection intégrée, sans compte et sans publicité.', folgen: 'Lumen sur les réseaux sociaux', auf: 'Lumen sur #' },
   it: { titel: 'Conosci qualcuno a cui Lumen farebbe bene?', knoepfe: ['Invia con WhatsApp', 'Invia per e-mail', 'Copia il link'], kopiert: 'Link copiato', nicht: 'Copia non riuscita',
-    betreff: 'Lumen, un browser che protegge', text: 'Dai un’occhiata a Lumen: un browser gratuito con protezione integrata, senza account e senza pubblicità.', folgen: 'Lumen sui social media', auf: 'Lumen su #' },
+    betreff: 'Lumen, un browser che protegge', am: ['Scaricare Lumen sul computer', 'Apri questa pagina sul computer e scarica Lumen:'], text: 'Dai un’occhiata a Lumen: un browser gratuito con protezione integrata, senza account e senza pubblicità.', folgen: 'Lumen sui social media', auf: 'Lumen su #' },
   en: { titel: 'Know someone Lumen would be good for?', knoepfe: ['Send via WhatsApp', 'Send by email', 'Copy link'], kopiert: 'Link copied', nicht: 'Could not copy',
-    betreff: 'Lumen, a browser with protection', text: 'Have a look at Lumen: a free browser with built-in protection, no account and no ads.', folgen: 'Lumen on social media', auf: 'Lumen on #' }
+    betreff: 'Lumen, a browser with protection', am: ['Get Lumen on your computer', 'Open this page on your computer and download Lumen:'], text: 'Have a look at Lumen: a free browser with built-in protection, no account and no ads.', folgen: 'Lumen on social media', auf: 'Lumen on #' }
 };
 const sozialFuss = l => sozialDa.length ? `<div class="sf" role="group" aria-label="${TEILEN[l].folgen}">${sozialDa.map(s => `<a href="${s.url}" rel="me noreferrer" aria-label="${TEILEN[l].auf.replace('#', s.name)}" title="${s.name}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.ico}</svg></a>`).join('')}</div>` : '';
 // Weitersagen (unten auf der Startseite): WhatsApp und Mail öffnen sich erst beim Anklicken mit einem fertigen Text, den man noch ändern kann
+const mail = (betreff, text) => `mailto:?subject=${encodeURIComponent(betreff)}&amp;body=${encodeURIComponent(text)}`;
 function weitersagen(l) {
-  const t = TEILEN[l], adr = url(l, 'index.html'), e = encodeURIComponent, svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  return `
-<section class="alt ws" id="weitersagen">
-  <div class="wrap">
-    <h2>${t.titel}</h2>
-    <div class="wk">
-      <a class="btn" href="https://wa.me/?text=${e(t.text + ' ' + adr)}" rel="noreferrer">${svg('<path d="M4 20l1.2-4.1A8 8 0 1 1 8.3 19z"/><path d="M9.2 8.8c-.3 3 2.9 6.3 6 6l.6-1.7-2-1-.9.9c-1-.5-1.7-1.2-2.2-2.2l.9-.9-1-2z"/>')}${t.knoepfe[0]}</a>
-      <a class="btn" href="mailto:?subject=${e(t.betreff)}&amp;body=${e(t.text + '\n\n' + adr)}">${svg('<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>')}${t.knoepfe[1]}</a>
-      <button class="btn" type="button" id="kopieren" data-link="${adr}" data-ok="${t.kopiert}" data-nicht="${t.nicht}">${svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>')}<span aria-live="polite">${t.knoepfe[2]}</span></button>
-    </div>
+  const t = TEILEN[l], adr = url(l, 'index.html');
+  return `<section class="wt" id="weitersagen">
+  <div class="w">
+    <h2 class="g">${t.titel}</h2>
+    <a class="btn gold" href="https://wa.me/?text=${encodeURIComponent(t.text + ' ' + adr)}" rel="noreferrer">${t.knoepfe[0]}</a>
+    <a class="btn ra" href="${mail(t.betreff, t.text + '\n\n' + adr)}">${t.knoepfe[1]}</a>
+    <button class="btn ra" type="button" id="kopieren" data-link="${adr}" data-ok="${t.kopiert}" data-nicht="${t.nicht}"><span aria-live="polite">${t.knoepfe[2]}</span></button>
   </div>
-</section>
-<script>
-(function () { var k = document.getElementById('kopieren'), s = k.querySelector('span'), alt = s.textContent, z;
-  function zeige(t) { s.textContent = t; clearTimeout(z); z = setTimeout(function () { s.textContent = alt; }, 2500); }
-  k.addEventListener('click', function () {
-    if (!navigator.clipboard) return zeige(k.dataset.nicht);
-    navigator.clipboard.writeText(k.dataset.link).then(function () { zeige(k.dataset.ok); }, function () { zeige(k.dataset.nicht); });
-  }); })();
-</script>
-`;
+</section>`;
 }
+// Platzhalter in src/*.html: {{ja}} und {{pfeil}} sind Zeichen, {{balken}} die 90 Balken des Wegs, {{senden}} die Mail an den eigenen
+// Computer (am Handy, wo es Lumen noch nicht zu laden gibt), {{weitersagen}} der Abschnitt oben.
+const BALKEN = Array.from({ length: 90 }, (_, i) => `<i style="height:${(26 + 74 * Math.pow((i + 1) / 90, 1.25)).toFixed(1)}%"></i>`).join('');
+const platzhalter = (html, l) => html.replace(/{{(\w+)}}/g, (m, k) => ({
+  ja: () => `<svg class="ja" viewBox="0 0 24 24" role="img" aria-label="${UI[l].ja}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  pfeil: () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  balken: () => BALKEN,
+  senden: () => mail(TEILEN[l].am[0], TEILEN[l].am[1] + '\n\n' + url(l, 'index.html')),
+  weitersagen: () => weitersagen(l)
+})[k]());
 // Volle Adresse einer Seite (index.html ohne Dateinamen, wie Google sie am liebsten hat)
 const url = (sp, f) => BASIS + (sp === 'de' ? '' : sp + '/') + (f === 'index.html' ? '' : f);
 // Strukturierte Daten für die Startseite (schema.org): die App und die Website. Keine Bewertungen erfinden.
@@ -136,14 +135,19 @@ const MONATE = { fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'ju
 const DE_MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const datum = (t, l) => l === 'de' ? t : t.replace(/(\d+)\.\s*([A-Za-zä]+)\s+(\d{4})/, (m, d, mo, y) => { const i = DE_MONATE.indexOf(mo); if (i < 0) return m; return l === 'en' ? `${d} ${MONATE.en[i]} ${y}` : `${d} ${MONATE[l][i]} ${y}`; });
 
-function seite({ titel, beschreibung, seite: id }, inhalt, l = 'de', datei = 'index.html') {
+// Neu gestaltete Seiten nehmen neu.css, alle übrigen (Anleitung, Rückmeldung, Rechtliches) site.css. rahmen.css (Kopf und Fuss) haben beide.
+const NEU = ['start', 'saeulen', 'eltern', 'hilfe'];
+function seite({ titel, beschreibung, seite: id, kopf }, inhalt, l = 'de', datei = 'index.html') {
   const u = UI[l], pre = l === 'de' ? '' : '../';
   const zu = (sp, f) => `${pre}${sp === 'de' ? '' : sp + '/'}${f}`;
+  inhalt = platzhalter(inhalt, l);
   if (pre) inhalt = inhalt.replace(/(src|srcset|href|poster)="(img|begleiter)\//g, `$1="${pre}$2/`);
-  const NAV = [['index.html#funktionen', u.nav[0], 'start'], ['anleitung.html', u.nav[1], 'anleitung'], ['hilfe.html', u.nav[2], 'hilfe']];
-  if (BALD) NAV.shift(); // «Funktionen» steht auf der Startseite
-  const nav = NAV.map(([h, t, s]) => `<a href="${h}"${s === id && s !== 'start' ? ' aria-current="page"' : ''}>${t}</a>`).join('');
-  const wahl = SPRACHEN.map(sp => `<a href="${zu(sp, datei)}" hreflang="${sp}" lang="${sp}" title="${UI[sp].name}"${sp === l ? ' aria-current="true"' : ''}>${sp.toUpperCase()}</a>`).join('');
+  // Offline gibt es nur die Seiten, die App und Vertrauenspersonen brauchen: dann stehen oben Anleitung und Fragen
+  const NAV = BALD ? [['anleitung.html', u.links[0], 'anleitung'], ['hilfe.html', u.nav[2], 'hilfe']]
+    : [['saeulen.html', u.nav[0], 'saeulen'], ['eltern.html', u.nav[1], 'eltern'], ['hilfe.html', u.nav[2], 'hilfe']];
+  const nav = NAV.map(([h, t, s]) => `<a href="${h}"${s === id ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const wahl = SPRACHEN.map(sp => `<a href="${zu(sp, datei)}" hreflang="${sp}" lang="${sp}"${sp === l ? ' aria-current="true"' : ''}>${UI[sp].name}</a>`).join('');
+  const skript = { start: 'start.js', saeulen: 'seiten.js', eltern: 'seiten.js', hilfe: 'seiten.js' }[id];
   const alt = SPRACHEN.map(sp => `<link rel="alternate" hreflang="${sp}" href="${url(sp, datei)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${url('de', datei)}">`;
   return `<!DOCTYPE html>
 <html lang="${l}">
@@ -169,7 +173,8 @@ ${id === 'start' ? `<script type="application/ld+json">${strukturdaten(l, beschr
 <link rel="icon" href="${pre}img/icon-64.png">
 <link rel="apple-touch-icon" href="${pre}img/apple-touch-icon.png">
 <link rel="preload" href="${pre}fonts/lumen-schrift-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${pre}site.css">
+<link rel="stylesheet" href="${pre}${NEU.includes(id) ? 'neu.css' : 'site.css'}">
+<link rel="stylesheet" href="${pre}rahmen.css">
 ${id === 'start' && l === 'de' ? `<script>
 // Lumen-Begleiter-Links und Home-Bildschirm-Symbole von früher (Begleiter lag bis Dez. 2026 hier) weiterleiten
 if (/^#([kabexmfivw]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
@@ -177,25 +182,24 @@ if (/^#([kabexmfivw]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(loca
 </head>
 <body>
 <a class="skip" href="#inhalt">${u.skip}</a>
-<div class="top" id="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="${pre}img/schriftzug.svg" alt="Lumen" width="116" height="33"></a>
-  <button class="menu" aria-expanded="false" aria-controls="nav">${u.menu}</button>
-  <nav class="nav" id="nav" aria-label="${u.hauptmenu}">${nav}${BALD ? '' : `<a class="btn pri" href="index.html#download">${u.download}</a>`}<span class="spr" role="group" aria-label="${u.sprache}">${wahl}</span></nav>
-</div></div>
-${id === 'start' ? `<main id="inhalt">${inhalt}${weitersagen(l)}</main>` : inhalt}
-<footer><div class="wrap">
-  <div><a class="brand" href="index.html"><img src="${pre}img/schriftzug.svg" alt="Lumen" width="116" height="33"></a>
-  <div>${u.claim}</div>
-  <div class="help">${u.krise}</div>
-  ${sozialFuss(l)}</div>
+<nav class="n${kopf === 'hell' ? ' hell' : ''}" id="nav" aria-label="${u.hauptmenu}">
+  <a class="lg" href="index.html" aria-label="${u.start}"><img src="${pre}img/schriftzug.svg" alt="Lumen" width="127" height="36"></a>
+  ${nav}${BALD ? '' : `<a class="lad" href="${id === 'start' ? '' : 'index.html'}#ende">${u.download}</a>`}
+  <details class="spr"><summary aria-label="${u.sprache}: ${u.name}">${l.toUpperCase()}</summary><div>${wahl}</div></details>
+  <button class="mt" type="button" aria-expanded="false" aria-controls="nav" data-zu="${u.zu}">${u.menu}</button>
+</nav>
+${NEU.includes(id) ? `<main id="inhalt">\n${inhalt}</main>` : inhalt}
+<footer class="fu"><div class="w">
+  <div>
+    <img src="${pre}img/schriftzug.svg" alt="Lumen" width="120" height="34">
+    <p>${u.claim}</p>
+    <p class="klein">${u.krise}</p>
+    ${sozialFuss(l)}
+  </div>
   <nav aria-label="${u.fuss}"><a href="anleitung.html">${u.links[0]}</a><a href="hilfe.html">${u.links[1]}</a><a href="rueckmeldung.html">${u.links[7]}</a><a href="${pre}begleiter/">${u.links[2]}</a><a href="datenschutz.html">${u.links[3]}</a><a href="nutzungsbedingungen.html">${u.links[6]}</a><a href="impressum.html">${u.links[4]}</a><a href="mailto:kontakt.lumen@icloud.com">${u.links[5]}</a></nav>
+  <div class="sprf" role="group" aria-label="${u.sprache}">${wahl}</div>
 </div></footer>
-<script>
-(function () { var t = document.getElementById('top'), m = document.querySelector('.menu'), n = document.getElementById('nav');
-  addEventListener('scroll', function () { t.classList.toggle('s', scrollY > 8); }, { passive: true });
-  m.addEventListener('click', function () { var o = n.classList.toggle('open'); m.setAttribute('aria-expanded', o); });
-  n.addEventListener('click', function (e) { if (e.target.tagName === 'A') { n.classList.remove('open'); m.setAttribute('aria-expanded', false); } }); })();
-</script>
+<script src="${pre}rahmen.js"></script>${skript ? `\n<script src="${pre}${skript}"></script>` : ''}
 </body>
 </html>
 `;
@@ -268,7 +272,7 @@ function bald(l) {
 <meta name="theme-color" content="#2b2438">
 ${GOOGLE_BESTAETIGUNG && l === 'de' ? `<meta name="google-site-verification" content="${esc(GOOGLE_BESTAETIGUNG)}">\n` : ''}<link rel="icon" href="${pre}img/icon-64.png">
 <link rel="apple-touch-icon" href="${pre}img/apple-touch-icon.png">
-<link rel="stylesheet" href="${pre}site.css">
+<link rel="stylesheet" href="${pre}rahmen.css"><link rel="stylesheet" href="${pre}site.css">
 ${l === 'de' ? `<script>
 // Lumen-Begleiter-Links von früher weiterleiten
 if (/^#([kabexmfivw]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
@@ -308,7 +312,10 @@ function mitCsp(html, datei) {
     `form-action 'self'`, "upgrade-insecure-requests"].join('; ');
   return html.replace(/<head>/i, `<head>\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 }
-const schreibe = (f, html) => fs.writeFileSync(f, mitCsp(html, path.basename(f)));
+// Französisch: vor : ; ! ? » und nach « steht ein geschütztes Leerzeichen, sonst beginnt eine Zeile mit dem Satzzeichen
+const geschuetzt = html => html.split(/(<script>[\s\S]*?<\/script>|<style>[\s\S]*?<\/style>|<[^>]*>)/)
+  .map((t, i) => i % 2 ? t : t.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')).join('');
+const schreibe = (f, html) => fs.writeFileSync(f, mitCsp(/<html lang="fr"/.test(html) ? geschuetzt(html) : html, path.basename(f)));
 
 fs.rmSync(ZIEL, { recursive: true, force: true });
 fs.mkdirSync(ZIEL, { recursive: true });
@@ -316,7 +323,7 @@ for (const l of SPRACHEN) {
   const von = l === 'de' ? path.join(W, 'src') : path.join(W, 'src', l), nach = l === 'de' ? ZIEL : path.join(ZIEL, l);
   fs.mkdirSync(nach, { recursive: true });
   for (const f of fs.readdirSync(von).filter(f => f.endsWith('.html'))) {
-    if (BALD && f === 'index.html') { schreibe(path.join(nach, f), bald(l)); continue; }
+    if (BALD && ['index.html', 'saeulen.html', 'eltern.html'].includes(f)) { schreibe(path.join(nach, f), bald(l)); continue; }
     const [d, inhalt] = kopfdaten(fs.readFileSync(path.join(von, f), 'utf8'));
     schreibe(path.join(nach, f), seite(d, inhalt, l, f));
   }
@@ -327,12 +334,11 @@ for (const l of SPRACHEN) {
   schreibe(path.join(nach, 'nutzungsbedingungen.html'), nutzungsbedingungen(l));
   schreibe(path.join(nach, 'impressum.html'), impressum(l));
 }
-fs.copyFileSync(path.join(W, 'site.css'), path.join(ZIEL, 'site.css'));
+for (const f of ['site.css', 'neu.css', 'rahmen.css', 'rahmen.js', 'start.js', 'seiten.js', 'rueckmeldung.js']) fs.copyFileSync(path.join(W, f), path.join(ZIEL, f));
 kopie(path.join(W, 'img'), path.join(ZIEL, 'img'));
 // Solange die Website nicht öffentlich ist, bleibt der Film draussen.
 if (BALD) for (const f of fs.readdirSync(path.join(ZIEL, 'img')).filter(f => f.startsWith('lumen-film'))) fs.rmSync(path.join(ZIEL, 'img', f), { force: true });
 kopie(path.join(W, 'fonts'), path.join(ZIEL, 'fonts'));
-fs.copyFileSync(path.join(W, 'rueckmeldung.js'), path.join(ZIEL, 'rueckmeldung.js'));
 kopie(path.join(R, 'begleiter'), path.join(ZIEL, 'begleiter'));
 fs.rmSync(path.join(ZIEL, 'begleiter', 'README.md'), { force: true });
 // Früher lag der Begleiter samt Offline-Speicher (Service Worker) hier oben. Dieser Ersatz räumt ihn auf,
@@ -352,7 +358,7 @@ fs.writeFileSync(path.join(ZIEL, '.nojekyll'), '');
 if (BALD) fs.writeFileSync(path.join(ZIEL, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 else {
   fs.writeFileSync(path.join(ZIEL, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASIS}sitemap.xml\n`);
-  const SEITEN = ['index.html', 'anleitung.html', 'hilfe.html', 'rueckmeldung.html', 'datenschutz.html', 'nutzungsbedingungen.html', 'impressum.html'];
+  const SEITEN = ['index.html', 'saeulen.html', 'eltern.html', 'anleitung.html', 'hilfe.html', 'rueckmeldung.html', 'datenschutz.html', 'nutzungsbedingungen.html', 'impressum.html'];
   const eintraege = SEITEN.flatMap(f => SPRACHEN.filter(l => fs.existsSync(path.join(ZIEL, l === 'de' ? '' : l, f))).map(l => `  <url>
     <loc>${url(l, f)}</loc>
 ${SPRACHEN.map(sp => `    <xhtml:link rel="alternate" hreflang="${sp}" href="${url(sp, f)}"/>`).join('\n')}
