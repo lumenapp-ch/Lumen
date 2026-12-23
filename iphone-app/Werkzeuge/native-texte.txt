@@ -51,6 +51,7 @@ ab dem 3. Mal|dès la 3e fois|dalla 3ª volta|from the 3rd time
 ab dem 5. Mal|dès la 5e fois|dalla 5ª volta|from the 5th time
 Instagram, Facebook, TikTok und andere|Instagram, Facebook, TikTok et autres|Instagram, Facebook, TikTok e altri|Instagram, Facebook, TikTok and others
 Nachrichten und Sport|Actualités et sport|Notizie e sport|News and sport
+Vorschau|Aperçu|Anteprima|Preview
 10 Sekunden atmen|respirer 10 secondes|respira 10 secondi|breathe for 10 seconds
 Pause nach langem Surfen: aus|Pause après une longue navigation : désactivée|Pausa dopo una lunga navigazione: disattivata|Break after long browsing: off
 Pause nach %lld Min. Surfen am Stück|Pause après %lld min de navigation d’affilée|Pausa dopo %lld min di navigazione di fila|Break after %lld min of browsing in a row
