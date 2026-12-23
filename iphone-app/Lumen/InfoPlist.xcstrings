@@ -218,25 +218,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen fragt damit nur deinen Router, ob der Familienfilter im WLAN wirkt, und öffnet auf Wunsch seine Seite. Andere Geräte sucht Lumen nicht."
+            "value": "Lumen braucht das, um deinen Router zu fragen, ob der Familienfilter wirkt, und wenn du im Browser ein Gerät in deinem Netz öffnest. Von selbst sucht Lumen keine Geräte."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen uses this only to ask your router whether the family filter on your Wi-Fi is working, and to open its page if you wish. Lumen does not look for other devices."
+            "value": "Lumen needs this to ask your router whether the family filter is working, and when you open a device on your network in the browser. Lumen never looks for devices on its own."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen s’en sert uniquement pour demander à ton routeur si le filtre familial du Wi-Fi fonctionne et, si tu le souhaites, pour ouvrir sa page. Lumen ne cherche pas d’autres appareils."
+            "value": "Lumen en a besoin pour demander à ton routeur si le filtre familial fonctionne, et lorsque tu ouvres dans le navigateur un appareil de ton réseau. Lumen ne cherche jamais d’appareils de lui-même."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen lo usa solo per chiedere al tuo router se il filtro famiglia del Wi-Fi funziona e, se vuoi, per aprirne la pagina. Lumen non cerca altri dispositivi."
+            "value": "Lumen ne ha bisogno per chiedere al tuo router se il filtro famiglia funziona e quando apri nel browser un dispositivo della tua rete. Lumen non cerca mai dispositivi da solo."
           }
         }
       }
