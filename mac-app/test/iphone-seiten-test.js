@@ -69,6 +69,13 @@ const darf = (seite, z) => seite === 'datenschutz.html' && (/Firebase/.test(z) |
         await g.close();
       }
     }));
+    // Fenster liegen auch mit Animationen über dem Bildschirm, nicht irgendwo auf der langen Seite (Monatsrückblick, 23.12.)
+    const t = await c.newPage();
+    await t.goto(basis + 'de/tagebuch.html', { waitUntil: 'domcontentloaded' });
+    await t.evaluate(() => { document.documentElement.classList.add('anim'); document.getElementById('monthModal').classList.remove('hidden'); });
+    await t.waitForTimeout(700);
+    const hoehe = await t.evaluate(() => [document.getElementById('monthModal').offsetHeight, innerHeight]);
+    if (hoehe[0] !== hoehe[1]) funde.push('tagebuch.html: Monatsrückblick ist ' + hoehe[0] + ' statt ' + hoehe[1] + ' hoch');
     assert.deepStrictEqual(funde.sort(), []);
     console.log(`iPhone-Seiten: ok (${n} Aufrufe)`);
   } finally { await browser.close(); server.close(); paket.weg(); }
