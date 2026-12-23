@@ -1401,7 +1401,7 @@ function createSide() {
   win.contentView.addChildView(sideView); layout();
 }
 // Symbole auf der Startseite (bis 10, selbst gewählt); alles Übrige steht in der Seitenleiste (werkzeuge.json)
-const WZ_ALLE = ['tagebuch', 'programm', 'kurs', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'nachrichten', 'dokumente', 'dateitresor', 'uebersetzer', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
+const WZ_ALLE = ['tagebuch', 'programm', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'dokumente', 'dateitresor', 'uebersetzer', 'ki', 'timer', 'rechner', 'qr', 'tagesablauf', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
 const WZ_STANDARD = ['tagebuch', 'heute', 'bibel', 'programm', 'kalender', 'mail', 'karte'];
 let wzCache = null;
 function wzStart() {
@@ -1417,11 +1417,20 @@ function maybeLeiste() {
   innerPage('leiste');
 }
 // Seitenleiste selbst gewählt (Aufräumen 19.12.): werkzeuge.json { start, leiste, zuletzt }. Ohne Wahl gilt ein Vorschlag, und Lumen fragt einmal.
-const WZ_PERSOENLICH = ['profil', 'passwoerter', 'tagesablauf', 'fokuszeiten', 'sicherung', 'zuhause', 'darstellung'];
+const WZ_PERSOENLICH = ['profil', 'passwoerter', 'tagesablauf', 'sicherung', 'zuhause', 'darstellung'];
 const WZ_LEISTE_STANDARD = ['tagebuch', 'programm', 'aufgaben', 'notizen', 'kalender', 'mail'];
 let wzDaten = null;
 const wzFile = () => path.join(app.getPath('userData'), 'werkzeuge.json');
-function wzLaden() { if (!wzDaten) { try { wzDaten = sicher.lesenStreng(wzFile()) || {}; } catch { wzDaten = {}; } } return wzDaten; }
+// Seit 23.12. ohne eigenes Symbol: Wer sie angeheftet hatte, findet an derselben Stelle die Seite, auf der sie jetzt stehen. Übriges fällt beim Lesen weg (wzGueltig).
+const WZ_OHNE_SYMBOL = ['kurs', 'nachschlagen', 'fokuszeiten']; // öffnen sich über Suche, Links und Rechtsklick
+const WZ_UMGEZOGEN = { kurs: 'programm', fokuszeiten: 'tagesablauf' };
+function wzLaden() {
+  if (!wzDaten) {
+    try { wzDaten = sicher.lesenStreng(wzFile()) || {}; } catch { wzDaten = {}; }
+    for (const f of ['start', 'leiste', 'zuletzt']) if (Array.isArray(wzDaten[f])) wzDaten[f] = [...new Set(wzDaten[f].map(k => WZ_UMGEZOGEN[k] || k))];
+  }
+  return wzDaten;
+}
 function wzSpeichern() { try { sicher.schreiben(wzFile(), JSON.stringify({ ...wzLaden(), start: wzCache || wzLaden().start })); } catch {} }
 const wzGueltig = k => (WZ_ALLE.includes(k) || istWebApp(k)) && (!MESSENGER.includes(k) || messengerAn().includes(k)) && (k !== 'zuhause' || s.zuhauseSchutz);
 function wzLeiste() {
@@ -1504,8 +1513,8 @@ function seiteOeffnen(arg) {
   if (sidePanel) { sidePanel = false; layout(); }
   if (arg === 'leiste-waehlen') return innerPage('werkzeuge', '#leiste');
   if (arg === 'darstellung-sprache') return innerPage('darstellung', '#sprache');
-  if (['tagebuch', 'bibel', 'nachrichten'].includes(arg)) wzBenutzt(arg);
-  if (arg === 'tagebuch') openDiary(); else if (arg === 'verlaufSeite') openHistory(); else if (arg === 'bibel') { closeInner(); if (t) t.view.webContents.loadURL('lumen://app/bibel.html'); } else if (arg === 'nachrichten') { closeInner(); newTab('https://www.srf.ch/news'); } else if (arg === 'settings') openSettings(); else if (SEITEN.includes(arg) || istWebApp(arg)) openPage(arg); else if (arg === 'webapp-neu') innerPage('werkzeuge', '#neu');
+  if (['tagebuch', 'bibel'].includes(arg)) wzBenutzt(arg);
+  if (arg === 'tagebuch') openDiary(); else if (arg === 'verlaufSeite') openHistory(); else if (arg === 'bibel') { closeInner(); if (t) t.view.webContents.loadURL('lumen://app/bibel.html'); } else if (arg === 'settings') openSettings(); else if (SEITEN.includes(arg) || istWebApp(arg)) openPage(arg); else if (arg === 'webapp-neu') innerPage('werkzeuge', '#neu');
 }
 // Webseiten zoomen: ⌘+ / ⌘− / ⌘0, Trackpad und Knopf in der Leiste. Chromium merkt sich die Stufe je Webseite.
 const ZOOM_STUFEN = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
@@ -2405,7 +2414,6 @@ ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
       else if (k === 'downloads') openDownloads();
       else if (['status', 'hilfe', 'warum', 'verstehen', 'datenschutz'].includes(k)) openPage(k);
       else if (k === 'sos') { if (!glaube()) startSos(); }
-      else if (k === 'nachrichten' && locked) break;
       else seiteOeffnen(k);
       break;
     }
@@ -3369,7 +3377,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'karte') { openPage('karte'); return true; }
   if (cmd === 'werkzeug' && WERKZEUGE.includes(arg)) { openPage(arg); return true; }
   if (cmd === 'seite' && arg === 'werkzeuge') { seiteOeffnen('leiste-waehlen'); return true; } // «Startseite anpassen» (start.js): gleich mit Häuschen und Nadeln
-  if (cmd === 'seite' && (WZ_ALLE.includes(arg) || arg === 'werkzeuge' || arg === 'abgleich' || istWebApp(arg))) { seiteOeffnen(arg); return true; }
+  if (cmd === 'seite' && (WZ_ALLE.includes(arg) || WZ_OHNE_SYMBOL.includes(arg) || arg === 'werkzeuge' || arg === 'abgleich' || istWebApp(arg))) { seiteOeffnen(arg); return true; }
   if (cmd === 'symbole') return wzStart();
   if (cmd === 'tag') return taTun(arg && arg.cmd, arg && arg.arg);
   const dd = diaryLoad(), c = dd.config || {}, x = dd.days[todayStr()] || {};
@@ -4749,7 +4757,7 @@ function nachrMenu() {
 }
 // Hilfeseite der Lumen-Website in der Sprache der App
 const hilfeImInternet = () => begleiter.BASE + ({ fr: 'fr/', it: 'it/', en: 'en/' }[i18n.sprache()] || '') + 'hilfe.html';
-function openPage(name) { wzBenutzt(name); if (MESSENGER.includes(name) && !messengerAn().includes(name)) return; if (name === 'zuhause' && !s.zuhauseSchutz) return openSettings('s-filter'); if (taRuhtSeite(name)) return taZeigeRuhe(name); pageWins[name] = webappDef(name) ? kartePage(name) : innerPage(name); }
+function openPage(name) { if (name === 'fokuszeiten') return innerPage('tagesablauf', '#eigene'); wzBenutzt(name); if (MESSENGER.includes(name) && !messengerAn().includes(name)) return; if (name === 'zuhause' && !s.zuhauseSchutz) return openSettings('s-filter'); if (taRuhtSeite(name)) return taZeigeRuhe(name); pageWins[name] = webappDef(name) ? kartePage(name) : innerPage(name); }
 // Einführung: «Ausprobieren» öffnet eine Funktion; Zurück (Pfeil oder Wischen) führt dann wieder zu den ersten Schritten
 let einfuehrungZurueck = false;
 function einfuehrungOeffne(k) {
@@ -4785,7 +4793,7 @@ function termineTick() {
   for (const t of termine().faellig()) {
     if (!Notification.isSupported()) break;
     const zeit = t.ganz ? 'Ganztägig' : t.start.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
-    const vor = t.erin === 1440 ? 'Morgen' : t.erin ? 'In ' + (t.erin === 60 ? '1 Stunde' : t.erin + ' Minuten') : 'Jetzt';
+    const vor = t.erin === 1440 ? (AS_TAGE[i18n.sprache()] || AS_TAGE.de)[1] : t.erin ? 'In ' + (t.erin === 60 ? '1 Stunde' : t.erin + ' Minuten') : 'Jetzt';
     const n = new Notification({ title: t.t, body: i18n.t(vor) + ' · ' + i18n.t(zeit) + (t.ort ? ' · ' + t.ort : '') });
     n.on('click', () => { if (!locked && !overlay) openPage('kalender', 'Lumen – Kalender', 1040, 820); }); n.show();
   }
@@ -4806,7 +4814,7 @@ ipcMain.handle('calendar', async (e, cmd, arg) => {
     return { days, aufgaben, termine: T.vorkommen(arg.von, arg.bis, typeof arg.such === 'string' ? arg.such.slice(0, 100) : ''), apple: !!(d.config || {}).appleCal, ebenen: x.ebenen, appleAus: x.appleAus, ...ktKalender(arg.von, arg.bis) };
   }
   if (cmd === 'speichern' && arg) { const r = T.setzen(arg); abBald(); return r; }
-  if (cmd === 'loeschen' && arg) { const r = T.loeschen(String(arg.id || '')); abBald(); return r; }
+  if (cmd === 'loeschen' && arg) { const r = kalDatum(arg.nur) ? T.einmalWeg(String(arg.id || ''), arg.nur) : T.loeschen(String(arg.id || '')); abBald(); return r; }
   if (cmd === 'ebenen' && arg && typeof arg === 'object') { const v = {}; for (const k of ['termine', 'apple', 'kirchenjahr', 'tagebuch', 'aufgaben', 'geburtstage']) v[k] = arg[k] !== false; T.einstellung('ebenen', v); return true; }
   if (cmd === 'appleAus' && Array.isArray(arg)) { T.einstellung('appleAus', arg.filter(s => typeof s === 'string').map(s => s.slice(0, 200)).slice(0, 50)); return true; }
   if (cmd === 'ansicht' && ['tag', 'woche', 'monat', 'liste'].includes(arg)) { T.einstellung('ansicht', arg); return true; }
@@ -4877,10 +4885,10 @@ function fzAllowed(z, url) {
 }
 ipcMain.handle('fokus', (e, cmd, arg) => {
   const u = e.sender.getURL() || '';
-  if (!/^lumen:\/\/app\/(fokuszeiten|blocked|start|browser)/.test(u)) return null;
+  if (!/^lumen:\/\/app\/(tagesablauf|blocked|start|browser)/.test(u)) return null;
   const d = fzLoad();
   if (cmd === 'list') return { zeiten: d.zeiten, aktiv: fzActive(), schlaf: schlafCfg(), imSchlaf: inSchlaf() };
-  if (cmd === 'save' && /fokuszeiten/.test(u)) {
+  if (cmd === 'save' && /tagesablauf/.test(u)) {
     const zs = Array.isArray(arg) ? arg : (arg && Array.isArray(arg.zeiten) ? arg.zeiten : []);
     d.zeiten = zs.map(fzClean).filter(Boolean).slice(0, 30);
     if (arg && arg.schlaf) { const c = arg.schlaf, hm = v => /^\d\d:\d\d$/.test(v) ? v : null; d.schlaf = { an: !!c.an, ab: hm(c.ab) || '22:30', bis: hm(c.bis) || '06:30' }; }
@@ -7341,7 +7349,6 @@ function buildMenu() {
       { label: 'Mein Patron …', click: () => openPage('patron') },
       { label: 'Karte …', accelerator: 'Alt+CmdOrCtrl+L', click: () => openPage('karte') },
       { label: 'Mein Tagesablauf …', click: () => openPage('tagesablauf') },
-      { label: 'Fokuszeiten …', click: () => openPage('fokuszeiten') },
       { label: 'Passwörter …', accelerator: 'Alt+CmdOrCtrl+P', click: () => openPage('passwoerter') },
       { label: 'Mein Profil …', click: () => openPage('profil') },
       { label: 'Umzug und Sicherung …', click: () => openPage('sicherung') },

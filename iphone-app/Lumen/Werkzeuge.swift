@@ -3,8 +3,8 @@ import Foundation
 /// Werkzeuge wie in der Mac-Seitenleiste (Mac 1.29–1.74): Liste, Startsymbole, Messenger und eigene Web-Apps.
 @MainActor
 enum Werkzeuge {
-    static let alle = ["tagebuch", "programm", "kurs", "begleiten", "anlaufstellen", "beichte", "heute", "gebete", "patron", "bibel", "statistik", "kalender", "mail", "whatsapp", "telegram", "threema", "zoom",
-                       "aufgaben", "notizen", "haushalt", "kontakte", "dateitresor", "rechner", "qr", "karte", "wetter", "nachrichten", "dokumente", "uebersetzer", "nachschlagen", "timer", "tagesablauf", "fokuszeiten",
+    static let alle = ["tagebuch", "programm", "begleiten", "anlaufstellen", "beichte", "heute", "gebete", "patron", "bibel", "statistik", "kalender", "mail", "whatsapp", "telegram", "threema", "zoom",
+                       "aufgaben", "notizen", "haushalt", "kontakte", "dateitresor", "rechner", "qr", "karte", "wetter", "dokumente", "uebersetzer", "timer", "tagesablauf",
                        "passwoerter", "profil", "sicherung", "zuhause", "darstellung", "sprachassistent"]
     static let standard = ["tagebuch", "heute", "bibel", "programm", "kalender", "karte"]
     /// Seiten, die es am iPhone nicht gibt: Umzug (Mac), Sprachassistent (iOS hört nicht im Hintergrund; dafür Siri-Kurzbefehle)
@@ -19,7 +19,9 @@ enum Werkzeuge {
 
     static func start() -> [String] {
         if startCache == nil, let d = try? Data(contentsOf: file), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
-            startCache = o["start"] as? [String]
+            // Seit 23.12. ohne eigenes Symbol: an derselben Stelle steht die Seite, auf der sie jetzt sind (wie am Mac)
+            var seen = Set<String>()
+            startCache = (o["start"] as? [String])?.map { ["kurs": "programm", "fokuszeiten": "tagesablauf"][$0] ?? $0 }.filter { seen.insert($0).inserted }
         }
         let l = startCache ?? standard
         return Array(l.filter { (alle.contains($0) || WebApps.ist($0)) && !nichtAmIPhone.contains($0) && (!Messenger.alle.contains($0) || Messenger.an.contains($0)) }.prefix(10))

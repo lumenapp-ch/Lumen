@@ -94,7 +94,7 @@ function evChip(t, mitZeit = true) {
   const f = farbTon(t.farbe), c = el('div', 'ev' + (t.a ? ' g' : ''));
   c.style.setProperty('--evc', f.c); c.style.setProperty('--evb', f.b); c.style.setProperty('--evf', f.f);
   if (!t.a && mitZeit) c.append(el('span', 'u', hm(t.S)));
-  c.append(document.createTextNode(t.t));
+  { const n = el('span', '', t.t); n.translate = false; c.append(n); } // eigene Worte nie übersetzen
   if (t.quelle === 'geb') { const i = el('span', 'u'); i.innerHTML = t.geb ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-1px"><path d="M4 21h16v-8H4zM12 13V8"/></svg>' : '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-1px"><path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/></svg>'; c.prepend(i); }
   c.title = (t.a ? 'Ganztägig' : hm(t.S) + '–' + hm(t.E)) + ' · ' + t.t + (t.ort ? ' · ' + t.ort : '') + (t.quelle === 'apple' ? ' (' + t.c + ')' : '') + (t.heilig ? ' · ' + t.heilig : '') + (t.quelle === 'geb' ? ' · Kontakt öffnen' : '');
   c.addEventListener('click', e => { e.stopPropagation(); oeffnen(t); });
@@ -275,6 +275,7 @@ function liste(v) {
   if (!n) w.append(el('div', 'leer', such ? 'Keine Termine gefunden.' : 'In den nächsten Wochen steht nichts an.'));
   v.append(w);
 }
+const eigen = s => { const b = el('b', '', s); b.translate = false; return b; }, T = s => window.t ? window.t(s) : s;
 function detail() {
   const a = $('det'), d = sel, k = key(d), x = (daten.days || {})[k] || {}; a.textContent = '';
   a.append(el('h3', '', d.toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'), { weekday: 'long' })), el('div', 'wt', d.toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'), { day: 'numeric', month: 'long', year: 'numeric' })));
@@ -294,10 +295,10 @@ function detail() {
   if (!tt.length && !au.length) a.append(el('p', '', 'Keine Termine.'));
   for (const t of tt) {
     const r = el('div', 'de'), st = el('i', 'st'); st.style.setProperty('--evc', t.farbe);
-    const tx = el('div', 'tx'); tx.append(el('b', '', t.t), el('span', '', (t.a ? 'Ganztägig' : hm(t.S) + '–' + hm(t.E)) + (t.ort ? ' · ' + t.ort : '') + (t.wdh ? ' · wiederholt sich' : '')));
+    const tx = el('div', 'tx'); tx.append(eigen(t.t), el('span', '', (t.a ? T('Ganztägig') : hm(t.S) + '–' + hm(t.E)) + (t.ort ? ' · ' + t.ort : '') + (t.wdh ? ' · ' + T('wiederholt sich') : '')));
     r.append(st, tx, el('span', 'quelle', t.quelle === 'apple' ? t.c : t.quelle === 'geb' ? 'Kontakte' : 'Lumen')); r.onclick = () => oeffnen(t); a.append(r);
   }
-  for (const t of au) { const r = el('div', 'de'), st = el('i', 'st'); st.style.setProperty('--evc', '#bfb3a0'); const tx = el('div', 'tx'); tx.append(el('b', '', (t.erledigt ? '✓ ' : '○ ') + t.t), el('span', '', 'Aufgabe' + (t.zeit ? ' · ' + t.zeit : ''))); r.append(st, tx); a.append(r); }
+  for (const t of au) { const r = el('div', 'de'), st = el('i', 'st'); st.style.setProperty('--evc', '#bfb3a0'); const tx = el('div', 'tx'); tx.append(eigen((t.erledigt ? '✓ ' : '○ ') + t.t), el('span', '', T('Aufgabe') + (t.zeit ? ' · ' + t.zeit : ''))); r.append(st, tx); a.append(r); }
   if (ebenen.tagebuch || wegAn) {
     const ch = el('div', 'tb'), dot = (c, t) => { const s = el('span'); s.append(el('i', 'pk ' + c), document.createTextNode(t)); ch.append(s); };
     if (ebenen.tagebuch) { if (x.eintrag) dot('e', 'Tagebuch ausgefüllt'); if (x.notfall) dot('x', x.notfall + '× Notfall-Hilfe'); if (x.woche) dot('w', 'Wochenrückblick'); }
@@ -386,9 +387,24 @@ function dialog(t, v) {
   $('fO').value = v.ort || ''; $('fN').value = v.notiz || '';
   $('fWeg').classList.toggle('hidden', !t); $('fFehler').textContent = ''; $('fOk').disabled = false;
   altBeginn = $('fD').value; farbWahl(); zielWahl(); felder();
-  $('schleier').classList.remove('hidden'); setTimeout(() => $('fT').focus(), 30);
+  frageZu(); anfang = eingaben(); $('schleier').classList.remove('hidden'); setTimeout(() => $('fT').focus(), 30);
 }
 const zu = () => { $('schleier').classList.add('hidden'); bearbeitet = null; };
+// Rückfrage unten im Fenster, an der Stelle der Knöpfe
+function frage(text, knoepfe) {
+  $('fFrageT').textContent = text; $('fFrageK').textContent = '';
+  for (const [n, fn, cls] of knoepfe) { const b = el('button', cls || '', n); b.type = 'button'; b.onclick = () => { frageZu(); if (fn) fn(); }; $('fFrageK').append(b); }
+  $('fAk').classList.add('hidden'); $('fFrage').classList.remove('hidden'); $('fFrageK').lastChild.focus(); $('fFrage').scrollIntoView({ block: 'nearest' });
+}
+function frageZu() { $('fFrage').classList.add('hidden'); $('fAk').classList.remove('hidden'); }
+// Ein Klick daneben oder Escape wirft nichts Getipptes weg, ohne zu fragen
+let anfang = '';
+const eingaben = () => JSON.stringify([...$('dlg').querySelectorAll('input:not([type=radio]),select,textarea')].map(e => e.type === 'checkbox' ? e.checked : e.value).concat(gewFarbe, gewZiel));
+function schliessen() {
+  if (!$('fFrage').classList.contains('hidden')) return frageZu();
+  if (eingaben() === anfang) return zu();
+  frage('Deine Eingaben verwerfen?', [['Verwerfen', zu, 'sec'], ['Weiter bearbeiten']]);
+}
 $('fGanz').onchange = felder; $('fW').onchange = felder; $('fE').onchange = felder;
 // Das Ende wandert mit dem Beginn mit, in beide Richtungen: Die Dauer bleibt, ein Termin geht nicht plötzlich über mehrere Tage
 let altBeginn = '';
@@ -400,8 +416,8 @@ $('fD').onchange = () => {
 };
 $('fV').onchange = () => { if ($('fD2').value === $('fD').value && $('fB').value <= $('fV').value) { const [h, m] = $('fV').value.split(':').map(Number); $('fB').value = String(Math.min(23, h + 1)).padStart(2, '0') + ':' + String(m).padStart(2, '0'); } };
 $('fAbbr').onclick = zu;
-$('schleier').addEventListener('mousedown', e => { if (e.target === $('schleier')) zu(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('schleier').classList.contains('hidden')) { e.preventDefault(); e.stopPropagation(); zu(); } }, true);
+$('schleier').addEventListener('mousedown', e => { if (e.target === $('schleier')) { e.preventDefault(); schliessen(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('schleier').classList.contains('hidden')) { e.preventDefault(); e.stopPropagation(); schliessen(); } }, true);
 $('dlg').onsubmit = async e => {
   e.preventDefault();
   const t = $('fT').value.trim(); if (!t) { $('fFehler').textContent = 'Gib dem Termin einen Titel.'; $('fT').focus(); return; }
@@ -418,13 +434,16 @@ $('dlg').onsubmit = async e => {
   if (!r || !r.ok) { $('fOk').disabled = false; $('fFehler').textContent = (r && r.error) || 'Konnte nicht gespeichert werden.'; return; }
   zu(); sel = vonKey(d1); if (ansicht === 'monat') basis = new Date(sel.getFullYear(), sel.getMonth(), 1); laden();
 };
-$('fWeg').onclick = async () => {
-  const t = bearbeitet; if (!t) return;
-  if ($('fWeg').dataset.sicher !== '1') { $('fWeg').dataset.sicher = '1'; $('fWeg').textContent = t.wdh ? 'Alle Wiederholungen löschen?' : 'Wirklich löschen?'; setTimeout(() => { $('fWeg').dataset.sicher = ''; $('fWeg').textContent = 'Termin löschen'; }, 4000); return; }
-  $('fWeg').dataset.sicher = ''; $('fWeg').textContent = 'Termin löschen';
-  const r = await L.calendar(t.quelle === 'apple' ? 'appleLoeschen' : 'loeschen', { id: t.id, c: t.c });
+async function loeschen(t, nur) {
+  const r = await L.calendar(t.quelle === 'apple' ? 'appleLoeschen' : 'loeschen', { id: t.id, c: t.c, ...(nur ? { nur } : {}) });
   if (!r || !r.ok) { $('fFehler').textContent = (r && r.error) || 'Konnte nicht gelöscht werden.'; return; }
   zu(); laden();
+}
+$('fWeg').onclick = () => {
+  const t = bearbeitet; if (!t) return;
+  if (!t.wdh || t.quelle === 'apple') return frage('Diesen Termin löschen?', [['Löschen', () => loeschen(t), 'sec'], ['Abbrechen']]);
+  const tag = t.S.toLocaleDateString(window.LUMEN_LOCALE || 'de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
+  frage('Dieser Termin wiederholt sich. Was möchtest du löschen?', [[`Nur ${tag}`, () => loeschen(t, key(t.S)), 'sec'], ['Alle Wiederholungen', () => loeschen(t), 'sec'], ['Abbrechen']]);
 };
 
 $('neu').onclick = () => neu(sel);

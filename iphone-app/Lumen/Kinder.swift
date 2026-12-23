@@ -343,7 +343,7 @@ final class Kinder: ObservableObject {
         guard let p = profil else { return [] }
         var v: Set<String> = ["programm", "kurs", "warum", "verstehen", "begleiten", "haushalt", "mail", "abgleich", "rueckmeldung", "statistik", "hilfe", "whatsapp", "telegram", "threema", "zoom"]
         if p.alter < 16 { v.insert("beichte") }
-        if p.nur { v.formUnion(["nachschlagen", "nachrichten"]) }   // Lexikon und Nachrichten kämen sonst an der Liste vorbei
+        if p.nur { v.insert("nachschlagen") }   // Das Lexikon käme sonst an der Liste vorbei
         return v
     }
 

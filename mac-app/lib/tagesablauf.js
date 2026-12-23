@@ -15,7 +15,7 @@ const SHOPPING = ['amazon.de', 'amazon.com', 'amazon.fr', 'amazon.it', 'amazon.c
   'ebay.de', 'ebay.ch', 'ebay.com', 'anibis.ch', 'brack.ch', 'microspot.ch', 'interdiscount.ch', 'mediamarkt.ch', 'mediamarkt.de', 'manor.ch', 'aboutyou.ch', 'hm.com', 'ikea.com', 'otto.de', 'etsy.com', 'kleinanzeigen.de', 'vinted.de', 'vinted.fr'];
 const MAIL = ['mail.google.com', 'outlook.live.com', 'outlook.office.com', 'outlook.office365.com', 'mail.yahoo.com', 'mail.proton.me', 'webmail.bluewin.ch', 'webmail.gmx.net', 'navigator.gmx.net', 'navigator.web.de', 'app.tuta.com'];
 const CHAT = ['web.whatsapp.com', 'web.telegram.org', 'web.threema.ch', 'web.threema.com', 'messenger.com', 'discord.com', 'web.snapchat.com'];
-const SEITEN = { mail: 'mail', whatsapp: 'chat', telegram: 'chat', threema: 'chat', nachrichten: 'ablenkung' }; // Zoom bleibt offen (Termine)
+const SEITEN = { mail: 'mail', whatsapp: 'chat', telegram: 'chat', threema: 'chat' }; // Zoom bleibt offen (Termine)
 
 const zeit = (v, d) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : d;
 const min = v => +v.slice(0, 2) * 60 + +v.slice(3, 5);

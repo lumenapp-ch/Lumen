@@ -19,7 +19,7 @@
   for (const n of NS) window.lumen[n] = (cmd, arg) => post(n, cmd, arg);
   // iPhone-Stil (schlicht wie Apples Apps) oder Lumen-Stil: Wechsel in der Darstellung gilt sofort
   // Diese Seiten öffnen als ganze Seite mit Titel in der iPhone-Kopfleiste (ZielSeite): der gleiche Titel steht nicht noch einmal darunter
-  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|fokuszeiten|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter)\.html$/.test(location.pathname))
+  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter)\.html$/.test(location.pathname))
     document.documentElement.classList.add('ohne-titel');
   window.lumen.on('look-changed', l => { if (l) document.documentElement.classList.toggle('ios-nativ', l.iphoneStil === 'nativ'); });
   // Dokumente: PDF-Daten holt die Seite selbst über lumen://app/__dok/…
