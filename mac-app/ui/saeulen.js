@@ -165,7 +165,29 @@
     const s = gut ? wahl.s : saeuleFuer(d, o.ausrichtung), i = gut ? (wahl.t ? -1 : wahl.i) : vorschlag(d);
     return { saeule: s, name: NAME[s], bild: BILD[s][0], ort: BILD[s][1], i, eigen: i < 0, schritt: i < 0 ? wahl.t : schritte(s, o)[i] };
   }
-  const lib = { NAME, BILD, WOCHE, GRUPPE, SCHRITTE, saeuleFuer, auswahl, schritte, fuerTag };
+  // «90 Tage Freiheit»: jede der 13 Wochen steht unter einer Säule und hat einen Schritt für die ganze Woche. Die Tage selbst
+  // (inhalte/90-tage) bleiben, wie sie sind. In dieser Zeit ist die Übung des Tages der Schritt auf der Startseite.
+  const WEG = [
+    ['schutz', 'Das Handy schläft nicht in deinem Zimmer.'],
+    ['glaube', 'Steh nach einem Fall noch am selben Tag auf und bitte um Vergebung.', 'Steh nach einem Fall noch am selben Tag wieder auf.'],
+    ['gemeinschaft', 'Führ das erste ganz ehrliche Gespräch.'],
+    ['verzicht', 'Lass eine App los, die du oft ohne Grund öffnest.'],
+    ['schutz', 'Meide den Ort oder die Stunde, wo es meist beginnt.'],
+    ['gewohnheiten', 'Üb etwas Gutes ein für die Stunde, die sonst leer ist.'],
+    ['schutz', 'Sag jeden Morgen deinen Gegen-Satz.'],
+    ['gewohnheiten', 'Atme dreimal am Tag ruhig, auch wenn nichts ist.'],
+    ['glaube', 'Halte eine feste Gebetszeit, noch vor dem Handy.', 'Halte eine feste stille Zeit, noch vor dem Handy.'],
+    ['gemeinschaft', 'Sag drei Menschen etwas Gutes.'],
+    ['gewohnheiten', 'Tu jeden Tag etwas mit den Händen.'],
+    ['verzicht', 'Lass die Lockerung, die dich gerade lockt.'],
+    ['haus', 'Mach einem anderen Menschen Mut.']
+  ];
+  function weg(n, ausrichtung) {
+    const woche = Math.floor((n - 1) / 7) + 1, w = WEG[woche - 1]; if (!w) return null;
+    const ohne = ausrichtung === 'ohne', b = BILD[w[0] === 'haus' || w[0] === 'glaube' ? (ohne ? 'warum' : 'glaube') : w[0]];
+    return { woche, name: w[0] === 'haus' ? 'Das ganze Haus' : NAME[w[0] === 'glaube' && ohne ? 'warum' : w[0]], schritt: ohne && w[2] || w[1], bild: b[0], ort: b[1] };
+  }
+  const lib = { weg, NAME, BILD, WOCHE, GRUPPE, SCHRITTE, saeuleFuer, auswahl, schritte, fuerTag };
   if (typeof window !== 'undefined') window.lumenSaeulen = lib;
   if (typeof module !== 'undefined') module.exports = lib;
 })();

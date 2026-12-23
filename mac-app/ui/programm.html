@@ -19,6 +19,8 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}
 .vers q{display:block;font:500 21px/1.45 LumenTitel,Georgia,serif;quotes:var(--zitat,"«" "»")}.vers cite{display:block;margin-top:8px;font-size:13px;color:var(--mut);font-style:normal}
 .heute p.imp{font-size:16.5px;line-height:1.7;margin:0 0 18px}
 .box{border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.wsaeule{display:flex;align-items:center;gap:14px;margin:10px 0 20px;padding:10px;border:1px solid var(--bd);border-radius:14px}.wsaeule i{flex:none;width:92px;height:64px;border-radius:9px;background:#26304f center/cover}
+.wsaeule b{display:block;font:600 19px/1.25 LumenTitel,Georgia,serif;color:var(--fg)}.wsaeule span{display:block;font-size:15px;line-height:1.45;margin-top:2px}
 .box .lab{margin-bottom:6px}.box div.t{font-size:15.5px;line-height:1.55}
 .auf{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.auf input{width:20px;height:20px;margin-top:2px;accent-color:#a8781f;flex:none}
 .gebet{font:italic 500 17px/1.6 LumenTitel,Georgia,serif;color:var(--fg);text-align:center;margin:20px 6px 6px}
@@ -217,6 +219,7 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <div class="card heute" id="heute">
     <div class="band hidden" id="hBand"></div>
     <div class="lab" id="hAbschnitt"></div>
+    <div class="wsaeule hidden" id="hSaeule"><i id="hSBild"></i><div><b id="hSName"></b><span id="hSSchritt"></span></div></div>
     <h2 id="hTitel"></h2>
     <div class="vers"><q id="hVers"></q><cite id="hRef"></cite></div>
     <p class="imp" id="hImp"></p>
@@ -273,4 +276,4 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <div class="knopfe" style="justify-content:center"><button id="uDruck">Urkunde drucken oder als PDF sichern</button><button class="sec" id="uNeu">Neuen Plan wählen</button></div>
 </div>
 </div>
-<script src="sichern.js"></script><script src="nachfall.js"></script><script src="erste-hilfe.js"></script><script src="programm.js"></script><script src="look.js"></script></body></html>
+<script src="sichern.js"></script><script src="nachfall.js"></script><script src="erste-hilfe.js"></script><script src="saeulen.js"></script><script src="programm.js"></script><script src="look.js"></script></body></html>

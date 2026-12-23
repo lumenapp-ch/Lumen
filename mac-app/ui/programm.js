@@ -110,6 +110,14 @@ function tabs(L) {
   n.onclick = () => { neuWahl = true; laden(); }; t.append(n);
 }
 
+// 90 Tage Freiheit: Säule der Woche mit ihrem einen Schritt (saeulen.js)
+function saeuleDerWoche() {
+  const ws = stand && stand.id === 'reinheit' && stand.heute && window.lumenSaeulen.weg(stand.n, window.lumenAusrichtung);
+  $('hSaeule').classList.toggle('hidden', !ws); if (!ws) return;
+  $('hSBild').style.backgroundImage = `url("bilder/${ws.bild}-klein.jpg")`; $('hSBild').style.backgroundPosition = ws.ort;
+  $('hSName').textContent = ws.name; $('hSSchritt').textContent = ws.schritt;
+}
+window.addEventListener('lumen-ausrichtung', saeuleDerWoche);
 async function laden() {
   const L = await P('plaene') || [];
   if (!L.find(p => p.id === sel)) sel = (L.find(p => !p.erledigt && !p.bald && !p.fertig) || L[0] || {}).id || null;
@@ -133,6 +141,7 @@ async function laden() {
   if (s.heute) {
     const h = variante(s.heute, s.profil), w = s.woche ? Math.floor((s.n - 1) / 7) + 1 : 0;
     $('hAbschnitt').textContent = w ? (window.t ? window.t('Woche {0} · {1}') : 'Woche {0} · {1}').replace('{0}', w).replace('{1}', s.woche) : 'Heute · Tag ' + s.n;
+    saeuleDerWoche();
     const band = MEILENSTEIN[s.n]; $('hBand').classList.toggle('hidden', !band || !s.fragen); $('hBand').textContent = band || '';
     $('hTitel').textContent = h.t; $('hVers').textContent = h.v[0]; $('hRef').textContent = h.v[1];
     $('hImp').textContent = h.i; $('hAuf').textContent = h.a; $('hGebet').textContent = h.g;

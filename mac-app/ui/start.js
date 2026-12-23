@@ -197,15 +197,18 @@ function tagZeigen(tag) {
 }
 // Säule des Tages: ein kleiner Schritt mit Bild, Antippen öffnet saeule.html. Auf Kindergeräten bleibt die Karte weg.
 let skAlt = '';
-function saeuleZeigen(x) {
+// Wer «90 Tage Freiheit» geht, sieht hier stattdessen den Tag dieses Weges mit der Säule der Woche, damit nichts doppelt steht.
+function saeuleZeigen(x, weg) {
   const an = !!window.lumenSaeulen && !document.documentElement.classList.contains('kind'), k = $('sk');
   k.classList.toggle('hidden', !an); if (!an) return;
-  const ein = x || {}, s = window.lumenSaeulen.fuerTag(new Date(), { ausrichtung: window.lumenAusrichtung, modus: document.documentElement.classList.contains('modus-glaube') ? 'glaube' : '' }, ein);
+  const w = weg && window.lumenSaeulen.weg(weg.n, window.lumenAusrichtung);
+  const ein = w ? { ok: weg.erledigt } : x || {}, s = w ? { ...w, schritt: weg.tag } : window.lumenSaeulen.fuerTag(new Date(), { ausrichtung: window.lumenAusrichtung, modus: document.documentElement.classList.contains('modus-glaube') ? 'glaube' : '' }, ein);
   const stand = JSON.stringify([s, !!ein.ok]); if (stand === skAlt) return; skAlt = stand;
   k.style.setProperty('background-image', `url("bilder/${s.bild}.jpg"), url("bilder/${s.bild}-klein.jpg")`, 'important'); k.style.setProperty('background-position', s.ort, 'important');
   const ja = neu('span', 'ja'); ja.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; ja.append(neu('span', '', 'Gemacht'));
   const t = neu('span', 't', s.schritt); if (s.eigen) t.translate = false;
-  k.replaceChildren(neu('span', '', 'Heute'), neu('b', '', s.name), t, ein.ok ? ja : neu('span', 'auf', 'Öffnen'));
+  k.onclick = w ? kursOeffnen : () => L && L.seite && L.seite('saeule');
+  k.replaceChildren(neu('span', '', w ? `Tag ${weg.n} von 90` : 'Heute'), neu('b', '', s.name), t, ein.ok ? ja : neu('span', 'auf', 'Öffnen'));
 }
 // Dein Tag als Weg vom Morgen zum Abend. Gemachtes leuchtet, das, was jetzt dran ist, hat einen Ring.
 const PT = {
@@ -237,10 +240,8 @@ function pfadZeigen(t, kurse) {
     x.append(n, neu('small', '', unter)); b.append(i, x); return b;
   }));
 }
-$('sk').onclick = () => L && L.seite && L.seite('saeule');
 function refresh() { if (L) L.today().then(t => {
   if (!t) return;
-  saeuleZeigen(t.saeule);
   tagZeigen(t.tag);
   const nach = t.streak === 0 && t.tage30; // nach einem Fall: was in den letzten 30 Tagen war, statt einer Null
   $('streak').textContent = nach || t.streak; $('streakL').textContent = nach ? 'in 30 Tagen' : 'Tage';
@@ -249,7 +250,8 @@ function refresh() { if (L) L.today().then(t => {
   $('goal').textContent = nach ? 'Heute ist Tag 1' : t.streak >= t.goal ? 'Ziel erreicht. Gott sei Dank!' : t.goal - t.streak === 1 ? 'Noch ein Tag bis zu deinem Ziel' : `Noch ${t.goal - t.streak} Tage bis zu deinem Ziel`;
   if (t.critical) { $('wegDot').style.display = 'block'; $('warn').style.display = 'block'; $('warn').textContent = `Kritische Phase: bisher meist um Tag ${t.median} schwer. Bleib wachsam.`; }
   const pgs = (t.programme || (t.programm ? [t.programm] : [])).filter(p => !p.bald);
-  pfadZeigen(t, pgs);
+  const w90 = !document.documentElement.classList.contains('kind') && pgs.find(p => p.id === 'reinheit' && !p.fertig);
+  saeuleZeigen(t.saeule, w90); pfadZeigen(t, pgs.filter(p => p !== w90));
   window._prgPunkt = pgs.some(pg => !pg.fertig && !pg.erledigt); if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
   // Nur der eigene Leitsatz und was noch offen ist; die Fragen für den Tag stehen im Tagebuch
   const fr = $('frage'), eigenes = txt => { const x = neu('span', '', txt); x.translate = false; return x; }; fr.textContent = '';

@@ -14,3 +14,11 @@ assert.deepStrictEqual(D.verzichtSetzen(v, '', false, morgen + 1), {}); // abgel
 assert.deepStrictEqual(D.verzichtSetzen({ x: { seit: 1 }, instagram: 'kaputt' }, 'fremd', true, jetzt), {});
 for (const k of D.VERZICHT) assert.ok(D.DIENSTE.some(d => d.id === k));
 console.log('Dein Haus: alles in Ordnung');
+
+// 90 Tage: jeder Tag hat eine Säule, ohne Glauben steht nirgends Gebet oder Vergebung
+{
+  const S = require('../ui/saeulen.js'), a = require('assert'), P = require('../ui/programme.json').reinheit;
+  for (let n = 1; n <= 90; n++) for (const x of ['katholisch', 'christlich', 'ohne']) { const w = S.weg(n, x); a.ok(w && w.name && w.schritt && w.bild, n + x); a.strictEqual(P.wochen[w.woche - 1][0], (w.woche - 1) * 7 + 1); if (x === 'ohne') a.ok(!/Gebet|Vergebung|Glaube/.test(w.name + w.schritt), w.schritt); }
+  a.strictEqual(S.weg(91), null); a.strictEqual(S.weg(0), null);
+  console.log('90 Tage und Säulen: ok');
+}
