@@ -103,7 +103,8 @@ async function einrichten() {
   await bis(st, 120000, 2000);
   const sp = await st(); pruefe('Einrichtung in der Sprache des Handys', sp && sp.sprache.startsWith(L), sp && sp.sprache);
   for (let i = 0; i < 26; i++) {
-    const z = await st(); if (!z) break;
+    // Antwortet die Seite auf dem langsamen Emulator einmal nicht, ist die Einrichtung noch nicht vorbei: erst aufhören, wenn sie weg ist
+    const z = await bis(async () => (await st()) || (!(await seiten()).some(p => /wizard\.html/.test(p.url)) && 'weg'), 60000, 1500); if (!z || z === 'weg') break;
     await js('wizard.html', `for(const f of ['pin1','pin2']){const e=document.getElementById(f);if(e&&!e.value){e.value='drei blaue Berge';e.dispatchEvent(new Event('input',{bubbles:true}))}}`);
     await js('wizard.html', `(()=>{const e=document.querySelector('.step.on [data-value="kampf"]');if(e)e.click()})()`); // sonst gibt es keinen Notfall-Knopf
     if (z.schutz && !einrichten.fertig) { einrichten.fertig = true; foto('schutz-vorher'); await schutzEinschalten(); foto('schutz-nachher'); }
