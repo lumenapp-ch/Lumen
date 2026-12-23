@@ -90,3 +90,4 @@ window.lumen.on('abgleich', d => { if (d && (d.geaendert || []).includes('aufgab
 window.lumenNichtNeu = () => !!$('t').value.trim();
 lumenNeuerTag();
 { const b = document.querySelector('#schnell [data-d=morgen]'); b.translate = false; b.textContent = window.lumenMorgen; }
+if (innerWidth <= 560) $('t').placeholder = 'Neue Aufgabe'; // am iPhone wäre das Beispiel abgeschnitten
