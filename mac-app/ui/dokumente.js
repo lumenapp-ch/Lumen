@@ -266,8 +266,9 @@ const zustand = () => JSON.stringify({ objekte, formWerte });
 function merken() { rueck.push(zustand()); if (rueck.length > 150) rueck.shift(); vor = []; knoepfe(); }
 function zurueck(von, nach) { if (!von.length) return; nach.push(zustand()); const z = JSON.parse(von.pop()); objekte = z.objekte; formWerte = z.formWerte; auswahl = null; nachAenderung(true); }
 function knoepfe() { $('rueck').disabled = !rueck.length; $('vor').disabled = !vor.length; }
-let entwurfTimer = null;
-function entwurfSichern(altWeg) { clearTimeout(entwurfTimer); entwurfTimer = setTimeout(() => D('entwurf', { key, objekte: { objekte, form: formWerte }, altWeg: !!altWeg }), altWeg ? 0 : 400); }
+let entwurfAltWeg = false;
+const entwurf = lumenVerzoegert(() => { const altWeg = entwurfAltWeg; entwurfAltWeg = false; return D('entwurf', { key, objekte: { objekte, form: formWerte }, altWeg }); }, 400);
+function entwurfSichern(altWeg) { entwurfAltWeg = !!altWeg; entwurf.bald(); if (altWeg) entwurf.sofort(); }
 function nachAenderung(formNeu) {
   entwurfSichern(); statusZeigen(); knoepfe(); listeZeigen();
   for (let n = 1; n <= seitenEl.length; n++) if (seitenEl[n - 1].querySelector('.ov')) objekteZeichnen(n);

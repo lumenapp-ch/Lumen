@@ -385,12 +385,19 @@ function dialog(t, v) {
   $('fW').value = v.wdhArt || ''; $('fWB').value = v.wdhBis || ''; $('fE').value = v.erin == null ? '' : String(v.erin);
   $('fO').value = v.ort || ''; $('fN').value = v.notiz || '';
   $('fWeg').classList.toggle('hidden', !t); $('fFehler').textContent = ''; $('fOk').disabled = false;
-  farbWahl(); zielWahl(); felder();
+  altBeginn = $('fD').value; farbWahl(); zielWahl(); felder();
   $('schleier').classList.remove('hidden'); setTimeout(() => $('fT').focus(), 30);
 }
 const zu = () => { $('schleier').classList.add('hidden'); bearbeitet = null; };
 $('fGanz').onchange = felder; $('fW').onchange = felder; $('fE').onchange = felder;
-$('fD').onchange = () => { if ($('fD2').value < $('fD').value) $('fD2').value = $('fD').value; };
+// Das Ende wandert mit dem Beginn mit, in beide Richtungen: Die Dauer bleibt, ein Termin geht nicht plötzlich über mehrere Tage
+let altBeginn = '';
+$('fD').onfocus = () => { if ($('fD').value) altBeginn = $('fD').value; };
+$('fD').onchange = () => {
+  const neu = $('fD').value; if (!neu) return;
+  const tage = altBeginn && $('fD2').value ? Math.max(0, Math.round((vonKey($('fD2').value) - vonKey(altBeginn)) / 864e5)) : 0;
+  $('fD2').value = key(plusTage(vonKey(neu), tage)); altBeginn = neu;
+};
 $('fV').onchange = () => { if ($('fD2').value === $('fD').value && $('fB').value <= $('fV').value) { const [h, m] = $('fV').value.split(':').map(Number); $('fB').value = String(Math.min(23, h + 1)).padStart(2, '0') + ':' + String(m).padStart(2, '0'); } };
 $('fAbbr').onclick = zu;
 $('schleier').addEventListener('mousedown', e => { if (e.target === $('schleier')) zu(); });
@@ -401,6 +408,7 @@ $('dlg').onsubmit = async e => {
   const ganz = $('fGanz').checked, d1 = $('fD').value, d2 = $('fD2').value || d1, v = $('fV').value || '09:00', b = $('fB').value || '10:00';
   if (!d1) { $('fFehler').textContent = 'Wähle ein Datum.'; return; }
   if (d2 < d1 || (!ganz && d2 === d1 && b <= v)) { $('fFehler').textContent = 'Das Ende liegt vor dem Beginn.'; return; }
+  if ($('fW').value && $('fWB').value && $('fWB').value < d1) { $('fFehler').textContent = 'Die Wiederholung endet vor dem Beginn.'; return; }
   const x = { t, ganz, datum: d1, bisDatum: d2, von: ganz ? '' : v, bis: ganz ? '' : b, ort: $('fO').value.trim(), notiz: $('fN').value.trim() };
   $('fOk').disabled = true;
   let r;
@@ -432,3 +440,5 @@ setInterval(() => { if (ansicht === 'tag' || ansicht === 'woche') render(); }, 6
 
 // Abgleich zwischen Geräten: Termine vom anderen Gerät sofort zeigen
 window.lumen.on('abgleich', d => { if (d && (d.geaendert || []).includes('kalender')) laden(); });
+window.lumenNichtNeu = () => !$('schleier').classList.contains('hidden');
+lumenNeuerTag();

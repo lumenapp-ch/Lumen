@@ -344,10 +344,12 @@ k.ui('state').then(st => { if (st.overlay) showOverlay(st.overlay); });
 // ---------- Notiz im Notfall (wird ins Tagebuch geschrieben) ----------
 const FEELINGS = ['müde', 'gelangweilt', 'einsam', 'gestresst', 'überfordert', 'traurig', 'wütend', 'ängstlich', 'leer', 'unruhig', 'abgelehnt', 'unzufrieden'];
 const TRIGGERS = ['Allein am Abend', 'Im Bett mit Handy', 'Nichts zu tun', 'Etwas gesehen', 'Social Media', 'Streit', 'Misserfolg', 'Arbeit, Druck', 'Wenig Schlaf', 'Gedanken, Fantasie', 'Alkohol'];
-let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosT = null;
+let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosSenden = null;
+const sosSpeichern = lumenVerzoegert(async () => { await sosSenden({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400);
 function setupSosNote(send, d) {
   sosSel = { gefuehle: (d.gefuehle || []).slice(), ausloeser: (d.ausloeser || []).slice(), drang: d.drang || 0 };
-  const push = () => { clearTimeout(sosT); $('sosSaved').textContent = '…'; sosT = setTimeout(async () => { await send({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400); };
+  sosSenden = send;
+  const push = () => { $('sosSaved').textContent = '…'; sosSpeichern.bald(); };
   const chips = (id, list, key) => {
     const box = $(id); box.innerHTML = '';
     for (const t of list) {

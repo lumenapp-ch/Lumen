@@ -5,16 +5,14 @@ const VORLAGEN = [
   { titel: 'Schule', tage: [1, 2, 3, 4, 5], von: '08:00', bis: '12:00', erlaubt: [] },
   { titel: 'Arbeit', tage: [1, 2, 3, 4, 5], von: '09:00', bis: '17:00', erlaubt: [] },
   { titel: 'Eigene', tage: [], von: '18:00', bis: '19:00', erlaubt: [] }];
-let zeiten = [], saveT = null;
+let zeiten = [];
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-function save() {
-  clearTimeout(saveT);
-  saveT = setTimeout(async () => {
-    const r = await L.fokus('save', { zeiten, schlaf: { an: $('sAn').checked, ab: $('sAb').value, bis: $('sBis').value } });
-    $('saved').textContent = r && r.ok ? (r.zeiten.length < zeiten.filter(z => z.tage.length).length ? 'Gespeichert (Zeiten ohne Wochentag werden nicht gespeichert).' : 'Gespeichert ✓') : 'Konnte nicht speichern.';
-    setTimeout(() => $('saved').textContent = '', 2500); status();
-  }, 500);
-}
+const speichern = lumenVerzoegert(async () => {
+  const r = await L.fokus('save', { zeiten, schlaf: { an: $('sAn').checked, ab: $('sAb').value, bis: $('sBis').value } });
+  $('saved').textContent = r && r.ok ? (r.zeiten.length < zeiten.filter(z => z.tage.length).length ? 'Gespeichert (Zeiten ohne Wochentag werden nicht gespeichert).' : 'Gespeichert ✓') : 'Konnte nicht speichern.';
+  setTimeout(() => $('saved').textContent = '', 2500); status();
+}, 500);
+const save = () => speichern.bald();
 function render() {
   const box = $('list'); box.innerHTML = '';
   if (!zeiten.length) box.append(el('p', 'small', 'Noch keine Fokuszeit. Wähle unten eine Vorlage.'));

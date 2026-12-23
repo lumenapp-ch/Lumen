@@ -32,7 +32,7 @@ html,body{height:100%}body{overflow:hidden}
 /* Hauptbereich */
 .main{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
 .top{display:flex;align-items:center;gap:8px;padding:16px 22px 10px}
-.top h2{font:600 25px LumenTitel,Georgia,serif;margin:0 6px 0 4px;white-space:nowrap}
+.top h2{font:600 25px LumenTitel,Georgia,serif;margin:0 6px 0 4px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.top .seg,.top button{flex:none}
 .top h2 small{font:500 15px LumenText,sans-serif;color:var(--mut);margin-left:6px}
 .nav{flex:none;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;width:32px;height:32px;padding:0;font-size:17px;display:grid;place-items:center}
 .heute-b{background:var(--card);color:var(--fg);border:1px solid var(--bd);font-weight:700;padding:6px 12px}
@@ -40,7 +40,7 @@ html,body{height:100%}body{overflow:hidden}
 .seg{display:flex;background:#efe4cf;border-radius:11px;padding:3px}
 .seg button{background:none;border:0;color:var(--fg);padding:5px 13px;border-radius:9px;font-weight:700;font-size:13px}
 .seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(80,60,30,.15)}
-.such{width:200px!important;flex:none;border-radius:10px!important;padding:6px 10px!important;font-size:13px}
+.such{width:200px!important;min-width:90px;flex:0 1 200px;border-radius:10px!important;padding:6px 10px!important;font-size:13px}
 .zeitband{display:flex;align-items:center;gap:8px;padding:0 24px 10px;font-size:13px;color:var(--mut)}
 .zeitband .lf{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 .view{flex:1;overflow:auto;padding:0 22px 22px;position:relative}
@@ -178,5 +178,5 @@ html.th-dunkel .seg{background:#262a33}
     <div class="ak"><button type="button" class="weg hidden" id="fWeg">Termin löschen</button><button type="button" class="sec" id="fAbbr">Abbrechen</button><button type="submit" id="fOk">Speichern</button></div>
   </form>
 </div>
-<script src="kirchenjahr.js"></script><script src="patrone.js"></script><script src="namenstag.js"></script><script src="kalender.js"></script>
+<script src="kirchenjahr.js"></script><script src="patrone.js"></script><script src="namenstag.js"></script><script src="sichern.js"></script><script src="kalender.js"></script>
 <script src="look.js"></script></body></html>

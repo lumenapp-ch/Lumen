@@ -8,7 +8,6 @@ const MOODS = [['😣', 'schwer'], ['😕', 'mühsam'], ['😐', 'okay'], ['🙂
 
 let data = { days: {}, config: {} };
 let cur = todayKey();
-let saveT = null;
 
 function todayKey(d = new Date()) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -34,16 +33,16 @@ function isEmpty(d) {
 }
 
 function save() {
-  clearTimeout(saveT);
   $('saved').textContent = '…';
-  saveT = setTimeout(async () => {
-    const d = data.days[cur];
-    await L.diary('saveDay', { date: cur, day: isEmpty(d) ? null : d });
-    if (isEmpty(d)) delete data.days[cur];
-    $('saved').textContent = 'Gespeichert ✓';
-    renderStreak(); renderReiter();
-  }, 350);
+  tagSpeichern.bald();
 }
+const tagSpeichern = lumenVerzoegert(async () => {
+  const k = cur, d = data.days[k];
+  await L.diary('saveDay', { date: k, day: isEmpty(d) ? null : d });
+  if (isEmpty(d) && cur === k) delete data.days[k];
+  $('saved').textContent = 'Gespeichert ✓';
+  renderStreak(); renderReiter();
+}, 350);
 
 // ---------- Kopf ----------
 function renderDate() {
@@ -81,6 +80,7 @@ function renderStreak() {
   $('streakMsg').textContent = n === 0 ? 'Jeder Tag ist ein neuer Anfang. Heute kannst du beginnen.'
     : n >= goal ? 'Ziel erreicht. Gott sei Dank! Setz dir ein neues Ziel.'
     : n === 1 ? 'Der erste Schritt ist getan. Bleib dran.'
+    : goal - n === 1 ? 'Noch ein Tag bis zu deinem Ziel. Schritt für Schritt.'
     : `Noch ${goal - n} Tage bis zu deinem Ziel. Schritt für Schritt.`;
   renderMilestones(n);
   renderPrior();
@@ -442,7 +442,7 @@ function renderMoments() {
     for (const t of e.gefuehle || []) { const c = document.createElement('span'); c.className = 'tag feel'; c.textContent = t; h.append(c); }
     for (const t of e.ausloeser || []) { const c = document.createElement('span'); c.className = 'tag'; c.textContent = t; h.append(c); }
     const ta = document.createElement('textarea'); ta.rows = 2; ta.value = e.gedanken || ''; ta.placeholder = 'Gedanken und Schwierigkeiten …';
-    let tt = null; ta.oninput = () => { e.gedanken = ta.value; clearTimeout(tt); tt = setTimeout(() => L.diary('noteMoment', { date: cur, i, gedanken: ta.value }), 400); };
+    const k = cur, sp = lumenVerzoegert(() => L.diary('noteMoment', { date: k, i, gedanken: ta.value }), 400); ta.oninput = () => { e.gedanken = ta.value; sp.bald(); };
     el.append(h, ta); box.append(el);
   });
   for (const e of sp) {
@@ -511,6 +511,7 @@ function render() {
   applyReadonly(); renderEndeAsk(); renderReiter();
 }
 setInterval(() => { renderPure(); applyReadonly(); renderEndeAsk(); renderReiter(); }, 60000);
+lumenNeuerTag();
 
 // ---------- Reiter Morgen / Durch den Tag / Abend (Wahl 23.12.) ----------
 // Öffnet bei der jetzigen Tageszeit. Am iPhone klappt ios-bruecke.js die Abschnitte schon ein, dort ohne Reiter.
@@ -540,7 +541,7 @@ if (mitReiter) {
   };
   reiterWahl(reiterJetzt());
 }
-function go(k) { if (k > todayKey()) return; if (isEmpty(data.days[cur])) delete data.days[cur]; cur = k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function go(k) { if (k > todayKey()) return; tagSpeichern.sofort(); if (isEmpty(data.days[cur])) delete data.days[cur]; cur = k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 $('prev').onclick = () => go(addDays(cur, -1));
 $('next').onclick = () => go(addDays(cur, 1));
 $('today').onclick = () => go(todayKey());
@@ -676,10 +677,12 @@ L.diary('get').then(d => { data = d || data; data.days ||= {}; render(); setTime
 // ---------- Notiz im Notfall (wird ins Tagebuch geschrieben) ----------
 const FEELINGS = ['müde', 'gelangweilt', 'einsam', 'gestresst', 'überfordert', 'traurig', 'wütend', 'ängstlich', 'leer', 'unruhig', 'abgelehnt', 'unzufrieden'];
 const TRIGGERS = ['Allein am Abend', 'Im Bett mit Handy', 'Nichts zu tun', 'Etwas gesehen', 'Social Media', 'Streit', 'Misserfolg', 'Arbeit, Druck', 'Wenig Schlaf', 'Gedanken, Fantasie', 'Alkohol'];
-let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosT = null;
+let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosSenden = null;
+const sosSpeichern = lumenVerzoegert(async () => { await sosSenden({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400);
 function setupSosNote(send, d) {
   sosSel = { gefuehle: (d.gefuehle || []).slice(), ausloeser: (d.ausloeser || []).slice(), drang: d.drang || 0 };
-  const push = () => { clearTimeout(sosT); $('sosSaved').textContent = '…'; sosT = setTimeout(async () => { await send({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400); };
+  sosSenden = send;
+  const push = () => { $('sosSaved').textContent = '…'; sosSpeichern.bald(); };
   const chips = (id, list, key) => {
     const box = $(id); box.innerHTML = '';
     for (const t of list) {

@@ -77,16 +77,42 @@ enum Tasks {
         guard let x = raw as? [String: Any], let t = (x["t"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }
         let datum = (x["datum"] as? String).flatMap { $0.range(of: "^\\d{4}-\\d\\d-\\d\\d$", options: .regularExpression) != nil ? $0 : nil } ?? ""
         let wdh = ["taeglich", "woechentlich", "monatlich"].contains(x["wdh"] as? String ?? "") ? x["wdh"] as! String : ""
-        return ["id": (x["id"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? UUID().uuidString.lowercased().prefix(10).description,
+        var r: [String: Any] = ["id": (x["id"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? UUID().uuidString.lowercased().prefix(10).description,
                 "t": String(t.prefix(200)), "notiz": String((x["notiz"] as? String ?? "").prefix(1000)), "datum": datum, "zeit": hmOK(x["zeit"]) ?? "",
                 "wdh": wdh, "erledigt": x["erledigt"] as? Bool ?? false, "erledigtAm": x["erledigtAm"] ?? 0, "erinnert": x["erinnert"] as? String ?? ""]
+        if let m = (x["monatstag"] as? NSNumber)?.intValue, m > 0 { r["monatstag"] = m }
+        return r
+    }
+
+    /// Der Tag im Monat, den die Person gewählt hat; er bleibt, solange sie das Datum nicht ändert (wie lib/aufgaben.js)
+    private static func monatstag(_ x: [String: Any], _ alt: [String: Any]?) -> Int? {
+        let datum = x["datum"] as? String ?? ""
+        guard x["wdh"] as? String == "monatlich", !datum.isEmpty else { return nil }
+        if let alt, alt["wdh"] as? String == "monatlich", alt["datum"] as? String == datum, let m = (alt["monatstag"] as? NSNumber)?.intValue, (1...31).contains(m) { return m }
+        return Int(datum.suffix(2))
     }
 
     private static func next(_ x: [String: Any]) -> String {
         guard let d = Diary.noon(x["datum"] as? String ?? "") else { return x["datum"] as? String ?? "" }
         let cal = Calendar(identifier: .gregorian)
-        let comp: (Calendar.Component, Int) = x["wdh"] as? String == "taeglich" ? (.day, 1) : x["wdh"] as? String == "woechentlich" ? (.day, 7) : (.month, 1)
-        return Diary.todayKey(cal.date(byAdding: comp.0, value: comp.1, to: d)!)
+        let wdh = x["wdh"] as? String ?? "", heute = Diary.todayKey()
+        // Immer nach heute (wie lib/aufgaben.js am Mac): Wer fünf Tage nicht abgehakt hat, soll nicht fünfmal tippen müssen
+        var n = 1
+        while true {
+            var k: String
+            if wdh == "taeglich" || wdh == "woechentlich" {
+                k = Diary.todayKey(cal.date(byAdding: .day, value: wdh == "taeglich" ? n : 7 * n, to: d)!)
+            } else {
+                // Monatlich am 31.: in kurzen Monaten der letzte Tag, danach wieder der 31.
+                let m = cal.date(byAdding: .month, value: n, to: cal.date(from: cal.dateComponents([.year, .month], from: d))!)!
+                let letzter = cal.range(of: .day, in: .month, for: m)!.count
+                let gewaehlt = (x["monatstag"] as? NSNumber)?.intValue ?? 0
+                let tag = min((1...31).contains(gewaehlt) ? gewaehlt : cal.component(.day, from: d), letzter)
+                k = String(Diary.todayKey(m).prefix(8)) + String(format: "%02d", tag)
+            }
+            if k > heute { return k }
+            n += 1
+        }
     }
 
     private static func doneToday(_ x: [String: Any]) -> Bool {
@@ -152,6 +178,7 @@ enum Tasks {
             return ["liste": liste, "tagebuch": tb]
         case "speichern":
             guard var x = clean(arg) else { return false }
+            x["monatstag"] = monatstag(x, liste.first { $0["id"] as? String == x["id"] as? String })
             if let i = liste.firstIndex(where: { $0["id"] as? String == x["id"] as? String }) {
                 if "\(liste[i]["datum"] ?? "")\(liste[i]["zeit"] ?? "")" != "\(x["datum"] ?? "")\(x["zeit"] ?? "")" { x["erinnert"] = "" }
                 liste[i] = x

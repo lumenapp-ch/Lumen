@@ -182,8 +182,13 @@ document.querySelectorAll('#add .seg button').forEach(b => b.onclick = () => {
   katManuell = false; katListe($('aKat'), art); vorschlagen();
 });
 $('aKat').onchange = () => { katManuell = true; };
-let vT = null;
-function vorschlagen() { clearTimeout(vT); vT = setTimeout(async () => { if (katManuell) return; const k = await H('vorschlag', { text: $('aText').value, art }); if (k && [...$('aKat').options].some(o => o.value === k)) $('aKat').value = k; }, 200); }
+let vT = null, vorschlagTreffer = false;
+async function vorschlagHolen() {
+  clearTimeout(vT); vT = null; if (katManuell) return;
+  const k = await H('vorschlag', { text: $('aText').value, art }); if (katManuell) return;
+  vorschlagTreffer = !!k && [...$('aKat').options].some(o => o.value === k); if (vorschlagTreffer) $('aKat').value = k;
+}
+function vorschlagen() { clearTimeout(vT); vT = setTimeout(vorschlagHolen, 200); }
 $('aText').oninput = () => {
   vorschlagen();
   // Bekannter Text aus der Liste: Kategorie und letzten Betrag übernehmen
@@ -198,9 +203,11 @@ $('aBetrag').oninput = rechnen;
 async function eintragen() {
   await rechnen();
   if (!rechenWert || rechenWert <= 0) { $('aBetrag').focus(); toast('Bitte einen Betrag eingeben.'); return; }
-  const r = await tun('buchen', { b: { datum: $('aDatum').value || V.heute, betrag: rechenWert, art, text: $('aText').value, kat: $('aKat').value } });
+  if (vT) await vorschlagHolen(); // schnell getippt und Enter: zuerst die passende Kategorie abwarten
+  // Gelernt wird nur, was die Person gewählt hat oder was Lumen erkannt hat, nicht die voreingestellte Kategorie
+  const r = await tun('buchen', { b: { datum: $('aDatum').value || V.heute, betrag: rechenWert, art, text: $('aText').value, kat: $('aKat').value }, ...(katManuell || vorschlagTreffer ? {} : { nichtLernen: true }) });
   if (!r) return;
-  $('aBetrag').value = ''; $('aText').value = ''; $('rechnung').textContent = ''; katManuell = false; rechenWert = null;
+  $('aBetrag').value = ''; $('aText').value = ''; $('rechnung').textContent = ''; katManuell = vorschlagTreffer = false; rechenWert = null;
   katListe($('aKat'), art); $('aBetrag').focus(); toast('Eingetragen.');
 }
 $('aGo').onclick = eintragen;

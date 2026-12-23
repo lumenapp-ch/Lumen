@@ -1159,10 +1159,16 @@ function closeInner(quiet, schliessen) {
   if (!quiet) { layout(); if (win && !win.isDestroyed()) win.webContents.send('inner', null); }
   waTabsSenden();
 }
+// Lumen-Seiten speichern beim Tippen mit kurzer Verzögerung (ui/sichern.js). Vor dem Schliessen holen sie das nach,
+// sonst gehen die letzten Worte verloren. Webseiten und Web-Apps schliessen sofort.
+function sichernDann(wc, weiter) {
+  if (!wc || wc.isDestroyed() || wc.isCrashed() || !(wc.getURL() || '').startsWith('lumen://app/')) { weiter(); return Promise.resolve(); }
+  return Promise.race([wc.executeJavaScript('window.lumenJetztSichern ? window.lumenJetztSichern().then(() => 1) : 1').catch(() => {}), new Promise(r => setTimeout(r, 800))]).then(weiter);
+}
 function waBeenden(name, v) {
   const i = waOffen.indexOf(name); if (i >= 0) waOffen.splice(i, 1);
   // Messenger laufen im Hintergrund weiter, damit neue Nachrichten gezählt und gemeldet werden
-  if (!(msgBg[name] && msgBg[name].view === v && nachrEinst().hintergrund !== false)) { try { v.webContents.close(); } catch {} if (msgBg[name] && msgBg[name].view === v) delete msgBg[name]; }
+  if (!(msgBg[name] && msgBg[name].view === v && nachrEinst().hintergrund !== false)) { sichernDann(v.webContents, () => { try { v.webContents.close(); } catch {} }); if (msgBg[name] && msgBg[name].view === v) delete msgBg[name]; }
   else bgUnterlegen(v);
 }
 // ---------- Offene Web-App-Tabs: bleiben geladen, auch wenn gerade ein anderer Tab vorne ist ----------
@@ -3306,14 +3312,17 @@ ipcMain.handle('programm', (e, cmd, arg) => {
     const L = arg.liste.slice(0, 20).map(p => ({ wenn: String((p && p.wenn) || '').trim().slice(0, 200), dann: String((p && p.dann) || '').trim().slice(0, 200) })).filter(p => p.wenn && p.dann);
     dd.config = { ...(dd.config || {}), plaene: L, _t: Date.now() }; return fertig();
   }
+  // Bis 4 Uhr zählt noch der Tag, den die Seite zeigt: Wer kurz nach Mitternacht abhakt, meint den Vortag (wie im Tagebuch)
+  const gezeigterTag = n => (arg && +arg.n === n - 1 && n > 1 && new Date().getHours() < 4 ? n - 1 : n);
   if (istSaison) {
     if (!zeitwegLaeuft(dd, k)) return false;
-    if (cmd === 'erledigt') { ((dd.zeitweg ||= {})[k.id] ||= {})[k.n] = Date.now(); return fertig(); }
-    if (cmd === 'aufgabe') { ((dd.zeitwegAufgabe ||= {})[k.id] ||= {})[k.n] = !!arg.wert; return fertig(); }
+    const kn = gezeigterTag(k.n);
+    if (cmd === 'erledigt') { ((dd.zeitweg ||= {})[k.id] ||= {})[kn] = Date.now(); return fertig(); }
+    if (cmd === 'aufgabe') { ((dd.zeitwegAufgabe ||= {})[k.id] ||= {})[kn] = !!arg.wert; return fertig(); }
     return false;
   }
   const st = progState(dd, id); if (!st) return false;
-  const { pr, len, n } = st;
+  const { pr, len } = st, n = gezeigterTag(st.n);
   if (cmd === 'tagSetzen') { // man steigt nicht immer bei Tag 1 ein
     const tag = Math.max(1, Math.min(len, parseInt(arg.tag, 10) || 1));
     const t = new Date(); t.setDate(t.getDate() - (tag - 1));
@@ -3480,7 +3489,7 @@ ipcMain.handle('umzug', async (e, cmd, pw) => {
   if (typeof pw !== 'string' || !pw) return { ok: false, error: 'Bitte das Passwort eingeben.' }; // ältere Sicherungen dürfen kürzere Passwörter haben
   if (cmd === 'sichern') {
     if (pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
-    if (!(await pfBestaetigen(e.sender, 'alle Lumen-Daten mit Passwörtern und Profil sichern'))) return { ok: false, error: 'Nicht bestätigt.' };
+    if (!(await pfBestaetigen(e.sender, 'alle Lumen-Daten mit Passwörtern und Profil sichern', 'Alles in eine Datei sichern?', 'Sichern'))) return { ok: false, error: 'Nicht bestätigt.' };
     const r = await dialog.showSaveDialog(w, { title: 'Lumen sichern', defaultPath: path.join(app.getPath('documents'), 'Lumen-Umzug-' + todayStr() + '.lumenumzug'), filters: [{ name: 'Lumen-Umzug', extensions: ['lumenumzug'] }] });
     if (r.canceled || !r.filePath) return { ok: false };
     try {
@@ -5182,10 +5191,10 @@ ipcMain.handle('passkey', async (e, art, o) => {
 // Mein Profil: Adresse direkt, Zahlungsangaben nur nach Bestätigung (Touch ID oder Rückfrage)
 let pfStore = null;
 const pfS = () => pfStore || (pfStore = profilLib.create(app.getPath('userData'), safeStorage));
-async function pfBestaetigen(wc, wofuer) {
+async function pfBestaetigen(wc, wofuer, frage = 'Zahlungsangaben einfüllen?', knopf = 'Einfüllen') {
   if (touchIdDa()) return bioPruefen(wofuer);
   const w = BrowserWindow.fromWebContents(wc) || win;
-  const r = await dialog.showMessageBox(w, { type: 'question', buttons: ['Einfüllen', 'Abbrechen'], defaultId: 0, cancelId: 1, message: 'Zahlungsangaben einfüllen?', detail: wofuer });
+  const r = await dialog.showMessageBox(w, { type: 'question', buttons: [knopf, 'Abbrechen'], defaultId: 0, cancelId: 1, message: frage, detail: wofuer });
   return r.response === 0;
 }
 let pfOffenBis = 0;
@@ -5226,7 +5235,7 @@ ipcMain.handle('profil', async (e, cmd, arg) => { // nur die Seite «Mein Profil
   }
   if (cmd === 'adresse' && arg) { return st.setAdresse(arg); }
   if (cmd === 'zahlungZeigen') {
-    if (Date.now() > pfOffenBis && !(pv().istOffen() && pv().geschuetzt('profil'))) { if (!(await pfBestaetigen(e.sender, 'deine Zahlungsangaben anzeigen'))) return null; pfOffenBis = Date.now() + 5 * 60000; }
+    if (Date.now() > pfOffenBis && !(pv().istOffen() && pv().geschuetzt('profil'))) { if (!(await pfBestaetigen(e.sender, 'deine Zahlungsangaben anzeigen', 'Zahlungsangaben anzeigen?', 'Anzeigen'))) return null; pfOffenBis = Date.now() + 5 * 60000; }
     return st.zahlung();
   }
   if (cmd === 'zahlung' && arg) { if (Date.now() > pfOffenBis && !(pv().istOffen() && pv().geschuetzt('profil'))) return false; return st.setZahlung(arg); }
@@ -5470,15 +5479,16 @@ function tmPhase2() { const l = tmLoad().laeuft; if (!l) return; if (timerFokus)
 
 // ---------- Aufgaben und Erinnerungen ----------
 let agFile = null, ag = null;
+const aufgabenLib = require('./lib/aufgaben');
 const agLoad = () => { if (ag) return ag; agFile = path.join(app.getPath('userData'), 'aufgaben.json'); try { ag = sicher.lesenStreng(agFile); } catch { ag = {}; } ag.liste ||= []; return ag; };
 const agSave = () => { try { sicher.schreiben(agFile, JSON.stringify(ag)); } catch {} };
 function agClean(x) {
   if (!x || typeof x.t !== 'string' || !x.t.trim()) return null;
   return { id: String(x.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), t: x.t.trim().slice(0, 200), notiz: String(x.notiz || '').slice(0, 1000),
     datum: /^\d{4}-\d\d-\d\d$/.test(x.datum || '') ? x.datum : '', zeit: /^\d\d:\d\d$/.test(x.zeit || '') ? x.zeit : '',
-    wdh: ['taeglich', 'woechentlich', 'monatlich'].includes(x.wdh) ? x.wdh : '', erledigt: !!x.erledigt, erledigtAm: x.erledigtAm || 0, erinnert: x.erinnert || '' };
+    wdh: ['taeglich', 'woechentlich', 'monatlich'].includes(x.wdh) ? x.wdh : '', erledigt: !!x.erledigt, erledigtAm: x.erledigtAm || 0, erinnert: x.erinnert || '', ...(x.monatstag ? { monatstag: +x.monatstag || 0 } : {}) };
 }
-function agNext(x) { const [y, m, d] = x.datum.split('-').map(Number), n = new Date(y, m - 1, d); if (x.wdh === 'taeglich') n.setDate(d + 1); else if (x.wdh === 'woechentlich') n.setDate(d + 7); else n.setMonth(m); return todayStr(n); }
+const agNext = (x, heute = todayStr()) => aufgabenLib.naechstes(x, heute);
 function agHeute() { const h = todayStr(); return agLoad().liste.filter(x => x.datum && x.datum <= h && (!x.erledigt || (x.erledigtAm && todayStr(new Date(x.erledigtAm)) === h))); }
 function agTick() {
   const a = agLoad(), now = new Date(), h = todayStr(now), hm = now.toTimeString().slice(0, 5); let ch = false;
@@ -5492,7 +5502,7 @@ ipcMain.handle('aufgaben', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/aufgaben')) return null;
   const a = agLoad();
   if (cmd === 'liste') { const x = diaryLoad().days[todayStr()] || {}; return { liste: a.liste, tagebuch: (x.tasks || []).flat().filter(t => t && t.t).map(t => ({ t: t.t, d: !!t.d })) }; }
-  if (cmd === 'speichern') { const x = agClean(arg); if (!x) return false; const i = a.liste.findIndex(y => y.id === x.id); if (i >= 0) { if (a.liste[i].datum + a.liste[i].zeit !== x.datum + x.zeit) x.erinnert = ''; a.liste[i] = x; } else a.liste.push(x); agSave(); return a.liste; }
+  if (cmd === 'speichern') { const x = agClean(arg); if (!x) return false; const i = a.liste.findIndex(y => y.id === x.id); const mt = aufgabenLib.monatstag(x, a.liste[i]); if (mt) x.monatstag = mt; else delete x.monatstag; if (i >= 0) { if (a.liste[i].datum + a.liste[i].zeit !== x.datum + x.zeit) x.erinnert = ''; a.liste[i] = x; } else a.liste.push(x); agSave(); return a.liste; }
   if (cmd === 'erledigt' && arg) { const x = a.liste.find(y => y.id === arg.id); if (!x) return false;
     if (arg.an && x.wdh && x.datum) { x.datum = agNext(x); x.erinnert = ''; x.erledigtAm = Date.now(); } else { x.erledigt = !!arg.an; x.erledigtAm = arg.an ? Date.now() : 0; }
     agSave(); return a.liste; }
@@ -5607,7 +5617,7 @@ const hbKatIds = () => new Set(hb.kategorien.map(k => k.id));
 function hbAnsicht(ym) {
   const a = hbLoad(); if (!/^\d{4}-\d{2}$/.test(ym || '')) ym = hbLib.tagKey(new Date()).slice(0, 7);
   const fmt = c => (c / 100).toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return { daten: a, ym, heute: hbLib.tagKey(new Date()), monat: hbLib.monat(a, ym), jahr: hbLib.jahr(a, ym.slice(0, 4)), hinweise: hbLib.hinweise(a, ym, undefined, fmt),
+  return { daten: a, ym, heute: hbLib.tagKey(new Date()), monat: hbLib.monat(a, ym), jahr: hbLib.jahr(a, ym.slice(0, 4)), hinweise: hbLib.hinweise(a, ym, undefined, fmt, typeof i18n === 'undefined' ? undefined : i18n.locale()),
     ziele: hbLib.zielStand(a), feste: hbLib.festeKosten(a), fehler: hbFehler, farben: hbLib.FARBEN, symbole: hbLib.SYMBOLE };
 }
 ipcMain.handle('haushalt', async (e, cmd, arg) => {
@@ -5623,7 +5633,7 @@ ipcMain.handle('haushalt', async (e, cmd, arg) => {
     const x = hbLib.buchungSauber({ ...(alt || {}), ...arg.b, id: alt ? alt.id : hbLib.id() }, hbKatIds(), new Set(a.ziele.map(z => z.id)));
     if (!x) return { fehler: 'Bitte einen Betrag und ein gültiges Datum angeben.' };
     if (alt) Object.keys(alt).forEach(k => delete alt[k]), Object.assign(alt, x); else a.buchungen.push(x);
-    if (x.text && x.kat !== hbLib.SPAREN) hbLib.lernen(a, x.text, x.kat);
+    if (x.text && x.kat !== hbLib.SPAREN && !arg.nichtLernen) hbLib.lernen(a, x.text, x.kat);
     if (arg.wiederholen && hbLib.RHYTHMEN.includes(arg.wiederholen) && !x.wdh) {
       const w = hbLib.wiederkehrendSauber({ text: x.text, betrag: x.betrag, art: x.art, kat: x.kat, rhythmus: arg.wiederholen, start: x.datum, letzte: x.datum, zahlart: x.zahlart }, hbKatIds());
       if (w) { a.wiederkehrend.push(w); x.wdh = w.id; }
@@ -5654,6 +5664,7 @@ ipcMain.handle('haushalt', async (e, cmd, arg) => {
       const w = hbLib.wiederkehrendSauber({ ...(alt || {}), ...arg.w, id: alt ? alt.id : hbLib.id(), letzte: alt ? alt.letzte : '' }, hbKatIds());
       if (!w) return { fehler: 'Bitte Betrag und Startdatum angeben.' };
       if (!alt && w.start <= heute && arg.w.nurKuenftig) w.letzte = heute; // bereits Bezahltes nicht doppelt
+      if (alt && alt.pause && !w.pause) hbLib.fortsetzen(w, heute); // die Monate der Pause nicht nachbuchen
       if (alt) Object.assign(alt, w); else a.wiederkehrend.push(w);
       hbLib.faelligeBuchen(a);
     }
@@ -7526,8 +7537,16 @@ app.whenReady().then(() => {
   // Beenden mit ⌘Q, während ein Timer läuft oder bald ein Wecker kommt: fragen, ob Lumen lieber im Hintergrund weiterläuft (Wunsch 19.12.)
   { let darfBeenden = false; const pm = require('electron').powerMonitor;
     pm.on('shutdown', () => { darfBeenden = true; });
+    // Zuerst sichern, was in der offenen Seite oder im Notfall gerade getippt wurde (nicht beim Herunterfahren: das soll Lumen nie aufhalten)
+    let gesichert = false;
     app.on('before-quit', e => {
-      if (darfBeenden || updateQuitAt || !plattform.MAC || !win || win.isDestroyed()) return;
+      if (gesichert || darfBeenden || updateQuitAt || !win || win.isDestroyed()) return;
+      const l = [inner && inner.view.webContents, overlay && win.webContents].filter(Boolean); if (!l.length) return;
+      e.preventDefault(); gesichert = true; setTimeout(() => { gesichert = false; }, 3000);
+      Promise.all(l.map(wc => sichernDann(wc, () => {}))).finally(() => app.quit());
+    });
+    app.on('before-quit', e => {
+      if (e.defaultPrevented || darfBeenden || updateQuitAt || !plattform.MAC || !win || win.isDestroyed()) return;
       const l = tmLoad().laeuft, w = naechsterWecker();
       if (!l && !w) return;
       const was = l ? `Der Timer «${l.titel}» läuft noch bis ${new Date(l.ende).toTimeString().slice(0, 5)} Uhr.` : w.w.titel ? `Der Wecker «${w.w.titel}» ist um ${w.w.zeit} Uhr gestellt.` : `Der Wecker ist um ${w.w.zeit} Uhr gestellt.`;

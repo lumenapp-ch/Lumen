@@ -192,10 +192,10 @@ function refresh() { if (L) L.today().then(t => {
   $('streak').textContent = t.streak;
   const C = 2 * Math.PI * 52; $('ring').style.strokeDasharray = C; $('ring').style.strokeDashoffset = C * (1 - Math.min(1, t.streak / t.goal));
   $('phase').textContent = (PHASES.find(p => t.day >= p[0] && t.day <= p[1]) || PHASES[0])[2];
-  $('goal').textContent = t.streak >= t.goal ? 'Ziel erreicht. Gott sei Dank!' : `Noch ${t.goal - t.streak} Tage bis zu deinem Ziel`;
+  $('goal').textContent = t.streak >= t.goal ? 'Ziel erreicht. Gott sei Dank!' : t.goal - t.streak === 1 ? 'Noch ein Tag bis zu deinem Ziel' : `Noch ${t.goal - t.streak} Tage bis zu deinem Ziel`;
   if (t.critical) { $('wegDot').style.display = 'block'; $('warn').style.display = 'block'; $('warn').textContent = `Kritische Phase: bisher meist um Tag ${t.median} schwer. Bleib wachsam.`; }
   const von = (a, b) => `${a} von ${b}`;
-  $('tR').textContent = von(...t.routine);
+  $('tR').textContent = t.routine[1] ? von(...t.routine) : '–';
   $('tT').textContent = t.tasks[1] ? von(...t.tasks) : '–';
   $('aveL').textContent = { katholisch: 'Ave Maria', christlich: 'Gebet', ohne: 'Stille' }[window.lumenAusrichtung || 'katholisch'];
   $('tA').textContent = von(['m', 't', 'a'].filter(k => (t.ave[k] || 0) >= 3).length, 3);
@@ -275,3 +275,5 @@ window.lumenPatronFest = id => {
   $('kj').append(sp);
 };
 if (window.lumenPatron) window.lumenPatronFest(window.lumenPatron);
+window.lumenNichtNeu = () => !!($('q') && $('q').value.trim());
+lumenNeuerTag();

@@ -69,12 +69,14 @@ async function laden(r) {
   zeichne();
   if (!laden.ziel) { laden.ziel = true; window.lumenZiel(id => { if (D().kontakte.some(k => k.id === id)) { gewaehlt = id; bearbeiten = null; zeichne(); } }); } // Treffer aus «Alles finden»
 }
+const einfach = s => String(s || '').toLocaleLowerCase(LOC()).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function gefiltert() {
-  const q = such.trim().toLocaleLowerCase(LOC()), qz = q.replace(/\D/g, '');
+  // Akzente zählen nicht («elodie» findet Élodie), und 079 … findet auch +41 79 …
+  const q = einfach(such.trim()), qz = q.replace(/\D/g, '').replace(/^0+/, '');
   return D().kontakte.filter(k => {
     if (gruppe === '*fav' ? !k.fav : gruppe && k.gruppe !== gruppe) return false;
     if (!q) return true;
-    const t = [k.vn, k.nn, k.firma, k.rel, k.notiz, ...k.mail.map(m => m.w), ...k.adr.map(a => a.ort + ' ' + a.strasse)].join(' ').toLocaleLowerCase(LOC());
+    const t = einfach([k.vn, k.nn, k.firma, k.rel, k.notiz, ...k.mail.map(m => m.w), ...k.adr.map(a => a.ort + ' ' + a.strasse)].join(' '));
     return t.includes(q) || (qz.length >= 3 && k.tel.some(x => x.w.replace(/\D/g, '').includes(qz)));
   }).sort((a, b) => sortKey(a).localeCompare(sortKey(b), LOC()));
 }
@@ -317,7 +319,7 @@ function formular(k) {
       const r = await K('loeschen', { id: k.id }); bearbeiten = null; gewaehlt = ''; if (r && !r.fehler) laden(r); toast('Gelöscht.');
     };
     kn.append(weg);
-  } else kn.append(el('span', '', '')).style.marginRight = 'auto';
+  } else { const luecke = el('span'); luecke.style.marginRight = 'auto'; kn.append(luecke); }
   const ab2 = el('button', 'sec', 'Abbrechen'); ab2.onclick = () => { bearbeiten = null; zeichne(); };
   const ok = el('button', '', 'Speichern');
   ok.onclick = async () => {

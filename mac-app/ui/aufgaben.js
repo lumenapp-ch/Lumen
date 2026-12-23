@@ -3,7 +3,8 @@ const A = (c, a) => window.lumen.aufgaben(c, a);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const WDH = { taeglich: 'täglich', woechentlich: 'jede Woche', monatlich: 'jeden Monat' };
-let liste = [], tagebuch = [], offenId = null;
+let liste = [], tagebuch = [], offenId = null, notizSp = null;
+const notiz = lumenVerzoegert(() => notizSp && notizSp(), 500);
 function wann(x) {
   if (!x.datum) return '';
   const h = key(new Date()), m = new Date(); m.setDate(m.getDate() + 1);
@@ -17,8 +18,10 @@ function zeile(x) {
   const cb = el('input'); cb.type = 'checkbox'; cb.checked = x.erledigt; cb.onchange = async () => { liste = await A('erledigt', { id: x.id, an: cb.checked }); zeichne(); };
   const t = el('div', 't'); t.append(el('div', '', x.t));
   const w = wann(x); if (w || x.notiz) { const sm = el('small', !x.erledigt && x.datum && x.datum < h ? 'spät' : '', [w, x.notiz ? '📝 Notiz' : ''].filter(Boolean).join(' · ')); t.append(sm); }
-  t.onclick = () => { offenId = offenId === x.id ? null : x.id; zeichne(); };
+  t.onclick = async () => { await notiz.sofort(); offenId = offenId === x.id ? null : x.id; zeichne(); };
   const ed = el('div', 'ed'), ta = el('textarea'); ta.placeholder = 'Notiz'; ta.value = x.notiz;
+  // Die Notiz speichert sich beim Tippen selbst, damit beim Wechsel zu einer anderen Aufgabe nichts verloren geht
+  if (offenId === x.id) { notizSp = async () => { if (ta.value === x.notiz) return; x.notiz = ta.value; await A('speichern', x); }; ta.oninput = notiz.bald; }
   const o = el('div', 'opt'); const d = el('input'); d.type = 'date'; d.value = x.datum; const z = el('input'); z.type = 'time'; z.value = x.zeit;
   const sel = el('select'); for (const [v, n] of [['', 'einmal'], ['taeglich', 'täglich'], ['woechentlich', 'jede Woche'], ['monatlich', 'jeden Monat']]) { const op = el('option', '', n); op.value = v; if (x.wdh === v) op.selected = true; sel.append(op); }
   const sv = el('button', 'sec', 'Speichern'); sv.style.cssText = 'font-size:12.5px;padding:5px 10px';
@@ -53,3 +56,5 @@ A('liste').then(r => {
   window.lumenZiel(id => { if (!liste.some(x => x.id === id)) return; offenId = id; zeichne(); const z = document.querySelector('.a.auf'); if (z) z.scrollIntoView({ block: 'center' }); });
 });
 window.lumen.on('abgleich', d => { if (d && (d.geaendert || []).includes('aufgaben')) A('liste').then(r => { liste = r.liste; tagebuch = r.tagebuch; zeichne(); }); });
+window.lumenNichtNeu = () => !!$('t').value.trim();
+lumenNeuerTag();

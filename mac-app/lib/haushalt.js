@@ -23,24 +23,26 @@ const STANDARD_KAT = [
 const SPAREN = 'sparen';
 
 // Bekannte Schweizer Geschäfte und Stichwörter → Kategorie (eigene Zuordnungen haben Vorrang)
+// Ohne Akzente geschrieben, weil der Text vor dem Vergleich die Akzente verliert (ohneAkzent)
 const STICHWORTE = [
-  [/\b(migros|coop|denner|aldi|lidl|volg|spar|landi\s*laden|alnatura|bäckerei|baeckerei|metzgerei|lebensmittel|einkauf|wocheneinkauf|globus delicatessa|manor food|avec)\b/i, 'lebensmittel'],
+  [/\b(coop vitality)\b/i, 'gesundheit'], [/\b(coop mobile|m-budget mobile)\b/i, 'kommunikation'], [/\b(ex libris)\b/i, 'bildung'], // vor «Coop» und «Migros»
+  [/\b(migros|coop|denner|aldi|lidl|volg|spar|landi\s*laden|alnatura|backerei|baeckerei|metzgerei|lebensmittel|einkauf|wocheneinkauf|globus delicatessa|manor food|avec)\b/i, 'lebensmittel'],
   [/\b(sbb|cff|ffs|zvv|bls|postauto|bernmobil|vbz|bvb|tl\b|tpg|halbtax|ga\b|tankstelle|benzin|shell|avia|bp|socar|migrol|tamoil|parking|parkhaus|uber|taxi|velo|mobility|publibike)\b/i, 'mobilitaet'],
   [/\b(miete|mietzins|nebenkosten|hauswart|ewz|ekz|bkw|iwb|strom|gas|heizung|serafe|wasser)\b/i, 'wohnen'],
-  [/\b(css|helsana|swica|sanitas|visana|concordia|kpt|groupe mutuel|assura|atupri|ökk|oekk|krankenkasse|apotheke|amavita|sun store|sunstore|coop vitality|arzt|ärztin|zahnarzt|spital|physio|optiker)\b/i, 'gesundheit'],
+  [/\b(css|helsana|swica|sanitas|visana|concordia|kpt|groupe mutuel|assura|atupri|okk|oekk|krankenkasse|apotheke|amavita|sun store|sunstore|coop vitality|arzt|arztin|zahnarzt|spital|physio|optiker)\b/i, 'gesundheit'],
   [/\b(mobiliar|axa|zurich versicherung|allianz|generali|helvetia|baloise|vaudoise|smile|haftpflicht|hausrat|versicherung)\b/i, 'versicherungen'],
   [/\b(swisscom|sunrise|salt|wingo|yallo|m-budget mobile|coop mobile|quickline|init7|internet|handy|abo mobile)\b/i, 'kommunikation'],
   [/\b(ikea|jumbo|hornbach|do it|bauhaus|obi|digitec|galaxus|brack|interdiscount|media ?markt|fust|pfister|micasa|depot|qualipet|fressnapf)\b/i, 'haushalt'],
-  [/\b(zalando|h&m|c&a|zara|ochsner|dosenbach|bata|manor|vögele|chicorée|tally weijl|kleider|schuhe|kleidung)\b/i, 'kleidung'],
-  [/\b(restaurant|café|cafe|kaffee|starbucks|mcdonald|burger king|subway|pizzeria|kino|pathé|museum|zoo|bad|hallenbad|fitness|kletter|ausgang|konzert|ticketcorner|starticket)\b/i, 'freizeit'],
-  [/\b(orell füssli|orell fuessli|ex libris|thalia|buch|kurs|schulgeld|semester|studium|weiterbildung|udemy)\b/i, 'bildung'],
-  [/\b(kollekte|spende|pfarrei|kirche|caritas|missio|kirche in not|fastenaktion|heks|winterhilfe|glückskette|almosen)\b/i, 'spenden'],
+  [/\b(zalando|h&m|c&a|zara|ochsner|dosenbach|bata|manor|vogele|chicoree|tally weijl|kleider|schuhe|kleidung)\b/i, 'kleidung'],
+  [/\b(restaurant|cafe|cafe|kaffee|starbucks|mcdonald|burger king|subway|pizzeria|kino|pathe|museum|zoo|bad|hallenbad|fitness|kletter|ausgang|konzert|ticketcorner|starticket)\b/i, 'freizeit'],
+  [/\b(orell fussli|orell fuessli|ex libris|thalia|buch|kurs|schulgeld|semester|studium|weiterbildung|udemy)\b/i, 'bildung'],
+  [/\b(kollekte|spende|pfarrei|kirche|caritas|missio|kirche in not|fastenaktion|heks|winterhilfe|gluckskette|almosen)\b/i, 'spenden'],
   [/\b(geschenk|blumen|fleurop)\b/i, 'geschenke'],
   [/\b(hotel|airbnb|booking\.com|swiss|easyjet|edelweiss|flug|ferien|reise|jugendherberge)\b/i, 'ferien'],
   [/\b(steueramt|steuern|steuerverwaltung|gemeindesteuer|staatssteuer|bundessteuer)\b/i, 'steuern'],
-  [/\b(sparkonto|säule 3a|saeule 3a|3a|sparen)\b/i, 'sparen'],
-  [/\b(lohn|salär|salaer|gehalt|lohnzahlung|monatslohn|13\. ?monatslohn)\b/i, 'lohn'],
-  [/\b(rückerstattung|rueckerstattung|rückzahlung|gutschrift|erstattung|rückvergütung)\b/i, 'rueckzahlung']
+  [/\b(sparkonto|saule 3a|saeule 3a|3a|sparen)\b/i, 'sparen'],
+  [/\b(lohn|salar|salaer|gehalt|lohnzahlung|monatslohn|13\. ?monatslohn)\b/i, 'lohn'],
+  [/\b(ruckerstattung|rueckerstattung|ruckzahlung|gutschrift|erstattung|ruckvergutung)\b/i, 'rueckzahlung']
 ];
 
 const id = () => Date.now().toString(36) + crypto.randomBytes(4).toString('hex');
@@ -137,12 +139,21 @@ function faelligeBuchen(d, heute = tagKey(new Date())) {
   return neuGebucht;
 }
 
+// Nach einer Pause geht es ab heute weiter: Was in der Pause fällig gewesen wäre, wird nicht nachgebucht
+function fortsetzen(w, heute = tagKey(new Date())) {
+  const gestern = tagKey(new Date(datumVon(heute).getTime() - 864e5));
+  if (!w.letzte || w.letzte < gestern) w.letzte = gestern;
+  return w;
+}
+
 // Kategorie vorschlagen: zuerst, was die Person früher gewählt hat, dann bekannte Geschäfte
+const ohneAkzent = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const schluessel = text => (String(text || '').toLowerCase().normalize('NFC').match(/[\p{L}\p{N}&.'-]{3,}/gu) || []).slice(0, 4);
 function vorschlag(d, text, art) {
   const ws = schluessel(text);
   for (const w of ws) { const k = d.lernen[w]; const kat = k && d.kategorien.find(x => x.id === k); if (kat && (!art || kat.art === art)) return k; }
-  for (const [re, k] of STICHWORTE) if (re.test(text || '')) { const kat = d.kategorien.find(x => x.id === k); if (kat && (!art || kat.art === art)) return k; }
+  const t = ohneAkzent(text); // \b kennt keine Umlaute: «Café» und «Ökk» würden sonst nie erkannt
+  for (const [re, k] of STICHWORTE) if (re.test(t)) { const kat = d.kategorien.find(x => x.id === k); if (kat && (!art || kat.art === art)) return k; }
   return '';
 }
 function lernen(d, text, kat) {
@@ -194,7 +205,7 @@ function zielStand(d) {
 }
 
 // Hinweise zum Monat: freundlich, kurz, nur aus den eigenen Zahlen
-function hinweise(d, ym, heute = tagKey(new Date()), fmt = c => (c / 100).toFixed(2)) {
+function hinweise(d, ym, heute = tagKey(new Date()), fmt = c => (c / 100).toFixed(2), loc = 'de-CH') {
   const out = [], m = monat(d, ym);
   const istJetzt = heute.startsWith(ym);
   // Budgets
@@ -234,7 +245,7 @@ function hinweise(d, ym, heute = tagKey(new Date()), fmt = c => (c / 100).toFixe
     for (const w of d.wiederkehrend) {
       if (w.pause || w.art !== 'aus') continue;
       const t = termine(w, morgen, bis, 1)[0];
-      if (t) out.push({ art: 'info', text: `Am ${datumVon(t).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' })} kommt «${w.text}» (${fmt(w.betrag)}).` });
+      if (t) out.push({ art: 'info', text: `Am ${datumVon(t).toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })} kommt «${w.text}» (${fmt(w.betrag)}).` });
     }
   }
   // Sparziele erreicht
@@ -329,4 +340,4 @@ function csvExport(d, von = '0000', bis = '9999') {
   return '\uFEFF' + zeilen.join('\r\n') + '\r\n';
 }
 
-module.exports = { neu, bereinigen, buchungSauber, wiederkehrendSauber, faelligeBuchen, termine, naechstes, vorschlag, lernen, rechnen, monat, jahr, summen, zielStand, hinweise, festeKosten, csvZerlegen, csvErkennen, csvVorschau, csvExport, datumLesen, betragLesen, impHash, id, tagKey, FARBEN, SYMBOLE, ZAHLARTEN, RHYTHMEN, WAEHRUNGEN, SPAREN };
+module.exports = { neu, bereinigen, buchungSauber, wiederkehrendSauber, faelligeBuchen, fortsetzen, termine, naechstes, vorschlag, lernen, rechnen, monat, jahr, summen, zielStand, hinweise, festeKosten, csvZerlegen, csvErkennen, csvVorschau, csvExport, datumLesen, betragLesen, impHash, id, tagKey, FARBEN, SYMBOLE, ZAHLARTEN, RHYTHMEN, WAEHRUNGEN, SPAREN };
