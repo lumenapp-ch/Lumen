@@ -465,8 +465,8 @@ const bildMotor = require('./lib/erkennung')({
       show: false,
       webPreferences: { preload: path.join(__dirname, 'ui', 'classifier-preload.js'), backgroundThrottling: false, sandbox: true }
     });
-    w.webContents.on('render-process-gone', () => setImmediate(weg)); // erst nach dem Ereignis abräumen
-    w.on('closed', () => { if (classifierWin === w) classifierWin = null; weg(); });
+    w.webContents.on('render-process-gone', (e, d) => setImmediate(() => weg(d.reason === 'clean-exit'))); // erst nach dem Ereignis abräumen
+    w.on('closed', () => { if (classifierWin === w) classifierWin = null; weg(true); }); // beim Beenden von Lumen
     return { bereit: w.loadURL('lumen://app/classifier.html'), senden: a => w.webContents.send('classify', a), beenden: () => { if (!w.isDestroyed()) w.destroy(); } };
   }
 });
