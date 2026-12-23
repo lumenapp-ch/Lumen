@@ -108,7 +108,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
 // ---------- Erkennung auf dem Gerät ----------
 {
   const b = $('ki');
-  zeile(b, 'Bilderkennung', 'NSFWJS (Modell MobileNetV2) mit TensorFlow.js, läuft auf dem Gerät.', ['MIT', 'Apache-2.0']);
+  zeile(b, 'Bilderkennung', 'TinyCLIP von Microsoft mit einer eigenen Entscheidungsstufe von Lumen, angelernt mit Open Images von Google (CC BY 4.0), dazu NSFWJS (Modell MobileNetV2). Läuft mit TensorFlow.js auf dem Gerät.', ['MIT', 'Apache-2.0']);
   if (IOS) {
     zeile(b, 'Texterkennung und Scanner', 'Vision und VisionKit von Apple, auf dem iPhone.', []);
   } else {

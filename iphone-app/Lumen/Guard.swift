@@ -166,7 +166,7 @@ final class Guard: ObservableObject {
             Diary.shared.changed()
             distract = 0
             browse = 0
-            if a["action"] as? String == "continue" && hilft { graceUntil = Date().addingTimeInterval(10 * 60) }
+            if a["action"] as? String == "continue" && hilft { graceUntil = Date().addingTimeInterval(30 * 60) }
             else if kind == "distract" { BrowserModel.shared.goHome() }
             close()
         default:
@@ -225,15 +225,32 @@ final class Guard: ObservableObject {
         let text = b.title + " " + (url?.absoluteString.removingPercentEncoding ?? "")
         let church = Self.hostIn(host, Self.churchSites)
             || Self.churchWords.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
-        if !church && Self.hostIn(host, Self.distractSites + s.focusSites) {
+        let ablenkend = !church && Self.hostIn(host, Self.distractSites + s.focusSites)
+        // Ein ausgesuchtes Video läuft ganz durch (23.12.): Es zählt nicht als Ablenkung, und mittendrin fragt Lumen nie
+        // Kurzvideos unter 90 Sekunden zählen weiter, sonst fragte Lumen beim endlosen Weiterwischen nie.
+        let nurKurze = "(() => { const l = [...document.querySelectorAll('video')].filter(v => !v.paused && !v.ended); "
+            + "return l.length > 0 && l.every(v => v.duration <= 90 && !v.closest('.ad-showing')); })()"
+        b.webView.requestMediaPlaybackState { zustand in
+            Task { @MainActor in
+                if zustand == .playing {
+                    let kurz = try? await b.webView.evaluateJavaScript(nurKurze) as? Bool
+                    guard kurz == true else { return }
+                }
+                Guard.shared.nachfragen(ablenkend: ablenkend, host: host)
+            }
+        }
+    }
+
+    private func nachfragen(ablenkend: Bool, host: String) {
+        let s = AppStore.shared.settings
+        // Nach «Weiter» zählt Lumen erst nach der Frist wieder, sonst käme die Frage sofort danach nochmals
+        guard mode == nil, Date() >= graceUntil else { return }
+        if ablenkend {
             distract += 15
             lastHost = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
         }
-        if Date() < graceUntil { return }
-        // In schwierigen Zeiten ist Lumen strenger (wie am Mac).
-        let risky = Risk.now(leadMinutes: 0) != nil
-        let mins = max(1, risky ? min(5, s.focusMinutes) : s.focusMinutes)
-        let longMins = risky ? min(20, s.focusLongMinutes) : s.focusLongMinutes
+        let mins = max(1, s.focusMinutes) // auch in schwierigen Zeiten gleich lang (23.12., wie am Mac)
+        let longMins = s.focusLongMinutes
         if distract >= mins * 60 {
             focusKind = "distract"
             open("focus", extra: ["kind": "distract", "minutes": distract / 60, "host": lastHost])

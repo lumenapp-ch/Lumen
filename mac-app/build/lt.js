@@ -4,7 +4,10 @@ const TEXTE = ['Anmelden als {0}', 'Gespeicherte Anmeldung wählen', '(ohne Benu
   'Passwort in Lumen aktualisieren?', 'Passwort in Lumen speichern?', '{0}{1} · verschlüsselt', 'Aktualisieren', 'Speichern', 'Nicht jetzt', 'Nie für diese Seite',
   '🔑 Passwort sichern?', '🔑 Passwort aktualisieren?', 'Sichern', 'Verschlüsselt nur auf diesem Gerät. Nächstes Mal füllt Lumen es nach Touch ID aus.', 'Verschlüsselt nur auf diesem Gerät. Nächstes Mal füllt Lumen es mit einem Tipp aus.',
   '💳 Zahlungsangaben einfüllen', '👤 Mit meinem Profil ausfüllen', 'YouTube in Ruhe', 'Lumen zeigt hier keine Empfehlungen. Such oben gezielt nach einem Video oder öffne deine Abos.',
-  'Meine Abos öffnen', 'Dieser Suchbegriff ist gesperrt'];
+  'Meine Abos öffnen', 'Dieser Suchbegriff ist gesperrt',
+  'In diesem Video kommen heikle Szenen vor. Darum hat Lumen es angehalten.', 'Dieses Video beginnt mit einem heiklen Bild. Darum hat Lumen es nicht gestartet.',
+  'Der Titel dieses Videos ist eindeutig. Darum startet Lumen es nicht.', 'Dieser Film ist erst ab 18 freigegeben. Darum startet Lumen ihn nicht.',
+  'Dieses Video ist kopiergeschützt. Lumen kann es nicht prüfen, darum bleibt es zu.', 'Lumen kann dieses Video nicht prüfen. Darum bleibt es zu.'];
 let T = null;
 module.exports = (s, ...werte) => {
   if (T === null) { try { T = require('electron').ipcRenderer.sendSync('lumen-inhalt-t', TEXTE) || {}; } catch { T = {}; } }

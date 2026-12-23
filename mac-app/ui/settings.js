@@ -433,12 +433,14 @@ addEventListener('scroll', navMit, { passive: true });
 function webappsRender(s) {
   const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const R = s.dienstRegeln || {}, D = s.dienste || [], W = s.webApps || [], B = s.beliebt || [];
-  const zeilen = D.map(d => ({ k: d.id, name: d.name, text: d.text, std: d.stufe, schutz: d.schutz }));
+  const zeilen = D.map(d => ({ k: d.id, name: d.name, text: d.text, std: d.stufe, schutz: d.schutz, lang: d.minuten > 30 }));
   for (const x of [...B, ...W]) if (!zeilen.some(z => z.k === x.key)) zeilen.push({ k: x.key, name: x.gruppe || x.name, text: x.host, std: 'offen', schutz: false });
+  zeilen.sort((a, b) => !!a.lang - !!b.lang); // Filme und Serien zuunterst, unter eigenem Titel
+  const film = zeilen.findIndex(z => z.lang);
   const OPT = [['offen', 'Offen, mit Lumen-Filter'], ['schutz', 'Schutzregeln'], ['freigabe', 'Nur mit Freigabe (je 30 Min.)'], ['zu', 'Gesperrt']];
-  $('waRegeln').innerHTML = zeilen.map(z => { const v = R[z.k] || z.std;
-    return `<label class="row" style="align-items:center"><span style="flex:1">${esc(z.name)}<small>${esc(z.text)}</small></span><select data-k="${esc(z.k)}" style="width:270px;flex:none">` +
-      OPT.filter(([o]) => o !== 'schutz' || z.schutz).map(([o, n]) => `<option value="${o}"${o === v ? ' selected' : ''}>${n}${o === z.std ? ' (Standard)' : ''}</option>`).join('') + '</select></label>'; }).join('');
+  $('waRegeln').innerHTML = zeilen.map((z, i) => { const v = R[z.k] || z.std;
+    return (i === film ? '<h3 style="margin:16px 0 6px;font-size:14px">Filme und Serien (Streaming)</h3>' : '') + `<label class="row" style="align-items:center"><span style="flex:1">${esc(z.name)}<small>${esc(z.text)}</small></span><select data-k="${esc(z.k)}" style="width:270px;flex:none">` +
+      OPT.filter(([o]) => o !== 'schutz' || z.schutz).map(([o, n]) => `<option value="${o}"${o === v ? ' selected' : ''}>${o === 'freigabe' && z.lang ? 'Nur mit Freigabe (je 3 Std.)' : n}${o === z.std ? ' (Standard)' : ''}</option>`).join('') + '</select></label>'; }).join('');
   const da = new Set(W.map(w => w.id));
   const eigene = W.filter(w => !B.some(b => 'w_' + b.k === w.id));
   $('waListe').innerHTML = B.map(b => `<label class="row"><input type="checkbox" data-k="${esc(b.k)}" data-id="w_${esc(b.k)}"${da.has('w_' + b.k) ? ' checked data-da="1"' : ''}><span>${esc(b.name)}<small>${esc(b.gruppe ? b.gruppe + ' · ' : '')}${esc(b.host)}</small></span></label>`).join('') +

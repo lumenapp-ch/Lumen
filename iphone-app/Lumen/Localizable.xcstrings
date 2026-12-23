@@ -4181,24 +4181,24 @@
         }
       }
     },
-    "Gilt überall im Lumen-Browser. «Nur mit Freigabe» öffnet den Dienst jeweils für 30 Minuten mit Passwort oder Code der Vertrauensperson.": {
+    "Gilt überall im Lumen-Browser. «Nur mit Freigabe» öffnet den Dienst mit Passwort oder Code der Vertrauensperson, jeweils für 30 Minuten, Filme und Serien für 3 Stunden.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "S’applique partout dans le navigateur Lumen. « Seulement avec déblocage » ouvre le service pour 30 minutes avec le mot de passe ou le code de la personne de confiance."
+            "value": "S’applique partout dans le navigateur Lumen. « Seulement avec déblocage » ouvre le service avec le mot de passe ou le code de la personne de confiance, chaque fois pour 30 minutes, ou 3 heures pour les films et séries."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vale ovunque nel browser Lumen. «Solo con sblocco» apre il servizio per 30 minuti con password o codice della persona di fiducia."
+            "value": "Vale ovunque nel browser Lumen. «Solo con sblocco» apre il servizio con la password o il codice della persona di fiducia, ogni volta per 30 minuti, o per 3 ore nel caso di film e serie."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Applies everywhere in the Lumen browser. “Only with approval” opens the service for 30 minutes with the trusted person’s password or code."
+            "value": "Applies everywhere in the Lumen browser. “Only with approval” opens the service with the trusted person’s password or code, for 30 minutes each time, or 3 hours for films and series."
           }
         }
       }
@@ -8071,6 +8071,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sites"
+          }
+        }
+      }
+    },
+    "Shorts bleiben zu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Shorts restent bloqués"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli Shorts restano bloccati"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shorts stay blocked"
           }
         }
       }
