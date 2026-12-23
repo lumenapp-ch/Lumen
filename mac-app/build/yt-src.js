@@ -126,6 +126,7 @@ globalThis.__lumenHinweis = (v, grund) => {
     for (const [w, h] of hinweise) {
       const b = w.getBoundingClientRect(), weg = !w.isConnected || w.getAttribute('data-kf') !== 'bad' || !w.paused || b.width < 100;
       if (weg) { h.remove(); hinweise.delete(w); continue; }
+      if (document.fullscreenElement === w) document.exitFullscreen().catch(() => {}); // Das Video allein im Vollbild deckt jeden Hinweis zu
       const ziel = document.fullscreenElement && document.fullscreenElement !== w && document.fullscreenElement.contains(w) ? document.fullscreenElement : document.documentElement;
       if (h.parentNode !== ziel) ziel.appendChild(h);
       h.style.left = b.left + 'px'; h.style.top = b.top + 'px'; h.style.width = b.width + 'px'; h.style.height = b.height + 'px';

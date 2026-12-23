@@ -1432,6 +1432,8 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
             hinweise.delete(w);
             continue;
           }
+          if (document.fullscreenElement === w) document.exitFullscreen().catch(() => {
+          });
           const ziel = document.fullscreenElement && document.fullscreenElement !== w && document.fullscreenElement.contains(w) ? document.fullscreenElement : document.documentElement;
           if (h.parentNode !== ziel) ziel.appendChild(h);
           h.style.left = b.left + "px";
@@ -1683,9 +1685,9 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
   }
 });
 
-// ../Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
+// mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
 var require_dist = __commonJS({
-  "../Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
+  "mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
     "use strict";
     var electron = require("electron");
     var SCRIPT_ID = "ghostery-adblocker-script";
@@ -1893,9 +1895,9 @@ var require_dist = __commonJS({
   }
 });
 
-// ../Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
+// mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
 var require_autoconsent_cjs = __commonJS({
-  "../Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
+  "mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
     "use strict";
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
