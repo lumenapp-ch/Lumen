@@ -83,7 +83,7 @@ func setzen(_ c: CNMutableContact, _ k: Obj) {
         else if p.count == 2 { c.birthday = DateComponents(calendar: Calendar(identifier: .gregorian), month: p[0], day: p[1]) }
         else if geb.isEmpty { c.birthday = nil }
     }
-    func liste<W>(_ alt: [CNLabeledValue<W>], _ neu: [Obj], _ max: Int, passt: (W) -> Bool, gleich: (W, Obj) -> Bool, bauen: (W?, Obj) -> W) -> [CNLabeledValue<W>] where W: NSCopying & NSSecureCoding {
+    func liste<W>(_ alt: [CNLabeledValue<W>], _ neu: [Obj], _ max: Int, passt: (W) -> Bool, gleich: (W, Obj) -> Bool, bauen: (W?, Obj) -> W) -> [CNLabeledValue<W>] {
         var da: [CNLabeledValue<W>] = [], bleibt: [CNLabeledValue<W>] = []
         for x in alt { if passt(x.value), da.count < max { da.append(x) } else { bleibt.append(x) } }
         var out: [CNLabeledValue<W>] = []
