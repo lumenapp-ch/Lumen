@@ -35,6 +35,28 @@ h1{font:500 36px/1.15 LumenTitel,Georgia,"Times New Roman",serif;margin:0 0 12px
 .list button.sos{background:#26304f!important;color:#fff!important}.list button.sos:hover{background:#2e3a5f!important} /* fest: im weissen Thema war der Knopf sonst weiss auf weiss */
 .list button.sos .i{background:rgba(243,198,94,.18)!important;color:#f3c65e}.list button.sos .t small{color:#c9cede}
 .list button.sos .t .l{color:#fff!important}.list button.sos .t small{color:#c9cede!important}.list button.sos .i{color:#f3c65e!important}
+/* «War diese Sperre richtig?»: zuerst eine ruhige Karte, nach «Nein» eine eigene Seite (body.rfauf), Notfall-Hilfe bleibt immer da */
+.rf{margin-top:18px;background:#fffdf9;border:1px solid #eadfcd;border-radius:22px;padding:20px;color:#26304f;box-shadow:0 10px 30px rgba(120,90,40,.08)}.rf:focus{outline:none}
+.rf h2{font:500 21px/1.25 LumenTitel,Georgia,serif;margin:0;color:#26304f}.rf p{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:#7a6f60}.rf button{margin:0;min-height:48px;border-radius:14px;font-size:15px;font-weight:700}
+.rf .kopf{display:flex;align-items:center;gap:15px}.rf .kopf>div{flex:1;min-width:0}
+.rf .licht{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;color:#a8781f;background:#fbf1dc;box-shadow:0 0 0 6px rgba(226,181,83,.14)}.rf .licht .ic{width:25px;height:25px}
+.rf .kn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.rf .kn button{display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 10px;background:#fbf4e6;border:1px solid #eadfcd;color:#26304f;transition:background .15s,border-color .15s}
+.rf .kn button:hover{background:#f8ecd2;border-color:#e2b553}.rf .kn .ic{width:18px;height:18px;color:#a8781f;stroke-width:2.2}
+.rfauf .rf{margin:0 0 18px;padding:46px 32px 26px;border-radius:28px;text-align:center;animation:rfAuf .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes rfAuf{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rfauf .rf .licht{width:74px;height:74px;margin:0 auto 22px;box-shadow:0 0 0 9px rgba(226,181,83,.16),0 0 0 20px rgba(226,181,83,.07)}.rfauf .rf .licht .ic{width:35px;height:35px}
+.rfauf .rf h2{font-size:31px;margin-bottom:10px}.rfauf .rf p{font-size:16px;line-height:1.55;margin:0 auto;max-width:420px}
+.rf ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0 24px;padding:0}.rf li{position:relative;font-size:13px;line-height:1.35;font-weight:700;color:#857a6a}
+.rf li i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 8px;border-radius:50%;background:#fbf1dc;color:#a8781f;font:600 14.5px LumenText,sans-serif;position:relative;z-index:1}.rf li i .ic{width:17px;height:17px;stroke-width:2.6}
+.rf li+li::before{content:'';position:absolute;top:16px;right:calc(50% + 24px);width:calc(100% - 48px);border-top:2px dotted #e2c88f}
+.rf li.da{color:#26304f}.rf li.da i{background:#a8781f;color:#fff}
+.rf .adr{display:flex;align-items:center;gap:11px;text-align:left;background:#f8f1e3;border-radius:15px;padding:13px 16px;font-weight:700;font-size:15px;line-height:1.4;color:#26304f}.rf .adr .ic{width:19px;height:19px;color:#a8781f}.rf .adr span{min-width:0;overflow-wrap:anywhere}
+.rf .voll{width:100%;min-height:54px;font-size:16.5px;border-radius:16px;margin-top:18px}.rf .still{background:none!important;border:0;box-shadow:none;color:#a8781f;min-height:44px;margin-top:6px;padding:8px 18px}
+.rf small{display:block;font-size:12.5px;line-height:1.55;color:#857a6a;margin-top:14px}.rfauf .rf .err{color:#b0412e;font-size:14px;margin-top:14px}
+.rfauf .tag,.rfauf #title,.rfauf #lead,.rfauf #why,.rfauf #plans,.rfauf #vorw,.rfauf #diary,.rfauf #note,.rfauf #rel:not([open]){display:none!important}
+@media (max-width:880px){.rfauf .vers{display:none}.rfauf .side{padding-top:0}.rfauf .rf{position:relative;z-index:2;margin-top:-46px}}
+@media (max-width:480px){.rfauf .rf{padding:42px 20px 18px}.rfauf .rf h2{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.rfauf .rf{animation:none}}
 .note{font-size:12.5px;color:#9a8f7f;margin:14px 0 0}.note:empty{display:none}
 .rel{margin-top:14px}
 .rel summary{cursor:pointer;color:#a8781f;font-size:13px;font-weight:600;list-style:none;display:inline-flex;gap:7px;align-items:center}
@@ -100,6 +122,7 @@ body.atem{grid-template-columns:1fr}body.atem .pic{display:none}
     <button id="diary"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="t"><span class="l">Ins Tagebuch schreiben</span><small>Was ist gerade los?</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button id="home"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></span><span class="t"><span class="l">Zur Startseite</span><small></small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
+  <div class="rf hidden" id="rf" role="status"></div>
   <p class="note" id="note"></p>
   <details class="rel hidden" id="rel"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg><span>Seite fälschlich gesperrt? Freigabe durch die Vertrauensperson</span></summary>
     <div class="in">
@@ -116,5 +139,5 @@ body.atem{grid-template-columns:1fr}body.atem .pic{display:none}
     </div>
   </details>
 </div></main>
-<script src="blocked.js"></script>
+<script src="meldeadresse.js"></script><script src="blocked.js"></script>
 <script src="look.js"></script></body></html>

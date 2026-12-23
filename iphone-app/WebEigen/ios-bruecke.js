@@ -55,6 +55,12 @@
   for (const n of ['openDiary', 'sos', 'calendar', 'look', 'heute', 'fokus', 'mail', 'statistik', 'programm', 'karte', 'symbole', 'ermutigung', 'ermutigungWeg', 'meinWort', 'nachrichten'])
     window.lumenStart[n] = () => post('start', n);
   window.lumenStart.vpFrage = tun => post('start', 'vpFrage', tun ? String(tun) : null);
+  // Zwischenfrage: Stand und Zeitpunkt aus der App, erfüllte Wünsche aus der Datei, die beim Bau aus den Neuigkeiten entsteht
+  window.lumenStart.zwischenfrage = async (cmd, stand) => {
+    const r = await post('start', 'zwischenfrage', { cmd: String(cmd), stand: stand || null });
+    if (cmd !== 'holen' || !r) return r;
+    return { ...r, ...await (await fetch('wuensche.json')).json() };
+  };
   window.lumenStart.ermutigungAntwort = a => post('start', 'ermutigungAntwort', { art: String(a.art), text: String(a.text || '').slice(0, 300) });
   // Seite „gesperrt“ (wie window.lumenBlocked am Mac)
   window.lumenBlocked = {
@@ -139,7 +145,7 @@
       document.body.classList.add('heuteneu');
       const neu = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
       const jetzt = neu('div'); jetzt.id = 'jetzt'; $('today').prepend(jetzt);
-      const liste = neu('div'); liste.id = 'hliste'; $('today').after(liste); liste.after($('sos'));
+      const liste = neu('div'); liste.id = 'hliste'; $('today').after(liste); liste.after($('sos')); if ($('zf')) $('today').parentElement.prepend($('zf')); // Zwischenfrage: gleiche Reihe wie der Hilfe-Knopf (ios.css)
       const zeile = (sym, titel, unter, tun) => {
         const b = neu('button', 'hz'); b.type = 'button'; const i = neu('i'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = window.lumenSvg(sym, 24);
         const x = neu('span'); x.append(neu('b', '', titel)); if (unter) x.append(neu('small', '', unter)); b.append(i, x); b.onclick = tun; return b;

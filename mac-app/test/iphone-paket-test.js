@@ -48,7 +48,7 @@ pruefe('5.1.1: Datenschutz-Manifest passt zum Code und zum Label', () => {
   const m = lies(path.join(IOS, 'Lumen', 'PrivacyInfo.xcprivacy')).replace(/<!--[\s\S]*?-->/g, ''), alles = code.filter(([f]) => /^Lumen[\\/]/.test(f)).map(x => x[1]).join('\n');
   assert(/<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(m), 'kein Tracking');
   // Muss zu angaben-fuer-apple.md und zum Label in App Store Connect passen: Ändert sich etwas, beides nachführen
-  assert.deepStrictEqual([...m.matchAll(/<string>NSPrivacyCollectedDataType(?!Purpose)([A-Za-z]+)<\/string>/g)].map(x => x[1]).sort(), ['CustomerSupport', 'EmailAddress', 'OtherDiagnosticData']);
+  assert.deepStrictEqual([...m.matchAll(/<string>NSPrivacyCollectedDataType(?!Purpose)([A-Za-z]+)<\/string>/g)].map(x => x[1]).sort(), ['BrowsingHistory', 'CustomerSupport', 'EmailAddress', 'OtherDiagnosticData', 'OtherUserContent']);
   const brauchen = { UserDefaults: /UserDefaults/, FileTimestamp: /modificationDate|creationDate|contentModificationDate|\.creationDateKey/, SystemBootTime: /systemUptime|mach_absolute_time/, DiskSpace: /volumeAvailableCapacity|systemFreeSize|attributesOfFileSystem/, ActiveKeyboards: /activeInputModes/ };
   for (const [k, r] of Object.entries(brauchen)) assert.strictEqual(m.includes('NSPrivacyAccessedAPICategory' + k), r.test(alles), `Manifest und Code passen nicht zusammen: ${k}`);
   assert(!/ASIdentifierManager|ATTrackingManager|AdSupport|FirebaseAnalytics|GoogleAnalytics|Sentry|Crashlytics/.test(alles), 'fremde Messdienste');

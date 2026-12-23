@@ -126,12 +126,12 @@ function serveUi(ses) {
 // Sicherheit (21.12.): Jede Lumen-Seite bekommt Schutzregeln (Content-Security-Policy). Lumen-Seiten haben über window.lumen
 // Zugriff auf Tagebuch, Passwörter und Mail; sollte je fremder Text als Code in eine Seite geraten (z. B. aus einer Mail
 // oder einer Kontakte-Datei), läuft er so nicht: nur Skripte aus Lumen selbst, keine eingebetteten Skripte oder
-// onclick-Attribute, keine Verbindungen zu fremden Diensten (ausser dem Formular der Rückmeldung), nicht in fremde Seiten
+// onclick-Attribute, keine Verbindungen zu fremden Diensten (ausser dem Formular der Rückmeldung, der Zwischenfrage auf der Startseite und der Rückfrage auf der Sperrseite), nicht in fremde Seiten
 // einbettbar. Eingebettete <script>-Blöcke der eigenen Seiten werden per Prüfsumme erlaubt.
 const cspCache = new Map();
 function lumenCsp(html, seite) {
   const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
-  const connect = seite === '/rueckmeldung.html' ? ' https://api.web3forms.com' : '';
+  const connect = seite === '/rueckmeldung.html' || seite === '/start.html' || seite === '/blocked.html' ? ' https://api.web3forms.com' : '';
   return ["default-src 'self'", `script-src 'self' 'wasm-unsafe-eval'${hashes.length ? ' ' + hashes.join(' ') : ''}`, "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:", "media-src 'self' data: blob: https:", "font-src 'self' data:", `connect-src 'self' data: blob:${connect}`,
     "worker-src 'self' blob:", "frame-src 'self' blob: data:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self'"].join('; ');
@@ -3350,7 +3350,8 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const z = fzActive();
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
-  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
+  return { melden: /^https?:/.test(bu) ? { url: bu, key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() } : null,
+    dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
     warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
@@ -3769,6 +3770,26 @@ function vpFrage(tun) {
   if (tun === 'oeffnen') { fernSeite('', true); return true; }
   return Date.now() - seit >= VP_WOCHE;
 }
+// Zwischenfrage «Wie gut hilft dir Lumen?» (Regeln und Karte: ui/zwischenfrage.js). Hier nur der Stand auf diesem Gerät und ob es passt:
+// nicht, wenn heute oder gestern ein Notfall, eine Sperre oder ein Fall war. Aus dem Tagebuch geht nur dieses Ja oder Nein an die Seite.
+const zfDatei = () => path.join(app.getPath('userData'), 'zwischenfrage.json');
+function zfRuhig() {
+  const dd = diaryLoad(); if (diaryFehler || dd.sosUntil > Date.now()) return false;
+  return [0, 1].every(n => { const d = new Date(); d.setDate(d.getDate() - n); const x = dd.days[todayStr(d)] || {}; return !(x.notfall || []).length && !(x.sperren || []).length && x.rein !== false; });
+}
+function zfSauber(a) {
+  if (!a || typeof a !== 'object') return null;
+  const z = x => (Number.isFinite(+x) ? Math.max(0, Math.round(+x)) : 0);
+  return { seit: z(a.seit), naechste: z(a.naechste), runde: z(a.runde), weg: z(a.weg), nie: a.nie === true, tage: (Array.isArray(a.tage) ? a.tage : []).map(String).filter(t => /^\d{4}-\d\d-\d\d$/.test(t)).slice(-3),
+    wunsch: /^[a-z-]{1,24}$/.test(a.wunsch) ? a.wunsch : '', wunschBuild: z(a.wunschBuild) };
+}
+const geraetText = () => `Lumen ${app.getVersion()} · ${plattform.WIN ? 'Windows' : 'Mac'} · ${i18n.sprache()}`;
+function zwischenfrage(arg) {
+  if (!s.setupDone || locked || !arg) return null;
+  if (arg.cmd === 'setzen') { const n = zfSauber(arg.stand); if (!n) return false; try { sicher.schreibenJson(zfDatei(), n); return true; } catch { return false; } }
+  if (arg.cmd !== 'holen') return null;
+  return { stand: zfSauber(sicher.lesenJson(zfDatei())), ruhig: zfRuhig(), build: updateInfo().jetzt, wuensche: neuigkeitenLib.wuensche(updQuelle.geraet), key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() };
+}
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
   if (cmd === 'openDiary') { openDiary(); return true; }
@@ -3779,6 +3800,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'nachrichten') return nachrZahlen();
   if (cmd === 'ermutigungWeg') { const l = ermutigungen(); if (l.length) { l[l.length - 1].weg = true; try { sicher.schreiben(ermFile(), JSON.stringify(l)); } catch {} } return true; }
   if (cmd === 'vpFrage') return vpFrage(arg);
+  if (cmd === 'zwischenfrage') return zwischenfrage(arg);
   if (cmd === 'calendar') { openPage('kalender', 'Lumen – Kalender', 1040, 820); return true; }
   if (cmd === 'look') { openPage('darstellung', 'Lumen – Darstellung', 720, 820); return true; }
   if (cmd === 'heute') { openPage('heute'); return true; }

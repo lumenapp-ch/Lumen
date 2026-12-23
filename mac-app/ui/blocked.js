@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 const ruhtArt = (/^#ruht-(ablenkung|shopping|mail|chat)$/.exec(location.hash) || [])[1]; // «Mein Tagesablauf»: Ruhe, kein Schutz
 const kind = ruhtArt ? 'ruht' : location.hash.slice(1) || 'explizit';
 const B = window.lumenBlocked;
+addEventListener('hashchange', () => location.reload()); // zweite Sperre anderer Art im selben Tab: Chromium wechselt sonst nur den Anker, und die alte Seite bliebe stehen
 // Knopf-Zeilen der Liste: Titel und kleine Zeile darunter setzen, ohne Symbol und Pfeil zu verlieren
 const SVG = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -26,14 +27,18 @@ function zeile(text, icon, sub) {
   const BILDER = {
     abend: ['himmel-abendsee', 'kirche-kerze', 'berge-gipfel-mit-mondsichel'],
     fokus: ['himmel-weite', 'berge-morgendaemmerung', 'himmel-sonnenaufgang'],
-    dienst: ['himmel-sommerwolken', 'himmel-weite', 'himmel-wiese-unter-weitem-himmel'],
-    ruht: ['himmel-wiese-unter-weitem-himmel', 'himmel-weizenfeld-im-abendlicht', 'himmel-graeser'],
-    warm: ['himmel-weizenfeld-im-abendlicht', 'himmel-kornfeld', 'himmel-graeser', 'meer-goldene-stunde', 'himmel-baum-im-sonnenuntergang', 'himmel-wiese-unter-weitem-himmel', 'himmel-sonnenaufgang', 'himmel-sonnenstrahlen']
+    dienst: ['himmel-sommerwolken', 'himmel-weite', 'wald-land-im-abendlicht'],
+    ruht: ['wald-fruehlingsweg', 'himmel-weizenfeld-im-abendlicht', 'himmel-graeser'],
+    // Morgen in den Bergen und Wege ins Licht: hell, ruhig, ein Weg nach vorn
+    warm: ['berge-nebelmeer', 'wald-fruehlingsweg', 'berge-alpengluehen', 'wald-waldweg-durch-kiefern', 'wald-land-im-abendlicht', 'berge-schneeberge-bei-sonnenaufgang']
   };
+  // Welcher Teil im Hochformat stehen bleibt (Prozent von links)
+  const LAGE = { 'berge-nebelmeer': 30, 'wald-fruehlingsweg': 72, 'berge-alpengluehen': 88, 'wald-waldweg-durch-kiefern': 52, 'wald-land-im-abendlicht': 42, 'berge-schneeberge-bei-sonnenaufgang': 85 };
   const gruppe = kind === 'abend' || kind === 'schlaf' ? 'abend' : kind === 'fokus' ? 'fokus' : kind === 'ruht' ? 'ruht' : /^dienst/.test(kind) ? 'dienst' : 'warm';
   const liste = BILDER[gruppe], d = new Date();
   const tag = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-  const pic = $('pic'); if (pic) pic.style.backgroundImage = `url("bilder/${liste[tag % liste.length]}.jpg")`;
+  const pic = $('pic'), name = liste[tag % liste.length];
+  if (pic) { pic.style.backgroundImage = `url("bilder/${name}.jpg")`; if (LAGE[name]) pic.style.backgroundPosition = LAGE[name] + '% center'; }
 })();
 if (kind === 'text') $('lead').textContent = 'Der Text dieser Seite ist nicht gut für dich. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.';
 if (kind === 'video') { $('title').textContent = 'Dieses Video ist gesperrt'; $('lead').textContent = 'Lumen hat dieses Video aus Vorsicht gesperrt: Titel, Kanal oder Bilder sind aufgefallen. Du musst dir das nicht ansehen. Was brauchst du gerade wirklich?'; }
@@ -148,6 +153,58 @@ $('fragMail').onclick = () => fragen('mail');
 $('relHour').onclick = () => release('hour');
 $('relAlways').onclick = () => release('always');
 $('relPin').onkeydown = e => { if (e.key === 'Enter') release('hour'); };
+// «War diese Sperre richtig?»: nur, wenn Lumen den Text einer Seite selbst beurteilt hat, denn dort kommen Irrtümer vor. Nicht bei Kindern
+// (kindSeite) und nicht nach mehreren Sperren kurz hintereinander: Sonst lädt die Frage im schwachen Moment zum Verhandeln ein.
+// Ein «Nein» öffnet nie etwas. Es bietet nur an, die Adresse zu melden; öffnen kann weiterhin allein die Vertrauensperson.
+const RF = 'lumenSperrfrage', RF_FENSTER = 15 * 60000, RF_RUHE = 7 * 86400000;
+const rfLesen = () => { try { const x = JSON.parse(localStorage.getItem(RF)) || {}; return { t: Array.isArray(x.t) ? x.t : [], ruhe: +x.ruhe || 0 }; } catch { return { t: [], ruhe: 0 }; } };
+const rfSchreiben = x => { try { localStorage.setItem(RF, JSON.stringify(x)); } catch {} };
+if (['explizit', 'text', 'suche', 'warnung', 'video', 'live'].includes(kind)) { // nur Zeitpunkte, keine Adressen
+  const x = rfLesen(), n = Date.now(); rfSchreiben({ ...x, t: [...x.t.filter(z => z <= n && n - z < RF_FENSTER), n].slice(-5) });
+}
+function sperrfrage(i) {
+  const m = i.melden, x = rfLesen(), jetzt = Date.now(), adresse = m && window.lumenMeldeadresse(m.url); // gekürzt: genau das wird gezeigt und gesendet
+  if (kind !== 'text' || !adresse || !m.key || i.warnung || x.t.length > 2 || (x.ruhe > jetzt && x.ruhe <= jetzt + RF_RUHE)) return;
+  const T = s => (window.t ? window.t(s) : s), ort = $('rf');
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = T(txt); return e; };
+  const knopf = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.onclick = fn; return b; };
+  const bild = (tag, cls, d) => { const e = el(tag, cls); e.innerHTML = SVG(d); return e; }; // nur feste Symbole von oben
+  const HAKEN = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', KREUZ = '<path d="M7 7l10 10M17 7L7 17"/>', LUPE = '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>', WELT = '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>';
+  const zeigen = (...teile) => { ort.replaceChildren(...teile); ort.tabIndex = -1; ort.focus({ preventScroll: true }); };
+  const seite = (...teile) => { document.body.classList.add('rfauf'); $('list').before(ort); zeigen(...teile); scrollTo(0, 0); $('haupt').scrollTop = 0; };
+  const zurueck = () => { document.body.classList.remove('rfauf'); $('list').after(ort); ort.classList.add('hidden'); };
+  // Der Weg einer Meldung: melden, prüfen, für alle behoben. «da» = so weit sind wir
+  const weg = da => { const o = el('ol'); ['Du meldest', 'Wir prüfen', 'Behoben für alle'].forEach((w, n) => { const l = el('li', n < da ? 'da' : ''), z = n < da ? bild('i', '', HAKEN) : el('i', '', String(n + 1)); z.setAttribute('aria-hidden', 'true'); l.append(z, el('span', '', w)); o.append(l); }); return o; };
+  const ja = () => { rfSchreiben({ ...rfLesen(), ruhe: Date.now() + RF_RUHE }); const k = el('div', 'kopf'), d = el('div'); d.append(el('h2', '', 'Danke'), el('p', '', 'Gut, dass du hier stehen bleibst.')); k.append(bild('span', 'licht', HAKEN), d); zeigen(k); };
+  const nein = () => {
+    const adr = bild('div', 'adr', WELT), a = el('span'), err = el('p', 'err'); a.translate = false; a.textContent = adresse; adr.append(a); err.hidden = true;
+    const s = knopf('voll', 'Einverstanden und senden', async () => {
+      s.disabled = true; s.textContent = T('Wird gesendet …'); err.hidden = true;
+      if (await melden(m, adresse).catch(() => false)) return fertig();
+      s.disabled = false; s.textContent = T('Einverstanden und senden'); err.textContent = T('Das Senden hat nicht geklappt. Prüf deine Internetverbindung und versuch es nochmals.'); err.hidden = false;
+    });
+    seite(bild('div', 'licht', LUPE), el('h2', '', 'Danke für den Hinweis'), el('p', '', 'Schick uns die Adresse, dann schauen wir nach, was los war. Bis dahin bleibt die Seite zu.'), weg(0), adr,
+      el('small', '', 'Gesendet wird nur diese Adresse, dazu Lumen-Version, Gerät und Sprache. Sie geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude von Anthropic hilft beim Prüfen.'),
+      err, s, knopf('still', 'Nicht senden', zurueck));
+  };
+  const fertig = () => {
+    const vp = !$('rel').classList.contains('hidden');
+    seite(bild('div', 'licht', HAKEN), el('h2', '', 'Danke, wir schauen es an'), el('p', '', 'War es ein Irrtum, kommt die Verbesserung mit einem der nächsten Updates.'), weg(1),
+      ...(vp ? [el('p', '', 'Eilt es? Deine Vertrauensperson kann die Seite öffnen.'), knopf('sec voll', 'Vertrauensperson fragen', () => { $('rel').open = true; $('rel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); })] : []));
+  };
+  const kopf = el('div', 'kopf'), worte = el('div'), wahl = el('div', 'kn');
+  worte.append(el('h2', '', 'War diese Sperre richtig?'), el('p', '', 'Auch Lumen irrt sich manchmal.')); kopf.append(bild('span', 'licht', LUPE), worte);
+  const mit = (d, txt, fn) => { const b = knopf('', null, fn); b.innerHTML = SVG(d); b.append(el('span', '', txt)); return b; };
+  wahl.append(mit(HAKEN, 'Ja, richtig', ja), mit(KREUZ, 'Nein, ein Irrtum', nein));
+  ort.replaceChildren(kopf, wahl);
+  ort.classList.remove('hidden');
+}
+// Direkt aus dieser Seite an den Formular-Dienst, wie bei «Rückmeldung geben». Die Mail an Lumen ist immer deutsch.
+async function melden(m, adresse) {
+  const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: m.key, subject: 'Lumen: Sperre falsch', from_name: 'Lumen', message: `Zu Unrecht gesperrt (Text der Seite): ${adresse}\n\n---\n${m.technik}`, botcheck: '' }) });
+  const j = await r.json().catch(() => ({})); return r.ok && j.success !== false;
+}
 // iPhone eines Kindes (Kinder.swift): andere Worte, statt der Vertrauensperson die Eltern, kein Vermerk im Tagebuch
 function kindSeite(i) {
   const T = s => (window.t ? window.t(s) : s), fragen = !['abend', 'schlaf', 'fokus', 'suche', 'video', 'live', 'dienstteil'].includes(kind) && !!i.host;
@@ -194,6 +251,7 @@ if (B && kind !== 'ruht') B.info().then(i => {
   if (!('push' in i)) $('frag').classList.add('hidden'); // iPhone: Anfrage an den Begleiter gibt es dort (noch) nicht, nur Code oder Passwort
   if (i.push) { $('fragPush').classList.remove('hidden'); $('fragKopie').textContent = 'Als Nachricht'; }
   if (i.mail === false) $('fragMail').classList.add('hidden');
+  sperrfrage(i);
   if (i.why) { $('why').classList.remove('hidden'); $('whyTxt').textContent = i.why; }
   const pl = (i.plaene || []).filter(p => p.wenn && p.dann).slice(0, 3);
   if (pl.length) {

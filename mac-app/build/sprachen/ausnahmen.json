@@ -176,6 +176,9 @@
    "Hoheslied",
    "Klagelieder"
   ],
+  "mac-app/ui/blocked.js": [
+   "Zu Unrecht gesperrt (Text der Seite): {0} --- {1}"
+  ],
   "mac-app/ui/browser.js": [
    "Lumen · {0} · wird geladen …",
    "· wird geladen …",
