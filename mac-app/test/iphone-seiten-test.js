@@ -11,7 +11,7 @@ const DEUTSCH = /(?<![\p{L}-])(und|oder|nicht|dein|deine|deinem|deinen|deiner|f�
 const FREMD = /(?<![\p{L}-])(Windows|Android|Google Play|Microsoft Store|Lumi|Hey Lumen)(?![\p{L}-])/u;
 const KAPUTT = /\bundefined\b|\bNaN\b|\[object Object\]|\{\d\}/;
 const BALD = /\b(In Vorbereitung|Kommt bald|Coming soon|In preparation|En préparation|In preparazione)\b/;
-// Datenschutzerklärung: Sie gilt für Mac und iPhone und sagt selbst, dass es Lumi und Hey Lumen nur am Mac gibt. Fremde Plattformen
+// Datenschutzerklärung: Sie gilt für Mac und iPhone und sagt selbst, dass es Hey Lumen nur am Mac gibt. Fremde Plattformen
 // bleiben auch dort verboten, ausser beim Handy der Vertrauensperson (Mitteilungen über Google).
 const darf = (seite, z) => seite === 'datenschutz.html' && (/Firebase/.test(z) || !/Windows|Android|Google Play|Microsoft Store/.test(z));
 

@@ -1,7 +1,7 @@
 # Lumen – Regeln für die Arbeit an diesem Repo
 
 ## Ein Update für Mac, Windows und iPhone (feste Regel; Android pausiert seit 20.12.2026)
-Jede neue Funktion kommt gleichzeitig auf **Mac, Windows und iPhone** heraus. Eine Funktion ist erst fertig, wenn sie auf allen läuft oder bewusst als «nur Mac» begründet ist (z. B. KI-Hilfe, Hey Lumen).
+Jede neue Funktion kommt gleichzeitig auf **Mac, Windows und iPhone** heraus. Eine Funktion ist erst fertig, wenn sie auf allen läuft oder bewusst als «nur Mac» begründet ist (z. B. Hey Lumen).
 
 **Windows ist seit 22.12.2026 wieder dabei** (Wunsch der Person): kostenlos über die Website, ohne Microsoft Store und ohne bezahlte Signatur. Darum steht auf der Website, wie man über «Weitere Informationen» › «Trotzdem ausführen» weiterkommt. **Android bleibt pausiert**, bis die Person es wieder sagt: nichts dafür bauen, aber den gemeinsamen Code in `mac-app/` nicht absichtlich brechen (Plattform-Weichen beibehalten). `release.yml` und `android.yml` bauen Android nur mit der Repo-Variable `LUMEN_ANDROID = an`.
 

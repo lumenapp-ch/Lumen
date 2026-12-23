@@ -23,9 +23,9 @@ _pt = re.sub(r'MARKETING_VERSION = [0-9.]+;', 'MARKETING_VERSION = ' + _ver + ';
 _pb.write_text(_pt, encoding='utf-8')
 # Alle Lumen-Seiten und ihre Dateien übernehmen (nur die Electron-Vorladeskripte nicht)
 SKIP = {'ui-preload.js', 'content-preload.js', 'classifier-preload.js', 'classifier.html', 'classifier.js'}  # Bilderkennung hat eine eigene iPhone-Fassung
-# Seiten, die es nur am Mac gibt (KI-Hilfe, Hey Lumen, Zuhause-Filter, Sicherung, Mac-Einstellungen und -Browserleiste …),
+# Seiten, die es nur am Mac gibt (Hey Lumen, Zuhause-Filter, Sicherung, Mac-Einstellungen und -Browserleiste …),
 # kommen nicht ins iPhone-Paket: Apple-Regel 2.5.19 verbietet ruhende, unerreichbare Funktionen in der App.
-NUR_MAC = ('ki', 'assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
+NUR_MAC = ('assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
            'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'neuigkeiten', 'touchid', 'vorschlaege', 'websprache', 'fehler',
            'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler',
@@ -309,7 +309,7 @@ def ohne_ruhende_teile():
     # Werkzeuge, deren Seiten in NUR_MAC stehen, auch aus der Werkzeugliste
     p = dst / 'symbole.js'
     s = p.read_text(encoding='utf-8')
-    for k in ('ki', 'sprachassistent', 'sicherung', 'zuhause'):
+    for k in ('sprachassistent', 'sicherung', 'zuhause'):
         s, a = re.subn(r",? ?\['" + k + r"', '[^']*'\]", '', s)
         s, b = re.subn(r"(?<=[ {])" + k + r": '[^']*',? ?", '', s)
         assert a == 1 and b == 1, 'symbole.js: Eintrag ' + k + ' nicht gefunden'
@@ -498,9 +498,9 @@ def datenschutz_iphone():
         s = s.replace(f'id="s{alt}"><div class="nr">{alt}</div>', f'id="s{alt}"><div class="nr">{neu}</div>')
     # Zeilen, die es nur am Mac gibt (am iPhone steht das Eigene in Abschnitt 8)
     for anfang in ('Apple-Kalender (nur wenn', 'Apple-Kontakte (nur wenn du sie in Lumen', 'Mikrofon beim Diktieren', 'Mikrofon beim Sprachassistenten',
-                   'Kamera beim Scannen von Dokumenten', 'KI-Hilfe «Lumi» (nur wenn', 'Touch ID und eigener Code', 'Administrator-Recht abgeben',
-                   'Laufende Programme', 'Unbekannte Browser, VPN', 'Erstes Öffnen der Mac-App', 'KI-Hilfe: Modell herunterladen',
-                   'KI-Hilfe «Lumi»: «Im Internet', 'Schutz fürs ganze Zuhause', 'Termine in einem Apple-Kalender',
+                   'Kamera beim Scannen von Dokumenten', 'Touch ID und eigener Code', 'Administrator-Recht abgeben',
+                   'Laufende Programme', 'Unbekannte Browser, VPN', 'Erstes Öffnen der Mac-App',
+                   'Schutz fürs ganze Zuhause', 'Termine in einem Apple-Kalender',
                    'Apple-Kontakte (nur wenn du sie verknüpfst)', 'Älterer Tagebuch-Abgleich', 'Sofort-Meldungen an die Vertrauensperson (nur wenn'):
         s, n = re.subn(r'<tr>\s*<td>' + re.escape(anfang) + r'.*?</tr>\s*', '', s, flags=re.S)
         if n != 1: print('Hinweis: Mac-Zeile nicht genau einmal gefunden:', anfang, n)

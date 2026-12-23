@@ -18,7 +18,7 @@ window.LUMEN_ANLAUF = {
     const c = String(code || '').toLowerCase(), l = c === 'li' ? 'ch' : c;
     return this.laender.some(x => x.id === l) ? l : 'online';
   },
-  // Krisentelefon (rund um die Uhr) und Notruf je Land, auch für die Krisen-Hilfe von Lumi
+  // Krisentelefon (rund um die Uhr) und Notruf je Land
   krise: {
     ch: { name: 'Die Dargebotene Hand', tel: '143', not: '144 oder 112' },
     de: { name: 'TelefonSeelsorge', tel: '0800 111 0 111', not: '112' },

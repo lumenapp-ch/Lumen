@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Rechte für die Hardened Runtime (nötig für die Beglaubigung durch Apple). Gilt für Lumen.app und die Electron-Helfer.
      JIT/ausführbarer Speicher: V8 (JavaScript) und der Wächter (ELECTRON_RUN_AS_NODE).
-     Bibliotheken anderer Herkunft: KI-Motor (node-llama-cpp), Diktieren und weitere mitgelieferte Module.
+     Bibliotheken anderer Herkunft: Diktieren und weitere mitgelieferte Module.
      Kamera/Mikrofon: Videotreffen, QR-Codes, Diktieren, «Hey Lumen». Kontakte und Kalender: Abgleich, wenn verknüpft (Lumen Daten Helper). Apple Events: Termin in der Kalender-App zeigen. Standort: Wetter, Karte. -->
 <plist version="1.0">
 <dict>
