@@ -24,7 +24,8 @@ enum Risk {
     private static var warned = Set<String>()
     static let weekdays = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
 
-    /// Notfall-Momente und Rückfälle der letzten 60 Tage, gruppiert in 2-Stunden-Fenster.
+    /// Notfall-Momente, Rückfälle und unpassende Suchen der letzten 60 Tage, gruppiert in 2-Stunden-Fenster.
+    /// Verdeckte Bilder und gesperrte Texte zählen nicht (wie am Mac: lib/schwierige-zeiten.js).
     static func profile() -> Profile {
         let since = Date().addingTimeInterval(-60 * 86400)
         var events: [(Int, Int)] = []
@@ -35,7 +36,7 @@ enum Risk {
                 if let z = e["zeit"] as? String, let h = Int(z.prefix(2)) { events.append((wd, h)) }
             }
             if (x["rein"] as? Bool) == false, let z = x["fallZeit"] as? String, let h = Int(z.prefix(2)) { events.append((wd, h)) }
-            for e in x["sperren"] as? [[String: Any]] ?? [] where e["art"] as? String != "abend" {
+            for e in x["sperren"] as? [[String: Any]] ?? [] where e["art"] as? String == "suche" {
                 if let z = e["zeit"] as? String, let h = Int(z.prefix(2)) { events.append((wd, h)) }
             }
         }

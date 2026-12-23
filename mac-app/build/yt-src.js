@@ -1,4 +1,4 @@
-// «YouTube in Ruhe»: keine Empfehlungen, keine Shorts, kein Autoplay, keine Kommentare.
+// «YouTube in Ruhe»: keine Empfehlungen, kein Autoplay, keine Kommentare. (Shorts sperrt lib/dienste.js, auch ohne diese Einstellung.)
 // Suche, Abos und das Video selbst bleiben. Der Bild- und Videofilter läuft wie überall weiter.
 const { ipcRenderer, webFrame } = require('electron');
 const lt = require('./lt.js');
@@ -30,15 +30,11 @@ function noAutoplay() {
   const b = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]');
   if (b) b.click();
 }
-function shorts() {
-  const m = /^\/shorts\/([\w-]{6,})/.exec(location.pathname);
-  if (m) location.replace('/watch?v=' + m[1]);
-}
 if (/(^|\.)youtube\.com$/.test(location.hostname)) {
   ipcRenderer.invoke('kf', { type: 'getPageConfig', host: location.hostname }).then(c => {
     if (!c || !c.yt) return;
     webFrame.insertCSS(CSS);
-    const tick = () => { shorts(); homeNote(); noAutoplay(); const n = document.getElementById('lumen-yt-home'); if (n && location.pathname !== '/') n.remove(); };
+    const tick = () => { homeNote(); noAutoplay(); const n = document.getElementById('lumen-yt-home'); if (n && location.pathname !== '/') n.remove(); };
     document.addEventListener('yt-navigate-finish', tick);
     setInterval(tick, 1500); tick();
   }).catch(() => {});
@@ -47,6 +43,84 @@ if (/(^|\.)youtube\.com$/.test(location.hostname)) {
 // Titel, Kanal, Beschreibung und YouTubes eigene Einordnung prüfen (lib/yt-angaben.js, lib/suchfilter.js). Freizügiges sperrt das
 // ganze Video, bei Musik- und Tanzvideos prüft der Bildfilter strenger.
 const oben = (() => { try { return window === window.top; } catch { return false; } })();
+// Bekannter Anbieter, Nachrichten, Bildung, Kirche … oder '' (unbekannt: strenger, lib/suchfilter.js). Liest chrome-erweiterung/src/content.js.
+const seitenArt = /^https?:$/.test(location.protocol) ? ipcRenderer.sendSync('seitenart', { host: location.hostname, pfad: location.pathname }) || '' : 'bekannt';
+globalThis.__lumenSeitenArt = seitenArt;
+globalThis.__lumenVideoArt = ''; // 'trailer', 'ab16' oder 'ruhig', je nach laufendem Video
+globalThis.__lumenVideoZu = '';  // 'titel' oder 'alter': Das Video startet gar nicht
+
+// ---------- Altersangabe (Filme und Serien): ab 18 gesperrt, ab 16 streng geprüft, sofern die Seite sie macht ----------
+// Quellen: strukturierte Daten der Seite (schema.org contentRating, wie sie Film- und Streamingseiten für Google anlegen),
+// Meta-Angaben und die sichtbare Angabe neben Titel oder Player («FSK 16», «Freigegeben ab 18 Jahren»). Listen vieler Filme zählen nicht.
+const ALTER_TEXT = /(?:^|[^\p{L}\d])(FSK[ -:]{0,2}\d{1,2}|(?:freigegeben |empfohlen )?ab \d{1,2} jahren?|(?:interdit|déconseillé) aux moins de \d{1,2}|vietato ai minori di \d{1,2}|V\.?M\.? ?1[48]|rated (?:r|nc-17|1[58])|TV-MA|NC-17)(?=$|[^\p{L}\d])/giu;
+const FILMTYP = /^(Movie|TVSeries|TVSeason|TVEpisode|Episode|VideoObject|CreativeWork|Clip)$/;
+function strukturDaten() {
+  const filme = [];
+  const geh = (x, tiefe) => {
+    if (!x || typeof x !== 'object' || tiefe > 4 || filme.length > 30) return;
+    if (Array.isArray(x)) { for (const y of x.slice(0, 50)) geh(y, tiefe + 1); return; }
+    if ([].concat(x['@type'] || []).some(a => FILMTYP.test(a))) filme.push(x);
+    for (const k of ['@graph', 'mainEntity', 'video', 'partOfSeries', 'partOfSeason', 'trailer', 'subjectOf']) if (x[k]) geh(x[k], tiefe + 1);
+  };
+  for (const el of document.querySelectorAll('script[type="application/ld+json"]')) { if (el.textContent.length < 500000) { try { geh(JSON.parse(el.textContent), 0); } catch {} } }
+  return filme;
+}
+const freigaben = f => [].concat(f.contentRating || []).map(c => c && typeof c === 'object' ? c.ratingValue || c.name || '' : c)
+  .concat(f.isFamilyFriendly === false || /false$/i.test(String(f.isFamilyFriendly)) ? 'adults only' : [], f.audience && f.audience.suggestedMinAge ? String(f.audience.suggestedMinAge) : []);
+function umfeld(el, max) { // grösster Bereich um Titel oder Player, der noch zu diesem einen Film gehört
+  let bester = '';
+  for (let i = 0; el && i < 5; i++, el = el.parentElement) { const t = (el.innerText || '').trim(); if (t.length > max) break; if (t) bester = t; }
+  return bester;
+}
+let alterVonOben = 0;
+function seitenAlter() {
+  const filme = strukturDaten(), l = [];
+  if (filme.length && filme.length <= 6) for (const f of filme) l.push(...freigaben(f));
+  for (const m of document.querySelectorAll('meta[itemprop="contentRating"],meta[property="video:rating"],meta[property="og:video:rating"],meta[name="contentRating"],meta[name="fsk"]')) l.push(m.content || '');
+  for (const m of [...document.querySelectorAll('[itemprop="contentRating"]:not(meta)')].slice(0, 3)) l.push(m.textContent || '');
+  const nahe = [umfeld(document.querySelector('h1'), 900), umfeld([...document.querySelectorAll('video')].find(v => v.offsetWidth >= 240), 900)].join('\n');
+  const gefunden = [...nahe.matchAll(ALTER_TEXT)].map(m => m[1]);
+  if (gefunden.length && gefunden.length <= 3) l.push(...gefunden);
+  return l.length ? ipcRenderer.sendSync('altersurteil', l) || 0 : 0;
+}
+// Der Player steckt oft in einem eingebetteten Rahmen: Die oberste Seite sagt ihm, ab wann ihr Film freigegeben ist.
+// Eine solche Nachricht kann die Prüfung nur strenger machen, nie lockerer.
+function alterWeitergeben(a) { if (a && oben) for (const r of document.querySelectorAll('iframe')) { try { r.contentWindow.postMessage({ lumenAlter: a }, '*'); } catch {} } }
+if (!oben) window.addEventListener('message', e => { const a = e.data && e.data.lumenAlter; if (e.source === window.top && (a === 16 || a === 18)) alterVonOben = Math.max(alterVonOben, a); });
+
+// ---------- Hinweis über einem angehaltenen Video ----------
+const GRUND = {
+  szenen: 'In diesem Video kommen heikle Szenen vor. Darum hat Lumen es angehalten.',
+  bild: 'Dieses Video beginnt mit einem heiklen Bild. Darum hat Lumen es nicht gestartet.',
+  titel: 'Der Titel dieses Videos ist eindeutig. Darum startet Lumen es nicht.',
+  alter: 'Dieser Film ist erst ab 18 freigegeben. Darum startet Lumen ihn nicht.',
+  schutz: 'Dieses Video ist kopiergeschützt. Lumen kann es nicht prüfen, darum bleibt es zu.',
+  pruefung: 'Lumen kann dieses Video nicht prüfen. Darum bleibt es zu.'
+};
+const hinweise = new Map(); // Video → Hinweis
+let hinweisUhr = 0;
+globalThis.__lumenHinweis = (v, grund) => {
+  let d = hinweise.get(v);
+  if (!d) {
+    d = document.createElement('div'); d.className = 'lumen-video-hinweis'; d.setAttribute('role', 'status');
+    d.style.cssText = 'all:initial;position:fixed;z-index:2147483646;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:#fbf4e8;color:#26304f;font:600 15px/1.45 -apple-system,"Segoe UI",Helvetica,sans-serif;pointer-events:none;overflow:hidden';
+    hinweise.set(v, d);
+  }
+  d.textContent = lt(GRUND[grund] || GRUND.szenen);
+  const lage = () => {
+    for (const [w, h] of hinweise) {
+      const b = w.getBoundingClientRect(), weg = !w.isConnected || w.getAttribute('data-kf') !== 'bad' || !w.paused || b.width < 100;
+      if (weg) { h.remove(); hinweise.delete(w); continue; }
+      const ziel = document.fullscreenElement && document.fullscreenElement !== w && document.fullscreenElement.contains(w) ? document.fullscreenElement : document.documentElement;
+      if (h.parentNode !== ziel) ziel.appendChild(h);
+      h.style.left = b.left + 'px'; h.style.top = b.top + 'px'; h.style.width = b.width + 'px'; h.style.height = b.height + 'px';
+    }
+    if (!hinweise.size) { clearInterval(hinweisUhr); hinweisUhr = 0; }
+  };
+  lage();
+  if (!hinweisUhr) hinweisUhr = setInterval(lage, 200);
+};
+
 // Video sperren: ganze Seite, oder in einem eingebetteten Rahmen nur dieser Rahmen
 let rahmenZu = false;
 function videoSperren() {
@@ -81,7 +155,7 @@ if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
     });
   };
   const pruefen = () => {
-    globalThis.__lumenYtStreng = false; globalThis.__lumenMusik = musikSeite; globalThis.__lumenKirche = false;
+    globalThis.__lumenYtStreng = false; globalThis.__lumenMusik = musikSeite; globalThis.__lumenKirche = false; globalThis.__lumenVideoArt = '';
     listen();
     const v = videoId();
     if (!v || rahmenZu) return;
@@ -92,13 +166,15 @@ if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
     const text = (passt && passt.text) || txt('ytd-watch-metadata #description-inline-expander') || txt('#description');
     const kat = (passt && passt.kat) || (musikSeite ? 'music' : '');
     const u = ipcRenderer.sendSync('videopruefung', { titel, kanal, text, kat });
-    if (u === 'bad') { videoSperren(); return; }
+    // Nur für Erwachsene (YouTubes eigene Angabe) oder eindeutiger Titel: startet gar nicht
+    if (u === 'bad' || (passt && passt.ab18)) { videoSperren(); return; }
     // Ohne YouTube-Sperrmodus geladen: jedes Bild streng prüfen, ausser bei kirchlichen Videos (YouTube sperrt dort oft Harmloses)
     // Gehören die Angaben noch zum vorherigen Video, tut es auch der Titel auf der Seite: dann nicht nachsichtiger sein
     globalThis.__lumenKirche = u === 'kirche' && (!a || !!passt);
     globalThis.__lumenYtStreng = u === 'streng' || (u !== 'kirche' && ipcRenderer.sendSync('ytfrei-ist') === true);
     globalThis.__lumenMusik = u === 'musik';
-    if ((u === 'ok' || u === 'kirche') && oben) sperrHinweis(v, titel, kanal, text, kat);
+    globalThis.__lumenVideoArt = u === 'trailer' ? 'trailer' : alterVonOben >= 16 ? 'ab16' : u === 'ruhig' && (!a || !!passt) ? 'ruhig' : '';
+    if ((u === 'ok' || u === 'kirche' || u === 'ruhig') && oben) sperrHinweis(v, titel, kanal, text, kat);
   };
   // «Video nicht verfügbar» wegen YouTube-Sperrmodus: Ist der Titel unauffällig und es kein Musikvideo, lädt Lumen das Video von selbst
   // ohne diesen Modus und prüft es beim Abspielen Bild für Bild streng (Wunsch: Titel ok → abspielen, erst bei Auffälligem stoppen).
@@ -110,6 +186,7 @@ if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
     ipcRenderer.invoke('ytfrei', { v, titel, kanal, text, kat }).catch(() => {});
   };
   globalThis.__lumenVideoBad = () => { if (globalThis.__lumenYtStreng || globalThis.__lumenMusik) videoSperren(); };
+  globalThis.__lumenVideoStopp = grund => { if (grund === 'schutz' || grund === 'pruefung') return false; videoSperren(); return true; };
   if (!/(^|\.)youtube\.com$/.test(location.hostname)) ipcRenderer.invoke('kf', { type: 'getPageConfig', host: location.hostname }).catch(() => {}); // iPhone: Einstellungen für die Brücke
   if (webFrame.executeJavaScript) webFrame.executeJavaScript(require('../lib/yt-angaben.js')).catch(() => {});
   document.addEventListener('yt-navigate-finish', () => setTimeout(pruefen, 400));
@@ -122,11 +199,20 @@ if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
 // Auf Video-Seiten sperrt Unpassendes das Video; auf allen anderen Seiten prüft der Bildfilter nur strenger, der Titel gehört dort
 // oft zu einem Artikel. Wiederholte Treffer halten das Video an.
 else if (/^https?:$/.test(location.protocol) && !/(^|\.)(twitch\.tv|kick\.com)$/.test(location.hostname)) {
-  let an = false, videoSeite = null, adresse = location.href, ogGilt = true;
+  let an = false, videoSeite = null, adresse = location.href, ogGilt = true, alter = 0, alterZeit = 0;
   const meta = n => { const el = document.querySelector(`meta[property="${n}"],meta[name="${n}"],meta[itemprop="${n}"]`); return el ? el.content || '' : ''; };
   const pruefen = () => {
-    if (location.href !== adresse) { adresse = location.href; ogGilt = false; } // ohne Neuladen gewechselt: die Meta-Angaben sind veraltet
+    if (location.href !== adresse) { adresse = location.href; ogGilt = false; alter = 0; alterZeit = 0; } // ohne Neuladen gewechselt: die Meta-Angaben sind veraltet
     if (!an || rahmenZu || document.hidden) return;
+    if (Date.now() - alterZeit > 4000 && document.querySelector('video,iframe')) { alterZeit = Date.now(); alter = seitenAlter(); }
+    alterWeitergeben(alter);
+    const ab = Math.max(alter, alterVonOben);
+    // Eindeutiger Titel des Videos selbst (nicht des Artikels darum herum)
+    const eigene = ogGilt ? strukturDaten().filter(f => [].concat(f['@type']).includes('VideoObject')) : [];
+    const namen = [...(eigene.length === 1 ? [eigene[0].name] : []), ...[...document.querySelectorAll('video[title],video[aria-label]')].slice(0, 3).map(v => v.title || v.getAttribute('aria-label'))].filter(x => typeof x === 'string' && x);
+    const eigenes = namen.map(t => ipcRenderer.sendSync('videopruefung', { titel: t, kanal: '', text: '', kat: '' }));
+    globalThis.__lumenVideoZu = ab >= 18 ? 'alter' : eigenes.includes('bad') ? 'titel' : '';
+    globalThis.__lumenVideoArt = ab >= 16 ? 'ab16' : ['kirche', 'nachrichten', 'bildung', 'sport'].includes(seitenArt) ? 'ruhig' : '';
     const laeuft = [...document.querySelectorAll('video')].some(v => !v.paused && v.offsetWidth >= 240 && v.offsetHeight >= 130 && !v.srcObject);
     if (!laeuft) return;
     if (videoSeite === null) videoSeite = ipcRenderer.sendSync('videoseite', location.hostname) === true;
@@ -136,18 +222,28 @@ else if (/^https?:$/.test(location.protocol) && !/(^|\.)(twitch\.tv|kick\.com)$/
     const u = titel.map(t => ipcRenderer.sendSync('videopruefung', { titel: t, kanal, text, kat }));
     if (videoSeite && u.includes('bad')) { videoSperren(); return; }
     globalThis.__lumenYtStreng = videoSeite && u.includes('streng');
-    globalThis.__lumenMusik = !globalThis.__lumenYtStreng && u.some(x => x !== 'ok' && x !== 'kirche');
+    globalThis.__lumenMusik = !globalThis.__lumenYtStreng && globalThis.__lumenVideoArt !== 'ruhig' && u.some(x => ['bad', 'streng', 'musik'].includes(x));
+    if (u.includes('trailer') || eigenes.includes('trailer')) globalThis.__lumenVideoArt = 'trailer';
     globalThis.__lumenKirche = videoSeite && u.includes('kirche') && u.every(x => x === 'ok' || x === 'kirche');
   };
   globalThis.__lumenVideoBad = () => { if (videoSeite) videoSperren(); else document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch {} }); };
+  // Mehrere heikle Szenen: auf einer Video-Seite kommt die Sperrseite, sonst hält nur dieses Video an (mit Hinweis)
+  globalThis.__lumenVideoStopp = grund => { if (!videoSeite || grund === 'schutz' || grund === 'pruefung') return false; videoSperren(); return true; };
   // Videofilter aus oder Seite freigegeben: hier nichts tun
-  ipcRenderer.invoke('kf', { type: 'getPageConfig', host: location.hostname }).then(c => { an = !!(c && c.video && !c.messenger); }).catch(() => {});
+  ipcRenderer.invoke('kf', { type: 'getPageConfig', host: location.hostname }).then(c => { an = !!(c && c.video && !c.messenger); pruefen(); }).catch(() => {});
   setInterval(pruefen, 1500);
-  document.addEventListener('play', () => setTimeout(pruefen, 50), true);
+  // vor dem Start prüfen: sobald ein Video da ist, spätestens beim Abspielen
+  document.addEventListener('loadstart', () => setTimeout(pruefen, 0), true);
+  document.addEventListener('play', () => pruefen(), true);
 }
 
 // Livestreams (Mac): Ein Stream, der wiederholt auffällige Bilder zeigt, wird angehalten und durch die Sperrseite ersetzt.
-globalThis.__lumenLiveStop = () => { ipcRenderer.send('livesperre'); };
+// Nur auf Seiten für Videos und Livestreams geht die ganze Seite zu, sonst hält content.js das eine Video an.
+globalThis.__lumenLiveStop = () => {
+  if (!oben) return globalThis.__lumenVideoStopp ? globalThis.__lumenVideoStopp('szenen') : false;
+  if (!/(^|\.)(twitch\.tv|kick\.com)$/.test(location.hostname) && ipcRenderer.sendSync('videoseite', location.hostname) !== true) return false;
+  ipcRenderer.send('livesperre');
+};
 // Twitch und Kick: Titel und Kategorie des Streams prüfen wie bei YouTube-Videos.
 // Kategorien wie «Pools, Hot Tubs & Beaches» sperren immer, «ASMR» in der strengen Stufe.
 if (/(^|\.)(twitch\.tv|kick\.com)$/.test(location.hostname) && window === window.top) {
@@ -163,7 +259,7 @@ if (/(^|\.)(twitch\.tv|kick\.com)$/.test(location.hostname) && window === window
     const kanal = twitch ? txt('h1.tw-title, [data-a-target="stream-info-card-component"] h1') : '';
     const text = meta('og:description') || meta('description');
     const u = ipcRenderer.sendSync('livepruefung', { pfad: location.pathname, kategorie, titel, kanal, text });
-    globalThis.__lumenYtStreng = u === 'streng'; globalThis.__lumenMusik = u === 'musik';
+    globalThis.__lumenYtStreng = u === 'streng'; globalThis.__lumenMusik = u === 'musik'; globalThis.__lumenVideoArt = u === 'ruhig' ? 'ruhig' : '';
     if (u === 'bad') {
       gesperrt = true;
       document.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch {} });

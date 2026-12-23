@@ -501,7 +501,7 @@ struct SchutzregelnSection: View {
                 .grosseSchriftAuswahl()
             }
         } header: { Text("Schutzregeln") } footer: {
-            Text("Gilt überall im Lumen-Browser. «Nur mit Freigabe» öffnet den Dienst jeweils für 30 Minuten mit Passwort oder Code der Vertrauensperson.")
+            Text("Gilt überall im Lumen-Browser. «Nur mit Freigabe» öffnet den Dienst mit Passwort oder Code der Vertrauensperson, jeweils für 30 Minuten, Filme und Serien für 3 Stunden.")
         }
     }
 }

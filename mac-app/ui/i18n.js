@@ -27,7 +27,9 @@
   const rand = new Set(muster.filter(([, , , k]) => /^\{\d\}/.test(k) && /\{\d\}$/.test(k)).map(([re]) => re));
   muster.sort((a, b) => b[2] - a[2]); // genauere Muster (mehr fester Text) zuerst, sonst schnappt «{0} von {1}» ganze Sätze weg
 
-  function such(k) {
+  function such(k) { return suche(k); }
+  // genau: Muster nur, wenn sie selbst Auszeichnungen enthalten
+  function suche(k, genau) {
     if (!k || !/\p{L}/u.test(k)) return undefined;
     if (sammeln) sammeln(k);
     let v = T[k];
@@ -36,15 +38,16 @@
     const zahlen = [];
     const kn = k.replace(NUM, m => { zahlen.push(m); return '#'; });
     if (zahlen.length && T[kn] !== undefined) { let i = 0; return T[kn].replace(/#/g, () => zahlen[i++] ?? '#'); }
-    for (const [re, val] of muster) {
+    for (const [re, val, , key] of muster) {
+      if (genau && !key.includes('<')) continue;
       const m = re.exec(k);
       // «{0} von {1}» und ähnliche Muster nur mit Zahlen, sonst wird «von» mitten in Namen übersetzt («Frau of der …»)
       if (m && rand.has(re) && !m.slice(1).some(x => /\d/.test(x))) continue;
-      if (m) return val.replace(/\{(\d)\}/g, (_, i) => { const x = m[+i + 1]; const y = such(norm(x)); return y === undefined ? x : y; });
+      if (m) return val.replace(/\{(\d)\}/g, (_, i) => { const x = m[+i + 1]; const y = suche(norm(x)); return y === undefined ? x : y; });
     }
     // Ein reines Zitat («Tag des Weges»): Anführungszeichen der Sprache, auch wenn der Text schon übersetzt geliefert wird
     const z = Q[0] !== '«' && /^«([^«»]+)»$/.exec(k);
-    if (z) return Q[0] + (such(norm(z[1])) ?? norm(z[1])) + Q[1];
+    if (z) return Q[0] + (suche(norm(z[1])) ?? norm(z[1])) + Q[1];
     return undefined;
   }
   // Bibelstellen («Joh 8,12», «1 Kor 10,13 (Allioli)») mit den Abkürzungen der Sprache schreiben
@@ -88,6 +91,10 @@
     }
     return text && elem;
   }
+  const einzeln = el => [...el.childNodes].every(c => {
+    if (c.nodeType === 3) return !/\p{L}/u.test(c.nodeValue) || suche(norm(c.nodeValue)) !== undefined;
+    return c.nodeType !== 1 || !/\p{L}/u.test(c.textContent) || (!c.children.length ? suche(norm(c.textContent)) !== undefined : suche(norm(c.innerHTML), true) !== undefined || einzeln(c));
+  });
   function textKnoten(n) {
     const p = n.parentNode;
     if (!p || (p.nodeType === 1 && !frei(p))) return;
@@ -118,7 +125,8 @@
       if (gemischt(node)) {
         const k = norm(node.innerHTML);
         if (fertig.get(node) === k) return;
-        const v = such(k);
+        // Sind alle Teile einzeln übersetzt, kein allgemeines Muster über das Ganze legen («{0} von {1}» liess Sätze halb deutsch, 23.12.)
+        const v = einzeln(node) ? suche(k, true) : such(k);
         if (v !== undefined) { node.innerHTML = v; fertig.set(node, norm(node.innerHTML)); for (const c of node.childNodes) if (c.nodeType === 3) fertig.set(c, c.nodeValue); return; }
         if (sammeln) return;
       }

@@ -355,7 +355,7 @@ function verknuepfen() {
   const a = D().apple;
   const opt = (ico, titel, text, status, statusCls, on) => { const o = el('div', 'o' + (on ? ' on' : '')), i = el('div', 'oi'), t = el('div', 't'); i.innerHTML = svg(ico, ''); t.append(el('b', '', titel), el('p', '', text)); o.append(i, t); if (status) o.append(el('span', 'st ' + statusCls, status)); b.append(o); return t; };
   if (V.mac) {
-    const t = opt('apple', 'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud.',
+    const t = opt('apple', 'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud. Notizen gibt Apple nicht heraus, sie bleiben getrennt.',
       !a.an ? 'Nicht verknüpft' : a.fehler ? 'Problem' : 'Verknüpft · ' + D().kontakte.filter(k => k.apple).length, !a.an ? 'grau' : a.fehler ? 'rot' : 'gruen', a.an);
     const w = el('div', 'wahl');
     const modus = (m, text) => { const p = el('button', 'pill' + (a.an && a.modus === m ? ' on' : ''), text); p.onclick = async () => { p.textContent = 'Verbinde …'; const r = await K('apple', { an: true, modus: m }); ergebnis(r); verknuepfen(); }; w.append(p); };
@@ -395,7 +395,7 @@ function verknuepfen() {
   const gi = el('input'); gi.placeholder = '+ Neue Gruppe'; gi.setAttribute('aria-label', 'Neue Gruppe'); gi.maxLength = 40;
   gi.onkeydown = async ev => { if (ev.key === 'Enter' && gi.value.trim()) { const r = await K('gruppen', [...D().gruppen, gi.value.trim()]); if (r) { V = r; zeichne(); verknuepfen(); setTimeout(() => { const n = $('blattIn').querySelector('.gruppen input'); if (n) n.focus(); }, 20); } } };
   gw.append(gi); b.append(gw);
-  const hin = el('div', 'hin'); hin.innerHTML = svg('schloss'); hin.append(el('span', '', 'Alles bleibt auf deinen Geräten. Lumen schickt keine Kontakte an fremde Dienste.' + (V.mac ? ' macOS fragt einmal, ob Lumen die Kontakte-App steuern darf.' : '')));
+  const hin = el('div', 'hin'); hin.innerHTML = svg('schloss'); hin.append(el('span', '', 'Alles bleibt auf deinen Geräten. Lumen schickt keine Kontakte an fremde Dienste.' + (V.mac ? ' macOS fragt einmal, ob Lumen auf deine Kontakte zugreifen darf.' : '')));
   b.append(hin);
   $('blatt').classList.remove('hidden');
 }

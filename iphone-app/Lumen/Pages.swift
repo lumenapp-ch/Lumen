@@ -651,7 +651,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 let c = Diary.shared.config
                 let bu = BrowserModel.shared.lastBlockedURL?.absoluteString ?? ""
                 let zurueck = BrowserModel.shared.lastBlockedURL.flatMap { u in u.host.map { "\(u.scheme ?? "https")://\($0)/" } } ?? ""
-                return (["kind": Kinder.shared.aktiv, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": 30,
+                return (["kind": Kinder.shared.aktiv, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": bu.isEmpty ? 30 : Dienste.minuten(bu),
                          "why": c["why"] as? String ?? "", "plaene": c["plaene"] as? [Any] ?? [], "contact": c["contact"] as? String ?? "",
                          "host": BrowserModel.shared.lastBlockedHost, "canRelease": AppStore.shared.hasPin,
                          "fokus": FocusTimes.active().map { ["titel": $0["titel"] ?? "", "bis": $0["bis"] ?? "", "art": $0["art"] ?? ""] as Any } ?? NSNull()] as [String: Any], nil)

@@ -118,6 +118,9 @@ for (const [ordner, p] of [...pakete].sort((a, b) => a[1].name.localeCompare(b[1
   if (liste.some(x => x[0] === p.name && x[1] === p.version)) continue;
   liste.push([p.name, p.version, p.lizenz, nr, p.wo]);
 }
+// Bildmodell von Lumen (ui/bild-modell.bin): kein npm-Paket, Lizenz liegt in build/bildmodell/
+texte.push(fs.readFileSync(path.join(APP, 'build', 'bildmodell', 'LICENSE'), 'utf8').trim());
+liste.push(['TinyCLIP', 'ViT-40M-32', 'MIT', texte.length - 1, 'beide']);
 const ohne = liste.filter(x => x[3] < 0).map(x => x[0]);
 if (ohne.length) console.warn('Ohne Lizenztext (nur Name der Lizenz):', ohne.join(', '));
 const kopf = '// Erzeugt mit build/lizenzen.mjs. Nicht von Hand ändern.\n';

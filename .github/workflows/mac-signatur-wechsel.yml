@@ -13,13 +13,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   wechsel:
-    runs-on: macos-latest
+    runs-on: macos-15-intel # Apple Silicon war am 23.12. nicht zu bekommen
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Veröffentlichte Mac-App laden
         run: |
-          curl -fsSL -o mac.zip https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-AppleSilicon.zip
+          case $(uname -m) in arm64) A=AppleSilicon;; *) A=Intel;; esac
+          curl -fsSL -o mac.zip "https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-$A.zip"
           ditto -x -k mac.zip app
       - name: Signatur wechseln wie bei einem Update
         run: bash mac-app/test/mac-echt/signatur-wechsel.sh app/Lumen.app
