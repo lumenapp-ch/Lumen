@@ -38,4 +38,17 @@ assert.deepStrictEqual(u.liste, [{ url: 'https://a.ch', title: 'Mein A', ordner:
 const s = L.spaeterSauber([{ url: 'https://a.ch', titel: 'A', at: 1, min: 6.4 }, { url: 'https://b.ch', at: 2, gelesen: 5, geaendert: 9 }, { url: 'lumen://app/x' }, { url: 'https://a.ch' }]);
 assert.deepStrictEqual(s, [{ url: 'https://b.ch', titel: 'https://b.ch', at: 2, min: 0, gelesen: 5, geaendert: 9 }, { url: 'https://a.ch', titel: 'A', at: 1, min: 6, gelesen: 0, geaendert: 1 }]);
 assert.deepStrictEqual([L.minuten(10), L.minuten(100), L.minuten(1320)], [0, 1, 6]);
+
+// Abgleich: Ordner reisen in einem eigenen Feld. Ein älteres Gerät lässt es weg, hier geht dabei nichts verloren
+const A = require('../lib/abgleich'), key = Buffer.alloc(32, 1), drei = (x, y, z) => A.dreiWege(key, x, y, z, e => e && e.url, {});
+const da = [{ url: 'https://a.ch', title: 'A' }, { url: 'https://b.ch', title: 'B', ordner: 'O' }];
+const r1 = L.abZusammen(drei, L.abLesen(da), L.abLesen([]), {});
+assert.deepStrictEqual(L.abAlle(r1.obj), da);
+const r2 = L.abZusammen(drei, L.abLesen(da), { liste: r1.obj.liste }, r1.basis);
+assert.deepStrictEqual(L.abAlle(r2.obj), da);
+assert.deepStrictEqual(L.abAlle(L.abZusammen(drei, L.abLesen(da), L.abLesen([]), r2.basis).obj), [], 'anderswo gelöscht');
+const um = [{ ...da[0], ordner: 'O' }, da[1]], r3 = L.abZusammen(drei, L.abLesen(da), L.abLesen(um), r1.basis);
+assert.deepStrictEqual(L.sauber(L.abAlle(r3.obj)).map(x => x.ordner), ['O', 'O'], 'anderswo in einen Ordner gelegt');
+// Basis aus der Zeit vor den Ordnern: { Adresse: Prüfwert }
+assert.deepStrictEqual(L.abAlle(L.abZusammen(drei, L.abLesen(da), { liste: [] }, drei([da[0]], [da[0]], {}).basis).obj), [da[1]]);
 console.log('Lesezeichen: alles in Ordnung');

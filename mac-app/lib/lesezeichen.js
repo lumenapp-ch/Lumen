@@ -119,6 +119,20 @@
     return { liste: liste, dazu: dazu, doppelt: doppelt, gesperrt: gesperrt };
   }
 
+  // ---------- Abgleich ----------
+  // Lesezeichen in Ordnern reisen in einem eigenen Feld. Ältere Lumen-Versionen kennen keine Ordner und behalten nur 500 Lesezeichen;
+  // sie lassen das Feld weg, und fehlt es, bleibt hier alles, wie es ist. So geht beim Übergang nichts verloren.
+  function abLesen(liste) { return { liste: liste.filter(function (b) { return !b.ordner; }), inOrdnern: liste.filter(function (b) { return !!b.ordner; }) }; }
+  function abAlle(m) { return ((m && m.liste) || []).concat((m && m.inOrdnern) || []); }
+  // drei(lokal, fern, basis) → { liste, basis }
+  function abZusammen(drei, l, f, b) {
+    b = b || {}; if (!b.l || !b.o || typeof b.l !== 'object' || typeof b.o !== 'object') b = { l: b, o: {} };
+    var lose = drei(l.liste, f.liste, b.l);
+    var o = Array.isArray(f.inOrdnern) ? drei(l.inOrdnern, f.inOrdnern, b.o) : { liste: l.inOrdnern || [], basis: b.o };
+    var drin = {}; o.liste.forEach(function (x) { drin[x.url] = 1; });
+    return { obj: { liste: lose.liste.filter(function (x) { return !Object.prototype.hasOwnProperty.call(drin, x.url); }), inOrdnern: o.liste }, basis: { l: lose.basis, o: o.basis } };
+  }
+
   // ---------- Später lesen ----------
   // { url, titel, at, min, gelesen (Zeit oder 0), geaendert }
   function spaeterSauber(liste) {
@@ -134,6 +148,6 @@
   }
   function minuten(woerter) { var n = +woerter || 0; return n < 60 ? 0 : Math.max(1, Math.round(n / 220)); }
 
-  var api = { MAX: MAX, ordnerName: ordnerName, urlOk: urlOk, sauber: sauber, ordner: ordner, ausHtml: ausHtml, ausChrome: ausChrome, ausSafariXml: ausSafariXml, uebernehmen: uebernehmen, spaeterSauber: spaeterSauber, minuten: minuten };
+  var api = { MAX: MAX, ordnerName: ordnerName, urlOk: urlOk, sauber: sauber, ordner: ordner, ausHtml: ausHtml, ausChrome: ausChrome, ausSafariXml: ausSafariXml, uebernehmen: uebernehmen, abLesen: abLesen, abAlle: abAlle, abZusammen: abZusammen, spaeterSauber: spaeterSauber, minuten: minuten };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raus.LumenLesezeichen = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

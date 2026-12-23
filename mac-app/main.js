@@ -4104,9 +4104,9 @@ const AB = {
     }
   },
   lesezeichen: {
-    lesen() { if (!bookmarks) loadBookmarks(); return { liste: bookmarks }; },
-    zusammen(key, l, f, b, fernZuerst) { const r = abLib.dreiWege(key, l.liste, f.liste, b, x => x && x.url, { fernZuerst }); return { obj: { liste: r.liste }, basis: r.basis }; },
-    schreiben(m) { bookmarks = lzLib.sauber(m.liste.filter(x => x && abUrlOk(x.url))); saveBookmarks(); sendTabs(); }
+    lesen() { if (!bookmarks) loadBookmarks(); return lzLib.abLesen(bookmarks); },
+    zusammen(key, l, f, b, fernZuerst) { return lzLib.abZusammen((x, y, z) => abLib.dreiWege(key, x, y, z, e => e && e.url, { fernZuerst }), l, f, b); },
+    schreiben(m) { bookmarks = lzLib.sauber(lzLib.abAlle(m).filter(x => x && abUrlOk(x.url))); saveBookmarks(); sendTabs(); }
   },
   spaeterlesen: {
     lesen() { return { liste: splLaden() }; },

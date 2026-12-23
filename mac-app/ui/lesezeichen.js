@@ -42,7 +42,7 @@
   }
   function form(b) {
     const f = el('form', 'form'), l = el('label', '', 'Name'), n = el('input'); n.type = 'text'; n.maxLength = 120; n.value = b.title; l.append(n);
-    const [ol, o] = ordnerFeld(b), ok = el('button', '', 'Sichern'), zu = knopf('Abbrechen', 'sec', () => { offen = null; lzZeigen(); }); zu.type = 'button';
+    const [ol, o] = ordnerFeld(b), ok = el('button', '', 'Speichern'), zu = knopf('Abbrechen', 'sec', () => { offen = null; lzZeigen(); }); zu.type = 'button';
     f.onsubmit = ev => { ev.preventDefault(); offen = null; K('aendern', { url: b.url, title: n.value, ordner: o.value }); };
     f.append(l, ol, ok, zu); setTimeout(() => { o.focus(); f.scrollIntoView({ block: 'center' }); }, 0); return f;
   }
@@ -58,7 +58,7 @@
         const f = el('form', 'kopf'), i = el('input'); f.style.margin = '0'; i.type = 'text'; i.maxLength = 40; i.value = name; i.setAttribute('aria-label', 'Name des Ordners');
         f.onsubmit = ev => { ev.preventDefault(); ordnerOffen = null; if (i.value.trim() && i.value.trim() !== name) K('ordnerName', { alt: name, neu: i.value }); else lzZeigen(); };
         i.onkeydown = ev => { if (ev.key === 'Escape') { ordnerOffen = null; lzZeigen(); } };
-        f.append(i, el('button', '', 'Sichern')); h.append(f); setTimeout(() => { i.focus(); i.select(); h.scrollIntoView({ block: 'center' }); }, 0);
+        f.append(i, el('button', '', 'Speichern')); h.append(f); setTimeout(() => { i.focus(); i.select(); h.scrollIntoView({ block: 'center' }); }, 0);
       } else {
         h.append(name ? el('span', '', name, true) : el('span', '', 'In der Leiste'), el('span', 'n', String(l.length)), el('span', 'r'));
         if (name) h.append(knopf('Umbenennen', 'mini', () => { ordnerOffen = name; lzZeigen(); }), knopf('Ordner auflösen', 'mini weg', () => K('ordnerAufloesen', { name })), loeschen(name, l.length));

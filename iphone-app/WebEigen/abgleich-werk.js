@@ -111,7 +111,9 @@ var AB = (function () {
       var g = dreiWege(l.gruppen, f.gruppen, b.g, function (x) { return typeof x === 'string' ? x : null; }, { fernZuerst: fz });
       return { obj: { kontakte: k.liste, gruppen: g.liste }, basis: { k: k.basis, g: g.basis } };
     },
-    lesezeichen: function (l, f, b, fz) { var r = dreiWege(l.liste, f.liste, b, function (x) { return x && x.url; }, { fernZuerst: fz }); return { obj: { liste: r.liste }, basis: r.basis }; },
+    // Lesezeichen mit Ordnern: Regeln in mac-app/lib/lesezeichen.js (LumenLesezeichen)
+    lesezeichen: function (l, f, b, fz) { return LumenLesezeichen.abZusammen(function (x, y, z) { return dreiWege(x, y, z, function (e) { return e && e.url; }, { fernZuerst: fz }); }, l, f, b); },
+    spaeterlesen: function (l, f, b, fz) { var r = dreiWege(l.liste, f.liste, b, function (x) { return x && x.url; }, { fernZuerst: fz, zeit: function (x) { return x.geaendert || 0; } }); return { obj: { liste: r.liste }, basis: r.basis }; },
     webapps: function (l, f, b, fz) { var r = dreiWege(l.liste, f.liste, b, nachId, { fernZuerst: fz }); return { obj: { liste: r.liste }, basis: r.basis }; },
     profil: function (l, f, b, fz) { return dreiWegeObjekt(l, f, b, fz); },
     darstellung: function (l, f, b, fz) { return dreiWegeObjekt(l, f, b, fz); },
