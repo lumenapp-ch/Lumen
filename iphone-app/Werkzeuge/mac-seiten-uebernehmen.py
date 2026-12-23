@@ -85,6 +85,8 @@ if yt.exists():
         "  // Am Mac synchron über IPC; hier rechnet der gleiche Suchfilter (suchfilter.js) direkt in der Seite\n"
         "  sendSync: (ch, a) => { const an = !__lumenCfg || __lumenCfg.text || __lumenCfg.active || __lumenCfg.video, S = globalThis.__lumenSuche; a = a || {};\n"
         "    if (ch === 'ytfrei-ist') return false;\n"
+        "    if (ch === 'seitenart') return (S && S.seitenArt(a)) || '';\n"
+        "    if (ch === 'altersurteil') return (S && S.altersUrteil(a)) || 0;\n"
         "    if (ch === 'videoseite') return !!(an && S && S.videoSeite(a));\n"
         "    if (!an || !S) return 'ok';\n"
         "    if (ch === 'videopruefung') return S.videoUrteil(a.titel, a.kanal, a.text, a.kat);\n"
@@ -200,11 +202,11 @@ IPHONE_TEXTE = {
     ],
     'kontakte.js': [
         ("'Android, Google und andere'", "'Google und andere'"),
-        ("'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud.'",
+        ("'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud. Notizen gibt Apple nicht heraus, sie bleiben getrennt.'",
          "'iPhone-Kontakte (iCloud)', 'Alle Kontakte aus der Kontakte-App dieses iPhones, also auch die aus iCloud.'"),
         ("'Exportiere deine Kontakte auf dem Handy (Kontakte-App → Exportieren) oder unter contacts.google.com als Datei (.vcf) und wähl sie hier oder zieh sie ins Fenster. Lumen erkennt Doppelte.'",
          "'Exportiere deine Kontakte unter contacts.google.com als Datei (.vcf), leg sie in die Dateien-App und wähl sie hier. Lumen erkennt Doppelte.'"),
-        (" macOS fragt einmal, ob Lumen die Kontakte-App steuern darf.", " Das iPhone fragt einmal, ob Lumen deine Kontakte sehen darf."),
+        (" macOS fragt einmal, ob Lumen auf deine Kontakte zugreifen darf.", " Das iPhone fragt einmal, ob Lumen deine Kontakte sehen darf."),
         ("'Nicht mit Apple-Kontakten verknüpft'", "'Nicht mit den iPhone-Kontakten verknüpft'"),
         ("'Gleicht mit Apple-Kontakten ab …'", "'Gleicht mit den iPhone-Kontakten ab …'"),
         ("'Apple-Kontakte: ' + a.fehler", "'iPhone-Kontakte: ' + a.fehler"),
@@ -394,6 +396,20 @@ def dateitresor_lib():
         '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
         'var module = { exports: {} };\n' + lib + '\nvar dtLib = module.exports;\n', encoding='utf-8')
 dateitresor_lib()
+# pdf.js bringt eigenen Code zum Entschlüsseln geschützter PDFs mit (AES, RC4). Am iPhone soll nur Apples eigene Verschlüsselung laufen
+# (Exportbestimmungen, Frankreich): Der Teil fällt weg, geschützte PDFs entschlüsselt iOS (PDFWerk.lesbar). MD5 bleibt, nur als Prüfsumme.
+def pdfjs_ohne_verschluesselung():
+    p = dst / 'pdfjs' / 'pdf.worker.min.mjs'
+    s = p.read_text(encoding='utf-8')
+    marken = ['class ARCFourCipher{', 'const $n=function calculateMD5Closure(', 'class Word64{', 'class CipherTransformFactory{', 'function decodeString(e){']
+    orte = [s.find(m) for m in marken]
+    assert all(s.count(m) == 1 for m in marken) and orte == sorted(orte), 'pdf.js ist anders aufgebaut als erwartet, bitte den Schnitt anpassen'
+    rc4, md5, wort64, _, ende = orte
+    s = s[:rc4] + s[md5:wort64] + 'class CipherTransformFactory{constructor(){throw new PasswordException("No password given",1)}}' + s[ende:]
+    for rest in ('ARCFour', 'AESBase', 'AES128Cipher', 'AES256Cipher', 'calculateSHA', 'PDF17', 'PDF20', 'NullCipher'):
+        assert rest not in s, 'pdf.js: noch Verschlüsselung enthalten: ' + rest
+    p.write_text(s, encoding='utf-8')
+pdfjs_ohne_verschluesselung()
 # Texterkennung: am iPhone Apple Vision statt Tesseract (kein 15-MB-Sprachpaket)
 shutil.copy(Path(__file__).parent / 'ocr-ios.js', dst / 'ocr.js')
 # Diktieren: am iPhone übernimmt das Mikrofon der Tastatur (Apple-Diktat, läuft auf dem iPhone); Lumens eigener Knopf entfällt

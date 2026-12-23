@@ -84,6 +84,7 @@ final class DomainFilter: @unchecked Sendable {
         if Self.hostMatches(host, s.blocklist) { return .block }
         if s.blockKeywords,
            Self.keywords.firstMatch(in: host, range: NSRange(host.startIndex..., in: host)) != nil { return .block }
+        if s.blockKeywords, Suche.kiAdresse(url) { return .block }
         if s.blockDomains, Suche.oeffentlicheIp(url.host ?? "") { return .block }
         if s.blockDomains {
             let sets: [Set<String>] = queue.sync {

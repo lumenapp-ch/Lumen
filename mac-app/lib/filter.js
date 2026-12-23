@@ -8,6 +8,30 @@ const KEYWORDS = /(porn|hentai|xxx|nsfw|xvideo|xhamster|redtube|youporn|camgirl|
 // Bekannte Pornoseiten bleiben trotzdem gesperrt, weil die Sperrlisten danach noch geprüft werden.
 const HILFE_ADRESSE = /^(porno?-?frei|freivonporn|frei-von-porn|i?stop-?porn(?:ography)?|quit-?porn|nofap|pornosucht(?:-?hilfe)?|pornografiesucht|sexsucht(?:-?hilfe)?|porn-?addiction-?help|pornrecovery)$/i;
 const hilfeAdresse = host => HILFE_ADRESSE.test(host.split('.').slice(-2)[0] || '');
+
+// KI-Dienste, die Menschen ausziehen, und erotische KI-Chats (23.12.): Fast täglich kommen neue Adressen dazu, die Namen gleichen sich.
+// Darum zählt zusätzlich zur Sperrliste das Muster im Namen. Hilfe dagegen (stop-nudify …) bleibt offen.
+const KI_NAME = /(?:^|[.-])(?:(?:ai|ki|deep|my|best|free|the|just|try)-?)*undress(?!ed|-?code|es)|undress(?:er)?-?(?:ai|app|bot|her|girl)|nudif(?:y|ie|ai)|cloth(?:es)?-?off(?![a-z]*(?:ice|er))|(?:remove|erase)-?cloth(?:es|ing)|cloth(?:es|ing)?-?remover|deep-?nude|nudes?-?ai(?![a-z])|(?:^|[.-])ai-?nude|(?:ai|ki|ia|virtual|nsfw)-?girl-?friend|girl-?friends?-?(?:ai|gpt)(?![a-z])|gpt-?girl-?friend|(?:^|[.-])ai-?(?:gf|bf)(?![a-z])|(?:^|[.-])(?:best|free|my|the|all)?-?ai-?sex|(?<!es|middle|sus|wes)sex-?(?:ai|bots?)(?=$|[.-])|sexting-?(?:ai|bot|chat)|ai-?sexting|(?<![a-z])ai-?waifu|waifu-?(?:ai|chat)|spicy-?(?:chat|ai)|deshabill\w*-?ia|spoglia\w*-?(?:ai|ia)|desnud\w*-?ia|auszieh-?(?:ki|ai|app)|(?:ki|ai)-?auszieh/i;
+const KI_GEGEN = /(?:stop|anti|gegen|against|ban|report|end|block|no|contre|contro)-?(?:ai-?|the-?)?(?:nudif|undress|deep-?nude|clothoff)/i;
+const kiName = t => KI_NAME.test(t) && !KI_GEGEN.test(t);
+// Virtuelle Partner und Rollenspiel-Chats, auch ohne klar erotischen Zweck. Freigeben kann sie die Vertrauensperson wie jede andere Seite.
+const KI_PARTNER = ['character.ai', 'c.ai', 'replika.com', 'replika.ai', 'nomi.ai', 'kindroid.ai', 'polybuzz.ai', 'talkie-ai.com', 'linky.ai', 'hiwaifu.com', 'paradot.ai', 'chai-research.com',
+  'botify.ai', 'dippy.ai', 'rochat.ai', 'romanticai.com', 'evaapp.ai', 'loveydovey.ai', 'babechat.ai', 'kalon.ai', 'lovelab.ai', 'figgs.ai', 'moescape.ai', 'lunatalk.ai', 'caichat.ai', 'aicupid.org', 'pephop.ai', 'mydreamcompanion.com', 'aniroleplay.com'];
+// Grosse Plattformen bleiben offen; zu ist nur die einzelne App, der Bot oder das Forum, das so heisst.
+const KI_PLATTFORM = [[/^(?:t\.me|telegram\.me)$/, /^\/(?:s\/)?([^/]+)/], [/^(?:apps|itunes)\.apple\.com$/, /\/app\/([^/]+)/], [/^(?:old\.|new\.)?reddit\.com$/, /^\/r\/([^/]+)/],
+  [/^(?:chatgpt\.com|chat\.openai\.com)$/, /^\/g\/([^/]+)/], [/^poe\.com$/, /^\/([^/]+)/], [/^(?:github\.com|huggingface\.co)$/, /^\/((?:spaces\/)?[^/]+(?:\/[^/]+)?)/], [/^discord\.(?:gg|com)$/, /^\/(?:invite\/)?([^/]+)/]];
+function kiAdresse(url) {
+  let u = url; if (typeof url === 'string') try { u = new URL(url); } catch { return false; }
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  if (inList(host, KI_PARTNER) || kiName(host.split('.').slice(0, -1).join('.'))) return true;
+  if (host === 'play.google.com') return kiName(String(u.searchParams.get('id') || '').replace(/_/g, '-'));
+  for (const [h, re] of KI_PLATTFORM) if (h.test(host)) {
+    const m = re.exec(u.pathname); if (!m) return false;
+    let n = m[1]; try { n = decodeURIComponent(n); } catch {}
+    return kiName(n.replace(/[_/ ]/g, '-'));
+  }
+  return false;
+}
 let base = null, extended = null;
 function loadList(file) {
   return new Set(fs.readFileSync(file, 'utf8').split('\n').map(s => s.trim()).filter(Boolean));
@@ -83,6 +107,7 @@ function check(urlStr, s, dataDir, tiefe = 0) {
   if (inList(host, s.allowlist)) return 'allow';
   if (inList(host, s.blocklist)) return 'block';
   if (s.blockKeywords && KEYWORDS.test(host) && !hilfeAdresse(host)) return 'block';
+  if (s.blockKeywords && kiAdresse(u)) return 'block';
   if (s.blockDomains && oeffentlicheIp(host)) return 'block';
   if (s.blockDomains && lists(dataDir, s.blockExtended).some(set => inSet(host, set))) return 'block';
   if (s.blockDomains && proxyHost(host)) return 'block';
@@ -134,4 +159,4 @@ const hostOhneWww = u => u.hostname.toLowerCase().replace(/^www\./, '');
 function sucheSicher(urlStr) { let u; try { u = new URL(urlStr); } catch { return null; } const h = hostOhneWww(u); return ohneJugendschutz(u, h) ? 'block' : safeSearch(u, h); }
 function eingebetteteAdresse(urlStr) { let u; try { u = new URL(urlStr); } catch { return ''; } return eingebettet(u, hostOhneWww(u)); }
 
-module.exports = { check, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp };
+module.exports = { check, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp, kiAdresse };

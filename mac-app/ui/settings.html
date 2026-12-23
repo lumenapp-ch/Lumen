@@ -47,6 +47,7 @@ main .ab:not(.auf),main .tiles:not(.auf){display:none}main{min-height:100vh;disp
 /* Dienste: Regel und Seitenleiste in einer Zeile */
 .dz{display:grid;grid-template-columns:minmax(0,1fr) 230px 64px;gap:4px 14px;align-items:center;padding:11px 0;border-top:1px solid #f1e9da}.dz:first-child{border-top:0}
 .dz b{display:block}.dz small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.dz-titel{margin:22px 0 8px;font-size:15px}
 .dz.kopf{font:700 11.5px LumenText,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#a8781f;padding:9px 0}.dz>:nth-child(3){justify-self:end}
 .dz details{grid-column:1/-1}.dz summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:13px}
 .dz details label{display:flex;align-items:center;gap:12px;padding:7px 0 7px 14px;font-size:14px}.dz details label span{flex:1}
@@ -224,7 +225,7 @@ main .ab:not(.auf),main .tiles:not(.auf){display:none}main{min-height:100vh;disp
           <label>Abendruhe ab (z. B. 21:30, leer = aus)<input type="text" id="eveningFrom" placeholder="hh:mm"></label>
           <label>bis (z. B. 06:00)<input type="text" id="eveningTo" placeholder="hh:mm"></label>
         </div>
-        <div class="rows" style="margin-top:10px"><label class="row nur-kampf" style="margin-top:8px"><input type="checkbox" id="riskLearning"><span>Schwierige Zeiten lernen<small>Lumen merkt sich, an welchen Tagen und zu welchen Zeiten der Notfall-Knopf gedrückt wird. Dann ist der Filter strenger, der Fokus-Wächter greift früher und es kommt vorher eine Erinnerung.</small></span></label>
+        <div class="rows" style="margin-top:10px"><label class="row nur-kampf" style="margin-top:8px"><input type="checkbox" id="riskLearning"><span>Schwierige Zeiten lernen<small>Lumen merkt sich, an welchen Tagen und zu welchen Zeiten der Notfall-Knopf gedrückt wird. Dann ist der Filter strenger, und vorher kommt eine Erinnerung.</small></span></label>
     </div>
         <p id="riskInfo" style="margin-top:8px;font-size:13px"></p>
       </div>

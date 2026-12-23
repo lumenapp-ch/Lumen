@@ -8,9 +8,9 @@
     }
   };
 
-  // ../iphone-app/Werkzeuge/passwort-bruecke.js
+  // iphone-app/Werkzeuge/passwort-bruecke.js
   var require_passwort_bruecke = __commonJS({
-    "../iphone-app/Werkzeuge/passwort-bruecke.js"(exports, module) {
+    "iphone-app/Werkzeuge/passwort-bruecke.js"(exports, module) {
       module.exports = {
         ipcRenderer: {
           invoke: (kanal, cmd, arg) => window.webkit.messageHandlers.lumen.postMessage({ type: "pw", cmd, arg: arg === void 0 ? null : arg }),
@@ -20,9 +20,9 @@
     }
   });
 
-  // build/lt.js
+  // mac-app/build/lt.js
   var require_lt = __commonJS({
-    "build/lt.js"(exports, module) {
+    "mac-app/build/lt.js"(exports, module) {
       var TEXTE = [
         "Anmelden als {0}",
         "Gespeicherte Anmeldung w\xE4hlen",
@@ -46,7 +46,13 @@
         "YouTube in Ruhe",
         "Lumen zeigt hier keine Empfehlungen. Such oben gezielt nach einem Video oder \xF6ffne deine Abos.",
         "Meine Abos \xF6ffnen",
-        "Dieser Suchbegriff ist gesperrt"
+        "Dieser Suchbegriff ist gesperrt",
+        "In diesem Video kommen heikle Szenen vor. Darum hat Lumen es angehalten.",
+        "Dieses Video beginnt mit einem heiklen Bild. Darum hat Lumen es nicht gestartet.",
+        "Der Titel dieses Videos ist eindeutig. Darum startet Lumen es nicht.",
+        "Dieser Film ist erst ab 18 freigegeben. Darum startet Lumen ihn nicht.",
+        "Dieses Video ist kopiergesch\xFCtzt. Lumen kann es nicht pr\xFCfen, darum bleibt es zu.",
+        "Lumen kann dieses Video nicht pr\xFCfen. Darum bleibt es zu."
       ];
       var T = null;
       module.exports = (s, ...werte) => {
@@ -63,7 +69,7 @@
     }
   });
 
-  // build/pw-src.js
+  // mac-app/build/pw-src.js
   var { ipcRenderer } = require_passwort_bruecke();
   var lt = require_lt();
   var call = (cmd, arg) => ipcRenderer.invoke("pw", cmd, arg).catch(() => null);

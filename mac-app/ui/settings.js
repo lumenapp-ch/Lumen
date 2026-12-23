@@ -432,19 +432,21 @@ bereich(location.hash.slice(1));
 function webappsRender(s) {
   const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const R = s.dienstRegeln || {}, D = s.dienste || [], W = s.webApps || [], B = s.beliebt || [];
-  const zeilen = D.map(d => ({ k: d.id, name: d.name, text: d.text, std: d.stufe, schutz: d.schutz }));
+  const zeilen = D.map(d => ({ k: d.id, name: d.name, text: d.text, std: d.stufe, schutz: d.schutz, lang: d.minuten > 30 }));
   for (const x of [...B, ...W]) if (!zeilen.some(z => z.k === x.key)) zeilen.push({ k: x.key, name: x.gruppe || x.name, text: x.host, std: 'offen', schutz: false });
   const tx = x => (window.t ? window.t(x) : x);
+  zeilen.sort((a, b) => !!a.lang - !!b.lang); // Filme und Serien zuunterst, unter eigenem Titel
+  const film = zeilen.findIndex(z => z.lang);
   const OPT = [['offen', 'Offen, mit Lumen-Filter'], ['schutz', 'Schutzregeln'], ['freigabe', 'Nur mit Freigabe (je 30 Min.)'], ['zu', 'Gesperrt']];
   const da = new Set(W.map(w => w.id));
   // Alle Web-Apps eines Dienstes: gängige (an- und abwählbar) und selbst hinzugefügte (nur entfernbar)
   const apps = [...B.map(b => ({ key: b.key, id: 'w_' + b.k, k: b.k, name: b.name, an: da.has('w_' + b.k) })),
     ...W.filter(w => !B.some(b => 'w_' + b.k === w.id)).map(w => ({ key: w.key, id: w.id, name: w.name, an: true }))];
   const schalter = a => `<input type="checkbox" class="sch" role="switch" aria-label="${esc(a.name)}: ${esc(tx('In der Seitenleiste'))}" data-id="${esc(a.id)}"${a.k ? ` data-k="${esc(a.k)}"` : ''}${a.an ? ' checked data-da="1"' : ''}>`;
-  $('waDienste').innerHTML = '<div class="dz kopf"><span>Dienst</span><span>Regel</span><span>Leiste</span></div>' + zeilen.map(z => {
+  $('waDienste').innerHTML = '<div class="dz kopf"><span>Dienst</span><span>Regel</span><span>Leiste</span></div>' + zeilen.map((z, i) => {
     const v = R[z.k] || z.std, l = apps.filter(a => a.key === z.k);
-    return `<div class="dz"><div><b>${esc(z.name)}</b><small>${esc(z.text)}</small></div><select data-k="${esc(z.k)}" aria-label="${esc(tx(z.name))}: ${esc(tx('Regel'))}">` +
-      OPT.filter(([o]) => o !== 'schutz' || z.schutz).map(([o, n]) => `<option value="${o}"${o === v ? ' selected' : ''}>${n}${o === z.std ? ' (Standard)' : ''}</option>`).join('') + '</select>' +
+    return (i === film ? '<h3 class="dz-titel">Filme und Serien (Streaming)</h3>' : '') + `<div class="dz"><div><b>${esc(z.name)}</b><small>${esc(z.text)}</small></div><select data-k="${esc(z.k)}" aria-label="${esc(tx(z.name))}: ${esc(tx('Regel'))}">` +
+      OPT.filter(([o]) => o !== 'schutz' || z.schutz).map(([o, n]) => `<option value="${o}"${o === v ? ' selected' : ''}>${o === 'freigabe' && z.lang ? 'Nur mit Freigabe (je 3 Std.)' : n}${o === z.std ? ' (Standard)' : ''}</option>`).join('') + '</select>' +
       (l.length === 1 ? schalter(l[0]) : '<span></span>') +
       (l.length > 1 ? `<details><summary>Einzelne Apps in der Leiste: ${l.filter(a => a.an).length} von ${l.length}</summary>${l.map(a => `<label><span>${esc(a.name)}</span>${schalter(a)}</label>`).join('')}</details>` : '') + '</div>';
   }).join('');
