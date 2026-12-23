@@ -2317,7 +2317,7 @@ function afSuchen(q) {
   return { gruppen: allesFinden.suchen(afKorpus, String(q || '').slice(0, 200)), zu: allesFinden.BEREICHE.filter(b => pv().gesperrt(b)), touchId: touchIdDa(), hatCode: pv().hatCode(),
     appleFehlt: !!cfg.appleCal && process.platform === 'darwin' && !pv().gesperrt('kalender') && (!afApple || Date.now() - afApple.t > 30 * 60000) };
 }
-// Termine aus dem Apple-Kalender (ein Jahr zurück und voraus), höchstens alle 30 Minuten; fragt nie nach der Erlaubnis
+// Termine aus dem Apple-Kalender (ein Jahr zurück und voraus), höchstens alle 30 Minuten, weil dafür die Kalender-App antworten muss
 async function afAppleHolen() {
   if (!(diaryLoad().config || {}).appleCal || pv().gesperrt('kalender')) return false;
   const a = new Date(), b = new Date(); a.setFullYear(a.getFullYear() - 1); b.setFullYear(b.getFullYear() + 1);
@@ -4810,7 +4810,7 @@ ipcMain.handle('calendar', async (e, cmd, arg) => {
   if (cmd === 'ebenen' && arg && typeof arg === 'object') { const v = {}; for (const k of ['termine', 'apple', 'kirchenjahr', 'tagebuch', 'aufgaben', 'geburtstage']) v[k] = arg[k] !== false; T.einstellung('ebenen', v); return true; }
   if (cmd === 'appleAus' && Array.isArray(arg)) { T.einstellung('appleAus', arg.filter(s => typeof s === 'string').map(s => s.slice(0, 200)).slice(0, 50)); return true; }
   if (cmd === 'ansicht' && ['tag', 'woche', 'monat', 'liste'].includes(arg)) { T.einstellung('ansicht', arg); return true; }
-  if (cmd === 'apple') return (d.config || {}).appleCal && arg && kalDatum(arg.von) && kalDatum(arg.bis) ? termineLib.appleLesen(arg.von, arg.bis, true) : { ok: false, off: true };
+  if (cmd === 'apple') return (d.config || {}).appleCal && arg && kalDatum(arg.von) && kalDatum(arg.bis) ? termineLib.appleLesen(arg.von, arg.bis) : { ok: false, off: true };
   if (cmd === 'appleSpeichern' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('speichern', arg);
   if (cmd === 'appleLoeschen' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('loeschen', arg);
   if (cmd === 'appleZeigen' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('zeigen', arg);
@@ -5739,45 +5739,36 @@ const ktSave = (sofort) => {
   if (sofort) w(); else ktT = setTimeout(w, 300);
 };
 function ktAnsicht() {
-  const a = ktLoad(), { erinnert: _e, ...rest } = a, { stand: _s, ...apple } = a.apple; rest.apple = apple;
+  const a = ktLoad(), { erinnert: _e, ...rest } = a;
   const q = pageQ.kontakte || ''; pageQ.kontakte = '';
   return { daten: rest, bald: ktLib.bald(a, new Date(), 8, 60), fehler: ktFehler, mac: process.platform === 'darwin', laeuft: !!ktLaeuft, oeffne: q, ar: arJetzt() };
 }
 const ktSenden = () => { for (const w of require('electron').webContents.getAllWebContents()) { if (!w.isDestroyed() && /^lumen:\/\/app\/(kontakte|kalender)/.test(w.getURL() || '')) w.send('kontakte-neu'); } };
-// Mit den Apple-Kontakten abgleichen: lesen, zusammenführen, Änderungen aus Lumen zurückschreiben (die Kontakte-App bleibt zu).
-// fragen: nur nach einem Klick darf macOS nach der Erlaubnis fragen
-function ktAppleAbgleich(fragen) {
+// Mit den Apple-Kontakten abgleichen: lesen, zusammenführen, Änderungen aus Lumen zurückschreiben
+function ktAppleAbgleich() {
   if (ktLaeuft) return ktLaeuft;
   const a = ktLoad(); if (!a.apple.an || ktFehler) return Promise.resolve({ ok: false });
-  a.apple.versucht = Date.now();
-  const scheitert = r => { a.apple.fehler = r.error; a.apple.fehlversuche = (a.apple.fehlversuche || 0) + 1; ktSave(true); return r; };
   ktLaeuft = (async () => {
-    const r = await ktApple.lesen(fragen);
-    if (!a.apple.an) return { ok: false }; // inzwischen gelöst
-    if (!r.ok) return scheitert(r);
-    const stand = ktApple.zeiten(a, r.kontakte), { raus, stat } = ktLib.appleZusammen(a, r.kontakte);
-    a.apple.stand = stand; a.apple.fehler = '';
+    const r = await ktApple.lesen();
+    if (!r.ok) { a.apple.fehler = r.error; ktSave(); return r; }
+    const { raus, stat } = ktLib.appleZusammen(a, r.kontakte);
     if (a.apple.modus === 'beide' && stat.nachApple) {
-      const geschickt = new Map(raus.neu.concat(raus.aendern).map(k => [k.id, k.geaendert])), w = await ktApple.schreiben(raus);
-      if (!w.ok) { a.apple.weg = [...new Set([...a.apple.weg, ...raus.loeschen])]; return scheitert(w); }
+      const w = await ktApple.schreiben(raus);
+      if (!w.ok) { a.apple.fehler = w.error; a.apple.weg = raus.loeschen; ktSave(true); return w; }
       const jetzt = Date.now();
-      // Nur was wirklich gespeichert ist, gilt als abgeglichen; der Rest (auch was inzwischen geändert wurde) kommt beim nächsten Mal nochmals dran
-      if (a.apple.an) for (const k of raus.neu.concat(raus.aendern)) if (w.ids[k.id]) { k.apple = w.ids[k.id]; k.syncT = k.geaendert === geschickt.get(k.id) ? Math.max(jetzt, k.geaendert) : geschickt.get(k.id); k.appleT = (w.stand[k.apple] || [])[1] || k.appleT || 0; }
-      Object.assign(a.apple.stand, w.stand);
+      for (const k of raus.neu.concat(raus.aendern)) { if (w.neu && w.neu[k.id]) k.apple = w.neu[k.id]; if (k.apple) { k.syncT = Math.max(jetzt, k.geaendert); k.appleT = (w.t && w.t[k.id]) || k.appleT || 0; } }
       if (w.fehler) a.apple.fehler = w.fehler + ' Änderungen liessen sich nicht in Apple-Kontakte schreiben.';
-    }
-    if (stat.fehlen) a.apple.fehler = ktLib.appleFehlen(stat.fehlen);
-    a.apple.zuletzt = Date.now(); a.apple.fehlversuche = 0; ktSave(true);
+      else a.apple.fehler = '';
+    } else a.apple.fehler = '';
+    a.apple.zuletzt = Date.now(); ktSave(true);
     return { ok: true, stat };
   })().finally(() => { ktLaeuft = null; ktSenden(); });
   return ktLaeuft;
 }
-// Von selbst höchstens alle 30 Minuten; nach Fehlern immer seltener (1, 2, 4 … bis 16 Stunden), nie gleich nochmals
-const ktFaellig = (a, minuten) => a.apple.an && !ktLaeuft && Date.now() - Math.max(a.apple.zuletzt, a.apple.versucht || 0) > minuten * 60000 * 2 ** Math.min(5, a.apple.fehlversuche || 0);
 function ktTick() {
   if (!kt && !fs.existsSync(path.join(app.getPath('userData'), 'kontakte.json'))) return;
   const a = ktLoad(); if (ktFehler) return;
-  if (ktFaellig(a, 30)) ktAppleAbgleich().catch(() => {});
+  if (a.apple.an && Date.now() - a.apple.zuletzt > 30 * 60000 && !ktLaeuft) ktAppleAbgleich().catch(() => {});
   const f = ktLib.faellig(a); if (!f.length) return; ktSave();
   if (!Notification.isSupported()) return;
   const beten = a.erin.beten && arJetzt() !== 'ohne';
@@ -5792,7 +5783,7 @@ ipcMain.handle('kontakte', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/kontakte')) return null;
   const a = ktLoad();
   if (ktFehler && cmd !== 'ansicht') return { fehler: 'Die Kontakte liessen sich nicht entschlüsseln. Lumen ändert nichts daran.' };
-  if (cmd === 'ansicht') { if (ktFaellig(a, 5)) ktAppleAbgleich().catch(() => {}); return ktAnsicht(); }
+  if (cmd === 'ansicht') { if (a.apple.an && Date.now() - a.apple.zuletzt > 5 * 60000) ktAppleAbgleich().catch(() => {}); return ktAnsicht(); }
   if (cmd === 'speichern' && arg && arg.k) {
     const alt = arg.k.id ? a.kontakte.find(x => x.id === arg.k.id) : null;
     const x = ktLib.kontaktSauber({ ...(alt || {}), ...arg.k, id: alt ? alt.id : undefined, apple: alt && alt.apple, appleT: alt && alt.appleT, syncT: alt && alt.syncT, erstellt: alt ? alt.erstellt : Date.now(), geaendert: Date.now() }, a.gruppen);
@@ -5824,15 +5815,15 @@ ipcMain.handle('kontakte', async (e, cmd, arg) => {
     if (process.platform !== 'darwin') return { fehler: 'Die Apple-Kontakte gehen nur auf dem Mac.' };
     if (arg.modus === 'holen' || arg.modus === 'beide') a.apple.modus = arg.modus;
     if (typeof arg.an === 'boolean') {
-      a.apple.an = arg.an; a.apple.fehler = ''; a.apple.fehlversuche = 0;
+      a.apple.an = arg.an; a.apple.fehler = '';
       // Verknüpfung lösen: die Kontakte bleiben in Lumen, aber ohne Bezug zu Apple
-      if (!arg.an) { for (const k of a.kontakte) { delete k.apple; delete k.appleT; delete k.syncT; } a.apple.zuletzt = 0; a.apple.weg = []; delete a.apple.stand; }
+      if (!arg.an) { for (const k of a.kontakte) { delete k.apple; delete k.appleT; delete k.syncT; } a.apple.zuletzt = 0; a.apple.weg = []; }
     }
     ktSave(true);
-    if (a.apple.an) { const r = await ktAppleAbgleich(true); return { ...ktAnsicht(), ergebnis: r }; }
+    if (a.apple.an) { const r = await ktAppleAbgleich(); return { ...ktAnsicht(), ergebnis: r }; }
     return ktAnsicht();
   }
-  if (cmd === 'appleJetzt') { const r = await ktAppleAbgleich(true); return { ...ktAnsicht(), ergebnis: r }; }
+  if (cmd === 'appleJetzt') { const r = await ktAppleAbgleich(); return { ...ktAnsicht(), ergebnis: r }; }
   if (cmd === 'import') {
     const w = BrowserWindow.fromWebContents(e.sender) || win;
     let datei = null, text = typeof (arg && arg.text) === 'string' && arg.text.length <= 30e6 ? arg.text : null;

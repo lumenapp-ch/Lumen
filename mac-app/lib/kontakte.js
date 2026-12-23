@@ -1,6 +1,6 @@
 // Kontakte (1.96): eigenes Adressbuch mit Geburtstagen. Reine Logik ohne Electron, damit sie sich testen lässt.
 // Gespeichert wird verschlüsselt (lib/tagebuch-datei.js mit dem Lumen-Tresor), nichts verlässt den Mac.
-// Verknüpfung mit den Apple-Kontakten (also auch iPhone über iCloud) über Apples Contacts-Schnittstelle (lib/kontakte-apple.js),
+// Verknüpfung mit den Apple-Kontakten (Kontakte-App, also auch iPhone über iCloud) über JavaScript for Automation,
 // Android und Google über vCard-Dateien (.vcf). Geburtstage gehen in den Lumen-Kalender und erinnern mit einer Mitteilung.
 const crypto = require('crypto');
 
@@ -51,10 +51,7 @@ function bereinigen(d) {
   const out = {
     v: 1, gruppen: [...new Set(gruppen)].slice(0, 20),
     kontakte: [],
-    apple: { an: !!(d.apple && d.apple.an), modus: d.apple && d.apple.modus === 'holen' ? 'holen' : 'beide', zuletzt: +(d.apple && d.apple.zuletzt) || 0, fehler: zeile(d.apple && d.apple.fehler, 300), weg: Array.isArray(d.apple && d.apple.weg) ? d.apple.weg.filter(s => typeof s === 'string').slice(0, 500) : [],
-      // Nur am Mac: letzter Versuch, Fehlversuche in Folge, Prüfwert und Änderungszeit je Apple-Kontakt
-      ...(d.apple && d.apple.versucht ? { versucht: +d.apple.versucht || 0, fehlversuche: Math.max(0, +d.apple.fehlversuche || 0) } : {}),
-      ...(d.apple && d.apple.stand && typeof d.apple.stand === 'object' ? { stand: Object.fromEntries(Object.entries(d.apple.stand).filter(([, v]) => Array.isArray(v) && typeof v[0] === 'string' && +v[1] >= 0).slice(0, MAX)) } : {}) },
+    apple: { an: !!(d.apple && d.apple.an), modus: d.apple && d.apple.modus === 'holen' ? 'holen' : 'beide', zuletzt: +(d.apple && d.apple.zuletzt) || 0, fehler: zeile(d.apple && d.apple.fehler, 300), weg: Array.isArray(d.apple && d.apple.weg) ? d.apple.weg.filter(s => typeof s === 'string').slice(0, 500) : [] },
     erin: { an: !(d.erin && d.erin.an === false), tage: ERIN_TAGE.includes(d.erin && d.erin.tage) ? d.erin.tage : 1, zeit: istZeit(d.erin && d.erin.zeit) ? d.erin.zeit : '09:00', amTag: !(d.erin && d.erin.amTag === false), beten: !(d.erin && d.erin.beten === false) },
     namenstage: d.namenstage !== false,
     erinnert: d.erinnert && typeof d.erinnert === 'object' ? d.erinnert : {}
@@ -212,7 +209,6 @@ function vcardSchreiben(liste) {
 // Ergebnis: Lumen-Daten sind angepasst; zurück kommt, was nach Apple geschrieben werden soll.
 const APPLE_FELDER = ['vn', 'nn', 'firma', 'tel', 'mail', 'adr', 'geb', 'notiz'];
 const vergl = k => JSON.stringify(APPLE_FELDER.map(f => Array.isArray(k[f]) ? k[f].map(x => ({ ...x, al: undefined })) : k[f] || ''));
-// Ohne «notiz» (Apple gibt Notizen nicht heraus) bleibt die Notiz in Lumen, wie sie ist.
 function appleZusammen(d, apple, jetzt = Date.now()) {
   const beide = d.apple.modus === 'beide', perApple = new Map(), raus = { neu: [], aendern: [], loeschen: [] }, stat = { neu: 0, aktualisiert: 0, entfernt: 0, nachApple: 0 };
   for (const k of d.kontakte) if (k.apple) perApple.set(k.apple, k);
@@ -221,29 +217,24 @@ function appleZusammen(d, apple, jetzt = Date.now()) {
     if (!roh || typeof roh.id !== 'string') continue;
     gesehen.add(roh.id); if (weg.has(roh.id)) continue;
     const A = kontaktSauber({ ...roh, id: undefined }, d.gruppen); if (!A) continue;
-    const t = +roh.t || 0, ohneNotiz = roh.notiz === undefined;
+    const t = +roh.t || 0;
     let L = perApple.get(roh.id);
     if (!L) { // noch nicht verknüpft: gleichen Kontakt ohne Verknüpfung suchen, sonst neu
       L = finde(d.kontakte.filter(k => !k.apple), A);
-      if (L) { if (ohneNotiz) A.notiz = L.notiz; ergaenzen(L, A); L.apple = roh.id; L.appleT = t; L.geaendert = L.syncT = jetzt; if (beide && vergl(L) !== vergl(A)) { L.syncT = jetzt - 1; raus.aendern.push(L); } stat.aktualisiert++; }
+      if (L) { ergaenzen(L, A); L.apple = roh.id; L.appleT = t; L.geaendert = L.syncT = jetzt; if (beide && vergl(L) !== vergl(A)) { L.syncT = jetzt - 1; raus.aendern.push(L); } stat.aktualisiert++; }
       else if (d.kontakte.length < MAX) { A.apple = roh.id; A.appleT = t; A.syncT = jetzt; A.erstellt = A.geaendert = jetzt; d.kontakte.push(A); stat.neu++; }
       continue;
     }
-    if (ohneNotiz) A.notiz = L.notiz;
     const appleNeu = t > (L.appleT || 0) + 1000, lumenNeu = L.geaendert > (L.syncT || 0);
     if (appleNeu && (!lumenNeu || !beide || t >= L.geaendert)) {
       if (vergl(L) !== vergl(A)) { for (const f of APPLE_FELDER) L[f] = A[f]; stat.aktualisiert++; }
       L.appleT = t; L.syncT = L.geaendert = jetzt;
-    } else if (lumenNeu && beide) { if (appleNeu) ergaenzen(L, A); if (vergl(L) !== vergl(A)) raus.aendern.push(L); else L.syncT = jetzt; }
+    } else if (lumenNeu && beide) { if (vergl(L) !== vergl(A)) raus.aendern.push(L); else L.syncT = jetzt; }
     else if (appleNeu || lumenNeu) { L.appleT = t; L.syncT = jetzt; }
   }
   // In Apple-Kontakte gelöscht: hier auch entfernen, wenn seit dem letzten Abgleich nicht geändert, sonst nur die Verknüpfung lösen
-  // Fehlen auf einmal alle oder sehr viele (z. B. iCloud abgemeldet, nur einzelne Kontakte erlaubt), löscht Lumen nichts
-  const verknuepft = d.kontakte.filter(k => k.apple && !weg.has(k.apple)), fehlen = verknuepft.filter(k => !gesehen.has(k.apple)).length;
-  const zuViele = fehlen > 0 && (!gesehen.size || (fehlen > 5 && fehlen > verknuepft.length * 0.2));
-  if (zuViele) stat.fehlen = fehlen;
   d.kontakte = d.kontakte.filter(k => {
-    if (zuViele || !k.apple || gesehen.has(k.apple) || weg.has(k.apple)) return true;
+    if (!k.apple || gesehen.has(k.apple) || weg.has(k.apple)) return true;
     if (beide && k.geaendert <= (k.syncT || 0)) { stat.entfernt++; return false; }
     delete k.apple; delete k.appleT; delete k.syncT; return true;
   });
@@ -255,6 +246,7 @@ function appleZusammen(d, apple, jetzt = Date.now()) {
   stat.nachApple = raus.neu.length + raus.aendern.length + raus.loeschen.length;
   return { raus, stat };
 }
-const appleFehlen = n => n + ' verknüpfte Kontakte fehlen plötzlich im Adressbuch von Apple. Lumen hat vorsichtshalber nichts gelöscht.';
+// Für das Skript: nur die Felder, die Apple-Kontakte kennt
+const fuerApple = k => ({ id: k.apple || '', lid: k.id, vn: k.vn, nn: k.nn, firma: k.firma, notiz: k.notiz, geb: k.geb, tel: k.tel, mail: k.mail, adr: k.adr });
 
-module.exports = { GRUPPEN, ARTEN_TEL, ARTEN_MAIL, ERIN_TAGE, bereinigen, kontaktSauber, gebSauber, name, sortName, naechster, bald, vorkommen, namenstagListe, faellig, finde, ergaenzen, hinzufuegen, vcardLesen, vcardSchreiben, vergl, appleZusammen, appleFehlen, tagKey, id };
+module.exports = { GRUPPEN, ARTEN_TEL, ARTEN_MAIL, ERIN_TAGE, bereinigen, kontaktSauber, gebSauber, name, sortName, naechster, bald, vorkommen, namenstagListe, faellig, finde, ergaenzen, hinzufuegen, vcardLesen, vcardSchreiben, appleZusammen, fuerApple, tagKey, id };

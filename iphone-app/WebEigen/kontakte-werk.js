@@ -39,7 +39,6 @@ var KT = (function () {
         a.apple.weg = [];
         a.apple.fehler = w.fehler ? w.fehler + ' Änderungen liessen sich nicht in die iPhone-Kontakte schreiben.' : '';
       } else a.apple.fehler = '';
-      if (stat.fehlen) a.apple.fehler = ktLib.appleFehlen(stat.fehlen);
       a.apple.zuletzt = Date.now(); sichern();
       return { ok: true, stat: stat };
     } finally { laeuft = false; }
