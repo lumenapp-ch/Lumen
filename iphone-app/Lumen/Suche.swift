@@ -59,6 +59,8 @@ if (typeof URL === 'undefined') {
     static func videoUrteil(_ titel: String, _ kanal: String, _ text: String) -> String { str(call("S", "videoUrteil", [titel, kanal, text])) ?? "ok" }
     /// Web-Proxy oder «Seite entsperren»-Dienst
     static func proxyHost(_ host: String) -> Bool { call("F", "proxyHost", [host])?.toBool() ?? false }
+    /// KI-Dienst, der Menschen auszieht, erotischer KI-Chat oder virtueller Partner (am Namen der Adresse erkannt)
+    static func kiAdresse(_ url: URL) -> Bool { call("F", "kiAdresse", [url.absoluteString])?.toBool() ?? false }
     /// Öffentliche IP-Nummer als Adresse (umgeht jede Sperrliste); Heimnetz und Router bleiben offen (wie mac-app/lib/filter.js)
     static func oeffentlicheIp(_ host: String) -> Bool { call("F", "oeffentlicheIp", [host])?.toBool() ?? false }
     /// Adresse, die eine Archiv-, Übersetzer- oder Cache-Seite eingebettet zeigt

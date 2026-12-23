@@ -6,7 +6,7 @@ import SwiftUI
 /// Face ID und eigener Code für die privaten Bereiche (wie Touch ID am Mac, lib/privat.js).
 /// Schützt nur die eigenen Sachen der Person vor Blicken anderer. Ersetzt NIE das Passwort
 /// oder die Freigabe-Codes der Vertrauensperson: Schutz und Filter bleiben davon unberührt.
-/// Der eigene Code liegt nur als scrypt-Prüfwert in privat.json, das Gesicht bleibt im iPhone.
+/// Der eigene Code liegt nur als Prüfwert (PBKDF2) in privat.json, das Gesicht bleibt im iPhone.
 @MainActor
 final class Privat: ObservableObject {
     static let shared = Privat()
@@ -43,7 +43,8 @@ final class Privat: ObservableObject {
         an = d["an"] as? Bool ?? true
         let b = d["bereiche"] as? [String: Bool] ?? [:]
         for (k, _) in Self.bereiche { aktiv[k] = b[k] ?? true }
-        code = d["code"] as? [String: String]
+        // Prüfwerte von früher (scrypt, ohne «art») kann das iPhone nicht mehr prüfen: Dann gilt der Code des iPhones, bis ein neuer gesetzt ist
+        code = (d["code"] as? [String: String]).flatMap { $0["art"] == "pbkdf2" ? $0 : nil }
         hatCode = code != nil
     }
 
@@ -118,8 +119,7 @@ final class Privat: ObservableObject {
               eingabe.count == 6, eingabe.allSatisfy(\.isNumber) else {
             fehler.append(t); return .falsch(rest: Self.maxFehler - fehler.count)
         }
-        let ist = await Self.hash(eingabe, salt: salt)
-        if Self.gleich(ist, soll) { oeffnen(); return .ok }
+        if let ist = await Self.hash(eingabe, salt: salt), Self.gleich(ist, soll) { oeffnen(); return .ok }
         fehler.append(t)
         return .falsch(rest: Self.maxFehler - fehler.count)
     }
@@ -150,8 +150,8 @@ final class Privat: ObservableObject {
         guard Self.codeGut(c) else { return false }
         var salt = [UInt8](repeating: 0, count: 16)
         _ = SecRandomCopyBytes(kSecRandomDefault, 16, &salt)
-        let h = await Self.hash(c, salt: Data(salt))
-        code = ["salt": Data(salt).base64EncodedString(), "hash": h.base64EncodedString()]
+        guard let h = await Self.hash(c, salt: Data(salt)) else { return false }
+        code = ["art": "pbkdf2", "salt": Data(salt).base64EncodedString(), "hash": h.base64EncodedString()]
         hatCode = true
         save()
         return true
@@ -164,14 +164,8 @@ final class Privat: ObservableObject {
         return true
     }
 
-    /// scrypt(code, salt, N=16384, r=8, p=1, 32 Bytes) wie am Mac
-    private static func hash(_ c: String, salt: Data) async -> Data {
-        await Task.detached(priority: .userInitiated) {
-            let p = Data(c.utf8)
-            let b = Backup.pbkdf2(p, salt, 128 * 8)
-            let mixed = ScryptCore.roMix([UInt8](b), n: 16384, r: 8)
-            return Backup.pbkdf2(p, Data(mixed), 32)
-        }.value
+    private static func hash(_ c: String, salt: Data) async -> Data? {
+        await Task.detached(priority: .userInitiated) { Backup.pbkdf2(Data(c.utf8), salt, runden: 600_000) }.value
     }
     private static func gleich(_ a: Data, _ b: Data) -> Bool {
         guard a.count == b.count else { return false }

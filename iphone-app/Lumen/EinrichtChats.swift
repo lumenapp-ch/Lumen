@@ -26,7 +26,7 @@ struct EinrichtChats: View {
             Text(verbatim: "Telegram").font(.title2.weight(.bold))
             VStack(alignment: .leading, spacing: 8) {
                 punkt("Alle Chats, Gruppen und Kanäle")
-                punkt("Fotos und Videos werden gefiltert")
+                punkt("Eindeutige Bilder werden verdeckt")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button {

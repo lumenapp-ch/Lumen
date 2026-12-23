@@ -50,7 +50,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
   <h1>Datenschutz, Nutzungsbedingungen und Impressum</h1>
   <div class="unter"><p>Diese Erklärung gilt für die App <strong>Lumen</strong> für Mac, Windows, iPhone und Android, die <strong>Lumen-Chrome-Erweiterung</strong>, die Web-App <strong>Lumen Begleiter</strong> und die <strong>Website von Lumen</strong>. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG). Wer Lumen in der EU nutzt, findet hier auch die Angaben nach der Datenschutz-Grundverordnung (DSGVO).</p>
 </div>
-  <div class="stand">Stand: 22. Dezember 2026</div>
+  <div class="stand">Stand: 23. Dezember 2026</div>
   <nav class="reiter"><a href="#datenschutz">Datenschutzerklärung</a><a href="#nutzung">Nutzungsbedingungen</a><a href="#impressum">Impressum</a></nav>
 </header>
 <section class="karte" id="datenschutz">
@@ -78,7 +78,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 </thead>
 <tbody><tr>
 <td>Tagebuch, Gewohnheiten, Wenn-Dann-Pläne, Meilensteine</td>
-<td>lokal, als Datei im Benutzerordner, <strong>verschlüsselt</strong> (am Mac mit dem eigenen Lumen-Schlüssel, siehe unten, unter Windows mit der Datenverschlüsselung von Windows). Ein anderes Konto auf dem Gerät kann es nicht lesen. Zusätzlich empfehlen wir, die Verschlüsselung des Geräts einzuschalten (Mac: FileVault unter Systemeinstellungen → Datenschutz &amp; Sicherheit; Windows: BitLocker oder Geräteverschlüsselung). Ob sie eingeschaltet ist, prüft Lumen nur auf dem Gerät.</td>
+<td>lokal, als Datei im Benutzerordner, <strong>verschlüsselt</strong> (am Mac mit dem eigenen Lumen-Schlüssel, siehe unten, unter Windows mit der Datenverschlüsselung von Windows). Ein anderes Konto auf dem Gerät kann es nicht lesen. Lumen trägt darin auch ein, wann und warum es etwas gesperrt oder verdeckt hat, ohne Adresse und ohne Suchbegriff. Zusätzlich empfehlen wir, die Verschlüsselung des Geräts einzuschalten (Mac: FileVault unter Systemeinstellungen → Datenschutz &amp; Sicherheit; Windows: BitLocker oder Geräteverschlüsselung). Ob sie eingeschaltet ist, prüft Lumen nur auf dem Gerät.</td>
 </tr>
 <tr>
 <td>Gespeicherte Passwörter, «Mein Profil» (auch dein Profilbild), Zugang zum Mail-Konto</td>
@@ -278,7 +278,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <tr>
 <td>YouTube</td>
 <td>Google / YouTube</td>
-<td>was YouTube bei jedem Besuch erfährt</td>
+<td>was YouTube bei jedem Besuch erfährt. Titel, Kanal und Bilder eines Videos prüft Lumen auf deinem Gerät, auch auf anderen Videoseiten</td>
 </tr>
 <tr>
 <td>Seite übersetzen, Übersetzer</td>
@@ -333,7 +333,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <tr>
 <td>Eigene Web-Apps (z. B. Instagram, Notion, Microsoft 365)</td>
 <td>die Web-App, die du oder deine Vertrauensperson hinzufügt</td>
-<td>was diese Dienste bei jeder Web-Anmeldung erfahren. Beim Hinzufügen holt Lumen einmal das Symbol direkt von dieser Seite (bei Microsoft 365 vom Microsoft-Server res.cdn.office.net). Welche Web-Apps du hast, merkt sich Lumen nur auf deinem Gerät</td>
+<td>was diese Dienste bei jeder Web-Anmeldung erfahren. Beim Hinzufügen oder Einschalten holt Lumen einmal das Symbol direkt von dieser Seite (bei Microsoft 365 vom Microsoft-Server res.cdn.office.net). Welche Web-Apps du hast, merkt sich Lumen nur auf deinem Gerät</td>
 </tr>
 <tr>
 <td>Schutz fürs ganze Zuhause (nur wenn eingeschaltet)</td>
@@ -384,7 +384,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 </div></section>
 <section class="abs" id="s5"><div class="nr">5</div><div class="inh"><h3>Abgleich zwischen Geräten</h3><p>Den Abgleich schaltest du selbst ein (Einstellungen → Abgleich zwischen Geräten). Er ist ausgeschaltet, solange du ihn nicht einrichtest.</p>
 <ul>
-<li><strong>Wie er funktioniert:</strong> Lumen legt in deinem iCloud Drive einen Ordner «Lumen/Abgleich» an. Darin liegt pro Bereich eine Datei, die auf deinem Gerät mit <strong>AES-256-GCM</strong> verschlüsselt wird, bevor sie iCloud erreicht. Der Schlüssel ist zufällig und liegt in der Cloud nur mit deinem <strong>Ersatz-Code</strong> verpackt (scrypt). Diesen Code erzeugt Lumen auf deinem Gerät (24 zufällige Zeichen). Damit du ihn auf jedem verbundenen Gerät nach Touch ID, Face ID oder Bestätigung wieder ansehen kannst, liegt er zusätzlich im selben Ordner, verschlüsselt mit dem Schlüssel, den nur deine verbundenen Geräte haben. Hast du in einer früheren Version selbst einen Abgleich-Satz gewählt, gilt er weiter und wird nirgends gespeichert.</li>
+<li><strong>Wie er funktioniert:</strong> Lumen legt in deinem iCloud Drive einen Ordner «Lumen/Abgleich» an. Darin liegt pro Bereich eine Datei, die auf deinem Gerät mit <strong>AES-256-GCM</strong> verschlüsselt wird, bevor sie iCloud erreicht. Der Schlüssel ist zufällig und liegt in der Cloud nur mit deinem <strong>Ersatz-Code</strong> verpackt (PBKDF2). Diesen Code erzeugt Lumen auf deinem Gerät (24 zufällige Zeichen). Damit du ihn auf jedem verbundenen Gerät nach Touch ID, Face ID oder Bestätigung wieder ansehen kannst, liegt er zusätzlich im selben Ordner, verschlüsselt mit dem Schlüssel, den nur deine verbundenen Geräte haben. Hast du in einer früheren Version selbst einen Abgleich-Satz gewählt, gilt er weiter und wird nirgends gespeichert.</li>
 <li><strong>Ersatz-Code sichern:</strong> Lumen schickt den Code an niemanden. Tippst du auf «Kopieren», liegt er höchstens zwei Minuten in der Zwischenablage. In die Passwörter-App von Apple oder auf Papier kommt er nur, wenn du ihn selbst dort einfügst oder druckst.</li>
 <li><strong>Verbinden per QR-Code:</strong> Statt den Code einzutippen, kannst du ein iPhone mit einem QR-Code verbinden, den ein bereits verbundenes Gerät zeigt (erst nach Touch ID, Face ID oder Bestätigung). Der Code enthält nur ein zufälliges Einmal-Geheimnis. Damit verpackt (HKDF und AES-256-GCM) legt Lumen den Schlüssel als Datei in denselben iCloud-Ordner, höchstens 10 Minuten lang; danach oder sobald das andere Gerät verbunden ist, wird sie gelöscht. Der Code selbst geht nicht über das Internet; wer nur den Code sieht, kommt ohne Zugang zu deinem iCloud nicht an den Schlüssel.</li>
 <li><strong>Was abgeglichen werden kann:</strong> Tagebuch und Kurse, Notizen (mit Bildern), Passwörter, Aufgaben, deine eigenen Termine im Kalender, Kontakte (ohne die Verknüpfung mit Apple-Kontakten, die jedes Gerät selbst herstellt), Lesezeichen, eigene Web-Apps, der Verlauf (besuchte Seiten der letzten 90 Tage), deine Mail-Konten mit ihren Passwörtern, die Schutz-Einstellungen (Filter, gesperrte und erlaubte Seiten, Fokus-Wächter, Abendruhe, am Mac auch App-Sperren und Zeitlimits) sowie, nur wenn du es einzeln einschaltest, das Haushaltsbuch (Buchungen, Budgets, Sparziele, Daueraufträge), Mein Profil, die Darstellung und der Dateitresor. Termine aus dem Apple-Kalender gleicht Lumen nicht ab; das macht Apple selbst. Beim Dateitresor liegt jede Datei als eigene, ebenso verschlüsselte Datei im Unterordner «dateitresor»; einzelne Dokumente kannst du beim Dokument vom Abgleich ausnehmen. Jeden Bereich kannst du einzeln ausschalten.</li>
@@ -420,7 +420,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <li><strong>Backup des iPhones:</strong> Sicherst du dein iPhone mit iCloud oder an einem Computer, gehören auch Daten von Lumen dazu, zum Beispiel Tagebuch, Notizen und Aufgaben. Das Backup in iCloud verschlüsselt Apple; ohne den «Erweiterten Datenschutz» von Apple kann Apple es aber öffnen. Was Lumen zusätzlich verschlüsselt (zum Beispiel Haushaltsbuch, Kontakte und Dateitresor), lässt sich nur auf diesem iPhone öffnen, weil der Schlüssel es nicht verlässt. Die Daten des Bereichs «Ich begleite» sind nicht im Backup. Ob Lumen im iCloud-Backup ist, bestimmst du in den iPhone-Einstellungen unter iCloud.</li>
 <li><strong>Schutz-Einstellungen:</strong> Die Schutz-Einstellungen und der Prüfwert zum Passwort der Vertrauensperson (nie das Passwort selbst) liegen zusätzlich im Schlüsselbund des iPhones, nur auf diesem Gerät. Ist ein Passwort gesetzt, bleiben sie auch erhalten, wenn Lumen gelöscht und neu installiert wird.</li>
 <li><strong>Passwörter:</strong> Nach dem Anmelden auf einer Webseite bietet Lumen an, Benutzername und Passwort zu sichern. Das Passwort liegt im Schlüsselbund des iPhones (nur dieses Gerät, nur wenn es entsperrt ist), die Liste der Seiten und Benutzernamen im geschützten Bereich der App. Lumen füllt es nur auf derselben Seite aus und erst nach Face ID oder dem Code des iPhones; nichts geht ins Internet. Änderst du ein Passwort oder führt Lumen doppelte Einträge zusammen, bleibt das alte als früheres Passwort ebenfalls im Schlüsselbund, bis du den Eintrag löschst. In die App «Passwörter» von Apple lässt Apple fremde Apps nicht schreiben.</li>
-<li><strong>Face ID und eigener Code:</strong> Welche Bereiche geschützt sind, wählst du beim Einrichten. Face ID prüft das iPhone selbst; Lumen erfährt nur «ja» oder «nein» und sieht dein Gesicht nie. Dein eigener Code wird nur als Prüfwert (scrypt) gespeichert.</li>
+<li><strong>Face ID und eigener Code:</strong> Welche Bereiche geschützt sind, wählst du beim Einrichten. Face ID prüft das iPhone selbst; Lumen erfährt nur «ja» oder «nein» und sieht dein Gesicht nie. Dein eigener Code wird nur als Prüfwert (PBKDF2) gespeichert.</li>
 <li><strong>Kontakte des iPhones (nur wenn du sie verknüpfst):</strong> Lumen liest über iOS Name, Firma, Nummern, E-Mail-Adressen, Adressen und Geburtstage, im Modus «In beide Richtungen» schreibt es Änderungen zurück. Notizen der iPhone-Kontakte liest Lumen nicht. Den Zugriff erlaubst und entziehst du in den iPhone-Einstellungen unter Apps → Lumen → Kontakte.</li>
 <li><strong>Kamera und Fotos:</strong> Die Kamera nutzt Lumen nur, solange das jeweilige Fenster offen ist: zum Scannen von Dokumenten (Dokumenten-Scanner von iOS), für QR-Codes und wenn du ein Foto für dein Profil, eine Notiz oder als Hintergrund aufnimmst; das Foto prüft der Bildfilter auf dem iPhone und es bleibt dort. In deine Fotos legt Lumen ein Bild nur, wenn du es selbst mit «Zu Fotos hinzufügen» sicherst; lesen kann Lumen deine Fotos nicht. Will eine Webseite im Lumen-Browser Kamera oder Mikrofon benutzen, fragt iOS dich zuerst. Den Text in gescannten Seiten erkennt die Texterkennung von Apple (Vision) <strong>auf dem iPhone</strong>; es geht nichts ins Internet.</li>
 <li><strong>Kalender, Standort, Mitteilungen:</strong> Den Apple-Kalender liest und ändert Lumen nur, wenn du es erlaubst. Den Standort nutzt Lumen nur für Wetter, Karte und «In meiner Nähe» auf der Seite «Beichte und Begleitung», wenn du es erlaubst; er wird nicht gespeichert. Erinnerungen, Timer und Wecker plant Lumen als Mitteilungen auf dem iPhone; sie gehen nicht über das Internet.</li>
@@ -504,7 +504,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 </div></section>
 <section class="abs" id="n10"><div class="nr">10</div><div class="inh"><h3>Haftung</h3><p>Lumen wird so angeboten, wie es ist. Soweit das Gesetz es erlaubt, haftet der Anbieter nicht für Schäden, die aus der Nutzung von Lumen entstehen oder daraus, dass Lumen nicht verfügbar ist oder etwas nicht erkennt. Die Haftung für Absicht und grobe Fahrlässigkeit bleibt bestehen.</p>
 </div></section>
-<section class="abs" id="n11"><div class="nr">11</div><div class="inh"><h3>Rechte an Lumen</h3><p>Der Programmcode von Lumen steht unter der MIT-Lizenz. Der Name «Lumen», das Logo und die Texte von Lumen sind davon nicht erfasst: Wer Lumen verändert weitergibt, darf es nicht als Lumen ausgeben. Teile anderer Urheber (Schriften, Bilder, Bibelübersetzungen, Programmbausteine) gelten unter deren Lizenzen, siehe Impressum.</p>
+<section class="abs" id="n11"><div class="nr">11</div><div class="inh"><h3>Rechte an Lumen</h3><p>Du darfst Lumen kostenlos installieren und privat nutzen und den Link zum Download gerne weitergeben. Der Programmcode ist öffentlich lesbar, alle Rechte daran bleiben aber beim Anbieter: Ohne seine schriftliche Erlaubnis darf niemand Lumen oder Teile davon kopieren, verändern, weitergeben oder für ein eigenes Produkt verwenden. Das gilt auch für den Namen «Lumen», das Logo und die Texte von Lumen. Versionen bis 2.41.1 sind unter der MIT-Lizenz erschienen und bleiben es. Was das Gesetz in jedem Fall erlaubt, bleibt erlaubt. Teile anderer Urheber (Schriften, Bilder, Bibelübersetzungen, Programmbausteine) gelten unter deren Lizenzen, siehe Impressum.</p>
 </div></section>
 <section class="abs" id="n12"><div class="nr">12</div><div class="inh"><h3>App Store und Google Play</h3><p>Wenn du Lumen über den App Store von Apple oder über Google Play beziehst, gelten zusätzlich deren Bedingungen, bei Apple der Standard-Lizenzvertrag für Apps. Apple und Google sind für Lumen und seinen Support nicht verantwortlich; Ansprechpartner ist allein der Anbieter.</p>
 </div></section>
@@ -525,7 +525,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
   <h3>Haftung</h3><p>Lumen wird mit Sorgfalt entwickelt, ein Filter kann aber nie alles erkennen und kann auch harmlose Inhalte sperren. Lumen ersetzt keine fachliche Hilfe. Für die Haftung gilt Abschnitt 10 der Nutzungsbedingungen. Für die Inhalte fremder Webseiten sind allein deren Betreiber verantwortlich.</p>
 <p>Wer in der Schweiz in einer akuten Krise ist, wendet sich an die Dargebotene Hand (Telefon 143) oder in Notfällen an die Nummer 144 bzw. 112. Nummern für andere Länder stehen in Lumen unter «Anlaufstellen».</p>
 <h3>Urheberrecht und Quellen</h3><ul>
-<li>Programmcode: © Lumen App, MIT-Lizenz.</li>
+<li>Programmcode: © Lumen App, alle Rechte vorbehalten. Versionen bis 2.41.1 stehen unter der MIT-Lizenz.</li>
 <li>Bibeltext: Allioli-Bibel (1914); in den anderen Sprachen Crampon (1923), Martini (1781) und Douay-Rheims (Challoner-Ausgabe 1752), alle gemeinfrei.</li>
 <li>Schriften: Lumen Schrift (auf Grundlage von Vollkorn) und Source Sans 3, SIL Open Font License.</li>
 <li>Symbole der Werkzeuge: Zeichen aus Phosphor Icons (MIT-Lizenz), übrige Symbole Lumen.</li>
@@ -534,7 +534,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <li>Nachschlagen: Wikipedia und Wiktionary (CC BY-SA 4.0).</li>
 <li>Sperrlisten: StevenBlack-Hosts, Erweiterung «porn» (MIT, mit Listen unter CC BY 4.0), und Block List Project (Unlicense). Werbeblocker am Mac: EasyList (CC BY-SA 3.0), Filterlisten von uBlock Origin (GPL-3.0) und die Liste von Peter Lowe.</li>
 <li>Wetterdaten: Open-Meteo (CC BY 4.0).</li>
-<li>Bilderkennung auf dem Gerät: NSFWJS und TensorFlow.js (MIT- bzw. Apache-Lizenz).</li>
+<li>Bilderkennung auf dem Gerät: TinyCLIP von Microsoft (MIT-Lizenz) mit einer eigenen Entscheidungsstufe von Lumen, angelernt mit Open Images von Google (CC BY 4.0), dazu NSFWJS und TensorFlow.js (MIT- bzw. Apache-Lizenz).</li>
 <li>Spracherkennung auf dem Gerät (Diktieren und Sprachassistent): Whisper von OpenAI (MIT-Lizenz), ausgeführt mit Transformers.js und ONNX Runtime (Apache- bzw. MIT-Lizenz).</li>
 <li>QR-Codes: qrcode (MIT-Lizenz) und jsQR (Apache-Lizenz).</li>
 <li>Texterkennung auf dem Gerät (Dateitresor, Scannen): Tesseract und tesseract.js mit den Tesseract-Sprachdaten (Apache-Lizenz).</li>

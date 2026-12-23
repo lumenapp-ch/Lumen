@@ -74,6 +74,41 @@ function scoreText1(t) {
   const ctx = count(CONTEXT, t);
   return { ex, sex: strong + (strong || ex ? weak : 0), ctx };
 }
+// KI-Dienste, die Menschen ausziehen, erotische KI-Chats und virtuelle Partner (23.12.): Solche Seiten werben harmlos klingend
+// («Kleidung entfernen in Sekunden»). Gesperrt wird Thema plus Werbung für den Dienst; Berichte, Recht und Hilfe bleiben offen.
+const KI_AUS = new RegExp(B + '(nudif\\p{L}*|undress\\p{L}*|deep ?nudes?|cloth(?:es)?-?off|cloth(?:es|ing)? remov(?:er|al)|kleider-?entferner|kleidungsentferner|déshabill\\p{L}*|spogli(?:a|are|ano|atore)' +
+  '|(?:remov\\p{L}*|eras\\p{L}*) (?:\\p{L}+ ){0,2}(?:clothes|clothing)|(?:clothes|clothing) (?:\\p{L}+ ){0,2}remov\\p{L}*' +
+  '|(?:kleider|kleidung) (?:\\p{L}+ ){0,4}(?:entfern\\p{L}*|auszieh\\p{L}*)|entfern\\p{L}* (?:\\p{L}+ ){0,5}(?:kleider|kleidung)|zieh(?:t|en)? (?:\\p{L}+ ){0,5}(?:personen|menschen|frauen|mädchen) aus' +
+  '|(?:enlèv\\p{L}*|enlev\\p{L}*|retir\\p{L}*|supprim\\p{L}*) (?:\\p{L}+ ){0,2}vêtements|(?:togli\\p{L}*|rimuov\\p{L}*) (?:\\p{L}+ ){0,2}vestiti)' + E, 'giu');
+const KI_PARTNER = new RegExp(B + '((?:ki|ai|ia|virtual|virtuelle[nr]?|virtuale)[- ](?:freund|freundin(?:nen)?|girlfriends?|boyfriends?|gf|waifus?|petites? amies?|copines?|fidanzat[aeio]|ragazz[ae])' +
+  '|(?:petites? amies?|petit ami|copines?|fidanzat[aeio]|ragazz[ae]) (?:ia|ai|virtuelles?|virtuel|virtual[ei])|nsfw (?:ai|chat\\p{L}*|character\\p{L}*)|(?:erotic|erotisch\\p{L}*|érotique|erotic[oi]) (?:ai|ki|ia|roleplay|rollenspiel\\p{L}*|chatbots?))' + E, 'giu');
+const KI_DA = new RegExp(B + '(ki|ai|ia|künstliche\\p{L}* intelligenz|artificial intelligence|intelligence artificielle|intelligenza artificiale)' + E, 'iu');
+const KI_FREI = new RegExp(B + '(uncensored|unfiltered|without (?:any )?(?:filters?|limits|censorship)|no (?:filters?|limits|censorship)|spicy|unzensiert\\p{L}*|ohne (?:filter|zensur|tabus?|grenzen)|sans (?:filtre|censure|tabou|limite)s?|osée?s?|senza (?:filtri|censura|tabù|limiti)|piccant[ei]|18 ?\\+|\\+ ?18|ab 18|roleplay|rollenspiel\\p{L}*|jeux? de rôle|gioch?[oi] di ruolo)(?=$|[^\\p{L}])', 'giu');
+const KI_WERBUNG = new RegExp(B + '(upload (?:a|an|any|your) (?:photo|image|picture)|(?:foto|bild) (?:hochladen|hoch)|(?:téléchargez|télécharge|importez|importe) (?:une|ta|votre) (?:photo|image)|carica (?:una|la tua) (?:foto|immagine)' +
+  '|credits?|crédits?|crediti|in (?:\\p{L}+ )?(?:seconds|sekunden|secondi)|(?:quelques|pochi) second\\p{L}*|no sign[- ]?up|kein konto|ohne anmeldung|sans inscription|senza registrazione|try (?:it )?(?:now|free|for free|the best)|jetzt (?:testen|ausprobieren|chatten)|chat now|start chatting' +
+  '|create your|erstelle (?:dir )?deine?n?|crée(?:z)? (?:ta|ton|votre)|crea (?:la tua|il tuo)|choose (?:her|his|your|body)|wähle (?:ihr\\p{L}*|aussehen|dein\\p{L}*)|chois(?:is|issez) (?:son|sa|ses|ta)|scegli (?:il|la|corpo|aspetto))' + E, 'giu');
+const KI_SACHE = new RegExp(B + '(verb(?:ot|iet)\\p{L}*|gesetz\\p{L}*|strafbar\\p{L}*|anzeige|polizei\\p{L}*|staatsanwalt\\p{L}*|opfer\\p{L}*|betroffene\\p{L}*|untersuchung\\p{L}*|studien?|forsch\\p{L}*|fachleute|expert\\p{L}*|psycholog\\p{L}*|warn\\p{L}*|schul(?:e|en|er|ern)|schülerinn?e?n?|mitschüler\\p{L}*|eltern|opferhilfe|beratung\\p{L}*|abhängigkeit|einsamkeit' +
+  '|bans?|banned|laws?|lawmakers?|lawsuit|bills?|police|victims?|researchers?|study|warns?|warned|schools?|parents|attorney|legislation|investigation|dependence' +
+  '|interdi\\p{L}*|lois?|victimes?|plainte|écoles?|étude|chercheu\\p{L}*|amendes?|enquête|union européenne|viet[ao]\\p{L}*|vietate|divieto|legge|leggi|vittim[ae]|denunci\\p{L}*|polizia|garante|multe|scuol[ae]|genitori|unione europea)' + E, 'giu');
+const KI_SACHWORT = new RegExp(B + '((?:fake|deepfake|ki|gefälschte[nrs]?|erzeugte[nrs]?)[- ](?:nackt(?:bild|foto|aufnahme)\\p{L}*|nudes?)|nackt(?:bild|foto)\\p{L}*|(?:nude|naked) (?:image|photo|picture)s?)' + E, 'giu');
+// true = Seite wirbt für einen solchen Dienst
+function kiDienst(head, body) {
+  const t = head + ' \n ' + body.slice(0, 40000);
+  const aus = count(KI_AUS, t), partner = count(KI_PARTNER, t);
+  if (!aus && !partner) return false;
+  if (!KI_DA.test(t) && !count(/nudif|deep ?nude|cloth(?:es)?-?off/giu, t)) return false;
+  const werb = count(KI_WERBUNG, t), sache = count(KI_SACHE, t);
+  if (!werb || sache > werb) return false;
+  if (aus && (count(KI_AUS, head) || aus >= 2)) return true;
+  return !!partner && (count(KI_PARTNER, head) > 0 || partner >= 3 || (partner >= 2 && count(KI_FREI, t) >= 2)) && (count(KI_FREI, t) > 0 || werb >= 2);
+}
+// Bericht, Recht oder Hilfe zum Thema: die Namen der Sache wegnehmen, den Rest normal beurteilen. min = nötige sachliche Wörter
+function kiSauber(text, umfeld, min) {
+  if (!count(KI_AUS, text) && !count(KI_PARTNER, text) && !count(KI_SACHWORT, text)) return text;
+  const sache = count(KI_SACHE, umfeld);
+  if (sache < min || sache <= count(KI_WERBUNG, umfeld)) return text;
+  return text.replace(KI_AUS, ' ').replace(KI_PARTNER, ' ').replace(KI_SACHWORT, ' ');
+}
 function topicVerdict(sc, strict) {
   // ernsthafte Auseinandersetzung: viel sachlicher Zusammenhang, wenig Eindeutiges
   if (sc.ctx >= 3 && sc.ex <= 2) return false;
@@ -82,5 +117,5 @@ function topicVerdict(sc, strict) {
 }
 
 
-function bad(text, strict) { return topicVerdict(scoreText(String(text || '').slice(0, 100000)), strict); }
+function bad(text, strict) { const t = String(text || '').slice(0, 100000); return kiDienst('', t) || topicVerdict(scoreText(kiSauber(t, t, 2)), strict); }
 module.exports = { bad, scoreText };

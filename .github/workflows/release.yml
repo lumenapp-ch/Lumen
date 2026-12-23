@@ -113,6 +113,12 @@ jobs:
     if: needs.vorab.outputs.exists == 'no'
     uses: ./.github/workflows/youtube-start.yml
 
+  # Alle Prüfungen aus mac-app/test, auch gegen Datenverlust (23.12.): Fällt eine durch, erscheint kein Update
+  pruefungen:
+    needs: vorab
+    if: needs.vorab.outputs.exists == 'no'
+    uses: ./.github/workflows/alle-pruefungen.yml
+
   # Android: APK bauen und im Emulator starten
   android:
     needs: vorab
@@ -121,9 +127,9 @@ jobs:
     secrets: inherit
 
   release:
-    needs: [vorab, iphone, sprachen, youtube, windows, android]
+    needs: [vorab, iphone, sprachen, youtube, pruefungen, windows, android]
     # Android darf fehlen, solange es pausiert ist
-    if: ${{ !cancelled() && needs.vorab.result == 'success' && needs.windows.result == 'success' && (needs.iphone.result == 'success' || needs.vorab.outputs.iphone_lauf != '' || inputs.ohne_iphone == 'ja') && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.vorab.result == 'success' && needs.windows.result == 'success' && (needs.iphone.result == 'success' || needs.vorab.outputs.iphone_lauf != '' || inputs.ohne_iphone == 'ja') && needs.sprachen.result == 'success' && needs.youtube.result == 'success' && needs.pruefungen.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

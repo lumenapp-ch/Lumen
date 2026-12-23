@@ -1,6 +1,6 @@
 # Nutzungsbedingungen für Lumen
 
-Stand: 22. Dezember 2026
+Stand: 23. Dezember 2026
 
 Diese Bedingungen gelten für die App **Lumen** für Mac, Windows, iPhone und Android, die Web-App **Lumen Begleiter** und die **Website von Lumen**.
 
@@ -60,7 +60,7 @@ Lumen wird so angeboten, wie es ist. Soweit das Gesetz es erlaubt, haftet der An
 
 ## 11. Rechte an Lumen
 
-Der Programmcode von Lumen steht unter der MIT-Lizenz. Der Name «Lumen», das Logo und die Texte von Lumen sind davon nicht erfasst: Wer Lumen verändert weitergibt, darf es nicht als Lumen ausgeben. Teile anderer Urheber (Schriften, Bilder, Bibelübersetzungen, Programmbausteine) gelten unter deren Lizenzen, siehe Impressum.
+Du darfst Lumen kostenlos installieren und privat nutzen und den Link zum Download gerne weitergeben. Der Programmcode ist öffentlich lesbar, alle Rechte daran bleiben aber beim Anbieter: Ohne seine schriftliche Erlaubnis darf niemand Lumen oder Teile davon kopieren, verändern, weitergeben oder für ein eigenes Produkt verwenden. Das gilt auch für den Namen «Lumen», das Logo und die Texte von Lumen. Versionen bis 2.41.1 sind unter der MIT-Lizenz erschienen und bleiben es. Was das Gesetz in jedem Fall erlaubt, bleibt erlaubt. Teile anderer Urheber (Schriften, Bilder, Bibelübersetzungen, Programmbausteine) gelten unter deren Lizenzen, siehe Impressum.
 
 ## 12. App Store und Google Play
 
