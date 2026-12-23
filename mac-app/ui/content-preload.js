@@ -6875,6 +6875,14 @@ var require_content2 = __commonJS({
         } else ctx.drawImage(el, 0, 0, 224, 224);
         return canvas.toDataURL("image/jpeg", 0.8);
       }
+      function standbild(img) {
+        const w = img.naturalWidth, h = img.naturalHeight, m = Math.min(1, 448 / Math.max(w, h));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w * m));
+        c.height = Math.max(1, Math.round(h * m));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL("image/jpeg", 0.85);
+      }
       async function istCode(img) {
         if (typeof BarcodeDetector === "undefined") return false;
         try {
@@ -6926,7 +6934,7 @@ var require_content2 = __commonJS({
           }
           if (src.startsWith("blob:") || gleich && !/\.(gif|webp|apng)(\?|#|$)/i.test(src)) {
             try {
-              msg.dataUrl = snapshot(img);
+              msg.dataUrl = standbild(img);
             } catch {
             }
           }
@@ -6939,7 +6947,7 @@ var require_content2 = __commonJS({
         let r = msg.src.startsWith("blob:") && !msg.dataUrl ? null : await send(msg);
         if (!r || !r.ok) {
           try {
-            r = await send({ type: "classify", src, dataUrl: snapshot(img) });
+            r = await send({ type: "classify", src, dataUrl: standbild(img) });
           } catch {
             r = null;
           }
@@ -7846,12 +7854,39 @@ var require_content2 = __commonJS({
         const ctx2 = count(CONTEXT, t);
         return { ex, sex: strong + (strong || ex ? weak : 0), ctx: ctx2 };
       }
+      const KI_AUS = new RegExp(B + "(nudif\\p{L}*|undress\\p{L}*|deep ?nudes?|cloth(?:es)?-?off|cloth(?:es|ing)? remov(?:er|al)|kleider-?entferner|kleidungsentferner|d\xE9shabill\\p{L}*|spogli(?:a|are|ano|atore)|(?:remov\\p{L}*|eras\\p{L}*) (?:\\p{L}+ ){0,2}(?:clothes|clothing)|(?:clothes|clothing) (?:\\p{L}+ ){0,2}remov\\p{L}*|(?:kleider|kleidung) (?:\\p{L}+ ){0,4}(?:entfern\\p{L}*|auszieh\\p{L}*)|entfern\\p{L}* (?:\\p{L}+ ){0,5}(?:kleider|kleidung)|zieh(?:t|en)? (?:\\p{L}+ ){0,5}(?:personen|menschen|frauen|m\xE4dchen) aus|(?:enl\xE8v\\p{L}*|enlev\\p{L}*|retir\\p{L}*|supprim\\p{L}*) (?:\\p{L}+ ){0,2}v\xEAtements|(?:togli\\p{L}*|rimuov\\p{L}*) (?:\\p{L}+ ){0,2}vestiti)" + E, "giu");
+      const KI_PARTNER = new RegExp(B + "((?:ki|ai|ia|virtual|virtuelle[nr]?|virtuale)[- ](?:freund|freundin(?:nen)?|girlfriends?|boyfriends?|gf|waifus?|petites? amies?|copines?|fidanzat[aeio]|ragazz[ae])|(?:petites? amies?|petit ami|copines?|fidanzat[aeio]|ragazz[ae]) (?:ia|ai|virtuelles?|virtuel|virtual[ei])|nsfw (?:ai|chat\\p{L}*|character\\p{L}*)|(?:erotic|erotisch\\p{L}*|\xE9rotique|erotic[oi]) (?:ai|ki|ia|roleplay|rollenspiel\\p{L}*|chatbots?))" + E, "giu");
+      const KI_DA = new RegExp(B + "(ki|ai|ia|k\xFCnstliche\\p{L}* intelligenz|artificial intelligence|intelligence artificielle|intelligenza artificiale)" + E, "iu");
+      const KI_FREI = new RegExp(B + "(uncensored|unfiltered|without (?:any )?(?:filters?|limits|censorship)|no (?:filters?|limits|censorship)|spicy|unzensiert\\p{L}*|ohne (?:filter|zensur|tabus?|grenzen)|sans (?:filtre|censure|tabou|limite)s?|os\xE9e?s?|senza (?:filtri|censura|tab\xF9|limiti)|piccant[ei]|18 ?\\+|\\+ ?18|ab 18|roleplay|rollenspiel\\p{L}*|jeux? de r\xF4le|gioch?[oi] di ruolo)(?=$|[^\\p{L}])", "giu");
+      const KI_WERBUNG = new RegExp(B + "(upload (?:a|an|any|your) (?:photo|image|picture)|(?:foto|bild) (?:hochladen|hoch)|(?:t\xE9l\xE9chargez|t\xE9l\xE9charge|importez|importe) (?:une|ta|votre) (?:photo|image)|carica (?:una|la tua) (?:foto|immagine)|credits?|cr\xE9dits?|crediti|in (?:\\p{L}+ )?(?:seconds|sekunden|secondi)|(?:quelques|pochi) second\\p{L}*|no sign[- ]?up|kein konto|ohne anmeldung|sans inscription|senza registrazione|try (?:it )?(?:now|free|for free|the best)|jetzt (?:testen|ausprobieren|chatten)|chat now|start chatting|create your|erstelle (?:dir )?deine?n?|cr\xE9e(?:z)? (?:ta|ton|votre)|crea (?:la tua|il tuo)|choose (?:her|his|your|body)|w\xE4hle (?:ihr\\p{L}*|aussehen|dein\\p{L}*)|chois(?:is|issez) (?:son|sa|ses|ta)|scegli (?:il|la|corpo|aspetto))" + E, "giu");
+      const KI_SACHE = new RegExp(B + "(verb(?:ot|iet)\\p{L}*|gesetz\\p{L}*|strafbar\\p{L}*|anzeige|polizei\\p{L}*|staatsanwalt\\p{L}*|opfer\\p{L}*|betroffene\\p{L}*|untersuchung\\p{L}*|studien?|forsch\\p{L}*|fachleute|expert\\p{L}*|psycholog\\p{L}*|warn\\p{L}*|schul(?:e|en|er|ern)|sch\xFClerinn?e?n?|mitsch\xFCler\\p{L}*|eltern|opferhilfe|beratung\\p{L}*|abh\xE4ngigkeit|einsamkeit|bans?|banned|laws?|lawmakers?|lawsuit|bills?|police|victims?|researchers?|study|warns?|warned|schools?|parents|attorney|legislation|investigation|dependence|interdi\\p{L}*|lois?|victimes?|plainte|\xE9coles?|\xE9tude|chercheu\\p{L}*|amendes?|enqu\xEAte|union europ\xE9enne|viet[ao]\\p{L}*|vietate|divieto|legge|leggi|vittim[ae]|denunci\\p{L}*|polizia|garante|multe|scuol[ae]|genitori|unione europea)" + E, "giu");
+      const KI_SACHWORT = new RegExp(B + "((?:fake|deepfake|ki|gef\xE4lschte[nrs]?|erzeugte[nrs]?)[- ](?:nackt(?:bild|foto|aufnahme)\\p{L}*|nudes?)|nackt(?:bild|foto)\\p{L}*|(?:nude|naked) (?:image|photo|picture)s?)" + E, "giu");
+      function kiDienst(head, body) {
+        const t = head + " \n " + body.slice(0, 4e4);
+        const aus = count(KI_AUS, t), partner = count(KI_PARTNER, t);
+        if (!aus && !partner) return false;
+        if (!KI_DA.test(t) && !count(/nudif|deep ?nude|cloth(?:es)?-?off/giu, t)) return false;
+        const werb = count(KI_WERBUNG, t), sache = count(KI_SACHE, t);
+        if (!werb || sache > werb) return false;
+        if (aus && (count(KI_AUS, head) || aus >= 2)) return true;
+        return !!partner && (count(KI_PARTNER, head) > 0 || partner >= 3 || partner >= 2 && count(KI_FREI, t) >= 2) && (count(KI_FREI, t) > 0 || werb >= 2);
+      }
+      function kiSauber(text, umfeld, min) {
+        if (!count(KI_AUS, text) && !count(KI_PARTNER, text) && !count(KI_SACHWORT, text)) return text;
+        const sache = count(KI_SACHE, umfeld);
+        if (sache < min || sache <= count(KI_WERBUNG, umfeld)) return text;
+        return text.replace(KI_AUS, " ").replace(KI_PARTNER, " ").replace(KI_SACHWORT, " ");
+      }
       function topicVerdict(sc, strict) {
         if (sc.ctx >= 3 && sc.ex <= 2) return false;
         if (sc.ex >= 1) return true;
         return sc.sex >= (strict ? 2 : 4);
       }
       function seitenUrteil(head, body, q, strict) {
+        if (kiDienst(head, body)) return true;
+        const alles = head + " " + body;
+        head = kiSauber(head, alles, 3);
+        body = kiSauber(body, alles, 3);
         const words = Math.max(1, body.split(/\s+/).length);
         const h = scoreText(head), b = scoreText(body);
         const ctx2 = h.ctx * 2 + b.ctx;
@@ -7866,6 +7901,7 @@ var require_content2 = __commonJS({
         return "abschnitte";
       }
       let textChecks = 0;
+      let kiBericht = "";
       function erwachsenenSeite() {
         for (const m of document.querySelectorAll('meta[name="rating" i],meta[http-equiv="pics-label" i],meta[name="RATING"]')) {
           const c = (m.content || "").toLowerCase();
@@ -7893,6 +7929,7 @@ var require_content2 = __commonJS({
         } catch {
         }
         const u = seitenUrteil(head, body, q, strict);
+        kiBericht = !u && (count(KI_AUS, head) || count(KI_PARTNER, head) || count(KI_SACHWORT, head)) ? head + " " + body : "";
         if (u !== "abschnitte") return u;
         checkSections(document);
         const badLen = [...document.querySelectorAll('[data-kf-text="bad"]')].reduce((n, e) => n + (e.innerText || "").length, 0);
@@ -7926,7 +7963,7 @@ var require_content2 = __commonJS({
         }
         for (const el of hits) {
           const box = el.closest('article,li,[class*="teaser"],[class*="card"],[class*="story"]') || el;
-          const txt = (box.innerText || "").slice(0, 2e3);
+          const roh = (box.innerText || "").slice(0, 2e3), txt = kiBericht ? kiSauber(roh, kiBericht, 3) : kiSauber(roh, roh, 1);
           const sc = scoreText(txt);
           const helpful = (sc.ctx >= 2 || HELP.test(txt)) && sc.ex <= 2;
           const bad = helpful || sc.ctx >= 2 && sc.ex === 0 ? false : sc.ex >= 1 || sc.sex >= (strict ? 1 : 2);

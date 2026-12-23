@@ -1,4 +1,5 @@
 import Foundation
+import PDFKit
 import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
@@ -30,6 +31,20 @@ enum PDFWerk {
         return u
     }
 
+    /// Geschützte PDFs, die sich ohne Passwort öffnen lassen (z. B. Kontoauszüge): iOS entschlüsselt sie, die Seite bekommt eine
+    /// Fassung ohne Schutz. pdf.js hat im iPhone-Paket keinen eigenen Entschlüsselungs-Code (mac-seiten-uebernehmen.py).
+    static func lesbar(_ d: Data) -> Data {
+        guard geschuetzt(d), let alt = PDFDocument(data: d), !alt.isLocked else { return d }
+        let neu = PDFDocument()
+        for i in 0..<alt.pageCount { if let p = alt.page(at: i)?.copy() as? PDFPage { neu.insert(p, at: neu.pageCount) } }
+        guard neu.pageCount == alt.pageCount, let r = neu.dataRepresentation(), !geschuetzt(r) else { return d }
+        return r
+    }
+    static func geschuetzt(_ d: Data) -> Bool {
+        guard let p = CGDataProvider(data: d as CFData), let doc = CGPDFDocument(p) else { return false }
+        return doc.isEncrypted
+    }
+
     static func handle(_ cmd: String, _ arg: Any?) async -> Any? {
         let a = arg as? [String: Any] ?? [:]
         switch cmd {
@@ -39,6 +54,9 @@ enum PDFWerk {
             // Umgewandelte Dateien (Word, Text, Bilder) gehen über «Teilen» in Dateien, Fotos oder eine andere App
             if endung != "pdf" {
                 return await QRTool.teilen(d, name: name(a["name"]) + "." + endung) ? ["pfad": "", "name": name(a["name"]) + "." + endung] as Any : NSNull()
+            }
+            if let p = a["pfad"] as? String, let u = Reading.url(p), let alt = try? Data(contentsOf: u, options: .mappedIfSafe), geschuetzt(alt) {
+                return ["fehler": "Diese PDF ist geschützt und lässt sich nicht verändern."]
             }
             var ziel: URL
             if a["alsKopie"] as? Bool != true, let p = a["pfad"] as? String, let u = Reading.url(p), u.pathExtension.lowercased() == "pdf" {
@@ -84,7 +102,7 @@ enum PDFWerk {
                 let ext = u.pathExtension.lowercased()
                 guard let d = try? Data(contentsOf: u), d.count <= 200 * 1024 * 1024 else { out.append(["name": u.lastPathComponent, "fehler": "zu gross"]); continue }
                 switch ext {
-                case "pdf": out.append(["name": u.lastPathComponent, "art": "pdf", "datenB64": d.base64EncodedString()])
+                case "pdf": out.append(["name": u.lastPathComponent, "art": "pdf", "datenB64": lesbar(d).base64EncodedString()])
                 case "png", "jpg", "jpeg":
                     out.append(await bildOK(d) ? ["name": u.lastPathComponent, "art": ext == "png" ? "png" : "jpg", "datenB64": d.base64EncodedString()]
                                               : ["name": u.lastPathComponent, "fehler": String(localized: "Lumen hat dieses Bild nicht übernommen.")])

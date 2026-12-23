@@ -31,3 +31,7 @@ node build/build.mjs
 node build/pack-win.mjs
 makensis /DQUELLE=out\Lumen-win32-x64 /DVERSION=<version> /DAUSGABE=Lumen-Windows-Setup.exe build\windows\lumen.nsi
 ```
+
+## Lizenz
+
+© 2026 Lumen App, alle Rechte vorbehalten. Der Code ist öffentlich lesbar, darf aber ohne schriftliche Erlaubnis nicht kopiert, verändert, weitergegeben oder für andere Produkte verwendet werden. Die App selbst ist kostenlos und darf privat genutzt werden. Versionen bis 2.41.1 bleiben unter der MIT-Lizenz. Teile anderer Urheber behalten ihre eigenen Lizenzen. Einzelheiten: [LICENSE](LICENSE).

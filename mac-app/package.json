@@ -4,7 +4,7 @@
   "version": "2.41.1",
   "description": "Geschützter Browser mit lokalem Inhaltsfilter, App-Sperren und Zeitlimits",
   "main": "main.js",
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../LICENSE",
   "devDependencies": {
     "@duckduckgo/autoconsent": "^19.2.0",
     "@electron/fuses": "2.1.3",

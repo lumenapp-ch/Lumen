@@ -36,7 +36,7 @@ function zeile(text, icon, sub) {
   const pic = $('pic'); if (pic) pic.style.backgroundImage = `url("bilder/${liste[tag % liste.length]}.jpg")`;
 })();
 if (kind === 'text') $('lead').textContent = 'Der Text dieser Seite ist nicht gut für dich. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.';
-if (kind === 'video') { $('title').textContent = 'Dieses Video ist gesperrt'; $('lead').textContent = 'Titel oder Bilder dieses Videos zeigen freizügige Kleidung oder Anzügliches. Du musst dir das nicht ansehen. Was brauchst du gerade wirklich?'; }
+if (kind === 'video') { $('title').textContent = 'Dieses Video ist gesperrt'; $('lead').textContent = 'Lumen hat dieses Video aus Vorsicht gesperrt: Titel, Kanal oder Bilder sind aufgefallen. Du musst dir das nicht ansehen. Was brauchst du gerade wirklich?'; }
 if (kind === 'live') { $('title').textContent = 'Dieser Livestream ist angehalten'; $('lead').textContent = 'In diesem Stream sind freizügige oder anzügliche Bilder aufgetaucht, oder er läuft in einer Kategorie, die dir nicht guttut. Was brauchst du gerade wirklich?'; }
 if (kind === 'suche') { $('title').textContent = 'Diese Suche ist gesperrt'; $('lead').textContent = 'Der Suchbegriff passt nicht zu dem, was du dir vorgenommen hast. Atme kurz durch. Was brauchst du gerade wirklich?'; }
 if (kind === 'kanal') { $('title').textContent = 'Telegram-Kanal gesperrt'; $('lead').textContent = 'Neuen Kanälen und Gruppen beitreten geht in Lumen erst, wenn deine Vertrauensperson sie freigibt. Kanäle und Gruppen, in denen du schon bist, und Chats mit Kontakten gehen weiter.'; }

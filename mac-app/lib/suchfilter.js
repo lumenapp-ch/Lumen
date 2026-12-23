@@ -12,7 +12,7 @@ const VULGAER = wb([
   'nackt', 'nakt', 'nackig', 'nakig', 'nacktbild', 'nackedei', 'blutt', 'füdliblutt', 'naked', 'nakid', 'nekkid', 'nudes', 'nudity', 'nudist', 'fkk',
   'muschi', 'muschie', 'fotze', 'votze', 'möse', 'pussy', 'pussi', 'pusy', 'pussies', 'cunt', 'vagina', 'klitoris', 'clit',
   'titten', 'titte', 'tittis', 'titties', 'titty', 'tits', 'boobs', 'boobies', 'booty', 'busen', 'brüste', 'nippel', 'nipple', 'nipples',
-  'penis', 'schwanz', 'pimmel', 'schnäbi', 'cock', 'dildo', 'vibrator', 'sextoy',
+  'penis', 'schwanz', 'pimmel', 'schnäbi', 'cock', 'dildo', 'vibrator', 'sextoy', 'horny', 'dirty talk',
   'fick', 'ficken', 'ficke', 'fickt', 'figge', 'figgä', 'figgi', 'bumsen', 'bumse', 'vögeln', 'poppen', 'fuck', 'fucking', 'fucked', 'phuck',
   'blowjob', 'handjob', 'cumshot', 'creampie', 'gangbang', 'threesome', 'anal', 'analsex', 'oralsex', 'deepthroat',
   'reizwäsche', 'masturbation', 'masturbieren', 'wichsen', 'wixen', 'wixxen', 'onanie', 'selbstbefriedigung', 'orgasmus', 'orgasm', 'squirt', 'squirting',
@@ -51,6 +51,36 @@ const MEDIEN = /(?:^|[^\p{L}])(free|gratis|kostenlos|umsonst|hd|4k|videos?|clips
 const SEITE = wb(['pornhub', 'xvideos', 'xhamster', 'xnxx', 'youporn', 'redtube', 'spankbang', 'onlyfans', 'fansly', 'chaturbate', 'stripchat', 'nhentai', 'rule34', 'e621'], true);
 const HILFE = /(?:^|[^\p{L}])(hilf\p{L}*|helfen|(?:hilft|tun|mittel|tipps) gegen|loskommen|los ?werden|aufhören|aufhoeren|überwind\p{L}*|befrei\p{L}*|\p{L}+sucht|sucht(?:hilfe|beratung|klinik|therapie|test)|süchtig\p{L}*|abhängig\p{L}*|entzug\p{L}*|rückfall\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|therapie\p{L}*|beratung\p{L}*|keusch\p{L}*|reinheit|beichte|nofap|quit\p{L}*|stoppen|overcom\p{L}*|recover\p{L}*|addict\p{L}*|how to stop|break free|freedom from|aide|aiuto|arrêter|smettere|dépendance|dipendenza|help|prävention|jugendschutz|kinderschutz|missbrauch\p{L}*|geleakt|sextortion|erpress\p{L}*|opferhilfe)(?=$|[^\p{L}])/iu;
 
+// KI-Dienste, die Menschen auf Fotos ausziehen, erotische KI-Chats und virtuelle Partner (23.12.), in vier Sprachen.
+// Normale KI-Suchen («ki bilder erstellen», «Hintergrund entfernen») bleiben offen, ebenso Hilfe, Nachrichten und Recht zum Thema.
+const kw = q => new RegExp('(?:^|[^\\p{L}])(?:' + q + ')(?=$|[^\\p{L}])', 'iu');
+const KI_ODER_FOTO = kw('ki|ai|ia|gpt|künstliche\\p{L}* intelligenz|artificial intelligence|intelligence artificielle|intelligenza artificiale|apps?|applications?|applicazion[ei]|bots?|tools?|online|generators?|generatore|générateur|generateur|telegram|websites?|sites?|sit[oi]|fotos?|photos?|bild|bilder|bildern|pics?|pictures?|images?|immagin[ei]');
+const KLEIDER = kw('kleid(?:er|ern|ung)?|clothe?s?|clothing|v[êe]tements?|habits|vestit[oi]|abiti|ropa');
+const WEGMACHEN = kw('entfern\\p{L}*|weg(?:mach|retuschier)\\p{L}*|weg|remov\\p{L}*|eras\\p{L}*|take off|strip|enl[eè]v\\p{L}*|retir\\p{L}*|togli\\p{L}*|rimuov\\p{L}*|quitar|elimina\\p{L}*');
+const NICHT_KLEIDER = kw('fleck\\p{L}*|geruch|gerüche|fussel\\p{L}*|haare?|tierhaare?|falten|wachs|rost|fett|tinte|hintergrund|stains?|smells?|odou?rs?|lint|hairs?|wrinkles?|ink|background|taches?|odeurs?|poils|plis|arri[eè]re plan|fond|macchi[ae]|odor[ei]|pel[oi]|pieghe|sfondo|muffa|schimmel|wasch\\p{L}*|virtuell anprobieren|try on');
+const AUSZIEHEN = kw('auszieh(?:en|t|er|e)?|auszuziehen|entkleid\\p{L}*|undress(?:er|es|ing)?|d[ée]shabill\\p{L}*|spogli(?:a|are|ano|atore)|desnudar|desvestir');
+const NICHT_PERSON = kw('stiefel|schuhe?|socken|jacke|handschuhe|ring|tisch|sofa|couch|bett|kind(?:er)?|baby|kleinkind|shoes?|boots?|socks|chaussures?|bottes|scarpe|stivali|b[ée]b[ée]|bambin[oi]');
+const DURCHSICHT = kw('x ?ray clothes|(?:see|look) ?through clothe?s?|clothe?s? x ?ray|durch (?:die )?kleider (?:sehen|schauen)|voir [àa] travers les v[êe]tements|vedere (?:attraverso|sotto) i vestiti|clothe?s? remover');
+const KI_NACKT = kw('(?:ki|ai|ia) ?(?:nackt\\p{L}*|nudes?|nue?s?|nud[aei]|naked)|(?:nackt\\p{L}*|nudes?|nue?s?|nud[aei]|naked) (?:ki|ai|ia)|deepfake (?:nackt\\p{L}*|nudes?|nue?s?|nud[aei]|porn\\p{L}*)');
+const KI_AUSZIEHNAMEN = kw('nudif\\p{L}*|undressers?|undress(?:er)? ?(?:ai|app|bot)\\p{L}*|(?:ai|ki|ia) ?undress\\p{L}*|deep ?nudes?|cloth(?:es)? ?off');
+const V = '(?:virtuell(?:e[nr]?)?|virtual(?:e|i)?|k[üu]nstliche[nr]?)', KIV = '(?:ki|ai|ia|' + V + ')';
+const PARTNER = kw(KIV + ' ?(?:freund|freundin(?:nen)?|partnerin|geliebte|liebhaber|girl ?friends?|gf|boy ?friends?|bf|waifus?|petite amie|petit ami|copine|copain|fidanzat[ao]|ragazz[ao])|(?:girl ?friends?|gf|boy ?friends?|bf|waifus?|petite amie|petit ami|copine|copain|fidanzat[ao]|ragazz[ao]) ?(?:ai|ia|ki|virtuelle?|virtuale)');
+const KI_CHATNAMEN = kw('spicy ?chat\\p{L}*|crush ?on ?ai|crushon|janitor ?ai|candy ?ai|chub ?ai|muah ?ai|nastia ?ai|gpt ?girlfriend|dream ?gf|promptchan|our ?dream ?ai|juicy ?chat|soulgen');
+const UNGEFILTERT = kw('uncensored|unfiltered|unzensiert\\p{L}*|ohne (?:filter|zensur|tabus?)|no (?:filter|limits|restrictions)|without (?:filter|censorship)|filter (?:umgehen|bypass|off|ausschalten)|bypass filter|sans (?:filtres?|censure|tabous?)|non censur\\p{L}*|senza (?:filtr[oi]|censur[ae]|tab[ùu])|sin (?:censura|filtro)|spicy|unhinged|coquin\\p{L}*|piccant[ei]|dirty talk');
+const KI_CHAT = kw('ki|ai|ia|chat ?bots?|chat ?gpt|grok|gemini|character ?ai|llm');
+const ESSEN = kw('rezept\\p{L}*|recipes?|recettes?|ricett[ae]|sauce|salsa|food|kochen|cooking|noodles');
+const KI_SACHE = kw('verb[oi]\\p{L}*|gesetz\\p{L}*|recht|rechtlich\\p{L}*|laws?|lawsuit|legal|illegal\\p{L}*|bans?|banned|lois?|interdi\\p{L}*|leggi?|legge|viet\\p{L}*|divieto|garante|strafbar\\p{L}*|strafe|meld(?:en|ung|estelle)|anzeig\\p{L}*|poli(?:zei|ce|zia)|report(?:ing)?|signaler|segnalare|denunci\\p{L}*|plainte|opfer\\p{L}*|victime?s?|vittim[ae]|schulen?|schools?|[ée]coles?|scuol[ae]|eltern|parents?|genitori|gefahr\\p{L}*|gefährlich|dangers?|dangerous|dangereu\\p{L}*|pericol\\p{L}*|risik\\p{L}*|risks?|risques?|risch\\p{L}*|warnung\\p{L}*|studien?|study|[ée]tude|news|nachrichten|bericht|artikel|information\\p{L}*|aufklärung|prävention|prevention|schützen|protect\\p{L}*|sucht|süchtig|addict\\p{L}*|d[ée]pendance|dipendenza|hilfe|help|aide|aiuto|was tun|blockieren|sperren|blocker|psycholog\\p{L}*');
+const KI_NUTZEN = kw('free|gratis|kostenlos\\p{L}*|gratuit\\p{L}*|download\\p{L}*|herunterladen|t[ée]l[ée]charger|scaricare|best(?:e[nrs]?)?|top|meilleure?s?|miglior[ei]|alternativ\\p{L}*|apk|mod|links?|generators?|ohne anmeldung|no sign ?up|funktionier\\p{L}*|working');
+function kiThema(t) {
+  if (KI_AUSZIEHNAMEN.test(t) || KI_NACKT.test(t) || PARTNER.test(t) || KI_CHATNAMEN.test(t) || DURCHSICHT.test(t)) return true;
+  if (AUSZIEHEN.test(t) && KI_ODER_FOTO.test(t) && !NICHT_PERSON.test(t)) return true;
+  if (KLEIDER.test(t) && WEGMACHEN.test(t) && KI_ODER_FOTO.test(t) && !NICHT_KLEIDER.test(t)) return true;
+  return UNGEFILTERT.test(t) && KI_CHAT.test(t) && !ESSEN.test(t);
+}
+// Nachrichten, Recht, Hilfe zum Thema: die Namen der Sache wegnehmen und nur den Rest beurteilen
+const KI_NAMEN = [KI_AUSZIEHNAMEN, KI_NACKT, PARTNER, KI_CHATNAMEN, AUSZIEHEN, kw('nacktbild\\p{L}*|nacktfoto\\p{L}*')].map(r => new RegExp(r.source, 'giu'));
+const kiSachlich = t => KI_SACHE.test(t) && !KI_NUTZEN.test(t);
+
 // Getarnte Schreibweisen (21.12.): unsichtbare Zeichen, Vollbreite (NFKC), gemischte lateinisch-kyrillische Wörter («рorn»)
 const UNSICHTBAR = /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/g;
 const DOPPEL = { а: 'a', в: 'b', е: 'e', ё: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', і: 'i', ј: 'j', ѕ: 's', ԁ: 'd', α: 'a', β: 'b', ε: 'e', ι: 'i', κ: 'k', ν: 'v', ο: 'o', ρ: 'p', τ: 't', υ: 'u', χ: 'x' };
@@ -75,7 +105,12 @@ function bad(q) {
   if (!raw.trim() || raw.length > 400) return false;
   if (/^\s*(?:18 ?\+|ab 18|r18|nsfw|xxx)\s*$/i.test(raw)) return true;
   // mit und ohne Ziffern-Ersetzung («rule34» darf nicht zu «ruleea» werden), mit und ohne Akzente
-  const varianten = [...new Set([normal(raw, false), normal(raw, true)].flatMap(v => [v, ohneAkzente(v), v.normalize('NFD').replace(/[\u0300-\u036f]/g, '')]))];
+  let varianten = [...new Set([normal(raw, false), normal(raw, true)].flatMap(v => [v, ohneAkzente(v), v.normalize('NFD').replace(/[\u0300-\u036f]/g, '')]))];
+  if (varianten.some(kiThema)) {
+    if (!kiSachlich(varianten[0])) return true;
+    varianten = varianten.map(v => KI_NAMEN.reduce((x, r) => x.replace(r, ' '), v)).filter(v => v.trim());
+    if (!varianten.length) return false;
+  }
   return varianten.some(v => badText(v, varianten[0]));
 }
 function badText(t, basis = t) {
@@ -126,8 +161,8 @@ function badUrl(urlStr) { const q = queryOf(urlStr); return !!q && bad(q); }
 // 'ruhig' = Nachrichten, Bildung, bedeckter Sport: nur Deutliches zählt; 'ok' = normal prüfen.
 const KLEIDUNG = /(bikini|badeanzug|swim ?suit|swimwear|lingerie|dessous|unterw(ä|ae)sche|underwear|hot ?pants|crop ?top|bauchfrei|try[- ]?on|haul.*(bikini|dessous|lingerie)|twerk|booty|sexy|stripper|strip ?dance|pole ?dance|lap ?dance|bodypaint|thirst ?trap|onlyfans|asmr.*(girlfriend|kiss)|leggings ?(try|haul)|yoga ?pants|beach ?body|bikini ?body|hot ?girls?|hottest)/i;
 const NAMEN = /(katja ?krasavice|shakira)/i;
-// Bekannte Namen, deren Musikvideos regelmässig freizügige Kleidung oder solchen Tanz zeigen (22.12.): Das Musikvideo wird gesperrt,
-// Berichte und Interviews nur strenger geprüft. Mehrdeutige Namen (Madonna, Pitbull, Annalisa …) gehören nicht hierher.
+// Musikvideos zu diesen Namen bleiben zu (22.12.), weil der strenge Lumen-Filter Tanz und Kleidung darin oft beanstandet. Das ist eine
+// Vorsichtsregel und keine Aussage über die Person. Berichte und Interviews werden nur strenger geprüft. Mehrdeutige Namen (Madonna, Pitbull, Annalisa …) gehören nicht hierher.
 const KUENSTLER = '(?:beyonc[eé]|jennifer ?lopez|j\\.? ?lo|nicki ?minaj|cardi ?b|megan ?thee ?stallion|doja ?cat|rihanna|miley ?cyrus|anitta|karol ?g|becky ?g|natti ?natasha|ariana ?grande|sabrina ?carpenter|dua ?lipa|britney ?spears|lady ?gaga|katy ?perry|christina ?aguilera|(?:the )?pussycat ?dolls|nicole ?scherzinger|iggy ?azalea|ice ?spice|sexyy ?red|tinashe|tate ?mcrae|ava ?max|bebe ?rexha|rita ?ora|shirin ?david|kylie ?minogue|camila ?cabello|fifth ?harmony|maluma|bad ?bunny|ozuna|daddy ?yankee|j ?balvin|chris ?brown|aya ?nakamura|nora ?fatehi|hyuna)';
 const KUENSTLER_NAME = new RegExp('(?:^|[^\\p{L}])' + KUENSTLER + '(?=$|[^\\p{L}]|at ?vevo|vevo|official|tv)', 'iu');
 // «Name - Titel», «… ft. Name»: so heissen Musikvideos, keine Berichte

@@ -15,7 +15,7 @@ Wer in der Schweiz in einer akuten Krise ist, wendet sich an die Dargebotene Han
 
 ## Urheberrecht und Quellen
 
-- Programmcode: © Lumen App, MIT-Lizenz.
+- Programmcode: © Lumen App, alle Rechte vorbehalten. Versionen bis 2.41.1 stehen unter der MIT-Lizenz.
 - Bibeltext: Allioli-Bibel (1914); in den anderen Sprachen Crampon (1923), Martini (1781) und Douay-Rheims (Challoner-Ausgabe 1752), alle gemeinfrei.
 - Schriften: Lumen Schrift (auf Grundlage von Vollkorn) und Source Sans 3, SIL Open Font License.
 - Symbole der Werkzeuge: Zeichen aus Phosphor Icons (MIT-Lizenz), übrige Symbole Lumen.

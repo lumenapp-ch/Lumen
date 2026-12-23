@@ -34,3 +34,4 @@ jobs:
           xvfb-run -a node test/sicherheit-test.js --electron
           node test/ausfuell-knopf-test.js
           node test/erste-bildpruefung-test.js
+          node test/zweite-meinung-test.js

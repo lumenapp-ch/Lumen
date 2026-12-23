@@ -242,12 +242,34 @@ test('Ersatz-Code: zufällig, wieder lesbar, tippfehlertolerant, passt zu älter
   // Ein Code aus einem anderen Stand (öffnet den Tresor nicht mehr) wird nicht gezeigt; ein eigener Satz nie
   assert.strictEqual(ab.codeLesen(t.key, { ...m, ersatz: t.meta.ersatz }), null);
   assert.strictEqual(ab.codeLesen(t.key, ab.tresorVerpacken(t.key, t.meta.id, 'vier wörter nur für mich')), null);
-  // So öffnet eine ältere Version den Tresor: scrypt mit dem Satz, wie er dasteht
-  const { createDecipheriv, scryptSync } = require('crypto'), b = x => Buffer.from(x, 'base64');
-  const d = createDecipheriv('aes-256-gcm', scryptSync(t.code, b(t.meta.salt), 32, ab.KDF), b(t.meta.iv)); d.setAAD(Buffer.from('lumen-tresor:' + t.meta.id)); d.setAuthTag(b(t.meta.tag));
+  // Nur PBKDF2, das iOS selbst mitbringt (das iPhone rechnet mit CommonCrypto dasselbe)
+  assert.deepStrictEqual(t.meta.kdf, { art: 'pbkdf2', i: 600000 });
+  const { createDecipheriv, pbkdf2Sync } = require('crypto'), b = x => Buffer.from(x, 'base64');
+  const d = createDecipheriv('aes-256-gcm', pbkdf2Sync(t.code, b(t.meta.salt), 600000, 32, 'sha256'), b(t.meta.iv)); d.setAAD(Buffer.from('lumen-tresor:' + t.meta.id)); d.setAuthTag(b(t.meta.tag));
   assert.deepStrictEqual(Buffer.concat([d.update(b(t.meta.data)), d.final()]), t.key);
   // Ein eigener Satz, der zufällig 24 erlaubte Zeichen hat, geht wie geschrieben
   assert.deepStrictEqual(ab.tresorOeffnen(ab.tresorVerpacken(t.key, 'x', 'acht tage regen am see ganz'), 'acht tage regen am see ganz'), t.key);
+});
+
+// So hat Lumen den Tresor bis 2.41 geschrieben: scrypt, Verfahren als { N, r, p }
+function tresorAlt(key, id, satz, code) {
+  const crypto = require('crypto'), zu = (k, klar, aad) => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', k, iv); c.setAAD(Buffer.from(aad)); const data = Buffer.concat([c.update(klar), c.final()]); return { iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') }; };
+  const salt = crypto.randomBytes(16), k = crypto.scryptSync(satz, salt, 32, { N: 1 << 15, r: 8, p: 1, maxmem: 64 << 20 });
+  return { lumen: 'tresor', v: 2, id, salt: salt.toString('base64'), kdf: { N: 1 << 15, r: 8, p: 1 }, ...zu(k, key, 'lumen-tresor:' + id), ...(code ? { ersatz: zu(key, Buffer.from(code), 'lumen-ersatz:' + id) } : {}) };
+}
+test('Tresor von früher: bleibt lesbar und wird mit demselben Ersatz-Code neu verpackt', () => {
+  const key = Buffer.alloc(32, 7), code = ab.codeNeu(), alt = tresorAlt(key, 'id1', code, code);
+  assert.deepStrictEqual(ab.tresorOeffnen(alt, code.toLowerCase()), key);
+  assert.strictEqual(ab.codeLesen(key, alt), code);
+  const neu = ab.tresorErneuern(key, alt);
+  assert.strictEqual(neu.id, 'id1'); assert.strictEqual(neu.kdf.art, 'pbkdf2');
+  assert.deepStrictEqual(ab.tresorOeffnen(neu, code), key); assert.strictEqual(ab.codeLesen(key, neu), code);
+  assert.strictEqual(ab.tresorErneuern(key, neu), null, 'nur einmal');
+  // Eigener Satz: nirgends gespeichert, bleibt darum wie er ist
+  const satz = tresorAlt(key, 'id1', 'vier wörter nur für mich');
+  assert.deepStrictEqual(ab.tresorOeffnen(satz, 'vier wörter nur für mich'), key); assert.strictEqual(ab.tresorErneuern(key, satz), null);
+  // Ein geschwächtes oder unbekanntes Verfahren in der Datei wird nicht angenommen
+  assert.throws(() => ab.tresorOeffnen({ ...neu, kdf: { art: 'pbkdf2', i: 1 } }, code), /Verfahren/);
 });
 
 test('Neu anfangen: alles liegt danach im Unterordner, nichts ist weg', () => {

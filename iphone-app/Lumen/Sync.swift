@@ -2,8 +2,8 @@ import Foundation
 import CryptoKit
 
 /// Tagebuch-Abgleich Mac <-> iPhone über iCloud Drive: Datei „Lumen/Tagebuch.lumensicherung“,
-/// gleiches Format wie die Sicherung, gleiche Regeln wie am Mac (main.js, Abschnitt Abgleich).
-/// Ohne iCloud-Berechtigung wählt die Person einmal den Ordner iCloud Drive; Lumen merkt sich den Zugriff.
+/// gleiche Regeln wie am Mac (main.js, Abschnitt Abgleich).
+/// Älterer Weg, durch Abgleich.swift ersetzt: läuft mit dem gespeicherten Schlüssel weiter, neu einrichten geht nicht mehr.
 @MainActor
 enum Sync {
     struct State {
@@ -43,8 +43,6 @@ enum Sync {
 
     static func handle(_ cmd: String, _ arg: Any?) async -> [String: Any] {
         switch cmd {
-        case "syncSetup":
-            return await setup(arg as? String ?? "")
         case "syncSetupAgain":
             syncNow()
             let st = state
@@ -58,47 +56,6 @@ enum Sync {
             let st = state
             return ["on": st.on, "last": st.last, "error": st.error, "icloud": true]
         }
-    }
-
-    // MARK: Einrichten
-
-    private static func setup(_ pw: String) async -> [String: Any] {
-        guard !pw.isEmpty else { return ["ok": false, "error": "Bitte das Passwort eingeben."] }
-        var st = state
-        // Ordner wählen: iCloud Drive (oder dort den Ordner „Lumen“)
-        if st.folder.isEmpty || folderURL(st) == nil {
-            guard let dir = await FilePicker.folder() else {
-                return ["ok": false, "error": "Bitte in der Dateien-Auswahl den Ordner «iCloud Drive» wählen und auf «Öffnen» tippen."]
-            }
-            let access = dir.startAccessingSecurityScopedResource()
-            defer { if access { dir.stopAccessingSecurityScopedResource() } }
-            guard let bm = try? dir.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) else {
-                return ["ok": false, "error": "Auf diesen Ordner kann Lumen nicht zugreifen."]
-            }
-            st.folder = bm.base64EncodedString()
-            state = st
-        }
-        var salt = Data.random(16)
-        if let f = withFolder(st, { readFile($0) }) ?? nil {
-            guard let s = Data(base64Encoded: f["salt"] as? String ?? "") else { return ["ok": false, "error": "Die Datei in iCloud ist beschädigt."] }
-            salt = s
-            let key = await Backup.deriveKey(pw, salt: salt)
-            if decrypt(f, key) == nil {
-                return ["ok": false, "error": "In iCloud liegt schon ein Tagebuch mit einem anderen Passwort. Bitte dasselbe Passwort wie auf dem anderen Gerät verwenden."]
-            }
-        } else if pw.count < 10 { // nur für ein neues Passwort; ein bestehender Abgleich darf ein kürzeres haben
-            return ["ok": false, "error": "Das Passwort braucht mindestens 10 Zeichen."]
-        }
-        let key = await Backup.deriveKey(pw, salt: salt)
-        st = state
-        st.on = true
-        st.salt = salt.base64EncodedString()
-        st.key = key.base64EncodedString()
-        st.error = ""
-        state = st
-        syncNow()
-        let now = state
-        return now.error.isEmpty ? ["ok": true, "last": now.last] : ["ok": false, "error": now.error]
     }
 
     // MARK: Abgleichen
