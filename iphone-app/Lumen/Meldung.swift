@@ -20,7 +20,8 @@ enum Meldung {
     /// Wie oft dieselbe Art höchstens gemeldet wird (gleich wie PAUSE in meldung.js)
     private static let pause: [String: Double] = ["umgehung": 30 * minute, "sperren": 30 * minute, "hilfe": 2 * minute, "antwort": minute, "bericht": minute, "leben": 0, "test": 0, "verbunden": 0, "aus": 0]
     private static let ablage = "meldung"
-    private static let maxAbos = 5, frist = 7 * 24 * 3600
+    private static let maxAbos = 5
+    private nonisolated static let frist = 7 * 24 * 3600
 
     private static var geladen: Stand?
     private static var laeuft = false, nochmal = false, zuletztVersucht = 0.0
