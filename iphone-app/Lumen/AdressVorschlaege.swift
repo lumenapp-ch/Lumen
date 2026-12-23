@@ -20,7 +20,7 @@ enum AdressVorschlaege {
         return s
     }
 
-    private static func ok(_ u: String) -> Bool {
+    static func ok(_ u: String) -> Bool {
         guard let url = URL(string: u), let sch = url.scheme?.lowercased(), sch == "http" || sch == "https", url.host != nil else { return false }
         let s = AppStore.shared.settings
         guard s.enabled else { return true }

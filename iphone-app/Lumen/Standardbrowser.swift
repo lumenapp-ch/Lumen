@@ -50,7 +50,7 @@ final class LinksVonAussen: ObservableObject {
             guard self.wartet == url, Guard.shared.mode == nil else { return }
             self.wartet = nil
             Atempause.fremderLink = true
-            BrowserModel.shared.open(url: url)
+            BrowserModel.shared.oeffnenDaneben(url)
         }
     }
 

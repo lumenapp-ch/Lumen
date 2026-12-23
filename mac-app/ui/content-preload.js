@@ -8383,6 +8383,9 @@ if (location.href.startsWith("lumen://app/start")) {
     tag: (cmd, arg) => ipcRenderer.invoke("startInfo", "tag", { cmd: String(cmd), arg })
   });
 }
+if (location.href.startsWith("lumen://app/betrug.html")) {
+  require("electron").contextBridge.exposeInMainWorld("lumenBetrug", { cmd: (c) => ipcRenderer.invoke("betrug", String(c)) });
+}
 if (location.href.startsWith("lumen://app/blocked")) {
   require("electron").contextBridge.exposeInMainWorld("lumenBlocked", {
     info: () => ipcRenderer.invoke("blockedPage"),

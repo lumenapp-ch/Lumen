@@ -28,7 +28,8 @@ SKIP = {'ui-preload.js', 'content-preload.js', 'classifier-preload.js', 'classif
 NUR_MAC = ('ki', 'assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
            'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'neuigkeiten', 'touchid', 'vorschlaege', 'websprache', 'fehler',
-           'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler', 'wochenbericht')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
+           'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler',
+           'lesezeichen', 'tabliste', 'betrug', 'wochenbericht')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
 SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'}  # browser.css braucht ueberlagerung.html
 for f in src.iterdir():
     if f.name in SKIP or f.name.startswith('.'):
@@ -58,6 +59,8 @@ for _l, _w in _extra.items():
 shutil.copy2(src.parent / 'lib' / 'textfilter.js', dst / 'textfilter.js')
 # Lumen-Termine des Kalenders (lib/termine.js, läuft in JavaScriptCore)
 shutil.copy2(src.parent / 'lib' / 'termine.js', dst / 'termine.js')
+# Lesezeichen: Ordner, Übernahme aus anderen Browsern, Abgleich (lib/lesezeichen.js, läuft in JavaScriptCore)
+shutil.copy2(src.parent / 'lib' / 'lesezeichen.js', dst / 'lesezeichen-lib.js')
 # «Alles finden»: Suche über die eigenen Sachen (AllesFinden.swift, JavaScriptCore)
 shutil.copy2(src.parent / 'lib' / 'alles-finden.js', dst / 'alles-finden-lib.js')
 # Schutzregeln für Dienste (Instagram, TikTok …)
@@ -183,6 +186,10 @@ IPHONE_TEXTE = {
     'hilfe.html': [
         ('Drück <kbd>⌘</kbd> <kbd>K</kbd> und tipp ein paar Buchstaben, zum Beispiel «Mail» oder «Patron». Mit der Eingabetaste öffnet sich die Seite.',
          'Tippe unten auf «Mehr» und oben ins Suchfeld, zum Beispiel «Patron». Ein Tipp auf den Eintrag öffnet die Seite.'),
+        ('Klicke mit rechts auf einen Tab: Du kannst ihn anheften oder mit anderen in eine Gruppe legen. Der kleine Pfeil bei den Tabs zeigt alle offenen und kürzlich geschlossenen Seiten, mit Suche. Was du in Ruhe lesen willst, legst du mit «Später lesen» beiseite.',
+         'Der Knopf mit der Zahl unten im Browser zeigt alle offenen Seiten als Karten. Dort öffnest du mit dem Plus eine neue und schliesst, was du nicht mehr brauchst. Was du in Ruhe lesen willst, legst du unter «Mehr» mit «Später lesen» beiseite.'),
+        ('Ja. Öffne «Lesezeichen und Später lesen» im Menü der Seite und klicke auf «Übernehmen». Lumen findet die Browser auf deinem Computer oder liest eine exportierte Datei. Die Ordner bleiben erhalten, und im anderen Browser ändert sich nichts.',
+         'Ja, über eine Datei. Exportiere die Lesezeichen im anderen Browser, öffne in Lumen «Lesezeichen» und tippe auf «Aus einer Datei übernehmen». Die Ordner bleiben erhalten. Einfacher geht es mit dem Abgleich, wenn du Lumen auch am Computer nutzt.'),
     ],
     'darstellung.html': [
         ('<div class="card"><h2>Hell oder dunkel</h2>', (Path(__file__).parent / 'iphone-stil-karte.html').read_text(encoding='utf-8') + '<div class="card"><h2>Hell oder dunkel</h2>'),
@@ -274,6 +281,7 @@ IPHONE_TEXTE = {
          '<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen?</summary><p>Auf dem iPhone öffnen sie in Safari. Für Safari gibt es die Lumen-Sperrliste (Einstellungen → Mehr Schutz) und die Bildschirmzeit von Apple.</p></details>'),
         (r'<details><summary>Was bedeutet «Wächter antwortet nicht»\?</summary>.*?</details>\n?', ''),
         (r'<details id="tasten">.*?</details>\n?', ''), # Tastenkürzel für Tastatur und Maus
+        (r'<details><summary>Lumen warnt mich vor einer Betrugsseite\. Was heisst das\?</summary>.*?</details>\n?', ''), # am iPhone warnt iOS selbst
         (r'<details><summary>Kann ich zwei Seiten nebeneinander sehen\?</summary>.*?</details>\n?', ''), # nur Mac
         ('Lumen kann sie ganz sperren (Einstellungen → Apps).', 'Sperren kann sie die Bildschirmzeit des iPhones (Mehr → Einstellungen → Ganzes iPhone schützen).'),
     ],

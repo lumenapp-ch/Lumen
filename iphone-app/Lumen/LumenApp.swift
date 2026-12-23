@@ -157,11 +157,12 @@ final class Navigation: ObservableObject {
 
     func openInBrowser(_ input: String) {
         browserZeigen()
+        if BrowserModel.shared.hasPage, BrowserModel.shared.blocked == nil { BrowserModel.shared.neueSeite() }   // die offene Seite bleibt stehen
         BrowserModel.shared.open(input)
     }
     func openInBrowser(url: URL) {
         browserZeigen()
-        BrowserModel.shared.open(url: url)
+        BrowserModel.shared.oeffnenDaneben(url)
     }
     /// Der Browser selbst muss zu sehen sein, keine darüber geöffnete Seite (z. B. das Tagebuch)
     func browserZeigen() {
@@ -506,6 +507,7 @@ enum Vorschau {
                 Messenger.vorschau = true
                 Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen(); nav.whatsappHinweis = v == "whatsapp-hinweis" }
             case "notfall": nav.tab = .browser; nav.openSOS()
+            case "seiten", "seiten-offen", "seiten-lesezeichen", "seiten-spaeter": await seiten(v, nav)
             case "einfuehrung": nav.showHelp = true
             // Bauprüfung: Sprung aus einem Widget, z. B. «ziel-suche», «ziel-evangelium», «ziel-bibel»
             case let z where z.hasPrefix("ziel-"):
@@ -521,6 +523,22 @@ enum Vorschau {
             default: if v.hasPrefix("https://") { nav.openInBrowser(v) } else { nav.openSeite(v) }
             }
         }
+    }
+    /// Offene Seiten, Lesezeichen mit Ordnern und «Später lesen» mit Beispielen; «seiten» wechselt zurück zur ersten Seite
+    private static func seiten(_ v: String, _ nav: Navigation) async {
+        let b = BrowserModel.shared, wiki = "https://de.wikipedia.org/wiki/"
+        nav.tab = .browser
+        b.alleSchliessen()
+        for n in ["Oeschinensee", "Apfelkuchen", "Matterhorn"] {
+            b.neueSeite(URL(string: wiki + n)!)
+            try? await Task.sleep(nanoseconds: 9_000_000_000)
+            await b.bildMachen()
+        }
+        b.neueSeite(URL(string: wiki + "Fahrplan")!, hintergrund: true)
+        AppStore.shared.bookmarks = [Bookmark(title: "Wikipedia", url: "https://de.wikipedia.org/")] + ["Apfelkuchen", "Zopf"].map { Bookmark(title: $0, url: wiki + $0, ordner: "Rezepte") }
+        for (n, m) in [("Gezeiten", 9), ("Angelus", 4), ("Wandern", 6)] { SpaeterLesen.shared.merken(URL(string: wiki + n)!, titel: n, minuten: m) }
+        if v == "seiten", let erste = b.seiten.first { b.waehlen(erste.id) }
+        if v != "seiten" { NotificationCenter.default.post(name: Notification.Name("LumenVorschauSeiten"), object: v) }
     }
     private static func suche(_ v: String, _ nav: Navigation) async {
         _ = Tasks.handle("speichern", ["id": "vorschau1", "t": "Alte Police kündigen", "datum": Day.key()], page: "aufgaben.html")

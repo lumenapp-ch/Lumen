@@ -12,9 +12,9 @@ import UIKit
 enum Abgleich {
     enum Fehler: Error { case text(String), tresor }
 
-    static let bereiche = ["tagebuch", "notizen", "passwoerter", "aufgaben", "kalender", "haushalt", "kontakte", "lesezeichen", "webapps", "profil", "darstellung", "dateitresor", "verlauf", "mail", "schutz"]
+    static let bereiche = ["tagebuch", "notizen", "passwoerter", "aufgaben", "kalender", "haushalt", "kontakte", "lesezeichen", "spaeterlesen", "webapps", "profil", "darstellung", "dateitresor", "verlauf", "mail", "schutz"]
     static let standard: [String: Bool] = ["tagebuch": true, "notizen": true, "passwoerter": true, "aufgaben": true, "kalender": true, "haushalt": false, "kontakte": true,
-                                           "lesezeichen": true, "webapps": true, "profil": false, "darstellung": false, "dateitresor": false, "verlauf": true, "mail": true, "schutz": true]
+                                           "lesezeichen": true, "spaeterlesen": true, "webapps": true, "profil": false, "darstellung": false, "dateitresor": false, "verlauf": true, "mail": true, "schutz": true]
     static let heikel = ["passwoerter", "profil", "haushalt", "dateitresor", "mail"]
     private static let heikelText = ["mail": "deine Mail-Konten mit deinen anderen Geräten abgleichen", "passwoerter": "deine Passwörter mit deinen anderen Geräten abgleichen", "profil": "Mein Profil mit deinen anderen Geräten abgleichen", "haushalt": "dein Haushaltsbuch mit deinen anderen Geräten abgleichen",
                                      "dateitresor": "den Dateitresor mit deinen anderen Geräten abgleichen"]
@@ -147,6 +147,7 @@ enum Abgleich {
         c.setObject(hmac, forKeyedSubscript: "__hmac" as NSString)
         c.evaluateScript(Web.text("schutz-abgleich-lib.js"))
         c.evaluateScript(Web.text("passwort-lib.js"))
+        c.evaluateScript(Web.text("lesezeichen-lib.js"))
         c.evaluateScript(Web.text("abgleich-werk.js"))
         return c
     }()
@@ -175,6 +176,7 @@ enum Abgleich {
         case "haushalt": return try Haushalt.abLesen()
         case "kontakte": return try Kontakte.abLesen()
         case "lesezeichen": return AppStore.shared.abLesen()
+        case "spaeterlesen": return SpaeterLesen.shared.abLesen()
         case "webapps": return WebApps.abLesen()
         case "profil": return Profil.abLesen()
         case "darstellung": return Look.handle("get", nil, page: "darstellung.html") ?? [:]
@@ -198,6 +200,7 @@ enum Abgleich {
         case "haushalt": Haushalt.abSchreiben(m)
         case "kontakte": Kontakte.abSchreiben(m)
         case "lesezeichen": AppStore.shared.abSchreiben(m)
+        case "spaeterlesen": SpaeterLesen.shared.abSchreiben(m)
         case "webapps": WebApps.abSchreiben(m, alt: l)
         case "profil": await Profil.abSchreiben(m, alt: l)
         case "darstellung":

@@ -1,0 +1,50 @@
+# Baut täglich die Liste bekannter Betrugsseiten und legt sie unter der festen Marke «betrugsliste» ab.
+# Lumen am Mac und PC lädt sie von dort und vergleicht auf dem Gerät (mac-app/lib/betrug.js).
+# Auf Arbeitszweigen wird nur gebaut und geprüft, abgelegt wird erst von main aus.
+name: Betrugsliste
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['mac-app/build/betrugsliste.mjs', 'mac-app/lib/betrug.js', 'mac-app/test/betrug-test.js', '.github/workflows/betrugsliste.yml']
+permissions:
+  contents: write
+concurrency:
+  group: betrugsliste-${{ github.ref }}
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Prüfung
+        run: node mac-app/test/betrug-test.js
+      - name: Quellen laden
+        run: |
+          mkdir -p "$RUNNER_TEMP/l" && cd "$RUNNER_TEMP/l"
+          curl -fsSL --retry 4 --max-time 180 -o quelle.txt https://phish.co.za/latest/phishing-domains-ACTIVE.txt \
+            || curl -fsSL --retry 4 --max-time 180 -o quelle.txt https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt
+          curl -fsSL --retry 4 --max-time 180 -o top.zip https://tranco-list.eu/top-1m.csv.zip
+          unzip -p top.zip | head -n 10000 > bekannte.csv
+          wc -l quelle.txt bekannte.csv
+      - name: Bisherige Liste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download betrugsliste -R "$GITHUB_REPOSITORY" -p betrug.bin -O "$RUNNER_TEMP/l/bisher.bin" || echo "noch keine"
+      - name: Bauen
+        run: node mac-app/build/betrugsliste.mjs "$RUNNER_TEMP/l/quelle.txt" "$RUNNER_TEMP/l/bekannte.csv" "$RUNNER_TEMP/l/betrug.bin" "$RUNNER_TEMP/l/bisher.bin"
+      - name: Ablegen
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view betrugsliste -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create betrugsliste -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Liste bekannter Betrugsseiten" --notes "Wird täglich erneuert. Lumen lädt sie von selbst, du musst hier nichts herunterladen. Quelle: Phishing.Database (MIT-Lizenz)."
+          gh release upload betrugsliste -R "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/l/betrug.bin"

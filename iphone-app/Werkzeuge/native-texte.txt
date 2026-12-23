@@ -486,3 +486,43 @@ Bestätigt. Andere Apps sperrst du in den Einstellungen unter «Apps sperren».|
 Mit Apple Account der Eltern bestätigen|Confirmer avec le compte Apple des parents|Conferma con l’Apple Account dei genitori|Confirm with a parent’s Apple Account
 Stelle danach noch Apples Bildschirmzeit ein. Das geht auch ohne diese Bestätigung.|Règle ensuite Temps d’écran d’Apple. Cela marche aussi sans cette confirmation.|Poi imposta anche Tempo di utilizzo di Apple. Funziona anche senza questa conferma.|Then set up Apple’s Screen Time as well. That also works without this confirmation.
 Dafür muss auf diesem iPhone der Apple Account deines Kindes aus eurer Familienfreigabe angemeldet sein.|Pour cela, le compte Apple de ton enfant, membre de votre partage familial, doit être connecté sur cet iPhone.|Per questo, su questo iPhone deve essere collegato l’Apple Account di tuo figlio, parte del vostro gruppo In famiglia.|For this, your child’s Apple Account from your Family Sharing group must be signed in on this iPhone.
+Später lesen|À lire plus tard|Leggi dopo|Read later
+Aus «Später lesen» entfernen|Retirer de « À lire plus tard »|Togli da «Leggi dopo»|Remove from “Read later”
+Name des Ordners|Nom du dossier|Nome della cartella|Folder name
+Speichern|Enregistrer|Salva|Save
+Ändern|Modifier|Modifica|Edit
+Kein Lesezeichen passt dazu.|Aucun signet ne correspond.|Nessun segnalibro corrisponde.|No bookmark matches.
+Umbenennen|Renommer|Rinomina|Rename
+Ordner auflösen|Dissoudre le dossier|Sciogli cartella|Ungroup folder
+Ordner löschen|Supprimer le dossier|Elimina cartella|Delete folder
+Lesezeichen suchen|Chercher un signet|Cerca un segnalibro|Search bookmarks
+Ungelesen|Non lus|Non lette|Unread
+Alles gelesen.|Tout est lu.|Tutto letto.|All read.
+Gelesen|Lus|Lette|Read
+Gelesene entfernen|Retirer les pages lues|Togli le pagine lette|Remove read items
+Kein Ordner|Aucun dossier|Nessuna cartella|No folder
+Nochmals lesen|Relire|Rileggi|Read again
+Als gelesen abhaken|Marquer comme lu|Segna come letta|Mark as read
+Name|Nom|Nome|Name
+Offene Seiten|Pages ouvertes|Pagine aperte|Open pages
+Seite teilen|Partager la page|Condividi la pagina|Share page
+Seite übersetzen|Traduire la page|Traduci la pagina|Translate page
+Schrift kleiner|Texte plus petit|Testo più piccolo|Smaller text
+Schrift grösser|Texte plus grand|Testo più grande|Larger text
+Schriftgrösse|Taille du texte|Dimensione del testo|Text size
+Gemerkte Seiten|Pages à lire|Pagine salvate|Saved pages
+Liste|Liste|Elenco|List
+Ordner|Dossier|Cartella|Folder
+Ordner umbenennen|Renommer le dossier|Rinomina cartella|Rename folder
+Ordner mit allen Lesezeichen darin löschen?|Supprimer le dossier et tous ses signets ?|Eliminare la cartella con tutti i suoi segnalibri?|Delete the folder and all its bookmarks?
+Noch keine Lesezeichen. Mit dem Stern unten in der Leiste legst du eines an.|Pas encore de signets. L’étoile dans la barre du bas te permet d’en ajouter un.|Ancora nessun segnalibro. Con la stella nella barra in basso ne aggiungi uno.|No bookmarks yet. Use the star in the bar at the bottom to add one.
+Aus einer Datei übernehmen …|Importer depuis un fichier…|Importa da un file…|Import from a file…
+Aus Safari: Einstellungen, Apps, Safari, Exportieren. Aus Chrome: am Computer im Lesezeichen-Manager exportieren. Liegt die Datei in einem ZIP, tippe es zuerst in der Dateien-App an. Alles bleibt auf deinem iPhone.|Depuis Safari : Réglages, Apps, Safari, Exporter. Depuis Chrome : exporte les favoris sur l’ordinateur, dans le gestionnaire de favoris. Si le fichier est dans un ZIP, touche d’abord celui-ci dans l’app Fichiers. Tout reste sur ton iPhone.|Da Safari: Impostazioni, App, Safari, Esporta. Da Chrome: esporta i preferiti sul computer, nella gestione dei preferiti. Se il file è in uno ZIP, toccalo prima nell’app File. Tutto resta sul tuo iPhone.|From Safari: Settings, Apps, Safari, Export. From Chrome: export the bookmarks on a computer, in the bookmark manager. If the file is inside a ZIP, tap the ZIP in the Files app first. Everything stays on your iPhone.
+Noch nichts gemerkt. Öffne eine Seite, tippe unten auf «Mehr» und dann auf «Später lesen».|Rien pour l’instant. Ouvre une page, touche « Plus » en bas, puis « À lire plus tard ».|Ancora niente. Apri una pagina, tocca «Altro» in basso e poi «Leggi dopo».|Nothing saved yet. Open a page, tap “More” at the bottom and then “Read later”.
+Lesezeichen ändern|Modifier le signet|Modifica segnalibro|Edit bookmark
+Keine Seite offen|Aucune page ouverte|Nessuna pagina aperta|No pages open
+1 offene Seite|1 page ouverte|1 pagina aperta|1 open page
+%lld offene Seiten|%lld pages ouvertes|%lld pagine aperte|%lld open pages
+Neue Seite|Nouvelle page|Nuova pagina|New page
+Alle schliessen|Tout fermer|Chiudi tutte|Close all
+Alle offenen Seiten schliessen?|Fermer toutes les pages ouvertes ?|Chiudere tutte le pagine aperte?|Close all open pages?
