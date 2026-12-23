@@ -224,6 +224,8 @@ else if (/^https?:$/.test(location.protocol) && !/(^|\.)(twitch\.tv|kick\.com)$/
     globalThis.__lumenYtStreng = videoSeite && u.includes('streng');
     globalThis.__lumenMusik = !globalThis.__lumenYtStreng && globalThis.__lumenVideoArt !== 'ruhig' && u.some(x => ['bad', 'streng', 'musik'].includes(x));
     if (u.includes('trailer') || eigenes.includes('trailer')) globalThis.__lumenVideoArt = 'trailer';
+    // Ballett, Volkstanz, Nachrichten … laut Titel, nur bei bekannten Anbietern: Eine unbekannte Seite könnte sich so selbst freisprechen
+    else if (!globalThis.__lumenVideoArt && seitenArt && u.includes('ruhig') && [...u, ...eigenes].every(x => x === 'ok' || x === 'ruhig')) globalThis.__lumenVideoArt = 'ruhig';
     globalThis.__lumenKirche = videoSeite && u.includes('kirche') && u.every(x => x === 'ok' || x === 'kirche');
   };
   globalThis.__lumenVideoBad = () => { if (videoSeite) videoSperren(); else document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch {} }); };

@@ -1569,6 +1569,7 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
         globalThis.__lumenYtStreng = videoSeite && u.includes("streng");
         globalThis.__lumenMusik = !globalThis.__lumenYtStreng && globalThis.__lumenVideoArt !== "ruhig" && u.some((x) => ["bad", "streng", "musik"].includes(x));
         if (u.includes("trailer") || eigenes.includes("trailer")) globalThis.__lumenVideoArt = "trailer";
+        else if (!globalThis.__lumenVideoArt && seitenArt && u.includes("ruhig") && [...u, ...eigenes].every((x) => x === "ok" || x === "ruhig")) globalThis.__lumenVideoArt = "ruhig";
         globalThis.__lumenKirche = videoSeite && u.includes("kirche") && u.every((x) => x === "ok" || x === "kirche");
       };
       globalThis.__lumenVideoBad = () => {

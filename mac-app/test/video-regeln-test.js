@@ -129,6 +129,13 @@ else {
     id = await auf('www.arte.tv', { t: 'Bericht' }); l = await spur(id, 7000);
     pruefe(l.every(y => y.kf !== 'bad') && !l.at(-1).steht, '2b. Interview mit denselben Werten läuft frei', l.at(-1));
 
+    await plan([[2, 5]], 1); // Trikots und Schattenbilder fallen auf, sind aber nicht deutlich
+    id = await auf('www.arte.tv', { t: 'Schwanensee, Ballett' }); l = await spur(id, 6000);
+    pruefe(l.every(y => y.kf !== 'bad') && !l.at(-1).steht, '2b. Ballett: nur Auffälliges wird nicht verdeckt', l.at(-1));
+    await plan([[2, 5]], 2);
+    id = await auf('www.arte.tv', { t: 'Schwanensee, Ballett' }); l = await spur(id, 6000);
+    pruefe(l.some(y => y.kf === 'bad'), '2b. Deutliches wird auch unter dem Titel «Ballett» verdeckt', l.at(-1));
+
     // 3. Mehrere Szenen
     const drei = [[2, 4], [7, 9], [12, 14]];
     await plan(drei);
