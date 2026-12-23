@@ -31,7 +31,7 @@ assert.strictEqual(lib.reineTage(tage(27), L), 27);
     // 27 reine Tage vorher
     await app.evaluate(() => { const d = global.__lumenTest.tagebuch(); for (let i = 1; i <= 27; i++) { const x = new Date(); x.setDate(x.getDate() - i); const k = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); d.days[k] = { rein: true, _t: 1 }; } d.milestones = [1, 3, 7, 14, 17, 21, 30]; d.config = { ...(d.config || {}), contact: 'Markus', plaene: [{ wenn: 'alt', dann: 'alt' }] }; });
     await uhr(app, 22, 0); await uhrSeite(t, 22, 0);
-    await t.evaluate(async () => { data = await L.diary('get'); cur = todayKey(); render(); });
+    await t.evaluate(async () => { data = await L.diary('get'); cur = todayKey(); render(); reiterWahl('abend'); });
     await t.click('#pureNo'); await w(900);
     let txt = await t.innerText('#fallHelp');
     assert.match(txt, /27\s*reine Tage/); assert.match(txt, /Markus ein ehrliches Wort schreiben/);
