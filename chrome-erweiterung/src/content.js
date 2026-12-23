@@ -79,6 +79,14 @@
     return canvas.toDataURL('image/jpeg', 0.8); // wirft bei fremden, geschützten Bildern
   }
 
+  // Standbild mit seinem Seitenverhältnis (höchstens 448 Pixel): Die zweite Meinung der Bilderkennung schaut sich auch die unverzerrte Mitte an
+  function standbild(img) {
+    const w = img.naturalWidth, h = img.naturalHeight, m = Math.min(1, 448 / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * m)); c.height = Math.max(1, Math.round(h * m));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85); // wirft bei fremden, geschützten Bildern
+  }
+
   // Erkennt ein Bild, das (fast) nur aus einem QR-/Aztec-/Data-Matrix-Code besteht (Chromium am Mac; Safari kennt das nicht)
   async function istCode(img) {
     if (typeof BarcodeDetector === 'undefined') return false;
@@ -123,7 +131,7 @@
       // es fliesst nicht alles doppelt (20.12.).
       // Bilder von fremden Servern und möglicherweise bewegte Bilder (GIF, WebP: alle Einzelbilder prüfen) holt Lumen weiterhin selbst.
       let gleich = false; try { gleich = new URL(src, location.href).origin === location.origin; } catch {}
-      if (src.startsWith('blob:') || (gleich && !/\.(gif|webp|apng)(\?|#|$)/i.test(src))) { try { msg.dataUrl = snapshot(img); } catch { /* unten */ } }
+      if (src.startsWith('blob:') || (gleich && !/\.(gif|webp|apng)(\?|#|$)/i.test(src))) { try { msg.dataUrl = standbild(img); } catch { /* unten */ } }
       // QR-, Aztec- und Data-Matrix-Codes (Anmelden mit dem Handy, TWINT, Billette) sofort zeigen
       if (await istCode(img)) { img.__kfScores = null; setState(img, 'ok'); return; }
     }
@@ -131,7 +139,7 @@
     let r = msg.src.startsWith('blob:') && !msg.dataUrl ? null : await send(msg);
     if (!r || !r.ok) {
       // Zweiter Versuch: direkt aus der Seite lesen (geht nur bei gleicher Herkunft)
-      try { r = await send({ type: 'classify', src, dataUrl: snapshot(img) }); } catch { r = null; }
+      try { r = await send({ type: 'classify', src, dataUrl: standbild(img) }); } catch { r = null; }
     }
     if (img.__kfSrc !== src) return; // Bild hat inzwischen gewechselt
     img.__kfScores = r && r.ok ? r.scores : null;
