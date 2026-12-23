@@ -85,6 +85,8 @@ if yt.exists():
         "  // Am Mac synchron über IPC; hier rechnet der gleiche Suchfilter (suchfilter.js) direkt in der Seite\n"
         "  sendSync: (ch, a) => { const an = !__lumenCfg || __lumenCfg.text || __lumenCfg.active || __lumenCfg.video, S = globalThis.__lumenSuche; a = a || {};\n"
         "    if (ch === 'ytfrei-ist') return false;\n"
+        "    if (ch === 'seitenart') return (S && S.seitenArt(a)) || '';\n"
+        "    if (ch === 'altersurteil') return (S && S.altersUrteil(a)) || 0;\n"
         "    if (ch === 'videoseite') return !!(an && S && S.videoSeite(a));\n"
         "    if (!an || !S) return 'ok';\n"
         "    if (ch === 'videopruefung') return S.videoUrteil(a.titel, a.kanal, a.text, a.kat);\n"

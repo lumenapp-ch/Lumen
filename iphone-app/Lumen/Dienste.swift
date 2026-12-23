@@ -27,7 +27,7 @@ if (typeof URL === 'undefined') {
   URL.prototype.toString = function () { return this.href; };
 }
 """#
-    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln)] }
+    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln), "allowlist": AppStore.shared.settings.allowlist] }
     private static func call(_ fn: String, _ args: [Any]) -> JSValue? {
         ctx?.objectForKeyedSubscript("D")?.objectForKeyedSubscript(fn)?.call(withArguments: args)
     }
@@ -37,6 +37,10 @@ if (typeof URL === 'undefined') {
     static func startZiel(_ url: String) -> String? { call("startZiel", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
     static func name(_ url: String) -> String { call("name", [url])?.toString() ?? "" }
     static func regelText(_ url: String) -> String { call("regelText", [url, settingsJS()])?.toString() ?? "" }
+    /// So lange gilt eine Freigabe (30 Minuten, Streaming 3 Stunden)
+    static func minuten(_ url: String) -> Int { max(1, Int(call("minuten", [url])?.toInt32() ?? 30)) }
+    /// Film-Dienst mit Kopierschutz (Netflix, Disney+ …)?
+    static func streaming(_ url: String) -> Bool { call("streaming", [url])?.toBool() ?? false }
     static func basis(_ host: String) -> String { call("basis", [host])?.toString() ?? host }
     static func schluessel(_ url: String) -> String? { call("schluessel", [url]).flatMap { $0.isString ? $0.toString() : nil } }
     /// Seitenstil des Dienstes (blendet z. B. Reels aus), falls Schutz gilt
@@ -66,7 +70,7 @@ if (typeof URL === 'undefined') {
               let l = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]] else { return [] }
         return l
     }
-    /// Freigaben auf Zeit (30 Min.) für Dienste mit Stufe «freigabe»
+    /// Freigaben auf Zeit (30 Min., Streaming 3 Std.) für Dienste mit Stufe «freigabe»
     static var frei: [String: Date] = [:]
     static func istFrei(_ url: String) -> Bool { schluessel(url).map { (frei[$0] ?? .distantPast) > Date() } ?? false }
 }

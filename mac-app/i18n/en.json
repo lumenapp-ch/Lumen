@@ -7680,5 +7680,19 @@
 "Du hast noch keine App weggelassen. Du kannst die Übung «Was brauche ich wirklich?» jetzt nachholen.": "You have not given up an app yet. You can do the exercise “What do I really need?” now.",
 "Du hast losgelassen. Wie ist es dir ergangen?": "You let go. How did it go for you?",
 "Vielleicht merkst du:": "You may notice:",
-"Die ersten Tage waren die schwersten. Vielleicht fehlt dir auch immer noch etwas. Beides darf sein.": "The first days were the hardest. Or perhaps you still miss something. Both are all right."
+"Die ersten Tage waren die schwersten. Vielleicht fehlt dir auch immer noch etwas. Beides darf sein.": "The first days were the hardest. Or perhaps you still miss something. Both are all right.",
+"Filme und Serien (Streaming)": "Films and series (streaming)",
+"Nur mit Freigabe (je 3 Std.)": "Only with approval (3 hrs each)",
+"Nur mit Freigabe (je 3 Std.) (Standard)": "Only with approval (3 hrs each) (default)",
+"Diese Filme sind kopiergeschützt, darum kann Lumen sie nicht prüfen. Der Dienst öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 3 Stunden.": "These films are copy-protected, so Lumen can’t check them. The service only opens with your trusted person’s approval, for 3 hours each time.",
+"Hier kommen endlos neue Kurzvideos, die du nicht ausgesucht hast. Die Seite öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.": "This site shows endless short videos you didn’t choose. It only opens with your trusted person’s approval, for 30 minutes each time.",
+"Sky und WOW": "Sky and WOW",
+"Shorts bleiben zu, weil dort endlos neue Videos kommen. Suche, Abos und ganze Videos sind offen.": "Shorts stay blocked because they bring endless new videos. Search, subscriptions and full videos are open.",
+"In diesem Video kommen heikle Szenen vor. Darum hat Lumen es angehalten.": "This video contains sensitive scenes, so Lumen has stopped it.",
+"Dieses Video beginnt mit einem heiklen Bild. Darum hat Lumen es nicht gestartet.": "This video opens with a sensitive image, so Lumen hasn’t started it.",
+"Der Titel dieses Videos ist eindeutig. Darum startet Lumen es nicht.": "This video has an explicit title, so Lumen won’t start it.",
+"Dieser Film ist erst ab 18 freigegeben. Darum startet Lumen ihn nicht.": "This film is rated 18, so Lumen won’t start it.",
+"Dieses Video ist kopiergeschützt. Lumen kann es nicht prüfen, darum bleibt es zu.": "This video is copy-protected. Lumen can’t check it, so it stays blocked.",
+"Lumen kann dieses Video nicht prüfen. Darum bleibt es zu.": "Lumen can’t check this video, so it stays blocked.",
+"{0} Stunden freigeben": "Allow {0} hours"
 }

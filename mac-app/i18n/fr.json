@@ -7726,5 +7726,19 @@
 "Du hast noch keine App weggelassen. Du kannst die Übung «Was brauche ich wirklich?» jetzt nachholen.": "Tu n’as encore renoncé à aucune app. Tu peux faire maintenant l’exercice « De quoi ai-je vraiment besoin ? ».",
 "Du hast losgelassen. Wie ist es dir ergangen?": "Tu as lâché prise. Comment cela s’est-il passé pour toi ?",
 "Vielleicht merkst du:": "Peut-être remarques-tu :",
-"Die ersten Tage waren die schwersten. Vielleicht fehlt dir auch immer noch etwas. Beides darf sein.": "Les premiers jours ont été les plus durs. Ou peut-être que quelque chose te manque encore. Les deux sont permis."
+"Die ersten Tage waren die schwersten. Vielleicht fehlt dir auch immer noch etwas. Beides darf sein.": "Les premiers jours ont été les plus durs. Ou peut-être que quelque chose te manque encore. Les deux sont permis.",
+"Filme und Serien (Streaming)": "Films et séries (streaming)",
+"Nur mit Freigabe (je 3 Std.)": "Seulement avec déblocage (3 h chaque fois)",
+"Nur mit Freigabe (je 3 Std.) (Standard)": "Seulement avec déblocage (3 h chaque fois) (par défaut)",
+"Diese Filme sind kopiergeschützt, darum kann Lumen sie nicht prüfen. Der Dienst öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 3 Stunden.": "Ces films sont protégés contre la copie, Lumen ne peut donc pas les vérifier. Le service ne s’ouvre qu’avec le déblocage de ta personne de confiance, chaque fois pour 3 heures.",
+"Hier kommen endlos neue Kurzvideos, die du nicht ausgesucht hast. Die Seite öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.": "Ici défilent sans fin de courtes vidéos que tu n’as pas choisies. Le site ne s’ouvre qu’avec le déblocage de ta personne de confiance, chaque fois pour 30 minutes.",
+"Sky und WOW": "Sky et WOW",
+"Shorts bleiben zu, weil dort endlos neue Videos kommen. Suche, Abos und ganze Videos sind offen.": "Les Shorts restent bloqués, car de nouvelles vidéos y défilent sans fin. La recherche, les abonnements et les vidéos entières sont ouverts.",
+"In diesem Video kommen heikle Szenen vor. Darum hat Lumen es angehalten.": "Cette vidéo contient des scènes délicates. Lumen l’a donc arrêtée.",
+"Dieses Video beginnt mit einem heiklen Bild. Darum hat Lumen es nicht gestartet.": "Cette vidéo commence par une image délicate. Lumen ne l’a donc pas lancée.",
+"Der Titel dieses Videos ist eindeutig. Darum startet Lumen es nicht.": "Le titre de cette vidéo est explicite. Lumen ne la lance donc pas.",
+"Dieser Film ist erst ab 18 freigegeben. Darum startet Lumen ihn nicht.": "Ce film est interdit aux moins de 18 ans. Lumen ne le lance donc pas.",
+"Dieses Video ist kopiergeschützt. Lumen kann es nicht prüfen, darum bleibt es zu.": "Cette vidéo est protégée contre la copie. Lumen ne peut pas la vérifier, elle reste donc bloquée.",
+"Lumen kann dieses Video nicht prüfen. Darum bleibt es zu.": "Lumen ne peut pas vérifier cette vidéo. Elle reste donc bloquée.",
+"{0} Stunden freigeben": "Débloquer {0} heures"
 }
