@@ -20,7 +20,7 @@ for (const l of ['ch', 'de', 'at', 'fr', 'it', 'gb', 'ie', 'us', 'ca']) {
   assert(A.stellen.some(x => x.land === l), 'Stellen für ' + l);
 }
 assert(/^\d{4}-\d\d-\d\d$/.test(A.geprueft));
-// Land aus den Geräteeinstellungen, Krisentelefon und Notruf je Land (auch für Lumi)
+// Land aus den Geräteeinstellungen, Krisentelefon und Notruf je Land
 for (const [c, l] of [['CH', 'ch'], ['LI', 'ch'], ['US', 'us'], ['GB', 'gb'], ['AU', 'online'], ['', 'online'], [undefined, 'online']]) assert.strictEqual(A.landFuer(c), l, 'Land ' + c);
 for (const l of laender) if (l !== 'online') {
   const k = A.krise[l]; assert(k && k.name && k.tel && k.not, 'Krise ' + l);

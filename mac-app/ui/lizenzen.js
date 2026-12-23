@@ -114,7 +114,6 @@ function zeile(box, titel, text, lizenzen, quelle) {
   } else {
     zeile(b, 'Diktieren und Sprachassistent', 'Whisper (Modell «base») von OpenAI in der ONNX-Fassung der onnx-community, mit Transformers.js und ONNX Runtime.', ['MIT', 'Apache-2.0']);
     zeile(b, 'Texterkennung', 'Tesseract und tesseract.js mit den Tesseract-Sprachdaten (Deutsch, Französisch, Italienisch, Englisch).', ['Apache-2.0']);
-    zeile(b, 'Lumi (KI-Hilfe)', 'Qwen3-Modelle von Alibaba Cloud (Qwen Team). Sie werden erst beim Einschalten von Hugging Face geladen; ausgeführt mit node-llama-cpp und llama.cpp.', ['Apache-2.0', 'MIT']);
   }
 }
 

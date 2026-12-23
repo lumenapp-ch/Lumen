@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, webContents, session, protocol, ipcMain, net, Menu, shell, dialog, clipboard, desktopCapturer, safeStorage: schluesselbundSpeicher, systemPreferences, screen, utilityProcess } = require('electron');
+const { app, BrowserWindow, WebContentsView, webContents, session, protocol, ipcMain, net, Menu, shell, dialog, clipboard, desktopCapturer, safeStorage: schluesselbundSpeicher, systemPreferences, screen } = require('electron');
 const i18n = require('./lib/i18n'); // Lumen in vier Sprachen: übersetzt Menüs, Dialoge und Mitteilungen
 const { Notification } = i18n.einhaengen(require('electron'));
 const pwLib = require('./lib/passwoerter');
@@ -9,6 +9,7 @@ const pkLib = require('./lib/passkeys'); // eigene Passkeys (Mac, 21.12.)
 const tresorLib = require('./lib/tresor');
 let tresor = null;
 const sicher = require('./lib/sicher-schreiben');
+const { altesLoeschen } = require('./lib/altes-loeschen');
 const safeStorage = process.platform === 'darwin'
   ? ['isEncryptionAvailable', 'encryptString', 'decryptString'].reduce((o, f) => (o[f] = (...a) => (tresor || (tresor = tresorLib.create(app.getPath('userData'), { name: app.getName(), fallback: schluesselbundSpeicher })))[f](...a), o), {})
   : schluesselbundSpeicher;
@@ -1156,7 +1157,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -1430,7 +1431,7 @@ function createSide() {
   win.contentView.addChildView(sideView); layout();
 }
 // Symbole auf der Startseite (bis 10, selbst gewählt); alles Übrige steht in der Seitenleiste (werkzeuge.json)
-const WZ_ALLE = ['tagebuch', 'programm', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'dokumente', 'dateitresor', 'uebersetzer', 'ki', 'timer', 'rechner', 'qr', 'tagesablauf', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
+const WZ_ALLE = ['tagebuch', 'programm', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'dokumente', 'dateitresor', 'uebersetzer', 'timer', 'rechner', 'qr', 'tagesablauf', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
 const WZ_STANDARD = ['tagebuch', 'heute', 'bibel', 'programm', 'kalender', 'mail', 'karte'];
 let wzCache = null;
 function wzStart() {
@@ -1612,15 +1613,12 @@ async function kontextMenue(wc, p, art) {
   const darf = !locked && !overlay;
   if (p.isEditable) {
     items.push(...bearbeitenPunkte(p, wc)); sep();
-    // KI-Hilfe: markierten Text verbessern und auf Wunsch gleich im Feld ersetzen
-    if (sel && darf && kiBereit()) { const k = (modus, o) => () => kiOeffnen(modus, sel, o, wc); items.push({ label: 'Lumi', submenu: [{ label: 'Verbessern', click: k('verbessern', { ton: 'freundlich' }) }, { label: 'Förmlicher', click: k('verbessern', { ton: 'foermlich' }) }, { label: 'Kürzer machen', click: k('verbessern', { ton: 'kuerzer' }) }, { label: 'Übersetzen …', click: k('uebersetzen') }] }); sep(); }
   }
   if (sel && !p.isEditable) {
     items.push({ label: 'Kopieren', role: 'copy' }); sep();
     const kurz = selK.length > 28 ? selK.slice(0, 26) + '…' : selK;
     if (darf && selK.split(' ').length <= 4) items.push({ label: `«${kurz}» nachschlagen`, click: () => openPageQ('nachschlagen', selK) });
     if (darf) items.push({ label: 'Auswahl übersetzen', click: () => openPageQ('uebersetzer', selK) });
-    if (darf && kiBereit()) items.push({ label: 'Lumi', submenu: [{ label: 'Erklären', click: () => kiOeffnen('gespraech', i18n.t('Erkläre mir bitte einfach:') + ' ' + sel) }, { label: 'Zusammenfassen', click: () => kiOeffnen('zusammenfassen', sel) }, { label: 'Übersetzen', click: () => kiOeffnen('uebersetzen', sel) }] });
     if (darf && selK.length <= 200 && !(s.enabled && suchfilter.bad(selK))) items.push({ label: 'Mit Google suchen (gefiltert)', click: () => newTab('https://www.google.com/search?safe=active&q=' + encodeURIComponent(selK)) });
     items.push(kmSprechen.has(wc.id) ? { label: 'Vorlesen stoppen', click: () => { kmSprechen.delete(wc.id); wc.executeJavaScript('speechSynthesis.cancel()').catch(() => {}); } } : { label: 'Vorlesen', click: () => kmVorlesen(wc, sel) });
     sep();
@@ -1676,7 +1674,6 @@ async function kontextMenue(wc, p, art) {
           { label: 'Im Lesemodus öffnen', enabled: darf, click: () => wc.executeJavaScript(readerJs()).catch(() => {}) });
         sep();
         items.push({ label: 'Seite auf Deutsch übersetzen', click: () => seiteUebersetzen(wc, i18n.sprache()) });
-        if (darf && kiBereit()) items.push({ label: 'Seite von Lumi zusammenfassen lassen', click: async () => { let t = ''; try { t = await wc.executeJavaScript("((document.querySelector('article')||document.querySelector('main')||document.body).innerText||'').slice(0,24000)"); } catch {} if (t.trim()) kiOeffnen('zusammenfassen', t, { titel: wc.getTitle() }); } });
       } else sep();
       items.push(kmSprechen.has(wc.id) ? { label: 'Vorlesen stoppen', click: () => { kmSprechen.delete(wc.id); wc.executeJavaScript('speechSynthesis.cancel()').catch(() => {}); } }
         : { label: 'Seite vorlesen', click: async () => { let t = ''; try { t = await wc.executeJavaScript("((document.querySelector('article')||document.querySelector('main')||document.body).innerText||'').slice(0,20000)"); } catch {} kmVorlesen(wc, t); } },
@@ -2704,7 +2701,7 @@ ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
     case 'suche': if (typeof arg.q === 'string' && arg.q.trim()) schnellNavigieren(arg.q.slice(0, 500)); break;
     case 'tab': if (tabs.some(x => x.id === arg.id)) { closeInner(); activate(arg.id); } break;
     case 'bibel': closeInner(); if (!locked && typeof arg.ref === 'string' && /^[\w%.-]+(\/\d{1,3}){0,2}$/.test(arg.ref)) { const u = 'lumen://app/bibel.html#' + arg.ref; if (t) t.view.webContents.loadURL(u); else newTab(u); } break;
-    case 'q': if (['nachschlagen', 'uebersetzer', 'rechner', 'qr', 'ki'].includes(arg.seite)) openPageQ(arg.seite, arg.q); break;
+    case 'q': if (['nachschlagen', 'uebersetzer', 'rechner', 'qr'].includes(arg.seite)) openPageQ(arg.seite, arg.q); break;
     case 'fund': // Treffer aus den eigenen Sachen: Seite öffnen und genau dort hinspringen (die Seite selbst bleibt geschützt)
       if (locked || !allesFinden.BEREICHE.includes(arg.b) || typeof arg.id !== 'string' || arg.id.length > 400) break;
       if (arg.b === 'tagebuch') { if (kalDatum(arg.id)) { openDiary(); setTimeout(() => diaryWin && !diaryWin.isDestroyed() && diaryWin.webContents.send('do', 'goto:' + arg.id), 700); } }
@@ -2830,23 +2827,11 @@ const asT = (s, ...a) => { let r = i18n.t(s); a.forEach((x, i) => { r = r.split(
 const asSprechZeit = t => i18n.sprache() === 'de' ? t.replace(/(\d\d):(\d\d) Uhr/, (m, h, mi) => +h + ' Uhr' + (+mi ? ' ' + +mi : '')) : t;
 const asSeite = k => i18n.t(assistentKern.NAMEN[k] || k);
 const AS_TAGE = { de: ['Heute', 'Morgen', 'Übermorgen'], fr: ['Aujourd’hui', 'Demain', 'Après-demain'], it: ['Oggi', 'Domani', 'Dopodomani'], en: ['Today', 'Tomorrow', 'The day after tomorrow'] };
-// Sieht der Satz wie eine Wissensfrage aus? (für die KI-Hilfe)
-const asIstFrage = t => /\?\s*$/.test(t) || /^(wer|was|wie|wann|wo|warum|wieso|weshalb|welche[rsmn]?|erkläre?|erzähl|qui|que|quoi|comment|quand|où|pourquoi|quel(le)?s?|chi|che|cosa|come|quando|dove|perché|quale|who|what|how|when|where|why|which|explain|tell me)\b/i.test(String(t).trim());
 async function asBefehl(text) {
   asTasteEnde();
-  const b = assistentKern.verstehen(text, new Date(), i18n.sprache()); let gesagt = String(text).replace(/[.。]+$/, '').trim().slice(0, 200);
+  const b = assistentKern.verstehen(text, new Date(), i18n.sprache()), gesagt = String(text).replace(/[.。]+$/, '').trim().slice(0, 200);
   if (b.art === 'leer') { if (asOffen) asAnKarte({ zustand: 'nichts' }); return; }
   if (b.art === 'stopp') return asSchliessen();
-  // KI-Hilfe (falls eingeschaltet): Wissensfragen, die kein fester Befehl sind, beantwortet das eigene Modell
-  // «Hey Lumen, frag Lumi …» geht immer an Lumi (Whisper schreibt den Namen manchmal «Lumie» oder «Lumy»)
-  const anLumi = /^(?:frag(?:e)?|demande à|chiedi a|ask)\s+lum(?:i|ie|y)[,:.]?\s+(.+)$/i.exec(gesagt) || /^lum(?:i|ie|y)[,:]\s*(.+)$/i.exec(gesagt);
-  if (anLumi || ((b.art === 'unbekannt' || (b.art === 'q' && b.seite === 'nachschlagen')) && asIstFrage(gesagt))) if (kiBereit() && !locked && !overlay) {
-    if (anLumi) gesagt = anLumi[1];
-    asZeigen({ zustand: 'ergebnis', gesagt, antwort: { art: 'info', titel: asT('Ich überlege …'), text: asT('Lumi sucht auf deinem Mac eine Antwort.') } });
-    const r = await ki().kurzeAntwort(gesagt);
-    if (r.fehler) return asZeigen({ zustand: 'ergebnis', gesagt, antwort: { art: 'warn', titel: asT('Das hat nicht geklappt'), text: r.fehler } });
-    return asZeigen({ zustand: 'ergebnis', gesagt, antwort: { art: 'info', titel: 'Lumi', text: r.text + (r.gefiltert ? '' : '\n' + asT('KI-Antwort, kann Fehler enthalten')), sprich: r.text, knoepfe: [{ t: asT('Bei Lumi weiterfragen'), a: 'oeffnen:ki', p: true }] } });
-  }
   if (AS_SELBST.includes(b.art)) return asZeigen({ zustand: 'selbst', gesagt, befehl: b });
   let antwort;
   try { antwort = await asAusfuehren(b); } catch (err) { antwort = { art: 'warn', titel: asT('Das hat nicht geklappt'), text: String((err && err.message) || '') }; }
@@ -3772,8 +3757,8 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
-const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
+const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'timer', 'rechner', 'qr', 'sprachassistent'];
 // Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»): einmal pro Woche auf der Startseite daran erinnern.
 // Kein Zwang: «Später» schweigt wieder eine Woche. Ein offener Link zählt schon als Antwort.
 const VP_WOCHE = 7 * 86400000, vpFrageFile = () => path.join(app.getPath('userData'), 'vp-frage.json');
@@ -6462,77 +6447,6 @@ ipcMain.handle('webSprache', async (e, pcm, lang) => {
   if (s.enabled && text && suchfilter.bad(text)) return { fehler: 'no-match' }; // unpassende Begriffe gar nicht erst in die Seite
   return { text };
 });
-// ---------- KI-Hilfe (1.98): eigenes KI-Modell, läuft ganz auf dem Mac (lib/ki.js, ki-motor/) ----------
-let kiObj = null, kiQuelle = null, kiLand = '';
-// Krisentelefon und Notruf des Landes: aus den Anlaufstellen (dort gewählt) oder aus den Geräteeinstellungen
-function kiKrise() {
-  const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, 'ui', 'anlaufstellen-daten.js'), 'utf8'), { window: w });
-  const A = w.LUMEN_ANLAUF; return A.krise[kiLand || A.landFuer(i18n.land())] || null;
-}
-function ki() {
-  if (kiObj) return kiObj;
-  kiObj = require('./lib/ki').erstellen({
-    app, net, utilityProcess, textfilter, motorDir: path.join(__dirname, 'ki-motor'),
-    urlOk: u => { try { return !(s.enabled !== false && (filter.check(u, effS(), DATA) === 'block' || suchfilter.badUrl(u))); } catch { return false; } },
-    sprache: () => i18n.sprache(), ausrichtung: () => arJetzt(), krise: kiKrise
-  });
-  kiObj.hoeren(m => kiAnSeiten({ ...m, art: m.typ, typ: 'download' }));
-  return kiObj;
-}
-const kiBereit = () => { try { return ki().bereit(); } catch { return false; } };
-function kiAnSeiten(m) { for (const w of webContents.getAllWebContents()) if ((w.getURL() || '').startsWith('lumen://app/ki.html') && !w.isDestroyed()) w.send('ki', m); }
-function kiOeffnen(modus, text, optionen, quelle) {
-  if (locked || overlay) return;
-  pageQ.ki = JSON.stringify({ modus, text: String(text || '').slice(0, 24000), optionen: optionen || {}, ersetzen: !!quelle });
-  kiQuelle = quelle && !quelle.isDestroyed() ? quelle : null;
-  openPage('ki');
-}
-// Bibelstelle aus der eingebauten Bibel holen, damit die KI den echten Wortlaut erklärt und keine Verse erfindet
-function kiBibel(stelle) {
-  const r = kmBibelRef(String(stelle || '').replace(/^\s*psalm(en)?\b/i, 'Ps').replace(/\s*[-–]\s*(\d{1,3})\s*$/, '')); if (!r) return null;
-  const [buch, kap, vers] = decodeURIComponent(r.ref).split('/');
-  const b = (kmBibel || []).find(x => x[2] === buch); if (!b) return null;
-  const bis = +((/[-–]\s*(\d{1,3})\s*$/.exec(stelle) || [])[1] || 0);
-  const L = i18n.sprache(), datei = d => path.join(__dirname, 'ui', 'bibel', ...(d ? [d] : []), b[0] + '.json');
-  let buchDaten = null; for (const d of [L !== 'de' ? L : '', '']) { try { buchDaten = JSON.parse(fs.readFileSync(datei(d), 'utf8')); break; } catch {} }
-  const kd = (buchDaten || []).find(k => k[0] === +kap); if (!kd) return null;
-  const von = +vers || 1, ende = +vers ? Math.max(bis, von) : Math.min(kd[1].length, 40);
-  const verse = kd[1].filter(v => v[0] >= von && v[0] <= ende).map(v => v[0] + ' ' + v[1]);
-  return verse.length ? { text: verse.join('\n').slice(0, 6000), quelle: (({ de: 'Allioli', fr: 'Crampon', it: 'Martini', en: 'Douay-Rheims' })[L] || 'Allioli') + ', ' + r.titel + (bis && +vers ? '–' + bis : '') + (b[2] === 'Ps' && L === 'de' ? ' (Psalmen nach der Zählung der Vulgata, oft eins tiefer als in heutigen Bibeln)' : '') } : null;
-}
-ipcMain.handle('ki', async (e, cmd, arg) => {
-  if (!(e.sender.getURL() || '').startsWith('lumen://app/ki.html')) return null;
-  const K = ki();
-  if (cmd === 'start') { kiLand = typeof arg === 'string' && /^[a-z]{2,8}$/.test(arg) ? arg : ''; let q = null; try { q = pageQ.ki ? JSON.parse(pageQ.ki) : null; } catch {} pageQ.ki = ''; try { K.vorwaermen(); } catch {} return { q, stand: K.stand() }; }
-  if (cmd === 'stand') return K.stand();
-  if (cmd === 'laden' && typeof arg === 'string') return K.herunterladen(arg);
-  if (cmd === 'abbrechen') return K.abbrechen();
-  if (cmd === 'loeschen' && typeof arg === 'string') return K.loeschen(arg);
-  if (cmd === 'waehlen' && typeof arg === 'string') return K.waehlen(arg);
-  if (cmd === 'setzen' && arg && typeof arg === 'object') return K.setzen(arg);
-  if (cmd === 'fragen' && arg && typeof arg.id === 'string') {
-    const wc = e.sender, verlauf = Array.isArray(arg.verlauf) ? arg.verlauf.slice(-20) : [];
-    const optionen = { ...(arg.optionen && typeof arg.optionen === 'object' ? arg.optionen : {}), bibelHolen: kiBibel };
-    K.fragen({ id: arg.id.slice(0, 40), modus: String(arg.modus || 'gespraech'), verlauf, text: String(arg.text || ''), optionen, web: typeof arg.web === 'boolean' ? arg.web : undefined },
-      m => { if (!wc.isDestroyed()) wc.send('ki', { ...m, id: arg.id }); });
-    return true;
-  }
-  if (cmd === 'stoppen' && typeof arg === 'string') return K.stoppen(arg);
-  if (cmd === 'link' && typeof arg === 'string' && /^https?:\/\//.test(arg)) { closeInner(); newTab(arg); return true; }
-  if (cmd === 'kopieren' && typeof arg === 'string') { clipboard.writeText(arg.slice(0, 100000)); return true; }
-  if (cmd === 'ersetzen' && typeof arg === 'string') {
-    const q = kiQuelle; kiQuelle = null;
-    if (!q || q.isDestroyed()) { clipboard.writeText(arg); return { kopiert: true }; }
-    closeInner(); q.focus(); setTimeout(() => { if (!q.isDestroyed()) q.insertText(arg.slice(0, 100000)); }, 150); return true;
-  }
-  if (cmd === 'notiz' && typeof arg === 'string' && arg.trim()) {
-    const a = nzLoad(), esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const titel = i18n.t('Von Lumi') + ' · ' + new Date().toLocaleDateString(i18n.sprache() + '-CH');
-    a.notizen.push({ id: nzId(), erstellt: Date.now(), geaendert: Date.now(), titel, html: arg.slice(0, 50000).split(/\n{2,}/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join(''), ordner: '', pin: false });
-    nzSave(true); return true;
-  }
-  return null;
-});
 ipcMain.handle('nachschlagen', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/nachschlagen')) return null;
   if (cmd === 'start') { const q = pageQ.nachschlagen || ''; pageQ.nachschlagen = ''; return { q }; }
@@ -8086,10 +8000,11 @@ function createWindow() {
 
 app.whenReady().then(() => {
   i18n.setzen(lookLoad().sprache);
-  try { i18n.landSetzen(app.getLocaleCountryCode()); } catch {} // für die Notrufnummern (Anlaufstellen, Lumi)
+  try { i18n.landSetzen(app.getLocaleCountryCode()); } catch {} // für die Notrufnummern (Anlaufstellen)
   if (helloWin) helloWin.verfuegbar().catch(() => {}); // Windows Hello eingerichtet? (für die privaten Bereiche)
   { const pm = require('electron').powerMonitor; for (const ev of ['lock-screen', 'suspend', 'user-did-resign-active']) pm.on(ev, () => privatSperren()); } // Bildschirm gesperrt, Ruhezustand, Benutzer gewechselt
   settings.init(app.getPath('userData'));
+  altesLoeschen(app.getPath('userData'));
   s = settings.load();
   ses = session.fromPartition('persist:lumen');
   ses.setUserAgent(normalUA(ses.getUserAgent())); // wie ein normaler Chrome: YouTube und Google liefern sonst teils abgespeckte oder kaputte Seiten

@@ -36,7 +36,6 @@ if (location.protocol === 'lumen:' && location.host === 'app') contextBridge.exp
   werkzeuge: (cmd, arg) => ipcRenderer.invoke('werkzeuge', cmd, arg),
   leiste: (cmd, arg) => ipcRenderer.invoke('leiste', cmd, arg),
   nachschlagen: (cmd, arg) => ipcRenderer.invoke('nachschlagen', cmd, arg),
-  ki: (cmd, arg) => ipcRenderer.invoke('ki', cmd, arg),
   dokumente: (cmd, arg) => ipcRenderer.invoke('dokumente', cmd, arg),
   programm: (cmd, arg) => ipcRenderer.invoke('programm', cmd, arg),
   schnellsuche: (cmd, arg) => ipcRenderer.invoke('schnellsuche', cmd, arg),
@@ -50,12 +49,12 @@ if (location.protocol === 'lumen:' && location.host === 'app') contextBridge.exp
   wochenbericht: cmd => ipcRenderer.invoke('wochenbericht', cmd),
   meldung: (cmd, arg) => ipcRenderer.invoke('meldung', cmd, arg),
   begleiten: (cmd, arg) => ipcRenderer.invoke('begleiten', cmd, arg),
-  on: (ch, fn) => { if (['assistent', 'tabs', 'gruppen', 'gruppeName', 'tabliste', 'lesezeichen', 'locked', 'vollbild', 'usage', 'settings-changed', 'focus-address', 'update-ready', 'bookmarks', 'downloads', 'do', 'overlay', 'diary-changed', 'risk', 'history-changed', 'update-coming', 'update-info', 'look-changed', 'inner', 'fokuszeit', 'timer', 'side', 'zoom', 'werbeblocker', 'nachrichten', 'zoomHinweis', 'abgleich', 'profilbild', 'timerKlang', 'kontakte-neu', 'ki', 'waTabs', 'begleiten-link', 'suchen', 'adresseZu', 'adresseTaste', 'linkZiel', 'teilung', 'vorschlaege', 'websprache'].includes(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); },
+  on: (ch, fn) => { if (['assistent', 'tabs', 'gruppen', 'gruppeName', 'tabliste', 'lesezeichen', 'locked', 'vollbild', 'usage', 'settings-changed', 'focus-address', 'update-ready', 'bookmarks', 'downloads', 'do', 'overlay', 'diary-changed', 'risk', 'history-changed', 'update-coming', 'update-info', 'look-changed', 'inner', 'fokuszeit', 'timer', 'side', 'zoom', 'werbeblocker', 'nachrichten', 'zoomHinweis', 'abgleich', 'profilbild', 'timerKlang', 'kontakte-neu', 'waTabs', 'begleiten-link', 'suchen', 'adresseZu', 'adresseTaste', 'linkZiel', 'teilung', 'vorschlaege', 'websprache'].includes(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); },
   blockedInfo: () => ipcRenderer.invoke('kf', { type: 'pageBlocked' })
 });
 
 // Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) laufen im Browser-Fenster; zurück geht über den Zurück-Pfeil oben oder ⌘[ / Esc-frei
-const BACK_PAGES = ['lesezeichen.html', 'begleiten.html', 'fern.html', 'rueckmeldung.html', 'anlaufstellen.html', 'beichte.html', 'kurs.html', 'kontakte.html', 'privat.html', 'dateitresor.html', 'haushalt.html', 'leiste.html', 'touchid.html', 'zuhause.html', 'patron.html', 'sicherung.html', 'abgleich.html', 'profil.html', 'werkzeuge.html', 'nachschlagen.html', 'ki.html', 'uebersetzer.html', 'dokumente.html', 'timer.html', 'sprachassistent.html', 'rechner.html', 'qr.html', 'aufgaben.html', 'notizen.html', 'karte.html', 'programm.html', 'statistik.html', 'mail.html', 'wetter.html', 'passwoerter.html', 'tagesablauf.html', 'heute.html', 'warum.html', 'verstehen.html', 'darstellung.html', 'tagebuch.html', 'settings.html', 'verlauf.html', 'status.html', 'neuigkeiten.html', 'hilfe.html', 'kalender.html'];
+const BACK_PAGES = ['lesezeichen.html', 'begleiten.html', 'fern.html', 'rueckmeldung.html', 'anlaufstellen.html', 'beichte.html', 'kurs.html', 'kontakte.html', 'privat.html', 'dateitresor.html', 'haushalt.html', 'leiste.html', 'touchid.html', 'zuhause.html', 'patron.html', 'sicherung.html', 'abgleich.html', 'profil.html', 'werkzeuge.html', 'nachschlagen.html', 'uebersetzer.html', 'dokumente.html', 'timer.html', 'sprachassistent.html', 'rechner.html', 'qr.html', 'aufgaben.html', 'notizen.html', 'karte.html', 'programm.html', 'statistik.html', 'mail.html', 'wetter.html', 'passwoerter.html', 'tagesablauf.html', 'heute.html', 'warum.html', 'verstehen.html', 'darstellung.html', 'tagebuch.html', 'settings.html', 'verlauf.html', 'status.html', 'neuigkeiten.html', 'hilfe.html', 'kalender.html'];
 window.addEventListener('DOMContentLoaded', () => {
   const page = location.pathname.split('/').pop();
   if (location.protocol !== 'lumen:' || !BACK_PAGES.includes(page)) return;

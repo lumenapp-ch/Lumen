@@ -38,7 +38,7 @@ if [ -n "${LUMEN_DEVID_P12:-}" ]; then
       < <(cd "$APP/Contents/Frameworks" && ls -d *Helper*.app 2>/dev/null || true)
     while IFS= read -r h; do SCOPE+=(--code-signature-flags "Contents/Frameworks/$h:runtime"); done \
       < <(cd "$APP/Contents/Frameworks" && ls -d *.app 2>/dev/null || true)
-    # auch einzelne Programme in Frameworks und Modulen (z. B. chrome_crashpad_handler, ShipIt, KI-Motor)
+    # auch einzelne Programme in Frameworks und Modulen (z. B. chrome_crashpad_handler, ShipIt)
     while IFS= read -r f; do SCOPE+=(--code-signature-flags "${f#./}:runtime"); done \
       < <(cd "$APP" && find . -type f -perm -u+x ! -path './Contents/MacOS/*' ! -path '*Helper*.app/Contents/MacOS/*' -exec sh -c 'file -b "$1" | grep -q "Mach-O.*executable"' _ {} \; -print)
     "$RC" sign --pem-file "$T/devid.pem" --for-notarization "${SCOPE[@]}" "$APP"

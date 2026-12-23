@@ -102,7 +102,7 @@ async function start(home, zeit) {
 
     // 8. Jede Seite öffnet ohne Fehler im Programm
     for (const n of ['neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'status', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'statistik', 'mail', 'wetter', 'tagesablauf', 'passwoerter',
-      'haushalt', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'sprachassistent', 'rueckmeldung', 'settings', 'bibel', 'verlauf', 'hilfe', 'datenschutz', 'lizenzen']) await L.seite(n);
+      'haushalt', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'sprachassistent', 'rueckmeldung', 'settings', 'bibel', 'verlauf', 'hilfe', 'datenschutz', 'lizenzen']) await L.seite(n);
     assert.deepStrictEqual([...fehler1, ...L.fehler], [], 'Fehler auf Lumen-Seiten');
     console.log('ok: tippen und weitergehen, über Nacht offen, neuer Kontakt, alle Seiten ohne Fehler');
   } finally { await L.app.close().catch(() => {}); fs.rmSync(home, { recursive: true, force: true }); }

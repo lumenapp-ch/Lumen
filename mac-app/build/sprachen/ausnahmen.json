@@ -12,7 +12,6 @@
   "Italiano",
   "Library",
   "Lumen",
-  "Lumi",
   "Mac",
   "Min",
   "Netflix",
@@ -344,7 +343,6 @@
   "mac-app/lib/suchfilter.js",
   "mac-app/lib/versuche.js",
   "mac-app/lib/atempause.js",
-  "mac-app/lib/ki.js",
   "iphone-app/WebEigen/classifier.js",
   "mac-app/ui/beichte-daten.js"
  ],

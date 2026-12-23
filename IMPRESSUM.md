@@ -29,7 +29,6 @@ Wer in der Schweiz in einer akuten Krise ist, wendet sich an die Dargebotene Han
 - Spracherkennung auf dem Gerät (Diktieren und Sprachassistent): Whisper von OpenAI (MIT-Lizenz), ausgeführt mit Transformers.js und ONNX Runtime (Apache- bzw. MIT-Lizenz).
 - QR-Codes: qrcode (MIT-Lizenz) und jsQR (Apache-Lizenz).
 - Texterkennung auf dem Gerät (Dateitresor, Scannen): Tesseract und tesseract.js mit den Tesseract-Sprachdaten (Apache-Lizenz).
-- KI-Hilfe Lumi (Mac): Qwen3-Modelle (Apache-Lizenz), ausgeführt mit node-llama-cpp und llama.cpp (MIT-Lizenz).
 - Wechselkurse: Europäische Zentralbank (Referenzkurse).
 - iPhone: Texterkennung und Dokumenten-Scanner von Apple (Vision, VisionKit), auf dem Gerät.
 - Alle Programmteile von anderen mit ihren Lizenztexten stehen in der App unter «Lizenzen und Quellen» (im Hilfe-Menü und unter Datenschutz und Impressum).

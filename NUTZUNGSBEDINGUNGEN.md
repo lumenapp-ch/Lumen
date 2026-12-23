@@ -26,7 +26,7 @@ Lumen prüft Adressen, Texte, Bilder und Videos direkt auf dem Gerät, mit Liste
 
 ## 4. Keine Therapie und keine Fachberatung
 
-Der 90-Tage-Weg, der Kurs, die Impulse, die KI-Hilfe und alle anderen Inhalte begleiten und ermutigen. Sie ersetzen keine Fachperson. Bei Sucht, Depression, Gedanken an Suizid oder anderen ernsten Belastungen hol dir bitte Hilfe bei einer Fachstelle. Im Notfall gilt in der Schweiz Telefon 144 oder 112, in einer Krise die Dargebotene Hand unter 143. Unter «Anlaufstellen» findest du in Lumen Notrufnummern und Fachstellen für weitere Länder. Die KI-Hilfe Lumi kann sich irren. Prüfe wichtige Antworten nach, vor allem zu Gesundheit, Recht und Geld. Glaubensinhalte sind geistliche Anregungen und ersetzen kein Gespräch mit einem Seelsorger.
+Der 90-Tage-Weg, der Kurs, die Impulse und alle anderen Inhalte begleiten und ermutigen. Sie ersetzen keine Fachperson. Bei Sucht, Depression, Gedanken an Suizid oder anderen ernsten Belastungen hol dir bitte Hilfe bei einer Fachstelle. Im Notfall gilt in der Schweiz Telefon 144 oder 112, in einer Krise die Dargebotene Hand unter 143. Unter «Anlaufstellen» findest du in Lumen Notrufnummern und Fachstellen für weitere Länder. Glaubensinhalte sind geistliche Anregungen und ersetzen kein Gespräch mit einem Seelsorger.
 
 ## 5. Die Vertrauensperson
 
