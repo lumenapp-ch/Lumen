@@ -264,10 +264,6 @@ function setupFilter() {
       if (wc) setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#abend'); });
       return cb({ cancel: true });
     }
-    if (d.resourceType === 'mainFrame' && s.enabled && s.youtubeRuhig !== false) { // Shorts als normales Video öffnen
-      const m = /^https:\/\/(?:www\.|m\.)?youtube\.com\/shorts\/([\w-]{6,})/.exec(d.url);
-      if (m) return cb({ redirectURL: 'https://www.youtube.com/watch?v=' + m[1] });
-    }
     if (d.resourceType === 'mainFrame' && s.enabled && /^https?:/.test(cu)) { // Schutzregeln: Instagram, TikTok …
       const dz = dienstZiel(d.webContents, cu);
       if (dz) return cb(dz.redirect ? { redirectURL: dz.redirect } : { cancel: true });
@@ -720,10 +716,10 @@ async function releaseBlocked(wc, arg) {
 // Gesperrte Adresse freigeben (Passwort, Code oder Freigabe-Link sind schon geprüft)
 async function freigabeAnwenden(url, mode) {
   let host = ''; try { host = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return { ok: false }; }
-  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten, der Filter bleibt dabei an
-    dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.FREIGABE_MIN * 60000);
+  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten (Streaming 3 Stunden), der Filter bleibt dabei an
+    dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.minuten(url) * 60000);
     countDay('freigaben');
-    return { ok: true, minuten: dienste.FREIGABE_MIN };
+    return { ok: true, minuten: dienste.minuten(url) };
   }
   const kanal = tgKanal(url);
   if (kanal) { // Telegram-Kanal oder -Gruppe einzeln freigeben
@@ -750,7 +746,8 @@ ipcMain.handle('kf', async (e, msg) => {
       const vertraut = eigeneSeite(e.senderFrame && e.senderFrame.url); // eigene Lumen-Website: Film und Bilder ungeprüft
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
-      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
+      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false,
+        streaming: dienste.streaming(e.sender.getURL()) }; // offen ist ein Streaming-Dienst nur mit Freigabe
     }
     case 'classify': {
       const r = await classify(msg, (e.senderFrame && e.senderFrame.url) || e.sender.getURL());
@@ -2876,7 +2873,7 @@ ipcMain.handle('ytfrei', (e, a) => {
   const wc = e.sender, v = ytVid(wc.getURL());
   if (!s.enabled || !v || !a || typeof a !== 'object' || a.v !== v) return false;
   // Musikvideos, die YouTube selbst einschränkt, bleiben zu (22.12.): Das sind meist genau die freizügigen
-  if (!['ok', 'kirche'].includes(suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat))) return false;
+  if (a.ab18 === true || !['ok', 'kirche', 'ruhig'].includes(suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat))) return false;
   const neu = !ytFrei.has(wc.id);
   ytFrei.set(wc.id, { v, bis: Date.now() + 3 * 3600e3 });
   if (neu) {
@@ -2895,6 +2892,8 @@ ipcMain.on('livesperre', e => { if (s.enabled && /^https:/.test(e.sender.getURL(
 // Seiten-Suchfelder fragen hier nach (der Begriff wird nur geprüft, nicht gespeichert)
 ipcMain.on('videopruefung', (e, a) => { e.returnValue = s.enabled && a && typeof a === 'object' ? suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) : 'ok'; });
 ipcMain.on('videoseite', (e, host) => { e.returnValue = suchfilter.videoSeite(host); });
+ipcMain.on('seitenart', (e, a) => { e.returnValue = suchfilter.seitenArt(a); }); // bekannter Anbieter, Nachrichten, Bildung, Sport
+ipcMain.on('altersurteil', (e, liste) => { e.returnValue = s.enabled && Array.isArray(liste) ? suchfilter.altersUrteil(liste) : 0; });
 ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q === 'string' && suchfilter.bad(q)); });
 
 // ---- Gesperrte Seiten im Tagebuch vermerken (ohne Adresse, nur Zeit und Art) ----
@@ -2933,7 +2932,7 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const z = fzActive();
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
-  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: dienste.FREIGABE_MIN,
+  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
 
