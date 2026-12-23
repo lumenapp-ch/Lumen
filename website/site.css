@@ -428,3 +428,30 @@ footer .brand{margin-bottom:10px}footer .brand img{height:28px}
   .vz::after{background:linear-gradient(180deg,rgba(23,20,15,0) 0,rgba(23,20,15,.12) 170px,rgba(23,20,15,.86) 370px,#17140f 555px)}
   .vz-t p{font-size:18px}.vz-d{grid-template-columns:1fr;gap:26px;margin-top:44px}
 }
+
+/* Startseite, solange die Website offline ist (Schalter BALD in bauen.js) */
+.bald{background:#2b2438}
+.bald .held{min-height:100vh;min-height:100svh;padding:64px 0 48px}
+.bald-i{border-radius:19px;margin-bottom:26px}
+.bald-n{max-width:560px;margin:0 0 30px}
+.bald .held .lead{margin-bottom:14px}
+.bald-l,.bald-s{display:flex;flex-wrap:wrap;gap:4px 24px}
+.bald-l a,.bald-s a{color:#fff;font-weight:700;font-size:15.5px;padding:6px 0;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.5)}
+.bald-s{margin-top:18px}
+.bald-s a{text-decoration:none;opacity:.85}
+.bald-s a[aria-current]{opacity:1;text-decoration:underline;text-decoration-color:#e0b860;text-decoration-thickness:2px}
+/* Weihnachtszeit: Stern statt der Berge (Klasse setzt ein kleines Skript nach Datum) */
+.wn-b,.wn-w{display:none}
+.weihnacht .bald .held-b{display:none}
+.weihnacht .wn-w{display:flex;align-items:center;gap:11px;font:500 22px/1.3 LumenTitel,Georgia,serif;color:#f3d69a;margin:0 0 14px}
+.wn-w svg{width:22px;height:22px;flex:none;fill:currentColor}
+.weihnacht .wn-b{display:block;position:absolute;inset:0;background-size:cover}
+.stern .bald,.stern .bald .held{background:#0b1230}
+.stern .wn-b{background-image:url(img/weihnacht-stern.webp);background-position:50% 100%}
+.stern .bald .held::after{background:linear-gradient(0deg,rgba(9,12,32,.8) 0%,rgba(9,12,32,.42) 55%,rgba(9,12,32,.1) 100%)}
+.stern .wn-b svg{position:absolute;z-index:1;right:20%;top:15%;width:190px;fill:#fff3d2;filter:drop-shadow(0 0 14px #ffdf9a) drop-shadow(0 0 46px rgba(255,205,110,.8))}
+@media (max-width:720px){
+  .stern .bald .held{padding-top:176px}
+  .stern .wn-b svg{top:48px;right:14%;width:130px}
+  .weihnacht .wn-w{font-size:20px}
+}
