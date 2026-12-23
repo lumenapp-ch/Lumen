@@ -14441,6 +14441,28 @@
         }
       }
     },
+    "der Schutz ausgeschaltet wird": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la protection est désactivée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la protezione viene disattivata"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protection is turned off"
+          }
+        }
+      }
+    },
     "der Schutz oder der Bildschirmzeit-Zugriff ausgeschaltet wird": {
       "localizations": {
         "fr": {

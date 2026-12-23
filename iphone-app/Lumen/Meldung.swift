@@ -199,7 +199,12 @@ enum Meldung {
     static func anfragen(_ text: String, fertig: @escaping (String?) -> Void) {
         let r = lesen(text)
         guard let neu = r.abo else { fertig(r.fehler); return }
-        let a = UIAlertController(title: I18n.t("Sofort-Meldungen verbinden?"), message: I18n.t("Deine Vertrauensperson bekommt dann verschlüsselt eine Meldung, wenn du sie um Hilfe bittest, wenn in kurzer Zeit mehrere Seiten gesperrt werden, wenn mehrmals ein falsches Passwort eingegeben wird, wenn der Schutz oder der Bildschirmzeit-Zugriff ausgeschaltet wird, und einmal am Tag, dass du Lumen geöffnet hast. Nie eine Adresse oder ein Bild. Ausschalten kannst du sie jederzeit unter «Mehr». Das erfährt sie dann."), preferredStyle: .alert)
+        #if FAMILY_CONTROLS || DEBUG
+        let was = I18n.t("Deine Vertrauensperson bekommt dann verschlüsselt eine Meldung, wenn du sie um Hilfe bittest, wenn in kurzer Zeit mehrere Seiten gesperrt werden, wenn mehrmals ein falsches Passwort eingegeben wird, wenn der Schutz oder der Bildschirmzeit-Zugriff ausgeschaltet wird, und einmal am Tag, dass du Lumen geöffnet hast. Nie eine Adresse oder ein Bild. Ausschalten kannst du sie jederzeit unter «Mehr». Das erfährt sie dann.")
+        #else   // ohne Apples Erlaubnis gibt es keinen Bildschirmzeit-Zugriff (Regel 2.5.19)
+        let was = I18n.t("Deine Vertrauensperson bekommt dann verschlüsselt eine Meldung, wenn du sie um Hilfe bittest, wenn in kurzer Zeit mehrere Seiten gesperrt werden, wenn mehrmals ein falsches Passwort eingegeben wird, wenn der Schutz ausgeschaltet wird, und einmal am Tag, dass du Lumen geöffnet hast. Nie eine Adresse oder ein Bild. Ausschalten kannst du sie jederzeit unter «Mehr». Das erfährt sie dann.")
+        #endif
+        let a = UIAlertController(title: I18n.t("Sofort-Meldungen verbinden?"), message: was, preferredStyle: .alert)
         a.addAction(UIAlertAction(title: I18n.t("Nicht jetzt"), style: .cancel) { _ in fertig(nil) })
         a.addAction(UIAlertAction(title: I18n.t("Verbinden"), style: .default) { _ in verbinden(neu); fertig("") })
         guard let oben = lumenOben() else { fertig(nil); return }
@@ -352,7 +357,11 @@ struct MeldungSeite: View {
                     Label("du sie im Notfall um Hilfe bittest", systemImage: "hand.raised")
                     Label("in kurzer Zeit mehrere Seiten gesperrt werden", systemImage: "nosign")
                     Label("mehrmals ein falsches Passwort eingegeben wird", systemImage: "key")
+                    #if FAMILY_CONTROLS || DEBUG
                     Label("der Schutz oder der Bildschirmzeit-Zugriff ausgeschaltet wird", systemImage: "shield.slash")
+                    #else
+                    Label("der Schutz ausgeschaltet wird", systemImage: "shield.slash")
+                    #endif
                     Label("du Lumen am Tag zum ersten Mal öffnest", systemImage: "sun.max")
                 } else {
                     Text("Sofort-Meldungen sind ausgeschaltet. Um sie wieder einzuschalten, schickt dir deine Vertrauensperson einen neuen Link aus dem Begleiter.")
