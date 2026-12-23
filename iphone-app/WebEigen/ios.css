@@ -520,7 +520,9 @@ html.ipad #suchfeldKarte{display:none!important}   /* Darstellung: am iPad steht
 }
 
 /* Zwischenfrage (zwischenfrage.js): Der Hilfe-Knopf rückt über die Karte, damit er immer ohne Rollen sichtbar bleibt */
-body.heuteneu.mitfrage .page #sos{order:-2;margin-bottom:0}
+body.heuteneu.mitfrage .page .main{display:flex!important;flex-direction:column;gap:0}
+body.heuteneu.mitfrage .page .main>*{min-width:0}
+body.heuteneu.mitfrage .page #sos{order:-2;margin-bottom:14px}
 body.heuteneu.mitfrage #zf{order:-1;margin:0 0 14px}
 
 /* Notfall am iPad: Das Bild füllt die ganze Höhe (am Mac ist oben die Leiste abgezogen); hochkant steht es oben statt schmal daneben,
