@@ -243,7 +243,7 @@ const BALD_TEXT = {
   en: ['We’re working on this site', 'The Lumen website is being reworked and will be back online soon.', 'Already using Lumen? The app, the Companion and the help pages work as usual.']
 };
 // Weihnachtszeit: Das Bild wechselt von selbst (Schweizer Zeit), ab dem letzten Eintrag erscheint das gewöhnliche Bergbild.
-// Gemeinfreie Gemälde: William Hole (1846–1917), Carl Bloch (1834–1890), Gerard van Honthorst (1592–1656),
+// Gemeinfreie Gemälde: Michael Rieser (1828–1905), Carl Bloch (1834–1890), Gerard van Honthorst (1592–1656),
 // James Tissot (1836–1902).
 const WEIHNACHT = [
   ['2026-12-01T00:00:00+01:00', 'bild unterwegs'],
