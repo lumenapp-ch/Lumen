@@ -226,11 +226,13 @@
   // Setzt die Seite selbst den Fokus in ein Feld, rollt iOS es nicht immer über die Tastatur (Tagebuch › Eigene Punkte und Notizen)
   document.addEventListener('focusin', e => {
     const f = e.target; if (!f.matches || !f.matches('textarea,input,[contenteditable]')) return;
-    setTimeout(() => {
-      const v = window.visualViewport; if (!v || document.activeElement !== f || v.height > innerHeight - 100) return;   // keine Tastatur da
-      const r = f.getBoundingClientRect(), unten = v.offsetTop + v.height;
-      if (r.top > unten - 60) f.scrollIntoView({ block: 'center' });
-    }, 450);
+    // Je nach iOS wird die ganze Seite kleiner oder nur der sichtbare Teil, und beides erst nach und nach
+    const zeigen = () => {
+      if (document.activeElement !== f) return;
+      const v = window.visualViewport, unten = v ? v.offsetTop + v.height : innerHeight, r = f.getBoundingClientRect();
+      if (unten - r.top < Math.min(r.height, 120)) f.scrollIntoView({ block: 'center' });
+    };
+    for (const t of [450, 1000]) setTimeout(zeigen, t);
   });
   window.__lumenEmit = (ch, data) => (listeners[ch] || []).forEach(fn => { try { fn(data); } catch (e) {} });
 })();
