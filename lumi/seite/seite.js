@@ -39,16 +39,19 @@
     return k;
   }
   const weiter = (url, txt) => { const a = el('a', 'k', txt); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
-  // «Soll ich nachschauen?»: zeigt, welche Wörter hinausgehen, und wartet auf das Ja
+  const sperren = an => { laeuft = an; $('senden').disabled = an; };
+  // Schaut in Wikipedia nach und zeigt das Ergebnis
+  async function holen(q, a) {
+    mimik('denkt'); const w = dazu(karte('', W.netz.schaut)), sprache = l;
+    let e; try { e = (await frag(q, true)).a; } catch (f) { console.error(f); e = { art: 'zu' }; }
+    if (sprache !== l) return; w.remove(); dazu(ausNetz(q, { ...e, worte: a.worte }));
+  }
+  // Keine klare Frage: Lumi zeigt, welche Wörter hinausgingen, und wartet auf ein Tippen
   function anbieten(k, q, a) {
     if (!a || a.art === 'nichts') return k;
     if (a.art !== 'nachschauen') return reihe(k, [netz(q)]);
     const p = el('p', 'frage', fuell(W.netz.frage, a)); k.append(p); const n = netz(q); n.classList.remove('v');
-    const ja = knopf(W.netz.ja, true, async () => {
-      if (laeuft) return; laeuft = true; $('senden').disabled = true; ja.disabled = true; mimik('denkt'); const w = dazu(karte('', W.netz.schaut)), sprache = l;
-      let e; try { e = (await frag(q, true)).a; } catch (f) { console.error(f); e = { art: 'zu' }; }
-      laeuft = false; $('senden').disabled = false; if (sprache !== l) return; w.remove(); ja.disabled = false; dazu(ausNetz(q, e));
-    });
+    const ja = knopf(W.netz.ja, true, async () => { if (laeuft) return; sperren(true); ja.disabled = true; await holen(q, a); sperren(false); ja.disabled = false; });
     return reihe(k, [ja], [n]);
   }
   function ausNetz(q, e) {
@@ -89,7 +92,7 @@
     q = q.trim(); if (!q || laeuft) return;
     laeuft = true; $('senden').disabled = true; $('frage').value = ''; dazu(el('div', 'ich', q)); mimik('denkt');
     const warte = dazu(karte('', W.denkt));
-    try { await start; const { a } = await frag(q); warte.remove(); dazu(zeigen(q, a)); } catch (e) { console.error(e); warte.remove(); mimik('ernst'); dazu(karte('', W.fehler)); }
+    try { await start; const { a } = await frag(q); warte.remove(); if (a.art === 'nein' && a.angebot && a.angebot.art === 'nachschauen' && a.angebot.direkt) await holen(q, a.angebot); else dazu(zeigen(q, a)); } catch (e) { console.error(e); warte.remove(); mimik('ernst'); dazu(karte('', W.fehler)); }
     laeuft = false; $('senden').disabled = false; if (matchMedia('(hover:hover)').matches) $('frage').focus();
   }
 

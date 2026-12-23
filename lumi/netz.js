@@ -1,5 +1,5 @@
 // Lumi schlägt nach: holt zu einer Frage den passenden Abschnitt aus Wikipedia und zeigt ihn wörtlich mit Link.
-// Geschieht nur, nachdem die Person Ja gesagt hat. Hinaus gehen nur die Suchwörter aus angebot(), nie die ganze Frage.
+// Klare Wissensfragen schaut Lumi direkt nach (Wunsch der Person, 23.12.2026), sonst erst auf Tippen. Hinaus gehen nur die Suchwörter aus angebot(), nie die ganze Frage.
 // Welcher Abschnitt passt, entscheidet das Suchmodell auf dem Gerät. Reine Logik: Netz und Modell werden hineingereicht.
 (function (root) {
   const K = typeof module === 'object' && module.exports ? require('./kern.js') : root.lumiKern, n = K.norm;
@@ -16,7 +16,7 @@
     "\\b(aujourd'hui|demain|hier|actuel\\w*|dernieres?|nouvelles|prochaine?|coute\\w*|prix|acheter|commander|horaires?|ouvert|recettes?|cuisiner|cuire|faire (une?|des|du|la|le) (omelette|gateau|tarte|pain|soupe|crepes?)|meilleure?s?|recommand\\w*|pres d'ici)\\b",
     "\\b(oggi|domani|ieri|attual\\w*|ultime|notizie|prossim[oa]|costa(no)?|prezz[oi]|comprare|ordinare|orar[io]|aperto|ricett[ae]|cucinare|cuocere|migliore?|miglior|consigli\\w*|qui vicino)\\b|\\bcome si (fa|fanno|prepara) (la|il|le|gli|i|una?)\\b");
   // Dazu gehört immer ein Hinweis
-  const ARZT = re('depress|psych|therap|tablette|medikament|ibuprofen|aspirin|paracetamol|antibiotik|dosis|dosier|symptom|krank|schmerz|kopfweh|fieber|arzt|impf|schwanger|\\b(pill|medicine|medication|drug|dose|disease|illness|pain|headache|fever|doctor|vaccin|pregnan)', '\\b(comprime|medicament|maladie|douleur|mal de tete|fievre|medecin|enceinte|dose)|\\b(compress|farmac|medicin|malatt|dolor|mal di testa|febbre|medico|incinta)');
+  const ARZT = re('krebs|cancer|cancro|tumor|\\bhiv\\b|diabet|depress|psych|therap|tablette|medikament|ibuprofen|aspirin|paracetamol|antibiotik|dosis|dosier|symptom|krank|schmerz|kopfweh|fieber|arzt|impf|schwanger|\\b(pill|medicine|medication|drug|dose|disease|illness|pain|headache|fever|doctor|vaccin|pregnan)', '\\b(comprime|medicament|maladie|douleur|mal de tete|fievre|medecin|enceinte|dose)|\\b(compress|farmac|medicin|malatt|dolor|mal di testa|febbre|medico|incinta)');
   const GLAUBE = re('kirche|katholi|papst|bibel|jesus|christ|gott|glaube|sunde|religio|theolog|heilige|ablass|yoga|islam|buddh|beten|gebet|messe\\b|sakrament|engel|teufel|holle|himmel\\b', '\\b(church|catholic|pope|bible|god|faith|sin|sins|saint|pray|prayer|angel|devil|hell|heaven)\\b', '\\b(eglise|pape|dieu|foi|peche|saint|sainte|priere|ange|diable|enfer)\\b', '\\b(chiesa|cattolic\\w*|papa|bibbia|dio|fede|peccat\\w*|sant[oa]|preghiera|angel\\w*|diavolo|inferno|paradiso)\\b');
 
   const ICH = re("\\b(ich|i|i'm|je|j'\\w+|io|posso|devo|puis-je|dois-je|darf man|soll man|zusammen nehmen|wie viele? \\w+ (tabletten|darf)|can you take|combien de comprimes)\\b");
@@ -34,13 +34,17 @@
   // oder 'arzt' (das eigene Befinden oder die Einnahme eines Mittels: Das beantwortet eine Fachperson).
   // 'krise' heisst: keine Antwort, sondern die Krisenkarte.
   // heikel(text, istFrage) kommt vom Inhaltsfilter von Lumen: Solches wird gar nicht erst angeboten. Der Suchfilter gilt nur für Fragen, in langen Texten schlägt er zu oft an.
+  // direkt: Es ist eine klare Frage oder nur ein Stichwort. Alles andere (Erzähltes, lange Sätze ohne Frage) geht erst nach einem Tippen hinaus.
+  const FRAGT = /\?\s*$|^(was|wer|wen|wem|wie|wo|woher|wohin|woraus|wann|warum|wieso|weshalb|welche[rsnm]?|what|who|whom|whose|which|when|where|why|how|qui|que|quoi|quel(le)?s?|quand|comment|pourquoi|combien|ou|qu'|chi|che|cosa|quale|quali|quando|come|dove|perche|quant[oiae]|dov'|cos'|com'e)(?![a-z])/;
+  // Wo jemand wohnt oder wie man jemanden erreicht, steht nicht in einem Lexikon und gehört nicht hinaus
+  const JEMAND = /\b(wohnt|telefonnummer|handynummer|adresse von|lives|phone number|address of|habite|numero de telephone|adresse de|abita|numero di telefono|indirizzo di)\b/;
   function angebot(frage, heikel) {
     const x = n(frage), w = woerter(frage);
     if (METHODE.test(x)) return { art: 'krise' };
     if (heikel && heikel(String(frage), true)) return { art: 'nichts' };
     if (ARZT.test(x) && (ICH.test(x) || EIGENES.test(x))) return { art: 'arzt' };
-    if (!w.length || EIGENES.test(x) || AKTUELL.test(x)) return { art: 'suche' };
-    return { art: 'nachschauen', worte: w.join(' '), hinweis: ARZT.test(x) ? 'arzt' : GLAUBE.test(x) ? 'glaube' : '' };
+    if (!w.length || EIGENES.test(x) || AKTUELL.test(x) || JEMAND.test(x)) return { art: 'suche' };
+    return { art: 'nachschauen', worte: w.join(' '), direkt: FRAGT.test(x) || x.split(' ').length <= 2, hinweis: ARZT.test(x) ? 'arzt' : GLAUBE.test(x) ? 'glaube' : '' };
   }
 
   // ---------- Nachschauen ----------
