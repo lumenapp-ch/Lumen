@@ -234,7 +234,8 @@
       const w = f.isContentEditable && getSelection(), k = w && w.rangeCount && f.contains(w.focusNode) ? w.getRangeAt(0) : null;
       if (k) {
         const n = k.startContainer.nodeType === 1 ? k.startContainer.childNodes[k.startOffset] || k.startContainer : k.startContainer;
-        const z = k.getClientRects()[0] || (n.nodeType === 1 ? n : n.parentElement).getBoundingClientRect();
+        // Leere Zeile oder leere Notiz: Dort gibt es kein Rechteck der Schreibmarke, sie steht oben im Element (nicht an seiner Unterkante)
+        const l = (n.nodeType === 1 ? n : n.parentElement).getBoundingClientRect(), z = k.getClientRects()[0] || { bottom: Math.min(l.bottom, l.top + 40) };
         let b = f.parentElement; while (b && !(b.scrollHeight > b.clientHeight && /auto|scroll/.test(getComputedStyle(b).overflowY))) b = b.parentElement;
         if (b && z.bottom > unten - 20) b.scrollTop += z.bottom - unten + 60;
         return;
