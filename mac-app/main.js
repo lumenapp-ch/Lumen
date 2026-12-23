@@ -1380,11 +1380,11 @@ function vollbildEnde() {
 function tastaturAn(wc) { if (win && !win.isDestroyed() && win.isFocused() && wc && !wc.isDestroyed()) wc.focus(); }
 const vollbildTastatur = () => { if (vollbildAn && vollbildWc) tastaturAn(vollbildWc); };
 // Landet eine Taste im Vollbild trotzdem bei einer verdeckten Ansicht von Lumen, geht sie ans Video weiter. Kurzbefehle bleiben im Menü.
-const TASTEN_NAMEN = { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown', Enter: 'Enter', Tab: 'Tab' };
+const TASTEN = /^(?:Arrow(?:Left|Right|Up|Down)|Home|End|PageUp|PageDown|Enter|Tab)$/;
 function vollbildTaste(wc, ev, i) {
   if (!vollbildAn || !vollbildWc || vollbildWc.isDestroyed() || wc === vollbildWc || i.meta || i.control || i.alt || !win || win.isDestroyed()) return;
   if (wc !== win.webContents && !win.contentView.children.some(v => v.webContents === wc)) return;
-  const keyCode = TASTEN_NAMEN[i.key] || (i.key.length === 1 ? i.key : '');
+  const keyCode = i.key === ' ' ? 'space' : TASTEN.test(i.key) ? i.key.replace('Arrow', '') : i.key.length === 1 ? i.key : '';
   if (!keyCode && i.key !== 'Escape') return;
   ev.preventDefault();
   if (i.key === 'Escape') { if (i.type === 'keyDown') vollbildVerlassen(vollbildWc); return; }

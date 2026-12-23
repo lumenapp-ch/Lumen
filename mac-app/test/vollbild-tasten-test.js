@@ -86,6 +86,8 @@ const SEITEN = {
     await inVollbild(yt); await leisteFokus(); await w(100);
     await taste('Space');
     pruefe(await js(yt, 'tasten.join()') === ' ', 'Taste an der verdeckten Leiste geht ans Video, genau einmal');
+    await leisteFokus(); await w(100); await taste('Right');
+    pruefe(await js(yt, 'tasten.join()') === ' ,ArrowRight', 'Pfeiltaste ebenso');
     await leisteFokus(); await w(100); await taste('Escape'); await w(1000);
     pruefe(!(await imVollbild(yt)) && !(await stand()).voll, 'Esc beendet das Vollbild auch dann');
 
