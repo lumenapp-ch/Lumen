@@ -420,6 +420,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         if schrift != 100 { schriftSetzen(webView) }
+        seiten.first { $0.ansicht === webView }?.geladen = webView.url?.host?.lowercased()   // leere Seite: nil
     }
 
     /// Schattenbereiche lesbar machen und sofort verwischen, bis geprüft (chrome-erweiterung/src/schatten.js, 21.12.)
@@ -738,6 +739,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         else { letzteSeite = nil }
         blocked = nil
         hasPage = false
+        aktiv.geladen = nil
         webView.stopLoading()
         webView.loadHTMLString("", baseURL: nil)
     }
@@ -764,6 +766,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             store.stats.pages += 1
             Report.count("pages")
         }
+        aktiv.geladen = nil
         webView.stopLoading()
         webView.loadHTMLString("", baseURL: nil)
     }
@@ -928,7 +931,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 if case .redirect(let z) = r { webView.load(URLRequest(url: z)) } else if case .block(let art) = r { showBlocked(.dienst(art), host: url.host ?? "", url: url) }
                 return .cancel
             }
-            if isMain, Atempause.noetig(url, webView) { showBlocked(.atem); return .cancel }
+            if isMain, Atempause.noetig(url, von: seiten.first { $0.ansicht === webView }?.geladen) { showBlocked(.atem); return .cancel }
             if isMain { blocked = nil }
             // „+2“ verhindert, dass Links in fremden Apps (z. B. YouTube-App) und damit am Filter vorbei aufgehen.
             // Der Wert steht nicht in Apples Anleitung (Regel 2.5.1). Geprüft am 23.12.2026: Firefox und DuckDuckGo nutzen im

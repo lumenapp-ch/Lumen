@@ -1,5 +1,4 @@
 import Foundation
-import WebKit
 
 /// Atempause ab dem dritten Öffnen am Tag (23.12.): gleiche Regeln wie am Mac (mac-app/lib/atempause.js, in JavaScriptCore).
 /// Gilt für Seiten im Lumen-Browser. Der Stand (Seite, Zahl, Uhrzeit) gilt nur für heute und bleibt auf diesem iPhone.
@@ -27,15 +26,15 @@ enum Atempause {
         if let k = seite(host)?["k"] as? String { _ = rufen("da", k) }
     }
 
-    /// true = zuerst durchatmen
-    static func noetig(_ url: URL, _ web: WKWebView) -> Bool {
+    /// true = zuerst durchatmen. von = Host, der auf dieser Seite gerade geladen ist (BrowserSeite.geladen)
+    static func noetig(_ url: URL, von dort: String?) -> Bool {
         let fremd = fremderLink
         fremderLink = false
         let s = AppStore.shared.settings
         guard s.enabled, s.focusGuard, AppStore.shared.setupDone, let host = url.host?.lowercased(), let a = seite(host), let k = a["k"] as? String else { return false }
         let klar = url.absoluteString.removingPercentEncoding ?? url.absoluteString
         if DomainFilter.hostMatches(host, Guard.churchSites) || Guard.churchWords.firstMatch(in: klar, range: NSRange(klar.startIndex..., in: klar)) != nil { return false }
-        if let dort = web.url?.host?.lowercased(), seite(dort)?["k"] as? String == k { da(host); return false }   // innerhalb der Seite, neu laden
+        if let dort, seite(dort)?["k"] as? String == k { da(host); return false }   // innerhalb der Seite, neu laden
         let n = rufen("auf", k, !fremd)
         guard n > 0 else { return false }
         offen = Offen(name: a["name"] as? String ?? k, n: n, url: url, ab: Date())
