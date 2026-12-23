@@ -3450,7 +3450,6 @@ ipcMain.handle('diary', (e, cmd, arg) => {
   if (cmd === 'milestone' && Number.isInteger(arg)) { d.milestones ||= []; if (!d.milestones.includes(arg)) d.milestones.push(arg); diarySave(); return true; }
   if (cmd === 'fall') { const k = todayStr(); d.days[k] ||= {}; d.days[k].fallZeit = arg ? new Date().toTimeString().slice(0, 5) : undefined; diarySave(); return true; }
   if (cmd === 'backup') return diaryBackup(e.sender, arg);
-  if (cmd === 'syncSetup') return syncSetup(arg);
   if (cmd === 'syncSetupAgain') { syncNow(); const st = syncState(); return st.error ? { ok: false, error: st.error } : { ok: true }; }
   if (cmd === 'syncOff') { syncState({ on: false }); return { ok: true }; }
   if (cmd === 'syncStatus') { const st = syncState(); return { on: !!st.on, last: st.last || 0, error: st.error || '', icloud: fs.existsSync(ICLOUD) }; }
@@ -3513,18 +3512,19 @@ ipcMain.handle('umzug', async (e, cmd, pw) => {
   }
   return null;
 });
-// ---- Tagebuch-Sicherung: AES-256-GCM, Schlüssel per scrypt aus eigenem Passwort ----
+// ---- Tagebuch-Sicherung: AES-256-GCM, Schlüssel aus eigenem Passwort (lib/schluessel.js) ----
 const crypto = require('crypto');
+const schluesselLib = require('./lib/schluessel');
 async function diaryBackup(sender, pw) {
   if (typeof pw !== 'string' || pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
   flushUsage();
   const w = BrowserWindow.fromWebContents(sender) || win;
   const r = await dialog.showSaveDialog(w, { title: 'Tagebuch sichern', defaultPath: path.join(app.getPath('documents'), 'Lumen-Tagebuch-' + todayStr() + '.lumensicherung'), filters: [{ name: 'Lumen-Sicherung', extensions: ['lumensicherung'] }] });
   if (r.canceled || !r.filePath) return { ok: false };
-  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), key = crypto.scryptSync(pw, salt, 32, { N: 1 << 15, maxmem: 64 << 20 });
+  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), key = schluesselLib.ableiten(pw, salt, schluesselLib.KDF);
   const c = crypto.createCipheriv('aes-256-gcm', key, iv);
   const data = Buffer.concat([c.update(JSON.stringify(diaryLoad())), c.final()]);
-  const out = { lumen: 'tagebuch', v: 1, salt: salt.toString('base64'), iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') };
+  const out = { lumen: 'tagebuch', v: 2, kdf: { ...schluesselLib.KDF }, salt: salt.toString('base64'), iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') };
   try { fs.writeFileSync(r.filePath, JSON.stringify(out)); } catch (err) { return { ok: false, error: 'Konnte nicht speichern: ' + err.message }; }
   const dd = diaryLoad(); dd.config = { ...(dd.config || {}), lastBackup: todayStr() }; diarySave();
   return { ok: true, file: path.basename(r.filePath) };
@@ -3538,7 +3538,7 @@ async function diaryRestore(sender, pw) {
   try {
     const f = JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8'));
     if (f.lumen !== 'tagebuch') throw new Error();
-    const key = crypto.scryptSync(pw, Buffer.from(f.salt, 'base64'), 32, { N: 1 << 15, maxmem: 64 << 20 });
+    const key = schluesselLib.ableiten(pw, Buffer.from(f.salt, 'base64'), f.kdf);
     const dc = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(f.iv, 'base64'));
     dc.setAuthTag(Buffer.from(f.tag, 'base64'));
     restored = JSON.parse(Buffer.concat([dc.update(Buffer.from(f.data, 'base64')), dc.final()]).toString('utf8'));
@@ -3570,7 +3570,8 @@ function flushUsage() {
   diarySave();
 }
 
-// ---- Tagebuch-Abgleich Mac <-> iPhone über iCloud Drive (verschlüsselt, gleiches Format wie die Sicherung) ----
+// ---- Tagebuch-Abgleich Mac <-> iPhone über iCloud Drive (verschlüsselt) ----
+// Älterer Weg, durch «Abgleich zwischen Geräten» ersetzt: läuft mit dem gespeicherten Schlüssel weiter, neu einrichten geht nicht mehr
 // Windows: iCloud für Windows legt iCloud Drive unter %USERPROFILE%\iCloudDrive ab
 const ICLOUD = plattform.WIN ? path.join(os.homedir(), 'iCloudDrive') : path.join(os.homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs');
 const SYNC_FILE = path.join(ICLOUD, 'Lumen', 'Tagebuch.lumensicherung');
@@ -3581,7 +3582,6 @@ function syncState(patch) {
   if (patch) { st = { ...st, ...patch }; try { sicher.schreiben(f, JSON.stringify(st), 0o600); } catch {} }
   return st;
 }
-const SYNC_KDF = { N: 1 << 15, maxmem: 64 << 20 };
 function encryptDiary(obj, salt, key) {
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv);
   const data = Buffer.concat([c.update(JSON.stringify(obj)), c.final()]);
@@ -3615,23 +3615,6 @@ function syncNow() {
     if (diaryWin && !diaryWin.isDestroyed()) broadcastDiary();
   } catch (err) { syncState({ error: err.message.includes('authenticate') ? 'Entschlüsseln fehlgeschlagen. Stimmt das Passwort?' : err.message }); }
   finally { syncing = false; }
-}
-function syncSetup(pw) {
-  if (typeof pw !== 'string' || !pw) return { ok: false, error: 'Bitte das Passwort eingeben.' };
-  if (!fs.existsSync(ICLOUD)) return { ok: false, error: 'iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-ID → iCloud → iCloud Drive).' };
-  let salt = crypto.randomBytes(16);
-  if (!fs.existsSync(SYNC_FILE) && pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
-  if (fs.existsSync(SYNC_FILE)) {
-    try {
-      const f = JSON.parse(fs.readFileSync(SYNC_FILE, 'utf8')); salt = Buffer.from(f.salt, 'base64');
-      decryptDiary(f, crypto.scryptSync(pw, salt, 32, SYNC_KDF));
-    } catch { return { ok: false, error: 'In iCloud liegt schon ein Tagebuch mit einem anderen Passwort. Bitte dasselbe Passwort wie auf dem anderen Gerät verwenden.' }; }
-  }
-  const key = crypto.scryptSync(pw, salt, 32, SYNC_KDF);
-  syncState({ on: true, salt: salt.toString('base64'), key: key.toString('base64'), error: '' });
-  syncNow();
-  const st = syncState();
-  return st.error ? { ok: false, error: st.error } : { ok: true, last: st.last };
 }
 
 // ---- Abgleich zwischen Geräten (1.82): Tagebuch, Notizen, Passwörter, Aufgaben, Lesezeichen, Web-Apps, Profil, Darstellung ----
@@ -3959,6 +3942,7 @@ async function abJetzt(erzwingen) {
       abKey = null; abSt = { bereiche: st.bereiche, fehler: 'Der Abgleich wurde auf einem anderen Gerät beendet und in iCloud gelöscht. Deine Daten auf diesem Mac sind noch da.' }; abSpeichern(); return { ok: false, error: abSt.fehler };
     }
     if (!meta) abLib.schreibenSicher(AB_TRESOR, JSON.stringify(st.verpackt));
+    else { const neu = abLib.tresorErneuern(key, meta); if (neu) { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(neu)); st.verpackt = neu; } }
     abLib.kopplungenAufraeumen(AB_ORDNER);
     st.fehlerB = {};
     for (const name of abLib.BEREICHE) {

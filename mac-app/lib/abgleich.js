@@ -1,14 +1,14 @@
 // Abgleich zwischen Geräten (ab 1.82): pro Bereich eine verschlüsselte Datei in einem Cloud-Ordner (iCloud Drive).
 // Kein eigener Server. Der Tresor-Schlüssel ist zufällig (32 Byte) und liegt in der Cloud nur verpackt mit dem
-// Abgleich-Satz der Person (scrypt + AES-256-GCM). Jede Bereichsdatei ist mit dem Tresor-Schlüssel verschlüsselt
+// Abgleich-Satz der Person (lib/schluessel.js + AES-256-GCM). Jede Bereichsdatei ist mit dem Tresor-Schlüssel verschlüsselt
 // (AES-256-GCM, Bereich und Tresor-ID als zusätzliche Daten, damit Dateien nicht vertauscht werden können).
 // Zusammenführen: Drei-Wege-Vergleich je Eintrag mit dem Stand des letzten Abgleichs (nur HMAC-Prüfwerte lokal),
 // so gehen Löschungen und Änderungen auf beiden Seiten richtig durch. Gleichzeitige Änderung: neuere gewinnt.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const schluessel = require('./schluessel');
 
-const KDF = { N: 1 << 15, r: 8, p: 1, maxmem: 64 << 20 };
 const ENDUNG = '.lumen';
 const BEREICHE = ['tagebuch', 'notizen', 'passwoerter', 'aufgaben', 'kalender', 'haushalt', 'kontakte', 'lesezeichen', 'webapps', 'profil', 'darstellung', 'dateitresor', 'verlauf', 'mail', 'schutz'];
 
@@ -29,17 +29,17 @@ function aesAuf(key, f, aad) {
 }
 
 // ---- Tresor: zufälliger Schlüssel, mit dem Abgleich-Satz verpackt ----
-function satzSchluessel(satz, salt) { return crypto.scryptSync(String(satz).normalize('NFC'), salt, 32, KDF); }
+const satzSchluessel = (satz, salt, kdf) => schluessel.ableiten(String(satz).normalize('NFC'), salt, kdf);
 function tresorNeu(satz) {
   const key = crypto.randomBytes(32), salt = crypto.randomBytes(16), id = crypto.randomBytes(9).toString('base64url');
   return { key, meta: tresorVerpacken(key, id, satz, salt) };
 }
 function tresorVerpacken(key, id, satz, salt = crypto.randomBytes(16)) {
-  return { lumen: 'tresor', v: 2, id, salt: b64(salt), kdf: { N: KDF.N, r: KDF.r, p: KDF.p }, ...aesZu(satzSchluessel(satz, salt), key, 'lumen-tresor:' + id), t: Date.now() };
+  return { lumen: 'tresor', v: 3, id, salt: b64(salt), kdf: { ...schluessel.KDF }, ...aesZu(satzSchluessel(satz, salt, schluessel.KDF), key, 'lumen-tresor:' + id), t: Date.now() };
 }
 function tresorOeffnen(meta, satz) {
   if (!meta || meta.lumen !== 'tresor' || !meta.id) throw new Error('kein Tresor');
-  const auf = s => aesAuf(satzSchluessel(s, unb64(meta.salt)), meta, 'lumen-tresor:' + meta.id);
+  const auf = s => aesAuf(satzSchluessel(s, unb64(meta.salt), meta.kdf), meta, 'lumen-tresor:' + meta.id);
   let key;
   try { key = auf(satz); }
   catch (e) { const c = codeForm(satz); if (!c || c === satz) throw e; key = auf(c); } // Ersatz-Code klein, ohne Striche oder mit O statt 0 getippt
@@ -48,7 +48,7 @@ function tresorOeffnen(meta, satz) {
 }
 
 // ---- Ersatz-Code: Lumen denkt sich den Abgleich-Satz selbst aus ----
-// 24 Zeichen zu je 5 Bit (120 Bit Zufall), ohne I, L, O und U. Für ältere Versionen ist er ein gewöhnlicher Abgleich-Satz.
+// 24 Zeichen zu je 5 Bit (120 Bit Zufall), ohne I, L, O und U.
 // Mit dem Tresor-Schlüssel verschlüsselt steht er auch in tresor.json («ersatz»), damit ihn jedes verbundene Gerät wieder
 // zeigen kann. Das verrät nichts Neues: Wer diesen Schlüssel hat, kann die Inhalte ohnehin schon lesen.
 // Ein selbst gewählter Satz (vor dem Ersatz-Code) wird nie so abgelegt.
@@ -72,6 +72,14 @@ function codeLesen(key, meta) {
     const code = aesAuf(key, meta.ersatz, 'lumen-ersatz:' + meta.id).toString('utf8');
     return codeForm(code) === code && tresorOeffnen(meta, code).equals(key) ? code : null;
   } catch { return null; }
+}
+
+// Tresor von früher (scrypt) mit demselben Ersatz-Code neu verpacken, damit ihn auch das iPhone öffnen kann; sonst null.
+// Ein selbst gewählter Satz ist nirgends gespeichert und bleibt darum, wie er ist: Das iPhone verbindet sich dann per QR-Code.
+function tresorErneuern(key, meta) {
+  if (!meta || schluessel.istNeu(meta.kdf)) return null;
+  const code = codeLesen(key, meta);
+  return code ? tresorMitCode(key, meta.id, code) : null;
 }
 
 // ---- Neu anfangen: den bisherigen Abgleich beiseitelegen (Unterordner «Alt …»), nichts wird gelöscht ----
@@ -282,4 +290,4 @@ async function bereichAbgleichen({ ordner, name, A, key, st, erzwingen, herunter
   return geaendert;
 }
 
-module.exports = { codeNeu, codeForm, codeLesen, tresorMitCode, tresorNeuMitCode, beiseitelegen, verlaufSauber, mailKontoSauber, zusammenVerlauf, zusammenMail, KOPPELN_MS, koppelnName, kopplungNeu, kopplungLesen, kopplungOeffnen, kopplungenAufraeumen, zusammenTermine, zusammenHaushalt, bereichAbgleichen, BEREICHE, ENDUNG, KDF, tresorNeu, tresorVerpacken, tresorOeffnen, verschluesseln, entschluesseln, dateienVon, schreibenSicher, dreiWege, dreiWegeObjekt, pruefwert, stabil, gleich };
+module.exports = { codeNeu, codeForm, codeLesen, tresorMitCode, tresorNeuMitCode, tresorErneuern, beiseitelegen, verlaufSauber, mailKontoSauber, zusammenVerlauf, zusammenMail, KOPPELN_MS, koppelnName, kopplungNeu, kopplungLesen, kopplungOeffnen, kopplungenAufraeumen, zusammenTermine, zusammenHaushalt, bereichAbgleichen, BEREICHE, ENDUNG, tresorNeu, tresorVerpacken, tresorOeffnen, verschluesseln, entschluesseln, dateienVon, schreibenSicher, dreiWege, dreiWegeObjekt, pruefwert, stabil, gleich };

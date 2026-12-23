@@ -394,6 +394,20 @@ def dateitresor_lib():
         '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
         'var module = { exports: {} };\n' + lib + '\nvar dtLib = module.exports;\n', encoding='utf-8')
 dateitresor_lib()
+# pdf.js bringt eigenen Code zum Entschlüsseln geschützter PDFs mit (AES, RC4). Am iPhone soll nur Apples eigene Verschlüsselung laufen
+# (Exportbestimmungen, Frankreich): Der Teil fällt weg, geschützte PDFs entschlüsselt iOS (PDFWerk.lesbar). MD5 bleibt, nur als Prüfsumme.
+def pdfjs_ohne_verschluesselung():
+    p = dst / 'pdfjs' / 'pdf.worker.min.mjs'
+    s = p.read_text(encoding='utf-8')
+    marken = ['class ARCFourCipher{', 'const $n=function calculateMD5Closure(', 'class Word64{', 'class CipherTransformFactory{', 'function decodeString(e){']
+    orte = [s.find(m) for m in marken]
+    assert all(s.count(m) == 1 for m in marken) and orte == sorted(orte), 'pdf.js ist anders aufgebaut als erwartet, bitte den Schnitt anpassen'
+    rc4, md5, wort64, _, ende = orte
+    s = s[:rc4] + s[md5:wort64] + 'class CipherTransformFactory{constructor(){throw new PasswordException("No password given",1)}}' + s[ende:]
+    for rest in ('ARCFour', 'AESBase', 'AES128Cipher', 'AES256Cipher', 'calculateSHA', 'PDF17', 'PDF20', 'NullCipher'):
+        assert rest not in s, 'pdf.js: noch Verschlüsselung enthalten: ' + rest
+    p.write_text(s, encoding='utf-8')
+pdfjs_ohne_verschluesselung()
 # Texterkennung: am iPhone Apple Vision statt Tesseract (kein 15-MB-Sprachpaket)
 shutil.copy(Path(__file__).parent / 'ocr-ios.js', dst / 'ocr.js')
 # Diktieren: am iPhone übernimmt das Mikrofon der Tastatur (Apple-Diktat, läuft auf dem iPhone); Lumens eigener Knopf entfällt

@@ -136,7 +136,7 @@ enum Dateitresor {
             guard let id = arg as? String, let d = werk("dok", id) as? [String: Any], let fid = d["fid"] as? String else { return nil }
             guard let b = holen(dDatei(fid)) else { return ["fehler": "Diese Datei liess sich nicht öffnen."] }
             let t = d["typ"] as? String ?? "pdf"
-            return ["url": token(b, t), "typ": t, "name": (d["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? d["titel"] ?? "", "text": d["text"] ?? ""]
+            return ["url": token(t == "pdf" ? PDFWerk.lesbar(b) : b, t), "typ": t, "name": (d["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? d["titel"] ?? "", "text": d["text"] ?? ""]
         case "waehlen":
             let typen: [UTType] = [.pdf, .png, .jpeg, .image]
             var out: [[String: Any]] = []
@@ -230,6 +230,7 @@ enum Dateitresor {
         guard let d = try? Data(contentsOf: u) else { return ["name": name, "fehler": "Die Datei liess sich nicht lesen."] }
         guard d.count <= maxDatei else { return ["name": name, "fehler": "Die Datei ist zu gross."] }
         var t = typ(d), daten = d
+        if t == "pdf" { daten = PDFWerk.lesbar(d) }   // geschützte PDFs kommen lesbar in den Tresor, dort verschlüsselt Lumen sie selbst
         if t.isEmpty, let bild = UIImage(data: d), let j = bild.jpegData(compressionQuality: 0.9) { daten = j; t = "jpg" }   // z. B. HEIC-Fotos
         guard !t.isEmpty else { return ["name": name, "fehler": "Der Tresor nimmt PDFs und Bilder (PNG, JPEG)."] }
         if t != "pdf", !(await PDFWerk.bildOK(daten)) { return ["name": name, "fehler": "Lumen hat dieses Bild nicht übernommen."] }

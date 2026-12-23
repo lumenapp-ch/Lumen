@@ -54,7 +54,8 @@ final class LumenSchemeHandler: NSObject, WKURLSchemeHandler {
             return
         }
         if rel.hasPrefix("__dok/"), let doc = MainActor.assumeIsolated({ Reading.served[String(rel.dropFirst(6))] }),
-           let data = try? Data(contentsOf: doc) {
+           let roh = try? Data(contentsOf: doc) {
+            let data = MainActor.assumeIsolated { PDFWerk.lesbar(roh) }
             task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
                                             headerFields: ["Content-Type": "application/octet-stream", "Content-Length": String(data.count)])!)
             task.didReceive(data)

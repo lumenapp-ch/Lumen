@@ -102,22 +102,22 @@ enum Abgleich {
               let box = try? AES.GCM.SealedBox(nonce: n, ciphertext: ct, tag: tag) else { return nil }
         return try? AES.GCM.open(box, using: SymmetricKey(data: key), authenticating: Data(aad.utf8))
     }
-    private static func satzSchluessel(_ satz: String, _ salt: Data) async -> Data {
-        await Backup.deriveKey(satz.precomposedStringWithCanonicalMapping, salt: salt)
+    private static func satzSchluessel(_ satz: String, _ salt: Data, _ kdf: Any?) async -> Data? {
+        await Backup.deriveKey(satz.precomposedStringWithCanonicalMapping, salt: salt, kdf: kdf)
     }
     private static func tresorVerpacken(_ key: Data, id: String, satz: String) async -> [String: Any]? {
         let salt = Data.random(16)
-        guard var m = aesZu(await satzSchluessel(satz, salt), key, "lumen-tresor:" + id) else { return nil }
-        m["lumen"] = "tresor"; m["v"] = 2; m["id"] = id; m["salt"] = salt.base64EncodedString()
-        m["kdf"] = ["N": 1 << 15, "r": 8, "p": 1]; m["t"] = (Date().timeIntervalSince1970 * 1000).rounded()
+        guard let s = await satzSchluessel(satz, salt, Backup.kdfNeu), var m = aesZu(s, key, "lumen-tresor:" + id) else { return nil }
+        m["lumen"] = "tresor"; m["v"] = 3; m["id"] = id; m["salt"] = salt.base64EncodedString()
+        m["kdf"] = Backup.kdfNeu; m["t"] = (Date().timeIntervalSince1970 * 1000).rounded()
         return m
     }
     private static func tresorOeffnen(_ m: [String: Any], _ satz: String) async -> Data? {
         guard m["lumen"] as? String == "tresor", let id = m["id"] as? String, let salt = Data(base64Encoded: m["salt"] as? String ?? "") else { return nil }
-        if let kdf = m["kdf"] as? [String: Any], (kdf["N"] as? NSNumber)?.intValue != 1 << 15 { return nil }
-        if let k = aesAuf(await satzSchluessel(satz, salt), m, "lumen-tresor:" + id) { return k.count == 32 ? k : nil }
+        guard let s = await satzSchluessel(satz, salt, m["kdf"]) else { return nil }
+        if let k = aesAuf(s, m, "lumen-tresor:" + id) { return k.count == 32 ? k : nil }
         // Ersatz-Code klein, ohne Striche oder mit O statt 0 getippt
-        guard let c = codeForm(satz), c != satz, let k = aesAuf(await satzSchluessel(c, salt), m, "lumen-tresor:" + id) else { return nil }
+        guard let c = codeForm(satz), c != satz, let s2 = await satzSchluessel(c, salt, m["kdf"]), let k = aesAuf(s2, m, "lumen-tresor:" + id) else { return nil }
         return k.count == 32 ? k : nil
     }
     private static func verschluesseln(_ key: Data, _ bereich: String, _ obj: Any) -> Data? {
@@ -292,6 +292,7 @@ enum Abgleich {
                     throw Fehler.text("Der Abgleich wurde auf einem anderen Gerät beendet und in iCloud gelöscht. Deine Daten auf diesem iPhone sind noch da.")
                 }
                 if meta == nil, let v = st["verpackt"], let d = try? JSONSerialization.data(withJSONObject: v) { try schreiben(d, tf) }
+                if let meta, let neu = await tresorErneuern(key, meta), let d = try? JSONSerialization.data(withJSONObject: neu) { try schreiben(d, tf); st["verpackt"] = neu }
                 kopplungenAufraeumen(ordner)
                 for n in bereiche where (st["bereiche"] as? [String: Bool])?[n] == true {
                     do { if try await bereichAbgleichen(ordner, n, key, erzwingen: erzwingen) { geaendert.append(n) } }
@@ -532,6 +533,9 @@ enum Abgleich {
             return lesen(tf).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
         }
         guard let meta = meta0 else { throw Fehler.text("In deinem iCloud liegt noch kein Abgleich. Schalte ihn zuerst auf dem anderen Gerät ein und versuch es in einer Minute nochmals.") }
+        guard Backup.istNeu(meta["kdf"]) else {
+            throw Fehler.text("Dieser Abgleich stammt von einer älteren Lumen-Version. Verbinde dich mit dem QR-Code, oder erneuere Lumen auf deinem Computer und versuch es hier nach dem nächsten Abgleich nochmals.")
+        }
         guard let key = await tresorOeffnen(meta, satz) else { throw Fehler.text("Der Code passt nicht. Bitte nochmals genau vergleichen.") }
         try einschalten(key, meta)
         let r = await jetzt(erzwingen: true)
@@ -576,6 +580,13 @@ enum Abgleich {
         guard let id = m["id"] as? String, let e = m["ersatz"] as? [String: Any], let d = aesAuf(key, e, "lumen-ersatz:" + id),
               let code = String(data: d, encoding: .utf8), codeForm(code) == code, await tresorOeffnen(m, code) == key else { return nil }
         return code
+    }
+    /// Tresor von früher (scrypt) mit demselben Ersatz-Code neu verpacken. Der Code liegt mit dem Tresor-Schlüssel verschlüsselt bei,
+    /// dafür braucht es kein scrypt. Ein selbst gewählter Satz ist nirgends gespeichert und bleibt, wie er ist.
+    private static func tresorErneuern(_ key: Data, _ m: [String: Any]) async -> [String: Any]? {
+        guard !Backup.istNeu(m["kdf"]), let id = m["id"] as? String, let e = m["ersatz"] as? [String: Any], let d = aesAuf(key, e, "lumen-ersatz:" + id),
+              let code = String(data: d, encoding: .utf8), codeForm(code) == code else { return nil }
+        return await tresorMitCode(key, id: id, code: code)
     }
     /// Den bisherigen Abgleich in den Unterordner «Alt …» legen, nichts wird gelöscht. Der Tresor zuletzt.
     private static func beiseitelegen(_ o: URL) throws {
