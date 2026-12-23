@@ -74,6 +74,7 @@ function seiten() {
   out.push({ k: 'webapp-neu', name: 'Web-App hinzufügen', sub: 'Eigene Web-App in die Seitenleiste', ic: 'alle' });
   out.push({ k: 'werkzeuge', name: 'Alle Werkzeuge', sub: 'Übersicht, Symbole der Startseite wählen', ic: 'alle' },
     { k: 'verlauf', name: 'Verlauf', sub: 'Besuchte Seiten' }, { k: 'downloads', name: 'Downloads', sub: 'Heruntergeladene Dateien' },
+    { k: 'wochenbericht', name: 'Dein Wochenbericht', sub: 'Was deine Vertrauensperson sieht', ic: 'schild' },
     { k: 'touchid', name: 'Touch ID und Code', sub: 'Private Bereiche schützen', ic: 'schild' },
     { k: 'status', name: 'Status', sub: 'Schutz, Wächter und Version' }, { k: 'hilfe', name: 'Einführung und Hilfe', sub: 'Häufige Fragen' },
     { k: 'warum', name: 'Warum es sich lohnt', sub: 'Gründe und Motivation' }, { k: 'datenschutz', name: 'Datenschutz und Impressum', sub: 'Welche Daten wohin gehen', ic: 'schild' });

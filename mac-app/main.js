@@ -1138,7 +1138,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -2068,6 +2068,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'move': return noteMove(arg);
     case 'helfer': return helferCmd(arg);
     case 'sosAnlauf': if (overlay === 'sos') { if (Date.now() < sosUntil()) sosHilfe = true; else closeOverlay(); } if (!locked) openPage('anlaufstellen'); break; // Notfall: mit echten Menschen reden ist ein guter Ausweg
+    case 'wochenberichtDa': return berichtWeg.bereit() || !!s.reportEmail;
     case 'closeOverlay': if (overlay === 'sos' && Date.now() >= sosUntil()) closeOverlay(); break;
     case 'focusDone': {
       if (overlay !== 'focus') break;
@@ -3486,7 +3487,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
@@ -7346,11 +7347,61 @@ async function sendReport(manual = false) {
   if (!manual && Notification.isSupported()) new Notification({ title: 'Wochenbericht bereit', body: 'Die E-Mail an deine Vertrauensperson ist vorbereitet. Bitte abschicken.' }).show();
   return true;
 }
+// ---- Wochenbericht von selbst (Wunsch der Person 23.12.): Der Wächter versiegelt ihn und schickt ihn wie eine Sofort-Meldung
+// verschlüsselt aufs Handy der Vertrauensperson. Nur mit Zustimmung (bericht.json: selbst = 'ja'), nur wenn ein Handy verbunden ist;
+// sonst und am iPhone bleibt die E-Mail. War der Computer am Berichtstag aus, geht er beim nächsten Start hinaus.
+const berichtWeg = { bereit: () => pushBereit(), senden: job => settings.waechterFrage(job) };
+if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { berichtWeg, bericht: () => berichtLoad(), berichtSelbst: d => berichtSelbst(d ? new Date(d) : new Date()) }));
+const tagVor = d => { const x = new Date(d); x.setHours(12); x.setDate(x.getDate() - 1); return todayStr(x); };
+function berichtFaellig(jetzt) { // letzter Berichtstag um 9 Uhr
+  const d = new Date(jetzt); d.setHours(9, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - (s.reportDay ?? 1) + 7) % 7);
+  if (d > jetzt) d.setDate(d.getDate() - 7);
+  return d;
+}
+let berichtLaeuft = false, berichtVersuch = 0;
+async function berichtSenden(bis) {
+  const p = begleiter.enc(begleiterDaten(weekReport(bis))); if (p.length > 1900) return 'falsch';
+  return (await berichtWeg.senden({ cmd: 'meldung-bericht', p })).ergebnis;
+}
+async function berichtSelbst(jetzt = new Date()) {
+  const b = berichtLoad(), f = berichtFaellig(jetzt), tag = todayStr(f);
+  if (b.selbst !== 'ja' || f.getTime() < (b.selbstSeit || 0) || (b.lastReport || '') >= tag) return false;
+  if (berichtLaeuft || Date.now() - berichtVersuch < 10 * 60000) return false; // hat es nicht geklappt: in 10 Minuten nochmals
+  berichtLaeuft = true; berichtVersuch = Date.now();
+  try {
+    if (await berichtSenden(tagVor(f)) !== 'ok') return false;
+    b.lastReport = tag; b.gesendet = Date.now(); berichtVersuch = 0; berichtSave(); return true;
+  } finally { berichtLaeuft = false; }
+}
+ipcMain.handle('wochenbericht', async (e, cmd) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/wochenbericht')) return null;
+  const b = berichtLoad();
+  if (cmd === 'ein') { b.selbst = 'ja'; b.selbstSeit = Date.now(); berichtSave(); }
+  else if (cmd === 'nein') { b.selbst = 'nein'; berichtSave(); }
+  else if (cmd === 'aus') {
+    // Erst Bescheid geben, dann ausschalten: Die Vertrauensperson soll nicht vergeblich warten
+    if (b.selbst === 'ja' && berichtWeg.bereit()) { const r = (await berichtWeg.senden({ cmd: 'meldung-bericht-aus' })).ergebnis; if (r !== 'ok' && r !== 'gerade') return { ok: false, error: r === 'keinWaechter' ? MELDUNG_FEHLER[r] : 'Nicht möglich.' }; }
+    b.selbst = 'nein'; berichtSave();
+  } else if (cmd === 'jetzt') {
+    if (b.selbst !== 'ja') return { ok: false, error: 'Nicht möglich.' };
+    const r = await berichtSenden(todayStr()); if (r !== 'ok') return { ok: false, error: r === 'gerade' ? 'Er ging gerade erst hinaus.' : r === 'keinWaechter' ? MELDUNG_FEHLER[r] : 'Nicht möglich.' };
+    b.gesendet = Date.now(); berichtSave();
+  }
+  const naechster = berichtFaellig(new Date()); naechster.setDate(naechster.getDate() + 7);
+  return { ok: true, bereit: berichtWeg.bereit(), selbst: b.selbst || '', gesendet: b.gesendet || 0, naechster: naechster.getTime(), mail: !!s.reportEmail, daten: begleiterDaten(weekReport()) };
+});
 function reportTick() {
   const now = new Date(), b = berichtLoad();
   // Surfzeit des Tages festhalten
   const u = usageInfo(); b.days[todayStr()] ||= {};
   if (u.used > (b.days[todayStr()].minutes || 0)) { b.days[todayStr()].minutes = u.used; berichtSave(); }
+  if (berichtWeg.bereit()) {
+    if (b.selbst === 'ja') { berichtSelbst(now); return; }
+    if (!b.selbst && !b.gefragt && now.getDay() === (s.reportDay ?? 1) && now.getHours() >= 9) {
+      b.gefragt = todayStr(); berichtSave();
+      if (Notification.isSupported()) { const n = new Notification({ title: i18n.t('Wochenbericht'), body: i18n.t('Lumen kann ihn von selbst senden. Schau an, was darin steht, und entscheide.') }); n.on('click', () => openPage('wochenbericht')); n.show(); }
+    }
+  }
   if (!s.reportEmail || now.getDay() !== (s.reportDay ?? 1) || now.getHours() < 9) return;
   if (b.lastReport === todayStr()) return;
   sendReport();
