@@ -5,7 +5,7 @@ import WebKit
 import ImageIO
 import AVFoundation
 
-// Bilderkennung: das gleiche KI-Modell wie am Mac (nsfwjs), läuft unsichtbar und ganz auf dem iPhone.
+// Bilderkennung: die gleichen KI-Modelle wie am Mac (build/classifier-src.js), läuft unsichtbar und ganz auf dem iPhone.
 // Bilder werden von der App geladen, auf 224×224 Pixel verkleinert und dem Modell übergeben.
 
 private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
@@ -89,7 +89,7 @@ final class Classifier: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         return result
     }
 
-    /// Ein verkleinertes JPEG von der Bilderkennung bewerten lassen (Videobilder ohne zweite Meinung, siehe classifier-src.js)
+    /// Ein verkleinertes JPEG von der Bilderkennung bewerten lassen (siehe classifier-src.js)
     private func run(_ small: Data, video: Bool = false) async -> [String: Any] {
         let id = UUID().uuidString
         return await withCheckedContinuation { cont in
@@ -227,7 +227,7 @@ final class Classifier: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         return out.jpegData(compressionQuality: 0.85)
     }
 
-    /// Verkleinert auf höchstens 448 Pixel und behält das Seitenverhältnis (die zweite Meinung schaut auch die unverzerrte Mitte an).
+    /// Verkleinert auf höchstens 448 Pixel und behält das Seitenverhältnis.
     nonisolated static func verkleinert(_ img: UIImage) -> Data? {
         guard img.size.width > 0, img.size.height > 0 else { return nil }
         let m = min(1, 448 / max(img.size.width, img.size.height))
