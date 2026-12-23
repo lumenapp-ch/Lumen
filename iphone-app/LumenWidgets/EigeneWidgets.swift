@@ -7,6 +7,8 @@ struct EigenerEintrag: TimelineEntry {
     var stand: WidgetStand?
     var haken: [String: Date] = [:]
     var texte: Texte { .fuer(stand?.sprache ?? "") }
+    /// Seit dieses Widget auf dem Bildschirm liegt, war Lumen noch nicht offen
+    func fehlt(_ art: String) -> Bool { stand?.arten.contains(art) != true }
 }
 
 /// Zeitplan aus dem, was Lumen zuletzt hingelegt hat. Das Widget selbst geht nie ins Internet.
@@ -35,7 +37,7 @@ struct WebAppsWidget: Widget {
         StaticConfiguration(kind: "webapps", provider: EigenerPlan(art: .fest)) { e in
             Group {
                 if let l = e.stand?.apps, !l.isEmpty { WebAppsAnsicht(apps: l) }
-                else { HinweisAnsicht(titel: e.texte.wort("webapps"), text: e.texte.wort("keineapps")) }
+                else { HinweisAnsicht(titel: e.texte.wort("webapps"), text: e.texte.wort(e.fehlt("webapps") ? "oeffnen" : "keineapps")) }
             }
             .lumenRahmen(e.stand)
         }
@@ -58,9 +60,9 @@ private struct TermineInhalt: View {
     let e: EigenerEintrag
     var body: some View {
         Group {
-            if groesse == .accessoryRectangular { SperrTermin(stand: e.stand ?? WidgetStand(termine: []), texte: e.texte, jetzt: e.date) }
+            if groesse == .accessoryRectangular { SperrTermin(stand: e.stand ?? WidgetStand(), texte: e.texte, jetzt: e.date, fehlt: e.fehlt("termine")) }
             else if let s = e.stand, s.termine != nil { TermineAnsicht(stand: s, texte: e.texte, jetzt: e.date) }
-            else { HinweisAnsicht(titel: e.texte.wort("termine"), text: e.texte.wort(e.stand == nil ? "oeffnen" : "geschuetzt")) }
+            else { HinweisAnsicht(titel: e.texte.wort("termine"), text: e.texte.wort(e.fehlt("termine") ? "oeffnen" : "geschuetzt")) }
         }
         .widgetURL(Ziel.url("seite/kalender"))
         .lumenRahmen(e.stand)
@@ -80,7 +82,7 @@ private struct AufgabenInhalt: View {
     var body: some View {
         Group {
             if let s = e.stand, s.aufgaben != nil { AufgabenAnsicht(aufgaben: s.aufgaben(am: e.date, haken: e.haken), texte: e.texte, hoechstens: 3) }
-            else { HinweisAnsicht(titel: e.texte.wort("aufgaben"), text: e.texte.wort(e.stand == nil ? "oeffnen" : "geschuetzt")) }
+            else { HinweisAnsicht(titel: e.texte.wort("aufgaben"), text: e.texte.wort(e.fehlt("aufgaben") ? "oeffnen" : "geschuetzt")) }
         }
         .widgetURL(Ziel.url("seite/aufgaben"))
         .lumenRahmen(e.stand)
@@ -104,7 +106,7 @@ private struct WetterInhalt: View {
             if groesse == .accessoryCircular {
                 ZStack { AccessoryWidgetBackground(); Text(h.map { "\($0.grad)°" } ?? "–").font(.system(size: 22, weight: .semibold)).widgetAccentable() }
             } else if let w, let h { WetterAnsicht(wetter: w, stunde: h, texte: e.texte, jetzt: e.date) }
-            else { HinweisAnsicht(titel: e.texte.wort("wetter"), text: e.texte.wort("wetteralt")) }
+            else { HinweisAnsicht(titel: e.texte.wort("wetter"), text: e.texte.wort(e.fehlt("wetter") ? "oeffnen" : "wetteralt")) }
         }
         .widgetURL(Ziel.url("seite/wetter"))
         .lumenRahmen(e.stand)
