@@ -212,6 +212,9 @@ final class Kinder: ObservableObject {
         SecItemDelete(Self.query as CFDictionary)
         profil = nil
         anfragen = []
+        #if FAMILY_CONTROLS || DEBUG
+        AppBlocker.shared.beenden()
+        #endif
         Navigation.shared.closePages()
         BrowserModel.shared.goHome()
         AppStore.shared.neuBeginnen()
@@ -422,8 +425,12 @@ struct KindEinrichtung: View {
                 Button("Zurück", action: zurueck).buttonStyle(LumenButtonStyle(secondary: true))
             case 1:
                 Text("Noch für die Eltern").font(.title.weight(.semibold))
+                #if FAMILY_CONTROLS || DEBUG
+                KindAppSchutz()
+                #else
                 Text("Der Schutz im Lumen-Browser steht. Löschen und andere Apps kann Lumen nicht selbst sperren. Das stellst du einmal in Apples Bildschirmzeit ein.")
                     .foregroundStyle(Theme.muted)
+                #endif
                 VStack(alignment: .leading, spacing: 14) {
                     GuideStep(n: 1, text: "**Einstellungen › Bildschirmzeit** einschalten und einen Code wählen, den dein Kind nicht kennt.")
                     GuideStep(n: 2, text: "*Apps löschen* und *Apps installieren*: **Nicht erlauben**.")
@@ -445,6 +452,31 @@ struct KindEinrichtung: View {
         }
     }
 }
+
+#if FAMILY_CONTROLS || DEBUG
+/// Bildschirmzeit-Zugriff auf dem iPhone des Kindes: Apple verlangt dafür den Apple Account der Eltern (Familienfreigabe)
+struct KindAppSchutz: View {
+    @ObservedObject private var blocker = AppBlocker.shared
+    @State private var laeuft = false
+
+    var body: some View {
+        Text("Der Schutz im Lumen-Browser steht. Bestätige hier einmal mit deinem Apple Account, dann kann dein Kind Lumen nicht löschen, und du kannst andere Apps in Lumen sperren.")
+            .foregroundStyle(Theme.muted)
+        if blocker.authorized {
+            Label("Bestätigt. Andere Apps sperrst du in den Einstellungen unter «Apps sperren».", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.accent)
+        } else {
+            Button("Mit Apple Account der Eltern bestätigen") {
+                laeuft = true
+                Task { await blocker.authorize(); laeuft = false }
+            }
+            .buttonStyle(LumenButtonStyle())
+            .disabled(laeuft)
+            if !blocker.message.isEmpty { Text(I18n.satz(blocker.message)).font(.footnote).foregroundStyle(Theme.bad) }
+        }
+        Text("Stelle danach noch Apples Bildschirmzeit ein. Das geht auch ohne diese Bestätigung.").foregroundStyle(Theme.muted)
+    }
+}
+#endif
 
 /// Für das Kind: was Lumen tut und was die Eltern sehen. Immer erreichbar unter «Mehr».
 struct KindInfoInhalt: View {

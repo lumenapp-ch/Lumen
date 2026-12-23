@@ -26,6 +26,9 @@ if [ -n "${LUMEN_DEVID_P12:-}" ]; then
   openssl pkcs12 -in "$T/devid.p12" -passin "file:$T/devid.pass" -nodes -clcerts -out "$T/devid.pem" 2>/dev/null \
     || openssl pkcs12 -legacy -in "$T/devid.p12" -passin "file:$T/devid.pass" -nodes -clcerts -out "$T/devid.pem" 2>/dev/null \
     || { echo "Zertifikat LUMEN_DEVID_P12 lässt sich nicht öffnen (Passwort LUMEN_DEVID_P12_PASS prüfen)"; exit 1; }
+  # Der Name aus dem Zertifikat gehört nicht in die öffentlichen Protokolle: GitHub ersetzt ihn durch ***
+  NAME=$(openssl x509 -in "$T/devid.pem" -noout -subject -nameopt sep_multiline,utf8 | sed -nE 's/^ *(O|CN)=(Developer ID Application: )?([^(]*[^( ]).*/\3/p' | sort -u)
+  [ -z "${GITHUB_ACTIONS:-}" ] || while IFS= read -r n; do [ -z "$n" ] || echo "::add-mask::$n"; done <<< "$NAME"
   ENT="$HIER/entitlements-mac.plist"
   for APP in "$@"; do
     # Rechte für die App selbst und für jeden Electron-Helfer (GPU, Renderer, Plugin)

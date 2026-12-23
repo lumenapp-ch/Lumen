@@ -9,6 +9,12 @@ struct LumenWidgets: WidgetBundle {
         EvangeliumWidget()
         WortWidget()
         HeiligerWidget()
+        #if WIDGETS_EIGENE
+        WebAppsWidget()
+        TermineWidget()
+        AufgabenWidget()
+        WetterWidget()
+        #endif
     }
 }
 

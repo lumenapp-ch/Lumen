@@ -178,7 +178,7 @@ final class Navigation: ObservableObject {
     /// Seiten aus der Mac-Seitenleiste (ui 'seite')
     func openSeite(_ name: String, hash: String = "") {
         closePages()
-        if Kinder.shared.versteckt.contains(name) { return }
+        if Kinder.shared.versteckt.contains(name) || Alter.versteckt.contains(name) { return }
         if let art = Tagesablauf.ruhtSeite(name) { BrowserModel.shared.zeigeRuhe(art, seite: name); return }
         switch name {
         case "tagebuch": openJournal()
@@ -332,11 +332,17 @@ struct RootView: View {
                 Task { try? await Task.sleep(nanoseconds: 4_000_000_000); if fern.offen != nil, !nav.showHelp, Guard.shared.mode == nil { fern.zeigen = true } }
             }
         }
+        #if ALTERSABFRAGE
+        .task(id: startbild) { if !startbild { await Altersabfrage.pruefen() } }   // erst nach der Animation beim Öffnen
+        #endif
         .sheet(isPresented: $fern.zeigen) { FernBlatt() }
         .onChange(of: store.setupDone) { _, done in if done { nav.introOnce() } }
         .onChange(of: scenePhase) { _, p in Privat.shared.phase(p); 
             #if FAMILY_CONTROLS || DEBUG
             if p == .active { AppBlocker.shared.pruefeZugriff() }
+            #endif
+            #if WIDGETS_EIGENE || DEBUG
+            if p == .active { WidgetDaten.uebernehmen() } else if p == .inactive { Task { await WidgetDaten.schreiben() } }
             #endif
         }
     }

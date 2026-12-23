@@ -128,6 +128,23 @@ enum WebApps {
     static func liste() -> [[String: Any]] {
         laden().map { ["id": $0["id"] ?? "", "name": name($0["name"]), "host": $0["host"] ?? "", "stufe": Dienste.stufe($0["url"] as? String ?? "")] }
     }
+    #if WIDGETS_EIGENE || DEBUG
+    /// Fürs Widget: die ersten acht Web-Apps in der Reihenfolge von Lumen, Logos klein gerechnet (Widgets haben wenig Speicher)
+    static func fuersWidget() -> [WidgetStand.App] {
+        laden().filter { Dienste.stufe($0["url"] as? String ?? "") != "zu" }.prefix(8).map { w in
+            let icon = w["icon"] as? String ?? ""
+            let bild = icon.hasPrefix("data:image/") ? icon.firstIndex(of: ",").flatMap { Data(base64Encoded: String(icon[icon.index(after: $0)...])) }.flatMap(UIImage.init(data:)) : nil
+            let klein = bild.flatMap { b -> Data? in
+                let m = max(b.size.width, b.size.height), s = min(1, 120 / max(m, 1)), g = CGSize(width: b.size.width * s, height: b.size.height * s)
+                guard m > 0 else { return nil }
+                let art = UIGraphicsImageRendererFormat(); art.scale = 1
+                return UIGraphicsImageRenderer(size: g, format: art).pngData { _ in b.draw(in: CGRect(origin: .zero, size: g)) }
+            }
+            return .init(id: w["id"] as? String ?? "", name: name(w["name"]), bild: klein)
+        }
+    }
+    #endif
+
     static func beliebt() -> [[String: Any]] {
         let da = Set(laden().compactMap { $0["id"] as? String })
         return Dienste.beliebt().map { x -> [String: Any] in

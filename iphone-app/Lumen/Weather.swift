@@ -65,6 +65,36 @@ enum Weather {
         return ["ort": name, "temp": Int(((c["temperature_2m"] as? NSNumber)?.doubleValue ?? 0).rounded()), "text": k[0], "icon": night ? "🌙" : k[1]]
     }
 
+    #if WIDGETS_EIGENE || DEBUG
+    /// Fürs Widget: die geladene Vorhersage der nächsten zwei Tage, Stunde für Stunde. Das Widget lädt selbst nichts nach.
+    static func fuersWidget() -> WidgetStand.Wetter? {
+        guard let ort = w["ort"] as? [String: Any], let d = w["daten"] as? [String: Any], let h = d["hourly"] as? [String: Any], let tg = d["daily"] as? [String: Any],
+              let zeiten = h["time"] as? [String], let grad = h["temperature_2m"] as? [Any], let code = h["weather_code"] as? [Any] else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(secondsFromGMT: (d["utc_offset_seconds"] as? NSNumber)?.intValue ?? 0)   // Ortszeit der Vorhersage
+        func zeit(_ s: String?) -> Date? {
+            guard let s else { return nil }
+            f.dateFormat = s.count == 10 ? "yyyy-MM-dd" : "yyyy-MM-dd'T'HH:mm"
+            return f.date(from: s)
+        }
+        func zahl(_ l: Any?, _ i: Int) -> Int? { ((l as? [Any]).flatMap { $0.indices.contains(i) ? $0[i] as? NSNumber : nil }).map { Int($0.doubleValue.rounded()) } }
+        let sonne = zip(tg["sunrise"] as? [String] ?? [], tg["sunset"] as? [String] ?? []).compactMap { a, b in zeit(a).flatMap { x in zeit(b).map { (x, $0) } } }
+        let ab = Date().addingTimeInterval(-3600), bis = Date().addingTimeInterval(48 * 3600)
+        let stunden = zeiten.indices.compactMap { i -> WidgetStand.Stunde? in
+            guard let z = zeit(zeiten[i]), z > ab, z < bis, let g = zahl(grad, i), let c = zahl(code, i) else { return nil }
+            let k = codes[String(c)] ?? ["", "🌡️"], nacht = c <= 1 && !sonne.contains { $0.0 <= z && z < $0.1 }
+            return .init(zeit: z, grad: g, bild: nacht ? "🌙" : k[1], text: I18n.t(k[0]))
+        }
+        guard !stunden.isEmpty else { return nil }
+        let tage = (tg["time"] as? [String] ?? []).prefix(4).enumerated().compactMap { i, s -> WidgetStand.Tag? in
+            guard let z = zeit(s), let a = zahl(tg["temperature_2m_max"], i), let b = zahl(tg["temperature_2m_min"], i) else { return nil }
+            return .init(zeit: z, hoch: a, tief: b)
+        }
+        return .init(ort: ort["name"] as? String ?? "", stunden: stunden, tage: tage)
+    }
+    #endif
+
     private static func full() -> [String: Any] {
         ["ort": w["ort"] ?? NSNull(), "daten": w["daten"] ?? NSNull(), "t": w["t"] ?? 0, "codes": codes]
     }
