@@ -6,8 +6,12 @@ import { bildmodell } from './bildmodell.js';
 let modelP = null;
 const getModel = () => modelP || (modelP = (async () => {
   // Mit Grafikkarte über WebGL. Ohne (gesperrter Treiber, virtueller Computer) über WebAssembly, das ist rund zehnmal schneller als reines JavaScript.
-  setWasmPaths(Object.fromEntries(['tfjs-backend-wasm.wasm', 'tfjs-backend-wasm-simd.wasm', 'tfjs-backend-wasm-threaded-simd.wasm'].map(n => [n, new URL('tfjs-backend-wasm-simd.wasm', location.href).href])));
-  for (const b of ['webgl', 'wasm', 'cpu']) if (await tf.setBackend(b).catch(() => false)) break;
+  const wasm = async () => {
+    const datei = new URL('tfjs-backend-wasm-simd.wasm', location.href).href;
+    setWasmPaths(Object.fromEntries(['tfjs-backend-wasm.wasm', 'tfjs-backend-wasm-simd.wasm', 'tfjs-backend-wasm-threaded-simd.wasm'].map(n => [n, datei])));
+    return tf.setBackend('wasm');
+  };
+  if (!await tf.setBackend('webgl').catch(() => false) && !await wasm().catch(() => false)) await tf.setBackend('cpu');
   await tf.ready(); tf.enableProdMode();
   return load('MobileNetV2', { modelDefinitions: [MobileNetV2Model] });
 })());
