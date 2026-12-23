@@ -673,6 +673,7 @@ html{scroll-padding-top:76px}
 #glaube .bild{background-image:url(img/foto/berge-gipfelkreuz-im-abendlicht.jpg);background-position:50% 58%}
 
 /* Einzelnes */
+.ger{display:block;margin:-14px auto 26px;padding:0 22px;font-size:18px;line-height:1.4;font-weight:700;color:#1d2644;text-wrap:balance}
 .film button{border:0;padding:0;cursor:pointer}
 .film:hover button{transform:scale(1.06)}
 .reihe .einz{display:block}
