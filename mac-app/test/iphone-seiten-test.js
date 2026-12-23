@@ -37,7 +37,7 @@ const darf = (seite, z) => seite === 'datenschutz.html' && (/Firebase/.test(z) |
   let browser; // auf GitHub ist kein Chromium von Playwright da, aber Google Chrome
   try { browser = await chromium.launch(); } catch { browser = await chromium.launch({ channel: 'chrome' }); }
   try {
-    const seiten = fs.readdirSync(W).filter(f => /^[^.]+\.html$/.test(f) && !/^(classifier|ueberlagerung)/.test(f));
+    const seiten = fs.readdirSync(W).filter(f => /^[^.]+\.html$/.test(f) && !/^classifier/.test(f));
     const arbeit = SPRACHEN.flatMap(l => seiten.map(s => [l, s]));
     assert(seiten.length > 30, 'nur ' + seiten.length + ' Seiten gefunden');
     const n = arbeit.length;
@@ -47,6 +47,8 @@ const darf = (seite, z) => seite === 'datenschutz.html' && (/Firebase/.test(z) |
     await Promise.all(Array.from({ length: 6 }, async () => {
       for (let t; (t = arbeit.shift());) {
         const [l, s] = t, g = await c.newPage(), wo = `${l}/${s}: `;
+        // Fehlt am iPhone ein Skript, das eine Mac-Seite neu braucht, bleibt die Seite stumm stehen
+        g.on('pageerror', e => { if (/is not defined/.test(e.message)) funde.push(wo + e.message.split('\n')[0]); });
         try {
           await g.goto(basis + l + '/' + s, { waitUntil: 'domcontentloaded', timeout: 20000 });
           await g.waitForTimeout(500);

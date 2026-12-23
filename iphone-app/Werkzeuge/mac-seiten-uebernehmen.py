@@ -332,7 +332,7 @@ ov = ov + '<div hidden>' + stubs + '</div>\n'
     '<title>Lumen</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="browser.css">'
     '<link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
     '<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'
-    '<script src="ueberlagerung.js"></script><script src="look.js"></script>\n</body></html>\n', encoding='utf-8')
+    '<script src="sichern.js"></script><script src="ueberlagerung.js"></script><script src="look.js"></script>\n</body></html>\n', encoding='utf-8')
 
 # Haushaltsbuch: Logik (lib/haushalt.js) und Befehle (aus main.js) für JavaScriptCore in der iPhone-App
 def haushalt_werk():
