@@ -435,6 +435,8 @@ function webappsRender(s) {
   const zeilen = D.map(d => ({ k: d.id, name: d.name, text: d.text, std: d.stufe, schutz: d.schutz, lang: d.minuten > 30 }));
   for (const x of [...B, ...W]) if (!zeilen.some(z => z.k === x.key)) zeilen.push({ k: x.key, name: x.gruppe || x.name, text: x.host, std: 'offen', schutz: false });
   const tx = x => (window.t ? window.t(x) : x);
+  // Mehrere Apps eines Anbieters (Google Kalender, Docs …): die Regel gilt für alle, darum heisst die Zeile nach dem Anbieter
+  for (const z of zeilen) { const l = B.filter(b => b.key === z.k && !b.gruppe); if (l.length > 1 && l.every(b => b.name.split(' ')[0] === l[0].name.split(' ')[0])) { z.name = l[0].name.split(' ')[0]; z.text = l.map(b => b.host).join(', '); } }
   zeilen.sort((a, b) => !!a.lang - !!b.lang); // Filme und Serien zuunterst, unter eigenem Titel
   const film = zeilen.findIndex(z => z.lang);
   const OPT = [['offen', 'Offen, mit Lumen-Filter'], ['schutz', 'Schutzregeln'], ['freigabe', 'Nur mit Freigabe (je 30 Min.)'], ['zu', 'Gesperrt']];
