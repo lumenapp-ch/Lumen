@@ -181,7 +181,7 @@ IPHONE_TEXTE = {
         ('Drück <kbd>⌘</kbd> <kbd>K</kbd> und tipp ein paar Buchstaben, zum Beispiel «Mail» oder «Patron». Mit der Eingabetaste öffnet sich die Seite.',
          'Tippe unten auf «Mehr» und oben ins Suchfeld, zum Beispiel «Patron». Ein Tipp auf den Eintrag öffnet die Seite.'),
         ('Klicke mit rechts auf einen Tab: Du kannst ihn anheften oder mit anderen in eine Gruppe legen. Der kleine Pfeil bei den Tabs zeigt alle offenen und kürzlich geschlossenen Seiten, mit Suche. Was du in Ruhe lesen willst, legst du mit «Später lesen» beiseite.',
-         'Der Knopf mit der Zahl unten im Browser zeigt alle offenen Seiten als Karten. Dort öffnest du mit dem Plus eine neue und schliesst, was du nicht mehr brauchst. Was du in Ruhe lesen willst, legst du unter «Mehr» mit «Später lesen» beiseite.'),
+         'Der Knopf mit den zwei Quadraten unten im Browser zeigt alle offenen Seiten als Karten. Dort öffnest du mit dem Plus eine neue und schliesst, was du nicht mehr brauchst. Was du in Ruhe lesen willst, legst du unter «Mehr» mit «Später lesen» beiseite.'),
         ('Ja. Öffne «Lesezeichen und Später lesen» im Menü der Seite und klicke auf «Übernehmen». Lumen findet die Browser auf deinem Computer oder liest eine exportierte Datei. Die Ordner bleiben erhalten, und im anderen Browser ändert sich nichts.',
          'Ja, über eine Datei. Exportiere die Lesezeichen im anderen Browser, öffne in Lumen «Lesezeichen» und tippe auf «Aus einer Datei übernehmen». Die Ordner bleiben erhalten. Einfacher geht es mit dem Abgleich, wenn du Lumen auch am Computer nutzt.'),
     ],
