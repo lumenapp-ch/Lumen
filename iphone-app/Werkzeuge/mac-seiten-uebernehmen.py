@@ -66,6 +66,7 @@ shutil.copy2(src.parent / 'lib' / 'dienste.js', dst / 'dienste.js')
 shutil.copy2(src.parent / 'lib' / 'suchfilter.js', dst / 'suchfilter.js')
 shutil.copy2(src.parent / 'lib' / 'versuche.js', dst / 'versuche.js')  # Notfall-Pause von selbst (Versuche.swift)
 shutil.copy2(src.parent / 'lib' / 'atempause.js', dst / 'atempause.js')  # Atempause.swift
+shutil.copy2(src.parent / 'lib' / 'mail-anhang.js', dst / 'mail-anhang.js')  # MailAnhang.swift
 shutil.copy2(src.parent / 'lib' / 'filter.js', dst / 'filter.js')
 # Wettertexte und Symbole aus main.js (WX_CODES) als JSON
 import json as _json, re as _re, subprocess as _sp

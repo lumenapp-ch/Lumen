@@ -30,8 +30,13 @@ enum Suche {
         var AT_DA = AT.da;
         AT.da = function (s, tag, k, t) { var st = AT.lesen(s, tag); AT_DA(st, k, t); return { n: 0, stand: JSON.stringify(st) }; };
         """)
+        // Mail-Anhänge: Programme erkennen, Namen säubern (MailAnhang.swift)
+        c.evaluateScript("var MA = (function () { var module = { exports: {} };\n" + Web.text("mail-anhang.js") + "\nreturn module.exports; })();")
         return c
     }()
+    static func mailName(_ n: String) -> String { str(call("MA", "name", [n])) ?? "attachment" }
+    /// Ohne Antwort lieber sperren als öffnen
+    static func mailArt(_ n: String, _ typ: String) -> String { str(call("MA", "art", [n, typ])) ?? "programm" }
     static func atem(_ fn: String, _ args: [Any]) -> Any? {
         guard let v = call("AT", fn, args), !v.isNull, !v.isUndefined else { return nil }
         return v.toObject()

@@ -40,13 +40,14 @@ final class Leitung {
 
     func schreiben(_ d: Data) throws {
         var rest = d[...]
-        let ende = Date().addingTimeInterval(frist)
+        var ende = Date().addingTimeInterval(frist)
         while !rest.isEmpty {
             if aus.streamStatus == .error || aus.streamStatus == .closed { throw MailFehler("ECONNRESET") }
             guard aus.hasSpaceAvailable else { if Date() > ende { throw MailFehler("timeout") }; usleep(5_000); continue }
             let n = rest.withUnsafeBytes { aus.write($0.bindMemory(to: UInt8.self).baseAddress!, maxLength: rest.count) }
             if n < 0 { throw MailFehler("ECONNRESET " + (aus.streamError?.localizedDescription ?? "")) }
             rest = rest.dropFirst(n)
+            if n > 0 { ende = Date().addingTimeInterval(frist) }   // grosse Anhänge: die Frist gilt für Stillstand, nicht für die ganze Mail
         }
     }
     func schreiben(_ s: String) throws { try schreiben(Data(s.utf8)) }
@@ -254,6 +255,8 @@ final class Smtp {
         // Punkte am Zeilenanfang verdoppeln
         var s = txt(roh).replacingOccurrences(of: "\r\n.", with: "\r\n..")
         if s.hasPrefix(".") { s = "." + s }
+        l.frist = 180   // der Anbieter prüft grosse Mails, bevor er antwortet
+        defer { l.frist = 45 }
         try l.schreiben(s + "\r\n.\r\n")
         (c, t) = try antwort()
         guard c == 250 else { throw MailFehler(t, stufe: "smtp") }

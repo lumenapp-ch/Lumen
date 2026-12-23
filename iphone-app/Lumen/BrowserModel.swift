@@ -836,9 +836,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     // MARK: Downloads – nur Dokumente; Bilder werden zuerst geprüft; Videos, Musik und Archive nicht.
 
-    private static let documentTypes: Set<String> = ["pdf", "txt", "rtf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+    static let documentTypes: Set<String> = ["pdf", "txt", "rtf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
                                                      "odt", "ods", "odp", "pages", "numbers", "key", "epub", "csv", "ics", "vcf"]
-    private static let imageTypes: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "tif", "tiff"]
+    static let imageTypes: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "tif", "tiff"]
 
     static var downloadsFolder: URL {
         let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -985,7 +985,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
     }
 
-    private func uniqueDestination(_ folder: URL, _ name: String) -> URL? {
+    func uniqueDestination(_ folder: URL, _ name: String) -> URL? {
         let safe = name.replacingOccurrences(of: "/", with: "-")
         var url = folder.appendingPathComponent(safe.isEmpty ? "Download" : safe)
         let base = url.deletingPathExtension().lastPathComponent, ext = url.pathExtension
