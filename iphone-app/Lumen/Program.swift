@@ -63,6 +63,8 @@ enum Program {
         cache[ck] = fertig
         return fertig
     }
+    /// Reihenfolge der Karten auf «Kurse»
+    private static func rang(_ id: String) -> Int { (defs()[id]?["rang"] as? NSNumber)?.intValue ?? 9 }
     private static var glaube: Bool { AppStore.shared.settings.modus == "glaube" }
 
     private static func dayDiff(_ a: String, _ b: String) -> Int {
@@ -149,7 +151,7 @@ enum Program {
 
     /// Für die Startseite: alle laufenden Pläne und der Weg der Zeit
     static func alleInfos() -> [[String: Any]] {
-        var out = plaene().keys.sorted().filter { !(glaube && $0 == "reinheit") }.compactMap { info($0) }
+        var out = plaene().keys.sorted().filter { !(glaube && defs()[$0]?["kampf"] as? Bool == true) }.compactMap { info($0) }
         if let k = kirchenweg(), zeitwegLaeuft(k) {
             out.append(["id": k.id, "saison": true, "titel": k.titel, "tag": k.tag["t"] ?? "", "erledigt": zeitweg("zeitweg", k.id)[String(k.n)] != nil, "n": k.n, "len": k.len])
         }
@@ -186,7 +188,7 @@ enum Program {
         case "tagebuch":
             Navigation.shared.closePages(); Navigation.shared.openJournal(); return true
         case "liste":
-            var l: [[String: Any]] = defs().keys.sorted().filter { !(glaube && $0 == "reinheit") }.map { i in
+            var l: [[String: Any]] = defs().filter { !(glaube && $0.value["kampf"] as? Bool == true) }.map(\.key).sorted { rang($0) < rang($1) }.map { i in
                 let d = defs()[i]!
                 return ["id": i, "titel": d["titel"] ?? "", "untertitel": d["untertitel"] ?? "", "text": d["text"] ?? "", "tage": tage(d).count, "laeuft": state(i) != nil,
                         "abschnitte": d["abschnitte"] ?? [Any](), "wochen": d["wochen"] ?? [Any]()]
@@ -258,15 +260,16 @@ enum Program {
             for e in st.def["wochen"] as? [[Any]] ?? [] {
                 if let n = (e.first as? NSNumber)?.intValue, (heute ?? st.len) >= n, e.count > 1 { woche = "\(e[1])" }
             }
-            // «Neu anfangen» am Tag nach einem Tagebuch-Eintrag «gefallen» (nur 90 Tage Freiheit)
+            // «Neu anfangen» am Tag nach einem Tagebuch-Eintrag «gefallen» (Kurse für den Kampf)
             let gestern = Diary.todayKey(Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: Date())!)
-            let gefallen = id == "reinheit" && (heute ?? 0) > 1 && (Diary.shared.days[gestern] as? [String: Any])?["rein"] as? Bool == false
+            let kampf = st.def["kampf"] as? Bool == true
+            let gefallen = kampf && (heute ?? 0) > 1 && (Diary.shared.days[gestern] as? [String: Any])?["rein"] as? Bool == false
                 && (Diary.shared.days[gestern] as? [String: Any])?["nach"] == nil && (st.pr["neu"] as? [String: Any])?[Diary.todayKey()] == nil
             let aufg = st.pr["aufgabe"] as? [String: Any] ?? [:]
             var r: [String: Any] = ["aktiv": true, "id": id, "titel": st.def["titel"] ?? "", "untertitel": st.def["untertitel"] ?? "", "start": st.pr["start"] ?? "", "len": st.len, "n": st.n,
                     "abschnitt": abschnitt, "heute": heute.map { tage(st.def)[$0 - 1] as Any } ?? NSNull(), "aufgabe": heute.flatMap { aufg[String($0)] as? Bool } ?? false,
                     "tage": tg, "fertig": st.n > st.len || (st.n == st.len && done[String(st.len)] != nil), "erledigt": done.count]
-            r["woche"] = woche; r["profil"] = st.pr["profil"] ?? NSNull(); r["fragen"] = id == "reinheit"; r["gefallen"] = gefallen; r["ar"] = Look.ausrichtung
+            r["woche"] = woche; r["profil"] = st.pr["profil"] ?? NSNull(); r["fragen"] = id == "reinheit"; r["plan"] = kampf; r["gefallen"] = gefallen; r["ar"] = Look.ausrichtung
             if let b = st.def["bewegung"] {   // Bewegung im 90-Tage-Weg (wie Mac): Wochenziele und eigener Stand
                 let bew = st.pr["bew"] as? [String: Any] ?? [:]
                 r["bewegung"] = b; r["bew"] = ["stufe": bew["stufe"] ?? NSNull(), "tage": bew["tage"] ?? [String: Any]()]
