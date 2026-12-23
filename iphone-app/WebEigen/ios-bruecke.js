@@ -223,5 +223,14 @@
     const alles = () => { falten(); ruhig(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alles); else alles();
   }
+  // Setzt die Seite selbst den Fokus in ein Feld, rollt iOS es nicht immer über die Tastatur (Tagebuch › Eigene Punkte und Notizen)
+  document.addEventListener('focusin', e => {
+    const f = e.target; if (!f.matches || !f.matches('textarea,input,[contenteditable]')) return;
+    setTimeout(() => {
+      const v = window.visualViewport; if (!v || document.activeElement !== f || v.height > innerHeight - 100) return;   // keine Tastatur da
+      const r = f.getBoundingClientRect(), unten = v.offsetTop + v.height;
+      if (r.top > unten - 60) f.scrollIntoView({ block: 'center' });
+    }, 450);
+  });
   window.__lumenEmit = (ch, data) => (listeners[ch] || []).forEach(fn => { try { fn(data); } catch (e) {} });
 })();
