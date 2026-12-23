@@ -178,7 +178,8 @@ function badUrl(urlStr) { const q = queryOf(urlStr); return !!q && bad(q); }
 
 // YouTube-Videos: Titel, Kanal und Beschreibung prüfen.
 // 'bad' = ganzes Video sperren; 'streng' = Musik-/Tanzvideo am Titel erkannt, ein auffälliges Bild sperrt es;
-// 'musik' = von der Plattform als Musik eingeordnet (kat), Bilder strenger prüfen, mehrere Treffer sperren; 'kirche' = kirchliches Video, nur Deutliches zählt; 'ok' = normal prüfen.
+// 'musik' = von der Plattform als Musik eingeordnet (kat), Bilder strenger prüfen, mehrere Treffer sperren; 'kirche' = kirchliches Video, nur Deutliches zählt; 'trailer' = Filmvorschau, die erste heikle Szene beendet es;
+// 'ruhig' = Nachrichten, Bildung, bedeckter Sport: nur Deutliches zählt; 'ok' = normal prüfen.
 const KLEIDUNG = /(bikini|badeanzug|swim ?suit|swimwear|lingerie|dessous|unterw(ä|ae)sche|underwear|hot ?pants|crop ?top|bauchfrei|try[- ]?on|haul.*(bikini|dessous|lingerie)|twerk|booty|sexy|stripper|strip ?dance|pole ?dance|lap ?dance|bodypaint|thirst ?trap|onlyfans|asmr.*(girlfriend|kiss)|leggings ?(try|haul)|yoga ?pants|beach ?body|bikini ?body|hot ?girls?|hottest)/i;
 const NAMEN = /(katja ?krasavice|shakira)/i;
 // Musikvideos zu diesen Namen bleiben zu (22.12.), weil der strenge Lumen-Filter Tanz und Kleidung darin oft beanstandet. Das ist eine
@@ -187,6 +188,24 @@ const KUENSTLER = '(?:beyonc[eé]|jennifer ?lopez|j\\.? ?lo|nicki ?minaj|cardi ?
 const KUENSTLER_NAME = new RegExp('(?:^|[^\\p{L}])' + KUENSTLER + '(?=$|[^\\p{L}]|at ?vevo|vevo|official|tv)', 'iu');
 // «Name - Titel», «… ft. Name»: so heissen Musikvideos, keine Berichte
 const KUENSTLER_TITEL = new RegExp('(?:^|[,&+]\\s*|(?:^|[^\\p{L}])(?:ft|feat|featuring|with|x)\\.?\\s+)' + KUENSTLER + '(?:\\s*[-–—|]\\s|\\s*[,&+]|\\s+(?:ft|feat|x)[. ]|\\s*[)\\]]|\\s*$)', 'iu');
+// Tanz, der auf Erotik zielt, bleibt zu, egal wie angezogen (Regel der Person, 23.12.). Die Bilderkennung sieht nur einzelne Bilder und
+// erkennt aufreizende Bewegung nicht, darum entscheidet hier der Titel. Volkstanz, Ballett, Tanzschule und Kindertanz bleiben frei.
+const TANZWORT = '(?:danc(?:e|es|er|ers|ing)|tanz(?:en|t|video|show)?|tänze(?:rin\\p{L}*|r)?|danse(?:r|rs|ur|urs|use|uses)?|dansant\\p{L}*|danz(?:a|e|are)|ball(?:o|i|are|a|erina|erine)|choreo\\p{L}*|bail(?:e|ando|ar)|dans(?:ing)?|bachata|salsa|kizomba|zouk|reggaeton|dancehall|samba|tango|rumba)';
+const REIZWORT = '(?:sexy|sexi|erotic|erotisch\\p{L}*|erotik|érotique\\p{L}*|erotic[aohe]\\p{L}*|hot|heiss\\p{L}*|heiß\\p{L}*|chaude?s?|sensual\\p{L}*|sensuel\\p{L}*|sinnlich\\p{L}*|verführ\\p{L}*|seduc\\p{L}*|séduc\\p{L}*|sedutt\\p{L}*|sedu\\p{L}*|provocati\\p{L}*|provozier\\p{L}*|provocant\\p{L}*|provocator\\p{L}*|lasziv\\p{L}*|aufreizend\\p{L}*|naughty|spicy|curvy|heels|high ?heels|stiletto|chair|stuhl|floorwork|hip ?rolls?|grind(?:ing)?|girls?|babes?|chicks?|tiktok\\p{L}*|tik ?tok|gogo|go-go|exotic|exotisch\\p{L}*|desi|item ?song|night ?club|nachtclub|cabaret|kabarett|leggings|mini ?skirt|minirock|short ?dress|tight|bodycon|latex|dessous|jiggl\\p{L}*|booty)';
+const TANZ_EROTIK = new RegExp('(?:^|[^\\p{L}])(?:' + [
+  'bauchtanz\\p{L}*', 'bauchtänz\\p{L}*', 'belly ?danc\\p{L}*', 'danse (?:du ventre|orientale)', 'danseuses? (?:du ventre|orientales?)', 'danza (?:del ventre|orientale)', 'raqs sharqi', 'burlesque', 'burleske?', 'strip ?teas\\p{L}*',
+  'pole ?danc\\p{L}*', 'pole ?(?:sport|art|flow|routine|tricks?)', 'poledance', 'lap ?danc\\p{L}*', 'twerk\\p{L}*', 'perreo\\p{L}*', 'sandungueo', 'daggering', 'whin(?:e|ing) (?:up|dance)', 'dancehall (?:queen|danc\\p{L}*|choreo\\p{L}*|class|moves?)',
+  'reggaeton (?:danc\\p{L}*|choreo\\p{L}*|class|moves?|girls?|tanz\\p{L}*)', 'bachata sensual\\p{L}*', 'sensual bachata', 'kizomba sensual\\p{L}*', 'urban kiz', 'tarraxinha', 'lambada', 'heels (?:class|choreo\\p{L}*|routine|workshop|performance)',
+  'thirst ?traps?', 'strip ?poles?', 'fan ?cams?', '직캠', '섹시 ?댄스', 'セクシー ?ダンス', 'nightclub dancers?', 'cage danc\\p{L}*', 'booty ?(?:shak\\p{L}*|danc\\p{L}*|bounc\\p{L}*)', 'shak(?:e|ing) (?:it|that|her|my) (?:ass|booty|hips)', 'hüften? (?:kreisen|schwingen)',
+  REIZWORT + '[\\s\\p{P}\\p{S}]+(?:[\\p{L}\\d]+[\\s\\p{P}\\p{S}]+){0,2}' + TANZWORT, TANZWORT + '[\\s\\p{P}\\p{S}]+(?:[\\p{L}\\d]+[\\s\\p{P}\\p{S}]+){0,2}' + REIZWORT
+].join('|') + ')(?=$|[^\\p{L}])', 'iu');
+// Übriger Tanz und Umkleide-/Outfit-Videos: Schon ein auffälliges Bild sperrt das Video
+const TANZ = new RegExp('(?:^|[^\\p{L}])(?:danc(?:er|ers|ing)|dance[ -](?:video|performance|challenge|battle|cover|practice|class|moves|routine|crew|party|fitness|workout|compilation|trend|tutorial|show|team)s?|just dance|k-?pop dance|tanzen|tanzt|tanzvideo\\p{L}*|tanzshow\\p{L}*|tanzchallenge|tänzerin\\p{L}*|danseuses?|danser|ballerin[ae]|ballare|balletto (?:tv|televisivo)|bachata|kizomba|zouk|salsa|samba|rumba|merengue|reggaeton|dancehall|zumba|cheer ?danc\\p{L}*|show ?girls?|street ?parade)(?=$|[^\\p{L}])', 'iu');
+const TANZ_HARMLOS = /(?:^|[^\p{L}])(ballett\p{L}*|ballet|nussknacker|nutcracker|schwanensee|swan lake|volkst\p{L}*|trachten\p{L}*|folk ?danc\p{L}*|folklore\p{L}*|folklor\p{L}*|ländler|schuhplatt\p{L}*|walzer|waltz|valse|valzer|square ?danc\p{L}*|irish ?danc\p{L}*|riverdance|stepptanz|tap ?danc\p{L}*|discofox|\p{L}*kinder\p{L}*|kids|children|enfants|bambini|schule|school|école|scuola|senioren|seniors|hochzeitst\p{L}*|wedding|first dance|herren\p{L}*|männer\p{L}*|menswear|anzug\p{L}*|krawatte\p{L}*|gottesdienst|worship|bienen|bees?|birds?|vögel|kraniche|roboter|robots?)(?=$|[^\p{L}])/iu;
+// Kurze Röcke und enge Kleider vorführen, Anprobe-Hauls: wie Bademode ganz zu
+const KNAPP = /(?:^|[^\p{L}])(mini[ -]?(?:skirts?|dress(?:es)?|r(?:o|ö)ck(?:e|en|s)?|kleid(?:er|ern|s)?|jupes?|robes?|gonn[ae])|short (?:skirts?|dress(?:es)?|shorts)|(?:tight|open back|see[- ]through|bodycon) (?:dress(?:es)?|skirts?)|bodycon|kurze[rnsm]? (?:kleid(?:er)?|r(?:o|ö)ck(?:e)?)|enge[rnsm]? kleid(?:er)?|jupes? courtes?|robes? (?:courtes?|moulantes?)|gonn[ae] cort[ae]|vestit[oi] (?:cort[oi]|aderent[ei])|anprob\p{L}*[\s&-]*(?:und )?haul|anprobier\p{L}*[\s&-]*(?:und )?haul|(?:black|sheer) stockings|sheer tights)(?=$|[^\p{L}])/iu;
+const REGGAETON_TANZ = new RegExp('^(?=[^]*reggaeton)(?=[^]*(?:^|[^\\p{L}])(?:' + TANZWORT.replace('|reggaeton', '') + '|steps?|schritte?|\\p{L}*schritte)(?=$|[^\\p{L}]))', 'iu');
+const UMKLEIDE = /(?:^|[^\p{L}])(outfits?|ootd|grwm|get(?:ting)? ready with me|getting dressed|dress(?:ing)? up|changing (?:room|clothes)|fitting room|umkleide\p{L}*|umziehen vor|anprobe\p{L}*|anprobier\p{L}*|\p{L}*kleider[ -]?haul|(?:shein|temu|fashion nova|zara|dress|clothing|partykleid)[^|]{0,30}haul|cabines? d.essayage|essayage\p{L}*|tenues? du jour|camerino|prova (?:abiti|vestiti)|catwalk|laufsteg\p{L}*|runway|modenschau\p{L}*|modeschau\p{L}*|fashion (?:show|week|film|haul)|défilé de mode|sfilata\p{L}*)(?=$|[^\p{L}])/iu;
 const MUSIK = /(official( [\w-]+)?( music)? video|music ?video|musikvideo|videoclip|clip officiel|\(official\)|\[official\]|official mv|\bm\/?v\b|vevo|dance ?video|choreo(graphy|grafie)?|dance cover|tanzvideo|live performance|reggaeton|perreo)/i;
 // Geistliche und klassische Musik: auch als «Music» eingeordnet, aber normal prüfen
 const SAKRAL = /(gregorian|grégorien|gregorian[oi]|choral|chorał|\bchor\b|chöre|kirchenchor|\bchoir\b|ch(?:oe|œ)ur|\bcoro\b|hymn|psalm|lobpreis|worship|kirchenlied|rosenkranz|rosary|rosaire|rosario|ave maria|salve regina|te deum|requiem|kyrie|gloria in|litanei|litany|magnificat|marienlied|weihnachtslied|adventslied|orgel|orchest|symphon|sinfoni|philharmoni|concerto|sonat[ea]|kantate|cantata|oratori|\bbach\b|mozart|beethoven|händel|haydn|schubert|vivaldi|palestrina|bruckner)/iu;
@@ -195,18 +214,63 @@ const SAKRAL = /(gregorian|grégorien|gregorian[oi]|choral|chorał|\bchor\b|chö
 const KIRCHE = /(?:^|[^\p{L}])(fsspx|sspx|fssp|icrsp|ewtn|k-tv|radio (?:maria|horeb)|(?:saint|st\.?|san|hl\.?)[- ]pie x|pius x|pius(?:bruder|brüder)\p{L}*|petrusbruder\p{L}*|lefebvre|katholi\p{L}*|catholi\p{L}*|cattolic\p{L}*|católic\p{L}*|\p{L}*kirche|kirchlich\p{L}*|church|églises?|chiesa|vati[ck]an\p{L}*|vaticano|papst|pope|pape|bischof\p{L}*|bischöf\p{L}*|bishops?|évêques?|vescov[oi]|priester\p{L}*|priests?|prêtres?|sacerdot\p{L}*|predigt\p{L}*|homélies?|homily|homilies|sermons?|omeli[ae]|katechismus|katechese\p{L}*|catechism\p{L}*|catéchis\p{L}*|catechismo|(?:heilige|lateinische|alte) messe|(?:holy|latin) mass|(?:sainte )?messe (?:traditionnelle|tridentine|en latin)|sainte messe|santa messa|gottesdienst\p{L}*|liturg\p{L}*|eucharist\p{L}*|abtei|abbaye|abbey|abbazia|kloster\p{L}*|monaster\p{L}*|monastère|rosenkranz\p{L}*|rosary|rosaire|bibelstunde|pfarrei\p{L}*)(?=$|[^\p{L}])/iu;
 // Seiten, die vor allem Videos zeigen: Dort sperrt ein unpassendes Video die Seite; überall sonst wird nur das Video verdeckt.
 const VIDEOSEITEN = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|dailymotion\.com|rumble\.com|odysee\.com|bitchute\.com|vevo\.com|veoh\.com|bilibili\.(?:com|tv)|ok\.ru|vk\.com|vkvideo\.ru|rutube\.ru|nicovideo\.jp)$/i;
+// Trailer zeigen die heikelsten Szenen eines Films dicht hintereinander
+const TRAILER = /(?:^|[^\p{L}])((?:film|kino|serien|movie|series|teaser|red ?band)?-?trailer|teaser|bande[- ]annonce|filmausschnitt|(?:official|movie|film) clip|extrait du film)(?=$|[^\p{L}])/iu;
+const ANHAENGER = /(?:^|[^\p{L}])(anhänger|wohn(?:wagen|mobil)|camping|caravan|boat|horse|utility|truck|lkw|traktor|tow(?:ing)?|hitch|axle)(?=$|[^\p{L}])/iu; // «trailer» heisst auf Englisch auch Anhänger
+// Nachrichten, Bildung und Sport nach der Einordnung der Plattform. Die wählt aber, wer das Video hochlädt: Heikle Wörter heben sie auf.
+const RUHIG_KAT = /^(news(?: ?& ?politics)?|nachrichten(?: ?& ?politik)?|actualités.*|notizie.*|education|bildung|éducation|istruzione|sports?|science ?& ?technology|wissenschaft ?& ?technik)$/i;
+const HEIKEL = /(?:^|[^\p{L}])(beach ?volley\p{L}*|volleyball|gymnast\p{L}*|turnerin\p{L}*|yoga|pilates|stretch\p{L}*|dehn\p{L}*|spagat|splits|cheerlead\p{L}*|fitness ?girl\p{L}*|bikini\p{L}*|bodybuild\p{L}*|wrestl\p{L}*|ring ?card|ring ?girls?|grid ?girls?|swim\p{L}*|schwimm\p{L}*|natation|nuoto|synchro\p{L}*|diving|pool|strand|beach|plage|spiaggia|surf(?:er)? ?girls?|massage\p{L}*|body ?paint\p{L}*|anatom\p{L}*|breast\p{L}*|brust\p{L}*|stillen|geburt|birth\p{L}*|gynäk\p{L}*|gynec\p{L}*|sexual\p{L}*|sexu\p{L}*|aufklärung|nude\p{L}*|nackt\p{L}*|fashion|mode(?:schau|nschau|woche)?|model\p{L}*|red carpet|roter teppich|dress\p{L}*|kleid\p{L}*|festival|karneval|carnival|street ?parade|dance|tanz\p{L}*)(?=$|[^\p{L}])/iu;
+// Seriöse Anbieter: 'nachrichten', 'bildung', 'sport'. Ihre Videos starten sofort, nur Deutliches wird verdeckt.
+const NACHRICHTEN = /(^|\.)(srf\.ch|rts\.ch|rsi\.ch|swissinfo\.ch|nzz\.ch|tagesanzeiger\.ch|tagblatt\.ch|luzernerzeitung\.ch|aargauerzeitung\.ch|bernerzeitung\.ch|derbund\.ch|bazonline\.ch|nau\.ch|20min\.ch|watson\.ch|blick\.ch|keystone-sda\.ch|letemps\.ch|24heures\.ch|tdg\.ch|admin\.ch|parlament\.ch|tagesschau\.de|deutschlandfunk\.de|dw\.com|zeit\.de|faz\.net|sueddeutsche\.de|welt\.de|spiegel\.de|n-tv\.de|orf\.at|derstandard\.at|diepresse\.com|bbc\.co\.uk|bbc\.com|reuters\.com|apnews\.com|theguardian\.com|nytimes\.com|washingtonpost\.com|cnn\.com|france24\.com|francetvinfo\.fr|franceinfo\.fr|lemonde\.fr|lefigaro\.fr|la-croix\.com|ansa\.it|corriere\.it|repubblica\.it|rainews\.it|avvenire\.it|euronews\.com)$/i;
+const BILDUNG = /(^|\.)(wikipedia\.org|wikimedia\.org|khanacademy\.org|coursera\.org|edx\.org|ted\.com|britannica\.com|planet-schule\.de|sofatutor\.com|simpleclub\.com|serlo\.org|nasa\.gov|esa\.int|ethz\.ch|epfl\.ch|uzh\.ch|unibas\.ch|unibe\.ch|unisg\.ch|unifr\.ch|unige\.ch|unil\.ch|usi\.ch|[a-z0-9-]+\.edu|ac\.uk)$/i;
+const SPORT = /(^|\.)(fifa\.com|uefa\.com|football\.ch|sfl\.ch|sihf\.ch|nationalleague\.ch|swiss-ski\.ch|fis-ski\.com|dfb\.de|bundesliga\.com|kicker\.de)$/i;
+const KIRCHLICH = /(^|\.)(vaticannews\.va|vatican\.va|ewtn\.(?:com|de|tv)|k-tv\.org|horeb\.org|katholisch\.de|kath\.ch|kath\.net|cath\.ch|kathtv\.org|fsspx\.(?:ch|de|at|org|news|today|uk|it)|sspx\.(?:org|ca)|laportelatine\.org|sanpiox\.it|fssp\.(?:org|com|fr|ch|co\.uk)|petrusbruderschaft\.de|icrsp\.org|ktotv\.com|tv2000\.it|opusdei\.org|pius\.info)$/i;
+// Weitere grosse Anbieter und Mediatheken: normal prüfen, nicht so streng wie eine unbekannte Seite. Videoseiten mit wenig eigener
+// Kontrolle (Rumble, Odysee, BitChute, VK …) fehlen hier absichtlich.
+const BEKANNT = /(^|\.)(youtube\.com|youtube-nocookie\.com|vimeo\.com|dailymotion\.com|vevo\.com|play\.srf\.ch|ardmediathek\.de|ard\.de|zdf\.de|arte\.tv|3sat\.de|kika\.de|br\.de|wdr\.de|ndr\.de|swr\.de|mdr\.de|hr\.de|playsuisse\.ch|raiplay\.it|france\.tv|rtve\.es|apple\.com|microsoft\.com|google\.com|archive\.org|instagram\.com|facebook\.com|x\.com|twitter\.com|threads\.(?:net|com)|reddit\.com|linkedin\.com|bsky\.app|pinterest\.[a-z.]+|discord\.com|duolingo\.com|notion\.so|spotify\.com|twitch\.tv|kick\.com)$/i;
+const MEDIATHEK = /^(?:www\.)?(?:srf\.ch|rts\.ch|rsi\.ch)$/i; // «/play» zeigt auch Spielfilme, siehe seitenArt
+// Was für eine Seite ist es? 'kirche' | 'nachrichten' | 'bildung' | 'sport' | 'bekannt' | '' (unbekannt: strenger)
+function seitenArt(host, pfad = '') {
+  if (host && typeof host === 'object') { pfad = String(host.pfad || ''); host = host.host; }
+  const h = String(host || '').toLowerCase();
+  if (KIRCHLICH.test(h)) return 'kirche';
+  if (BEKANNT.test(h) || (MEDIATHEK.test(h) && /^\/play(\/|$)/.test(pfad))) return 'bekannt';
+  if (NACHRICHTEN.test(h)) return 'nachrichten';
+  if (BILDUNG.test(h)) return 'bildung';
+  return SPORT.test(h) ? 'sport' : '';
+}
+// Altersangabe einer Film- oder Serienseite (Regel der Person, 23.12.: ab 18 gesperrt, ab 16 nur mit strenger Prüfung).
+// Liste von Angaben, wie sie die Seite macht (FSK, BBFC, MPA, CNC, «VM18» …). Rückgabe: 18, 16 oder 0 (nichts oder jünger).
+function altersUrteil(liste) {
+  let max = 0;
+  for (const x of (Array.isArray(liste) ? liste : [liste]).slice(0, 40)) {
+    const t = String(x == null ? '' : x).normalize('NFKC').trim().slice(0, 80);
+    if (!t) continue;
+    let a = 0;
+    if (/^(?:nc-?17|tv-?ma|x(?:18)?|r-?18\+?|adults? only|nur für erwachsene|pour adultes|per adulti|mature)$/i.test(t) || /(?:^|\W)(?:nc-?17|tv-?ma)(?:\W|$)/i.test(t)) a = 18;
+    else if (/^(?:rated )?r$/i.test(t) || /(?:^|\W)rated r(?:\W|$)/i.test(t)) a = 17;
+    else { const m = /(?:^|\D)(1[0-9]|2[01]|[6-9])(?!\d)/.exec(t); if (m) a = +m[1]; }
+    max = Math.max(max, a);
+  }
+  return max >= 18 ? 18 : max >= 15 ? 16 : 0;
+}
 const videoSeite = host => VIDEOSEITEN.test(String(host || ''));
 function videoUrteil(titel, kanal, text, kat) {
   const t = String(titel || '').normalize('NFKC').slice(0, 300), k = String(kanal || '').normalize('NFKC').slice(0, 120), d = String(text || '').slice(0, 1500);
   if (bad(t) || KLEIDUNG.test(t) || NAMEN.test(t + ' ' + k)) return 'bad';
   if (KLEIDUNG.test(d.slice(0, 400))) return 'bad';
+  if (TANZ_EROTIK.test(t) || TANZ_EROTIK.test(k) || REGGAETON_TANZ.test(t) || KNAPP.test(t)) return 'bad';
+  const harmlos = TANZ_HARMLOS.test(t + ' ' + k);
   const musik = /^(music|musik|musique|musica)$/i.test(String(kat || '').trim());
   const amTitel = MUSIK.test(t + ' ' + k) || MUSIK.test(d.slice(0, 300));
   if (KUENSTLER_NAME.test(k) || KUENSTLER_TITEL.test(t) || (KUENSTLER_NAME.test(t) && (musik || amTitel))) return 'bad';
-  if (amTitel) return 'streng';
+  if (amTitel && !(harmlos && /tanz|danc|dans|danz|ball|choreo/i.test(t))) return 'streng';
   if (KUENSTLER_NAME.test(t)) return 'musik';
+  if (TRAILER.test(t) && !ANHAENGER.test(t)) return 'trailer';
   if (musik && !SAKRAL.test(t + ' ' + k)) return 'musik';
-  return KIRCHE.test(t + ' ' + k) ? 'kirche' : 'ok';
+  if (KIRCHE.test(t + ' ' + k)) return 'kirche';
+  if ((TANZ.test(t) || UMKLEIDE.test(t)) && !harmlos) return 'streng';
+  return RUHIG_KAT.test(String(kat || '').trim()) && !HEIKEL.test(t + ' ' + k + ' ' + d.slice(0, 200)) ? 'ruhig' : 'ok';
 }
 
 // Livestreams (Twitch, Kick, YouTube live …): Kategorie und Titel prüfen
@@ -222,4 +286,4 @@ function liveUrteil(a, strict) {
 
 // Suche nach Hilfe oder ein Arztthema (für lib/versuche.js)
 function hilfe(q) { const t = normal(q); return HILFE.test(t) || MEDIZIN.test(t); }
-module.exports = { hilfe, bad, badUrl, queryOf, normal, videoUrteil, videoSeite, liveUrteil };
+module.exports = { hilfe, bad, badUrl, queryOf, normal, videoUrteil, videoSeite, seitenArt, altersUrteil, liveUrteil };

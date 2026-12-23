@@ -272,10 +272,6 @@ function setupFilter() {
       if (wc) setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#abend'); });
       return cb({ cancel: true });
     }
-    if (d.resourceType === 'mainFrame' && s.enabled && s.youtubeRuhig !== false) { // Shorts als normales Video öffnen
-      const m = /^https:\/\/(?:www\.|m\.)?youtube\.com\/shorts\/([\w-]{6,})/.exec(d.url);
-      if (m) return cb({ redirectURL: 'https://www.youtube.com/watch?v=' + m[1] });
-    }
     if (d.resourceType === 'mainFrame' && s.enabled && /^https?:/.test(cu)) { // Schutzregeln: Instagram, TikTok …
       const dz = dienstZiel(d.webContents, cu);
       if (dz) return cb(dz.redirect ? { redirectURL: dz.redirect } : { cancel: true });
@@ -378,8 +374,6 @@ function chromeMarke(kopf) {
 }
 
 // ---------- Bilderkennung (lokal, im verborgenen Fenster) ----------
-let jobId = 0;
-const jobs = new Map();
 const cache = new Map();
 // ---------- Kamera, Mikrofon, Mitteilungen, Einfügen und Standort: in normalen Tabs einmal pro Seite fragen (20.12.) ----------
 // Wie in Chrome: «meet.google.com möchte deine Kamera benutzen» → Erlauben / Nicht erlauben, die Antwort gilt für diese Seite.
@@ -476,27 +470,21 @@ ipcMain.on('seitenRechtStand', e => {
 function seitenRechteVon(url) { const o = rechtUrsprung(url); const r = o && rechteLaden()[o]; return r && Object.keys(r).length ? o : ''; }
 function seitenRechteZuruecksetzen(o) { const l = rechteLaden(); if (l[o]) { delete l[o]; rechteSpeichern(); } }
 
-function createClassifier() {
-  classifierWin = new BrowserWindow({
-    show: false,
-    webPreferences: { preload: path.join(__dirname, 'ui', 'classifier-preload.js'), backgroundThrottling: false, sandbox: true }
-  });
-  classifierWin.loadURL('lumen://app/classifier.html');
-  classifierWin.on('closed', () => { classifierWin = null; });
-}
-ipcMain.on('classified', (e, { id, result }) => {
-  const j = jobs.get(id);
-  if (j) { jobs.delete(id); j(result); }
+// Bilderkennung in einem unsichtbaren Fenster. Stürzt sie ab oder hängt sie, startet sie von selbst neu (lib/erkennung.js).
+const bildMotor = require('./lib/erkennung')({
+  starten: ({ weg }) => {
+    const w = classifierWin = new BrowserWindow({
+      show: false,
+      webPreferences: { preload: path.join(__dirname, 'ui', 'classifier-preload.js'), backgroundThrottling: false, sandbox: true }
+    });
+    w.webContents.on('render-process-gone', (e, d) => setImmediate(() => weg(d.reason === 'clean-exit'))); // erst nach dem Ereignis abräumen
+    w.on('closed', () => { if (classifierWin === w) classifierWin = null; weg(true); }); // beim Beenden von Lumen
+    return { bereit: w.loadURL('lumen://app/classifier.html'), senden: a => w.webContents.send('classify', a), beenden: () => { if (!w.isDestroyed()) w.destroy(); } };
+  }
 });
-function classifierJob(payload, timeout = 30000) {
-  if (!classifierWin) createClassifier();
-  const id = ++jobId;
-  return new Promise(resolve => {
-    jobs.set(id, resolve);
-    classifierWin.webContents.send('classify', { id, ...payload });
-    setTimeout(() => { if (jobs.has(id)) { jobs.delete(id); resolve({ ok: false, error: 'timeout' }); } }, timeout);
-  });
-}
+app.on('child-process-gone', (e, d) => { if (d.type === 'GPU' && d.reason !== 'clean-exit') bildMotor.neuStarten(); });
+ipcMain.on('classified', (e, { id, result }) => { if (classifierWin && e.sender === classifierWin.webContents) bildMotor.antwort(id, result); });
+const classifierJob = (payload, timeout) => bildMotor.pruefen(payload, timeout);
 const classifyBytes = (bytes, type, prio) => classifierJob({ bytes, type, prio: !!prio });
 function verdictOf(sc) {
   if (!sc) return 'ok';
@@ -736,10 +724,10 @@ async function releaseBlocked(wc, arg) {
 // Gesperrte Adresse freigeben (Passwort, Code oder Freigabe-Link sind schon geprüft)
 async function freigabeAnwenden(url, mode) {
   let host = ''; try { host = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return { ok: false }; }
-  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten, der Filter bleibt dabei an
-    dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.FREIGABE_MIN * 60000);
+  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten (Streaming 3 Stunden), der Filter bleibt dabei an
+    dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.minuten(url) * 60000);
     countDay('freigaben');
-    return { ok: true, minuten: dienste.FREIGABE_MIN };
+    return { ok: true, minuten: dienste.minuten(url) };
   }
   const kanal = tgKanal(url);
   if (kanal) { // Telegram-Kanal oder -Gruppe einzeln freigeben
@@ -766,11 +754,13 @@ ipcMain.handle('kf', async (e, msg) => {
       const vertraut = eigeneSeite(e.senderFrame && e.senderFrame.url); // eigene Lumen-Website: Film und Bilder ungeprüft
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
-      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
+      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false,
+        streaming: dienste.streaming(e.sender.getURL()) }; // offen ist ein Streaming-Dienst nur mit Freigabe
     }
     case 'classify': {
       const r = await classify(msg, (e.senderFrame && e.senderFrame.url) || e.sender.getURL());
-      return r;
+      // Bilderkennung ausgefallen: verdecken, in jeder Stufe und auch in Chats
+      return r.ausfall ? { ok: true, scores: { porn: 1, hentai: 0, sexy: 0, neutral: 0, drawing: 0 } } : r;
     }
     case 'imageHidden': stats.images++; countDay('images'); return true;
     case 'blockPage':
@@ -1028,7 +1018,7 @@ async function checkDownload(file, nameEcht) {
   if (PROGRAMM.test(name)) return { ok: false, programm: true, reason: PROGRAMM_GRUND };
   if (IMG.test(name)) {
     const r = await classifierJob({ bytes: fs.readFileSync(file), type: '' }, 5 * 60000);
-    if (!r.ok) return strict ? { ok: false, reason: 'Bild konnte nicht geprüft werden.' } : { ok: true };
+    if (!r.ok) return strict || r.ausfall ? { ok: false, reason: 'Bild konnte nicht geprüft werden.' } : { ok: true };
     return verdictOf(r.scores) === 'bad' ? { ok: false, reason: 'Das Bild ist unangemessen.' } : { ok: true };
   }
   if (VID.test(name)) {
@@ -1052,7 +1042,7 @@ async function checkDownload(file, nameEcht) {
         if (pw == null) return { ok: false, reason: 'Das PDF ist mit einem Passwort geschützt und wurde nicht geprüft.' };
         r = await classifierJob({ pdf: 'lumen://app/__dl/' + token, strict, passwort: pw }, 10 * 60000);
       }
-      if (!r.ok) return strict ? { ok: false, reason: 'Das PDF konnte nicht geprüft werden.' } : { ok: true };
+      if (!r.ok) return strict || r.ausfall ? { ok: false, reason: 'Das PDF konnte nicht geprüft werden.' } : { ok: true };
       if (r.bad) return { ok: false, reason: `Unangemessene Seiten gefunden (${r.badFrames} von ${r.frames} geprüften Seiten).` };
       if (r.text && textfilter.bad(r.text, strict)) return { ok: false, reason: 'Das PDF enthält unpassende Texte.' };
       return { ok: true };
@@ -2083,7 +2073,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
       if (overlay !== 'focus') break;
       diaryLog(d => { (d.fokus ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), art: 'long' }); });
       broadcastDiary();
-      focus.browse = 0;
+      focus.browse = focus.kurz = 0;
       if (arg !== 'weiter' && t && /^https?:/.test(t.view.webContents.getURL())) t.view.webContents.loadURL(START);
       closeOverlay();
       break;
@@ -2342,7 +2332,7 @@ function afSuchen(q) {
   return { gruppen: allesFinden.suchen(afKorpus, String(q || '').slice(0, 200)), zu: allesFinden.BEREICHE.filter(b => pv().gesperrt(b)), touchId: touchIdDa(), hatCode: pv().hatCode(),
     appleFehlt: !!cfg.appleCal && process.platform === 'darwin' && !pv().gesperrt('kalender') && (!afApple || Date.now() - afApple.t > 30 * 60000) };
 }
-// Termine aus dem Apple-Kalender (ein Jahr zurück und voraus), höchstens alle 30 Minuten, weil dafür die Kalender-App antworten muss
+// Termine aus dem Apple-Kalender (ein Jahr zurück und voraus), höchstens alle 30 Minuten; fragt nie nach der Erlaubnis
 async function afAppleHolen() {
   if (!(diaryLoad().config || {}).appleCal || pv().gesperrt('kalender')) return false;
   const a = new Date(), b = new Date(); a.setFullYear(a.getFullYear() - 1); b.setFullYear(b.getFullYear() + 1);
@@ -2793,7 +2783,7 @@ const CHURCH_SITES = ['vaticannews.va', 'vatican.va', 'catholon.com', 'kath.ch',
   'kathpedia.com', 'erzabtei-beuron.de', 'stundenbuch.katholisch.de', 'bibleserver.com', 'radiovaticana.va', 'opusdei.org', 'kirchenzeitung.ch', 'livenet.ch', 'adoremus.ch'];
 const CHURCH_WORDS = /\b(messe|heilige messe|hl\. messe|rosenkranz|predigt|katechese|katechismus|heilige[rn]?|gebet|beten|papst|kirche|kirchlich|evangelium|bibel|jesus|christus|maria|gottesdienst|anbetung|beichte|eucharistie|liturgie|vatikan|bischof|priester|kloster|novene|vesper|laudes|lobpreis|glaube|catholic|katholisch|rosary|sermon|homily|mass)\b/i;
 const DEFAULT_ALTERNATIVES = ['Laufen oder spazieren gehen', '20 Liegestützen', 'Jemanden anrufen', 'Kalt duschen', 'Rosenkranz beten', 'Aufräumen', 'Ein Buch lesen', 'Zu den anderen gehen'];
-const focus = { browse: 0, away: 0, graceUntil: 0 };
+const focus = { browse: 0, kurz: 0, away: 0 };
 let focusKind = null;
 function hostIn(host, list) { host = host.replace(/^www\./, ''); return list.some(d => host === d || host.endsWith('.' + d)); }
 function focusInfo() {
@@ -2944,7 +2934,7 @@ function openOverlay(mode, extra = {}) {
   win.show(); win.focus();
 }
 function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
-if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
+if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, focusTick: () => focusTick(), videoFrage: () => videoFrage(), overlayArt: () => overlay, risiko: () => riskNow(0), bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { tagebuch: () => diaryLoad(), mailErsatz: (konto, teil) => { mailLoad().konten = [{ ...konto, pass: safeStorage.encryptString('x').toString('base64') }]; mailLib = { ...require('./lib/mail-bundle.js'), ...teil }; return mailLib; }, atem: () => atemLesen().besuche, atemAlt: () => { for (const b of Object.values(atemLesen().besuche)) b.z -= 11 * 60000; }, versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
@@ -2953,17 +2943,32 @@ function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
 }
 const ablenkend = x => !hostIn(x.host, CHURCH_SITES) && !CHURCH_WORDS.test(x.title) && hostIn(x.host, DISTRACT.concat(s.focusSites || []));
-function focusTick() {
+async function focusTick() {
   if (!s.enabled || !s.focusGuard || locked || overlay || !win || win.isDestroyed()) return;
   const seiten = zeitSeiten(); // nebeneinander: beide Seiten zählen
   const focused = win.isFocused() && !win.isMinimized() && seiten.length > 0;
-  if (!focused) { focus.away += 15; if (focus.away >= 10 * 60) focus.browse = 0; return; }
+  if (!focused) { focus.away += 15; if (focus.away >= 10 * 60) focus.browse = focus.kurz = 0; return; }
   focus.away = 0;
   focus.browse += 15;
   for (const x of seiten) atemDa(x.host);
-  if (Date.now() < focus.graceUntil) return;
-  // Pause nach langem Surfen: nie mitten in einem Video, sondern erst, wenn nichts mehr läuft
-  if (s.focusLongMinutes > 0 && focus.browse >= s.focusLongMinutes * 60 && !vorneTabs().some(t => t.view.webContents.isCurrentlyAudible())) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
+  if (seiten.some(x => atemLib.kurzSeite(x.url)) || await videoStand() === 'kurz') focus.kurz += 15;
+  await videoFrage();
+}
+// Zwischen den Videos statt mittendrin (Wunsch der Person 23.12.): nach etwa einer Stunde eine kurze Frage, bei Kurzvideos
+// am laufenden Band schon nach einer Viertelstunde. Ein ausgesuchtes Video läuft vorher immer ganz durch.
+async function videoFrage() {
+  const bereit = () => s.enabled && s.focusGuard && s.focusLongMinutes > 0 && !locked && !overlay && win && !win.isDestroyed() && win.isFocused() && !win.isMinimized() && zeitSeiten().length > 0;
+  const kurz = focus.kurz >= atemLib.KURZ_MIN * 60, lang = focus.browse >= s.focusLongMinutes * 60;
+  if (!(kurz || lang) || !bereit() || await videoStand() === 'lang' || !bereit()) return;
+  focusKind = kurz && !lang ? 'kurz' : 'long';
+  openOverlay('focus', { kind: focusKind, minutes: Math.round((focusKind === 'kurz' ? focus.kurz : focus.browse) / 60) });
+  for (const t of vorneTabs()) t.view.webContents.executeJavaScript("document.querySelectorAll('video,audio').forEach(m => m.pause())").catch(() => {});
+}
+// Was läuft vorne? 'lang' = ausgesuchtes Video, auch kurz angehalten; 'kurz' = Kurzvideo; '' = nichts
+async function videoStand() {
+  const rahmen = vorneTabs().flatMap(t => { try { return t.view.webContents.mainFrame.framesInSubtree; } catch { return []; } });
+  const l = await Promise.race([Promise.all(rahmen.map(f => f.executeJavaScript(atemLib.VIDEO_STAND).catch(() => ''))), new Promise(r => setTimeout(() => r([]), 2000))]);
+  return l.includes('lang') ? 'lang' : l.includes('kurz') ? 'kurz' : '';
 }
 
 // ---- Atempause ab dem dritten Öffnen (lib/atempause.js) ----
@@ -3012,7 +3017,7 @@ ipcMain.handle('ytfrei', (e, a) => {
   const wc = e.sender, v = ytVid(wc.getURL());
   if (!s.enabled || !v || !a || typeof a !== 'object' || a.v !== v) return false;
   // Musikvideos, die YouTube selbst einschränkt, bleiben zu (22.12.): Das sind meist genau die freizügigen
-  if (!['ok', 'kirche'].includes(suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat))) return false;
+  if (a.ab18 === true || !['ok', 'kirche', 'ruhig'].includes(suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat))) return false;
   const neu = !ytFrei.has(wc.id);
   ytFrei.set(wc.id, { v, bis: Date.now() + 3 * 3600e3 });
   if (neu) {
@@ -3031,6 +3036,8 @@ ipcMain.on('livesperre', e => { if (s.enabled && /^https:/.test(e.sender.getURL(
 // Seiten-Suchfelder fragen hier nach (der Begriff wird nur geprüft, nicht gespeichert)
 ipcMain.on('videopruefung', (e, a) => { e.returnValue = s.enabled && a && typeof a === 'object' ? suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) : 'ok'; });
 ipcMain.on('videoseite', (e, host) => { e.returnValue = suchfilter.videoSeite(host); });
+ipcMain.on('seitenart', (e, a) => { e.returnValue = suchfilter.seitenArt(a); }); // bekannter Anbieter, Nachrichten, Bildung, Sport
+ipcMain.on('altersurteil', (e, liste) => { e.returnValue = s.enabled && Array.isArray(liste) ? suchfilter.altersUrteil(liste) : 0; });
 ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q === 'string' && suchfilter.bad(q)); if (e.returnValue) e.sender.__lumenSuche = q.slice(0, 300); });
 
 // ---- Gesperrte Seiten im Tagebuch vermerken (ohne Adresse, nur Zeit und Art) ----
@@ -3075,7 +3082,7 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const z = fzActive();
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
-  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: dienste.FREIGABE_MIN,
+  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
     warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
@@ -4944,7 +4951,7 @@ ipcMain.handle('calendar', async (e, cmd, arg) => {
   if (cmd === 'ebenen' && arg && typeof arg === 'object') { const v = {}; for (const k of ['termine', 'apple', 'kirchenjahr', 'tagebuch', 'aufgaben', 'geburtstage']) v[k] = arg[k] !== false; T.einstellung('ebenen', v); return true; }
   if (cmd === 'appleAus' && Array.isArray(arg)) { T.einstellung('appleAus', arg.filter(s => typeof s === 'string').map(s => s.slice(0, 200)).slice(0, 50)); return true; }
   if (cmd === 'ansicht' && ['tag', 'woche', 'monat', 'liste'].includes(arg)) { T.einstellung('ansicht', arg); return true; }
-  if (cmd === 'apple') return (d.config || {}).appleCal && arg && kalDatum(arg.von) && kalDatum(arg.bis) ? termineLib.appleLesen(arg.von, arg.bis) : { ok: false, off: true };
+  if (cmd === 'apple') return (d.config || {}).appleCal && arg && kalDatum(arg.von) && kalDatum(arg.bis) ? termineLib.appleLesen(arg.von, arg.bis, true) : { ok: false, off: true };
   if (cmd === 'appleSpeichern' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('speichern', arg);
   if (cmd === 'appleLoeschen' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('loeschen', arg);
   if (cmd === 'appleZeigen' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('zeigen', arg);
@@ -5873,36 +5880,45 @@ const ktSave = (sofort) => {
   if (sofort) w(); else ktT = setTimeout(w, 300);
 };
 function ktAnsicht() {
-  const a = ktLoad(), { erinnert: _e, ...rest } = a;
+  const a = ktLoad(), { erinnert: _e, ...rest } = a, { stand: _s, ...apple } = a.apple; rest.apple = apple;
   const q = pageQ.kontakte || ''; pageQ.kontakte = '';
   return { daten: rest, bald: ktLib.bald(a, new Date(), 8, 60), fehler: ktFehler, mac: process.platform === 'darwin', laeuft: !!ktLaeuft, oeffne: q, ar: arJetzt() };
 }
 const ktSenden = () => { for (const w of require('electron').webContents.getAllWebContents()) { if (!w.isDestroyed() && /^lumen:\/\/app\/(kontakte|kalender)/.test(w.getURL() || '')) w.send('kontakte-neu'); } };
-// Mit den Apple-Kontakten abgleichen: lesen, zusammenführen, Änderungen aus Lumen zurückschreiben
-function ktAppleAbgleich() {
+// Mit den Apple-Kontakten abgleichen: lesen, zusammenführen, Änderungen aus Lumen zurückschreiben (die Kontakte-App bleibt zu).
+// fragen: nur nach einem Klick darf macOS nach der Erlaubnis fragen
+function ktAppleAbgleich(fragen) {
   if (ktLaeuft) return ktLaeuft;
   const a = ktLoad(); if (!a.apple.an || ktFehler) return Promise.resolve({ ok: false });
+  a.apple.versucht = Date.now();
+  const scheitert = r => { a.apple.fehler = r.error; a.apple.fehlversuche = (a.apple.fehlversuche || 0) + 1; ktSave(true); return r; };
   ktLaeuft = (async () => {
-    const r = await ktApple.lesen();
-    if (!r.ok) { a.apple.fehler = r.error; ktSave(); return r; }
-    const { raus, stat } = ktLib.appleZusammen(a, r.kontakte);
+    const r = await ktApple.lesen(fragen);
+    if (!a.apple.an) return { ok: false }; // inzwischen gelöst
+    if (!r.ok) return scheitert(r);
+    const stand = ktApple.zeiten(a, r.kontakte), { raus, stat } = ktLib.appleZusammen(a, r.kontakte);
+    a.apple.stand = stand; a.apple.fehler = '';
     if (a.apple.modus === 'beide' && stat.nachApple) {
-      const w = await ktApple.schreiben(raus);
-      if (!w.ok) { a.apple.fehler = w.error; a.apple.weg = raus.loeschen; ktSave(true); return w; }
+      const geschickt = new Map(raus.neu.concat(raus.aendern).map(k => [k.id, k.geaendert])), w = await ktApple.schreiben(raus);
+      if (!w.ok) { a.apple.weg = [...new Set([...a.apple.weg, ...raus.loeschen])]; return scheitert(w); }
       const jetzt = Date.now();
-      for (const k of raus.neu.concat(raus.aendern)) { if (w.neu && w.neu[k.id]) k.apple = w.neu[k.id]; if (k.apple) { k.syncT = Math.max(jetzt, k.geaendert); k.appleT = (w.t && w.t[k.id]) || k.appleT || 0; } }
+      // Nur was wirklich gespeichert ist, gilt als abgeglichen; der Rest (auch was inzwischen geändert wurde) kommt beim nächsten Mal nochmals dran
+      if (a.apple.an) for (const k of raus.neu.concat(raus.aendern)) if (w.ids[k.id]) { k.apple = w.ids[k.id]; k.syncT = k.geaendert === geschickt.get(k.id) ? Math.max(jetzt, k.geaendert) : geschickt.get(k.id); k.appleT = (w.stand[k.apple] || [])[1] || k.appleT || 0; }
+      Object.assign(a.apple.stand, w.stand);
       if (w.fehler) a.apple.fehler = w.fehler + ' Änderungen liessen sich nicht in Apple-Kontakte schreiben.';
-      else a.apple.fehler = '';
-    } else a.apple.fehler = '';
-    a.apple.zuletzt = Date.now(); ktSave(true);
+    }
+    if (stat.fehlen) a.apple.fehler = ktLib.appleFehlen(stat.fehlen);
+    a.apple.zuletzt = Date.now(); a.apple.fehlversuche = 0; ktSave(true);
     return { ok: true, stat };
   })().finally(() => { ktLaeuft = null; ktSenden(); });
   return ktLaeuft;
 }
+// Von selbst höchstens alle 30 Minuten; nach Fehlern immer seltener (1, 2, 4 … bis 16 Stunden), nie gleich nochmals
+const ktFaellig = (a, minuten) => a.apple.an && !ktLaeuft && Date.now() - Math.max(a.apple.zuletzt, a.apple.versucht || 0) > minuten * 60000 * 2 ** Math.min(5, a.apple.fehlversuche || 0);
 function ktTick() {
   if (!kt && !fs.existsSync(path.join(app.getPath('userData'), 'kontakte.json'))) return;
   const a = ktLoad(); if (ktFehler) return;
-  if (a.apple.an && Date.now() - a.apple.zuletzt > 30 * 60000 && !ktLaeuft) ktAppleAbgleich().catch(() => {});
+  if (ktFaellig(a, 30)) ktAppleAbgleich().catch(() => {});
   const f = ktLib.faellig(a); if (!f.length) return; ktSave();
   if (!Notification.isSupported()) return;
   const beten = a.erin.beten && arJetzt() !== 'ohne';
@@ -5917,7 +5933,7 @@ ipcMain.handle('kontakte', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/kontakte')) return null;
   const a = ktLoad();
   if (ktFehler && cmd !== 'ansicht') return { fehler: 'Die Kontakte liessen sich nicht entschlüsseln. Lumen ändert nichts daran.' };
-  if (cmd === 'ansicht') { if (a.apple.an && Date.now() - a.apple.zuletzt > 5 * 60000) ktAppleAbgleich().catch(() => {}); return ktAnsicht(); }
+  if (cmd === 'ansicht') { if (ktFaellig(a, 5)) ktAppleAbgleich().catch(() => {}); return ktAnsicht(); }
   if (cmd === 'speichern' && arg && arg.k) {
     const alt = arg.k.id ? a.kontakte.find(x => x.id === arg.k.id) : null;
     const x = ktLib.kontaktSauber({ ...(alt || {}), ...arg.k, id: alt ? alt.id : undefined, apple: alt && alt.apple, appleT: alt && alt.appleT, syncT: alt && alt.syncT, erstellt: alt ? alt.erstellt : Date.now(), geaendert: Date.now() }, a.gruppen);
@@ -5949,15 +5965,15 @@ ipcMain.handle('kontakte', async (e, cmd, arg) => {
     if (process.platform !== 'darwin') return { fehler: 'Die Apple-Kontakte gehen nur auf dem Mac.' };
     if (arg.modus === 'holen' || arg.modus === 'beide') a.apple.modus = arg.modus;
     if (typeof arg.an === 'boolean') {
-      a.apple.an = arg.an; a.apple.fehler = '';
+      a.apple.an = arg.an; a.apple.fehler = ''; a.apple.fehlversuche = 0;
       // Verknüpfung lösen: die Kontakte bleiben in Lumen, aber ohne Bezug zu Apple
-      if (!arg.an) { for (const k of a.kontakte) { delete k.apple; delete k.appleT; delete k.syncT; } a.apple.zuletzt = 0; a.apple.weg = []; }
+      if (!arg.an) { for (const k of a.kontakte) { delete k.apple; delete k.appleT; delete k.syncT; } a.apple.zuletzt = 0; a.apple.weg = []; delete a.apple.stand; }
     }
     ktSave(true);
-    if (a.apple.an) { const r = await ktAppleAbgleich(); return { ...ktAnsicht(), ergebnis: r }; }
+    if (a.apple.an) { const r = await ktAppleAbgleich(true); return { ...ktAnsicht(), ergebnis: r }; }
     return ktAnsicht();
   }
-  if (cmd === 'appleJetzt') { const r = await ktAppleAbgleich(); return { ...ktAnsicht(), ergebnis: r }; }
+  if (cmd === 'appleJetzt') { const r = await ktAppleAbgleich(true); return { ...ktAnsicht(), ergebnis: r }; }
   if (cmd === 'import') {
     const w = BrowserWindow.fromWebContents(e.sender) || win;
     let datei = null, text = typeof (arg && arg.text) === 'string' && arg.text.length <= 30e6 ? arg.text : null;
@@ -6648,7 +6664,7 @@ async function mailCleanHtml(msg) { // Bilder prüfen: nur unbedenkliche Bilder 
     } catch {}
     if (!bytes || bytes.length > 5e6) { repl.set(src, ''); continue; }
     let ok = bytes.length < 2500; // Zähl-Pixel und winzige Symbole
-    if (!ok) { try { const r = await classifyBytes(bytes, type); ok = r.ok && verdictOf(r.scores) !== 'bad'; if (!ok && !r.ok) ok = !strict; } catch { ok = false; } }
+    if (!ok) { try { const r = await classifyBytes(bytes, type); ok = r.ok && verdictOf(r.scores) !== 'bad'; if (!ok && !r.ok) ok = !strict && !r.ausfall; } catch { ok = false; } }
     if (ok) { shown++; repl.set(src, `data:${/^image\//.test(type) ? type.split(';')[0] : 'image/png'};base64,${bytes.toString('base64')}`); }
     else { hidden++; repl.set(src, ''); }
   }
@@ -7731,14 +7747,14 @@ app.whenReady().then(() => {
   loadBookmarks();
   setupDownloads();
   buildMenu();
-  createClassifier();
+  bildMotor.start();
   createWindow();
   try { neuigkeitenStart(); } catch (e) { console.error('Neuigkeiten', e.message); }
   setTimeout(() => updateInfoSenden(true), 6000);
   setInterval(checkTime, 15000);
   setInterval(checkUpdateComing, 4000);
   scheduleDiaryReminders();
-  setInterval(focusTick, 15000);
+  setInterval(focusTick, 15000); setInterval(videoFrage, 2000); // die Frage kommt gleich am Ende des Videos
   setInterval(fzTick, 20000); setTimeout(fzTick, 4000);
   setInterval(() => { try { weckerTick(); agTick(); } catch {} try { termineTick(); } catch {} try { ktTick(); } catch (err) { console.error('Kontakte', err.message); } try { dtTick(); } catch {} }, 15000); setTimeout(() => { try { const l = tmLoad().laeuft; if (l) { if (l.sperre && l.phase === 'arbeit' && Date.now() < l.ende) timerFokus = { id: 'timer-' + l.start, titel: l.titel, art: 'ablenkung', erlaubt: [], suche: true, von: '', bis: new Date(l.ende).toTimeString().slice(0, 5), an: true, tage: [] }; tmCheck(); } agTick(); } catch {} }, 3000);
   setInterval(usageTick, 30000);

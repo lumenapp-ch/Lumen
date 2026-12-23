@@ -232,7 +232,7 @@ struct SettingsForm: View {
             atemGruppe("Nachrichten und Sport", "news")
             atemGruppe("Shopping", "shopping")
         }
-        Stepper(store.settings.focusLongMinutes == 0 ? "Pause nach langem Surfen: aus" : "Pause nach \(store.settings.focusLongMinutes) Min. Surfen am Stück",
+        Stepper(store.settings.focusLongMinutes == 0 ? "Kurze Frage nach langem Surfen: aus" : "Kurze Frage nach \(store.settings.focusLongMinutes) Min., nie mitten in einem Video",
                 value: Binding(get: { store.settings.focusLongMinutes },
                                set: { v in store.updateSettings { $0.focusLongMinutes = v } }), in: 0...180, step: 15)
         TextEditor(text: $focusSites).frame(minHeight: 60).font(.footnote.monospaced())
@@ -521,7 +521,7 @@ struct SchutzregelnSection: View {
                 .grosseSchriftAuswahl()
             }
         } header: { Text("Schutzregeln") } footer: {
-            Text("Gilt überall im Lumen-Browser. «Nur mit Freigabe» öffnet den Dienst jeweils für 30 Minuten mit Passwort oder Code der Vertrauensperson.")
+            Text("Gilt überall im Lumen-Browser. «Nur mit Freigabe» öffnet den Dienst mit Passwort oder Code der Vertrauensperson, jeweils für 30 Minuten, Filme und Serien für 3 Stunden.")
         }
     }
 }

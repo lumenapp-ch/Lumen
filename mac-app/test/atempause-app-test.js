@@ -28,7 +28,7 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     await auf('https://www.youtube.com/watch?v=predigt+rosenkranz'); assert.ok(!seite(/#atem/), 'gleich danach keine zweite Atempause');
     // Pause nach langem Surfen: ein Knopf, keine Fragen
     await app.evaluate(() => { global.__lumenTest.setKind('long'); global.__lumenTest.openOverlay('focus', { kind: 'long', minutes: 60 }); }); await w(500);
-    const b = seite(/browser\.html/); assert.strictEqual(await b.textContent('#fTitle'), 'Zeit für eine kurze Pause'); await foto(b, '4-lange-pause');
+    const b = seite(/browser\.html/); assert.strictEqual(await b.textContent('#fTitle'), 'Noch etwas Bestimmtes oder genug für heute?'); await foto(b, '4-lange-pause');
     await b.click('#fCont'); await w(300); assert.strictEqual((await app.evaluate(() => global.__lumenTest.notfall())).overlay, null);
     await app.evaluate(() => global.__lumenTest.seite('settings')); await w(1500);
     const e = seite(/settings\.html/); if (e) { await e.evaluate(() => { document.getElementById('main').classList.remove('hidden'); document.getElementById('lock').classList.add('hidden'); document.getElementById('lockOuter').classList.add('hidden'); atemVorschau(); document.getElementById('atemVor').scrollIntoView({ block: 'center' }); }); await w(300); await foto(e, '4-einstellung'); }

@@ -13,7 +13,8 @@ final class Guard: ObservableObject {
     @Published private(set) var mode: String?        // nil | "sos" | "focus"
     private var focusKind: String?
     private var extra: [String: Any] = [:]
-    private var browse = 0, away = 0
+    private var browse = 0, kurz = 0, away = 0
+    private var nachsehen: Task<Void, Never>?
 
     private var timer: Timer?
 
@@ -169,6 +170,7 @@ final class Guard: ObservableObject {
             }
             Diary.shared.changed()
             browse = 0
+            kurz = 0
             if arg as? String != "weiter" { BrowserModel.shared.goHome() }
             close()
         default:
@@ -217,26 +219,54 @@ final class Guard: ObservableObject {
             && b.hasPage && b.blocked == nil && isWeb
         if !watching {
             away += 15
-            if away >= 10 * 60 { browse = 0 }
+            if away >= 10 * 60 { browse = 0; kurz = 0 }
             return
         }
         away = 0
         browse += 15
         Report.count("seconds", 15)
         Atempause.da(url?.host ?? "")
-        let longMins = s.focusLongMinutes
-        guard longMins > 0, browse >= longMins * 60 else { return }
-        // Pause nach langem Surfen: nie mitten in einem Video, sondern erst, wenn nichts mehr läuft
-        b.webView.requestMediaPlaybackState { zustand in
-            Task { @MainActor in
-                guard zustand != .playing, Guard.shared.mode == nil else { return }
-                Guard.shared.langePause()
+        let adresse = url?.absoluteString ?? ""
+        videoStand { stand in
+            let g = Guard.shared
+            if stand == "kurz" || Suche.atem("kurzSeite", [adresse]) as? Bool == true { g.kurz += 15 }
+            g.videoFrage(stand)
+            // Ist es so weit, schaut Lumen alle 2 Sekunden, ob das Video zu Ende ist: Die Frage kommt zwischen den Videos
+            guard g.reif, g.mode == nil, g.nachsehen == nil else { return }
+            g.nachsehen = Task { @MainActor in
+                while !Task.isCancelled, g.reif, g.mode == nil {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    g.videoStand { g.videoFrage($0) }
+                }
+                g.nachsehen = nil
             }
         }
     }
-    private func langePause() {
-        guard browse > 0 else { return }
-        focusKind = "long"
-        open("focus", extra: ["kind": "long", "minutes": browse / 60])
+
+    /// Nach etwa einer Stunde, bei Kurzvideos am laufenden Band schon nach einer Viertelstunde (KURZ_MIN in atempause.js)
+    private var reif: Bool {
+        let lang = AppStore.shared.settings.focusLongMinutes
+        return lang > 0 && (browse >= lang * 60 || kurz >= 15 * 60)
+    }
+
+    /// Was läuft gerade? "lang" = ausgesuchtes Video, auch kurz angehalten; "kurz" = Kurzvideo; "" = nichts
+    private func videoStand(_ fertig: @escaping @MainActor (String) -> Void) {
+        let web = BrowserModel.shared.webView
+        web.evaluateJavaScript(Suche.atem("videoStand", []) as? String ?? "''") { r, _ in
+            let stand = r as? String ?? ""
+            if !stand.isEmpty { Task { @MainActor in fertig(stand) }; return }
+            // Eingebettete Videos stecken in einem Rahmen, den das Skript nicht sieht
+            web.requestMediaPlaybackState { z in Task { @MainActor in fertig(z == .playing ? "lang" : "") } }
+        }
+    }
+
+    private func videoFrage(_ stand: String) {
+        let s = AppStore.shared.settings, b = BrowserModel.shared
+        guard reif, stand != "lang", mode == nil, s.enabled, s.focusGuard, b.hasPage, b.blocked == nil,
+              UIApplication.shared.applicationState == .active, Navigation.shared.tab == .browser else { return }
+        let nurKurz = browse < s.focusLongMinutes * 60
+        focusKind = nurKurz ? "kurz" : "long"
+        b.webView.pauseAllMediaPlayback { }
+        open("focus", extra: ["kind": nurKurz ? "kurz" : "long", "minutes": (nurKurz ? kurz : browse) / 60])
     }
 }

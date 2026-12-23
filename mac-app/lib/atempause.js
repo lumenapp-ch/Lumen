@@ -37,4 +37,19 @@ function oeffnen(stand, k, jetzt, ab, zaehlt) {
   b.z = jetzt; if (neu) b.n++;
   return neu && b.n >= Math.max(2, +ab || 3) ? b.n : 0;
 }
-module.exports = { GRUPPEN, SEKUNDEN, ABSTAND, alle, seite, bereit, da, oeffnen };
+// Kurzvideos am laufenden Band: eigene Seiten dafür, sonst zählt die Länge des Videos (VIDEO_STAND)
+const KURZ_MIN = 15;
+function kurzSeite(url) { return /^https?:\/\/([a-z0-9-]+\.)*(youtube\.com\/shorts\/|tiktok\.com\/|instagram\.com\/reels?\/|facebook\.com\/reel)/i.test(String(url || '')); }
+// Läuft in der Seite: 'lang' = ausgesuchtes Video über 90 Sekunden, auch wenn man es kurz anhält (Werbung davor gehört dazu),
+// 'kurz' = ein Kurzvideo läuft. Stumme kleine Vorschauen auf Newsseiten zählen nicht.
+const VIDEO_STAND = `(() => { let r = '';
+  for (const v of document.querySelectorAll('video')) {
+    if (v.ended || v.readyState < 2) continue;
+    const breit = v.clientWidth > innerWidth * .4, ton = !v.muted && v.volume > 0;
+    if (!breit && (v.paused || !ton)) continue;
+    if (v.duration > 90 || v.closest('.ad-showing')) { if (!v.paused || (ton && v.currentTime > 5)) return 'lang'; }
+    else if (!v.paused && ton) r = 'kurz';
+  }
+  return r; })()`;
+const videoStand = () => VIDEO_STAND; // fürs iPhone
+module.exports = { KURZ_MIN, kurzSeite, VIDEO_STAND, videoStand, GRUPPEN, SEKUNDEN, ABSTAND, alle, seite, bereit, da, oeffnen };

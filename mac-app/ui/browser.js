@@ -300,9 +300,8 @@ function showOverlay(d) {
     };
     tick(); tmr = setInterval(tick, 1000);
   } else {
-    $('fTitle').textContent = 'Zeit für eine kurze Pause';
-    $('fSub').textContent = `Du surfst seit ${d.minutes} Minuten am Stück. Steh kurz auf, bevor es weitergeht.`;
-    lumenMoveBox($('fMove'), m => k.ui('move', m), 'fokus');
+    $('fTitle').textContent = 'Noch etwas Bestimmtes oder genug für heute?';
+    $('fSub').textContent = d.kind === 'kurz' ? `Du schaust seit ${d.minutes} Minuten kurze Videos.` : `Du bist seit ${d.minutes} Minuten im Internet.`;
     const w = lumenWord(), q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
   }
 }

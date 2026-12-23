@@ -13,4 +13,24 @@ t += 11 * min; assert.strictEqual(auf('youtube.com', false), 0, 'Link aus einer 
 t += 11 * min; assert.strictEqual(auf('nau.ch'), 0, 'jede Seite zählt für sich'); assert.strictEqual(auf(), 3, 'drittes Mal: Atempause');
 t += min; assert.strictEqual(auf(), 0, 'gleich danach nicht nochmals'); t += 30 * min; assert.strictEqual(auf(), 4);
 assert.deepStrictEqual(A.bereit(s, '2026-12-24'), { tag: '2026-12-24', besuche: {} }, 'am nächsten Tag bei null');
+// Kurzvideo-Seiten
+for (const u of ['https://www.youtube.com/shorts/abcdefg', 'https://www.tiktok.com/@a/video/1', 'https://www.instagram.com/reel/x/']) assert.ok(A.kurzSeite(u), u);
+for (const u of ['https://www.youtube.com/watch?v=abcdefg', 'https://www.instagram.com/a/', 'https://beispiel.ch/tiktok.com/', '']) assert.ok(!A.kurzSeite(u), u);
+
+// YouTube: Nach dem Ende startet nichts von selbst (build/yt-src.js)
+{
+  const q = require('fs').readFileSync(require('path').join(__dirname, '../build/yt-src.js'), 'utf8');
+  const fn = q.slice(q.indexOf('function nichtsVonSelbst()'), q.indexOf("if (/(^|\\.)youtube\\.com$/.test(location.hostname)) {"));
+  const h = {}; class HTMLVideoElement { constructor() { this.paused = false; } pause() { this.paused = true; } }
+  const v = new HTMLVideoElement(), location = { search: '?v=eins', pathname: '/watch' }; let zeit = 1000;
+  const document = { addEventListener: (art, f) => { h[art] = f; }, querySelectorAll: () => [v] };
+  const halt = new Function('document', 'location', 'HTMLVideoElement', 'Date', fn + '; return nichtsVonSelbst();')(document, location, HTMLVideoElement, { now: () => zeit });
+  const lauf = (suche, tipp) => { zeit += 1000; h.ended({ target: v }); if (tipp) { zeit += 500; h.pointerdown({ isTrusted: true }); } location.search = suche; v.paused = false; halt(); return !v.paused; };
+  assert.ok(!lauf('?v=zwei'), 'nächstes Video startet nicht von selbst');
+  v.paused = false; halt(); assert.ok(!v.paused, 'auf Abspielen gedrückt: läuft');
+  assert.ok(lauf('?v=drei', true), 'selbst angetippt: läuft');
+  assert.ok(lauf('?v=drei'), 'dasselbe Video nochmals: läuft');
+  assert.ok(lauf('?v=vier&list=PLabc'), 'eigene Playlist läuft weiter');
+  assert.ok(!lauf('?v=fuenf&list=RDabc'), 'YouTube-Mix nicht');
+}
 console.log('Atempause: alles in Ordnung');
