@@ -12,8 +12,8 @@ final class Protokoll: ObservableObject {
         var zuletzt = Date()
         var ende: Date?
         var grund = ""
-        var akkuBeginn = Protokoll.akku
-        var akkuZuletzt = Protokoll.akku
+        var akkuBeginn = 0.0
+        var akkuZuletzt = 0.0
         var bilder = 0
         var pruefungen = 0
         var fehler = 0
@@ -43,7 +43,12 @@ final class Protokoll: ObservableObject {
         sichern()
     }
 
-    func beginne() { laeufe.insert(Lauf(), at: 0); sichern() }
+    func beginne() {
+        var l = Lauf()
+        l.akkuBeginn = Protokoll.akku; l.akkuZuletzt = l.akkuBeginn
+        laeufe.insert(l, at: 0)
+        sichern()
+    }
 
     func aendere(_ f: (inout Lauf) -> Void) {
         guard !laeufe.isEmpty, laeufe[0].ende == nil else { return }
