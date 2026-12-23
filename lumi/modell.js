@@ -46,8 +46,14 @@
     for (let i = 0; i < SCHICHTEN; i++) L.push({ q: mat(i + '.q', D), k: mat(i + '.k', D), v: mat(i + '.v', D), o: mat(i + '.o', D), f1: mat(i + '.f1', D), f2: mat(i + '.f2', INNEN), n1: norm(i + '.n1'), n2: norm(i + '.n2') });
 
     function mal(m, x, zeilen) {
-      const { w, b, ein } = m, aus = b.length, out = new Float32Array(zeilen * aus);
-      for (let r = 0; r < zeilen; r++) for (let o = 0; o < aus; o++) {
+      // Vier Wörter zugleich: Jedes Gewicht wird nur einmal geholt, das ist bei langen Sätzen deutlich schneller
+      const { w, b, ein } = m, aus = b.length, out = new Float32Array(zeilen * aus); let r = 0;
+      for (; r + 3 < zeilen; r += 4) for (let o = 0; o < aus; o++) {
+        let a0 = 0, a1 = 0, a2 = 0, a3 = 0, p = o * ein, q0 = r * ein, q1 = q0 + ein, q2 = q1 + ein, q3 = q2 + ein; const e = q1;
+        for (; q0 < e; q0++, q1++, q2++, q3++, p++) { const g = w[p]; a0 += g * x[q0]; a1 += g * x[q1]; a2 += g * x[q2]; a3 += g * x[q3]; }
+        const z = b[o]; out[r * aus + o] = a0 + z; out[(r + 1) * aus + o] = a1 + z; out[(r + 2) * aus + o] = a2 + z; out[(r + 3) * aus + o] = a3 + z;
+      }
+      for (; r < zeilen; r++) for (let o = 0; o < aus; o++) {
         let a0 = 0, a1 = 0, a2 = 0, a3 = 0, p = o * ein, q = r * ein; const e = q + ein;
         for (; q < e; q += 4, p += 4) { a0 += w[p] * x[q]; a1 += w[p + 1] * x[q + 1]; a2 += w[p + 2] * x[q + 2]; a3 += w[p + 3] * x[q + 3]; }
         out[r * aus + o] = a0 + a1 + a2 + a3 + b[o];

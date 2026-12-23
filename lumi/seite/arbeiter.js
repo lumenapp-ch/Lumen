@@ -1,6 +1,6 @@
 // Lumi im Hintergrund: lädt Modell und Texte und beantwortet Fragen, damit die Seite flüssig bleibt.
 self.window = self; // die gemeinsamen Dateien hängen sich an window
-importScripts('modell.js', 'kern.js', 'assistent-sprachen.js', 'assistent-kern.js', 'rechnen-kern.js', 'worte.js');
+importScripts('modell.js', 'kern.js', 'assistent-sprachen.js', 'assistent-kern.js', 'rechnen-kern.js', 'worte.js', 'netz.js', 'filter.js');
 const GROSS = 56.2e6; let da = 0; // so viel ist beim ersten Mal zu laden
 async function holen(f, art) {
   const r = await fetch(f); if (!r.ok) throw new Error(f + ' ' + r.status);
@@ -34,13 +34,27 @@ async function start(l) {
   })();
   await Promise.all([bereit, sprache(l)]);
 }
-onmessage = async ({ data: { nr, l, frage } }) => {
+// Inhaltsfilter von Lumen (bau/seite.js packt ihn in filter.js): Heikles wird weder gesucht noch gezeigt
+const heikel = (t, istFrage) => !!((istFrage && lumiFilter.suche.bad(t)) || lumiFilter.text.bad(t, true));
+// Ins Internet, nur nach dem Ja der Person. Die Versuchsseite darf das meist nicht: Dann kommen vorher geholte Antworten (gemerkt.json).
+const netzHolen = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(12000), credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error('Wikipedia ' + r.status); return r.json(); };
+let gemerkt = null;
+async function nachschauen(l, frage) {
+  const a = lumiNetz.angebot(frage, heikel); if (a.art !== 'nachschauen') return { art: 'nichts' };
+  try { return await lumiNetz.nachschauen(frage, a, { sprache: l, holen: netzHolen, heikel, vektor: s => modell.vektor(s) }); } catch (e) {
+    gemerkt = gemerkt || await holen('gemerkt.json', 'json').catch(() => ({})); const g = gemerkt[l + ' ' + a.worte.toLowerCase()];
+    return g ? { ...g, gemerkt: true } : { art: 'zu' };
+  }
+}
+onmessage = async ({ data: { nr, l, frage, netz } }) => {
   try {
     await start(l);
     if (frage === undefined) return postMessage({ nr, bereit: true });
+    if (netz) return postMessage({ nr, a: await nachschauen(l, frage) });
     const t0 = performance.now(), w = await sprache(l);
     const a = await lumiKern.antworten(frage, { sprache: l, suchen: w.suchen, seiten: w.seiten, eigenes: w.eigenes, not, verstehen: lumenAssistent.verstehen, vektor: s => modell.vektor(s) });
     delete a.beste; if (a.b && a.b.art === 'rechnen') a.wert = (() => { try { return lumenRechnen(a.b.ausdruck); } catch { return null; } })();
+    if (a.art === 'nein' || a.art === 'vielleicht') { a.angebot = lumiNetz.angebot(frage, heikel); if (a.angebot.art === 'krise') a.art = 'krise'; }
     postMessage({ nr, a, ms: Math.round(performance.now() - t0) });
   } catch (e) { postMessage({ nr, fehler: String(e && e.message || e) }); }
 };

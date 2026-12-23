@@ -13,7 +13,7 @@
   const arbeiter = new Worker('arbeiter.js'), offen = new Map(); let nr = 0;
   arbeiter.onmessage = ({ data }) => { if (data.stand != null) { const i = document.querySelector('.stand i'); if (i) i.style.width = Math.min(100, data.stand * 100) + '%'; return; } const f = offen.get(data.nr); offen.delete(data.nr); if (f) data.fehler ? f[1](new Error(data.fehler)) : f[0](data); };
   arbeiter.onerror = e => { offen.forEach(f => f[1](new Error(e.message || 'Arbeiter'))); offen.clear(); };
-  const frag = frage => new Promise((ja, nein) => { offen.set(++nr, [ja, nein]); arbeiter.postMessage({ nr, l, frage }); });
+  const frag = (frage, netz) => new Promise((ja, nein) => { offen.set(++nr, [ja, nein]); arbeiter.postMessage({ nr, l, frage, netz }); });
 
   // ---------- Karten ----------
   function karte(titel, text, cls) { const k = el('div', 'sie' + (cls ? ' ' + cls : '')); if (titel) k.append(el('h2', '', titel)); if (text) k.append(el('p', '', text)); return k; }
@@ -38,6 +38,26 @@
     if (nah && nah.length) { const r = el('div', 'reihe'); nah.forEach(x => r.append(knopf(x.d.titel, false, () => { mimik(''); dazu(text(x.d)); }))); const h = el('div', 'ort', W.auch); h.style.marginTop = '10px'; k.append(h, r); }
     return k;
   }
+  const weiter = (url, txt) => { const a = el('a', 'k', txt); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+  // «Soll ich nachschauen?»: zeigt, welche Wörter hinausgehen, und wartet auf das Ja
+  function anbieten(k, q, a) {
+    if (!a || a.art === 'nichts') return k;
+    if (a.art !== 'nachschauen') return reihe(k, [netz(q)]);
+    const p = el('p', 'frage', fuell(W.netz.frage, a)); k.append(p); const n = netz(q); n.classList.remove('v');
+    const ja = knopf(W.netz.ja, true, async () => {
+      if (laeuft) return; laeuft = true; $('senden').disabled = true; ja.disabled = true; mimik('denkt'); const w = dazu(karte('', W.netz.schaut)), sprache = l;
+      let e; try { e = (await frag(q, true)).a; } catch (f) { console.error(f); e = { art: 'zu' }; }
+      laeuft = false; $('senden').disabled = false; if (sprache !== l) return; w.remove(); ja.disabled = false; dazu(ausNetz(q, e));
+    });
+    return reihe(k, [ja], [n]);
+  }
+  function ausNetz(q, e) {
+    if (e.art !== 'netz') { mimik('ernst'); return reihe(karte(...W.netz[e.art === 'zu' ? 'zuhier' : 'nichts']), [netz(q)]); }
+    mimik('froh'); const k = karte('', '', 'netz'); k.append(el('div', 'ort', W.netz.aus), el('h2', '', e.titel), el('p', '', e.text)); if (e.stelle) k.append(el('p', 'stelle', e.stelle));
+    if (e.hinweis) k.append(el('p', 'hinweis', W.netz.hinweis[e.hinweis]));
+    k.append(el('div', 'q', fuell(W.netz.quelle, e))); if (e.gemerkt) k.append(el('div', 'q', W.netz.gemerkt));
+    return reihe(k, [weiter(e.url, W.netz.ganz)], ...e.andere.map(x => [weiter(x.url, x.titel)]));
+  }
   const zahl = v => (v == null ? '?' : v.toLocaleString(LOC[l], { maximumFractionDigits: 8 }));
   function befehl(b, wert) {
     const jetzt = new Date(), v = { ...b, jetzt: jetzt.toLocaleTimeString(LOC[l], { hour: '2-digit', minute: '2-digit' }), heute: jetzt.toLocaleDateString(LOC[l], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), aus: String(b.ausdruck || '').replace(/\*/g, '×').replace(/\//g, '÷').replace(/% ×/, '% ×'), wert: zahl(wert), min: zahl(b.min) };
@@ -60,8 +80,8 @@
       case 'eigenes': { mimik('froh'); const c = karte(W.eigenes[0]), u = el('ul'); a.eigene.forEach(e => { const li = el('li'); li.append(el('b', '', e.titel), el('span', 'ort', LUMI_BEISPIELE[l].bereich[e.b] + ' · ' + e.sub)); u.append(li); }); c.append(u, el('div', 'q', W.beispiel)); return c; }
       case 'text': mimik(''); return text(a.treffer.d, a.nah);
       case 'seite': mimik(''); return reihe(karte(a.seite.name, W.seite[1]), [W.knopf.oeffnen, true]);
-      case 'vielleicht': { mimik(''); const c = karte(...W.vielleicht), r = el('div', 'reihe'); a.treffer.forEach(x => r.append(knopf(x.d.titel, false, () => dazu(text(x.d))))); r.append(netz(q)); c.append(r); return c; }
-      default: mimik('ernst'); return reihe(karte(...W.nein), [netz(q)]);
+      case 'vielleicht': { mimik(''); const c = karte(...W.vielleicht), r = el('div', 'reihe'); a.treffer.forEach(x => r.append(knopf(x.d.titel, false, () => dazu(text(x.d))))); c.append(r); return a.angebot && a.angebot.art === 'nachschauen' ? anbieten(c, q, a.angebot) : reihe(c, [netz(q)]); }
+      default: mimik('ernst'); return a.angebot && a.angebot.art === 'arzt' ? karte(...W.netz.arzt) : anbieten(karte(...W.nein), q, a.angebot);
     }
   }
 
