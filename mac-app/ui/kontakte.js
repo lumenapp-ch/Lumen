@@ -247,7 +247,7 @@ function denken(k) {
 }
 
 // ---------- Bearbeiten ----------
-function neu() { bearbeiten = { vn: '', nn: '', firma: '', rel: '', gruppe: gruppe && gruppe !== '*fav' ? gruppe : '', tel: [{ a: 'mobil', w: '' }], mail: [{ a: 'privat', w: '' }], adr: [], geb: '', nt: '', notiz: '', fav: false }; zeichne(); setTimeout(() => $('eVn') && $('eVn').focus(), 30); }
+function neu() { bearbeiten = { vn: '', nn: '', firma: '', rel: '', gruppe: gruppe && gruppe !== '*fav' ? gruppe : '', tel: [{ a: 'mobil', w: '' }], mail: [{ a: 'privat', w: '' }], adr: [], geb: '', nt: '', notiz: '', fav: false }; zeichne(); $('eVn').focus(); } // sofort: später nähme es dir das Feld weg, in dem du schon tippst
 function formular(k) {
   const c = el('div', 'c ed'), fg = el('div', 'fg');
   c.append(el('h2', '', k.id ? name(k) || 'Kontakt bearbeiten' : 'Neuer Kontakt'));
