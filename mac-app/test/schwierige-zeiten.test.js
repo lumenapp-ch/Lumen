@@ -16,7 +16,7 @@ assert.strictEqual(profil({ '2026-09-01': { notfall: [{ zeit: '10:00' }, { zeit:
 
 // Der Fokus-Wächter kürzt seine Minuten in schwierigen Zeiten nicht mehr (Mac/Windows und iPhone)
 const lies = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
-const mac = lies('main.js'), tick = mac.slice(mac.indexOf('function focusTick()'), mac.indexOf('function focusTick()') + 2200);
+const mac = lies('main.js'), tick = mac.slice(mac.indexOf('function focusTick()'), mac.indexOf('function focusTick()') + 2600);
 assert.ok(/focusMinutes/.test(tick) && !/riskNow|Math\.min\(5/.test(tick), 'Mac: keine 5-Minuten-Regel');
 assert.ok(!/min\(5, s\.focusMinutes\)|min\(20, s\.focusLongMinutes\)/.test(lies('../iphone-app/Lumen/Guard.swift')), 'iPhone: keine 5-Minuten-Regel');
 console.log('Schwierige Zeiten: alles in Ordnung');
