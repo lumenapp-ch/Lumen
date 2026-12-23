@@ -55,7 +55,8 @@ const w = ms => new Promise(r => setTimeout(r, ms));
 
     // 5. Schutz und Zeiten sehen beide Seiten, auch die nicht aktive
     assert.deepStrictEqual((await T('zeitSeiten')).map(x => x.url).sort(), [basis + '/eins', basis + '/zwei'], 'Fokus-Wächter und Browserzeit sehen beide');
-    let g2 = []; for (let i = 0; i < 24; i++) { g2 = await T('bildschirmGesehen'); if (g2.includes(e) && g2.includes(z)) break; await w(500); }
+    // Die erste Prüfung lädt zuerst die Bilderkennung; auf einem langsamen Rechner dauert das allein 10 bis 15 Sekunden
+    let g2 = []; for (let i = 0; i < 100; i++) { g2 = await T('bildschirmGesehen'); if (g2.includes(e) && g2.includes(z)) break; await w(500); }
     assert.ok(g2.includes(e) && g2.includes(z), 'Bildschirmprüfung hat beide Seiten angeschaut');
     // 6. Notfall und Sperre verdecken beide Seiten
     await T('openOverlay', 'sos'); await w(500); t = await T('tabsAnsicht'); assert.deepStrictEqual(sicht(), [], 'Notfall verdeckt beide Seiten');
