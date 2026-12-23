@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.41.1",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Kirchliche Videos auf YouTube werden in den ersten Sekunden nicht mehr kurz aus Versehen verdeckt.",
+        "en": "Church videos on YouTube are no longer briefly covered by mistake in the first few seconds.",
+        "fr": "Les vidéos religieuses sur YouTube ne sont plus masquées brièvement par erreur pendant les premières secondes.",
+        "it": "I video religiosi su YouTube non vengono più coperti per errore nei primi secondi." }
+    ]
+  },
+  {
     "version": "2.41.0",
     "schutz": false,
     "punkte": [
