@@ -2,7 +2,7 @@
 
 Stand: 23. Dezember 2026
 
-Diese Erklärung gilt für die App **Lumen** für Mac, Windows, iPhone und Android, die **Lumen-Chrome-Erweiterung**, die Web-App **Lumen Begleiter** und die **Website von Lumen**. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG). Wer Lumen in der EU nutzt, findet hier auch die Angaben nach der Datenschutz-Grundverordnung (DSGVO).
+Diese Erklärung gilt für die App **Lumen** für Mac, Windows, iPhone, iPad und Android, die **Lumen-Chrome-Erweiterung**, die Web-App **Lumen Begleiter** und die **Website von Lumen**. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG). Wer Lumen in der EU nutzt, findet hier auch die Angaben nach der Datenschutz-Grundverordnung (DSGVO).
 
 ## Kurz gesagt
 
@@ -166,7 +166,9 @@ Schaltet die Vertrauensperson **Sofort-Meldungen** ein, erstellt der Begleiter a
 
 **Löschen:** Weil das iPhone Einträge im Schlüsselbund auch nach dem Löschen einer App behält, ist der Schutz nach einer neuen Installation wieder da. Mit «Kinderschutz beenden» in den Einstellungen löschen die Eltern diese Angaben auf dem iPhone des Kindes, mit «Kind entfernen» auf dem eigenen Handy.
 
-## 8. Lumen fürs iPhone
+## 8. Lumen fürs iPhone und iPad
+
+Was in dieser Erklärung über das iPhone steht, gilt genauso für das iPad. Hat dein Gerät Touch ID statt Face ID, prüft es damit.
 
 Für Lumen auf dem iPhone gilt alles oben Gesagte genauso: Es gibt keinen Server von Lumen, keine Werbung, keine Statistik, und deine Daten bleiben auf dem iPhone. Unterschiede zum Mac:
 

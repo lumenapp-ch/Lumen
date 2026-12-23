@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Lumen auf dem iPad. Im App Store ist es noch aus (LUMEN_GERAETE = 1 im Projekt): Dort läuft auf dem iPad die iPhone-Fassung,
-/// und `iPad` ist falsch. Mit LUMEN_GERAETE = "1,2" gebaut gilt alles hier.
+/// Lumen auf dem iPad. Im Projekt steht LUMEN_GERAETE = 1 (nur iPhone, `iPad` ist falsch).
+/// Fürs iPad mit LUMEN_GERAETE = "1,2" bauen; archivieren.sh tut das mit LUMEN_IPAD=ja, so geht Lumen in den App Store.
 @MainActor
 enum Geraet {
     static let iPad = UIDevice.current.userInterfaceIdiom == .pad
 
     /// Sätze, in denen «iPhone» auch am iPad stimmt: Rechtstexte, Vergleich mit Mac oder anderen Geräten, das iPhone des Kindes,
     /// und Knöpfe am Mac («iPhone verbinden»)
-    private static let lassen = try? NSRegularExpression(pattern: "<strong>|Mac|macOS|Windows|Android|Handy|«iPhone|anderen iPhone|iPhone verbinden|iPhone und (iPad|Android)|es Kindes|WhatsApp, Threema|fürs iPhone|TestFlight|Lumen auf dem iPhone|^iPhone:|^iPhone$|Vision")
+    private static let lassen = try? NSRegularExpression(pattern: "<strong>|Mac|macOS|Windows|Android|Handy|«iPhone|anderen iPhone|iPhone verbinden|iPad|iPhone und Android|es Kindes|WhatsApp, Threema|fürs iPhone|TestFlight|Lumen auf dem iPhone|^iPhone:|^iPhone$|Vision")
 
     static func text(_ schluessel: String, _ s: String) -> String {
         guard iPad, s.contains("iPhone") || s.contains("Face ID"),

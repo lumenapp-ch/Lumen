@@ -518,9 +518,9 @@ def datenschutz_iphone():
     s = re.sub(r', unter Windows (?:unter|in) <code>[^<]*</code>', '', s)
     p.write_text(s, encoding='utf-8')
     ersetzen_uebersetzt('datenschutz.html', [
-        ('für Mac, Windows, iPhone und Android', 'für Mac und iPhone', {
-            'en': ('for Mac, Windows, iPhone and Android', 'for Mac and iPhone'), 'fr': ('pour Mac, Windows, iPhone et Android', 'pour Mac et iPhone'),
-            'it': ('per Mac, Windows, iPhone e Android', 'per Mac e iPhone')}),
+        ('für Mac, Windows, iPhone, iPad und Android', 'für Mac, iPhone und iPad', {
+            'en': ('for Mac, Windows, iPhone, iPad and Android', 'for Mac, iPhone and iPad'), 'fr': ('pour Mac, Windows, iPhone, iPad et Android', 'pour Mac, iPhone et iPad'),
+            'it': ('per Mac, Windows, iPhone, iPad e Android', 'per Mac, iPhone e iPad')}),
         (', die <strong>Lumen-Chrome-Erweiterung</strong>', '', {
             'en': (', the <strong>Lumen Chrome extension</strong>', ''), 'fr': (', à l’<strong>extension Chrome Lumen</strong>', ''),
             'it': (', per l’<strong>estensione Chrome di Lumen</strong>', '')}),

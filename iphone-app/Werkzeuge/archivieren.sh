@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Baut das iPhone-Archiv für den App Store. Genutzt von testflight.yml (danach Signatur und Versand) und iphone-archiv-pruefen.yml (ohne Konto).
 # Aufruf: archivieren.sh <Ziel .xcarchive> [weitere Build-Einstellungen für xcodebuild …]
-# Umgebung: LUMEN_ALTERSABFRAGE (ja/nein), LUMEN_WIDGETS_EIGENE (ja/nein), LUMEN_FAMILY_CONTROLS (ja), LUMEN_STANDARDBROWSER (pruefung/ja)
+# Umgebung: LUMEN_ALTERSABFRAGE (ja/nein), LUMEN_WIDGETS_EIGENE (ja/nein), LUMEN_FAMILY_CONTROLS (ja), LUMEN_STANDARDBROWSER (pruefung/ja),
+#           LUMEN_IPAD (ja = fürs iPhone und iPad, sonst nur iPhone; nach der Veröffentlichung nimmt Apple kein Archiv ohne iPad mehr an)
 #
 # Xcode baut ohne Signatur, danach wird das Archiv hier ad hoc signiert, damit die Berechtigungen darin stehen und der Export sie
 # übernehmen kann. Mit automatischer Signatur verlangt Apple schon beim Archivieren ein angemeldetes Test-iPhone und legt auf jedem
@@ -22,7 +23,8 @@ fi
 BED=$(python3 "$HIER/berechtigungen.py" "$RECHTE" --alter "${LUMEN_ALTERSABFRAGE:-}" --widgets "${LUMEN_WIDGETS_EIGENE:-}" --widgets-ziel "$RECHTE_W" --family "${LUMEN_FAMILY_CONTROLS:-}" --browser "${LUMEN_STANDARDBROWSER:-}")
 echo "Eingeschaltet: ${BED:-nichts}"
 # LUMEN_BEDINGUNGEN statt SWIFT_ACTIVE_COMPILATION_CONDITIONS: Das ersetzte auch die Bedingung LUMEN_WIDGET der Widgets, und ihr Bau schlüge fehl
-EINST=("LUMEN_BEDINGUNGEN=$BED")
+if [ "${LUMEN_IPAD:-nein}" = "ja" ]; then GERAETE="1,2"; else GERAETE="1"; fi
+EINST=("LUMEN_BEDINGUNGEN=$BED" "LUMEN_GERAETE=$GERAETE")
 
 LOG="$T/archiv.log"
 if ! xcodebuild -project "$HIER/../Lumen.xcodeproj" -scheme Lumen -configuration Release -destination 'generic/platform=iOS' \
@@ -69,4 +71,13 @@ pruefe "${LUMEN_STANDARDBROWSER:-nein}" com.apple.developer.web-browser - "Stand
 if plutil -extract CFBundleURLTypes json -o - "$APP/Info.plist" | grep -q '"https"'; then W=ja; else W=nein; fi
 case "${LUMEN_STANDARDBROWSER:-nein}" in ja|pruefung) S=ja;; *) S=nein;; esac
 [ "$W" = "$S" ] || fehler "Weblinks aus anderen Apps: im Archiv $W, erwartet $S"
-echo "Archiv in Ordnung: $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist"), $(du -sh "$APP" | cut -f1), Berechtigungen: $(grep -o '<key>[^<]*' "$T/archiv-rechte.plist" | sed 's/<key>//' | tr '\n' ' ')"
+for f in "$APP" "$APP"/PlugIns/*.appex; do
+  F=$(plutil -extract UIDeviceFamily json -o - "$f/Info.plist" | tr -d '[] \n')
+  [ "$F" = "$GERAETE" ] || fehler "Geräte (1 = iPhone, 2 = iPad) in $(basename "$f"): $F, erwartet $GERAETE"
+done
+if [ "$GERAETE" = "1,2" ]; then
+  # Ohne alle vier Richtungen weist Apple eine iPad-App mit Fensterbetrieb beim Hochladen ab (ITMS-90474)
+  R=$(plutil -extract 'UISupportedInterfaceOrientations~ipad' json -o - "$APP/Info.plist" | grep -o 'UIInterfaceOrientation[A-Za-z]*' | sort -u | wc -l | tr -d ' ')
+  [ "$R" = "4" ] || fehler "iPad: nur $R von 4 Richtungen im Archiv"
+fi
+echo "Archiv in Ordnung: $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist"), $(du -sh "$APP" | cut -f1), Geräte $GERAETE, Berechtigungen: $(grep -o '<key>[^<]*' "$T/archiv-rechte.plist" | sed 's/<key>//' | tr '\n' ' ')"
