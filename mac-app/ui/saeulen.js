@@ -1,6 +1,6 @@
 // Die Säulen von Lumen: Der Glaube (ohne Konfession «Mein Warum») ist das Fundament, darauf stehen vier Säulen.
 // Jeder Wochentag hat seine Säule und einen kleinen Schritt dazu. Gebraucht auf der Startseite (start.js) und auf saeule.html.
-// Bilder: aus der Bildbibliothek (bilder.js), «saeule-gemeinschaft» ist ein Standbild aus dem Pexels-Video 4830414 (Pexels-Lizenz), «saeule-glaube» das Pexels-Foto 326260 (Pexels-Lizenz).
+// Bilder: aus der Bildbibliothek (bilder.js), «saeule-gemeinschaft» ist ein Standbild aus dem Pexels-Video 4830414 (Pexels-Lizenz), «saeule-glaube» das Pexels-Foto 326260 (Pexels-Lizenz, Person im Hintergrund entfernt).
 (function () {
   'use strict';
   const NAME = { schutz: 'Schutz', verzicht: 'Verzicht', gewohnheiten: 'Gewohnheiten', gemeinschaft: 'Gemeinschaft', glaube: 'Glaube', warum: 'Mein Warum' };
