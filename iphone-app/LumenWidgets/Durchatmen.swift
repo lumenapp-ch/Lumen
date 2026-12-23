@@ -15,7 +15,7 @@ enum DurchatmenZiel: String, AppEnum {
 
 struct DurchatmenIntent: OpenIntent {
     static let title: LocalizedStringResource = "Durchatmen"
-    static let description = IntentDescription("Öffnet Lumen gleich bei der Hilfe für schwere Momente.")
+    static let description = IntentDescription("Öffnet Lumen bei der Hilfe für schwere Momente und pausiert den Browser 12 Minuten.")
     @Parameter(title: "Ziel", default: .durchatmen) var target: DurchatmenZiel
 
     init() {}
@@ -40,7 +40,7 @@ struct DurchatmenKnopf: ControlWidget {
             }
         }
         .displayName("Durchatmen")
-        .description("Öffnet Lumen gleich bei der Hilfe für schwere Momente.")
+        .description("Öffnet Lumen bei der Hilfe für schwere Momente und pausiert den Browser 12 Minuten.")
     }
 }
 
@@ -58,7 +58,7 @@ struct DurchatmenWidget: Widget {
             .containerBackground(for: .widget) { Color.clear }
         }
         .configurationDisplayName("Durchatmen")
-        .description("Öffnet Lumen gleich bei der Hilfe für schwere Momente.")
+        .description("Öffnet Lumen bei der Hilfe für schwere Momente und pausiert den Browser 12 Minuten.")
         .supportedFamilies([.accessoryCircular])
     }
 }

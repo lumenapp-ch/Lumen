@@ -36,6 +36,9 @@ assert.strictEqual(S.text({ t: 'leben', d: 1, g: 'Mac' }, 'Lukas').titel, 'Lumen
   assert(felder.length > 18); for (const f of felder) if (!['v', 'h', 'von', 'bis', 'md', 'tg'].includes(f)) assert(new RegExp('d\\.' + f + '\\b').test(seite), 'Feld fehlt auf der Seite: ' + f);
   assert(!/reason|host|url/i.test(app.slice(app.indexOf('private static func inhalt'), app.indexOf('// MARK: Verbinden'))), 'nie eine Adresse in der Meldung');
   // Angeschlossen: Notfall-Seite, Sperren, falsches Passwort, Link aus Nachrichten und aus dem Browser
+  // Zustimmung zuerst (Regel 5.1.2) und Ausschalten ohne Passwort mit letzter Meldung (5.1.1): Verbunden wird nur aus der Frage heraus
+  assert.strictEqual((app.match(/\bverbinden\(neu\)/g) || []).length, 1); assert(/title: I18n\.t\("Verbinden"\), style: \.default\) \{ _ in verbinden\(neu\)/.test(app));
+  assert(/static func ausschalten\(\) \{[\s\S]{0,120}melden\("aus"\)/.test(app));
   assert(/case "hilfe"/.test(app)); assert(/Report\.count\("pages"\)\s*\n\s*Meldung\.sperre\(\)/.test(lies('iphone-app/Lumen/BrowserModel.swift')));
   assert.strictEqual((lies('iphone-app/Lumen/Store.swift').match(/Meldung\.falschesPasswort/g) || []).length, 2);
   assert(/url\.host == "meldung"/.test(lies('iphone-app/Lumen/LumenApp.swift')) && /lumenapp:\/\/meldung#m=/.test(lies('begleiter/app.js')));

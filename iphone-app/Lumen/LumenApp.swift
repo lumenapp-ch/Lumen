@@ -200,6 +200,7 @@ final class Navigation: ObservableObject {
         case "darstellung": showLook = true
         case "hilfe": showHelp = true
         case "status": showStatus = true
+        case "meldungen": if Meldung.bereit { zeige(name) }
         case "durchatmen": if !Kinder.shared.aktiv { zeige(name) }
         case "bilderwarnung": if !Kinder.shared.aktiv { zeige(name) }
         case "home": tab = .start
@@ -387,7 +388,7 @@ struct ZielSeite: View {
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
         "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "dienste": "Dienste in Lumen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser",
-        "durchatmen": "Hilfe mit einem Tipp", "bilderwarnung": "Warnung vor heiklen Bildern"]
+        "meldungen": "Sofort-Meldungen", "durchatmen": "Hilfe mit einem Tipp", "bilderwarnung": "Warnung vor heiklen Bildern"]
 
     var body: some View {
         inhalt
@@ -403,6 +404,7 @@ struct ZielSeite: View {
         case "touchid": PrivatEinstellungen(eingebettet: true)
         case "kindinfo": KindInfoSeite()
         case "dienste": DiensteSeite()
+        case "meldungen": MeldungSeite()
         case "durchatmen": DurchatmenGuide()
         case "bilderwarnung": BilderWarnungGuide()
         #if STANDARDBROWSER || DEBUG

@@ -52,6 +52,7 @@ const LumenSpeicher = (() => {
       case 'bericht': return m.k === 'aus'
         ? { titel: ers('{n}: Wochenbericht ausgeschaltet'), text: tr('Er kommt nicht mehr von selbst. Frag ruhig nach, wie es geht.'), warn: true }
         : { titel: ers('Wochenbericht von {n}'), text: tr('Er ist von selbst angekommen. Tippe hier, um ihn anzusehen.') };
+      case 'aus': return { titel: ers('{n}: Sofort-Meldungen ausgeschaltet'), text: ers('Vom {g} kommen keine Meldungen mehr. Frag ruhig nach, wie es geht.'), warn: true };
       case 'test': return { titel: tr('Testmeldung'), text: ers('Sofort-Meldungen von {n} kommen an.') };
       case 'verbunden': return { titel: tr('Sofort-Meldungen eingeschaltet'), text: ers('Du bekommst jetzt Meldungen von {n} ({g}).') };
     }

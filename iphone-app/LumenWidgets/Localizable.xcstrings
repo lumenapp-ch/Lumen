@@ -881,24 +881,24 @@
         }
       }
     },
-    "Öffnet Lumen gleich bei der Hilfe für schwere Momente.": {
+    "Öffnet Lumen bei der Hilfe für schwere Momente und pausiert den Browser 12 Minuten.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Lumen directement sur l’aide pour les moments difficiles."
+            "value": "Ouvre Lumen sur l’aide pour les moments difficiles et met le navigateur en pause 12 minutes."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre Lumen direttamente all’aiuto per i momenti difficili."
+            "value": "Apre Lumen sull’aiuto per i momenti difficili e mette in pausa il browser per 12 minuti."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens Lumen right at the help for hard moments."
+            "value": "Opens Lumen at the help for hard moments and pauses the browser for 12 minutes."
           }
         }
       }
