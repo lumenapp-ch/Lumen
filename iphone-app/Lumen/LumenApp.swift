@@ -265,6 +265,7 @@ struct RootView: View {
             ClassifierHost().frame(width: 4, height: 4).allowsHitTesting(false)
             UebersetzerHost(ort: "haupt")   // Apples Übersetzung für «Seite übersetzen» im Browser
             if store.setupDone {
+                BreiterRahmen {   // iPad: Seitenleiste links statt der Reiter unten
                 TabView(selection: $nav.tab) {
                     Stapel(tab: .browser) { BrowserView() }
                         .tabItem { Label("Browser", systemImage: "globe") }
@@ -280,6 +281,7 @@ struct RootView: View {
                     Stapel(tab: .more) { MoreView() }
                         .tabItem { Label("Mehr", systemImage: "square.grid.2x2") }
                         .tag(Navigation.Tab.more)
+                }
                 }
             } else if store.nurBegleiten {
                 NurBegleitenView()
@@ -345,6 +347,7 @@ struct RootView: View {
 /// Ein Reiter mit eigenem Seitenstapel: Unterseiten kommen von rechts, oben links «Zurück», Wischen vom Rand geht zurück.
 struct Stapel<Inhalt: View>: View {
     @EnvironmentObject var nav: Navigation
+    @Environment(\.lumenBreit) private var breit
     let tab: Navigation.Tab
     @ViewBuilder let inhalt: () -> Inhalt
 
@@ -352,7 +355,8 @@ struct Stapel<Inhalt: View>: View {
         NavigationStack(path: nav.pfad(tab)) {
             inhalt()
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: String.self) { ZielSeite(id: $0) }
+                .toolbar(breit ? .hidden : .automatic, for: .tabBar)
+                .navigationDestination(for: String.self) { ZielSeite(id: $0).toolbar(breit ? .hidden : .automatic, for: .tabBar) }
         }
     }
 }
@@ -471,6 +475,7 @@ enum Vorschau {
         Privat.shared.wahl([])
         if v.hasPrefix("kind") { Kinder.shared.vorschau() }
         Task { @MainActor in
+            await iPadQuer()
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             switch v {
             case "kind-mehr": nav.tab = .more

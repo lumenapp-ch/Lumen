@@ -444,3 +444,29 @@ Die Suche bleibt zu|La recherche reste bloquée|La ricerca resta bloccata|Search
 «Beliebt» und «Alle» bleiben zu|« Populaire » et « Tous » restent bloqués|«Popolari» e «Tutti» restano bloccati|“Popular” and “All” stay blocked
 Nur mit Freigabe, je 30 Minuten|Seulement avec autorisation, 30 minutes à la fois|Solo con autorizzazione, 30 minuti alla volta|Only with approval, 30 minutes at a time
 Von deiner Vertrauensperson gesperrt|Bloqué par ta personne de confiance|Bloccato dalla tua persona di fiducia|Blocked by your trusted person
+Seitenleiste|Barre latérale|Barra laterale|Sidebar
+Favoriten|Favoris|Preferiti|Favourites
+Adresse eingeben|Saisir une adresse|Inserisci indirizzo|Enter address
+Seitenleiste einklappen|Réduire la barre latérale|Comprimi la barra laterale|Collapse sidebar
+Seitenleiste ausklappen|Déplier la barre latérale|Espandi la barra laterale|Expand sidebar
+Karte|Carte|Mappa|Map
+Wetter|Météo|Meteo|Weather
+Fokuszeiten|Heures de concentration|Orari di concentrazione|Focus times
+Mein Tagesablauf|Mon rythme du jour|Il mio ritmo quotidiano|My daily rhythm
+Darstellung|Affichage|Aspetto|Appearance
+Anlaufstellen|Services d’aide|Servizi di aiuto|Help services
+Beichte|Confession|Confessione|Confession
+Gebete|Prières|Preghiere|Prayers
+Gemeinsam unterwegs|En chemin ensemble|In cammino insieme|Walking together
+Ich begleite|J’accompagne|Accompagno|I accompany
+Passwörter|Mots de passe|Password|Passwords
+Mein Patron|Mon patron|Il mio patrono|My patron
+Rechner|Calculette|Calcolatrice|Calculator
+QR-Codes|Codes QR|Codici QR|QR codes
+Dokumente|Documents|Documenti|Documents
+Übersetzer|Traducteur|Traduttore|Translator
+Nachschlagen|Recherche de mots|Consultazione|Look up
+Alle Werkzeuge|Tous les outils|Tutti gli strumenti|All tools
+Datenschutz und Impressum|Protection des données et mentions légales|Protezione dei dati e note legali|Privacy and legal notice
+Rückmeldung|Avis|Feedback|Feedback
+Lizenzen|Licences|Licenze|Licences

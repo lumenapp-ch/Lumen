@@ -74,14 +74,15 @@ for (const f of ['begleiter/index.html', 'begleiter/app.js', 'begleiter/sw.js'])
 
 // ---------- 3. iPhone (Swift) ----------
 const XC = JSON.parse(lies('iphone-app/Lumen/Localizable.xcstrings')).strings;
+const wert = (k, l) => { const e = XC[k]?.localizations?.[l]; return (e?.stringUnit || e?.variations?.device?.other?.stringUnit)?.value; }; // «other»: Texte mit eigener iPad-Fassung
 const form = s => norm(s.replace(/\\\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|%(?:\d\$)?(?:@|lld|ld|d)|\{\d\}/g, '¤'));
-const xc = Object.fromEntries(L3.map(l => [l, new Set(Object.keys(XC).filter(k => XC[k].localizations?.[l]?.stringUnit?.value).map(form))]));
+const xc = Object.fromEntries(L3.map(l => [l, new Set(Object.keys(XC).filter(k => wert(k, l)).map(form))]));
 const wb = Object.fromEntries(L3.map(l => [l, new Set(Object.keys(Tios[l]).map(form))]));
 { // Localizable.xcstrings entsteht aus native-texte.txt (Werkzeuge/native-texte.py)
   const q = lies('iphone-app/Werkzeuge/native-texte.txt').split('\n').filter(z => z && !z.startsWith('#')).map(z => z.split('|'));
   const kq = new Set(q.map(z => z[0]));
   for (const z of q) { if (z.length !== 4 || z.some(x => !x.trim())) melde('Zeile braucht «Deutsch|Français|Italiano|English»', 'iphone-app/Werkzeuge/native-texte.txt', z.join('|'));
-    else ['fr', 'it', 'en'].forEach((l, i) => { if (XC[z[0]]?.localizations?.[l]?.stringUnit?.value !== z[i + 1]) melde('Localizable.xcstrings ist veraltet: python3 iphone-app/Werkzeuge/native-texte.py', 'iphone-app/Werkzeuge/native-texte.txt', z[0], [l]); }); }
+    else ['fr', 'it', 'en'].forEach((l, i) => { if (wert(z[0], l) !== z[i + 1]) melde('Localizable.xcstrings ist veraltet: python3 iphone-app/Werkzeuge/native-texte.py', 'iphone-app/Werkzeuge/native-texte.txt', z[0], [l]); }); }
   for (const k in XC) if (!kq.has(k)) melde('Steht nur in Localizable.xcstrings, gehört in native-texte.txt', 'iphone-app/Lumen/Localizable.xcstrings', k);
 }
 const ANZEIGE = /(?:\b(?:Text|Button|Label|Toggle|Picker|Section|TextField|SecureField|Link|Menu|Stepper|DatePicker|ProgressView|LabeledContent|DisclosureGroup|showToast|MailFehler)|\.(?:navigationTitle|alert|confirmationDialog|accessibilityLabel|accessibilityHint|help|t|text)|localized:)\(?\s*$/;

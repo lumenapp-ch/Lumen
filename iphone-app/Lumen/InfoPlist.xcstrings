@@ -38,25 +38,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen braucht die Kamera, um QR-Codes zu lesen, Dokumente zu scannen und Fotos für dein Profil, deine Notizen oder den Hintergrund aufzunehmen. Bilder bleiben auf dem iPhone."
+            "value": "Lumen braucht die Kamera, um QR-Codes zu lesen, Dokumente zu scannen und Fotos für dein Profil, deine Notizen oder den Hintergrund aufzunehmen. Bilder bleiben auf deinem Gerät."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen uses the camera to read QR codes, scan documents and take photos for your profile, notes or background. Pictures stay on the iPhone."
+            "value": "Lumen uses the camera to read QR codes, scan documents and take photos for your profile, notes or background. Pictures stay on your device."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen utilise l’appareil photo pour lire des codes QR, numériser des documents et prendre des photos pour ton profil, tes notes ou l’arrière-plan. Les images restent sur l’iPhone."
+            "value": "Lumen utilise l’appareil photo pour lire des codes QR, numériser des documents et prendre des photos pour ton profil, tes notes ou l’arrière-plan. Les images restent sur ton appareil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen usa la fotocamera per leggere codici QR, scansionare documenti e scattare foto per il tuo profilo, le tue note o lo sfondo. Le immagini restano sull’iPhone."
+            "value": "Lumen usa la fotocamera per leggere codici QR, scansionare documenti e scattare foto per il tuo profilo, le tue note o lo sfondo. Le immagini restano sul tuo dispositivo."
           }
         }
       }
@@ -128,25 +128,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Face ID öffnest du deine privaten Bereiche wie Tagebuch und Notizen. Dein Gesicht bleibt im iPhone."
+            "value": "Mit Face ID öffnest du deine privaten Bereiche wie Tagebuch und Notizen. Dein Gesicht bleibt in deinem Gerät."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID opens your private areas such as journal and notes. Your face stays in the iPhone."
+            "value": "Face ID opens your private areas such as journal and notes. Your face stays in your device."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID ouvre tes espaces privés comme le journal et les notes. Ton visage reste dans l’iPhone."
+            "value": "Face ID ouvre tes espaces privés comme le journal et les notes. Ton visage reste dans ton appareil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con Face ID apri le tue aree private come diario e note. Il tuo volto resta nell’iPhone."
+            "value": "Con Face ID apri le tue aree private come diario e note. Il tuo volto resta nel tuo dispositivo."
           }
         }
       }
@@ -158,25 +158,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt das iPhone."
+            "value": "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt dein Gerät."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen shows your appointments in the Lumen calendar next to the church year and finds them in the search. None of it leaves the iPhone."
+            "value": "Lumen shows your appointments in the Lumen calendar next to the church year and finds them in the search. None of it leaves your device."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen affiche tes rendez-vous dans le calendrier de Lumen à côté de l’année liturgique et les retrouve dans la recherche. Rien de tout cela ne quitte l’iPhone."
+            "value": "Lumen affiche tes rendez-vous dans le calendrier de Lumen à côté de l’année liturgique et les retrouve dans la recherche. Rien de tout cela ne quitte ton appareil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lumen mostra i tuoi appuntamenti nel calendario di Lumen accanto all’anno liturgico e li trova nella ricerca. Nulla di ciò lascia l’iPhone."
+            "value": "Lumen mostra i tuoi appuntamenti nel calendario di Lumen accanto all’anno liturgico e li trova nella ricerca. Nulla di ciò lascia il tuo dispositivo."
           }
         }
       }
