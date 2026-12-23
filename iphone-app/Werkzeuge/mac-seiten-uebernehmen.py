@@ -502,7 +502,7 @@ def datenschutz_iphone():
                    'Kamera beim Scannen von Dokumenten', 'Touch ID und eigener Code', 'Administrator-Recht abgeben',
                    'Laufende Programme', 'Unbekannte Browser, VPN', 'Erstes Öffnen der Mac-App',
                    'Schutz fürs ganze Zuhause', 'Termine in einem Apple-Kalender',
-                   'Apple-Kontakte (nur wenn du sie verknüpfst)', 'Älterer Tagebuch-Abgleich', 'Sofort-Meldungen an die Vertrauensperson (nur wenn'):
+                   'Apple-Kontakte (nur wenn du sie verknüpfst)', 'Älterer Tagebuch-Abgleich'):
         s, n = re.subn(r'<tr>\s*<td>' + re.escape(anfang) + r'.*?</tr>\s*', '', s, flags=re.S)
         if n != 1: print('Hinweis: Mac-Zeile nicht genau einmal gefunden:', anfang, n)
     # Speicherort am Mac und Schlüssel am Mac: am iPhone ein eigener Satz (Übersetzung in mac-app/i18n)
@@ -563,8 +563,8 @@ def datenschutz_iphone():
             'en': ('re:\\.\\s*On Windows, Google learns the address of the page or the text you have translated', ''),
             'fr': ('re:\\.\\s*Sous Windows, Google apprend l’adresse de la page ou le texte que tu fais traduire', ''),
             'it': ('re:\\.\\s*Su Windows Google viene a sapere l’indirizzo della pagina o il testo che fai tradurre', '')}),
-        ('geht er am Mac und unter Windows stattdessen', 'geht er am Mac stattdessen', {
-            'en': ('on the Mac and on Windows it instead', 'on the Mac it instead'), 'fr': ('(Mac et Windows)', '(Mac)'), 'it': ('su Mac e Windows va invece', 'su Mac va invece')}),
+        ('liegt am Mac und unter Windows nur für', 'liegt am Mac nur für', {
+            'en': ('on Mac and Windows, readable', 'on the Mac, readable'), 'fr': ('sur Mac et Windows dans la zone', 'sur Mac dans la zone'), 'it': ('su Mac e Windows nell’area', 'su Mac nell’area')}),
         # Der Absatz «Zum Schlüssel am Mac» fehlt am iPhone: Verweise darauf weg
         ('re:,\\s*siehe unten', '', {'en': ('re:,\\s*see below', ''), 'fr': ('re:,\\s*voir ci-dessous', ''), 'it': ('re:,\\s*vedi sotto', '')}),
         ('durch macOS bzw. Windows', 'durch macOS bzw. iOS', {
