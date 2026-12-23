@@ -36,11 +36,13 @@ jobs:
         env:
           LUMEN_ALTERSABFRAGE: ja
           LUMEN_WIDGETS_EIGENE: ja
+          LUMEN_IPAD: ja
         run: iphone-app/Werkzeuge/archivieren.sh "$RUNNER_TEMP/tag1.xcarchive" MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=1
       - name: Archiv mit allen Erlaubnissen (App-Sperren, Standardbrowser)
         env:
           LUMEN_ALTERSABFRAGE: ja
           LUMEN_WIDGETS_EIGENE: ja
+          LUMEN_IPAD: ja
           LUMEN_FAMILY_CONTROLS: ja
           LUMEN_STANDARDBROWSER: ja
         run: iphone-app/Werkzeuge/archivieren.sh "$RUNNER_TEMP/alles.xcarchive" MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=1
