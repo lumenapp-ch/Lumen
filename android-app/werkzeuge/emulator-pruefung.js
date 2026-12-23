@@ -205,7 +205,7 @@ async function update() {
   await wirdAbgewehrt('Schutz gilt nach dem Update weiter', `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);
   oeffnen(); await warte(3000); // erst ganz am Schluss: Die Notfall-Pause dauert zwölf Minuten
   await js(LEISTE, `window.lumen.ui('sos')`);
-  pruefe('Notfall-Hilfe erscheint mit Knöpfen', await bis(async () => (await js(LEISTE, `(()=>{const h=document.getElementById('sosHelfer');return h&&h.offsetParent!==null?h.querySelectorAll('button').length:0})()`)) > 0, 15000, 1000)); foto('notfall');
+  pruefe('Notfall-Hilfe erscheint mit Knöpfen', await bis(async () => (await js(LEISTE, `(()=>{const h=document.getElementById('sosHelfer');return h&&h.offsetParent!==null?h.querySelectorAll('button').length:0})()`)) > 0, 15000, 1000)); await warte(4000); foto('notfall'); // die Seite blendet weich ein
 }
 async function entfernen() {
   oeffnen(); await warte(8000);
