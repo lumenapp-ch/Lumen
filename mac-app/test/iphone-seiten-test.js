@@ -76,6 +76,18 @@ const darf = (seite, z) => seite === 'datenschutz.html' && (/Firebase/.test(z) |
     await t.waitForTimeout(700);
     const hoehe = await t.evaluate(() => [document.getElementById('monthModal').offsetHeight, innerHeight]);
     if (hoehe[0] !== hoehe[1]) funde.push('tagebuch.html: Monatsrückblick ist ' + hoehe[0] + ' statt ' + hoehe[1] + ' hoch');
+    // Langer Inhalt rollt in seinem Bereich und schiebt ihn nicht unter den Bildschirmrand (lange Notiz, Woche im Kalender, 23.12.)
+    for (const [seite, bereich, zeigen, breiten] of [['notizen', '#ed .scroll', 'v-ed', [390, 1133]], ['kalender', '.view', '', [1133]]]) for (const width of breiten) {
+      await t.setViewportSize({ width, height: 700 });
+      await t.goto(basis + 'de/' + seite + '.html', { waitUntil: 'domcontentloaded' });
+      await t.waitForTimeout(400);
+      const [unten, rollt] = await t.evaluate(([bereich, zeigen]) => {
+        if (zeigen) document.querySelector('.app').className = 'app tf-d ' + zeigen;
+        const b = document.querySelector(bereich), lang = document.createElement('div'); lang.style.cssText = 'height:3000px;flex:none'; b.replaceChildren(lang);
+        return [b.getBoundingClientRect().bottom, b.scrollHeight > b.clientHeight && b.clientHeight > 100];
+      }, [bereich, zeigen]);
+      if (!rollt || unten > 701) funde.push(seite + '.html (' + width + '): langer Inhalt lässt sich nicht rollen');
+    }
     assert.deepStrictEqual(funde.sort(), []);
     console.log(`iPhone-Seiten: ok (${n} Aufrufe)`);
   } finally { await browser.close(); server.close(); paket.weg(); }

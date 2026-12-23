@@ -521,6 +521,8 @@ html:not(.kontrast) :is(textarea,input:not([type=checkbox],[type=radio],[type=ra
 /* Darstellung: Vorschau der Browser-Startseite in der Form des iPads */
 html.ipad .tf-bb{width:176px;height:132px;border-radius:12px;padding-top:30px}
 html.ipad #suchfeldKarte{display:none!important}   /* Darstellung: am iPad steht die Adresse immer oben */
+/* Kalender auf breitem Bildschirm: Der Monat rollt für sich, sonst fehlt am iPad mini quer der untere Rand */
+@media (min-width:701px){body:has(#mini) .view:has(> .mon){flex:1 1 0;min-height:0;overflow:auto}}
 @media (min-width:701px) and (max-width:1099px){
   /* Kalender: Monat gross links, rechts der Tag und darunter die Ebenen */
   body:has(#mini) .app{display:grid!important;grid-template-columns:minmax(0,1fr) 280px!important;grid-template-rows:auto minmax(0,1fr)}
