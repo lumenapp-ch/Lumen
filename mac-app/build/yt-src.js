@@ -30,11 +30,26 @@ function noAutoplay() {
   const b = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]');
   if (b) b.click();
 }
+// Nach einem Video startet nichts von selbst (Wunsch der Person 23.12.), auch wenn YouTube den Schalter anders benennt: Beginnt nach
+// dem Ende ein anderes Video, ohne dass man etwas angetippt hat, hält Lumen es einmal an. Eigene Playlists laufen weiter, YouTube-Mixe nicht.
+function nichtsVonSelbst() {
+  let nutzer = 0, ende = 0, endeId = null;
+  const id = () => new URLSearchParams(location.search).get('v') || location.pathname;
+  const playlist = () => { const l = new URLSearchParams(location.search).get('list'); return !!l && !/^RD/.test(l); };
+  for (const art of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(art, e => { if (e.isTrusted) nutzer = Date.now(); }, true);
+  document.addEventListener('ended', e => { if (e.target instanceof HTMLVideoElement) { ende = Date.now(); endeId = id(); } }, true);
+  return () => {
+    if (!ende || nutzer >= ende || endeId === id() || playlist()) return;
+    const v = [...document.querySelectorAll('video')].find(x => !x.paused);
+    if (v) { v.pause(); ende = 0; } // drückt man dann auf Abspielen, läuft es
+  };
+}
 if (/(^|\.)youtube\.com$/.test(location.hostname)) {
   ipcRenderer.invoke('kf', { type: 'getPageConfig', host: location.hostname }).then(c => {
     if (!c || !c.yt) return;
     webFrame.insertCSS(CSS);
-    const tick = () => { homeNote(); noAutoplay(); const n = document.getElementById('lumen-yt-home'); if (n && location.pathname !== '/') n.remove(); };
+    const halt = nichtsVonSelbst(); document.addEventListener('playing', halt, true);
+    const tick = () => { homeNote(); noAutoplay(); halt(); const n = document.getElementById('lumen-yt-home'); if (n && location.pathname !== '/') n.remove(); };
     document.addEventListener('yt-navigate-finish', tick);
     setInterval(tick, 1500); tick();
   }).catch(() => {});

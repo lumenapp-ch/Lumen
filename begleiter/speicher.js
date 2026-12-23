@@ -46,6 +46,9 @@ const LumenSpeicher = (() => {
       case 'zurueck': return { titel: ers('{n}: Computer wieder da'), text: ers('{g} war {d} Tage aus oder im Ruhezustand. Lumen läuft wieder.') };
       case 'anfrage': return { titel: ers('{n} bittet um eine Freigabe'), text: (m.u ? m.u.slice(0, 90) + '. ' : '') + tr('Tippe hier, um zu antworten.') };
       case 'antwort': { const a = ANTWORT[m.k] || ANTWORT.danke; return { titel: ers(a[0]), text: tr(a[1]), herz: true }; }
+      case 'bericht': return m.k === 'aus'
+        ? { titel: ers('{n}: Wochenbericht ausgeschaltet'), text: tr('Er kommt nicht mehr von selbst. Frag ruhig nach, wie es geht.'), warn: true }
+        : { titel: ers('Wochenbericht von {n}'), text: tr('Er ist von selbst angekommen. Tippe hier, um ihn anzusehen.') };
       case 'test': return { titel: tr('Testmeldung'), text: ers('Sofort-Meldungen von {n} kommen an.') };
       case 'verbunden': return { titel: tr('Sofort-Meldungen eingeschaltet'), text: ers('Du bekommst jetzt Meldungen von {n} ({g}).') };
     }

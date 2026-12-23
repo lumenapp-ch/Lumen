@@ -37,9 +37,6 @@ textarea,input{font-size:16px!important}
 .ov-page .timer{gap:12px!important;padding:12px 14px!important}
 .ov-page .timer b{font-size:26px!important}
 .ov-page .timer span{font-size:14px;line-height:1.4}
-.ov-page .sosreden{flex-wrap:wrap!important;gap:10px 12px!important;padding:14px!important}
-.ov-page .sosreden div{flex:1 1 calc(100% - 56px)!important;min-width:0}
-.ov-page .sosreden button{flex:1 1 100%!important;padding:12px 16px!important;font-size:15px}
 .ov-page details.mehrhilfe{margin:6px 0 14px;border-radius:14px;background:rgba(128,128,128,.08);padding:0 14px}
 .ov-page details.mehrhilfe summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between}
 .ov-page details.mehrhilfe summary::-webkit-details-marker{display:none}
@@ -105,7 +102,7 @@ body:has(#openDiary) #openDiary{background:none!important;box-shadow:none!import
 body:has(#openDiary) .band{background:none!important;border:0!important;padding:8px 0 0;margin-bottom:calc(84px + env(safe-area-inset-bottom))}
 body:has(#openDiary) .band blockquote{font-size:17px}
 /* «Alle Werkzeuge» am iPhone: nur zum Hinzufügen von Web-Apps, ohne Startseiten-Häuschen */
-body:has(#g) .star,body:has(#g) p.h,body:has(#g) #zahl{display:none!important}
+body:has(#g) .star{display:none!important}
 /* Darstellung am iPhone: Uhr (Startseite ohne Uhr), Startklang und Trackpad gibt es hier nicht */
 .card:has(#uhr),.card:has(#wischen){display:none!important}
 
@@ -135,6 +132,8 @@ html.ios-nativ:not(.tf-n) h1{font-weight:700!important;letter-spacing:-.02em}
 html.ios-nativ:not(.tf-n) :is(h2,h3,h4){font-weight:600!important;letter-spacing:-.01em}
 html.ios-nativ:not(.tf-n) *{box-shadow:none!important;text-shadow:none!important}
 html.ios-nativ:not(.tf-n) :is(button,.btn,a.btn):not(.sec){background-image:none!important}
+/* Knöpfe, die nur aus einem Verlauf bestehen, brauchen dann eine Farbe (sonst weisse Schrift auf Weiss) */
+html.ios-nativ:not(.tf-n) :is(button,.btn,a.btn):is(.go,.kgo){background-color:var(--acc)!important}
 html.ios-nativ:not(.tf-n) .card{border:0!important;border-radius:12px!important}
 html.ios-nativ:not(.tf-n) :is(input[type=text],input[type=search],input:not([type]),select){border:0!important;border-radius:10px!important}
 /* Hell: Grau wie in den Einstellungen, weisse Listen und Karten */
@@ -194,13 +193,9 @@ html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!importan
   body:has(#mini) .view{overflow:visible;padding:0 12px 16px}
   body:has(#mini) .top{flex-wrap:wrap;padding:14px 14px 8px}
   body:has(#mini) .side > :last-child{margin-bottom:40px}
-  /* Kontakte: Suche und Liste oben (begrenzt hoch), Angaben darunter */
+  /* Kontakte: Liste und Person je auf einer eigenen Seite (kontakte.html, @media) */
   body:has(#gruppen){height:auto!important;overflow:auto!important}
-  body:has(#gruppen) .app{display:block!important;height:auto!important}
-  body:has(#gruppen) .side{border-right:0;border-bottom:1px solid var(--bd)}
-  body:has(#gruppen) .liste{max-height:40vh}
-  body:has(#gruppen) .main{padding:18px 16px 60px;overflow:visible}
-  body:has(#gruppen) .det{grid-template-columns:1fr!important}
+  body:has(#gruppen) .det{grid-template-columns:minmax(0,1fr)!important}
   /* Dateitresor: Kategorien als Reihe zum Wischen, Dokumente darunter */
   body:has(#nav) .app{display:block!important;height:auto!important}
   html:has(#nav),body:has(#nav){height:auto!important}
@@ -246,13 +241,10 @@ html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!importan
 /* ---- Was es nur am Mac gibt, am iPhone ausblenden (Qualitätsprüfung 21.12.) ---- */
 #lex{display:none!important}                                   /* Nachschlagen: Lexikon von macOS */
 .upd:has(#updSuchen){display:none!important}                   /* Status: Updates kommen über den App Store */
-body:has(#g) .pin,body:has(#g) #zahlL,body:has(#g) .leistehin{display:none!important}   /* Alle Werkzeuge: Nadel für die Mac-Seitenleiste */
-details#tasten{display:none!important}                         /* Hilfe: Tastenkürzel für Tastatur und Maus */
+body:has(#g) .pin,body:has(#g) #anph{display:none!important}   /* Alle Werkzeuge: Nadel für die Mac-Seitenleiste */
 body:has(#tour) .kapitel{min-width:0}
 /* Akku: Kerzenflackern am Adventskranz nur kurz, nicht endlos (Startseite rechnete im Ruhezustand dauernd mit) */
 html.anim .lkFl{animation-iteration-count:3!important}
-/* App Store (Regel 2.1: keine Platzhalter): Kurse «Bald / In Vorbereitung» am iPhone ausblenden, bis sie fertig sind */
-#baldListe,h3:has(+ #baldListe),.finder .o.bald{display:none!important}
 
 /* Anlaufstellen am iPhone (echtes iPhone 21.12.): Hinweise als ruhige Liste statt ungleicher Pillen,
    Notrufe einspaltig mit vollem Symbol, Text links (die allgemeine .sos-Regel für das Tagebuch gilt hier nicht) */
@@ -336,7 +328,6 @@ body:has(> .app #karte) .wrapk{min-height:0}
 /* Kalender: ein Monat genügt */
 body:has(#mini) .side > .mini{display:none!important}
 body:has(#mini) .side > .neu{margin-top:8px!important}
-body:has(#g) .zahl{display:none}
 /* Monat wie in Apples Kalender: Zahl und Punkte, der gewählte Tag steht darunter */
 @media (max-width:700px){
 body:has(#mini) .mon{grid-template-rows:auto!important;grid-auto-rows:54px!important;gap:0;min-height:0}

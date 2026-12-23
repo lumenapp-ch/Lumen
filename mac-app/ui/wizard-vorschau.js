@@ -22,8 +22,9 @@
     aussehen: 'Grundfarbe und Akzentfarbe für ganz Lumen.',
     modus: 'Mit «Ich kämpfe …» kommen Tageszähler und Notfall-Knopf dazu.',
     pin: 'Das Passwort schützt die Einstellungen beim Zahnrad.',
-    strict: 'So sieht eine Bildersuche mit dieser Strenge aus.',
-    apps: 'Diese Apps lassen sich auf dem Mac noch öffnen.',
+    schutz: 'So sieht eine Bildersuche mit dieser Strenge aus.',
+    vp: 'So startet dein Lumen.',
+    niemand: 'Auf der Startseite erinnert dich Lumen einmal pro Woche daran, wen du fragen könntest.',
     messenger: 'Gewählte Messenger erscheinen links in der Seitenleiste.',
     leiste: 'Deine Seitenleiste links, genau in dieser Reihenfolge.',
     privat: 'Ein Schloss zeigt, was erst mit Touch ID aufgeht.',
@@ -130,8 +131,8 @@
     zustand = z;
     const thema = z.thema === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'creme') : (GRUND[z.thema] ? z.thema : 'creme');
     const g = GRUND[thema], a = akzent(z);
-    const inhalt = z.fokus === 'strict' ? browserSeite(z, a, g) : z.fokus === 'apps' ? appsSeite(z) : z.fokus === 'time' ? zeitSeite(z, a) : startseite(z, a, g);
-    const fenster = z.fokus === 'apps' ? 'Dein Mac' : (z.fokus === 'strict' || z.fokus === 'time') ? 'Lumen · Browser' : 'Lumen';
+    const inhalt = z.fokus === 'schutz' ? browserSeite(z, a, g) : z.fokus === 'apps' ? appsSeite(z) : z.fokus === 'time' ? zeitSeite(z, a) : startseite(z, a, g);
+    const fenster = z.fokus === 'apps' ? 'Dein Mac' : (z.fokus === 'schutz' || z.fokus === 'time') ? 'Lumen · Browser' : 'Lumen';
     box.className = 'tf-vs tf-' + thema + (z.fokus === 'aussehen' ? ' tf-hlganz' : '');
     box.style.cssText = `--tf-bg:${g.bg};--tf-card:${g.card};--tf-line:${g.line};--tf-ink:${g.ink};--tf-mute:${g.mute};--tf-bar:${g.bar};--tf-side:${g.side};--tf-top:${g.top};--tf-acc:${a[0]}`;
     box.innerHTML = `<p class="tf-titel">${esc(T('So sieht dein Lumen aus'))}</p>

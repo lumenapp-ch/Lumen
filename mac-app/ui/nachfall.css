@@ -1,0 +1,15 @@
+/* Nach einem Fall (nachfall.js): ruhig, ohne Rot */
+.nachfall{margin-top:12px;text-align:left}
+.nachfall .nf-zahl{text-align:center;padding:14px 12px;border-radius:14px;background:#fffaf0;border:1px solid #f1e3c6;margin:0 0 12px}
+.nachfall .nf-zahl b{display:block;font:600 46px/1.1 LumenTitel,Georgia,serif;color:#8f6410}.nachfall .nf-zahl .nf-wort{font-size:26px;margin-bottom:4px}
+.nachfall .nf-zahl span{display:block;font-size:15.5px;color:var(--fg)}.nachfall .nf-zahl small{display:block;font-size:13.5px;color:#6f6455;margin-top:2px}
+.nachfall .nf-teil{padding:0 0 12px}.nachfall h4{margin:0 0 6px;font:700 15.5px inherit;font-family:inherit;font-size:15.5px;color:var(--fg)}
+.nachfall p{margin:0;font-size:14.5px;line-height:1.5;color:#6f6455}.nachfall .nf-plan{color:var(--fg);font-size:15.5px}.nachfall .nf-plan+.nf-plan{margin-top:8px}
+.nachfall .nf-haken{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:9px 2px;background:none!important;border:0;border-bottom:1px solid #efe3cc;border-radius:0;color:var(--fg)!important;font-size:15.5px;font-weight:400;text-align:left;box-shadow:none}
+.nachfall .nf-haken i{flex:none;width:22px;height:22px;border:2px solid #b98a2f;border-radius:6px;display:grid;place-items:center}
+.nachfall .nf-haken.on i{background:#8f6410;border-color:#8f6410}.nachfall .nf-haken.on i::after{content:'';width:10px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.nachfall .nf-schreiben:not(:empty){margin-top:10px}
+.nachfall .nf-haupt{width:100%;min-height:46px;font-size:15.5px;font-weight:700}
+.nachfall .nf-reihe{display:flex;gap:10px;flex-wrap:wrap}.nachfall .nf-reihe button{flex:1 1 180px;min-height:46px;font-size:15.5px}
+.nachfall .nf-gut{text-align:center;padding:10px 0;font-size:15.5px}.nachfall .hidden{display:none}
+#nfMorgen{margin:0 0 16px}

@@ -29,7 +29,7 @@ NUR_MAC = ('ki', 'assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-s
            'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'neuigkeiten', 'touchid', 'vorschlaege', 'websprache', 'fehler',
            'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler',
-           'lesezeichen', 'tabliste', 'betrug')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
+           'lesezeichen', 'tabliste', 'betrug', 'wochenbericht')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
 SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'}  # browser.css braucht ueberlagerung.html
 for f in src.iterdir():
     if f.name in SKIP or f.name.startswith('.'):
@@ -67,6 +67,9 @@ shutil.copy2(src.parent / 'lib' / 'alles-finden.js', dst / 'alles-finden-lib.js'
 shutil.copy2(src.parent / 'lib' / 'dienste.js', dst / 'dienste.js')
 # Suchfilter und Umwege/Jugendschutz-Suche des Adressfilters (Suche.swift, JavaScriptCore; Suchfilter auch in YouTube-Seiten)
 shutil.copy2(src.parent / 'lib' / 'suchfilter.js', dst / 'suchfilter.js')
+shutil.copy2(src.parent / 'lib' / 'versuche.js', dst / 'versuche.js')  # Notfall-Pause von selbst (Versuche.swift)
+shutil.copy2(src.parent / 'lib' / 'atempause.js', dst / 'atempause.js')  # Atempause.swift
+shutil.copy2(src.parent / 'lib' / 'mail-anhang.js', dst / 'mail-anhang.js')  # MailAnhang.swift
 shutil.copy2(src.parent / 'lib' / 'filter.js', dst / 'filter.js')
 # Wettertexte und Symbole aus main.js (WX_CODES) als JSON
 import json as _json, re as _re, subprocess as _sp
@@ -108,6 +111,9 @@ if yt.exists():
     t = t.replace("  if (webFrame.executeJavaScript) webFrame.executeJavaScript(require('../lib/yt-angaben.js')).catch(() => {});\n", '')
     (dst / 'yt-angaben.js').write_text(_sp.run(['node', '-e', 'process.stdout.write(require(process.argv[1]))', str(src.parent / 'lib' / 'yt-angaben.js')],
                                                capture_output=True, text=True, check=True).stdout, encoding='utf-8')
+    # Lumen blockt am iPhone keine Werbung (Texte im App Store sagen dasselbe): leere Werbeplätze bleiben, wie YouTube sie zeigt
+    assert t.count(' ytd-ad-slot-renderer, #masthead-ad,') == 1, 'yt-src.js: Werbeplätze stehen anders als erwartet'
+    t = t.replace(' ytd-ad-slot-renderer, #masthead-ad,', '')
     assert 'require(' not in t, 'yt-src.js: unbekannter Aufbau'
     t = t.replace("document.querySelector('ytd-page-manager')", "document.querySelector('ytd-page-manager') || document.querySelector('ytm-browse')")
     (dst / 'youtube.js').write_text('(() => {\n' + t + '\n})();\n', encoding='utf-8')
@@ -250,12 +256,18 @@ IPHONE_TEXTE = {
     'dokumente.html#2': [('placeholder="Suchen (⌘F)"', 'placeholder="Suchen"')],
     'statistik.html': [('Diese Zahlen bleiben auf deinem Mac und', 'Diese Zahlen bleiben auf deinem iPhone und')],
     'haushalt.html': [('Verschlüsselt auf deinem Mac gespeichert', 'Verschlüsselt auf deinem iPhone gespeichert')],
+    'haushalt.js': [('Das Haushaltsbuch liess sich mit dem Schlüsselbund dieses Macs nicht öffnen. Lumen ändert nichts an der Datei. Ein Neustart des Macs hilft oft.',
+                     'Das Haushaltsbuch liess sich mit dem Schlüsselbund dieses iPhones nicht öffnen. Lumen ändert nichts an der Datei. Schliess Lumen ganz und öffne es nochmals.')],
     'dokumente.html': [('Alles bleibt auf deinem Mac.', 'Alles bleibt auf deinem iPhone.')],
     'dokumente.js': [
         ('aus der ähnlichsten Schrift auf deinem Mac.', 'aus der ähnlichsten Schrift auf deinem iPhone.'),
         ('Sie bleibt nur auf diesem Mac.', 'Sie bleibt nur auf diesem iPhone.'),
         ('Schreibe mit Maus oder Trackpad auf der Linie. Sie wird nur auf diesem Mac gespeichert.', 'Schreibe mit dem Finger auf der Linie. Sie wird nur auf diesem iPhone gespeichert.'),
     ],
+    'passwoerter.html#2': [('meldest du dich mit Touch ID statt mit einem Passwort an', 'meldest du dich mit Face ID statt mit einem Passwort an')],
+    'dateitresor.js#2': [('ist mit Touch ID oder deinem Code geschützt', 'ist mit Face ID oder deinem Code geschützt')],
+    'scanner.js#2': [('verschlüsselt, mit Touch ID geschützt', 'verschlüsselt, mit Face ID geschützt')],
+    'dokumente.js#2': [('Ziehen zum Ordnen · ⌘-Klick wählt mehrere · ⌥← → verschiebt', 'Ziehen zum Ordnen')],
     'dateitresor.js': [("t('Datei hierher ziehen')", "t('Datei hinzufügen')")],
     # Am iPhone gibt es Face ID statt Touch ID und keine ⌘-Tasten (App-Store-Prüfung 21.12.)
     'profil.html': [('Touch ID', 'Face ID'), ('Lumen prüft dein Foto mit dem Bildfilter auf dem Mac.', 'Lumen prüft dein Foto mit dem Bildfilter auf dem iPhone.')],
@@ -268,6 +280,7 @@ IPHONE_TEXTE = {
         (r'<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen\?</summary>.*?</details>',
          '<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen?</summary><p>Auf dem iPhone öffnen sie in Safari. Für Safari gibt es die Lumen-Sperrliste (Einstellungen → Mehr Schutz) und die Bildschirmzeit von Apple.</p></details>'),
         (r'<details><summary>Was bedeutet «Wächter antwortet nicht»\?</summary>.*?</details>\n?', ''),
+        (r'<details id="tasten">.*?</details>\n?', ''), # Tastenkürzel für Tastatur und Maus
         (r'<details><summary>Lumen warnt mich vor einer Betrugsseite\. Was heisst das\?</summary>.*?</details>\n?', ''), # am iPhone warnt iOS selbst
         (r'<details><summary>Kann ich zwei Seiten nebeneinander sehen\?</summary>.*?</details>\n?', ''), # nur Mac
         ('Lumen kann sie ganz sperren (Einstellungen → Apps).', 'Sperren kann sie die Bildschirmzeit des iPhones (Mehr → Einstellungen → Ganzes iPhone schützen).'),
@@ -277,11 +290,31 @@ for name, pairs in IPHONE_TEXTE.items():
     p = dst / name.split('#')[0]
     s = p.read_text(encoding='utf-8')
     for a, b in pairs:
-        n = re.subn(a, lambda m: b, s, flags=re.S)[1] if a.startswith('<details>') else s.count(a)
+        n = re.subn(a, lambda m: b, s, flags=re.S)[1] if a.startswith('<details') else s.count(a)
         if not n:
             print('Hinweis: Text nicht gefunden in', name, ':', a[:50])
-        s = re.sub(a, lambda m: b, s, flags=re.S) if a.startswith('<details>') else s.replace(a, b)
+        s = re.sub(a, lambda m: b, s, flags=re.S) if a.startswith('<details') else s.replace(a, b)
     p.write_text(s, encoding='utf-8')
+
+# Was am iPhone fehlt, kommt gar nicht erst ins Paket, statt nur versteckt zu sein (App-Store-Regeln 2.1 und 2.3.1)
+def ohne_ruhende_teile():
+    p = dst / 'programm.html'
+    s = p.read_text(encoding='utf-8')
+    for was, muster in (('Kirchenjahr «Bald»', r'\s*<div class="o bald[^"]*">.*?</div>'),
+                        ('Kurse «Bald»', r'\s*<h3[^>]*>Bald</h3>\s*<div class="kgrid klein" id="baldListe">(?:\s*<div class="kk bald[^\n]*)*\s*</div>')):
+        s, n = re.subn(muster, '', s, flags=re.S)
+        assert n == 1 or 'baldListe' not in s and 'In Vorbereitung' not in s, 'programm.html: ' + was + ' anders aufgebaut als erwartet'
+    assert 'In Vorbereitung' not in s and '>Bald<' not in s, 'programm.html: noch angekündigte Kurse enthalten'
+    p.write_text(s, encoding='utf-8')
+    # Werkzeuge, deren Seiten in NUR_MAC stehen, auch aus der Werkzeugliste
+    p = dst / 'symbole.js'
+    s = p.read_text(encoding='utf-8')
+    for k in ('ki', 'sprachassistent', 'sicherung', 'zuhause'):
+        s, a = re.subn(r",? ?\['" + k + r"', '[^']*'\]", '', s)
+        s, b = re.subn(r"(?<=[ {])" + k + r": '[^']*',? ?", '', s)
+        assert a == 1 and b == 1, 'symbole.js: Eintrag ' + k + ' nicht gefunden'
+    p.write_text(s, encoding='utf-8')
+ohne_ruhende_teile()
 
 # Notfall- und Fokus-Fenster aus dem Mac-Browser (browser.html / browser.js)
 bh = (src / 'browser.html').read_text(encoding='utf-8')
@@ -297,8 +330,8 @@ ov = ov + '<div hidden>' + stubs + '</div>\n'
 (dst / 'ueberlagerung.html').write_text(
     '<!doctype html><html lang="de"><head><meta charset="utf-8">' + HEAD +
     '<title>Lumen</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="browser.css">'
-    '<link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
-    '<script src="verses.js"></script><script src="sos.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'
+    '<link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
+    '<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'
     '<script src="ueberlagerung.js"></script><script src="look.js"></script>\n</body></html>\n', encoding='utf-8')
 
 # Haushaltsbuch: Logik (lib/haushalt.js) und Befehle (aus main.js) für JavaScriptCore in der iPhone-App
@@ -481,6 +514,8 @@ def datenschutz_iphone():
     if not n: print('Hinweis: Zeile Windows Hello nicht gefunden')
     s, n = re.subn(r'<tr>\s*<td>Installieren unter Windows \(SmartScreen\)</td>.*?</tr>\s*', '', s, flags=re.S)
     if not n: print('Hinweis: Zeile Installieren unter Windows nicht gefunden')
+    s, n = re.subn(r'<tr>\s*<td>Liste bekannter Betrugsseiten am Mac und unter Windows[^<]*</td>.*?</tr>\s*', '', s, flags=re.S)  # am iPhone warnt iOS selbst
+    if not n: print('Hinweis: Zeile Betrugsseiten nicht gefunden')
     s = re.sub(r', unter Windows (?:unter|in) <code>[^<]*</code>', '', s)
     p.write_text(s, encoding='utf-8')
     ersetzen_uebersetzt('datenschutz.html', [
@@ -529,6 +564,8 @@ def datenschutz_iphone():
             'en': ('re:\\.\\s*On Windows, Google learns the address of the page or the text you have translated', ''),
             'fr': ('re:\\.\\s*Sous Windows, Google apprend l’adresse de la page ou le texte que tu fais traduire', ''),
             'it': ('re:\\.\\s*Su Windows Google viene a sapere l’indirizzo della pagina o il testo che fai tradurre', '')}),
+        ('geht er am Mac und unter Windows stattdessen', 'geht er am Mac stattdessen', {
+            'en': ('on the Mac and on Windows it instead', 'on the Mac it instead'), 'fr': ('(Mac et Windows)', '(Mac)'), 'it': ('su Mac e Windows va invece', 'su Mac va invece')}),
         # Der Absatz «Zum Schlüssel am Mac» fehlt am iPhone: Verweise darauf weg
         ('re:,\\s*siehe unten', '', {'en': ('re:,\\s*see below', ''), 'fr': ('re:,\\s*voir ci-dessous', ''), 'it': ('re:,\\s*vedi sotto', '')}),
         ('durch macOS bzw. Windows', 'durch macOS bzw. iOS', {
@@ -558,7 +595,7 @@ def mac_zu_iphone_uebersetzungen():
         for k, v in mac[l].items():
             nk = k
             for a, b in paare:
-                nk = re.sub(a, lambda m: b, nk, flags=re.S) if a.startswith('<details>') else nk.replace(a, b)
+                nk = re.sub(a, lambda m: b, nk, flags=re.S) if a.startswith('<details') else nk.replace(a, b)
             if nk == k or nk in d:
                 continue
             if nk == re.sub(r'\bMac\b', 'iPhone', k.replace('Touch ID', 'Face ID')):

@@ -1293,13 +1293,41 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
       const b = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]');
       if (b) b.click();
     }
+    function nichtsVonSelbst() {
+      let nutzer = 0, ende = 0, endeId = null;
+      const id = () => new URLSearchParams(location.search).get("v") || location.pathname;
+      const playlist = () => {
+        const l = new URLSearchParams(location.search).get("list");
+        return !!l && !/^RD/.test(l);
+      };
+      for (const art of ["pointerdown", "touchend", "keydown"]) document.addEventListener(art, (e) => {
+        if (e.isTrusted) nutzer = Date.now();
+      }, true);
+      document.addEventListener("ended", (e) => {
+        if (e.target instanceof HTMLVideoElement) {
+          ende = Date.now();
+          endeId = id();
+        }
+      }, true);
+      return () => {
+        if (!ende || nutzer >= ende || endeId === id() || playlist()) return;
+        const v = [...document.querySelectorAll("video")].find((x) => !x.paused);
+        if (v) {
+          v.pause();
+          ende = 0;
+        }
+      };
+    }
     if (/(^|\.)youtube\.com$/.test(location.hostname)) {
       ipcRenderer2.invoke("kf", { type: "getPageConfig", host: location.hostname }).then((c) => {
         if (!c || !c.yt) return;
         webFrame2.insertCSS(CSS);
+        const halt = nichtsVonSelbst();
+        document.addEventListener("playing", halt, true);
         const tick = () => {
           homeNote();
           noAutoplay();
+          halt();
           const n = document.getElementById("lumen-yt-home");
           if (n && location.pathname !== "/") n.remove();
         };
@@ -1654,9 +1682,9 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
   }
 });
 
-// mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
+// ../Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
 var require_dist = __commonJS({
-  "mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
+  "../Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
     "use strict";
     var electron = require("electron");
     var SCRIPT_ID = "ghostery-adblocker-script";
@@ -1864,9 +1892,9 @@ var require_dist = __commonJS({
   }
 });
 
-// mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
+// ../Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
 var require_autoconsent_cjs = __commonJS({
-  "mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
+  "../Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
     "use strict";
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -8351,6 +8379,7 @@ if (location.href.startsWith("lumen://app/start")) {
     ermutigungAntwort: (a) => ipcRenderer.invoke("startInfo", "ermutigungAntwort", a),
     meinWort: () => ipcRenderer.invoke("startInfo", "meinWort"),
     nachrichten: () => ipcRenderer.invoke("startInfo", "nachrichten"),
+    vpFrage: (tun) => ipcRenderer.invoke("startInfo", "vpFrage", tun),
     tag: (cmd, arg) => ipcRenderer.invoke("startInfo", "tag", { cmd: String(cmd), arg })
   });
 }
@@ -8362,6 +8391,7 @@ if (location.href.startsWith("lumen://app/blocked")) {
     info: () => ipcRenderer.invoke("blockedPage"),
     sos: () => ipcRenderer.invoke("blockedPage", "sos"),
     diary: () => ipcRenderer.invoke("blockedPage", "diary"),
+    atem: (cmd) => ipcRenderer.invoke("blockedPage", { atem: cmd === "weiter" ? "weiter" : "info" }),
     fokusEnde: () => ipcRenderer.invoke("fokus", "beenden"),
     schlafPlus: () => ipcRenderer.invoke("fokus", "schlafPlus"),
     ruhe: (cmd, art) => ipcRenderer.invoke("blockedPage", { ruhe: { cmd: String(cmd), art: String(art) } }),

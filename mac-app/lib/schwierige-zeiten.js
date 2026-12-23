@@ -8,12 +8,14 @@ const TAGE = 60;
 const ZAEHLT = ['suche'];
 
 function profil(tage, jetzt = new Date()) {
-  const events = [], since = new Date(jetzt); since.setDate(since.getDate() - TAGE);
+  const events = [], gesehen = new Set(), since = new Date(jetzt); since.setDate(since.getDate() - TAGE);
   for (const [k, x] of Object.entries(tage || {})) {
     const d = new Date(k + 'T12:00:00'); if (!x || d < since) continue;
-    for (const e of x.notfall || []) events.push([d.getDay(), +String(e.zeit).slice(0, 2)]);
-    for (const e of x.sperren || []) if (ZAEHLT.includes(e.art)) events.push([d.getDay(), +String(e.zeit).slice(0, 2)]);
-    if (x.rein === false && x.fallZeit) events.push([d.getDay(), +String(x.fallZeit).slice(0, 2)]);
+    // Pro Tag und 2-Stunden-Fenster höchstens einmal: Mehrere Versuche an einem Abend samt Pause sind EIN schwerer Moment
+    const dazu = zeit => { const h = +String(zeit).slice(0, 2), key = k + ':' + Math.floor(h / 2); if (!gesehen.has(key)) { gesehen.add(key); events.push([d.getDay(), h]); } };
+    for (const e of x.notfall || []) dazu(e.zeit);
+    for (const e of x.sperren || []) if (ZAEHLT.includes(e.art)) dazu(e.zeit);
+    if (x.rein === false && x.fallZeit) dazu(x.fallZeit);
   }
   const slots = [], byHour = {}, byWdHour = {};
   for (const [wd, h] of events) { const b = Math.floor(h / 2) * 2; byHour[b] = (byHour[b] || 0) + 1; byWdHour[wd + ':' + b] = (byWdHour[wd + ':' + b] || 0) + 1; }

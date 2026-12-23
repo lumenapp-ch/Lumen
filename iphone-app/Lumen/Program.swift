@@ -177,6 +177,11 @@ enum Program {
         let a = arg as? [String: Any] ?? [:]
         let id = arg is [String: Any] ? "\(a["id"] ?? "")" : (arg as? String ?? "")
         let k = kirchenweg(), istSaison = k != nil && id == k!.id
+        // Bis 4 Uhr zählt noch der Tag, den die Seite zeigt: Wer kurz nach Mitternacht abhakt, meint den Vortag (wie am Mac)
+        let gezeigterTag = { (n: Int) -> Int in
+            let gezeigt = (a["n"] as? NSNumber)?.intValue ?? 0
+            return gezeigt == n - 1 && n > 1 && Calendar.current.component(.hour, from: Date()) < 4 ? gezeigt : n
+        }
         switch cmd {
         case "tagebuch":
             Navigation.shared.closePages(); Navigation.shared.openJournal(); return true
@@ -256,7 +261,7 @@ enum Program {
             // «Neu anfangen» am Tag nach einem Tagebuch-Eintrag «gefallen» (nur 90 Tage Freiheit)
             let gestern = Diary.todayKey(Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: Date())!)
             let gefallen = id == "reinheit" && (heute ?? 0) > 1 && (Diary.shared.days[gestern] as? [String: Any])?["rein"] as? Bool == false
-                && (st.pr["neu"] as? [String: Any])?[Diary.todayKey()] == nil
+                && (Diary.shared.days[gestern] as? [String: Any])?["nach"] == nil && (st.pr["neu"] as? [String: Any])?[Diary.todayKey()] == nil
             let aufg = st.pr["aufgabe"] as? [String: Any] ?? [:]
             var r: [String: Any] = ["aktiv": true, "id": id, "titel": st.def["titel"] ?? "", "untertitel": st.def["untertitel"] ?? "", "start": st.pr["start"] ?? "", "len": st.len, "n": st.n,
                     "abschnitt": abschnitt, "heute": heute.map { tage(st.def)[$0 - 1] as Any } ?? NSNull(), "aufgabe": heute.flatMap { aufg[String($0)] as? Bool } ?? false,
@@ -285,6 +290,8 @@ enum Program {
                 Diary.shared.setTop("schwerePlan", sp)
             }
             Diary.shared.changed(); return true
+        case "nachFall":
+            return Diary.shared.nachFall(arg)
         case "wennDann":
             let liste: [[String: Any]] = (a["liste"] as? [[String: Any]] ?? []).prefix(20).compactMap { p -> [String: Any]? in
                 let w = String("\(p["wenn"] ?? "")".trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
@@ -300,13 +307,16 @@ enum Program {
                 let ls = ["single", "beziehung", "verheiratet", "getrennt", "geweiht", "keine"], gs = ["mann", "frau", "keine"]
                 let l = "\(a["ls"] ?? "")", g = "\(a["gs"] ?? "")"
                 pr["profil"] = ["ls": ls.contains(l) ? l : "keine", "gs": gs.contains(g) ? g : "keine"]
-            } else { pr["neu"] = [Diary.todayKey(): true] }
+            } else {
+                if Diary.shared.nachFallOffen() { _ = Diary.shared.nachFall(nil) }
+                pr["neu"] = [Diary.todayKey(): true]
+            }
             setPlan(id, pr); return true
         case "erledigt", "aufgabe", "tagSetzen":
             if istSaison, let k {
                 guard zeitwegLaeuft(k) else { return false }
-                if cmd == "erledigt" { setZeitweg("zeitweg", k.id, k.n, Date().timeIntervalSince1970 * 1000); return true }
-                if cmd == "aufgabe" { setZeitweg("zeitwegAufgabe", k.id, k.n, a["wert"] as? Bool ?? false); return true }
+                if cmd == "erledigt" { setZeitweg("zeitweg", k.id, gezeigterTag(k.n), Date().timeIntervalSince1970 * 1000); return true }
+                if cmd == "aufgabe" { setZeitweg("zeitwegAufgabe", k.id, gezeigterTag(k.n), a["wert"] as? Bool ?? false); return true }
                 return false
             }
             guard let st = state(id) else { return false }
@@ -320,14 +330,17 @@ enum Program {
                 pr["done"] = done
                 setPlan(id, pr); return true
             }
-            guard st.n >= 1, st.n <= st.len else { return false }
+            let n = gezeigterTag(st.n)
+            guard n >= 1, n <= st.len else { return false }
             let key = cmd == "erledigt" ? "done" : "aufgabe"
             var m = pr[key] as? [String: Any] ?? [:]
-            m[String(st.n)] = cmd == "erledigt" ? Date().timeIntervalSince1970 * 1000 : (a["wert"] as? Bool ?? false)
+            m[String(n)] = cmd == "erledigt" ? Date().timeIntervalSince1970 * 1000 : (a["wert"] as? Bool ?? false)
             pr[key] = m
             setPlan(id, pr); return true
         case "bewStufe", "bewegung":
-            guard !istSaison, let st = state(id), st.n >= 1, st.n <= st.len else { return false }
+            guard !istSaison, let st = state(id) else { return false }
+            let n = gezeigterTag(st.n)
+            guard n >= 1, n <= st.len else { return false }
             var pr = st.pr, bew = pr["bew"] as? [String: Any] ?? [:]
             if cmd == "bewStufe" {
                 let k = "\(a["stufe"] ?? "")"
@@ -335,7 +348,7 @@ enum Program {
                 bew["stufe"] = k
             } else {
                 var t = bew["tage"] as? [String: Any] ?? [:]
-                if a["wert"] as? Bool == true { t[String(st.n)] = true } else { t.removeValue(forKey: String(st.n)) }
+                if a["wert"] as? Bool == true { t[String(n)] = true } else { t.removeValue(forKey: String(n)) }
                 bew["tage"] = t
             }
             pr["bew"] = bew

@@ -164,7 +164,7 @@ text.addEventListener('input', ev => {
   geaendert(); werkzeugZustand();
 });
 document.addEventListener('selectionchange', werkzeugZustand);
-window.addEventListener('beforeunload', () => { if (saveT) jetztSpeichern(); });
+lumenSichernBei(() => jetztSpeichern());
 
 // Checkliste: Klick auf das Kästchen hakt ab
 text.addEventListener('mousedown', ev => {
@@ -203,11 +203,16 @@ function kurzbefehl() {
   else if (k === '>') document.execCommand('formatBlock', false, 'blockquote');
   else checkliste(true);
 }
+// In der ersten Zeile steht der Zeiger nach dem Einfügen nicht in der Liste, sondern im Textfeld selbst, neben ihr
+function listeBeimZeiger() {
+  const s = getSelection(); if (!s.rangeCount || s.anchorNode !== text) return null;
+  return [text.childNodes[s.anchorOffset], text.childNodes[s.anchorOffset - 1]].find(x => x && x.nodeName === 'UL') || null;
+}
 function checkliste(nurAn) {
   const ul = blockVon('ul');
   if (ul && ul.classList.contains('ck')) { if (!nurAn) document.execCommand('insertUnorderedList'); return; }
   if (!ul) document.execCommand('insertUnorderedList');
-  const neu = blockVon('ul'); if (neu) { neu.classList.add('ck'); neu.querySelectorAll('li').forEach(li => li.hasAttribute('data-c') || li.setAttribute('data-c', '0')); }
+  const neu = blockVon('ul') || listeBeimZeiger(); if (neu) { neu.classList.add('ck'); neu.querySelectorAll('li').forEach(li => li.hasAttribute('data-c') || li.setAttribute('data-c', '0')); }
 }
 function markieren() {
   const m = blockVon('mark');

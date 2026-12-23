@@ -10,6 +10,8 @@ const L3 = ['en', 'fr', 'it'];
 const norm = s => String(s).replace(/\s+/g, ' ').trim();
 
 // ---------- Ist es ein Text für Menschen? ----------
+// Ein kurzes Muster («{0} von {1}») kann einen ganzen Satz erwischen, dann bleibt der Rest deutsch: Diese Wörter gibt es nur auf Deutsch
+const HALB = /(?<![\p{L}])(und|oder|nicht|mit|für|eine|einen|einem|einer|ist|sind|dich|dein|deine|deinen|deiner|deinem|ich|wir|auf|zum|zur|beim|wird|kann|kannst|auch|noch|wenn|nach|über|schon|jeden|keine|damit)(?![\p{L}])/u;
 const WORT = /(?<![\p{L}])(der|die|das|den|dem|des|und|oder|nicht|mit|für|ein|eine|einen|einem|einer|ist|sind|du|dir|dich|dein|deine|deinen|deiner|deinem|ich|wir|er|sie|es|auf|zu|zum|zur|von|vom|im|in|am|an|bei|nach|vor|aus|über|unter|wird|werden|kann|kein|keine|noch|hier|alle|alles|neu|neue|neuer|neues|nur|schon|wenn|dass|heute|morgen|jetzt|immer|bitte|öffnen|speichern|löschen|wählen|suchen|zeigen|schliessen|abbrechen|ändern|hinzufügen|entfernen|Tage?|Uhr|Seite|Woche|Minuten?|Stunden?)(?![\p{L}])/u;
 function rauschen(k) {
   const t = k.replace(/\{\d\}|%@|%lld/g, '').trim();
@@ -101,7 +103,7 @@ class Uebersetzer {
     const w = this.dom.window; this.w = w; this.fehlt = new Set();
     w.LUMEN_LANG = lang; w.LUMEN_T = T;
     let tiefe = 0;
-    w.__such = (k, f) => { tiefe++; try { const v = f(k); if (v === undefined && tiefe === 1) this.fehlt.add(k); return v; } finally { tiefe--; } };
+    w.__such = (k, f) => { tiefe++; try { const v = f(k); if (tiefe === 1 && (v === undefined || (HALB.test(v) && HALB.test(k) && v !== k && w.LUMEN_T[k] === undefined))) this.fehlt.add(k); return v; } finally { tiefe--; } };
     const src = I18N.replace('function such(k) {', 'function such(k) { return window.__such(k, such0); }\n  function such0(k) {');
     if (src === I18N) throw new Error('ui/i18n.js ist anders aufgebaut: such(k) nicht gefunden');
     w.eval(src);

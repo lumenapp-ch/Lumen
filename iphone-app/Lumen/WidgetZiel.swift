@@ -22,6 +22,9 @@ enum WidgetZiel {
             guard let a = anker(rest) else { return }
             nav.closePages()
             nav.openBible(a)
+        #if WIDGETS_EIGENE || DEBUG
+        case "webapp" where WebApps.ist(rest): nav.openSeite(rest)   // nur Web-Apps, die in Lumen schon angelegt sind
+        #endif
         case "seite" where seiten.contains(rest): seite(rest, nav)
         default: break
         }

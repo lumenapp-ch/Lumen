@@ -20,8 +20,8 @@ async function lauf(spaeter) {
   try {
     await bis(z, 'document.readyState === "complete" && !!window.lumenFern', 'Einrichtung');
     const vor = async ziel => { for (let i = 0; i < 25; i++) { if (await js(z, schritt(ziel))) return; await js(z, `(document.getElementById('next').classList.contains('hidden') ? document.getElementById('skip') : document.getElementById('next')).click()`); await w(350); } throw new Error('Schritt fehlt: ' + ziel + ' / ' + await js(z, 'document.querySelector(".step.on").dataset.step')); };
-    await vor('wo'); await bild(z, '1-frage');
-    await js(z, `document.querySelector('.step[data-step="wo"] [data-value="fern"]').click()`); await w(300);
+    await vor("vp"); await bild(z, '1-frage');
+    await js(z, `document.querySelector('.step[data-step="vp"] [data-value="fern"]').click()`); await w(300);
     await vor('fern'); await bis(z, '!!document.querySelector("#fernBox input")', 'Link'); await bild(z, '2-link');
     if (spaeter) { // «Später»: Lumen filtert schon, aber ohne Passwort; die Bestätigung kommt danach als Link
       await vor('done'); await js(z, `setTimeout(() => document.getElementById('next').click(), 50)`); await w(2500); // schliesst das Fenster

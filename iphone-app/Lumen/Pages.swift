@@ -85,6 +85,15 @@ final class LumenSchemeHandler: NSObject, WKURLSchemeHandler {
 final class Diary {
     static let shared = Diary()
     private(set) var data: [String: Any]
+    /// Namen und Nummern für den Notfall (Helfer.swift), nur in deinem Tagebuch auf dem Gerät
+    func helferSetzen(_ liste: [[String: String]]) {
+        var c = data["config"] as? [String: Any] ?? [:]
+        c["helfer"] = liste
+        if let n = liste.first?["n"] { c["contact"] = n }
+        c["_t"] = Date().timeIntervalSince1970 * 1000
+        data["config"] = c
+        save()
+    }
     private let file: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Lumen", isDirectory: true)
@@ -92,7 +101,7 @@ final class Diary {
         return u.appendingPathComponent("tagebuch.json")
     }()
     /// Notfall- und Fokus-Einträge schreibt nur Lumen selbst.
-    private static let ownKeys = ["notfall", "fokus", "siege", "fallZeit", "sperren", "zeit", "bewegung", "lernzeit"]
+    private static let ownKeys = ["notfall", "fokus", "siege", "fallZeit", "sperren", "zeit", "bewegung", "lernzeit", "nach"]
 
     private init() {
         if let d = try? Data(contentsOf: file),
@@ -153,7 +162,7 @@ final class Diary {
     /// Alles, was die Notfall-Seite über den laufenden Moment wissen muss.
     func sosState() -> [String: Any] {
         let e = sosEntry ?? [:]
-        return ["until": sosUntil, "gedanken": e["gedanken"] ?? "", "ausloeser": e["ausloeser"] ?? [String](),
+        return ["until": sosUntil, "vonSelbst": e["vonSelbst"] ?? false, "gedanken": e["gedanken"] ?? "", "ausloeser": e["ausloeser"] ?? [String](),
                 "gefuehle": e["gefuehle"] ?? [String](), "drang": e["drang"] ?? 0, "alternative": e["alternative"] ?? ""]
     }
     var sosUntil: Double { (data["sosUntil"] as? NSNumber)?.doubleValue ?? 0 }
@@ -178,13 +187,16 @@ final class Diary {
         setDay(r.day, d)
     }
 
-    func startSos() {
+    func versucheSetzen(_ l: [[String: Any]]) { data["versuche"] = l; save(sync: false) }
+    func startSos(vonSelbst: Bool = false) {
         if !sosActive {
             data["sosUntil"] = (Date().timeIntervalSince1970 + Self.sosMinutes * 60) * 1000
             let k = Self.todayKey()
             var d = day(k)
             var list = d["notfall"] as? [[String: Any]] ?? []
-            list.append(["zeit": Self.timeNow(), "gedanken": "", "ausloeser": [String](), "widerstanden": false])
+            var e: [String: Any] = ["zeit": Self.timeNow(), "gedanken": "", "ausloeser": [String](), "widerstanden": false]
+            if vonSelbst { e["vonSelbst"] = true }
+            list.append(e)
             d["notfall"] = list
             setDay(k, d)
             data["sosEntry"] = ["day": k, "i": list.count - 1] as [String: Any]
@@ -265,6 +277,58 @@ final class Diary {
         return ["art": art, "titel": titel, "n": z["n"] ?? 0, "ist": ist]
     }
 
+    // MARK: Am Morgen nach einem Fall (nachFall in main.js, Seite: ui/nachfall.js)
+
+    private static func gesternKey() -> String {
+        todayKey(Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: Date()) ?? Date())
+    }
+
+    /// Reine Tage unter den letzten 30, unter zehn nil (reineTage in ui/nachfall.js)
+    private func reineTage30() -> Any? {
+        let cal = Calendar(identifier: .gregorian), jetzt = Date()
+        var n = 0
+        for i in 0..<30 {
+            guard let d = cal.date(byAdding: .day, value: -i, to: jetzt) else { continue }
+            if day(Self.todayKey(d))["rein"] as? Bool == true { n += 1 }
+        }
+        return n >= 10 ? n : nil
+    }
+
+    /// Gestern gefallen und noch nicht nach dem Vorher gefragt. Vor 4 Uhr ist es noch derselbe Abend.
+    func nachFallOffen() -> Bool {
+        let g = day(Self.gesternKey())
+        guard Calendar(identifier: .gregorian).component(.hour, from: Date()) >= 4 else { return false }
+        return g["rein"] as? Bool == false && (g["nach"] == nil || g["nach"] is NSNull)
+    }
+
+    func nachFall(_ arg: Any?) -> Bool {
+        let k = Self.gesternKey(), a = arg as? [String: Any] ?? [:]
+        var g = day(k)
+        guard g["rein"] as? Bool == false else { return false }
+        let jetzt = Date().timeIntervalSince1970 * 1000
+        let vor = (a["vor"] as? [String] ?? []).filter { ["muede", "allein", "stress", "langweilig"].contains($0) }
+        g["nach"] = ["vor": vor, "t": jetzt] as [String: Any]
+        g["_t"] = jetzt
+        setDay(k, g)
+        let alt = config["plaene"] as? [[String: Any]] ?? []
+        var neu: [[String: Any]] = []
+        for p in (a["plaene"] as? [[String: Any]] ?? []).prefix(4) {
+            let w = String((p["wenn"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+            let d = String((p["dann"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+            if w.isEmpty || d.isEmpty { continue }
+            if alt.contains(where: { $0["wenn"] as? String == w && $0["dann"] as? String == d }) { continue }
+            neu.append(["wenn": w, "dann": d])
+        }
+        if !neu.isEmpty {
+            var c = config
+            c["plaene"] = Array((neu + alt).prefix(20))
+            c["_t"] = jetzt
+            setTop("config", c)
+        }
+        changed()
+        return true
+    }
+
     /// Zahlen für die Startseite (startInfo am Mac).
     func startInfo() -> [String: Any] {
         let c = config, x = day(Self.todayKey())
@@ -279,11 +343,11 @@ final class Diary {
         let goal = (c["goal"] as? NSNumber)?.intValue ?? Int(c["goal"] as? String ?? "") ?? 30
         let abend = ["gefuehle", "minus", "plus"].contains { !((x[$0] as? String) ?? "").isEmpty }
         let progs = Program.alleInfos()
-        return ["programme": progs, "programm": progs.first ?? NSNull(), "wochenziel": wochenziel(), "fokus": FocusTimes.today(), "streak": p["streak"] ?? 0, "day": p["day"] ?? 1, "critical": p["critical"] ?? false, "median": p["median"] ?? NSNull(),
+        return ["programme": progs, "programm": progs.first ?? NSNull(), "wochenziel": wochenziel(), "fokus": FocusTimes.today(), "streak": p["streak"] ?? 0, "tage30": reineTage30() ?? NSNull(), "day": p["day"] ?? 1, "critical": p["critical"] ?? false, "median": p["median"] ?? NSNull(),
                 "goal": goal > 0 ? goal : 30, "routine": [rDone, rTotal], "ave": x["ave"] ?? [String: Any](),
                 "tasks": [tasks.filter { $0["d"] as? Bool == true }.count, tasks.count],
                 "open": Array(tasks.filter { $0["d"] as? Bool != true }.compactMap { $0["t"] as? String }.prefix(5)),
-                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "abend": abend, "tag": Tagesablauf.ansicht()]
+                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "zurueck": AppStore.shared.settings.modus != "glaube" && nachFallOffen(), "abend": abend, "tag": Tagesablauf.ansicht()]
     }
 
     /// Offene Aufgaben, Leitsatz, Warum und Vertrauensperson – für Notfall und Fokus-Fragen.
@@ -455,6 +519,8 @@ final class Diary {
             return ["ok": true]
         case "saveConfig":
             guard var c = arg as? [String: Any] else { return nil }
+            // Die Nummern für den Notfall ändert nur Helfer.swift
+            if let alt = data["config"] as? [String: Any], let h = alt["helfer"] { c["helfer"] = h; c["contact"] = alt["contact"] }
             c["_t"] = Date().timeIntervalSince1970 * 1000
             data["config"] = c
             save()
@@ -488,6 +554,8 @@ final class Diary {
             data["milestones"] = list
             save()
             return true
+        case "nachFall":
+            return nachFall(arg)
         case "fall":
             let k = Self.todayKey()
             var d = day(k)
@@ -589,7 +657,9 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "diary" && (cmd == "backup" || cmd == "restore") {
             return (await Backup.run(cmd, password: arg as? String ?? ""), nil)
         }
+        if kind == "diary" && cmd == "helfer" { return (await Helfer.handle(arg), nil) }
         if kind == "diary" { return (Diary.shared.handle(cmd, arg), nil) }
+        if kind == "ui" && cmd == "helfer" { return (await Helfer.handle(arg), nil) }
         if kind == "ui" { return (Guard.shared.handleUI(cmd, arg), nil) }
         if kind == "log" { NSLog("LUMENJS %@", String(describing: arg ?? "")); return (nil, nil) }
         if kind == "dateitresor" { return (await Dateitresor.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
@@ -639,6 +709,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 let a = arg as? [String: Any] ?? [:]
                 return (await Kinder.shared.fragen(art: a["art"] as? String ?? "", grund: a["grund"] as? String ?? ""), nil)
             case "diary": Navigation.shared.openJournal(); return (true, nil)
+            case "atem": return (Atempause.handle(arg), nil)
             case "schlafPlus":
                 return (FocusTimes.extendSleep(), nil)
             case "ruhe": return (Tagesablauf.ruheSeite(arg), nil)
@@ -651,7 +722,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 let c = Diary.shared.config
                 let bu = BrowserModel.shared.lastBlockedURL?.absoluteString ?? ""
                 let zurueck = BrowserModel.shared.lastBlockedURL.flatMap { u in u.host.map { "\(u.scheme ?? "https")://\($0)/" } } ?? ""
-                return (["kind": Kinder.shared.aktiv, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": bu.isEmpty ? 30 : Dienste.minuten(bu),
+                return (["kind": Kinder.shared.aktiv, "warnung": Versuche.warnung, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": bu.isEmpty ? 30 : Dienste.minuten(bu),
                          "why": c["why"] as? String ?? "", "plaene": c["plaene"] as? [Any] ?? [], "contact": c["contact"] as? String ?? "",
                          "host": BrowserModel.shared.lastBlockedHost, "canRelease": AppStore.shared.hasPin,
                          "fokus": FocusTimes.active().map { ["titel": $0["titel"] ?? "", "bis": $0["bis"] ?? "", "art": $0["art"] ?? ""] as Any } ?? NSNull()] as [String: Any], nil)
@@ -670,7 +741,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
             case "calendar": Navigation.shared.showCalendar = true; return (true, nil)
             case "look": Navigation.shared.showLook = true; return (true, nil)
             case "heute": Navigation.shared.showHeute = true; return (true, nil)
-            case "fokus": Navigation.shared.showFokus = true; return (true, nil)
+            case "fokus": Navigation.shared.openSeite("fokuszeiten"); return (true, nil)
             case "statistik": Navigation.shared.showStatistik = true; return (true, nil)
             case "programm": Navigation.shared.showProgramm = true; return (true, nil)
             case "karte": Navigation.shared.showKarte = true; return (true, nil)
@@ -679,7 +750,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 switch arg as? String ?? "" {
                 case "karte": Navigation.shared.showKarte = true
                 case "wetter": Navigation.shared.showWetter = true
-                case "fokuszeiten": Navigation.shared.showFokus = true
+                case "fokuszeiten": Navigation.shared.openSeite("fokuszeiten")
                 case "aufgaben": Navigation.shared.showAufgaben = true
                 case "timer": Navigation.shared.showTimer = true
                 default: break
@@ -711,14 +782,13 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
         // deren Regeln verlangen eine eindeutige App-Kennung statt der gewöhnlichen Safari-Kennung.
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         config.applicationNameForUserAgent = "Lumen/\(version) (iPhone-App; +https://lumenapp-ch.github.io/Lumen/)"
-        webView = WKWebView(frame: .zero, configuration: config)
+        webView = SeitenWebView(frame: .zero, configuration: config)
         super.init()
         stilSkript()
         webView.navigationDelegate = self
         webView.allowsLinkPreview = false
         webView.scrollView.minimumZoomScale = 1
         webView.scrollView.maximumZoomScale = 1
-        webView.ohneEingabeLeiste()
         webView.isOpaque = false
         if Geraet.iPad { webView.scrollView.contentInsetAdjustmentBehavior = .never }   // Seiten mit fester Höhe reichen bis an den unteren Rand
         webView.backgroundColor = UIColor(Theme.bg)
@@ -806,6 +876,8 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
         }
         if url.scheme == "about" { return .allow }
         if url.scheme == "http" || url.scheme == "https" {
+            if webView.url?.lastPathComponent == "start.html" { Versuche.getippt = Date() }   // Suchfeld der Startseite
+            Atempause.fremderLink = webView.url?.lastPathComponent == "mail.html"   // Links aus der Mail zählen nicht
             Navigation.shared.closePages()
             Navigation.shared.openInBrowser(url: url)
         }
@@ -843,18 +915,7 @@ extension Diary {
 
 /// Lumen-eigene Seiten sollen wie die App wirken: ohne die Web-Leiste (↑ ↓ ✓) über der Tastatur (echtes iPhone, 21.12.).
 /// Nur für die eingebauten Seiten, nicht für den Browser (dort hilft die Leiste beim Ausfüllen fremder Formulare).
-extension WKWebView {
-    func ohneEingabeLeiste() {
-        guard let inhalt = scrollView.subviews.first(where: { String(describing: type(of: $0)).hasPrefix("WKContent") }) else { return }
-        let basis: AnyClass = type(of: inhalt)
-        let name = NSStringFromClass(basis) + "_LumenOhneLeiste"
-        var klasse: AnyClass? = NSClassFromString(name)
-        if klasse == nil, let neu = objc_allocateClassPair(basis, name, 0) {
-            let ohne: @convention(block) (AnyObject) -> AnyObject? = { _ in nil }
-            class_addMethod(neu, #selector(getter: UIResponder.inputAccessoryView), imp_implementationWithBlock(ohne), "@@:")
-            objc_registerClassPair(neu)
-            klasse = neu
-        }
-        if let k = klasse { object_setClass(inhalt, k) }
-    }
+/// Dokumentierter Weg: WebKit fragt die Webansicht selbst nach ihrer Leiste (inputAccessoryView), kein Eingriff in fremde Klassen.
+final class SeitenWebView: WKWebView {
+    override var inputAccessoryView: UIView? { nil }
 }

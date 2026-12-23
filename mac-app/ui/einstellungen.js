@@ -8,3 +8,5 @@ document.addEventListener('click', e => {
   const z = b.dataset.ziel;
   if (z === 'status') k.ui('openStatus'); else k.ui('seite', z);
 });
+// Wochenbericht: nur wo es ihn gibt (Mac und Windows, mit verbundener Vertrauensperson oder E-Mail)
+k.ui('wochenberichtDa').then(da => { if (da === true) document.getElementById('wbKachel').hidden = false; }).catch(() => {});

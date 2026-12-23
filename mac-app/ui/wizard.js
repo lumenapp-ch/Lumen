@@ -19,6 +19,7 @@ const ICONS = {
   mond: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M16.5 4v3M15 5.5h3"/>',
   schild: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M12 8v7.5M9.3 10.6h5.4"/>',
   handy: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><rect x="9.5" y="7" width="5" height="5" rx="1"/><path d="M12 9.5h0"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
   haken: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/>',
   links: '<path d="M15 5l-7 7 7 7"/>',
@@ -75,8 +76,7 @@ function vorschlagText(name) {
   if (name === 'aussehen') return [
     { vor: '[data-group="thema"]', text: 'Vorschlag: Warm. Das sanfte Creme blendet weniger als reines Weiss und ist das Aussehen, für das Lumen gemacht ist.' },
     ar === 'katholisch' ? { vor: '[data-group="farbe"]', text: 'Vorschlag: «Nach dem Kirchenjahr». Dann wechselt die Farbe mit Advent, Weihnachten, Fastenzeit und Ostern, so wie die Gewänder in der Messe.' } : null];
-  if (name === 'strict' && kampf) return 'Vorschlag für dich: Streng. Oft beginnt es nicht mit eindeutigen Bildern, sondern mit leicht bekleideten Personen. Streng fängt genau das früh ab.';
-  if (name === 'apps' && kampf) return 'Vorschlag für dich: beides sperren. Ein zweiter Browser ohne Filter ist der häufigste Weg, den Schutz zu umgehen.';
+  if (name === 'schutz' && kampf) return 'Vorschlag für dich: alles so lassen. Oft beginnt es mit leicht bekleideten Personen, und ein zweiter Browser ohne Filter ist der häufigste Umweg.';
   if (name === 'leiste') {
     const dazu = [ar === 'katholisch' ? 'Gebete und Tagesheiliger, weil du katholisch gewählt hast' : ar === 'christlich' ? 'die Bibel, weil du christlich gewählt hast' : '', kampf ? 'Anlaufstellen, damit Hilfe immer nur einen Klick entfernt ist' : ''].filter(Boolean);
     return dazu.length ? 'Schon vorgeschlagen: ' + dazu.join(', und ') + '.' : '';
@@ -122,22 +122,28 @@ let offen = false;
 $('auge').innerHTML = svg('auge');
 $('auge').onclick = () => { offen = !offen; for (const f of ['pin1', 'pin2']) $(f).type = offen ? 'text' : 'password'; $('auge').innerHTML = svg(offen ? 'augeZu' : 'auge'); };
 
-const istFern = () => val('wo') === 'fern';
-const sichtbar = () => steps.filter(s => !(istFern() ? s.dataset.step === 'pin' || s.dataset.step === 'remote' || (s.dataset.step === 'protect' && fernStand !== 'da') : s.dataset.step === 'fern') && !(!['darwin', 'win32'].includes(platform) && ['protect', 'remote'].includes(s.dataset.step)));
+const istFern = () => val('wo') === 'fern', istNiemand = () => val('wo') === 'niemand';
+// Freiwillige Teile (23.12.): Messenger und Zeiten beim Schutz, denn nach dem Einrichten des Schutzes bräuchten sie nochmals das
+// Administrator-Passwort. Aussehen, Seitenleiste und Touch ID auf der letzten Seite.
+const EXTRAS = ['aussehen', 'messenger', 'leiste', 'time', 'privat'];
+let mitGeraet = false, extra = '', extraVon = '';
+const sichtbar = () => steps.filter(s => !EXTRAS.includes(s.dataset.step) && !(s.dataset.step === 'geraete' && !mitGeraet) && (istNiemand() ? !['pin', 'fern', 'protect', 'remote'].includes(s.dataset.step) : s.dataset.step !== 'niemand') && !(istFern() ? s.dataset.step === 'pin' || s.dataset.step === 'remote' || (s.dataset.step === 'protect' && fernStand !== 'da') : s.dataset.step === 'fern') && !(!['darwin', 'win32'].includes(platform) && ['protect', 'remote'].includes(s.dataset.step)));
 function show(richtung = 1) {
   const st = steps[i], name = st.dataset.step;
   steps.forEach((s, n) => { s.classList.toggle('on', n === i); s.classList.toggle('gone', richtung > 0 ? n < i : false); });
+  if (name === 'ausrichtung') modusTexte();
+  if (name === 'schutz') schutzTexte();
   const v = sichtbar().filter(s => s.dataset.step !== 'welcome' && s.dataset.step !== 'done');
   const pos = v.indexOf(st) + 1;
-  $('prog').style.visibility = name === 'welcome' ? 'hidden' : 'visible';
+  $('prog').style.visibility = name === 'welcome' || extra ? 'hidden' : 'visible';
   $('barI').style.width = name === 'done' ? '100%' : (pos / (v.length + 1) * 100) + '%';
   $('stepTxt').textContent = name === 'done' ? 'Fertig' : `Schritt ${pos} von ${v.length}`;
   $('back').style.visibility = i > 0 && name !== 'done' && name !== 'remote' && !(name === 'protect' && protectedNow) ? 'visible' : 'hidden';
-  $('next').textContent = { welcome: 'Einverstanden und beginnen', protect: 'Jetzt schützen', remote: remoteDone ? 'Gescannt, weiter' : 'QR-Code anzeigen', done: 'Lumen starten' }[name] || 'Weiter';
+  $('next').textContent = { welcome: 'Einverstanden und beginnen', protect: 'Jetzt schützen', remote: remoteDone ? 'Gescannt, weiter' : 'QR-Code anzeigen', done: 'Lumen starten' }[name] || (extra ? 'Übernehmen' : 'Weiter');
   $('next').classList.toggle('hidden', name === 'fern');
-  if (name === 'fern') window.lumenFern($('fernBox'), { einrichtung: true, fertig: () => { fernStand = 'da'; if (steps[i].dataset.step === 'fern') weiter(); } });
+  if (name === 'fern') window.lumenFern($('fernBox'), { einrichtung: true, fertig: async () => { fernStand = 'da'; if (steps[i].dataset.step === 'fern' && await speichern()) weiter(); } });
   $('skip').classList.toggle('hidden', !(name === 'fern' || name === 'protect' || (name === 'remote' && !remoteDone)));
-  if (name === 'done') zusammenfassung();
+  if (name === 'done') { zusammenfassung(); if (istNiemand()) $('doneText').textContent = 'Lumen filtert ab jetzt. Ändern lässt sich alles beim Zahnrad oben in der Leiste.'; k.privatWahl('get').then(r => { if (r && !r.touchId) $('xPrivat').textContent = 'Eigener Code'; }).catch(() => {}); }
   if (name === 'pin') setTimeout(() => $('pin1').focus(), 250);
   if (name === 'leiste') leisteZeigen();
   if (name === 'privat') privatZeigen();
@@ -145,30 +151,34 @@ function show(richtung = 1) {
   if (name === 'aussehen') $('fbKj').classList.toggle('hidden', val('ausrichtung') === 'ohne');
   vorschau();
 }
+function modusTexte() {
+  const ar = val('ausrichtung');
+  $('mGlaubeT').textContent = ar === 'ohne' ? 'Sicher surfen und gut durch den Tag' : 'Sicher surfen und im Glauben wachsen';
+}
+function schutzTexte() {
+  $('zStrict').textContent = val('strictness') === 'strict' ? 'Verdeckt auch leicht bekleidete Personen.' : 'Verdeckt nur eindeutige Bilder und Videos.';
+  $('zBrowser').textContent = val('blockBrowsers') === 'yes' ? 'Safari, Chrome und andere schliessen sich wieder.' : 'Der Filter wirkt dann nur in Lumen.';
+  $('zFilm').textContent = val('streaming') === 'block' ? 'Apple TV, Netflix, VLC und andere.' : 'Lumen kann dort nichts prüfen.';
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-group]')) { modusTexte(); schutzTexte(); } });
+$('schonGeraet').onclick = () => { mitGeraet = true; waehle('geraete', 'ja'); $('gVerbinden').classList.remove('hidden'); $('next').click(); };
+$('kopieren').onclick = async () => { try { await navigator.clipboard.writeText(document.querySelector('.frage q').textContent); $('kopieren').textContent = 'Kopiert'; } catch {} };
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { extra = b.dataset.x; extraVon = steps[i].dataset.step; i = steps.findIndex(s => s.dataset.step === extra); show(1); });
+function extraFertig(ok) { if (ok) document.querySelector(`[data-x="${extra}"]`).classList.add('ok'); extra = ''; i = steps.findIndex(s => s.dataset.step === extraVon); show(-1); }
 function weiter() { const v = sichtbar(); i = steps.indexOf(v[v.indexOf(steps[i]) + 1]); show(1); }
-function zurueck() { const v = sichtbar(); const j = v.indexOf(steps[i]); if (j > 0) { i = steps.indexOf(v[j - 1]); show(-1); } }
+function zurueck() { if (extra) return extraFertig(false); const v = sichtbar(); const j = v.indexOf(steps[i]); if (j > 0) { i = steps.indexOf(v[j - 1]); show(-1); } }
 
 function zusammenfassung() {
   const q = quietWert(), m = minutenWert(), msg = msgGewaehlt();
   const N = { whatsapp: 'WhatsApp', telegram: 'Telegram', threema: 'Threema', zoom: 'Zoom' };
   const rows = [
-    ['Ausrichtung', { katholisch: 'Katholisch', christlich: 'Christlich', ohne: 'Ohne Konfession' }[val('ausrichtung')]],
-    ['Aussehen', { creme: 'Warm', weiss: 'Weiss', dunkel: 'Dunkel', system: 'Wie der Mac' }[val('thema')] + ', ' + { gold: 'Gold', salbei: 'Salbei', himmelblau: 'Himmelblau', weinrot: 'Weinrot', kirchenjahr: 'Kirchenjahr' }[val('farbe')]],
-    ['Lumen für', val('modus') === 'glaube' ? 'Sicher surfen und Glauben' : 'Kampf gegen Unreinheit'],
     ['Filter', val('strictness') === 'strict' ? 'Streng' : 'Normal'],
     ['Andere Browser', val('blockBrowsers') === 'yes' ? 'Gesperrt' : 'Erlaubt'],
     ['Film- und Video-Apps', val('streaming') === 'block' ? 'Gesperrt' : 'Erlaubt'],
-    ['Messenger und Zoom', msg.length ? msg.map(x => N[x]).join(', ') : 'Keine'],
-    ['Seitenleiste', leisteW ? leisteW.wahl().length + ' Werkzeuge' : null],
-    [pvTouch ? 'Touch ID schützt' : 'Dein Code schützt', pvGew ? pvGew.length + ' Bereiche' : null],
-    ['Nachtruhe', q ? q.split('-').map(uhr).join(' bis ') + ' Uhr' : 'Keine'],
-    ['Surfzeit pro Tag', m ? (m % 60 ? (m < 60 ? m + ' Minuten' : String(m / 60).replace('.', ',') + ' Stunden') : (m / 60) + (m === 60 ? ' Stunde' : ' Stunden')) : 'Unbegrenzt']
+    ['Vertrauensperson', istNiemand() ? null : istFern() ? (fernStand === 'da' ? 'Verbunden' : 'Bestätigung fehlt noch') : 'Dabei']
   ];
-  if (['darwin', 'win32'].includes(platform)) {
-    rows.push(['Schutz gegen Entfernen', protectedNow ? 'Eingerichtet' : null]);
-    rows.push(istFern() ? ['Vertrauensperson', fernStand === 'da' ? 'Verbunden' : 'Bestätigung fehlt noch'] : ['Freigabe-Code', remoteDone ? 'Eingerichtet' : null]);
-  }
-  $('sum').innerHTML = rows.map(([a, b]) => `<li><span>${a}</span>${b ? `<b>${b}</b>` : '<b class="offen">Später in den Einstellungen</b>'}</li>`).join('');
+  if (!istNiemand()) rows.push(['Schutz gegen Entfernen', protectedNow ? 'Eingerichtet' : null]);
+  $('sum').innerHTML = rows.map(([a, b]) => `<li><span>${a}</span>${b ? `<b>${b}</b>` : `<b class="offen">${a === 'Vertrauensperson' ? 'Noch offen, Lumen hilft dir suchen' : 'Später in den Einstellungen'}</b>`}</li>`).join('');
 }
 
 async function saveAll() {
@@ -185,7 +195,7 @@ async function saveAll() {
     browserMinutes: minutenWert(),
     setupDone: true
   };
-  return k.settings('save', istFern() ? { patch, newPin: '', fern: fernStand === 'da' } : { patch, newPin: $('pin1').value });
+  return k.settings('save', istFern() ? { patch, newPin: '', fern: fernStand === 'da' } : { patch, newPin: istNiemand() ? '' : $('pin1').value });
 }
 
 // Touch ID / Code: selbst wählen, was geschützt ist (19.12.). Passwörter immer, nicht abwählbar.
@@ -229,7 +239,7 @@ function ausAbgleich(s) { // Wahl in den Schritten so vorbelegen, wie der Schutz
   if (document.querySelector(`[data-group="quiet"] [data-value="${q}"]`)) waehle('quiet', q); else if (q) { waehle('quiet', 'eigen'); $('qEigen').classList.remove('hidden'); $('qVon').value = s.quietFrom; $('qBis').value = s.quietTo; }
   const m = String(s.browserMinutes || 0);
   if (document.querySelector(`[data-group="minutes"] [data-value="${m}"]`)) waehle('minutes', m); else { waehle('minutes', 'eigen'); $('mEigen').classList.remove('hidden'); $('mStd').value = String(s.browserMinutes / 60).replace('.', ','); }
-  ['strict', 'apps', 'messenger', 'time'].forEach(n => besucht.add(n)); // keine Vorschläge über die übernommene Wahl
+  ['messenger', 'time'].forEach(n => besucht.add(n)); // keine Vorschläge über die übernommene Wahl
 }
 async function geraeteVerbinden() {
   const satz = $('gSatz').value;
@@ -244,14 +254,25 @@ async function geraeteVerbinden() {
     $('gSatz').value = ''; $('gMsg').textContent = ''; return true;
   } finally { $('next').disabled = false; }
 }
+// Speichern, sobald klar ist, wer das Passwort hütet. Was nicht eigens gewählt wurde, gilt so, wie Lumen es vorschlägt.
+async function speichern() {
+  $('next').disabled = $('skip').disabled = true;
+  try {
+    if (istNiemand()) { fernStand = ''; await k.settings('fern', { cmd: 'weg' }); }
+    try { await k.leiste('setzen', leisteW ? leisteW.wahl() : leisteVorschlag()); await k.privatWahl('setzen', pvGew || PV_STANDARD); } catch {}
+    const r = await saveAll();
+    if (r && r.ok) return true;
+    const wo = istFern() ? document.querySelector('#fernBox .fernmsg') : $(istNiemand() ? 'nMsg' : 'pinMsg');
+    if (wo) wo.textContent = (r && r.error) || 'Konnte nicht speichern.';
+    return false;
+  } finally { $('next').disabled = $('skip').disabled = false; }
+}
 $('next').onclick = async () => {
   const name = steps[i].dataset.step;
   if (name === 'geraete' && val('geraete') === 'ja' && !verbunden && !(await geraeteVerbinden())) return;
   if (name === 'welcome' && $('vorname').value.trim()) k.look('set', { name: $('vorname').value.trim() });
   if (name === 'ausrichtung') {
     const ar = val('ausrichtung'); k.look('set', { ausrichtung: ar });
-    $('mGlaubeT').textContent = ar === 'ohne' ? 'Sicher surfen und gut durch den Tag' : 'Sicher surfen und im Glauben wachsen';
-    $('mGlaubeS').textContent = 'Gefilterter Browser, Apps und Zeiten, ' + (ar === 'katholisch' ? 'Tagesheiliger, Bibel' : ar === 'christlich' ? 'Bibellese, Bibel' : 'Gedanke für jeden Tag') + ', Kalender, Werkzeuge und ein Tagebuch für jeden Tag.';
   }
   if (name === 'aussehen') {
     if (val('ausrichtung') === 'ohne' && val('farbe') === 'kirchenjahr') document.querySelector('[data-group="farbe"] [data-value="gold"]').click();
@@ -263,12 +284,7 @@ $('next').onclick = async () => {
     if (a !== b) return ($('pinMsg').textContent = 'Die beiden Eingaben stimmen nicht überein.');
     $('pinMsg').textContent = '';
   }
-  if (name === 'time') {
-    $('next').disabled = true;
-    const r = await saveAll();
-    $('next').disabled = false;
-    if (!r.ok) { $('pinMsg').textContent = r.error || 'Konnte nicht speichern.'; i = steps.findIndex(s => s.dataset.step === (istFern() ? 'fern' : 'pin')); return show(-1); }
-  }
+  if ((name === 'pin' || name === 'niemand') && !(await speichern())) return;
   if (name === 'protect') {
     $('next').disabled = true; $('protMsg').style.color = '#857a6a'; $('protMsg').textContent = 'Warte auf das Administrator-Passwort …';
     const r = await k.settings('protect');
@@ -294,11 +310,12 @@ $('next').onclick = async () => {
   if (name === 'leiste' && leisteW) { try { await k.leiste('setzen', leisteW.wahl()); } catch {} }
   if (name === 'privat' && pvGew) { try { await k.privatWahl('setzen', pvGew); } catch {} }
   if (name === 'done') return k.ui('closeWizard');
+  if (extra) return extraFertig(true);
   weiter();
 };
-$('skip').onclick = () => {
+$('skip').onclick = async () => {
   const name = steps[i].dataset.step;
-  if (name === 'fern') { fernStand = 'offen'; $('doneText').textContent = 'Lumen filtert ab jetzt. Sobald die Bestätigung deiner Vertrauensperson da ist, öffne sie in Lumen.'; return weiter(); }
+  if (name === 'fern') { fernStand = 'offen'; $('doneText').textContent = 'Lumen filtert ab jetzt. Sobald die Bestätigung deiner Vertrauensperson da ist, öffne sie in Lumen.'; if (await speichern()) weiter(); return; }
   if (name === 'protect') $('doneText').textContent = 'Lumen filtert ab jetzt. Den Schutz gegen Entfernen kannst du später beim Zahnrad oben in der Leiste einrichten.';
   i = steps.findIndex(s => s.dataset.step === 'done'); show(1);
 };

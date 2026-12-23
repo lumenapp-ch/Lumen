@@ -120,7 +120,7 @@ enum FocusTimes {
         switch cmd {
         case "list":
             return ["zeiten": zeiten, "aktiv": active().map { $0 as Any } ?? NSNull(), "schlaf": schlafCfg(), "imSchlaf": inSchlaf()] as [String: Any]
-        case "save" where page == "fokuszeiten.html":
+        case "save" where page == "tagesablauf.html":
             let list = arg as? [Any] ?? (arg as? [String: Any])?["zeiten"] as? [Any] ?? []
             let z = Array(list.compactMap(clean).prefix(30))
             var o = stored
@@ -135,7 +135,7 @@ enum FocusTimes {
             scheduleNotifications()
             return ["ok": true, "zeiten": z] as [String: Any]
         case "open":
-            Navigation.shared.showFokus = true
+            Navigation.shared.openSeite("fokuszeiten")
             return true
         default:
             return nil

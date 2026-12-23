@@ -10,7 +10,10 @@ label.row{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:poin
 input[type=checkbox]{margin-top:3px;accent-color:var(--acc)}
 button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:10px;padding:7px 14px;cursor:pointer}
 button.sec{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:default}
-input[type=password],input[type=text],textarea,select{font:inherit;border:1px solid var(--bd);border-radius:7px;padding:7px 9px;width:100%}
+input[type=password],input[type=text],textarea,select{font:inherit;color:var(--fg);background-color:#fffdf9;border:1px solid #e3d5bb;border-radius:10px;padding:8px 11px;width:100%}
+/* Alle anderen Eingabefelder (ohne type, Datum, Zeit, Zahl …) sehen gleich aus; :where, damit jede Seite eigene Masse setzen kann */
+:where(input:not([type]),input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=number],input[type=email],input[type=search],input[type=tel],input[type=url]){font:inherit;color:var(--fg);background-color:#fffdf9;border:1px solid #e3d5bb;border-radius:10px;padding:8px 11px}
+select:not([multiple]):not([size]):not(.pg select){appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23a8781f' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px!important;padding-right:28px!important}
 textarea{min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 .msg{min-height:20px;margin-top:8px;color:var(--acc)}.msg.err{color:var(--bad)}
 .hidden{display:none!important}

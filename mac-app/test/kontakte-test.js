@@ -9,7 +9,7 @@ let d = K.bereinigen(null);
 assert.deepStrictEqual(d.gruppen, K.GRUPPEN);
 assert.strictEqual(d.erin.an, true); assert.strictEqual(d.erin.tage, 1); assert.strictEqual(d.erin.zeit, '09:00');
 assert.strictEqual(K.kontaktSauber({ vn: '', nn: '' }), null);
-const k1 = K.kontaktSauber({ vn: ' Maria ', nn: 'Schweizer', gruppe: 'Familie', geb: '1968-12-22', tel: [{ a: 'mobil', w: '+41 79 123 45 67' }, { a: 'x', w: '' }], mail: [{ a: 'privat', w: 'maria@beispiel.ch' }, { a: 'privat', w: 'kaputt' }] });
+const k1 = K.kontaktSauber({ vn: ' Maria ', nn: 'Keller', gruppe: 'Familie', geb: '1968-12-22', tel: [{ a: 'mobil', w: '+41 79 123 45 67' }, { a: 'x', w: '' }], mail: [{ a: 'privat', w: 'maria@beispiel.ch' }, { a: 'privat', w: 'kaputt' }] });
 assert.strictEqual(k1.vn, 'Maria'); assert.strictEqual(k1.tel.length, 1); assert.strictEqual(k1.mail.length, 1); assert.strictEqual(k1.gruppe, 'Familie');
 assert.strictEqual(K.gebSauber('2023-02-29'), ''); assert.strictEqual(K.gebSauber('--02-29'), '--02-29'); assert.strictEqual(K.gebSauber('1604-03-01'), '--03-01');
 assert.strictEqual(K.gebSauber('2999-01-01'), '');
@@ -22,7 +22,7 @@ x = K.naechster({ geb: '--12-19' }, heute); assert.strictEqual(x.tage, 0); asser
 x = K.naechster({ geb: '2000-01-05' }, heute); assert.strictEqual(x.datum.getFullYear(), 2027); assert.strictEqual(x.alter, 27);
 x = K.naechster({ geb: '2004-02-29' }, heute); assert.strictEqual(x.datum.getMonth(), 1); assert.strictEqual(x.datum.getDate(), 28); // 2027 kein Schaltjahr
 d = K.bereinigen({ kontakte: [k1, { vn: 'Theresa', nn: 'Wyss', geb: '1999-12-31' }, { vn: 'Ohne', nn: 'Geburtstag' }] });
-const b = K.bald(d, heute); assert.deepStrictEqual(b.map(y => y.name), ['Maria Schweizer', 'Theresa Wyss']); assert.strictEqual(b[1].alter, 27);
+const b = K.bald(d, heute); assert.deepStrictEqual(b.map(y => y.name), ['Maria Keller', 'Theresa Wyss']); assert.strictEqual(b[1].alter, 27);
 // Kalender: Vorkommen, nicht vor der Geburt
 const v = K.vorkommen(d, '2026-12-01', '2027-01-01'); assert.strictEqual(v.length, 2); assert.strictEqual(v[0].datum, '2026-12-22');
 assert.strictEqual(K.vorkommen(d, '1960-12-01', '1961-01-01').length, 0);
@@ -63,9 +63,9 @@ const zurueck = K.vcardLesen(raus); assert.strictEqual(zurueck.length, d.kontakt
 const m2 = zurueck.find(k => k.nn === 'Brunner'); assert.strictEqual(m2.notiz, 'Zeile eins\nZeile zwei, mit Komma'); assert.strictEqual(m2.adr[0].strasse, 'Kirchweg 3');
 
 // Abgleich mit Apple-Kontakten (beide Richtungen)
-let a = K.bereinigen({ kontakte: [{ vn: 'Maria', nn: 'Schweizer', mail: [{ a: 'privat', w: 'maria@beispiel.ch' }], rel: 'Mama', gruppe: 'Familie' }, { vn: 'Nur', nn: 'Lumen' }], apple: { an: true, modus: 'beide' } });
+let a = K.bereinigen({ kontakte: [{ vn: 'Maria', nn: 'Keller', mail: [{ a: 'privat', w: 'maria@beispiel.ch' }], rel: 'Mama', gruppe: 'Familie' }, { vn: 'Nur', nn: 'Lumen' }], apple: { an: true, modus: 'beide' } });
 const apple = [
-  { id: 'A1', vn: 'Maria', nn: 'Schweizer', mail: [{ a: 'privat', w: 'maria@beispiel.ch' }], tel: [{ a: 'mobil', w: '+41791234567' }], adr: [], geb: '1968-12-22', notiz: '', t: 1000 },
+  { id: 'A1', vn: 'Maria', nn: 'Keller', mail: [{ a: 'privat', w: 'maria@beispiel.ch' }], tel: [{ a: 'mobil', w: '+41791234567' }], adr: [], geb: '1968-12-22', notiz: '', t: 1000 },
   { id: 'A2', vn: 'Peter', nn: 'Apple', mail: [], tel: [], adr: [], geb: '', notiz: '', t: 1000 }
 ];
 let r = K.appleZusammen(a, apple, 5000);
@@ -78,8 +78,8 @@ a.kontakte.find(k => k.vn === 'Nur').apple = 'A3'; a.kontakte.find(k => k.vn ===
 apple.push({ id: 'A3', vn: 'Nur', nn: 'Lumen', mail: [], tel: [], adr: [], geb: '', notiz: '', t: 5000 });
 r = K.appleZusammen(a, apple, 6000); assert.strictEqual(r.stat.nachApple, 0); assert.strictEqual(r.stat.aktualisiert, 0);
 // In Apple geändert: Lumen übernimmt, eigene Felder bleiben
-apple[0] = { ...apple[0], nn: 'Schweizer-Keller', t: 9000 };
-r = K.appleZusammen(a, apple, 10000); assert.strictEqual(maria.nn, 'Schweizer-Keller'); assert.strictEqual(maria.gruppe, 'Familie'); assert.strictEqual(r.stat.nachApple, 0);
+apple[0] = { ...apple[0], nn: 'Keller-Keller', t: 9000 };
+r = K.appleZusammen(a, apple, 10000); assert.strictEqual(maria.nn, 'Keller-Keller'); assert.strictEqual(maria.gruppe, 'Familie'); assert.strictEqual(r.stat.nachApple, 0);
 // In Lumen geändert: geht nach Apple
 maria.notiz = 'Mag Rosen'; maria.geaendert = 11000;
 r = K.appleZusammen(a, apple, 12000); assert.deepStrictEqual(r.raus.aendern.map(k => k.id), [maria.id]);
@@ -104,10 +104,10 @@ const ss = { isEncryptionAvailable: () => true, encryptString: s => Buffer.from(
 const T = require('../lib/tagebuch-datei');
 const alt = fs.mkdtempSync(path.join(os.tmpdir(), 'kt-')), neuDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kt-'));
 T.schreiben(path.join(alt, 'kontakte.json'), a, ss);
-assert.ok(!fs.readFileSync(path.join(alt, 'kontakte.json'), 'utf8').includes('Schweizer'));
+assert.ok(!fs.readFileSync(path.join(alt, 'kontakte.json'), 'utf8').includes('Keller'));
 const pack = umzug.packen(alt, ss, 'geheim123');
 umzug.einspielen(neuDir, ss, umzug.oeffnen(pack, 'geheim123'));
 const da = T.lesen(path.join(neuDir, 'kontakte.json'), ss);
-assert.ok(da.verschluesselt); assert.strictEqual(da.daten.apple.an, false); assert.ok(da.daten.kontakte.every(k => !k.apple)); assert.ok(da.daten.kontakte.some(k => k.nn === 'Schweizer-Keller'));
+assert.ok(da.verschluesselt); assert.strictEqual(da.daten.apple.an, false); assert.ok(da.daten.kontakte.every(k => !k.apple)); assert.ok(da.daten.kontakte.some(k => k.nn === 'Keller-Keller'));
 
 console.log('kontakte-test: alles gut');

@@ -5,21 +5,29 @@
   try { const api = window.lumen && window.lumen.look ? window.lumen : window.lumenLook; const l = api && await api.look('get'); if (l && ['christlich', 'ohne'].includes(l.ausrichtung)) ar = l.ausrichtung; } catch {}
   document.addEventListener('lumen-ausrichtung', e => { if (e.detail !== ar) location.reload(); });
   const p = new URLSearchParams(location.search), d = p.get('d') ? new Date(p.get('d') + 'T12:00') : new Date();
+  if (!p.get('d')) lumenNeuerTag();
   const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   $('datum').textContent = d.toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   if (ar === 'ohne') return gedanke(d);
   if (ar === 'christlich') { document.title = 'Lumen – Bibellese'; $('note').textContent = 'Bibeltexte: Allioli-Übersetzung (gemeinfrei), eingebaut und offline. Die Abschnitte folgen einer verbreiteten Leseordnung, so liest du in drei Jahren durch die ganze Bibel.'; }
+  let istFest = false;
   if (window.lumenKirchenjahr) {
     const kj = window.lumenJahr ? lumenJahr(d, ar) : lumenKirchenjahr(d), C = { w: '#fff', r: '#c0493a', g: '#5f9b4f', v: '#7b4f9e', ro: '#e7a3b8', s: '#222' };
     $('titel').textContent = kj.fest && kj.fest !== 'Sonntag' ? kj.fest : kj.zeit;
     if (ar === 'christlich' && !(kj.fest && kj.fest !== 'Sonntag')) $('titel').textContent = 'Bibellese für heute';
+    istFest = !!(kj.fest && kj.fest !== 'Sonntag');
     const i = document.createElement('i'); i.style.background = C[kj.farbCode] || '#fff';
     const parts = ar === 'katholisch' ? [kj.zeit, 'Farbe: ' + kj.farbe] : [kj.zeit]; if (kj.fasten) parts.push(kj.fasten); if (kj.extra) parts.push(kj.extra);
     const tr = window.t || (x => x);
     $('kj').append(i, parts.map(x => /^Farbe: /.test(x) ? tr('Farbe:') + ' ' + tr(x.slice(7)) : tr(x)).join(' · '));
   }
   const h = (window.LUMEN_HEILIGE || {})[(d.getMonth() + 1) + '-' + d.getDate()];
-  if (h && ar === 'katholisch') { $('heilig').style.display = ''; $('hName').textContent = h[0]; $('hText').textContent = h[1]; }
+  // Tagesheiliger zuerst (Wahl 23.12.): sein Name ist die Überschrift, die Zeit im Kirchenjahr steht klein darunter.
+  // An Hochfesten und Festen bleibt das Fest die Überschrift, der Heilige folgt im Text.
+  if (h && ar === 'katholisch') {
+    if (istFest) { const b = document.createElement('b'); b.textContent = h[0]; $('hText').append(b, document.createElement('br'), h[1]); }
+    else { $('titel').textContent = h[0]; $('hText').textContent = h[1]; }
+  }
 
   const L = (window.LUMEN_LESUNGEN || {})[iso], box = $('lesungen');
   const NAMES = ar === 'katholisch' ? { l1: 'Erste Lesung', ps: 'Antwortpsalm', l2: 'Zweite Lesung', ev: 'Evangelium' } : { l1: 'Lesung', ps: 'Psalm', l2: 'Zweite Lesung', ev: 'Evangelium' };
@@ -39,6 +47,7 @@
     sec.querySelector('h3 span').textContent = cit;
     const t = sec.querySelector('.text');
     box.append(sec);
+    if (!$('sprung').querySelector(`[data-l="${lab}"]`)) { const a = document.createElement('a'); a.href = '#' + lab; a.dataset.l = lab; a.textContent = NAMES[lab] || 'Lesung'; a.onclick = e => { e.preventDefault(); sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; $('sprung').append(a); }
     if (!b || !ranges || !ranges.length) { t.textContent = 'Text bitte in der Bibel nachschlagen.'; t.classList.add('leer'); continue; }
     try {
       const data = await book(b), chap = new Map(data.map(([c, vs]) => [c, vs]));

@@ -13,8 +13,34 @@ enum Suche {
         c.evaluateScript("var S = module.exports; module = { exports: {} }; exports = module.exports;")
         c.evaluateScript(Web.text("filter.js"))
         c.evaluateScript("var F = module.exports;")
+        c.evaluateScript("module = { exports: {} }; exports = module.exports;")
+        c.evaluateScript(Web.text("versuche.js"))
+        c.evaluateScript("""
+        var VE = module.exports, VZ = VE.zaehler([]);
+        VE.laden = function (l) { VZ = VE.zaehler(l); };
+        VE.versuch = function (w, p) { return VZ.versuch(w, p); };
+        VE.stufe = function () { return VZ.stufe(); };
+        VE.liste = function () { return VZ.liste(); };
+        """)
+        // Atempause (Atempause.swift)
+        c.evaluateScript("var AT = (function () { var module = { exports: {} };\n" + Web.text("atempause.js") + "\nreturn module.exports; })();")
+        c.evaluateScript("""
+        AT.lesen = function (s, tag) { var x = null; try { x = JSON.parse(s); } catch (e) {} return AT.bereit(x, tag); };
+        AT.auf = function (s, tag, k, t, ab, z) { var st = AT.lesen(s, tag), n = AT.oeffnen(st, k, t, ab, z); return { n: n, stand: JSON.stringify(st) }; };
+        var AT_DA = AT.da;
+        AT.da = function (s, tag, k, t) { var st = AT.lesen(s, tag); AT_DA(st, k, t); return { n: 0, stand: JSON.stringify(st) }; };
+        """)
+        // Mail-Anhänge: Programme erkennen, Namen säubern (MailAnhang.swift)
+        c.evaluateScript("var MA = (function () { var module = { exports: {} };\n" + Web.text("mail-anhang.js") + "\nreturn module.exports; })();")
         return c
     }()
+    static func mailName(_ n: String) -> String { str(call("MA", "name", [n])) ?? "attachment" }
+    /// Ohne Antwort lieber sperren als öffnen
+    static func mailArt(_ n: String, _ typ: String) -> String { str(call("MA", "art", [n, typ])) ?? "programm" }
+    static func atem(_ fn: String, _ args: [Any]) -> Any? {
+        guard let v = call("AT", fn, args), !v.isNull, !v.isUndefined else { return nil }
+        return v.toObject()
+    }
     /// JavaScriptCore kennt «URL» und «URLSearchParams» nicht (gibt es nur in Webseiten): kleine Nachbildung
     private static let polyfill = #"""
 if (typeof URLSearchParams === 'undefined') {
@@ -57,6 +83,15 @@ if (typeof URL === 'undefined') {
     static func badUrl(_ url: URL) -> Bool { call("S", "badUrl", [url.absoluteString])?.toBool() ?? false }
     /// 'bad', 'streng' oder 'ok'
     static func videoUrteil(_ titel: String, _ kanal: String, _ text: String) -> String { str(call("S", "videoUrteil", [titel, kanal, text])) ?? "ok" }
+    /// Suchbegriff in der Adresse (?q= …), sonst nil
+    static func begriff(_ url: URL) -> String? { str(call("S", "queryOf", [url.absoluteString])).flatMap { $0.isEmpty ? nil : $0 } }
+    // Notfall-Pause von selbst (Versuche.swift, Regeln in mac-app/lib/versuche.js)
+    static func versuchSuche(_ q: String) -> Double { call("VE", "suche", [q])?.toDouble() ?? 0 }
+    static func versuchSeite(_ host: String) -> Double { call("VE", "seite", [host])?.toDouble() ?? 0 }
+    static func versucheLaden(_ l: [[String: Any]]) { _ = call("VE", "laden", [l]) }
+    static func versuch(_ was: String, _ p: Double) -> String? { str(call("VE", "versuch", [was, p])) }
+    static func versucheStufe() -> String { str(call("VE", "stufe", [])) ?? "" }
+    static func versucheListe() -> [[String: Any]] { call("VE", "liste", [])?.toArray() as? [[String: Any]] ?? [] }
     /// Web-Proxy oder «Seite entsperren»-Dienst
     static func proxyHost(_ host: String) -> Bool { call("F", "proxyHost", [host])?.toBool() ?? false }
     /// KI-Dienst, der Menschen auszieht, erotischer KI-Chat oder virtueller Partner (am Namen der Adresse erkannt)

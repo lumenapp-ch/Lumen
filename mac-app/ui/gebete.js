@@ -15,7 +15,7 @@ function zeichneListe() {
   for (const gr of ['grund', 'tag', 'maria']) {
     const teil = liste.filter(g => g.g === gr); if (!teil.length) continue;
     const h = document.createElement('h4'); h.textContent = d.gruppen[gr]; box.append(h);
-    for (const g of teil) { const b = document.createElement('button'); b.textContent = g.t; b.dataset.id = g.id; b.onclick = () => waehle(g.id); box.append(b); }
+    for (const g of teil) { const b = document.createElement('button'); b.textContent = g.t; b.dataset.id = g.id; b.onclick = () => { waehle(g.id); if (innerWidth <= 760) $('gTitel').closest('.grid > *').scrollIntoView({ behavior: 'smooth' }); }; box.append(b); }
   }
   // Rosenkranz bei «Katholisch» und «Christlich» (Wunsch 20.12.)
   if (ar() !== 'ohne') {

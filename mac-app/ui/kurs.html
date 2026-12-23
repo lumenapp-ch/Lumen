@@ -93,8 +93,10 @@ h2.s{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 14px}
 .zu-text{color:var(--mut);font-size:15px;line-height:1.6}
 .abschluss{text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:30px}.abschluss h2{font:600 30px LumenTitel,Georgia,serif;margin:10px 0 6px}
 @media (max-width:860px){.drei,.etappen{grid-template-columns:1fr 1fr}.warum,.glaube,.vpk{grid-template-columns:1fr}.check{grid-template-columns:1fr 1fr}}
-@media (max-width:760px){.lay{grid-template-columns:1fr}.liste{position:static}.drei,.etappen{grid-template-columns:1fr}.hero h1{font-size:34px}}
-@media print{body{padding:0}.kopf,.bar,.liste,.knz,.done,.unten,#intro{display:none!important}.lay{display:block}.lkopf{min-height:0;background:none!important}.lkopf:before{display:none}.lkopf .in,.lkopf h2,.lkopf p{color:#000}.vers{background:none;color:#000;border:1px solid #ccc}}
+.falt{display:none;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:14px;padding:11px 14px;font:inherit;font-weight:700}
+.falt b{width:28px;height:28px;border-radius:50%;background:#26304f;color:#fff;display:grid;place-items:center;font-size:13px;flex:none}.falt span{flex:1}.falt small{display:block;color:var(--mut);font-weight:400;font-size:12.5px}.falt svg{width:18px;height:18px;stroke:var(--acc);fill:none;stroke-width:2;transition:transform .2s;flex:none}.falt[aria-expanded=true] svg{transform:rotate(180deg)}
+@media (max-width:760px){.kopf{flex-wrap:wrap;gap:2px 16px}.lay{grid-template-columns:minmax(0,1fr);gap:12px}.falt{display:flex}.liste{position:static}.falt[aria-expanded=false]+.liste{display:none}.drei,.etappen{grid-template-columns:1fr}.hero h1{font-size:34px}}
+@media print{body{padding:0}.kopf,.bar,.liste,.falt,.knz,.done,.unten,#intro{display:none!important}.lay{display:block}.lkopf{min-height:0;background:none!important}.lkopf:before{display:none}.lkopf .in,.lkopf h2,.lkopf p{color:#000}.vers{background:none;color:#000;border:1px solid #ccc}}
 </style></head><body><div class="wrap">
 
 <div id="intro" class="hidden">
@@ -126,6 +128,7 @@ h2.s{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 14px}
   <div class="kopf"><div><div class="lab">Kurs · mit deiner Vertrauensperson</div><h1>Gemeinsam unterwegs</h1></div><div class="sp"></div><div class="fort" id="fort"></div></div>
   <div class="bar"><i id="balken" style="width:0"></i></div>
   <div class="lay">
+    <button type="button" class="falt" id="falt" aria-expanded="false" aria-controls="liste"></button>
     <nav class="liste" id="liste" aria-label="Lektionen"></nav>
     <article class="lek" id="lek" aria-live="polite"></article>
   </div>

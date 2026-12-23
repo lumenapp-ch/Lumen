@@ -102,3 +102,27 @@ umzug.einspielen(dir2, ss, umzug.oeffnen(paket, 'geheim123'));
 assert.ok(!fs.readFileSync(path.join(dir2, 'haushalt.json'), 'utf8').includes('Swisscom'));
 assert.strictEqual(T.lesen(path.join(dir2, 'haushalt.json'), ss).daten.buchungen.length, d.buchungen.length);
 console.log('Haushaltsbuch: alle Prüfungen bestanden');
+
+// Kategorien (23.12.): Umlaute und Akzente am Wortrand, besondere Läden vor den allgemeinen
+{
+  const d = H.neu();
+  for (const [text, kat] of [['Café Zentral', 'freizeit'], ['Ökk Prämie', 'gesundheit'], ['Ärztin Müller', 'gesundheit'], ['Kino Pathé', 'freizeit'], ['Coop Vitality', 'gesundheit'], ['Coop Mobile', 'kommunikation'],
+    ['Coop', 'lebensmittel'], ['Bäckerei', 'lebensmittel'], ['Ex Libris', 'bildung'], ['Säule 3a', 'sparen'], ['Orell Füssli', 'bildung'], ['Rückerstattung', 'rueckzahlung']])
+    assert.strictEqual(H.vorschlag(d, text), kat, text);
+}
+// Pause bei einer wiederkehrenden Buchung: beim Fortsetzen nicht alle Monate der Pause nachbuchen
+{
+  const d = H.neu(), w = H.wiederkehrendSauber({ text: 'Fitness', betrag: 5000, art: 'aus', kat: 'freizeit', rhythmus: 'monat', start: '2027-01-05' }, new Set(d.kategorien.map(k => k.id)));
+  d.wiederkehrend.push(w); H.faelligeBuchen(d, '2027-01-20'); w.pause = true; H.faelligeBuchen(d, '2027-04-20');
+  assert.strictEqual(d.buchungen.length, 1);
+  w.pause = false; H.fortsetzen(w, '2027-04-20'); H.faelligeBuchen(d, '2027-04-20'); assert.strictEqual(d.buchungen.length, 1, 'nichts nachgebucht');
+  H.faelligeBuchen(d, '2027-05-05'); assert.deepStrictEqual(d.buchungen.map(b => b.datum), ['2027-01-05', '2027-05-05']);
+}
+// Budget nur für einzelne Kategorien: Die Miete zählt nicht gegen das Essensbudget
+{
+  const x = H.neu(); x.kategorien.find(k => k.id === 'lebensmittel').budget = 60000;
+  x.buchungen.push({ id: 'm1', datum: '2026-12-01', betrag: 145000, art: 'aus', text: 'Miete', kat: 'wohnen' }, { id: 'm2', datum: '2026-12-02', betrag: 20000, art: 'aus', text: 'Migros', kat: 'lebensmittel' });
+  let m = H.monat(x, '2026-12'); assert.deepStrictEqual([m.budget, m.ausBudget, m.aus], [60000, 20000, 165000]);
+  x.gesamtBudget = 200000; m = H.monat(x, '2026-12'); assert.deepStrictEqual([m.budget, m.ausBudget], [200000, 165000]);
+}
+console.log('ok: Kategorien mit Umlauten, Pause');

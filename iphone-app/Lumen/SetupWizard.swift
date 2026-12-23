@@ -5,9 +5,10 @@ import SwiftUI
 struct SetupWizard: View {
     @EnvironmentObject var store: AppStore
     @State private var step = 0
-    @State private var vpGelesen = false
-    @State private var vpHier = false
-    @State private var vpFern = false
+    /// Wer geht mit dir? "hier", "fern" oder "niemand"; vpWeiter: die Wahl ist getroffen
+    @State private var vpWahl = "hier"
+    @State private var vpWeiter = false
+    @State private var pvGewaehlt = false
     @ObservedObject private var fern = Fern.shared
     @State private var pin = ""
     @State private var pin2 = ""
@@ -31,11 +32,11 @@ struct SetupWizard: View {
             Theme.background
             VStack(spacing: 0) {
                 HStack(spacing: 6) {
-                    ForEach(0..<8) { i in
-                        Capsule().fill(i <= step ? Theme.accent : Theme.border).frame(height: 4)
+                    ForEach(1..<5) { i in
+                        Capsule().fill(i <= stand ? Theme.accent : Theme.border).frame(height: 4)
                     }
                 }
-                .opacity(kind ? 0 : 1)
+                .opacity(kind || stand == 0 ? 0 : 1)
                 .padding(.horizontal, 28)
                 .padding(.top, 16)
 
@@ -57,7 +58,7 @@ struct SetupWizard: View {
                 }
                 // Lange Liste: «Weiter» bleibt immer sichtbar
                 if step == 4 && !kind {
-                    Button("Weiter") { step = 5 }.buttonStyle(LumenButtonStyle()).padding(.horizontal, 28).padding(.vertical, 10)
+                    Button("Übernehmen") { step = 7 }.buttonStyle(LumenButtonStyle()).padding(.horizontal, 28).padding(.vertical, 10)
                 }
             }
         }
@@ -72,12 +73,21 @@ struct SetupWizard: View {
             if v.hasSuffix("b") { stil = "lumen"; store.updateSettings { $0.modus = "kampf" } }
             // Chats: einrichtung2k vor der Wahl, 2l mit Telegram
             if v.hasSuffix("k") || v.hasSuffix("l") { Messenger.vorschau = true; store.updateSettings { $0.messenger = v.hasSuffix("l") ? ["telegram"] : [] } }
-            // Vertrauensperson aus der Ferne: einrichtung3d Frage, 3e Link, 3f verbunden
-            if v.hasSuffix("d") { vpGelesen = true }
-            if v.hasSuffix("e") || v.hasSuffix("f") { vpFern = true; Fern.shared.vorschau(fertig: v.hasSuffix("f")) }
+            // Vertrauensperson aus der Ferne: einrichtung3 Frage, 3d noch niemanden, 3e Link, 3f verbunden
+            if v.hasSuffix("d") { vpWahl = "niemand"; vpWeiter = true }
+            if v.hasSuffix("e") || v.hasSuffix("f") { vpWahl = "fern"; vpWeiter = true; Fern.shared.vorschau(fertig: v.hasSuffix("f")) }
             if v.hasSuffix("c") { stil = "lumen"; thema = "dunkel"; farbe = "salbei" }
         }
         #endif
+    }
+
+    /// Fortschritt oben, vier Teile (23.12.): Was passt zu dir, Wer geht mit dir, Passwort oder Link, Fertig. Freiwilliges zählt nicht mit.
+    private var stand: Int { step == 2 ? 1 : step == 5 ? (vpWeiter || fern.verbunden ? 3 : 2) : step == 7 ? 4 : 0 }
+
+    /// Alles Nötige ist beantwortet. Was nicht eigens gewählt wird, gilt so, wie Lumen es vorschlägt.
+    private func fertig() {
+        if !pvGewaehlt { Privat.shared.wahl(Array(pvWahl)) }
+        step = 7
     }
 
     @State private var kindSchritt = 0
@@ -100,7 +110,8 @@ struct SetupWizard: View {
                     .font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                 Button("Nutzungsbedingungen lesen") { bedingungen = true }.font(.footnote.weight(.semibold)).tint(Theme.accent)
             }
-            Button("Einverstanden und einrichten") { step = 1 }.buttonStyle(LumenButtonStyle())
+            Button("Einverstanden und einrichten") { step = 2 }.buttonStyle(LumenButtonStyle())
+            Button("Mit einem anderen Gerät verbinden") { step = 1 }.buttonStyle(LumenButtonStyle(secondary: true))
             // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (eigener Schutz lässt sich dort später einrichten)
             Button("Ich will nur jemanden begleiten") { store.nurBegleiten = true }
                 .buttonStyle(LumenButtonStyle(secondary: true))
@@ -137,7 +148,7 @@ struct SetupWizard: View {
                 Button("Mit dem Ersatz-Code verbinden") { verbinden(abSatz) }.buttonStyle(LumenButtonStyle(secondary: true)).disabled(busy)
             }
             if !abMsg.isEmpty { Text(I18n.satz(abMsg)).font(.footnote).foregroundStyle(Theme.bad) }
-            Button("Nein, das ist mein erstes Gerät") { step = 2 }.buttonStyle(LumenButtonStyle(secondary: true))
+            Button("Zurück") { step = 0 }.buttonStyle(LumenButtonStyle(secondary: true))
         }
     }
 
@@ -172,19 +183,19 @@ struct SetupWizard: View {
 
     private var strictness: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Wie heisst du?").font(.title.weight(.semibold))
+            Text("Was passt zu dir?").font(.title.weight(.semibold))
+            Text("Wie heisst du?").font(.headline)
             TextField("Vorname (für die Begrüssung, freiwillig)", text: $vorname)
                 .padding(12).background(Theme.card)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
                 .onChange(of: vorname) { _, v in _ = Look.handle("set", ["name": v], page: "wizard.html") }
-            EinrichtVorschau(name: vorname.trimmingCharacters(in: .whitespaces), kampf: store.settings.modus == "kampf", stil: stil, thema: thema, farbe: farbe, hervor: "gruss")
-                .padding(.vertical, 4)
-            Text("Wofür ist Lumen da?").font(.title.weight(.semibold)).padding(.top, 6)
+            Text("Wofür ist Lumen da?").font(.headline).padding(.top, 6)
             modusWahl("glaube", "Sicher surfen und im Glauben wachsen", "Ohne Tageszähler, Notfall-Knopf, Meilensteine und Plan «Freiheit».")
             modusWahl("kampf", "Kampf gegen Pornografie und Unreinheit", "Dazu Tageszähler, Notfall-Knopf, Meilensteine, Plan «Freiheit» und Frühwarnungen.")
-            Text("Wie streng?").font(.title.weight(.semibold)).padding(.top, 6)
+            Text("Wie streng?").font(.headline).padding(.top, 6)
             Text("Das lässt sich später mit dem Passwort ändern.").foregroundStyle(Theme.muted)
+            Text("Dafür prüft Lumen, was auf einer Webseite sichtbar ist, direkt auf deinem iPhone. Nichts davon wird verschickt.").font(.footnote).foregroundStyle(Theme.muted)
             choice(true, "Streng (empfohlen)", "Blendet auch leicht bekleidete Bilder und anzügliche Texte aus. Unsichere Bilder bleiben verschwommen.")
             choice(false, "Normal", "Blendet eindeutig unanständige Inhalte aus.")
             if store.settings.modus == "kampf" {
@@ -194,7 +205,7 @@ struct SetupWizard: View {
                     .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 12).fill(Theme.accent.opacity(0.12)))
             }
-            Button("Weiter") { step = 3 }.buttonStyle(LumenButtonStyle())
+            Button("Weiter") { step = 5 }.buttonStyle(LumenButtonStyle())
         }
     }
 
@@ -230,9 +241,9 @@ struct SetupWizard: View {
                 Spacer()
             }
             .padding(.horizontal, 4)
-            Button("Weiter") {
+            Button("Übernehmen") {
                 _ = Look.handle("set", ["iphone": stil, "thema": thema, "farbe": farbe], page: "wizard.html")
-                step = 4
+                step = 7
             }
             .buttonStyle(LumenButtonStyle())
         }
@@ -270,50 +281,80 @@ struct SetupWizard: View {
         }
     }
 
-    /// Vor dem Passwort: wer die Vertrauensperson ist und warum sie so wichtig ist
+    private var password: some View {
+        if fern.verbunden || (vpWeiter && vpWahl == "fern") { return AnyView(vpAusDerFerne) }
+        if !vpWeiter { return AnyView(vertrauensperson) }
+        return vpWahl == "niemand" ? AnyView(nochNiemand) : AnyView(passwortFeld)
+    }
+
+    /// Wer geht mit dir? Drei Wege: Sie ist hier, sie bekommt einen Link (Fern.swift), oder es gibt noch niemanden.
     private var vertrauensperson: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Deine Vertrauensperson").font(.title.weight(.semibold))
-            Text("Sie ist der wichtigste Teil von Lumen. Ein Filter allein hält nicht lange. Was wirklich hilft, ist ein Mensch, der mit dir geht.")
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Wer geht mit dir?").font(.title.weight(.semibold))
+            Text("Ein Filter allein hält nicht lange. Darum hütet ein Mensch, dem du vertraust, das Passwort und gibt Seiten frei. Dein Tagebuch sieht er nie.")
                 .foregroundStyle(Theme.muted)
-            VStack(alignment: .leading, spacing: 12) {
-                Label("Nur sie kennt das Passwort. So lockerst du den Schutz nicht in einem schwachen Moment.", systemImage: "lock")
-                Label("Sie gibt Seiten frei und bekommt einmal pro Woche einen Bericht, nur mit Zahlen. Dein Tagebuch sieht sie nie.", systemImage: "iphone")
-                Label("Sie ist kein Aufpasser, sondern ein Weggefährte. Wer seinen Kampf teilt, nimmt ihm viel von seiner Macht.", systemImage: "figure.2")
-            }
-            .card()
+            vpKarte("hier", "Meine Vertrauensperson ist gerade hier", "Sie wählt gleich das Passwort.")
+            vpKarte("fern", "Ich schicke ihr einen Link", "Sie bestätigt auf ihrem Handy, wo immer sie ist.")
+            vpKarte("niemand", "Ich habe noch niemanden", "Lumen filtert trotzdem ab heute. Wir helfen dir, jemanden zu finden.")
             // Feste Regel: Ehepartner oder Freund/Freundin nie als Vertrauensperson
-            Label("**Wer eignet sich?** Ein Mensch, dem du vertraust und der dich nicht verurteilt: eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. **Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin.** Wenn du fällst, ist er oder sie selbst verletzt und kann dich nicht ruhig begleiten. Freigaben und Wochenberichte machen aus Liebe Kontrolle, und aus Scham wirst du weniger ehrlich. So leidet eure Beziehung, statt zu wachsen.", systemImage: "person.2")
+            Label("**Wer eignet sich?** Eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. **Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin:** Freigaben und Berichte machen aus Liebe Kontrolle.", systemImage: "person.2")
                 .font(.footnote).foregroundStyle(Theme.muted)
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
-            Text("Frag sie, bevor du weitermachst.").font(.callout.weight(.semibold))
-            Button("Weiter") { vpGelesen = true }.buttonStyle(LumenButtonStyle())
+            Button("Weiter") {
+                if vpWahl == "fern" { fern.neu() } else { fern.verwerfen() }
+                vpWeiter = true
+            }
+            .buttonStyle(LumenButtonStyle())
         }
     }
 
-    private var password: some View {
-        if fern.verbunden || vpFern { return AnyView(vpAusDerFerne) }
-        if !vpGelesen { return AnyView(vertrauensperson) }
-        if !vpHier { return AnyView(vpWo) }
-        return AnyView(passwortFeld)
+    private func vpKarte(_ value: String, _ title: String, _ text: String) -> some View {
+        Button { vpWahl = value } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: vpWahl == value ? "largecircle.fill.circle" : "circle").foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(LocalizedStringKey(title)).font(.headline).foregroundStyle(Theme.text).multilineTextAlignment(.leading)
+                    Text(LocalizedStringKey(text)).font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .card()
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(vpWahl == value ? .isSelected : [])
     }
 
-    /// Ist sie da, legt sie das Passwort selbst fest. Sonst geht ein Link an sie (Fern.swift).
-    private var vpWo: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Ist deine Vertrauensperson gerade bei dir?").font(.title.weight(.semibold))
-            Button("Ja, sie ist hier") { vpHier = true }.buttonStyle(LumenButtonStyle())
-            Button("Nein, ich schicke ihr einen Link") { fern.neu(); vpFern = true }.buttonStyle(LumenButtonStyle(secondary: true))
+    /// Ohne Vertrauensperson filtert Lumen, ist aber nicht abgeschlossen. Das sagt die Seite offen. Fern.vpFrage erinnert einmal pro Woche.
+    private var nochNiemand: some View {
+        let frage = I18n.t("Ich arbeite an etwas, das mir wichtig ist. Würdest du mich dabei begleiten? Du musst nichts können, nur ab und zu nachfragen.")
+        return VStack(alignment: .leading, spacing: 16) {
+            Text("Du kannst heute schon anfangen").font(.title.weight(.semibold))
+            Text("Lumen prüft ab jetzt jede Seite und jedes Bild. Eine Vertrauensperson kannst du jederzeit dazunehmen.").foregroundStyle(Theme.muted)
+            Label("**Gut zu wissen:** Bis dahin kannst du den Schutz selbst lockern und Lumen wieder löschen. Richtig fest wird er erst mit einem zweiten Menschen.", systemImage: "info.circle")
+                .font(.footnote).padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Theme.accent.opacity(0.12)))
+            Text("Wer könnte es sein?").font(.headline)
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Ein guter Freund oder eine gute Freundin des gleichen Geschlechts")
+                Text("Ein Mentor oder jemand aus deiner Gemeinschaft")
+                Text("Ein Priester oder Seelsorger")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading).card()
+            Text("So kannst du fragen").font(.headline)
+            Text(verbatim: frage).frame(maxWidth: .infinity, alignment: .leading).card()
+            ShareLink(item: frage) { Label("Frage verschicken", systemImage: "square.and.arrow.up") }.buttonStyle(LumenButtonStyle(secondary: true))
+            Button("Weiter") { fertig() }.buttonStyle(LumenButtonStyle())
+            Button("Zurück") { vpWeiter = false }.font(.callout).tint(Theme.accent).frame(maxWidth: .infinity)
         }
     }
 
     private var vpAusDerFerne: some View {
         VStack(alignment: .leading, spacing: 18) {
-            FernInhalt(knopf: "Weiter") { step = 6 }
+            FernInhalt(knopf: "Weiter") { fertig() }
             if !fern.verbunden {
-                Button("Später, weiter einrichten") { step = 6 }.font(.callout.weight(.semibold)).tint(Theme.accent).frame(maxWidth: .infinity)
-                Button("Sie ist doch hier") { fern.verwerfen(); vpGelesen = true; vpFern = false; vpHier = true }.font(.callout).tint(Theme.accent).frame(maxWidth: .infinity)
+                Button("Später, weiter einrichten") { fertig() }.font(.callout.weight(.semibold)).tint(Theme.accent).frame(maxWidth: .infinity)
+                Button("Zurück") { fern.verwerfen(); vpWeiter = false }.font(.callout).tint(Theme.accent).frame(maxWidth: .infinity)
             }
         }
     }
@@ -337,13 +378,14 @@ struct SetupWizard: View {
                 guard pin == pin2 else { pinError = "Die beiden Eingaben sind verschieden."; return }
                 busy = true
                 Task {
-                    if await store.setPin(pin) { step = 6 } else { pinError = "Das hat nicht geklappt." }
+                    if await store.setPin(pin) { fertig() } else { pinError = "Das hat nicht geklappt." }
                     busy = false
                     pin = ""; pin2 = ""
                 }
             }
             .buttonStyle(LumenButtonStyle())
             .disabled(busy)
+            Button("Zurück") { pin = ""; pin2 = ""; pinError = ""; vpWeiter = false }.font(.callout).tint(Theme.accent).frame(maxWidth: .infinity).disabled(busy)
         }
     }
 
@@ -379,31 +421,59 @@ struct SetupWizard: View {
                 }
             }
             Text("\(pvWahl.count) gewählt").font(.footnote).foregroundStyle(Theme.muted)
-            Button("Weiter") { pv.wahl(Array(pvWahl)); step = 7 }.buttonStyle(LumenButtonStyle())
+            Button("Übernehmen") { pv.wahl(Array(pvWahl)); pvGewaehlt = true; step = 7 }.buttonStyle(LumenButtonStyle())
         }
     }
 
     private var done: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Fast fertig").font(.title.weight(.semibold))
-            Text("Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson jetzt noch die Bildschirmzeit des iPhones ein:")
-                .foregroundStyle(Theme.muted)
-            VStack(alignment: .leading, spacing: 12) {
-                GuideStep(n: 1, text: "**Einstellungen › Bildschirmzeit** mit eigenem Code der Vertrauensperson.")
-                GuideStep(n: 2, text: "*Apps löschen* und *Apps installieren*: **Nicht erlauben**.")
-                GuideStep(n: 3, text: "**Erlaubte Apps**: Safari ausschalten.")
+            if store.hasPin {
+                Text("Fast fertig").font(.title.weight(.semibold))
+                Text("Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson jetzt noch die Bildschirmzeit des iPhones ein:")
+                    .foregroundStyle(Theme.muted)
+                VStack(alignment: .leading, spacing: 12) {
+                    GuideStep(n: 1, text: "**Einstellungen › Bildschirmzeit** mit eigenem Code der Vertrauensperson.")
+                    GuideStep(n: 2, text: "*Apps löschen* und *Apps installieren*: **Nicht erlauben**.")
+                    GuideStep(n: 3, text: "**Erlaubte Apps**: Safari ausschalten.")
+                }
+                .card()
+                Text("Die ausführliche Anleitung steht in Lumen unter Einstellungen › Ganzes iPhone schützen.")
+                    .font(.footnote).foregroundStyle(Theme.muted)
+            } else {
+                Text("Alles bereit").font(.title.weight(.semibold))
+                Text("Lumen filtert ab jetzt.").foregroundStyle(Theme.muted)
+            }
+            Text("Wenn du magst, gleich noch").font(.headline).padding(.top, 4)
+            VStack(spacing: 0) {
+                extra("Aussehen", "paintpalette", 3)
+                Divider()
+                extra("Deine Dienste in Lumen", "bubble.left.and.bubble.right", 4)
+                Divider()
+                extra("Private Bereiche schützen", "lock", 6)
             }
             .card()
             #if STANDARDBROWSER || DEBUG
             if Standardbrowser.da { StandardbrowserInhalt(kurz: true).card() }
             #endif
-            Text("Die ausführliche Anleitung steht in Lumen unter Einstellungen › Ganzes iPhone schützen.")
-                .font(.footnote).foregroundStyle(Theme.muted)
             Button("Lumen starten") {
                 store.setupDone = true
                 Diary.shared.scheduleReminders()
             }
             .buttonStyle(LumenButtonStyle())
         }
+    }
+
+    /// Freiwilliger Teil: öffnen, wählen, zurück auf die letzte Seite
+    private func extra(_ title: LocalizedStringKey, _ bild: String, _ ziel: Int) -> some View {
+        Button { step = ziel } label: {
+            HStack(spacing: 12) {
+                Image(systemName: bild).foregroundStyle(Theme.accent).frame(width: 26)
+                Text(title).foregroundStyle(Theme.text)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+            }
+            .frame(minHeight: 46).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

@@ -30,6 +30,8 @@ final class LinksVonAussen: ObservableObject {
         nav.tab = .browser
         BrowserModel.shared.popupSchliessen()
         geoeffnet += 1
+        // Gleich die Adresse und den Ladebalken zeigen: Nach einem Kaltstart dauert es, bis die Sperrliste da ist
+        if Guard.shared.mode == nil { BrowserModel.shared.linkKommt(url) }
         nachholen()
     }
 
@@ -38,9 +40,16 @@ final class LinksVonAussen: ObservableObject {
         guard let url = wartet, AppStore.shared.setupDone, Guard.shared.mode == nil else { return }
         Task { @MainActor in
             // Nach einem Kaltstart zuerst die Sperrliste laden, sonst wären eingebettete Inhalte kurz ungefiltert
+            #if DEBUG
+            let beginn = Date()
+            #endif
             await BrowserModel.shared.regelnAbwarten()
+            #if DEBUG
+            NSLog("LUMENJS extern %.1f", Date().timeIntervalSince(beginn))
+            #endif
             guard self.wartet == url, Guard.shared.mode == nil else { return }
             self.wartet = nil
+            Atempause.fremderLink = true
             BrowserModel.shared.oeffnenDaneben(url)
         }
     }
