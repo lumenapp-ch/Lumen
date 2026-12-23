@@ -95,7 +95,7 @@ function zeile(k) {
   const n = el('div', 'n'); n.append(el('b', '', name(k)), el('small', '', [k.rel, k.gruppe ? tr(k.gruppe) : k.firma].filter(Boolean).join(' · ') || (k.tel[0] || k.mail[0] || {}).w || ''));
   b.append(avatar(k), n);
   const x = naechster(k); if (x && x.tage <= 14) b.append(el('span', 'k', x.tage <= 1 ? tageText(x.tage) : x.tage <= 7 ? 'in ' + x.tage + ' Tagen' : x.datum.toLocaleDateString(LOC(), { day: 'numeric', month: 'numeric' }) + '.'));
-  b.onclick = () => { gewaehlt = k.id; bearbeiten = null; gebetAuf = false; zeichne(); };
+  b.onclick = () => { gewaehlt = k.id; bearbeiten = null; gebetAuf = false; zeichne(); const h = document.querySelector('.main h2'); if (innerWidth <= 760 && h) h.closest('.c').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   return b;
 }
 function liste() {

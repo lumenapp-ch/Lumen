@@ -118,4 +118,11 @@ console.log('Haushaltsbuch: alle Prüfungen bestanden');
   w.pause = false; H.fortsetzen(w, '2027-04-20'); H.faelligeBuchen(d, '2027-04-20'); assert.strictEqual(d.buchungen.length, 1, 'nichts nachgebucht');
   H.faelligeBuchen(d, '2027-05-05'); assert.deepStrictEqual(d.buchungen.map(b => b.datum), ['2027-01-05', '2027-05-05']);
 }
+// Budget nur für einzelne Kategorien: Die Miete zählt nicht gegen das Essensbudget
+{
+  const x = H.neu(); x.kategorien.find(k => k.id === 'lebensmittel').budget = 60000;
+  x.buchungen.push({ id: 'm1', datum: '2026-12-01', betrag: 145000, art: 'aus', text: 'Miete', kat: 'wohnen' }, { id: 'm2', datum: '2026-12-02', betrag: 20000, art: 'aus', text: 'Migros', kat: 'lebensmittel' });
+  let m = H.monat(x, '2026-12'); assert.deepStrictEqual([m.budget, m.ausBudget, m.aus], [60000, 20000, 165000]);
+  x.gesamtBudget = 200000; m = H.monat(x, '2026-12'); assert.deepStrictEqual([m.budget, m.ausBudget], [200000, 165000]);
+}
 console.log('ok: Kategorien mit Umlauten, Pause');

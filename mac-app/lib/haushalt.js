@@ -190,7 +190,9 @@ function monat(d, ym) {
   const liste = imMonat(d, ym), s = summen(liste);
   const einQuellen = {}; for (const b of liste) if (b.art === 'ein' && b.kat !== SPAREN && !b.ziel) einQuellen[b.kat] = (einQuellen[b.kat] || 0) + b.betrag;
   const budgetSumme = d.gesamtBudget || d.kategorien.filter(k => k.art === 'aus' && k.id !== SPAREN).reduce((a, k) => a + k.budget, 0);
-  return { ...s, einQuellen, budget: budgetSumme, anzahl: liste.length };
+  // Ohne Gesamtbudget zählen nur die Ausgaben der Kategorien mit Budget, sonst wäre die Miete gegen das Essensbudget gerechnet
+  const ausBudget = d.gesamtBudget ? s.aus : d.kategorien.filter(k => k.art === 'aus' && k.id !== SPAREN && k.budget).reduce((a, k) => a + (s.proKat[k.id] || 0), 0);
+  return { ...s, einQuellen, budget: budgetSumme, ausBudget, anzahl: liste.length };
 }
 function jahr(d, y) {
   const out = [];
@@ -218,7 +220,7 @@ function hinweise(d, ym, heute = tagKey(new Date()), fmt = c => (c / 100).toFixe
   // Pro Tag bis Monatsende
   if (istJetzt && m.budget) {
     const t = datumVon(heute), letzter = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), rest = letzter - t.getDate() + 1;
-    const frei = m.budget - m.aus;
+    const frei = m.budget - m.ausBudget;
     if (frei > 0) out.push({ art: 'info', text: `Bis Monatsende bleiben ${fmt(Math.floor(frei / rest))} pro Tag im Budget.` });
   }
   // Vergleich mit den letzten drei Monaten

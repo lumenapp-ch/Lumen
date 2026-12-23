@@ -50,7 +50,7 @@ function zeichne() {
   const quellen = Object.entries(m.einQuellen).sort((a, b) => b[1] - a[1]).map(([k]) => kat(k).name);
   $('kEinD').textContent = quellen.length ? quellen.slice(0, 3).join(', ') : 'Noch keine Einnahmen';
   $('kAus').replaceChildren(el('i', '', W()), document.createTextNode(fmt(m.aus)));
-  if (m.budget) { $('kAusD').textContent = 'von ' + fmt(m.budget) + ' Budget'; $('kAusBar').classList.remove('hidden'); const p = Math.min(100, m.aus / m.budget * 100); const b = $('kAusBar').firstChild; b.style.width = p + '%'; b.style.background = m.aus > m.budget ? '#c2614c' : ''; }
+  if (m.budget) { $('kAusD').textContent = m.ausBudget === m.aus ? 'von ' + fmt(m.budget) + ' Budget' : 'Budgets: ' + fmt(m.ausBudget) + ' von ' + fmt(m.budget); $('kAusBar').classList.remove('hidden'); const p = Math.min(100, m.ausBudget / m.budget * 100); const b = $('kAusBar').firstChild; b.style.width = p + '%'; b.style.background = m.ausBudget > m.budget ? '#c2614c' : ''; }
   else { $('kAusD').textContent = m.anzahl ? m.anzahl + ' Buchungen' : 'Budget festlegen unter «Kategorien und Budgets»'; $('kAusBar').classList.add('hidden'); }
   $('kUebrigL').textContent = V.heute.startsWith(ym) ? 'Übrig diesen Monat' : 'Übrig im ' + MONATE[mo - 1];
   $('kUebrig').replaceChildren(el('i', '', W()), document.createTextNode(fmt(m.uebrig)));

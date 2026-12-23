@@ -135,6 +135,8 @@ html.ios-nativ:not(.tf-n) h1{font-weight:700!important;letter-spacing:-.02em}
 html.ios-nativ:not(.tf-n) :is(h2,h3,h4){font-weight:600!important;letter-spacing:-.01em}
 html.ios-nativ:not(.tf-n) *{box-shadow:none!important;text-shadow:none!important}
 html.ios-nativ:not(.tf-n) :is(button,.btn,a.btn):not(.sec){background-image:none!important}
+/* Knöpfe, die nur aus einem Verlauf bestehen, brauchen dann eine Farbe (sonst weisse Schrift auf Weiss) */
+html.ios-nativ:not(.tf-n) :is(button,.btn,a.btn):is(.go,.kgo){background-color:var(--acc)!important}
 html.ios-nativ:not(.tf-n) .card{border:0!important;border-radius:12px!important}
 html.ios-nativ:not(.tf-n) :is(input[type=text],input[type=search],input:not([type]),select){border:0!important;border-radius:10px!important}
 /* Hell: Grau wie in den Einstellungen, weisse Listen und Karten */
