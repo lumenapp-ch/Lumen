@@ -1,6 +1,8 @@
 name: Bildschirmtest wiederholen
 # GitHub hat oft keinen Mac mit Xcode 27 frei und bricht nach 15 Minuten ab. Dieser Lauf schaut alle zwei Minuten nach und
 # startet den Bau sofort neu, bis er einen Rechner bekam. Ein echter Baufehler wird nicht wiederholt.
+# Grenzen von GitHub: höchstens 50 Wiederholungen pro Lauf, dieser Wächter endet nach 350 Minuten (rund 22 Versuche). Darum
+# den Wächter höchstens einmal neu starten, danach braucht es einen neuen Lauf.
 on:
   push:
     branches: ['claude/**']
