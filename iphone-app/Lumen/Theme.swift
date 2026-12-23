@@ -33,6 +33,8 @@ enum Theme {
     static let card = dyn(0xfffdf9, weiss: 0xffffff, dunkel: 0x272522, ios: 0xffffff, iosDunkel: 0x1c1c1e)
     static let border = dyn(0xeadfcd, weiss: 0xe3e3e3, dunkel: 0x3b3731, ios: 0xc6c6c8, iosDunkel: 0x38383a)
     static let accent = dyn(0xa8781f, weiss: 0xa8781f, dunkel: 0xd9b46a)
+    /// Schrift auf goldener Fläche: im Dunkelmodus ist das Gold hell, darum dort dunkle Schrift
+    static let aufAccent = dyn(0xffffff, weiss: 0xffffff, dunkel: 0x241c0c)
     static let text = dyn(0x26304f, weiss: 0x111111, dunkel: 0xece6da, ios: 0x000000, iosDunkel: 0xffffff)
     /// Dunkle Knopffläche mit weisser Schrift (Notfall, Hilfe in der Versuchung): bleibt auch im Dunkelmodus dunkel
     static let knopfDunkel = dyn(0x26304f, weiss: 0x111111, dunkel: 0x3b4262, ios: 0x1c1c1e, iosDunkel: 0x3a3a3c)
@@ -80,7 +82,7 @@ struct LumenButtonStyle: ButtonStyle {
             .padding(.vertical, 12)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity)
-            .foregroundStyle(secondary ? Theme.accent : Color.white)
+            .foregroundStyle(secondary ? Theme.accent : Theme.aufAccent)
             .background(secondary ? Theme.card : Theme.accent)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.accent, lineWidth: 1))

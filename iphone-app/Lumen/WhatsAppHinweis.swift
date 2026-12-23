@@ -52,7 +52,7 @@ struct WhatsAppHinweis: View {
         .background(Color.white, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
         .shadow(color: Theme.shadow.opacity(0.18), radius: 12, y: 5)
         .overlay(alignment: .topTrailing) {
-            Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+            Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.aufAccent)
                 .frame(width: 26, height: 26).background(Theme.accent, in: Circle()).offset(x: 9, y: -9)
         }
         .accessibilityHidden(true)
