@@ -23,10 +23,10 @@ _pt = re.sub(r'MARKETING_VERSION = [0-9.]+;', 'MARKETING_VERSION = ' + _ver + ';
 _pb.write_text(_pt, encoding='utf-8')
 # Alle Lumen-Seiten und ihre Dateien übernehmen (nur die Electron-Vorladeskripte nicht)
 SKIP = {'ui-preload.js', 'content-preload.js', 'classifier-preload.js', 'classifier.html', 'classifier.js'}  # Bilderkennung hat eine eigene iPhone-Fassung
-# Seiten, die es nur am Mac gibt (Hey Lumen, Zuhause-Filter, Sicherung, Mac-Einstellungen und -Browserleiste …),
+# Seiten, die es nur am Mac gibt (Hey Lumen, Sicherung, Mac-Einstellungen und -Browserleiste …),
 # kommen nicht ins iPhone-Paket: Apple-Regel 2.5.19 verbietet ruhende, unerreichbare Funktionen in der App.
 NUR_MAC = ('assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
-           'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
+           'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'neuigkeiten', 'touchid', 'vorschlaege', 'websprache', 'fehler',
            'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler',
            'lesezeichen', 'tabliste', 'betrug')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
@@ -116,7 +116,7 @@ if yt.exists():
     t = t.replace("  if (webFrame.executeJavaScript) webFrame.executeJavaScript(require('../lib/yt-angaben.js')).catch(() => {});\n", '')
     (dst / 'yt-angaben.js').write_text(_sp.run(['node', '-e', 'process.stdout.write(require(process.argv[1]))', str(src.parent / 'lib' / 'yt-angaben.js')],
                                                capture_output=True, text=True, check=True).stdout, encoding='utf-8')
-    # Lumen blockt am iPhone keine Werbung (Texte im App Store sagen dasselbe): leere Werbeplätze bleiben, wie YouTube sie zeigt
+    # Der Werbeblocker greift auf YouTube nie ein (lib/werbe-seiten.js): leere Werbeplätze bleiben, wie YouTube sie zeigt
     assert t.count(' ytd-ad-slot-renderer, #masthead-ad,') == 1, 'yt-src.js: Werbeplätze stehen anders als erwartet'
     t = t.replace(' ytd-ad-slot-renderer, #masthead-ad,', '')
     assert 'require(' not in t, 'yt-src.js: unbekannter Aufbau'
@@ -249,6 +249,27 @@ IPHONE_TEXTE = {
         ('title="Alles löschen (Esc)"', 'title="Alles löschen"'),
     ],
     'qr.html': [('Alles geschieht auf deinem Mac.', 'Alles geschieht auf deinem iPhone.')],
+    # «Zuhause schützen» (23.12.): prüft am iPhone nur auf Tippen (Zuhause.swift), denn ein iPhone ist oft in fremden WLANs
+    'zuhause.html': [
+        ('Drück auf «Jetzt prüfen», sobald du mit dem WLAN zu Hause verbunden bist.', 'Tippe auf «Jetzt prüfen», sobald dein iPhone mit dem WLAN zu Hause verbunden ist.'),
+        ('Drück danach oben auf «Jetzt prüfen». Lumen fragt dafür den Router nach zwei bekannten Erwachsenen-Seiten und einer harmlosen Seite. Wirkt der Filter, findet der Router die Erwachsenen-Seiten nicht mehr. Solange der Schutz eingeschaltet ist, prüft Lumen das alle drei Stunden und meldet sich, wenn der Filter zu Hause nicht mehr wirkt.',
+         'Tippe danach oben auf «Jetzt prüfen». Lumen fragt dafür den Router nach zwei bekannten Erwachsenen-Seiten und einer harmlosen Seite. Wirkt der Filter, findet der Router die Erwachsenen-Seiten nicht mehr. Beim ersten Mal fragt das iPhone, ob Lumen Geräte in deinem Netzwerk finden darf. Lumen braucht das nur für die Frage an den Router. Am iPhone prüft Lumen nur, wenn du tippst, weil es oft in fremden WLANs ist.'),
+        ('Auf diesem Computer schützt Lumen weiterhin wie bisher, mit oder ohne Filter im Router.', 'Auf diesem iPhone schützt Lumen weiterhin wie bisher, mit oder ohne Filter im Router.'),
+        ('In Lumen schaltet die Vertrauensperson diese Seite und die regelmässige Prüfung unter <a href="#" id="zuEinst">Einstellungen › Filter › Schutz fürs ganze Zuhause</a> aus.', 'In Lumen schaltet die Vertrauensperson diese Seite unter <a href="#" id="zuEinst">Einstellungen › Mehr Schutz</a> aus.'),
+        ('Dafür hilft «Privates DNS» (Android) oder die Lumen-App.', 'Dafür hilft die Lumen-App oder «Privates DNS» in den Einstellungen des Handys.'),   # Regel 2.3.10
+        ('und speichert das Ergebnis nur auf diesem Computer.', 'und speichert das Ergebnis nur auf diesem iPhone.'),
+    ],
+    'zuhause.js': [
+        ("'Der Router filtert, aber dieses Gerät kennt noch einen Namensserver, der nicht filtert. Oft ist das der IPv6-Server des Anbieters: Trag im Router auch die beiden IPv6-Adressen ein.'",
+         "'Der Router filtert, aber dieses iPhone findet die Seiten auf einem anderen Weg. Oft ist das der IPv6-Server des Anbieters: Trag im Router auch die beiden IPv6-Adressen ein. Auch ein VPN oder iCloud Privat-Relay kann der Grund sein.'"),
+        ("'Nur dieser Computer ist eingestellt', 'Die Filter-Adressen stehen in diesem Computer, nicht im Router. Fernseher, Konsolen und Gäste sind noch nicht geschützt.'",
+         "'Auf diesem iPhone wirkt der Filter', 'Beim Router selbst konnte Lumen ihn nicht bestätigen. Prüf in Schritt 2, ob die Adressen im Router stehen. Sonst sind Fernseher, Konsolen und Gäste noch nicht geschützt.'"),
+        ("'Lumen erreicht keinen Namensserver. Bist du mit dem WLAN verbunden?'", "'Verbinde dein iPhone mit dem WLAN zu Hause und tippe nochmals auf «Jetzt prüfen».'"),
+        ('Die Vertrauensperson schaltet sie in den Einstellungen unter Filter ein.', 'Die Vertrauensperson schaltet sie in den Einstellungen unter «Mehr Schutz» ein.'),
+        ("['Android-Handy',", "['Andere Handys',"),
+        ('Fernseher mit Google TV oder Android TV (z. B. Sony, Philips)', 'Fernseher mit Google TV (z. B. Sony, Philips)'),
+        ('«Router-Seite öffnen» drücken', 'Auf «Router-Seite öffnen» tippen'),
+    ],
     'wetter.html': [('Der Standort bleibt auf deinem Mac;', 'Der Standort bleibt auf deinem iPhone;')],
     'qr.html#2': [('<b>Code vor die Kamera halten</b>oder ein Bild hierher ziehen, mit ⌘V einfügen', '<b>Code vor die Kamera halten</b>')],
     'qrseite.js#2': [("Lumen hat keinen Zugriff auf die Kamera. Du kannst ihn in den Systemeinstellungen unter «Datenschutz & Sicherheit» › «Kamera» erlauben.",
@@ -314,7 +335,7 @@ def ohne_ruhende_teile():
     # Werkzeuge, deren Seiten in NUR_MAC stehen, auch aus der Werkzeugliste
     p = dst / 'symbole.js'
     s = p.read_text(encoding='utf-8')
-    for k in ('sprachassistent', 'sicherung', 'zuhause'):
+    for k in ('sprachassistent', 'sicherung'):
         s, a = re.subn(r",? ?\['" + k + r"', '[^']*'\]", '', s)
         s, b = re.subn(r"(?<=[ {])" + k + r": '[^']*',? ?", '', s)
         assert a == 1 and b == 1, 'symbole.js: Eintrag ' + k + ' nicht gefunden'

@@ -677,6 +677,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "mail" { return (await Mail.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "ocr" { return (await Texterkennung.handle(cmd, arg), nil) }
         if kind == "kontakte" { return (await Kontakte.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "zuhause" { return (await Zuhause.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "anlauf" { return (await Anlauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "begleiten" { return (await Begleiten.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "kurs" { return (Kurs.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }

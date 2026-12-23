@@ -14,7 +14,7 @@ enum Dienste {
         c.evaluateScript("var D = module.exports;")
         return c
     }()
-    private static let urlPolyfill = #"""
+    static let urlPolyfill = #"""
 if (typeof URL === 'undefined') {
   var URL = function (u, base) {
     var m = /^([a-z][a-z0-9+.-]*:)\/\/(?:[^@\/?#]*@)?([^:\/?#]*)(?::(\d+))?([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(String(u));

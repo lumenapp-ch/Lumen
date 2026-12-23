@@ -891,6 +891,28 @@
         }
       }
     },
+    "Alle Seiten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les sites"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i siti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All sites"
+          }
+        }
+      }
+    },
     "Alle Werkzeuge": {
       "localizations": {
         "fr": {
@@ -1041,6 +1063,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "All read."
+          }
+        }
+      }
+    },
+    "Alles geschieht auf deinem iPhone. Der Schutz vor unpassenden Seiten bleibt immer an, auch wenn du hier etwas ausschaltest.": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tout se passe sur ton iPad. La protection contre les pages inappropriées reste toujours active, même si tu désactives quelque chose ici."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tout se passe sur ton iPhone. La protection contre les pages inappropriées reste toujours active, même si tu désactives quelque chose ici."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tutto avviene sul tuo iPad. La protezione dalle pagine inadatte resta sempre attiva, anche se qui disattivi qualcosa."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tutto avviene sul tuo iPhone. La protezione dalle pagine inadatte resta sempre attiva, anche se qui disattivi qualcosa."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Everything happens on your iPad. Protection from unsuitable pages always stays on, even if you turn something off here."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Everything happens on your iPhone. Protection from unsuitable pages always stays on, even if you turn something off here."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Alles geschieht auf deinem iPad. Der Schutz vor unpassenden Seiten bleibt immer an, auch wenn du hier etwas ausschaltest."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Alles geschieht auf deinem iPhone. Der Schutz vor unpassenden Seiten bleibt immer an, auch wenn du hier etwas ausschaltest."
+                }
+              }
+            }
           }
         }
       }
@@ -1327,6 +1425,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lumen keeps checking pictures and videos on allowed websites too."
+          }
+        }
+      }
+    },
+    "Auf Anmelde-, Bank- und YouTube-Seiten greift der Werbeblocker nie ein, damit sie sicher funktionieren.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bloqueur de publicités n’intervient jamais sur les pages de connexion, de banque et de YouTube, pour qu’elles fonctionnent sans problème."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il blocco pubblicità non interviene mai sulle pagine di accesso, delle banche e di YouTube, così funzionano senza problemi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ad blocker never steps in on sign-in, banking and YouTube pages, so that they work reliably."
           }
         }
       }
@@ -2173,6 +2293,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set up code app"
+          }
+        }
+      }
+    },
+    "Cookie-Hinweis selbst beantworten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre moi-même à l’avis sur les cookies"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rispondere da me all’avviso sui cookie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer the cookie notice myself"
+          }
+        }
+      }
+    },
+    "Cookie-Hinweise automatisch ablehnen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser automatiquement les cookies"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rifiutare automaticamente i cookie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reject cookie notices automatically"
           }
         }
       }
@@ -4581,6 +4745,28 @@
         }
       }
     },
+    "Diese Seite": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo sito"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This site"
+          }
+        }
+      }
+    },
     "Dieser Code gehört zu einer neuen Begleitperson. Öffne zuerst die Einstellungen mit dem Eltern-Code.": {
       "localizations": {
         "fr": {
@@ -6619,6 +6805,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Read today →"
+          }
+        }
+      }
+    },
+    "Hier blockiert Lumen nichts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ici, Lumen ne bloque rien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui Lumen non blocca nulla"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen blocks nothing here"
           }
         }
       }
@@ -11265,6 +11473,28 @@
         }
       }
     },
+    "Schutz fürs ganze Zuhause": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection de toute la maison"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protezione per tutta la casa"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection for the whole home"
+          }
+        }
+      }
+    },
     "Schutzregeln": {
       "localizations": {
         "fr": {
@@ -13375,6 +13605,28 @@
         }
       }
     },
+    "Wenn die Seite ohne Zustimmung leer bleibt": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si la page reste vide sans accord"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se la pagina resta vuota senza consenso"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the page stays empty without consent"
+          }
+        }
+      }
+    },
     "Wenn du magst, gleich noch": {
       "localizations": {
         "fr": {
@@ -13481,6 +13733,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Who could it be?"
+          }
+        }
+      }
+    },
+    "Werbeblocker": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueur de publicités"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocco pubblicità"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad blocker"
+          }
+        }
+      }
+    },
+    "Werbung und Tracker blockieren": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquer les publicités et les traqueurs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloccare pubblicità e tracker"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block ads and trackers"
           }
         }
       }
@@ -14089,6 +14385,28 @@
         }
       }
     },
+    "Zeigt unter «Mehr» die Seite «Zuhause schützen»: So richtet ihr einen Filter im WLAN ein, auch für Fernseher, Konsolen und Gäste.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche sous « Plus » la page « Protéger la maison » : vous y apprenez à installer un filtre dans le Wi-Fi, aussi pour la télé, les consoles et les invités."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra in «Altro» la pagina «Proteggi la casa»: così impostate un filtro nel Wi-Fi, anche per TV, console e ospiti."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the page “Protect your home” under “More”: how to set up a filter on your Wi-Fi, including for TVs, consoles and guests."
+          }
+        }
+      }
+    },
     "Ziel": {
       "localizations": {
         "fr": {
@@ -14217,6 +14535,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allow access"
+          }
+        }
+      }
+    },
+    "Zuhause schützen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protéger la maison"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteggi la casa"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect your home"
+          }
+        }
+      }
+    },
+    "Zuhause schützen öffnen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir « Protéger la maison »"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri «Proteggi la casa»"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open “Protect your home”"
+          }
+        }
+      }
+    },
+    "Zum Entfernen nach links wischen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glisse vers la gauche pour retirer un site."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri verso sinistra per rimuovere un sito."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe left to remove a site."
           }
         }
       }

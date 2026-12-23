@@ -72,11 +72,11 @@ try {
     const p = seiten.find(([f]) => f === 'programm.html')[1];
     assert(!/In Vorbereitung|baldListe|>Bald</.test(p), 'programm.html kündigt Kurse an');
     const s = seiten.find(([f]) => f === 'symbole.js')[1], g = s.slice(s.indexOf('LUMEN_GRUPPEN ='), s.indexOf('LUMEN_NUR_SUCHE'));
-    for (const k of ['sprachassistent', 'zuhause', 'sicherung']) assert(!g.includes(`['${k}'`), 'symbole.js: ' + k + ' gibt es am iPhone nicht');
+    for (const k of ['sprachassistent', 'sicherung']) assert(!g.includes(`['${k}'`), 'symbole.js: ' + k + ' gibt es am iPhone nicht');
     const namen = new Set(seiten.map(x => x[0])), tot = []; // die Ausnahmen unten öffnen eine Webseite oder eine Ansicht in Swift
     for (const [, k] of g.matchAll(/\['([a-z]+)', '/g)) if (!namen.has(k + '.html') && !['mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'nachrichten'].includes(k)) tot.push(k);
     assert.deepStrictEqual(tot, [], 'Werkzeug ohne Seite im Paket');
-    for (const f of ['assistent.js', 'sprachassistent.html', 'zuhause.html', 'sicherung.html', 'settings.html', 'browser.js']) assert(!namen.has(f), f + ' gehört nicht ins iPhone-Paket');
+    for (const f of ['assistent.js', 'sprachassistent.html', 'sicherung.html', 'settings.html', 'browser.js']) assert(!namen.has(f), f + ' gehört nicht ins iPhone-Paket');
   });
   pruefe('2.3.10 und 2.4.4: keine fremden Plattformen, kein Mac-Wortlaut, kein Rat zum Neustart', () => {
     const funde = [], html = seiten.filter(([f]) => /^[^/\\]+\.html$/.test(f));

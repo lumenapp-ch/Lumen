@@ -345,6 +345,16 @@ struct SettingsForm: View {
         NavigationLink("Warnung vor heiklen Bildern") { BilderWarnungGuide() }
         if AppStore.shared.settings.modus != "glaube" { NavigationLink("Hilfe mit einem Tipp") { DurchatmenGuide() } }
         NavigationLink("Sperrliste für Safari") { SafariGuide() }
+        if !Kinder.shared.aktiv {
+            Toggle(isOn: binding(\.zuhauseSchutz)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Schutz fürs ganze Zuhause")
+                    Text("Zeigt unter «Mehr» die Seite «Zuhause schützen»: So richtet ihr einen Filter im WLAN ein, auch für Fernseher, Konsolen und Gäste.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+            if store.settings.zuhauseSchutz { Button("Zuhause schützen öffnen") { Navigation.shared.openSeite("zuhause") } }
+        }
     } header: { Text("Mehr Schutz") }
 
     }
