@@ -42,7 +42,7 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     await p.click('[data-saeule=verzicht]'); await p.click('#bereich >> text=Leere aushalten'); assert.ok((await p.innerText('#bereich')).includes('Zum Ausprobieren')); await foto(p, 'haus-7');
     await p.click('#bereich >> text=Zurück'); await p.click('#bereich >> text=Alle Kurse'); assert.ok(await p.isVisible('#wahl'));
     // 90 Tage begonnen: auf der Startseite steht der Tag des Weges mit der Säule der Woche
-    await p.click('#liste >> text=Heute beginnen'); await p.waitForSelector('#hSaeule >> text=Das Handy schläft nicht in deinem Zimmer.');
+    await p.click('#liste [data-kurs=reinheit] >> text=Heute beginnen'); await p.waitForSelector('#hSaeule >> text=Das Handy schläft nicht in deinem Zimmer.');
     await ui('newTab').catch(() => {}); await w(2000);
     const s2 = app.windows().filter(x => !x.isClosed() && /lumen:\/\/app\/start/.test(x.url())).pop(); await s2.waitForSelector('#sk >> text=Tag 1 von 90'); await foto(s2, 'haus-8');
     console.log('Dein Haus in der App: alles in Ordnung');

@@ -57,6 +57,7 @@
   const STELLE = /^(\d )?([A-ZÄÖÜ][a-zäöü]{0,5})\.? (\d+)((?:,\d+(?:[-–]\d+)?(?:\.\d+(?:[-–]\d+)?)*)?(?:[-–]\d+(?:,\d+)?)?)(\s*\((?:Allioli|Vulgata|Crampon|Martini|Douay-Rheims)\))?$/;
   function stelle(k) {
     if (!BIB) return undefined;
+    if (k.startsWith('Bibel, ')) { const s = stelle(k.slice(7)); return s && such('Bibel') + ', ' + s; } // «Ohne Glauben»: Herkunft vor der Stelle
     const m = STELLE.exec(k); if (!m) return undefined;
     const ab = BIB[(m[1] || '') + m[2]]; if (!ab) return undefined;
     let rest = m[4] || '';

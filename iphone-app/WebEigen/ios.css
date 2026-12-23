@@ -521,4 +521,4 @@ html.ipad #suchfeldKarte{display:none!important}   /* Darstellung: am iPad steht
 
 /* Zwischenfrage (zwischenfrage.js): Der Hilfe-Knopf rückt über die Karte, damit er immer ohne Rollen sichtbar bleibt */
 body.heuteneu.mitfrage .page #sos{order:-2;margin-bottom:0}
-body.heuteneu.mitfrage #zf{order:-1;margin:0 0 6px}
+body.heuteneu.mitfrage #zf{order:-1;margin:0 0 14px}
