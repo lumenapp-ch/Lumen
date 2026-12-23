@@ -475,7 +475,7 @@ function renderMoments() {
   const o = document.createElement('div');
   o.innerHTML = `<h3>Letzte 7 Tage</h3><div class="ostats"><div><b>${n}</b><span>Notfall-Momente</span></div><div><b>${won}</b><span>davon widerstanden</span></div><div><b>${blk}</b><span>gesperrte Seiten</span></div></div>`;
   if (top.length || topF.length || when) { const p = document.createElement('p'); p.className = 'oinsight';
-    p.textContent = (topF.length ? `Meist fühlst du dich dabei ${topF.join(', ')}. ` : '') + (top.length ? `Häufigste Auslöser: ${top.join(', ')}. ` : '') + (when ? `Am schwierigsten ist es meist ${when[0]}.` : ''); o.append(p); }
+    p.textContent = [topF.length ? `Meist fühlst du dich dabei ${topF.join(', ')}.` : '', top.length ? `Häufigste Auslöser: ${top.join(', ')}.` : '', when ? `Am schwierigsten ist es meist ${when[0]}.` : ''].filter(Boolean).map(window.t).join(' '); o.append(p); }
   $('overview').append(o);
   L.diary('risk').then(r => {
     if (!r || !r.learning) return;

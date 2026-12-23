@@ -56,6 +56,7 @@ if (location.href.startsWith('lumen://app/start')) {
     ermutigungAntwort: a => ipcRenderer.invoke('startInfo', 'ermutigungAntwort', a),
     meinWort: () => ipcRenderer.invoke('startInfo', 'meinWort'),
     nachrichten: () => ipcRenderer.invoke('startInfo', 'nachrichten'),
+    vpFrage: (tun) => ipcRenderer.invoke('startInfo', 'vpFrage', tun),
     tag: (cmd, arg) => ipcRenderer.invoke('startInfo', 'tag', { cmd: String(cmd), arg })
   });
 }

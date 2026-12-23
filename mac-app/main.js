@@ -3351,6 +3351,16 @@ ipcMain.handle('programm', (e, cmd, arg) => {
 });
 const SEITEN = ['neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
+// Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»): einmal pro Woche auf der Startseite daran erinnern.
+// Kein Zwang: «Später» schweigt wieder eine Woche. Ein offener Link zählt schon als Antwort.
+const VP_WOCHE = 7 * 86400000, vpFrageFile = () => path.join(app.getPath('userData'), 'vp-frage.json');
+function vpFrage(tun) {
+  if (!s.setupDone || s.pinHash || settings.isProtected() || fernLesen()) return false;
+  let seit = 0; try { seit = +JSON.parse(fs.readFileSync(vpFrageFile(), 'utf8')).seit || 0; } catch {}
+  if (tun === 'spaeter' || tun === 'oeffnen' || !seit || seit > Date.now()) { seit = Date.now(); try { sicher.schreiben(vpFrageFile(), JSON.stringify({ seit })); } catch {} }
+  if (tun === 'oeffnen') { fernSeite('', true); return true; }
+  return Date.now() - seit >= VP_WOCHE;
+}
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
   if (cmd === 'openDiary') { openDiary(); return true; }
@@ -3360,6 +3370,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'meinWort') return kmMeinWort();
   if (cmd === 'nachrichten') return nachrZahlen();
   if (cmd === 'ermutigungWeg') { const l = ermutigungen(); if (l.length) { l[l.length - 1].weg = true; try { sicher.schreiben(ermFile(), JSON.stringify(l)); } catch {} } return true; }
+  if (cmd === 'vpFrage') return vpFrage(arg);
   if (cmd === 'calendar') { openPage('kalender', 'Lumen – Kalender', 1040, 820); return true; }
   if (cmd === 'look') { openPage('darstellung', 'Lumen – Darstellung', 720, 820); return true; }
   if (cmd === 'heute') { openPage('heute'); return true; }
@@ -5065,7 +5076,7 @@ ipcMain.handle('rueckmeldung', async (e, cmd, arg) => {
   return null;
 });
 ipcMain.handle('privatWahl', (e, cmd, arg) => {
-  if (!/^lumen:\/\/app\/wizard\.html/.test(e.sender.getURL() || '') || s.setupDone) return null;
+  if (!/^lumen:\/\/app\/wizard\.html/.test(e.sender.getURL() || '') || (s.setupDone && !(wizardWin && !wizardWin.isDestroyed() && e.sender === wizardWin.webContents))) return null; // die Einrichtung speichert vor ihrer letzten Seite
   if (cmd === 'get') return { bereiche: privatLib.BEREICHE.map(([k, t]) => ({ k, t, fest: privatLib.FEST.includes(k) })), touchId: touchIdDa() };
   if (cmd === 'setzen' && Array.isArray(arg)) return pv().wahl(arg.filter(x => typeof x === 'string')).bereiche.filter(b => b.an).map(b => b.k);
   return null;
@@ -7091,7 +7102,7 @@ function reportText(r) {
     (r.geloescht ? `ACHTUNG: Lumen wurde ${r.geloescht}-mal gelöscht und vom Wächter sofort wiederhergestellt.\n` : '') +
     (r.antraege ? `Antrag zum Entfernen von Lumen gestellt: ${r.antraege}-mal\n` : '') +
     (r.antrag && r.antrag.status === 'gesendet' ? `Offener Antrag zum Entfernen: wartet auf deine Antwort\n` : '') +
-    (r.zuhauseAus ? `Hinweis: Der Filter im Heim-WLAN wirkte bei ${r.zuhauseAus} Prüfung${r.zuhauseAus > 1 ? 'en' : ''} nicht.\n` : '') +
+    (r.zuhauseAus ? (r.zuhauseAus > 1 ? `Hinweis: Der Filter im Heim-WLAN wirkte bei ${r.zuhauseAus} Prüfungen nicht.\n` : `Hinweis: Der Filter im Heim-WLAN wirkte bei 1 Prüfung nicht.\n`) : '') +
     (r.waechterAus ? `ACHTUNG: Der Lumen-Wächter war ${r.waechterAus} Min. nicht aktiv.\n` : settings.isProtected() ? `Lumen-Wächter: lief die ganze Zeit\n` : `Geschützter Modus: nicht eingerichtet\n`) + `\n` +
     `Der Bericht enthält nur Zahlen. Das Tagebuch selbst bleibt privat.`;
 }

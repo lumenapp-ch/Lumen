@@ -223,6 +223,31 @@ Guten Abend|Bonsoir|Buonasera|Good evening
 So sieht dein Lumen aus|Voici à quoi ressemble ton Lumen|Ecco come appare il tuo Lumen|This is how your Lumen looks
 Vorschau der Startseite|Aperçu de la page d’accueil|Anteprima della pagina iniziale|Preview of the start page
 Im Web suchen|Rechercher sur le web|Cerca nel web|Search the web
+Mit einem anderen Gerät verbinden|Relier à un autre appareil|Collega a un altro dispositivo|Connect to another device
+Was passt zu dir?|Qu’est-ce qui te correspond ?|Che cosa fa per te?|What suits you?
+Wer geht mit dir?|Qui t’accompagne ?|Chi cammina con te?|Who walks with you?
+Ein Filter allein hält nicht lange. Darum hütet ein Mensch, dem du vertraust, das Passwort und gibt Seiten frei. Dein Tagebuch sieht er nie.|Un filtre seul ne tient pas longtemps. C’est pourquoi quelqu’un en qui tu as confiance garde le mot de passe et autorise des sites. Cette personne ne voit jamais ton journal.|Un filtro da solo non regge a lungo. Perciò una persona di cui ti fidi custodisce la password e autorizza i siti. Non vede mai il tuo diario.|A filter alone doesn’t hold for long. That’s why someone you trust keeps the password and approves sites. They never see your journal.
+Meine Vertrauensperson ist gerade hier|Ma personne de confiance est ici en ce moment|La mia persona di fiducia è qui adesso|My trusted person is here right now
+Sie wählt gleich das Passwort.|Elle va choisir le mot de passe.|Tra poco sceglie la password.|They’ll choose the password in a moment.
+Ich schicke ihr einen Link|Je lui envoie un lien|Le mando un link|I’ll send them a link
+Sie bestätigt auf ihrem Handy, wo immer sie ist.|Elle confirme sur son téléphone, où qu’elle soit.|Conferma sul suo telefono, ovunque si trovi.|They confirm on their phone, wherever they are.
+Ich habe noch niemanden|Je n’ai encore personne|Non ho ancora nessuno|I don’t have anyone yet
+Lumen filtert trotzdem ab heute. Wir helfen dir, jemanden zu finden.|Lumen filtre quand même dès aujourd’hui. Nous t’aidons à trouver quelqu’un.|Lumen filtra comunque da oggi. Ti aiutiamo a trovare qualcuno.|Lumen filters from today anyway. We’ll help you find someone.
+Du kannst heute schon anfangen|Tu peux commencer dès aujourd’hui|Puoi cominciare già oggi|You can start today
+Lumen prüft ab jetzt jede Seite und jedes Bild. Eine Vertrauensperson kannst du jederzeit dazunehmen.|Dès maintenant, Lumen vérifie chaque page et chaque image. Tu peux ajouter une personne de confiance à tout moment.|Da adesso Lumen controlla ogni pagina e ogni immagine. Puoi aggiungere una persona di fiducia in qualsiasi momento.|From now on, Lumen checks every page and every picture. You can add a trusted person at any time.
+Wer könnte es sein?|Qui cela pourrait-il être ?|Chi potrebbe essere?|Who could it be?
+Ein guter Freund oder eine gute Freundin des gleichen Geschlechts|Un bon ami ou une bonne amie du même sexe|Un buon amico o una buona amica dello stesso sesso|A good friend of the same sex
+Ein Mentor oder jemand aus deiner Gemeinschaft|Un mentor ou quelqu’un de ta communauté|Un mentore o qualcuno della tua comunità|A mentor or someone from your community
+Ein Priester oder Seelsorger|Un prêtre ou un accompagnateur spirituel|Un sacerdote o una guida spirituale|A priest or pastor
+So kannst du fragen|Comment demander|Come puoi chiedere|How you could ask
+Ich arbeite an etwas, das mir wichtig ist. Würdest du mich dabei begleiten? Du musst nichts können, nur ab und zu nachfragen.|Je travaille sur quelque chose qui compte pour moi. Voudrais-tu m’accompagner ? Tu n’as besoin d’aucune compétence, juste de prendre des nouvelles de temps en temps.|Sto lavorando a qualcosa che per me è importante. Ti andrebbe di accompagnarmi? Non devi saper fare niente di speciale, solo chiedermi ogni tanto come va.|I’m working on something that matters to me. Would you walk alongside me? You don’t need any special skills, just check in now and then.
+Wenn du magst, gleich noch|Si tu veux, encore maintenant|Se vuoi, ancora adesso|If you like, do these now
+**Wer eignet sich?** Eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. **Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin:** Freigaben und Berichte machen aus Liebe Kontrolle.|**Qui convient ?** Un ami ou une amie du même sexe, un mentor ou un accompagnateur spirituel. **Pas ton conjoint, ni ton petit ami ou ta petite amie :** Les autorisations et les rapports transforment l’amour en contrôle.|**Chi è adatto?** Un amico o un’amica dello stesso sesso, un mentore o una guida spirituale. **Non il tuo coniuge e non il tuo fidanzato o la tua fidanzata:** Autorizzazioni e resoconti trasformano l’amore in controllo.|**Who is suitable?** A friend of the same sex, a mentor or a pastor. **Not your spouse and not your boyfriend or girlfriend:** Approvals and reports turn love into control.
+**Gut zu wissen:** Bis dahin kannst du den Schutz selbst lockern und Lumen wieder löschen. Richtig fest wird er erst mit einem zweiten Menschen.|**Bon à savoir :** D’ici là, tu peux assouplir la protection toi-même et supprimer Lumen. Elle ne devient vraiment solide qu’avec une deuxième personne.|**Buono a sapersi:** Fino ad allora puoi allentare la protezione da solo ed eliminare Lumen. Diventa davvero solida solo con una seconda persona.|**Good to know:** Until then, you can loosen the protection yourself and delete Lumen again. It only becomes truly firm with a second person.
+Übernehmen|Appliquer|Applica|Apply
+Frage verschicken|Envoyer la question|Invia la domanda|Send the question
+Lumen filtert ab jetzt.|Lumen filtre dès maintenant.|Lumen filtra da adesso.|Lumen is filtering from now on.
+Dafür prüft Lumen, was auf einer Webseite sichtbar ist, direkt auf deinem iPhone. Nichts davon wird verschickt.|Pour cela, Lumen vérifie ce qui est visible sur une page web, directement sur ton iPhone. Rien n’est envoyé.|Per questo Lumen controlla ciò che è visibile su una pagina web, direttamente sul tuo iPhone. Nulla viene inviato.|To do this, Lumen checks what is visible on a web page, directly on your iPhone. None of it is sent anywhere.
 Heute|Aujourd’hui|Oggi|Today
 Tagesheiliger|Saint du jour|Santo del giorno|Saint of the day
 Heute lesen →|Lire aujourd’hui →|Leggi oggi →|Read today →

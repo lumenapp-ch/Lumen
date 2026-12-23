@@ -419,6 +419,28 @@
         }
       }
     },
+    "**Gut zu wissen:** Bis dahin kannst du den Schutz selbst lockern und Lumen wieder löschen. Richtig fest wird er erst mit einem zweiten Menschen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Bon à savoir :** D’ici là, tu peux assouplir la protection toi-même et supprimer Lumen. Elle ne devient vraiment solide qu’avec une deuxième personne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Buono a sapersi:** Fino ad allora puoi allentare la protezione da solo ed eliminare Lumen. Diventa davvero solida solo con una seconda persona."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Good to know:** Until then, you can loosen the protection yourself and delete Lumen again. It only becomes truly firm with a second person."
+          }
+        }
+      }
+    },
     "**Lumen-Sperrliste** einschalten.": {
       "localizations": {
         "fr": {
@@ -459,6 +481,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "**Who is a good choice?** Someone you trust who does not judge you: a friend of the same sex, a mentor or a pastor. **Not your spouse and not your boyfriend or girlfriend.** When you fall, they are hurt themselves and cannot accompany you calmly. Approvals and weekly reports turn love into control, and shame makes you less honest. Your relationship suffers instead of growing."
+          }
+        }
+      }
+    },
+    "**Wer eignet sich?** Eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. **Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin:** Freigaben und Berichte machen aus Liebe Kontrolle.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Qui convient ?** Un ami ou une amie du même sexe, un mentor ou un accompagnateur spirituel. **Pas ton conjoint, ni ton petit ami ou ta petite amie :** Les autorisations et les rapports transforment l’amour en contrôle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Chi è adatto?** Un amico o un’amica dello stesso sesso, un mentore o una guida spirituale. **Non il tuo coniuge e non il tuo fidanzato o la tua fidanzata:** Autorizzazioni e resoconti trasformano l’amore in controllo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Who is suitable?** A friend of the same sex, a mentor or a pastor. **Not your spouse and not your boyfriend or girlfriend:** Approvals and reports turn love into control."
           }
         }
       }
@@ -1581,6 +1625,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "YOUR DAY"
+          }
+        }
+      }
+    },
+    "Dafür prüft Lumen, was auf einer Webseite sichtbar ist, direkt auf deinem iPhone. Nichts davon wird verschickt.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour cela, Lumen vérifie ce qui est visible sur une page web, directement sur ton iPhone. Rien n’est envoyé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per questo Lumen controlla ciò che è visibile su una pagina web, direttamente sul tuo iPhone. Nulla viene inviato."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To do this, Lumen checks what is visible on a web page, directly on your iPhone. None of it is sent anywhere."
           }
         }
       }
@@ -2949,6 +3015,28 @@
         }
       }
     },
+    "Du kannst heute schon anfangen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu peux commencer dès aujourd’hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi cominciare già oggi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can start today"
+          }
+        }
+      }
+    },
     "Dunkel": {
       "localizations": {
         "fr": {
@@ -3125,6 +3213,72 @@
         }
       }
     },
+    "Ein Filter allein hält nicht lange. Darum hütet ein Mensch, dem du vertraust, das Passwort und gibt Seiten frei. Dein Tagebuch sieht er nie.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un filtre seul ne tient pas longtemps. C’est pourquoi quelqu’un en qui tu as confiance garde le mot de passe et autorise des sites. Cette personne ne voit jamais ton journal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un filtro da solo non regge a lungo. Perciò una persona di cui ti fidi custodisce la password e autorizza i siti. Non vede mai il tuo diario."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A filter alone doesn’t hold for long. That’s why someone you trust keeps the password and approves sites. They never see your journal."
+          }
+        }
+      }
+    },
+    "Ein Mentor oder jemand aus deiner Gemeinschaft": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mentor ou quelqu’un de ta communauté"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mentore o qualcuno della tua comunità"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mentor or someone from your community"
+          }
+        }
+      }
+    },
+    "Ein Priester oder Seelsorger": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un prêtre ou un accompagnateur spirituel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un sacerdote o una guida spirituale"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A priest or pastor"
+          }
+        }
+      }
+    },
     "Ein eigener Browser, der Seiten, Bilder, Videos und Texte prüft – ganz auf diesem iPhone.": {
       "localizations": {
         "fr": {
@@ -3143,6 +3297,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "A browser of its own that checks pages, images, videos and text, entirely on this iPhone."
+          }
+        }
+      }
+    },
+    "Ein guter Freund oder eine gute Freundin des gleichen Geschlechts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bon ami ou une bonne amie du même sexe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un buon amico o una buona amica dello stesso sesso"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A good friend of the same sex"
           }
         }
       }
@@ -3649,6 +3825,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ask them before you continue. From the next step on, it’s best if they take over."
+          }
+        }
+      }
+    },
+    "Frage verschicken": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer la question"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia la domanda"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the question"
           }
         }
       }
@@ -4357,6 +4555,28 @@
         }
       }
     },
+    "Ich arbeite an etwas, das mir wichtig ist. Würdest du mich dabei begleiten? Du musst nichts können, nur ab und zu nachfragen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je travaille sur quelque chose qui compte pour moi. Voudrais-tu m’accompagner ? Tu n’as besoin d’aucune compétence, juste de prendre des nouvelles de temps en temps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sto lavorando a qualcosa che per me è importante. Ti andrebbe di accompagnarmi? Non devi saper fare niente di speciale, solo chiedermi ogni tanto come va."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I’m working on something that matters to me. Would you walk alongside me? You don’t need any special skills, just check in now and then."
+          }
+        }
+      }
+    },
     "Ich bin das Licht der Welt.": {
       "localizations": {
         "fr": {
@@ -4375,6 +4595,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "I am the light of the world."
+          }
+        }
+      }
+    },
+    "Ich habe noch niemanden": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je n’ai encore personne"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ho ancora nessuno"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don’t have anyone yet"
+          }
+        }
+      }
+    },
+    "Ich schicke ihr einen Link": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je lui envoie un lien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mando un link"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I’ll send them a link"
           }
         }
       }
@@ -5281,6 +5545,50 @@
         }
       }
     },
+    "Lumen filtert ab jetzt.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen filtre dès maintenant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen filtra da adesso."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen is filtering from now on."
+          }
+        }
+      }
+    },
+    "Lumen filtert trotzdem ab heute. Wir helfen dir, jemanden zu finden.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen filtre quand même dès aujourd’hui. Nous t’aidons à trouver quelqu’un."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen filtra comunque da oggi. Ti aiutiamo a trovare qualcuno."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen filters from today anyway. We’ll help you find someone."
+          }
+        }
+      }
+    },
     "Lumen hat dieses Bild nicht übernommen.": {
       "localizations": {
         "fr": {
@@ -5431,6 +5739,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lumen would like to %@"
+          }
+        }
+      }
+    },
+    "Lumen prüft ab jetzt jede Seite und jedes Bild. Eine Vertrauensperson kannst du jederzeit dazunehmen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dès maintenant, Lumen vérifie chaque page et chaque image. Tu peux ajouter une personne de confiance à tout moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da adesso Lumen controlla ogni pagina e ogni immagine. Puoi aggiungere una persona di fiducia in qualsiasi momento."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From now on, Lumen checks every page and every picture. You can add a trusted person at any time."
           }
         }
       }
@@ -5743,6 +6073,28 @@
         }
       }
     },
+    "Meine Vertrauensperson ist gerade hier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma personne de confiance est ici en ce moment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mia persona di fiducia è qui adesso"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My trusted person is here right now"
+          }
+        }
+      }
+    },
     "Meine Web-Apps": {
       "localizations": {
         "fr": {
@@ -6003,6 +6355,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "With a Screen Time passcode that only the trusted person knows, Lumen can no longer be deleted and its access can no longer be turned off."
+          }
+        }
+      }
+    },
+    "Mit einem anderen Gerät verbinden": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relier à un autre appareil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega a un altro dispositivo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to another device"
           }
         }
       }
@@ -7393,6 +7767,28 @@
         }
       }
     },
+    "Sie bestätigt auf ihrem Handy, wo immer sie ist.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle confirme sur son téléphone, où qu’elle soit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma sul suo telefono, ovunque si trovi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They confirm on their phone, wherever they are."
+          }
+        }
+      }
+    },
     "Sie gibt Seiten frei und bekommt einmal pro Woche einen Bericht, nur mit Zahlen. Dein Tagebuch sieht sie nie.": {
       "localizations": {
         "fr": {
@@ -7481,6 +7877,28 @@
         }
       }
     },
+    "Sie wählt gleich das Passwort.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle va choisir le mot de passe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tra poco sceglie la password."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They’ll choose the password in a moment."
+          }
+        }
+      }
+    },
     "Sie öffnet ihn und schickt dir eine Bestätigung zurück.": {
       "localizations": {
         "fr": {
@@ -7499,6 +7917,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "They open it and send you a confirmation back."
+          }
+        }
+      }
+    },
+    "So kannst du fragen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment demander"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come puoi chiedere"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How you could ask"
           }
         }
       }
@@ -8647,6 +9087,28 @@
         }
       }
     },
+    "Was passt zu dir?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qu’est-ce qui te correspond ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che cosa fa per te?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What suits you?"
+          }
+        }
+      }
+    },
     "Was soll %@ schützen?": {
       "localizations": {
         "fr": {
@@ -8779,6 +9241,28 @@
         }
       }
     },
+    "Wenn du magst, gleich noch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tu veux, encore maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se vuoi, ancora adesso"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you like, do these now"
+          }
+        }
+      }
+    },
     "Wer begleitet": {
       "localizations": {
         "fr": {
@@ -8797,6 +9281,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Who accompanies"
+          }
+        }
+      }
+    },
+    "Wer geht mit dir?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui t’accompagne ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi cammina con te?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who walks with you?"
+          }
+        }
+      }
+    },
+    "Wer könnte es sein?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui cela pourrait-il être ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi potrebbe essere?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who could it be?"
           }
         }
       }
@@ -9721,6 +10249,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens its own app, where Lumen can’t filter"
+          }
+        }
+      }
+    },
+    "Übernehmen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliquer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applica"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
           }
         }
       }

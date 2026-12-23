@@ -57,6 +57,7 @@ enum Werkzeuge {
         switch cmd {
         case "symbole": return .some(start())
         case "ermutigung": return .some(Begleiter.ermutigung())
+        case "vpFrage": return .some(Fern.vpFrage(arg as? String ?? ""))
         case "ermutigungWeg": Begleiter.ermutigungWeg(); return .some(true)
         case "meinWort": return .some(NSNull())
         case "nachrichten": return .some([String: Any]())

@@ -142,6 +142,12 @@ function ermAntworten(e) {
 $('ermX').onclick = () => { $('erm').classList.add('hidden'); L && L.ermutigungWeg && L.ermutigungWeg(); };
 ermutigung(); window.addEventListener('focus', ermutigung);
 
+// Noch keine Vertrauensperson: einmal pro Woche eine ruhige Frage (main.js, vpFrage)
+function vpFrage(tun) { if (L && L.vpFrage) Promise.resolve(L.vpFrage(tun)).then(da => $('vpf').classList.toggle('hidden', da !== true || !!tun)).catch(() => {}); }
+$('vpfJa').onclick = () => vpFrage('oeffnen');
+$('vpfNein').onclick = () => vpFrage('spaeter');
+vpFrage(); window.addEventListener('focus', () => vpFrage());
+
 // ---- «Mein Tagesablauf»: die Karte «Dein Tag» zeigt, was gerade dran ist; auf Wunsch wird daraus eine ganze ruhige Seite ----
 const TAG_BILD = { morgen: 'himmel-sonnenaufgang', arbeit: 'himmel-weite', abend: 'meer-ostsee-am-abend', ruhetag: 'himmel-wiese-unter-weitem-himmel' };
 const neu = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
