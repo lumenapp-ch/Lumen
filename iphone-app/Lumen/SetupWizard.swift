@@ -53,7 +53,8 @@ struct SetupWizard: View {
                         default: done
                         } }
                     }
-                    .padding(28)
+                    .frame(maxWidth: 620)   // iPad: angenehme Zeilenlänge
+                    .padding(28).frame(maxWidth: .infinity)
                 }
                 // Lange Liste: «Weiter» bleibt immer sichtbar
                 if step == 4 && !kind {

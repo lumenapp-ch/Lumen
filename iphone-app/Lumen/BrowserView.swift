@@ -4,6 +4,8 @@ import WebKit
 struct BrowserView: View {
     @EnvironmentObject var store: AppStore
     @EnvironmentObject var nav: Navigation
+    /// iPad: Adresse und Knöpfe in einer Zeile oben, Notfall steht in der Seitenleiste
+    @Environment(\.lumenBreit) private var breit
     @ObservedObject var model = BrowserModel.shared
     @ObservedObject var guardian = Guard.shared
     @ObservedObject var risk = RiskBadge.shared
@@ -21,7 +23,7 @@ struct BrowserView: View {
 
     @State private var unterHoehe: CGFloat = 104
     /// Suchfeld unten (wie Safari) oder oben, wählbar unter Darstellung
-    private var oben: Bool { Look.suchfeldOben }
+    private var oben: Bool { breit || Look.suchfeldOben }
     /// Browser-Startseite (keine Seite offen): getippt wird direkt im Feld in der Mitte, keine zweite Leiste (echtes iPhone, 21.12.)
     @FocusState private var mitte: Bool
     @State private var eingabe = ""
@@ -36,6 +38,7 @@ struct BrowserView: View {
             // Seite: behält ihre Grösse, die Tastatur legt sich darüber (echtes iPhone, 21.12.)
             VStack(spacing: 0) {
                 if oben && !ruhig { addressBar }
+                if breit && model.blocked == nil { SeitenReiter(model: model) }
                 ZStack {
                     Theme.bg.ignoresSafeArea()
                     if model.gezogen > 0 { emptyPage }   // liegt darunter, während die erste Seite weggewischt wird
@@ -81,7 +84,7 @@ struct BrowserView: View {
                         .transition(.opacity)
                     }
                 }
-                Color.clear.frame(height: ruhig ? 0 : unterHoehe)
+                Color.clear.frame(height: ruhig || breit ? 0 : unterHoehe)
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
             // Leiste unten: Suchfeld (wenn unten) über der Tastatur, Knöpfe nur ohne Tastatur
@@ -90,7 +93,7 @@ struct BrowserView: View {
                     if focused && !vor.isEmpty { vorschlagListe.padding(.bottom, 6) }
                     addressBar
                 }
-                if !focused && !ruhig { toolbar }
+                if !focused && !ruhig && !breit { toolbar }
             }
             .background(GeometryReader { g in
                 Color.clear
@@ -148,7 +151,8 @@ struct BrowserView: View {
 
     private var addressBar: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 10) {
+            HStack(spacing: breit ? 16 : 10) {
+                if breit { BreiteKnoepfeLinks(model: model) }
                 HStack {
                     Image(systemName: model.blocked != nil ? "hand.raised.fill" : unverschluesselt ? "exclamationmark.triangle.fill" : "lock.fill")
                         .font(.caption)
@@ -185,9 +189,15 @@ struct BrowserView: View {
                 .background(oben ? Theme.card : Theme.bg)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border))
-                if store.settings.modus != "glaube" { notfallKnopf }
+                if breit {
+                    BreiteKnoepfeRechts(model: model)
+                    seitenKnopf().font(.system(size: 19)).foregroundStyle(Theme.accent)
+                    Menu { mehrEintraege } label: { Image(systemName: "ellipsis.circle") }
+                        .font(.system(size: 19)).foregroundStyle(Theme.accent).accessibilityLabel("Mehr")
+                } else if store.settings.modus != "glaube" { notfallKnopf }
             }
-            .padding(.horizontal, 12)
+            .background { if breit { BrowserTasten(model: model) { focused = true } } }
+            .padding(.horizontal, breit ? 18 : 12)
             .padding(.vertical, 8)
             .padding(.top, oben ? 0 : 2)
             if oben { ladeBalken }
@@ -257,6 +267,7 @@ struct BrowserView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border))
         .shadow(color: Theme.shadow.opacity(0.15), radius: 12, y: 4)
+        .frame(maxWidth: breit ? 620 : .infinity)
         .padding(.horizontal, 12)
         .accessibilityLabel("Vorschläge")
     }
@@ -342,10 +353,10 @@ struct BrowserView: View {
             Button { model.tonUmschalten() } label: { Label(model.stumm ? "Ton der Seite einschalten" : "Ton der Seite aus", systemImage: model.stumm ? "speaker.wave.2" : "speaker.slash") }
             Divider()
         }
-        // gleiche Wahl wie unter Darstellung, wirkt sofort
-        Button { _ = Look.handle("set", ["suchfeld": oben ? "unten" : "oben"], page: "darstellung.html") } label: {
+        // gleiche Wahl wie unter Darstellung, wirkt sofort (iPad: immer oben)
+        if !breit { Button { _ = Look.handle("set", ["suchfeld": oben ? "unten" : "oben"], page: "darstellung.html") } label: {
             Label(oben ? "Suchfeld nach unten" : "Suchfeld nach oben", systemImage: oben ? "arrow.down.to.line" : "arrow.up.to.line")
-        }
+        } }
     }
 
     private var gruss: String {
@@ -386,6 +397,7 @@ struct BrowserView: View {
                     TagesKarte()   // «Mein Tagesablauf»: eine Sache, die jetzt dran ist
                         .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
                 }
+                .frame(maxWidth: 560)   // iPad: Suchfeld und Kacheln nicht über die ganze Breite
                 .padding(.horizontal, 28).padding(.vertical, 60)
                 .frame(maxWidth: .infinity, minHeight: g.size.height, alignment: .center)
                 .contentShape(Rectangle())
@@ -406,7 +418,7 @@ struct BrowserView: View {
                 Menu { mehrEintraege } label: { Image(systemName: "ellipsis").font(.system(size: 19)).foregroundStyle(Theme.accent).frame(width: 42, height: 42)
                     .background(Circle().fill(grund.bild == nil ? Color.clear : Theme.card.opacity(0.92))) }
                     .accessibilityLabel("Mehr")
-                if store.settings.modus != "glaube" { notfallKnopf }
+                if store.settings.modus != "glaube" && !breit { notfallKnopf }
             }
             .padding(.trailing, 14).padding(.top, 4)
         }

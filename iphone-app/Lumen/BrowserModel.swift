@@ -1391,7 +1391,7 @@ struct WebViewContainer: UIViewRepresentable {
 }
 
 // MARK: Bildschirmprüfung (Grundschutz, wie am Mac, 21.12.)
-// Alle 2 Sekunden den sichtbaren Bereich prüfen, wenn er sich geändert hat: als Ganzes und in vier Teilen.
+// Alle 2 Sekunden den sichtbaren Bereich prüfen, wenn er sich geändert hat: als Ganzes und in vier Teilen (iPad: mehr, siehe Pruefraster).
 // So fallen auch Bilder auf, die eine Seite über Umwege zeigt (Canvas, WebGL, CSS). Alles bleibt auf dem iPhone.
 extension BrowserModel {
     static func bpUrteil(_ r: [String: Any], nurEindeutig: Bool) -> Bool {
@@ -1403,7 +1403,7 @@ extension BrowserModel {
     }
     private func bpAufnahme() async -> UIImage? {
         await withCheckedContinuation { (k: CheckedContinuation<UIImage?, Never>) in
-            let c = WKSnapshotConfiguration(); c.snapshotWidth = 448
+            let c = WKSnapshotConfiguration(); c.snapshotWidth = NSNumber(value: Pruefraster.bildbreite(webView.bounds.width))
             webView.takeSnapshot(with: c) { img, _ in k.resume(returning: img) }
         }
     }
@@ -1416,9 +1416,7 @@ extension BrowserModel {
     /// das ganze Bild nochmals geprüft. Gemerkt wird nur, was wirklich geprüft und unauffällig war.
     private func bpKacheln(_ img: UIImage, alle: Bool = false) async -> Bool {
         guard let cg = img.cgImage, cg.width > 50, cg.height > 50 else { return false }
-        let w = cg.width, h = cg.height, hw = w / 2, hh = h / 2
-        let teile = [CGRect(x: 0, y: 0, width: w, height: h), CGRect(x: 0, y: 0, width: hw, height: hh), CGRect(x: hw, y: 0, width: w - hw, height: hh),
-                     CGRect(x: 0, y: hh, width: hw, height: h - hh), CGRect(x: hw, y: hh, width: w - hw, height: h - hh)]
+        let teile = Pruefraster.teile(breite: cg.width, hoehe: cg.height, seite: webView.bounds.size)
         let stuecke = teile.map { t in cg.cropping(to: t).map { UIImage(cgImage: $0) } }
         let finger = stuecke.map { $0.map(Self.bpSignatur) ?? [] }
         let url = webView.url

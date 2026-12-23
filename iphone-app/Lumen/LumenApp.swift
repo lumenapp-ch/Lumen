@@ -263,6 +263,7 @@ struct RootView: View {
             ClassifierHost().frame(width: 4, height: 4).allowsHitTesting(false)
             UebersetzerHost(ort: "haupt")   // Apples Übersetzung für «Seite übersetzen» im Browser
             if store.setupDone {
+                BreiterRahmen {   // iPad: Seitenleiste links statt der Reiter unten
                 TabView(selection: $nav.tab) {
                     Stapel(tab: .browser) { BrowserView() }
                         .tabItem { Label("Browser", systemImage: "globe") }
@@ -278,6 +279,7 @@ struct RootView: View {
                     Stapel(tab: .more) { MoreView() }
                         .tabItem { Label("Mehr", systemImage: "square.grid.2x2") }
                         .tag(Navigation.Tab.more)
+                }
                 }
             } else if store.nurBegleiten {
                 NurBegleitenView()
@@ -349,6 +351,7 @@ struct RootView: View {
 /// Ein Reiter mit eigenem Seitenstapel: Unterseiten kommen von rechts, oben links «Zurück», Wischen vom Rand geht zurück.
 struct Stapel<Inhalt: View>: View {
     @EnvironmentObject var nav: Navigation
+    @Environment(\.lumenBreit) private var breit
     let tab: Navigation.Tab
     @ViewBuilder let inhalt: () -> Inhalt
 
@@ -356,7 +359,9 @@ struct Stapel<Inhalt: View>: View {
         NavigationStack(path: nav.pfad(tab)) {
             inhalt()
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: String.self) { ZielSeite(id: $0) }
+                .toolbar(breit ? .hidden : .automatic, for: .tabBar)
+                .ignoresSafeArea(.container, edges: breit ? .bottom : [])   // ohne Reiter unten gehen die Seiten bis an den Rand
+                .navigationDestination(for: String.self) { ZielSeite(id: $0).toolbar(breit ? .hidden : .automatic, for: .tabBar) }
         }
     }
 }
@@ -418,8 +423,10 @@ struct ZielSeite: View {
 struct SeitenInhalt: View {
     let model: PageModel
     var bereich: String = ""
+    @Environment(\.lumenBreit) private var breit
     var body: some View {
         PrivatTor(bereich: bereich, seite: model) { PageContainer(model: model) }
+            .ignoresSafeArea(.container, edges: breit ? .bottom : [])
             .background(Theme.bg)
             .background { if bereich == "uebersetzer" { UebersetzerHost(ort: "blatt") } }
     }
@@ -474,6 +481,7 @@ enum Vorschau {
         Privat.shared.wahl([])
         if v.hasPrefix("kind") { Kinder.shared.vorschau() }
         Task { @MainActor in
+            await iPadQuer()
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             switch v {
             case "kind-mehr": nav.tab = .more

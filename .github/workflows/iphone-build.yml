@@ -24,6 +24,12 @@ on:
       geraet:
         description: 'Simulator für die Bildschirmfotos (z. B. "Pro Max" = 6,9 Zoll für den App Store), leer = iPhone Pro'
         default: ''
+      ipad:
+        description: 'Prüfung der iPad-Fassung (im App Store noch aus): baut für iPhone und iPad, ja/nein. Dazu geraet z. B. "iPad Pro 13-inch (M5)"'
+        default: 'nein'
+      quer:
+        description: 'iPad im Querformat, ja/nein'
+        default: 'nein'
       thema:
         description: 'Prüfung: Lumen-Thema für die Bildschirmfotos (z. B. dunkel, system), leer = Standard'
         default: ''
@@ -35,7 +41,7 @@ on:
         default: 'nein'
 concurrency:
   # github.workflow: ein Release-Lauf wird nicht von einem Prüf-Bau auf demselben Zweig abgebrochen
-  group: iphone-build-${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}-${{ inputs.geraet }}-${{ inputs.thema }}-${{ inputs.schrift }}-${{ inputs.sprache }}
+  group: iphone-build-${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}-${{ inputs.geraet }}-${{ inputs.thema }}-${{ inputs.schrift }}-${{ inputs.sprache }}-${{ inputs.quer }}
   cancel-in-progress: true
 jobs:
   build:
@@ -69,7 +75,7 @@ jobs:
         run: |
           A=$(uname -m)
           xcodebuild -project iphone-app/Lumen.xcodeproj -target Lumen -configuration Debug \
-            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO ARCHS=$A build > build.log 2>&1 && ok=0 || ok=$?
+            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO ARCHS=$A LUMEN_GERAETE='${{ inputs.ipad == 'ja' && '1,2' || '1' }}' build > build.log 2>&1 && ok=0 || ok=$?
           grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -200
           if [ '${{ inputs.messen }}' = 'ja' ]; then echo "WARNUNGEN-ANFANG"; grep -E "warning:" build.log | sed "s|$PWD/||" | sort -u | head -300; echo "WARNUNGEN-ENDE"; fi
           exit $ok
@@ -129,7 +135,7 @@ jobs:
           xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau start -LumenThema '${{ inputs.thema }}'; sleep 40
           for s in ${{ inputs.bilder }}; do
             xcrun simctl terminate "$DEV" ch.lumenapp.lumen 2>/dev/null || true
-            xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau "$s" -LumenThema '${{ inputs.thema }}'
+            xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau "$s" -LumenThema '${{ inputs.thema }}' -LumenQuer '${{ inputs.quer }}'
             sleep 18
             case "$s" in seiten*) sleep 35;; esac   # öffnet zuerst mehrere Webseiten nacheinander
             xcrun simctl io "$DEV" screenshot "bilder/$s.png"

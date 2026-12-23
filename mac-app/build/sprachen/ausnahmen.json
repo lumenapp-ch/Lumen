@@ -47,6 +47,9 @@
   "iphone-app/Lumen/AllesFinden.swift": [
    "alles-finden-lib.js"
   ],
+  "iphone-app/Lumen/Geraet.swift": [
+   "<strong>|Mac|macOS|Windows|Android|Handy|«iPhone|anderen iPhone|iPhone verbinden|iPhone und (iPad|Android)|es Kindes|WhatsApp, Threema|fürs iPhone|TestFlight|Lumen auf dem iPhone|^iPhone:|^iPhone$|Vision"
+  ],
   "iphone-app/Lumen/Kinder.swift": [
    "Unpassende Seite"
   ],

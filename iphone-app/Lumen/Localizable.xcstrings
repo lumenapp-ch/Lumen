@@ -334,21 +334,75 @@
     "**Einstellungen › Apps › Safari › Erweiterungen** öffnen (bei älteren iPhones: *Einstellungen › Safari › Inhaltsblocker*).": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvre **Réglages › Apps › Safari › Extensions** (sur les anciens iPhone : *Réglages › Safari › Bloqueurs de contenu*)."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ouvre **Réglages › Apps › Safari › Extensions** (sur les anciens iPad : *Réglages › Safari › Bloqueurs de contenu*)."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ouvre **Réglages › Apps › Safari › Extensions** (sur les anciens iPhone : *Réglages › Safari › Bloqueurs de contenu*)."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri **Impostazioni › App › Safari › Estensioni** (sugli iPhone meno recenti: *Impostazioni › Safari › Blocco contenuti*)."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apri **Impostazioni › App › Safari › Estensioni** (sugli iPad meno recenti: *Impostazioni › Safari › Blocco contenuti*)."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apri **Impostazioni › App › Safari › Estensioni** (sugli iPhone meno recenti: *Impostazioni › Safari › Blocco contenuti*)."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open **Settings › Apps › Safari › Extensions** (on older iPhones: *Settings › Safari › Content Blockers*)."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open **Settings › Apps › Safari › Extensions** (on older iPads: *Settings › Safari › Content Blockers*)."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open **Settings › Apps › Safari › Extensions** (on older iPhones: *Settings › Safari › Content Blockers*)."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "**Einstellungen › Apps › Safari › Erweiterungen** öffnen (bei älteren iPads: *Einstellungen › Safari › Inhaltsblocker*)."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "**Einstellungen › Apps › Safari › Erweiterungen** öffnen (bei älteren iPhones: *Einstellungen › Safari › Inhaltsblocker*)."
+                }
+              }
+            }
           }
         }
       }
@@ -705,6 +759,28 @@
         }
       }
     },
+    "Adresse eingeben": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisir une adresse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci indirizzo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter address"
+          }
+        }
+      }
+    },
     "Alle": {
       "localizations": {
         "fr": {
@@ -767,6 +843,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete all downloads?"
+          }
+        }
+      }
+    },
+    "Alle Werkzeuge": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les outils"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti gli strumenti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All tools"
           }
         }
       }
@@ -1035,6 +1133,28 @@
         }
       }
     },
+    "Anlaufstellen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Services d’aide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servizi di aiuto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help services"
+          }
+        }
+      }
+    },
     "Apple lässt keine App frei alle Apps auflisten. Lumen zeigt dafür Apples eigene Liste deiner Apps.": {
       "localizations": {
         "fr": {
@@ -1236,21 +1356,75 @@
     "Aus Safari: Einstellungen, Apps, Safari, Exportieren. Aus Chrome: am Computer im Lesezeichen-Manager exportieren. Liegt die Datei in einem ZIP, tippe es zuerst in der Dateien-App an. Alles bleibt auf deinem iPhone.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Depuis Safari : Réglages, Apps, Safari, Exporter. Depuis Chrome : exporte les favoris sur l’ordinateur, dans le gestionnaire de favoris. Si le fichier est dans un ZIP, touche d’abord celui-ci dans l’app Fichiers. Tout reste sur ton iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Depuis Safari : Réglages, Apps, Safari, Exporter. Depuis Chrome : exporte les favoris sur l’ordinateur, dans le gestionnaire de favoris. Si le fichier est dans un ZIP, touche d’abord celui-ci dans l’app Fichiers. Tout reste sur ton iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Depuis Safari : Réglages, Apps, Safari, Exporter. Depuis Chrome : exporte les favoris sur l’ordinateur, dans le gestionnaire de favoris. Si le fichier est dans un ZIP, touche d’abord celui-ci dans l’app Fichiers. Tout reste sur ton iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Da Safari: Impostazioni, App, Safari, Esporta. Da Chrome: esporta i preferiti sul computer, nella gestione dei preferiti. Se il file è in uno ZIP, toccalo prima nell’app File. Tutto resta sul tuo iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Da Safari: Impostazioni, App, Safari, Esporta. Da Chrome: esporta i preferiti sul computer, nella gestione dei preferiti. Se il file è in uno ZIP, toccalo prima nell’app File. Tutto resta sul tuo iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Da Safari: Impostazioni, App, Safari, Esporta. Da Chrome: esporta i preferiti sul computer, nella gestione dei preferiti. Se il file è in uno ZIP, toccalo prima nell’app File. Tutto resta sul tuo iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From Safari: Settings, Apps, Safari, Export. From Chrome: export the bookmarks on a computer, in the bookmark manager. If the file is inside a ZIP, tap the ZIP in the Files app first. Everything stays on your iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "From Safari: Settings, Apps, Safari, Export. From Chrome: export the bookmarks on a computer, in the bookmark manager. If the file is inside a ZIP, tap the ZIP in the Files app first. Everything stays on your iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "From Safari: Settings, Apps, Safari, Export. From Chrome: export the bookmarks on a computer, in the bookmark manager. If the file is inside a ZIP, tap the ZIP in the Files app first. Everything stays on your iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aus Safari: Einstellungen, Apps, Safari, Exportieren. Aus Chrome: am Computer im Lesezeichen-Manager exportieren. Liegt die Datei in einem ZIP, tippe es zuerst in der Dateien-App an. Alles bleibt auf deinem iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aus Safari: Einstellungen, Apps, Safari, Exportieren. Aus Chrome: am Computer im Lesezeichen-Manager exportieren. Liegt die Datei in einem ZIP, tippe es zuerst in der Dateien-App an. Alles bleibt auf deinem iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -1339,6 +1513,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove companion?"
+          }
+        }
+      }
+    },
+    "Beichte": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confession"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confessione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confession"
           }
         }
       }
@@ -1918,21 +2114,75 @@
     "Dafür muss auf diesem iPhone der Apple Account deines Kindes aus eurer Familienfreigabe angemeldet sein.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour cela, le compte Apple de ton enfant, membre de votre partage familial, doit être connecté sur cet iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour cela, le compte Apple de ton enfant, membre de votre partage familial, doit être connecté sur cet iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour cela, le compte Apple de ton enfant, membre de votre partage familial, doit être connecté sur cet iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per questo, su questo iPhone deve essere collegato l’Apple Account di tuo figlio, parte del vostro gruppo In famiglia."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Per questo, su questo iPad deve essere collegato l’Apple Account di tuo figlio, parte del vostro gruppo In famiglia."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Per questo, su questo iPhone deve essere collegato l’Apple Account di tuo figlio, parte del vostro gruppo In famiglia."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For this, your child’s Apple Account from your Family Sharing group must be signed in on this iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "For this, your child’s Apple Account from your Family Sharing group must be signed in on this iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "For this, your child’s Apple Account from your Family Sharing group must be signed in on this iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dafür muss auf diesem iPad der Apple Account deines Kindes aus eurer Familienfreigabe angemeldet sein."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dafür muss auf diesem iPhone der Apple Account deines Kindes aus eurer Familienfreigabe angemeldet sein."
+                }
+              }
+            }
           }
         }
       }
@@ -1940,21 +2190,75 @@
     "Dafür prüft Lumen, was auf einer Webseite sichtbar ist, direkt auf deinem iPhone. Nichts davon wird verschickt.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour cela, Lumen vérifie ce qui est visible sur une page web, directement sur ton iPhone. Rien n’est envoyé."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour cela, Lumen vérifie ce qui est visible sur une page web, directement sur ton iPad. Rien n’est envoyé."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour cela, Lumen vérifie ce qui est visible sur une page web, directement sur ton iPhone. Rien n’est envoyé."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per questo Lumen controlla ciò che è visibile su una pagina web, direttamente sul tuo iPhone. Nulla viene inviato."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Per questo Lumen controlla ciò che è visibile su una pagina web, direttamente sul tuo iPad. Nulla viene inviato."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Per questo Lumen controlla ciò che è visibile su una pagina web, direttamente sul tuo iPhone. Nulla viene inviato."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To do this, Lumen checks what is visible on a web page, directly on your iPhone. None of it is sent anywhere."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "To do this, Lumen checks what is visible on a web page, directly on your iPad. None of it is sent anywhere."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "To do this, Lumen checks what is visible on a web page, directly on your iPhone. None of it is sent anywhere."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dafür prüft Lumen, was auf einer Webseite sichtbar ist, direkt auf deinem iPad. Nichts davon wird verschickt."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dafür prüft Lumen, was auf einer Webseite sichtbar ist, direkt auf deinem iPhone. Nichts davon wird verschickt."
+                }
+              }
+            }
           }
         }
       }
@@ -1962,21 +2266,75 @@
     "Damit Lumen Apps wie Bücher oder Apple TV sperren kann, muss das iPhone einmal den Zugriff auf die Bildschirmzeit erlauben.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour que Lumen puisse bloquer des apps comme Livres ou Apple TV, l’iPhone doit autoriser une fois l’accès à Temps d’écran."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour que Lumen puisse bloquer des apps comme Livres ou Apple TV, l’iPad doit autoriser une fois l’accès à Temps d’écran."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour que Lumen puisse bloquer des apps comme Livres ou Apple TV, l’iPhone doit autoriser une fois l’accès à Temps d’écran."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Perché Lumen possa bloccare app come Libri o Apple TV, l’iPhone deve consentire una volta l’accesso a Tempo di utilizzo."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Perché Lumen possa bloccare app come Libri o Apple TV, l’iPad deve consentire una volta l’accesso a Tempo di utilizzo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Perché Lumen possa bloccare app come Libri o Apple TV, l’iPhone deve consentire una volta l’accesso a Tempo di utilizzo."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For Lumen to block apps like Books or Apple TV, the iPhone has to allow access to Screen Time once."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "For Lumen to block apps like Books or Apple TV, the iPad has to allow access to Screen Time once."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "For Lumen to block apps like Books or Apple TV, the iPhone has to allow access to Screen Time once."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Damit Lumen Apps wie Bücher oder Apple TV sperren kann, muss das iPad einmal den Zugriff auf die Bildschirmzeit erlauben."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Damit Lumen Apps wie Bücher oder Apple TV sperren kann, muss das iPhone einmal den Zugriff auf die Bildschirmzeit erlauben."
+                }
+              }
+            }
           }
         }
       }
@@ -2006,21 +2364,75 @@
     "Damit nur du es lesen kannst, auch wenn jemand dein entsperrtes iPhone in der Hand hat.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour que toi seul puisses le lire, même si quelqu’un tient ton iPhone déverrouillé."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour que toi seul puisses le lire, même si quelqu’un tient ton iPad déverrouillé."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour que toi seul puisses le lire, même si quelqu’un tient ton iPhone déverrouillé."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Così solo tu puoi leggerlo, anche se qualcuno ha in mano il tuo iPhone sbloccato."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Così solo tu puoi leggerlo, anche se qualcuno ha in mano il tuo iPad sbloccato."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Così solo tu puoi leggerlo, anche se qualcuno ha in mano il tuo iPhone sbloccato."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So that only you can read it, even if someone is holding your unlocked iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "So that only you can read it, even if someone is holding your unlocked iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "So that only you can read it, even if someone is holding your unlocked iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Damit nur du es lesen kannst, auch wenn jemand dein entsperrtes iPad in der Hand hat."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Damit nur du es lesen kannst, auch wenn jemand dein entsperrtes iPhone in der Hand hat."
+                }
+              }
+            }
           }
         }
       }
@@ -2050,21 +2462,75 @@
     "Danach gelten auf diesem iPhone die Regeln der Eltern. Das bisherige Passwort gilt nicht mehr, die Einstellungen öffnet nur noch der Eltern-Code. Kurse und Hilfen für Erwachsene werden ausgeblendet.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ensuite, les règles des parents s’appliquent sur cet iPhone. L’ancien mot de passe n’est plus valable, seul le code des parents ouvre les réglages. Les cours et les aides pour adultes sont masqués."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ensuite, les règles des parents s’appliquent sur cet iPad. L’ancien mot de passe n’est plus valable, seul le code des parents ouvre les réglages. Les cours et les aides pour adultes sont masqués."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ensuite, les règles des parents s’appliquent sur cet iPhone. L’ancien mot de passe n’est plus valable, seul le code des parents ouvre les réglages. Les cours et les aides pour adultes sont masqués."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Poi su questo iPhone valgono le regole dei genitori. La password precedente non vale più, solo il codice dei genitori apre le impostazioni. Corsi e aiuti per adulti vengono nascosti."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Poi su questo iPad valgono le regole dei genitori. La password precedente non vale più, solo il codice dei genitori apre le impostazioni. Corsi e aiuti per adulti vengono nascosti."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Poi su questo iPhone valgono le regole dei genitori. La password precedente non vale più, solo il codice dei genitori apre le impostazioni. Corsi e aiuti per adulti vengono nascosti."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "After that, the parents’ rules apply on this iPhone. The previous password no longer works; only the parent code opens the settings. Courses and help for adults are hidden."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "After that, the parents’ rules apply on this iPad. The previous password no longer works; only the parent code opens the settings. Courses and help for adults are hidden."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "After that, the parents’ rules apply on this iPhone. The previous password no longer works; only the parent code opens the settings. Courses and help for adults are hidden."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Danach gelten auf diesem iPad die Regeln der Eltern. Das bisherige Passwort gilt nicht mehr, die Einstellungen öffnet nur noch der Eltern-Code. Kurse und Hilfen für Erwachsene werden ausgeblendet."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Danach gelten auf diesem iPhone die Regeln der Eltern. Das bisherige Passwort gilt nicht mehr, die Einstellungen öffnet nur noch der Eltern-Code. Kurse und Hilfen für Erwachsene werden ausgeblendet."
+                }
+              }
+            }
           }
         }
       }
@@ -2072,21 +2538,97 @@
     "Dann holt dieses iPhone deine Inhalte und denselben Schutz dazu. Verschlüsselt über dein eigenes iCloud Drive, ohne Konto und ohne Lumen-Server.": {
       "localizations": {
         "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Alors cet iPad récupère tes contenus et la même protection. Chiffré via ton propre iCloud Drive, sans compte et sans serveur Lumen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Alors cet iPhone récupère tes contenus et la même protection. Chiffré via ton propre iCloud Drive, sans compte et sans serveur Lumen."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Allora questo iPad prende i tuoi contenuti e la stessa protezione. Cifrato tramite il tuo iCloud Drive, senza account e senza server Lumen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Allora questo iPhone prende i tuoi contenuti e la stessa protezione. Cifrato tramite il tuo iCloud Drive, senza account e senza server Lumen."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Then this iPad brings over your content and the same protection. Encrypted through your own iCloud Drive, with no account and no Lumen server."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Then this iPhone brings over your content and the same protection. Encrypted through your own iCloud Drive, with no account and no Lumen server."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dann holt dieses iPad deine Inhalte und denselben Schutz dazu. Verschlüsselt über dein eigenes iCloud Drive, ohne Konto und ohne Lumen-Server."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dann holt dieses iPhone deine Inhalte und denselben Schutz dazu. Verschlüsselt über dein eigenes iCloud Drive, ohne Konto und ohne Lumen-Server."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Darstellung": {
+      "localizations": {
+        "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alors cet iPhone récupère tes contenus et la même protection. Chiffré via ton propre iCloud Drive, sans compte et sans serveur Lumen."
+            "value": "Affichage"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allora questo iPhone prende i tuoi contenuti e la stessa protezione. Cifrato tramite il tuo iCloud Drive, senza account e senza server Lumen."
+            "value": "Aspetto"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Then this iPhone brings over your content and the same protection. Encrypted through your own iCloud Drive, with no account and no Lumen server."
+            "value": "Appearance"
           }
         }
       }
@@ -2138,21 +2680,75 @@
     "Das Passwort deiner Vertrauensperson bleibt davon unberührt. Dein Gesicht sieht Lumen nie, es bleibt im iPhone.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le mot de passe de ta personne de confiance n’est pas concerné. Lumen ne voit jamais ton visage, il reste dans l’iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Le mot de passe de ta personne de confiance n’est pas concerné. Lumen ne voit jamais ton visage, il reste dans l’iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Le mot de passe de ta personne de confiance n’est pas concerné. Lumen ne voit jamais ton visage, il reste dans l’iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La password della tua persona di fiducia non cambia. Lumen non vede mai il tuo volto, resta nell’iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La password della tua persona di fiducia non cambia. Lumen non vede mai il tuo volto, resta nell’iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La password della tua persona di fiducia non cambia. Lumen non vede mai il tuo volto, resta nell’iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your trusted person’s password is not affected. Lumen never sees your face, it stays in the iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your trusted person’s password is not affected. Lumen never sees your face, it stays in the iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your trusted person’s password is not affected. Lumen never sees your face, it stays in the iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das Passwort deiner Vertrauensperson bleibt davon unberührt. Dein Gesicht sieht Lumen nie, es bleibt im iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das Passwort deiner Vertrauensperson bleibt davon unberührt. Dein Gesicht sieht Lumen nie, es bleibt im iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -2270,21 +2866,75 @@
     "Das richten die Eltern ein. Nimm zuerst dein eigenes Handy und danach dieses iPhone.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C’est aux parents de configurer cela. Prends d’abord ton propre téléphone, puis cet iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "C’est aux parents de configurer cela. Prends d’abord ton propre téléphone, puis cet iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "C’est aux parents de configurer cela. Prends d’abord ton propre téléphone, puis cet iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo configurano i genitori. Prendi prima il tuo telefono e poi questo iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lo configurano i genitori. Prendi prima il tuo telefono e poi questo iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lo configurano i genitori. Prendi prima il tuo telefono e poi questo iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parents set this up. Start with your own phone, then use this iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Parents set this up. Start with your own phone, then use this iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Parents set this up. Start with your own phone, then use this iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das richten die Eltern ein. Nimm zuerst dein eigenes Handy und danach dieses iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das richten die Eltern ein. Nimm zuerst dein eigenes Handy und danach dieses iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -2373,6 +3023,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Document vault"
+          }
+        }
+      }
+    },
+    "Datenschutz und Impressum": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection des données et mentions légales"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protezione dei dati e note legali"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy and legal notice"
           }
         }
       }
@@ -2908,21 +3580,75 @@
     "Die Dateien werden endgültig von diesem iPhone gelöscht.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les fichiers seront définitivement supprimés de cet iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Les fichiers seront définitivement supprimés de cet iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Les fichiers seront définitivement supprimés de cet iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I file verranno eliminati definitivamente da questo iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "I file verranno eliminati definitivamente da questo iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "I file verranno eliminati definitivamente da questo iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The files will be permanently deleted from this iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The files will be permanently deleted from this iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The files will be permanently deleted from this iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die Dateien werden endgültig von diesem iPad gelöscht."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die Dateien werden endgültig von diesem iPhone gelöscht."
+                }
+              }
+            }
           }
         }
       }
@@ -2974,21 +3700,75 @@
     "Die Prüfung läuft ganz auf diesem iPhone. Sachliche Seiten zu Glauben, Aufklärung, Gesundheit oder Hilfe bleiben offen.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La vérification se fait entièrement sur cet iPhone. Les sites sérieux sur la foi, l’éducation, la santé ou l’aide restent ouverts."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La vérification se fait entièrement sur cet iPad. Les sites sérieux sur la foi, l’éducation, la santé ou l’aide restent ouverts."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La vérification se fait entièrement sur cet iPhone. Les sites sérieux sur la foi, l’éducation, la santé ou l’aide restent ouverts."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il controllo avviene interamente su questo iPhone. I siti seri su fede, educazione, salute o aiuto restano aperti."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Il controllo avviene interamente su questo iPad. I siti seri su fede, educazione, salute o aiuto restano aperti."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Il controllo avviene interamente su questo iPhone. I siti seri su fede, educazione, salute o aiuto restano aperti."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking happens entirely on this iPhone. Factual sites on faith, education, health or help stay open."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Checking happens entirely on this iPad. Factual sites on faith, education, health or help stay open."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Checking happens entirely on this iPhone. Factual sites on faith, education, health or help stay open."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die Prüfung läuft ganz auf diesem iPad. Sachliche Seiten zu Glauben, Aufklärung, Gesundheit oder Hilfe bleiben offen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die Prüfung läuft ganz auf diesem iPhone. Sachliche Seiten zu Glauben, Aufklärung, Gesundheit oder Hilfe bleiben offen."
+                }
+              }
+            }
           }
         }
       }
@@ -3150,21 +3930,75 @@
     "Die ausführliche Anleitung steht in Lumen unter Einstellungen › Ganzes iPhone schützen.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le guide détaillé se trouve dans Lumen sous Réglages › Protéger tout l’iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Le guide détaillé se trouve dans Lumen sous Réglages › Protéger tout l’iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Le guide détaillé se trouve dans Lumen sous Réglages › Protéger tout l’iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La guida dettagliata è in Lumen sotto Impostazioni › Proteggere tutto l’iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La guida dettagliata è in Lumen sotto Impostazioni › Proteggere tutto l’iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La guida dettagliata è in Lumen sotto Impostazioni › Proteggere tutto l’iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The detailed guide is in Lumen under Settings › Protect the whole iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The detailed guide is in Lumen under Settings › Protect the whole iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The detailed guide is in Lumen under Settings › Protect the whole iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die ausführliche Anleitung steht in Lumen unter Einstellungen › Ganzes iPad schützen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die ausführliche Anleitung steht in Lumen unter Einstellungen › Ganzes iPhone schützen."
+                }
+              }
+            }
           }
         }
       }
@@ -3216,21 +4050,75 @@
     "Diese Bereiche gehen erst mit %@ auf, damit niemand hineinschaut, wenn du dein iPhone jemandem zeigst. Du kannst das jederzeit ändern.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ces espaces ne s’ouvrent qu’avec %@, pour que personne n’y regarde quand tu montres ton iPhone. Tu peux le changer à tout moment."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ces espaces ne s’ouvrent qu’avec %@, pour que personne n’y regarde quand tu montres ton iPad. Tu peux le changer à tout moment."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ces espaces ne s’ouvrent qu’avec %@, pour que personne n’y regarde quand tu montres ton iPhone. Tu peux le changer à tout moment."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Queste aree si aprono solo con %@, così nessuno ci guarda quando mostri il tuo iPhone. Puoi cambiarlo quando vuoi."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Queste aree si aprono solo con %@, così nessuno ci guarda quando mostri il tuo iPad. Puoi cambiarlo quando vuoi."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Queste aree si aprono solo con %@, così nessuno ci guarda quando mostri il tuo iPhone. Puoi cambiarlo quando vuoi."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These areas only open with %@, so no one looks inside when you show someone your iPhone. You can change this anytime."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "These areas only open with %@, so no one looks inside when you show someone your iPad. You can change this anytime."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "These areas only open with %@, so no one looks inside when you show someone your iPhone. You can change this anytime."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Diese Bereiche gehen erst mit %@ auf, damit niemand hineinschaut, wenn du dein iPad jemandem zeigst. Du kannst das jederzeit ändern."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Diese Bereiche gehen erst mit %@ auf, damit niemand hineinschaut, wenn du dein iPhone jemandem zeigst. Du kannst das jederzeit ändern."
+                }
+              }
+            }
           }
         }
       }
@@ -3238,21 +4126,75 @@
     "Diese Datei kann Lumen am iPhone noch nicht in ein PDF umwandeln.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen ne peut pas encore convertir ce fichier en PDF sur l’iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen ne peut pas encore convertir ce fichier en PDF sur l’iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen ne peut pas encore convertir ce fichier en PDF sur l’iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen non può ancora convertire questo file in PDF sull’iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen non può ancora convertire questo file in PDF sull’iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen non può ancora convertire questo file in PDF sull’iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen can’t convert this file to PDF on the iPhone yet."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen can’t convert this file to PDF on the iPad yet."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen can’t convert this file to PDF on the iPhone yet."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Diese Datei kann Lumen am iPad noch nicht in ein PDF umwandeln."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Diese Datei kann Lumen am iPhone noch nicht in ein PDF umwandeln."
+                }
+              }
+            }
           }
         }
       }
@@ -3297,6 +4239,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "This code has expired. On the parents’ phone, tap “Show a new code”."
+          }
+        }
+      }
+    },
+    "Dokumente": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documenti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents"
           }
         }
       }
@@ -3524,21 +4488,75 @@
     "Eigener Schutz auf diesem iPhone": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protection propre sur cet iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Protection propre sur cet iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Protection propre sur cet iPhone"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protezione propria su questo iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Protezione propria su questo iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Protezione propria su questo iPhone"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Own protection on this iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Own protection on this iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Own protection on this iPhone"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Eigener Schutz auf diesem iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Eigener Schutz auf diesem iPhone"
+                }
+              }
+            }
           }
         }
       }
@@ -3612,21 +4630,75 @@
     "Ein eigener Browser, der Seiten, Bilder, Videos und Texte prüft – ganz auf diesem iPhone.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un navigateur à part qui vérifie les pages, images, vidéos et textes, entièrement sur cet iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Un navigateur à part qui vérifie les pages, images, vidéos et textes, entièrement sur cet iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Un navigateur à part qui vérifie les pages, images, vidéos et textes, entièrement sur cet iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un browser proprio che controlla pagine, immagini, video e testi, interamente su questo iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Un browser proprio che controlla pagine, immagini, video e testi, interamente su questo iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Un browser proprio che controlla pagine, immagini, video e testi, interamente su questo iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A browser of its own that checks pages, images, videos and text, entirely on this iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A browser of its own that checks pages, images, videos and text, entirely on this iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A browser of its own that checks pages, images, videos and text, entirely on this iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ein eigener Browser, der Seiten, Bilder, Videos und Texte prüft – ganz auf diesem iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ein eigener Browser, der Seiten, Bilder, Videos und Texte prüft – ganz auf diesem iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -4027,6 +5099,28 @@
         }
       }
     },
+    "Favoriten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoris"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferiti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favourites"
+          }
+        }
+      }
+    },
     "Fertig": {
       "localizations": {
         "fr": {
@@ -4089,6 +5183,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Focus"
+          }
+        }
+      }
+    },
+    "Fokuszeiten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heures de concentration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orari di concentrazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus times"
           }
         }
       }
@@ -4272,21 +5388,75 @@
     "Ganzes iPhone schützen": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protéger tout l’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Protéger tout l’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Protéger tout l’iPhone"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Proteggere tutto l’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Proteggere tutto l’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Proteggere tutto l’iPhone"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protect the whole iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Protect the whole iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Protect the whole iPhone"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ganzes iPad schützen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ganzes iPhone schützen"
+                }
+              }
+            }
           }
         }
       }
@@ -4309,6 +5479,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "All day"
+          }
+        }
+      }
+    },
+    "Gebete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prières"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preghiere"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prayers"
           }
         }
       }
@@ -4353,6 +5545,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove read items"
+          }
+        }
+      }
+    },
+    "Gemeinsam unterwegs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En chemin ensemble"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In cammino insieme"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walking together"
           }
         }
       }
@@ -4470,21 +5684,75 @@
     "Gib das iPhone jetzt deiner Vertrauensperson. Sie wählt ein Passwort und behält es für sich. Ohne dieses Passwort lassen sich die Einstellungen nicht mehr ändern.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Donne maintenant l’iPhone à ta personne de confiance. Elle choisit un mot de passe et le garde pour elle. Sans ce mot de passe, les réglages ne peuvent plus être modifiés."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Donne maintenant l’iPad à ta personne de confiance. Elle choisit un mot de passe et le garde pour elle. Sans ce mot de passe, les réglages ne peuvent plus être modifiés."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Donne maintenant l’iPhone à ta personne de confiance. Elle choisit un mot de passe et le garde pour elle. Sans ce mot de passe, les réglages ne peuvent plus être modifiés."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ora dai l’iPhone alla tua persona di fiducia. Sceglie una password e la tiene per sé. Senza questa password le impostazioni non si possono più cambiare."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ora dai l’iPad alla tua persona di fiducia. Sceglie una password e la tiene per sé. Senza questa password le impostazioni non si possono più cambiare."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ora dai l’iPhone alla tua persona di fiducia. Sceglie una password e la tiene per sé. Senza questa password le impostazioni non si possono più cambiare."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Now hand the iPhone to your trusted person. They choose a password and keep it to themselves. Without it, the settings can no longer be changed."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Now hand the iPad to your trusted person. They choose a password and keep it to themselves. Without it, the settings can no longer be changed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Now hand the iPhone to your trusted person. They choose a password and keep it to themselves. Without it, the settings can no longer be changed."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Gib das iPad jetzt deiner Vertrauensperson. Sie wählt ein Passwort und behält es für sich. Ohne dieses Passwort lassen sich die Einstellungen nicht mehr ändern."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Gib das iPhone jetzt deiner Vertrauensperson. Sie wählt ein Passwort und behält es für sich. Ohne dieses Passwort lassen sich die Einstellungen nicht mehr ändern."
+                }
+              }
+            }
           }
         }
       }
@@ -4910,21 +6178,75 @@
     "Hinweis: Diese Schritte macht man in den iPhone-Einstellungen, nicht in Lumen. Apple lässt App-Sperren und den Löschschutz nur so zu.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remarque : ces étapes se font dans les Réglages de l’iPhone, pas dans Lumen. Apple ne permet le blocage d’apps et la protection contre la suppression que de cette façon."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Remarque : ces étapes se font dans les Réglages de l’iPad, pas dans Lumen. Apple ne permet le blocage d’apps et la protection contre la suppression que de cette façon."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Remarque : ces étapes se font dans les Réglages de l’iPhone, pas dans Lumen. Apple ne permet le blocage d’apps et la protection contre la suppression que de cette façon."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota: questi passaggi si fanno nelle Impostazioni dell’iPhone, non in Lumen. Apple consente il blocco delle app e la protezione dall’eliminazione solo così."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nota: questi passaggi si fanno nelle Impostazioni dell’iPad, non in Lumen. Apple consente il blocco delle app e la protezione dall’eliminazione solo così."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nota: questi passaggi si fanno nelle Impostazioni dell’iPhone, non in Lumen. Apple consente il blocco delle app e la protezione dall’eliminazione solo così."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Note: these steps are done in the iPhone Settings, not in Lumen. Apple only allows app blocking and deletion protection this way."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Note: these steps are done in the iPad Settings, not in Lumen. Apple only allows app blocking and deletion protection this way."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Note: these steps are done in the iPhone Settings, not in Lumen. Apple only allows app blocking and deletion protection this way."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Hinweis: Diese Schritte macht man in den iPad-Einstellungen, nicht in Lumen. Apple lässt App-Sperren und den Löschschutz nur so zu."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Hinweis: Diese Schritte macht man in den iPhone-Einstellungen, nicht in Lumen. Apple lässt App-Sperren und den Löschschutz nur so zu."
+                }
+              }
+            }
           }
         }
       }
@@ -4969,6 +6291,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "I’m working on something that matters to me. Would you walk alongside me? You don’t need any special skills, just check in now and then."
+          }
+        }
+      }
+    },
+    "Ich begleite": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J’accompagne"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accompagno"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I accompany"
           }
         }
       }
@@ -5064,21 +6408,75 @@
     "Ihre Codes gelten dann auf diesem iPhone nicht mehr.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ses codes ne seront alors plus valables sur cet iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ses codes ne seront alors plus valables sur cet iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ses codes ne seront alors plus valables sur cet iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I suoi codici non varranno più su questo iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "I suoi codici non varranno più su questo iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "I suoi codici non varranno più su questo iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Their codes will no longer work on this iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Their codes will no longer work on this iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Their codes will no longer work on this iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ihre Codes gelten dann auf diesem iPad nicht mehr."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ihre Codes gelten dann auf diesem iPhone nicht mehr."
+                }
+              }
+            }
           }
         }
       }
@@ -5567,6 +6965,28 @@
         }
       }
     },
+    "Karte": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mappa"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        }
+      }
+    },
     "Kein Lesezeichen passt dazu.": {
       "localizations": {
         "fr": {
@@ -6029,6 +7449,28 @@
         }
       }
     },
+    "Lizenzen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licences"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licenze"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licences"
+          }
+        }
+      }
+    },
     "Lumen braucht dafür die Kamera. Es geht nichts ins Internet.": {
       "localizations": {
         "fr": {
@@ -6208,21 +7650,75 @@
     "Lumen hat keinen Zugriff auf die Kamera. Du kannst ihn in den iPhone-Einstellungen unter Lumen › Kamera erlauben.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen n’a pas accès à l’appareil photo. Tu peux l’autoriser dans les Réglages de l’iPhone sous Lumen › Appareil photo."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen n’a pas accès à l’appareil photo. Tu peux l’autoriser dans les Réglages de l’iPad sous Lumen › Appareil photo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen n’a pas accès à l’appareil photo. Tu peux l’autoriser dans les Réglages de l’iPhone sous Lumen › Appareil photo."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen non ha accesso alla fotocamera. Puoi consentirlo nelle Impostazioni dell’iPhone sotto Lumen › Fotocamera."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen non ha accesso alla fotocamera. Puoi consentirlo nelle Impostazioni dell’iPad sotto Lumen › Fotocamera."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen non ha accesso alla fotocamera. Puoi consentirlo nelle Impostazioni dell’iPhone sotto Lumen › Fotocamera."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen has no camera access. You can allow it in the iPhone Settings under Lumen › Camera."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen has no camera access. You can allow it in the iPad Settings under Lumen › Camera."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen has no camera access. You can allow it in the iPhone Settings under Lumen › Camera."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen hat keinen Zugriff auf die Kamera. Du kannst ihn in den iPad-Einstellungen unter Lumen › Kamera erlauben."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen hat keinen Zugriff auf die Kamera. Du kannst ihn in den iPhone-Einstellungen unter Lumen › Kamera erlauben."
+                }
+              }
+            }
           }
         }
       }
@@ -6252,21 +7748,75 @@
     "Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson jetzt noch die Bildschirmzeit des iPhones ein:": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen est configuré. Pour qu’il ne puisse pas être supprimé ou contourné avec Safari, ta personne de confiance configure maintenant Temps d’écran sur l’iPhone :"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen est configuré. Pour qu’il ne puisse pas être supprimé ou contourné avec Safari, ta personne de confiance configure maintenant Temps d’écran sur l’iPad :"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen est configuré. Pour qu’il ne puisse pas être supprimé ou contourné avec Safari, ta personne de confiance configure maintenant Temps d’écran sur l’iPhone :"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen è configurato. Perché non possa essere eliminato o aggirato con Safari, la tua persona di fiducia configura ora Tempo di utilizzo dell’iPhone:"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen è configurato. Perché non possa essere eliminato o aggirato con Safari, la tua persona di fiducia configura ora Tempo di utilizzo dell’iPad:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen è configurato. Perché non possa essere eliminato o aggirato con Safari, la tua persona di fiducia configura ora Tempo di utilizzo dell’iPhone:"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen is set up. So it can’t be deleted or bypassed with Safari, your trusted person now sets up the iPhone’s Screen Time:"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen is set up. So it can’t be deleted or bypassed with Safari, your trusted person now sets up the iPad’s Screen Time:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen is set up. So it can’t be deleted or bypassed with Safari, your trusted person now sets up the iPhone’s Screen Time:"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson jetzt noch die Bildschirmzeit des iPads ein:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson jetzt noch die Bildschirmzeit des iPhones ein:"
+                }
+              }
+            }
           }
         }
       }
@@ -6406,21 +7956,75 @@
     "Lumen öffnet Links, sobald dein eigener Schutz auf diesem iPhone eingerichtet ist.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen ouvre les liens dès que ta propre protection est configurée sur cet iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen ouvre les liens dès que ta propre protection est configurée sur cet iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen ouvre les liens dès que ta propre protection est configurée sur cet iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen apre i link non appena la tua protezione è configurata su questo iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen apre i link non appena la tua protezione è configurata su questo iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen apre i link non appena la tua protezione è configurata su questo iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen opens links once your own protection is set up on this iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen opens links once your own protection is set up on this iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen opens links once your own protection is set up on this iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen öffnet Links, sobald dein eigener Schutz auf diesem iPad eingerichtet ist."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen öffnet Links, sobald dein eigener Schutz auf diesem iPhone eingerichtet ist."
+                }
+              }
+            }
           }
         }
       }
@@ -6472,21 +8076,75 @@
     "Macht aus diesem iPhone das iPhone eines Kindes, mit Schutz nach Alter und Freigaben der Eltern.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fait de cet iPhone celui d’un enfant, avec une protection selon l’âge et des autorisations des parents."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Fait de cet iPad celui d’un enfant, avec une protection selon l’âge et des autorisations des parents."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Fait de cet iPhone celui d’un enfant, avec une protection selon l’âge et des autorisations des parents."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasforma questo iPhone in quello di un bambino, con protezione in base all’età e permessi dei genitori."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Trasforma questo iPad in quello di un bambino, con protezione in base all’età e permessi dei genitori."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Trasforma questo iPhone in quello di un bambino, con protezione in base all’età e permessi dei genitori."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turns this iPhone into a child’s iPhone, with protection by age and approvals from the parents."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Turns this iPad into a child’s iPad, with protection by age and approvals from the parents."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Turns this iPhone into a child’s iPhone, with protection by age and approvals from the parents."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Macht aus diesem iPad das iPad eines Kindes, mit Schutz nach Alter und Freigaben der Eltern."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Macht aus diesem iPhone das iPhone eines Kindes, mit Schutz nach Alter und Freigaben der Eltern."
+                }
+              }
+            }
           }
         }
       }
@@ -6579,6 +8237,28 @@
         }
       }
     },
+    "Mein Patron": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon patron"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il mio patrono"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My patron"
+          }
+        }
+      }
+    },
     "Mein Plan": {
       "localizations": {
         "fr": {
@@ -6641,6 +8321,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "My day"
+          }
+        }
+      }
+    },
+    "Mein Tagesablauf": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon rythme du jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il mio ritmo quotidiano"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My daily rhythm"
           }
         }
       }
@@ -6758,21 +8460,75 @@
     "Mit %@ oder dem Code des iPhones": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avec %@ ou le code de l’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Avec %@ ou le code de l’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Avec %@ ou le code de l’iPhone"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con %@ o il codice dell’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Con %@ o il codice dell’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Con %@ o il codice dell’iPhone"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With %@ or the iPhone passcode"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "With %@ or the iPad passcode"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "With %@ or the iPhone passcode"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mit %@ oder dem Code des iPads"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mit %@ oder dem Code des iPhones"
+                }
+              }
+            }
           }
         }
       }
@@ -6868,21 +8624,75 @@
     "Mit dem Code des iPhones": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avec le code de l’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Avec le code de l’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Avec le code de l’iPhone"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con il codice dell’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Con il codice dell’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Con il codice dell’iPhone"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With the iPhone passcode"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "With the iPad passcode"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "With the iPhone passcode"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mit dem Code des iPads"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mit dem Code des iPhones"
+                }
+              }
+            }
           }
         }
       }
@@ -6890,21 +8700,75 @@
     "Mit dem Code des iPhones öffnen": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir avec le code de l’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ouvrir avec le code de l’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ouvrir avec le code de l’iPhone"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri con il codice dell’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apri con il codice dell’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apri con il codice dell’iPhone"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open with the iPhone passcode"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open with the iPad passcode"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open with the iPhone passcode"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mit dem Code des iPads öffnen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mit dem Code des iPhones öffnen"
+                }
+              }
+            }
           }
         }
       }
@@ -7081,6 +8945,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "News and sport"
+          }
+        }
+      }
+    },
+    "Nachschlagen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de mots"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look up"
           }
         }
       }
@@ -8119,6 +10005,28 @@
         }
       }
     },
+    "Passwörter": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mots de passe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwords"
+          }
+        }
+      }
+    },
     "Pause nach mehreren Versuchen": {
       "localizations": {
         "fr": {
@@ -8251,6 +10159,50 @@
         }
       }
     },
+    "QR-Codes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codes QR"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codici QR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR codes"
+          }
+        }
+      }
+    },
+    "Rechner": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculette"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcolatrice"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculator"
+          }
+        }
+      }
+    },
     "Reels bleiben zu. Chats gehen hier vielleicht nicht.": {
       "localizations": {
         "fr": {
@@ -8295,6 +10247,28 @@
         }
       }
     },
+    "Rückmeldung": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback"
+          }
+        }
+      }
+    },
     "Safari prüft damit die Adressen, aber nicht Bilder, Videos und Texte. Das kann nur der Lumen-Browser.": {
       "localizations": {
         "fr": {
@@ -8320,21 +10294,75 @@
     "Scanne ihn mit diesem iPhone.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scanne-le avec cet iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scanne-le avec cet iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scanne-le avec cet iPhone."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scansionalo con questo iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scansionalo con questo iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scansionalo con questo iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan it with this iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scan it with this iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scan it with this iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scanne ihn mit diesem iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scanne ihn mit diesem iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -8562,21 +10590,97 @@
     "Sechs Ziffern, die nur du kennst. Ohne eigenen Code öffnet der Code des iPhones, falls %@ nicht klappt.": {
       "localizations": {
         "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Six chiffres que toi seul connais. Sans code personnel, le code de l’iPad ouvre si %@ ne fonctionne pas."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Six chiffres que toi seul connais. Sans code personnel, le code de l’iPhone ouvre si %@ ne fonctionne pas."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sei cifre che conosci solo tu. Senza codice personale, apre il codice dell’iPad se %@ non funziona."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sei cifre che conosci solo tu. Senza codice personale, apre il codice dell’iPhone se %@ non funziona."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Six digits only you know. Without your own code, the iPad passcode opens if %@ doesn’t work."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Six digits only you know. Without your own code, the iPhone passcode opens if %@ doesn’t work."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sechs Ziffern, die nur du kennst. Ohne eigenen Code öffnet der Code des iPads, falls %@ nicht klappt."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sechs Ziffern, die nur du kennst. Ohne eigenen Code öffnet der Code des iPhones, falls %@ nicht klappt."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Seite schliessen": {
+      "localizations": {
+        "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Six chiffres que toi seul connais. Sans code personnel, le code de l’iPhone ouvre si %@ ne fonctionne pas."
+            "value": "Fermer la page"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sei cifre che conosci solo tu. Senza codice personale, apre il codice dell’iPhone se %@ non funziona."
+            "value": "Chiudi la pagina"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Six digits only you know. Without your own code, the iPhone passcode opens if %@ doesn’t work."
+            "value": "Close page"
           }
         }
       }
@@ -8643,6 +10747,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sites"
+          }
+        }
+      }
+    },
+    "Seitenleiste": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barre latérale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra laterale"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sidebar"
+          }
+        }
+      }
+    },
+    "Seitenleiste ausklappen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplier la barre latérale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espandi la barra laterale"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand sidebar"
+          }
+        }
+      }
+    },
+    "Seitenleiste einklappen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire la barre latérale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprimi la barra laterale"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse sidebar"
           }
         }
       }
@@ -9662,21 +11832,75 @@
     "Tippe unten auf **iPhone-Einstellungen öffnen**.": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touche **Ouvrir les réglages de l'iPhone** ci-dessous."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Touche **Ouvrir les réglages de l'iPad** ci-dessous."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Touche **Ouvrir les réglages de l'iPhone** ci-dessous."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocca **Apri le impostazioni dell'iPhone** qui sotto."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tocca **Apri le impostazioni dell'iPad** qui sotto."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tocca **Apri le impostazioni dell'iPhone** qui sotto."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap **Open iPhone Settings** below."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tap **Open iPad Settings** below."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tap **Open iPhone Settings** below."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tippe unten auf **iPad-Einstellungen öffnen**."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tippe unten auf **iPhone-Einstellungen öffnen**."
+                }
+              }
+            }
           }
         }
       }
@@ -10473,6 +12697,28 @@
         }
       }
     },
+    "Wetter": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Météo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meteo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
+          }
+        }
+      }
+    },
     "WhatsApp öffnen": {
       "localizations": {
         "fr": {
@@ -10564,21 +12810,75 @@
     "Wie das iPhone": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comme l’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Comme l’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Comme l’iPhone"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come l’iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Come l’iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Come l’iPhone"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Like the iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Like the iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Like the iPhone"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Wie das iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Wie das iPhone"
+                }
+              }
+            }
           }
         }
       }
@@ -11246,21 +13546,75 @@
     "iPhone eines Kindes": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone d’un enfant"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPad d’un enfant"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPhone d’un enfant"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone di un bambino"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPad di un bambino"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPhone di un bambino"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A child’s iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A child’s iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A child’s iPhone"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPad eines Kindes"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPhone eines Kindes"
+                }
+              }
+            }
           }
         }
       }
@@ -11268,21 +13622,75 @@
     "iPhone-Einstellungen öffnen": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir les réglages de l'iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ouvrir les réglages de l'iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ouvrir les réglages de l'iPhone"
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri le impostazioni dell'iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apri le impostazioni dell'iPad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apri le impostazioni dell'iPhone"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open iPhone Settings"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open iPad Settings"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open iPhone Settings"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPad-Einstellungen öffnen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPhone-Einstellungen öffnen"
+                }
+              }
+            }
           }
         }
       }
@@ -11503,6 +13911,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Takes over new rules from the parents’ phone."
+          }
+        }
+      }
+    },
+    "Übersetzer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducteur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduttore"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translator"
           }
         }
       }

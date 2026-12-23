@@ -479,6 +479,32 @@ Die Suche bleibt zu|La recherche reste bloquée|La ricerca resta bloccata|Search
 «Beliebt» und «Alle» bleiben zu|« Populaire » et « Tous » restent bloqués|«Popolari» e «Tutti» restano bloccati|“Popular” and “All” stay blocked
 Nur mit Freigabe, je 30 Minuten|Seulement avec autorisation, 30 minutes à la fois|Solo con autorizzazione, 30 minuti alla volta|Only with approval, 30 minutes at a time
 Von deiner Vertrauensperson gesperrt|Bloqué par ta personne de confiance|Bloccato dalla tua persona di fiducia|Blocked by your trusted person
+Seitenleiste|Barre latérale|Barra laterale|Sidebar
+Favoriten|Favoris|Preferiti|Favourites
+Adresse eingeben|Saisir une adresse|Inserisci indirizzo|Enter address
+Seitenleiste einklappen|Réduire la barre latérale|Comprimi la barra laterale|Collapse sidebar
+Seitenleiste ausklappen|Déplier la barre latérale|Espandi la barra laterale|Expand sidebar
+Karte|Carte|Mappa|Map
+Wetter|Météo|Meteo|Weather
+Fokuszeiten|Heures de concentration|Orari di concentrazione|Focus times
+Mein Tagesablauf|Mon rythme du jour|Il mio ritmo quotidiano|My daily rhythm
+Darstellung|Affichage|Aspetto|Appearance
+Anlaufstellen|Services d’aide|Servizi di aiuto|Help services
+Beichte|Confession|Confessione|Confession
+Gebete|Prières|Preghiere|Prayers
+Gemeinsam unterwegs|En chemin ensemble|In cammino insieme|Walking together
+Ich begleite|J’accompagne|Accompagno|I accompany
+Passwörter|Mots de passe|Password|Passwords
+Mein Patron|Mon patron|Il mio patrono|My patron
+Rechner|Calculette|Calcolatrice|Calculator
+QR-Codes|Codes QR|Codici QR|QR codes
+Dokumente|Documents|Documenti|Documents
+Übersetzer|Traducteur|Traduttore|Translator
+Nachschlagen|Recherche de mots|Consultazione|Look up
+Alle Werkzeuge|Tous les outils|Tutti gli strumenti|All tools
+Datenschutz und Impressum|Protection des données et mentions légales|Protezione dei dati e note legali|Privacy and legal notice
+Rückmeldung|Avis|Feedback|Feedback
+Lizenzen|Licences|Licenze|Licences
 # Für den Tag mit dem Apple-Konto: Altersabfrage, App-Sperren auf dem iPhone des Kindes
 Für Minderjährige ist das immer eingeschaltet.|Pour les mineurs, c’est toujours activé.|Per i minorenni è sempre attivo.|This is always on for under-18s.
 Der Schutz im Lumen-Browser steht. Bestätige hier einmal mit deinem Apple Account, dann kann dein Kind Lumen nicht löschen, und du kannst andere Apps in Lumen sperren.|La protection dans le navigateur Lumen est en place. Confirme ici une fois avec ton compte Apple : ton enfant ne pourra pas supprimer Lumen, et tu pourras bloquer d’autres apps dans Lumen.|La protezione nel browser Lumen è attiva. Conferma qui una volta con il tuo Apple Account: tuo figlio non potrà eliminare Lumen e tu potrai bloccare altre app in Lumen.|Protection in the Lumen browser is in place. Confirm once here with your Apple Account. Your child then can’t delete Lumen, and you can block other apps in Lumen.
@@ -523,6 +549,7 @@ Lesezeichen ändern|Modifier le signet|Modifica segnalibro|Edit bookmark
 Keine Seite offen|Aucune page ouverte|Nessuna pagina aperta|No pages open
 1 offene Seite|1 page ouverte|1 pagina aperta|1 open page
 %lld offene Seiten|%lld pages ouvertes|%lld pagine aperte|%lld open pages
+Seite schliessen|Fermer la page|Chiudi la pagina|Close page
 Neue Seite|Nouvelle page|Nuova pagina|New page
 Alle schliessen|Tout fermer|Chiudi tutte|Close all
 Alle offenen Seiten schliessen?|Fermer toutes les pages ouvertes ?|Chiudere tutte le pagine aperte?|Close all open pages?

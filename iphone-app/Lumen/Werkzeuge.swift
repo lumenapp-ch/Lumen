@@ -16,6 +16,7 @@ enum Werkzeuge {
         return u.appendingPathComponent("werkzeuge.json")
     }()
     private static var startCache: [String]?
+    static let favoritenNotiz = Notification.Name("LumenFavoritenGeaendert")
 
     static func start() -> [String] {
         if startCache == nil, let d = try? Data(contentsOf: file), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
@@ -49,6 +50,7 @@ enum Werkzeuge {
             startCache = Array(a.filter { (alle.contains($0) || WebApps.ist($0)) && seen.insert($0).inserted }.prefix(10))
             if let d = try? JSONSerialization.data(withJSONObject: ["start": startCache!]) { try? d.write(to: file, options: .atomic) }
             Navigation.shared.startPage.run("typeof refresh === 'function' && refresh()")
+            NotificationCenter.default.post(name: favoritenNotiz, object: nil)
             return startCache
         default: return nil
         }
