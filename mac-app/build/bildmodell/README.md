@@ -4,7 +4,7 @@ Ein Sehmodell mit eigener Entscheidungsstufe. Es gibt eine Zahl von 0 bis 1 aus:
 
 - **Sehmodell:** TinyCLIP ViT-40M/32, Text-19M, LAION-400M, von Microsoft (MIT, `LICENSE`), Gewichte `wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M`. Nur der Bildteil, auf int8 verkleinert (rund 40 MB).
 - **Entscheidungsstufe:** logistische Regression auf den 512 Merkmalen, angelernt mit einzeln eingeordneten Bildern aus Open Images V7 (Angaben CC BY 4.0, Bilder CC BY 2.0), Newsbildern von nau.ch und Textbeschreibungen. Bilder mit Kindern wurden aus den zu verdeckenden Gruppen ausgeschlossen. Kein Bild liegt im Repo.
-- **Rechnen:** `build/bildmodell.js` mit TensorFlow.js, Zusammenspiel mit NSFWJS in `build/classifier-src.js`.
+- **Rechnen:** `build/bildmodell.js` mit TensorFlow.js: mit Grafikkarte über WebGL (MacBook Air mit Apple-Chip rund 0,1 s pro Bild), ohne Grafikkarte über WebAssembly (`ui/tfjs-backend-wasm-simd.wasm`, rund 0,4 s auf einem Rechner mit 4 Kernen). Zusammenspiel mit NSFWJS in `build/classifier-src.js`.
 
 ## Messung (23.12.2026, Stufe «Streng», Kreuzprüfung)
 

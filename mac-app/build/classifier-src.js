@@ -1,10 +1,13 @@
 import * as tf from '@tensorflow/tfjs';
+import { setWasmPaths } from '@tensorflow/tfjs-backend-wasm';
 import { load } from 'nsfwjs/core';
 import { MobileNetV2Model } from 'nsfwjs/models/mobilenet_v2';
 import { bildmodell } from './bildmodell.js';
 let modelP = null;
 const getModel = () => modelP || (modelP = (async () => {
-  try { await tf.setBackend('webgl'); } catch { await tf.setBackend('cpu'); }
+  // Mit Grafikkarte über WebGL. Ohne (gesperrter Treiber, virtueller Computer) über WebAssembly, das ist rund zehnmal schneller als reines JavaScript.
+  setWasmPaths(Object.fromEntries(['tfjs-backend-wasm.wasm', 'tfjs-backend-wasm-simd.wasm', 'tfjs-backend-wasm-threaded-simd.wasm'].map(n => [n, new URL('tfjs-backend-wasm-simd.wasm', location.href).href])));
+  for (const b of ['webgl', 'wasm', 'cpu']) if (await tf.setBackend(b).catch(() => false)) break;
   await tf.ready(); tf.enableProdMode();
   return load('MobileNetV2', { modelDefinitions: [MobileNetV2Model] });
 })());
@@ -19,7 +22,7 @@ async function werte(modell, flaeche) {
 // Urteil nach dem Massstab von Lumen (23.12.): Das alte Modell (NSFWJS) hielt 28 von 100 harmlosen Bildern für anzüglich, das neue
 // (build/bildmodell.js) noch 2 bis 3, bei etwas mehr Treffern. Das neue entscheidet darum über leicht Bekleidetes und Aufreizendes.
 // Für Eindeutiges zählen beide: Was das alte für eindeutig hält, wird nur frei, wenn das neue praktisch sicher ist, dass es harmlos ist.
-// Gilt für Standbilder und Videobilder. Fehlt das neue Modell oder rechnet das Gerät ohne Grafikkarte, gilt das alte Urteil allein (strenger).
+// Gilt für Standbilder und Videobilder. Fehlt das neue Modell oder kann das Gerät nur mit reinem JavaScript rechnen, gilt das alte Urteil allein (strenger).
 const GRENZE = 0.6, SEHR_SICHER = 0.9, HARMLOS = 0.05, LANGSAM = 4000;
 let massstabP = null, zeiten = [];
 const massstab = () => massstabP || (massstabP = (async () => {
