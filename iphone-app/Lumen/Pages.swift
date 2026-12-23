@@ -711,14 +711,13 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
         // deren Regeln verlangen eine eindeutige App-Kennung statt der gewöhnlichen Safari-Kennung.
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         config.applicationNameForUserAgent = "Lumen/\(version) (iPhone-App; +https://lumenapp-ch.github.io/Lumen/)"
-        webView = WKWebView(frame: .zero, configuration: config)
+        webView = SeitenWebView(frame: .zero, configuration: config)
         super.init()
         stilSkript()
         webView.navigationDelegate = self
         webView.allowsLinkPreview = false
         webView.scrollView.minimumZoomScale = 1
         webView.scrollView.maximumZoomScale = 1
-        webView.ohneEingabeLeiste()
         webView.isOpaque = false
         webView.backgroundColor = UIColor(Theme.bg)
         _ = Self.textBeobachter
@@ -842,18 +841,7 @@ extension Diary {
 
 /// Lumen-eigene Seiten sollen wie die App wirken: ohne die Web-Leiste (↑ ↓ ✓) über der Tastatur (echtes iPhone, 21.12.).
 /// Nur für die eingebauten Seiten, nicht für den Browser (dort hilft die Leiste beim Ausfüllen fremder Formulare).
-extension WKWebView {
-    func ohneEingabeLeiste() {
-        guard let inhalt = scrollView.subviews.first(where: { String(describing: type(of: $0)).hasPrefix("WKContent") }) else { return }
-        let basis: AnyClass = type(of: inhalt)
-        let name = NSStringFromClass(basis) + "_LumenOhneLeiste"
-        var klasse: AnyClass? = NSClassFromString(name)
-        if klasse == nil, let neu = objc_allocateClassPair(basis, name, 0) {
-            let ohne: @convention(block) (AnyObject) -> AnyObject? = { _ in nil }
-            class_addMethod(neu, #selector(getter: UIResponder.inputAccessoryView), imp_implementationWithBlock(ohne), "@@:")
-            objc_registerClassPair(neu)
-            klasse = neu
-        }
-        if let k = klasse { object_setClass(inhalt, k) }
-    }
+/// Dokumentierter Weg: WebKit fragt die Webansicht selbst nach ihrer Leiste (inputAccessoryView), kein Eingriff in fremde Klassen.
+final class SeitenWebView: WKWebView {
+    override var inputAccessoryView: UIView? { nil }
 }

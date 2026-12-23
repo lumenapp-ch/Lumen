@@ -554,8 +554,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         guard let url = navigationAction.request.url else { return .cancel }
         let scheme = url.scheme?.lowercased() ?? ""
         if scheme == "about" || scheme == "blob" || scheme == "data" { return .allow }
-        // Keine anderen Apps öffnen (App Store, Telefon, andere Browser …). Ausnahme: nach dem Anmelden
-        // zurück in die App, die das Anmelden verlangt hat (z. B. claude://, msauth.…), nie in einen anderen Browser.
+        // Keine anderen Apps von selbst öffnen, nie in einen anderen Browser oder in den App Store. Ausnahmen: nach dem
+        // Anmelden zurück in die App, die das Anmelden verlangt hat (z. B. claude://, msauth.…), und nach einer Rückfrage
+        // Telefonnummern, Nachrichten, FaceTime und Karten (Apple-Regel 2.5.9: Die üblichen Links müssen gehen).
         guard scheme == "http" || scheme == "https" else {
             if navigationAction.targetFrame?.isMainFrame ?? true { Task { await self.andereApp(url, scheme, von: webView.url?.host ?? "") } }
             return .cancel
@@ -623,7 +624,11 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 return .cancel
             }
             if isMain { blocked = nil }
-            // „+2“ verhindert, dass Links in fremden Apps (z. B. YouTube-App) aufgehen.
+            // „+2“ verhindert, dass Links in fremden Apps (z. B. YouTube-App) und damit am Filter vorbei aufgehen.
+            // Der Wert steht nicht in Apples Anleitung (Regel 2.5.1). Geprüft am 23.12.2026: Firefox und DuckDuckGo nutzen im
+            // App Store genau dieselbe Zeile. Der dokumentierte Weg (abbrechen und selbst laden) verliert bei Anmeldefenstern die
+            // Verbindung zur Seite und schickt fremden Links strenge Cookies mit. Kennt iOS den Wert nicht, gilt .allow.
+            // Einzige erlaubte Ausnahme in mac-app/test/iphone-paket-test.js.
             return WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2) ?? .allow
         }
     }
@@ -695,9 +700,21 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             guard jetzt.timeIntervalSince(LumenWebView.zuletztBeruehrt) < 5, jetzt.timeIntervalSince(appFrage) > 4 else { return }
             appFrage = jetzt
             let seite = host.replacingOccurrences(of: "^www\\.", with: "", options: .regularExpression)
-            let (i, _) = await frageZeigen(I18n.t("Andere App öffnen?"),
-                                           (seite.isEmpty ? "" : seite + ": ") + I18n.t("Diese Seite möchte eine andere App öffnen") + " (" + String(scheme.prefix(40)) + ":).",
-                                           knoepfe: [(I18n.t("Abbrechen"), .cancel), (I18n.t("Öffnen"), .default)])
+            let von = seite.isEmpty ? "" : seite + ": "
+            var titel = I18n.t("Andere App öffnen?"), knopf = I18n.t("Öffnen")
+            var text = von + I18n.t("Diese Seite möchte eine andere App öffnen") + " (" + String(scheme.prefix(40)) + ":)."
+            if let art = Self.kontaktLink(url, scheme) {
+                switch art {
+                case .anruf: titel = I18n.t("Diese Nummer anrufen?"); knopf = I18n.t("Anrufen")
+                case .nachricht: titel = I18n.t("Eine Nachricht schreiben?")
+                case .facetime: titel = I18n.t("Mit FaceTime anrufen?"); knopf = I18n.t("Anrufen")
+                case .karten: titel = I18n.t("In der Karten-App öffnen?")
+                }
+                let ziel = art == .karten ? "" : Self.kontaktZiel(url)
+                text = von + ziel
+                if ziel.isEmpty { text = seite }
+            }
+            let (i, _) = await frageZeigen(titel, text, knoepfe: [(I18n.t("Abbrechen"), .cancel), (knopf, .default)])
             appFrage = Date()
             guard i == 1 else { return }
         }
@@ -708,14 +725,33 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         scheme.range(of: "^(claude|claude-dev|msauth(\\.[a-z0-9.-]+)?|com\\.googleusercontent\\.apps\\.[a-z0-9.-]+|com\\.anthropic\\.[a-z0-9.-]+)$", options: .regularExpression) != nil
     }
 
-    /// Rückweg in eine App nach dem Anmelden. Andere Browser, App Store, Telefon und Systemteile bleiben zu.
+    enum KontaktLink { case anruf, nachricht, facetime, karten }
+    /// Telefonnummern, Nachrichten, FaceTime und Karten: gehen nach der Rückfrage auf (Apple-Regel 2.5.9)
+    static func kontaktLink(_ url: URL, _ scheme: String) -> KontaktLink? {
+        switch scheme {
+        case "tel", "telprompt": return .anruf
+        case "sms": return .nachricht
+        case "facetime", "facetime-audio": return .facetime
+        case "maps": return .karten
+        default: return nil
+        }
+    }
+    /// Nummer oder Adresse aus dem Link, damit man vor dem Tippen sieht, wohin er geht. Nur Zeichen, die dort vorkommen.
+    static func kontaktZiel(_ url: URL) -> String {
+        let teile = url.absoluteString.split(separator: ":", maxSplits: 1)
+        guard teile.count == 2 else { return "" }
+        let ziel = String(teile[1]).split(whereSeparator: { "?&;".contains($0) }).first.map(String.init) ?? ""
+        let klar = ziel.removingPercentEncoding ?? ziel
+        return String(klar.filter { $0.isASCII && ($0.isLetter || $0.isNumber || "+-.() @_*#".contains($0)) }.prefix(60))
+    }
+
+    /// Apps, die eine Webseite öffnen darf. Andere Browser, App Store und Systemteile bleiben zu.
     static func appRueckweg(_ scheme: String) -> Bool {
-        let zu: Set<String> = ["http", "https", "file", "ftp", "javascript", "data", "blob", "about", "tel", "telprompt", "sms", "facetime",
-            "facetime-audio", "itms", "itmss", "itms-apps", "itms-appss", "itms-services", "apps", "app-settings", "app-prefs", "prefs",
-            "shortcuts", "workflow", "x-web-search", "x-safari-http", "x-safari-https", "safari", "com-apple-safari", "googlechrome",
+        let zu: Set<String> = ["http", "https", "file", "ftp", "javascript", "data", "blob", "about", "itms", "itmss", "itms-apps", "itms-appss", "itms-services",
+            "apps", "app-settings", "app-prefs", "prefs", "shortcuts", "workflow", "x-web-search", "x-safari-http", "x-safari-https", "safari", "com-apple-safari", "googlechrome",
             "googlechromes", "firefox", "firefox-focus", "focus", "microsoft-edge", "microsoft-edge-http", "microsoft-edge-https", "opera",
             "opera-http", "opera-https", "brave", "vivaldi", "duckduckgo", "ddgquickhaptic", "arc", "orion", "onionbrowser", "tor",
-            "yandexbrowser", "ucbrowser", "puffin", "dolphin", "kiwi", "maps", "music", "youtube", "vnd.youtube", "instagram", "tiktok",
+            "yandexbrowser", "ucbrowser", "puffin", "dolphin", "kiwi", "music", "youtube", "vnd.youtube", "instagram", "tiktok",
             "snssdk1233", "snssdk1128", "twitter", "fb", "spotify", "netflix", "nflx"]
         guard scheme.count >= 2, scheme.count <= 64, scheme.range(of: "^[a-z][a-z0-9+.-]*$", options: .regularExpression) != nil else { return false }
         if zu.contains(scheme) { return false }

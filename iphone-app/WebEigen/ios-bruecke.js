@@ -216,7 +216,6 @@
           const neu = document.createElement('a'); neu.textContent = T('Weiteren Kurs beginnen'); neu.setAttribute('role', 'button');
           neu.onclick = () => { const n = document.querySelector('#tabs .neu'); if (n) { n.click(); scrollTo(0, 0); } }; zeile(neu);
         }
-        const bald = $('baldListe'); if (bald) { const t = bald.previousElementSibling; const d = einklappen('Bald', [bald]); if (d && t && t.tagName === 'H3') t.remove(); }
       }
     };
     const alles = () => { falten(); ruhig(); };
