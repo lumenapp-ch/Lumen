@@ -27,8 +27,9 @@ html.abend::after{opacity:.26}
 /* ---------- Sanfte Animationen ---------- */
 @keyframes lumenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes lumenGlow{0%{box-shadow:0 0 0 0 rgba(233,198,117,.9)}70%{box-shadow:0 0 0 10px rgba(233,198,117,0)}100%{box-shadow:0 0 0 0 rgba(233,198,117,0)}}
-html.anim body{animation:lumenIn .35s ease both}
-html.anim .card{animation:lumenIn .45s ease both}
+/* backwards statt both: Bleibt die Verschiebung nach dem Einblenden stehen, richten sich Fenster mit position:fixed nach der ganzen Seite statt nach dem Bildschirm (Monatsrückblick, 23.12.) */
+html.anim body{animation:lumenIn .35s ease backwards}
+html.anim .card{animation:lumenIn .45s ease backwards}
 html.anim .card:nth-child(2){animation-delay:.05s}html.anim .card:nth-child(3){animation-delay:.1s}html.anim .card:nth-child(4){animation-delay:.15s}
 html.anim .bead.on,html.anim .check.on .box,html.anim .move.done .mi{animation:lumenGlow .7s ease-out}
 html.anim button{transition:background .2s,box-shadow .2s,transform .12s,filter .2s}html.anim button:active{transform:scale(.97)}

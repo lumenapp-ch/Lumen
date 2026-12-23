@@ -79,7 +79,7 @@ private struct SeitenKarte: View {
             }
             .padding(.leading, 12)
             Color.clear
-                .overlay(alignment: .top) {
+                .overlay(alignment: seite.bild == nil ? .top : .topLeading) {   // breite Seiten zeigen den Anfang, nicht die Mitte
                     if let b = seite.bild {
                         Image(uiImage: b).resizable().scaledToFill()
                     } else {
