@@ -47,6 +47,7 @@ function regeln() {
 const hostVon = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 // Wo der Werbeblocker nie eingreift: Bot-Prüfungen, Anmelden, Betrugsschutz, Banken (gleiche Regeln am iPhone)
 const { istPruefung, anmeldeSeite, sicherHost, zahlungsSeite, ytHost } = require('./werbe-seiten');
+const hinweise = require('./cookie-hinweise');
 // Cookie-Hinweis auf dieser Seite selbst beantworten (z. B. «Zustimmen oder Abo», Karten und Videos, die erst nach Zustimmung laden), 20.12.
 function cookieSelbst(url) { const h = hostVon(url); return !!h && laden().cookieAus.some(a => h === a || h.endsWith('.' + a)); }
 function ausnahme(url) {
@@ -124,7 +125,7 @@ function setup(o) {
     const isTop = !e.senderFrame || e.senderFrame === wc.mainFrame;
     try {
       return {
-        config: { enabled: true, autoAction: 'optOut', disabledCmps: [], enablePrehide: true, enableCosmeticRules: true, enableGeneratedRules: true, enableHeuristicDetection: true, enablePopupMutationObserver: true, detectRetries: 20, isMainWorld: false, prehideTimeout: 2000, heuristicMode: 'tier1', logs: { lifecycle: false, rulesteps: false, detectionsteps: false, evals: false, errors: false, messages: false, waits: false } },
+        config: hinweise.config(),
         rules: { autoconsent: [], compact: B.filterCompactRules(regeln(), { url, mainFrame: isTop }) }
       };
     } catch { return null; }
@@ -135,7 +136,7 @@ function setup(o) {
     try { return await fr.executeJavaScript('(' + B.evalSnippets[id].toString() + ')()', true); } catch { return false; }
   });
   // Ablehnen ging nicht (unbekannter Hinweis): dann wenigstens ausblenden, mit den Cookie-Listen (EasyList Cookie, uBlock Origin)
-  ipcMain.handle('lumen-cookies-rest', (e, url, f) => {
+  ipcMain.handle('lumen-cookies-rest', async (e, url, f) => {
     const wc = e.sender;
     if (!laden().cookies || !aktivFuer(wc) || typeof url !== 'string' || cookieSelbst(url) || cookieSelbst(wc.getURL()) || anmeldeSeite(url) || !cEng() || !f || typeof f !== 'object') return;
     try {
@@ -144,7 +145,9 @@ function setup(o) {
       const a = cookieEngine.getCosmeticsFilters({ ...basis, getBaseRules: true, getInjectionRules: false, getRulesFromHostname: true, getRulesFromDOM: false });
       const b = cookieEngine.getCosmeticsFilters({ ...basis, classes: arr(f.classes), ids: arr(f.ids), hrefs: [], getBaseRules: false, getInjectionRules: false, getRulesFromHostname: false, getRulesFromDOM: true });
       const st = [a, b].filter(x => x.active !== false).map(x => x.styles).join('\n');
-      if (st.trim()) wc.insertCSS(st, { cssOrigin: 'user' }).catch(() => {});
+      if (!st.trim()) return false;
+      await wc.insertCSS(st, { cssOrigin: 'user' });
+      return true;
     } catch {}
   });
   ipcMain.on('lumen-cookies-fertig', e => { if (aktivFuer(e.sender)) zaehle('cookies'); });
