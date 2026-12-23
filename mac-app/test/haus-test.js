@@ -12,6 +12,12 @@ assert.strictEqual(D.verzichtSetzen(v, 'instagram', false, jetzt + 25 * min).ins
 assert.deepStrictEqual(D.verzichtSetzen(v, 'instagram', true, jetzt + 25 * min), { instagram: { seit: jetzt } }); // doch weiter verzichten
 assert.deepStrictEqual(D.verzichtSetzen(v, '', false, morgen + 1), {}); // abgelaufen: aufgeräumt
 assert.deepStrictEqual(D.verzichtSetzen({ x: { seit: 1 }, instagram: 'kaputt' }, 'fremd', true, jetzt), {});
+// Nach einem Fall: zwei Wochen weglassen, früher wieder offen erst am nächsten Morgen
+v = D.verzichtTage({}, 'tiktok', 14, jetzt); const ende = new Date(2027, 0, 6, 5).getTime();
+assert.strictEqual(v.tiktok.bis, ende); assert.ok(D.verzichtet('https://www.tiktok.com/', v, ende - 1) && !D.verzichtet('https://www.tiktok.com/', v, ende));
+assert.strictEqual(D.verzichtSetzen(v, 'tiktok', false, jetzt + 20 * min).tiktok.bis, morgen);
+assert.deepStrictEqual(D.verzichtTage({ instagram: { seit: 5 } }, 'instagram', 14, jetzt), { instagram: { seit: 5 } }); // ohne Ende bleibt ohne Ende
+assert.deepStrictEqual(D.verzichtTage({}, 'fremd', 14, jetzt), {});
 for (const k of D.VERZICHT) assert.ok(D.DIENSTE.some(d => d.id === k));
 console.log('Dein Haus: alles in Ordnung');
 

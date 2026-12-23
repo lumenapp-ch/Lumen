@@ -304,7 +304,8 @@ function neuZeigen(an) {
   if (neuBeantwortet) return; // offen lassen, bis man «Weiter» tippt
   const war = !$('neu').classList.contains('hidden'); $('neu').classList.toggle('hidden', !an);
   if (!an || (war && $('neuVor').firstChild)) return;
-  window.lumenNachFall.morgen($('neuVor'), arg => P('nachFall', arg), ja => { neuBeantwortet = true; $('neuVor').replaceChildren(); $('neuVor').className = ''; $('neuVorOk').textContent = ja ? 'Steht in deinem Plan. Er erscheint beim Notfall.' : ''; });
+const zu = () => { neuBeantwortet = true; $('neuVor').replaceChildren(); $('neuVor').className = ''; };
+  schwerLaden().then(c => window.lumenNachFall.morgen($('neuVor'), { warum: c.warum, name: '', spaeter: true, sende: arg => { neuBeantwortet = true; return P('nachFall', arg); }, fertig: zu }));
 }
 $('neuOk').onclick = async () => { neuBeantwortet = false; await P('neuGesehen', { id: sel }); $('neu').classList.add('hidden'); };
 // Was man nach einem Fall lernt, kommt mit Datum in den Abschnitt «Wenn ich falle»

@@ -3087,20 +3087,31 @@ function sosNote(arg) {
   if ('drang' in arg) e.drang = Math.max(0, Math.min(10, Math.round(+arg.drang || 0)));
   diarySave(); broadcastDiary(); return true;
 }
-// Am Morgen nach einem Fall (ui/nachfall.js): einmal fragen, was vorher war, auf Wunsch einen Satz in die Wenn-Dann-Pläne übernehmen.
+// Am Morgen nach einem Fall (ui/nachfall.js): einmal fragen, welche Säule man stärken möchte, den Satz in die Wenn-Dann-Pläne übernehmen
+// und die gewählte Hilfe gleich einrichten. «Später» lässt die Frage nur noch im Tagebuch stehen.
 const nachfallLib = require('./ui/nachfall');
 const gesternStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return todayStr(d); };
 const nachFallOffen = dd => { const g = dd.days[gesternStr()] || {}; return new Date().getHours() >= 4 && g.rein === false && !g.nach; };
 function nachFall(arg) {
   const dd = diaryLoad(), k = gesternStr(), g = dd.days[k];
   if (!g || g.rein !== false) return false;
-  const jetzt = Date.now(), a = arg || {};
-  g.nach = { vor: (Array.isArray(a.vor) ? a.vor : []).filter(v => ['muede', 'allein', 'stress', 'langweilig'].includes(v)), t: jetzt }; g._t = jetzt;
-  const alt = Array.isArray((dd.config || {}).plaene) ? dd.config.plaene : [];
-  const neu = (Array.isArray(a.plaene) ? a.plaene : []).slice(0, 4).map(p => ({ wenn: String((p && p.wenn) || '').trim().slice(0, 200), dann: String((p && p.dann) || '').trim().slice(0, 200) }))
-    .filter(p => p.wenn && p.dann && !alt.some(q => q.wenn === p.wenn && q.dann === p.dann));
-  if (neu.length) dd.config = { ...(dd.config || {}), plaene: [...neu, ...alt].slice(0, 20), _t: jetzt }; // zuoberst: Der Notfall zeigt nur die ersten
-  diarySave(); return true;
+  const jetzt = Date.now(), a = arg || {}, txt = (v, n) => String(v || '').trim().slice(0, n);
+  if (a.spaeter === true) { if (!g.nach) { g.nach = { spaeter: true, t: jetzt }; g._t = jetzt; diarySave(); } return { ok: true }; }
+  const vor = nachfallLib.FALL[a.vor] || a.vor === 'egal' ? a.vor : '', grund = txt(a.grund, 200), seit = todayStr(new Date(jetzt - 90 * 864e5));
+  const schon = vor && vor !== 'egal' ? Object.entries(dd.days).filter(([t, x]) => t >= seit && t !== k && x && x.nach && x.nach.vor === vor).length : 0;
+  g.nach = { vor, ...(grund ? { grund } : {}), t: jetzt }; g._t = jetzt;
+  const c = dd.config || {}, neu = {}, alt = Array.isArray(c.plaene) ? c.plaene : [], p = { wenn: txt(a.plan && a.plan.wenn, 200), dann: txt(a.plan && a.plan.dann, 200) };
+  if (p.wenn && p.dann) neu.plaene = [p, ...alt.filter(q => q.wenn !== p.wenn || q.dann !== p.dann)].slice(0, 20); // zuoberst: Der Notfall zeigt nur die ersten
+  let hilfe; const h = a.hilfe || {};
+  if (h.art === 'schlaf') hilfe = schlafAb22();
+  if (h.art === 'verzicht') { neu.verzicht = dienste.verzichtTage(c.verzicht, String(h.k), 14, jetzt); hilfe = true; }
+  if (h.art === 'gewohnheit') { // höchstens drei auf einmal, wie in «Dein Haus»
+    const l = Array.isArray(c.routine) ? c.routine : DEFAULT_ROUTINE, n = txt(h.k, 80); hilfe = !!n && (l.includes(n) || l.length < 3);
+    if (hilfe && !l.includes(n)) neu.routine = [...l, n];
+  }
+  if (h.art === 'warum' && txt(h.k, 600)) { neu.why = txt(h.k, 600); neu.warumBis = jetzt + 7 * 864e5; hilfe = true; }
+  if (Object.keys(neu).length) dd.config = { ...c, ...neu, _t: jetzt };
+  diarySave(); broadcastDiary(); return { ok: true, schon, ...(hilfe === undefined ? {} : { hilfe }) };
 }
 // Notfall: Vertrauensperson anrufen oder ihr schreiben (ui/helfer.js). Name und Nummer liegen im Tagebuch, Lumen sendet nie von selbst.
 const helferSauber = l => (Array.isArray(l) ? l : []).map(h => ({ n: String((h && h.n) || '').replace(/\s+/g, ' ').trim().slice(0, 60), t: String((h && h.t) || '').replace(/[^\d+ ()\/.-]/g, '').trim().slice(0, 30) })).filter(h => h.n && h.t.replace(/\D/g, '').length >= 3).slice(0, 2);
@@ -3840,7 +3851,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   const l30 = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return todayStr(d); });
   return { streak: p.streak, tage30: nachfallLib.reineTage(dd.days, l30), day: p.day, critical: p.critical, median: p.median, goal: +c.goal || 30,
     routine: [rDone, rTotal], gewohnheiten: rTotal === routine.length ? routine.map(r => [r, !!(x.routine || {})[r]]) : [], ave: x.ave || {}, tasks: [tasks.filter(t => t.d).length, tasks.length],
-    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, saeule: x.saeule || null, zurueck: !glaube() && nachFallOffen(dd), abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
+    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', warum: +c.warumBis > Date.now() ? c.why || '' : '', rein: x.rein ?? null, saeule: x.saeule || null, zurueck: !glaube() && nachFallOffen(dd), abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
 });
 
 // ---- Tagebuch (bleibt nur auf diesem Mac, im Benutzerordner) ----
@@ -5329,6 +5340,13 @@ function inSchlaf(now = new Date()) {
   const c = schlafCfg(); if (!s.enabled || !c.an) return false;
   if (Date.now() < schlafPlus.bis) return false;
   return inWindow(c.ab, c.bis);
+}
+// Hilfe nach einem Fall: Schlafenszeit ab 22 Uhr. Eine frühere bleibt, dann gibt es nichts zu ändern (false).
+function schlafAb22() {
+  const c = schlafCfg(), m = hmMin(c.ab); if (c.an && m >= 17 * 60 && m <= 22 * 60) return false;
+  fzLoad().schlaf = { an: true, ab: '22:00', bis: c.bis };
+  try { sicher.schreiben(fzFile, JSON.stringify(fzLoad(), null, 1)); } catch {}
+  return true;
 }
 const SEARCH_HOSTS = ['google.com', 'google.ch', 'google.de', 'duckduckgo.com', 'bing.com', 'gstatic.com', 'wikipedia.org', 'wikimedia.org', 'deepl.com', 'leo.org', 'duden.de'];
 function fzToday() { // aktive oder nächste Fokuszeit heute

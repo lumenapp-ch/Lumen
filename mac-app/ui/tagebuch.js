@@ -434,7 +434,7 @@ function renderPure() {
   if (r === false && dayState(cur) !== 'zu') {
     if (fh.dataset.tag !== cur) { // beim Tippen in anderen Feldern nicht neu aufbauen, sonst gehen die Häkchen verloren
       fh.dataset.tag = cur; const c = cfg(), name = ((c.helfer || [])[0] || {}).n || (/\p{L}/u.test(c.contact || '') ? c.contact : '');
-      lumenNachFall.abend(fh, { tage: lumenNachFall.reineTage(data.days, letzte30()), name, helfer: (cmd, arg) => L.diary('helfer', { cmd, arg }) });
+      lumenNachFall.abend(fh, { tage: lumenNachFall.reineTage(data.days, letzte30()), name });
     }
     return;
   }
@@ -442,15 +442,19 @@ function renderPure() {
   if (r === false) { const m = lumenMotivation('fall', keyToDate(cur).getDate()); fh.innerHTML = '<b></b> <span></span><small></small>'; fh.querySelector('b').textContent = m.h + '.'; fh.querySelector('span').textContent = m.t; fh.querySelector('small').textContent = m.q; fh.classList.remove('hidden'); }
   else fh.classList.add('hidden');
 }
-// Am Morgen nach einem Fall einmal die Frage nach dem Vorher (ab 4 Uhr, vorher ist noch «gestern Abend»)
+// Am Morgen nach einem Fall einmal die Frage, welche Säule man stärken möchte (ab 4 Uhr, vorher ist noch «gestern Abend»).
+// Einmal offen, bleibt die Karte bis zum Schluss stehen, auch wenn das Tagebuch neu lädt.
+let nfTag = '';
 function renderNachFall() {
-  const k = $('nfMorgen'), g = data.days[addDays(todayKey(), -1)] || {};
-  const offen = cur === todayKey() && new Date().getHours() >= 4 && g.rein === false && !g.nach;
+  const k = $('nfMorgen'), heute = todayKey(), g = data.days[addDays(heute, -1)] || {};
+  const offen = cur === heute && (nfTag === heute || (new Date().getHours() >= 4 && g.rein === false && (!g.nach || !!g.nach.spaeter)));
   if (offen === !k.classList.contains('hidden')) return;
-  k.classList.toggle('hidden', !offen); if (!offen) return;
-  lumenNachFall.morgen(k.querySelector('div'), arg => L.diary('nachFall', arg), async ja => {
-    const f = await L.diary('get'); if (f) { data.config = f.config; g.nach = ((f.days || {})[addDays(todayKey(), -1)] || {}).nach; }
-    k.querySelector('div').replaceChildren(Object.assign(document.createElement('p'), { className: 'nf-gut', textContent: ja ? 'Steht in deinem Plan. Er erscheint beim Notfall.' : 'In Ordnung. Heute ist ein neuer Tag.' }));
+  k.classList.toggle('hidden', !offen); if (!offen || nfTag === heute) return;
+  nfTag = heute; const c = cfg();
+  lumenNachFall.morgen(k.querySelector('div'), {
+    warum: c.why, name: ((c.helfer || [])[0] || {}).n || (/\p{L}/u.test(c.contact || '') ? c.contact : ''), spaeter: !!(g.nach && g.nach.spaeter),
+    sende: async arg => { const r = await L.diary('nachFall', arg), f = await L.diary('get'); if (f) { data.config = f.config; g.nach = ((f.days || {})[addDays(todayKey(), -1)] || {}).nach; } return r; },
+    fertig: () => { nfTag = ''; k.classList.add('hidden'); L.ui('home'); }
   });
 }
 function renderWissen() {

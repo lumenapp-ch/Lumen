@@ -38,6 +38,17 @@ function schwer(days) {
   if (!l.length) { const p = document.createElement('p'); p.className = 'small'; p.style.margin = '0'; p.textContent = 'Wenn du im Notfall antippst, was es ausgelöst hat, steht es hier.'; a.append(p); }
   for (const [t, q] of l) { const d = document.createElement('div'); d.className = 'au'; d.innerHTML = '<div><span></span><b></b></div><i><u></u></i>'; d.querySelector('span').textContent = t; d.querySelector('b').textContent = q; d.querySelector('u').style.width = 100 * q / l[0][1] + '%'; a.append(d); }
 }
+// Was am Morgen nach einem Fall gestimmt hat (nachfall.js), dazu die letzten eigenen Gründe
+const VORHER = { spaet: 'Es war spät, und das Handy lag neben mir', offen: 'Ich bin beim Scrollen hängen geblieben', leer: 'Ich war müde, leer oder gelangweilt', allein: 'Ich war allein damit', fern: 'Ich habe nicht mehr gebetet', warum: 'Ich wusste nicht mehr, wofür' };
+function vorher(days) {
+  const box = $('nach'), l = days.map(([, x]) => x.nach).filter(n => n && VORHER[n.vor]), z = {}; box.textContent = '';
+  if (!l.length) return;
+  for (const n of l) if (!n.grund) z[n.vor] = (z[n.vor] || 0) + 1;
+  const h = document.createElement('h3'); h.textContent = 'Was vorher war'; box.append(h);
+  const zeile = (t, q, eigen) => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'); d.className = 'vh'; s.textContent = t; b.textContent = q; if (eigen) s.translate = false; d.append(s, b); box.append(d); };
+  for (const [k, q] of Object.entries(z).sort((a, b) => b[1] - a[1])) zeile(VORHER[k], q + '×');
+  for (const n of l.filter(x => x.grund).slice(-3).reverse()) zeile('«' + n.grund + '»', '', true);
+}
 // «Was dich trägt»: das Haus mit Licht in jeder Säule, aus den Antworten am Abend (tagebuch.js, getragen). Höchstens ein Hinweis, keine Punkte.
 const SAEULEN = [['schutz', 'Schutz'], ['verzicht', 'Verzicht'], ['gewohnheiten', 'Gewohnheiten'], ['gemeinschaft', 'Gemeinschaft']];
 const WENIG = {
@@ -102,7 +113,7 @@ function render() {
   tile(Z, zeit(surfDays ? Math.round(surf / surfDays / 60) : 0), 'im Schnitt'); tile(Z, proz(abl, surf), 'davon Ablenkung'); tile(Z, fok, 'Fokus-Unterbrechungen');
   const st = $('strip'); st.innerHTML = ''; st.classList.toggle('kurz', span <= 30);
   for (const [k, x] of days) { const i = document.createElement('i'); if (x.rein === true) i.className = 'r'; else if (x.rein === false) i.className = 'f'; if (k === key(now)) i.classList.add('h'); i.title = k; st.append(i); }
-  traegt(days); schwer(days);
+  traegt(days); schwer(days); vorher(days);
   const ch = $('chart'); ch.innerHTML = '';
   const last = days.slice(-Math.min(span, 60)); const max = Math.max(60, ...last.map(([, x]) => (x.zeit && x.zeit.surf) || 0));
   for (const [k, x] of last) { const d = document.createElement('div'); const v = (x.zeit && x.zeit.surf) || 0; d.style.height = (100 * v / max) + '%'; if (x.zeit && x.zeit.ablenkung > v / 2) d.className = 'ab'; d.title = `${k}: ${Math.round(v / 60)} Min.`; ch.append(d); }

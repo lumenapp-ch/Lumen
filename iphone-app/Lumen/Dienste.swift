@@ -38,6 +38,10 @@ if (typeof URL === 'undefined') {
         guard let v = Diary.shared.config["verzicht"] as? [String: Any], !v.isEmpty else { return false }
         return call("verzichtet", [url, v, Date().timeIntervalSince1970 * 1000])?.toBool() ?? false
     }
+    /// Nach einem Fall: für eine feste Zeit weglassen (verzichtTage in lib/dienste.js)
+    static func verzichtTage(_ v: Any?, _ id: String, _ tage: Int) -> [String: Any] {
+        call("verzichtTage", [v as? [String: Any] ?? [:], id, tage, Date().timeIntervalSince1970 * 1000])?.toDictionary() as? [String: Any] ?? [:]
+    }
     static func verzichtSetzen(_ v: Any?, _ id: String, _ an: Bool) -> [String: Any] {
         call("verzichtSetzen", [v as? [String: Any] ?? [:], id, an, Date().timeIntervalSince1970 * 1000])?.toDictionary() as? [String: Any] ?? [:]
     }

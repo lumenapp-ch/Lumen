@@ -255,8 +255,9 @@ function refresh() { if (L) L.today().then(t => {
   window._prgPunkt = pgs.some(pg => !pg.fertig && !pg.erledigt); if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
   // Nur der eigene Leitsatz und was noch offen ist; die Fragen für den Tag stehen im Tagebuch
   const fr = $('frage'), eigenes = txt => { const x = neu('span', '', txt); x.translate = false; return x; }; fr.textContent = '';
-  if (t.leitsatz) fr.append(eigenes('„' + t.leitsatz + '“'));
-  if (t.open.length) { if (t.leitsatz) fr.append(' · '); fr.append(neu('span', '', 'Noch offen:'), ' ', eigenes(t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : ''))); }
+  if (t.warum) fr.append(neu('span', '', 'Dein Warum:'), ' ', eigenes('„' + t.warum + '“')); // eine Woche lang nach einem Fall (nachfall.js)
+  else if (t.leitsatz) fr.append(eigenes('„' + t.leitsatz + '“'));
+  if (t.open.length && !t.warum) { if (t.leitsatz) fr.append(' · '); fr.append(neu('span', '', 'Noch offen:'), ' ', eigenes(t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : ''))); }
   if (!fr.firstChild) fr.append(neu('span', '', t.abend ? 'Schön. Du hast auf den Tag geschaut.' : $('pfad').querySelector('.on') ? 'Schön, du bist unterwegs.' : 'Fang mit etwas Kleinem an.'));
   $('diaryLabel').textContent = t.zurueck ? 'Kurz zurückschauen' : h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Gewohnheiten abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';
 }); }
