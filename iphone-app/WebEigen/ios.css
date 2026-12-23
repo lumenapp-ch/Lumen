@@ -464,7 +464,7 @@ body.heuteneu #hliste .hz.halb{flex:1 1 calc(50% - 10px);width:auto}
 /* ---- Breite Bildschirme (iPad): gleiche Seiten, aber mit angenehmer Zeilenlänge ---- */
 @media (min-width:701px){
   /* Heute: Inhalt in der Mitte, das Bild geht über die ganze Breite */
-  body.heuteneu .kopf .innen,body.heuteneu .page .wrap{padding-left:max(24px,calc((100% - 720px) / 2))!important;padding-right:max(24px,calc((100% - 720px) / 2))!important}
+  body.heuteneu .kopf .innen,body.heuteneu .page .wrap{padding-left:max(24px,calc((100% - 720px) / 2))!important;padding-right:max(24px,calc((100% - 720px) / 2))!important;max-width:none}
   body.heuteneu .page #today .big{width:auto;min-width:300px}
   /* Kalender: Suchfeld bricht um statt abgeschnitten zu werden */
   body:has(#mini) .top{flex-wrap:wrap}
@@ -522,3 +522,11 @@ html.ipad #suchfeldKarte{display:none!important}   /* Darstellung: am iPad steht
 /* Zwischenfrage (zwischenfrage.js): Der Hilfe-Knopf rückt über die Karte, damit er immer ohne Rollen sichtbar bleibt */
 body.heuteneu.mitfrage .page #sos{order:-2;margin-bottom:0}
 body.heuteneu.mitfrage #zf{order:-1;margin:0 0 14px}
+
+/* Notfall am iPad: Das Bild füllt die ganze Höhe (am Mac ist oben die Leiste abgezogen); hochkant steht es oben statt schmal daneben,
+   sonst fehlen dem Haus die äusseren Säulen. Gleiche Grenze wie «Dein Haus» (saeule.css) */
+html.ipad .ov-page #ovSos.tf-nacht .hz-bild{height:calc(100vh + env(safe-area-inset-bottom))}
+@media (max-width:760px){html.ipad .ov-page #ovSos.tf-nacht .hz-bild{height:50vw;background-position:50% 85%}}
+@media (min-width:761px) and (max-width:1000px) and (max-aspect-ratio:5/4){html.ipad .ov-page #ovSos.tf-nacht{display:block}
+  html.ipad .ov-page #ovSos.tf-nacht .hz-bild{position:relative;height:52vw;background-position:50% 85%}
+  html.ipad .ov-page #ovSos.tf-nacht .hz-text{max-width:700px;margin:0 auto}}
