@@ -1349,7 +1349,13 @@ function linkZiel(wc, url) {
 let vollbildWc = null;
 app.on('web-contents-created', (e, wc) => {
   wc.on('enter-html-full-screen', () => { vollbildWc = wc; layout(); });
-  wc.on('leave-html-full-screen', () => { if (vollbildWc === wc) vollbildWc = null; layout(); });
+  wc.on('leave-html-full-screen', () => {
+    const selbst = vollbildWc === wc; // sonst hat Lumen das Vollbild beendet, weil etwas anderes nach vorne kam: dort bleibt die Tastatur
+    if (selbst) vollbildWc = null;
+    layout();
+    if (selbst && !locked && !overlay && (inner ? inner.view.webContents : (active() || { view: {} }).view.webContents) === wc) tastaturAn(wc);
+  });
+  wc.on('before-input-event', (ev, i) => vollbildTaste(wc, ev, i));
   wc.once('destroyed', () => { if (vollbildWc === wc) { vollbildWc = null; layout(); } });
 });
 // Die Seite im Vollbild, solange sie wirklich vorne ist. Ist inzwischen etwas anderes offen (neuer Tab, Werkzeug), endet das Vollbild.
@@ -1362,21 +1368,47 @@ function vollbildView() {
   return null;
 }
 function vollbildVerlassen(wc) { wc.executeJavaScript('document.fullscreenElement && document.exitFullscreen().catch(() => {}); 0', true).catch(() => {}); }
+// Lumen selbst beendet das Vollbild, weil jetzt etwas in der Leiste gebraucht wird (Adresse, Suchen, Tab-Liste): Sie wäre sonst verdeckt.
+function vollbildEnde() {
+  if (!vollbildWc || vollbildWc.isDestroyed()) return;
+  const wc = vollbildWc; vollbildWc = null;
+  vollbildVerlassen(wc); layout();
+}
+// Tastatur zur Seite: Legt man eine Ansicht im Fenster neu nach oben, verliert sie am Mac die Tastatur an die (verdeckte) Leiste.
+// Leertaste, Pfeile und Esc kamen im Vollbild darum nicht mehr beim Video an (23.12., test/vollbild-tasten-test.js).
+// Nur wenn Lumen gerade vorne ist, sonst holte focus() das Fenster vor eine andere App.
+function tastaturAn(wc) { if (win && !win.isDestroyed() && win.isFocused() && wc && !wc.isDestroyed()) wc.focus(); }
+const vollbildTastatur = () => { if (vollbildAn && vollbildWc) tastaturAn(vollbildWc); };
+// Landet eine Taste im Vollbild trotzdem bei einer verdeckten Ansicht von Lumen, geht sie ans Video weiter. Kurzbefehle bleiben im Menü.
+const TASTEN = /^(?:Arrow(?:Left|Right|Up|Down)|Home|End|PageUp|PageDown|Enter|Tab)$/;
+function vollbildTaste(wc, ev, i) {
+  if (!vollbildAn || !vollbildWc || vollbildWc.isDestroyed() || wc === vollbildWc || i.meta || i.control || i.alt || !win || win.isDestroyed()) return;
+  if (wc !== win.webContents && !win.contentView.children.some(v => v.webContents === wc)) return;
+  const keyCode = i.key === ' ' ? 'space' : TASTEN.test(i.key) ? i.key.replace('Arrow', '') : i.key.length === 1 ? i.key : '';
+  if (!keyCode && i.key !== 'Escape') return;
+  ev.preventDefault();
+  if (i.key === 'Escape') { if (i.type === 'keyDown') vollbildVerlassen(vollbildWc); return; }
+  tastaturAn(vollbildWc);
+  vollbildWc.sendInputEvent({ type: i.type === 'keyUp' ? 'keyUp' : 'keyDown', keyCode, modifiers: [...(i.shift ? ['shift'] : []), ...(i.isAutoRepeat ? ['isAutoRepeat'] : [])] });
+}
 let vollbildAn = false;
 function layout() {
   if (!win || win.isDestroyed()) return;
   const [w, h] = win.getContentSize();
   const voll = vollbildView();
   // Verdeckte Fensterleiste: Ihr Ziehbereich würde sonst Klicks oben im Video abfangen
-  if (vollbildAn !== !!voll) { vollbildAn = !!voll; win.webContents.send('vollbild', vollbildAn); }
+  const gewechselt = vollbildAn !== !!voll;
+  if (gewechselt) { vollbildAn = !!voll; win.webContents.send('vollbild', vollbildAn); }
   if (voll) {
     // Die Seite nur anfassen, wenn sich etwas geändert hat: Früher wurde sie bei jedem Aufruf (Maus über einem Link, neue Nachricht)
     // kurz auf die kleine Grösse gesetzt und wieder vergrössert, das Video sprang (22.12., test/vollbild-test.js).
     const b = voll.getBounds();
     if (b.x || b.y || b.width !== w || b.height !== h) voll.setBounds({ x: 0, y: 0, width: w, height: h });
     voll.setVisible(true);
-    if (win.contentView.children.at(-1) !== voll) win.contentView.addChildView(voll);
+    const nachOben = win.contentView.children.at(-1) !== voll;
+    if (nachOben) win.contentView.addChildView(voll);
     for (const v of [sideView, vorView, linkView]) if (v) v.setVisible(false);
+    if (gewechselt || nachOben) vollbildTastatur();
     teilerOben = ''; // Vollbild ändert die Reihenfolge: danach neu legen
     return;
   }
@@ -1820,7 +1852,7 @@ function tabZurueck(wc) {
 
 // Auf der Seite suchen (⌘F): Suchfeld oben in der Leiste, Treffer zählt Chromium
 function suchZiel() { if (inner && inner.view.webContents && !inner.view.webContents.isDestroyed()) return inner.view.webContents; const t = active(); return t && !t.view.webContents.isDestroyed() ? t.view.webContents : null; }
-function suchenOeffnen() { if (locked || overlay || !win || win.isDestroyed()) return; win.webContents.focus(); win.webContents.send('suchen', { auf: true }); }
+function suchenOeffnen() { if (locked || overlay || !win || win.isDestroyed()) return; vollbildEnde(); win.webContents.focus(); win.webContents.send('suchen', { auf: true }); }
 function suchenZu() { for (const t of tabs) try { if (!t.view.webContents.isDestroyed()) t.view.webContents.stopFindInPage('clearSelection'); } catch {} try { if (inner) inner.view.webContents.stopFindInPage('clearSelection'); } catch {} if (win && !win.isDestroyed()) win.webContents.send('suchen', { zu: true }); }
 function suchenBefehl(a) {
   const wc = suchZiel(); if (!wc || !a || typeof a !== 'object') return;
@@ -1968,6 +2000,7 @@ function tabListeZu() {
 function tabListeUmschalten() {
   if (tabListe) return tabListeZu();
   if (!win || win.isDestroyed() || locked || overlay || splash) return;
+  vollbildEnde();
   const v = tabListe = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'ui', 'ui-preload.js'), sandbox: true, devTools: false } });
   v.setBackgroundColor('#00000000');
   v.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -2202,6 +2235,11 @@ function closeTab(id, sofort) {
   if (!t) return;
   if (!lebt(t.view)) return tabEntfernen(id);
   const wc = t.view.webContents;
+  if (!sofort && vollbildWc === wc) { // zuerst das Vollbild beenden: Mit der Seite verschwände auch, wer das Fenster wieder verkleinert
+    let weiter = () => { weiter = () => {}; closeTab(id); };
+    wc.once('leave-html-full-screen', () => setImmediate(() => weiter())); setTimeout(() => weiter(), 800);
+    return vollbildEnde();
+  }
   if (!sofort && !t.spaeter && !locked && !wc.isCrashed() && /^https?:/.test(wc.getURL())) {
     if (t.schliesst) return;
     t.schliesst = true;
@@ -7847,6 +7885,7 @@ function checkTime() {
 // F6 springt wie in Safari und Chrome zwischen Leiste (Adresse), Seitenleiste und Seite.
 function bereichWechseln(r) {
   if (!win || win.isDestroyed()) return;
+  vollbildEnde();
   const at = active(), seite = inner ? inner.view.webContents : (at && !locked && !overlay ? at.view.webContents : null);
   const ziele = [['leiste', win.webContents], ...(sideView && !sideView.webContents.isDestroyed() ? [['seite-l', sideView.webContents]] : []), ...(seite ? (inner ? [seite] : vorneTabs().map(t => t.view.webContents)).map(x => ['seite', x]) : [])];
   const jetzt = ziele.findIndex(([, w]) => w.isFocused());
@@ -7896,7 +7935,7 @@ function buildMenu() {
       { label: 'Tab schliessen', accelerator: 'CmdOrCtrl+W', click: () => { if (inner) return closeInner(false, true); t() && closeTab(t().id); } },
       { label: 'Geschlossenen Tab wieder öffnen', accelerator: 'CmdOrCtrl+Shift+T', click: tabWiederOeffnen },
       { label: 'Offene Tabs durchsuchen …', accelerator: 'CmdOrCtrl+Shift+A', click: tabListeUmschalten },
-      { label: 'Adresse eingeben', accelerator: 'CmdOrCtrl+L', click: () => win.webContents.send('focus-address') },
+      { label: 'Adresse eingeben', accelerator: 'CmdOrCtrl+L', click: () => { if (!win || win.isDestroyed()) return; vollbildEnde(); win.webContents.focus(); win.webContents.send('focus-address'); } },
       { label: 'Schnellsuche …', accelerator: 'CmdOrCtrl+K', click: openPalette },
       { label: 'Sprachassistent: jetzt zuhören', accelerator: plattform.WIN ? 'Ctrl+Alt+Space' : 'Alt+Space', click: () => asZuhoeren(true) }] },
     { label: 'Bearbeiten', submenu: [
@@ -8010,7 +8049,9 @@ function createWindow() {
   };
   setTimeout(() => endSplash(true), 7000); // spätestens nach 7 Sekunden
   win.on('resize', layout);
-  for (const ev of ['enter-full-screen', 'leave-full-screen']) win.on(ev, () => { layout(); setTimeout(layout, 400); }); // Grösse nach dem Wechsel sicher übernehmen
+  for (const ev of ['enter-full-screen', 'leave-full-screen']) win.on(ev, () => { layout(); vollbildTastatur(); setTimeout(() => { layout(); vollbildTastatur(); }, 400); }); // Grösse nach dem Wechsel sicher übernehmen, Tastatur beim Video
+  win.on('leave-full-screen', () => { if (vollbildWc && !vollbildWc.isDestroyed()) vollbildVerlassen(vollbildWc); }); // Fenster über Menü, F11 oder den grünen Knopf verkleinert: Das Video füllte sonst weiter das Fenster, ohne Leiste
+  win.on('focus', () => setTimeout(vollbildTastatur, 0)); // aus einer anderen App zurück: Electron gibt die Tastatur sonst der Leiste
   win.on('close', () => { if (tabsGeladen && tabs.length) tabsMerken(); }); // offene Tabs fürs nächste Öffnen merken, solange sie noch da sind
   win.on('closed', fensterWeg);
   // Wieder geöffnet (Fenster mit × zu, Lumen lief im Dock weiter): keine Startanimation, also unsichtbar bleiben,

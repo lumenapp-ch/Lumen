@@ -1432,6 +1432,8 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
             hinweise.delete(w);
             continue;
           }
+          if (document.fullscreenElement === w) document.exitFullscreen().catch(() => {
+          });
           const ziel = document.fullscreenElement && document.fullscreenElement !== w && document.fullscreenElement.contains(w) ? document.fullscreenElement : document.documentElement;
           if (h.parentNode !== ziel) ziel.appendChild(h);
           h.style.left = b.left + "px";
