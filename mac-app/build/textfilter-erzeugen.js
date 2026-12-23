@@ -10,7 +10,7 @@ const out = `// Textprüfung für Mails, PDFs und Dokumente: ERZEUGT aus chrome-
 'use strict';
 const shopPage = false;
 ${teil}
-function bad(text, strict) { return topicVerdict(scoreText(String(text || '').slice(0, 100000)), strict); }
+function bad(text, strict) { const t = String(text || '').slice(0, 100000); return kiDienst('', t) || topicVerdict(scoreText(kiSauber(t, t, 2)), strict); }
 module.exports = { bad, scoreText };
 `;
 const ziel = path.join(__dirname, '../lib/textfilter.js');
