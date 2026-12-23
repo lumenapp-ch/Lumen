@@ -33,7 +33,8 @@ async function start(home, zeit) {
       throw new Error('Seite öffnet nicht: ' + name);
     }
   };
-  if (zeit) await L.uhr(zeit);
+  // Die Startseite ging noch mit der echten Uhr auf: mit der verschobenen neu laden, sonst fällt die Prüfung nach dem 23.12.2026 durch
+  if (zeit) { await L.uhr(zeit); for (const p of app.windows()) if (p.url().includes('app/start.html')) { await p.reload(); await w(800); } }
   return L;
 }
 
