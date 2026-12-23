@@ -514,8 +514,6 @@ def datenschutz_iphone():
     if not n: print('Hinweis: Zeile Windows Hello nicht gefunden')
     s, n = re.subn(r'<tr>\s*<td>Installieren unter Windows \(SmartScreen\)</td>.*?</tr>\s*', '', s, flags=re.S)
     if not n: print('Hinweis: Zeile Installieren unter Windows nicht gefunden')
-    s, n = re.subn(r'<tr>\s*<td>Liste bekannter Betrugsseiten am Mac und unter Windows[^<]*</td>.*?</tr>\s*', '', s, flags=re.S)  # am iPhone warnt iOS selbst
-    if not n: print('Hinweis: Zeile Betrugsseiten nicht gefunden')
     s = re.sub(r', unter Windows (?:unter|in) <code>[^<]*</code>', '', s)
     p.write_text(s, encoding='utf-8')
     ersetzen_uebersetzt('datenschutz.html', [
