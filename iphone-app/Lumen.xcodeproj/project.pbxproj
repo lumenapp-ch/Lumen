@@ -397,6 +397,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Lumen;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Lumen nutzt deinen Standort nur, wenn du es selbst wählst: für das Wetter an deinem Ort, für «Mein Standort» auf der Karte und für Beichtgelegenheiten in deiner Nähe.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Lumen fragt damit nur deinen Router, ob der Familienfilter im WLAN wirkt, und öffnet auf Wunsch seine Seite. Andere Geräte sucht Lumen nicht.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Lumen braucht die Kamera, um QR-Codes zu lesen, Dokumente zu scannen und Fotos für dein Profil, deine Notizen oder den Hintergrund aufzunehmen. Bilder bleiben auf deinem Gerät.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Webseiten wie Videoanrufe oder Sprachnachrichten können das Mikrofon benutzen, wenn du es erlaubst. Lumen selbst nimmt nichts auf und speichert nichts.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Lumen verknüpft auf Wunsch deine Kontakte mit dem Lumen-Adressbuch, damit Geburtstage im Kalender stehen. Lumen gibt sie an niemanden weiter.";
@@ -437,6 +438,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Lumen;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Lumen nutzt deinen Standort nur, wenn du es selbst wählst: für das Wetter an deinem Ort, für «Mein Standort» auf der Karte und für Beichtgelegenheiten in deiner Nähe.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Lumen fragt damit nur deinen Router, ob der Familienfilter im WLAN wirkt, und öffnet auf Wunsch seine Seite. Andere Geräte sucht Lumen nicht.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Lumen braucht die Kamera, um QR-Codes zu lesen, Dokumente zu scannen und Fotos für dein Profil, deine Notizen oder den Hintergrund aufzunehmen. Bilder bleiben auf deinem Gerät.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Webseiten wie Videoanrufe oder Sprachnachrichten können das Mikrofon benutzen, wenn du es erlaubst. Lumen selbst nimmt nichts auf und speichert nichts.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Lumen verknüpft auf Wunsch deine Kontakte mit dem Lumen-Adressbuch, damit Geburtstage im Kalender stehen. Lumen gibt sie an niemanden weiter.";

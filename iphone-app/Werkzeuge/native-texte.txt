@@ -553,3 +553,18 @@ Seite schliessen|Fermer la page|Chiudi la pagina|Close page
 Neue Seite|Nouvelle page|Nuova pagina|New page
 Alle schliessen|Tout fermer|Chiudi tutte|Close all
 Alle offenen Seiten schliessen?|Fermer toutes les pages ouvertes ?|Chiudere tutte le pagine aperte?|Close all open pages?
+Werbeblocker|Bloqueur de publicités|Blocco pubblicità|Ad blocker
+Auf Anmelde-, Bank- und YouTube-Seiten greift der Werbeblocker nie ein, damit sie sicher funktionieren.|Le bloqueur de publicités n’intervient jamais sur les pages de connexion, de banque et de YouTube, pour qu’elles fonctionnent sans problème.|Il blocco pubblicità non interviene mai sulle pagine di accesso, delle banche e di YouTube, così funzionano senza problemi.|The ad blocker never steps in on sign-in, banking and YouTube pages, so that they work reliably.
+Cookie-Hinweis selbst beantworten|Répondre moi-même à l’avis sur les cookies|Rispondere da me all’avviso sui cookie|Answer the cookie notice myself
+Wenn die Seite ohne Zustimmung leer bleibt|Si la page reste vide sans accord|Se la pagina resta vuota senza consenso|If the page stays empty without consent
+Diese Seite|Ce site|Questo sito|This site
+Alle Seiten|Tous les sites|Tutti i siti|All sites
+Werbung und Tracker blockieren|Bloquer les publicités et les traqueurs|Bloccare pubblicità e tracker|Block ads and trackers
+Cookie-Hinweise automatisch ablehnen|Refuser automatiquement les cookies|Rifiutare automaticamente i cookie|Reject cookie notices automatically
+Alles geschieht auf deinem iPhone. Der Schutz vor unpassenden Seiten bleibt immer an, auch wenn du hier etwas ausschaltest.|Tout se passe sur ton iPhone. La protection contre les pages inappropriées reste toujours active, même si tu désactives quelque chose ici.|Tutto avviene sul tuo iPhone. La protezione dalle pagine inadatte resta sempre attiva, anche se qui disattivi qualcosa.|Everything happens on your iPhone. Protection from unsuitable pages always stays on, even if you turn something off here.
+Hier blockiert Lumen nichts|Ici, Lumen ne bloque rien|Qui Lumen non blocca nulla|Lumen blocks nothing here
+Zum Entfernen nach links wischen.|Glisse vers la gauche pour retirer un site.|Scorri verso sinistra per rimuovere un sito.|Swipe left to remove a site.
+Schutz fürs ganze Zuhause|Protection de toute la maison|Protezione per tutta la casa|Protection for the whole home
+Zeigt unter «Mehr» die Seite «Zuhause schützen»: So richtet ihr einen Filter im WLAN ein, auch für Fernseher, Konsolen und Gäste.|Affiche sous « Plus » la page « Protéger la maison » : vous y apprenez à installer un filtre dans le Wi-Fi, aussi pour la télé, les consoles et les invités.|Mostra in «Altro» la pagina «Proteggi la casa»: così impostate un filtro nel Wi-Fi, anche per TV, console e ospiti.|Shows the page “Protect your home” under “More”: how to set up a filter on your Wi-Fi, including for TVs, consoles and guests.
+Zuhause schützen|Protéger la maison|Proteggi la casa|Protect your home
+Zuhause schützen öffnen|Ouvrir « Protéger la maison »|Apri «Proteggi la casa»|Open “Protect your home”

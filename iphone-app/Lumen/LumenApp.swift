@@ -210,7 +210,7 @@ final class Navigation: ObservableObject {
                 Task { @MainActor in try? await Task.sleep(nanoseconds: 350_000_000); self.blatt = Blatt(id: name) }
                 break
             }
-            let erlaubt = ["tagesablauf", "mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum", "verstehen"]
+            let erlaubt = ["tagesablauf", "mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum", "verstehen", "zuhause"]
             guard erlaubt.contains(name) else { break }
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 350_000_000)   // erst das alte Blatt schliessen lassen
@@ -380,7 +380,8 @@ struct ZielSeite: View {
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
-        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "dienste": "Dienste in Lumen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser"]
+        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "dienste": "Dienste in Lumen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser",
+        "zuhause": "Zuhause schützen"]
 
     var body: some View {
         inhalt

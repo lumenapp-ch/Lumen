@@ -30,6 +30,7 @@ struct FilterSettings: Codable, Equatable {
     var youtubeRuhig = true        // YouTube in Ruhe (wie Mac 1.22)
     var shopMode = true            // Einkaufen in Kleidergeschäften (wie Mac 1.14)
     var versuchePause = true       // Notfall-Pause von selbst nach mehreren eindeutigen Versuchen
+    var zuhauseSchutz = false      // Seite «Zuhause schützen» (WLAN-Filter im Router, wie Mac)
     var riskLearning = true        // schwierige Zeiten lernen und dann strenger sein
     var reportEmail = ""           // Wochenbericht an die Vertrauensperson
     var reportDay = 1              // 0 = Sonntag, 1 = Montag …
@@ -66,6 +67,7 @@ struct FilterSettings: Codable, Equatable {
         eveningFrom = try c.decodeIfPresent(String.self, forKey: .eveningFrom) ?? d.eveningFrom
         eveningTo = try c.decodeIfPresent(String.self, forKey: .eveningTo) ?? d.eveningTo
         versuchePause = try c.decodeIfPresent(Bool.self, forKey: .versuchePause) ?? d.versuchePause
+        zuhauseSchutz = try c.decodeIfPresent(Bool.self, forKey: .zuhauseSchutz) ?? d.zuhauseSchutz
         riskLearning = try c.decodeIfPresent(Bool.self, forKey: .riskLearning) ?? d.riskLearning
         shopMode = try c.decodeIfPresent(Bool.self, forKey: .shopMode) ?? d.shopMode
         youtubeRuhig = try c.decodeIfPresent(Bool.self, forKey: .youtubeRuhig) ?? d.youtubeRuhig

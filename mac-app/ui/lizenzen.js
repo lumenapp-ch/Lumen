@@ -102,6 +102,8 @@ function zeile(box, titel, text, lizenzen, quelle) {
   if (!IOS) {
     zeile(b, 'Liste der Betrugsseiten (Mac und Windows)', 'Phishing.Database von Mitchell Krog, Nissar Chababy und Mitwirkenden. Lumen lässt die bekanntesten Seiten nach der Tranco-Liste weg, damit keine davon irrtümlich eine Warnung auslöst.', ['MIT'], ['Phishing.Database', 'https://github.com/Phishing-Database/Phishing.Database']);
     zeile(b, 'Werbeblocker und Cookie-Hinweise (Mac)', 'EasyList, EasyPrivacy, EasyList Germany und EasyList Cookie List (The EasyList authors, CC BY-SA 3.0 oder GPL-3.0); uBlock-Origin-Filterlisten (Raymond Hill und Mitwirkende, GPL-3.0); Peter Lowe\'s Ad and tracking server list (für nicht-kommerzielle Nutzung); Regeln von DuckDuckGo Autoconsent (MPL-2.0).', ['CC BY-SA 3.0', 'GPL-3.0', 'MPL-2.0'], ['easylist.to', 'https://easylist.to']);
+  } else {
+    zeile(b, 'Werbeblocker und Cookie-Hinweise', 'EasyList, EasyPrivacy, EasyList Germany und EasyList Cookie List (The EasyList authors, CC BY-SA 3.0), für das iPhone in das Format von WebKit umgewandelt; die umgewandelten Listen stehen unter derselben Lizenz. Regeln von DuckDuckGo Autoconsent (MPL-2.0).', ['CC BY-SA 3.0', 'MPL-2.0'], ['easylist.to', 'https://easylist.to']);
   }
 }
 
