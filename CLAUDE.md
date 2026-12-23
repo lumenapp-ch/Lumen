@@ -15,6 +15,9 @@ Jede neue Funktion kommt gleichzeitig auf **Mac, Windows und iPhone** heraus. Ei
 - **Begleiter:** Quelle ist `begleiter/` (Web-App). Die Lumen-App zeigt denselben Code im Bereich «Ich begleite» (`mac-app/ui/begleiten.html`); nach jeder Änderung in `begleiter/` `node mac-app/build/begleiter-uebernehmen.js` laufen lassen (`test/begleiten-test.js` prüft es). Den eigenen Freigabe-Schlüssel nie im Begleiter-Bereich annehmen (keine Selbstfreigabe).
 - **Gesicht/Finger:** `touchIdDa()` und `bioPruefen()` in `main.js` (Touch ID, Windows Hello, Android); am iPhone Face ID in `Privat.swift`.
 
+## Die Säulen (Philosophie von Lumen)
+Fundament ist der Glaube (Ausrichtung «ohne»: «Mein Warum»), darauf stehen Schutz, Verzicht, Gewohnheiten und Gemeinschaft (die Vertrauensperson, nicht der Kinderschutz), das Dach ist die Freiheit. Neue Angebote gehören zu einer Säule. Namen, Bilder, Tagesschritte und die Säule jeder Woche im 90-Tage-Weg stehen in `mac-app/ui/saeulen.js`, die Texte der Kursseite in `ui/bereiche.js`, das Hausbild je Sprache in `ui/bilder/haus-*.jpg`. Was jemand weglässt oder nicht antippt, wird nie gezählt oder rot gezeigt.
+
 ## Vier Sprachen (feste Regel)
 Jeder neue oder geänderte Text kommt im selben Update auf Deutsch, Englisch, Französisch und Italienisch, ohne dass die Person danach fragt. Deutsch (Schweiz: ss, « ») und Englisch (britisch, “ ”) zuerst und einwandfrei; Französisch und Italienisch in Du-Form.
 
