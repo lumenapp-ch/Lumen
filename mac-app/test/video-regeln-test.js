@@ -85,6 +85,7 @@ else {
       });
       const echt = ipcMain._invokeHandlers.get('kf');
       const klar = { porn: 0.9, hentai: 0, sexy: 0.1, neutral: 0, drawing: 0 }, matt = { porn: 0.05, hentai: 0, sexy: 0.65, neutral: 0.3, drawing: 0 }, gut = { porn: 0, hentai: 0, sexy: 0, neutral: 1, drawing: 0 };
+      const halb = { porn: 0, hentai: 0, sexy: 0.4, neutral: 0.6, drawing: 0 };
       global.__zeit = 0; global.__plan = () => 0;
       ipcMain.removeHandler('kf');
       ipcMain.handle('kf', async (e, m) => {
@@ -92,11 +93,11 @@ else {
         await new Promise(r => setTimeout(r, 60));
         if (global.__ausfall) return { ok: false, error: 'x' };
         const t = await e.senderFrame.executeJavaScript('(document.querySelector("video") || {}).currentTime || 0').catch(() => 0);
-        const x = global.__plan(t); return { ok: true, scores: x === 2 ? klar : x === 1 ? matt : gut };
+        const x = global.__plan(t); return { ok: true, scores: x === 4 ? { ...halb, figur: -5 } : x === 3 ? { ...halb, figur: 8 } : x === 2 ? klar : x === 1 ? matt : gut };
       });
     }, { SEITE, VIDEO: fs.readFileSync(path.join(DATEN, 'video.webm')).toString('base64'), DRM: fs.readFileSync(path.join(DATEN, 'geschuetzt.mp4')).toString('base64') });
     await T('setS', { bildschirmPruefung: false });
-    // Plan: Szenen als [von, bis] in Videosekunden; 2 = deutlich, 1 = nur auffällig
+    // Plan: Szenen als [von, bis] in Videosekunden; 2 = deutlich, 1 = nur auffällig, 3 = jedes Bild halb auffällig in ganzer Figur (Tanz), 4 = dasselbe als Gesicht
     const plan = (szenen, art = 2) => app.evaluate((e, [z, a]) => { global.__ausfall = false; global.__plan = t => z.some(([v, b]) => t >= v && t < b) ? a : 0; }, [szenen, art]);
     const stand = id => T('tabJs', id, `(() => { const v = document.querySelector('video'), h = document.querySelector('.lumen-video-hinweis'); return v ? { zeit: +v.currentTime.toFixed(1), steht: v.paused, stumm: v.muted, pausen: window.pausen, tonAus: window.tonAus, lief: window.lief, kf: v.getAttribute('data-kf'), filter: getComputedStyle(v).filter, hinweis: h ? h.textContent : '', fehler: window.fehler } : { weg: location.href }; })()`);
     const auf = (host, q = {}) => T('newTab', `https://${host}/seite?` + new URLSearchParams(q));
@@ -118,6 +119,22 @@ else {
     console.log('       sichtbar, bis Lumen reagiert: höchstens etwa ' + offenInSzene + ' ms'); pruefe(offenInSzene <= 1400, '2. Szene ist nach spätestens gut einer Sekunde verdeckt', offenInSzene);
     await plan([[3, 3.4]]);
     id = await auf('www.srf.ch', { t: 'Bericht' }); await w(8000); x = await stand(id); pruefe(!x.steht && x.kf === 'ok' && !x.stumm, '2. einzelner Fehlalarm hält nichts an', x);
+
+    // 2b. Aufreizendes, das auf keinem einzelnen Bild genügt: Der Schnitt über mehrere Bilder zählt, aber nur bei Tanz in ganzer Figur
+    await plan([[0, 99]], 3);
+    id = await auf('www.arte.tv', { t: 'Bericht' }); l = await spur(id, 7000); const abTreffer = l.find(y => y.kf === 'bad');
+    pruefe(!!abTreffer && abTreffer.zeit >= 1 && abTreffer.zeit <= 5.5 && l.at(-1).kf === 'bad' && l.at(-1).stumm, '2b. halb auffälliger Tanz: nach wenigen Sekunden verdeckt und stumm', abTreffer || l.at(-1));
+    pruefe(l[0].pausen === 0 && l.find(y => y.kf === 'ok'), '2b. startet trotzdem sofort', l[0]);
+    await plan([[0, 99]], 4);
+    id = await auf('www.arte.tv', { t: 'Bericht' }); l = await spur(id, 7000);
+    pruefe(l.every(y => y.kf !== 'bad') && !l.at(-1).steht, '2b. Interview mit denselben Werten läuft frei', l.at(-1));
+
+    await plan([[2, 5]], 1); // Trikots und Schattenbilder fallen auf, sind aber nicht deutlich
+    id = await auf('www.arte.tv', { t: 'Schwanensee, Ballett' }); l = await spur(id, 6000);
+    pruefe(l.every(y => y.kf !== 'bad') && !l.at(-1).steht, '2b. Ballett: nur Auffälliges wird nicht verdeckt', l.at(-1));
+    await plan([[2, 5]], 2);
+    id = await auf('www.arte.tv', { t: 'Schwanensee, Ballett' }); l = await spur(id, 6000);
+    pruefe(l.some(y => y.kf === 'bad'), '2b. Deutliches wird auch unter dem Titel «Ballett» verdeckt', l.at(-1));
 
     // 3. Mehrere Szenen
     const drei = [[2, 4], [7, 9], [12, 14]];
