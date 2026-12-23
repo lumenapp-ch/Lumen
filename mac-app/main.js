@@ -2804,7 +2804,7 @@ function focusInfo() {
     alternativen: (c.alternativen && c.alternativen.length ? c.alternativen : DEFAULT_ALTERNATIVES), alternative: (sosEntry() || {}).alternative || '', plaene: Array.isArray(c.plaene) ? c.plaene : [] };
 }
 function todayStr(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-const SERVER_KEYS = ['notfall', 'fokus', 'siege', 'fallZeit', 'sperren', 'zeit', 'bewegung', 'lernzeit'];
+const SERVER_KEYS = ['notfall', 'fokus', 'siege', 'fallZeit', 'sperren', 'zeit', 'bewegung', 'lernzeit', 'nach'];
 // Bewegung statt Bildschirm: kurze Übung als erledigt vermerken (aus Notfall, Fokus-Pause oder Tagebuch)
 function noteMove(arg) {
   if (!arg || typeof arg.t !== 'string') return false;
@@ -2825,6 +2825,21 @@ function sosNote(arg) {
   if ('drangNachher' in arg) e.drangNachher = Math.max(0, Math.min(10, Math.round(+arg.drangNachher || 0)));
   if ('drang' in arg) e.drang = Math.max(0, Math.min(10, Math.round(+arg.drang || 0)));
   diarySave(); broadcastDiary(); return true;
+}
+// Am Morgen nach einem Fall (ui/nachfall.js): einmal fragen, was vorher war, auf Wunsch einen Satz in die Wenn-Dann-Pläne übernehmen.
+const nachfallLib = require('./ui/nachfall');
+const gesternStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return todayStr(d); };
+const nachFallOffen = dd => { const g = dd.days[gesternStr()] || {}; return new Date().getHours() >= 4 && g.rein === false && !g.nach; };
+function nachFall(arg) {
+  const dd = diaryLoad(), k = gesternStr(), g = dd.days[k];
+  if (!g || g.rein !== false) return false;
+  const jetzt = Date.now(), a = arg || {};
+  g.nach = { vor: (Array.isArray(a.vor) ? a.vor : []).filter(v => ['muede', 'allein', 'stress', 'langweilig'].includes(v)), t: jetzt }; g._t = jetzt;
+  const alt = Array.isArray((dd.config || {}).plaene) ? dd.config.plaene : [];
+  const neu = (Array.isArray(a.plaene) ? a.plaene : []).slice(0, 4).map(p => ({ wenn: String((p && p.wenn) || '').trim().slice(0, 200), dann: String((p && p.dann) || '').trim().slice(0, 200) }))
+    .filter(p => p.wenn && p.dann && !alt.some(q => q.wenn === p.wenn && q.dann === p.dann));
+  if (neu.length) dd.config = { ...(dd.config || {}), plaene: [...neu, ...alt].slice(0, 20), _t: jetzt }; // zuoberst: Der Notfall zeigt nur die ersten
+  diarySave(); return true;
 }
 // Notfall: Vertrauensperson anrufen oder ihr schreiben (ui/helfer.js). Name und Nummer liegen im Tagebuch, Lumen sendet nie von selbst.
 const helferSauber = l => (Array.isArray(l) ? l : []).map(h => ({ n: String((h && h.n) || '').replace(/\s+/g, ' ').trim().slice(0, 60), t: String((h && h.t) || '').replace(/[^\d+ ()\/.-]/g, '').trim().slice(0, 30) })).filter(h => h.n && h.t.replace(/\D/g, '').length >= 3).slice(0, 2);
@@ -2932,7 +2947,7 @@ function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; la
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
-if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { atem: () => atemLesen().besuche, atemAlt: () => { for (const b of Object.values(atemLesen().besuche)) b.z -= 11 * 60000; }, versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { tagebuch: () => diaryLoad(), atem: () => atemLesen().besuche, atemAlt: () => { for (const b of Object.values(atemLesen().besuche)) b.z -= 11 * 60000; }, versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
@@ -3420,12 +3435,13 @@ ipcMain.handle('programm', (e, cmd, arg) => {
     let abschnitt = ''; for (const [ab, name] of def.abschnitte || []) if ((heute || len) >= ab) abschnitt = name;
     let woche = ''; for (const [ab, name] of def.wochen || []) if ((heute || len) >= ab) woche = name;
     // «Neu anfangen»: am Tag nach einem Tagebuch-Eintrag «gefallen» (nur 90 Tage Freiheit), bis man es schliesst
-    const gestern = todayStr(new Date(Date.now() - 864e5)), gefallen = id === 'reinheit' && heute > 1 && (dd.days[gestern] || {}).rein === false && !(pr.neu || {})[todayStr()];
+    const gestern = todayStr(new Date(Date.now() - 864e5)), gefallen = id === 'reinheit' && heute > 1 && (dd.days[gestern] || {}).rein === false && !(dd.days[gestern] || {}).nach && !(pr.neu || {})[todayStr()];
     return { aktiv: true, id, titel: def.titel, untertitel: def.untertitel, start: pr.start, len, n, abschnitt, woche, heute: heute ? def.tage[heute - 1] : null, aufgabe: !!((pr.aufgabe || {})[heute]), tage, fertig: n > len || (n === len && !!(pr.done || {})[len]), erledigt: Object.keys(pr.done || {}).length, profil: pr.profil || null, fragen: id === 'reinheit', gefallen, ar: arJetzt(),
       ...(def.bewegung ? { bewegung: def.bewegung, bew: { stufe: (pr.bew || {}).stufe || null, tage: (pr.bew || {}).tage || {} } } : {}) };
   }
   // «Mein Plan für schwere Momente»: Warum und Wenn-Dann-Pläne sind dieselben wie im Tagebuch (und im Notfall), der Rest liegt verschlüsselt in dd.schwerePlan
   if (cmd === 'schwer') { const c = dd.config || {}; return { warum: c.why || '', wennDann: c.plaene || [], t: Object.fromEntries(Object.entries(dd.schwerePlan || {}).map(([k2, v]) => [k2, (v && v.t) || ''])) }; }
+  if (cmd === 'nachFall') return nachFall(arg);
   if (cmd === 'schwerSetzen' && arg && /^[a-z]{2,20}$/.test(String(arg.key || ''))) {
     const t = String(arg.text || '').slice(0, 4000);
     if (arg.key === 'warum') dd.config = { ...(dd.config || {}), why: t.trim(), _t: Date.now() };
@@ -3454,7 +3470,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   // Lebensstand und Geschlecht passen einzelne Tage an; bleibt nur auf dem Gerät (verschlüsselt, Abgleich mit eigenen Geräten)
   const LS = ['single', 'beziehung', 'verheiratet', 'getrennt', 'geweiht', 'keine'], GS = ['mann', 'frau', 'keine'];
   if (cmd === 'profil') { pr.profil = { ls: LS.includes(arg.ls) ? arg.ls : 'keine', gs: GS.includes(arg.gs) ? arg.gs : 'keine' }; return save(pr); }
-  if (cmd === 'neuGesehen') { pr.neu = { [todayStr()]: true }; return save(pr); }
+  if (cmd === 'neuGesehen') { if (nachFallOffen(dd)) nachFall(); pr.neu = { [todayStr()]: true }; return save(pr); }
   if (n < 1 || n > len) return false;
   if (cmd === 'erledigt') { (pr.done ||= {})[n] = Date.now(); return save(pr); }
   if (cmd === 'aufgabe') { (pr.aufgabe ||= {})[n] = !!arg.wert; return save(pr); }
@@ -3492,9 +3508,10 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   const rTotal = routine.length + (x.routineExtra || []).filter(i => i.t).length;
   const tasks = (x.tasks || []).flat().filter(t => t && t.t).concat(agHeute().map(a => ({ t: a.t + (a.zeit ? ' (' + a.zeit + ')' : ''), d: a.erledigt || !!(a.wdh && a.erledigtAm && todayStr(new Date(a.erledigtAm)) === todayStr()) })));
   const p = streakPattern();
-  return { streak: p.streak, day: p.day, critical: p.critical, median: p.median, goal: +c.goal || 30,
+  const l30 = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return todayStr(d); });
+  return { streak: p.streak, tage30: nachfallLib.reineTage(dd.days, l30), day: p.day, critical: p.critical, median: p.median, goal: +c.goal || 30,
     routine: [rDone, rTotal], ave: x.ave || {}, tasks: [tasks.filter(t => t.d).length, tasks.length],
-    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
+    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, zurueck: !glaube() && nachFallOffen(dd), abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
 });
 
 // ---- Tagebuch (bleibt nur auf diesem Mac, im Benutzerordner) ----
@@ -3570,6 +3587,7 @@ ipcMain.handle('diary', (e, cmd, arg) => {
   }
   if (cmd === 'skipPrior') { d.config = { ...(d.config || {}), vorher: { n: 0, am: todayStr() }, _t: Date.now() }; diarySave(); return { ok: true }; }
   if (cmd === 'helfer') return helferCmd(arg);
+  if (cmd === 'nachFall') return nachFall(arg);
   if (cmd === 'saveConfig' && arg) { const { helfer, contact } = d.config || {}; d.config = { ...arg, ...(helfer ? { helfer, contact } : {}), _t: Date.now() }; // die Nummern ändert nur helferCmd
     diarySave(); scheduleDiaryReminders(); return true; }
   if (cmd === 'sos') { startSos(); broadcastDiary(); const e = sosEntry() || {}; return { until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, alternative: e.alternative || '' }; }

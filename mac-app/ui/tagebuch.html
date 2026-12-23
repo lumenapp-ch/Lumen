@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Mein Tagebuch</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="tagebuch.css"><link rel="stylesheet" href="helfer.css">
+<link rel="stylesheet" href="tagebuch.css"><link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="nachfall.css">
 </head><body>
 <header>
   <div class="brand"><img src="128.png" alt=""><div><h1>Mein Tagebuch</h1><small>Jeden Tag ein Schritt im Licht</small></div></div>
@@ -16,10 +16,11 @@
 <main>
   <div id="endeAsk" class="endeask hidden"><b>Wann endet dein Tag heute?</b> Ab dann kannst du ihn abschliessen. <input type="time" id="endeTime" min="17:00" max="23:30"><button id="endeOk">Passt</button></div>
   <div id="roNote" class="ronote hidden">🔒 Dieser Tag ist abgeschlossen. Du kannst ihn ansehen, aber nicht mehr ändern.</div>
+  <section class="card nur-kampf hidden" id="nfMorgen" aria-label="Neu anfangen"><h2>Guten Morgen</h2><p>Gestern bist du gefallen, heute gehst du weiter. Eine kurze Frage, damit es das nächste Mal leichter wird.</p><div></div></section>
   <section class="hero">
     <div class="card streak">
       <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" id="ringfg"/></svg>
-        <div class="num"><b id="streak">0</b><span>Tage</span></div></div>
+        <div class="num"><b id="streak">0</b><span id="streakL">Tage</span></div></div>
       <div class="streak-txt">
         <h2>in Reinheit</h2>
         <p id="streakMsg"></p>
@@ -290,5 +291,5 @@
   </div>
 </div></div>
 
-<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="tagebuch.js"></script>
+<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="nachfall.js"></script><script src="tagebuch.js"></script>
 <script src="diktat.js"></script><script src="look.js"></script></body></html>

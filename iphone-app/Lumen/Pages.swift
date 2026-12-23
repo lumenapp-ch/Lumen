@@ -101,7 +101,7 @@ final class Diary {
         return u.appendingPathComponent("tagebuch.json")
     }()
     /// Notfall- und Fokus-Einträge schreibt nur Lumen selbst.
-    private static let ownKeys = ["notfall", "fokus", "siege", "fallZeit", "sperren", "zeit", "bewegung", "lernzeit"]
+    private static let ownKeys = ["notfall", "fokus", "siege", "fallZeit", "sperren", "zeit", "bewegung", "lernzeit", "nach"]
 
     private init() {
         if let d = try? Data(contentsOf: file),
@@ -277,6 +277,58 @@ final class Diary {
         return ["art": art, "titel": titel, "n": z["n"] ?? 0, "ist": ist]
     }
 
+    // MARK: Am Morgen nach einem Fall (nachFall in main.js, Seite: ui/nachfall.js)
+
+    private static func gesternKey() -> String {
+        todayKey(Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: Date()) ?? Date())
+    }
+
+    /// Reine Tage unter den letzten 30, unter zehn nil (reineTage in ui/nachfall.js)
+    private func reineTage30() -> Any? {
+        let cal = Calendar(identifier: .gregorian), jetzt = Date()
+        var n = 0
+        for i in 0..<30 {
+            guard let d = cal.date(byAdding: .day, value: -i, to: jetzt) else { continue }
+            if day(Self.todayKey(d))["rein"] as? Bool == true { n += 1 }
+        }
+        return n >= 10 ? n : nil
+    }
+
+    /// Gestern gefallen und noch nicht nach dem Vorher gefragt. Vor 4 Uhr ist es noch derselbe Abend.
+    func nachFallOffen() -> Bool {
+        let g = day(Self.gesternKey())
+        guard Calendar(identifier: .gregorian).component(.hour, from: Date()) >= 4 else { return false }
+        return g["rein"] as? Bool == false && (g["nach"] == nil || g["nach"] is NSNull)
+    }
+
+    func nachFall(_ arg: Any?) -> Bool {
+        let k = Self.gesternKey(), a = arg as? [String: Any] ?? [:]
+        var g = day(k)
+        guard g["rein"] as? Bool == false else { return false }
+        let jetzt = Date().timeIntervalSince1970 * 1000
+        let vor = (a["vor"] as? [String] ?? []).filter { ["muede", "allein", "stress", "langweilig"].contains($0) }
+        g["nach"] = ["vor": vor, "t": jetzt] as [String: Any]
+        g["_t"] = jetzt
+        setDay(k, g)
+        let alt = config["plaene"] as? [[String: Any]] ?? []
+        var neu: [[String: Any]] = []
+        for p in (a["plaene"] as? [[String: Any]] ?? []).prefix(4) {
+            let w = String((p["wenn"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+            let d = String((p["dann"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+            if w.isEmpty || d.isEmpty { continue }
+            if alt.contains(where: { $0["wenn"] as? String == w && $0["dann"] as? String == d }) { continue }
+            neu.append(["wenn": w, "dann": d])
+        }
+        if !neu.isEmpty {
+            var c = config
+            c["plaene"] = Array((neu + alt).prefix(20))
+            c["_t"] = jetzt
+            setTop("config", c)
+        }
+        changed()
+        return true
+    }
+
     /// Zahlen für die Startseite (startInfo am Mac).
     func startInfo() -> [String: Any] {
         let c = config, x = day(Self.todayKey())
@@ -291,11 +343,11 @@ final class Diary {
         let goal = (c["goal"] as? NSNumber)?.intValue ?? Int(c["goal"] as? String ?? "") ?? 30
         let abend = ["gefuehle", "minus", "plus"].contains { !((x[$0] as? String) ?? "").isEmpty }
         let progs = Program.alleInfos()
-        return ["programme": progs, "programm": progs.first ?? NSNull(), "wochenziel": wochenziel(), "fokus": FocusTimes.today(), "streak": p["streak"] ?? 0, "day": p["day"] ?? 1, "critical": p["critical"] ?? false, "median": p["median"] ?? NSNull(),
+        return ["programme": progs, "programm": progs.first ?? NSNull(), "wochenziel": wochenziel(), "fokus": FocusTimes.today(), "streak": p["streak"] ?? 0, "tage30": reineTage30() ?? NSNull(), "day": p["day"] ?? 1, "critical": p["critical"] ?? false, "median": p["median"] ?? NSNull(),
                 "goal": goal > 0 ? goal : 30, "routine": [rDone, rTotal], "ave": x["ave"] ?? [String: Any](),
                 "tasks": [tasks.filter { $0["d"] as? Bool == true }.count, tasks.count],
                 "open": Array(tasks.filter { $0["d"] as? Bool != true }.compactMap { $0["t"] as? String }.prefix(5)),
-                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "abend": abend, "tag": Tagesablauf.ansicht()]
+                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "zurueck": AppStore.shared.settings.modus != "glaube" && nachFallOffen(), "abend": abend, "tag": Tagesablauf.ansicht()]
     }
 
     /// Offene Aufgaben, Leitsatz, Warum und Vertrauensperson – für Notfall und Fokus-Fragen.
@@ -502,6 +554,8 @@ final class Diary {
             data["milestones"] = list
             save()
             return true
+        case "nachFall":
+            return nachFall(arg)
         case "fall":
             let k = Self.todayKey()
             var d = day(k)

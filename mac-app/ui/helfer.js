@@ -61,18 +61,18 @@
     box.append(zeilen, meldung, reihe);
   }
 
-  function schreiben(box, h, info, ruf, zurueck) {
+  function schreiben(box, h, info, ruf, zurueck, eigene) {
     box.textContent = '';
     box.append(el('b', 'h-titel', `Nachricht an ${h.n}`));
-    let text = saetze()[0];
+    const auswahl = eigene || saetze(); let text = auswahl[0];
     const wahl = el('div', 'h-saetze'), wege = el('div', 'h-knoepfe'), hinweis = el('p', 'h-klein', 'Du siehst die Nachricht zuerst und schickst sie selbst ab.');
-    saetze().forEach((s, i) => { const b = knopf('', 'h-satz' + (i ? '' : ' on'), () => { text = s; wahl.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }); b.setAttribute('aria-pressed', !i); b.append(el('span', 'notranslate', s)); wahl.append(b); });
+    auswahl.forEach((s, i) => { const b = knopf('', 'h-satz' + (i ? '' : ' on'), () => { text = s; wahl.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }); b.setAttribute('aria-pressed', !i); b.append(el('span', 'notranslate', s)); wahl.append(b); });
     const auf = async (weg, nr) => { const ok = await ruf('oeffnen', { weg, nr, text }); if (!ok) hinweis.textContent = 'Das hat nicht geklappt. Ruf direkt an oder kopiere die Nachricht.'; };
     const wa = international(h.t, info.land);
     if (info.wege.nachrichten) wege.append(knopf('SMS', 'sec', () => auf('nachrichten', nrSauber(h.t))));
     if (info.wege.whatsapp && wa) wege.append(knopf('WhatsApp', 'sec', () => auf('whatsapp', wa)));
     wege.append(knopf('Kopieren', 'sec', async () => { await ruf('kopieren', text); hinweis.textContent = 'Kopiert. Füge die Nachricht dort ein, wo ihr euch schreibt.'; }));
-    box.append(wahl, wege, hinweis, knopf('Zurück', 'h-link', zurueck));
+    box.append(wahl, wege, hinweis); if (zurueck) box.append(knopf('Zurück', 'h-link', zurueck));
   }
 
   // Der QR-Teil wird erst geladen, wenn ihn jemand braucht
@@ -125,6 +125,14 @@
       box.append(knopf('Ändern', 'h-link', () => formular(box, info, ruf, l => { info.helfer = l; zeig(); }, zeig)));
     };
     zeig();
+  };
+  // Nur schreiben, mit eigenen Sätzen (nach einem Fall); ohne Nummer zuerst das Formular
+  window.lumenHelferSchreiben = async function (box, ruf, eigene) {
+    const info = await ruf('info').catch(() => null); box.textContent = ''; if (!info) return;
+    box.classList.add('helfer'); info.helfer = Array.isArray(info.helfer) ? info.helfer : []; info.wege = info.wege || {};
+    const zu = () => { box.textContent = ''; box.classList.remove('helfer'); };
+    if (info.helfer.length) return schreiben(box, info.helfer[0], info, ruf, null, eigene);
+    formular(box, info, ruf, l => { if (l.length) schreiben(box, l[0], info, ruf, null, eigene); else zu(); }, zu);
   };
   window.lumenHelferNummer = { nrSauber, international, gueltig };
   if (typeof module !== 'undefined') module.exports = window.lumenHelferNummer;

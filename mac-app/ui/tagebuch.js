@@ -73,12 +73,15 @@ function bestStreak() {
   for (const k of keys) { run = prev && addDays(prev, 1) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; }
   return best;
 }
+const letzte30 = () => Array.from({ length: 30 }, (_, i) => addDays(todayKey(), -i));
 function renderStreak() {
   const n = streakAt(todayKey()), best = bestStreak(), goal = +cfg().goal || 30;
-  $('streak').textContent = n; $('best').textContent = best; $('goal').textContent = goal;
+  const tage30 = lumenNachFall.reineTage(data.days, letzte30()), nach = n === 0 && tage30;
+  $('streak').textContent = nach || n; $('streakL').textContent = nach ? 'in 30 Tagen' : 'Tage'; $('best').textContent = best; $('goal').textContent = goal;
   const C = 2 * Math.PI * 52, f = $('ringfg');
-  f.style.strokeDasharray = C; f.style.strokeDashoffset = C * (1 - Math.min(1, n / goal));
-  $('streakMsg').textContent = n === 0 ? 'Jeder Tag ist ein neuer Anfang. Heute kannst du beginnen.'
+  f.style.strokeDasharray = C; f.style.strokeDashoffset = C * (1 - Math.min(1, nach ? nach / 30 : n / goal));
+  $('streakMsg').textContent = nach ? `Heute ist Tag 1. Deine ${nach} reinen Tage in den letzten 30 bleiben.`
+    : n === 0 ? 'Jeder Tag ist ein neuer Anfang. Heute kannst du beginnen.'
     : n >= goal ? 'Ziel erreicht. Gott sei Dank! Setz dir ein neues Ziel.'
     : n === 1 ? 'Der erste Schritt ist getan. Bleib dran.'
     : `Noch ${goal - n} Tage bis zu deinem Ziel. Schritt für Schritt.`;
@@ -411,8 +414,27 @@ function renderPure() {
   if (!open && dayState(cur) === 'heute' && r == null) { const a = document.createElement('button'); a.className = 'link'; a.textContent = ' Zeit ändern'; a.onclick = () => { const d = day(); delete d.ende; $('endeAsk').classList.remove('hidden'); $('endeTime').value = endeHeute(); $('endeTime').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; $('pureMsg').append(a); }
   // Nach einem Fall: ehrlicher, aufrichtender Hinweis aus der Forschung (gegen Scham-Spirale)
   let fh = $('fallHelp'); if (!fh) { fh = document.createElement('div'); fh.id = 'fallHelp'; fh.className = 'fallhelp'; $('pureMsg').after(fh); }
+  if (r === false && dayState(cur) !== 'zu') {
+    if (fh.dataset.tag !== cur) { // beim Tippen in anderen Feldern nicht neu aufbauen, sonst gehen die Häkchen verloren
+      fh.dataset.tag = cur; const c = cfg(), name = ((c.helfer || [])[0] || {}).n || (/\p{L}/u.test(c.contact || '') ? c.contact : '');
+      lumenNachFall.abend(fh, { tage: lumenNachFall.reineTage(data.days, letzte30()), name, helfer: (cmd, arg) => L.diary('helfer', { cmd, arg }) });
+    }
+    return;
+  }
+  delete fh.dataset.tag; fh.className = 'fallhelp';
   if (r === false) { const m = lumenMotivation('fall', keyToDate(cur).getDate()); fh.innerHTML = '<b></b> <span></span><small></small>'; fh.querySelector('b').textContent = m.h + '.'; fh.querySelector('span').textContent = m.t; fh.querySelector('small').textContent = m.q; fh.classList.remove('hidden'); }
   else fh.classList.add('hidden');
+}
+// Am Morgen nach einem Fall einmal die Frage nach dem Vorher (ab 4 Uhr, vorher ist noch «gestern Abend»)
+function renderNachFall() {
+  const k = $('nfMorgen'), g = data.days[addDays(todayKey(), -1)] || {};
+  const offen = cur === todayKey() && new Date().getHours() >= 4 && g.rein === false && !g.nach;
+  if (offen === !k.classList.contains('hidden')) return;
+  k.classList.toggle('hidden', !offen); if (!offen) return;
+  lumenNachFall.morgen(k.querySelector('div'), arg => L.diary('nachFall', arg), async ja => {
+    const f = await L.diary('get'); if (f) { data.config = f.config; g.nach = ((f.days || {})[addDays(todayKey(), -1)] || {}).nach; }
+    k.querySelector('div').replaceChildren(Object.assign(document.createElement('p'), { className: 'nf-gut', textContent: ja ? 'Steht in deinem Plan. Er erscheint beim Notfall.' : 'In Ordnung. Heute ist ein neuer Tag.' }));
+  });
 }
 function renderWissen() {
   const n = streakAt(todayKey());
@@ -500,7 +522,7 @@ function render() {
   const d = day();
   if (cur === todayKey()) routineMigrieren();
   ownAuf = false;
-  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderPure(); renderStreak();
+  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderPure(); renderNachFall(); renderStreak();
   renderMood('moodM', 'moodM'); renderMood('moodA', 'moodA');
   for (const id of ['leitsatz', 'minus', 'plus', 'gefuehle', 'notizen']) $(id).value = d[id] || '';
   for (let i = 0; i < 3; i++) $('dank' + i).value = (d.dank || [])[i] || '';
@@ -511,7 +533,7 @@ function render() {
   $('whyBox').classList.toggle('hidden', !why); $('whyTxt').textContent = why || '';
   applyReadonly(); renderEndeAsk();
 }
-setInterval(() => { renderPure(); applyReadonly(); renderEndeAsk(); }, 60000);
+setInterval(() => { renderPure(); renderNachFall(); applyReadonly(); renderEndeAsk(); }, 60000);
 function go(k) { if (k > todayKey()) return; if (isEmpty(data.days[cur])) delete data.days[cur]; cur = k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 $('prev').onclick = () => go(addDays(cur, -1));
 $('next').onclick = () => go(addDays(cur, 1));
