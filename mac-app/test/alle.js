@@ -3,6 +3,8 @@
 //   node test/alle.js ohne-fenster        schnelle Prüfungen
 //   node test/alle.js fenster 1/3         Prüfungen in der echten App (unter Linux mit xvfb), hier der erste von drei Teilen
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
+// GitHub setzt XDG_CONFIG_HOME: Damit läge der Lumen-Ordner trotz eigenem HOME für alle Prüfungen am selben Ort
+const UMGEBUNG = { ...process.env }; delete UMGEBUNG.XDG_CONFIG_HOME;
 const AUSGENOMMEN = {
   'mac-passwort-test.js': 'braucht einen Mac und ein Testkonto (mac-test.yml)',
   'netzschutz-win-test.js': 'braucht Windows (windows-test.yml)',
@@ -20,7 +22,7 @@ const liste = alle.filter(f => !AUSGENOMMEN[f]).flatMap(f => art === 'fenster'
 
 const lauf = ([f, args]) => new Promise(fertig => {
   const von = Date.now(), xvfb = art === 'fenster' && process.platform === 'linux';
-  const k = spawn(xvfb ? 'xvfb-run' : process.execPath, [...(xvfb ? ['-a', '-s', '-screen 0 1440x900x24', process.execPath] : []), path.join(__dirname, f), ...args], { cwd: path.join(__dirname, '..'), detached: process.platform !== 'win32' });
+  const k = spawn(xvfb ? 'xvfb-run' : process.execPath, [...(xvfb ? ['-a', '-s', '-screen 0 1440x900x24', process.execPath] : []), path.join(__dirname, f), ...args], { cwd: path.join(__dirname, '..'), detached: process.platform !== 'win32', env: UMGEBUNG });
   let text = ''; k.stdout.on('data', d => { text += d; }); k.stderr.on('data', d => { text += d; });
   const uhr = setTimeout(() => { text += '\nZeit abgelaufen (5 Minuten)'; try { process.kill(-k.pid, 'SIGKILL'); } catch { k.kill('SIGKILL'); } }, 300000);
   k.on('close', code => { clearTimeout(uhr); fertig({ ok: code === 0, text, s: Math.round((Date.now() - von) / 1000) }); });
