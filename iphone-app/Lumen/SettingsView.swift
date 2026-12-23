@@ -444,7 +444,7 @@ struct PhoneProtectionGuide: View {
                 Text("Hinweis: Diese Schritte macht man in den iPhone-Einstellungen, nicht in Lumen. Apple lässt App-Sperren und den Löschschutz nur so zu.")
                     .font(.footnote).foregroundStyle(Theme.muted)
                 #if FAMILY_CONTROLS || DEBUG
-                Text("Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson. Wird der Zugriff für Lumen trotzdem ausgeschaltet, zeigt Lumen das deutlich an und zählt es im Wochenbericht.")
+                Text("Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson. Wird der Zugriff für Lumen trotzdem ausgeschaltet, zeigt Lumen das deutlich an, zählt es im Wochenbericht und meldet es der Vertrauensperson, wenn sie ihr Handy verbunden hat.")
                     .font(.footnote).foregroundStyle(Theme.muted)
                 #else
                 Text("Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson.")

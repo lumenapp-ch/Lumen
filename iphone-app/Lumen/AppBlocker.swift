@@ -144,7 +144,7 @@ struct AppsView: View {
             Section {
                 NavigationLink { PhoneProtectionGuide() } label: { Label("Lumen fest machen (Bildschirmzeit-Code)", systemImage: "lock.shield") }
             } footer: {
-                Text("Mit einem Bildschirmzeit-Code, den nur die Vertrauensperson kennt, lässt sich Lumen nicht mehr löschen. Schaltet jemand den Zugriff trotzdem aus, zeigt Lumen es hier an und zählt es im Wochenbericht.")
+                Text("Mit einem Bildschirmzeit-Code, den nur die Vertrauensperson kennt, lässt sich Lumen nicht mehr löschen. Je nach iOS-Version lässt sich der Zugriff trotzdem ausschalten. Dann zeigt Lumen es hier an und zählt es im Wochenbericht. Hat die Vertrauensperson ihr Handy verbunden, bekommt sie beim nächsten Öffnen von Lumen auch eine Meldung.")
             }
             .listRowBackground(Theme.card)
             if !blocker.authorized {
