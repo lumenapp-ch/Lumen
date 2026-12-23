@@ -2846,10 +2846,9 @@ function focusTick() {
   const ab = seiten.find(x => { let u = x.url; try { u = decodeURIComponent(u); } catch {} return ablenkend(x) && !CHURCH_WORDS.test(u); });
   if (ab) { focus.distract += 15; focus.lastHost = ab.host.replace(/^www\./, ''); }
   if (Date.now() < focus.graceUntil) return;
-  const risky = riskNow(0);
-  const mins = Math.max(1, risky ? Math.min(5, s.focusMinutes || 15) : (s.focusMinutes || 15));
+  const mins = Math.max(1, s.focusMinutes || 15); // auch in schwierigen Zeiten gleich lang (23.12.)
   if (focus.distract >= mins * 60) { focusKind = 'distract'; openOverlay('focus', { kind: 'distract', minutes: Math.round(focus.distract / 60), host: focus.lastHost }); }
-  else if (s.focusLongMinutes > 0 && focus.browse >= (risky ? Math.min(20, s.focusLongMinutes) : s.focusLongMinutes) * 60) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
+  else if (s.focusLongMinutes > 0 && focus.browse >= s.focusLongMinutes * 60) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
 }
 
 // ---- Suche mit unpassenden Begriffen: sofort sperren (ohne Suchbegriff zu speichern) ----
@@ -7113,28 +7112,7 @@ function reportTick() {
 
 // ---------- Schwierige Zeiten lernen ----------
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-function riskProfile() {
-  const dd = diaryLoad(), events = [];
-  const since = new Date(); since.setDate(since.getDate() - 60);
-  for (const [k, x] of Object.entries(dd.days)) {
-    const d = new Date(k + 'T12:00:00'); if (d < since) continue;
-    for (const e of x.notfall || []) events.push([d.getDay(), +String(e.zeit).slice(0, 2)]);
-    for (const e of x.sperren || []) if (e.art !== 'abend') events.push([d.getDay(), +String(e.zeit).slice(0, 2)]);
-    if (x.rein === false && x.fallZeit) events.push([d.getDay(), +String(x.fallZeit).slice(0, 2)]);
-  }
-  const slots = [], byHour = {}, byWdHour = {};
-  for (const [wd, h] of events) { const b = Math.floor(h / 2) * 2; byHour[b] = (byHour[b] || 0) + 1; byWdHour[wd + ':' + b] = (byWdHour[wd + ':' + b] || 0) + 1; }
-  // jeden Tag: mindestens 3 Momente im selben 2-Stunden-Fenster
-  for (const [b, n] of Object.entries(byHour)) if (n >= 3) slots.push({ days: [0, 1, 2, 3, 4, 5, 6], from: +b, to: +b + 2, n });
-  // bestimmte Wochentage: mindestens 2 Momente
-  for (const [key, n] of Object.entries(byWdHour)) {
-    const [wd, b] = key.split(':').map(Number);
-    if (n >= 2 && !slots.some(x => x.from === b && x.days.length === 7)) {
-      const ex = slots.find(x => x.from === b && x.days.length < 7); if (ex) ex.days.push(wd); else slots.push({ days: [wd], from: b, to: b + 2, n });
-    }
-  }
-  return { events: events.length, slots };
-}
+const riskProfile = () => require('./lib/schwierige-zeiten').profil(diaryLoad().days);
 function describeSlots(p) {
   return p.slots.map(x => (x.days.length === 7 ? 'täglich' : x.days.sort().map(d => WD[d]).join(', ')) + ` ${String(x.from).padStart(2, '0')}–${String(x.to % 24).padStart(2, '0')} Uhr`);
 }
