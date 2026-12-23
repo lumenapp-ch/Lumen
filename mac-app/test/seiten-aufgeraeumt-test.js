@@ -8,7 +8,7 @@ const w = ms => new Promise(r => setTimeout(r, ms));
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-seiten-')), dir = path.join(home, '.config', 'Lumen');
   fs.mkdirSync(dir, { recursive: true });
   const schreibe = (f, x) => fs.writeFileSync(path.join(dir, f), JSON.stringify(x)), lies = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-  schreibe('darstellung.json', { sprache: 'de' });
+  schreibe('darstellung.json', { sprache: 'de', thema: 'weiss' });
   schreibe('werkzeuge.json', { start: ['heute', 'mail'], leiste: ['tagebuch', 'w_instagram'], leisteGewaehlt: true, leisteGefragt: true });
   schreibe('webapps.json', [{ id: 'w_instagram', name: 'Instagram', host: 'www.instagram.com', url: 'https://www.instagram.com/', ton: 'navy', gruppe: '', symVersuch: Date.now() }]);
   const app = await _electron.launch({ executablePath: require('electron'), args: [path.join(__dirname, '..'), '--no-sandbox'], env: { ...process.env, HOME: home, LUMEN_TEST: '1' } });
@@ -38,6 +38,11 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     const sichtbar = () => p.$$eval('main > .block', l => [...new Set(l.filter(e => getComputedStyle(e).display !== 'none').map(e => e.dataset.zeit))]);
     for (const z of ['morgen', 'tag', 'abend']) { await p.click(`#reiter [data-z=${z}]`); assert.deepStrictEqual(await sichtbar(), [z]); }
     assert.strictEqual(await p.$$eval('main > .block:not([data-zeit])', l => l.length), 0, 'jeder Abschnitt gehört zu einem Reiter');
+    // ---------- Farben im Thema «Weiss»: umgerechnete Grundfarbe darf die Farbe für «rein» und «gefallen» nicht verdrängen ----------
+    const punkte = (s, html) => p.evaluate(([s, html]) => { const d = document.createElement('div'); d.className = s; d.innerHTML = html; document.body.append(d); const f = [...d.children].map(e => getComputedStyle(e).backgroundColor); d.remove(); return new Set(f).size; }, [s, html]);
+    assert.strictEqual(await punkte('dots', '<i></i><i class="y"></i><i class="n"></i>'), 3, 'Tagebuch: leer, rein und gefallen sehen verschieden aus');
+    p = await seite('statistik');
+    assert.strictEqual(await punkte('strip', '<i></i><i class="r"></i><i class="f"></i>'), 3, 'Statistik: leer, rein und gefallen sehen verschieden aus');
     // ---------- Schutz und Filter ----------
     p = await seite('settings');
     const auf = () => p.$$eval('main .auf', l => l.map(e => e.id));
