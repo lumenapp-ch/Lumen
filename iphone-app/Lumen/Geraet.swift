@@ -58,8 +58,8 @@ func iPadQuer() async {
     guard Geraet.iPad, UserDefaults.standard.string(forKey: "LumenQuer") == "ja" else { return }
     for _ in 0..<20 {
         if let s = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) {
-            s.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
-            return
+            if s.interfaceOrientation.isLandscape { return }
+            s.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))   // direkt nach dem Start geht es manchmal verloren, darum mehrmals
         }
         try? await Task.sleep(nanoseconds: 300_000_000)
     }

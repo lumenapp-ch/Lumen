@@ -356,6 +356,7 @@ struct Stapel<Inhalt: View>: View {
             inhalt()
                 .toolbar(.hidden, for: .navigationBar)
                 .toolbar(breit ? .hidden : .automatic, for: .tabBar)
+                .ignoresSafeArea(.container, edges: breit ? .bottom : [])   // ohne Reiter unten gehen die Seiten bis an den Rand
                 .navigationDestination(for: String.self) { ZielSeite(id: $0).toolbar(breit ? .hidden : .automatic, for: .tabBar) }
         }
     }
@@ -419,8 +420,10 @@ struct ZielSeite: View {
 struct SeitenInhalt: View {
     let model: PageModel
     var bereich: String = ""
+    @Environment(\.lumenBreit) private var breit
     var body: some View {
         PrivatTor(bereich: bereich, seite: model) { PageContainer(model: model) }
+            .ignoresSafeArea(.container, edges: breit ? .bottom : [])
             .background(Theme.bg)
             .background { if bereich == "uebersetzer" { UebersetzerHost(ort: "blatt") } }
     }

@@ -22,7 +22,7 @@ struct BreiterRahmen<Inhalt: View>: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            if breit { Seitenleiste(quer: breite >= 1000) }
+            if breit { Seitenleiste(quer: breite >= 1100) }
             inhalt().environment(\.lumenBreit, breit)
         }
         .background {
@@ -81,7 +81,7 @@ struct Seitenleiste: View {
                         ForEach(favoriten, id: \.self) { id in favorit(id) }
                     }
                     Divider().padding(.vertical, 10)
-                    zeile("Alle Werkzeuge", "square.grid.2x2", an: seite == nil && nav.tab == .more) { reiter(.more) }
+                    zeile("Mehr", "square.grid.2x2", an: seite == nil && nav.tab == .more) { reiter(.more) }
                 }
                 .padding(.horizontal, 10).padding(.bottom, 12)
             }
