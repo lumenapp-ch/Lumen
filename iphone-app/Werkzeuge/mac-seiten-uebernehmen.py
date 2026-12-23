@@ -187,7 +187,7 @@ IPHONE_TEXTE = {
         ('Drück <kbd>⌘</kbd> <kbd>K</kbd> und tipp ein paar Buchstaben, zum Beispiel «Mail» oder «Patron». Mit der Eingabetaste öffnet sich die Seite.',
          'Tippe unten auf «Mehr» und oben ins Suchfeld, zum Beispiel «Patron». Ein Tipp auf den Eintrag öffnet die Seite.'),
         ('Klicke mit rechts auf einen Tab: Du kannst ihn anheften oder mit anderen in eine Gruppe legen. Der kleine Pfeil bei den Tabs zeigt alle offenen und kürzlich geschlossenen Seiten, mit Suche. Was du in Ruhe lesen willst, legst du mit «Später lesen» beiseite.',
-         'Der Knopf mit der Zahl unten im Browser zeigt alle offenen Seiten als Karten. Dort öffnest du mit dem Plus eine neue und schliesst, was du nicht mehr brauchst. Was du in Ruhe lesen willst, legst du unter «Mehr» mit «Später lesen» beiseite.'),
+         'Der Knopf mit den zwei Quadraten unten im Browser zeigt alle offenen Seiten als Karten. Dort öffnest du mit dem Plus eine neue und schliesst, was du nicht mehr brauchst. Was du in Ruhe lesen willst, legst du unter «Mehr» mit «Später lesen» beiseite.'),
         ('Ja. Öffne «Lesezeichen und Später lesen» im Menü der Seite und klicke auf «Übernehmen». Lumen findet die Browser auf deinem Computer oder liest eine exportierte Datei. Die Ordner bleiben erhalten, und im anderen Browser ändert sich nichts.',
          'Ja, über eine Datei. Exportiere die Lesezeichen im anderen Browser, öffne in Lumen «Lesezeichen» und tippe auf «Aus einer Datei übernehmen». Die Ordner bleiben erhalten. Einfacher geht es mit dem Abgleich, wenn du Lumen auch am Computer nutzt.'),
     ],
@@ -545,6 +545,8 @@ def datenschutz_iphone():
             'it': ('re:\\s*\\(su Windows tramite «iCloud per Windows»\\)', '')}),
         (', auf Android alle sechs Stunden', '', {
             'en': (', every six hours on Android', ''), 'fr': (', toutes les six heures sur Android', ''), 'it': (', ogni sei ore su Android', '')}),
+        ('Betrugsseiten am Mac und unter Windows (', 'Betrugsseiten am Mac (', {
+            'en': ('scam sites on Mac and Windows (', 'scam sites on Mac ('), 'fr': ('connus sur Mac et Windows (', 'connus sur Mac ('), 'it': ('noti su Mac e Windows (', 'noti su Mac (')}),
         (', unter Windows mit der Datenverschlüsselung von Windows', '', {
             'en': ('; on Windows with Windows data encryption', ''), 'fr': (', sous Windows avec le chiffrement des données de Windows', ''),
             'it': (', su Windows con la crittografia dei dati di Windows', '')}),

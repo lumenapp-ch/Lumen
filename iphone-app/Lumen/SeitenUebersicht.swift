@@ -34,6 +34,7 @@ struct SeitenUebersicht: View {
             }
             .background(Theme.bg)
             .navigationTitle(offen.count == 1 ? Text("1 offene Seite") : Text("\(offen.count) offene Seiten"))
+            .navigationBarTitleDisplayMode(.inline)   // der grosse Titel liesse oben viel Platz leer
             .toolbar {
                 ToolbarItemGroup(placement: .bottomBar) {
                     Button { model.neueSeite(); dismiss() } label: { Image(systemName: "plus") }
