@@ -277,7 +277,7 @@ function showOverlay(d) {
   $('ovSos').classList.toggle('hidden', d.mode !== 'sos');
   $('ovFocus').classList.toggle('hidden', d.mode !== 'focus');
   if (d.mode === 'sos') {
-    $('sosContact').textContent = d.contact ? `Schreib oder ruf jetzt ${d.contact} an. Ein ehrliches Wort nimmt der Versuchung die Kraft.` : 'Melde dich bei deiner Vertrauensperson. Ein ehrliches Wort nimmt der Versuchung die Kraft.';
+    lumenHelfer($('sosHelfer'), (cmd, arg) => k.ui('helfer', { cmd, arg }), () => k.ui('sosAnlauf'));
     setupSosNote(a => k.ui('sosNote', a), d);
     sosMeldenZeigen();
     setupAlternatives(a => k.ui('sosNote', a), d.alternativen || [], d.alternative);
@@ -334,8 +334,6 @@ const done = action => k.ui('focusDone', { ziel: $('fZiel').value, hilft: fState
 $('fBack').onclick = () => done(fState.info.kind === 'long' && fState.hilft ? 'continue' : 'close');
 $('fCont').onclick = () => done('continue');
 $('sosBtn').onclick = () => k.ui('sos');
-if ($('sosAnlauf')) $('sosAnlauf').onclick = () => k.ui('sosAnlauf');
-if ($('sosAnlaufGross')) $('sosAnlaufGross').onclick = () => k.ui('sosAnlauf');
 $('sosWon').onclick = () => k.ui('sosWon');
 document.querySelectorAll('[data-ui]').forEach(b => b.onclick = () => k.ui(b.dataset.ui));
 k.on('overlay', showOverlay);
@@ -440,7 +438,7 @@ if (k.on) k.on('timerKlang', timerKlang);
 async function sosMeldenZeigen() {
   const b = $('sosMelden'); if (!b || !k.meldung) return;
   const m = await k.meldung('get').catch(() => null);
-  b.classList.toggle('hidden', !(m && m.bereit && m.abos && m.abos.length));
+  $('sosMeldenBox').classList.toggle('hidden', !(m && m.bereit && m.abos && m.abos.length));
 }
 $('sosMelden')?.addEventListener('click', async () => {
   const b = $('sosMelden'); b.disabled = true; $('sosGemeldet').textContent = 'Einen Moment …';

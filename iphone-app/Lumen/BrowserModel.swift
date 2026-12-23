@@ -702,14 +702,14 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         scheme.range(of: "^(claude|claude-dev|msauth(\\.[a-z0-9.-]+)?|com\\.googleusercontent\\.apps\\.[a-z0-9.-]+|com\\.anthropic\\.[a-z0-9.-]+)$", options: .regularExpression) != nil
     }
 
-    /// Rückweg in eine App nach dem Anmelden. Andere Browser, App Store, Telefon und Systemteile bleiben zu.
+    /// Rückweg in eine App nach dem Anmelden. Andere Browser, App Store und Systemteile bleiben zu.
+    /// Telefonnummern, Nachrichten, FaceTime und Karten auf Webseiten fragen wie jede andere App zuerst nach (App-Store-Regel 2.5.9).
     static func appRueckweg(_ scheme: String) -> Bool {
-        let zu: Set<String> = ["http", "https", "file", "ftp", "javascript", "data", "blob", "about", "tel", "telprompt", "sms", "facetime",
-            "facetime-audio", "itms", "itmss", "itms-apps", "itms-appss", "itms-services", "apps", "app-settings", "app-prefs", "prefs",
+        let zu: Set<String> = ["http", "https", "file", "ftp", "javascript", "data", "blob", "about", "telprompt", "itms", "itmss", "itms-apps", "itms-appss", "itms-services", "apps", "app-settings", "app-prefs", "prefs",
             "shortcuts", "workflow", "x-web-search", "x-safari-http", "x-safari-https", "safari", "com-apple-safari", "googlechrome",
             "googlechromes", "firefox", "firefox-focus", "focus", "microsoft-edge", "microsoft-edge-http", "microsoft-edge-https", "opera",
             "opera-http", "opera-https", "brave", "vivaldi", "duckduckgo", "ddgquickhaptic", "arc", "orion", "onionbrowser", "tor",
-            "yandexbrowser", "ucbrowser", "puffin", "dolphin", "kiwi", "maps", "music", "youtube", "vnd.youtube", "instagram", "tiktok",
+            "yandexbrowser", "ucbrowser", "puffin", "dolphin", "kiwi", "music", "youtube", "vnd.youtube", "instagram", "tiktok",
             "snssdk1233", "snssdk1128", "twitter", "fb", "spotify", "netflix", "nflx"]
         guard scheme.count >= 2, scheme.count <= 64, scheme.range(of: "^[a-z][a-z0-9+.-]*$", options: .regularExpression) != nil else { return false }
         if zu.contains(scheme) { return false }

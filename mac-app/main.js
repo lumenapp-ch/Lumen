@@ -2062,6 +2062,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'sosWon': if (Date.now() >= sosUntil()) { const e = sosEntry(); if (e) e.widerstanden = true; diaryLog(d => { d.siege = (d.siege || 0) + 1; }); broadcastDiary(); closeOverlay(); } break;
     case 'sosNote': return sosNote(arg);
     case 'move': return noteMove(arg);
+    case 'helfer': return helferCmd(arg);
     case 'sosAnlauf': if (overlay === 'sos') { if (Date.now() < sosUntil()) sosHilfe = true; else closeOverlay(); } if (!locked) openPage('anlaufstellen'); break; // Notfall: mit echten Menschen reden ist ein guter Ausweg
     case 'closeOverlay': if (overlay === 'sos' && Date.now() >= sosUntil()) closeOverlay(); break;
     case 'focusDone': {
@@ -2814,6 +2815,31 @@ function sosNote(arg) {
   if ('drang' in arg) e.drang = Math.max(0, Math.min(10, Math.round(+arg.drang || 0)));
   diarySave(); broadcastDiary(); return true;
 }
+// Notfall: Vertrauensperson anrufen oder ihr schreiben (ui/helfer.js). Name und Nummer liegen im Tagebuch, Lumen sendet nie von selbst.
+const helferSauber = l => (Array.isArray(l) ? l : []).map(h => ({ n: String((h && h.n) || '').replace(/\s+/g, ' ').trim().slice(0, 60), t: String((h && h.t) || '').replace(/[^\d+ ()\/.-]/g, '').trim().slice(0, 30) })).filter(h => h.n && h.t.replace(/\D/g, '').length >= 3).slice(0, 2);
+const appFuer = p => { try { return !!app.getApplicationNameForProtocol(p); } catch { return false; } };
+async function helferCmd(a) {
+  const cmd = a && a.cmd, arg = a && a.arg, dd = diaryLoad();
+  if (cmd === 'info') return { helfer: helferSauber((dd.config || {}).helfer), contact: (dd.config || {}).contact || '', land: i18n.land ? i18n.land() : '',
+    wege: { anrufen: appFuer('tel://'), nachrichten: appFuer('sms://'), whatsapp: appFuer('whatsapp://'), kontakte: !pv().gesperrt('kontakte') && fs.existsSync(path.join(app.getPath('userData'), 'kontakte.json')) } };
+  if (cmd === 'speichern') {
+    const l = helferSauber(arg); dd.config = { ...(dd.config || {}), helfer: l, _t: Date.now() };
+    if (l[0]) dd.config.contact = l[0].n;
+    diarySave(); broadcastDiary(); return { helfer: l };
+  }
+  if (cmd === 'kontakte') {
+    const q = String(arg || '').trim().toLowerCase(); if (q.length < 2 || pv().gesperrt('kontakte')) return [];
+    return ktLoad().kontakte.filter(k => (k.tel || []).length && (k.vn + ' ' + k.nn).toLowerCase().includes(q)).slice(0, 5).map(k => ({ n: (k.vn + ' ' + k.nn).trim(), t: (k.tel.find(t => t.a === 'mobil') || k.tel[0]).w }));
+  }
+  if (cmd === 'kopieren' && typeof arg === 'string') { clipboard.writeText(arg.slice(0, 500)); return true; }
+  if (cmd === 'oeffnen' && arg) {
+    const nr = String(arg.nr || '').replace(/[^\d+]/g, '').slice(0, 16), text = encodeURIComponent(String(arg.text || '').slice(0, 300));
+    if (nr.length < 3) return false;
+    const u = arg.weg === 'anrufen' ? 'tel:' + nr : arg.weg === 'nachrichten' ? 'sms:' + nr + '&body=' + text : arg.weg === 'whatsapp' ? 'whatsapp://send?phone=' + nr.replace('+', '') + '&text=' + text : '';
+    return u ? shell.openExternal(u).then(() => true, () => false) : false;
+  }
+  return null;
+}
 function broadcastDiary() { if (diaryWin && !diaryWin.isDestroyed()) diaryWin.webContents.send('diary-changed'); }
 // Modus (Wahl 17.12.): 'glaube' = sicher surfen und im Glauben wachsen, ohne Reinheits-Teile; 'kampf' = alles (Standard für Bestehende)
 const glaube = () => s && s.modus === 'glaube';
@@ -3452,7 +3478,9 @@ ipcMain.handle('diary', (e, cmd, arg) => {
     diarySave(); broadcastDiary(); return { ok: true, n };
   }
   if (cmd === 'skipPrior') { d.config = { ...(d.config || {}), vorher: { n: 0, am: todayStr() }, _t: Date.now() }; diarySave(); return { ok: true }; }
-  if (cmd === 'saveConfig' && arg) { d.config = { ...arg, _t: Date.now() }; diarySave(); scheduleDiaryReminders(); return true; }
+  if (cmd === 'helfer') return helferCmd(arg);
+  if (cmd === 'saveConfig' && arg) { const { helfer, contact } = d.config || {}; d.config = { ...arg, ...(helfer ? { helfer, contact } : {}), _t: Date.now() }; // die Nummern ändert nur helferCmd
+    diarySave(); scheduleDiaryReminders(); return true; }
   if (cmd === 'sos') { startSos(); broadcastDiary(); const e = sosEntry() || {}; return { until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, alternative: e.alternative || '' }; }
   if (cmd === 'sosNote') return sosNote(arg);
   if (cmd === 'move') return noteMove(arg);

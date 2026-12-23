@@ -85,6 +85,15 @@ final class LumenSchemeHandler: NSObject, WKURLSchemeHandler {
 final class Diary {
     static let shared = Diary()
     private(set) var data: [String: Any]
+    /// Namen und Nummern für den Notfall (Helfer.swift), nur in deinem Tagebuch auf dem Gerät
+    func helferSetzen(_ liste: [[String: String]]) {
+        var c = data["config"] as? [String: Any] ?? [:]
+        c["helfer"] = liste
+        if let n = liste.first?["n"] { c["contact"] = n }
+        c["_t"] = Date().timeIntervalSince1970 * 1000
+        data["config"] = c
+        save()
+    }
     private let file: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Lumen", isDirectory: true)
@@ -455,6 +464,8 @@ final class Diary {
             return ["ok": true]
         case "saveConfig":
             guard var c = arg as? [String: Any] else { return nil }
+            // Die Nummern für den Notfall ändert nur Helfer.swift
+            if let alt = data["config"] as? [String: Any], let h = alt["helfer"] { c["helfer"] = h; c["contact"] = alt["contact"] }
             c["_t"] = Date().timeIntervalSince1970 * 1000
             data["config"] = c
             save()
@@ -589,7 +600,9 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "diary" && (cmd == "backup" || cmd == "restore") {
             return (await Backup.run(cmd, password: arg as? String ?? ""), nil)
         }
+        if kind == "diary" && cmd == "helfer" { return (await Helfer.handle(arg), nil) }
         if kind == "diary" { return (Diary.shared.handle(cmd, arg), nil) }
+        if kind == "ui" && cmd == "helfer" { return (await Helfer.handle(arg), nil) }
         if kind == "ui" { return (Guard.shared.handleUI(cmd, arg), nil) }
         if kind == "log" { NSLog("LUMENJS %@", String(describing: arg ?? "")); return (nil, nil) }
         if kind == "dateitresor" { return (await Dateitresor.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }

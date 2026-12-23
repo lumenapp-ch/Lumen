@@ -590,7 +590,7 @@ $('sos').onclick = async () => {
   };
   tick(); tmr = setInterval(tick, 1000);
   $('sosWhy').textContent = cfg().why || 'Trage dein Warum unter ⚙︎ ein. Es hilft, sich in schweren Momenten daran zu erinnern.';
-  $('sosContact').textContent = cfg().contact ? `Schreib oder ruf jetzt ${cfg().contact} an. Ein ehrliches Wort nimmt der Versuchung die Kraft.` : 'Melde dich bei deiner Vertrauensperson. Ein ehrliches Wort nimmt der Versuchung die Kraft.';
+  lumenHelfer($('sosHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }), () => L.ui('sosAnlauf'));
   $('sosModal').classList.remove('hidden');
 };
 
@@ -615,7 +615,8 @@ $('cfg').onclick = () => {
   editPlans = (c.plaene || []).map(p => ({ ...p })); if (!editPlans.length) editPlans = [{ wenn: 'Allein am Abend', dann: 'gehe ich zu den anderen oder rufe jemanden an' }, { wenn: 'müde', dann: 'lege ich das Gerät weg und gehe schlafen' }];
   $('wennList').innerHTML = ''; for (const w of [...FEELINGS, ...TRIGGERS]) { const o = document.createElement('option'); o.value = w; $('wennList').append(o); }
   renderPlanEditor();
-  $('cWhy').value = c.why || ''; $('cContact').value = c.contact || '';
+  $('cWhy').value = c.why || '';
+  lumenHelferFormular($('cHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
   $('cAbschluss').value = c.abschlussAb || '21:00';
   $('cMorning').value = c.morning ?? '07:00'; $('cEvening').value = c.evening ?? '21:30'; $('cGoal').value = c.goal || 30;
   $('bMsg').textContent = cfg().lastBackup ? 'Letzte Sicherung: ' + keyToDate(cfg().lastBackup).toLocaleDateString((window.LUMEN_LOCALE || 'de-CH')) : 'Noch keine Sicherung erstellt.';
@@ -630,7 +631,7 @@ $('cSave').onclick = async () => {
     areas: a.length === 3 ? a : DEFAULT_AREAS,
     plaene: editPlans.filter(p => p.wenn.trim() && p.dann.trim()).map(p => ({ wenn: p.wenn.trim(), dann: p.dann.trim().replace(/\.$/, '') })),
     alternativen: $('cAlt').value.split('\n').map(x => x.trim()).filter(Boolean),
-    why: $('cWhy').value.trim(), contact: $('cContact').value.trim(),
+    why: $('cWhy').value.trim(),
     morning: $('cMorning').value, evening: $('cEvening').value, abschlussAb: clampAbschluss($('cAbschluss').value),
     goal: Math.max(1, parseInt($('cGoal').value, 10) || 30)
   };

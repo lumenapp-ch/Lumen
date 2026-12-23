@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Mein Tagebuch</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="tagebuch.css">
+<link rel="stylesheet" href="tagebuch.css"><link rel="stylesheet" href="helfer.css">
 </head><body>
 <header>
   <div class="brand"><img src="128.png" alt=""><div><h1>Mein Tagebuch</h1><small>Jeden Tag ein Schritt im Licht</small></div></div>
@@ -189,17 +189,7 @@
   <h2>Jetzt nicht. Du schaffst das.</h2>
   <p class="lead">Der Drang wird schwächer, wenn du ihm nicht nachgibst. Meistens dauert er nur ein paar Minuten.</p>
   <div class="timer"><b id="tmr">12:00</b><span id="tmrTxt">Der Browser ist jetzt 12 Minuten gesperrt. Nutze die Zeit für die Schritte unten.</span></div>
-    <div class="note">
-      <label class="f" style="margin-top:0">Wie fühle ich mich gerade?</label>
-      <div class="chips feel" id="sosFeel"></div>
-      <label class="f">Was hat es ausgelöst?</label>
-      <div class="chips trig" id="sosTrig"></div>
-      <label class="f">Wie stark ist der Drang? <b id="sosDrangV" class="drangv">–</b></label>
-      <div class="drang" id="sosDrang"></div>
-      <label class="f">Meine Gedanken</label>
-      <textarea id="sosNote" rows="3" placeholder="Was geht in mir vor? Was ist passiert, bevor der Drang kam? Wird automatisch im Tagebuch gespeichert."></textarea>
-      <span class="hint" id="sosSaved"></span>
-    </div>
+    <div id="sosHelfer"></div>
   <div class="plans hidden"><div class="plans-h">Deine Wenn-Dann-Pläne</div><div id="sosPlans"></div></div>
     <div class="wavebox">
       <button class="sec" id="waveBtn">〰 Drang-Welle begleiten (3 Minuten)</button>
@@ -214,12 +204,22 @@
       <label class="f">Tu jetzt stattdessen etwas Gutes:</label>
       <div class="chips alts" id="sosAlt"></div>
     </div>
+    <div class="note">
+      <label class="f" style="margin-top:0">Wie fühle ich mich gerade?</label>
+      <div class="chips feel" id="sosFeel"></div>
+      <label class="f">Was hat es ausgelöst?</label>
+      <div class="chips trig" id="sosTrig"></div>
+      <label class="f">Wie stark ist der Drang? <b id="sosDrangV" class="drangv">–</b></label>
+      <div class="drang" id="sosDrang"></div>
+      <label class="f">Meine Gedanken</label>
+      <textarea id="sosNote" rows="3" placeholder="Was geht in mir vor? Was ist passiert, bevor der Drang kam? Wird automatisch im Tagebuch gespeichert."></textarea>
+      <span class="hint" id="sosSaved"></span>
+    </div>
     <ol class="steps">
     <li><b>Aufstehen und den Ort wechseln.</b> Geh in einen Raum mit anderen Menschen oder nach draussen.</li>
     <li><b>Bewegen.</b> 20 Liegestützen, kaltes Wasser ins Gesicht, ein kurzer Spaziergang.</li>
     <li><b>Beten.</b> <span class="prayer">Heiliger Erzengel Michael, verteidige uns im Kampfe! Gegen die Bosheit und die Nachstellungen des Teufels sei unser Schutz. «Gott gebiete ihm!», so bitten wir flehentlich. Du aber, Fürst der himmlischen Heerscharen, stosse den Satan und die anderen bösen Geister, die zum Verderben der Seelen die Welt durchziehen, mit der Kraft Gottes in die Hölle. Amen.</span>
       <span class="prayer short">O Maria, ohne Sünde empfangen, bitte für uns, die wir zu dir unsere Zuflucht nehmen.</span></li>
-    <li><b>Jemandem schreiben.</b> <span id="sosContact">Melde dich bei deiner Vertrauensperson.</span></li>
     <li><b>Denk an dein Warum.</b> <span id="sosWhy">Trage es unter ⚙︎ ein.</span></li>
   </ol>
 </div></div>
@@ -265,8 +265,8 @@
   <datalist id="wennList"></datalist>
   <label class="f">Meine guten Alternativen im Notfall (eine pro Zeile)</label>
   <textarea id="cAlt" rows="4"></textarea>
-  <label class="f">Meine Vertrauensperson (Name oder Nummer)</label>
-  <input type="text" id="cContact">
+  <label class="f">Meine Vertrauensperson im Notfall</label>
+  <div id="cHelfer"></div>
   <div class="grid3 tight">
     <div><label class="f">Erinnerung am Morgen</label><input type="time" id="cMorning"></div>
     <div><label class="f">Erinnerung am Abend</label><input type="time" id="cEvening"></div>
@@ -290,5 +290,5 @@
   </div>
 </div></div>
 
-<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="sos.js"></script><script src="tagebuch.js"></script>
+<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="tagebuch.js"></script>
 <script src="diktat.js"></script><script src="look.js"></script></body></html>
