@@ -93,13 +93,20 @@ const bilder = process.argv[2];
     assert.ok(fs.existsSync(path.join(daten, 'betrug.bin')), 'Liste ist da');
     if (process.platform === 'linux') { // 127.0.0.2 gibt es ohne Einrichtung nur unter Linux
       await ui('activate', d); await w(300);
-      await ui('navigate', 'http://127.0.0.2:' + port + '/konto'); let f = await seite(app, /betrug\.html/); await w(400);
+      const warnung = async () => { const f = await seite(app, /betrug\.html/); await f.waitForFunction(() => document.getElementById('host').textContent); await w(300); return f; }; // Knöpfe sind bereit
+      await ui('navigate', 'http://127.0.0.2:' + port + '/konto'); let f = await warnung();
       assert.strictEqual(await f.innerText('#host'), '127.0.0.2');
       if (bilder) await f.screenshot({ path: path.join(bilder, 'betrug.png') });
-      await f.click('#zurueck'); await w(700); assert.match((await st()).tabs.find(t => t.active).url, /\/d$/);
-      await ui('navigate', 'http://127.0.0.2:' + port + '/konto'); f = await seite(app, /betrug\.html/); await w(300); await f.click('#oeffnen'); await w(900);
-      assert.match((await st()).tabs.find(t => t.active).url, /127\.0\.0\.2.*konto/);
-      await ui('back'); await w(700); assert.match((await st()).tabs.find(t => t.active).url, /\/d$/, 'Zurück überspringt die Warnung');
+// Auf langsamen Rechnern dauert es länger: warten, bis die Adresse da ist und die Seite fertig geladen hat
+      const bis = async (re, was) => {
+        let t; for (let i = 0; i < 60; i++) { t = (await st()).tabs.find(x => x.active); if (re.test(t.url) && !t.loading) return w(300); await w(200); }
+        assert.match(t.url, re, was);
+      };
+      await f.click('#zurueck'); await bis(/\/d$/, 'Zurück von der Warnung');
+      await ui('navigate', 'http://127.0.0.2:' + port + '/konto'); await warnung(); await ui('back'); await bis(/\/d$/, 'Zurück in der Leiste');
+      await ui('navigate', 'http://127.0.0.2:' + port + '/konto'); f = await warnung(); await f.click('#oeffnen');
+      await bis(/127\.0\.0\.2.*konto/, 'Trotzdem öffnen');
+      await ui('back'); await bis(/\/d$/, 'Zurück überspringt die Warnung');
     }
 
     // 7. Neustart: Anheftung und Gruppe sind wieder da

@@ -1787,6 +1787,7 @@ function tabNeuLaden(wc) { if (!wc || wc.isDestroyed()) return; const u = wc.get
 function tabZurueck(wc) {
   if (!wc || wc.isDestroyed()) return;
   const h = wc.navigationHistory;
+  if (wc.getURL() === BETRUG && typeof h.getEntryAtIndex === 'function') return betrugZurueck(wc);
   if (istFehlerSeite(wc.getURL()) && typeof h.goBackPast === 'function') return h.goBackPast(fehlerZiel(wc.getURL())); // Android
   if (istFehlerSeite(wc.getURL()) && typeof h.getEntryAtIndex === 'function') { const i = h.getActiveIndex(), vor = i > 0 ? h.getEntryAtIndex(i - 1) : null; if (vor && fehlerZiel(wc.getURL()) === vor.url && h.canGoToOffset(-2)) return h.goToOffset(-2); }
   h.goBack();
@@ -2089,16 +2090,23 @@ function lzMenue(url) {
 // ---------- Warnung vor Betrugsseiten (23.12.), Liste und Vergleich in lib/betrug.js ----------
 const BETRUG_LISTE = process.env.LUMEN_BETRUG_URL || 'https://github.com/lumenapp-ch/Lumen/releases/download/betrugsliste/betrug.bin';
 const betrugHolen = () => s.betrugWarnung !== false ? betrug.holen(u => net.fetch(u, { cache: 'no-store', credentials: 'omit' }), BETRUG_LISTE) : Promise.resolve(false);
+// Die abgebrochene Seite selbst kann als leerer Eintrag im Verlauf stehen, wenn sie vor der Warnung ankam: Auch sie zählt nicht als Schritt.
+function betrugEintrag(wc, i) { const d = betrugSeite.get(wc.id), u = (wc.navigationHistory.getEntryAtIndex(i) || {}).url; return u === BETRUG || !!(d && u === d.url); }
+function betrugZurueck(wc) {
+  const h = wc.navigationHistory;
+  let i = h.getActiveIndex(); while (i >= 0 && betrugEintrag(wc, i)) i--;
+  if (i >= 0) h.goToIndex(i); else wc.loadURL(START);
+}
 ipcMain.handle('betrug', (e, cmd) => {
   const wc = e.sender, d = betrugSeite.get(wc.id);
   if (!(wc.getURL() || '').startsWith(BETRUG)) return null;
   if (cmd === 'info') return { host: d ? d.host : '' };
-  if (cmd === 'zurueck') { if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack(); else wc.loadURL(START); return true; }
+  const h = wc.navigationHistory;
+  if (cmd === 'zurueck') { betrugZurueck(wc); return true; }
   if (cmd === 'oeffnen' && d) { // die übrigen Regeln prüfen die Seite wie immer
     betrug.oeffnen(d.host);
     wc.once('did-navigate', () => { // die Warnung aus dem Verlauf nehmen, sonst führt «Zurück» wieder zu ihr
-      const h = wc.navigationHistory;
-      for (let i = h.length() - 1; i >= 0; i--) if (i !== h.getActiveIndex() && (h.getEntryAtIndex(i) || {}).url === BETRUG) h.removeEntryAtIndex(i);
+      for (let i = h.length() - 1; i >= 0; i--) if (i !== h.getActiveIndex() && betrugEintrag(wc, i)) h.removeEntryAtIndex(i);
     });
     wc.loadURL(d.url); return true;
   }
