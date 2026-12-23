@@ -109,6 +109,8 @@ async function einrichten() {
   // Auf einem langsamen Emulator braucht die Seite nach dem Erscheinen noch eine Weile
   await bis(st, 120000, 2000);
   const sp = await st(); pruefe('Einrichtung in der Sprache des Handys', sp && sp.sprache.startsWith(L), sp && sp.sprache);
+  const raus = await js('wizard.html', `[...document.querySelectorAll('.wegs button')].map(e=>[e.textContent,e.getBoundingClientRect()]).filter(([,r])=>r.width&&(r.left<0||r.right>innerWidth)).map(([t])=>t).join(', ')`);
+  pruefe('Erstes Bild: Die Wege sind ganz zu sehen', raus === '', raus);
   for (let i = 0; i < 26; i++) {
     const z = await st(); if (!z) break;
     await js('wizard.html', `for(const f of ['pin1','pin2']){const e=document.getElementById(f);if(e&&!e.value){e.value='drei blaue Berge';e.dispatchEvent(new Event('input',{bubbles:true}))}}`);

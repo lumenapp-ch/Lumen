@@ -187,3 +187,5 @@ html.aus-play #rmCard,html.aus-play #rmHome,html.aus-play #rmSlot,html.aus-play 
 .android header:has(.hdr-right) .brand h1{font-size:22px;white-space:nowrap}
 /* Lesezeichen: Titel über die ganze Breite, Knöpfe darunter */
 .android #spListe .z,.android #lzListe .z{flex-wrap:wrap}.android #spListe .z .t,.android #lzListe .z .t{flex:1 1 100%}
+/* Einrichten, erstes Bild: Die Wege stehen untereinander, nebeneinander wären sie abgeschnitten */
+.android .wegs{flex-direction:column;align-items:center;gap:14px}
