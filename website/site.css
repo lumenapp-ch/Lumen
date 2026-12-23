@@ -452,7 +452,7 @@ footer .brand{margin-bottom:10px}footer .brand img{height:28px}
 .bild .wn-b{left:auto;width:min(60%,1150px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
 .bild .bald h1{max-width:8em;font-size:clamp(40px,4.4vw,64px)}
 .bild .bald .wrap>p,.bild .bald-l{max-width:440px}
-.unterwegs .wn-b{background-image:url(img/weihnacht-unterwegs.webp);background-position:50% 34%}
+.unterwegs .wn-b{background-image:url(img/weihnacht-unterwegs.webp);background-position:50% 40%}
 .hirten .wn-b{background-image:url(img/weihnacht-hirten.webp);background-position:50% 60%}
 .krippe .wn-b{background-image:url(img/weihnacht-krippe.webp);background-position:62% 60%}
 .koenige .wn-b{background-image:url(img/weihnacht-koenige.webp);background-position:88% 50%}
@@ -462,3 +462,34 @@ footer .brand{margin-bottom:10px}footer .brand img{height:28px}
   .bild .bald-i{display:none}
   .weihnacht .wn-w{font-size:20px}
 }
+/* Videos und Filme: ein Video in drei Bildern, darunter läuft der Balken bis zum Halt */
+.vf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}
+.vf-b{position:relative;aspect-ratio:16/10;overflow:hidden;background:#1b2240}
+.vf li:first-child .vf-b{border-radius:22px 0 0 22px}.vf li:last-child .vf-b{border-radius:0 22px 22px 0}
+.vf-b img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.vf-p{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;padding:17px 14px 17px 20px;border-radius:50%;background:rgba(255,253,249,.94);fill:var(--fg)}
+.vf-m{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:10px 18px 10px 14px;border-radius:99px;background:rgba(255,253,249,.94);color:var(--fg);font-weight:700;font-size:16px}
+.vf-m svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vf-aus{display:grid;place-items:center;padding:0 11%}
+.vf-aus p{margin:0;color:#fff;font:500 20px/1.35 LumenTitel,Georgia,serif;text-align:center;text-wrap:balance}
+.vf-t{position:relative;margin-top:26px;padding:28px 28px 0 0}
+.vf-t::before{content:'';position:absolute;left:0;right:-6px;top:0;height:4px;background:var(--acc2)}
+.vf li:first-child .vf-t::before{border-radius:4px 0 0 4px}
+.vf li:last-child .vf-t::before{right:0;border-radius:4px;background:linear-gradient(90deg,var(--acc2) 0 38%,var(--bd) 38%)}
+.vf li:last-child .vf-t::after{content:'';position:absolute;left:38%;top:-7px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 4px var(--card)}
+.vf-t h3{text-wrap:balance}.vf-t p{font-size:17px;margin:0}
+.vf-r{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;margin:64px 0 0}
+.vf-r div{border-top:1px solid var(--bd);padding-top:20px}
+.vf-r dt{font:500 23px/1.25 LumenTitel,Georgia,serif;margin-bottom:6px}
+.vf-r dd{margin:0;font-size:17px;color:var(--fg2);max-width:30em}
+.ab .vf-n{margin:36px 0 0;font-size:16px;max-width:none}
+@media (max-width:900px){
+  .vf{grid-template-columns:1fr;gap:40px}
+  .vf .vf-b,.vf li:first-child .vf-b,.vf li:last-child .vf-b{border-radius:18px}
+  .vf-t{margin-top:16px;padding:18px 0 0}
+  .vf .vf-t::before,.vf li:last-child .vf-t::before{right:0;border-radius:4px;background:linear-gradient(90deg,var(--acc2) 0 var(--bis,30%),var(--bd) var(--bis,30%))}
+  .vf li:nth-child(2){--bis:60%}.vf li:last-child{--bis:78%}
+  .vf li:last-child .vf-t::after{left:78%}
+  .vf-r{grid-template-columns:1fr;gap:28px;margin-top:48px}
+}
+/* Ende Videos */
