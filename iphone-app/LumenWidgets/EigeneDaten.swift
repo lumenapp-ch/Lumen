@@ -14,8 +14,11 @@ struct WidgetStand: Codable, Equatable {
     var sprache = "", thema = "creme"
     /// Tag, an dem die Aufgaben geschrieben wurden: Erledigtes von gestern zeigt das Widget nicht mehr
     var tag = ""
+    /// Für welche Widgets hier etwas liegt («kind» in EigeneWidgets.swift): nur für die, die beim Verlassen von Lumen auf dem Bildschirm lagen
+    static let alleArten = ["webapps", "termine", "aufgaben", "wetter"]
+    var arten: [String] = []
     var apps: [App] = []
-    /// nil = der Bereich ist in Lumen mit Face ID geschützt, dann steht auch hier nichts davon
+    /// nil, obwohl das Widget in «arten» steht = der Bereich ist in Lumen mit Face ID geschützt, dann steht auch hier nichts davon
     var termine: [Termin]?
     var aufgaben: [Aufgabe]?
     var wetter: Wetter?
@@ -35,6 +38,7 @@ struct WidgetStand: Codable, Equatable {
         guard let u = Self.datei, self != Self.laden(), let d = try? JSONEncoder().encode(self) else { return false }
         return Self.schreiben(d, u)
     }
+    static func loeschen() { if let u = datei { try? FileManager.default.removeItem(at: u) } }
     static func abgehakt() -> [String: Date] {
         guard let u = hakenDatei, let d = try? Data(contentsOf: u) else { return [:] }
         return (try? JSONDecoder().decode([String: Date].self, from: d)) ?? [:]

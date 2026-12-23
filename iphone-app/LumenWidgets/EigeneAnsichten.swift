@@ -123,11 +123,12 @@ struct TermineAnsicht: View {
 /// Sperrbildschirm: der nächste Termin von heute
 struct SperrTermin: View {
     let stand: WidgetStand, texte: Texte, jetzt: Date
+    var fehlt = false
     var body: some View {
         let t = stand.termine(am: jetzt, ab: jetzt).first { !$0.ganz } ?? stand.termine(am: jetzt, ab: jetzt).first
         VStack(alignment: .leading, spacing: 1) {
             Text(texte.wort("naechster")).font(.system(size: 12, weight: .semibold)).opacity(0.8).widgetAccentable()
-            Text(t?.titel ?? texte.wort(stand.termine == nil ? "geschuetzt" : "frei")).font(.system(size: 14, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
+            Text(t?.titel ?? texte.wort(fehlt ? "oeffnen" : stand.termine == nil ? "geschuetzt" : "frei")).font(.system(size: 14, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
                 .privacySensitive(t != nil)
             if let t { Text(t.ganz ? texte.wort("ganz") : texte.zeit(t.von)).font(.system(size: 12)).opacity(0.8) }
         }

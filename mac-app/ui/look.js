@@ -121,7 +121,7 @@ input:focus,#q:focus{border-color:${a}!important}`;
     }
     // Kurzschreibweisen mit Variablen (background:var(--fg)) liefern einzeln keinen Wert
     for (const p of ['background', 'border', 'border-color', 'background-color']) {
-      const v = st.getPropertyValue(p); if (!v || !/var\(--(fg|ink|text)\)/.test(v)) continue;
+      const v = st.getPropertyValue(p); if (!v || !/var\(--(fg|ink|text)\)/.test(v) && !(/gradient\(/.test(v) && /var\(--/.test(v) && /#|rgb/i.test(v))) continue; // auch Verläufe von einer Variablen zu einer festen Farbe
       const ers = v.replace(/var\(--(fg|ink|text)\)/g, (m, k) => themaVars['--' + k] || m);
       const neu = farbenIn(ers, p.startsWith('border') ? 'bd' : 'bg', th);
       if (neu !== v) out += `${p}:${neu}!important;`;
@@ -131,7 +131,10 @@ input:focus,#q:focus{border-color:${a}!important}`;
   function regeln(list, th) {
     let out = '';
     for (const r of list) {
-      if (r.type === 1) { if (r.selectorText.includes('.tf-')) continue; const d = deklarationen(r.style, th); if (d) out += `${r.selectorText}{${d}}\n`; }
+      if (r.type === 1) {
+        if (r.selectorText.includes('.tf-')) continue;
+        // Eigene Farben einer Seite für das dunkle oder weisse Thema sind schon fertig: unverändert festhalten, nicht nochmals umrechnen
+        const d = r.selectorText.includes('.th-') ? r.style.cssText.replace(/\s*!important/g, '').replace(/;/g, '!important;') : deklarationen(r.style, th); if (d) out += `${r.selectorText}{${d}}\n`; }
       else if (r.type === 4 && r.cssRules) { const inner = regeln(r.cssRules, th); if (inner) out += `@media ${r.conditionText || r.media.mediaText}{${inner}}\n`; }
     }
     return out;
