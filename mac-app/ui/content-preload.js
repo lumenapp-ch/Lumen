@@ -1683,9 +1683,9 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
   }
 });
 
-// ../Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
+// mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
 var require_dist = __commonJS({
-  "../Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
+  "mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
     "use strict";
     var electron = require("electron");
     var SCRIPT_ID = "ghostery-adblocker-script";
@@ -1893,9 +1893,9 @@ var require_dist = __commonJS({
   }
 });
 
-// ../Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
+// mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
 var require_autoconsent_cjs = __commonJS({
-  "../Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
+  "mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
     "use strict";
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -6783,25 +6783,74 @@ var require_autoconsent_cjs = __commonJS({
   }
 });
 
+// mac-app/build/cookies-ausblenden-src.js
+var require_cookies_ausblenden_src = __commonJS({
+  "mac-app/build/cookies-ausblenden-src.js"(exports, module2) {
+    var sichtbar = (el) => el.getClientRects().length > 0;
+    var schwebt = (el) => ["fixed", "sticky", "absolute"].includes(getComputedStyle(el).position);
+    function abdunklung(el) {
+      if (getComputedStyle(el).position !== "fixed" || (el.innerText || "").trim() || el.querySelector("img,video,canvas,svg,iframe,input,button,a")) return false;
+      const r = el.getBoundingClientRect(), f = getComputedStyle(el);
+      return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9 && f.backgroundImage === "none" && f.pointerEvents !== "none";
+    }
+    var anderesFenster = () => [...document.querySelectorAll("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]")].some(sichtbar);
+    function freigeben() {
+      if (anderesFenster()) return;
+      const W = document.documentElement, B = document.body;
+      if (!B) return;
+      for (const el of B.querySelectorAll("div,section,aside,span")) if (sichtbar(el) && abdunklung(el)) el.style.setProperty("display", "none", "important");
+      for (const el of document.querySelectorAll("[inert]")) el.removeAttribute("inert");
+      if (getComputedStyle(B).position === "fixed") B.style.setProperty("position", "static", "important");
+      const w = getComputedStyle(W), b = getComputedStyle(B), zu = (f) => /hidden|clip/.test(f.overflowY);
+      if ((zu(w) || zu(b)) && Math.max(W.scrollHeight, B.scrollHeight) > innerHeight + 1) {
+        if (zu(b)) {
+          if (/hidden|clip/.test(b.overflowX)) W.style.setProperty("overflow-x", "hidden", "important");
+          B.style.setProperty("overflow", "visible", "important");
+        }
+        W.style.setProperty("overflow-y", "auto", "important");
+      }
+      for (const el of [W, B]) if (getComputedStyle(el).touchAction === "none") el.style.setProperty("touch-action", "auto", "important");
+    }
+    module2.exports = async (holen) => {
+      if (!document.documentElement) return;
+      const ids = /* @__PURE__ */ new Set(), classes = /* @__PURE__ */ new Set(), kasten = [];
+      for (const el of document.querySelectorAll("[id],[class]")) {
+        if (el.id) ids.add(el.id);
+        for (const c of el.classList) classes.add(c);
+        if (sichtbar(el) && schwebt(el)) kasten.push(el);
+        if (ids.size + classes.size > 8e3) break;
+      }
+      if (!await holen({ ids: [...ids], classes: [...classes] })) return;
+      await new Promise((f) => requestAnimationFrame(() => setTimeout(f, 50)));
+      const weg = kasten.filter((el) => el.isConnected && !sichtbar(el));
+      if (!weg.length) return;
+      for (const el of weg) {
+        const d = el.closest("dialog[open]");
+        if (d && !sichtbar(d)) try {
+          d.close();
+        } catch {
+        }
+      }
+      freigeben();
+      for (const t of [500, 1500, 4e3]) setTimeout(freigeben, t);
+    };
+  }
+});
+
 // mac-app/build/cookies-src.js
 var require_cookies_src = __commonJS({
   "mac-app/build/cookies-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var AutoConsent = require_autoconsent_cjs().default;
+    var hinweisAusblenden = require_cookies_ausblenden_src();
     if (/^https?:/.test(location.href)) {
       ipcRenderer2.invoke("lumen-cookies", location.href).then((r) => {
         if (!r) return;
-        let consent = null, rest = false;
+        let consent = null, rest = false, gefunden = false;
         const ausblenden = () => {
-          if (rest || !document.documentElement) return;
+          if (rest) return;
           rest = true;
-          const ids = /* @__PURE__ */ new Set(), classes = /* @__PURE__ */ new Set();
-          for (const el of document.querySelectorAll("[id],[class]")) {
-            if (el.id) ids.add(el.id);
-            for (const c of el.classList) classes.add(c);
-            if (ids.size + classes.size > 8e3) break;
-          }
-          ipcRenderer2.invoke("lumen-cookies-rest", location.href, { ids: [...ids], classes: [...classes] }).catch(() => {
+          hinweisAusblenden((f) => ipcRenderer2.invoke("lumen-cookies-rest", location.href, f)).catch(() => {
           });
         };
         const send = async (msg) => {
@@ -6811,9 +6860,13 @@ var require_cookies_src = __commonJS({
             const result = await ipcRenderer2.invoke("lumen-cookies-eval", msg.snippetId).catch(() => false);
             if (consent) consent.receiveMessageCallback({ type: "evalResp", id: msg.id, result });
           } else if (msg.type === "autoconsentDone") ipcRenderer2.send("lumen-cookies-fertig");
+          else if (msg.type === "cmpDetected") gefunden = true;
           else if (msg.type === "report" && msg.state && ["nothingDetected", "optOutFailed"].includes(msg.state.lifecycle)) ausblenden();
         };
         consent = new AutoConsent(send);
+        setTimeout(() => {
+          if (!gefunden) ausblenden();
+        }, 6e3);
       }).catch(() => {
       });
     }

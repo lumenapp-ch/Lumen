@@ -1,20 +1,21 @@
 // Cookie-Hinweise am iPhone ablehnen («nur nötige Cookies») mit DuckDuckGo-Autoconsent (MPL-2.0), gleicher Ablauf wie
 // build/cookies-src.js am Mac. Läuft in der abgeschirmten Welt «lumen»; Regeln kommen aus der App (Werbeblocker.swift).
 const AutoConsent = require('@duckduckgo/autoconsent').default;
+const hinweisAusblenden = require('./cookies-ausblenden-src.js');
 if (/^https?:/.test(location.href)) {
   const post = m => window.webkit.messageHandlers.lumen.postMessage(m);
   post({ type: 'cookies', url: location.href }).then(antwort => {
     if (!antwort) return;
     const r = JSON.parse(antwort);
     let consent = null, rest = false, gefunden = false;
-    // Kein bekannter Hinweis abgelehnt: Cookie-Hinweis nur ausblenden, einmal je Seite
+    // Kein bekannter Hinweis abgelehnt: Cookie-Hinweis nur ausblenden, nie zustimmen, einmal je Seite
     const ausblenden = () => {
-      if (rest || !document.documentElement) return; rest = true;
-      const namen = new Set();
-      for (const el of document.querySelectorAll('[id],[class]')) { if (el.id) namen.add('#' + el.id); for (const c of el.classList) namen.add('.' + c); if (namen.size > 8000) break; }
-      post({ type: 'cookiesRest', url: location.href, namen: [...namen] }).then(css => {
-        if (!css) return;
+      if (rest) return; rest = true;
+      hinweisAusblenden(async f => {
+        const css = await post({ type: 'cookiesRest', url: location.href, namen: [...f.ids.map(x => '#' + x), ...f.classes.map(x => '.' + x)] });
+        if (!css) return false;
         const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
+        return true;
       }).catch(() => {});
     };
     const send = async msg => {

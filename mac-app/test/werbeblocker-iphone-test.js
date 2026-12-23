@@ -42,3 +42,17 @@ assert.strictEqual(WB.pruefschritt('constructor'), ''); assert.strictEqual(WB.pr
 const css = WB.ausblenden('https://example.org/', 'https://example.org/', ['#onetrust-consent-sdk', '.gibtesnicht-xyz', 'body{x:y}'], p());
 assert(!css.includes('gibtesnicht') && !css.includes('body{x'), 'nur bekannte Namen ausblenden');
 console.log('✓ Cookie-Hinweise');
+
+// Regeln, die nur einen Zustimmen-Knopf drücken, müssen in lib/cookie-hinweise.js stehen (gilt auch für Mac und Windows)
+const { NUR_OK, config } = require('../lib/cookie-hinweise'), RG = path.join(__dirname, '..', 'node_modules', '@duckduckgo', 'autoconsent', 'rules', 'autoconsent');
+const JA = /accept|agree|allow|akzept|zustimm|accett|acept|btn-ok|cookies?-ok|\bok\b|got-?it|understand|einverstanden/i;
+const NEIN = /reject|den[yi]|declin|necess|essential|refus|setting|save|select|only|disagree|disallow|dont|donot|notallow|nothing|none|strict|functional|required|_req|without|minim|false|not\(|edit|choice|close|dismiss|options|customi|manage|preferenc|technical|need|mandatory|partial|message-x|basicAgree|\+ button/i;
+const neu = [];
+for (const f of fs.readdirSync(RG).filter(x => x.endsWith('.json'))) {
+  const d = JSON.parse(fs.readFileSync(path.join(RG, f), 'utf8')), t = JSON.stringify(d.optOut || []);
+  const k = (d.optOut || []).map(x => x.waitForThenClick || x.click).filter(Boolean).map(x => JSON.stringify(x));
+  if (k.length === 1 && !/"(eval|hide)"/.test(t) && JA.test(k[0]) && !NEIN.test(k[0]) && !NUR_OK.includes(d.name)) neu.push(d.name + ' ' + k[0]);
+}
+assert.deepStrictEqual(neu, [], 'Regel drückt nur «OK»: ansehen und in lib/cookie-hinweise.js eintragen');
+assert.strictEqual(config().heuristicMode, 'reject'); assert.deepStrictEqual(r.config.disabledCmps, NUR_OK);
+console.log('✓ Lumen stimmt nie von selbst zu');
