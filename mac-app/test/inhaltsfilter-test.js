@@ -24,7 +24,9 @@ for (const [t, k, kat, soll] of [
   ["Shakira - Hips Don't Lie (Official 4K Video)", 'shakiraVEVO', 'Music', 'bad'], ['Waka Waka (This Time for Africa)', 'shakiraVEVO', '', 'bad'], ['Crazy In Love', 'beyonceVEVO', '', 'bad'],
   ['Anaconda', 'NickiMinajAtVEVO', '', 'bad'], ['KAROL G - PROVENZA', 'KAROL G', 'Music', 'bad'], ['Sean Paul ft. Dua Lipa - No Lie', 'Sean Paul', 'Music', 'bad'], ['Levitating Dua Lipa cover', 'Tanzgruppe', 'Music', 'bad'],
   ['Interview mit Rihanna über ihre Kindheit', 'SRF', 'Entertainment', 'musik'], ['Sommernacht', 'Eine Band', 'Music', 'musik'], ['Sommernacht (Official Music Video)', 'Eine Band', 'Music', 'streng'],
-  ['Predigt zum dritten Advent', 'Pfarrei', 'People & Blogs', 'ok'], ['Gregorianischer Choral 1 von 18', 'Ajonay', 'Music', 'ok'], ['Ave Maria, Franz Schubert', 'Chor', 'Music', 'ok'], ['Mozart Requiem', 'hr-Sinfonieorchester', 'Music', 'ok'],
+  ['SALUS ANIMARUM – Des sacres pour les âmes', 'Fraternité Saint-Pie X – FSSPX.Actualités', 'Nonprofits & Activism', 'kirche'], ['Churchill Doku', 'Geschichte', 'Education', 'ok'],
+  ['Sexy Priest Costume Try On', 'Shop', 'People & Blogs', 'bad'], ['Kirche (Official Music Video)', 'Eine Band', 'Music', 'streng'], ['Automesse Genf', 'Autos', 'Autos & Vehicles', 'ok'],
+  ['Predigt zum dritten Advent', 'Pfarrei', 'People & Blogs', 'kirche'], ['Gregorianischer Choral 1 von 18', 'Ajonay', 'Music', 'ok'], ['Ave Maria, Franz Schubert', 'Chor', 'Music', 'ok'], ['Mozart Requiem', 'hr-Sinfonieorchester', 'Music', 'ok'],
   ['Madonna mit Kind – Raffael erklärt', 'Museum', 'Education', 'ok'], ['Pitbull richtig erziehen', 'Hundeschule', 'Pets & Animals', 'ok'], ['Santa Rosalía in Palermo', 'Doku', 'Travel & Events', 'ok']
 ]) pruefe('Musikvideo: ' + t, sf.videoUrteil(t, k, '', kat), soll);
 for (const [h, soll] of [['www.youtube.com', true], ['player.vimeo.com', true], ['www.dailymotion.com', true], ['www.srf.ch', false], ['notvimeo.com', false], ['vatican.va', false]]) pruefe('Videoseite ' + h, sf.videoSeite(h), soll);

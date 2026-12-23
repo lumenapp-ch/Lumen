@@ -391,5 +391,11 @@
   "en": "Yes. During setup, choose “No, I’ll send them a link”. They open the link, tap “Yes, gladly” and send you a confirmation back. Open the confirmation in Lumen and you’re connected.",
   "fr": "Oui. Pendant la configuration, choisis « Non, je lui envoie un lien ». Elle ouvre le lien, touche « Oui, volontiers » et te renvoie une confirmation. Ouvre la confirmation dans Lumen, et vous êtes connectés.",
   "it": "Sì. Durante la configurazione scegli «No, le invio un link». Lei apre il link, tocca «Sì, volentieri» e ti rimanda una conferma. Apri la conferma in Lumen e siete collegati."
+ },
+ "Am Computer in Lumen unter «Schutz und Filter», am Handy mit der Bildschirmzeit in den Einstellungen. Am besten legt deine Vertrauensperson den Code fest.": {
+  "de": "In Lumen unter «Schutz und Filter». Am besten stellt es deine Vertrauensperson ein.",
+  "en": "In Lumen under “Protection and filter”. It’s best if your trusted person sets it.",
+  "fr": "Dans Lumen, sous « Protection et filtre ». Le mieux est que ta personne de confiance le règle.",
+  "it": "In Lumen, in «Protezione e filtro». È meglio che lo imposti la tua persona di fiducia."
  }
 }

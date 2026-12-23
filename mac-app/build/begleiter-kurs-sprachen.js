@@ -16,6 +16,7 @@ function texte() {
   for (const l of K.lektionen) {
     ['t', 'kurz', 'ut', 'u', 'tip', 'sens'].forEach(k => add(l[k]));
     ['p', 'vp', 'vpv', 'hilft', 'nicht'].forEach(k => (l[k] || []).forEach(add));
+    if (l.z) { add(l.z.t); add(l.z.an); l.z.p.forEach(add); l.z.vp.forEach(add); }
   }
   return [...s];
 }

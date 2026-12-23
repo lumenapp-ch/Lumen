@@ -1352,6 +1352,10 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
           return null;
         }
       };
+      globalThis.__lumenYtBekannt = () => {
+        const v = videoId(), a = angaben();
+        return !v || !!(a && a.v === v);
+      };
       const EINTRAEGE = "ytd-video-renderer,ytd-rich-item-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,ytd-playlist-video-renderer,ytd-playlist-panel-video-renderer,yt-lockup-view-model,ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-playlist-video-renderer,ytm-playlist-panel-video-renderer,ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer";
       const listen = () => {
         const kanalSeite = /^\/(@|channel\/|c\/|user\/)/.test(location.pathname) ? document.title.replace(/ - YouTube$/, "") : "";
@@ -1375,6 +1379,7 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
       const pruefen = () => {
         globalThis.__lumenYtStreng = false;
         globalThis.__lumenMusik = musikSeite;
+        globalThis.__lumenKirche = false;
         listen();
         const v = videoId();
         if (!v || rahmenZu) return;
@@ -1389,9 +1394,10 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
           videoSperren();
           return;
         }
-        globalThis.__lumenYtStreng = u === "streng" || ipcRenderer2.sendSync("ytfrei-ist") === true;
+        globalThis.__lumenKirche = u === "kirche" && (!a || !!passt);
+        globalThis.__lumenYtStreng = u === "streng" || u !== "kirche" && ipcRenderer2.sendSync("ytfrei-ist") === true;
         globalThis.__lumenMusik = u === "musik";
-        if (u === "ok" && oben) sperrHinweis(v, titel, kanal, text, kat);
+        if ((u === "ok" || u === "kirche") && oben) sperrHinweis(v, titel, kanal, text, kat);
       };
       const versucht = /* @__PURE__ */ new Set();
       const sperrHinweis = (v, titel, kanal, text, kat) => {
@@ -1437,7 +1443,8 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
           return;
         }
         globalThis.__lumenYtStreng = videoSeite && u.includes("streng");
-        globalThis.__lumenMusik = !globalThis.__lumenYtStreng && u.some((x) => x !== "ok");
+        globalThis.__lumenMusik = !globalThis.__lumenYtStreng && u.some((x) => x !== "ok" && x !== "kirche");
+        globalThis.__lumenKirche = videoSeite && u.includes("kirche") && u.every((x) => x === "ok" || x === "kirche");
       };
       globalThis.__lumenVideoBad = () => {
         if (videoSeite) videoSperren();
@@ -6691,6 +6698,7 @@ var require_content2 = __commonJS({
         if (cfg.strictness === "strict") return explicit >= 0.35 || s.sexy >= 0.6 || explicit + s.sexy >= 0.75 ? "bad" : "ok";
         return explicit >= 0.55 || s.sexy >= 0.85 ? "bad" : "ok";
       }
+      const deutlich = (s, explizit, sexy, summe) => s.porn + s.hentai >= explizit || s.sexy >= sexy || s.porn + s.hentai + s.sexy >= summe;
       let shopPage = false;
       function detectShop() {
         if (shopPage || !cfg.shop || !document.body) return shopPage;
@@ -7008,12 +7016,30 @@ var require_content2 = __commonJS({
           v.__kfFail = 0;
           let vd = videoVerdict(r.scores, istAnruf(v));
           const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
-          if (musik && vd !== "bad" && !v.__kfTainted && v.readyState >= 2 && v.videoWidth > v.videoHeight * 1.2) {
-            try {
-              const m = await send({ type: "classify", src: "video-frame", dataUrl: snapshot(v, true) });
+          const kirche = !musik && !!globalThis.__lumenKirche && !istAnruf(v) && !cfg.messenger;
+          const nachsehen = musik ? vd !== "bad" : (SOFORT || kirche) && vd === "bad" && !istAnruf(v);
+          if (nachsehen) {
+            let m = null;
+            if (!v.__kfTainted && v.readyState >= 2 && v.videoWidth > v.videoHeight * 1.2) {
+              try {
+                m = await send({ type: "classify", src: "video-frame", dataUrl: snapshot(v, true) });
+              } catch {
+              }
               if (gen !== v.__kfGen) return;
-              if (m && m.ok) vd = videoVerdict(m.scores, false);
-            } catch {
+            }
+            const mitte = m && m.ok ? m.scores : null;
+            if (musik) {
+              if (mitte) vd = videoVerdict(mitte, false);
+            } else if (kirche) vd = deutlich(r.scores, 0.75, 0.85, 0.95) && deutlich(mitte || r.scores, 0.75, 0.85, 0.95) ? "bad" : "ok";
+            else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
+          }
+          if (vd === "bad" && SOFORT && !v.hasAttribute("data-kf") && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && (v.__kfOffen = (v.__kfOffen || 0) + 1) <= 2) return;
+          if (kirche) {
+            if (vd === "bad" && v.__kfKirche === 1 && Date.now() - v.__kfKircheZeit < 800) return;
+            v.__kfKirche = vd === "bad" ? (v.__kfKirche || 0) + 1 : 0;
+            if (v.__kfKirche === 1) {
+              v.__kfKircheZeit = Date.now();
+              return;
             }
           }
           if (globalThis.__lumenMusik && musik && !live) {
@@ -7073,6 +7099,8 @@ var require_content2 = __commonJS({
           v.__kfWarOk = false;
           v.__kfBad = 0;
           v.__kfMusik = [];
+          v.__kfKirche = 0;
+          v.__kfOffen = 0;
           v.__kfLiveStop = false;
           v.__kfLiveHits = [];
           v.__kfLivePhase = false;
@@ -8004,7 +8032,7 @@ if (!unberuehrt) {
   require_websprache_src()(ipcRenderer);
   require_passkeys_src()(ipcRenderer);
 }
-if (/^(web\.whatsapp\.com|web\.telegram\.org|web\.threema\.ch)$/.test(location.host)) webFrame.executeJavaScript(require_nachrichten_hook()).catch(() => {
+if (/^(web\.whatsapp\.com|web\.telegram\.org|web\.threema\.(ch|com))$/.test(location.host)) webFrame.executeJavaScript(require_nachrichten_hook()).catch(() => {
 });
 globalThis.chrome = { runtime: {
   sendMessage: (m, cb) => {

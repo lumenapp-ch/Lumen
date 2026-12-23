@@ -26,7 +26,7 @@ if (!unberuehrt) { // greifen in die Welt der Seite ein: nie in Menschen-Prüfun
 }
 // Messenger im Web (WhatsApp, Telegram, Threema): Mitteilungen gehen an Lumen statt direkt an den Mac.
 // Lumen prüft den Text, zählt neue Nachrichten (Zahl oben rechts) und zeigt dann selbst die Mitteilung.
-if (/^(web\.whatsapp\.com|web\.telegram\.org|web\.threema\.ch)$/.test(location.host)) webFrame.executeJavaScript(require('../lib/nachrichten-hook.js')).catch(() => {});
+if (/^(web\.whatsapp\.com|web\.telegram\.org|web\.threema\.(ch|com))$/.test(location.host)) webFrame.executeJavaScript(require('../lib/nachrichten-hook.js')).catch(() => {});
 globalThis.chrome = { runtime: {
   sendMessage: (m, cb) => { ipcRenderer.invoke('kf', m).then(r => { if (m.type === 'classify' && r && r.ok) {} cb && cb(r); }, () => cb && cb(null)); },
   lastError: undefined,
