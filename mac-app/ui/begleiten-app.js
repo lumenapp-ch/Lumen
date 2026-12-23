@@ -226,8 +226,7 @@ function eingang() {
     const [p, s] = q.get('b').split('.'); const d = decJson(p);
     if (d && d.von && d.bis) {
       const pn = personNachName(d.n); if (pn) waehle(pn.id); else if (B !== 'person') bereich('person');
-      P.berichte = P.berichte.filter(x => !(x.d.von === d.von && x.d.bis === d.bis));
-      P.berichte.unshift({ p, s: s || '', d, at: Date.now() }); P.berichte.sort((x, y) => y.d.bis.localeCompare(x.d.bis)); P.berichte = P.berichte.slice(0, 60);
+      berichtAufnehmen(P, p, s, d);
       if (d.n && !P.name) P.name = d.n;
       save(); ziel = 'bericht/' + d.bis;
     } else ziel = 'berichte';
@@ -249,6 +248,26 @@ function anfrageAufnehmen(a, person) {
   zu.anfragen.unshift({ a: a.a, z: a.z.slice(0, 300), u: String(a.u || '').slice(0, 120), k: String(a.k || '').slice(0, 80), g: String(a.g || '').slice(0, 200), n: String(a.n || '').slice(0, 40), t: +a.t || Date.now(), at: Date.now(), ...(a.kd ? { kd: 1, p: (Array.isArray(a.p) ? a.p : []).filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 11)) } : {}) });
   zu.anfragen = zu.anfragen.slice(0, 30);
   return true;
+}
+function berichtAufnehmen(zu, p, s, d, selbst) {
+  zu.berichte = zu.berichte.filter(x => !(x.d.von === d.von && x.d.bis === d.bis));
+  zu.berichte.unshift({ p, s: s || '', d, at: Date.now(), ...(selbst ? { selbst: 1 } : {}) }); zu.berichte.sort((x, y) => y.d.bis.localeCompare(x.d.bis)); zu.berichte = zu.berichte.slice(0, 60);
+}
+// Wochenberichte, die von selbst aufs Handy kamen
+async function pushBerichteHolen() {
+  if (!window.LumenSpeicher) return false;
+  let liste = []; try { liste = await LumenSpeicher.lesen('berichteEingang', []); } catch { return false; }
+  if (!liste.length) return false;
+  const karte = await LumenSpeicher.lesen('personen', {});
+  let neu = false;
+  for (const e of liste) {
+    const d = e.x && decJson(e.x.p); if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.von || '') || !/^\d{4}-\d{2}-\d{2}$/.test(d.bis || '')) continue;
+    const id = karte[e.p] && karte[e.p].id;
+    berichtAufnehmen(S.personen.find(x => x.id === id) || personNachName(d.n) || inB('person')[0] || P, e.x.p, e.x.s, d, true); neu = true;
+  }
+  await LumenSpeicher.schreiben('berichteEingang', []);
+  if (neu) save();
+  return neu;
 }
 async function pushAnfragenHolen() {
   if (!window.LumenSpeicher) return false;
@@ -326,7 +345,7 @@ function heute() {
   const offen = P.anfragen.find(x => !x.antwort && Date.now() - x.at < 3 * 86400000);
   const erm = P.erm[0];
   let schutz;
-  if (!b) schutz = `<div class="li">${SVG.schild}<div>Noch kein Wochenbericht<em>Er kommt per E-Mail mit einem Link. Tippe darauf, dann erscheint er hier.</em></div></div>`;
+  if (!b) schutz = `<div class="li">${SVG.schild}<div>Noch kein Wochenbericht<em>Er kommt von selbst, wenn Sofort-Meldungen eingeschaltet sind, sonst per E-Mail mit einem Link.</em></div></div>`;
   else {
     const probleme = (b.g ? 1 : 0) + (b.wa ? 1 : 0) + (b.gl ? 1 : 0) + (b.gs ? 0 : 1);
     schutz = probleme ? `<div class="li warn">${SVG.warn}<div><span class="dot bad"></span>Bitte den Bericht ansehen<em>${tr('Bericht vom {a}: {b}', datum(b.bis), [b.g ? 'Lumen wurde gelöscht' : '', b.wa ? 'Wächter war aus' : '', b.gl ? 'Schutz gelockert' : '', b.gs ? '' : 'Schutz nicht eingerichtet'].filter(Boolean).map(x => tr(x)).join(', '))}</em></div></div>`
@@ -705,7 +724,7 @@ const freigabeLink = (a, dauer, c) => BASE + '#f=' + encJson({ a, d: dauer, c })
 async function anfrage(id) {
   let a = P.anfragen.find(x => x.a === id);
   if (!a) { // kam vielleicht gerade als Mitteilung, oder gehört zu einer anderen begleiteten Person
-    await pushAnfragenHolen().catch(() => {});
+    await pushAnfragenHolen().catch(() => {}); await pushBerichteHolen().catch(() => {});
     const pn = S.personen.find(x => x.anfragen.some(y => y.a === id));
     if (pn) { waehle(pn.id); a = P.anfragen.find(x => x.a === id); }
   }
@@ -778,8 +797,10 @@ async function bericht(bis) {
   const zeile = (t, v, warn) => `<div class="num${warn ? ' warn' : ''}"><span>${t}</span><b>${v}</b></div>`;
   const std = m => `${Math.floor(m / 60)} Std. ${m % 60} Min.`;
   let html = `<a class="back" href="#berichte">‹ Berichte</a>` + kopf('Wochenbericht', `${tr('{a} bis {b}', datum(d.von), datum(d.bis))} · ${wer}`);
+  if (e.selbst) html += `<p class="small" style="margin:-6px 0 12px">Von selbst angekommen</p>`;
   if (!glaube && d.tg) {
-    html += `<div class="card"><div class="lbl">Die Woche</div><div class="days">${[...d.tg].map((c, i) => `<div><b class="${c === 'g' ? 'g' : c === 'f' ? 'f' : ''}"></b>${tn(i)}</div>`).join('')}</div>
+    const vor = Array.isArray(d.w) && d.w.length ? d.w[d.w.length - 1] : null;
+    html += `<div class="card"><div class="lbl">Die Woche</div><p class="serif" style="font-size:34px;line-height:1.1;margin:2px 0 4px;color:var(--acc)">${tr('{a} von 7', d.r)}</p><p style="margin:0 0 12px">${vor === null ? 'gute Tage' : tr('gute Tage, eine Woche vorher waren es {a}', vor)}</p><div class="days">${[...d.tg].map((c, i) => `<div><b class="${c === 'g' ? 'g' : c === 'f' ? 'f' : ''}"></b>${tn(i)}</div>`).join('')}</div>
       <div class="small">${[tr('{a} von 7 Tagen gut', d.r), d.f ? tr('{a} schwer', d.f) : '', d.o ? tr('{a} nicht eingetragen', d.o) : '', tr(d.st === 1 ? 'aktueller Lauf {a} Tag' : 'aktueller Lauf {a} Tage', d.st)].filter(Boolean).join(' · ')}</div>
       ${Array.isArray(d.w) && d.w.length ? `<div class="weeks">${[...d.w, d.r].map((n, i, l) => `<div><i style="height:${Math.max(4, n / 7 * 64)}px"></i>${i === l.length - 1 ? 'diese' : '−' + (l.length - 1 - i)}</div>`).join('')}</div><div class="small center">gute Tage pro Woche</div>` : ''}</div>`;
   }
@@ -801,20 +822,24 @@ async function bericht(bis) {
   if (!glaube && d.f) tips.push(`Ein schwerer Tag ist kein Ende. Ein kurzes «Ich bin da, steh wieder auf» hilft oft mehr als jede Frage.`);
   if (!glaube && !d.f && d.r >= 5) tips.push(`Eine gute Woche. Sag es ${esc(wer)}. Anerkennung stärkt.`);
   if (!glaube && d.nw) tips.push(`${d.nw}-mal hat ${esc(wer)} im schwierigen Moment widerstanden. Das ist echte Stärke.`);
-  if (tips.length) html += `<div class="card"><div class="lbl">Was jetzt?</div>${tips.map(t => `<p>${t}</p>`).join('')}<a class="btn pri" href="#ermutigen">Ermutigung schreiben</a></div>`;
+  if (tips.length) html += `<div class="card"><div class="lbl">Was jetzt?</div>${tips.map(t => `<p>${t}</p>`).join('')}</div>`;
+  const satz = tr(glaube || !d.f ? 'Danke, dass du dranbleibst. Wie geht es dir diese Woche?' : 'Danke für deine Ehrlichkeit. Ich bin da für dich.');
+  html += `<div class="card"><div class="lbl">Vorschlag für eine Nachricht</div><p>«${esc(satz)}»</p><button class="btn pri" id="erm">${esc(tr('{a} ermutigen', wer))}</button></div>`;
   html += `<p class="small center">Der Bericht enthält nur Zahlen. Das Tagebuch bleibt immer privat.</p>`;
   app.innerHTML = html;
+  $('erm').onclick = () => { ermVorschlag = satz; location.hash = 'ermutigen'; };
 }
 
 function berichte() {
   const l = P.berichte;
   app.innerHTML = kopf('Berichte', l.length ? `${l.length} ${l.length === 1 ? 'Woche' : 'Wochen'} auf diesem Handy` : '') + bereichLeiste() +
     (l.length ? `<div class="card list">${l.map(e => `<a href="#bericht/${e.d.bis}">${SVG.bericht.replace('<svg', '<svg class="ic"')}<div>${tr('{a} bis {b}', datum(e.d.von), datum(e.d.bis))}<em>${e.d.md === 'g' ? tr('{a} gesperrte Seiten', e.d.p) : tr('{a} von 7 Tagen gut', e.d.r)}${e.d.g || e.d.wa || e.d.gl ? ' · ' + tr('bitte ansehen') : ''}</em></div>${SVG.pfeil}</a>`).join('')}</div>`
-      : `<div class="card empty">Noch kein Bericht.<br>Der Wochenbericht kommt per E-Mail mit einem Link. Tippe darauf, dann erscheint er hier.</div>`);
+      : `<div class="card empty">Noch kein Bericht.<br>Der Wochenbericht kommt von selbst, wenn Sofort-Meldungen eingeschaltet sind, sonst per E-Mail mit einem Link.</div>`);
 }
 
 const VORSCHLAEGE = ['Ich bete für dich.', 'Stark, diese Woche!', 'Ein schwerer Tag ist nicht das Ende. Steh wieder auf, ich bin da.', 'Ich bin stolz auf dich.', 'Du bist nicht allein.', 'Gott hat dich nicht aufgegeben. Ich auch nicht.'];
 const WORTE = ['«Fürchte dich nicht, ich bin mit dir.» (Jes 41,10)', '«Meine Gnade genügt dir.» (2 Kor 12,9)', '«Alles vermag ich durch den, der mich stärkt.» (Phil 4,13)', '«Kommt alle zu mir, die ihr mühselig und beladen seid; ich will euch erquicken.» (Mt 11,28)', '«Der Herr ist mein Hirte, mir wird nichts mangeln.» (Ps 23,1)', '«Seid stark und unverzagt.» (Jos 1,9)'];
+let ermVorschlag = ''; // aus dem Wochenbericht übernommen
 function ermutigen() {
   app.innerHTML = kopf('Ermutigen', 'erscheint auf der Lumen-Startseite') + bereichLeiste() +
     `<div class="card"><div class="lbl">Vorschläge</div>${VORSCHLAEGE.map(v => `<button class="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<button class="chip" data-wort="1">Ein Bibelwort</button></div>
@@ -823,6 +848,7 @@ function ermutigen() {
      <button class="btn pri" id="los">Weiter zum Senden</button><div id="senden"></div></div>
      <p class="small center">Öffnet ${esc(name())} den Link in Lumen, erscheint die Ermutigung still auf der Startseite.</p>
      <p class="small center">Mit einem Tipp kommt ein «Danke» oder «Bete für mich» zu dir zurück.</p>`;
+  if (ermVorschlag) { $('t').value = ermVorschlag; ermVorschlag = ''; }
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const t = $('t'); t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + tr(b.dataset.v); b.classList.add('on'); });
   app.querySelector('[data-wort]').onclick = e => { const t = $('t'); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + tr(WORTE[Math.floor(Math.random() * WORTE.length)]); e.target.classList.add('on'); };
   $('los').onclick = () => {
@@ -905,7 +931,7 @@ function hilfe(scrollZu) {
       <details><summary>Warnzeichen im Bericht</summary><p>Rot markiert ist, wenn Lumen gelöscht wurde, der Wächter aus war oder der Schutz gelockert wurde. Das kann harmlose Gründe haben (z. B. ein Computer-Update). Frag einfach nach.</p></details>
       <details><summary>Antrag zum Entfernen</summary><p>Lumen lässt sich nur mit deiner Zustimmung entfernen. Nach 24 Stunden Bedenkzeit bekommst du eine Nachricht. Stimmst du zu, nennst du den Code am Telefon. Tust du nichts, bleibt Lumen.</p></details>
       <details><summary>Sofort-Meldungen</summary><p>Lumen meldet dir sofort, wenn jemand Lumen umgehen will (z. B. löschen, VPN, fremder Browser, falsches Passwort), wenn in kurzer Zeit mehrere Seiten gesperrt werden oder wenn ${esc(name())} im Notfall um Hilfe bittet. Einmal am Tag kommt ein leises «Lumen läuft». Bleibt es mehr als 2 Tage aus, ist der Computer vielleicht nur aus, oder Lumen läuft nicht mehr. Frag einfach nach, ohne Vorwurf.</p></details>
-      <details><summary>Datenschutz</summary><p>Es gibt keinen Server und kein Konto. Anfragen, Berichte und Ermutigungen reisen nur in den Links, die ihr euch selbst schickt. Der Teil des Links, der die Daten trägt, wird nie an eine Webseite gesendet. ${H ? 'Alles bleibt verschlüsselt in Lumen auf diesem Gerät. Es geht weder in den Abgleich zwischen deinen Geräten noch in die Sicherung.' : 'Alles bleibt im Speicher dieses Browsers auf deinem Handy.'}</p><p>Sofort-Meldungen gehen vom Computer über den Mitteilungsdienst deines Handys (Apple oder Google) direkt hierher. Sie sind verschlüsselt, nur dieser Begleiter kann sie lesen, und sie enthalten nur die Art, die Uhrzeit und den Namen des Computers. Bittet die Person dich selbst um eine Freigabe, steht in der Meldung zusätzlich, worum es geht (Name der Seite oder Datei) und ihr Grund.</p></details>
+      <details><summary>Datenschutz</summary><p>Es gibt keinen Server und kein Konto. Anfragen, Berichte und Ermutigungen reisen nur in den Links, die ihr euch selbst schickt. Der Teil des Links, der die Daten trägt, wird nie an eine Webseite gesendet. ${H ? 'Alles bleibt verschlüsselt in Lumen auf diesem Gerät. Es geht weder in den Abgleich zwischen deinen Geräten noch in die Sicherung.' : 'Alles bleibt im Speicher dieses Browsers auf deinem Handy.'}</p><p>Sofort-Meldungen gehen vom Computer über den Mitteilungsdienst deines Handys (Apple oder Google) direkt hierher. Sie sind verschlüsselt, nur dieser Begleiter kann sie lesen, und sie enthalten nur die Art, die Uhrzeit und den Namen des Computers. Bittet die Person dich selbst um eine Freigabe, steht in der Meldung zusätzlich, worum es geht (Name der Seite oder Datei) und ihr Grund. Der Wochenbericht kommt auf demselben Weg, wenn die Person zugestimmt hat. Er enthält nur Zahlen.</p></details>
       <details${H ? ' hidden' : ''}><summary>Als App auf den Home-Bildschirm</summary><p>${ios ? 'In Safari unten auf «Teilen» tippen, dann «Zum Home-Bildschirm».' : 'Im Browser-Menü «Zum Startbildschirm hinzufügen» wählen.'} Öffne Links aus Nachrichten und E-Mails im selben Browser, dann landet alles hier.</p></details>
      </div>
      ${H ? `<div class="card" id="meldungenKarte"><div class="lbl">Sofort-Meldungen</div>
@@ -991,12 +1017,13 @@ if (H) {
   }
 }
 if (!H && window.LumenSpeicher) LumenSpeicher.schreiben('sprache', SPRACHE).catch(() => {}); // für Mitteilungen im Service Worker
-if (!H) pushAnfragenHolen().then(neu => { if (neu || /^#anfrage\//.test(location.hash)) zeige(); }).catch(() => {});
+const pushHolen = async () => { const a = await pushAnfragenHolen().catch(() => false), b = await pushBerichteHolen().catch(() => false); return a || b; };
+if (!H) pushHolen().then(neu => { if (neu || /^#anfrage\//.test(location.hash)) zeige(); });
 if (!H && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.serviceWorker.addEventListener('message', e => {
     if (!e.data || !e.data.meldung) return;
-    pushAnfragenHolen().catch(() => false).then(neu => { if (neu || /^#(heute|meldungen)?$/.test(location.hash || '#')) zeige(); });
+    pushHolen().then(neu => { if (neu || /^#(heute|meldungen)?$/.test(location.hash || '#')) zeige(); });
   });
 }
 kennungenTeilen().catch(() => {});

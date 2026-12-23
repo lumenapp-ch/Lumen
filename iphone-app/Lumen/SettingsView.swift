@@ -218,22 +218,36 @@ struct SettingsForm: View {
 
     @ViewBuilder private var section4: some View {
     Section {
-        Toggle("Fokus-Wächter", isOn: binding(\.focusGuard))
-        Stepper("Ablenkende Seiten: \(store.settings.focusMinutes) Min.",
-                value: Binding(get: { store.settings.focusMinutes },
-                               set: { v in store.updateSettings { $0.focusMinutes = v } }), in: 5...60, step: 5)
-        Stepper(store.settings.focusLongMinutes == 0 ? "Pausen-Frage: aus" : "Pausen-Frage nach \(store.settings.focusLongMinutes) Min.",
+        Toggle("Atempause", isOn: binding(\.focusGuard))
+        if store.settings.focusGuard {
+            Picker("Ab dem wievielten Öffnen am Tag?", selection: Binding(get: { store.settings.atemAb },
+                                                                        set: { v in store.updateSettings { $0.atemAb = v } })) {
+                Text("ab dem 2. Mal").tag(2)
+                Text("ab dem 3. Mal").tag(3)
+                Text("ab dem 5. Mal").tag(5)
+            }
+            AtemVorschau(ab: store.settings.atemAb)
+            atemGruppe("YouTube", "youtube")
+            atemGruppe("Instagram, Facebook, TikTok und andere", "sozial")
+            atemGruppe("Nachrichten und Sport", "news")
+            atemGruppe("Shopping", "shopping")
+        }
+        Stepper(store.settings.focusLongMinutes == 0 ? "Kurze Frage nach langem Surfen: aus" : "Kurze Frage nach \(store.settings.focusLongMinutes) Min., nie mitten in einem Video",
                 value: Binding(get: { store.settings.focusLongMinutes },
                                set: { v in store.updateSettings { $0.focusLongMinutes = v } }), in: 0...180, step: 15)
         TextEditor(text: $focusSites).frame(minHeight: 60).font(.footnote.monospaced())
-        Button("Zusätzliche ablenkende Seiten speichern") {
+        Button("Weitere Seiten mit Atempause speichern") {
             store.updateSettings { $0.focusSites = focusSites.split(whereSeparator: \.isNewline).map(String.init) }
             focusSites = store.settings.focusSites.joined(separator: "\n")
         }
-    } header: { Text("Fokus") } footer: {
-        Text("Nach dieser Zeit auf Nachrichten, YouTube, sozialen Medien oder Shopping stellt Lumen drei Fragen. Kirchliche Seiten zählen nie als Ablenkung.")
+    } header: { Text("Atempause") } footer: {
+        Text("Beim ersten und zweiten Öffnen am Tag passiert nichts. Danach atmest du zuerst zehn Sekunden durch und entscheidest neu. Kein Video wird unterbrochen. Gilt für Seiten im Lumen-Browser.")
     }
 
+    }
+    private func atemGruppe(_ titel: LocalizedStringKey, _ id: String) -> some View {
+        Toggle(titel, isOn: Binding(get: { store.settings.atemSeiten.contains(id) },
+                                    set: { an in store.updateSettings { s in s.atemSeiten.removeAll { $0 == id }; if an { s.atemSeiten.append(id) } } }))
     }
 
     @ViewBuilder private var section5: some View {
@@ -252,6 +266,12 @@ struct SettingsForm: View {
 
     @ViewBuilder private var section6: some View {
     Section {
+        Toggle(isOn: binding(\.versuchePause)) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Pause nach mehreren Versuchen")
+                Text("Wer innert 15 Minuten mehrmals nach Pornografie sucht, sieht zuerst eine Vorwarnung. Beim nächsten Versuch macht Lumen von selbst 12 Minuten Pause, wie mit dem Notfall-Knopf.").font(.footnote).foregroundStyle(Theme.muted)
+            }
+        }
         Toggle("Schwierige Zeiten lernen", isOn: binding(\.riskLearning))
         let slots = Risk.describe(Risk.profile())
         if store.settings.riskLearning {
@@ -540,4 +560,27 @@ private struct GrosseSchriftAuswahl: ViewModifier {
 }
 extension View {
     func grosseSchriftAuswahl() -> some View { modifier(GrosseSchriftAuswahl()) }
+}
+
+/// Kleine Vorschau neben der Einstellung: was beim wievielten Öffnen passiert
+private struct AtemVorschau: View {
+    let ab: Int
+    @State private var gross = false
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    var body: some View {
+        HStack(spacing: 14) {
+            ForEach(1...max(2, ab), id: \.self) { n in
+                ZStack {
+                    Circle().fill(n == ab ? Theme.accent.opacity(0.45) : Color.clear).overlay(Circle().stroke(Theme.accent.opacity(0.6)))
+                        .scaleEffect(n == ab && gross ? 1.15 : 0.9)
+                    Text(verbatim: "\(n)").font(.footnote.bold())
+                }.frame(width: 28, height: 28)
+            }
+            Text("10 Sekunden atmen").font(.footnote).foregroundStyle(Theme.muted)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Vorschau"))
+        .onAppear { if !ruhig { withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) { gross = true } } }
+    }
 }

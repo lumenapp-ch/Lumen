@@ -32,13 +32,17 @@ enum Risk {
         for (k, v) in Diary.shared.days {
             guard let d = noon(k), d >= since, let x = v as? [String: Any] else { continue }
             let wd = jsWeekday(d)
+            var gesehen = Set<Int>()   // pro Tag und 2-Stunden-Fenster höchstens ein Moment (wie lib/schwierige-zeiten.js)
+            func dazu(_ zeit: Any?) {
+                if let z = zeit as? String, let h = Int(z.prefix(2)), gesehen.insert(h / 2).inserted { events.append((wd, h)) }
+            }
             for e in x["notfall"] as? [[String: Any]] ?? [] {
-                if let z = e["zeit"] as? String, let h = Int(z.prefix(2)) { events.append((wd, h)) }
+                dazu(e["zeit"])
             }
-            if (x["rein"] as? Bool) == false, let z = x["fallZeit"] as? String, let h = Int(z.prefix(2)) { events.append((wd, h)) }
             for e in x["sperren"] as? [[String: Any]] ?? [] where e["art"] as? String == "suche" {
-                if let z = e["zeit"] as? String, let h = Int(z.prefix(2)) { events.append((wd, h)) }
+                dazu(e["zeit"])
             }
+            if (x["rein"] as? Bool) == false { dazu(x["fallZeit"]) }
         }
         var byHour: [Int: Int] = [:], byWdHour: [String: Int] = [:]
         for (wd, h) in events {

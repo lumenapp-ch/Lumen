@@ -89,16 +89,40 @@ async function list(a, folder, limit = 60) {
     return out.reverse();
   });
 }
+// Adressen als { n: Name, a: Adresse }, auch aus Gruppen («Team: a@…, b@…;»)
+const adressListe = x => [].concat(x || []).flatMap(o => (o && o.value) || []).flatMap(v => v.group || [v]).filter(v => v && v.address).map(v => ({ n: v.name || '', a: v.address }));
+// Anhänge der zuletzt geöffneten Mails im Arbeitsspeicher (zum Öffnen, Sichern und Weiterleiten), höchstens drei Mails und 60 MB
+const gemerkt = new Map();
+const merkKey = (a, folder, uid) => (a.id || a.user) + '|' + (folder || 'INBOX') + '|' + uid;
+function merken(key, l) {
+  gemerkt.delete(key); gemerkt.set(key, l);
+  const summe = () => [...gemerkt.values()].flat().reduce((n, x) => n + x.content.length, 0);
+  while (gemerkt.size > 1 && (gemerkt.size > 3 || summe() > 60e6)) gemerkt.delete(gemerkt.keys().next().value);
+}
+const ENDUNG = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/heic': 'heic', 'application/pdf': 'pdf', 'text/plain': 'txt', 'text/html': 'html', 'text/calendar': 'ics', 'text/vcard': 'vcf', 'text/csv': 'csv', 'message/rfc822': 'eml', 'application/zip': 'zip' };
 async function get(a, folder, uid) {
   return mitOrdner(a, folder, async c => {
     const m = await c.fetchOne(String(uid), { source: true }, { uid: true });
     if (!m) return null;
     try { await c.messageFlagsAdd(String(uid), ['\\Seen'], { uid: true }); } catch {}
-    const p = await simpleParser(m.source);
-    return { subject: p.subject || '', from: p.from ? p.from.text : '', fromAddr: p.from && p.from.value && p.from.value[0] ? p.from.value[0].address || '' : '', to: p.to ? p.to.text : '', toAddr: p.to && p.to.value ? p.to.value.map(x => x.address).filter(Boolean).join(', ') : '', date: p.date, html: p.html || '', text: p.text || '',
-      messageId: p.messageId || '', references: p.references || [],
-      attachments: (p.attachments || []).map(x => ({ cid: x.cid || '', type: x.contentType, name: x.filename || '', size: x.size, data: /^image\//.test(x.contentType) && x.size < 4e6 ? x.content.toString('base64') : null })) };
+    return ausQuelle(a, folder, uid, m.source);
   });
+}
+async function ausQuelle(a, folder, uid, quelle) {
+  const p = await simpleParser(quelle, { skipImageLinks: true }); // «cid:» stehen lassen: Lumen prüft jedes eingebettete Bild, bevor es erscheint
+  const alle = p.attachments || [];
+  merken(merkKey(a, folder, uid), alle.map((x, i) => ({ name: x.filename || 'Anhang ' + (i + 1) + '.' + (ENDUNG[x.contentType] || 'dat'), type: x.contentType || '', content: Buffer.isBuffer(x.content) ? x.content : Buffer.from(x.content || '') })));
+  const imText = x => !!(x.cid && p.html && p.html.includes('cid:' + x.cid)); // schon in der Mail zu sehen
+  return { subject: p.subject || '', from: p.from ? p.from.text : '', fromAddr: p.from && p.from.value && p.from.value[0] ? p.from.value[0].address || '' : '', to: p.to ? p.to.text : '', toAddr: p.to && p.to.value ? p.to.value.map(x => x.address).filter(Boolean).join(', ') : '', date: p.date, anListe: adressListe(p.to), ccListe: adressListe(p.cc), bccListe: adressListe(p.bcc), antwortAn: adressListe(p.replyTo), html: p.html || '', text: p.text || '',
+    messageId: p.messageId || '', references: p.references || [],
+    anhaenge: gemerkt.get(merkKey(a, folder, uid)).map((x, i) => ({ i, name: x.name, type: x.type, size: x.content.length })).filter(x => !imText(alle[x.i])),
+    attachments: alle.map(x => ({ cid: x.cid || '', type: x.contentType, name: x.filename || '', size: x.size, data: /^image\//.test(x.contentType) && x.size < 4e6 ? x.content.toString('base64') : null })) };
+}
+// Ein Anhang der geöffneten Mail; ist sie nicht mehr im Arbeitsspeicher, holt Lumen sie nochmals
+async function anhang(a, folder, uid, i) {
+  const key = merkKey(a, folder, uid);
+  if (!gemerkt.has(key)) await get(a, folder, uid);
+  return (gemerkt.get(key) || [])[i] || null;
 }
 // Ausgang: immer verschlüsselt. Port 465 von Anfang an, sonst per STARTTLS, das der Server anbieten muss (wie am iPhone)
 function ausgang(a, mehr = {}) {
@@ -142,17 +166,20 @@ async function loeschen(a, folder, uid) {
     return true;
   });
 }
+const anhaengeFuer = m => (m.anhaenge || []).map(x => ({ filename: x.name, contentType: x.type || undefined, content: x.content }));
 async function send(a, m) {
   const t = ausgang(a);
   const von = m.von || a.user;
-  const r = await t.sendMail({ from: a.name ? `"${a.name.replace(/"/g, '')}" <${von}>` : von, to: m.to, subject: m.subject, text: m.text, inReplyTo: m.inReplyTo || undefined, references: m.references || undefined });
+  const r = await t.sendMail({ from: a.name ? `"${a.name.replace(/"/g, '')}" <${von}>` : von, to: m.to || undefined, cc: m.cc || undefined, bcc: m.bcc || undefined, subject: m.subject, text: m.text, attachments: anhaengeFuer(m), inReplyTo: m.inReplyTo || undefined, references: m.references || undefined });
   return r;
 }
 // Entwurf beim Anbieter im Ordner «Entwürfe» ablegen (so sieht man ihn auch auf iPhone und im Web)
 function rohNachricht(a, m) {
   const MailComposer = require('nodemailer/lib/mail-composer');
   const von = m.von || a.user;
-  return new MailComposer({ from: a.name ? `"${a.name.replace(/"/g, '')}" <${von}>` : von, to: m.to || undefined, subject: m.subject || '', text: m.text || '', date: new Date() }).compile().build();
+  const n = new MailComposer({ from: a.name ? `"${a.name.replace(/"/g, '')}" <${von}>` : von, to: m.to || undefined, cc: m.cc || undefined, bcc: m.bcc || undefined, subject: m.subject || '', text: m.text || '', attachments: anhaengeFuer(m), date: new Date() }).compile();
+  n.keepBcc = true; // nur im eigenen Entwurf, beim Senden fällt die Blindkopie aus dem Kopf
+  return n.build();
 }
 async function entwurfSichern(a, m) {
   const ordner = await ordnerFuer(a, 'drafts');
@@ -169,4 +196,4 @@ async function entwurfWeg(a, folder, uid) {
   if (!ordner || folder !== ordner) return false; // nur im Entwürfe-Ordner, nie anderswo
   return mitOrdner(a, folder, async c => { await c.messageDelete(String(uid), { uid: true }); return true; });
 }
-module.exports = { eigeneOrdner, entwurfSichern, entwurfWeg, folders, list, get, test, send, ungelesen, loeschen, ordnerFuer, schliessen };
+module.exports = { eigeneOrdner, entwurfSichern, entwurfWeg, folders, list, get, ausQuelle, anhang, rohNachricht, test, send, ungelesen, loeschen, ordnerFuer, schliessen };

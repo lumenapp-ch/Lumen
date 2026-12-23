@@ -73,12 +73,15 @@ function bestStreak() {
   for (const k of keys) { run = prev && addDays(prev, 1) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; }
   return best;
 }
+const letzte30 = () => Array.from({ length: 30 }, (_, i) => addDays(todayKey(), -i));
 function renderStreak() {
   const n = streakAt(todayKey()), best = bestStreak(), goal = +cfg().goal || 30;
-  $('streak').textContent = n; $('best').textContent = best; $('goal').textContent = goal;
+  const tage30 = lumenNachFall.reineTage(data.days, letzte30()), nach = n === 0 && tage30;
+  $('streak').textContent = nach || n; $('streakL').textContent = nach ? 'in 30 Tagen' : 'Tage'; $('best').textContent = best; $('goal').textContent = goal;
   const C = 2 * Math.PI * 52, f = $('ringfg');
-  f.style.strokeDasharray = C; f.style.strokeDashoffset = C * (1 - Math.min(1, n / goal));
-  $('streakMsg').textContent = n === 0 ? 'Jeder Tag ist ein neuer Anfang. Heute kannst du beginnen.'
+  f.style.strokeDasharray = C; f.style.strokeDashoffset = C * (1 - Math.min(1, nach ? nach / 30 : n / goal));
+  $('streakMsg').textContent = nach ? `Heute ist Tag 1. Deine ${nach} reinen Tage in den letzten 30 bleiben.`
+    : n === 0 ? 'Jeder Tag ist ein neuer Anfang. Heute kannst du beginnen.'
     : n >= goal ? 'Ziel erreicht. Gott sei Dank! Setz dir ein neues Ziel.'
     : n === 1 ? 'Der erste Schritt ist getan. Bleib dran.'
     : `Noch ${goal - n} Tage bis zu deinem Ziel. Schritt für Schritt.`;
@@ -411,8 +414,27 @@ function renderPure() {
   if (!open && dayState(cur) === 'heute' && r == null) { const a = document.createElement('button'); a.className = 'link'; a.textContent = ' Zeit ändern'; a.onclick = () => { const d = day(); delete d.ende; $('endeAsk').classList.remove('hidden'); $('endeTime').value = endeHeute(); $('endeTime').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; $('pureMsg').append(a); }
   // Nach einem Fall: ehrlicher, aufrichtender Hinweis aus der Forschung (gegen Scham-Spirale)
   let fh = $('fallHelp'); if (!fh) { fh = document.createElement('div'); fh.id = 'fallHelp'; fh.className = 'fallhelp'; $('pureMsg').after(fh); }
+  if (r === false && dayState(cur) !== 'zu') {
+    if (fh.dataset.tag !== cur) { // beim Tippen in anderen Feldern nicht neu aufbauen, sonst gehen die Häkchen verloren
+      fh.dataset.tag = cur; const c = cfg(), name = ((c.helfer || [])[0] || {}).n || (/\p{L}/u.test(c.contact || '') ? c.contact : '');
+      lumenNachFall.abend(fh, { tage: lumenNachFall.reineTage(data.days, letzte30()), name, helfer: (cmd, arg) => L.diary('helfer', { cmd, arg }) });
+    }
+    return;
+  }
+  delete fh.dataset.tag; fh.className = 'fallhelp';
   if (r === false) { const m = lumenMotivation('fall', keyToDate(cur).getDate()); fh.innerHTML = '<b></b> <span></span><small></small>'; fh.querySelector('b').textContent = m.h + '.'; fh.querySelector('span').textContent = m.t; fh.querySelector('small').textContent = m.q; fh.classList.remove('hidden'); }
   else fh.classList.add('hidden');
+}
+// Am Morgen nach einem Fall einmal die Frage nach dem Vorher (ab 4 Uhr, vorher ist noch «gestern Abend»)
+function renderNachFall() {
+  const k = $('nfMorgen'), g = data.days[addDays(todayKey(), -1)] || {};
+  const offen = cur === todayKey() && new Date().getHours() >= 4 && g.rein === false && !g.nach;
+  if (offen === !k.classList.contains('hidden')) return;
+  k.classList.toggle('hidden', !offen); if (!offen) return;
+  lumenNachFall.morgen(k.querySelector('div'), arg => L.diary('nachFall', arg), async ja => {
+    const f = await L.diary('get'); if (f) { data.config = f.config; g.nach = ((f.days || {})[addDays(todayKey(), -1)] || {}).nach; }
+    k.querySelector('div').replaceChildren(Object.assign(document.createElement('p'), { className: 'nf-gut', textContent: ja ? 'Steht in deinem Plan. Er erscheint beim Notfall.' : 'In Ordnung. Heute ist ein neuer Tag.' }));
+  });
 }
 function renderWissen() {
   const n = streakAt(todayKey());
@@ -432,7 +454,7 @@ function renderMoments() {
   const d = data.days[cur] || {}, box = $('moments'); box.innerHTML = '';
   const nf = d.notfall || [], fk = d.fokus || [], sp = d.sperren || [];
   $('momentsPill').textContent = nf.length + fk.length + sp.length ? `${nf.length} Notfall · ${sp.length} gesperrt · ${fk.length} Fokus` : 'keine';
-  if (!nf.length && !fk.length && !sp.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Hier erscheint automatisch, wenn du den Notfall-Knopf drückst oder der Fokus-Wächter dich unterbricht.'; box.append(p); }
+  if (!nf.length && !fk.length && !sp.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Hier erscheint automatisch, wenn du den Notfall-Knopf drückst oder nach langem Surfen eine Pause kommt.'; box.append(p); }
   nf.forEach((e, i) => {
     const el = document.createElement('div'); el.className = 'moment';
     const h = document.createElement('div'); h.className = 'mh';
@@ -458,6 +480,7 @@ function renderMoments() {
     h.innerHTML = `<b>${f.zeit}</b><span class="tag focus">${f.art === 'long' ? 'Pause' : f.art === 'fokuszeit-beendet' ? 'Fokuszeit beendet' : 'Fokus'}</span>`;
     const p = document.createElement('p'); p.className = 'fk';
     if (f.art === 'fokuszeit-beendet') { p.textContent = `«${f.ziel}» wurde vorzeitig beendet. Was hat dich rausgeholt?`; el.append(h, p); box.append(el); continue; }
+    if (f.art === 'long' && !f.ziel && !f.naechster) { p.textContent = 'Pause nach langem Surfen.'; el.append(h, p); box.append(el); continue; }
     p.textContent = `Wollte: ${f.ziel || '–'} · Hilfreich: ${f.hilft ? 'ja' : 'nein'} · Nächster Schritt: ${f.naechster || '–'}`;
     el.append(h, p); box.append(el);
   }
@@ -499,7 +522,7 @@ function render() {
   const d = day();
   if (cur === todayKey()) routineMigrieren();
   ownAuf = false;
-  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderPure(); renderStreak();
+  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderPure(); renderNachFall(); renderStreak();
   renderMood('moodM', 'moodM'); renderMood('moodA', 'moodA');
   for (const id of ['leitsatz', 'minus', 'plus', 'gefuehle', 'notizen']) $(id).value = d[id] || '';
   for (let i = 0; i < 3; i++) $('dank' + i).value = (d.dank || [])[i] || '';
@@ -510,7 +533,7 @@ function render() {
   $('whyBox').classList.toggle('hidden', !why); $('whyTxt').textContent = why || '';
   applyReadonly(); renderEndeAsk();
 }
-setInterval(() => { renderPure(); applyReadonly(); renderEndeAsk(); }, 60000);
+setInterval(() => { renderPure(); renderNachFall(); applyReadonly(); renderEndeAsk(); }, 60000);
 function go(k) { if (k > todayKey()) return; if (isEmpty(data.days[cur])) delete data.days[cur]; cur = k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 $('prev').onclick = () => go(addDays(cur, -1));
 $('next').onclick = () => go(addDays(cur, 1));
@@ -590,7 +613,7 @@ $('sos').onclick = async () => {
   };
   tick(); tmr = setInterval(tick, 1000);
   $('sosWhy').textContent = cfg().why || 'Trage dein Warum unter ⚙︎ ein. Es hilft, sich in schweren Momenten daran zu erinnern.';
-  $('sosContact').textContent = cfg().contact ? `Schreib oder ruf jetzt ${cfg().contact} an. Ein ehrliches Wort nimmt der Versuchung die Kraft.` : 'Melde dich bei deiner Vertrauensperson. Ein ehrliches Wort nimmt der Versuchung die Kraft.';
+  lumenHelfer($('sosHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }), () => L.ui('sosAnlauf'));
   $('sosModal').classList.remove('hidden');
 };
 
@@ -615,7 +638,8 @@ $('cfg').onclick = () => {
   editPlans = (c.plaene || []).map(p => ({ ...p })); if (!editPlans.length) editPlans = [{ wenn: 'Allein am Abend', dann: 'gehe ich zu den anderen oder rufe jemanden an' }, { wenn: 'müde', dann: 'lege ich das Gerät weg und gehe schlafen' }];
   $('wennList').innerHTML = ''; for (const w of [...FEELINGS, ...TRIGGERS]) { const o = document.createElement('option'); o.value = w; $('wennList').append(o); }
   renderPlanEditor();
-  $('cWhy').value = c.why || ''; $('cContact').value = c.contact || '';
+  $('cWhy').value = c.why || '';
+  lumenHelferFormular($('cHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
   $('cAbschluss').value = c.abschlussAb || '21:00';
   $('cMorning').value = c.morning ?? '07:00'; $('cEvening').value = c.evening ?? '21:30'; $('cGoal').value = c.goal || 30;
   $('bMsg').textContent = cfg().lastBackup ? 'Letzte Sicherung: ' + keyToDate(cfg().lastBackup).toLocaleDateString((window.LUMEN_LOCALE || 'de-CH')) : 'Noch keine Sicherung erstellt.';
@@ -630,7 +654,7 @@ $('cSave').onclick = async () => {
     areas: a.length === 3 ? a : DEFAULT_AREAS,
     plaene: editPlans.filter(p => p.wenn.trim() && p.dann.trim()).map(p => ({ wenn: p.wenn.trim(), dann: p.dann.trim().replace(/\.$/, '') })),
     alternativen: $('cAlt').value.split('\n').map(x => x.trim()).filter(Boolean),
-    why: $('cWhy').value.trim(), contact: $('cContact').value.trim(),
+    why: $('cWhy').value.trim(),
     morning: $('cMorning').value, evening: $('cEvening').value, abschlussAb: clampAbschluss($('cAbschluss').value),
     goal: Math.max(1, parseInt($('cGoal').value, 10) || 30)
   };

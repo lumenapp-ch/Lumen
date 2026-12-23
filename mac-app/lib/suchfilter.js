@@ -284,4 +284,6 @@ function liveUrteil(a, strict) {
   return videoUrteil(a.titel, a.kanal, a.text, a.kat);
 }
 
-module.exports = { bad, badUrl, queryOf, normal, videoUrteil, videoSeite, seitenArt, altersUrteil, liveUrteil };
+// Suche nach Hilfe oder ein Arztthema (für lib/versuche.js)
+function hilfe(q) { const t = normal(q); return HILFE.test(t) || MEDIZIN.test(t); }
+module.exports = { hilfe, bad, badUrl, queryOf, normal, videoUrteil, videoSeite, seitenArt, altersUrteil, liveUrteil };

@@ -44,7 +44,19 @@ Fast fertig|Presque fini|Quasi fatto|Almost done
 Fertig|OK|Fine|Done
 Fertig, ist eingerichtet|C’est fait, c’est configuré|Fatto, è configurato|Done, it’s set up
 Fokus|Focus|Concentrazione|Focus
-Fokus-Wächter|Gardien du focus|Guardiano della concentrazione|Focus guard
+Atempause|Pause respiration|Pausa per respirare|Breathing pause
+Ab dem wievielten Öffnen am Tag?|À partir de quelle ouverture de la journée ?|Da quale apertura del giorno?|From which visit of the day?
+ab dem 2. Mal|dès la 2e fois|dalla 2ª volta|from the 2nd time
+ab dem 3. Mal|dès la 3e fois|dalla 3ª volta|from the 3rd time
+ab dem 5. Mal|dès la 5e fois|dalla 5ª volta|from the 5th time
+Instagram, Facebook, TikTok und andere|Instagram, Facebook, TikTok et autres|Instagram, Facebook, TikTok e altri|Instagram, Facebook, TikTok and others
+Nachrichten und Sport|Actualités et sport|Notizie e sport|News and sport
+Vorschau|Aperçu|Anteprima|Preview
+10 Sekunden atmen|respirer 10 secondes|respira 10 secondi|breathe for 10 seconds
+Kurze Frage nach langem Surfen: aus|Petite question après une longue navigation : désactivée|Breve domanda dopo una lunga navigazione: disattivata|Short question after long browsing: off
+Kurze Frage nach %lld Min., nie mitten in einem Video|Petite question après %lld min, jamais au milieu d’une vidéo|Breve domanda dopo %lld min, mai a metà di un video|Short question after %lld min, never in the middle of a video
+Weitere Seiten mit Atempause speichern|Enregistrer d’autres sites avec pause respiration|Salva altri siti con pausa per respirare|Save more sites with a breathing pause
+Beim ersten und zweiten Öffnen am Tag passiert nichts. Danach atmest du zuerst zehn Sekunden durch und entscheidest neu. Kein Video wird unterbrochen. Gilt für Seiten im Lumen-Browser.|Rien ne se passe à la première et à la deuxième ouverture de la journée. Ensuite, tu respires d’abord dix secondes et tu décides à nouveau. Aucune vidéo n’est interrompue. Valable pour les sites dans le navigateur Lumen.|Alla prima e alla seconda apertura del giorno non succede nulla. Poi respiri per dieci secondi e decidi di nuovo. Nessun video viene interrotto. Vale per i siti nel browser di Lumen.|Nothing happens the first and second time you open a site in a day. After that, you first take a ten-second breath and decide again. No video is ever interrupted. Applies to sites in the Lumen browser.
 Freigabe aus der Ferne|Déblocage à distance|Sblocco a distanza|Remote approval
 Freigeben|Débloquer|Sblocca|Unblock
 Frühwarnung|Alerte précoce|Allerta precoce|Early warning
@@ -83,7 +95,6 @@ Mein Tag|Ma journée|La mia giornata|My day
 Messenger|Messageries|Messaggistica|Messengers
 Mit dem Code des iPhones öffnen|Ouvrir avec le code de l’iPhone|Apri con il codice dell’iPhone|Open with the iPhone passcode
 Morgenroutine, Verantwortung für heute und die Abendreflexion – wie am Mac.|Routine du matin, responsabilité pour aujourd’hui et réflexion du soir, comme sur le Mac.|Routine mattutina, responsabilità per oggi e riflessione serale, come sul Mac.|Morning routine, responsibility for today and the evening reflection, just like on the Mac.
-Nach dieser Zeit auf Nachrichten, YouTube, sozialen Medien oder Shopping stellt Lumen drei Fragen. Kirchliche Seiten zählen nie als Ablenkung.|Après ce temps sur les actualités, YouTube, les réseaux sociaux ou le shopping, Lumen pose trois questions. Les sites d’Église ne comptent jamais comme distraction.|Dopo questo tempo su notizie, YouTube, social o shopping, Lumen fa tre domande. I siti della Chiesa non contano mai come distrazione.|After this much time on news, YouTube, social media or shopping, Lumen asks three questions. Church sites never count as distraction.
 Neu einrichten|Reconfigurer|Configura di nuovo|Set up again
 Neues Passwort (mind. 6 Zeichen)|Nouveau mot de passe (6 caractères min.)|Nuova password (almeno 6 caratteri)|New password (at least 6 characters)
 Noch einmal|Encore une fois|Ancora una volta|Once more
@@ -102,6 +113,8 @@ Safari prüft damit die Adressen, aber nicht Bilder, Videos und Texte. Das kann 
 Schutz eingeschaltet|Protection activée|Protezione attiva|Protection on
 Schutzregeln|Règles de protection|Regole di protezione|Protection rules
 Schwierige Zeiten lernen|Apprendre les moments difficiles|Imparare i momenti difficili|Learn difficult times
+Pause nach mehreren Versuchen|Pause après plusieurs tentatives|Pausa dopo più tentativi|Pause after several attempts
+Wer innert 15 Minuten mehrmals nach Pornografie sucht, sieht zuerst eine Vorwarnung. Beim nächsten Versuch macht Lumen von selbst 12 Minuten Pause, wie mit dem Notfall-Knopf.|Si quelqu’un cherche plusieurs fois de la pornographie en 15 minutes, un avertissement apparaît d’abord. À la tentative suivante, Lumen fait de lui-même une pause de 12 minutes, comme avec le bouton d’urgence.|Chi cerca più volte pornografia entro 15 minuti vede prima un avviso. Al tentativo successivo Lumen fa da solo una pausa di 12 minuti, come con il pulsante di emergenza.|Anyone who searches for pornography several times within 15 minutes first sees a warning. At the next attempt Lumen takes a 12-minute pause by itself, just as with the emergency button.
 Seiten|Sites|Siti|Sites
 Sicher surfen und im Glauben wachsen|Naviguer en sécurité et grandir dans la foi|Navigare sicuri e crescere nella fede|Browse safely and grow in faith
 Sichere Suche (Google, Bing, DuckDuckGo)|Recherche sécurisée (Google, Bing, DuckDuckGo)|Ricerca sicura (Google, Bing, DuckDuckGo)|Safe search (Google, Bing, DuckDuckGo)
@@ -132,11 +145,9 @@ Wofür ist Lumen da?|À quoi sert Lumen ?|A cosa serve Lumen?|What is Lumen for
 Wohin möchtest du?|Où veux-tu aller ?|Dove vuoi andare?|Where would you like to go?
 YouTube in Ruhe|YouTube au calme|YouTube in tranquillità|Quiet YouTube
 Zugriff erlauben|Autoriser l’accès|Consenti l’accesso|Allow access
-Zusätzliche ablenkende Seiten speichern|Enregistrer d’autres sites distrayants|Salva altri siti che distraggono|Save additional distracting sites
 Bilder und Videos erst nach der Prüfung zeigen|Afficher les images et vidéos seulement après vérification|Mostra immagini e video solo dopo il controllo|Show pictures and videos only after checking
 Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur Eindeutiges. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.|Normalement, les photos, vidéos et statuts dans WhatsApp, Telegram, Threema et Messenger s’affichent tout de suite, et Lumen ne masque que ce qui est clairement explicite. Si tu actives cette option, la sévérité complète s’applique aussi là : tout reste flou jusqu’à la vérification.|Normalmente foto, video e stati in WhatsApp, Telegram, Threema e Messenger appaiono subito e Lumen copre solo ciò che è chiaramente esplicito. Se attivi questa opzione, anche lì vale la massima severità: tutto resta sfocato finché non è stato controllato.|Normally photos, videos and statuses in WhatsApp, Telegram, Threema and Messenger appear straight away, and Lumen covers only what is clearly explicit. When this is on, full strictness applies there too: everything stays blurred until it has been checked.
 ✎ Tagebuch|✎ Journal|✎ Diario|✎ Journal
-Ablenkende Seiten: %lld Min.|Sites distrayants : %lld min|Siti che distraggono: %lld min|Distracting sites: %lld min
 Bisher ausgeblendet: %lld Seiten, %lld Bilder|Masqués jusqu’ici : %lld sites, %lld images|Finora nascosti: %lld siti, %lld immagini|Hidden so far: %lld sites, %lld pictures
 Deine privaten Bereiche gehen erst nach %@ auf. Wenn du Lumen länger als eine Minute verlässt, sind sie wieder zu.|Tes espaces privés ne s’ouvrent qu’avec %@. Si tu quittes Lumen plus d’une minute, ils se referment.|Le tue aree private si aprono solo con %@. Se lasci Lumen per più di un minuto, si richiudono.|Your private areas only open with %@. If you leave Lumen for more than a minute, they close again.
 Diese Bereiche gehen erst mit %@ auf, damit niemand hineinschaut, wenn du dein iPhone jemandem zeigst. Du kannst das jederzeit ändern.|Ces espaces ne s’ouvrent qu’avec %@, pour que personne n’y regarde quand tu montres ton iPhone. Tu peux le changer à tout moment.|Queste aree si aprono solo con %@, così nessuno ci guarda quando mostri il tuo iPhone. Puoi cambiarlo quando vuoi.|These areas only open with %@, so no one looks inside when you show someone your iPhone. You can change this anytime.
@@ -308,9 +319,7 @@ DEIN TAG|TA JOURNÉE|LA TUA GIORNATA|YOUR DAY
 TAG 1|JOUR 1|GIORNO 1|DAY 1
 Ich bin das Licht der Welt.|Je suis la lumière du monde.|Io sono la luce del mondo.|I am the light of the world.
 Code für private Bereiche|Code pour les espaces privés|Codice per le aree private|Code for private areas
-Pausen-Frage: aus|Question de pause : désactivée|Domanda di pausa: disattivata|Break question: off
 %@ und Code|%@ et code|%@ e codice|%@ and code
-Pausen-Frage nach %lld Min.|Question de pause après %lld min|Domanda di pausa dopo %lld min|Break question after %lld min
 %@ und dein Code öffnen nur deine eigenen Sachen. Schutz und Filter, Schutz aufheben und Sperren brauchen weiterhin das Passwort oder einen Freigabe-Code deiner Vertrauensperson.|%@ et ton code n’ouvrent que tes propres affaires. La protection et le filtre, la levée de la protection et les blocages demandent toujours le mot de passe ou un code de déblocage de ta personne de confiance.|%@ e il tuo codice aprono solo le tue cose. Protezione e filtro, la rimozione della protezione e i blocchi richiedono ancora la password o un codice di sblocco della tua persona di fiducia.|%@ and your code only open your own things. Protection and filter, lifting protection and blocks still need the password or an approval code from your trusted person.
 Ton der Seite aus|Couper le son de la page|Disattiva audio della pagina|Mute page
 Ton der Seite einschalten|Réactiver le son de la page|Riattiva audio della pagina|Unmute page

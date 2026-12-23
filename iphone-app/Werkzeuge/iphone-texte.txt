@@ -189,3 +189,4 @@ Diese Nummer anrufen? || Appeler ce numéro ? || Chiamare questo numero? || Call
 Eine Nachricht schreiben? || Écrire un message ? || Scrivere un messaggio? || Write a message?
 Mit FaceTime anrufen? || Appeler avec FaceTime ? || Chiamare con FaceTime? || Call with FaceTime?
 In der Karten-App öffnen? || Ouvrir dans l’app Plans ? || Aprire nell’app Mappe? || Open in the Maps app?
+Eine kurze Frage zu gestern || Une petite question sur hier || Una breve domanda su ieri || One short question about yesterday

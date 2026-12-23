@@ -256,7 +256,7 @@ enum Program {
             // «Neu anfangen» am Tag nach einem Tagebuch-Eintrag «gefallen» (nur 90 Tage Freiheit)
             let gestern = Diary.todayKey(Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: Date())!)
             let gefallen = id == "reinheit" && (heute ?? 0) > 1 && (Diary.shared.days[gestern] as? [String: Any])?["rein"] as? Bool == false
-                && (st.pr["neu"] as? [String: Any])?[Diary.todayKey()] == nil
+                && (Diary.shared.days[gestern] as? [String: Any])?["nach"] == nil && (st.pr["neu"] as? [String: Any])?[Diary.todayKey()] == nil
             let aufg = st.pr["aufgabe"] as? [String: Any] ?? [:]
             var r: [String: Any] = ["aktiv": true, "id": id, "titel": st.def["titel"] ?? "", "untertitel": st.def["untertitel"] ?? "", "start": st.pr["start"] ?? "", "len": st.len, "n": st.n,
                     "abschnitt": abschnitt, "heute": heute.map { tage(st.def)[$0 - 1] as Any } ?? NSNull(), "aufgabe": heute.flatMap { aufg[String($0)] as? Bool } ?? false,
@@ -285,6 +285,8 @@ enum Program {
                 Diary.shared.setTop("schwerePlan", sp)
             }
             Diary.shared.changed(); return true
+        case "nachFall":
+            return Diary.shared.nachFall(arg)
         case "wennDann":
             let liste: [[String: Any]] = (a["liste"] as? [[String: Any]] ?? []).prefix(20).compactMap { p -> [String: Any]? in
                 let w = String("\(p["wenn"] ?? "")".trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
@@ -300,7 +302,10 @@ enum Program {
                 let ls = ["single", "beziehung", "verheiratet", "getrennt", "geweiht", "keine"], gs = ["mann", "frau", "keine"]
                 let l = "\(a["ls"] ?? "")", g = "\(a["gs"] ?? "")"
                 pr["profil"] = ["ls": ls.contains(l) ? l : "keine", "gs": gs.contains(g) ? g : "keine"]
-            } else { pr["neu"] = [Diary.todayKey(): true] }
+            } else {
+                if Diary.shared.nachFallOffen() { _ = Diary.shared.nachFall(nil) }
+                pr["neu"] = [Diary.todayKey(): true]
+            }
             setPlan(id, pr); return true
         case "erledigt", "aufgabe", "tagSetzen":
             if istSaison, let k {

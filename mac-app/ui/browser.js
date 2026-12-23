@@ -269,7 +269,7 @@ $('diary').onclick = () => k.ui('openDiary');
 k.ui('state').then(st => renderBookmarks(st.bookmarks || []));
 
 // ---------- Notfall und Fokus ----------
-let tmr = null, fState = {};
+let tmr = null;
 function showOverlay(d) {
   const on = !!(d && d.mode);
   $('ov').classList.toggle('hidden', !on);
@@ -277,7 +277,7 @@ function showOverlay(d) {
   $('ovSos').classList.toggle('hidden', d.mode !== 'sos');
   $('ovFocus').classList.toggle('hidden', d.mode !== 'focus');
   if (d.mode === 'sos') {
-    $('sosContact').textContent = d.contact ? `Schreib oder ruf jetzt ${d.contact} an. Ein ehrliches Wort nimmt der Versuchung die Kraft.` : 'Melde dich bei deiner Vertrauensperson. Ein ehrliches Wort nimmt der Versuchung die Kraft.';
+    lumenHelfer($('sosHelfer'), (cmd, arg) => k.ui('helfer', { cmd, arg }), () => k.ui('sosAnlauf'));
     setupSosNote(a => k.ui('sosNote', a), d);
     sosMeldenZeigen();
     setupAlternatives(a => k.ui('sosNote', a), d.alternativen || [], d.alternative);
@@ -286,57 +286,31 @@ function showOverlay(d) {
     window.sosChanged = sel => lumenPlans(d.plaene || [], sel); sosChanged(sosSel);
     lumenWave(a => k.ui('sosNote', a), () => sosSel.drang);
     $('sosWhy').textContent = d.why || 'Trage dein Warum im Tagebuch unter ⚙︎ ein.';
+    $('ovSos').classList.toggle('vonselbst', !!d.vonSelbst);
     clearInterval(tmr);
     const tick = () => {
       const left = Math.max(0, Math.ceil(((d.until || 0) - Date.now()) / 1000));
       $('tmr').textContent = left ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : '✓';
       $('sosWon').disabled = left > 0;
       $('tmrTxt').textContent = left ? 'Der Browser bleibt gesperrt, bis die Zeit um ist. Nutze sie für die Schritte unten.' : 'Geschafft. Gott sei Dank! Du kannst jetzt weitermachen.';
+      $('sosTitel').textContent = !d.vonSelbst ? 'Jetzt nicht. Du schaffst das.' : left ? 'Lumen macht Pause' : 'Zwölf Minuten geschafft';
+      if (left && d.vonSelbst) $('tmrTxt').textContent = 'Der Browser bleibt gesperrt, bis die Zeit um ist. Deine offenen Seiten bleiben, wie sie sind.';
+      $('sosDanach').classList.toggle('hidden', !!left || !d.vonSelbst);
       if (!left) clearInterval(tmr);
     };
     tick(); tmr = setInterval(tick, 1000);
   } else {
-    fState = { hilft: null, next: '', info: d };
-    $('fTitle').textContent = d.kind === 'long' ? 'Zeit für eine kurze Pause' : 'Kurz innehalten';
-    $('fSub').textContent = d.kind === 'long'
-      ? `Du surfst seit ${d.minutes} Minuten am Stück. Bevor es weitergeht, ein paar ehrliche Fragen.`
-      : `Du bist seit ${d.minutes} Minuten auf Seiten wie ${d.host || 'Nachrichten oder Videos'}. Ist das gerade wirklich wichtig?`;
-    $('fQ').classList.remove('hidden'); $('fCalm').classList.add('hidden');
-    lumenMoveBox($('fMove'), m => k.ui('move', m), 'fokus');
-    $('fZiel').value = ''; $('fNext').value = '';
-    document.querySelectorAll('.opt').forEach(b => b.classList.remove('on'));
-    const box = $('fTasks'); box.innerHTML = '';
-    for (const t of d.tasks || []) {
-      const b = document.createElement('button'); b.textContent = t;
-      b.onclick = () => { box.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); $('fNext').value = t; checkF(); };
-      box.append(b);
-    }
-    checkF(); setTimeout(() => $('fZiel').focus(), 50);
+    $('fTitle').textContent = 'Noch etwas Bestimmtes oder genug für heute?';
+    $('fSub').textContent = d.kind === 'kurz' ? `Du schaust seit ${d.minutes} Minuten kurze Videos.` : `Du bist seit ${d.minutes} Minuten im Internet.`;
+    const w = lumenWord(), q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
   }
 }
-function checkF() {
-  const ok = $('fZiel').value.trim().length >= 3 && fState.hilft !== null && $('fNext').value.trim().length >= 2;
-  $('fGo').disabled = !ok; $('fHint').textContent = ok ? '' : 'Beantworte alle drei Fragen.';
-}
-$('fZiel').oninput = checkF; $('fNext').oninput = () => { $('fTasks').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.textContent === $('fNext').value)); checkF(); };
-document.querySelectorAll('.opt').forEach(b => b.onclick = () => { document.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); b.classList.add('on'); fState.hilft = b.dataset.h === '1'; checkF(); });
-$('fGo').onclick = () => {
-  $('fQ').classList.add('hidden'); $('fCalm').classList.remove('hidden');
-  const w = lumenWord(); const q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
-  $('fMine').textContent = 'Dein nächster Schritt: ' + $('fNext').value.trim();
-  $('fCont').classList.toggle('hidden', !fState.hilft);
-  $('fBack').textContent = fState.info.kind === 'long' && fState.hilft ? 'Pause gemacht, weiter' : 'Zurück zum Fokus';
-  let n = 20; $('fBack').disabled = true; $('fCont').disabled = true; $('fWait').textContent = `Noch ${n} Sekunden Stille …`;
-  clearInterval(tmr);
-  tmr = setInterval(() => { n--; $('fWait').textContent = n > 0 ? `Noch ${n} Sekunden Stille …` : ''; if (n <= 0) { clearInterval(tmr); $('fBack').disabled = false; $('fCont').disabled = false; } }, 1000);
-};
-const done = action => k.ui('focusDone', { ziel: $('fZiel').value, hilft: fState.hilft, next: $('fNext').value, action });
-$('fBack').onclick = () => done(fState.info.kind === 'long' && fState.hilft ? 'continue' : 'close');
-$('fCont').onclick = () => done('continue');
+$('fBack').onclick = () => k.ui('focusDone', 'genug');
+$('fCont').onclick = () => k.ui('focusDone', 'weiter');
 $('sosBtn').onclick = () => k.ui('sos');
-if ($('sosAnlauf')) $('sosAnlauf').onclick = () => k.ui('sosAnlauf');
-if ($('sosAnlaufGross')) $('sosAnlaufGross').onclick = () => k.ui('sosAnlauf');
 $('sosWon').onclick = () => k.ui('sosWon');
+$('sosGenug').onclick = () => k.ui('sosEnde', 'genug');
+$('sosWeiter').onclick = () => k.ui('sosEnde');
 document.querySelectorAll('[data-ui]').forEach(b => b.onclick = () => k.ui(b.dataset.ui));
 k.on('overlay', showOverlay);
 k.ui('state').then(st => { if (st.overlay) showOverlay(st.overlay); });
@@ -440,7 +414,7 @@ if (k.on) k.on('timerKlang', timerKlang);
 async function sosMeldenZeigen() {
   const b = $('sosMelden'); if (!b || !k.meldung) return;
   const m = await k.meldung('get').catch(() => null);
-  b.classList.toggle('hidden', !(m && m.bereit && m.abos && m.abos.length));
+  $('sosMeldenBox').classList.toggle('hidden', !(m && m.bereit && m.abos && m.abos.length));
 }
 $('sosMelden')?.addEventListener('click', async () => {
   const b = $('sosMelden'); b.disabled = true; $('sosGemeldet').textContent = 'Einen Moment …';

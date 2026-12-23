@@ -529,6 +529,28 @@
         }
       }
     },
+    "10 Sekunden atmen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "respirer 10 secondes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "respira 10 secondi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "breathe for 10 seconds"
+          }
+        }
+      }
+    },
     "Ab": {
       "localizations": {
         "fr": {
@@ -547,6 +569,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "From"
+          }
+        }
+      }
+    },
+    "Ab dem wievielten Öffnen am Tag?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À partir de quelle ouverture de la journée ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da quale apertura del giorno?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From which visit of the day?"
           }
         }
       }
@@ -613,28 +657,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sync"
-          }
-        }
-      }
-    },
-    "Ablenkende Seiten: %lld Min.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sites distrayants : %lld min"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siti che distraggono: %lld min"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distracting sites: %lld min"
           }
         }
       }
@@ -969,6 +991,28 @@
         }
       }
     },
+    "Atempause": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause respiration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa per respirare"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breathing pause"
+          }
+        }
+      }
+    },
     "Auch auf erlaubten Seiten prüft Lumen Bilder und Videos weiter.": {
       "localizations": {
         "fr": {
@@ -1097,6 +1141,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove companion?"
+          }
+        }
+      }
+    },
+    "Beim ersten und zweiten Öffnen am Tag passiert nichts. Danach atmest du zuerst zehn Sekunden durch und entscheidest neu. Kein Video wird unterbrochen. Gilt für Seiten im Lumen-Browser.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ne se passe à la première et à la deuxième ouverture de la journée. Ensuite, tu respires d’abord dix secondes et tu décides à nouveau. Aucune vidéo n’est interrompue. Valable pour les sites dans le navigateur Lumen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla prima e alla seconda apertura del giorno non succede nulla. Poi respiri per dieci secondi e decidi di nuovo. Nessun video viene interrotto. Vale per i siti nel browser di Lumen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing happens the first and second time you open a site in a day. After that, you first take a ten-second breath and decide again. No video is ever interrupted. Applies to sites in the Lumen browser."
           }
         }
       }
@@ -3829,28 +3895,6 @@
         }
       }
     },
-    "Fokus-Wächter": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gardien du focus"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardiano della concentrazione"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Focus guard"
-          }
-        }
-      }
-    },
     "Frag sie, bevor du weitermachst.": {
       "localizations": {
         "fr": {
@@ -5105,6 +5149,28 @@
         }
       }
     },
+    "Instagram, Facebook, TikTok und andere": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram, Facebook, TikTok et autres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram, Facebook, TikTok e altri"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram, Facebook, TikTok and others"
+          }
+        }
+      }
+    },
     "Ist deine Vertrauensperson gerade bei dir?": {
       "localizations": {
         "fr": {
@@ -5343,6 +5409,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Courses"
+          }
+        }
+      }
+    },
+    "Kurze Frage nach %lld Min., nie mitten in einem Video": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petite question après %lld min, jamais au milieu d’une vidéo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breve domanda dopo %lld min, mai a metà di un video"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short question after %lld min, never in the middle of a video"
+          }
+        }
+      }
+    },
+    "Kurze Frage nach langem Surfen: aus": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petite question après une longue navigation : désactivée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breve domanda dopo una lunga navigazione: disattivata"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short question after long browsing: off"
           }
         }
       }
@@ -6535,28 +6645,6 @@
         }
       }
     },
-    "Nach dieser Zeit auf Nachrichten, YouTube, sozialen Medien oder Shopping stellt Lumen drei Fragen. Kirchliche Seiten zählen nie als Ablenkung.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Après ce temps sur les actualités, YouTube, les réseaux sociaux ou le shopping, Lumen pose trois questions. Les sites d’Église ne comptent jamais comme distraction."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dopo questo tempo su notizie, YouTube, social o shopping, Lumen fa tre domande. I siti della Chiesa non contano mai come distrazione."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "After this much time on news, YouTube, social media or shopping, Lumen asks three questions. Church sites never count as distraction."
-          }
-        }
-      }
-    },
     "Nachrichten": {
       "localizations": {
         "fr": {
@@ -6575,6 +6663,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "News"
+          }
+        }
+      }
+    },
+    "Nachrichten und Sport": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualités et sport"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizie e sport"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "News and sport"
           }
         }
       }
@@ -7349,46 +7459,24 @@
         }
       }
     },
-    "Pausen-Frage nach %lld Min.": {
+    "Pause nach mehreren Versuchen": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Question de pause après %lld min"
+            "value": "Pause après plusieurs tentatives"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Domanda di pausa dopo %lld min"
+            "value": "Pausa dopo più tentativi"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Break question after %lld min"
-          }
-        }
-      }
-    },
-    "Pausen-Frage: aus": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Question de pause : désactivée"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Domanda di pausa: disattivata"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Break question: off"
+            "value": "Pause after several attempts"
           }
         }
       }
@@ -9021,6 +9109,28 @@
         }
       }
     },
+    "Vorschau": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anteprima"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        }
+      }
+    },
     "Vorschau der Startseite": {
       "localizations": {
         "fr": {
@@ -9351,6 +9461,28 @@
         }
       }
     },
+    "Weitere Seiten mit Atempause speichern": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer d’autres sites avec pause respiration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva altri siti con pausa per respirare"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save more sites with a breathing pause"
+          }
+        }
+      }
+    },
     "Welche Seite du anfragst": {
       "localizations": {
         "fr": {
@@ -9435,6 +9567,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Who walks with you?"
+          }
+        }
+      }
+    },
+    "Wer innert 15 Minuten mehrmals nach Pornografie sucht, sieht zuerst eine Vorwarnung. Beim nächsten Versuch macht Lumen von selbst 12 Minuten Pause, wie mit dem Notfall-Knopf.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si quelqu’un cherche plusieurs fois de la pornographie en 15 minutes, un avertissement apparaît d’abord. À la tentative suivante, Lumen fait de lui-même une pause de 12 minutes, comme avec le bouton d’urgence."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi cerca più volte pornografia entro 15 minuti vede prima un avviso. Al tentativo successivo Lumen fa da solo una pausa di 12 minuti, come con il pulsante di emergenza."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anyone who searches for pornography several times within 15 minutes first sees a warning. At the next attempt Lumen takes a 12-minute pause by itself, just as with the emergency button."
           }
         }
       }
@@ -10099,24 +10253,68 @@
         }
       }
     },
-    "Zusätzliche ablenkende Seiten speichern": {
+    "ab dem 2. Mal": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrer d’autres sites distrayants"
+            "value": "dès la 2e fois"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salva altri siti che distraggono"
+            "value": "dalla 2ª volta"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save additional distracting sites"
+            "value": "from the 2nd time"
+          }
+        }
+      }
+    },
+    "ab dem 3. Mal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dès la 3e fois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dalla 3ª volta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from the 3rd time"
+          }
+        }
+      }
+    },
+    "ab dem 5. Mal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dès la 5e fois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dalla 5ª volta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from the 5th time"
           }
         }
       }

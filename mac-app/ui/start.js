@@ -195,10 +195,11 @@ function tagZeigen(tag) {
 function refresh() { if (L) L.today().then(t => {
   if (!t) return;
   tagZeigen(t.tag);
-  $('streak').textContent = t.streak;
-  const C = 2 * Math.PI * 52; $('ring').style.strokeDasharray = C; $('ring').style.strokeDashoffset = C * (1 - Math.min(1, t.streak / t.goal));
+  const nach = t.streak === 0 && t.tage30; // nach einem Fall: was in den letzten 30 Tagen war, statt einer Null
+  $('streak').textContent = nach || t.streak; $('streakL').textContent = nach ? 'in 30 Tagen' : 'Tage';
+  const C = 2 * Math.PI * 52; $('ring').style.strokeDasharray = C; $('ring').style.strokeDashoffset = C * (1 - Math.min(1, nach ? nach / 30 : t.streak / t.goal));
   $('phase').textContent = (PHASES.find(p => t.day >= p[0] && t.day <= p[1]) || PHASES[0])[2];
-  $('goal').textContent = t.streak >= t.goal ? 'Ziel erreicht. Gott sei Dank!' : `Noch ${t.goal - t.streak} Tage bis zu deinem Ziel`;
+  $('goal').textContent = nach ? 'Heute ist Tag 1' : t.streak >= t.goal ? 'Ziel erreicht. Gott sei Dank!' : `Noch ${t.goal - t.streak} Tage bis zu deinem Ziel`;
   if (t.critical) { $('wegDot').style.display = 'block'; $('warn').style.display = 'block'; $('warn').textContent = `Kritische Phase: bisher meist um Tag ${t.median} schwer. Bleib wachsam.`; }
   const von = (a, b) => `${a} von ${b}`;
   $('tR').textContent = von(...t.routine);
@@ -226,7 +227,7 @@ function refresh() { if (L) L.today().then(t => {
   if (window.lumenHeuteZeigen) window.lumenHeuteZeigen(t, pgs, h); // iPhone: «Jetzt dran» und die ruhige Liste (ios-bruecke.js)
   // Nur der eigene Leitsatz und was noch offen ist; die Fragen für den Tag stehen im Tagebuch
   $('frage').textContent = [t.leitsatz ? '„' + t.leitsatz + '“' : '', t.open.length ? 'Noch offen: ' + t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : '') : ''].filter(Boolean).join(' · ');
-  $('diaryLabel').textContent = h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Morgenroutine abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';
+  $('diaryLabel').textContent = t.zurueck ? 'Kurz zurückschauen' : h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Morgenroutine abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';
 }); }
 refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); window.lumenModus = () => refresh(); window.addEventListener('focus', refresh);
 

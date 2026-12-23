@@ -128,7 +128,7 @@ async function laden() {
   $('heute').classList.toggle('hidden', !s.heute); $('morgen').classList.toggle('hidden', !!s.heute);
   $('fragen').classList.toggle('hidden', !(s.fragen && !s.profil) && !fragenOffen);
   $('fAend').classList.toggle('hidden', !s.fragen || !s.profil);
-  $('neu').classList.toggle('hidden', !s.gefallen || !s.heute);
+  neuZeigen(!!(s.gefallen && s.heute));
   if (s.fragen) profilZeigen(s.profil || {});
   if (s.heute) {
     const h = variante(s.heute, s.profil), w = s.woche ? Math.floor((s.n - 1) / 7) + 1 : 0;
@@ -256,7 +256,15 @@ async function schwerZeigen() {
 $('spAuf').onclick = () => { const zu = $('schwer').classList.toggle('hidden'); if (!zu) { schwerZeigen(); $('schwer').scrollIntoView({ behavior: 'smooth' }); } };
 $('spDruck').onclick = () => { document.body.classList.add('druckPlan'); window.print(); setTimeout(() => document.body.classList.remove('druckPlan'), 500); };
 
-$('neuOk').onclick = async () => { await P('neuGesehen', { id: sel }); $('neu').classList.add('hidden'); };
+// Dieselbe Frage wie am Morgen im Tagebuch (nachfall.js): einmal beantwortet, kommt sie an keinem der beiden Orte wieder
+let neuBeantwortet = false;
+function neuZeigen(an) {
+  if (neuBeantwortet) return; // offen lassen, bis man «Weiter» tippt
+  const war = !$('neu').classList.contains('hidden'); $('neu').classList.toggle('hidden', !an);
+  if (!an || (war && $('neuVor').firstChild)) return;
+  window.lumenNachFall.morgen($('neuVor'), arg => P('nachFall', arg), ja => { neuBeantwortet = true; $('neuVor').replaceChildren(); $('neuVor').className = ''; $('neuVorOk').textContent = ja ? 'Steht in deinem Plan. Er erscheint beim Notfall.' : ''; });
+}
+$('neuOk').onclick = async () => { neuBeantwortet = false; await P('neuGesehen', { id: sel }); $('neu').classList.add('hidden'); };
 // Was man nach einem Fall lernt, kommt mit Datum in den Abschnitt «Wenn ich falle»
 let neuBasis = null, neuTm = null;
 $('neuTa').oninput = () => { clearTimeout(neuTm); neuTm = setTimeout(async () => {

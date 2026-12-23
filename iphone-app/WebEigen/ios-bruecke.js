@@ -62,6 +62,7 @@
     sos: () => post('blocked', 'sos'),
     diary: () => post('blocked', 'diary'),
     fokusEnde: () => post('blocked', 'fokusEnde'),
+    atem: cmd => post('blocked', 'atem', cmd === 'weiter' ? 'weiter' : 'info'),
     schlafPlus: () => post('blocked', 'schlafPlus'),
     ruhe: (cmd, art) => post('blocked', 'ruhe', { cmd: String(cmd), art: String(art) }),
     release: (pin, mode) => post('blocked', 'release', { pin: String(pin), mode: mode === 'always' ? 'always' : 'hour' }),
@@ -146,7 +147,8 @@
       const kranz = document.querySelector('#heuteCard .kranz'), L = window.lumenStart; let alt = '';
       window.lumenHeuteZeigen = (t, kurse, h) => {
         const [r, rAlle] = t.routine, [a, aAlle] = t.tasks, ar = window.lumenAusrichtung || 'katholisch';
-        const j = h >= 18 && !t.abend ? ['Abendreflexion', 'Wie war dein Tag?', 'Schreiben']
+        const j = t.zurueck ? ['Guten Morgen', 'Eine kurze Frage zu gestern', 'Kurz zurückschauen']
+          : h >= 18 && !t.abend ? ['Abendreflexion', 'Wie war dein Tag?', 'Schreiben']
           : h < 11 && r < rAlle ? ['Morgenroutine', `${r} von ${rAlle}`, 'Abhaken']
           : !aAlle ? ['Ziele für heute', 'Was willst du heute schaffen?', 'Eintragen']
           : a < aAlle ? ['Aufgaben', `${a} von ${aAlle}`, 'Öffnen'] : null;

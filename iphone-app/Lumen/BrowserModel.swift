@@ -19,6 +19,8 @@ enum BlockReason: Equatable {
     case ruht(String)     // «Mein Tagesablauf»: ruht nur, kein Schutz
     case dienst(String)   // Schutzregeln für Dienste (Mac 1.73): dienst, dienstzu, dienstteil
     case noch             // iPhone eines Kindes: Seite noch nicht von den Eltern erlaubt
+    case atem             // Atempause ab dem dritten Öffnen (Atempause.swift), kein Schutz
+    case warnung          // mehrere Suchen in dieselbe Richtung: kurz innehalten (Versuche.swift)
     case suche(String)    // Suchbegriff, YouTube-Video oder Livestream gesperrt (wie am Mac): suche, video, live
 
     /// Art der Sperrseite aus der Mac-App (blocked.html#…)
@@ -34,6 +36,8 @@ enum BlockReason: Equatable {
         case .dienst(let art): return art
         case .suche(let art): return art
         case .noch: return "noch"
+        case .warnung: return "warnung"
+        case .atem: return "atem"
         }
     }
 }
@@ -394,6 +398,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     /// Suchbegriff in der Adresse unpassend: Sperrseite (wie am Mac suchSperre)
     func suchePruefen(_ url: URL?) {
         guard let url, blocked == nil, store.settings.enabled, sucheGesperrt(url) else { return }
+        if let q = Suche.begriff(url) { Versuche.suche(q) }
         showBlocked(.suche("suche"), url: url)
     }
     private func sucheGesperrt(_ url: URL) -> Bool {
@@ -402,11 +407,16 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         return Suche.badUrl(url)
     }
 
+    /// Selbst eingetippt (Adresszeile, Suchfeld)
+    func tippen(_ input: String) {
+        Versuche.getippt = Date()
+        open(input)
+    }
     func open(_ input: String) {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         // Eingetippter Suchbegriff: gleich prüfen, bevor etwas lädt
-        if store.settings.enabled, !text.contains("://"), Suche.bad(text) { showBlocked(.suche("suche")); return }
+        if store.settings.enabled, !text.contains("://"), Suche.bad(text) { Versuche.suche(text); showBlocked(.suche("suche")); return }
         let target: URL?
         if text.contains("://") {
             target = URL(string: text)
@@ -477,6 +487,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             page.webView.load(URLRequest(url: u))
         }
         var ruhe = reason == .evening
+        if reason == .warnung || reason == .atem { ruhe = true }
         if case .ruht = reason { ruhe = true }   // zählt nicht als Sperre
         if !ruhe {
             store.stats.pages += 1
@@ -598,6 +609,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             showBlocked(.schlaf, url: url)
             return .cancel
         }
+        // Mehrere eindeutige Versuche: Vorwarnung, dann die Notfall-Pause von selbst
+        let versuch = isMain && !DomainFilter.hostMatches(DomainFilter.cleanHost(url), Anlauf.hosts) ? Versuche.seite(navigationAction, webView) : ""
         // Suchbegriffe (Suchmaschinen und Suchfelder mit ?q= …), bevor Ergebnisse laden
         if isMain, store.settings.enabled, sucheGesperrt(url) {
             showBlocked(.suche("suche"), url: url)
@@ -606,6 +619,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         var decision = DomainFilter.shared.check(url, effectiveSettings())
         // Von den Eltern geöffnet: die Sperre fällt weg, Bilder und Videos werden weiter geprüft
         if decision == .block, Kinder.shared.geoeffnet(url.host ?? "") { decision = .allow }
+        if !versuch.isEmpty, decision != .block {   // offene Suche in dieselbe Richtung
+            if versuch == "pause" { goHome() } else { showBlocked(.warnung) }
+            return .cancel
+        }
         // Feste Fokuszeit: nur gewählte Seiten (oder keine Ablenkungen)
         if isMain, case .block = decision {} else if isMain, let z = FocusTimes.active(), !FocusTimes.allowed(z, url) {
             showBlocked(.fokus, url: url)
@@ -634,6 +651,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 if case .redirect(let z) = r { webView.load(URLRequest(url: z)) } else if case .block(let art) = r { showBlocked(.dienst(art), host: url.host ?? "", url: url) }
                 return .cancel
             }
+            if isMain, Atempause.noetig(url, webView) { showBlocked(.atem); return .cancel }
             if isMain { blocked = nil }
             // „+2“ verhindert, dass Links in fremden Apps (z. B. YouTube-App) und damit am Filter vorbei aufgehen.
             // Der Wert steht nicht in Apples Anleitung (Regel 2.5.1). Geprüft am 23.12.2026: Firefox und DuckDuckGo nutzen im
@@ -871,9 +889,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     // MARK: Downloads – nur Dokumente; Bilder werden zuerst geprüft; Videos, Musik und Archive nicht.
 
-    private static let documentTypes: Set<String> = ["pdf", "txt", "rtf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+    static let documentTypes: Set<String> = ["pdf", "txt", "rtf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
                                                      "odt", "ods", "odp", "pages", "numbers", "key", "epub", "csv", "ics", "vcf"]
-    private static let imageTypes: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "tif", "tiff"]
+    static let imageTypes: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "bmp", "tif", "tiff"]
 
     static var downloadsFolder: URL {
         let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -1020,7 +1038,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
     }
 
-    private func uniqueDestination(_ folder: URL, _ name: String) -> URL? {
+    func uniqueDestination(_ folder: URL, _ name: String) -> URL? {
         let safe = name.replacingOccurrences(of: "/", with: "-")
         var url = folder.appendingPathComponent(safe.isEmpty ? "Download" : safe)
         let base = url.deletingPathExtension().lastPathComponent, ext = url.pathExtension

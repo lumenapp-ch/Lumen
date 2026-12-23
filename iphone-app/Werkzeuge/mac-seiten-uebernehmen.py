@@ -28,7 +28,7 @@ SKIP = {'ui-preload.js', 'content-preload.js', 'classifier-preload.js', 'classif
 NUR_MAC = ('ki', 'assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
            'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'neuigkeiten', 'touchid', 'vorschlaege', 'websprache', 'fehler',
-           'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
+           'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler', 'wochenbericht')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
 SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'}  # browser.css braucht ueberlagerung.html
 for f in src.iterdir():
     if f.name in SKIP or f.name.startswith('.'):
@@ -64,6 +64,9 @@ shutil.copy2(src.parent / 'lib' / 'alles-finden.js', dst / 'alles-finden-lib.js'
 shutil.copy2(src.parent / 'lib' / 'dienste.js', dst / 'dienste.js')
 # Suchfilter und Umwege/Jugendschutz-Suche des Adressfilters (Suche.swift, JavaScriptCore; Suchfilter auch in YouTube-Seiten)
 shutil.copy2(src.parent / 'lib' / 'suchfilter.js', dst / 'suchfilter.js')
+shutil.copy2(src.parent / 'lib' / 'versuche.js', dst / 'versuche.js')  # Notfall-Pause von selbst (Versuche.swift)
+shutil.copy2(src.parent / 'lib' / 'atempause.js', dst / 'atempause.js')  # Atempause.swift
+shutil.copy2(src.parent / 'lib' / 'mail-anhang.js', dst / 'mail-anhang.js')  # MailAnhang.swift
 shutil.copy2(src.parent / 'lib' / 'filter.js', dst / 'filter.js')
 # Wettertexte und Symbole aus main.js (WX_CODES) als JSON
 import json as _json, re as _re, subprocess as _sp
@@ -319,8 +322,8 @@ ov = ov + '<div hidden>' + stubs + '</div>\n'
 (dst / 'ueberlagerung.html').write_text(
     '<!doctype html><html lang="de"><head><meta charset="utf-8">' + HEAD +
     '<title>Lumen</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="browser.css">'
-    '<link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
-    '<script src="verses.js"></script><script src="sos.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'
+    '<link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
+    '<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'
     '<script src="ueberlagerung.js"></script><script src="look.js"></script>\n</body></html>\n', encoding='utf-8')
 
 # Haushaltsbuch: Logik (lib/haushalt.js) und Befehle (aus main.js) für JavaScriptCore in der iPhone-App
@@ -549,6 +552,8 @@ def datenschutz_iphone():
             'en': ('re:\\.\\s*On Windows, Google learns the address of the page or the text you have translated', ''),
             'fr': ('re:\\.\\s*Sous Windows, Google apprend l’adresse de la page ou le texte que tu fais traduire', ''),
             'it': ('re:\\.\\s*Su Windows Google viene a sapere l’indirizzo della pagina o il testo che fai tradurre', '')}),
+        ('geht er am Mac und unter Windows stattdessen', 'geht er am Mac stattdessen', {
+            'en': ('on the Mac and on Windows it instead', 'on the Mac it instead'), 'fr': ('(Mac et Windows)', '(Mac)'), 'it': ('su Mac e Windows va invece', 'su Mac va invece')}),
         # Der Absatz «Zum Schlüssel am Mac» fehlt am iPhone: Verweise darauf weg
         ('re:,\\s*siehe unten', '', {'en': ('re:,\\s*see below', ''), 'fr': ('re:,\\s*voir ci-dessous', ''), 'it': ('re:,\\s*vedi sotto', '')}),
         ('durch macOS bzw. Windows', 'durch macOS bzw. iOS', {
