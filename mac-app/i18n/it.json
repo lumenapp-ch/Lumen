@@ -2001,6 +2001,8 @@
 "Gewählter Ort": "Luogo scelto",
 "Geändert": "Modificata",
 "Geändert {0}": "Modificata {0}",
+"Geändert heute, {0}": "Modificata oggi, {0}",
+"Geändert gestern, {0}": "Modificata ieri, {0}",
 "Gib Adresse und Passwort ein. Die Serverangaben findest du auf der Hilfeseite deines Anbieters (Stichwort «IMAP»).": "Inserisci indirizzo e password. I dati del server li trovi nella pagina di aiuto del tuo provider (parola chiave «IMAP»).",
 "Gib als Namen": "Come nome inserisci",
 "Gib dem Termin einen Titel.": "Dai un titolo all’appuntamento.",

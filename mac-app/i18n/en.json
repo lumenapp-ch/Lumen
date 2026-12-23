@@ -1995,6 +1995,8 @@
 "Gewählter Ort": "Chosen place",
 "Geändert": "Edited",
 "Geändert {0}": "Edited {0}",
+"Geändert heute, {0}": "Edited today, {0}",
+"Geändert gestern, {0}": "Edited yesterday, {0}",
 "Gib Adresse und Passwort ein. Die Serverangaben findest du auf der Hilfeseite deines Anbieters (Stichwort «IMAP»).": "Enter address and password. You’ll find the server details on your provider’s help page (keyword “IMAP”).",
 "Gib als Namen": "Enter as name",
 "Gib dem Termin einen Titel.": "Give the appointment a title.",

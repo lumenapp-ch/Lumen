@@ -2005,6 +2005,8 @@
 "Gewählter Ort": "Lieu choisi",
 "Geändert": "Modifiée",
 "Geändert {0}": "Modifiée {0}",
+"Geändert heute, {0}": "Modifiée aujourd’hui, {0}",
+"Geändert gestern, {0}": "Modifiée hier, {0}",
 "Gib Adresse und Passwort ein. Die Serverangaben findest du auf der Hilfeseite deines Anbieters (Stichwort «IMAP»).": "Saisis l’adresse et le mot de passe. Tu trouves les données du serveur sur la page d’aide de ton fournisseur (mot-clé « IMAP »).",
 "Gib als Namen": "Donne comme nom",
 "Gib dem Termin einen Titel.": "Donne un titre au rendez-vous.",
