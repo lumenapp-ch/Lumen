@@ -6867,9 +6867,10 @@ var require_content2 = __commonJS({
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 224;
       const ctx = canvas.getContext("2d");
-      function snapshot(el, mitte) {
+      function snapshot(el, mitte, teil) {
         ctx.clearRect(0, 0, 224, 224);
-        if (mitte) {
+        if (teil) ctx.drawImage(el, ...teil, 0, 0, 224, 224);
+        else if (mitte) {
           const b = el.videoWidth, h = el.videoHeight, q = Math.min(b, h);
           ctx.drawImage(el, (b - q) / 2, (h - q) / 2, q, q, 0, 0, 224, 224);
         } else ctx.drawImage(el, 0, 0, 224, 224);
@@ -7148,6 +7149,51 @@ var require_content2 = __commonJS({
           return false;
         }
       }
+      const TENDENZ_LAENGE = 8, TENDENZ_AB = 3, GANZE_FIGUR = 3;
+      const tendenzSchwelle = () => globalThis.__lumenYtStreng ? 0.2 : cfg.strictness !== "strict" ? 0.45 : globalThis.__lumenMusik ? 0.3 : 0.25;
+      function ausschnitt(v, unten) {
+        const b = v.videoWidth, h = v.videoHeight;
+        if (h > b) return [0, unten ? Math.max(0, h * 0.95 - b) : Math.min(h * 0.1, h - b), b, b];
+        return unten ? [b / 4, h / 8, b / 2, h * 7 / 8] : [(b - h) / 2, 0, h, h];
+      }
+      async function tendenz(v, ganz, dauer, gen) {
+        if (typeof ganz.figur !== "number" || v.__kfTainted || v.readyState < 2 || !v.videoWidth) return;
+        v.__kfTeil = (v.__kfTeil || 0) + 1;
+        if (dauer > 800 && v.__kfTeil % 3) return;
+        v.__kfUnten = !v.__kfUnten;
+        let r = null;
+        try {
+          r = await send({ type: "classify", src: "video-frame", dataUrl: snapshot(v, false, ausschnitt(v, v.__kfUnten)) });
+        } catch {
+        }
+        if (gen !== v.__kfGen || !r || !r.ok || !r.scores || typeof r.scores.figur !== "number") return;
+        const l = v.__kfTendenz = (v.__kfTendenz || []).concat([[(ganz.sexy + 2 * r.scores.sexy) / 3, ganz.figur]]).slice(-TENDENZ_LAENGE);
+        const mittel = (i) => l.reduce((a, x) => a + x[i], 0) / l.length;
+        v.__kfTendenzBad = l.length >= TENDENZ_AB && mittel(0) >= tendenzSchwelle() && mittel(1) >= GANZE_FIGUR;
+      }
+      const klein = document.createElement("canvas");
+      klein.width = 16;
+      klein.height = 9;
+      const kleinCtx = klein.getContext("2d", { willReadFrequently: true });
+      function graubild(v) {
+        if (v.__kfTainted || v.readyState < 2 || !v.videoWidth || geschuetzt(v)) return null;
+        try {
+          kleinCtx.drawImage(v, 0, 0, 16, 9);
+          const d = kleinCtx.getImageData(0, 0, 16, 9).data, g = new Uint8Array(144);
+          for (let i = 0; i < 144; i++) g[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
+          return g;
+        } catch {
+          return null;
+        }
+      }
+      const SCHNITT = 26;
+      function schnitt(v) {
+        const a = v.__kfGrau, g = a && graubild(v);
+        if (!g) return false;
+        let u = 0;
+        for (let i = 0; i < 144; i++) u += Math.abs(g[i] - a[i]);
+        return u / 144 > SCHNITT;
+      }
       function liveTreffer(v) {
         setState(v, "bad");
         liveStumm(v);
@@ -7173,13 +7219,16 @@ var require_content2 = __commonJS({
           return;
         }
         v.__kfBusy = true;
+        let danach = null;
         try {
-          const live = isLive(v), gen = v.__kfGen;
+          const live = isLive(v), gen = v.__kfGen, beginn = Date.now();
           let r = null;
           if (v.readyState >= 2 && v.videoWidth) {
             let bild = null;
             try {
               bild = snapshot(v);
+              v.__kfStelle = v.currentTime;
+              v.__kfGrau = graubild(v);
             } catch {
               v.__kfTainted = true;
             }
@@ -7219,6 +7268,7 @@ var require_content2 = __commonJS({
             return;
           }
           v.__kfFail = 0;
+          v.__kfDauer = Date.now() - beginn;
           let vd = videoVerdict(r.scores, istAnruf(v));
           const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
           const kirche = !musik && !!globalThis.__lumenKirche && !istAnruf(v) && !cfg.messenger;
@@ -7241,15 +7291,20 @@ var require_content2 = __commonJS({
             } else if (kirche || ruhig) vd = klar ? "bad" : "ok";
             else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
           }
+          if (!kirche && !ruhig && !cfg.messenger && !istAnruf(v) && r.scores) {
+            if (v.__kfTendenzBad) vd = "bad";
+            danach = () => tendenz(v, r.scores, v.__kfDauer, gen);
+          }
           if (vd === "bad" && YOUTUBE && v.getAttribute("data-kf") !== "bad" && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && Date.now() - (v.__kfOffen = v.__kfOffen || Date.now()) < 2500) {
             v.removeAttribute("data-kf");
             return;
           }
           if (kirche) {
-            if (vd === "bad" && v.__kfKirche === 1 && Date.now() - v.__kfKircheZeit < 800) return;
+            if (vd === "bad" && v.__kfKirche === 1 && (Date.now() - v.__kfKircheZeit < 800 || Math.abs(v.__kfStelle - v.__kfKircheStelle) < 0.3)) return;
             v.__kfKirche = vd === "bad" ? (v.__kfKirche || 0) + 1 : 0;
             if (v.__kfKirche === 1) {
               v.__kfKircheZeit = Date.now();
+              v.__kfKircheStelle = v.__kfStelle;
               return;
             }
           }
@@ -7306,7 +7361,11 @@ var require_content2 = __commonJS({
             }
           }
         } finally {
-          v.__kfBusy = false;
+          try {
+            if (danach && !v.__kfZu && !v.paused) await danach();
+          } finally {
+            v.__kfBusy = false;
+          }
         }
       }
       const YOUTUBE = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
@@ -7341,6 +7400,10 @@ var require_content2 = __commonJS({
           v.__kfLiveStop = false;
           v.__kfLiveHits = [];
           v.__kfLivePhase = false;
+          v.__kfTendenz = [];
+          v.__kfTendenzBad = false;
+          v.__kfGrau = null;
+          v.__kfZuletzt = 0;
         });
         const start2 = async () => {
           if (!cfg.video || v.__kfHold || istAnruf(v)) return;
@@ -7416,8 +7479,10 @@ var require_content2 = __commonJS({
           if (v.paused || v.ended || v.__kfZu || sperreFuer(v)) continue;
           if (isLive(v) !== nurLive) continue;
           if (!nurLive) {
+            if (v.__kfBusy) continue;
             const abstand = (imBild(v) ? VIDEO_INTERVAL : 4e3) / Math.max(1, Math.min(16, v.playbackRate || 1));
-            if (jetzt - (v.__kfZuletzt || 0) < abstand - 50) continue;
+            const seit = jetzt - (v.__kfZuletzt || 0);
+            if (seit < abstand - 50 && (seit < Math.max(300, 1.5 * (v.__kfDauer || 0)) || !imBild(v) || !schnitt(v))) continue;
             v.__kfZuletzt = jetzt;
           }
           sampleVideo(v);

@@ -202,6 +202,9 @@ const TANZ_EROTIK = new RegExp('(?:^|[^\\p{L}])(?:' + [
 // Übriger Tanz und Umkleide-/Outfit-Videos: Schon ein auffälliges Bild sperrt das Video
 const TANZ = new RegExp('(?:^|[^\\p{L}])(?:danc(?:er|ers|ing)|dance[ -](?:video|performance|challenge|battle|cover|practice|class|moves|routine|crew|party|fitness|workout|compilation|trend|tutorial|show|team)s?|just dance|k-?pop dance|tanzen|tanzt|tanzvideo\\p{L}*|tanzshow\\p{L}*|tanzchallenge|tänzerin\\p{L}*|danseuses?|danser|ballerin[ae]|ballare|balletto (?:tv|televisivo)|bachata|kizomba|zouk|salsa|samba|rumba|merengue|reggaeton|dancehall|zumba|cheer ?danc\\p{L}*|show ?girls?|street ?parade)(?=$|[^\\p{L}])', 'iu');
 const TANZ_HARMLOS = /(?:^|[^\p{L}])(ballett\p{L}*|ballet|nussknacker|nutcracker|schwanensee|swan lake|volkst\p{L}*|trachten\p{L}*|folk ?danc\p{L}*|folklore\p{L}*|folklor\p{L}*|ländler|schuhplatt\p{L}*|walzer|waltz|valse|valzer|square ?danc\p{L}*|irish ?danc\p{L}*|riverdance|stepptanz|tap ?danc\p{L}*|discofox|\p{L}*kinder\p{L}*|kids|children|enfants|bambini|schule|school|école|scuola|senioren|seniors|hochzeitst\p{L}*|wedding|first dance|herren\p{L}*|männer\p{L}*|menswear|anzug\p{L}*|krawatte\p{L}*|gottesdienst|worship|bienen|bees?|birds?|vögel|kraniche|roboter|robots?)(?=$|[^\p{L}])/iu;
+// Ballett auf der Bühne, Volkstanz, Gruppen- und Paartanz: Trikots und Schattenbilder täuschen die Bilderkennung, nur Deutliches zählt
+const BUEHNENTANZ = /(?:^|[^\p{L}])(ballett|ballet|nussknacker|nutcracker|casse-noisette|schiaccianoci|schwanensee|swan lake|lac des cygnes|lago dei cigni|volkst(?:anz|änze)\p{L}*|trachtent(?:anz|änze)\p{L}*|folk ?danc(?:e|es|ing)|danses? folkloriques?|danz[ae] popolar[ei]|schuhplatt\p{L}*|square ?danc(?:e|es|ing)|line ?danc(?:e|es|ing)|irish ?danc(?:e|es|ing)|riverdance|stepptanz|tap ?danc(?:e|es|ing)|discofox|(?:wiener )?walzer|waltz)(?=$|[^\p{L}])/iu;
+const HEIKEL_TANZ = /(?:^|[^\p{L}])(stretch\p{L}*|dehn\p{L}*|splits|spagat|flexib\p{L}*|leotard\p{L}*|barre|tiktok\p{L}*|shorts?|girls?|fitness|workout|try ?on|sexy|hot|contemporary|solo at home)(?=$|[^\p{L}])/iu;
 // Kurze Röcke und enge Kleider vorführen, Anprobe-Hauls: wie Bademode ganz zu
 const KNAPP = /(?:^|[^\p{L}])(mini[ -]?(?:skirts?|dress(?:es)?|r(?:o|ö)ck(?:e|en|s)?|kleid(?:er|ern|s)?|jupes?|robes?|gonn[ae])|short (?:skirts?|dress(?:es)?|shorts)|(?:tight|open back|see[- ]through|bodycon) (?:dress(?:es)?|skirts?)|bodycon|kurze[rnsm]? (?:kleid(?:er)?|r(?:o|ö)ck(?:e)?)|enge[rnsm]? kleid(?:er)?|jupes? courtes?|robes? (?:courtes?|moulantes?)|gonn[ae] cort[ae]|vestit[oi] (?:cort[oi]|aderent[ei])|anprob\p{L}*[\s&-]*(?:und )?haul|anprobier\p{L}*[\s&-]*(?:und )?haul|(?:black|sheer) stockings|sheer tights)(?=$|[^\p{L}])/iu;
 const REGGAETON_TANZ = new RegExp('^(?=[^]*reggaeton)(?=[^]*(?:^|[^\\p{L}])(?:' + TANZWORT.replace('|reggaeton', '') + '|steps?|schritte?|\\p{L}*schritte)(?=$|[^\\p{L}]))', 'iu');
@@ -269,6 +272,7 @@ function videoUrteil(titel, kanal, text, kat) {
   if (TRAILER.test(t) && !ANHAENGER.test(t)) return 'trailer';
   if (musik && !SAKRAL.test(t + ' ' + k)) return 'musik';
   if (KIRCHE.test(t + ' ' + k)) return 'kirche';
+  if (BUEHNENTANZ.test(t) && !UMKLEIDE.test(t) && !HEIKEL_TANZ.test(t + ' ' + k)) return 'ruhig';
   if ((TANZ.test(t) || UMKLEIDE.test(t)) && !harmlos) return 'streng';
   return RUHIG_KAT.test(String(kat || '').trim()) && !HEIKEL.test(t + ' ' + k + ' ' + d.slice(0, 200)) ? 'ruhig' : 'ok';
 }

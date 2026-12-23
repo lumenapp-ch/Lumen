@@ -20,6 +20,20 @@ Ein Sehmodell mit eigener Entscheidungsstufe. Es gibt eine Zahl von 0 bis 1 aus:
 
 Die Werte gelten für das neue Modell allein. Zusammen mit NSFWJS kommen einzelne Treffer und Fehlalarme dazu. Ist NSFWJS bei Eindeutigem zu mindestens 97 % sicher, bleibt das Bild immer verdeckt (kostet 3 der 750 harmlosen Bilder; ab 90 % wären es 10, davon 5 von 49 Küssen und Hochzeiten). Ausserhalb der Kreuzprüfung: Unterwäsche aus einem Modekatalog 99 % von 110, Kleidung 0,5 % Fehlalarme von 200.
 
+## Videos: mehrere Bilder zusammen (23.12.2026)
+
+Bei Videos zählt neben dem einzelnen Bild der Schnitt der letzten acht Stichproben, je zu einem Drittel das ganze Bild und zu zwei Dritteln ein näherer Ausschnitt («tendenz» in `chrome-erweiterung/src/content.js`). Das gilt nur, wo jemand in ganzer Figur zu sehen ist, wie bei Tanz. `figur.json` sagt das: 512 Gewichte, die den Vergleich mit Textbeschreibungen («full body shot of a person dancing» gegen «close-up of a face», «interview» …) nachbilden, angelernt auf Open Images, Kinetics-700 und OpenVid-1M (beide CC BY 4.0).
+
+| Clips von höchstens 10 Sekunden | einzelnes Bild | dazu der Schnitt |
+|---|---|---|
+| Aufreizender oder knapp bekleideter Tanz, 64 Kurzvideos | 58 % | 72 % |
+| Bauchtanz, 45 Videos | 60 % | 69 % |
+| Übrige Tanz-Kurzvideos, 197 | 0,5 % | 6,6 % (meist bauchfrei) |
+| Ballett, Gruppentanz, Turnen, Nachrichten, Gesang, 168 Videos | 1,8 % | 2,4 % |
+| Interviews, Sendungen, Bühne, 206 Videos | | 5 zusätzlich |
+
+Die Zahlen sind am Rechner nachgerechnet (Python, ohne die Zwischenstufen der App), die Schwellen wurden an denselben Clips gewählt, und eingeordnet hat sie nur eine Stelle ohne Zweitprüfung. Bei neuen Videos kann das Ergebnis schlechter sein.
+
 **Grenzen:** Die Bilder wurden bei der Entwicklung mit KI-Unterstützung nur von einer Stelle eingeordnet, ohne Zweitprüfung. Eindeutige Pornografie wurde nicht mit echten Bildern gemessen, nur mit Textbeschreibungen; dafür zählt NSFWJS weiterhin mit. Tanz in ganz bedeckter Kleidung war in den Testbildern kaum vertreten. Ob eine Bewegung aufreizend ist, zeigt ein einzelnes Bild oft nicht.
 
 ## Aufbau der Datei

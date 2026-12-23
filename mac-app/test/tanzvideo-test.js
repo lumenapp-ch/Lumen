@@ -10,5 +10,7 @@ const frei = ['Der Nussknacker – Ballett', 'Swan Lake Royal Ballet', 'Schuhpla
   'Der Tanz um das goldene Kalb', 'Tanzverbot am Karfreitag', 'Hot chocolate recipe', 'Girls school visit', 'Chairman speech', 'Dancing robots Boston Dynamics', 'Heel pain exercises', 'Outdoor Kleidung reparieren', 'Atemschutz richtig anziehen', 'Krawatte binden', 'Dress code at work', 'Balance training', 'Ballistic missile news', 'Danzig Reise'];
 const f = [];
 for (const [l, ok] of [[zu, ['bad']], [streng, ['streng', 'bad']], [frei, ['ok', 'ruhig', 'kirche', 'musik']]]) for (const t of l) { const u = videoUrteil(t, '', '', ''); if (!ok.includes(u)) f.push(`${t} → ${u}, erwartet ${ok[0]}`); }
+for (const t of ['Der Nussknacker – Ballett', 'Swan Lake Royal Ballet', 'Schuhplattler und Volkstanz im Appenzell', 'Irish Dancing World Championships', 'Line Dance Weltmeisterschaft']) if (videoUrteil(t, '', '', '') !== 'ruhig') f.push(`${t} → ${videoUrteil(t, '', '', '')}, erwartet ruhig (nur Deutliches zählt)`);
+for (const t of ['Ballet stretching girls', 'Sexy square dance', 'Line dance shorts']) if (videoUrteil(t, '', '', '') === 'ruhig') f.push(`${t} darf nicht ruhig sein`);
 assert.deepStrictEqual(f, []);
 console.log(`Tanzvideos: ${zu.length} gesperrt, ${streng.length} streng, ${frei.length} frei`);
