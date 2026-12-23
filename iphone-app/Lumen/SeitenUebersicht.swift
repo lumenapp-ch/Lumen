@@ -6,7 +6,8 @@ struct SeitenUebersicht: View {
     @ObservedObject var model = BrowserModel.shared
     @Environment(\.dismiss) private var dismiss
     @State private var alleZu = false
-    private let spalten = [GridItem(.adaptive(minimum: 150, maximum: 260), spacing: 16)]
+    @Environment(\.lumenBreit) private var breit
+    private var spalten: [GridItem] { [GridItem(.adaptive(minimum: breit ? 230 : 150, maximum: breit ? 380 : 260), spacing: breit ? 22 : 16)] }
 
     private var offen: [BrowserSeite] { model.seiten.filter { $0.hatSeite } }
 
@@ -17,9 +18,9 @@ struct SeitenUebersicht: View {
                     if offen.isEmpty {
                         Text("Keine Seite offen").foregroundStyle(Theme.muted).padding(.top, 80)
                     }
-                    LazyVGrid(columns: spalten, spacing: 18) {
+                    LazyVGrid(columns: spalten, spacing: breit ? 22 : 18) {
                         ForEach(offen) { s in
-                            SeitenKarte(seite: s, aktiv: s.id == model.aktivId) {
+                            SeitenKarte(seite: s, aktiv: s.id == model.aktivId, hoehe: breit ? 240 : 170) {
                                 model.waehlen(s.id)
                                 dismiss()
                             } zu: {
@@ -28,7 +29,7 @@ struct SeitenUebersicht: View {
                             .id(s.id)
                         }
                     }
-                    .padding(18)
+                    .padding(breit ? 28 : 18)
                 }
                 .onAppear { rolle.scrollTo(model.aktivId, anchor: .center) }
             }
@@ -58,6 +59,7 @@ struct SeitenUebersicht: View {
 private struct SeitenKarte: View {
     @ObservedObject var seite: BrowserSeite
     let aktiv: Bool
+    let hoehe: CGFloat
     let waehlen: () -> Void
     let zu: () -> Void
 
@@ -88,7 +90,7 @@ private struct SeitenKarte: View {
                         .padding(.top, 48).padding(.horizontal, 8)
                     }
                 }
-                .frame(height: 170)
+                .frame(height: hoehe)
                 .clipped()
                 .accessibilityHidden(true)
         }

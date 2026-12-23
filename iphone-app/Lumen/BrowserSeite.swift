@@ -18,7 +18,9 @@ final class BrowserSeite: ObservableObject, Identifiable {
     var hatSeite = false
     /// Host, der hier zuletzt wirklich geladen hat (für die Atempause). ansicht.url taugt dafür nicht: Nach load() steht dort
     /// schon die neue Adresse, bevor decidePolicyFor fragt. nil: Startseite oder Sperrseite
-    var geladen: String?
+    var geladen: String? { didSet { if geladen != nil { gesperrt = false } } }
+    /// Hier steht die Sperrseite nach einer gesperrten Adresse: Lumen merkt sie sich nicht über einen Neustart
+    var gesperrt = false
     /// Beim Wählen zu laden (im Hintergrund geöffnet, umgeleitet oder aus dem letzten Start)
     var wartend: URL?
     /// Verlauf der Seite, wenn ihre Ansicht für den Speicher geschlossen wurde
@@ -64,7 +66,7 @@ final class BrowserSeite: ObservableObject, Identifiable {
         }
     }
     static func sichern(_ seiten: [BrowserSeite]) {
-        let l = seiten.filter(\.hatSeite).compactMap { s in (s.wartend ?? s.url).map { Gemerkt(u: $0.absoluteString, t: String(s.titel.prefix(200))) } }
+        let l = seiten.filter { $0.hatSeite && !$0.gesperrt }.compactMap { s in (s.wartend ?? s.url).map { Gemerkt(u: $0.absoluteString, t: String(s.titel.prefix(200))) } }
         guard let d = try? JSONEncoder().encode(l) else { return }
         try? d.write(to: datei, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }

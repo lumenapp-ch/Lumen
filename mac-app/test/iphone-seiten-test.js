@@ -54,6 +54,7 @@ const darf = (seite, z) => seite === 'datenschutz.html' && (/Firebase/.test(z) |
           await g.waitForTimeout(500);
           const { texte, breite } = await g.evaluate(() => {
             document.querySelectorAll('details').forEach(d => { d.open = true; });
+            document.querySelectorAll('#ov,#ov .ovcard').forEach(d => d.classList.remove('hidden')); // Notfall und Fokus (ueberlagerung.html)
             // Ein Textstück ist ein Absatz samt <b>, <small> usw.: So fallen auch halb übersetzte Sätze auf
             const texte = document.body.innerText.split('\n').map(x => x.trim()).filter(Boolean);
             document.querySelectorAll('[aria-label],[placeholder]').forEach(e => { if (e.getClientRects().length) for (const a of ['aria-label', 'placeholder']) if (e.getAttribute(a)) texte.push(e.getAttribute(a)); });

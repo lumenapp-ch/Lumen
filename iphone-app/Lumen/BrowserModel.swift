@@ -749,6 +749,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         blocked = reason
         if let url { lastBlocked = url } else if Kinder.shared.aktiv { lastBlocked = nil }   // Kind: nie nach einer früheren Seite fragen
         // Explizite Sperren und Textfilter ohne Adresse im Tagebuch vermerken (wie am Mac), nicht beim Kind
+        if case .address = reason { aktiv.gesperrt = true; seitenMerken() }
         if case .address = reason, !Kinder.shared.aktiv { Diary.shared.noteBlocked("explizit", host: host) }
         if case .suche("suche") = reason, !Kinder.shared.aktiv { Diary.shared.noteBlocked("suche", host: "") } // ohne Suchbegriff
         if reason == .text {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Live-Vorschau in der Einrichtung (21.12., Wunsch: «beim Einrichten direkt sehen, wie das dann aussieht»).
-// Ein kleines iPhone mit der Lumen-Startseite, das Name, Wofür, Stil, Grundfarbe und Akzentfarbe sofort zeigt.
+// Ein kleines iPhone (am iPad ein kleines iPad mit Seitenleiste) mit der Lumen-Startseite, das Name, Wofür, Stil, Grundfarbe und Akzentfarbe sofort zeigt.
 // Feste Farben (nicht Theme.*), weil die Wahl erst nach «Weiter» gilt.
 struct EinrichtVorschau: View {
     var name: String
@@ -34,7 +34,7 @@ struct EinrichtVorschau: View {
         VStack(spacing: 8) {
             Text("So sieht dein Lumen aus").font(.caption.weight(.bold)).textCase(.uppercase).foregroundStyle(Theme.accent)
             telefon
-                .frame(width: 190, height: 370)
+                .frame(width: Geraet.iPad ? 290 : 190, height: Geraet.iPad ? 380 : 370)
                 .animation(.easeInOut(duration: 0.3), value: "\(name)\(kampf)\(stil)\(thema)\(farbe)")
         }
         .frame(maxWidth: .infinity)
@@ -44,13 +44,17 @@ struct EinrichtVorschau: View {
 
     private var telefon: some View {
         ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Color(hex: 0x1c1c1e))
+            RoundedRectangle(cornerRadius: Geraet.iPad ? 22 : 30, style: .continuous).fill(Color(hex: 0x1c1c1e))
+            HStack(spacing: 0) {
+            if Geraet.iPad { leiste }
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
                     Text("9:41").font(.system(size: 8, weight: .semibold))
                     Spacer()
-                    Capsule().fill(.black).frame(width: 46, height: 13)
-                    Spacer()
+                    if !Geraet.iPad {
+                        Capsule().fill(.black).frame(width: 46, height: 13)
+                        Spacer()
+                    }
                     Image(systemName: "battery.75").font(.system(size: 8))
                 }
                 .foregroundStyle(ink).padding(.bottom, 2)
@@ -98,22 +102,34 @@ struct EinrichtVorschau: View {
                 }
                 .overlay(hl("modus"))
                 Spacer(minLength: 0)
-                HStack {
-                    ForEach(["globe", "sun.horizon", "graduationcap", "square.grid.2x2"], id: \.self) { s in
-                        Image(systemName: s).font(.system(size: 9)).foregroundStyle(s == "sun.horizon" ? acc : ink).frame(maxWidth: .infinity)
-                    }
+                if !Geraet.iPad {
+                    HStack { symbole }
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(card).shadow(color: .black.opacity(0.08), radius: 4, y: 1))
                 }
-                .padding(.vertical, 6)
-                .background(Capsule().fill(card).shadow(color: .black.opacity(0.08), radius: 4, y: 1))
+            }
+            .padding(.horizontal, Geraet.iPad ? 16 : 10).padding(.top, 8).padding(.bottom, 8)
             }
             .foregroundStyle(ink)
-            .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 8)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(bg)
-            .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Geraet.iPad ? 17 : 25, style: .continuous))
             .padding(5)
         }
         .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
+    }
+
+    private var symbole: some View {
+        ForEach(["globe", "sun.horizon", "graduationcap", "square.grid.2x2"], id: \.self) { s in
+            Image(systemName: s).font(.system(size: 9)).foregroundStyle(s == "sun.horizon" ? acc : ink)
+                .frame(maxWidth: .infinity).frame(height: Geraet.iPad ? 20 : nil)
+        }
+    }
+    /// Seitenleiste am iPad
+    private var leiste: some View {
+        VStack(spacing: 2) { symbole; Spacer(minLength: 0) }
+            .padding(.top, 26).frame(width: 28).background(card)
+            .overlay(alignment: .trailing) { Rectangle().fill(line).frame(width: 0.5) }
     }
 
     private func karte<C: View>(@ViewBuilder _ c: () -> C) -> some View {

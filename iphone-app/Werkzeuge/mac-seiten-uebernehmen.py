@@ -329,6 +329,7 @@ stubs = ''.join(f'<span id="{i}"></span>' for i in sorted(ids) if f'id="{i}"' no
 ov = ov + '<div hidden>' + stubs + '</div>\n'
 (dst / 'ueberlagerung.html').write_text(
     '<!doctype html><html lang="de"><head><meta charset="utf-8">' + HEAD +
+    '<script src="sprache.js"></script><script src="i18n.js"></script>'   # ohne sie blieb Notfall in jeder Sprache deutsch (23.12.)
     '<title>Lumen</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="browser.css">'
     '<link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
     '<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'

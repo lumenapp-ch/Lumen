@@ -7,12 +7,13 @@ enum Geraet {
     static let iPad = UIDevice.current.userInterfaceIdiom == .pad
 
     /// Sätze, in denen «iPhone» auch am iPad stimmt: Rechtstexte, Vergleich mit Mac oder anderen Geräten, das iPhone des Kindes,
-    /// der Stil «iPhone» und Knöpfe am Mac («iPhone verbinden»)
+    /// und Knöpfe am Mac («iPhone verbinden»)
     private static let lassen = try? NSRegularExpression(pattern: "<strong>|Mac|macOS|Windows|Android|Handy|«iPhone|anderen iPhone|iPhone verbinden|iPhone und (iPad|Android)|es Kindes|WhatsApp, Threema|fürs iPhone|TestFlight|Lumen auf dem iPhone|^iPhone:|^iPhone$|Vision")
 
     static func text(_ schluessel: String, _ s: String) -> String {
         guard iPad, s.contains("iPhone") || s.contains("Face ID"),
-              lassen?.firstMatch(in: schluessel, range: NSRange(schluessel.startIndex..., in: schluessel)) == nil else { return s }
+              schluessel.hasPrefix("«iPhone» ist schlicht")   // Darstellung: Der Stil heisst am iPad «iPad»
+                || lassen?.firstMatch(in: schluessel, range: NSRange(schluessel.startIndex..., in: schluessel)) == nil else { return s }
         var t = s.replacingOccurrences(of: "iPhone", with: "iPad")
         // Viele iPads haben Touch ID statt Face ID
         let bio = Privat.shared.biometrieName
