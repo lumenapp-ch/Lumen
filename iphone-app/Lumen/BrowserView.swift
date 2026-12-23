@@ -60,7 +60,7 @@ struct BrowserView: View {
                                     .font(.footnote.weight(.semibold))
                                     .padding(.horizontal, 16).padding(.vertical, 10)
                                     .background(Theme.text.opacity(0.92))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(Theme.bg)
                                     .clipShape(Capsule())
                             }
                             .padding(.bottom, 14)
@@ -74,7 +74,7 @@ struct BrowserView: View {
                                 .font(.footnote)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
                                 .background(Theme.text.opacity(0.92))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Theme.bg)
                                 .clipShape(Capsule())
                                 .padding(.bottom, 14)
                         }
