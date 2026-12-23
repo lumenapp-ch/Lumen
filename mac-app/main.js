@@ -256,6 +256,7 @@ ipcMain.on('seitensprache', (e, lang) => {
 function setupFilter() {
   ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'lumen://*/*'] }, (d, cb) => {
     if (d.url.startsWith('lumen:')) return cb({ cancel: !lumenFuerTab(d) });
+    const einheitlich = filter.einheitlich(d.url); if (einheitlich) return cb({ redirectURL: einheitlich }); // alle Regeln vergleichen dieselbe Schreibweise
     if (d.resourceType === 'mainFrame' && d.webContents) d.webContents.__lumenPost = d.method === 'POST'; // abgeschicktes Formular: Tab nie schlafen legen (neu laden schickte es nochmals)
     const cu = ohneUebersetzung(d.url); // übersetzte Seiten werden wie das Original geprüft
     const r = filter.check(cu, effS(), DATA);
@@ -589,8 +590,8 @@ async function classify(msg, ref) {
     if (s.enabled && filter.check(v, effS(), DATA) === 'block') return { ok: true, scores: { porn: 1, hentai: 0, sexy: 0, neutral: 0, drawing: 0 } };
     return classifierJob({ frame: 'lumen://app/__vp/' + vpToken(v, ref), t: Math.max(0, t), prio: true }, 20000);
   }
-  // Ein aus der Seite gelesenes Bild (dataUrl) zählt unter seiner Adresse, damit es nicht auf jeder Seite neu geprüft wird
-  const key = msg.dataUrl ? (/^https?:\/\//.test(String(msg.src || '')) ? msg.src : null) : msg.src;
+  // Ein aus der Seite gelesenes Bild (dataUrl) zählt unter seinem Inhalt: Unter derselben Adresse kann später ein anderes Bild stehen
+  let key = msg.dataUrl ? (/^https?:\/\//.test(String(msg.src || '')) ? 'bild:' + require('crypto').createHash('sha1').update(String(msg.dataUrl)).digest('hex') : null) : msg.src;
   if (key && cache.has(key)) return cache.get(key);
   let result;
   try {
@@ -610,6 +611,7 @@ async function classify(msg, ref) {
       if (!res || !res.ok) res = await ses.fetch(msg.src);
       if (!res.ok) throw new Error('http ' + res.status);
       type = res.headers.get('content-type') || '';
+      if (/no-store/i.test(res.headers.get('cache-control') || '')) key = null; // jedes Mal ein neues Bild möglich
       bytes = Buffer.from(await res.arrayBuffer());
     }
     result = await classifyBytes(bytes, type, msg.src === 'video-frame'); // Videobilder zuerst
