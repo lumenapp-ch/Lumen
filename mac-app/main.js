@@ -7143,16 +7143,17 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
           const st = info.state; if (!st || st.status !== 'wartet' && st.status !== 'gesendet') return { ok: false, error: 'Kein Antrag offen.' };
           if (st.status === 'wartet' && Date.now() < st.readyAt) return { ok: false, error: 'Die Bedenkzeit ist noch nicht vorbei.' };
           if (st.status === 'wartet') { removalJob({ cmd: 'senden' }); await removalWait(x => x && x.status === 'gesendet'); }
-          const text = removalText(info.codes);
+          const text = await removalText(info.codes);
           if (arg === 'copy') clipboard.writeText(text);
-          else if (info.email) shell.openExternal(`mailto:${encodeURIComponent(info.email)}?subject=${encodeURIComponent(i18n.t('Lumen: Antrag zum Entfernen'))}&body=${encodeURIComponent(i18n.t(text))}`);
+          else if (info.email) shell.openExternal(`mailto:${encodeURIComponent(info.email)}?subject=${encodeURIComponent(i18n.t('Lumen: Antrag zum Entfernen'))}&body=${encodeURIComponent(text)}`);
           else clipboard.writeText(text);
         }
         if (cmd === 'removalCode') {
           const before = (info.state && info.state.antwort && info.state.antwort.at) || 0;
           removalJob({ cmd: 'code', code: String(arg || '').replace(/\D/g, '').slice(0, 6) });
           const st = await removalWait(x => !x || x.status === 'bestaetigt' || (x.antwort && x.antwort.at > before));
-          if (st && st.antwort && st.antwort.ergebnis === 'falsch') return { ok: false, error: 'Dieser Code stimmt nicht oder ist abgelaufen.' };
+          if (st && st.status === 'gesendet' && !(st.antwort && st.antwort.at > before)) return { ok: false, error: 'Der Lumen-Wächter antwortet gerade nicht. Bitte in einer Minute nochmals versuchen.' }; // nicht die Antwort auf den letzten Code nochmals zeigen
+          if (st && st.antwort && st.antwort.ergebnis === 'falsch') return { ok: false, error: 'Dieser Code stimmt nicht oder ist abgelaufen. Lass dir den neuesten nennen. Klappt es wieder nicht: Stimmt die Uhrzeit an diesem Mac, und ist im Begleiter dein Name gewählt?' };
           if (st && st.antwort && st.antwort.ergebnis === 'zuviele') return { ok: false, error: 'Zu viele falsche Codes. Bitte in einer Stunde nochmals.' };
         }
       } catch (err) { return { ok: false, error: 'Nicht möglich: ' + err.message }; }
@@ -7485,15 +7486,23 @@ ipcMain.handle('meldung', async (e, cmd, arg) => {
 function removalInfo() {
   const prot = plattform.SCHUTZ && settings.isProtected() && settings.daemonInstalled();
   const st = removalState();
-  return { protected: prot, watcher: prot && watcherAlive(), inbox: fs.existsSync(path.join(REMOVAL_DIR, 'antrag')), codes: codesDa(), email: s.reportEmail || '',
+  return { protected: prot, watcher: prot && watcherAlive(), inbox: fs.existsSync(path.join(REMOVAL_DIR, 'antrag')), codes: codesDa(), email: s.reportEmail || '', meldung: !!(prot && ((meldungStatus() || {}).abos || []).length),
     state: st && { status: st.status, seit: st.seit, readyAt: st.seit + REMOVAL_WAIT, gesendetAm: st.gesendetAm || 0, antwort: st.antwort || null }, now: Date.now() };
 }
-function removalText(codes) {
-  return 'Hallo\n\nVor mehr als 24 Stunden habe ich beantragt, Lumen von meinem Mac zu entfernen. Ich habe es mir überlegt und bestätige den Antrag jetzt nochmals.\n\n' +
-    (codes ? 'Wenn du einverstanden bist, ruf mich bitte an und nenn mir den aktuellen 6-stelligen Lumen-Code aus deiner Code-App. Er gilt nur etwa eine Minute. '
-           : 'Wenn du einverstanden bist, komm bitte vorbei und gib in Lumen unter Einstellungen dein Passwort ein, um den Schutz aufzuheben. ') +
-    'Wenn du nicht einverstanden bist, schick einfach nichts. Dann bleibt Lumen, und der Antrag verfällt nach 7 Tagen.\n\nDanke, dass du mich begleitest.' +
-    (codes ? `\n\nIm Lumen Begleiter ansehen:\n${begleiter.link('x', begleiter.enc({ n: begleiterName(), t: Date.now() }))}` : '');
+// Fertiger Text für die Vertrauensperson, Absatz für Absatz übersetzt (und unter Windows mit «PC»): So bleiben die Absätze
+// erhalten, auch beim Kopieren. Der Link trägt die Kennung des Schlüssels (HMAC, nicht umkehrbar): Damit ordnet der Begleiter
+// den Antrag der richtigen Person zu und merkt, wenn er mit diesem Computer gar nicht verbunden ist.
+async function removalText(codes) {
+  const absatz = ['Hallo', 'Vor mehr als 24 Stunden habe ich beantragt, Lumen von meinem Mac zu entfernen. Ich habe es mir überlegt und bestätige den Antrag jetzt nochmals.',
+    codes ? 'Wenn du einverstanden bist, ruf mich bitte an und nenn mir den Freigabe-Code aus deinem Lumen Begleiter (oder deiner Code-App). Er gilt nur etwa eine Minute.'
+          : 'Wenn du einverstanden bist, komm bitte vorbei und gib in Lumen unter Einstellungen dein Passwort ein, um den Schutz aufzuheben.',
+    'Wenn du nicht einverstanden bist, schick einfach nichts. Dann bleibt Lumen, und der Antrag verfällt nach 7 Tagen.', 'Danke, dass du mich begleitest.'].map(x => i18n.t(x));
+  if (codes) {
+    let p = ''; try { const a = await settings.waechterFrage({ cmd: 'kennung' }, 12); if (a.ergebnis === 'ok' && /^[A-Za-z0-9_-]{11}$/.test(a.k)) p = a.k; } catch {}
+    const st = removalState();
+    absatz.push(i18n.t('Tippe hier, dann siehst du den Antrag im Lumen Begleiter:') + '\n' + begleiter.link('x', begleiter.enc({ n: begleiterName(), t: (st && st.gesendetAm) || Date.now(), ...(p ? { p } : {}) })));
+  }
+  return absatz.join('\n\n');
 }
 async function removalWait(test, ms = 9000) { const end = Date.now() + ms; while (Date.now() < end) { await new Promise(r => setTimeout(r, 500)); const st = removalState(); if (test(st)) return st; } return removalState(); }
 

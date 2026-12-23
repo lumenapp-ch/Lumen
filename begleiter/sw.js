@@ -1,7 +1,7 @@
 // Offline: die wenigen Dateien des Begleiters zwischenspeichern; neue Version lädt im Hintergrund nach.
 // Dazu Sofort-Meldungen: Lumen schickt sie verschlüsselt über den Mitteilungsdienst des Handys hierher.
 importScripts('speicher.js', 'sprachen.js');
-const V = 'begleiter-15';
+const V = 'begleiter-16';
 const DATEIEN = ['./', 'index.html', 'app.js', 'qr.js', 'speicher.js', 'sprachen.js', 'i18n.js', 'kurs-daten.js', 'kurs-sprachen.js', 'style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-64.png', 'apple-touch-icon.png', 'lumen-schrift-normal.woff2', 'lumen-schrift-kursiv.woff2', 'source-sans-3-latin-wght-normal.woff2', 'source-sans-3-latin-wght-kursiv.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -42,7 +42,7 @@ self.addEventListener('push', e => {
     leben[m.p + '|' + m.g] = { p: m.p, g: m.g, z: m.z }; await LumenSpeicher.schreiben('leben', leben);
     const tx = LumenSpeicher.text(m, n, s => wb[s] ?? s);
     const zeit = new Date(m.z).toLocaleTimeString(({ de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB' })[sp] || 'de-CH', { hour: '2-digit', minute: '2-digit' });
-    await self.registration.showNotification(tx.titel, { body: `${tx.text} (${zeit})`, icon: 'icon-192.png', badge: 'icon-64.png', tag: m.t === 'leben' ? 'leben-' + m.p : x ? 'anfrage-' + x.a : undefined, silent: !!tx.leise, requireInteraction: !!x, data: { ziel: x ? './#anfrage/' + x.a : wb1 ? './#berichte' : './#meldungen' } });
+    await self.registration.showNotification(tx.titel, { body: `${tx.text} (${zeit})`, icon: 'icon-192.png', badge: 'icon-64.png', tag: m.t === 'leben' ? 'leben-' + m.p : x ? 'anfrage-' + x.a : undefined, silent: !!tx.leise, requireInteraction: !!x, data: { ziel: x ? './#anfrage/' + x.a : wb1 ? './#berichte' : m.k === 'antragGesendet' ? './#entfernen' : './#meldungen' } });
     for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ meldung: true });
   })());
 });

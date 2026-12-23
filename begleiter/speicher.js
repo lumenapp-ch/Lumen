@@ -39,7 +39,8 @@ const LumenSpeicher = (() => {
   function text(m, n, tr = s => s) {
     const ers = s => tr(s).replace('{d}', m.d).replace('{g}', m.g || tr('dem Computer')).replace('{n}', n);
     switch (m.t) {
-      case 'umgehung': return { titel: ers('{n}: Lumen wurde umgangen'), text: ers(UMGEHUNG[m.k] || 'Jemand wollte den Schutz umgehen.'), warn: true };
+      case 'umgehung': if (/^antrag/.test(m.k)) return { titel: ers('{n}: Antrag zum Entfernen'), text: ers(UMGEHUNG[m.k]), warn: true };
+        return { titel: ers('{n}: Lumen wurde umgangen'), text: ers(UMGEHUNG[m.k] || 'Jemand wollte den Schutz umgehen.'), warn: true };
       case 'sperren': return { titel: ers('{n}: mehrere Sperren'), text: ers('In kurzer Zeit wurden {d} Seiten gesperrt.'), warn: true };
       case 'hilfe': return { titel: ers('{n} bittet dich um Hilfe'), text: tr('Jetzt, im schwierigen Moment. Ruf am besten gleich an oder schreib kurz.'), warn: true };
       case 'leben': return { titel: tr('Lumen läuft'), text: ers(+m.d ? 'Alles in Ordnung bei {n} auf {g}.' : 'Lumen läuft bei {n}, aber der Filter ist aus.'), leise: true, warn: !+m.d };

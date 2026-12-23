@@ -185,7 +185,11 @@ const SVG = {
 const kopf = (titel, unter) => `<div class="hd"><img src="${ICON}" alt=""><div><h1>${esc(titel)}</h1>${unter ? `<span>${esc(unter)}</span>` : ''}</div></div>`;
 
 // Umschalter zwischen den beiden Bereichen, auf jeder Hauptseite an derselben Stelle. Die Zahl zeigt offene Anfragen.
-const offene = x => x.anfragen.filter(a => !a.antwort && Date.now() - a.at < (x.kind ? 7 : 3) * 86400000).length;
+const offene = x => x.anfragen.filter(a => !a.antwort && Date.now() - a.at < (x.kind ? 7 : 3) * 86400000).length + (offenerAntrag(x) ? 1 : 0);
+// Antrag zum Entfernen: bleibt bei der Person gespeichert und oben sichtbar, bis er verfällt oder ausgeblendet wird
+const ANTRAG_DAUER = 7 * 86400000; // gleich wie SENT_EXPIRES im Wächter (mac-app/lib/schutz.js)
+function offenerAntrag(x) { return x.antrag && !x.antrag.weg && Date.now() < x.antrag.t + ANTRAG_DAUER ? x.antrag : null; }
+const antragBis = t => datum(new Date(t + ANTRAG_DAUER).toLocaleDateString('sv-SE'));
 function bereichLeiste() {
   if (!S.personen.length) return '';
   const k = (b, t, i) => { const n = inB(b).reduce((m, x) => m + offene(x), 0); return `<button data-bereich="${b}" class="${b === B ? 'on' : ''}" aria-pressed="${b === B}">${i}<span>${t}</span>${n ? `<b aria-label="${esc(tr('Offene Anfragen: {a}', n))}">${n}</b>` : ''}</button>`; };
@@ -233,9 +237,9 @@ function eingang() {
   } else if (q.get('e')) {
     const e = decJson(q.get('e')); angekommen = e && typeof e.t === 'string' ? { art: 'e', t: e.t.slice(0, 600), v: String(e.v || '').slice(0, 40), d: +e.d || 0 } : null; ziel = 'fuerdich';
   } else if (q.get('x')) {
-    const x = decJson(q.get('x')); const pn = x && personNachName(x.n); if (pn) waehle(pn.id); else if (B !== 'person') bereich('person');
-    if (x && x.n && !P.name) { P.name = String(x.n).slice(0, 40); save(); }
-    ziel = 'entfernen';
+    const x = decJson(q.get('x')); // zugeordnet wird erst auf der Seite: Vor der PIN sind die Schlüssel noch nicht lesbar
+    angekommen = x && typeof x === 'object' ? { art: 'x', n: String(x.n || '').slice(0, 40), t: Math.min(+x.t || Date.now(), Date.now()), p: /^[\w-]{11}$/.test(x.p) ? x.p : '' } : null;
+    ziel = angekommen ? 'entfernen' : 'heute';
   }
   history.replaceState(null, '', '#' + ziel); // Daten aus der Adresszeile nehmen
 }
@@ -277,6 +281,20 @@ async function pushAnfragenHolen() {
   let neu = false;
   for (const e of liste) { const id = karte[e.p] && karte[e.p].id; if (anfrageAufnehmen(e.x, S.personen.find(x => x.id === id))) neu = true; }
   await LumenSpeicher.schreiben('anfragenEingang', []);
+  if (neu) save();
+  return neu;
+}
+
+// Antrag zum Entfernen, der als Sofort-Meldung kam: auch ohne Link aus einer Nachricht zeigen
+async function pushAntraegeHolen() {
+  const l = (await meldungenLesen()).filter(m => m.t === 'umgehung' && m.k === 'antragGesendet' && Date.now() - m.z < ANTRAG_DAUER);
+  if (!l.length) return false;
+  const karte = await LumenSpeicher.lesen('personen', {});
+  let neu = false;
+  for (const m of l) {
+    const x = S.personen.find(y => y.id === (karte[m.p] && karte[m.p].id));
+    if (x && !(x.antrag && m.z <= x.antrag.t + 60000)) { x.antrag = { t: m.z }; neu = true; } // derselbe Antrag, vielleicht schon ausgeblendet: so lassen
+  }
   if (neu) save();
   return neu;
 }
@@ -341,6 +359,7 @@ function heute() {
   if (!S.personen.length) return wahl();
   if (!P.key) return B === 'kind' ? kindLeer() : einrichtenLeer(true);
   if (P.kind) return heuteKind();
+  if (angekommen && angekommen.art === 'x') angekommen = null;
   const b = letzterBericht();
   const offen = P.anfragen.find(x => !x.antwort && Date.now() - x.at < 3 * 86400000);
   const erm = P.erm[0];
@@ -352,6 +371,7 @@ function heute() {
       : `<div class="li">${SVG.schild}<div><span class="dot"></span>Schutz lief die ganze Woche<em>laut Bericht vom ${datum(b.bis, { weekday: 'long', day: 'numeric', month: 'long' })}</em></div></div>`;
   }
   app.innerHTML = kopf(H ? 'Ich begleite' : 'Begleiter', tr('für {a}', name())) + bereichLeiste() + personenLeiste() +
+    inB('person').filter(offenerAntrag).map(x => `<a class="card li antrag" href="#entfernen" data-antrag="${esc(x.id)}">${SVG.warn}<div><b>${tr('{a} möchte Lumen entfernen', esc(x.name || tr('Deine Person')))}</b><em>${tr('Wartet auf deine Antwort, bis {a}', antragBis(x.antrag.t))}</em></div>${SVG.pfeil}</a>`).join('') +
     `<div class="card"><div class="lbl">Freigabe-Code</div><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div>
       <p class="small center" style="margin:8px 0 0">Diesen Code nennst du ${esc(name())}, z. B. am Telefon, für eine Freigabe oder zum Entfernen von Lumen.</p></div>
      <div class="card"><div class="lbl">Auf einen Blick</div>${schutz}
@@ -365,6 +385,7 @@ function heute() {
        : istApp() ? `<details class="card"><summary class="lbl" style="margin:0">Link aus einer Nachricht einfügen</summary><p class="small">Links aus WhatsApp oder E-Mail öffnen sich im Browser. Halte den Link gedrückt, wähle «Kopieren» und füge ihn hier ein.</p><input type="text" id="lIn" placeholder="https://…" autocomplete="off" spellcheck="false"><button class="btn" id="lOk">Link öffnen</button></details>`
        : ios() ? `<div class="tip"><b>Für Sofort-Meldungen:</b> Lege den Begleiter auf den Home-Bildschirm und öffne ihn von dort. Er beginnt dort leer. <button class="btn" id="uebertragen" style="margin-top:8px">Verbindung für die App kopieren</button></div>` : ''}
      ${!H ? `<details class="card"><summary class="lbl" style="margin:0">In die Lumen-App übernehmen</summary><p class="small">Den Begleiter gibt es auch in der Lumen-App (Bereich «Ich begleite»). Kopiere die Verbindung und füge sie dort unter «Link einfügen» ein. Behalte den Text für dich: Wer ihn hat, kann Seiten freigeben.</p><button class="btn" id="zurApp">Verbindung kopieren</button></details>` : ''}`;
+  app.querySelectorAll('[data-antrag]').forEach(a => a.addEventListener('click', () => { waehle(a.dataset.antrag); save(); }));
   codeLaufen($('c'), $('cb'), $('cr'));
   if ($('lOk')) $('lOk').onclick = () => linkOeffnen($('lIn').value);
   if ($('uebertragen')) $('uebertragen').onclick = () => kopieren(verbindungen());
@@ -871,15 +892,43 @@ function fuerDich() {
      <p class="small center" style="margin-top:12px">Öffnest du diesen Link in Lumen, steht die Ermutigung auch auf deiner Startseite.</p>`;
 }
 
+// Zu wem gehört der geöffnete Antrag? Entscheidend ist die Kennung des Schlüssels: Nur bei der richtigen Person stimmt der Code.
+// '' = zugeordnet und gemerkt, 'eigen' | 'leer' | 'fremd' | 'wer' (ältere Lumen-Version ohne Kennung und mehrere Personen)
+async function antragZuordnen(a) {
+  const l = inB('person').filter(x => x.key);
+  if (a.p && H && ((await H.eigeneKennungen().catch(() => [])) || []).includes(a.p)) return 'eigen';
+  if (!l.length) return 'leer';
+  let x = null;
+  if (a.p) { for (const y of l) if (await kennung(y.key) === a.p) x = y; if (!x) return 'fremd'; }
+  else { x = personNachName(a.n) || (l.length === 1 ? l[0] : null); if (!x) return 'wer'; }
+  antragMerken(x, a); return '';
+}
+function antragMerken(x, a) { // ein alter Link verdrängt keinen neueren Antrag
+  if (Date.now() < a.t + ANTRAG_DAUER) x.antrag = { t: Math.max(a.t, x.antrag ? x.antrag.t : 0) };
+  if (a.n && !x.name) x.name = a.n; angekommen = null; waehle(x.id); save(); }
 async function entfernen() {
-  const wer = name();
-  app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('Antrag zum Entfernen', wer) +
+  const a = angekommen && angekommen.art === 'x' ? angekommen : null, art = a ? await antragZuordnen(a) : '';
+  if (art === 'eigen') return eigenesLumen();
+  if (!a && !offenerAntrag(P)) { const x = inB('person').find(offenerAntrag); if (!x) { location.hash = 'heute'; return; } waehle(x.id); save(); }
+  const wer = art ? a.n || tr('Deine Person') : name(), t = a ? a.t : P.antrag.t, oben = `<a class="back" href="#heute">‹ Heute</a>` + kopf('Antrag zum Entfernen', wer);
+  if (Date.now() >= t + ANTRAG_DAUER) {
+    app.innerHTML = oben + `<div class="card"><h2>Dieser Antrag ist verfallen</h2><p>Nach 7 Tagen ohne Antwort bleibt Lumen. Du musst nichts tun.</p></div>`; return;
+  }
+  if (art === 'wer') {
+    app.innerHTML = oben + `<div class="card"><h2>Von wem ist der Antrag?</h2><p>Jede Person hat ihren eigenen Code.</p>${inB('person').filter(x => x.key).map(x => `<button class="chip" data-wer="${esc(x.id)}">${esc(x.name || 'Person')}</button>`).join('')}</div>`;
+    app.querySelectorAll('[data-wer]').forEach(b => b.onclick = () => { antragMerken(S.personen.find(x => x.id === b.dataset.wer), a); entfernen(); }); return;
+  }
+  app.innerHTML = oben +
     `<div class="card"><p>${esc(wer)} hat beantragt, Lumen vom Computer zu entfernen. Nach 24 Stunden Bedenkzeit wurde der Antrag nochmals bestätigt.</p>
       <p><b>Du entscheidest.</b> Wenn du nicht einverstanden bist, tu einfach nichts. Dann bleibt Lumen, und der Antrag verfällt nach 7 Tagen.</p>
       <div class="tip">Am besten sprecht ihr zuerst miteinander. Frag, was dahintersteht. Ist es ein schwerer Moment, oder eine überlegte Entscheidung?</div></div>` +
-    (P.key ? `<div class="card"><div class="lbl">Wenn du zustimmst</div><p class="small">Ruf ${esc(wer)} an und nenn den aktuellen Code. Er gilt nur etwa eine Minute.</p><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div></div>`
-      : `<div class="card"><p>Der Begleiter ist auf diesem Handy noch nicht eingerichtet. Nimm deine Code-App oder richte den Begleiter ein.</p><a class="btn" href="#einrichten">Einrichten</a></div>`);
-  if (P.key) codeLaufen($('c'), $('cb'), $('cr'));
+    (art === 'fremd' ? `<div class="card warnkarte"><h2>Mit diesem Computer noch nicht verbunden</h2><p>Der Antrag kommt von einem Computer, den dein Begleiter nicht kennt. Dein Freigabe-Code würde dort nicht stimmen.</p><p class="small">Verbinde dich zuerst: In Lumen auf dem Computer unter «Einstellungen» den QR-Code für den Begleiter zeigen und hier scannen.</p><a class="btn" href="#neu">Verbinden</a></div>`
+      : art === 'leer' ? `<div class="card"><p>Der Begleiter ist auf diesem Handy noch nicht eingerichtet. Nimm deine Code-App oder richte den Begleiter ein.</p><a class="btn" href="#einrichten">Einrichten</a></div>`
+      : `<div class="card"><div class="lbl">Wenn du zustimmst</div><p class="small">Ruf ${esc(wer)} an und nenn den aktuellen Code. Er gilt nur etwa eine Minute.</p><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div></div>
+        <button class="btn" id="aWeg">Erledigt, nicht mehr anzeigen</button><p class="small center" style="margin-top:8px">Das blendet den Antrag nur hier aus. Lumen bleibt, solange du den Code nicht nennst.</p>`);
+  if (art) return;
+  codeLaufen($('c'), $('cb'), $('cr'));
+  $('aWeg').onclick = () => { P.antrag.weg = 1; save(); location.hash = 'heute'; };
 }
 
 // Kurs «Gemeinsam unterwegs»: Leitfaden je Lektion (Inhalt in kurs-daten.js, gleich wie in Lumen); Lektion 0 nur für die Vertrauensperson
@@ -1017,7 +1066,7 @@ if (H) {
   }
 }
 if (!H && window.LumenSpeicher) LumenSpeicher.schreiben('sprache', SPRACHE).catch(() => {}); // für Mitteilungen im Service Worker
-const pushHolen = async () => { const a = await pushAnfragenHolen().catch(() => false), b = await pushBerichteHolen().catch(() => false); return a || b; };
+const pushHolen = async () => { const a = await pushAnfragenHolen().catch(() => false), b = await pushBerichteHolen().catch(() => false), c = await pushAntraegeHolen().catch(() => false); return a || b || c; };
 if (!H) pushHolen().then(neu => { if (neu || /^#anfrage\//.test(location.hash)) zeige(); });
 if (!H && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
