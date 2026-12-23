@@ -19,6 +19,10 @@ summary .z svg.pf{color:#b9a988;transition:transform .2s;flex:none}details[open]
 .in{padding:2px 18px 18px 68px}.in .r{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;font-size:14.5px}.in input[type=time]{font:inherit;border:1px solid var(--bd);border-radius:9px;padding:7px 9px;background:#fff;color:var(--fg)}
 .in .u{font-size:13px;color:var(--mut);margin:0 0 7px;font-weight:600}
 .ch{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.ch button{background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:18px;padding:7px 13px;font-size:13.5px}.ch button[aria-pressed=true]{background:#26304f;border-color:#26304f;color:#fff}
+.ez-lead{font-size:14.5px;line-height:1.5;margin:0 0 12px;max-width:640px}#ezGesagt{color:var(--acc);min-height:20px;margin:0 0 6px}#ez+.ch{margin-bottom:6px}
+.fl.schlaf{background:#e2d2fe;color:#6c4f8e}.fl.fokus{background:#cfe2fb;color:#2f5f9e}
+.in input[type=text]{width:100%;max-width:320px;box-sizing:border-box}.in textarea{width:100%;box-sizing:border-box;min-height:64px;font-size:14px;margin:0 0 12px}.in .hin{font-size:13px;color:var(--mut);margin:0 0 12px;line-height:1.45}.in .warn{color:#a2412f}
+.in label.r{cursor:pointer}.del{color:#93352a;background:none;border:0;padding:4px 0;font-weight:700}
 .weg{font-weight:700;color:var(--acc);background:none;border:0;padding:4px 0}
 .wahl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
 .w{display:block;text-align:left;background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:12px 12px 16px;color:var(--fg);cursor:pointer}.w[aria-checked=true]{border-color:#a8781f}
@@ -43,12 +47,17 @@ summary .z svg.pf{color:#b9a988;transition:transform .2s;flex:none}details[open]
 <div id="ausnahme"></div>
 <div class="band" id="band"></div><div class="std" id="std"></div>
 <div class="li teile" id="teile"></div>
+<h2 id="eigene">Fokus- und Schlafenszeit</h2>
+<p class="ez-lead">Eigene feste Zeiten. Hier ist Lumen strenger: Es bleibt nur offen, was du dafür erlaubst. Zu Beginn erinnert es dich.</p>
+<div class="li" id="ez"></div>
+<div class="ch" id="ezNeu"></div>
+<p class="ez-lead" id="ezGesagt" role="status"></p>
+<p class="ez-lead">Bibel, Tagebuch und kirchliche Seiten bleiben immer offen. Vorzeitig beenden geht auf der Sperrseite nach 30 Sekunden Innehalten und wird im Tagebuch vermerkt.</p>
 <h2>So sieht es aus</h2>
 <p class="nur-mac" style="font-size:14.5px;margin:0">Wähle, wie viel sich auf der Startseite ändert. Tippe oben auf einen Teil des Tages, dann zeigen ihn beide Bilder.</p>
 <p class="nur-ios" style="font-size:14.5px;margin:0">Die Wahl gilt für die Seite «Heute». Im Browser bleibt die Suche immer in der Mitte, darunter steht eine kleine Karte.</p>
 <div class="wahl" id="wahl" role="radiogroup" aria-label="So sieht es aus"></div>
 <p class="still">Dein Schutz bleibt immer gleich. Notfall und Anlaufstellen sind jederzeit offen. Was nur ruht, öffnest du mit einem Tipp selbst, ohne Passwort. Mitteilungen von Mail und Chats zeigt Lumen erst danach wieder.</p>
 <p class="still nur-ios">Am iPhone ruht nur, was du in Lumen öffnest. Andere Apps auf deinem iPhone bleiben unverändert.</p>
-<p class="still" id="schlaf" hidden></p>
 </div>
-<script src="tagesablauf.js"></script><script src="look.js"></script></body></html>
+<script src="sichern.js"></script><script src="tagesablauf.js"></script><script src="eigene-zeiten.js"></script><script src="look.js"></script></body></html>

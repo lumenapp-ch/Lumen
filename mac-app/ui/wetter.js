@@ -38,15 +38,18 @@ function zeige(r) {
   }
   const tage = $('tage'); tage.innerHTML = '<div class="label">7 Tage</div>';
   const D = d.daily;
+  // Der Balken zeigt, wo der Tag zwischen dem kältesten und dem wärmsten Wert der Woche liegt
+  const kalt = Math.min(...D.temperature_2m_min), breit = Math.max(1, Math.max(...D.temperature_2m_max) - kalt);
   D.time.forEach((t, i) => {
     const el = document.createElement('div'); el.className = 't';
     const dt = new Date(t + 'T12:00');
-    el.innerHTML = '<span></span><i></i><span></span><div class="bar"></div><span></span><em></em>';
+    el.innerHTML = '<span></span><i></i><span></span><div class="bar"><b></b></div><span></span><em></em>';
     const sp = el.querySelectorAll('span');
     sp[0].textContent = i === 0 ? 'Heute' : TAG[dt.getDay()] + ' ' + dt.getDate() + '.';
     el.querySelector('i').textContent = code(D.weather_code[i])[1];
     sp[1].textContent = Math.round(D.temperature_2m_min[i]) + '°'; sp[2].textContent = Math.round(D.temperature_2m_max[i]) + '°';
     el.querySelector('em').textContent = D.precipitation_probability_max[i] != null ? D.precipitation_probability_max[i] + '%' : '';
+    const balken = el.querySelector('.bar b'); balken.style.left = 100 * (D.temperature_2m_min[i] - kalt) / breit + '%'; balken.style.width = 100 * (D.temperature_2m_max[i] - D.temperature_2m_min[i]) / breit + '%';
     el.title = code(D.weather_code[i])[0];
     tage.append(el);
   });

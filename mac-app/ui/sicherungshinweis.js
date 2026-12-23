@@ -6,7 +6,7 @@
   if (!box || !k || !k.umzug) return;
   const TAG = 864e5, ALT = 60, SPAETER = 30;                     // Tage: Sicherung gilt als alt, «Später» schweigt
   const iphone = !!window.lumenIOS, kind = document.documentElement.classList.contains('kind');
-  const seite = location.pathname.split('/').pop().replace('.html', ''), merk = 'lumenSicherSpaeter-' + seite;
+  const seite = location.pathname.split('/').pop().replace('.html', ''), merk = 'lumenSicherSpaeter'; // «Später» gilt für alle Seiten zugleich
   const T = s => (window.t ? window.t(s) : s);
   const css = document.createElement('style');
   css.textContent = `#sicherhinweis{margin:0 0 14px;font-size:13px;line-height:1.5}#sicherhinweis.leise{color:var(--mut);font-size:12.5px}
@@ -19,7 +19,7 @@
 
   async function zeigen() {
     const st = await k.umzug('stand') || {}, tage = st.letzte ? Math.floor((Date.now() - st.letzte) / TAG) : -1;
-    let ruhe = 0; try { ruhe = +localStorage.getItem(merk) || 0; } catch {}
+    let ruhe = 0; try { ruhe = Math.max(0, ...Object.keys(localStorage).filter(k => k.startsWith(merk)).map(k => +localStorage.getItem(k) || 0)); } catch {}
     const leise = s => { box.className = 'leise'; box.replaceChildren(el('p', [T(s), original].filter(Boolean).join(' '))); };
     if (st.abgleich) return leise('Der Abgleich ist an. Auf einem neuen Gerät holst du alles mit deinem Ersatz-Code zurück. Du findest ihn auf der Seite «Abgleich».');
     if (tage >= 0 && tage <= ALT) return leise('Vor Kurzem gesichert. Sichere Lumen auch vor jedem Gerätewechsel.');

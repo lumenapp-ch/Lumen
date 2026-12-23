@@ -121,7 +121,7 @@ async function laden() {
   show('aktiv');
   $('aLab').textContent = s.titel + (s.abschnitt ? ' · ' + s.abschnitt : '');
   $('aTag').textContent = s.n < 1 ? 'Beginnt morgen' : `Tag ${s.n} von ${s.len}`;
-  $('aStand').textContent = `${s.erledigt} Tage abgeschlossen`;
+  $('aStand').textContent = s.erledigt === 1 ? 'Ein Tag abgeschlossen' : `${s.erledigt} Tage abgeschlossen`;
   $('aBar').style.width = Math.max(0, Math.min(100, 100 * s.n / s.len)) + '%';
   $('tagAnders').parentElement.classList.toggle('hidden', !!s.saison);
   $('beenden').textContent = s.saison ? 'Diesen Weg für dieses Jahr beenden' : 'Plan beenden';
@@ -216,15 +216,16 @@ function feld(key, box, nachher) {
       plus.onclick = () => { liste.push({ wenn: '', dann: '' }); zeichnen(); };
       const ok = document.createElement('button'); ok.className = 'mini'; ok.textContent = 'Speichern';
       const g = document.createElement('span'); g.className = 'gesp';
-      ok.onclick = async () => { const L2 = liste.filter(p => p.wenn.trim() && p.dann.trim()); await P('wennDann', { liste: L2 }); schwerDaten.wennDann = L2; g.textContent = 'Gespeichert'; setTimeout(() => { g.textContent = ''; }, 1500); if (nachher) nachher(); };
+      ok.onclick = box.sichern = async () => { const L2 = liste.filter(p => p.wenn.trim() && p.dann.trim()); await P('wennDann', { liste: L2 }); schwerDaten.wennDann = L2; g.textContent = 'Gespeichert'; setTimeout(() => { g.textContent = ''; }, 1500); if (nachher) nachher(); };
       k.append(plus, ok, g); box.append(k);
     };
     return zeichnen();
   }
   const ta = document.createElement('textarea'); ta.value = key === 'warum' ? schwerDaten.warum || '' : schwerDaten.t[key] || '';
   ta.placeholder = key === 'warum' ? 'Ich will frei sein, weil …' : 'Schreib hier auf, was du in der Übung gefunden hast …';
-  const g = document.createElement('span'); g.className = 'gesp'; let tm = null;
-  ta.oninput = () => { clearTimeout(tm); tm = setTimeout(() => speichern(key, ta.value, g).then(() => nachher && nachher()), 600); };
+  const g = document.createElement('span'); g.className = 'gesp';
+  const sp = lumenVerzoegert(() => speichern(key, ta.value, g).then(() => nachher && nachher()), 600);
+  ta.oninput = sp.bald; box.sichern = sp.sofort;
   const z = document.createElement('div'); z.className = 'small'; z.style.marginTop = '4px'; z.append(document.createTextNode('Wird automatisch gespeichert.'), g);
   box.append(ta, z);
 }
@@ -249,7 +250,7 @@ async function schwerZeigen() {
     if (key === 'appwahl' && v.trim()) t.setAttribute('translate', 'no');
     const b = document.createElement('button'); b.className = 'sec mini'; b.textContent = 'Bearbeiten'; b.style.marginTop = '6px';
     const f = document.createElement('div'); f.className = 'planfeld hidden';
-    b.onclick = () => { const zu = f.classList.toggle('hidden'); b.textContent = zu ? 'Bearbeiten' : 'Fertig'; if (!zu) feld(key, f); else schwerZeigen(); };
+    b.onclick = () => { const zu = f.classList.toggle('hidden'); b.textContent = zu ? 'Bearbeiten' : 'Fertig'; if (!zu) feld(key, f); else Promise.resolve(f.sichern && f.sichern()).then(schwerZeigen); };
     d.append(h, t, b, f); box.append(d);
   }
 }
@@ -266,12 +267,12 @@ function neuZeigen(an) {
 }
 $('neuOk').onclick = async () => { neuBeantwortet = false; await P('neuGesehen', { id: sel }); $('neu').classList.add('hidden'); };
 // Was man nach einem Fall lernt, kommt mit Datum in den Abschnitt «Wenn ich falle»
-let neuBasis = null, neuTm = null;
-$('neuTa').oninput = () => { clearTimeout(neuTm); neuTm = setTimeout(async () => {
+let neuBasis = null;
+$('neuTa').oninput = lumenVerzoegert(async () => {
   if (neuBasis === null) { await schwerLaden(); neuBasis = (schwerDaten.t.neustart || '').trim(); }
   const tx = $('neuTa').value.trim(), tag = new Date().toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'));
-  speichern('neustart', [neuBasis, tx ? tag + ': ' + tx : ''].filter(Boolean).join('\n'));
-}, 800); };
+  return speichern('neustart', [neuBasis, tx ? tag + ': ' + tx : ''].filter(Boolean).join('\n'));
+}, 800).bald;
 
 // ---------- «Was brauche ich wirklich?»: die eigenen Apps durchgehen (Tag 4 eine, Tag 27 alle, Tag 35 und 42 Rückfrage) ----------
 // Liegt als JSON im Plan (schwerePlan.appwahl): { a: [{ n Name, w Wahl, r Regel, z Antwort Tag 35, z2 Antwort Tag 42 }], l: was an die leere Stelle kommt }
@@ -295,7 +296,7 @@ function appsLesen() {
 }
 const appsSichern = () => { clearTimeout(appsTm); appsTm = null; return speichern('appwahl', JSON.stringify(apps)); };
 const appsBald = () => { clearTimeout(appsTm); appsTm = setTimeout(appsSichern, 500); };
-addEventListener('pagehide', () => { if (appsTm) appsSichern(); });
+lumenSichernBei(() => (appsTm ? appsSichern() : null));
 function appsText() {
   appsLesen();
   const z = apps.a.filter(p => APPW[p.w]).map(p => p.n + ': ' + tx(APPW[p.w]) + (p.w === 'bleibt' && p.r ? ' (' + p.r + ')' : '') + (APPZ[p.z2 || p.z] && p.w !== 'bleibt' ? ' · ' + tx(APPZ[p.z2 || p.z]) : ''));
@@ -421,10 +422,10 @@ async function bewFeld(key, vorschlag) {
   const h = mk('div', 'lab', planName(key)); h.style.margin = '12px 0 0';
   const x = mk('div'); f.append(h, x); feld(key, x);
 }
-$('hBewCb').onchange = async () => { await P('bewegung', { id: sel, wert: $('hBewCb').checked }); laden(); };
-$('hAufCb').onchange = () => P('aufgabe', { id: sel, wert: $('hAufCb').checked });
+$('hBewCb').onchange = async () => { await P('bewegung', { id: sel, n: stand.n, wert: $('hBewCb').checked }); laden(); };
+$('hAufCb').onchange = () => P('aufgabe', { id: sel, n: stand.n, wert: $('hAufCb').checked });
 $('hTb').onclick = () => P('tagebuch');
-$('hFertig').onclick = async () => { await P('erledigt', sel); laden(); };
+$('hFertig').onclick = async () => { await P('erledigt', { id: sel, n: stand.n }); laden(); };
 $('beenden').onclick = () => $('best').classList.remove('hidden');
 $('bestNein').onclick = () => $('best').classList.add('hidden');
 $('bestJa').onclick = async () => { await P('beenden', sel); sel = null; $('best').classList.add('hidden'); laden(); };
@@ -440,3 +441,4 @@ document.querySelectorAll('.zumKurs').forEach(a => a.onclick = () => window.lume
 document.querySelectorAll('.zuAnlauf').forEach(a => a.onclick = () => window.lumen.ui('seite', 'anlaufstellen'));
 // Einführung «Zuerst verstehen» (nur katholisch, nur mit gewähltem Thema): Karte im Kursstart und in der Kursliste
 for (const b of document.querySelectorAll('[data-verst]')) b.onclick = () => window.lumen.ui('seite', 'verstehen');
+lumenNeuerTag();

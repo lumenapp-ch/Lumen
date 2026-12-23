@@ -85,7 +85,6 @@ final class Navigation: ObservableObject {
     var showLook: Bool { get { offen("darstellung") } set { schalter("darstellung")(newValue) } }
     var showWarum: Bool { get { offen("warum") } set { schalter("warum")(newValue) } }
     var showHeute: Bool { get { offen("heute") } set { schalter("heute")(newValue) } }
-    var showFokus: Bool { get { offen("fokuszeiten") } set { schalter("fokuszeiten")(newValue) } }
     var showWetter: Bool { get { offen("wetter") } set { schalter("wetter")(newValue) } }
     var showStatistik: Bool { get { offen("statistik") } set { schalter("statistik")(newValue) } }
     var showKarte: Bool { get { offen("karte") } set { schalter("karte")(newValue) } }
@@ -127,7 +126,6 @@ final class Navigation: ObservableObject {
     lazy var programmPage = PageModel(start: "programm.html")
     lazy var statistikPage = PageModel(start: "statistik.html")
     lazy var wetterPage = PageModel(start: "wetter.html")
-    lazy var fokusPage = PageModel(start: "fokuszeiten.html")
     var heuteHash = ""   // Sprung auf der Seite «Heute», z. B. «#stille»
     lazy var heutePage = PageModel(start: "heute.html")
     lazy var warumPage = PageModel(start: "warum.html")
@@ -186,7 +184,6 @@ final class Navigation: ObservableObject {
         case "webapp-neu" where !Kinder.shared.aktiv: zeige("dienste")   // Schalter für alles, was in Lumen läuft
         case "webapp-adresse", "webapp-neu": seite("werkzeuge").load("werkzeuge.html#neu"); blatt = Blatt(id: "werkzeuge")   // direkt zum Eingabefeld
         case "bibel": openBible("")
-        case "nachrichten": openInBrowser("https://www.srf.ch/news")
         case "settings": showSettings = true
         case "kindinfo": if Kinder.shared.aktiv { zeige("kindinfo") }
         case "programm": showProgramm = true
@@ -195,7 +192,7 @@ final class Navigation: ObservableObject {
         case "statistik": showStatistik = true
         case "karte": showKarte = true
         case "wetter": showWetter = true
-        case "fokuszeiten": showFokus = true
+        case "fokuszeiten": openSeite("tagesablauf", hash: "#eigene")   // Fokus- und Schlafenszeiten stehen in «Mein Tagesablauf»
         case "aufgaben": showAufgaben = true
         case "timer": showTimer = true
         case "darstellung": showLook = true
@@ -372,7 +369,7 @@ struct ZielSeite: View {
     static let titel: [String: String] = [
         "tagebuch": "Tagebuch", "bibel": "Bibel",
         "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
-        "statistik": "Meine Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen",
+        "statistik": "Meine Statistik", "wetter": "Wetter", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen",
         "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
         "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
@@ -406,7 +403,6 @@ struct ZielSeite: View {
         case "timer": SeitenInhalt(model: nav.timerPage).onAppear { nav.timerPage.run("typeof load === 'function' && load()") }
         case "statistik": SeitenInhalt(model: nav.statistikPage, bereich: "statistik").onAppear { nav.statistikPage.load("statistik.html") }
         case "wetter": SeitenInhalt(model: nav.wetterPage)
-        case "fokuszeiten": SeitenInhalt(model: nav.fokusPage).onAppear { nav.fokusPage.run("typeof load === 'function' && load()") }
         case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html" + (nav.heuteAnker.isEmpty ? nav.heuteHash : nav.heuteAnker)); nav.heuteAnker = ""; nav.heuteHash = "" }
         case "warum": SeitenInhalt(model: nav.warumPage)
         case "darstellung": SeitenInhalt(model: nav.lookPage)

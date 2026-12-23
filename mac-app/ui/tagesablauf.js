@@ -90,7 +90,6 @@ function zeichnen() {
   const a = $('ausnahme'); a.textContent = '';
   if (S.jetzt && S.jetzt.ausnahme) { const d = el('div', 'li z'), t = el('div', 't'); t.append(el('b', '', 'Gerade ist etwas offen, das sonst ruht'), el('small', '', S.jetzt.kurz ? S.jetzt.ruhe : 'Morgen gilt dein Tagesablauf wieder.')); const b = el('button', 'weg', 'Wieder ruhen lassen'); b.onclick = async () => { S = await L.tagesablauf('zu') || S; zeichnen(); }; d.append(t, b); a.append(d); }
   band(); teile(); ansichten();
-  $('schlaf').hidden = !S.schlaf; $('schlaf').textContent = S.schlaf ? `Deine Schlafenszeit ab ${uhr(S.schlaf)} Uhr gilt weiter.` : '';
   if (merke && merke[1] >= 0) { const x = document.querySelectorAll(merke[0])[merke[1]]; if (x) x.focus({ preventScroll: true }); }
 }
 $('an').onchange = () => setzen({ an: $('an').checked });

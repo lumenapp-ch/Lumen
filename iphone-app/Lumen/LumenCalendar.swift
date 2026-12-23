@@ -102,7 +102,8 @@ enum LumenCalendar {
             erinnerungenPlanen()
             return r
         case "loeschen":
-            let r = t("(id => T.loeschen(id))", [String(describing: a["id"] ?? "")])
+            let id = String(describing: a["id"] ?? "")
+            let r = datumOK(a["nur"]).map { t("((id, tag) => T.einmalWeg(id, tag))", [id, $0]) } ?? t("(id => T.loeschen(id))", [id])
             erinnerungenPlanen()
             return r
         case "ebenen":

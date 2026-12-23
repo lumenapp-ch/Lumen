@@ -741,7 +741,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
             case "calendar": Navigation.shared.showCalendar = true; return (true, nil)
             case "look": Navigation.shared.showLook = true; return (true, nil)
             case "heute": Navigation.shared.showHeute = true; return (true, nil)
-            case "fokus": Navigation.shared.showFokus = true; return (true, nil)
+            case "fokus": Navigation.shared.openSeite("fokuszeiten"); return (true, nil)
             case "statistik": Navigation.shared.showStatistik = true; return (true, nil)
             case "programm": Navigation.shared.showProgramm = true; return (true, nil)
             case "karte": Navigation.shared.showKarte = true; return (true, nil)
@@ -750,7 +750,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 switch arg as? String ?? "" {
                 case "karte": Navigation.shared.showKarte = true
                 case "wetter": Navigation.shared.showWetter = true
-                case "fokuszeiten": Navigation.shared.showFokus = true
+                case "fokuszeiten": Navigation.shared.openSeite("fokuszeiten")
                 case "aufgaben": Navigation.shared.showAufgaben = true
                 case "timer": Navigation.shared.showTimer = true
                 default: break

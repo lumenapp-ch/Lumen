@@ -22,7 +22,8 @@ function bereinigen(x, behalten) {
     id: /^[a-z0-9]{4,24}$/.test(x.id || '') ? x.id : neueId(), t: x.t.trim().slice(0, 200), ganz, datum: x.datum, bisDatum, von, bis,
     wdh: WDH.includes(x.wdh) ? x.wdh : '', wdhBis: istDatum(x.wdhBis) && x.wdhBis >= x.datum ? x.wdhBis : '',
     erin: ERIN.includes(x.erin) ? x.erin : null, farbe: FARBEN.includes(x.farbe) ? x.farbe : 'gold',
-    ort: String(x.ort || '').trim().slice(0, 200), notiz: String(x.notiz || '').trim().slice(0, 2000), geaendert: behalten && +x.geaendert > 0 && +x.geaendert < 1e14 ? +x.geaendert : Date.now()
+    ort: String(x.ort || '').trim().slice(0, 200), notiz: String(x.notiz || '').trim().slice(0, 2000), geaendert: behalten && +x.geaendert > 0 && +x.geaendert < 1e14 ? +x.geaendert : Date.now(),
+    ...(x.wdh && Array.isArray(x.aus) && x.aus.some(istDatum) ? { aus: x.aus.filter(istDatum).slice(-1000) } : {})
   };
 }
 
@@ -38,9 +39,18 @@ class Termine {
   setzen(x) {
     const t = bereinigen(x); if (!t) return { ok: false, error: 'Titel oder Datum fehlt.' };
     const d = this.laden(), i = d.termine.findIndex(y => y.id === t.id);
+    if (i >= 0 && t.wdh && !x.aus && d.termine[i].aus) t.aus = d.termine[i].aus; // einzeln gelöschte Tage bleiben beim Bearbeiten weg
     if (i >= 0) d.termine[i] = t; else { if (d.termine.length >= 5000) return { ok: false, error: 'Zu viele Termine.' }; d.termine.push(t); }
     for (const k of Object.keys(d.erinnert)) if (k.startsWith(t.id + '|')) delete d.erinnert[k];
     this.speichern(); return { ok: true, id: t.id };
+  }
+  // Aus einer Reihe nur ein Vorkommen löschen: Der Tag kommt auf die Liste «aus», die Reihe läuft weiter
+  einmalWeg(id, tag) {
+    const d = this.laden(), t = d.termine.find(x => x.id === id);
+    if (!t || !t.wdh || !istDatum(tag)) return { ok: false, error: 'Termin nicht gefunden.' };
+    t.aus = [...new Set([...(t.aus || []), tag])].sort().slice(-1000); t.geaendert = Date.now();
+    if (t.wdhBis && !zeiten(t, new Date(t.datum + 'T00:00'), new Date(new Date(t.wdhBis + 'T00:00').getTime() + 2 * 864e5)).length) return this.loeschen(id);
+    this.speichern(); return { ok: true };
   }
   loeschen(id) { const d = this.laden(), n = d.termine.length; d.termine = d.termine.filter(t => t.id !== id); if (d.termine.length !== n) this.speichern(); return { ok: true }; }
   // Alle Vorkommen im Zeitraum [von, bis) als Liste mit lokaler Start- und Endzeit
@@ -86,7 +96,7 @@ function zeiten(t, a, b) {
   if (t.wdh === 'jaehrlich') n = Math.max(0, a.getFullYear() - s0.getFullYear() - 1);
   for (let i = 0; i < 1000; i++, n++) {
     const s = schritt(n); if (s >= b || (ende && s > ende)) break;
-    const e = new Date(+s + dauer); if (e > a) out.push([s, e]);
+    const e = new Date(+s + dauer); if (e > a && !(t.aus && t.aus.includes(key(s)))) out.push([s, e]);
   }
   return out;
 }
