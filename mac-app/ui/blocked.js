@@ -27,14 +27,18 @@ function zeile(text, icon, sub) {
   const BILDER = {
     abend: ['himmel-abendsee', 'kirche-kerze', 'berge-gipfel-mit-mondsichel'],
     fokus: ['himmel-weite', 'berge-morgendaemmerung', 'himmel-sonnenaufgang'],
-    dienst: ['himmel-sommerwolken', 'himmel-weite', 'himmel-wiese-unter-weitem-himmel'],
-    ruht: ['himmel-wiese-unter-weitem-himmel', 'himmel-weizenfeld-im-abendlicht', 'himmel-graeser'],
-    warm: ['himmel-weizenfeld-im-abendlicht', 'himmel-kornfeld', 'himmel-graeser', 'meer-goldene-stunde', 'himmel-baum-im-sonnenuntergang', 'himmel-wiese-unter-weitem-himmel', 'himmel-sonnenaufgang', 'himmel-sonnenstrahlen']
+    dienst: ['himmel-sommerwolken', 'himmel-weite', 'wald-land-im-abendlicht'],
+    ruht: ['wald-fruehlingsweg', 'himmel-weizenfeld-im-abendlicht', 'himmel-graeser'],
+    // Morgen in den Bergen und Wege ins Licht: hell, ruhig, ein Weg nach vorn
+    warm: ['berge-nebelmeer', 'wald-fruehlingsweg', 'berge-alpengluehen', 'wald-waldweg-durch-kiefern', 'wald-land-im-abendlicht', 'berge-schneeberge-bei-sonnenaufgang']
   };
+  // Welcher Teil im Hochformat stehen bleibt (Prozent von links)
+  const LAGE = { 'berge-nebelmeer': 30, 'wald-fruehlingsweg': 72, 'berge-alpengluehen': 88, 'wald-waldweg-durch-kiefern': 52, 'wald-land-im-abendlicht': 42, 'berge-schneeberge-bei-sonnenaufgang': 85 };
   const gruppe = kind === 'abend' || kind === 'schlaf' ? 'abend' : kind === 'fokus' ? 'fokus' : kind === 'ruht' ? 'ruht' : /^dienst/.test(kind) ? 'dienst' : 'warm';
   const liste = BILDER[gruppe], d = new Date();
   const tag = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-  const pic = $('pic'); if (pic) pic.style.backgroundImage = `url("bilder/${liste[tag % liste.length]}.jpg")`;
+  const pic = $('pic'), name = liste[tag % liste.length];
+  if (pic) { pic.style.backgroundImage = `url("bilder/${name}.jpg")`; if (LAGE[name]) pic.style.backgroundPosition = LAGE[name] + '% center'; }
 })();
 if (kind === 'text') $('lead').textContent = 'Der Text dieser Seite ist nicht gut für dich. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.';
 if (kind === 'video') { $('title').textContent = 'Dieses Video ist gesperrt'; $('lead').textContent = 'Lumen hat dieses Video aus Vorsicht gesperrt: Titel, Kanal oder Bilder sind aufgefallen. Du musst dir das nicht ansehen. Was brauchst du gerade wirklich?'; }
