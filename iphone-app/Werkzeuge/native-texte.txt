@@ -423,7 +423,7 @@ Vertrauensperson nicht am selben Ort?|Ta personne de confiance est ailleurs ?|La
 Später, weiter einrichten|Plus tard, continuer la configuration|Più tardi, continua la configurazione|Later, carry on setting up
 Sie ist doch hier|Elle est finalement là|In realtà è qui|They’re here after all
 Alle Chats, Gruppen und Kanäle|Toutes tes discussions, groupes et canaux|Tutte le chat, i gruppi e i canali|All your chats, groups and channels
-Fotos und Videos werden gefiltert|Les photos et vidéos sont filtrées|Foto e video vengono filtrati|Photos and videos are filtered
+Eindeutige Bilder werden verdeckt|Les images explicites sont masquées|Le immagini esplicite vengono coperte|Explicit pictures are covered
 In Lumen nutzen|Utiliser dans Lumen|Usa in Lumen|Use in Lumen
 Kommt auf die Startseite|Ajouté à la page d’accueil|Aggiunto alla pagina iniziale|Added to the start page
 Den Code zum Anmelden schickt Telegram meistens in seine App. Lass sie bis dahin installiert.|Telegram envoie le plus souvent le code de connexion dans son app. Garde-la installée jusque-là.|Di solito Telegram invia il codice di accesso nella sua app. Tienila installata fino ad allora.|Telegram usually sends the sign-in code to its own app. Keep it installed until then.

@@ -125,8 +125,8 @@ function badUrl(urlStr) { const q = queryOf(urlStr); return !!q && bad(q); }
 // 'musik' = von der Plattform als Musik eingeordnet (kat), Bilder strenger prüfen, mehrere Treffer sperren; 'kirche' = kirchliches Video, nur Deutliches zählt; 'ok' = normal prüfen.
 const KLEIDUNG = /(bikini|badeanzug|swim ?suit|swimwear|lingerie|dessous|unterw(ä|ae)sche|underwear|hot ?pants|crop ?top|bauchfrei|try[- ]?on|haul.*(bikini|dessous|lingerie)|twerk|booty|sexy|stripper|strip ?dance|pole ?dance|lap ?dance|bodypaint|thirst ?trap|onlyfans|asmr.*(girlfriend|kiss)|leggings ?(try|haul)|yoga ?pants|beach ?body|bikini ?body|hot ?girls?|hottest)/i;
 const NAMEN = /(katja ?krasavice|shakira)/i;
-// Bekannte Namen, deren Musikvideos regelmässig freizügige Kleidung oder solchen Tanz zeigen (22.12.): Das Musikvideo wird gesperrt,
-// Berichte und Interviews nur strenger geprüft. Mehrdeutige Namen (Madonna, Pitbull, Annalisa …) gehören nicht hierher.
+// Musikvideos zu diesen Namen bleiben zu (22.12.), weil der strenge Lumen-Filter Tanz und Kleidung darin oft beanstandet. Das ist eine
+// Vorsichtsregel und keine Aussage über die Person. Berichte und Interviews werden nur strenger geprüft. Mehrdeutige Namen (Madonna, Pitbull, Annalisa …) gehören nicht hierher.
 const KUENSTLER = '(?:beyonc[eé]|jennifer ?lopez|j\\.? ?lo|nicki ?minaj|cardi ?b|megan ?thee ?stallion|doja ?cat|rihanna|miley ?cyrus|anitta|karol ?g|becky ?g|natti ?natasha|ariana ?grande|sabrina ?carpenter|dua ?lipa|britney ?spears|lady ?gaga|katy ?perry|christina ?aguilera|(?:the )?pussycat ?dolls|nicole ?scherzinger|iggy ?azalea|ice ?spice|sexyy ?red|tinashe|tate ?mcrae|ava ?max|bebe ?rexha|rita ?ora|shirin ?david|kylie ?minogue|camila ?cabello|fifth ?harmony|maluma|bad ?bunny|ozuna|daddy ?yankee|j ?balvin|chris ?brown|aya ?nakamura|nora ?fatehi|hyuna)';
 const KUENSTLER_NAME = new RegExp('(?:^|[^\\p{L}])' + KUENSTLER + '(?=$|[^\\p{L}]|at ?vevo|vevo|official|tv)', 'iu');
 // «Name - Titel», «… ft. Name»: so heissen Musikvideos, keine Berichte

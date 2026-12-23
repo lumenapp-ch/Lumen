@@ -3147,6 +3147,28 @@
         }
       }
     },
+    "Eindeutige Bilder werden verdeckt": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les images explicites sont masquées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le immagini esplicite vengono coperte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explicit pictures are covered"
+          }
+        }
+      }
+    },
     "Eingerichtet. Auf einer gesperrten Seite gilt das Passwort oder ein 6-stelliger Code aus der Code-App der Vertrauensperson.": {
       "localizations": {
         "fr": {
@@ -3583,28 +3605,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Focus guard"
-          }
-        }
-      }
-    },
-    "Fotos und Videos werden gefiltert": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les photos et vidéos sont filtrées"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foto e video vengono filtrati"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos and videos are filtered"
           }
         }
       }
