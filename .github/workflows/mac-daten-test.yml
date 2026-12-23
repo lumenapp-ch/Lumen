@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: 'Mac von GitHub (macos-15 = Standard, dazu immer macos-14)'
+        description: 'Mac von GitHub (macos-15 = Standard, dazu immer macos-26)'
         default: 'macos-15'
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
   mac:
     strategy:
       fail-fast: false
-      matrix: { rechner: ["${{ inputs.runner || 'macos-15' }}", "macos-14"] }
+      matrix: { rechner: ["${{ inputs.runner || 'macos-15' }}", "macos-26"] }
     runs-on: ${{ matrix.rechner }}
     timeout-minutes: 20
     steps:
