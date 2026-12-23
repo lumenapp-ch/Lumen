@@ -3,24 +3,28 @@
 body{padding:24px 18px 70px}.wrap{max-width:860px;margin:0 auto}
 h1{font:600 26px LumenTitel,Georgia,serif;margin-bottom:4px}
 .seg{display:flex;gap:6px;margin:12px 0 16px}.seg button{background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:18px;padding:5px 14px}.seg button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.t{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px}
-.t b{display:block;font:600 28px/1.1 LumenTitel,Georgia,serif;color:var(--fg)}.t span{font-size:12.5px;color:var(--mut)}
-h2{font:600 18px LumenTitel,Georgia,serif;margin:26px 0 10px}
-.strip{display:flex;gap:3px;flex-wrap:wrap}.strip i{width:14px;height:14px;border-radius:4px;background:#efe6d6}.strip i.r{background:#a8781f}.strip i.f{background:#c98b7a}.strip i.h{outline:2px solid var(--fg)}
-.chart{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--bd);padding-bottom:2px}
+.b{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 22px;margin-bottom:14px}
+h2{font:600 18px LumenTitel,Georgia,serif;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px}
+.t b{display:block;font:600 28px/1.1 LumenTitel,Georgia,serif;color:var(--fg)}.t span{font-size:13px;color:var(--mut)}
+.strip{display:flex;gap:3px;flex-wrap:wrap;margin-top:16px}.strip i{width:14px;height:14px;border-radius:4px;background:#efe6d6}.strip.kurz{gap:4px;flex-wrap:nowrap}.strip.kurz i{flex:1;width:auto;height:20px}
+.strip i.r,.leg i.r{background:#a8781f}.strip i.f,.leg i.f{background:#c98b7a}.strip i.h{outline:2px solid var(--fg)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--bd);padding-bottom:2px;margin-top:16px}
 .chart div{flex:1;background:linear-gradient(180deg,#e9c675,#a8781f);border-radius:3px 3px 0 0;min-height:1px;position:relative}
 .chart div.ab{background:linear-gradient(180deg,#e7b09a,#c0493a)}
-.leg{font-size:12px;color:var(--mut);margin-top:6px}
+.leg{font-size:12.5px;color:var(--mut);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px}.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:11px;height:11px;border-radius:3px;background:#efe6d6}.leg i.n{background:#c8993f}.leg i.a{background:#c0493a}
 .small{font-size:12.5px;color:var(--mut)}
-@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.b{padding:16px 16px}}
 </style></head><body><div class="wrap">
 <h1>Meine Statistik</h1>
 <p class="small">Nur für dich. Diese Zahlen bleiben auf deinem Mac und gehen nicht in den Wochenbericht.</p>
 <div class="seg" id="seg"><button data-v="30" class="on">30 Tage</button><button data-v="90">90 Tage</button><button data-v="365">1 Jahr</button></div>
-<div class="tiles" id="tiles"></div>
-<h2 class="nur-kampf">Reine Tage</h2><div class="strip nur-kampf" id="strip"></div><p class="leg nur-kampf">■ gold = rein · ■ rötlich = gefallen · ■ grau = nichts eingetragen</p>
-<h2>Browserzeit pro Tag</h2><div class="chart" id="chart"></div><p class="leg" id="chartLeg"></p>
-<h2>Stimmung</h2><div class="tiles" id="mood"></div>
+<section class="b nur-kampf"><h2>Reine Tage</h2><div class="tiles" id="tRein"></div><div class="strip" id="strip"></div>
+<p class="leg"><span><i class="r"></i><span>rein</span></span><span><i class="f"></i><span>gefallen</span></span><span><i></i><span>nichts eingetragen</span></span></p></section>
+<section class="b"><h2>Gewohnheiten</h2><div class="tiles" id="tGew"></div></section>
+<section class="b"><h2>Browserzeit pro Tag</h2><div class="tiles" id="tZeit"></div><div class="chart" id="chart"></div>
+<p class="leg"><span><i class="n"></i><span>normal</span></span><span><i class="a"></i><span>mehr als die Hälfte Ablenkung</span></span><span id="chartLeg"></span></p></section>
+<section class="b"><h2>Stimmung</h2><div class="tiles" id="mood"></div></section>
 </div>
 <script src="statistik.js"></script><script src="look.js"></script></body></html>

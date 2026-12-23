@@ -1,13 +1,13 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Wetter und Karte</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="karte/leaflet.css">
 <style>
 body{padding:22px 18px 60px}.wrap{max-width:900px;margin:0 auto}
-.kopf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kopf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .kopf h1{font:600 26px LumenTitel,Georgia,serif;margin:0;flex:1}
 .such{position:relative}.such input{width:220px;border-radius:18px;padding:8px 14px}
 .treffer{position:absolute;top:40px;right:0;width:300px;background:#fffdf9;border:1px solid var(--bd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:1000;padding:4px}
 .treffer button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--fg);padding:8px 10px;border-radius:8px;font-size:13.5px}.treffer button:hover{background:#f6ead2}
 .treffer small{color:var(--mut)}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}.grid>div{min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.grid>div{min-width:0}
 .jetzt{display:flex;align-items:center;gap:18px}
 .jetzt .ic{font-size:58px;line-height:1}
 .jetzt b{font:600 46px/1 LumenTitel,Georgia,serif}
@@ -27,7 +27,7 @@ body{padding:22px 18px 60px}.wrap{max-width:900px;margin:0 auto}
 </style></head><body><div class="wrap">
 <div class="kopf"><h1 id="ort">Wetter und Karte</h1>
   <button class="sec" id="grossKarte">Grosse Karte</button>
-  <button class="sec" id="hier">📍 Mein Standort</button>
+  <button class="sec" id="hier"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg> <span id="hierT">Mein Standort</span></button>
   <div class="such"><input id="q" placeholder="Ort suchen"><div class="treffer hidden" id="treffer"></div></div></div>
 <div class="card leer hidden" id="leer"><p>Erlaube Lumen deinen Standort, oder such oben einen Ort. Der Standort bleibt auf deinem Mac; für die Vorhersage geht nur der ungefähre Ort an Open-Meteo.</p><p class="small" id="geoErr"></p></div>
 <div class="grid" id="inhalt">

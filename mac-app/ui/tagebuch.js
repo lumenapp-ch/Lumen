@@ -41,7 +41,7 @@ function save() {
     await L.diary('saveDay', { date: cur, day: isEmpty(d) ? null : d });
     if (isEmpty(d)) delete data.days[cur];
     $('saved').textContent = 'Gespeichert ✓';
-    renderStreak();
+    renderStreak(); renderReiter();
   }, 350);
 }
 
@@ -454,7 +454,7 @@ function renderMoments() {
   const d = data.days[cur] || {}, box = $('moments'); box.innerHTML = '';
   const nf = d.notfall || [], fk = d.fokus || [], sp = d.sperren || [];
   $('momentsPill').textContent = nf.length + fk.length + sp.length ? `${nf.length} Notfall · ${sp.length} gesperrt · ${fk.length} Fokus` : 'keine';
-  if (!nf.length && !fk.length && !sp.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Hier erscheint automatisch, wenn du den Notfall-Knopf drückst oder nach langem Surfen eine Pause kommt.'; box.append(p); }
+  if (!nf.length && !fk.length && !sp.length) { const p = document.createElement('p'); p.className = 'empty schlicht'; p.textContent = 'Hier erscheint automatisch, wenn du den Notfall-Knopf drückst oder nach langem Surfen eine Pause kommt.'; box.append(p); }
   nf.forEach((e, i) => {
     const el = document.createElement('div'); el.className = 'moment';
     const h = document.createElement('div'); h.className = 'mh';
@@ -531,9 +531,38 @@ function render() {
   renderWeg(d); renderWoche(d); renderMove(d); renderWissen();
   const why = cfg().why;
   $('whyBox').classList.toggle('hidden', !why); $('whyTxt').textContent = why || '';
-  applyReadonly(); renderEndeAsk();
+  applyReadonly(); renderEndeAsk(); renderReiter();
 }
-setInterval(() => { renderPure(); renderNachFall(); applyReadonly(); renderEndeAsk(); }, 60000);
+setInterval(() => { renderPure(); renderNachFall(); applyReadonly(); renderEndeAsk(); renderReiter(); }, 60000);
+
+// ---------- Reiter Morgen / Durch den Tag / Abend (Wahl 23.12.) ----------
+// Öffnet bei der jetzigen Tageszeit. Am iPhone klappt ios-bruecke.js die Abschnitte schon ein, dort ohne Reiter.
+const mitReiter = !window.lumenIOS;
+const reiterJetzt = () => { const h = new Date().getHours(); return finishOpen(todayKey()) ? 'abend' : h >= 4 && h < 11 ? 'morgen' : h >= 11 && h < 17 ? 'tag' : 'abend'; };
+function reiterWahl(z) {
+  document.querySelector('main').dataset.reiter = z;
+  for (const b of $('reiter').children) { const an = b.dataset.z === z; b.classList.toggle('on', an); b.setAttribute('aria-selected', String(an)); b.tabIndex = an ? 0 : -1; }
+}
+function renderReiter() {
+  if (!mitReiter) return;
+  const d = day(), von = (a, b) => b ? `${a} von ${b}` : '';
+  const r = routineList(), t = d.tasks.flat().filter(x => x.t);
+  $('rzMorgen').textContent = von(r.filter(x => d.routine[x]).length, r.length);
+  $('rzTag').textContent = von(SLOTS.filter(([k]) => ((d.ave || {})[k] || 0) >= 3).length + t.filter(x => x.d).length, SLOTS.length + t.length);
+  const glaube = document.documentElement.classList.contains('modus-glaube');
+  $('rzAbend').textContent = glaube ? '' : d.rein != null ? '✓' : dayState(cur) === 'heute' && !finishOpen(cur) ? `ab ${endeHeute()} Uhr` : '';
+}
+if (mitReiter) {
+  $('reiter').classList.remove('hidden'); document.querySelector('main').classList.add('mitreiter');
+  $('momentsBlock').before($('momentsBlock').nextElementSibling); // zuerst der Abend, dann die schwierigen Momente
+  $('phBar').after($('badges')); // Meilensteine zum Weg, damit der Kopf schmal bleibt
+  for (const b of $('reiter').children) b.onclick = () => reiterWahl(b.dataset.z);
+  $('reiter').onkeydown = e => {
+    const i = [...$('reiter').children].indexOf(document.activeElement), n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+    const b = i >= 0 && $('reiter').children[n]; if (b) { e.preventDefault(); b.focus(); b.click(); }
+  };
+  reiterWahl(reiterJetzt());
+}
 function go(k) { if (k > todayKey()) return; if (isEmpty(data.days[cur])) delete data.days[cur]; cur = k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 $('prev').onclick = () => go(addDays(cur, -1));
 $('next').onclick = () => go(addDays(cur, 1));
