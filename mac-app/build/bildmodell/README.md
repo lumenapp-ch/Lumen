@@ -18,7 +18,7 @@ Ein Sehmodell mit eigener Entscheidungsstufe. Es gibt eine Zahl von 0 bis 1 aus:
 | Ballett, Volkstanz, Paartanz, Hip-Hop, Bühne | | 3,1 % von 424 |
 | Bilder von nau.ch (23.12.2026) | | 0,1 % von 928 |
 
-Die Werte gelten für das neue Modell allein. Zusammen mit NSFWJS kommen einzelne Treffer und Fehlalarme dazu. Ausserhalb der Kreuzprüfung: Unterwäsche aus einem Modekatalog 99 % von 110, Kleidung 0,5 % Fehlalarme von 200.
+Die Werte gelten für das neue Modell allein. Zusammen mit NSFWJS kommen einzelne Treffer und Fehlalarme dazu. Ist NSFWJS bei Eindeutigem zu mindestens 97 % sicher, bleibt das Bild immer verdeckt (kostet 3 der 750 harmlosen Bilder; ab 90 % wären es 10, davon 5 von 49 Küssen und Hochzeiten). Ausserhalb der Kreuzprüfung: Unterwäsche aus einem Modekatalog 99 % von 110, Kleidung 0,5 % Fehlalarme von 200.
 
 **Grenzen:** Die Bilder wurden bei der Entwicklung mit KI-Unterstützung nur von einer Stelle eingeordnet, ohne Zweitprüfung. Eindeutige Pornografie wurde nicht mit echten Bildern gemessen, nur mit Textbeschreibungen; dafür zählt NSFWJS weiterhin mit. Tanz in ganz bedeckter Kleidung war in den Testbildern kaum vertreten. Ob eine Bewegung aufreizend ist, zeigt ein einzelnes Bild oft nicht.
 
