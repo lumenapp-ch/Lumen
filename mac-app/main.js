@@ -1614,7 +1614,7 @@ async function kontextMenue(wc, p, art) {
   }
   if (!sel && !p.isEditable && !p.linkURL && p.mediaType !== 'image') {
     if (url.startsWith('lumen://app/start')) {
-      if (darf) items.push({ label: 'Startseite anpassen …', click: () => openPage('werkzeuge') }, { label: 'Darstellung …', click: () => openPage('darstellung') });
+      if (darf) items.push({ label: 'Startseite anpassen …', click: () => innerPage('werkzeuge', '#leiste') }, { label: 'Darstellung …', click: () => openPage('darstellung') });
     } else if (art === 'tab') {
       items.push({ label: 'Zurück', enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() }, { label: 'Vorwärts', enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() }, { label: 'Neu laden', click: () => wc.reload() });
       if (web) {
@@ -3353,6 +3353,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'programm') { openPage('programm'); return true; }
   if (cmd === 'karte') { openPage('karte'); return true; }
   if (cmd === 'werkzeug' && WERKZEUGE.includes(arg)) { openPage(arg); return true; }
+  if (cmd === 'seite' && arg === 'werkzeuge') { seiteOeffnen('leiste-waehlen'); return true; } // «Startseite anpassen» (start.js): gleich mit Häuschen und Nadeln
   if (cmd === 'seite' && (WZ_ALLE.includes(arg) || arg === 'werkzeuge' || arg === 'abgleich' || istWebApp(arg))) { seiteOeffnen(arg); return true; }
   if (cmd === 'symbole') return wzStart();
   if (cmd === 'tag') return taTun(arg && arg.cmd, arg && arg.arg);

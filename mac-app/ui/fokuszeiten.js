@@ -22,8 +22,8 @@ function render() {
     const c = el('div', 'card z');
     const head = el('div', 'head');
     const t = el('input', 't'); t.value = z.titel; t.maxLength = 40; t.oninput = () => { z.titel = t.value; save(); };
-    const on = el('label', 'small'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = z.an !== false; cb.onchange = () => { z.an = cb.checked; save(); }; on.append(cb, ' aktiv');
-    head.append(t, on);
+    const cb = el('input', 'sch'); cb.type = 'checkbox'; cb.setAttribute('role', 'switch'); cb.setAttribute('aria-label', 'Aktiv'); cb.checked = z.an !== false; cb.onchange = () => { z.an = cb.checked; save(); };
+    head.append(t, cb);
     const days = el('div', 'days');
     for (const [n, lab] of TAGE) { const b = el('button', z.tage.includes(n) ? 'on' : '', lab); b.onclick = () => { z.tage = z.tage.includes(n) ? z.tage.filter(x => x !== n) : [...z.tage, n]; b.classList.toggle('on'); save(); }; days.append(b); }
     const time = el('div', 'time'); const a = el('input'); a.type = 'time'; a.value = z.von; const b = el('input'); b.type = 'time'; b.value = z.bis;

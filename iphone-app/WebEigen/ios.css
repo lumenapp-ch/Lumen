@@ -105,7 +105,7 @@ body:has(#openDiary) #openDiary{background:none!important;box-shadow:none!import
 body:has(#openDiary) .band{background:none!important;border:0!important;padding:8px 0 0;margin-bottom:calc(84px + env(safe-area-inset-bottom))}
 body:has(#openDiary) .band blockquote{font-size:17px}
 /* «Alle Werkzeuge» am iPhone: nur zum Hinzufügen von Web-Apps, ohne Startseiten-Häuschen */
-body:has(#g) .star,body:has(#g) p.h,body:has(#g) #zahl{display:none!important}
+body:has(#g) .star{display:none!important}
 /* Darstellung am iPhone: Uhr (Startseite ohne Uhr), Startklang und Trackpad gibt es hier nicht */
 .card:has(#uhr),.card:has(#wischen){display:none!important}
 
@@ -246,7 +246,7 @@ html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!importan
 /* ---- Was es nur am Mac gibt, am iPhone ausblenden (Qualitätsprüfung 21.12.) ---- */
 #lex{display:none!important}                                   /* Nachschlagen: Lexikon von macOS */
 .upd:has(#updSuchen){display:none!important}                   /* Status: Updates kommen über den App Store */
-body:has(#g) .pin,body:has(#g) #zahlL,body:has(#g) .leistehin{display:none!important}   /* Alle Werkzeuge: Nadel für die Mac-Seitenleiste */
+body:has(#g) .pin,body:has(#g) #anph{display:none!important}   /* Alle Werkzeuge: Nadel für die Mac-Seitenleiste */
 details#tasten{display:none!important}                         /* Hilfe: Tastenkürzel für Tastatur und Maus */
 body:has(#tour) .kapitel{min-width:0}
 /* Akku: Kerzenflackern am Adventskranz nur kurz, nicht endlos (Startseite rechnete im Ruhezustand dauernd mit) */
@@ -336,7 +336,6 @@ body:has(> .app #karte) .wrapk{min-height:0}
 /* Kalender: ein Monat genügt */
 body:has(#mini) .side > .mini{display:none!important}
 body:has(#mini) .side > .neu{margin-top:8px!important}
-body:has(#g) .zahl{display:none}
 /* Monat wie in Apples Kalender: Zahl und Punkte, der gewählte Tag steht darunter */
 body:has(#mini) .mon{grid-template-rows:auto!important;grid-auto-rows:54px!important;gap:0;min-height:0}
 body:has(#mini) .mon .tag{border:0;border-radius:0;border-top:1px solid var(--line,rgba(128,128,128,.18));background:none;box-shadow:none;align-items:center;padding:5px 0 0;gap:3px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start}

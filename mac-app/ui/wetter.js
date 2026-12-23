@@ -54,13 +54,13 @@ function zeige(r) {
 function standort() {
   $('geoErr').textContent = '';
   if (!navigator.geolocation) { $('geoErr').textContent = 'Standort ist hier nicht verfügbar. Bitte einen Ort suchen.'; return; }
-  $('hier').textContent = '📍 Suche Standort …';
+  $('hierT').textContent = 'Suche Standort …';
   navigator.geolocation.getCurrentPosition(async p => {
-    $('hier').textContent = '📍 Mein Standort';
+    $('hierT').textContent = 'Mein Standort';
     if (cur && cur.auto && Math.abs(cur.lat - p.coords.latitude) < 0.02 && Math.abs(cur.lon - p.coords.longitude) < 0.02) return;
     zeige(await W('setOrt', { lat: p.coords.latitude, lon: p.coords.longitude, auto: true }));
   }, err => {
-    $('hier').textContent = '📍 Mein Standort';
+    $('hierT').textContent = 'Mein Standort';
     $('leer').classList.remove('hidden');
     if (err.code === 0) return;   // iPhone: noch nicht gefragt, die Karte erklärt es schon
     $('geoErr').textContent = err.code === 1 ? 'Der Standort wurde nicht erlaubt. Du kannst ihn in den Systemeinstellungen unter Datenschutz → Ortungsdienste für Lumen einschalten, oder oben einen Ort suchen.' : 'Der Standort konnte nicht bestimmt werden. Bitte oben einen Ort suchen.';

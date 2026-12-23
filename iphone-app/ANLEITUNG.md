@@ -7,7 +7,7 @@ Gleicher Stand wie Lumen 2.7.1 am Mac, angepasst ans iPhone.
 
 **Neu in 2.6**
 - **Schlichter iPhone-Look** wie Apples eigene Apps: graue Fläche, weisse Listen, die Schrift des iPhones. Den warmen Lumen-Stil wie am Mac wählst du unter Mehr › Darstellung › Aussehen am iPhone.
-- **Beichte und Begleitung** (Mehr › Glaube und Weg): Kirchen und Kapellen mit Beichtgelegenheit auf einer Karte, mit Ortssuche und «In meiner Nähe». Anrufen geht direkt, «Route» öffnet Apple Karten.
+- **Beichte und Begleitung** (Mehr › Glaube): Kirchen und Kapellen mit Beichtgelegenheit auf einer Karte, mit Ortssuche und «In meiner Nähe». Anrufen geht direkt, «Route» öffnet Apple Karten.
 - **Gebete** zum Mitbeten und der **geführte Rosenkranz** (ohne Vorlesen).
 
 **Neu in 2.4.1**

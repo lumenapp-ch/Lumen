@@ -40,7 +40,13 @@
     </div>
   </section>
 
-  <section class="block">
+  <div class="reiter hidden" id="reiter" role="tablist" aria-label="Tageszeit">
+    <button role="tab" data-z="morgen"><span>Morgen</span><small id="rzMorgen"></small></button>
+    <button role="tab" data-z="tag"><span>Durch den Tag</span><small id="rzTag"></small></button>
+    <button role="tab" data-z="abend"><span>Abend</span><small id="rzAbend"></small></button>
+  </div>
+
+  <section class="block" data-zeit="morgen">
     <div class="card phase" id="phase">
       <div class="ph-top"><div><div class="label" id="phLabel">Dein Weg</div><h2 id="phTitle"></h2></div><span class="pill" id="phDay"></span></div>
       <div class="ph-bar" id="phBar"></div>
@@ -54,8 +60,8 @@
     </div>
   </section>
 
-  <section class="block">
-    <div class="bhead"><span class="sun">☀︎</span><h2>Morgen</h2><span class="pill" id="routinePct">0 %</span></div>
+  <section class="block" data-zeit="morgen">
+    <div class="bhead doppelt"><span class="sun">☀︎</span><h2>Morgen</h2><span class="pill" id="routinePct">0 %</span></div>
     <div class="card impuls" id="impuls">
       <div class="label" id="impLabel">Impuls für heute</div>
       <p class="impG" id="impG"></p>
@@ -88,7 +94,7 @@
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" data-zeit="tag">
     <div class="bhead"><span class="sun">✿</span><h2 id="aveH">Ave Maria durch den Tag</h2><span class="pill" id="avePct">0 von 3</span>
       <button class="link" id="aveTxt">Gebetstext zeigen</button></div>
     <div class="card">
@@ -97,13 +103,13 @@
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" data-zeit="tag">
     <div class="bhead"><span class="sun">✦</span><h2>Verantwortung heute</h2><span class="pill" id="taskPct">0 von 0</span>
       <button class="link" id="carry">Offenes von gestern übernehmen</button></div>
     <div class="grid3" id="tasks"></div>
   </section>
 
-  <section class="block" id="ownBlock">
+  <section class="block" id="ownBlock" data-zeit="tag">
     <div class="bhead" id="ownKopf" style="cursor:pointer" title="Ein- oder ausklappen"><span class="sun">✎</span><h2>Eigene Punkte und Notizen</h2><span class="ownZu">＋ öffnen</span></div>
     <div class="card">
       <div id="own"></div>
@@ -113,7 +119,7 @@
     </div>
   </section>
 
-  <section class="block" id="momentsBlock">
+  <section class="block" id="momentsBlock" data-zeit="abend">
     <div class="bhead"><span class="sun">⛨</span><h2>Schwierige Momente</h2><span class="pill" id="momentsPill"></span></div>
     <div class="card">
       <div id="moments"></div>
@@ -121,8 +127,8 @@
     </div>
   </section>
 
-  <section class="block">
-    <div class="bhead"><span class="sun">☾</span><h2>Abend</h2></div>
+  <section class="block" data-zeit="abend">
+    <div class="bhead doppelt"><span class="sun">☾</span><h2>Abend</h2></div>
     <div class="card woche hidden" id="woche">
       <div class="label">Sonntag · Wochenrückblick</div>
       <h3>Fünf Minuten für deine Woche</h3>
