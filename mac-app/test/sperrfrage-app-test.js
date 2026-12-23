@@ -16,7 +16,7 @@ const DIR = path.join(__dirname, '..'), BILDER = process.argv[2];
   const js = code => app.evaluate(async ({ webContents }, c) => { const x = webContents.getAllWebContents().find(z => z.getURL().includes('app/blocked.html')); return x ? x.executeJavaScript(c, true) : null; }, code);
   const bis = async (code, was) => { for (let i = 0; i < 80; i++) { if (await js(code).catch(() => false)) return; await w(150); } throw new Error('nicht eingetroffen: ' + was); };
   const laden = u => app.evaluate(({ webContents }, u) => { webContents.getAllWebContents().find(z => /app\/(start|blocked)\.html/.test(z.getURL())).loadURL(u).catch(() => {}); }, u);
-  const da = '!document.getElementById("rf").classList.contains("hidden")', knopf = t => js(`[...document.querySelectorAll("#rf button")].find(b => b.textContent === ${JSON.stringify(t)}).click()`);
+  const da = '!document.getElementById("rf").classList.contains("hidden")', knopf = t => js(`[...document.querySelectorAll("#rf button")].find(b => b.textContent.trim() === ${JSON.stringify(t)}).click()`);
   const bild = async n => { if (!BILDER) return; await w(500); const b = await app.evaluate(async ({ webContents }) => (await webContents.getAllWebContents().find(z => z.getURL().includes('app/blocked.html')).capturePage()).toPNG().toString('base64')); fs.writeFileSync(path.join(BILDER, n + '.png'), Buffer.from(b, 'base64')); };
   const seite = 'http://garten.test/beet/tomaten/?suche=geheim#anker', marke = 'window.__alt = 1';
   const sperren = async () => { await js(marke).catch(() => {}); await laden(seite); await bis('location.hash === "#text" && !window.__alt && document.readyState === "complete"', 'Sperrseite'); await w(500); };
@@ -26,7 +26,7 @@ const DIR = path.join(__dirname, '..'), BILDER = process.argv[2];
     await sperren(); await bis(da, 'Frage'); await bild('1-frage');
     await js(`window.__post = []; window.__csp = []; document.addEventListener('securitypolicyviolation', e => __csp.push(e.blockedURI)); window.__echt = window.fetch; window.__ok = false;
       window.fetch = async (u, o) => { __post.push([u, JSON.parse(o.body)]); if (!__ok) return __echt(u, o); return new Response('{"success":true}'); }; 1`);
-    await knopf('Nein'); await bild('2-nein');
+    await knopf('Nein, ein Irrtum'); await bild('2-nein');
     assert.strictEqual(await js('document.querySelector("#rf .adr").textContent'), 'garten.test/beet/tomaten'); assert.strictEqual(await js('__post.length'), 0);
     await knopf('Einverstanden und senden'); await bis('!document.querySelector("#rf .err").hidden', 'Fehlermeldung ohne Internet'); assert.deepStrictEqual(await js('__csp'), [], 'Schutzregeln der Seite');
     await js('__ok = true; __post.length = 0; 1'); await knopf('Einverstanden und senden'); await bis('/schauen es an/.test(document.querySelector("#rf h2").textContent)', 'Danke'); await bild('3-danke');
@@ -34,7 +34,7 @@ const DIR = path.join(__dirname, '..'), BILDER = process.argv[2];
     assert.ok(p.message.includes(': garten.test/beet/tomaten\n')); assert.ok(!/geheim|anker|Lukas/.test(JSON.stringify(p)));
     await knopf('Vertrauensperson fragen'); assert.strictEqual(await js('document.getElementById("rel").open'), true);
     // Das «Nein» öffnet nichts: Dieselbe Seite bleibt gesperrt. «Ja» sendet nichts und gibt eine Woche Ruhe
-    await sperren(); await bis(da, 'Frage nach der zweiten Sperre'); await js('window.fetch = () => { window.__gesendet = 1; }; 1'); await knopf('Ja'); assert.ok(!(await js('window.__gesendet')));
+    await sperren(); await bis(da, 'Frage nach der zweiten Sperre'); await js('window.fetch = () => { window.__gesendet = 1; }; 1'); await knopf('Ja, richtig'); assert.ok(!(await js('window.__gesendet')));
     const gemerkt = await js('localStorage.getItem("lumenSperrfrage")'); assert.ok(!gemerkt.includes('garten')); assert.ok(JSON.parse(gemerkt).ruhe > Date.now() + 6 * 86400000);
     await js('localStorage.setItem("lumenSperrfrage", JSON.stringify({ t: [], ruhe: Date.now() + 86400000 }))'); await sperren(); assert.strictEqual(await js(da), false, 'Ruhe nach Ja');
     // Mehrere Sperren kurz hintereinander: keine Frage

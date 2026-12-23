@@ -164,26 +164,35 @@ function sperrfrage(i) {
   const T = s => (window.t ? window.t(s) : s), ort = $('rf');
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = T(txt); return e; };
   const knopf = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.onclick = fn; return b; };
-  const zeigen = (...teile) => { ort.replaceChildren(...teile); ort.tabIndex = -1; ort.focus({ preventScroll: true }); ort.scrollIntoView({ block: 'nearest' }); };
-  const reihe = (cls, ...k) => { const d = el('div', cls); d.append(...k); return d; };
-  const ja = () => { rfSchreiben({ ...rfLesen(), ruhe: Date.now() + RF_RUHE }); zeigen(el('p', '', 'Danke. Gut, dass du hier stehen bleibst.')); };
+  const bild = (tag, cls, d) => { const e = el(tag, cls); e.innerHTML = SVG(d); return e; }; // nur feste Symbole von oben
+  const HAKEN = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', KREUZ = '<path d="M7 7l10 10M17 7L7 17"/>', LUPE = '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>', WELT = '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>';
+  const zeigen = (...teile) => { ort.replaceChildren(...teile); ort.tabIndex = -1; ort.focus({ preventScroll: true }); };
+  const seite = (...teile) => { document.body.classList.add('rfauf'); $('list').before(ort); zeigen(...teile); scrollTo(0, 0); $('haupt').scrollTop = 0; };
+  const zurueck = () => { document.body.classList.remove('rfauf'); $('list').after(ort); ort.classList.add('hidden'); };
+  // Der Weg einer Meldung: melden, prüfen, für alle behoben. «da» = so weit sind wir
+  const weg = da => { const o = el('ol'); ['Du meldest', 'Wir prüfen', 'Behoben für alle'].forEach((w, n) => { const l = el('li', n < da ? 'da' : ''), z = n < da ? bild('i', '', HAKEN) : el('i', '', String(n + 1)); z.setAttribute('aria-hidden', 'true'); l.append(z, el('span', '', w)); o.append(l); }); return o; };
+  const ja = () => { rfSchreiben({ ...rfLesen(), ruhe: Date.now() + RF_RUHE }); const k = el('div', 'kopf'), d = el('div'); d.append(el('h2', '', 'Danke'), el('p', '', 'Gut, dass du hier stehen bleibst.')); k.append(bild('span', 'licht', HAKEN), d); zeigen(k); };
   const nein = () => {
-    const adr = el('div', 'adr'), err = el('p', 'err'); adr.translate = false; adr.textContent = adresse; err.hidden = true;
-    const s = knopf('', 'Einverstanden und senden', async () => {
+    const adr = bild('div', 'adr', WELT), a = el('span'), err = el('p', 'err'); a.translate = false; a.textContent = adresse; adr.append(a); err.hidden = true;
+    const s = knopf('voll', 'Einverstanden und senden', async () => {
       s.disabled = true; s.textContent = T('Wird gesendet …'); err.hidden = true;
       if (await melden(m, adresse).catch(() => false)) return fertig();
       s.disabled = false; s.textContent = T('Einverstanden und senden'); err.textContent = T('Das Senden hat nicht geklappt. Prüf deine Internetverbindung und versuch es nochmals.'); err.hidden = false;
     });
-    zeigen(el('h2', '', 'Danke für den Hinweis'), el('p', '', 'Die Seite bleibt zu. Schick uns die Adresse, dann schauen wir nach, was los war. War es ein Irrtum, beheben wir ihn für alle.'), adr,
+    seite(bild('div', 'licht', LUPE), el('h2', '', 'Danke für den Hinweis'), el('p', '', 'Schick uns die Adresse, dann schauen wir nach, was los war. Bis dahin bleibt die Seite zu.'), weg(0), adr,
       el('small', '', 'Gesendet wird nur diese Adresse, dazu Lumen-Version, Gerät und Sprache. Sie geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude von Anthropic hilft beim Prüfen.'),
-      err, reihe('kn breit', knopf('sec', 'Nicht senden', () => ort.classList.add('hidden')), s));
+      err, s, knopf('still', 'Nicht senden', zurueck));
   };
   const fertig = () => {
     const vp = !$('rel').classList.contains('hidden');
-    zeigen(el('h2', '', 'Danke, wir schauen es an'), el('p', '', vp ? 'Eilt es? Deine Vertrauensperson kann die Seite öffnen.' : 'War es ein Irrtum, kommt die Verbesserung mit einem der nächsten Updates.'),
-      ...(vp ? [reihe('kn breit', knopf('sec', 'Vertrauensperson fragen', () => { $('rel').open = true; $('rel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }))] : []));
+    seite(bild('div', 'licht', HAKEN), el('h2', '', 'Danke, wir schauen es an'), el('p', '', 'War es ein Irrtum, kommt die Verbesserung mit einem der nächsten Updates.'), weg(1),
+      ...(vp ? [el('p', '', 'Eilt es? Deine Vertrauensperson kann die Seite öffnen.'), knopf('sec voll', 'Vertrauensperson fragen', () => { $('rel').open = true; $('rel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); })] : []));
   };
-  ort.replaceChildren(reihe('ja', el('h2', '', 'War diese Sperre richtig?'), reihe('kn', knopf('sec', 'Ja', ja), knopf('sec', 'Nein', nein))));
+  const kopf = el('div', 'kopf'), worte = el('div'), wahl = el('div', 'kn');
+  worte.append(el('h2', '', 'War diese Sperre richtig?'), el('p', '', 'Auch Lumen irrt sich manchmal.')); kopf.append(bild('span', 'licht', LUPE), worte);
+  const mit = (d, txt, fn) => { const b = knopf('', null, fn); b.innerHTML = SVG(d); b.append(el('span', '', txt)); return b; };
+  wahl.append(mit(HAKEN, 'Ja, richtig', ja), mit(KREUZ, 'Nein, ein Irrtum', nein));
+  ort.replaceChildren(kopf, wahl);
   ort.classList.remove('hidden');
 }
 // Direkt aus dieser Seite an den Formular-Dienst, wie bei «Rückmeldung geben». Die Mail an Lumen ist immer deutsch.
