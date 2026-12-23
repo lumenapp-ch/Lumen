@@ -116,8 +116,8 @@ input:focus,#q:focus{border-color:${a}!important}`;
       if (!art) { if (/^--(acc|bad|rot)/.test(p)) continue; art = /^--(fg|mut|ink|text)/.test(p) ? 'fg' : /^--(bd|linie|line|border)/.test(p) ? 'bd' : 'bg'; }
       if (art === 'svg') { const m = v.match(/#([0-9a-f]{3,8})\b|rgba?\([^)]*\)/i); if (!m) continue; const c = document.createElement('i'); c.style.color = m[0]; const [r, g, b] = (c.style.color.match(/\d+/g) || [0, 0, 0]).map(Number); art = rgbHsl(r, g, b)[2] > .7 ? 'bg' : 'fg'; }
       const neu = farbenIn(v, art, th);
-      // Im Dunkeln auch unveränderte Flächen festhalten: sonst gewinnt die umgerechnete Grundregel (.x) gegen «an» (.x.on)
-      if (neu !== v || (art === 'bg' && p.startsWith('background') && th.startsWith('dunkel'))) out += `${p}:${neu}!important;`;
+      // In Weiss und Dunkel auch unveränderte Flächen festhalten: sonst gewinnt die umgerechnete Grundregel (.x) gegen «an» (.x.on)
+      if (neu !== v || (art === 'bg' && p.startsWith('background') && !th.startsWith('creme'))) out += `${p}:${neu}!important;`;
     }
     // Kurzschreibweisen mit Variablen (background:var(--fg)) liefern einzeln keinen Wert
     for (const p of ['background', 'border', 'border-color', 'background-color']) {
