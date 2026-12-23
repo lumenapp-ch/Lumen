@@ -23,6 +23,7 @@ Wer in der Schweiz in einer akuten Krise ist, wendet sich an die Dargebotene Han
 - Karten, Ortssuche und Routen: © OpenStreetMap-Mitwirkende (ODbL), Routen über den Dienst der FOSSGIS. Fahrplandaten: transport.opendata.ch.
 - Nachschlagen: Wikipedia und Wiktionary (CC BY-SA 4.0).
 - Sperrlisten: StevenBlack-Hosts, Erweiterung «porn» (MIT, mit Listen unter CC BY 4.0), und Block List Project (Unlicense). Werbeblocker am Mac: EasyList (CC BY-SA 3.0), Filterlisten von uBlock Origin (GPL-3.0) und die Liste von Peter Lowe.
+- Betrugsseiten: Phishing.Database (MIT-Lizenz), ohne die bekanntesten Seiten nach der Tranco-Liste.
 - Wetterdaten: Open-Meteo (CC BY 4.0).
 - Bilderkennung auf dem Gerät: NSFWJS und TensorFlow.js (MIT- bzw. Apache-Lizenz).
 - Spracherkennung auf dem Gerät (Diktieren und Sprachassistent): Whisper von OpenAI (MIT-Lizenz), ausgeführt mit Transformers.js und ONNX Runtime (Apache- bzw. MIT-Lizenz).

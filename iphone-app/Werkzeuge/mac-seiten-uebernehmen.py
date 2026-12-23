@@ -178,6 +178,10 @@ IPHONE_TEXTE = {
     'hilfe.html': [
         ('Drück <kbd>⌘</kbd> <kbd>K</kbd> und tipp ein paar Buchstaben, zum Beispiel «Mail» oder «Patron». Mit der Eingabetaste öffnet sich die Seite.',
          'Tippe unten auf «Mehr» und oben ins Suchfeld, zum Beispiel «Patron». Ein Tipp auf den Eintrag öffnet die Seite.'),
+        ('Klicke mit rechts auf einen Tab: Du kannst ihn anheften oder mit anderen in eine Gruppe legen. Der kleine Pfeil bei den Tabs zeigt alle offenen und kürzlich geschlossenen Seiten, mit Suche. Was du in Ruhe lesen willst, legst du mit «Später lesen» beiseite.',
+         'Der Knopf mit der Zahl unten im Browser zeigt alle offenen Seiten als Karten. Dort öffnest du mit dem Plus eine neue und schliesst, was du nicht mehr brauchst. Was du in Ruhe lesen willst, legst du unter «Mehr» mit «Später lesen» beiseite.'),
+        ('Ja. Öffne «Lesezeichen und Später lesen» im Menü der Seite und klicke auf «Übernehmen». Lumen findet die Browser auf deinem Computer oder liest eine exportierte Datei. Die Ordner bleiben erhalten, und im anderen Browser ändert sich nichts.',
+         'Ja, über eine Datei. Exportiere die Lesezeichen im anderen Browser, öffne in Lumen «Lesezeichen» und tippe auf «Aus einer Datei übernehmen». Die Ordner bleiben erhalten. Einfacher geht es mit dem Abgleich, wenn du Lumen auch am Computer nutzt.'),
     ],
     'darstellung.html': [
         ('<div class="card"><h2>Hell oder dunkel</h2>', (Path(__file__).parent / 'iphone-stil-karte.html').read_text(encoding='utf-8') + '<div class="card"><h2>Hell oder dunkel</h2>'),
@@ -262,6 +266,7 @@ IPHONE_TEXTE = {
         (r'<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen\?</summary>.*?</details>',
          '<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen?</summary><p>Auf dem iPhone öffnen sie in Safari. Für Safari gibt es die Lumen-Sperrliste (Einstellungen → Mehr Schutz) und die Bildschirmzeit von Apple.</p></details>'),
         (r'<details><summary>Was bedeutet «Wächter antwortet nicht»\?</summary>.*?</details>\n?', ''),
+        (r'<details><summary>Lumen warnt mich vor einer Betrugsseite\. Was heisst das\?</summary>.*?</details>\n?', ''), # am iPhone warnt iOS selbst
         (r'<details><summary>Kann ich zwei Seiten nebeneinander sehen\?</summary>.*?</details>\n?', ''), # nur Mac
         ('Lumen kann sie ganz sperren (Einstellungen → Apps).', 'Sperren kann sie die Bildschirmzeit des iPhones (Mehr → Einstellungen → Ganzes iPhone schützen).'),
     ],
