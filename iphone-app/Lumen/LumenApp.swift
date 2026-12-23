@@ -61,6 +61,8 @@ final class Navigation: ObservableObject {
     @Published var whatsappHinweis = false
     /// Vom Such-Widget: Browser zeigen und gleich die Tastatur öffnen
     @Published var sucheFokus = false
+    /// Von «Durchatmen»: ohne Startanimation gleich zur Hilfe
+    @Published var eilig = false
     /// Vom Evangelium-Widget: Seite «Heute» beim Evangelium öffnen
     var heuteAnker = ""
     var farbschema: ColorScheme? { thema == "dunkel" ? .dark : thema == "system" ? nil : .light }
@@ -294,6 +296,7 @@ struct RootView: View {
         .overlay { if WidgetVorschau.an { WidgetVorschau() } }
         #endif
         .preferredColorScheme(nav.farbschema)
+        .onReceive(nav.$eilig) { if $0 { startbild = false; nav.eilig = false } }
         #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
         .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { startbild = false } }   // Link angetippt: gleich die Seite, ohne Animation
         #endif

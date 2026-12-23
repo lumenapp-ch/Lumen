@@ -473,6 +473,28 @@
         }
       }
     },
+    "**Einstellungen › Datenschutz & Sicherheit** öffnen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre **Réglages › Confidentialité et sécurité**."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri **Impostazioni › Privacy e sicurezza**."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open **Settings › Privacy & Security**."
+          }
+        }
+      }
+    },
     "**Erlaubte Apps**: Safari ausschalten.": {
       "localizations": {
         "fr": {
@@ -535,6 +557,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Turn on **Lumen-Sperrliste**."
+          }
+        }
+      }
+    },
+    "**Steuerelement hinzufügen**, nach «Durchatmen» suchen und antippen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Ajouter une commande**, cherche « Respirer » et touche-le."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Aggiungi un controllo**, cerca «Respira» e toccalo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Add a Control**, search for “Take a breath” and tap it."
           }
         }
       }
@@ -1283,6 +1327,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lumen keeps checking pictures and videos on allowed websites too."
+          }
+        }
+      }
+    },
+    "Auf das Feld unter der Uhr tippen und **Lumen › Durchatmen** wählen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche la zone sous l’heure et choisis **Lumen › Respirer**."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca l’area sotto l’orologio e scegli **Lumen › Respira**."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the area below the clock and choose **Lumen › Take a breath**."
+          }
+        }
+      }
+    },
+    "Auf dem Sperrbildschirm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l’écran verrouillé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella schermata di blocco"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the Lock Screen"
           }
         }
       }
@@ -2819,6 +2907,82 @@
         }
       }
     },
+    "Das iPhone prüft die Bilder selbst, Apple bekommt sie nicht zu sehen.": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L’iPad vérifie lui-même les images, Apple ne les voit pas."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L’iPhone vérifie lui-même les images, Apple ne les voit pas."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L’iPad controlla le immagini da solo, Apple non le vede."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L’iPhone controlla le immagini da solo, Apple non le vede."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The iPad checks the pictures itself; Apple does not see them."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The iPhone checks the pictures itself; Apple does not see them."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das iPad prüft die Bilder selbst, Apple bekommt sie nicht zu sehen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das iPhone prüft die Bilder selbst, Apple bekommt sie nicht zu sehen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Das ist kein Code der Eltern aus Lumen.": {
       "localizations": {
         "fr": {
@@ -3429,6 +3593,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Telegram usually sends the sign-in code to its own app. Keep it installed until then."
+          }
+        }
+      }
+    },
+    "Den Schalter einschalten. Bei den Apps darunter alle eingeschaltet lassen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active l’interrupteur. Laisse activées toutes les apps affichées en dessous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva l’interruttore. Lascia attive tutte le app elencate sotto."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on the switch. Leave all the apps below it turned on."
+          }
+        }
+      }
+    },
+    "Den Sperrbildschirm lange gedrückt halten, dann **Anpassen**.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintiens le doigt sur l’écran verrouillé, puis **Personnaliser**."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuta la schermata di blocco, poi **Personalizza**."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold the Lock Screen, then tap **Customise**."
+          }
+        }
+      }
+    },
+    "Denselben Knopf kannst du unten auf den Sperrbildschirm legen, anstelle von Taschenlampe oder Kamera. Hat dein iPhone eine Aktionstaste, geht es auch dort: **Einstellungen › Aktionstaste › Steuerelement**.": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tu peux aussi placer ce bouton en bas de l’écran verrouillé, à la place de la lampe torche ou de l’appareil photo. Si ton iPad a un bouton Action, cela marche aussi : **Réglages › Bouton Action › Commande**."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tu peux aussi placer ce bouton en bas de l’écran verrouillé, à la place de la lampe torche ou de l’appareil photo. Si ton iPhone a un bouton Action, cela marche aussi : **Réglages › Bouton Action › Commande**."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Puoi mettere lo stesso pulsante in basso nella schermata di blocco, al posto della torcia o della fotocamera. Se il tuo iPad ha il tasto Azione, funziona anche lì: **Impostazioni › Tasto Azione › Controllo**."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Puoi mettere lo stesso pulsante in basso nella schermata di blocco, al posto della torcia o della fotocamera. Se il tuo iPhone ha il tasto Azione, funziona anche lì: **Impostazioni › Tasto Azione › Controllo**."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You can put the same button at the bottom of the Lock Screen, in place of the torch or camera. If your iPad has an Action button, it works there too: **Settings › Action Button › Control**."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You can put the same button at the bottom of the Lock Screen, in place of the torch or camera. If your iPhone has an Action button, it works there too: **Settings › Action Button › Control**."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Denselben Knopf kannst du unten auf den Sperrbildschirm legen, anstelle von Taschenlampe oder Kamera. Hat dein iPad eine Aktionstaste, geht es auch dort: **Einstellungen › Aktionstaste › Steuerelement**."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Denselben Knopf kannst du unten auf den Sperrbildschirm legen, anstelle von Taschenlampe oder Kamera. Hat dein iPhone eine Aktionstaste, geht es auch dort: **Einstellungen › Aktionstaste › Steuerelement**."
+                }
+              }
+            }
           }
         }
       }
@@ -4451,6 +4735,28 @@
         }
       }
     },
+    "Durchatmen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respirer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a breath"
+          }
+        }
+      }
+    },
     "E-Mail der Vertrauensperson": {
       "localizations": {
         "fr": {
@@ -4491,6 +4797,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prepare email now"
+          }
+        }
+      }
+    },
+    "Ehrlich: Du kannst ein verdecktes Bild trotzdem öffnen und die Warnung wieder ausschalten. Sie schützt vor Überraschungen, sie ist keine Sperre. In WhatsApp und den meisten anderen Apps wirkt sie nicht.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour être honnête : tu peux quand même ouvrir une image masquée et désactiver l’avertissement. Il protège des surprises, ce n’est pas un blocage. Il n’agit pas dans WhatsApp ni dans la plupart des autres apps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dire il vero: puoi comunque aprire un’immagine coperta e disattivare l’avviso. Protegge dalle sorprese, non è un blocco. In WhatsApp e nella maggior parte delle altre app non funziona."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To be honest: you can still open a covered picture and turn the warning off again. It protects you from surprises; it is not a block. It does not work in WhatsApp or most other apps."
           }
         }
       }
@@ -5483,6 +5811,28 @@
         }
       }
     },
+    "Ganz nach unten zu **Warnung vor sensiblen Inhalten**.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout en bas, choisis **Avertissements relatifs au contenu sensible**."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In fondo, scegli **Avviso contenuti sensibili**."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll to the bottom and choose **Sensitive Content Warning**."
+          }
+        }
+      }
+    },
     "Ganzes iPhone schützen": {
       "localizations": {
         "fr": {
@@ -6295,6 +6645,28 @@
         }
       }
     },
+    "Hilfe mit einem Tipp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide en un geste"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuto con un tocco"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help in one tap"
+          }
+        }
+      }
+    },
     "Hinweis: Diese Schritte macht man in den iPhone-Einstellungen, nicht in Lumen. Apple lässt App-Sperren und den Löschschutz nur so zu.": {
       "localizations": {
         "fr": {
@@ -6597,6 +6969,28 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Im Kontrollzentrum": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans le centre de contrôle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nel Centro di Controllo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Control Centre"
           }
         }
       }
@@ -7257,6 +7651,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contacts"
+          }
+        }
+      }
+    },
+    "Kontrollzentrum öffnen und oben links auf das **Plus** tippen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre le centre de contrôle et touche le **plus** en haut à gauche."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri il Centro di Controllo e tocca il **più** in alto a sinistra."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Control Centre and tap the **plus** at the top left."
           }
         }
       }
@@ -8047,6 +8463,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lumen would like to %@"
+          }
+        }
+      }
+    },
+    "Lumen prüft Bilder nur im eigenen Browser. Für Apples Nachrichten, AirDrop und Videonachrichten in FaceTime hat das iPhone eine eigene Warnung: Sie verdeckt anstössige Bilder und Videos, bevor du sie siehst.": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen ne vérifie les images que dans son propre navigateur. Pour Messages, AirDrop et les messages vidéo FaceTime, l’iPad a son propre avertissement : il masque les images et vidéos indécentes avant que tu les voies."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen ne vérifie les images que dans son propre navigateur. Pour Messages, AirDrop et les messages vidéo FaceTime, l’iPhone a son propre avertissement : il masque les images et vidéos indécentes avant que tu les voies."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen controlla le immagini solo nel proprio browser. Per Messaggi, AirDrop e i videomessaggi di FaceTime l’iPad ha un proprio avviso: copre le immagini e i video indecenti prima che tu li veda."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen controlla le immagini solo nel proprio browser. Per Messaggi, AirDrop e i videomessaggi di FaceTime l’iPhone ha un proprio avviso: copre le immagini e i video indecenti prima che tu li veda."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen only checks pictures in its own browser. For Apple’s Messages, AirDrop and FaceTime video messages, the iPad has its own warning: it covers indecent pictures and videos before you see them."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen only checks pictures in its own browser. For Apple’s Messages, AirDrop and FaceTime video messages, the iPhone has its own warning: it covers indecent pictures and videos before you see them."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen prüft Bilder nur im eigenen Browser. Für Apples Nachrichten, AirDrop und Videonachrichten in FaceTime hat das iPad eine eigene Warnung: Sie verdeckt anstössige Bilder und Videos, bevor du sie siehst."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Lumen prüft Bilder nur im eigenen Browser. Für Apples Nachrichten, AirDrop und Videonachrichten in FaceTime hat das iPhone eine eigene Warnung: Sie verdeckt anstössige Bilder und Videos, bevor du sie siehst."
+                }
+              }
+            }
           }
         }
       }
@@ -9021,6 +9513,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect to another device"
+          }
+        }
+      }
+    },
+    "Mit «Durchatmen» bist du vom Sperrbildschirm aus mit einem Tipp bei der Hilfe von Lumen. Der Knopf macht dasselbe wie der Notfall-Knopf: 12 Minuten Pause für den Browser. Von aussen sieht man nur das Wort «Durchatmen».": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec « Respirer », tu arrives en un geste à l’aide de Lumen depuis l’écran verrouillé. Le bouton fait la même chose que le bouton d’urgence : 12 minutes de pause pour le navigateur. De l’extérieur, on ne voit que le mot « Respirer »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con «Respira» arrivi con un tocco all’aiuto di Lumen dalla schermata di blocco. Il pulsante fa la stessa cosa del pulsante d’emergenza: 12 minuti di pausa per il browser. Da fuori si vede solo la parola «Respira»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With “Take a breath” you get to Lumen’s help from the Lock Screen in one tap. The button does the same as the emergency button: a 12-minute break for the browser. Anyone looking only sees the words “Take a breath”."
           }
         }
       }
@@ -12531,6 +13045,28 @@
         }
       }
     },
+    "Warnung vor heiklen Bildern": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertissement pour les images sensibles"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso per le immagini delicate"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warning for sensitive pictures"
+          }
+        }
+      }
+    },
     "Warum es sich lohnt": {
       "localizations": {
         "fr": {
@@ -13509,6 +14045,28 @@
         }
       }
     },
+    "Ziel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target"
+          }
+        }
+      }
+    },
     "Zu viele Versuche. Bitte warte %lld Minuten.": {
       "localizations": {
         "fr": {
@@ -14053,6 +14611,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "First open the web page with the QR code in the browser, then come back here."
+          }
+        }
+      }
+    },
+    "Öffnet Lumen gleich bei der Hilfe für schwere Momente.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre Lumen directement sur l’aide pour les moments difficiles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre Lumen direttamente all’aiuto per i momenti difficili."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Lumen right at the help for hard moments."
           }
         }
       }

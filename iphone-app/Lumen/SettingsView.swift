@@ -342,6 +342,8 @@ struct SettingsForm: View {
         NavigationLink("Apps sperren und Inhalte ab 18") { AppsView() }
         #endif
         NavigationLink("Ganzes iPhone schützen") { PhoneProtectionGuide() }
+        NavigationLink("Warnung vor heiklen Bildern") { BilderWarnungGuide() }
+        if AppStore.shared.settings.modus != "glaube" { NavigationLink("Hilfe mit einem Tipp") { DurchatmenGuide() } }
         NavigationLink("Sperrliste für Safari") { SafariGuide() }
     } header: { Text("Mehr Schutz") }
 
@@ -453,6 +455,54 @@ struct PhoneProtectionGuide: View {
         }
         .background(Theme.bg)
         .navigationTitle("Ganzes iPhone schützen")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Apples eigene Prüfung für Nachrichten, AirDrop und FaceTime: Dort kann Lumen nichts prüfen (support.apple.com/105071)
+struct BilderWarnungGuide: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Lumen prüft Bilder nur im eigenen Browser. Für Apples Nachrichten, AirDrop und Videonachrichten in FaceTime hat das iPhone eine eigene Warnung: Sie verdeckt anstössige Bilder und Videos, bevor du sie siehst.")
+                    .foregroundStyle(Theme.muted)
+                GuideStep(n: 1, text: "**Einstellungen › Datenschutz & Sicherheit** öffnen.")
+                GuideStep(n: 2, text: "Ganz nach unten zu **Warnung vor sensiblen Inhalten**.")
+                GuideStep(n: 3, text: "Den Schalter einschalten. Bei den Apps darunter alle eingeschaltet lassen.")
+                Text("Das iPhone prüft die Bilder selbst, Apple bekommt sie nicht zu sehen.")
+                    .font(.footnote).foregroundStyle(Theme.muted)
+                Text("Ehrlich: Du kannst ein verdecktes Bild trotzdem öffnen und die Warnung wieder ausschalten. Sie schützt vor Überraschungen, sie ist keine Sperre. In WhatsApp und den meisten anderen Apps wirkt sie nicht.")
+                    .font(.footnote).foregroundStyle(Theme.muted)
+            }
+            .padding(20)
+        }
+        .background(Theme.bg)
+        .navigationTitle("Warnung vor heiklen Bildern")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct DurchatmenGuide: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Mit «Durchatmen» bist du vom Sperrbildschirm aus mit einem Tipp bei der Hilfe von Lumen. Der Knopf macht dasselbe wie der Notfall-Knopf: 12 Minuten Pause für den Browser. Von aussen sieht man nur das Wort «Durchatmen».")
+                    .foregroundStyle(Theme.muted)
+                Text("Auf dem Sperrbildschirm").font(.headline)
+                GuideStep(n: 1, text: "Den Sperrbildschirm lange gedrückt halten, dann **Anpassen**.")
+                GuideStep(n: 2, text: "Auf das Feld unter der Uhr tippen und **Lumen › Durchatmen** wählen.")
+                if #available(iOS 18.0, *) {
+                    Text("Im Kontrollzentrum").font(.headline)
+                    GuideStep(n: 1, text: "Kontrollzentrum öffnen und oben links auf das **Plus** tippen.")
+                    GuideStep(n: 2, text: "**Steuerelement hinzufügen**, nach «Durchatmen» suchen und antippen.")
+                    Text("Denselben Knopf kannst du unten auf den Sperrbildschirm legen, anstelle von Taschenlampe oder Kamera. Hat dein iPhone eine Aktionstaste, geht es auch dort: **Einstellungen › Aktionstaste › Steuerelement**.")
+                        .font(.footnote).foregroundStyle(Theme.muted)
+                }
+            }
+            .padding(20)
+        }
+        .background(Theme.bg)
+        .navigationTitle("Hilfe mit einem Tipp")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
