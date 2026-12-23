@@ -56,7 +56,15 @@ let land = (() => { try { const l = localStorage.getItem('lumenAnlaufLand'); if 
 let gruppe = '', such = '';
 
 function anrufen(nr) { A('anrufen', nr); }
-function oeffnen(url) { if (url) A('oeffnen', url); }
+// Während der Notfall-Pause bleibt der Browser zu: kurz sagen, warum sich die Webseite nicht öffnet
+function notfallHinweis(r) {
+  if (r !== 'notfall') return;
+  let h = document.getElementById('notfallHinweis');
+  if (!h) { h = document.createElement('div'); h.id = 'notfallHinweis'; h.setAttribute('role', 'status'); h.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;font-family:LumenText,-apple-system,BlinkMacSystemFont,sans-serif;width:max-content;max-width:min(520px,90vw);padding:13px 18px;border-radius:14px;background:#26304f;color:#fff;font-size:15px;line-height:1.4;box-shadow:0 8px 28px rgba(40,30,10,.3)'; document.documentElement.append(h); }
+  h.textContent = T('Webseiten öffnen sich erst nach der Notfall-Pause wieder. Anrufen kannst du schon jetzt.');
+  clearTimeout(notfallHinweis.t); notfallHinweis.t = setTimeout(() => h.remove(), 6000);
+}
+async function oeffnen(url) { if (url) notfallHinweis(await A('oeffnen', url)); }
 
 function knopf(icon, text, fn, sec) {
   const b = el('button', sec ? 'sec' : ''); b.innerHTML = ico(icon); b.append(document.createTextNode(text)); b.onclick = fn; return b;
