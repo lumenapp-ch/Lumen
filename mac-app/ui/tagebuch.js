@@ -387,7 +387,7 @@ function renderTrag() {
     return b;
   }));
 }
-window.addEventListener('lumen-ausrichtung', () => { if (data) { renderTrag(); applyReadonly(); } });
+document.addEventListener('lumen-ausrichtung', () => { if (data) { renderTrag(); applyReadonly(); } });
 const PURE_YES = ['Danke, Herr, für diesen Tag. Morgen wieder, mit deiner Hilfe.', 'Ein weiterer Tag in Freiheit. Gott sei Dank!', 'Treu im Kleinen. Darauf lässt sich bauen.'];
 const PURE_YES_OHNE = ['Ein weiterer Tag in Freiheit. Gut gemacht!', 'Treu im Kleinen. Darauf lässt sich bauen.', 'Heute bestanden. Morgen wieder.'];
 const PURE_NO = 'Fallen ist menschlich, liegen bleiben nicht. Gott wartet auf dich wie der Vater auf den verlorenen Sohn. Geh bald zur Beichte und fang morgen neu an. Du bist nicht allein.';

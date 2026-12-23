@@ -35,6 +35,17 @@ function zeile(text, icon, sub) {
   const tag = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
   const pic = $('pic'); if (pic) pic.style.backgroundImage = `url("bilder/${liste[tag % liste.length]}.jpg")`;
 })();
+// Bei Sperren des Schutzes und bei dem, was man selbst weglässt: das eigene Haus mit seinen Säulen, das Gebet steht dann oben im Himmel.
+// Kinder haben kein Haus (kindSeite nimmt es wieder weg).
+const HAUS = ['explizit', 'text', 'suche', 'video', 'live', 'warnung', 'eigene', 'dienstverzicht'].includes(kind);
+let hausWeg = () => {};
+if (HAUS) {
+  const p = $('pic'), alt = [p.style.backgroundImage, p.style.backgroundPosition];
+  const zeigen = () => { p.style.backgroundImage = `url("bilder/haus-${window.lumenAusrichtung === 'ohne' ? 'ohne-' : ''}${window.LUMEN_LANG || 'de'}.jpg")`; p.style.backgroundPosition = ''; };
+  p.classList.add('haus'); zeigen(); document.addEventListener('lumen-ausrichtung', zeigen);
+  hausWeg = () => { document.removeEventListener('lumen-ausrichtung', zeigen); p.classList.remove('haus'); [p.style.backgroundImage, p.style.backgroundPosition] = alt; };
+}
+if (kind === 'explizit') $('lead').textContent = 'Diese Seite hätte dir nicht gutgetan. Dein Haus trägt dich. Atme einmal tief durch.';
 if (kind === 'text') $('lead').textContent = 'Der Text dieser Seite ist nicht gut für dich. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.';
 if (kind === 'video') { $('title').textContent = 'Dieses Video ist gesperrt'; $('lead').textContent = 'Lumen hat dieses Video aus Vorsicht gesperrt: Titel, Kanal oder Bilder sind aufgefallen. Du musst dir das nicht ansehen. Was brauchst du gerade wirklich?'; }
 if (kind === 'live') { $('title').textContent = 'Dieser Livestream ist angehalten'; $('lead').textContent = 'In diesem Stream sind freizügige oder anzügliche Bilder aufgetaucht, oder er läuft in einer Kategorie, die dir nicht guttut. Was brauchst du gerade wirklich?'; }
@@ -46,6 +57,7 @@ if (kind === 'dienst') { $('title').textContent = 'Braucht eine Freigabe'; $('le
 if (kind === 'dienstteil') { $('title').textContent = 'Dieser Teil ist geschlossen'; $('lead').textContent = 'Lumen zeigt hier nur das Nötige. Was wolltest du eigentlich tun?'; $('sos').classList.add('hidden'); }
 if (kind === 'dienstverzicht') { $('title').textContent = 'Das lässt du gerade weg'; $('lead').textContent = 'So hast du es dir unter «Dein Haus» vorgenommen. Jedes Mal, wenn du verzichtest, wirst du freier.'; }
 if (kind === 'dienstzu') { $('title').textContent = 'Gesperrt'; $('lead').textContent = 'Deine Vertrauensperson hat diesen Dienst in Lumen gesperrt.'; $('sos').classList.add('hidden'); }
+if (kind === 'abend' || kind === 'schlaf') $('home').before($('diary')); // am Abend zuerst das Tagebuch
 if (kind === 'abend') {
   $('title').textContent = 'Abendruhe';
   $('lead').textContent = 'Am Abend sind nur noch Tagebuch, Bibel und kirchliche Seiten offen. Zeit, den Tag in Ruhe abzuschliessen.';
@@ -151,6 +163,7 @@ $('relAlways').onclick = () => release('always');
 $('relPin').onkeydown = e => { if (e.key === 'Enter') release('hour'); };
 // iPhone eines Kindes (Kinder.swift): andere Worte, statt der Vertrauensperson die Eltern, kein Vermerk im Tagebuch
 function kindSeite(i) {
+  hausWeg();
   const T = s => (window.t ? window.t(s) : s), fragen = !['abend', 'schlaf', 'fokus', 'suche', 'video', 'live', 'dienstteil'].includes(kind) && !!i.host;
   $('sos').classList.add('hidden'); $('note').textContent = '';
   const w = {

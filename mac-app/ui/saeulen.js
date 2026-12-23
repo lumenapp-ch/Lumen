@@ -183,7 +183,7 @@
     ['haus', 'Mach einem anderen Menschen Mut.']
   ];
   function weg(n, ausrichtung) {
-    const woche = Math.floor((n - 1) / 7) + 1, w = WEG[woche - 1]; if (!w) return null;
+    const woche = Math.floor((n - 1) / 7) + 1, w = n <= 90 && WEG[woche - 1]; if (!w) return null;
     const ohne = ausrichtung === 'ohne', b = BILD[w[0] === 'haus' || w[0] === 'glaube' ? (ohne ? 'warum' : 'glaube') : w[0]];
     return { woche, name: w[0] === 'haus' ? 'Das ganze Haus' : NAME[w[0] === 'glaube' && ohne ? 'warum' : w[0]], schritt: ohne && w[2] || w[1], bild: b[0], ort: b[1] };
   }

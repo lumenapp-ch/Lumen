@@ -182,7 +182,7 @@
           const zeile = ziel => { const z = document.createElement('section'); z.className = 'block zeile'; z.append(ziel); li.append(z); };
           if ($('spAuf')) zeile($('spAuf'));
           const ae = $('fAend'); if (ae && ae.firstChild && ae.firstChild.nodeType === 3) ae.firstChild.remove(); // «· » davor
-          const neu = document.createElement('a'); neu.textContent = T('Weiteren Kurs beginnen'); neu.setAttribute('role', 'button');
+          const neu = document.createElement('a'); neu.textContent = T('Alle Kurse'); neu.setAttribute('role', 'button');
           neu.onclick = () => { const n = document.querySelector('#tabs .neu'); if (n) { n.click(); scrollTo(0, 0); } }; zeile(neu);
         }
       }

@@ -30,6 +30,21 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     await s.evaluate(() => { location.href = 'https://www.instagram.com/direct/inbox/'; }).catch(() => {}); await w(2500);
     const b = seite(/blocked\.html/); assert.ok(b && b.url().endsWith('#dienstverzicht'), 'Instagram bleibt zu');
     assert.ok((await b.innerText('body')).includes('Das lässt du gerade weg')); await foto(b, 'haus-4');
+    // Am Abend antippen, was getragen hat: landet im Tagebuch und als Licht in der Statistik
+    await ui('openDiary'); await w(2000);
+    const d = seite(/tagebuch\.html/); assert.ok(d, 'Tagebuch'); await d.click('#reiter [data-z=abend]'); await d.click('#trag >> text=Gemeinschaft'); await w(1500); await foto(d, 'haus-5');
+    await ui('seite', 'statistik'); await w(1800);
+    const st = seite(/statistik\.html/); assert.ok(st, 'Statistik'); assert.match(await st.getAttribute('#trHaus svg', 'aria-label'), /Gemeinschaft 1/); await foto(st, 'haus-6');
+    // Kurse: Säule öffnen, Impuls lesen, zurück
+    await ui('seite', 'programm'); await w(1800);
+    const p = seite(/programm\.html/); assert.ok(p, 'Kurse'); if (await p.isVisible('#kurseAnsehen')) await p.click('#kurseAnsehen');
+    if (await p.isVisible('#tabs .neu')) await p.click('#tabs .neu'); // im Advent läuft schon ein Weg
+    await p.click('[data-saeule=verzicht]'); await p.click('#bereich >> text=Leere aushalten'); assert.ok((await p.innerText('#bereich')).includes('Zum Ausprobieren')); await foto(p, 'haus-7');
+    await p.click('#bereich >> text=Zurück'); await p.click('#bereich >> text=Alle Kurse'); assert.ok(await p.isVisible('#wahl'));
+    // 90 Tage begonnen: auf der Startseite steht der Tag des Weges mit der Säule der Woche
+    await p.click('#liste >> text=Heute beginnen'); await p.waitForSelector('#hSaeule >> text=Das Handy schläft nicht in deinem Zimmer.');
+    await ui('newTab').catch(() => {}); await w(2000);
+    const s2 = app.windows().filter(x => !x.isClosed() && /lumen:\/\/app\/start/.test(x.url())).pop(); await s2.waitForSelector('#sk >> text=Tag 1 von 90'); await foto(s2, 'haus-8');
     console.log('Dein Haus in der App: alles in Ordnung');
   } finally { await app.close().catch(() => {}); }
 })().catch(e => { console.error(e); process.exit(1); });

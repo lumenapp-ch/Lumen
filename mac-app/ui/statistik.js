@@ -115,5 +115,5 @@ function render() {
 for (const b of document.querySelectorAll('#seg button')) b.onclick = () => { span = +b.dataset.v; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); render(); };
 window.lumen.diary('get').then(d => { data = d || { days: {} }; render(); });
 window.lumenModus = () => { if (data) render(); };
-window.addEventListener('lumen-ausrichtung', () => { if (data) render(); });
+document.addEventListener('lumen-ausrichtung', () => { if (data) render(); });
 lumenNeuerTag();
