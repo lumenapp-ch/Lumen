@@ -483,13 +483,15 @@ body.heuteneu #hliste .hz.halb{flex:1 1 calc(50% - 10px);width:auto}
 }
 @media (min-width:881px){body:has(#pic) .side{padding-left:40px!important;padding-right:40px!important}}   /* Sperrseite: Abstand zum Bild */
 /* Sperrseite im Hochformat: Text in der Mitte unter dem Bild */
-@media (min-width:701px) and (max-width:880px){body:has(#pic) .inner{margin:0 auto}}
+@media (min-width:561px) and (max-width:880px){body:has(#pic) .inner{margin:0 auto}body:has(#pic) .side{padding-top:28px!important}}
+/* Schmales Fenster: Platz für die Fensterknöpfe von iPadOS oben links */
+@media (max-width:700px){html.ipad .ov-page #ov{padding-top:44px!important}}
 /* Notfall und Fokus: gut lesbare Breite */
 @media (min-width:701px){.ov-page .ovcard{max-width:640px}}
 /* Kalender: Namen auf zwei Zeilen statt nach wenigen Buchstaben abgeschnitten */
 @media (min-width:701px){body:has(#mini) .mon .fest,body:has(#mini) .mon .ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;hyphens:auto}}
 /* Notizen: Liste und Notiz nebeneinander, mit genug Platz auch die Ordner */
-@media (min-width:701px){
+@media (min-width:640px){
   body:has(#tool) .app{grid-template-columns:250px minmax(0,1fr)!important}
   body:has(#tool) .app > .ed{display:flex!important}
   body:has(#tool) .app:not(.v-side) > .list{display:block!important}

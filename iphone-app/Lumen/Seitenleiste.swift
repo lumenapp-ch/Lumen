@@ -16,28 +16,36 @@ extension EnvironmentValues {
 struct BreiterRahmen<Inhalt: View>: View {
     @Environment(\.horizontalSizeClass) private var klasse
     @State private var breite: CGFloat = 0
+    @State private var imFenster = false
     @ViewBuilder let inhalt: () -> Inhalt
 
     private var breit: Bool { Geraet.iPad && klasse == .regular }
 
     var body: some View {
         HStack(spacing: 0) {
-            if breit { Seitenleiste(quer: breite >= 1100) }
+            if breit { Seitenleiste(quer: breite >= 1100, imFenster: imFenster) }
             inhalt().environment(\.lumenBreit, breit)
         }
         .background {
             GeometryReader { g in
                 Color.clear
-                    .onAppear { breite = g.size.width }
-                    .onChange(of: g.size.width) { _, b in breite = b }
+                    .onAppear { messen(g) }
+                    .onChange(of: g.size) { _, _ in messen(g) }
             }
         }
+    }
+
+    private func messen(_ g: GeometryProxy) {
+        breite = g.size.width
+        imFenster = g.size.width < UIScreen.main.bounds.width - 1
     }
 }
 
 struct Seitenleiste: View {
     /// Viel Platz: anfangs mit Namen. Hochformat: anfangs nur Symbole. Beides merkt sich Lumen getrennt.
     let quer: Bool
+    /// Lumen läuft in einem Fenster: Oben links liegen dann die Fensterknöpfe von iPadOS
+    var imFenster = false
     @EnvironmentObject private var store: AppStore
     @EnvironmentObject private var nav: Navigation
     @ObservedObject private var kinder = Kinder.shared
@@ -125,7 +133,7 @@ struct Seitenleiste: View {
             .buttonStyle(.plain).hoverEffect()
             .accessibilityLabel(offen ? Text("Seitenleiste einklappen") : Text("Seitenleiste ausklappen"))
         }
-        .padding(.leading, offen ? 22 : 0).padding(.trailing, offen ? 8 : 0).padding(.top, 8).padding(.bottom, 10)
+        .padding(.leading, offen ? 22 : 0).padding(.trailing, offen ? 8 : 0).padding(.top, imFenster ? 40 : 8).padding(.bottom, 10)
     }
 
     @ViewBuilder private func favorit(_ id: String) -> some View {

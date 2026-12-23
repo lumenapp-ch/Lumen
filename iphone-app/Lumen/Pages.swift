@@ -720,6 +720,7 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
         webView.scrollView.maximumZoomScale = 1
         webView.ohneEingabeLeiste()
         webView.isOpaque = false
+        if Geraet.iPad { webView.scrollView.contentInsetAdjustmentBehavior = .never }   // Seiten mit fester Höhe reichen bis an den unteren Rand
         webView.backgroundColor = UIColor(Theme.bg)
         _ = Self.textBeobachter
         load(start)

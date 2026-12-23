@@ -107,7 +107,7 @@ struct BrowserView: View {
                 .opacity(guardian.mode == nil ? 0 : 1)
                 .allowsHitTesting(guardian.mode != nil)
                 .ignoresSafeArea(.keyboard)
-                .background { if guardian.mode != nil && breit { Theme.bg.ignoresSafeArea() } }   // auch hinter der Uhr nichts vom Browser
+                .background { if guardian.mode != nil { Theme.bg.ignoresSafeArea() } }   // auch hinter der Uhr nichts vom Browser
         }
         .sheet(isPresented: $showBookmarks) { BookmarksSheet() }
         .sheet(isPresented: $showDownloads) { DownloadsSheet() }
