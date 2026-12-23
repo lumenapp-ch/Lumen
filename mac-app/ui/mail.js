@@ -158,15 +158,24 @@ async function lesen(m, el) {
   if (r.gesperrt) { box.innerHTML = '<div class="leer">Diese Mail enthält unangemessene Inhalte und wird nicht angezeigt.</div>'; return; }
   const name = String(r.from || '').replace(/<.*>/, '').replace(/"/g, '').trim() || r.fromAddr;
   const k = kontoVon(m.konto);
+  // Allen antworten: Absender und alle übrigen Empfänger, ohne die eigenen Adressen und ohne Doppelte
+  const eigen = new Set(konten.flatMap(x => [x.user, ...(x.aliase || [])]).map(x => String(x).toLowerCase())), vonMir = eigen.has(String(r.fromAddr || '').toLowerCase());
+  const einmal = (l, ohne) => { const da = new Set(ohne); return (l || []).filter(x => x.a && !eigen.has(x.a.toLowerCase()) && !da.has(x.a.toLowerCase()) && da.add(x.a.toLowerCase())); };
+  const antwort = vonMir ? einmal(r.anListe, []) : (r.antwortAn && r.antwortAn.length ? r.antwortAn : [{ n: '', a: r.fromAddr || m.adresse }]);
+  const weitere = einmal([...(vonMir ? [] : r.anListe || []), ...(r.ccListe || [])], antwort.map(x => x.a.toLowerCase())), alle = weitere.length > 0;
+  const namen = l => (l || []).map(x => x.n || x.a).join(', '), an = namen(r.anListe), kopie = namen(r.ccListe);
   box.innerHTML = `<h2>${esc(r.subject || '(ohne Betreff)')}</h2>
-    <div class="kopf"><div class="av" style="background:${farbe(name)}">${esc(kuerzel(name))}</div><div><b>${esc(name)}</b>${r.fromAddr && r.fromAddr !== name ? ` <span class="small" style="color:var(--mut)">&lt;${esc(r.fromAddr)}&gt;</span>` : ''}<small>${konten.length > 1 ? `<span class="chip" style="--kf:${esc(kFarbe(k))}">${esc(k.titel || r.kontoUser)}<span class="fach">${esc(fachName(sel.konto === 'alle' ? 'INBOX' : sel.fach))}</span></span> ` : ''}${esc(new Date(r.date).toLocaleString((window.LUMEN_LOCALE || 'de-CH'), { dateStyle: 'medium', timeStyle: 'short' }))}</small></div></div>
-    <div class="akt">${sel.fach === 'drafts' ? '<button id="rWeiter">✎ Weiter schreiben</button>' : ''}<button id="rAnt">↩ Antworten</button><button id="rWei">↪ Weiterleiten</button><button id="rDel">🗑 Löschen</button></div>
+    <div class="kopf"><div class="av" style="background:${farbe(name)}">${esc(kuerzel(name))}</div><div><b>${esc(name)}</b>${r.fromAddr && r.fromAddr !== name ? ` <span class="small" style="color:var(--mut)">&lt;${esc(r.fromAddr)}&gt;</span>` : ''}<small>${konten.length > 1 ? `<span class="chip" style="--kf:${esc(kFarbe(k))}">${esc(k.titel || r.kontoUser)}<span class="fach">${esc(fachName(sel.konto === 'alle' ? 'INBOX' : sel.fach))}</span></span> ` : ''}${esc(new Date(r.date).toLocaleString((window.LUMEN_LOCALE || 'de-CH'), { dateStyle: 'medium', timeStyle: 'short' }))}</small>${an && (kopie || (r.anListe || []).length > 1) ? `<small>An: <span translate="no">${esc(an)}</span></small>` : ''}${kopie ? `<small>Kopie: <span translate="no">${esc(kopie)}</span></small>` : ''}</div></div>
+    <div class="akt">${sel.fach === 'drafts' ? '<button id="rWeiter">✎ Weiter schreiben</button>' : ''}<button id="rAnt">↩ Antworten</button>${alle ? '<button id="rAlle">↩ Allen antworten</button>' : ''}<button id="rWei">↪ Weiterleiten</button><button id="rDel">🗑 Löschen</button></div>
     <div class="pruef${r.hidden ? ' aus' : ''}">${r.hidden ? `Beim Öffnen geprüft: ${r.hidden} Bild${r.hidden > 1 ? 'er' : ''} ausgeblendet` : r.shown ? `✓ Beim Öffnen geprüft: ${r.shown} Bild${r.shown > 1 ? 'er' : ''} unbedenklich` : '✓ Beim Öffnen geprüft'}</div>`;
   const zitat = (r.text || '').split('\n').map(l => '> ' + l).join('\n');
   const anAlias = (k.aliase || []).find(a => String(m.an || '').toLowerCase() === a);
-  $('rAnt').onclick = () => compose({ konto: m.konto, von: anAlias, to: r.fromAddr || m.adresse, subject: /^(re|aw):/i.test(r.subject) ? r.subject : 'Re: ' + r.subject, text: '\n\n' + zitat, inReplyTo: r.messageId, references: [...(r.references || []), r.messageId].filter(Boolean) });
-  $('rWei').onclick = () => compose({ konto: m.konto, to: '', subject: /^(fwd|wg):/i.test(r.subject) ? r.subject : 'Wg: ' + r.subject, text: `\n\n---------- Weitergeleitete Mail ----------\nVon: ${r.from}\nDatum: ${new Date(r.date).toLocaleString((window.LUMEN_LOCALE || 'de-CH'))}\nBetreff: ${r.subject}\n\n${r.text || ''}` });
-  if ($('rWeiter')) $('rWeiter').onclick = () => compose({ konto: m.konto, von: (String(r.fromAddr || '').toLowerCase()), to: r.toAddr || '', subject: r.subject || '', text: r.text || '', entwurf: { ordner: m.ordner, uid: m.uid } });
+  if (r.anhaenge && r.anhaenge.length) box.append(anhaengeZeigen(r.anhaenge, m));
+  const antworten = allen => compose({ konto: m.konto, von: anAlias, to: adrText(antwort), cc: allen ? adrText(weitere) : '', subject: /^(re|aw):/i.test(r.subject) ? r.subject : 'Re: ' + r.subject, text: '\n\n' + zitat, inReplyTo: r.messageId, references: [...(r.references || []), r.messageId].filter(Boolean) });
+  $('rAnt').onclick = () => antworten(false); if ($('rAlle')) $('rAlle').onclick = () => antworten(true);
+  const nur = (r.anhaenge || []).map(x => x.i);
+  $('rWei').onclick = () => compose({ konto: m.konto, to: '', subject: /^(fwd|wg):/i.test(r.subject) ? r.subject : 'Wg: ' + r.subject, text: `\n\n---------- Weitergeleitete Mail ----------\nVon: ${r.from}\nDatum: ${new Date(r.date).toLocaleString((window.LUMEN_LOCALE || 'de-CH'))}\nBetreff: ${r.subject}\n\n${r.text || ''}`, anhVon: nur.length ? { konto: m.konto, ordner: m.ordner, uid: m.uid, nur } : null });
+  if ($('rWeiter')) $('rWeiter').onclick = () => compose({ konto: m.konto, von: (String(r.fromAddr || '').toLowerCase()), to: adrText(r.anListe) || r.toAddr || '', cc: adrText(r.ccListe), bcc: adrText(r.bccListe), subject: r.subject || '', text: r.text || '', anhVon: nur.length ? { konto: m.konto, ordner: m.ordner, uid: m.uid, nur, entwurf: true } : null, entwurf: { ordner: m.ordner, uid: m.uid } });
   $('rDel').onclick = async () => { $('rDel').disabled = true; const x = await M('loeschen', { konto: m.konto, ordner: m.ordner, uid: m.uid }); if (x && x.ok) { list = list.filter(y => y !== m); cur = null; zeigeListe(); box.innerHTML = '<div class="leer">In den Papierkorb gelegt.</div>'; } else { $('rDel').disabled = false; alert((x && x.error) || 'Löschen ging nicht.'); } };
   if (r.html) {
     const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-same-origin');
@@ -179,6 +188,41 @@ async function lesen(m, el) {
     for (const x of r.links) { const b = document.createElement('button'); b.textContent = `${x.text} (${x.host})`; b.onclick = () => window.lumen.ui('openLink', x.url); l.append(b); }
     box.append(l);
   }
+}
+// { n: Name, a: Adresse }[] → «"Keller, Anna" <anna@…>, …»
+const adrText = l => (l || []).map(x => x.n && x.n !== x.a ? `"${x.n.replace(/["\\\r\n]/g, '')}" <${x.a}>` : x.a).join(', ');
+const groesse = n => n >= 1e6 ? (n / 1048576).toLocaleString(window.LUMEN_LOCALE || 'de-CH', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+// Anhänge der geöffneten Mail: Bilder prüft Lumen, bevor man sie öffnen kann; Programme bleiben gesperrt
+function anhaengeZeigen(l, m) {
+  const kasten = document.createElement('div'); kasten.className = 'anh'; kasten.setAttribute('role', 'group'); kasten.setAttribute('aria-label', 'Anhänge');
+  const wo = { konto: m.konto, ordner: m.ordner, uid: m.uid };
+  for (const x of l) {
+    const z = document.createElement('div'), n = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
+    z.className = 'z'; n.className = 'n'; b.textContent = x.name; b.setAttribute('translate', 'no'); s.textContent = groesse(x.size); n.append(b, s); z.append(n); kasten.append(z);
+    const T = t => window.t ? window.t(t) : t, unten = t => { s.textContent = t ? groesse(x.size) + ' · ' + T(t) : groesse(x.size); };
+    const zu = grund => { z.querySelectorAll('button').forEach(y => y.remove()); const g = document.createElement('span'); g.className = 'zu'; g.textContent = 'Gesperrt'; z.append(g); s.textContent = grund || ''; };
+    const knopf = (t, fn) => { const y = document.createElement('button'); y.type = 'button'; y.textContent = t; y.setAttribute('aria-label', T(t) + ': ' + x.name); y.onclick = async () => { y.disabled = true; try { await fn(); } finally { y.disabled = false; } }; z.append(y); };
+    if (x.art === 'programm') { zu('Programme öffnet Lumen nicht aus Mails.'); continue; }
+    const tun = cmd => async () => {
+      unten('Wird geprüft …'); const r = await M(cmd, { ...wo, i: x.i });
+      if (!r || !r.ok) { if (r && r.abgebrochen) return unten(''); return zu((r && r.error) || 'Prüfung fehlgeschlagen.'); }
+      if (cmd === 'anhangZeigen') { unten('geprüft'); bildGross(r.url, x.name); } else if (cmd === 'anhangSichern') unten('Liegt in deinen Downloads');
+    };
+    const knoepfe = () => {
+      if (x.art === 'seite') knopf('Öffnen', tun('anhangOeffnen'));
+      if (x.art === 'bild' && !/\.(hei[cf]|tiff?)$/i.test(x.name)) knopf('Öffnen', tun('anhangZeigen'));
+      knopf('Speichern', tun('anhangSichern'));
+    };
+    if (x.art === 'bild') { unten('Wird geprüft …'); M('anhangPruefen', { ...wo, i: x.i }).then(r => { if (r && r.ok) { unten('geprüft'); knoepfe(); } else zu(r && r.error); }); } else knoepfe();
+  }
+  return kasten;
+}
+function bildGross(url, name) {
+  const h = document.createElement('div'); h.className = 'bildgross'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true');
+  const b = document.createElement('img'); b.src = url; b.alt = name; const z = document.createElement('button'); z.textContent = 'Schliessen';
+  const weg = () => { h.remove(); document.removeEventListener('keydown', esc2); }, esc2 = e => { if (e.key === 'Escape') weg(); };
+  z.onclick = weg; h.onclick = e => { if (e.target === h) weg(); }; document.addEventListener('keydown', esc2);
+  h.append(b, z); document.body.append(h); z.focus();
 }
 // Links in der Mail anklicken (21.12.): Webadressen öffnen im gefilterten Lumen-Browser, mailto: öffnet eine neue Mail
 function linkOeffnen(href, m) {
@@ -237,26 +281,65 @@ function compose(o) {
   const kid = reply.konto || (sel.konto !== 'alle' ? sel.konto : (konten[0] || {}).id), kk = kontoVon(kid);
   const wahl = reply.von || aliasF || kk.user; $('cVon').value = kid + '|' + wahl; if (!$('cVon').value && opt[0]) $('cVon').value = opt[0][0];
   $('cVonZ').classList.toggle('hidden', opt.length < 2 && konten.length < 2); vonFarbe();
-  $('cTo').value = reply.to || ''; $('cSub').value = reply.subject || ''; $('cText').value = reply.text || '';
+  $('cTo').value = reply.to || ''; $('cSub').value = reply.subject || ''; $('cCc').value = reply.cc || ''; $('cBcc').value = reply.bcc || ''; kopieZeigen(!!(reply.cc || reply.bcc));
+  dateien = []; holtDateien = null; dateienZeigen(); if (!reply.anhVon) M('anhangWeg', { alle: true }); $('cVerg').classList.add('hidden'); if (reply.anhVon) dateienHolen(reply, reply.anhVon);
+  $('cText').value = reply.text || '';
   (reply.to ? $('cText') : $('cTo')).focus();
   if (reply.to) $('cText').setSelectionRange(0, 0);
 }
 // Absender-Konto beim Schreiben deutlich: Farbe und Abzeichen des gewählten Kontos
 function vonFarbe() { const k = kontoVon(($('cVon').value || '').split('|')[0]); $('cVonZ').style.setProperty('--kf', kFarbe(k)); $('cVonB').innerHTML = k.id ? abzeichen(k, 24) : ''; }
 $('cVon').onchange = vonFarbe;
-$('cCancel').onclick = () => $('compose').classList.remove('show');
+$('cCancel').onclick = () => { $('compose').classList.remove('show'); M('anhangWeg', { alle: true }); };
+function kopieZeigen(an) { $('cKopie').classList.toggle('hidden', !an); $('cKopien').classList.toggle('hidden', an); }
+$('cKopien').onclick = () => { kopieZeigen(true); $('cCc').focus(); };
+// Dateien zum Senden: { id, name, size }
+let dateien = [], holtDateien = null;
+const dateienSumme = () => dateien.reduce((n, x) => n + x.size, 0);
+function dateienZeigen() {
+  const box = $('cAnh'); box.textContent = '';
+  for (const x of dateien) {
+    const z = document.createElement('div'), n = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), w = document.createElement('button');
+    z.className = 'z'; n.className = 'n'; b.textContent = x.name; b.setAttribute('translate', 'no'); s.textContent = groesse(x.size); n.append(b, s);
+    w.type = 'button'; w.textContent = 'Entfernen'; w.onclick = () => { M('anhangWeg', { id: x.id }); dateien = dateien.filter(y => y !== x); dateienZeigen(); }; z.append(n, w); box.append(z);
+  }
+}
+function dateienHolen(fuer, von) { // Anhänge der weitergeleiteten Mail oder des Entwurfs; Senden wartet darauf
+  $('cErr').textContent = 'Hole Anhänge …';
+  holtDateien = M('anhangWeg', { alle: true }).then(() => M('anhaengeVon', von)).then(r => {
+    if (reply !== fuer) return; holtDateien = null;
+    if (!r || !r.ok) { $('cErr').textContent = (r && r.error) || 'Die Anhänge konnten nicht geholt werden.'; return false; }
+    dateien = [...dateien, ...r.liste]; dateienZeigen(); $('cErr').textContent = r.weg ? 'Gesperrte Anhänge gehen nicht mit.' : ''; return true;
+  });
+}
+async function dateiAnhaengen() {
+  $('cVerg').classList.add('hidden'); const r = await M('dateiWaehlen', { schon: dateienSumme() }); if (!r) return;
+  $('cErr').textContent = r.ok ? '' : r.error || ''; if (r.ok) { dateien = [...dateien, ...r.liste]; dateienZeigen(); }
+}
+$('cDatei').onclick = $('cVergA').onclick = dateiAnhaengen;
+// «Im Anhang …» geschrieben, aber nichts angehängt? Nur der eigene Text zählt, nicht das Zitat. Vier Sprachen, ganze Wörter.
+const VON_ANHANG = /(?<![\p{L}])(?:im anhang|als anhang|anhänge|angehängt\p{L}*|anbei|in der beilage|beiliegend\p{L}*|beigelegt\p{L}*|attached|attachments?|enclosed|ci-joints?|ci-jointes?|pièces? jointes?|en annexe|in allegato|allegat[oaie]|allego)(?![\p{L}])/iu;
+function anhangVergessen() {
+  const eigen = $('cText').value.split(/\n-{6,}[^\n]*-{6,}\n/)[0].split('\n').filter(z => !/^\s*>/.test(z)).join('\n');
+  return !dateien.length && VON_ANHANG.test(eigen);
+}
+const felder = () => { const [vk, va] = $('cVon').value.split('|'); return { konto: vk, von: va, to: $('cTo').value, cc: $('cCc').value, bcc: $('cBcc').value, subject: $('cSub').value, text: $('cText').value, anhaenge: dateien.map(x => x.id) }; };
 $('cEntwurf').onclick = async () => {
-  const [vk, va] = $('cVon').value.split('|'); $('cErr').textContent = 'Sichere …';
-  const r = await M('entwurf', { konto: vk, von: va, to: $('cTo').value, subject: $('cSub').value, text: $('cText').value, alt: reply.entwurf || null });
+  if (holtDateien && await holtDateien === false) return; $('cErr').textContent = 'Sichere …';
+  const r = await M('entwurf', { ...felder(), alt: reply.entwurf || null });
   if (r && r.ok) { $('compose').classList.remove('show'); if (sel.fach === 'drafts') laden(); } else $('cErr').textContent = (r && r.error) || 'Sichern ging nicht.';
 };
-$('cSend').onclick = async () => {
-  $('cErr').textContent = 'Sende …'; $('cSend').disabled = true;
-  const [vk, va] = $('cVon').value.split('|');
-  const r = await M('senden', { konto: vk, von: va, to: $('cTo').value, subject: $('cSub').value, text: $('cText').value, inReplyTo: reply.inReplyTo, references: reply.references, entwurf: reply.entwurf || null });
+$('cSend').onclick = () => senden(false);
+$('cVergS').onclick = () => senden(true);
+async function senden(trotzdem) {
+  if (holtDateien && await holtDateien === false) return;
+  if (!$('cTo').value.trim() && !$('cCc').value.trim() && !$('cBcc').value.trim()) { $('cErr').textContent = 'Bitte gib eine Adresse ein.'; $('cTo').focus(); return; }
+  if (!trotzdem && anhangVergessen()) { $('cVerg').classList.remove('hidden'); $('cVerg').scrollIntoView({ block: 'nearest' }); return; }
+  $('cVerg').classList.add('hidden'); $('cErr').textContent = 'Sende …'; $('cSend').disabled = true;
+  const r = await M('senden', { ...felder(), inReplyTo: reply.inReplyTo, references: reply.references, entwurf: reply.entwurf || null });
   $('cSend').disabled = false;
-  if (r && r.ok) { $('compose').classList.remove('show'); } else $('cErr').textContent = (r && r.error) || 'Senden fehlgeschlagen.';
-};
+  if (r && r.ok) { $('compose').classList.remove('show'); M('anhangWeg', { alle: true }); } else $('cErr').textContent = (r && r.error) || 'Senden fehlgeschlagen.';
+}
 $('reload').onclick = () => laden();
 $('zurListe').onclick = () => document.body.classList.remove('lesend');
 $('such').oninput = () => { such = $('such').value.trim(); zeigeListe(); };

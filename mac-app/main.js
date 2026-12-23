@@ -2947,7 +2947,7 @@ function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; la
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
-if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { tagebuch: () => diaryLoad(), atem: () => atemLesen().besuche, atemAlt: () => { for (const b of Object.values(atemLesen().besuche)) b.z -= 11 * 60000; }, versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { tagebuch: () => diaryLoad(), mailErsatz: (konto, teil) => { mailLoad().konten = [{ ...konto, pass: safeStorage.encryptString('x').toString('base64') }]; mailLib = { ...require('./lib/mail-bundle.js'), ...teil }; return mailLib; }, atem: () => atemLesen().besuche, atemAlt: () => { for (const b of Object.values(atemLesen().besuche)) b.z -= 11 * 60000; }, versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
@@ -6558,6 +6558,7 @@ const mailKurz = k => (k.titel || '').trim() || (({ 'icloud.com': 'iCloud', 'me.
 function mailErr(e, user) {
   const m = String((e && (e.responseText || e.response || e.message)) || e);
   const d = (String(user || '').split('@')[1] || '').toLowerCase();
+  if (/\b552\b|message size|size limit|too large|exceeds/i.test(m)) return 'Die Mail ist deinem Anbieter zu gross. Sende weniger oder kleinere Anhänge.';
   const auth = (e && e.authenticationFailed) || /AUTHENTICATIONFAILED|authentication failed|invalid credentials|login failed|\b535\b|\b534\b|Invalid login|Username and Password not accepted/i.test(m);
   if (auth) {
     if (/^(icloud|me|mac)\.com$/.test(d)) return 'Apple hat die Anmeldung abgelehnt. Gib das App-Passwort ein (sieht so aus: abcd-efgh-ijkl-mnop), nicht dein normales Apple-Passwort. Erstelle sonst ein neues.';
@@ -6575,6 +6576,52 @@ function mailCacheLesen() { if (!mailCache) { try { mailCache = sicher.lesenStre
 let mailCacheT = null;
 function mailCacheSchreiben(key, list) { mailCacheLesen()[key] = list.slice(0, 80); clearTimeout(mailCacheT); mailCacheT = setTimeout(() => { try { sicher.schreiben(mailCacheFile(), JSON.stringify(mailCache), 0o600); } catch {} }, 1500); }
 const MAIL_TRACKER = /\/(open|opened|track|tracking|pixel|beacon|wf\/open|e\/o|o\.gif|t\.gif|spacer\.gif)(\b|\/|\?|\.)|[?&](open_id|trk|tracking_id)=|(^https?:\/\/)([^/]*\.)?(list-manage\.com\/track|mailtrack\.io|mailstat\.us|mandrillapp\.com\/track|sendgrid\.net\/wf\/open|hubspotemail\.net|t\.sidekickopen|emltrk\.com|pixel\.)/i;
+// ---- Anhänge: erst prüfen (dieselben Regeln wie bei Downloads), dann zeigen oder sichern ----
+const mailAnh = require('./lib/mail-anhang');
+const mailUrteile = new Map(), mailGesichert = new Map(), mailAus = new Map(); // Urteil je Bild, schon gesicherte Dateien, Dateien zum Senden
+let mailAusNr = 0;
+const MAIL_PROGRAMM = 'Programme öffnet Lumen nicht aus Mails.';
+async function mailAnhang(k, arg) { // { key, name, art, content } oder null
+  const i = +arg.i, ordner = String(arg.ordner || 'INBOX'), uid = +arg.uid;
+  if (!uid || !Number.isInteger(i) || i < 0) return null;
+  const x = await mailM().anhang(k, ordner, uid, i); if (!x) return null;
+  return { key: [k.id, ordner, uid, i].join('|'), name: mailAnh.name(x.name), art: mailAnh.art(x.name, x.type), type: x.type, content: x.content };
+}
+function mailUrteil(x) {
+  if (x.art === 'programm') return Promise.resolve({ ok: false, reason: MAIL_PROGRAMM });
+  if (mailUrteile.has(x.key)) return mailUrteile.get(x.key);
+  const p = (async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-mail-')), f = path.join(dir, x.name);
+    try { fs.writeFileSync(f, x.content, { mode: 0o600 }); const r = await checkDownload(f, x.name); return r.programm ? { ok: false, reason: MAIL_PROGRAMM } : r; }
+    catch { return { ok: false, reason: 'Prüfung fehlgeschlagen.' }; }
+    finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  })();
+  if (x.art === 'bild') { mailUrteile.set(x.key, p); if (mailUrteile.size > 300) mailUrteile.delete(mailUrteile.keys().next().value); p.then(r => { if (!r.ok) { stats.images++; countDay('images'); } }); }
+  return p;
+}
+async function mailSichern(x) {
+  const da = mailGesichert.get(x.key); if (da && fs.existsSync(da)) return { ok: true, pfad: da, name: path.basename(da) };
+  const r = await mailUrteil(x); if (!r.ok) return { ok: false, error: r.reason };
+  let ziel = null;
+  if (dlImmerFragen()) { ziel = await dlOrtWaehlen(x.name); if (!ziel) return { ok: false, abgebrochen: true }; }
+  else ziel = uniquePath(app.getPath('downloads'), x.name);
+  try { fs.writeFileSync(ziel, x.content); } catch { return { ok: false, error: 'Die Datei konnte nicht gesichert werden.' }; }
+  quarantaene(ziel); mailGesichert.set(x.key, ziel);
+  downloads.unshift({ id: ++dlSeq, name: path.basename(ziel), path: ziel, state: 'Fertig', received: x.content.length, total: x.content.length }); sendDownloads(true);
+  return { ok: true, pfad: ziel, name: path.basename(ziel) };
+}
+const mailAusListe = l => l.map(id => ({ id, name: mailAus.get(id).name, size: mailAus.get(id).content.length }));
+function mailAusDazu(name, content, type) { const id = 'a' + (++mailAusNr); mailAus.set(id, { name: mailAnh.name(name), content, type: type || '' }); return id; }
+// Was hinausgeht: Empfänger, Kopie, Blindkopie und Dateien, für Senden und Entwurf gleich
+function mailInhalt(k, arg) {
+  const adr = t => String(t || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 4000);
+  const anhaenge = (Array.isArray(arg.anhaenge) ? arg.anhaenge : []).map(id => mailAus.get(id)).filter(Boolean);
+  return { zuGross: anhaenge.reduce((n, x) => n + x.content.length, 0) > mailAnh.MAX,
+    fehlt: Array.isArray(arg.anhaenge) && anhaenge.length < arg.anhaenge.length,
+    m: { von: [k.user, ...(k.aliase || [])].find(x => x.toLowerCase() === String(arg.von || '').toLowerCase()) || k.user, to: adr(arg.to), cc: adr(arg.cc), bcc: adr(arg.bcc),
+      subject: String(arg.subject || '').slice(0, 300), text: String(arg.text || '').slice(0, 200000), anhaenge } };
+}
+const MAIL_ZU_GROSS = 'Zusammen dürfen die Anhänge höchstens 20 MB gross sein.', MAIL_FEHLT = 'Ein Anhang ist nicht mehr da. Bitte hänge ihn nochmals an.';
 async function mailCleanHtml(msg) { // Bilder prüfen: nur unbedenkliche Bilder werden eingebettet, alles andere bleibt weg
   let html = msg.html || '', shown = 0, hidden = 0;
   const strict = s.strictness === 'strict' || riskNow(0);
@@ -6685,18 +6732,49 @@ ipcMain.handle('mail', async (e, cmd, arg) => {
         let h = ''; try { h = new URL(x[1]).hostname.replace(/^www\./, ''); } catch { continue; } links.push({ url: x[1], text: t || h, host: h });
       }
       for (const x of (m.html ? [] : (m.text || '').matchAll(/https?:\/\/[^\s<>"']+/g))) { if (links.length < 25 && !seen.has(x[0])) { seen.add(x[0]); let h = ''; try { h = new URL(x[0]).hostname; } catch { continue; } links.push({ url: x[0], text: h, host: h }); } }
-      return { ok: true, links, subject: m.subject, from: m.from, fromAddr: m.fromAddr, to: m.to, toAddr: m.toAddr || '', date: m.date, html: c.html, text: m.text || '', hidden: c.hidden, shown: c.shown, messageId: m.messageId, references: m.references, konto: k.id, kontoUser: k.user };
+      return { ok: true, links, subject: m.subject, from: m.from, fromAddr: m.fromAddr, to: m.to, toAddr: m.toAddr || '', date: m.date, html: c.html, text: m.text || '', hidden: c.hidden, shown: c.shown, messageId: m.messageId, references: m.references, anListe: m.anListe, ccListe: m.ccListe, bccListe: m.bccListe, antwortAn: m.antwortAn,
+        anhaenge: m.anhaenge.map(x => ({ i: x.i, name: mailAnh.name(x.name), size: x.size, art: mailAnh.art(x.name, x.type) })), konto: k.id, kontoUser: k.user };
     }
     if (cmd === 'loeschen' && arg.uid) { await mailM().loeschen(k, arg.ordner || 'INBOX', arg.uid); setTimeout(mailPruefen, 1500); return { ok: true }; }
-    if (cmd === 'senden' && arg.to) {
-      const von = [k.user, ...(k.aliase || [])].find(x => x.toLowerCase() === String(arg.von || '').toLowerCase()) || k.user;
-      await mailM().send(k, { von, to: String(arg.to).slice(0, 500), subject: String(arg.subject || '').slice(0, 300), text: String(arg.text || '').slice(0, 200000), inReplyTo: arg.inReplyTo, references: arg.references });
+    // Anhang der geöffneten Mail: prüfen (nur Bilder, bevor sie erscheinen), zeigen, in «Dokumente» öffnen, sichern
+    if (cmd === 'anhangPruefen' || cmd === 'anhangZeigen' || cmd === 'anhangOeffnen' || cmd === 'anhangSichern') {
+      const x = await mailAnhang(k, arg); if (!x) return { ok: false, error: 'Der Anhang ist nicht mehr da. Öffne die Mail nochmals.' };
+      if (cmd === 'anhangSichern') { const r = await mailSichern(x); return { ok: r.ok, name: r.name, error: r.error, abgebrochen: r.abgebrochen }; }
+      if (cmd === 'anhangOeffnen') {
+        if (x.art !== 'seite') return { ok: false, error: MAIL_PROGRAMM };
+        const r = await mailSichern(x); if (!r.ok) return { ok: false, error: r.error, abgebrochen: r.abgebrochen };
+        dkLoad(); dkErlaubt.add(r.pfad); setTimeout(() => openPageQ('dokumente', r.pfad), 50); return { ok: true, name: r.name };
+      }
+      if (x.art !== 'bild') return { ok: x.art !== 'programm' };
+      const r = await mailUrteil(x); if (!r.ok) return { ok: false, error: r.reason };
+      if (cmd === 'anhangPruefen') return { ok: true };
+      const t = /^image\/(png|jpeg|gif|webp|bmp|avif)$/i.test(x.type) ? x.type.toLowerCase() : 'image/' + ({ png: 'png', gif: 'gif', webp: 'webp', bmp: 'bmp', avif: 'avif' }[path.extname(x.name).slice(1).toLowerCase()] || 'jpeg');
+      return { ok: true, url: `data:${t};base64,${x.content.toString('base64')}` };
+    }
+    // Dateien zum Senden: Die Seite kennt nur Nummer, Name und Grösse, der Inhalt bleibt hier
+    if (cmd === 'dateiWaehlen') {
+      const r = await dialog.showOpenDialog(win, { title: i18n.t('Datei anhängen'), properties: ['openFile', 'multiSelections'] });
+      if (r.canceled) return { ok: true, liste: [] };
+      const summe = r.filePaths.reduce((n, p) => { try { return n + fs.statSync(p).size; } catch { return n; } }, +arg.schon || 0);
+      if (summe > mailAnh.MAX) return { ok: false, error: MAIL_ZU_GROSS };
+      const ids = []; for (const p of r.filePaths) { try { ids.push(mailAusDazu(path.basename(p), fs.readFileSync(p))); } catch { return { ok: false, error: 'Die Datei konnte nicht gelesen werden.' }; } }
+      return { ok: true, liste: mailAusListe(ids) };
+    }
+    if (cmd === 'anhaengeVon' && arg.uid) { // beim Weiterleiten und beim Weiterschreiben eines Entwurfs; Gesperrtes bleibt weg
+      const ids = []; let weg = 0;
+      for (const i of (Array.isArray(arg.nur) ? arg.nur : []).slice(0, 50)) { const x = await mailAnhang(k, { ...arg, i }); if (!x) continue; if (!arg.entwurf && (x.art === 'programm' || (x.art === 'bild' && !(await mailUrteil(x)).ok))) { weg++; continue; } ids.push(mailAusDazu(x.name, x.content, x.type)); }
+      return { ok: true, liste: mailAusListe(ids), weg };
+    }
+    if (cmd === 'anhangWeg') { if (arg.alle) mailAus.clear(); else mailAus.delete(arg.id); return true; }
+    if (cmd === 'senden' && (arg.to || arg.cc || arg.bcc)) {
+      const x = mailInhalt(k, arg); if (x.zuGross) return { ok: false, error: MAIL_ZU_GROSS }; if (x.fehlt) return { ok: false, error: MAIL_FEHLT };
+      await mailM().send(k, { ...x.m, inReplyTo: arg.inReplyTo, references: arg.references });
       if (arg.entwurf && arg.entwurf.uid) mailM().entwurfWeg(k, String(arg.entwurf.ordner || ''), +arg.entwurf.uid).catch(() => {});
       return { ok: true };
     }
     if (cmd === 'entwurf') {
-      const von = [k.user, ...(k.aliase || [])].find(x => x.toLowerCase() === String(arg.von || '').toLowerCase()) || k.user;
-      try { await mailM().entwurfSichern(k, { von, to: String(arg.to || '').slice(0, 500), subject: String(arg.subject || '').slice(0, 300), text: String(arg.text || '').slice(0, 200000), alt: arg.alt && arg.alt.uid ? { ordner: String(arg.alt.ordner || ''), uid: +arg.alt.uid } : null }); }
+      const x = mailInhalt(k, arg); if (x.zuGross) return { ok: false, error: MAIL_ZU_GROSS }; if (x.fehlt) return { ok: false, error: MAIL_FEHLT };
+      try { await mailM().entwurfSichern(k, { ...x.m, alt: arg.alt && arg.alt.uid ? { ordner: String(arg.alt.ordner || ''), uid: +arg.alt.uid } : null }); }
       catch (err) { if (err && err.keinOrdner) return { ok: false, error: err.message }; throw err; }
       return { ok: true };
     }
