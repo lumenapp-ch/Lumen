@@ -1157,7 +1157,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -3653,6 +3653,22 @@ ipcMain.handle('kurs', (e, cmd, arg) => {
   }
   return kursStand(dd);
 });
+// Säule des Tages (saeule.html): s = Säule, i = Platz in saeulen.js oder t = eigener Schritt, ok = gemacht. Steht nur im Tagebuch.
+ipcMain.handle('saeule', (e, cmd, arg) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/saeule.html')) return null;
+  const dd = diaryLoad(), k = todayStr();
+  if (cmd === 'setzen' && arg && typeof arg === 'object') {
+    const neu = { ok: arg.ok === true };
+    if (['schutz', 'verzicht', 'gewohnheiten', 'gemeinschaft', 'glaube', 'warum'].includes(arg.s)) {
+      neu.s = arg.s;
+      if (typeof arg.t === 'string' && arg.t.trim()) neu.t = arg.t.trim().slice(0, 120);
+      else if (Number.isInteger(arg.i) && arg.i >= 0 && arg.i < 18) neu.i = arg.i;
+    }
+    Object.assign(dd.days[k] ||= {}, { saeule: neu, _t: Date.now() });
+    diarySave(); broadcastDiary();
+  }
+  return (dd.days[k] || {}).saeule || { ok: false };
+});
 ipcMain.handle('programm', (e, cmd, arg) => {
   // «Zuerst verstehen»: liest und schreibt nur die gewählten Tagesschritte im Plan für schwere Momente
   if ((e.sender.getURL() || '').startsWith('lumen://app/verstehen.html')) {
@@ -3757,7 +3773,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'saeule', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'timer', 'rechner', 'qr', 'sprachassistent'];
 // Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»): einmal pro Woche auf der Startseite daran erinnern.
 // Kein Zwang: «Später» schweigt wieder eine Woche. Ein offener Link zählt schon als Antwort.
@@ -3790,6 +3806,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'werkzeug' && WERKZEUGE.includes(arg)) { openPage(arg); return true; }
   if (cmd === 'seite' && arg === 'werkzeuge') { seiteOeffnen('leiste-waehlen'); return true; } // «Startseite anpassen» (start.js): gleich mit Häuschen und Nadeln
   if (cmd === 'seite' && (WZ_ALLE.includes(arg) || WZ_OHNE_SYMBOL.includes(arg) || arg === 'werkzeuge' || arg === 'abgleich' || istWebApp(arg))) { seiteOeffnen(arg); return true; }
+  if (cmd === 'seite' && arg === 'saeule') { openPage('saeule'); return true; }
   if (cmd === 'symbole') return wzStart();
   if (cmd === 'tag') return taTun(arg && arg.cmd, arg && arg.arg);
   const dd = diaryLoad(), c = dd.config || {}, x = dd.days[todayStr()] || {};
@@ -3801,7 +3818,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   const l30 = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return todayStr(d); });
   return { streak: p.streak, tage30: nachfallLib.reineTage(dd.days, l30), day: p.day, critical: p.critical, median: p.median, goal: +c.goal || 30,
     routine: [rDone, rTotal], ave: x.ave || {}, tasks: [tasks.filter(t => t.d).length, tasks.length],
-    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, zurueck: !glaube() && nachFallOffen(dd), abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
+    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, saeule: x.saeule || null, zurueck: !glaube() && nachFallOffen(dd), abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
 });
 
 // ---- Tagebuch (bleibt nur auf diesem Mac, im Benutzerordner) ----

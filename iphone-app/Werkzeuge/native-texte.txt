@@ -553,3 +553,4 @@ Seite schliessen|Fermer la page|Chiudi la pagina|Close page
 Neue Seite|Nouvelle page|Nuova pagina|New page
 Alle schliessen|Tout fermer|Chiudi tutte|Close all
 Alle offenen Seiten schliessen?|Fermer toutes les pages ouvertes ?|Chiudere tutte le pagine aperte?|Close all open pages?
+Die Säule von heute|Le pilier du jour|Il pilastro di oggi|Today’s pillar

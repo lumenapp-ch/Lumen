@@ -329,6 +329,22 @@ final class Diary {
         return true
     }
 
+    /// Säule des Tages (saeule.html): s = Säule, i = Platz in saeulen.js oder t = eigener Schritt, ok = gemacht. Wie am Mac nur im Tagebuch.
+    func saeule(_ cmd: String, _ arg: Any?, page: String) -> Any? {
+        guard page == "saeule.html" else { return nil }
+        if cmd == "setzen", let a = arg as? [String: Any] {
+            var neu: [String: Any] = ["ok": a["ok"] as? Bool == true]
+            if let s = a["s"] as? String, ["schutz", "verzicht", "gewohnheiten", "gemeinschaft", "glaube", "warum"].contains(s) {
+                neu["s"] = s
+                let t = (a["t"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                if !t.isEmpty { neu["t"] = String(t.prefix(120)) } else if let i = (a["i"] as? NSNumber)?.intValue, (0..<18).contains(i) { neu["i"] = i }
+            }
+            log { $0["saeule"] = neu }
+            changed(); Navigation.shared.seiteNeu("start")
+        }
+        return day(Self.todayKey())["saeule"] ?? ["ok": false] as [String: Any]
+    }
+
     /// Zahlen für die Startseite (startInfo am Mac).
     func startInfo() -> [String: Any] {
         let c = config, x = day(Self.todayKey())
@@ -347,7 +363,7 @@ final class Diary {
                 "goal": goal > 0 ? goal : 30, "routine": [rDone, rTotal], "ave": x["ave"] ?? [String: Any](),
                 "tasks": [tasks.filter { $0["d"] as? Bool == true }.count, tasks.count],
                 "open": Array(tasks.filter { $0["d"] as? Bool != true }.compactMap { $0["t"] as? String }.prefix(5)),
-                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "zurueck": AppStore.shared.settings.modus != "glaube" && nachFallOffen(), "abend": abend, "tag": Tagesablauf.ansicht()]
+                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "saeule": x["saeule"] ?? NSNull(), "zurueck": AppStore.shared.settings.modus != "glaube" && nachFallOffen(), "abend": abend, "tag": Tagesablauf.ansicht()]
     }
 
     /// Offene Aufgaben, Leitsatz, Warum und Vertrauensperson – für Notfall und Fokus-Fragen.
@@ -677,6 +693,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "kontakte" { return (await Kontakte.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "anlauf" { return (await Anlauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "begleiten" { return (await Begleiten.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "saeule" { return (Diary.shared.saeule(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "kurs" { return (Kurs.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "rueckmeldung" { return (Rueckmeldung.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "rechner" { return (await Rechner.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }

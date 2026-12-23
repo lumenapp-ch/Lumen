@@ -1,0 +1,49 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Die Säule von heute</title><link rel="stylesheet" href="style.css">
+<style>
+body{padding:0!important;font-size:17px;line-height:1.55}
+.seite{padding:0!important;max-width:none!important;display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);min-height:100vh}
+.bild.tf-saeule{position:sticky;top:0;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;padding:34px 38px;color:#fff;background:#26304f center/cover;isolation:isolate;text-shadow:0 1px 12px rgba(15,22,45,.8)}
+.bild.tf-saeule::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(16,24,48,0) 45%,rgba(16,24,48,.8))}
+.bild.tf-saeule h1{font:600 48px/1.08 var(--schrift-titel);letter-spacing:-.01em;margin:2px 0 0;color:#fff;overflow-wrap:anywhere}
+.bild.tf-saeule span{font-size:16px}
+.text{padding:44px 48px 60px;max-width:620px;box-sizing:border-box;width:100%}
+.woche{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 34px}
+.woche button{min-height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--fg);font:600 15px var(--schrift-text)}
+.woche button:hover{background:#f1e5cd}.woche button.heute{box-shadow:inset 0 -3px 0 var(--acc)}
+.woche button[aria-pressed=true]{background:#26304f;color:#fff;box-shadow:none}
+.wann{margin:0;color:var(--mut);font-size:16px}
+.schritt{font:600 30px/1.28 var(--schrift-titel);letter-spacing:-.005em;margin:6px 0 26px;color:var(--fg);text-wrap:balance}
+.k{display:block;width:100%;min-height:52px;margin-top:12px;border-radius:12px;border:1.5px solid #a9a08d;background:none;color:var(--fg);font:600 17px var(--schrift-text)}
+.k.v{background:#26304f;border-color:#26304f;color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.ja{display:flex;align-items:center;gap:10px;margin:0;font-weight:600;color:var(--fg)}.ja svg{color:var(--acc);flex:none}
+.gebet{font:italic 500 20px/1.45 var(--schrift-titel);color:var(--fg);margin:34px 0 0}
+[hidden]{display:none!important}h2:focus{outline:none}
+#wahl .schritt{margin:0 0 16px}#wahl h3{font:600 20px/1.3 var(--schrift-titel);margin:28px 0 4px;color:var(--fg)}
+.saeulen{display:flex;flex-wrap:wrap;gap:8px}.saeulen button{min-height:44px;padding:0 16px;border:1.5px solid #cdbd9b;border-radius:22px;background:none;color:var(--fg);font:600 16px var(--schrift-text)}.saeulen button[aria-pressed=true]{background:#26304f;border-color:#26304f;color:#fff}
+.w{display:block;width:100%;min-height:50px;margin-top:9px;padding:12px 16px;border:1.5px solid #e2d4b8;border-radius:12px;background:#fffdf9;color:var(--fg);font:600 16.5px/1.4 var(--schrift-text);text-align:left}.w[aria-pressed=true]{border-color:#a8781f;background:#f8ecd2}@media (hover:hover){.w:hover{border-color:#a8781f}}
+.eigen{display:flex;gap:8px;margin-top:9px}.eigen input{flex:1;min-width:0;min-height:52px;box-sizing:border-box;margin:0;padding:0 14px;border:1.5px solid #cdbd9b;border-radius:12px;background:#fffdf9;color:var(--fg);font:400 17px var(--schrift-text)}.eigen .k{width:auto;margin:0;padding:0 18px}
+@media (max-width:760px){.seite{display:block}.bild.tf-saeule{position:relative;height:250px;padding:20px 24px}.bild.tf-saeule h1{font-size:36px}.text{padding:22px 24px calc(60px + env(safe-area-inset-bottom));max-width:none}.woche{margin-bottom:24px}.schritt{font-size:26px}}
+</style></head><body>
+<main class="seite">
+  <div class="bild tf-saeule" id="bild"><h1 id="name" tabindex="-1"></h1></div>
+  <div class="text">
+    <div id="tag">
+    <div class="woche" id="woche" role="group" aria-label="Wochentag"></div>
+    <p class="wann" id="wann"></p>
+    <h2 class="schritt" id="schritt" tabindex="-1"></h2>
+    <div id="tun" aria-live="polite"></div>
+    <p class="gebet nur-glaube">Herr, hilf mir heute dabei.</p>
+    </div>
+    <div id="wahl" hidden>
+      <h2 class="schritt" id="wahlTitel" tabindex="-1">Was passt heute besser?</h2>
+      <div class="saeulen" id="saeulen" role="group" aria-label="Säule"></div>
+      <div id="liste"></div>
+      <h3>Oder etwas Eigenes</h3>
+      <form class="eigen" id="eigen"><input id="eigenT" maxlength="120" placeholder="Dein Schritt für heute" aria-label="Dein Schritt für heute" autocomplete="off"><button class="k">Wählen</button></form>
+      <button type="button" class="k" id="zurueck">Zurück</button>
+    </div>
+  </div>
+</main>
+<script src="look.js"></script><script src="saeulen.js"></script><script src="saeule.js"></script>
+</body></html>
