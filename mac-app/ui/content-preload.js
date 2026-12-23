@@ -7,16 +7,16 @@ var __commonJS = (cb, mod) => function __require() {
   }
 };
 
-// chrome-erweiterung/src/content.css
+// ../chrome-erweiterung/src/content.css
 var require_content = __commonJS({
-  "chrome-erweiterung/src/content.css"(exports, module2) {
+  "../chrome-erweiterung/src/content.css"(exports, module2) {
     module2.exports = 'html:not([data-kf-off]) img:not([data-kf="ok"]),\nhtml:not([data-kf-off]) input[type="image"]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) svg image:not([data-kf="ok"]),\nhtml:not([data-kf-off]) canvas[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) object[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) embed[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-novideo]) video:not([data-kf="ok"]) {\n  filter: blur(28px) !important;\n  clip-path: inset(0) !important;\n}\nhtml:not([data-kf-off]) img[data-kf="bad"],\nhtml:not([data-kf-off]) input[type="image"][data-kf="bad"],\nhtml:not([data-kf-off]) svg image[data-kf="bad"],\nhtml:not([data-kf-off]) canvas[data-kf="bad"],\nhtml:not([data-kf-off]) object[data-kf="bad"],\nhtml:not([data-kf-off]) embed[data-kf="bad"],\nhtml:not([data-kf-novideo]) video[data-kf="bad"] {\n  filter: blur(48px) grayscale(1) brightness(0.55) !important;\n  clip-path: inset(0) !important;\n}\n/* Beitr\xE4ge, die die Seite selbst als \xABnur f\xFCr Erwachsene\xBB markiert (Reddit u. \xE4.) */\nhtml:not([data-kf-off]) shreddit-post[nsfw],\nhtml:not([data-kf-off]) shreddit-post[over-18],\nhtml:not([data-kf-off]) [data-nsfw="true"],\nhtml:not([data-kf-off]) [data-over18="true"] {\n  display: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-text="bad"] {\n  filter: blur(7px) grayscale(1) !important;\n  opacity: 0.35 !important;\n  pointer-events: none !important;\n  user-select: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-bg="wait"],\nhtml:not([data-kf-off]) [data-kf-bg="bad"] {\n  background-image: none !important;\n  border-image-source: none !important;\n  -webkit-mask-image: none !important;\n  mask-image: none !important;\n  list-style-image: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-bg="wait"]::before,\nhtml:not([data-kf-off]) [data-kf-bg="wait"]::after,\nhtml:not([data-kf-off]) [data-kf-bg="bad"]::before,\nhtml:not([data-kf-off]) [data-kf-bg="bad"]::after {\n  background-image: none !important;\n  content: none !important;\n}\n';
   }
 });
 
-// mac-app/lib/bot-pruefung.js
+// lib/bot-pruefung.js
 var require_bot_pruefung = __commonJS({
-  "mac-app/lib/bot-pruefung.js"(exports, module2) {
+  "lib/bot-pruefung.js"(exports, module2) {
     var RAHMEN = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha|geo\.captcha-delivery\.com|([a-z0-9-]+\.)*arkoselabs\.com|([a-z0-9-]+\.)*funcaptcha\.com)(\/|$)/i;
     function pruefRahmen(url, ursprung) {
       url = String(url || "");
@@ -35,9 +35,9 @@ var require_bot_pruefung = __commonJS({
   }
 });
 
-// mac-app/lib/eigene-seite.js
+// lib/eigene-seite.js
 var require_eigene_seite = __commonJS({
-  "mac-app/lib/eigene-seite.js"(exports, module2) {
+  "lib/eigene-seite.js"(exports, module2) {
     var HOST = "lumenapp-ch.github.io";
     var PFAD = /^\/lumen(\/|$)/i;
     function eigeneSeite(url) {
@@ -53,9 +53,9 @@ var require_eigene_seite = __commonJS({
   }
 });
 
-// chrome-erweiterung/src/schatten.js
+// ../chrome-erweiterung/src/schatten.js
 var require_schatten = __commonJS({
-  "chrome-erweiterung/src/schatten.js"(exports, module2) {
+  "../chrome-erweiterung/src/schatten.js"(exports, module2) {
     module2.exports = function lumenSchatten(CSS) {
       if (window.__lumenSchatten) return;
       window.__lumenSchatten = true;
@@ -103,9 +103,9 @@ var require_schatten = __commonJS({
   }
 });
 
-// mac-app/lib/wischen.js
+// lib/wischen.js
 var require_wischen = __commonJS({
-  "mac-app/lib/wischen.js"(exports, module2) {
+  "lib/wischen.js"(exports, module2) {
     function lumenWischen(ipc) {
       if (window.top !== window) return;
       const SCHWELLE = 150;
@@ -224,9 +224,9 @@ var require_wischen = __commonJS({
   }
 });
 
-// mac-app/build/seitenrechte-src.js
+// build/seitenrechte-src.js
 var require_seitenrechte_src = __commonJS({
-  "mac-app/build/seitenrechte-src.js"(exports, module2) {
+  "build/seitenrechte-src.js"(exports, module2) {
     module2.exports = function seitenrechte(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol)) return;
       let st;
@@ -304,9 +304,9 @@ var require_seitenrechte_src = __commonJS({
   }
 });
 
-// mac-app/lib/anmeldung.js
+// lib/anmeldung.js
 var require_anmeldung = __commonJS({
-  "mac-app/lib/anmeldung.js"(exports, module2) {
+  "lib/anmeldung.js"(exports, module2) {
     var HOSTS = /* @__PURE__ */ new Set([
       // Google
       "accounts.google.com",
@@ -399,9 +399,9 @@ var require_anmeldung = __commonJS({
   }
 });
 
-// mac-app/build/kennung-src.js
+// build/kennung-src.js
 var require_kennung_src = __commonJS({
-  "mac-app/build/kennung-src.js"(exports, module2) {
+  "build/kennung-src.js"(exports, module2) {
     module2.exports = function kennung() {
       if (!/^https?:$/.test(location.protocol) || require_anmeldung().googleAnmeldung(location.href)) return;
       try {
@@ -442,9 +442,9 @@ var require_kennung_src = __commonJS({
   }
 });
 
-// mac-app/build/websprache-src.js
+// build/websprache-src.js
 var require_websprache_src = __commonJS({
-  "mac-app/build/websprache-src.js"(exports, module2) {
+  "build/websprache-src.js"(exports, module2) {
     module2.exports = function websprache(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol)) return;
       try {
@@ -618,9 +618,9 @@ var require_websprache_src = __commonJS({
   }
 });
 
-// mac-app/build/passkeys-src.js
+// build/passkeys-src.js
 var require_passkeys_src = __commonJS({
-  "mac-app/build/passkeys-src.js"(exports, module2) {
+  "build/passkeys-src.js"(exports, module2) {
     module2.exports = function passkeys(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol) || window.top !== window) return;
       let da;
@@ -731,9 +731,9 @@ var require_passkeys_src = __commonJS({
   }
 });
 
-// mac-app/lib/nachrichten-hook.js
+// lib/nachrichten-hook.js
 var require_nachrichten_hook = __commonJS({
-  "mac-app/lib/nachrichten-hook.js"(exports, module2) {
+  "lib/nachrichten-hook.js"(exports, module2) {
     module2.exports = `(() => { if (window.__lumenN) return; window.__lumenN = 1;
   const melden = (t, o) => { try { console.debug('LUMEN-N' + JSON.stringify({ t: String(t || '').slice(0, 200), b: String((o && o.body) || '').slice(0, 400), g: String((o && o.tag) || '').slice(0, 100) })); } catch (e) {} };
   class N extends EventTarget {
@@ -750,9 +750,9 @@ var require_nachrichten_hook = __commonJS({
   }
 });
 
-// mac-app/build/lt.js
+// build/lt.js
 var require_lt = __commonJS({
-  "mac-app/build/lt.js"(exports, module2) {
+  "build/lt.js"(exports, module2) {
     var TEXTE = [
       "Anmelden als {0}",
       "Gespeicherte Anmeldung w\xE4hlen",
@@ -793,9 +793,9 @@ var require_lt = __commonJS({
   }
 });
 
-// mac-app/build/pw-src.js
+// build/pw-src.js
 var require_pw_src = __commonJS({
-  "mac-app/build/pw-src.js"() {
+  "build/pw-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var lt = require_lt();
     var call = (cmd, arg) => ipcRenderer2.invoke("pw", cmd, arg).catch(() => null);
@@ -1054,9 +1054,9 @@ var require_pw_src = __commonJS({
   }
 });
 
-// mac-app/build/pf-src.js
+// build/pf-src.js
 var require_pf_src = __commonJS({
-  "mac-app/build/pf-src.js"() {
+  "build/pf-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var lt = require_lt();
     var call = (cmd, arg) => ipcRenderer2.invoke("pf", cmd, arg).catch(() => null);
@@ -1224,9 +1224,9 @@ var require_pf_src = __commonJS({
   }
 });
 
-// mac-app/lib/yt-angaben.js
+// lib/yt-angaben.js
 var require_yt_angaben = __commonJS({
-  "mac-app/lib/yt-angaben.js"(exports, module2) {
+  "lib/yt-angaben.js"(exports, module2) {
     module2.exports = `(() => {
   if (!/(^|\\.)youtube(-nocookie)?\\.com$/.test(location.hostname) || window.__lumenYtAngaben) return;
   window.__lumenYtAngaben = true;
@@ -1246,9 +1246,9 @@ var require_yt_angaben = __commonJS({
   }
 });
 
-// mac-app/build/yt-src.js
+// build/yt-src.js
 var require_yt_src = __commonJS({
-  "mac-app/build/yt-src.js"() {
+  "build/yt-src.js"() {
     var { ipcRenderer: ipcRenderer2, webFrame: webFrame2 } = require("electron");
     var lt = require_lt();
     var CSS = `
@@ -1519,9 +1519,9 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
   }
 });
 
-// mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
+// node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
 var require_dist = __commonJS({
-  "mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
+  "node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
     "use strict";
     var electron = require("electron");
     var SCRIPT_ID = "ghostery-adblocker-script";
@@ -1729,9 +1729,9 @@ var require_dist = __commonJS({
   }
 });
 
-// mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
+// node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
 var require_autoconsent_cjs = __commonJS({
-  "mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
+  "node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
     "use strict";
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -6619,9 +6619,9 @@ var require_autoconsent_cjs = __commonJS({
   }
 });
 
-// mac-app/build/cookies-src.js
+// build/cookies-src.js
 var require_cookies_src = __commonJS({
-  "mac-app/build/cookies-src.js"() {
+  "build/cookies-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var AutoConsent = require_autoconsent_cjs().default;
     if (/^https?:/.test(location.href)) {
@@ -6656,9 +6656,9 @@ var require_cookies_src = __commonJS({
   }
 });
 
-// chrome-erweiterung/src/content.js
+// ../chrome-erweiterung/src/content.js
 var require_content2 = __commonJS({
-  "chrome-erweiterung/src/content.js"() {
+  "../chrome-erweiterung/src/content.js"() {
     (() => {
       if (window.__lumen) return;
       window.__lumen = true;
@@ -7033,7 +7033,10 @@ var require_content2 = __commonJS({
             } else if (kirche) vd = deutlich(r.scores, 0.75, 0.85, 0.95) && deutlich(mitte || r.scores, 0.75, 0.85, 0.95) ? "bad" : "ok";
             else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
           }
-          if (vd === "bad" && SOFORT && !v.hasAttribute("data-kf") && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && (v.__kfOffen = (v.__kfOffen || 0) + 1) <= 2) return;
+          if (vd === "bad" && SOFORT && v.getAttribute("data-kf") !== "bad" && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && Date.now() - (v.__kfOffen = v.__kfOffen || Date.now()) < 2500) {
+            v.removeAttribute("data-kf");
+            return;
+          }
           if (kirche) {
             if (vd === "bad" && v.__kfKirche === 1 && Date.now() - v.__kfKircheZeit < 800) return;
             v.__kfKirche = vd === "bad" ? (v.__kfKirche || 0) + 1 : 0;
@@ -8004,7 +8007,7 @@ var require_content2 = __commonJS({
   }
 });
 
-// mac-app/build/content-preload-src.js
+// build/content-preload-src.js
 var { ipcRenderer, webFrame } = require("electron");
 var css = require_content();
 var bot = require_bot_pruefung();

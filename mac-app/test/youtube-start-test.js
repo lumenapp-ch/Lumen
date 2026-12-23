@@ -30,7 +30,8 @@ window.starten = (id, titel, warten) => {
 v.addEventListener('timeupdate', () => { if (!window.lief && v.currentTime > 0.2) window.lief = performance.now() - window.t0; });
 if (P.get('kat')) { // YouTubes eigene Angaben zum Video, wie sie der echte Player liefert
   const id = P.get('v') || location.pathname.split('/').pop();
-  document.getElementById('movie_player').getPlayerResponse = () => ({ videoDetails: { videoId: id, title: P.get('t'), author: P.get('k') || 'Kanal', shortDescription: '' }, microformat: { playerMicroformatRenderer: { category: P.get('kat') } } });
+  const da = performance.now() + (+P.get('spaet') || 0); // Angaben kommen erst nach dieser Zeit
+  document.getElementById('movie_player').getPlayerResponse = () => performance.now() < da ? null : ({ videoDetails: { videoId: id, title: P.get('t'), author: P.get('k') || 'Kanal', shortDescription: '' }, microformat: { playerMicroformatRenderer: { category: P.get('kat') } } });
 }
 starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
 </script>`;
@@ -121,6 +122,15 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     await urteil('() => (global.__erst ??= Date.now(), Date.now() - global.__erst < 600)', 60);
     id = await auf(sacres); await w(300); l = await spur(id, 6000);
     pruefe(l.every(k => !k || k === 'ok') && l.at(-1) === 'ok', 'kirchliches Video: dasselbe Bild zählt nur einmal ' + l.join());
+    // Angaben kommen spät, und bis dahin prüfen Laden und Starten mehrmals kurz hintereinander
+    await urteil('() => (global.__erst2 ??= Date.now(), Date.now() - global.__erst2 < 1300)', 60);
+    id = await auf(sacres + '&spaet=1200'); await w(300); l = await spur(id, 6000);
+    pruefe(l.every(k => !k || k === 'ok') && l.at(-1) === 'ok', 'kirchliches Video: Angaben kommen spät ' + l.join());
+    // Erstes Bild unauffällig, das nächste auffällig, noch bevor die Angaben da sind: höchstens kurz wieder unscharf, nicht verdeckt
+    await urteil('() => (global.__erst3 ??= Date.now(), Date.now() - global.__erst3 > 60 && Date.now() - global.__erst3 < 1300)', 60);
+    id = await auf(sacres + '&spaet=1200'); l = []; const scharf = [];
+    for (let i = 0; i < 60; i++) { await w(100); const y = await stand(id); l.push(y.kf); if (y.kf !== 'ok' && y.filter === 'none') scharf.push(i); }
+    pruefe(l.includes('ok') && !l.includes('bad') && l.at(-1) === 'ok' && !scharf.length, 'kirchliches Video: auffälliges zweites Bild vor den Angaben ' + l.map(k => k || '-').join() + ' ' + scharf);
     await urteil('n => n > 3', 60);
     id = await auf(sacres); await w(7000); x = await stand(id);
     pruefe(x.weg || (x.kf === 'bad' && /blur/.test(x.filter)), 'kirchliches Video: anhaltend Auffälliges wird verdeckt ' + JSON.stringify(x));
