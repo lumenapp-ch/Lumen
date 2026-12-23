@@ -27,6 +27,7 @@ struct FilterSettings: Codable, Equatable {
     var eveningTo = "06:00"
     var youtubeRuhig = true        // YouTube in Ruhe (wie Mac 1.22)
     var shopMode = true            // Einkaufen in Kleidergeschäften (wie Mac 1.14)
+    var versuchePause = true       // Notfall-Pause von selbst nach mehreren eindeutigen Versuchen
     var riskLearning = true        // schwierige Zeiten lernen und dann strenger sein
     var reportEmail = ""           // Wochenbericht an die Vertrauensperson
     var reportDay = 1              // 0 = Sonntag, 1 = Montag …
@@ -60,6 +61,7 @@ struct FilterSettings: Codable, Equatable {
         focusSites = try c.decodeIfPresent([String].self, forKey: .focusSites) ?? d.focusSites
         eveningFrom = try c.decodeIfPresent(String.self, forKey: .eveningFrom) ?? d.eveningFrom
         eveningTo = try c.decodeIfPresent(String.self, forKey: .eveningTo) ?? d.eveningTo
+        versuchePause = try c.decodeIfPresent(Bool.self, forKey: .versuchePause) ?? d.versuchePause
         riskLearning = try c.decodeIfPresent(Bool.self, forKey: .riskLearning) ?? d.riskLearning
         shopMode = try c.decodeIfPresent(Bool.self, forKey: .shopMode) ?? d.shopMode
         youtubeRuhig = try c.decodeIfPresent(Bool.self, forKey: .youtubeRuhig) ?? d.youtubeRuhig
@@ -283,7 +285,7 @@ final class AppStore: ObservableObject {
         changeBase = nil
         let b = settings
         guard a != b else { return }
-        let off: [KeyPath<FilterSettings, Bool>] = [\.messengerPruefen, \.enabled, \.imageFilter, \.textFilter, \.videoFilter, \.safeSearch, \.blockDomains, \.focusGuard, \.riskLearning, \.youtubeRuhig]
+        let off: [KeyPath<FilterSettings, Bool>] = [\.messengerPruefen, \.enabled, \.imageFilter, \.textFilter, \.videoFilter, \.safeSearch, \.blockDomains, \.focusGuard, \.riskLearning, \.youtubeRuhig, \.versuchePause]
         let looser = off.contains { a[keyPath: $0] && !b[keyPath: $0] }
             || Set(b.allowlist).subtracting(a.allowlist).count > 0
             || (a.strict && !b.strict)

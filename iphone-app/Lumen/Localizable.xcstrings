@@ -6865,6 +6865,28 @@
         }
       }
     },
+    "Pause nach mehreren Versuchen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause après plusieurs tentatives"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa dopo più tentativi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause after several attempts"
+          }
+        }
+      }
+    },
     "Pausen-Frage nach %lld Min.": {
       "localizations": {
         "fr": {
@@ -8775,6 +8797,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Who accompanies"
+          }
+        }
+      }
+    },
+    "Wer innert 15 Minuten mehrmals nach Pornografie sucht, sieht zuerst eine Vorwarnung. Beim nächsten Versuch macht Lumen von selbst 12 Minuten Pause, wie mit dem Notfall-Knopf.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si quelqu’un cherche plusieurs fois de la pornographie en 15 minutes, un avertissement apparaît d’abord. À la tentative suivante, Lumen fait de lui-même une pause de 12 minutes, comme avec le bouton d’urgence."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi cerca più volte pornografia entro 15 minuti vede prima un avviso. Al tentativo successivo Lumen fa da solo una pausa di 12 minuti, come con il pulsante di emergenza."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anyone who searches for pornography several times within 15 minutes first sees a warning. At the next attempt Lumen takes a 12-minute pause by itself, just as with the emergency button."
           }
         }
       }

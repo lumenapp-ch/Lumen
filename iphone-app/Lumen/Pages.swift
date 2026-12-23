@@ -162,7 +162,7 @@ final class Diary {
     /// Alles, was die Notfall-Seite über den laufenden Moment wissen muss.
     func sosState() -> [String: Any] {
         let e = sosEntry ?? [:]
-        return ["until": sosUntil, "gedanken": e["gedanken"] ?? "", "ausloeser": e["ausloeser"] ?? [String](),
+        return ["until": sosUntil, "vonSelbst": e["vonSelbst"] ?? false, "gedanken": e["gedanken"] ?? "", "ausloeser": e["ausloeser"] ?? [String](),
                 "gefuehle": e["gefuehle"] ?? [String](), "drang": e["drang"] ?? 0, "alternative": e["alternative"] ?? ""]
     }
     var sosUntil: Double { (data["sosUntil"] as? NSNumber)?.doubleValue ?? 0 }
@@ -187,13 +187,16 @@ final class Diary {
         setDay(r.day, d)
     }
 
-    func startSos() {
+    func versucheSetzen(_ l: [[String: Any]]) { data["versuche"] = l; save(sync: false) }
+    func startSos(vonSelbst: Bool = false) {
         if !sosActive {
             data["sosUntil"] = (Date().timeIntervalSince1970 + Self.sosMinutes * 60) * 1000
             let k = Self.todayKey()
             var d = day(k)
             var list = d["notfall"] as? [[String: Any]] ?? []
-            list.append(["zeit": Self.timeNow(), "gedanken": "", "ausloeser": [String](), "widerstanden": false])
+            var e: [String: Any] = ["zeit": Self.timeNow(), "gedanken": "", "ausloeser": [String](), "widerstanden": false]
+            if vonSelbst { e["vonSelbst"] = true }
+            list.append(e)
             d["notfall"] = list
             setDay(k, d)
             data["sosEntry"] = ["day": k, "i": list.count - 1] as [String: Any]
@@ -664,7 +667,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 let c = Diary.shared.config
                 let bu = BrowserModel.shared.lastBlockedURL?.absoluteString ?? ""
                 let zurueck = BrowserModel.shared.lastBlockedURL.flatMap { u in u.host.map { "\(u.scheme ?? "https")://\($0)/" } } ?? ""
-                return (["kind": Kinder.shared.aktiv, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": 30,
+                return (["kind": Kinder.shared.aktiv, "warnung": Versuche.warnung, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": 30,
                          "why": c["why"] as? String ?? "", "plaene": c["plaene"] as? [Any] ?? [], "contact": c["contact"] as? String ?? "",
                          "host": BrowserModel.shared.lastBlockedHost, "canRelease": AppStore.shared.hasPin,
                          "fokus": FocusTimes.active().map { ["titel": $0["titel"] ?? "", "bis": $0["bis"] ?? "", "art": $0["art"] ?? ""] as Any } ?? NSNull()] as [String: Any], nil)
@@ -818,6 +821,7 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
         }
         if url.scheme == "about" { return .allow }
         if url.scheme == "http" || url.scheme == "https" {
+            if webView.url?.lastPathComponent == "start.html" { Versuche.getippt = Date() }   // Suchfeld der Startseite
             Navigation.shared.closePages()
             Navigation.shared.openInBrowser(url: url)
         }

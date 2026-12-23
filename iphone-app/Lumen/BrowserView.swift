@@ -158,7 +158,7 @@ struct BrowserView: View {
                         .onSubmit {
                             // Erkannte Adresse: Enter öffnet die Ergänzung (wie Safari/Chrome)
                             if let e = ergaenzt, let v = vor.first(where: { $0.weg == e }) { model.open(v.url) }
-                            else { model.open(address) }
+                            else { model.tippen(address) }
                             vorWeg()
                             focused = false
                         }
@@ -389,7 +389,7 @@ struct BrowserView: View {
                 .accessibilityLabel("Im Web suchen")
                 .onSubmit {
                     if let e = ergaenzt, let v = vor.first(where: { $0.weg == e }) { model.open(v.url) }
-                    else { model.open(eingabe) }
+                    else { model.tippen(eingabe) }
                     vorWeg()
                     mitte = false
                 }

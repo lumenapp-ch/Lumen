@@ -82,9 +82,10 @@ final class Guard: ObservableObject {
 
     // MARK: Notfall
 
-    func startSos(showBrowser: Bool = true) {
+    func startSos(showBrowser: Bool = true, vonSelbst: Bool = false) {
         if AppStore.shared.settings.modus == "glaube" { return }   // wie Mac: im Glaubens-Modus kein Notfall
-        Diary.shared.startSos()
+        Versuche.leeren()
+        Diary.shared.startSos(vonSelbst: vonSelbst)
         Diary.shared.changed()
         Risk.scheduleWarnings()
         if mode == "focus" { focusKind = nil; mode = nil }
@@ -103,6 +104,14 @@ final class Guard: ObservableObject {
             startSos()
         case "sosWon":
             if mode == "sos", Diary.shared.sosWon() { close() }
+        case "sosEnde":   // nach der Pause von selbst: «Für heute genug» oder «Weiter mit Lumen»
+            guard mode == "sos", !Diary.shared.sosActive else { break }
+            close()
+            if arg as? String == "genug" {
+                BrowserModel.shared.goHome()
+                Navigation.shared.closePages()
+                Navigation.shared.tab = .start
+            }
         case "sosNote":
             return Diary.shared.sosNote(arg)
         case "closeOverlay":

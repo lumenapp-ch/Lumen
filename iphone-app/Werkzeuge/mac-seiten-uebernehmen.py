@@ -64,6 +64,7 @@ shutil.copy2(src.parent / 'lib' / 'alles-finden.js', dst / 'alles-finden-lib.js'
 shutil.copy2(src.parent / 'lib' / 'dienste.js', dst / 'dienste.js')
 # Suchfilter und Umwege/Jugendschutz-Suche des Adressfilters (Suche.swift, JavaScriptCore; Suchfilter auch in YouTube-Seiten)
 shutil.copy2(src.parent / 'lib' / 'suchfilter.js', dst / 'suchfilter.js')
+shutil.copy2(src.parent / 'lib' / 'versuche.js', dst / 'versuche.js')  # Notfall-Pause von selbst (Versuche.swift)
 shutil.copy2(src.parent / 'lib' / 'filter.js', dst / 'filter.js')
 # Wettertexte und Symbole aus main.js (WX_CODES) als JSON
 import json as _json, re as _re, subprocess as _sp

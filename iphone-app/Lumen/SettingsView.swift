@@ -252,6 +252,12 @@ struct SettingsForm: View {
 
     @ViewBuilder private var section6: some View {
     Section {
+        Toggle(isOn: binding(\.versuchePause)) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Pause nach mehreren Versuchen")
+                Text("Wer innert 15 Minuten mehrmals nach Pornografie sucht, sieht zuerst eine Vorwarnung. Beim nächsten Versuch macht Lumen von selbst 12 Minuten Pause, wie mit dem Notfall-Knopf.").font(.footnote).foregroundStyle(Theme.muted)
+            }
+        }
         Toggle("Schwierige Zeiten lernen", isOn: binding(\.riskLearning))
         let slots = Risk.describe(Risk.profile())
         if store.settings.riskLearning {

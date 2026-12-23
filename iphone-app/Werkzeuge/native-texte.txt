@@ -102,6 +102,8 @@ Safari prüft damit die Adressen, aber nicht Bilder, Videos und Texte. Das kann 
 Schutz eingeschaltet|Protection activée|Protezione attiva|Protection on
 Schutzregeln|Règles de protection|Regole di protezione|Protection rules
 Schwierige Zeiten lernen|Apprendre les moments difficiles|Imparare i momenti difficili|Learn difficult times
+Pause nach mehreren Versuchen|Pause après plusieurs tentatives|Pausa dopo più tentativi|Pause after several attempts
+Wer innert 15 Minuten mehrmals nach Pornografie sucht, sieht zuerst eine Vorwarnung. Beim nächsten Versuch macht Lumen von selbst 12 Minuten Pause, wie mit dem Notfall-Knopf.|Si quelqu’un cherche plusieurs fois de la pornographie en 15 minutes, un avertissement apparaît d’abord. À la tentative suivante, Lumen fait de lui-même une pause de 12 minutes, comme avec le bouton d’urgence.|Chi cerca più volte pornografia entro 15 minuti vede prima un avviso. Al tentativo successivo Lumen fa da solo una pausa di 12 minuti, come con il pulsante di emergenza.|Anyone who searches for pornography several times within 15 minutes first sees a warning. At the next attempt Lumen takes a 12-minute pause by itself, just as with the emergency button.
 Seiten|Sites|Siti|Sites
 Sicher surfen und im Glauben wachsen|Naviguer en sécurité et grandir dans la foi|Navigare sicuri e crescere nella fede|Browse safely and grow in faith
 Sichere Suche (Google, Bing, DuckDuckGo)|Recherche sécurisée (Google, Bing, DuckDuckGo)|Ricerca sicura (Google, Bing, DuckDuckGo)|Safe search (Google, Bing, DuckDuckGo)

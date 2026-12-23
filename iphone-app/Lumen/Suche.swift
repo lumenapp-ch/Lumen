@@ -13,6 +13,15 @@ enum Suche {
         c.evaluateScript("var S = module.exports; module = { exports: {} }; exports = module.exports;")
         c.evaluateScript(Web.text("filter.js"))
         c.evaluateScript("var F = module.exports;")
+        c.evaluateScript("module = { exports: {} }; exports = module.exports;")
+        c.evaluateScript(Web.text("versuche.js"))
+        c.evaluateScript("""
+        var VE = module.exports, VZ = VE.zaehler([]);
+        VE.laden = function (l) { VZ = VE.zaehler(l); };
+        VE.versuch = function (w, p) { return VZ.versuch(w, p); };
+        VE.stufe = function () { return VZ.stufe(); };
+        VE.liste = function () { return VZ.liste(); };
+        """)
         return c
     }()
     /// JavaScriptCore kennt «URL» und «URLSearchParams» nicht (gibt es nur in Webseiten): kleine Nachbildung
@@ -57,6 +66,15 @@ if (typeof URL === 'undefined') {
     static func badUrl(_ url: URL) -> Bool { call("S", "badUrl", [url.absoluteString])?.toBool() ?? false }
     /// 'bad', 'streng' oder 'ok'
     static func videoUrteil(_ titel: String, _ kanal: String, _ text: String) -> String { str(call("S", "videoUrteil", [titel, kanal, text])) ?? "ok" }
+    /// Suchbegriff in der Adresse (?q= …), sonst nil
+    static func begriff(_ url: URL) -> String? { str(call("S", "queryOf", [url.absoluteString])).flatMap { $0.isEmpty ? nil : $0 } }
+    // Notfall-Pause von selbst (Versuche.swift, Regeln in mac-app/lib/versuche.js)
+    static func versuchSuche(_ q: String) -> Double { call("VE", "suche", [q])?.toDouble() ?? 0 }
+    static func versuchSeite(_ host: String) -> Double { call("VE", "seite", [host])?.toDouble() ?? 0 }
+    static func versucheLaden(_ l: [[String: Any]]) { _ = call("VE", "laden", [l]) }
+    static func versuch(_ was: String, _ p: Double) -> String? { str(call("VE", "versuch", [was, p])) }
+    static func versucheStufe() -> String { str(call("VE", "stufe", [])) ?? "" }
+    static func versucheListe() -> [[String: Any]] { call("VE", "liste", [])?.toArray() as? [[String: Any]] ?? [] }
     /// Web-Proxy oder «Seite entsperren»-Dienst
     static func proxyHost(_ host: String) -> Bool { call("F", "proxyHost", [host])?.toBool() ?? false }
     /// KI-Dienst, der Menschen auszieht, erotischer KI-Chat oder virtueller Partner (am Namen der Adresse erkannt)
