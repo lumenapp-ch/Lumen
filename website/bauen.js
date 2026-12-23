@@ -242,8 +242,16 @@ const BALD_TEXT = {
   it: ['Stiamo lavorando a questo sito', 'Il sito di Lumen è in fase di revisione e tornerà presto online.', 'Usi già Lumen? L’app, il Compagno e l’aiuto funzionano come sempre.'],
   en: ['We’re working on this site', 'The Lumen website is being reworked and will be back online soon.', 'Already using Lumen? The app, the Companion and the help pages work as usual.']
 };
-// Weihnachtliches bis und mit Taufe des Herrn (10. Januar 2027), danach erscheint von selbst das gewöhnliche Bild.
-const BALD_WEIHNACHT = process.env.LUMEN_WEIHNACHT || 'stern';
+// Weihnachtszeit: Das Bild wechselt von selbst (Schweizer Zeit), ab dem letzten Eintrag erscheint das gewöhnliche Bergbild.
+// Gemeinfreie Gemälde: William Hole (1846–1917), Carl Bloch (1834–1890), Gerard van Honthorst (1592–1656),
+// James Tissot (1836–1902).
+const WEIHNACHT = [
+  ['2026-12-01T00:00:00+01:00', 'bild unterwegs'],
+  ['2026-12-24T00:00:00+01:00', 'bild hirten'],
+  ['2026-12-24T21:00:00+01:00', 'bild krippe'],
+  ['2027-01-06T00:00:00+01:00', 'bild koenige'],
+  ['2027-01-11T00:00:00+01:00', '']
+];
 const WUNSCH = { de: 'Lumen wünscht dir gesegnete Weihnachten', fr: 'Lumen te souhaite un saint et joyeux Noël', it: 'Lumen ti augura un santo Natale', en: 'Lumen wishes you a blessed Christmas' };
 const STERN = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 53.5 43 72 28 57 46.500 100 50 57 53.500 72 72 53.500 57 50 100 46.500 57 28 72 43 53.500 0 50 43 46.500 28 28 46.500 43z"/></svg>';
 function bald(l) {
@@ -265,17 +273,18 @@ ${l === 'de' ? `<script>
 // Lumen-Begleiter-Links von früher weiterleiten
 if (/^#([kabexmfivw]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
 </script>` : ''}
-${BALD_WEIHNACHT ? `<script>
-if (new Date() < new Date(2027, 0, 11)) document.documentElement.classList.add('weihnacht', '${BALD_WEIHNACHT}');
-</script>` : ''}
+<script>
+(function () { var j = Date.now(), k = ''; ${JSON.stringify(WEIHNACHT)}.forEach(function (w) { if (j >= Date.parse(w[0])) k = w[1]; });
+  if (k) document.documentElement.className = 'weihnacht ' + k; })();
+</script>
 </head>
 <body class="bald">
 <main class="held">
   <picture><source media="(max-width:720px)" srcset="${pre}img/berge-handy.webp"><img class="held-b" src="${pre}img/berge.webp" alt="" width="1920" height="1080" loading="lazy"></picture>
-  ${BALD_WEIHNACHT ? `<div class="wn-b" aria-hidden="true">${BALD_WEIHNACHT === 'stern' ? STERN : ''}</div>` : ''}
+  <div class="wn-b" aria-hidden="true"></div>
   <div class="wrap">
     <img class="bald-i" src="${pre}img/lumen-192.png" alt="Lumen" width="76" height="76">
-    ${BALD_WEIHNACHT ? `<p class="wn-w">${STERN}${WUNSCH[l]}</p>` : ''}
+    <p class="wn-w">${STERN}${WUNSCH[l]}</p>
     <h1>${titel}.</h1>
     <p class="lead">${text}</p>
     <p class="bald-n">${nutzer}</p>
