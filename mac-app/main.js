@@ -2059,7 +2059,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
       diaryLog(d => { (d.fokus ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), art: focusKind, ziel: String(arg.ziel || '').slice(0, 300), hilft: !!arg.hilft, naechster: String(arg.next || '').slice(0, 300) }); });
       broadcastDiary();
       focus.distract = 0; focus.browse = 0;
-      if (arg.action === 'continue' && arg.hilft) focus.graceUntil = Date.now() + 10 * 60000;
+      if (arg.action === 'continue' && arg.hilft) focus.graceUntil = Date.now() + 30 * 60000;
       else if (focusKind === 'distract' && t && /^https?:/.test(t.view.webContents.getURL())) t.view.webContents.loadURL(START);
       closeOverlay();
       break;
@@ -2829,7 +2829,7 @@ function openOverlay(mode, extra = {}) {
   win.show(); win.focus();
 }
 function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
-if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, risiko: () => riskNow(0), bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
+if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, focusTick: () => focusTick(), overlayArt: () => overlay, risiko: () => riskNow(0), bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
@@ -2838,7 +2838,15 @@ function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
 }
 const ablenkend = x => !hostIn(x.host, CHURCH_SITES) && !CHURCH_WORDS.test(x.title) && hostIn(x.host, DISTRACT.concat(s.focusSites || []));
-function focusTick() {
+// Läuft vorne gerade ein ausgesuchtes Video (Film, Doku, Livestream)? Kurzvideos unter 90 Sekunden zählen nicht, sonst
+// fragte Lumen beim endlosen Weiterwischen nie. Werbung im YouTube-Video gehört dazu. Stumm nur, wenn es die Seite füllt.
+const VIDEO_LAEUFT = "[...document.querySelectorAll('video')].some(v => !v.paused && !v.ended && v.readyState > 1 && (v.duration > 90 || !!v.closest('.ad-showing')) && ((!v.muted && v.volume > 0) || v.clientWidth > innerWidth * .6))";
+async function videoLaeuft() {
+  const rahmen = vorneTabs().flatMap(t => { try { return t.view.webContents.mainFrame.framesInSubtree; } catch { return []; } });
+  const l = await Promise.race([Promise.all(rahmen.map(f => f.executeJavaScript(VIDEO_LAEUFT).catch(() => false))), new Promise(r => setTimeout(() => r([]), 2000))]);
+  return l.some(Boolean);
+}
+async function focusTick() {
   if (!s.enabled || !s.focusGuard || locked || overlay || !win || win.isDestroyed()) return;
   const seiten = zeitSeiten(); // nebeneinander: beide Seiten zählen
   const focused = win.isFocused() && !win.isMinimized() && seiten.length > 0;
@@ -2846,8 +2854,11 @@ function focusTick() {
   focus.away = 0;
   focus.browse += 15;
   const ab = seiten.find(x => { let u = x.url; try { u = decodeURIComponent(u); } catch {} return ablenkend(x) && !CHURCH_WORDS.test(u); });
+  // Ein ausgesuchtes Video läuft ganz durch (23.12.): Es zählt nicht als Ablenkung, und mittendrin fragt Lumen nie
+  if (await videoLaeuft()) return;
+  if (Date.now() < focus.graceUntil) return; // nach «Weiter» zählt Lumen erst nach der Frist wieder, sonst käme die Frage sofort danach nochmals
+  if (locked || overlay || !win || win.isDestroyed()) return; // inzwischen gesperrt oder zu
   if (ab) { focus.distract += 15; focus.lastHost = ab.host.replace(/^www\./, ''); }
-  if (Date.now() < focus.graceUntil) return;
   const mins = Math.max(1, s.focusMinutes || 15); // auch in schwierigen Zeiten gleich lang (23.12.)
   if (focus.distract >= mins * 60) { focusKind = 'distract'; openOverlay('focus', { kind: 'distract', minutes: Math.round(focus.distract / 60), host: focus.lastHost }); }
   else if (s.focusLongMinutes > 0 && focus.browse >= s.focusLongMinutes * 60) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
