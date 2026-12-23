@@ -24,7 +24,7 @@ function rauschen(k) {
   return false;
 }
 // Deutsch erkennbar: Umlaut, häufiges Wort oder ein einzelnes grossgeschriebenes Wort (Beschriftung)
-const deutsch = k => /[äöüÄÖÜß«»]/.test(k) || WORT.test(k) || /^\p{Lu}\p{Ll}{2,}(-\p{L}+)?[.!?:…]?$/u.test(k.trim());
+const deutsch = k => /[äöüÄÖÜß«»]|\bz\. B\./.test(k) || WORT.test(k) || /^\p{Lu}\p{Ll}{2,}(-\p{L}+)?[.!?:…]?$/u.test(k.trim());
 
 // ---------- Texte aus JavaScript ----------
 function jsTexte(src, name) {

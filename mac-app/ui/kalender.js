@@ -1,6 +1,8 @@
 // Lumen-Kalender (1.89+): eigene Termine, Apple-Kalender, Kirchenjahr, Tagebuch-Tage und Aufgaben in einer Ansicht
 const $ = id => document.getElementById(id), L = window.lumen;
 const ar = () => window.lumenAusrichtung || 'katholisch';
+// Jeder Teil einzeln, damit i18n.js ihn übersetzt («Advent · Violett» steht so in keinem Wörterbuch)
+const stuecke = (a, b) => b ? [el('span', '', a), el('span', '', ' · '), el('span', '', b)] : [el('span', '', a)];
 const jahr = d => window.lumenJahr ? lumenJahr(d, ar()) : lumenKirchenjahr(d);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -121,7 +123,7 @@ function zeitband() {
   if (!ebenen.kirchenjahr) return;
   const d = ansicht === 'monat' ? (basis.getMonth() === new Date().getMonth() && basis.getFullYear() === new Date().getFullYear() ? new Date() : new Date(basis.getFullYear(), basis.getMonth(), 15)) : sel, kj = jahr(d);
   if (kj.farbCode && ar() === 'katholisch') z.append(el('i', 'lf c-' + kj.farbCode));
-  z.append(document.createTextNode(kj.zeit + (kj.extra ? ' · ' + kj.extra : '')));
+  z.append(...stuecke(kj.zeit, kj.extra));
 }
 function mini() {
   const m = miniMonat || new Date(sel.getFullYear(), sel.getMonth(), 1), w = $('mini'); w.textContent = '';
@@ -282,7 +284,7 @@ function detail() {
   if (ebenen.kirchenjahr) {
     const kj = jahr(d), pf = patronFest(d), c = el('div', 'kj'), zt = el('div', 'zt');
     if (kj.farbCode && ar() === 'katholisch') zt.append(el('i', 'lc c-' + kj.farbCode));
-    zt.append(document.createTextNode(kj.zeit + (kj.farbCode && ar() === 'katholisch' ? ' · ' + kj.farbe : ''))); c.append(zt);
+    zt.append(...stuecke(kj.zeit, kj.farbCode && ar() === 'katholisch' && kj.farbe)); c.append(zt);
     if (kj.fest && kj.fest !== 'Sonntag') c.append(el('div', 'fn', kj.fest)); else if (kj.sonntag) c.append(el('div', 'fn', 'Sonntag'));
     if (kj.heilige) c.append(el('p', '', 'Gedenken: ' + kj.heilige));
     if (pf) c.append(el('p', '', pf));

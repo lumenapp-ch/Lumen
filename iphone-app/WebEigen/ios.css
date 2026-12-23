@@ -487,8 +487,8 @@ body.heuteneu #hliste .hz.halb{flex:1 1 calc(50% - 10px);width:auto}
 @media (min-width:701px){body:has(#mini) .mon .fest,body:has(#mini) .mon .ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere;hyphens:auto}
   body:has(#mini) .mon .fest{-webkit-line-clamp:4}
   body:has(#mini) .eb .nm{white-space:normal}}
-/* Notizen: kein Rahmen um das ganze Blatt beim Schreiben, die Schreibmarke genügt (bei hohem Kontrast bleibt er) */
-html:not(.kontrast) .doc #titel:focus-visible,html:not(.kontrast) .doc #text:focus-visible{outline:none!important}
+/* Beim Schreiben kein dicker Rahmen ums Feld, die Schreibmarke genügt (bei hohem Kontrast bleibt er) */
+html:not(.kontrast) :is(textarea,input:not([type=checkbox],[type=radio],[type=range]),[contenteditable]):focus-visible{outline:none!important}
 /* Notizen: Liste und Notiz nebeneinander, mit genug Platz auch die Ordner */
 @media (min-width:640px){
   body:has(#tool) .app{grid-template-columns:250px minmax(0,1fr)!important}
