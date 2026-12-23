@@ -327,6 +327,7 @@ function showOverlay(d) {
   $('ovFocus').classList.toggle('hidden', d.mode !== 'focus');
   if (d.mode === 'sos') {
     lumenHelfer($('sosHelfer'), (cmd, arg) => k.ui('helfer', { cmd, arg }), () => k.ui('sosAnlauf'));
+    lumenErsteHilfe(d, () => k.ui('sosAnlauf'));
     setupSosNote(a => k.ui('sosNote', a), d);
     sosMeldenZeigen();
     setupAlternatives(a => k.ui('sosNote', a), d.alternativen || [], d.alternative);
@@ -334,14 +335,14 @@ function showOverlay(d) {
     if (!$('sosMove').childElementCount) lumenMoveBox($('sosMove'), m => k.ui('move', m), 'notfall');
     window.sosChanged = sel => lumenPlans(d.plaene || [], sel); sosChanged(sosSel);
     lumenWave(a => k.ui('sosNote', a), () => sosSel.drang);
-    $('sosWhy').textContent = d.why || 'Trage dein Warum im Tagebuch unter ⚙︎ ein.';
+    $('sosWhy').textContent = d.why || 'Du kannst es im Tagebuch unter ⚙︎ aufschreiben.';
     $('ovSos').classList.toggle('vonselbst', !!d.vonSelbst);
     clearInterval(tmr);
     const tick = () => {
       const left = Math.max(0, Math.ceil(((d.until || 0) - Date.now()) / 1000));
       $('tmr').textContent = left ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : '✓';
       $('sosWon').disabled = left > 0;
-      $('tmrTxt').textContent = left ? 'Der Browser bleibt gesperrt, bis die Zeit um ist. Nutze sie für die Schritte unten.' : 'Geschafft. Gott sei Dank! Du kannst jetzt weitermachen.';
+      $('tmrTxt').textContent = left ? 'Der Browser bleibt gesperrt, bis die Zeit um ist.' : 'Geschafft. Du kannst jetzt weitermachen.';
       $('sosTitel').textContent = !d.vonSelbst ? 'Jetzt nicht. Du schaffst das.' : left ? 'Lumen macht Pause' : 'Zwölf Minuten geschafft';
       if (left && d.vonSelbst) $('tmrTxt').textContent = 'Der Browser bleibt gesperrt, bis die Zeit um ist. Deine offenen Seiten bleiben, wie sie sind.';
       $('sosDanach').classList.toggle('hidden', !!left || !d.vonSelbst);

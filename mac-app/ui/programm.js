@@ -3,7 +3,7 @@ const P = (c, a) => window.lumen.programm(c, a);
 const datum = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'), { day: 'numeric', month: 'long', year: 'numeric' }); };
 let stand = null, sel = decodeURIComponent(location.hash.slice(1)) || null, neuWahl = false;
 
-function show(id) { for (const x of ['wahl', 'aktiv', 'fertig']) $(x).classList.toggle('hidden', x !== id); }
+function show(id) { for (const x of ['wahl', 'aktiv', 'fertig', 'bereich']) $(x).classList.toggle('hidden', x !== id); }
 
 // Karten der Kurse: Bild, Dauer, Versprechen, was man bekommt, für wen (Werbung im besten Sinn)
 const KINFO = {
@@ -14,7 +14,7 @@ const KINFO = {
   reinheit: { bild: 'berge-schneeberge-bei-sonnenaufgang', badge: '90 Tage · etwa 10 Minuten am Tag', lab: 'Für dich allein', vers: 'Ein Weg zu einem freien Herzen, Tag für Tag.',
     punkte: ['Jeden Tag ein Wort, ein Impuls, ein Vorsatz und eine Übung', 'Dein eigener Plan für schwere Momente wächst mit', 'Wenn du fällst: neu anfangen statt aufgeben'], fuer: 'du ernsthaft von einer Gewohnheit loskommen willst.' }
 };
-const KURS_KARTE = { bild: 'wald-fruehlingsweg', badge: '12 Wochen · 1 Gespräch pro Woche', lab: 'Mit deiner Vertrauensperson', titel: 'Gemeinsam unterwegs', vers: 'Zu zweit ist der Weg leichter.',
+const KURS_KARTE = { bild: 'meer-goldene-stunde', badge: '12 Wochen · 1 Gespräch pro Woche', lab: 'Mit deiner Vertrauensperson', titel: 'Gemeinsam unterwegs', vers: 'Zu zweit ist der Weg leichter.',
   punkte: ['Jede Woche ein ehrliches Gespräch mit drei Fragen', 'Deine Vertrauensperson bekommt einen Leitfaden', 'Gleiche Themen wie «90 Tage Freiheit»'], fuer: 'du nicht mehr allein kämpfen willst.' };
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 function karte(i, titel) {
@@ -60,16 +60,47 @@ async function liste() {
   if (kampf) {
     const [c, inn] = karte(KURS_KARTE, KURS_KARTE.titel);
     const k = mk('div', 'knopfe'), b = mk('button', '', 'Zum Kurs'); b.onclick = () => window.lumen.ui('seite', 'kurs');
-    k.append(b); inn.append(k); box.append(c);
+    k.append(b); inn.append(k); $('liste2').replaceChildren(c);
   }
+  bereiche();
 }
+
+// «Was möchtest du stärken?»: jede Säule mit Bild und kurzem Text. Antippen zeigt, wofür sie steht, drei Impulse und was in Lumen dazu passt.
+const bild = (e, s) => { const [b, ort] = window.lumenSaeulen.BILD[s]; e.style.backgroundImage = `url("bilder/${b}.jpg"), url("bilder/${b}-klein.jpg")`; e.style.backgroundPosition = ort; return e; };
+const fundament = s => s === 'glaube' || s === 'warum';
+let offenB = null; // [Säule, Nummer des Impulses oder null]
+function bereiche() {
+  $('bereiche').replaceChildren(...window.lumenSaeulen.auswahl(window.lumenAusrichtung).map(s => {
+    const B = window.lumenBereiche[s], d = mk('div'), b = bild(mk('button', 'tf-sb'), s); b.type = 'button'; b.dataset.saeule = s;
+    b.append(mk('b', '', window.lumenSaeulen.NAME[s]), mk('span', '', B.ruf)); b.onclick = () => bereich(s); d.append(b, mk('p', '', B.kurz)); return d;
+  }));
+}
+function bereich(s, n) {
+  offenB = [s, n == null ? null : n]; const B = window.lumenBereiche[s], N = window.lumenSaeulen.NAME[s], x = $('bereich'), txt = t => window.lumenAusrichtung === 'christlich' && (B.christlich || {})[t] || t;
+  const kopf = bild(mk('div', 'tf-sb'), s), hz = (t, p) => { const h = mk('div', 'hz'); h.append(mk('b', '', t), mk('p', '', p)); return h; }, k = mk('div', 'knopfe');
+  const knopf = (t, cls, tun) => { const b = mk('button', cls, t); b.type = 'button'; b.onclick = tun; k.append(b); };
+  const zurueck = () => { offenB = null; show('wahl'); const b = document.querySelector(`[data-saeule="${s}"]`); if (b) { b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } };
+  if (n != null) {
+    const [t, p, h] = B.impulse[n]; kopf.append(mk('small', '', N), mk('h1', '', t));
+    if (B.impulse[n + 1]) knopf('Nächster Impuls', '', () => bereich(s, n + 1)); else knopf('Fertig', '', () => bereich(s));
+    if (B.impulse[n + 1]) knopf('Zurück', 'sec', () => bereich(s));
+    x.replaceChildren(kopf, mk('p', 'bsatz', txt(p)), hz('Zum Ausprobieren', txt(h)), k);
+  } else {
+    kopf.append(mk('h1', '', N), mk('span', '', B.ruf)); knopf('Alle Kurse', 'sec', zurueck);
+    const im = B.impulse.map(([t, p], i) => { const b = mk('button', 'im'); b.type = 'button'; b.append(mk('b', '', t), mk('span', '', B.impulse[i][2] && txt(B.impulse[i][2]))); b.onclick = () => bereich(s, i); return b; });
+    const da = B.dazu.map(([t, seite]) => { const b = mk('button', 'im'); b.type = 'button'; b.append(mk('b', '', t)); b.onclick = () => window.lumen.ui('seite', seite); return b; });
+    x.replaceChildren(kopf, mk('p', 'bsatz', B.satz), mk('h2', '', fundament(s) ? 'Das Fundament' : 'Wofür diese Säule steht'), ...B.sinn.map(t => mk('p', '', txt(t))), hz('Im Zusammenspiel', B.spiel), mk('h2', '', 'Impulse, je eine Minute'), ...im, mk('h2', '', 'In Lumen dazu'), ...da, k);
+  }
+  show('bereich'); scrollTo(0, 0); const h = kopf.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
+}
+document.addEventListener('lumen-ausrichtung', () => { if (offenB && !window.lumenSaeulen.auswahl(window.lumenAusrichtung).includes(offenB[0])) { offenB = null; show('wahl'); } if (!$('wahl').classList.contains('hidden')) bereiche(); else if (offenB) bereich(...offenB); });
 
 // Startseite «Kurse»: warum ein Kurs hilft; lässt sich überspringen (nur auf diesem Gerät gemerkt)
 const KSTART = 'lumenKurseStartAus';
 function kursStart(zwingen) {
   const kampf = !document.documentElement.classList.contains('modus-glaube');
   if (!kampf || (!zwingen && localStorage.getItem(KSTART) === '1')) return false;
-  for (const x of ['wahl', 'aktiv', 'fertig']) $(x).classList.add('hidden');
+  for (const x of ['wahl', 'aktiv', 'fertig', 'bereich']) $(x).classList.add('hidden');
   $('tabs').classList.add('hidden');
   $('kstart').classList.remove('hidden'); $('kstartAus').checked = localStorage.getItem(KSTART) === '1';
   return true;
@@ -110,15 +141,23 @@ function tabs(L) {
     b.append(i, document.createTextNode(p.titel + (p.n && !p.fertig ? ' · Tag ' + p.n : p.fertig ? ' · geschafft' : p.bald ? ' · ab morgen' : '')));
     b.onclick = () => { sel = p.id; neuWahl = false; laden(); }; t.append(b);
   }
-  const n = document.createElement('button'); n.className = 'neu' + (neuWahl ? ' an' : ''); n.textContent = '+ Weiteren Kurs beginnen';
+  const n = document.createElement('button'); n.className = 'neu' + (neuWahl ? ' an' : ''); n.textContent = 'Alle Kurse';
   n.onclick = () => { neuWahl = true; laden(); }; t.append(n);
 }
 
+// 90 Tage Freiheit: Säule der Woche mit ihrem einen Schritt (saeulen.js)
+function saeuleDerWoche() {
+  const ws = stand && stand.id === 'reinheit' && stand.heute && window.lumenSaeulen.weg(stand.n, window.lumenAusrichtung);
+  $('hSaeule').classList.toggle('hidden', !ws); if (!ws) return;
+  $('hSBild').style.backgroundImage = `url("bilder/${ws.bild}-klein.jpg")`; $('hSBild').style.backgroundPosition = ws.ort;
+  $('hSName').textContent = ws.name; $('hSSchritt').textContent = ws.schritt;
+}
+document.addEventListener('lumen-ausrichtung', saeuleDerWoche);
 async function laden() {
   const L = await P('plaene') || [];
   if (!L.find(p => p.id === sel)) sel = (L.find(p => !p.erledigt && !p.bald && !p.fertig) || L[0] || {}).id || null;
   tabs(L);
-  if (!sel || neuWahl) { show('wahl'); $('wahlH').textContent = L.length ? 'Weiteren Kurs beginnen' : 'Kurse'; if (!L.length && !neuWahl) kursStart(false); return liste(); }
+  if (!sel || neuWahl) { show('wahl'); if (!L.length && !neuWahl) kursStart(false); return liste(); }
   const s = stand = await P('stand', sel);
   if (!s || !s.aktiv) { show('wahl'); return liste(); }
   if (s.n > s.len) return urkunde(s);
@@ -137,6 +176,7 @@ async function laden() {
   if (s.heute) {
     const h = variante(s.heute, s.profil), w = s.woche ? Math.floor((s.n - 1) / 7) + 1 : 0;
     $('hAbschnitt').textContent = w ? (window.t ? window.t('Woche {0} · {1}') : 'Woche {0} · {1}').replace('{0}', w).replace('{1}', s.woche) : 'Heute · Tag ' + s.n;
+    saeuleDerWoche();
     const band = MEILENSTEIN[s.n]; $('hBand').classList.toggle('hidden', !band || !s.fragen); $('hBand').textContent = band || '';
     $('hTitel').textContent = h.t; $('hVers').textContent = h.v[0]; $('hRef').textContent = h.v[1];
     $('hImp').textContent = h.i; $('hAuf').textContent = h.a; $('hGebet').textContent = h.g;
@@ -161,7 +201,7 @@ async function laden() {
 // ---------- 90 Tage Freiheit: Lebensstand, Varianten, Plan für schwere Momente, Neu anfangen ----------
 const MEILENSTEIN = { 30: 'Ein Monat! 30 Tage bist du schon unterwegs. Erzähl jemandem davon.', 45: 'Halbzeit! 45 Tage liegen hinter dir. Schau zurück, wie viel schon gewachsen ist.', 60: 'Zwei Drittel geschafft. 60 Tage Treue im Kleinen.' };
 // Reihenfolge und Namen der Abschnitte im Plan (die Schlüssel kommen aus den Tagen, Feld «plan»)
-const PLAN = [['warum', 'Mein Warum'], ['wenndann', 'Meine Wenn-Dann-Pläne'], ['ausloeser', 'Meine Auslöser'], ['risikozeiten', 'Meine Risikozeiten'], ['fuechse', 'Kleine Füchse: frühe Warnzeichen'], ['ampel', 'Meine Ampel'], ['kette', 'Hier unterbreche ich die Kette'], ['huerden', 'Meine Hürden'], ['appwahl', 'Meine Apps'], ['gegensaetze', 'Meine Gegen-Sätze'], ['sehnsucht', 'Was ich eigentlich suche'], ['gutes', 'Was mir guttut'], ['notbewegung', 'Meine Notfall-Bewegung'], ['sportziel', 'Mein Bewegungsziel'], ['freuden', 'Meine Freuden'], ['kraft', 'Meine Kraftquellen'], ['menschen', 'Menschen, die mir helfen'], ['neustart', 'Wenn ich falle'], ['tagesschritte', 'Meine Schritte für den Tag'], ['danach', 'Mein Weg nach den 90 Tagen']];
+const PLAN = [['warum', 'Mein Warum'], ['erstehilfe', 'Das kommt zuerst'], ['wenndann', 'Meine Wenn-Dann-Pläne'], ['ausloeser', 'Meine Auslöser'], ['risikozeiten', 'Meine Risikozeiten'], ['fuechse', 'Kleine Füchse: frühe Warnzeichen'], ['ampel', 'Meine Ampel'], ['kette', 'Hier unterbreche ich die Kette'], ['huerden', 'Meine Hürden'], ['appwahl', 'Meine Apps'], ['gegensaetze', 'Meine Gegen-Sätze'], ['sehnsucht', 'Was ich eigentlich suche'], ['gutes', 'Was mir guttut'], ['notbewegung', 'Meine Notfall-Bewegung'], ['sportziel', 'Mein Bewegungsziel'], ['freuden', 'Meine Freuden'], ['kraft', 'Meine Kraftquellen'], ['menschen', 'Menschen, die mir helfen'], ['neustart', 'Wenn ich falle'], ['tagesschritte', 'Meine Schritte für den Tag'], ['danach', 'Mein Weg nach den 90 Tagen']];
 const planName = k => (PLAN.find(p => p[0] === k) || [k, k])[1];
 let fragenOffen = false, prof = {};
 
@@ -200,6 +240,7 @@ async function speichern(key, text, hinweis) { await P('schwerSetzen', { key, te
 function feld(key, box, nachher) {
   box.innerHTML = '';
   if (key === 'appwahl') { appsLesen(); return appWahl(box, 'plan'); }
+  if (key === 'erstehilfe') return lumenErsteHilfeWahl(box, schwerDaten.ersteHilfe, async k => { schwerDaten.ersteHilfe = k; await P('schwerSetzen', { key, text: k }); });
   if (key === 'wenndann') {
     const liste = (schwerDaten.wennDann || []).map(p => ({ ...p }));
     const zeichnen = () => {
@@ -247,10 +288,10 @@ async function schwerZeigen() {
   await schwerLaden();
   const box = $('spListe'); box.innerHTML = '';
   for (const [key, name] of PLAN) {
-    const v = key === 'warum' ? schwerDaten.warum : key === 'wenndann' ? (schwerDaten.wennDann || []).map(p => (window.t ? window.t('Wenn {0}, dann {1}.') : 'Wenn {0}, dann {1}.').replace('{0}', p.wenn).replace('{1}', p.dann)).join('\n') : key === 'appwahl' ? appsText() : schwerDaten.t[key] || '';
+    const v = key === 'warum' ? schwerDaten.warum : key === 'erstehilfe' ? lumenErsteHilfeName(schwerDaten.ersteHilfe) : key === 'wenndann' ? (schwerDaten.wennDann || []).map(p => (window.t ? window.t('Wenn {0}, dann {1}.') : 'Wenn {0}, dann {1}.').replace('{0}', p.wenn).replace('{1}', p.dann)).join('\n') : key === 'appwahl' ? appsText() : schwerDaten.t[key] || '';
     const d = document.createElement('div'); d.className = 'sp-teil';
     const h = document.createElement('h3'); h.textContent = name;
-    const t = document.createElement('div'); t.className = v && v.trim() ? 'txt' : 'leer'; t.textContent = v && v.trim() ? v : 'Noch leer. Die Übungen im Weg füllen diesen Teil.';
+    const t = document.createElement('div'); t.className = v && v.trim() ? 'txt' : 'leer'; t.textContent = v && v.trim() ? v : key === 'erstehilfe' ? 'Noch nicht gewählt. Diese Hilfe steht im schweren Moment zuoberst.' : 'Noch leer. Die Übungen im Weg füllen diesen Teil.';
     if (key === 'appwahl' && v.trim()) t.setAttribute('translate', 'no');
     const b = document.createElement('button'); b.className = 'sec mini'; b.textContent = 'Bearbeiten'; b.style.marginTop = '6px';
     const f = document.createElement('div'); f.className = 'planfeld hidden';

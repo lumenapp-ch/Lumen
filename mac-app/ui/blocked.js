@@ -40,6 +40,17 @@ function zeile(text, icon, sub) {
   const pic = $('pic'), name = liste[tag % liste.length];
   if (pic) { pic.style.backgroundImage = `url("bilder/${name}.jpg")`; if (LAGE[name]) pic.style.backgroundPosition = LAGE[name] + '% center'; }
 })();
+// Bei Sperren des Schutzes und bei dem, was man selbst weglässt: das eigene Haus mit seinen Säulen, das Gebet steht dann oben im Himmel.
+// Kinder haben kein Haus (kindSeite nimmt es wieder weg).
+const HAUS = ['explizit', 'text', 'suche', 'video', 'live', 'warnung', 'eigene', 'dienstverzicht'].includes(kind);
+let hausWeg = () => {};
+if (HAUS) {
+  const p = $('pic'), alt = [p.style.backgroundImage, p.style.backgroundPosition];
+  const zeigen = () => { p.style.backgroundImage = `url("bilder/haus-${window.lumenAusrichtung === 'ohne' ? 'ohne-' : ''}${window.LUMEN_LANG || 'de'}.jpg")`; p.style.backgroundPosition = ''; };
+  p.classList.add('haus'); zeigen(); document.addEventListener('lumen-ausrichtung', zeigen);
+  hausWeg = () => { document.removeEventListener('lumen-ausrichtung', zeigen); p.classList.remove('haus'); [p.style.backgroundImage, p.style.backgroundPosition] = alt; };
+}
+if (kind === 'explizit') $('lead').textContent = 'Diese Seite hätte dir nicht gutgetan. Dein Haus trägt dich. Atme einmal tief durch.';
 if (kind === 'text') $('lead').textContent = 'Der Text dieser Seite ist nicht gut für dich. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.';
 if (kind === 'video') { $('title').textContent = 'Dieses Video ist gesperrt'; $('lead').textContent = 'Lumen hat dieses Video aus Vorsicht gesperrt: Titel, Kanal oder Bilder sind aufgefallen. Du musst dir das nicht ansehen. Was brauchst du gerade wirklich?'; }
 if (kind === 'live') { $('title').textContent = 'Dieser Livestream ist angehalten'; $('lead').textContent = 'In diesem Stream sind freizügige oder anzügliche Bilder aufgetaucht, oder er läuft in einer Kategorie, die dir nicht guttut. Was brauchst du gerade wirklich?'; }
@@ -49,7 +60,9 @@ if (kind === 'kanal') { $('title').textContent = 'Telegram-Kanal gesperrt'; $('l
 if (kind === 'eigene') { $('title').textContent = 'Diese Seite ist gesperrt'; $('lead').textContent = 'Sie steht auf deiner eigenen Sperrliste. Was wolltest du eigentlich tun?'; }
 if (kind === 'dienst') { $('title').textContent = 'Braucht eine Freigabe'; $('lead').textContent = 'Dieser Dienst öffnet sich in Lumen nur, wenn deine Vertrauensperson zustimmt.'; $('sos').classList.add('hidden'); }
 if (kind === 'dienstteil') { $('title').textContent = 'Dieser Teil ist geschlossen'; $('lead').textContent = 'Lumen zeigt hier nur das Nötige. Was wolltest du eigentlich tun?'; $('sos').classList.add('hidden'); }
+if (kind === 'dienstverzicht') { $('title').textContent = 'Das lässt du gerade weg'; $('lead').textContent = 'So hast du es dir unter «Dein Haus» vorgenommen. Jedes Mal, wenn du verzichtest, wirst du freier.'; }
 if (kind === 'dienstzu') { $('title').textContent = 'Gesperrt'; $('lead').textContent = 'Deine Vertrauensperson hat diesen Dienst in Lumen gesperrt.'; $('sos').classList.add('hidden'); }
+if (kind === 'abend' || kind === 'schlaf') $('home').before($('diary')); // am Abend zuerst das Tagebuch
 if (kind === 'abend') {
   $('title').textContent = 'Abendruhe';
   $('lead').textContent = 'Am Abend sind nur noch Tagebuch, Bibel und kirchliche Seiten offen. Zeit, den Tag in Ruhe abzuschliessen.';
@@ -207,6 +220,7 @@ async function melden(m, adresse) {
 }
 // iPhone eines Kindes (Kinder.swift): andere Worte, statt der Vertrauensperson die Eltern, kein Vermerk im Tagebuch
 function kindSeite(i) {
+  hausWeg();
   const T = s => (window.t ? window.t(s) : s), fragen = !['abend', 'schlaf', 'fokus', 'suche', 'video', 'live', 'dienstteil'].includes(kind) && !!i.host;
   $('sos').classList.add('hidden'); $('note').textContent = '';
   const w = {
@@ -247,7 +261,7 @@ if (B && kind !== 'ruht') B.info().then(i => {
     if (kind === 'dienst') { $('relHour').textContent = (i.minuten >= 120 ? i.minuten / 60 + ' Stunden freigeben' : (i.minuten || 30) + ' Minuten freigeben'); $('relAlways').classList.add('hidden'); $('rel').open = true; const sm = $('rel').querySelector('summary span'); if (sm) sm.textContent = 'Freigabe durch die Vertrauensperson'; }
   }
   if (!i || kind === 'abend' || kind === 'fokus' || kind === 'schlaf') return;
-  if (i.canRelease && i.host && kind !== 'suche' && kind !== 'video' && kind !== 'live' && kind !== 'dienstteil' && kind !== 'dienstzu') { $('rel').classList.remove('hidden'); $('relHost').textContent = kind === 'kanal' ? 'diesen Kanal' : i.host; }
+  if (i.canRelease && i.host && kind !== 'suche' && kind !== 'video' && kind !== 'live' && kind !== 'dienstteil' && kind !== 'dienstzu' && kind !== 'dienstverzicht') { $('rel').classList.remove('hidden'); $('relHost').textContent = kind === 'kanal' ? 'diesen Kanal' : i.host; }
   if (!('push' in i)) $('frag').classList.add('hidden'); // iPhone: Anfrage an den Begleiter gibt es dort (noch) nicht, nur Code oder Passwort
   if (i.push) { $('fragPush').classList.remove('hidden'); $('fragKopie').textContent = 'Als Nachricht'; }
   if (i.mail === false) $('fragMail').classList.add('hidden');

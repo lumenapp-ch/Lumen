@@ -4429,6 +4429,28 @@
         }
       }
     },
+    "Die Säule von heute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le pilier du jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il pilastro di oggi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s pillar"
+          }
+        }
+      }
+    },
     "Die Vertrauensperson kann eine Seite auch aus der Ferne freigeben: Sie nennt dir am Telefon einen 6-stelligen Code aus ihrer Code-App.": {
       "localizations": {
         "fr": {

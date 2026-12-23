@@ -612,3 +612,4 @@ Schutz fürs ganze Zuhause|Protection de toute la maison|Protezione per tutta la
 Zeigt unter «Mehr» die Seite «Zuhause schützen»: So richtet ihr einen Filter im WLAN ein, auch für Fernseher, Konsolen und Gäste.|Affiche sous « Plus » la page « Protéger la maison » : vous y apprenez à installer un filtre dans le Wi-Fi, aussi pour la télé, les consoles et les invités.|Mostra in «Altro» la pagina «Proteggi la casa»: così impostate un filtro nel Wi-Fi, anche per TV, console e ospiti.|Shows the page “Protect your home” under “More”: how to set up a filter on your Wi-Fi, including for TVs, consoles and guests.
 Zuhause schützen|Protéger la maison|Proteggi la casa|Protect your home
 Zuhause schützen öffnen|Ouvrir « Protéger la maison »|Apri «Proteggi la casa»|Open “Protect your home”
+Die Säule von heute|Le pilier du jour|Il pilastro di oggi|Today’s pillar

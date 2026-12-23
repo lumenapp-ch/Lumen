@@ -31,6 +31,7 @@ const I = {
   schloss: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   pfeil: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   nochmal: '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/>',
+  haus: '<path d="M3.5 9.5L12 4l8.5 5.500zM5.500 9.500V17M10 9.500V17M14 9.500V17M18.500 9.500V17M3.500 20h17"/>',
   herz: '<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>'
 };
 const svg = (n, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.7}" stroke-linecap="round" stroke-linejoin="round">${I[n] || (window.LUMEN_SYM && window.LUMEN_SYM[n]) || ''}</svg>`;
@@ -74,6 +75,7 @@ const KAP = () => [
 
 // ---------- Erste Schritte ----------
 const SCHRITTE = () => [
+  { k: 'haus', i: 'haus', b: 'Dein Haus bauen', s: 'Wenige kurze Fragen: was dich trägt, wenn es schwer wird' },
   { k: 'hintergrund', i: 'bild', b: 'Ein Bild für die Startseite wählen', s: 'Aus über 300 ruhigen Bildern' },
   ausr() === 'ohne' ? null : { k: 'patron', i: 'heilig', b: 'Deinen Patron wählen', s: 'Ein Begleiter durchs Jahr' },
   { k: 'tagebuch', i: 'buch', b: 'Den ersten Tagebucheintrag machen', s: 'Routine und Ziele für heute' },

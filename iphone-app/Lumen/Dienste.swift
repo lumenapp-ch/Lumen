@@ -33,6 +33,14 @@ if (typeof URL === 'undefined') {
     }
     /// offen, schutz, freigabe oder zu
     static func stufe(_ url: String) -> String { call("stufe", [url, settingsJS()])?.toString() ?? "offen" }
+    /// Was jemand für sich selbst weglässt («Dein Haus»), wieder offen erst am nächsten Morgen
+    static func verzichtet(_ url: String) -> Bool {
+        guard let v = Diary.shared.config["verzicht"] as? [String: Any], !v.isEmpty else { return false }
+        return call("verzichtet", [url, v, Date().timeIntervalSince1970 * 1000])?.toBool() ?? false
+    }
+    static func verzichtSetzen(_ v: Any?, _ id: String, _ an: Bool) -> [String: Any] {
+        call("verzichtSetzen", [v as? [String: Any] ?? [:], id, an, Date().timeIntervalSince1970 * 1000])?.toDictionary() as? [String: Any] ?? [:]
+    }
     static func teilZu(_ url: String) -> Bool { call("teilZu", [url, settingsJS()])?.toBool() ?? false }
     static func startZiel(_ url: String) -> String? { call("startZiel", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
     static func name(_ url: String) -> String { call("name", [url])?.toString() ?? "" }

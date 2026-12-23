@@ -279,13 +279,14 @@ enum Program {
             let c = Diary.shared.config
             var t: [String: Any] = [:]
             for (k2, v) in Diary.shared.data["schwerePlan"] as? [String: Any] ?? [:] { t[k2] = (v as? [String: Any])?["t"] ?? "" }
-            return ["warum": c["why"] ?? "", "wennDann": c["plaene"] ?? [Any](), "t": t]
+            return ["warum": c["why"] ?? "", "ersteHilfe": c["ersteHilfe"] ?? "", "wennDann": c["plaene"] ?? [Any](), "t": t]
         case "schwerSetzen":
             let key = "\(a["key"] ?? "")", text = String("\(a["text"] ?? "")".prefix(4000))
             guard key.range(of: "^[a-z]{2,20}$", options: .regularExpression) != nil else { return false }
             let jetzt = Date().timeIntervalSince1970 * 1000
-            if key == "warum" {
-                var c = Diary.shared.config; c["why"] = text.trimmingCharacters(in: .whitespacesAndNewlines); c["_t"] = jetzt
+            if key == "warum" || key == "erstehilfe" {
+                var c = Diary.shared.config; c["_t"] = jetzt
+                if key == "warum" { c["why"] = text.trimmingCharacters(in: .whitespacesAndNewlines) } else { c["ersteHilfe"] = String(text.prefix(20)) }
                 Diary.shared.setTop("config", c)
             } else {
                 var sp = Diary.shared.data["schwerePlan"] as? [String: Any] ?? [:]

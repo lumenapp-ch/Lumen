@@ -1,0 +1,58 @@
+/* Schwerer Moment (erste-hilfe.js): links das Haus in der Nacht, rechts die Hilfe. Immer dunkel, darum «tf-». */
+#ov:has(>.tf-nacht:not(.hidden)){padding:0;background:#121a33;display:block;color-scheme:dark}
+#ovSos.tf-nacht{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);min-height:100%;color:#f4efe4;background:#121a33;font-size:16px;line-height:1.5}
+#ovSos.tf-nacht.hidden{display:none}#ovSos.tf-nacht [hidden]{display:none!important}
+#ovSos.tf-nacht .hz-bild{position:sticky;top:0;height:calc(100vh - 112px);background:#121a33 50% 100%/cover no-repeat}
+#ovSos.tf-nacht .hz-text{padding:36px 44px 48px;max-width:640px;width:100%;box-sizing:border-box}
+#ovSos.tf-nacht h2{font:600 34px/1.15 LumenTitel,Georgia,serif;letter-spacing:-.01em;margin:0 0 8px;color:#fff}
+#ovSos.tf-nacht h3{font:600 21px/1.3 LumenTitel,Georgia,serif;margin:26px 0 12px;color:#fff;outline:none;scroll-margin-top:16px}
+#ovSos.tf-nacht p{margin:0 0 14px;color:#d9ddeb}#ovSos.tf-nacht .hint,#ovSos.tf-nacht small{color:#c0c8dd}
+#ovSos.tf-nacht .timer{background:none!important;border-top:1px solid #35406a;border-bottom:1px solid #35406a;border-radius:0;padding:10px 0;margin:16px 0 0;gap:14px}
+#ovSos.tf-nacht .timer b{font-size:30px;color:#f3cf7a}#ovSos.tf-nacht #tmrTxt{color:#d9ddeb;font-size:15px}
+#ovSos.tf-nacht #sosDanach{margin:20px 0 0}
+#ovSos.tf-nacht button{min-height:48px;border-radius:12px;font:600 16px LumenText,-apple-system,sans-serif;background:#f3cf7a;color:#1b2444;border:1.5px solid #f3cf7a;padding:10px 18px}
+#ovSos.tf-nacht button:hover{background:#f7dc9b}#ovSos.tf-nacht button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ovSos.tf-nacht button.sec,#ovSos.tf-nacht button:disabled{background:none!important;color:#f4efe4;border-color:#6d78a3}#ovSos.tf-nacht button.sec:not(:disabled):hover{background:#222c50!important}#ovSos.tf-nacht button:disabled{opacity:.6}
+#ovSos.tf-nacht #waveBtn{display:block;width:100%}#ovSos.tf-nacht #waveBtn.hidden{display:none}
+#ovSos.tf-nacht .hz-zeile{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:54px;margin:0;padding:10px 2px;border:0;border-bottom:1px solid #35406a;border-radius:0;background:none!important;color:#f4efe4;text-align:left}
+#ovSos.tf-nacht .hz-zeile:hover{background:#1b2547!important}#ovSos.tf-nacht .hz-zeile b{font:600 17px/1.35 LumenText,-apple-system,sans-serif}#ovSos.tf-nacht .hz-zeile small{font-size:15px;text-align:right}
+#ovSos.tf-nacht label.q{color:#fff;font:600 16px LumenText,-apple-system,sans-serif;margin:20px 0 8px}
+#ovSos.tf-nacht .helfer{background:#1e294d!important;border-color:#35406a;color:#f4efe4;margin:0}
+#ovSos.tf-nacht .helfer .h-titel,#ovSos.tf-nacht .helfer .h-nummer{color:#fff}#ovSos.tf-nacht .helfer .h-nr,#ovSos.tf-nacht .helfer .h-klein,#ovSos.tf-nacht .helfer .h-fuss{color:#c0c8dd}
+#ovSos.tf-nacht .helfer .h-person+.h-person{border-color:#35406a}
+#ovSos.tf-nacht .helfer .h-ruf{background:#f3cf7a;color:#1b2444}#ovSos.tf-nacht .helfer .h-ruf:hover{background:#f7dc9b}
+#ovSos.tf-nacht .helfer .h-link{color:#f3cf7a!important;min-height:44px;padding:6px 2px}#ovSos.tf-nacht .helfer .h-weg{background:none;border:0;color:#f3cf7a}
+#ovSos.tf-nacht .helfer .h-satz{background:#121a33!important;font-weight:400;padding:12px 14px;color:#f4efe4;border:1.5px solid #35406a}#ovSos.tf-nacht .helfer .h-satz.on{border-color:#f3cf7a;padding:12px 14px}
+#ovSos.tf-nacht .helfer .h-err{color:#ffb4a2}
+#ovSos.tf-nacht input,#ovSos.tf-nacht textarea{background:#121a33!important;color:#f4efe4!important;border:1.5px solid #6d78a3!important;font-size:16px!important}
+#ovSos.tf-nacht input::placeholder,#ovSos.tf-nacht textarea::placeholder{color:#a9b2cc}
+#ovSos.tf-nacht .sosmelden{margin:12px 0 0}
+#ovSos.tf-nacht .plans{background:none!important;border-radius:0;padding:0;margin:0}#ovSos.tf-nacht .plans.hidden+#hzOhnePlan{display:block}#ovSos.tf-nacht .plans:not(.hidden)+#hzOhnePlan{display:none}
+#ovSos.tf-nacht .plans-h{text-transform:none;letter-spacing:0;font-size:15px;color:#c0c8dd}
+#ovSos.tf-nacht .plan{font-size:20px;line-height:1.45;opacity:1;color:#fff;margin:0 0 12px}#ovSos.tf-nacht .plan .wenn{color:#f3cf7a}
+#ovSos.tf-nacht .hz-warum{font:italic 500 20px/1.45 LumenTitel,Georgia,serif;color:#fff}
+#ovSos.tf-nacht .wave-c{color:#1b2444;background:radial-gradient(circle,#dbe4f5 0%,#b9c8e6 60%,#9fb3dc 100%)!important}
+#ovSos.tf-nacht #wave{background:#1e294d!important;border-color:#35406a;margin:0}#ovSos.tf-nacht #waveText{color:#fff}#ovSos.tf-nacht .waveRes{color:#bfe3b4}
+#ovSos.tf-nacht .wissenbox{margin:22px 0 0;padding:0;border:0;background:none!important;color:#d9ddeb}#ovSos.tf-nacht .wissenbox b{color:#fff}#ovSos.tf-nacht .wissenbox:empty{display:none}
+#ovSos.tf-nacht .prayer{border:0;background:none!important;padding:0;margin:0 0 16px;font:italic 500 17px/1.6 LumenTitel,Georgia,serif;color:#e8e4da}#ovSos.tf-nacht .prayer.gross{font-size:25px;line-height:1.4;color:#fff}
+#ovSos.tf-nacht .chips{gap:8px}#ovSos.tf-nacht .chips button{min-height:44px;font-size:15px;font-weight:400;padding:8px 15px;border-radius:22px;background:none!important;color:#f4efe4;border:1.5px solid #6d78a3!important}
+#ovSos.tf-nacht .chips button.on{background:#f3cf7a!important;color:#1b2444;border-color:#f3cf7a;font-weight:600}
+#ovSos.tf-nacht .drang button{min-width:0;min-height:44px;padding:0;font-size:15px;background:none!important;color:#f4efe4;border:1.5px solid #6d78a3}#ovSos.tf-nacht .drang button.on:nth-child(-n+3){background:#d9b45f!important}#ovSos.tf-nacht .drang button.on:nth-child(n+4){background:#c98a3a!important}#ovSos.tf-nacht .drang button.on:nth-child(n+7){background:#b45a3a!important}#ovSos.tf-nacht .drang button.on:nth-child(n+9){background:#93352a!important}
+#ovSos.tf-nacht .drang button.on{color:#1b2444;border-color:transparent}#ovSos.tf-nacht .drang button.on:nth-child(n+7){color:#fff}
+#ovSos.tf-nacht .drangv{color:#f3cf7a}
+#ovSos.tf-nacht .move{background:#1e294d!important;border-color:#35406a;color:#f4efe4}#ovSos.tf-nacht .move.done{background:#24432f!important;border-color:#4f7a4a}#ovSos.tf-nacht .move small{color:#c0c8dd}#ovSos.tf-nacht .move button{flex:none;min-height:44px;font-size:15px;padding:8px 14px}
+#ovSos.tf-nacht details.note{background:none!important;border:0;border-bottom:1px solid #35406a;border-radius:0;padding:0;margin:0}
+#ovSos.tf-nacht details.note summary{cursor:pointer;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 2px;font-weight:600;font-size:17px;color:#f4efe4;list-style:none}
+#ovSos.tf-nacht details.note summary::-webkit-details-marker{display:none}#ovSos.tf-nacht details.note summary::after{content:'+';font-size:22px;font-weight:400;color:#c0c8dd}#ovSos.tf-nacht details.note[open] summary::after{content:'–'}
+#ovSos.tf-nacht details.note[open]{padding-bottom:18px}
+#ovSos.tf-nacht .ovbtns{border:0;margin:22px 0 0;padding:0;gap:12px;flex-wrap:wrap}#ovSos.tf-nacht .ovbtns button{flex:1 1 200px}#ovSos.tf-nacht.vonselbst .ovbtns{display:none}
+@media (max-width:820px){
+  #ovSos.tf-nacht{display:block}#ovSos.tf-nacht .hz-bild{position:relative;height:calc(210px + env(safe-area-inset-top));background-position:50% 88%}
+  #ovSos.tf-nacht .hz-text{padding:16px 20px calc(110px + env(safe-area-inset-bottom));max-width:none}
+  #ovSos.tf-nacht h2{font-size:27px}
+}
+/* Auswahl «Was soll zuerst kommen?» in Einstellungen, Plan und Einrichtung */
+.hz-wahl{display:grid;gap:8px;margin:0 0 14px}
+.hz-wahl .hz-zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;margin:0;padding:10px 16px;border:1.5px solid #e2d4b8;border-radius:12px;background:#fffdf9;color:var(--fg);text-align:left}
+.hz-wahl .hz-zeile b{font-weight:600;font-size:16px}.hz-wahl .hz-zeile small{font-size:14.5px;color:var(--mut);text-align:right}
+.hz-wahl .hz-zeile[aria-pressed=true]{border-color:#a8781f;box-shadow:inset 0 0 0 1px #a8781f}

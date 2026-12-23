@@ -5,6 +5,7 @@ html,body{height:100%}
 body{margin:0;display:grid;grid-template-columns:minmax(300px,44%) 1fr;min-height:100vh;background:#fbf4e8}
 .pic{position:relative;background:#c98f3e center/cover no-repeat;display:flex;align-items:flex-end;padding:44px 44px 40px;overflow:hidden}
 .tf-bild::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,24,40,0) 38%,rgba(20,24,40,.66))}
+.pic.haus{align-items:flex-start;background-color:#0f2347}.pic.haus.tf-bild::after{background:linear-gradient(180deg,rgba(12,22,50,.5),rgba(12,22,50,0) 26%)}.pic.haus .vers{max-width:none}
 html.anim .pic{animation:bildIn 1.2s ease both}
 @keyframes bildIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
 .vers{position:relative;z-index:1;max-width:440px}
@@ -89,6 +90,7 @@ body.atem{grid-template-columns:1fr}body.atem .pic{display:none}
 @media (max-width:880px){
   body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .pic{min-height:200px;padding:26px 28px}.vers p{font-size:19px}
+  .pic.haus{min-height:270px;background-position:50% 46%}.pic.haus .vers{display:none}
   .side{padding:30px 26px 36px;max-height:none;overflow:visible}.inner{margin:0}h1{font-size:29px}
 }
 @media (prefers-reduced-motion:reduce){html.anim .pic{animation:none}}
@@ -119,8 +121,8 @@ body.atem{grid-template-columns:1fr}body.atem .pic{display:none}
   </div>
   <div class="list" id="list">
     <button class="sos" id="sos"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg></span><span class="t"><span class="l">Notfall-Hilfe starten</span><small>Die Drang-Welle gemeinsam aussitzen</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button id="diary"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="t"><span class="l">Ins Tagebuch schreiben</span><small>Was ist gerade los?</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button id="home"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></span><span class="t"><span class="l">Zur Startseite</span><small></small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button id="diary"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="t"><span class="l">Ins Tagebuch schreiben</span><small>Was ist gerade los?</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
   <div class="rf hidden" id="rf" role="status"></div>
   <p class="note" id="note"></p>
