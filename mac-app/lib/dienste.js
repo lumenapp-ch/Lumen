@@ -1,11 +1,12 @@
 // Schwierige Dienste und eigene Web-Apps (Wunsch 18.12.)
 // Schutzregeln gelten überall in Lumen: im Browser-Tab genauso wie als eigene Web-App in der Seitenleiste.
-// Stufen: offen (normaler Filter), schutz (nur das Nötige), freigabe (nur mit Passwort/Code, je 30 Minuten), zu (gesperrt).
+// Stufen: offen (normaler Filter), schutz (nur das Nötige), freigabe (nur mit Passwort/Code, je 30 Minuten, Streaming je 3 Stunden), zu (gesperrt).
 // Die Vertrauensperson kann die Stufe je Dienst oder Web-App in den Einstellungen ändern (settings.dienstRegeln).
 
 const STUFEN = ['offen', 'schutz', 'freigabe', 'zu'];
 const RANG = { offen: 0, schutz: 1, freigabe: 2, zu: 3 };
 const FREIGABE_MIN = 30;
+const FILM_MIN = 180; // Streaming: eine Freigabe reicht für einen ganzen Film
 
 const SPOTIFY_JS = `(() => { if (window.__lumenSpotify) return; window.__lumenSpotify = 1;
   // Lieder mit «E» (anstössiger Text) überspringen und in Listen ausblenden
@@ -32,11 +33,36 @@ const BLUESKY_JS = `(() => { if (window.__lumenBluesky) return; window.__lumenBl
   }, 500);
 })()`;
 
+// Streaming mit Kopierschutz (Regel der Person, 23.12.): Lumen kann nicht in diese Filme hineinsehen, darum nur mit Freigabe.
+// Am Mac und unter Windows spielt Lumen sie auch mit Freigabe nicht ab (Electron enthält den Kopierschutz «Widevine» nicht).
+// Mediatheken der öffentlichen Sender (SRF, ARD, ZDF, arte …) gehören nicht hierher: Sie sind meist ohne Kopierschutz und werden geprüft.
+const KURZ_TEXT = 'Hier kommen endlos neue Kurzvideos, die du nicht ausgesucht hast. Die Seite öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.';
+const STREAM_TEXT = 'Diese Filme sind kopiergeschützt, darum kann Lumen sie nicht prüfen. Der Dienst öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 3 Stunden.';
+const AMAZON = ['amazon.com', 'amazon.de', 'amazon.fr', 'amazon.it', 'amazon.co.uk', 'amazon.es', 'amazon.at', 'amazon.ca', 'amazon.com.au', 'amazon.co.jp'];
+const STREAMING = [
+  ['netflix', 'Netflix', ['netflix.com']],
+  ['disneyplus', 'Disney+', ['disneyplus.com']],
+  ['primevideo', 'Prime Video', ['primevideo.com', ...AMAZON], /^\/(?:-\/[a-z]{2}\/)?(?:gp\/video|video\/detail|amazon-video|prime-video|instant-video)(?:\/|$)/i], // im Laden von Amazon nur der Filmteil
+  ['hbomax', 'HBO Max', ['hbomax.com', 'max.com', 'hbo.com']],
+  ['appletv', 'Apple TV', ['tv.apple.com']],
+  ['paramountplus', 'Paramount+', ['paramountplus.com']],
+  ['sky', 'Sky und WOW', ['sky.ch', 'skygo.sky.de', 'wowtv.de', 'nowtv.com', 'nowtv.it']],
+  ['canalplus', 'Canal+', ['canalplus.com', 'canalplus.ch']],
+  ['rtlplus', 'RTL+', ['plus.rtl.de', 'rtlplus.de', 'rtlplus.com', 'tvnow.de']],
+  ['joyn', 'Joyn', ['joyn.de', 'joyn.ch', 'joyn.at']],
+  ['crunchyroll', 'Crunchyroll', ['crunchyroll.com']],
+  ['mubi', 'MUBI', ['mubi.com']],
+  ['hulu', 'Hulu', ['hulu.com']],
+  ['peacock', 'Peacock', ['peacocktv.com']],
+  ['discoveryplus', 'discovery+', ['discoveryplus.com']],
+  ['rakutentv', 'Rakuten TV', ['rakuten.tv']]
+];
+
 const DIENSTE = [
   { id: 'instagram', name: 'Instagram', hosts: ['instagram.com'], stufe: 'schutz',
     text: 'Nur Nachrichten und Leute, denen du folgst. Entdecken, Reels und Suche bleiben zu.',
-    zu: [/^\/explore(\/|$)/, /^\/reels?(\/|$)/], start: '/?variant=following',
-    css: 'a[href^="/explore"],a[href^="/reels"],a[href^="/reel/"],a[href="#"]:has(svg[aria-label="Search"]),a[href="#"]:has(svg[aria-label="Suche"]),a[href="#"]:has(svg[aria-label="Suchen"]){display:none!important}' },
+    zu: [/^\/explore(\/|$)/, /^\/reels?(\/|$)/, /^\/[^/]+\/reels?(\/|$)/], start: '/?variant=following',
+    css: 'a[href^="/explore"],a[href^="/reels"],a[href^="/reel/"],a[href*="/reel/"],a[href$="/reels/"],a[href="#"]:has(svg[aria-label="Search"]),a[href="#"]:has(svg[aria-label="Suche"]),a[href="#"]:has(svg[aria-label="Suchen"]){display:none!important}' },
   { id: 'facebook', name: 'Facebook', hosts: ['facebook.com', 'fb.com'], stufe: 'schutz',
     text: 'Nur Nachrichten, Gruppen und Freunde. Watch, Reels und Gaming bleiben zu.',
     zu: [/^\/watch(\/|$)/, /^\/reels?(\/|$)/, /^\/reel\//, /^\/gaming(\/|$)/],
@@ -59,6 +85,11 @@ const DIENSTE = [
     text: '«Entdecken» bleibt zu. Startseite, Merklisten und Suche sind offen. Bilder und Videos erst nach Prüfung.',
     zu: [/^\/ideas(\/|$)/, /^\/today(\/|$)/, /^\/explore(\/|$)/],
     css: 'a[href^="/ideas"],a[href^="/today"],a[href^="/explore"],a[href*="pinterest."][href*="/ideas/"],a[href*="pinterest."][href*="/today/"]{display:none!important}' },
+  // Kennung «youtube.com»: So hiess die Regel schon, bevor YouTube hier stand (auch am iPhone der Kinder)
+  { id: 'youtube.com', name: 'YouTube', hosts: ['youtube.com'], stufe: 'schutz',
+    text: 'Shorts bleiben zu, weil dort endlos neue Videos kommen. Suche, Abos und ganze Videos sind offen.',
+    zu: [/^\/shorts(\/|$)/, /^\/feed\/shorts(\/|$)/, /^\/source\/[^/]+\/shorts/],
+    css: 'ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),grid-shelf-view-model:has(ytm-shorts-lockup-view-model),ytm-shorts-lockup-view-model,ytm-shorts-lockup-view-model-v2,ytm-reel-shelf-renderer,ytd-guide-entry-renderer:has(a[title="Shorts"]),ytd-mini-guide-entry-renderer[aria-label="Shorts"],yt-tab-shape[tab-title="Shorts"],ytd-video-renderer:has(a[href^="/shorts/"]),ytm-pivot-bar-item-renderer:has(.pivot-shorts){display:none!important}' },
   { id: 'spotify', name: 'Spotify', hosts: ['spotify.com'], stufe: 'schutz',
     text: 'Lieder mit «E»-Zeichen (anstössiger Text) werden ausgeblendet und übersprungen.', js: SPOTIFY_JS },
   { id: 'microsoft', name: 'Microsoft 365', stufe: 'offen', text: 'Outlook, Word, Excel und Co. Läuft durch den Lumen-Filter wie Mail. Bing und MSN gehören nicht dazu.',
@@ -66,7 +97,10 @@ const DIENSTE = [
   { id: 'tiktok', name: 'TikTok', hosts: ['tiktok.com'], stufe: 'freigabe',
     text: 'TikTok zeigt endlos neue Videos, die du nicht ausgesucht hast. Es öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.' },
   { id: 'snapchat', name: 'Snapchat', hosts: ['snapchat.com'], stufe: 'freigabe',
-    text: 'Snapchat öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.' }
+    text: 'Snapchat öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.' },
+  ...[['likee', 'Likee', ['likee.video', 'likee.com']], ['triller', 'Triller', ['triller.co']], ['kwai', 'Kwai', ['kwai.com', 'kuaishou.com']], ['douyin', 'Douyin', ['douyin.com']]]
+    .map(([id, name, hosts]) => ({ id, name, hosts, stufe: 'freigabe', text: KURZ_TEXT })),
+  ...STREAMING.map(([id, name, hosts, pfad]) => ({ id, name, hosts, pfad, stufe: 'freigabe', streaming: true, minuten: FILM_MIN, text: STREAM_TEXT }))
 ];
 
 // Gängige Web-Apps zum Hinzufügen (für dich unter «Alle Werkzeuge», für die Vertrauensperson in den Einstellungen)
@@ -111,15 +145,24 @@ function basis(host) {
 }
 const hostVon = url => { try { return new URL(url).hostname.toLowerCase(); } catch { return ''; } };
 const passt = (host, h) => host === h || host.endsWith('.' + h);
-function finde(host) { host = String(host || '').toLowerCase(); return DIENSTE.find(d => d.hosts.some(h => passt(host, h))) || null; }
+// Nur nach Adresse des Servers: Dienste, die bloss ein Teil einer Seite sind (Prime Video bei Amazon), findet dienstVon
+function finde(host) { host = String(host || '').toLowerCase(); return DIENSTE.find(d => d.hosts.some(h => passt(host, h) && !(d.pfad && AMAZON.includes(h)))) || null; }
+function dienstVon(url) {
+  const h = hostVon(url); if (!h) return null;
+  const d = finde(h); if (d) return d;
+  let p = '/'; try { p = new URL(url).pathname; } catch {}
+  return DIENSTE.find(x => x.pfad && x.pfad.test(p) && x.hosts.some(z => passt(h, z))) || null;
+}
 
 // Schlüssel für die Regel: Dienst-Kennung oder Hauptdomain
-function schluessel(url) { const h = hostVon(url); if (!h) return null; const d = finde(h); return d ? d.id : basis(h); }
+function schluessel(url) { const h = hostVon(url); if (!h) return null; const d = dienstVon(url); return d ? d.id : basis(h); }
 function stufe(url, s) {
   const h = hostVon(url); if (!h) return 'offen';
-  const d = finde(h), k = d ? d.id : basis(h);
+  const d = dienstVon(url), k = d ? d.id : basis(h);
   const r = s && s.dienstRegeln && s.dienstRegeln[k];
   if (STUFEN.includes(r)) return r === 'schutz' && !d ? 'offen' : r;
+  // Film-Dienst, den die Vertrauensperson schon früher unter «Immer erlaubt» eingetragen hat: bleibt offen
+  if (d && d.streaming && ((s && s.allowlist) || []).some(a => passt(h.replace(/^www\./, ''), a))) return 'offen';
   return d ? d.stufe : 'offen';
 }
 // Gesperrter Teil eines Dienstes mit Schutzregeln (z. B. Instagram Reels)?
@@ -136,16 +179,20 @@ function startZiel(url, s) {
   try { const u = new URL(url); if (u.pathname === '/' && !u.search) return u.origin + d.start; } catch {}
   return null;
 }
-function name(url) { const h = hostVon(url); const d = finde(h); if (d) return d.name; const b = basis(h).split('.')[0]; return b ? b[0].toUpperCase() + b.slice(1) : ''; }
+function name(url) { const h = hostVon(url); const d = dienstVon(url); if (d) return d.name; const b = basis(h).split('.')[0]; return b ? b[0].toUpperCase() + b.slice(1) : ''; }
 function regelText(url, s) {
-  const st = stufe(url, s), d = finde(hostVon(url)), n = name(url);
+  const st = stufe(url, s), d = dienstVon(url), n = name(url);
   if (st === 'zu') return `${n} ist in Lumen gesperrt. Das kann nur deine Vertrauensperson ändern.`;
   if (st === 'freigabe') return d && d.stufe === 'freigabe' ? d.text : `${n} öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.`;
   if (st === 'schutz' && d) return d.text + ' Jedes Bild läuft durch den Lumen-Filter.';
   return 'Läuft durch den Lumen-Filter wie im Browser.';
 }
+// So lange gilt eine Freigabe
+const minuten = url => { const d = dienstVon(url); return (d && d.minuten) || FREIGABE_MIN; };
+// Film-Dienst mit Kopierschutz? Ist er freigegeben, darf ein geschütztes Video laufen, obwohl Lumen es nicht prüfen kann.
+const streaming = url => { const d = dienstVon(url); return !!(d && d.streaming); };
 // Liste für die Einstellungen der Vertrauensperson
-const liste = () => DIENSTE.map(d => ({ id: d.id, name: d.name, host: d.hosts[0], stufe: d.stufe, text: d.text, schutz: d.stufe === 'schutz' }));
+const liste = () => DIENSTE.map(d => ({ id: d.id, name: d.name, host: d.hosts[0], stufe: d.stufe, text: d.text, schutz: d.stufe === 'schutz', minuten: d.minuten || FREIGABE_MIN }));
 function lockerer(a, b) { // wurde irgendeine Regel gelockert? (für den Wochenbericht)
   const ra = (a && a.dienstRegeln) || {}, rb = (b && b.dienstRegeln) || {};
   const std = k => { const d = DIENSTE.find(x => x.id === k); return d ? d.stufe : 'offen'; };
@@ -161,4 +208,4 @@ function regelnSaeubern(r) {
   return out;
 }
 
-module.exports = { BELIEBT, DIENSTE, STUFEN, FREIGABE_MIN, basis, finde, schluessel, stufe, teilZu, startZiel, name, regelText, liste, lockerer, regelnSaeubern, passt };
+module.exports = { BELIEBT, DIENSTE, STUFEN, FREIGABE_MIN, minuten, streaming, basis, finde, schluessel, stufe, teilZu, startZiel, name, regelText, liste, lockerer, regelnSaeubern, passt };

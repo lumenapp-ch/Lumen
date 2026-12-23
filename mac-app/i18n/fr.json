@@ -6032,7 +6032,7 @@
 "Alle Lizenzen und Quellen ansehen ›": "Voir toutes les licences et sources ›",
 "Stand: 21. Dezember 2026": "Version : 21 décembre 2026. Traduction ; en cas de doute, la version allemande fait foi.",
 "Stand: 22. Dezember 2026": "Version : 22 décembre 2026. Traduction ; en cas de doute, la version allemande fait foi.",
-"Stand: 23. Dezember 2026": "Version : 23 décembre 2026. Traduction ; en cas de doute, la version allemande fait foi.",
+"Stand: 23. Dezember 2026": "Version : 23 décembre 2026. Traduction ; en cas de doute, la version allemande fait foi.",
 "OpenStreetMap (Kartenbilder, Suche), FOSSGIS (Routen), transport.opendata.ch (Fahrplan)": "OpenStreetMap (images de carte, recherche), FOSSGIS (itinéraires), transport.opendata.ch (horaires)",
 "Hintergrundbilder: Fotos von Pexels (Pexels-Lizenz), einzelne Fotos von Wikimedia Commons (CC BY-SA 3.0 und 4.0, CC0) und gemeinfreie Gemälde. Urheber und Lizenz stehen bei jedem Bild unter Darstellung und unter «Lizenzen und Quellen».": "Images d’arrière-plan : photos de Pexels (licence Pexels), quelques photos de Wikimedia Commons (CC BY-SA 3.0 et 4.0, CC0) et des peintures du domaine public. L’auteur et la licence sont indiqués pour chaque image sous Affichage et sous « Licences et sources ».",
 "Karten, Ortssuche und Routen: © OpenStreetMap-Mitwirkende (ODbL), Routen über den Dienst der FOSSGIS. Fahrplandaten: transport.opendata.ch.": "Cartes, recherche de lieux et itinéraires : © contributeurs d’OpenStreetMap (ODbL), itinéraires via le service de FOSSGIS. Horaires : transport.opendata.ch.",
@@ -7737,5 +7737,18 @@
 "# verknüpfte Kontakte fehlen plötzlich im Adressbuch von Apple. Lumen hat vorsichtshalber nichts gelöscht.": "# contacts liés manquent soudain dans le carnet d’adresses d’Apple. Par précaution, Lumen n’a rien supprimé.",
 "Kalender nicht gefunden.": "Calendrier introuvable.",
 "Termin nicht gefunden.": "Rendez-vous introuvable.",
-"Stand: 23. Dezember 2026": "Version : 23 décembre 2026. Traduction ; en cas de doute, la version allemande fait foi."
+"Filme und Serien (Streaming)": "Films et séries (streaming)",
+"Nur mit Freigabe (je 3 Std.)": "Seulement avec déblocage (3 h chaque fois)",
+"Nur mit Freigabe (je 3 Std.) (Standard)": "Seulement avec déblocage (3 h chaque fois) (par défaut)",
+"Diese Filme sind kopiergeschützt, darum kann Lumen sie nicht prüfen. Der Dienst öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 3 Stunden.": "Ces films sont protégés contre la copie, Lumen ne peut donc pas les vérifier. Le service ne s’ouvre qu’avec le déblocage de ta personne de confiance, chaque fois pour 3 heures.",
+"Hier kommen endlos neue Kurzvideos, die du nicht ausgesucht hast. Die Seite öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.": "Ici défilent sans fin de courtes vidéos que tu n’as pas choisies. Le site ne s’ouvre qu’avec le déblocage de ta personne de confiance, chaque fois pour 30 minutes.",
+"Sky und WOW": "Sky et WOW",
+"Shorts bleiben zu, weil dort endlos neue Videos kommen. Suche, Abos und ganze Videos sind offen.": "Les Shorts restent bloqués, car de nouvelles vidéos y défilent sans fin. La recherche, les abonnements et les vidéos entières sont ouverts.",
+"In diesem Video kommen heikle Szenen vor. Darum hat Lumen es angehalten.": "Cette vidéo contient des scènes délicates. Lumen l’a donc arrêtée.",
+"Dieses Video beginnt mit einem heiklen Bild. Darum hat Lumen es nicht gestartet.": "Cette vidéo commence par une image délicate. Lumen ne l’a donc pas lancée.",
+"Der Titel dieses Videos ist eindeutig. Darum startet Lumen es nicht.": "Le titre de cette vidéo est explicite. Lumen ne la lance donc pas.",
+"Dieser Film ist erst ab 18 freigegeben. Darum startet Lumen ihn nicht.": "Ce film est interdit aux moins de 18 ans. Lumen ne le lance donc pas.",
+"Dieses Video ist kopiergeschützt. Lumen kann es nicht prüfen, darum bleibt es zu.": "Cette vidéo est protégée contre la copie. Lumen ne peut pas la vérifier, elle reste donc bloquée.",
+"Lumen kann dieses Video nicht prüfen. Darum bleibt es zu.": "Lumen ne peut pas vérifier cette vidéo. Elle reste donc bloquée.",
+"{0} Stunden freigeben": "Débloquer {0} heures"
 }

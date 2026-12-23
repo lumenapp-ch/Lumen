@@ -7721,5 +7721,18 @@
 "# verknüpfte Kontakte fehlen plötzlich im Adressbuch von Apple. Lumen hat vorsichtshalber nichts gelöscht.": "# contatti collegati mancano all’improvviso nella rubrica di Apple. Per sicurezza Lumen non ha eliminato nulla.",
 "Kalender nicht gefunden.": "Calendario non trovato.",
 "Termin nicht gefunden.": "Appuntamento non trovato.",
-"Stand: 23. Dezember 2026": "Versione: 23 dicembre 2026. Traduzione; in caso di dubbio fa fede la versione tedesca."
+"Filme und Serien (Streaming)": "Film e serie (streaming)",
+"Nur mit Freigabe (je 3 Std.)": "Solo con sblocco (3 ore ogni volta)",
+"Nur mit Freigabe (je 3 Std.) (Standard)": "Solo con sblocco (3 ore ogni volta) (predefinito)",
+"Diese Filme sind kopiergeschützt, darum kann Lumen sie nicht prüfen. Der Dienst öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 3 Stunden.": "Questi film sono protetti dalla copia, perciò Lumen non può controllarli. Il servizio si apre solo con lo sblocco della tua persona di fiducia, ogni volta per 3 ore.",
+"Hier kommen endlos neue Kurzvideos, die du nicht ausgesucht hast. Die Seite öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.": "Qui scorrono all’infinito brevi video che non hai scelto. Il sito si apre solo con lo sblocco della tua persona di fiducia, ogni volta per 30 minuti.",
+"Sky und WOW": "Sky e WOW",
+"Shorts bleiben zu, weil dort endlos neue Videos kommen. Suche, Abos und ganze Videos sind offen.": "Gli Shorts restano bloccati, perché lì arrivano di continuo nuovi video. Ricerca, iscrizioni e video interi sono aperti.",
+"In diesem Video kommen heikle Szenen vor. Darum hat Lumen es angehalten.": "Questo video contiene scene delicate. Perciò Lumen lo ha fermato.",
+"Dieses Video beginnt mit einem heiklen Bild. Darum hat Lumen es nicht gestartet.": "Questo video inizia con un’immagine delicata. Perciò Lumen non lo ha avviato.",
+"Der Titel dieses Videos ist eindeutig. Darum startet Lumen es nicht.": "Il titolo di questo video è esplicito. Perciò Lumen non lo avvia.",
+"Dieser Film ist erst ab 18 freigegeben. Darum startet Lumen ihn nicht.": "Questo film è vietato ai minori di 18 anni. Perciò Lumen non lo avvia.",
+"Dieses Video ist kopiergeschützt. Lumen kann es nicht prüfen, darum bleibt es zu.": "Questo video è protetto dalla copia. Lumen non può controllarlo, perciò resta bloccato.",
+"Lumen kann dieses Video nicht prüfen. Darum bleibt es zu.": "Lumen non può controllare questo video. Perciò resta bloccato.",
+"{0} Stunden freigeben": "Sblocca {0} ore"
 }

@@ -22,7 +22,7 @@ final class DienstWahl: ObservableObject {
         Dienst(id: "linkedin", name: "LinkedIn", url: "https://www.linkedin.com/", farbe: 0x2f6a9c, chat: false),
         Dienst(id: "pinterest", name: "Pinterest", url: "https://www.pinterest.com/", farbe: 0xb23a3a, chat: false, regel: "Entdecken bleibt zu"),
         Dienst(id: "bluesky", name: "Bluesky", url: "https://bsky.app/", farbe: 0x3a92d6, chat: false, regel: "Entdecken bleibt zu"),
-        Dienst(id: "youtube", name: "YouTube", url: "https://www.youtube.com/", farbe: 0xc8372d, chat: false),
+        Dienst(id: "youtube", name: "YouTube", url: "https://www.youtube.com/", farbe: 0xc8372d, chat: false, regel: "Shorts bleiben zu"),
         Dienst(id: "tiktok", name: "TikTok", url: "https://www.tiktok.com/", farbe: 0x4a4458, chat: false)]
 
     /// Nur, was die gemeinsame Liste (dienste.js) kennt

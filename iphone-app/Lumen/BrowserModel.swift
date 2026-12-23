@@ -104,10 +104,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         // Schattenbereiche (Shadow DOM): Hilfsskript in der Welt der Seite selbst, bevor deren Skripte laufen (wie am Mac)
         ucc.addUserScript(WKUserScript(source: Self.schattenScript(), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
         // Suchfilter in der Seite (für die YouTube- und Livestream-Prüfung, gleicher Code wie am Mac)
-        ucc.addUserScript(WKUserScript(source: "(() => { var module = { exports: {} }; var exports = module.exports;\n" + Web.text("suchfilter.js") + "\nglobalThis.__lumenSuche = module.exports; })();",
+        ucc.addUserScript(WKUserScript(source: "(() => { var module = { exports: {} }; var exports = module.exports;\n" + Web.text("suchfilter.js") + "\nglobalThis.__lumenSuche = module.exports;\nif (/^https?:$/.test(location.protocol)) globalThis.__lumenSeitenArt = module.exports.seitenArt({ host: location.hostname, pfad: location.pathname }) || ''; })();",
                                        injectionTime: .atDocumentStart, forMainFrameOnly: false, in: world))
         // «YouTube in Ruhe» und Videoprüfung (auch eingebettete Videos und andere Anbieter): gleiches Skript wie am Mac
-        ucc.addUserScript(WKUserScript(source: Web.text("youtube.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: world))
+        ucc.addUserScript(WKUserScript(source: Self.videoTexte() + Web.text("youtube.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: world))
         // Titel, Kanal und Einordnung des YouTube-Videos: Hilfsskript in der Welt der Seite selbst (mac-app/lib/yt-angaben.js)
         ucc.addUserScript(WKUserScript(source: Web.text("yt-angaben.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: .page))
         // «Passwort sichern?» und Ausfüllen nach Face ID: gleiches Skript wie am Mac (build/pw-src.js → WebEigen/passwort.js)
@@ -300,13 +300,14 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
         let clean = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
         if Dienste.stufe(url.absoluteString) == "freigabe", let k = Dienste.schluessel(url.absoluteString) {
-            // TikTok & Co.: Freigabe gilt 30 Minuten, der Filter bleibt dabei an
-            Dienste.frei[k] = Date().addingTimeInterval(30 * 60)
+            // TikTok & Co.: Freigabe gilt 30 Minuten, Streaming 3 Stunden, der Filter bleibt dabei an
+            let minuten = Dienste.minuten(url.absoluteString)
+            Dienste.frei[k] = Date().addingTimeInterval(Double(minuten) * 60)
             if !wasUnlocked { store.forgetChanges(); store.lockNow() }
             Report.count("freigaben")
             lastBlocked = nil
             open(url: url)
-            return ["ok": true, "minuten": 30]
+            return ["ok": true, "minuten": minuten]
         }
         if always {
             store.updateSettings(force: byCode) { s in if !s.allowlist.contains(clean) { s.allowlist.append(clean) } }
@@ -342,7 +343,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let u = url.absoluteString, st = Dienste.stufe(u)
         if st == "offen" { return nil }
         if st == "zu" { return .block("dienstzu") }
-        if st == "freigabe" { return Dienste.istFrei(u) ? nil : .block("dienst") }
+        if st == "freigabe" { return Dienste.istFrei(u) || Kinder.shared.geoeffnet(url.host ?? "") ? nil : .block("dienst") }
         if Dienste.teilZu(u) { return .block("dienstteil") }
         if let z = Dienste.startZiel(u), let zu = URL(string: z), zu != url { return .redirect(zu) }
         return nil
@@ -368,6 +369,16 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let js = "(() => { const st = document.createElement('style'); st.textContent = \(Self.jsString(css)); (document.head || document.documentElement).appendChild(st); })()"
         webView.evaluateJavaScript(js, in: nil, in: world) { _ in }
         if let extra = Dienste.js(u) { webView.evaluateJavaScript(extra, in: nil, in: .page) { _ in } }
+    }
+    /// Hinweise in der Seite (YouTube in Ruhe, angehaltene Videos) in der gewählten Sprache, wie build/lt.js am Mac
+    private static func videoTexte() -> String {
+        let texte = ["YouTube in Ruhe", "Lumen zeigt hier keine Empfehlungen. Such oben gezielt nach einem Video oder öffne deine Abos.", "Meine Abos öffnen",
+                     "In diesem Video kommen heikle Szenen vor. Darum hat Lumen es angehalten.", "Dieses Video beginnt mit einem heiklen Bild. Darum hat Lumen es nicht gestartet.",
+                     "Der Titel dieses Videos ist eindeutig. Darum startet Lumen es nicht.", "Dieser Film ist erst ab 18 freigegeben. Darum startet Lumen ihn nicht.",
+                     "Dieses Video ist kopiergeschützt. Lumen kann es nicht prüfen, darum bleibt es zu.", "Lumen kann dieses Video nicht prüfen. Darum bleibt es zu."]
+        var t: [String: String] = [:]
+        for k in texte { t[k] = I18n.t(k) }
+        return "window.__lumenLT = " + ((try? JSONSerialization.data(withJSONObject: t)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}") + ";\n"
     }
     static func jsString(_ s: String) -> String {
         (try? JSONSerialization.data(withJSONObject: [s])).flatMap { String(data: $0, encoding: .utf8) }.map { String($0.dropFirst().dropLast()) } ?? "''"
@@ -511,6 +522,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                     "strictness": (s.strict || Risk.now(leadMinutes: 0) != nil) ? "strict" : "normal",
                     "messenger": messengerOffen(webView.url) && Self.messengerSeite(message.frameInfo.request.url),
                     "yt": s.enabled && s.youtubeRuhig,
+                    "streaming": Dienste.streaming(webView.url?.absoluteString ?? ""),   // offen ist ein Streaming-Dienst nur mit Freigabe
                     "shop": s.shopMode && Risk.now(leadMinutes: 0) == nil && !Evening.active(s)] as [String: Any]
         case "classify":
             if let v = m["videoUrl"] as? String, let u = URL(string: v) { // Video von einem fremden Server
@@ -568,16 +580,6 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if isMain, !hilfe, store.settings.enabled, Evening.active(store.settings), !Evening.allowed(url, store.settings) {
             showBlocked(.evening)
             return .cancel
-        }
-        // YouTube in Ruhe: Shorts als normales Video öffnen
-        if isMain, store.settings.enabled, store.settings.youtubeRuhig,
-           let host = url.host?.lowercased(), ["youtube.com", "www.youtube.com", "m.youtube.com"].contains(host),
-           url.path.hasPrefix("/shorts/") {
-            let id = url.path.dropFirst("/shorts/".count).prefix { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }
-            if id.count >= 6, let w = URL(string: "https://\(host)/watch?v=\(id)") {
-                webView.load(URLRequest(url: w))
-                return .cancel
-            }
         }
         // Schlafenszeit: nur Tagebuch, Bibel und kirchliche Seiten
         if isMain, !hilfe, FocusTimes.inSchlaf(), !Evening.allowed(url, store.settings) {
