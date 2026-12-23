@@ -107,17 +107,7 @@
   if (location.pathname.endsWith('dokumente.html')) {
     let t = 0; document.addEventListener('selectionchange', () => { clearTimeout(t); t = setTimeout(() => document.dispatchEvent(new MouseEvent('mouseup')), 450); });
   }
-  // Notfall am iPhone: zuerst nur Zeit, Reden und Drang-Welle; Notiz und weitere Schritte eingeklappt (21.12.)
   {
-    const falten = () => {
-      if (!document.body || !document.body.classList.contains('ov-page')) return;
-      const k = document.getElementById('ovSos'); if (!k || k.querySelector('details.mehrhilfe')) return;
-      const teile = [...k.querySelectorAll(':scope > .note, :scope > .plans, :scope > .wissenbox, :scope > .movebox, :scope > .alt')];
-      if (!teile.length) return;
-      const d = document.createElement('details'); d.className = 'mehrhilfe';
-      const s = document.createElement('summary'); s.textContent = window.t ? window.t('Notiz und weitere Schritte') : 'Notiz und weitere Schritte';
-      d.appendChild(s); const w = k.querySelector(':scope > .wavebox'); if (w) w.after(d); else teile[0].before(d); teile.forEach(x => d.appendChild(x));
-    };
     // «Mein Tag» und «Kurse» ruhig (Wunsch 21.12.: «alles viel zu voll»): nur der Teil, der jetzt dran ist, steht offen
     const T = x => window.t ? window.t(x) : x;
     const klappe = (kopf, teil, offen) => {
@@ -196,7 +186,7 @@
         }
       }
     };
-    const alles = () => { falten(); ruhig(); };
+    const alles = () => ruhig();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alles); else alles();
   }
   // Setzt die Seite selbst den Fokus in ein Feld, rollt iOS es nicht immer über die Tastatur (Tagebuch › Eigene Punkte und Notizen)

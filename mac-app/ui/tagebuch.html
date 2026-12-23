@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Mein Tagebuch</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="tagebuch.css"><link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="nachfall.css">
+<link rel="stylesheet" href="tagebuch.css"><link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="erste-hilfe.css"><link rel="stylesheet" href="nachfall.css">
 </head><body>
 <header>
   <div class="brand"><img src="128.png" alt=""><div><h1>Mein Tagebuch</h1><small>Jeden Tag ein Schritt im Licht</small></div></div>
@@ -191,46 +191,6 @@
 
 <button class="sos" id="sos">Hilfe im Moment der Versuchung</button>
 
-<div class="modal hidden" id="sosModal"><div class="sheet">
-  <button class="close" data-close>×</button>
-  <h2>Jetzt nicht. Du schaffst das.</h2>
-  <p class="lead">Der Drang wird schwächer, wenn du ihm nicht nachgibst. Meistens dauert er nur ein paar Minuten.</p>
-  <div class="timer"><b id="tmr">12:00</b><span id="tmrTxt">Der Browser ist jetzt 12 Minuten gesperrt. Nutze die Zeit für die Schritte unten.</span></div>
-    <div id="sosHelfer"></div>
-  <div class="plans hidden"><div class="plans-h">Deine Wenn-Dann-Pläne</div><div id="sosPlans"></div></div>
-    <div class="wavebox">
-      <button class="sec" id="waveBtn">〰 Drang-Welle begleiten (3 Minuten)</button>
-      <div id="wave" class="hidden">
-        <div class="wave-c" id="waveCircle">einatmen</div>
-        <p id="waveText"></p><span class="hint" id="waveTime"></span>
-        <div class="drang" id="waveAfter"></div>
-      </div>
-      <p class="waveRes" id="waveResult"></p>
-    </div>
-    <div class="alt">
-      <label class="f">Tu jetzt stattdessen etwas Gutes:</label>
-      <div class="chips alts" id="sosAlt"></div>
-    </div>
-    <div class="note">
-      <label class="f" style="margin-top:0">Wie fühle ich mich gerade?</label>
-      <div class="chips feel" id="sosFeel"></div>
-      <label class="f">Was hat es ausgelöst?</label>
-      <div class="chips trig" id="sosTrig"></div>
-      <label class="f">Wie stark ist der Drang? <b id="sosDrangV" class="drangv">–</b></label>
-      <div class="drang" id="sosDrang"></div>
-      <label class="f">Meine Gedanken</label>
-      <textarea id="sosNote" rows="3" placeholder="Was geht in mir vor? Was ist passiert, bevor der Drang kam? Wird automatisch im Tagebuch gespeichert."></textarea>
-      <span class="hint" id="sosSaved"></span>
-    </div>
-    <ol class="steps">
-    <li><b>Aufstehen und den Ort wechseln.</b> Geh in einen Raum mit anderen Menschen oder nach draussen.</li>
-    <li><b>Bewegen.</b> 20 Liegestützen, kaltes Wasser ins Gesicht, ein kurzer Spaziergang.</li>
-    <li><b>Beten.</b> <span class="prayer">Heiliger Erzengel Michael, verteidige uns im Kampfe! Gegen die Bosheit und die Nachstellungen des Teufels sei unser Schutz. «Gott gebiete ihm!», so bitten wir flehentlich. Du aber, Fürst der himmlischen Heerscharen, stosse den Satan und die anderen bösen Geister, die zum Verderben der Seelen die Welt durchziehen, mit der Kraft Gottes in die Hölle. Amen.</span>
-      <span class="prayer short">O Maria, ohne Sünde empfangen, bitte für uns, die wir zu dir unsere Zuflucht nehmen.</span></li>
-    <li><b>Denk an dein Warum.</b> <span id="sosWhy">Trage es unter ⚙︎ ein.</span></li>
-  </ol>
-</div></div>
-
 <div class="modal hidden" id="msModal"><div class="sheet ms">
   <button class="close" data-close>×</button>
   <div class="medal"><b id="msN">7</b><span>Tage</span></div>
@@ -265,6 +225,8 @@
   <input type="text" id="cAreas">
   <label class="f">Mein Warum (wird oben und in der Hilfe angezeigt)</label>
   <textarea id="cWhy" rows="3" placeholder="Warum will ich frei und rein leben?"></textarea>
+  <label class="f">Was soll zuerst kommen, wenn es schwer wird?</label>
+  <div id="cErst"></div>
   <label class="f">Meine Wenn-Dann-Pläne</label>
   <p class="hint" style="margin:0 0 8px">Wähle eine Situation oder ein Gefühl und schreib, was du dann tust. Im Notfall zeigt Lumen den passenden Plan.</p>
   <div id="cPlans"></div>
@@ -297,5 +259,5 @@
   </div>
 </div></div>
 
-<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="sichern.js"></script><script src="nachfall.js"></script><script src="tagebuch.js"></script>
+<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="helfer.js"></script><script src="erste-hilfe.js"></script><script src="sichern.js"></script><script src="nachfall.js"></script><script src="tagebuch.js"></script>
 <script src="diktat.js"></script><script src="look.js"></script></body></html>

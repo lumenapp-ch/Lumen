@@ -157,7 +157,7 @@ async function laden() {
 // ---------- 90 Tage Freiheit: Lebensstand, Varianten, Plan für schwere Momente, Neu anfangen ----------
 const MEILENSTEIN = { 30: 'Ein Monat! 30 Tage bist du schon unterwegs. Erzähl jemandem davon.', 45: 'Halbzeit! 45 Tage liegen hinter dir. Schau zurück, wie viel schon gewachsen ist.', 60: 'Zwei Drittel geschafft. 60 Tage Treue im Kleinen.' };
 // Reihenfolge und Namen der Abschnitte im Plan (die Schlüssel kommen aus den Tagen, Feld «plan»)
-const PLAN = [['warum', 'Mein Warum'], ['wenndann', 'Meine Wenn-Dann-Pläne'], ['ausloeser', 'Meine Auslöser'], ['risikozeiten', 'Meine Risikozeiten'], ['fuechse', 'Kleine Füchse: frühe Warnzeichen'], ['ampel', 'Meine Ampel'], ['kette', 'Hier unterbreche ich die Kette'], ['huerden', 'Meine Hürden'], ['appwahl', 'Meine Apps'], ['gegensaetze', 'Meine Gegen-Sätze'], ['sehnsucht', 'Was ich eigentlich suche'], ['gutes', 'Was mir guttut'], ['notbewegung', 'Meine Notfall-Bewegung'], ['sportziel', 'Mein Bewegungsziel'], ['freuden', 'Meine Freuden'], ['kraft', 'Meine Kraftquellen'], ['menschen', 'Menschen, die mir helfen'], ['neustart', 'Wenn ich falle'], ['tagesschritte', 'Meine Schritte für den Tag'], ['danach', 'Mein Weg nach den 90 Tagen']];
+const PLAN = [['warum', 'Mein Warum'], ['erstehilfe', 'Das kommt zuerst'], ['wenndann', 'Meine Wenn-Dann-Pläne'], ['ausloeser', 'Meine Auslöser'], ['risikozeiten', 'Meine Risikozeiten'], ['fuechse', 'Kleine Füchse: frühe Warnzeichen'], ['ampel', 'Meine Ampel'], ['kette', 'Hier unterbreche ich die Kette'], ['huerden', 'Meine Hürden'], ['appwahl', 'Meine Apps'], ['gegensaetze', 'Meine Gegen-Sätze'], ['sehnsucht', 'Was ich eigentlich suche'], ['gutes', 'Was mir guttut'], ['notbewegung', 'Meine Notfall-Bewegung'], ['sportziel', 'Mein Bewegungsziel'], ['freuden', 'Meine Freuden'], ['kraft', 'Meine Kraftquellen'], ['menschen', 'Menschen, die mir helfen'], ['neustart', 'Wenn ich falle'], ['tagesschritte', 'Meine Schritte für den Tag'], ['danach', 'Mein Weg nach den 90 Tagen']];
 const planName = k => (PLAN.find(p => p[0] === k) || [k, k])[1];
 let fragenOffen = false, prof = {};
 
@@ -196,6 +196,7 @@ async function speichern(key, text, hinweis) { await P('schwerSetzen', { key, te
 function feld(key, box, nachher) {
   box.innerHTML = '';
   if (key === 'appwahl') { appsLesen(); return appWahl(box, 'plan'); }
+  if (key === 'erstehilfe') return lumenErsteHilfeWahl(box, schwerDaten.ersteHilfe, async k => { schwerDaten.ersteHilfe = k; await P('schwerSetzen', { key, text: k }); });
   if (key === 'wenndann') {
     const liste = (schwerDaten.wennDann || []).map(p => ({ ...p }));
     const zeichnen = () => {
@@ -243,10 +244,10 @@ async function schwerZeigen() {
   await schwerLaden();
   const box = $('spListe'); box.innerHTML = '';
   for (const [key, name] of PLAN) {
-    const v = key === 'warum' ? schwerDaten.warum : key === 'wenndann' ? (schwerDaten.wennDann || []).map(p => (window.t ? window.t('Wenn {0}, dann {1}.') : 'Wenn {0}, dann {1}.').replace('{0}', p.wenn).replace('{1}', p.dann)).join('\n') : key === 'appwahl' ? appsText() : schwerDaten.t[key] || '';
+    const v = key === 'warum' ? schwerDaten.warum : key === 'erstehilfe' ? lumenErsteHilfeName(schwerDaten.ersteHilfe) : key === 'wenndann' ? (schwerDaten.wennDann || []).map(p => (window.t ? window.t('Wenn {0}, dann {1}.') : 'Wenn {0}, dann {1}.').replace('{0}', p.wenn).replace('{1}', p.dann)).join('\n') : key === 'appwahl' ? appsText() : schwerDaten.t[key] || '';
     const d = document.createElement('div'); d.className = 'sp-teil';
     const h = document.createElement('h3'); h.textContent = name;
-    const t = document.createElement('div'); t.className = v && v.trim() ? 'txt' : 'leer'; t.textContent = v && v.trim() ? v : 'Noch leer. Die Übungen im Weg füllen diesen Teil.';
+    const t = document.createElement('div'); t.className = v && v.trim() ? 'txt' : 'leer'; t.textContent = v && v.trim() ? v : key === 'erstehilfe' ? 'Noch nicht gewählt. Diese Hilfe steht im schweren Moment zuoberst.' : 'Noch leer. Die Übungen im Weg füllen diesen Teil.';
     if (key === 'appwahl' && v.trim()) t.setAttribute('translate', 'no');
     const b = document.createElement('button'); b.className = 'sec mini'; b.textContent = 'Bearbeiten'; b.style.marginTop = '6px';
     const f = document.createElement('div'); f.className = 'planfeld hidden';

@@ -379,7 +379,7 @@ final class Diary {
                 "why": c["why"] as? String ?? "", "contact": c["contact"] as? String ?? "",
                 "alternativen": alts.isEmpty ? Self.defaultAlternatives : alts,
                 "alternative": sosEntry?["alternative"] as? String ?? "",
-                "plaene": c["plaene"] as? [Any] ?? []]
+                "plaene": c["plaene"] as? [Any] ?? [], "ersteHilfe": c["ersteHilfe"] as? String ?? ""]
     }
 
     /// Bewegung statt Bildschirm: kurze Übung als erledigt vermerken (aus Notfall, Fokus-Pause oder Tagebuch)
@@ -543,7 +543,7 @@ final class Diary {
             scheduleReminders()
             return true
         case "sos":
-            Guard.shared.startSos(showBrowser: false)
+            Guard.shared.startSos()
             return sosState()
         case "sosNote":
             return sosNote(arg)

@@ -3059,7 +3059,7 @@ function focusInfo() {
   const open = (today.tasks || []).flat().filter(x => x && x.t && !x.d).map(x => x.t);
   const c = dd.config || {};
   return { tasks: open.slice(0, 9), leitsatz: today.leitsatz || '', why: c.why || '', contact: c.contact || '',
-    alternativen: (c.alternativen && c.alternativen.length ? c.alternativen : DEFAULT_ALTERNATIVES), alternative: (sosEntry() || {}).alternative || '', plaene: Array.isArray(c.plaene) ? c.plaene : [] };
+    alternativen: (c.alternativen && c.alternativen.length ? c.alternativen : DEFAULT_ALTERNATIVES), alternative: (sosEntry() || {}).alternative || '', plaene: Array.isArray(c.plaene) ? c.plaene : [], ersteHilfe: c.ersteHilfe || '' };
 }
 function todayStr(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 const SERVER_KEYS = ['notfall', 'fokus', 'siege', 'fallZeit', 'sperren', 'zeit', 'bewegung', 'lernzeit', 'nach'];
@@ -3731,11 +3731,12 @@ ipcMain.handle('programm', (e, cmd, arg) => {
       ...(def.bewegung ? { bewegung: def.bewegung, bew: { stufe: (pr.bew || {}).stufe || null, tage: (pr.bew || {}).tage || {} } } : {}) };
   }
   // «Mein Plan für schwere Momente»: Warum und Wenn-Dann-Pläne sind dieselben wie im Tagebuch (und im Notfall), der Rest liegt verschlüsselt in dd.schwerePlan
-  if (cmd === 'schwer') { const c = dd.config || {}; return { warum: c.why || '', wennDann: c.plaene || [], t: Object.fromEntries(Object.entries(dd.schwerePlan || {}).map(([k2, v]) => [k2, (v && v.t) || ''])) }; }
+  if (cmd === 'schwer') { const c = dd.config || {}; return { warum: c.why || '', ersteHilfe: c.ersteHilfe || '', wennDann: c.plaene || [], t: Object.fromEntries(Object.entries(dd.schwerePlan || {}).map(([k2, v]) => [k2, (v && v.t) || ''])) }; }
   if (cmd === 'nachFall') return nachFall(arg);
   if (cmd === 'schwerSetzen' && arg && /^[a-z]{2,20}$/.test(String(arg.key || ''))) {
     const t = String(arg.text || '').slice(0, 4000);
     if (arg.key === 'warum') dd.config = { ...(dd.config || {}), why: t.trim(), _t: Date.now() };
+    else if (arg.key === 'erstehilfe') dd.config = { ...(dd.config || {}), ersteHilfe: t.slice(0, 20), _t: Date.now() };
     else (dd.schwerePlan ||= {})[arg.key] = { t, _t: Date.now() };
     return fertig();
   }

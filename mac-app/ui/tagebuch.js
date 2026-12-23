@@ -627,28 +627,10 @@ function autoMonth() {
 }
 
 // ---------- Hilfe ----------
-let tmr = null;
-$('sos').onclick = async () => {
-  const r = await L.diary('sos'), until = r.until;
-  setupSosNote(a => L.diary('sosNote', a), r);
-  setupAlternatives(a => L.diary('sosNote', a), alternatives(), r.alternative);
-  window.sosChanged = sel => lumenPlans(cfg().plaene || [], sel); sosChanged(sosSel);
-  lumenWave(a => L.diary('sosNote', a), () => sosSel.drang);
-  clearInterval(tmr);
-  const tick = () => {
-    const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-    $('tmr').textContent = left ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : '✓';
-    $('tmrTxt').textContent = left ? 'Der Browser ist gesperrt, bis die Zeit um ist. Nutze sie für die Schritte unten.' : 'Geschafft. Gott sei Dank!';
-    if (!left) clearInterval(tmr);
-  };
-  tick(); tmr = setInterval(tick, 1000);
-  $('sosWhy').textContent = cfg().why || 'Trage dein Warum unter ⚙︎ ein. Es hilft, sich in schweren Momenten daran zu erinnern.';
-  lumenHelfer($('sosHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }), () => L.ui('sosAnlauf'));
-  $('sosModal').classList.remove('hidden');
-};
+$('sos').onclick = () => L.diary('sos'); // öffnet die Notfall-Seite im Browser
 
 // ---------- Anpassen ----------
-let editPlans = [];
+let editPlans = [], ersteHilfe = '';
 function renderPlanEditor() {
   const box = $('cPlans'); box.innerHTML = '';
   editPlans.forEach((p, i) => {
@@ -669,6 +651,7 @@ $('cfg').onclick = () => {
   $('wennList').innerHTML = ''; for (const w of [...FEELINGS, ...TRIGGERS]) { const o = document.createElement('option'); o.value = w; $('wennList').append(o); }
   renderPlanEditor();
   $('cWhy').value = c.why || '';
+  ersteHilfe = c.ersteHilfe || ''; lumenErsteHilfeWahl($('cErst'), ersteHilfe, k => { ersteHilfe = k; });
   lumenHelferFormular($('cHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
   $('cAbschluss').value = c.abschlussAb || '21:00';
   $('cMorning').value = c.morning ?? '07:00'; $('cEvening').value = c.evening ?? '21:30'; $('cGoal').value = c.goal || 30;
@@ -684,7 +667,7 @@ $('cSave').onclick = async () => {
     areas: a.length === 3 ? a : DEFAULT_AREAS,
     plaene: editPlans.filter(p => p.wenn.trim() && p.dann.trim()).map(p => ({ wenn: p.wenn.trim(), dann: p.dann.trim().replace(/\.$/, '') })),
     alternativen: $('cAlt').value.split('\n').map(x => x.trim()).filter(Boolean),
-    why: $('cWhy').value.trim(),
+    why: $('cWhy').value.trim(), ersteHilfe,
     morning: $('cMorning').value, evening: $('cEvening').value, abschlussAb: clampAbschluss($('cAbschluss').value),
     goal: Math.max(1, parseInt($('cGoal').value, 10) || 30)
   };
@@ -698,40 +681,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 
 L.diary('get').then(d => { data = d || data; data.days ||= {}; render(); setTimeout(autoMonth, 600); });
 
-// ---------- Notiz im Notfall (wird ins Tagebuch geschrieben) ----------
+// ---------- Vorschläge für das «Wenn» ----------
 const FEELINGS = ['müde', 'gelangweilt', 'einsam', 'gestresst', 'überfordert', 'traurig', 'wütend', 'ängstlich', 'leer', 'unruhig', 'abgelehnt', 'unzufrieden'];
 const TRIGGERS = ['Allein am Abend', 'Im Bett mit Handy', 'Nichts zu tun', 'Etwas gesehen', 'Social Media', 'Streit', 'Misserfolg', 'Arbeit, Druck', 'Wenig Schlaf', 'Gedanken, Fantasie', 'Alkohol'];
-let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosSenden = null;
-const sosSpeichern = lumenVerzoegert(async () => { await sosSenden({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400);
-function setupSosNote(send, d) {
-  sosSel = { gefuehle: (d.gefuehle || []).slice(), ausloeser: (d.ausloeser || []).slice(), drang: d.drang || 0 };
-  sosSenden = send;
-  const push = () => { $('sosSaved').textContent = '…'; sosSpeichern.bald(); };
-  const chips = (id, list, key) => {
-    const box = $(id); box.innerHTML = '';
-    for (const t of list) {
-      const b = document.createElement('button'); b.textContent = t; if (sosSel[key].includes(t)) b.className = 'on';
-      b.onclick = () => { const a = sosSel[key], i = a.indexOf(t); if (i >= 0) a.splice(i, 1); else a.push(t); b.classList.toggle('on', i < 0); push(); if (window.sosChanged) sosChanged(sosSel); };
-      box.append(b);
-    }
-  };
-  chips('sosFeel', FEELINGS, 'gefuehle'); chips('sosTrig', TRIGGERS, 'ausloeser');
-  const dr = $('sosDrang'); dr.innerHTML = '';
-  const showD = () => { $('sosDrangV').textContent = sosSel.drang ? sosSel.drang + ' von 10' : '–'; dr.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i < sosSel.drang)); };
-  for (let i = 1; i <= 10; i++) { const b = document.createElement('button'); b.textContent = i; b.onclick = () => { sosSel.drang = sosSel.drang === i ? 0 : i; showD(); push(); }; dr.append(b); }
-  showD();
-  $('sosNote').value = d.gedanken || '';
-  $('sosNote').oninput = push;
-}
-
-function setupAlternatives(send, list, chosen) {
-  const box = $('sosAlt'); box.innerHTML = '';
-  for (const t of list) {
-    const b = document.createElement('button'); b.textContent = t; if (t === chosen) b.className = 'on';
-    b.onclick = () => { box.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); send({ alternative: t }); };
-    box.append(b);
-  }
-}
 
 // ---------- Bildschirmzeit ----------
 function fmtMin(sec) { const m = Math.round(sec / 60); return m < 60 ? m + ' Min.' : Math.floor(m / 60) + ' Std. ' + (m % 60 ? (m % 60) + ' Min.' : ''); }
