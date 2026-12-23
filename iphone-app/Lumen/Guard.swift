@@ -230,10 +230,8 @@ final class Guard: ObservableObject {
             lastHost = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
         }
         if Date() < graceUntil { return }
-        // In schwierigen Zeiten ist Lumen strenger (wie am Mac).
-        let risky = Risk.now(leadMinutes: 0) != nil
-        let mins = max(1, risky ? min(5, s.focusMinutes) : s.focusMinutes)
-        let longMins = risky ? min(20, s.focusLongMinutes) : s.focusLongMinutes
+        let mins = max(1, s.focusMinutes) // auch in schwierigen Zeiten gleich lang (23.12., wie am Mac)
+        let longMins = s.focusLongMinutes
         if distract >= mins * 60 {
             focusKind = "distract"
             open("focus", extra: ["kind": "distract", "minutes": distract / 60, "host": lastHost])

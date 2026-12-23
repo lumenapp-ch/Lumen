@@ -3751,7 +3751,7 @@
 "Schweizer Franken": "Swiss franc",
 "Schwierige Momente": "Difficult moments",
 "Schwierige Tage kommen wieder. Wer vorbereitet ist, besteht sie.": "Hard days will come again. Whoever is prepared will get through them.",
-"Schwierige Zeiten lernen<small>Lumen merkt sich, an welchen Tagen und zu welchen Zeiten der Notfall-Knopf gedrückt wird. Dann ist der Filter strenger, der Fokus-Wächter greift früher und es kommt vorher eine Erinnerung.</small>": "Learn difficult times<small>Lumen remembers on which days and at what times the emergency button is pressed. Then the filter is stricter, the focus guard steps in earlier and a reminder comes beforehand.</small>",
+"Schwierige Zeiten lernen<small>Lumen merkt sich, an welchen Tagen und zu welchen Zeiten der Notfall-Knopf gedrückt wird. Dann ist der Filter strenger, und vorher kommt eine Erinnerung.</small>": "Learn difficult times<small>Lumen remembers on which days and at what times the emergency button is pressed. Then the filter is stricter, and a reminder comes beforehand.</small>",
 "Schwärzen": "Redact",
 "Schwärzen und sichern": "Redact and save",
 "Sechs Ziffern, die nur du kennst. Praktisch, wenn Touch ID gerade nicht geht, zum Beispiel bei zugeklapptem Mac.": "Six digits only you know. Handy when Touch ID isn’t available, for example with the Mac closed.",
@@ -7690,5 +7690,6 @@
 "# verknüpfte Kontakte fehlen plötzlich im Adressbuch von Apple. Lumen hat vorsichtshalber nichts gelöscht.": "# linked contacts are suddenly missing from Apple’s address book. To be safe, Lumen hasn’t deleted anything.",
 "Kalender nicht gefunden.": "Calendar not found.",
 "Termin nicht gefunden.": "Appointment not found.",
-"Stand: 23. Dezember 2026": "Version: 23 December 2026. Translation; in case of doubt, the German version applies."
+"Stand: 23. Dezember 2026": "Version: 23 December 2026. Translation; in case of doubt, the German version applies.",
+"Webseiten öffnen sich erst nach der Notfall-Pause wieder. Anrufen kannst du schon jetzt.": "Websites will open again once the emergency pause is over. You can still make calls now."
 }

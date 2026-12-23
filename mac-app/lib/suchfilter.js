@@ -44,6 +44,27 @@ const MEDIZIN = /(?:^|[^\p{L}])(arzt|ärztin|krank\p{L}*|schmerz\p{L}*|entzünd\
 const GROB = wb(['porn', 'porno', 'pron', 'xxx', 'hentai', 'nsfw', 'rule34', 'muschi', 'fotze', 'votze', 'pussy', 'cunt', 'titten', 'tits', 'boobs', 'fick', 'ficken', 'figge', 'fuck', 'blowjob', 'cumshot', 'creampie', 'gangbang', 'wichsen', 'milf', 'slut', 'nutte', 'schlampe', 'onlyfans', 'xhamster', 'xvideos', 'pornhub', 'nudes', 'sexy', 'sexvideo', 'sexfilm', 'camgirl', 'deepthroat', 'squirt', 'stepsister', 'stepmom'], true);
 // Wörter, die in harmlosen Wendungen vorkommen: dann offen
 const HARMLOS = /((?:meisen|kohlmeisen|blaumeisen|vogel) ?\(?titten|titten ?\(?(?:vogel|meise)\p{L}*|sext(?:ant|ett|ette|on|us)\p{L}*|(?:mid|es|sus|wes)sex|cockburn|fickle|pussycat\p{L}*|ford escort|escort (?:ford|mk ?\d)|babylon,? (?:die )?(?:grosse |große )?hure|sexual(?:strafrecht|delikt|straftat|medizin|therap|ethik|moral|pädagog|wissenschaft)\p{L}*|hure babylon|babylon,? die (?:grosse|große) hure|(?:grosse|große) hure|nudel\p{L}*|fukushima|fukuoka|sex(?:ualkunde|ualerziehung|ualität|ismus|istisch\p{L}*)|sexuelle[nr]? (?:bel(?:ä|a|ae)stigung|übergriff\p{L}*|gewalt|orientierung|aufklärung)|nackt(?:schnecke|mull|samer)\p{L}*|busenfreund\p{L}*|schwanzflosse|hahnenschwanz|geschlecht|moby dick|philip k\.? dick|van dyke|dick(?:e|en|er|es|kopf|darm|milch|icht)|dicke? (?:bohnen|luft|freunde)|hot ?dog|hot ?wheels|hot ?spot|hotspot|hotmail|hot ?pot|hot ?chocolate|heisse? (?:schoggi|schokolade|zitrone|marroni|kartoffel|luft|quellen?|spur|phase|draht|eisen|tipp)|heiss(?:luft|wasser|getränk)|scharf(?:e|es|er)? (?:sauce|soße|essen|chili|messer|stellen|kurve)|cockpit|cocktail|cockerspaniel|peacock|hitchcock|puffer|puffreis|kartoffelpuffer|puff ?mais|stripes?|comic ?strip|strippen? (?:kabel|draht)|teenager (?:erziehung|eltern|psycholog)|leaks? (?:wasser|rohr|dach)|bikini ?bottom|kuss ?hand|anal(?:y\p{L}*|og\p{L}*|phabet\p{L}*)|scheidenberg|scheide(?:weg|wand|n\b)|blutt?(?:wurst|ig)|figaro|puffotter|kondom ?(?:automat|verhütung))/iu;
+const kw = q => new RegExp('(?:^|[^\\p{L}])(?:' + q + ')(?=$|[^\\p{L}])', 'iu');
+// Ganze harmlose Wörter, die nur so anfangen wie ein gesperrtes (23.12.): Firmen, Orte, Handwerk, Medizin, Tiere, Sprache.
+// Nur das harmlose Wort fällt weg, der Rest der Suche wird wie immer geprüft («pronto porno» bleibt gesperrt).
+const HARMLOSE_WOERTER = kw([
+  'xxx ?lutz', 'xxxl', 'pronto', 'pronomen\\p{L}*', 'pronom\\p{L}*', 'pronouns?', 'pronosti\\p{L}*', 'pronotum', 'pronunciation\\p{L}*', 'pronoun\\p{L}*', 'pornic', 'pornichet', 'porneia',
+  'salopettes?', 'pollam[ei]', 'pollach\\p{L}*', 'pollack\\p{L}*', 'putativ\\p{L}*', 'figaro\\p{L}*', 'peniscola', 'penistone', 'sexau', 'sext(?:ener|et|ets|uplets?|agesima)', 'sexagesima', 'sexsmith', 'küken ?sexen', 'chick sexing', 'sexing chicks',
+  'poppen(?:hausen|dorf|reuth|büttel|weiler|berg)', 'busenberg', 'clitheroe', 'clitics?', 'slutsk',
+  'squirtle', 'cocker', 'cocker ?spaniels?', 'cockroach\\p{L}*', 'cockpit\\p{L}*', 'weather ?cocks?', 'schwanz(?:federn?|meisen?|lurche?)', 'nackt ?schnecken?', 'pussy ?willows?', 'jackson pollack',
+  'anal(?:is[ie]|ist[aei]?|is[ty]\\p{L}*|get\\p{L}*|ges\\p{L}*|gin|og\\p{L}*|ys\\p{L}*|yt\\p{L}*)',
+  'anal ?(?:fissur|fistel|krebs|karzinom|thrombose|venenthrombose|prolaps|abszess|ekzem)\\p{L}*', 'anal (?:fissures?|fistulas?|cancer|abscess|warts)', '(?:fissures?|fistules?|abc[eè]s|cancer) anales?', '(?:ragadi|ragade|fistol[ae]|ascesso) anal[ei]',
+  'vaginal(?:pilz|z(?:ä|a|ae)pfchen|infektion|flora|ring|creme)\\p{L}*', 'penis(?:verkr(?:ü|u|ue)mmung|bruch|krebs|karzinom)', 'penisneid', 'sexolog\\p{L}*', 'sexual(?:beratung|hormon|kund|aufklärung)\\p{L}*', 'sex ?(?:hormon\\p{L}*|chromosom\\p{L}*)', 'sexual (?:harassment|education|assault|abuse)',
+  'ficksche[ns]? (?:gesetze?|diffusion\\p{L}*)', 'adolf fick', '(?:schmier|fett|speichen|hydraulik|kegel)nippel\\p{L}*', 'nippelspanner', 'john lee hooker', 'sex ?pistols'
+].join('|'));
+// Wendungen, die nur ohne Personen und Bilder harmlos sind («nude Lippenstift» ja, «nude Models» nein)
+const HARMLOSE_WENDUNGEN = kw([
+  '(?:beton|concrete|b[ée]ton|innen|aussen|flaschen) ?vibrat(?:or|oren|ors|eurs?)', 'vibrat(?:or|oren|ors|eurs?|ore|ori) (?:(?:für|for|pour|per|à|a) )?(?:den |le |il )?(?:beton|concrete|b[ée]ton|calcestruzzo|estrich)',
+  '(?:wire|cable|kabel|abisolierzangen?|draht) ?strippers?', 'hook ?up (?:wire|cable)s?', '(?:brand )?spanking new', 'hooker (?:rugby)|rugby hooker', '(?:great|blue|coal|marsh|willow) tits? (?:birds?|nest\\p{L}*|garden)', 'naked ?bikes?',
+  'nude ?(?:lipsticks?|lippenstifte?|nagellack|nail polish|pumps|farben|make ?up)', 'nail polish nude', '(?:nippel|nipples?) (?:fahrrad|velo|speichen?|grease|schmier\\p{L}*)', '(?:fahrrad|velo|speichen|grease|fett) ?(?:nippel|nipples?)',
+  'nago[- ]torbole', 'sexten(?: dolomiten| südtirol)?', 'nud[ao] propriet(?:à|a|ario|aria|ari)', 'popcorn poppen|poppen popcorn', 'vögeln (?:im winter |richtig )?(?:füttern|futter\\p{L}*)|(?:nistkasten|nistkästen|futterhaus) (?:für |bei )?vögeln', 'baisers? (?:rezept\\p{L}*|recettes?|backen|torte|masse|sucre)|recettes? (?:de )?baisers?', 'baiser(?:torte|masse|haube)\\p{L}*',
+  'scopare (?:il |per )?(?:pavimento|terra|casa)', '(?:brüste|busen|brust) (?:abtasten|op|operation\\p{L}*|verkleiner\\p{L}*)', 'escort (?:radar detectors?|radarwarner)', 'fetischismus (?:marx|soziologie)|marx fetischismus'
+].join('|'));
 const UMLAUT = wb(['möse', 'brüste', 'vögeln', 'füdliblutt', 'schnäbi', 'figgä', 'reizwäsche'], true);
 // Hilfe-Suchen bleiben offen («Pornosucht Hilfe», «wie aufhören mit Pornos»), aber nicht, wenn zugleich nach Bildern, Videos,
 // Personen oder einer Pornoseite gesucht wird («free porn help», «pornhub recovery», «nackte Frauen Wikipedia»).
@@ -53,7 +74,6 @@ const HILFE = /(?:^|[^\p{L}])(hilf\p{L}*|helfen|(?:hilft|tun|mittel|tipps) gegen
 
 // KI-Dienste, die Menschen auf Fotos ausziehen, erotische KI-Chats und virtuelle Partner (23.12.), in vier Sprachen.
 // Normale KI-Suchen («ki bilder erstellen», «Hintergrund entfernen») bleiben offen, ebenso Hilfe, Nachrichten und Recht zum Thema.
-const kw = q => new RegExp('(?:^|[^\\p{L}])(?:' + q + ')(?=$|[^\\p{L}])', 'iu');
 const KI_ODER_FOTO = kw('ki|ai|ia|gpt|künstliche\\p{L}* intelligenz|artificial intelligence|intelligence artificielle|intelligenza artificiale|apps?|applications?|applicazion[ei]|bots?|tools?|online|generators?|generatore|générateur|generateur|telegram|websites?|sites?|sit[oi]|fotos?|photos?|bild|bilder|bildern|pics?|pictures?|images?|immagin[ei]');
 const KLEIDER = kw('kleid(?:er|ern|ung)?|clothe?s?|clothing|v[êe]tements?|habits|vestit[oi]|abiti|ropa');
 const WEGMACHEN = kw('entfern\\p{L}*|weg(?:mach|retuschier)\\p{L}*|weg|remov\\p{L}*|eras\\p{L}*|take off|strip|enl[eè]v\\p{L}*|retir\\p{L}*|togli\\p{L}*|rimuov\\p{L}*|quitar|elimina\\p{L}*');
@@ -115,7 +135,8 @@ function bad(q) {
 }
 function badText(t, basis = t) {
   const t2 = t.replace(/ae/g, 'ä').replace(/oe/g, 'ö').replace(/ue/g, 'ü'); // Umschrift: «nackte fraün» nein, «moese» → «möse»
-  const sauber = s => s.replace(new RegExp(HARMLOS.source, 'giu'), ' ');
+  const ohne = (s, r) => s.replace(new RegExp(r.source, 'giu'), ' ');
+  const sauber = s => { const x = ohne(ohne(s, HARMLOS), HARMLOSE_WOERTER); return PERSON.test(s) ? x : ohne(x, HARMLOSE_WENDUNGEN); };
   const a = sauber(t), b = sauber(t2);
   // Bilder, Videos, Personen oder Seitennamen dabei: dann zählt kein Hilfe- oder Sachwort
   const gesucht = MEDIEN.test(a) || PERSON.test(a) || SEITE.test(a);

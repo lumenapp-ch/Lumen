@@ -3780,7 +3780,7 @@
 "Schweizer Franken": "Franc suisse",
 "Schwierige Momente": "Moments difficiles",
 "Schwierige Tage kommen wieder. Wer vorbereitet ist, besteht sie.": "Les jours difficiles reviendront. Celui qui est préparé les surmonte.",
-"Schwierige Zeiten lernen<small>Lumen merkt sich, an welchen Tagen und zu welchen Zeiten der Notfall-Knopf gedrückt wird. Dann ist der Filter strenger, der Fokus-Wächter greift früher und es kommt vorher eine Erinnerung.</small>": "Apprendre les moments difficiles<small>Lumen retient les jours et les heures où le bouton d’urgence est utilisé. À ces moments, le filtre est plus strict, le gardien du focus intervient plus tôt et un rappel arrive avant.</small>",
+"Schwierige Zeiten lernen<small>Lumen merkt sich, an welchen Tagen und zu welchen Zeiten der Notfall-Knopf gedrückt wird. Dann ist der Filter strenger, und vorher kommt eine Erinnerung.</small>": "Apprendre les moments difficiles<small>Lumen retient les jours et les heures où le bouton d’urgence est utilisé. À ces moments, le filtre est plus strict, et un rappel arrive avant.</small>",
 "Schwärzen": "Caviarder",
 "Schwärzen und sichern": "Caviarder et enregistrer",
 "Sechs Ziffern, die nur du kennst. Praktisch, wenn Touch ID gerade nicht geht, zum Beispiel bei zugeklapptem Mac.": "Six chiffres que toi seul connais. Pratique quand Touch ID ne marche pas, par exemple avec le Mac fermé.",
@@ -7736,5 +7736,6 @@
 "# verknüpfte Kontakte fehlen plötzlich im Adressbuch von Apple. Lumen hat vorsichtshalber nichts gelöscht.": "# contacts liés manquent soudain dans le carnet d’adresses d’Apple. Par précaution, Lumen n’a rien supprimé.",
 "Kalender nicht gefunden.": "Calendrier introuvable.",
 "Termin nicht gefunden.": "Rendez-vous introuvable.",
-"Stand: 23. Dezember 2026": "Version : 23 décembre 2026. Traduction ; en cas de doute, la version allemande fait foi."
+"Stand: 23. Dezember 2026": "Version : 23 décembre 2026. Traduction ; en cas de doute, la version allemande fait foi.",
+"Webseiten öffnen sich erst nach der Notfall-Pause wieder. Anrufen kannst du schon jetzt.": "Les sites web ne s’ouvriront qu’après la pause d’urgence. Tu peux déjà téléphoner maintenant."
 }

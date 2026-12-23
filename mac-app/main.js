@@ -79,6 +79,9 @@ let classifierWin = null;
 let splash = null;      // Startbild-Ansicht beim Öffnen
 let splashSchonGezeigt = false;
 let overlay = null;    // null | 'sos' | 'focus'
+let sosHilfe = false;  // Notfall: Anlaufstellen liegen über der Notfall-Seite, der Browser bleibt gesperrt (23.12.)
+const SOS_HILFE = ['anlaufstellen', 'beichte'];
+const hilfeOffen = () => overlay === 'sos' && sosHilfe && !locked && !!inner && SOS_HILFE.includes(inner.name);
 let locked = null;     // null | 'quiet' | 'limit'
 const tabs = [];       // { id, view }
 let activeId = null;
@@ -1159,6 +1162,7 @@ function innerPage(name, hash) {
 // wenn man in einen anderen Tab oder auf eine Lumen-Seite wechselt (Wunsch 20.12.: vorher war z. B. WhatsApp danach zu).
 function closeInner(quiet, schliessen) {
   if (!inner) return;
+  if (!quiet) sosHilfe = false; // zurück zur Notfall-Seite
   const v = inner.view, name = inner.name, shim = inner.shim; inner = null;
   try { win.contentView.removeChildView(v); } catch {}
   if (!schliessen && webappDef(name) && v.webContents && !v.webContents.isDestroyed()) waParken(name, v, shim);
@@ -1349,9 +1353,9 @@ function layout() {
     return;
   }
   if (inner) {
-    const showI = !overlay;
+    const hilfe = hilfeOffen(), showI = !overlay || hilfe, links = hilfe ? 0 : SIDE_W; // im Notfall ist die Seitenleiste zu
     inner.view.setVisible(showI);
-    if (showI) inner.view.setBounds({ x: SIDE_W, y: BAR_HEIGHT, width: Math.max(0, w - SIDE_W), height: Math.max(0, h - BAR_HEIGHT) });
+    if (showI) inner.view.setBounds({ x: links, y: BAR_HEIGHT, width: Math.max(0, w - links), height: Math.max(0, h - BAR_HEIGHT) });
   }
   let gedeckt = !!inner && !overlay;
   const zwei = geteilt() && !locked && !overlay && !inner ? teilungMasse(w, h) : null;
@@ -1497,7 +1501,7 @@ ipcMain.handle('side', (e, cmd) => {
 });
 function seiteOeffnen(arg) {
   const t = active();
-  if (locked || overlay) return;
+  if (locked || (overlay && !(hilfeOffen() && SOS_HILFE.includes(arg)))) return;
   if (sidePanel) { sidePanel = false; layout(); }
   if (arg === 'leiste-waehlen') return innerPage('werkzeuge', '#leiste');
   if (arg === 'darstellung-sprache') return innerPage('darstellung', '#sprache');
@@ -2058,7 +2062,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'sosWon': if (Date.now() >= sosUntil()) { const e = sosEntry(); if (e) e.widerstanden = true; diaryLog(d => { d.siege = (d.siege || 0) + 1; }); broadcastDiary(); closeOverlay(); } break;
     case 'sosNote': return sosNote(arg);
     case 'move': return noteMove(arg);
-    case 'sosAnlauf': if (overlay === 'sos') closeOverlay(); if (!locked) openPage('anlaufstellen'); break; // Notfall: mit echten Menschen reden ist ein guter Ausweg
+    case 'sosAnlauf': if (overlay === 'sos') { if (Date.now() < sosUntil()) sosHilfe = true; else closeOverlay(); } if (!locked) openPage('anlaufstellen'); break; // Notfall: mit echten Menschen reden ist ein guter Ausweg
     case 'closeOverlay': if (overlay === 'sos' && Date.now() >= sosUntil()) closeOverlay(); break;
     case 'focusDone': {
       if (overlay !== 'focus' || !arg) break;
@@ -2829,15 +2833,16 @@ function startSos() {
 function openOverlay(mode, extra = {}) {
   if (!win || win.isDestroyed()) return;
   if (overlay === 'focus' && mode === 'sos') return; // Fokus-Fragen zuerst beantworten
-  overlay = mode; layout();
+  overlay = mode; sosHilfe = false; layout();
   const e = sosEntry() || {};
   win.webContents.send('overlay', { mode, ...focusInfo(), until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, ...extra });
   win.show(); win.focus();
 }
-function closeOverlay() { overlay = null; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
+function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, risiko: () => riskNow(0), bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
@@ -2853,10 +2858,9 @@ function focusTick() {
   const ab = seiten.find(x => { let u = x.url; try { u = decodeURIComponent(u); } catch {} return ablenkend(x) && !CHURCH_WORDS.test(u); });
   if (ab) { focus.distract += 15; focus.lastHost = ab.host.replace(/^www\./, ''); }
   if (Date.now() < focus.graceUntil) return;
-  const risky = riskNow(0);
-  const mins = Math.max(1, risky ? Math.min(5, s.focusMinutes || 15) : (s.focusMinutes || 15));
+  const mins = Math.max(1, s.focusMinutes || 15); // auch in schwierigen Zeiten gleich lang (23.12.)
   if (focus.distract >= mins * 60) { focusKind = 'distract'; openOverlay('focus', { kind: 'distract', minutes: Math.round(focus.distract / 60), host: focus.lastHost }); }
-  else if (s.focusLongMinutes > 0 && focus.browse >= (risky ? Math.min(20, s.focusLongMinutes) : s.focusLongMinutes) * 60) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
+  else if (s.focusLongMinutes > 0 && focus.browse >= s.focusLongMinutes * 60) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
 }
 
 // ---- Suche mit unpassenden Begriffen: sofort sperren (ohne Suchbegriff zu speichern) ----
@@ -3090,6 +3094,7 @@ ipcMain.handle('anlauf', (e, cmd, arg) => {
   if (!/^lumen:\/\/app\/(anlaufstellen|kurs|beichte)\.html/.test(e.sender.getURL() || '')) return null;
   // Anrufen über tel: (iPhone über Continuity oder FaceTime). Notrufnummern gehen auch, wenn Lumen gesperrt ist.
   if (cmd === 'anrufen' && typeof arg === 'string') { const n = arg.replace(/[^\d+]/g, '').slice(0, 20); if (n.length >= 2) shell.openExternal('tel:' + n); return true; }
+  if (['oeffnen', 'route'].includes(cmd) && hilfeOffen()) return 'notfall'; // die Seite erklärt, warum sich gerade nichts öffnet
   if (cmd === 'oeffnen' && typeof arg === 'string' && /^https:\/\/[^\s]{1,500}$/.test(arg) && !locked && !overlay) { closeInner(); newTab(arg); return true; }
   // Beichte: Route im Karten-Werkzeug; eingegebenen Ort über die Ortssuche (wie Karte und Wetter) in Koordinaten umwandeln
   if (cmd === 'route' && typeof arg === 'string' && arg.trim()) { openPageQ('karte', arg.replace(/\s+/g, ' ').trim().slice(0, 160)); return true; }
@@ -7129,28 +7134,7 @@ function reportTick() {
 
 // ---------- Schwierige Zeiten lernen ----------
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-function riskProfile() {
-  const dd = diaryLoad(), events = [];
-  const since = new Date(); since.setDate(since.getDate() - 60);
-  for (const [k, x] of Object.entries(dd.days)) {
-    const d = new Date(k + 'T12:00:00'); if (d < since) continue;
-    for (const e of x.notfall || []) events.push([d.getDay(), +String(e.zeit).slice(0, 2)]);
-    for (const e of x.sperren || []) if (e.art !== 'abend') events.push([d.getDay(), +String(e.zeit).slice(0, 2)]);
-    if (x.rein === false && x.fallZeit) events.push([d.getDay(), +String(x.fallZeit).slice(0, 2)]);
-  }
-  const slots = [], byHour = {}, byWdHour = {};
-  for (const [wd, h] of events) { const b = Math.floor(h / 2) * 2; byHour[b] = (byHour[b] || 0) + 1; byWdHour[wd + ':' + b] = (byWdHour[wd + ':' + b] || 0) + 1; }
-  // jeden Tag: mindestens 3 Momente im selben 2-Stunden-Fenster
-  for (const [b, n] of Object.entries(byHour)) if (n >= 3) slots.push({ days: [0, 1, 2, 3, 4, 5, 6], from: +b, to: +b + 2, n });
-  // bestimmte Wochentage: mindestens 2 Momente
-  for (const [key, n] of Object.entries(byWdHour)) {
-    const [wd, b] = key.split(':').map(Number);
-    if (n >= 2 && !slots.some(x => x.from === b && x.days.length === 7)) {
-      const ex = slots.find(x => x.from === b && x.days.length < 7); if (ex) ex.days.push(wd); else slots.push({ days: [wd], from: b, to: b + 2, n });
-    }
-  }
-  return { events: events.length, slots };
-}
+const riskProfile = () => require('./lib/schwierige-zeiten').profil(diaryLoad().days);
 function describeSlots(p) {
   return p.slots.map(x => (x.days.length === 7 ? 'täglich' : x.days.sort().map(d => WD[d]).join(', ')) + ` ${String(x.from).padStart(2, '0')}–${String(x.to % 24).padStart(2, '0')} Uhr`);
 }
