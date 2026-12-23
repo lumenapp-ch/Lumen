@@ -377,7 +377,7 @@ struct SettingsForm: View {
             section8
             section9
             section10
-            if store.hasPin { RemoteCodeSection() }
+            if store.hasPin { RemoteCodeSection(); MeldungSection() }
             FernSection()
             Section {
                 Button("QR-Code der Eltern scannen …") { kindFrage = true }

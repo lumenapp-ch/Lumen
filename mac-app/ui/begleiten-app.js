@@ -210,7 +210,7 @@ function eingang() {
     if (base32ToBytes(key).length >= 10) angekommen = { art: 'k', key, n: (q.get('n') || '').slice(0, 40), kind: kindAus(q.get('kd')), pw: pwAus(q) };
     ziel = 'einrichten';
   } else if (q.get('m')) {
-    ziel = 'mlink';
+    angekommen = { art: 'm', t: q.get('m').replace(/[^\w-]/g, '') }; ziel = 'mlink';
   } else if (q.get('f')) {
     ziel = 'freigabelink';
   } else if (q.get('i')) { // Einrichtungs-Code für das iPhone eines Kindes: enthält den Schlüssel, hier nichts speichern
@@ -254,7 +254,7 @@ function anfrageAufnehmen(a, person) {
   return true;
 }
 function berichtAufnehmen(zu, p, s, d, selbst) {
-  zu.berichte = zu.berichte.filter(x => !(x.d.von === d.von && x.d.bis === d.bis));
+  zu.berichte = zu.berichte.filter(x => !(x.d.von === d.von && x.d.bis === d.bis && x.d.h === d.h));
   zu.berichte.unshift({ p, s: s || '', d, at: Date.now(), ...(selbst ? { selbst: 1 } : {}) }); zu.berichte.sort((x, y) => y.d.bis.localeCompare(x.d.bis)); zu.berichte = zu.berichte.slice(0, 60);
 }
 // Wochenberichte, die von selbst aufs Handy kamen
@@ -611,18 +611,19 @@ async function linkOeffnen(t) {
 const pushGeht = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 async function meldungenLesen() { try { return window.LumenSpeicher ? await LumenSpeicher.lesen('meldungen', []) : []; } catch { return []; } }
 async function lebenLesen() { try { return window.LumenSpeicher ? await LumenSpeicher.lesen('leben', {}) : {}; } catch { return {}; } }
-const ZWEI_TAGE = 2 * 86400000;
+// Der Computer meldet sich täglich von selbst, das iPhone nur, wenn Lumen dort geöffnet wird
+const zuLang = x => Date.now() - x.z > (x.h === 'i' ? 7 : 2) * 86400000;
 async function meldungZeile() {
   const el = $('mlZeile'); if (!el) return;
   if (H) { el.innerHTML = `<a class="li" href="#hilfe/meldungen" style="text-decoration:none;color:inherit">${SVG.glocke}<div>Sofort-Meldungen<em>gibt es in der Web-App auf dem Home-Bildschirm</em></div>${SVG.pfeil}</a>`; return; }
   if (!S.push) { el.innerHTML = `<a class="li" href="#hilfe/meldungen" style="text-decoration:none;color:inherit">${SVG.glocke}<div>Sofort-Meldungen aus<em>Einschalten, damit du sofort erfährst, wenn etwas ist</em></div>${SVG.pfeil}</a>`; return; }
   const k = await kennung(P.key), leben = Object.values(await lebenLesen()).filter(x => x.p === k), l = (await meldungenLesen()).filter(x => x.p === k);
-  const zuletzt = leben.reduce((m, x) => Math.max(m, x.z), 0), alt = zuletzt && Date.now() - zuletzt > ZWEI_TAGE;
+  const letzte = leben.reduce((m, x) => !m || x.z > m.z ? x : m, null), zuletzt = letzte ? letzte.z : 0, alt = letzte && zuLang(letzte);
   const frisch = x => Date.now() - x.an < 3 * 86400000;
   const neu = l.find(x => !['leben', 'test', 'verbunden', 'antwort'].includes(x.t) && frisch(x));
   const lieb = !alt && !neu && l.find(x => x.t === 'antwort' && frisch(x)); // «Danke» oder «Bete für mich»: keine Warnung
   if (lieb) { el.innerHTML = `<a class="li" href="#meldungen" style="text-decoration:none;color:inherit">${SVG.herz}<div>${esc(LumenSpeicher.text(lieb, name(), tr).titel)}<em>${vor(lieb.an)}, ${zeitVon(lieb.z)}</em></div>${SVG.pfeil}</a>`; return; }
-  el.innerHTML = `<a class="li${alt || neu ? ' warn' : ''}" href="#meldungen" style="text-decoration:none;color:inherit">${alt || neu ? SVG.warn : SVG.glocke}<div>${alt ? `<span class="dot bad"></span>${tr('Seit {a} Tagen kein Lebenszeichen', Math.floor((Date.now() - zuletzt) / 86400000))}` : neu ? `<span class="dot bad"></span>${esc(LumenSpeicher.text(neu, name(), tr).text)}` : zuletzt ? `<span class="dot"></span>Lumen läuft` : 'Sofort-Meldungen an'}<em>${alt ? 'Computer aus, in den Ferien oder Lumen gestoppt? Frag am besten nach.' : neu ? vor(neu.an) + ', ' + zeitVon(neu.z) : zuletzt ? tr('letztes Lebenszeichen {a}, {b}', vor(zuletzt), zeitVon(zuletzt)) : 'Noch keine Meldung angekommen'}</em></div>${SVG.pfeil}</a>`;
+  el.innerHTML = `<a class="li${alt || neu ? ' warn' : ''}" href="#meldungen" style="text-decoration:none;color:inherit">${alt || neu ? SVG.warn : SVG.glocke}<div>${alt ? `<span class="dot bad"></span>${tr('Seit {a} Tagen kein Lebenszeichen', Math.floor((Date.now() - zuletzt) / 86400000))}` : neu ? `<span class="dot bad"></span>${esc(LumenSpeicher.text(neu, name(), tr).text)}` : zuletzt ? `<span class="dot"></span>${letzte.h === 'i' ? 'Lumen geöffnet' : 'Lumen läuft'}` : 'Sofort-Meldungen an'}<em>${alt ? (letzte.h === 'i' ? 'Auf dem iPhone meldet sich Lumen nur, wenn es geöffnet wird. Frag am besten nach.' : 'Computer aus, in den Ferien oder Lumen gestoppt? Frag am besten nach.') : neu ? vor(neu.an) + ', ' + zeitVon(neu.z) : zuletzt ? tr('letztes Lebenszeichen {a}, {b}', vor(zuletzt), zeitVon(zuletzt)) : 'Noch keine Meldung angekommen'}</em></div>${SVG.pfeil}</a>`;
 }
 const zeitVon = t => new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 async function meldungen() {
@@ -630,7 +631,7 @@ async function meldungen() {
   const alle = await meldungenLesen(), l = alle.filter(x => !k || x.p === k || !x.p);
   const leben = Object.values(await lebenLesen()).filter(x => !k || x.p === k);
   app.innerHTML = `<a class="back" href="#heute">‹ Heute</a>` + kopf('Meldungen', name()) +
-    (leben.length ? `<div class="card"><div class="lbl">Geräte</div>${leben.map(x => { const alt = Date.now() - x.z > ZWEI_TAGE; return `<div class="li${alt ? ' warn' : ''}">${alt ? SVG.warn : SVG.schild}<div><span class="dot${alt ? ' bad' : ''}"></span>${esc(x.g || 'Computer')}<em>${tr('letztes Lebenszeichen {a}, {b}', vor(x.z), zeitVon(x.z))}${alt ? ' · ' + tr('bitte nachfragen') : ''}</em></div></div>`; }).join('')}</div>` : '') +
+    (leben.length ? `<div class="card"><div class="lbl">Geräte</div>${leben.map(x => { const alt = zuLang(x); return `<div class="li${alt ? ' warn' : ''}">${alt ? SVG.warn : SVG.schild}<div><span class="dot${alt ? ' bad' : ''}"></span>${esc(x.g || 'Computer')}<em>${tr('letztes Lebenszeichen {a}, {b}', vor(x.z), zeitVon(x.z))}${alt ? ' · ' + tr('bitte nachfragen') : ''}</em></div></div>`; }).join('')}</div>` : '') +
     (l.length ? `<div class="card list">${l.slice(0, 60).map(x => { const tx = LumenSpeicher.text(x, name(), tr); return `<div class="li${tx.warn ? ' warn' : ''}">${tx.warn ? SVG.warn : tx.herz ? SVG.herz : SVG.glocke}<div>${esc(tx.titel)}<em>${esc(tx.text)} · ${datum(new Date(x.z).toLocaleDateString('sv-SE'))}, ${zeitVon(x.z)}</em></div></div>`; }).join('')}</div>`
       : `<div class="card empty">Noch keine Meldung.${S.push ? '' : '<br><a href="#hilfe/meldungen">Sofort-Meldungen einschalten</a>'}</div>`) +
     `<p class="small center">Meldungen enthalten nur die Art und die Uhrzeit, nie eine Adresse. Sie bleiben auf diesem Handy.</p>`;
@@ -672,13 +673,13 @@ async function pushEinschalten(box) {
     const sub = await pushAbo();
     S.push = { seit: S.push ? S.push.seit : Date.now() }; save();
     const link = await kopplungsLink(P, sub);
-    zeig(`<p><b>Fast fertig.</b> Schick diesen Link an ${esc(name())}. ${esc(name())} öffnet ihn in Lumen auf dem Computer, dann ist das Handy verbunden und eine erste Meldung kommt hier an.</p>
-      <p class="small">Der Link ist verschlüsselt und passt nur zu diesem Computer. Du kannst ihn auch selbst am Computer in Lumen unter Einstellungen, «Sofort-Meldungen», einfügen.</p>${teilenKnoepfe(tr('Bitte öffne diesen Link in Lumen auf deinem Computer, damit ich Sofort-Meldungen bekomme:') + ' ' + link, tr('Lumen: Sofort-Meldungen'))}`);
+    zeig(`<p><b>Fast fertig.</b> Schick diesen Link an ${esc(name())}. ${esc(name())} öffnet ihn in Lumen, dann ist dein Handy verbunden und eine erste Meldung kommt hier an.</p>
+      <p class="small">Der Link ist verschlüsselt und passt nur zu dem Gerät, mit dem dieser Begleiter verbunden ist. Man kann ihn auch in Lumen unter Einstellungen, «Sofort-Meldungen», einfügen.</p>${teilenKnoepfe(tr('Bitte öffne diesen Link in Lumen, damit ich Sofort-Meldungen bekomme:') + ' ' + link, tr('Lumen: Sofort-Meldungen'))}`);
   } catch (e) { zeig(`<p class="small">Das hat nicht geklappt (${esc(e.message || e)}). Bitte später nochmals versuchen.</p>`); }
 }
 
 function mlink() {
-  app.innerHTML = kopf('Link für Lumen') + `<div class="card"><p>Dieser Link verbindet ein Handy mit Lumen für Sofort-Meldungen. Er gehört <b>in Lumen auf dem Computer</b>: dort öffnen oder in den Einstellungen unter «Sofort-Meldungen» einfügen.</p><a class="btn" href="#heute">Weiter</a></div>`;
+  app.innerHTML = kopf('Link für Lumen') + `<div class="card"><p>Dieser Link verbindet ein Handy mit Lumen für Sofort-Meldungen. Er gehört <b>in Lumen</b>: dort öffnen oder in den Einstellungen unter «Sofort-Meldungen» einfügen.</p>${!H && ios() && angekommen && angekommen.art === 'm' ? `<a class="btn pri" href="lumenapp://meldung#m=${esc(angekommen.t)}">In Lumen öffnen</a>` : ''}<a class="btn" href="#heute">Weiter</a></div>`;
 }
 
 function einrichtenLeer(start) { // start: Hauptseite des Bereichs, solange dort noch niemand verbunden ist
@@ -813,7 +814,7 @@ async function anfrage(id) {
 async function bericht(bis) {
   const e = P.berichte.find(x => x.d.bis === bis) || P.berichte[0];
   if (!e) { location.hash = 'berichte'; return; }
-  const d = e.d, ok = await siegelOk(e.p, e.s), glaube = d.md === 'g', wer = d.n || name();
+  const d = e.d, ok = await siegelOk(e.p, e.s), glaube = d.md === 'g', wer = d.n || name(), vomIPhone = d.h === 'i'; // am iPhone gibt es keinen Wächter
   const tn = i => { const t = new Date(d.von + 'T12:00:00'); t.setDate(t.getDate() + i); return t.toLocaleDateString(LOC, { weekday: 'short' }).replace(/\.$/, '').slice(0, 3); };
   const zeile = (t, v, warn) => `<div class="num${warn ? ' warn' : ''}"><span>${t}</span><b>${v}</b></div>`;
   const std = m => `${Math.floor(m / 60)} Std. ${m % 60} Min.`;
@@ -835,10 +836,10 @@ async function bericht(bis) {
     (d.an ? zeile('Antrag zum Entfernen gestellt', d.an + '-mal', true) : '') +
     (d.ao ? zeile('Antrag zum Entfernen', 'wartet auf dich', true) : '') +
     (d.ma !== undefined ? zeile('Sofort-Meldungen', d.ma ? `${d.ma} ${d.ma === 1 ? 'Handy' : 'Handys'} verbunden` : 'kein Handy verbunden', !d.ma) : '') +
-    zeile('Lumen-Wächter', d.gs ? (d.wa ? `${d.wa} Min. aus` : 'lief immer') : 'nicht eingerichtet', !d.gs || d.wa > 0) +
-    `<div class="seal ${ok ? 'ok' : 'no'}">${SVG.schild.replace('<svg', '<svg')}${ok ? 'Echt: versiegelt von Lumen auf dem Computer' : P.key ? 'Ohne gültiges Siegel. Im Zweifel nachfragen.' : 'Siegel kann ohne Einrichtung nicht geprüft werden.'}</div></div>`;
+    (vomIPhone ? '' : zeile('Lumen-Wächter', d.gs ? (d.wa ? `${d.wa} Min. aus` : 'lief immer') : 'nicht eingerichtet', !d.gs || d.wa > 0)) +
+    `<div class="seal ${ok ? 'ok' : 'no'}">${SVG.schild.replace('<svg', '<svg')}${ok ? (vomIPhone ? 'Echt: versiegelt von Lumen auf dem iPhone' : 'Echt: versiegelt von Lumen auf dem Computer') : P.key ? 'Ohne gültiges Siegel. Im Zweifel nachfragen.' : 'Siegel kann ohne Einrichtung nicht geprüft werden.'}</div></div>`;
   const tips = [];
-  if (d.g || d.wa || (!d.gs)) tips.push(`Der Schutz war nicht die ganze Zeit aktiv. Frag ${esc(wer)} ruhig und ohne Vorwurf, was passiert ist.`);
+  if (d.g || d.wa || (!d.gs && !vomIPhone)) tips.push(`Der Schutz war nicht die ganze Zeit aktiv. Frag ${esc(wer)} ruhig und ohne Vorwurf, was passiert ist.`);
   if (d.gl) tips.push('Der Schutz wurde gelockert. Das geht nur mit deinem Passwort. Weisst du noch, wofür?');
   if (!glaube && d.f) tips.push(`Ein schwerer Tag ist kein Ende. Ein kurzes «Ich bin da, steh wieder auf» hilft oft mehr als jede Frage.`);
   if (!glaube && !d.f && d.r >= 5) tips.push(`Eine gute Woche. Sag es ${esc(wer)}. Anerkennung stärkt.`);
@@ -979,15 +980,15 @@ function hilfe(scrollZu) {
       <details><summary>Wenn der Bericht einen schweren Tag zeigt</summary><ul><li>Kein Vorwurf, keine Predigt. Scham macht es schlimmer.</li><li>Frag nach dem Moment davor: müde, allein, gestresst?</li><li>Erinnere an den Neuanfang. Jeder Tag zählt neu.</li></ul></details>
       <details><summary>Warnzeichen im Bericht</summary><p>Rot markiert ist, wenn Lumen gelöscht wurde, der Wächter aus war oder der Schutz gelockert wurde. Das kann harmlose Gründe haben (z. B. ein Computer-Update). Frag einfach nach.</p></details>
       <details><summary>Antrag zum Entfernen</summary><p>Lumen lässt sich nur mit deiner Zustimmung entfernen. Nach 24 Stunden Bedenkzeit bekommst du eine Nachricht. Stimmst du zu, nennst du den Code am Telefon. Tust du nichts, bleibt Lumen.</p></details>
-      <details><summary>Sofort-Meldungen</summary><p>Lumen meldet dir sofort, wenn jemand Lumen umgehen will (z. B. löschen, VPN, fremder Browser, falsches Passwort), wenn in kurzer Zeit mehrere Seiten gesperrt werden oder wenn ${esc(name())} im Notfall um Hilfe bittet. Einmal am Tag kommt ein leises «Lumen läuft». Bleibt es mehr als 2 Tage aus, ist der Computer vielleicht nur aus, oder Lumen läuft nicht mehr. Frag einfach nach, ohne Vorwurf.</p></details>
-      <details><summary>Datenschutz</summary><p>Es gibt keinen Server und kein Konto. Anfragen, Berichte und Ermutigungen reisen nur in den Links, die ihr euch selbst schickt. Der Teil des Links, der die Daten trägt, wird nie an eine Webseite gesendet. ${H ? 'Alles bleibt verschlüsselt in Lumen auf diesem Gerät. Es geht weder in den Abgleich zwischen deinen Geräten noch in die Sicherung.' : 'Alles bleibt im Speicher dieses Browsers auf deinem Handy.'}</p><p>Sofort-Meldungen gehen vom Computer über den Mitteilungsdienst deines Handys (Apple oder Google) direkt hierher. Sie sind verschlüsselt, nur dieser Begleiter kann sie lesen, und sie enthalten nur die Art, die Uhrzeit und den Namen des Computers. Bittet die Person dich selbst um eine Freigabe, steht in der Meldung zusätzlich, worum es geht (Name der Seite oder Datei) und ihr Grund. Der Wochenbericht kommt auf demselben Weg, wenn die Person zugestimmt hat. Er enthält nur Zahlen.</p></details>
+      <details><summary>Sofort-Meldungen</summary><p>Lumen meldet dir sofort, wenn jemand Lumen umgehen will (z. B. löschen, VPN, fremder Browser, falsches Passwort), wenn in kurzer Zeit mehrere Seiten gesperrt werden oder wenn ${esc(name())} im Notfall um Hilfe bittet. Einmal am Tag kommt ein leises «Lumen läuft». Bleibt es mehr als 2 Tage aus, ist der Computer vielleicht nur aus, oder Lumen läuft nicht mehr. Frag einfach nach, ohne Vorwurf. Das iPhone meldet nur, solange Lumen dort offen ist.</p></details>
+      <details><summary>Datenschutz</summary><p>Es gibt keinen Server und kein Konto. Anfragen, Berichte und Ermutigungen reisen nur in den Links, die ihr euch selbst schickt. Der Teil des Links, der die Daten trägt, wird nie an eine Webseite gesendet. ${H ? 'Alles bleibt verschlüsselt in Lumen auf diesem Gerät. Es geht weder in den Abgleich zwischen deinen Geräten noch in die Sicherung.' : 'Alles bleibt im Speicher dieses Browsers auf deinem Handy.'}</p><p>Sofort-Meldungen gehen von Lumen über den Mitteilungsdienst deines Handys (Apple oder Google) direkt hierher. Sie sind verschlüsselt, nur dieser Begleiter kann sie lesen, und sie enthalten nur die Art, die Uhrzeit und den Namen des Computers (beim iPhone nur «iPhone»). Bittet die Person dich selbst um eine Freigabe, steht in der Meldung zusätzlich, worum es geht (Name der Seite oder Datei) und ihr Grund. Der Wochenbericht kommt auf demselben Weg, wenn die Person zugestimmt hat. Er enthält nur Zahlen.</p></details>
       <details${H ? ' hidden' : ''}><summary>Als App auf den Home-Bildschirm</summary><p>${ios ? 'In Safari unten auf «Teilen» tippen, dann «Zum Home-Bildschirm».' : 'Im Browser-Menü «Zum Startbildschirm hinzufügen» wählen.'} Öffne Links aus Nachrichten und E-Mails im selben Browser, dann landet alles hier.</p></details>
      </div>
      ${H ? `<div class="card" id="meldungenKarte"><div class="lbl">Sofort-Meldungen</div>
       <p class="small">Sofort-Meldungen kommen ohne eigenen Server nur in der Begleiter-Web-App an, nicht hier in Lumen. Wenn du sie willst: Öffne die Web-App, lege sie auf den Home-Bildschirm und füge dort die Verbindung ein. Alles andere kannst du weiter hier machen.</p>
       <a class="btn" data-extern="1" href="${esc(BASE)}">Begleiter-Web-App öffnen</a>${S.personen.some(x => x.key) ? '<button class="btn" id="zurWeb">Verbindung für die Web-App kopieren</button>' : ''}
       <label for="ich">Dein Vorname (für Ermutigungen)</label><input type="text" id="ich" maxlength="25" value="${esc(S.ich || '')}" placeholder="z. B. Paul"></div>` : `<div class="card" id="meldungenKarte"><div class="lbl">Sofort-Meldungen</div>
-      <p class="small">${S.push ? 'Auf diesem Handy eingeschaltet. Für jede Person, die du begleitest, schickst du einmal einen Link an ihren Computer.' : 'Erfahre sofort, wenn jemand Lumen umgehen will, wenn mehrere Seiten gesperrt werden oder wenn ' + esc(name()) + ' um Hilfe bittet.'}</p>
+      <p class="small">${S.push ? 'Auf diesem Handy eingeschaltet. Jeder Person, die du begleitest, schickst du einmal einen Link.' : 'Erfahre sofort, wenn jemand Lumen umgehen will, wenn mehrere Seiten gesperrt werden oder wenn ' + esc(name()) + ' um Hilfe bittet.'}</p>
       <div id="pushBox"></div>${P.key ? `<button class="btn pri" id="pushOk">${S.push ? 'Link für ' + esc(name()) + ' erstellen' : 'Sofort-Meldungen einschalten'}</button>` : ''}
       <label for="ich">Dein Vorname (erscheint in Lumen als Name dieses Handys)</label><input type="text" id="ich" maxlength="25" value="${esc(S.ich || '')}" placeholder="z. B. Paul"></div>`}`) +
     `<div class="card"><div class="lbl">Einstellungen</div>

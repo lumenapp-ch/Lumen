@@ -36,7 +36,10 @@ enum RemoteCode {
     static func remove() {
         guard AppStore.shared.isUnlocked else { return }
         SecItemDelete(query() as CFDictionary)
+        Meldung.vergessen()
     }
+    /// Eigener Schlüssel für Sofort-Meldungen und das Siegel des Wochenberichts (Meldung.swift, Insights.swift)
+    static func eigener() -> Data? { loadKey() }
 
     /// Prüft einen 6-stelligen Code (±30 s, jeder Code nur einmal).
     static func verify(_ input: String) -> Bool {

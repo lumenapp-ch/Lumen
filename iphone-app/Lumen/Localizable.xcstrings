@@ -3115,6 +3115,28 @@
         }
       }
     },
+    "Dein Wochenbericht": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton rapport hebdomadaire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo resoconto settimanale"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your weekly report"
+          }
+        }
+      }
+    },
     "Dein eigener Code": {
       "localizations": {
         "fr": {
@@ -3243,6 +3265,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your trusted person is now with you."
+          }
+        }
+      }
+    },
+    "Deine Vertrauensperson öffnet im Begleiter «Hilfe», dann «Sofort-Meldungen», und schickt dir den Link. Sie erfährt danach verschlüsselt, wenn du sie um Hilfe bittest, mehrere Seiten gesperrt wurden oder jemand den Schutz ausschaltet. Nie eine Adresse. Das iPhone meldet nur, solange Lumen offen ist.": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ta personne de confiance ouvre dans le Compagnon « Aide », puis « Alertes instantanées », et t’envoie le lien. Elle apprend ensuite, de façon chiffrée, quand tu lui demandes de l’aide, quand plusieurs pages ont été bloquées ou quand quelqu’un désactive la protection. Jamais une adresse. L’iPad n’envoie des alertes que tant que Lumen est ouvert."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ta personne de confiance ouvre dans le Compagnon « Aide », puis « Alertes instantanées », et t’envoie le lien. Elle apprend ensuite, de façon chiffrée, quand tu lui demandes de l’aide, quand plusieurs pages ont été bloquées ou quand quelqu’un désactive la protection. Jamais une adresse. L’iPhone n’envoie des alertes que tant que Lumen est ouvert."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La tua persona di fiducia apre nel Compagno «Aiuto», poi «Avvisi immediati», e ti manda il link. Da allora viene a sapere, in forma cifrata, quando le chiedi aiuto, quando sono state bloccate più pagine o quando qualcuno disattiva la protezione. Mai un indirizzo. L’iPad invia avvisi solo finché Lumen è aperto."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La tua persona di fiducia apre nel Compagno «Aiuto», poi «Avvisi immediati», e ti manda il link. Da allora viene a sapere, in forma cifrata, quando le chiedi aiuto, quando sono state bloccate più pagine o quando qualcuno disattiva la protezione. Mai un indirizzo. L’iPhone invia avvisi solo finché Lumen è aperto."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your trusted person opens “Help” in the Companion, then “Instant alerts”, and sends you the link. From then on they learn, encrypted, when you ask them for help, when several pages were blocked or when someone turns off the protection. Never an address. The iPad only sends alerts while Lumen is open."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your trusted person opens “Help” in the Companion, then “Instant alerts”, and sends you the link. From then on they learn, encrypted, when you ask them for help, when several pages were blocked or when someone turns off the protection. Never an address. The iPhone only sends alerts while Lumen is open."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deine Vertrauensperson öffnet im Begleiter «Hilfe», dann «Sofort-Meldungen», und schickt dir den Link. Sie erfährt danach verschlüsselt, wenn du sie um Hilfe bittest, mehrere Seiten gesperrt wurden oder jemand den Schutz ausschaltet. Nie eine Adresse. Das iPad meldet nur, solange Lumen offen ist."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deine Vertrauensperson öffnet im Begleiter «Hilfe», dann «Sofort-Meldungen», und schickt dir den Link. Sie erfährt danach verschlüsselt, wenn du sie um Hilfe bittest, mehrere Seiten gesperrt wurden oder jemand den Schutz ausschaltet. Nie eine Adresse. Das iPhone meldet nur, solange Lumen offen ist."
+                }
+              }
+            }
           }
         }
       }
@@ -5977,6 +6075,28 @@
         }
       }
     },
+    "Handys entfernen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer les téléphones"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi i telefoni"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove phones"
+          }
+        }
+      }
+    },
     "Hast du Lumen schon auf einem anderen Gerät?": {
       "localizations": {
         "fr": {
@@ -7379,6 +7499,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "It’s best to read this together."
+          }
+        }
+      }
+    },
+    "Letzte Meldung angekommen: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière alerte arrivée : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimo avviso arrivato: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last alert delivered: %@"
+          }
+        }
+      }
+    },
+    "Link aus dem Begleiter einfügen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller le lien du Compagnon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla il link del Compagno"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste link from the Companion"
           }
         }
       }
@@ -11103,6 +11267,28 @@
         }
       }
     },
+    "Sofort-Meldungen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes instantanées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvisi immediati"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant alerts"
+          }
+        }
+      }
+    },
     "Soziale Medien sind zu.": {
       "localizations": {
         "fr": {
@@ -11759,6 +11945,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Appointment not found."
+          }
+        }
+      }
+    },
+    "Testmeldung senden": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer une alerte de test"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia un avviso di prova"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send test alert"
           }
         }
       }
@@ -13363,6 +13571,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Understand first"
+          }
+        }
+      }
+    },
+    "Zuerst «Freigabe aus der Ferne» einrichten.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configure d’abord « Déblocage à distance »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura prima «Sblocco a distanza»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up “Remote approval” first."
           }
         }
       }

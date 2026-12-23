@@ -56,6 +56,7 @@ final class AppBlocker: ObservableObject {
             entzogen = true
             UserDefaults.standard.set(true, forKey: "lumen.fcEntzogen")
             Report.count("aenderungen"); Report.count("gelockert") // im Wochenbericht: «Schutz gelockert»
+            Meldung.melden("umgehung", "zugriffWeg")
         }
     }
 

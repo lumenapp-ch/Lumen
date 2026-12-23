@@ -74,7 +74,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const TABS = ['programm', 'home']; // liegen unten in der Leiste
 let alleAn = false;
 let kind = false; // iPhone eines Kindes (Kinder.swift)
-let standard = false, messenger = [], fehlt = [], gruppen = [], fav = [], ordnen = false;
+let standard = false, bericht = false, messenger = [], fehlt = [], gruppen = [], fav = [], ordnen = false;
 const sym = (k, n) => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w && w.icon ? `<img src="${w.icon}" alt="">` : window.lumenSvg(k, n || 20); };
 const name = k => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w ? w.name : (window.LUMEN_NAMEN[k] || k); };
 const row = (k, titel, sub) => `<div class="row" data-k="${esc(k)}" role="button"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k)}</div><div class="x"><b>${esc(titel)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><span class="ch" aria-hidden="true">›</span></div>`;
@@ -85,7 +85,7 @@ function bauen() {
   // Telegram und Co. sind auch Web-Apps (Wunsch 21.12.)
   const wa = [...['whatsapp', 'telegram', 'threema', 'zoom'].filter(k => messenger.includes(k) && !fehlt.includes(k)).map(k => [k, name(k), '']), ...(window.LUMEN_WEBAPPS || []).map(w => [w.id, w.name, w.host])];
   gruppen.splice(gruppen.findIndex(([g]) => g === 'Planen und Kontakt') + 1, 0, ['Web-Apps', [...wa, ['werkzeuge', 'Web-App hinzufügen', 'Zum Beispiel Notion oder Outlook']]]);
-  gruppen.push(['Lumen', [['hilfe', 'Einführung', 'Lumen kennenlernen'], ['status', 'Status', 'Läuft alles?'], ['datenschutz', 'Datenschutz', 'Datenschutz, Bedingungen, Impressum'], ['abgleich', 'Abgleich mit dem Mac', 'Tagebuch, Notizen und mehr auf allen Geräten'], ['rueckmeldung', 'Rückmeldung geben', 'Fehler, Ideen, Dank'], ['settings', 'Einstellungen', 'Schutz, Vertrauensperson, Freigaben'], ...(standard ? [['standardbrowser', 'Standardbrowser', 'Links aus anderen Apps in Lumen öffnen']] : [])]]);
+  gruppen.push(['Lumen', [['hilfe', 'Einführung', 'Lumen kennenlernen'], ['status', 'Status', 'Läuft alles?'], ['datenschutz', 'Datenschutz', 'Datenschutz, Bedingungen, Impressum'], ['abgleich', 'Abgleich mit dem Mac', 'Tagebuch, Notizen und mehr auf allen Geräten'], ['rueckmeldung', 'Rückmeldung geben', 'Fehler, Ideen, Dank'], ['settings', 'Einstellungen', 'Schutz, Vertrauensperson, Freigaben'], ...(bericht ? [['wochenbericht', 'Dein Wochenbericht', 'Was deine Vertrauensperson sieht']] : []), ...(standard ? [['standardbrowser', 'Standardbrowser', 'Links aus anderen Apps in Lumen öffnen']] : [])]]);
   // iPhone eines Kindes: nichts für Erwachsene, dafür «Lumen und deine Eltern»
   if (kind) { gruppen = gruppen.map(([g, l]) => [g, l.filter(([k]) => !fehlt.includes(k))]); gruppen[gruppen.length - 1][1].unshift(['kindinfo', 'Lumen und deine Eltern', 'Was sie sehen und was nicht']); }
   zeigen();
@@ -128,7 +128,7 @@ function zeigen() {
     const li = l.filter(([k, t, s]) => !q || (t + ' ' + (s || '') + ' ' + T(t) + ' ' + T(s || '')).toLowerCase().includes(q));
     if (li.length) h += `<div class="grp">${esc(g)}</div><div class="box">${li.map(([k, t, s]) => row(k, t, s)).join('')}</div>`;
   }
-  if (!q && !alleAn) h += kurz('', ['kindinfo', 'darstellung', 'standardbrowser', 'settings', 'hilfe']).replace('class="box"', 'class="box ende"');
+  if (!q && !alleAn) h += kurz('', ['kindinfo', 'darstellung', 'standardbrowser', 'wochenbericht', 'settings', 'hilfe']).replace('class="box"', 'class="box ende"');
   leer = !h; $('l').innerHTML = h; fundeZeigen();
 }
 // ---------- Alles finden: Dokumente, Notizen, Kalender, Aufgaben, Mail, Tagebuch, Kontakte (AllesFinden.swift) ----------
@@ -226,7 +226,7 @@ function timerZeigen(s) {
 L.on('timer', timerZeigen);
 L.on('look-changed', profil);
 async function neu() {
-  messenger = (await L.werkzeuge('messenger')) || []; fehlt = (await L.werkzeuge('amIPhone')) || []; kind = (await L.werkzeuge('kind')) === true;
+  messenger = (await L.werkzeuge('messenger')) || []; fehlt = (await L.werkzeuge('amIPhone')) || []; kind = (await L.werkzeuge('kind')) === true; bericht = (await L.werkzeuge('wochenberichtDa')) === true;
   standard = (await L.werkzeuge('standardbrowser')) === true;   // nur mit Apples Erlaubnis
   if (!ordnen) fav = (await L.werkzeuge('start')) || [];
   bauen(); favZeigen(); profil();

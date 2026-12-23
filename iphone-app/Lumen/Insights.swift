@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftUI
 import UIKit
@@ -201,7 +202,7 @@ enum Report {
     struct Week {
         var from = "", to = ""
         var rein = 0, gefallen = 0, offen = 0, notfall = 0, widerstanden = 0, fokus = 0, pages = 0, images = 0, minutes = 0, streak = 0
-        var freigaben = 0, aenderungen = 0, gelockert = 0, vorher = 0, bewegung = 0, pinFehler = 0
+        var freigaben = 0, aenderungen = 0, gelockert = 0, vorher = 0, bewegung = 0, pinFehler = 0, verlaufGeloescht = 0, verlaufEintraege = 0
     }
 
     static func week(end: Date = Date()) -> Week {
@@ -226,6 +227,8 @@ enum Report {
             r.aenderungen += (y["aenderungen"] as? NSNumber)?.intValue ?? 0
             r.gelockert += (y["gelockert"] as? NSNumber)?.intValue ?? 0
             r.pinFehler += (y["pinFehler"] as? NSNumber)?.intValue ?? 0
+            r.verlaufGeloescht += (y["verlaufGeloescht"] as? NSNumber)?.intValue ?? 0
+            r.verlaufEintraege += (y["verlaufEintraege"] as? NSNumber)?.intValue ?? 0
         }
         var d = Date()
         if Diary.shared.day(Day.key(d))["rein"] as? Bool != true { d = cal.date(byAdding: .day, value: -1, to: d)! }
@@ -275,8 +278,77 @@ enum Report {
         return true
     }
 
+    // MARK: Von selbst senden (wie berichtSelbst in main.js): nur mit Zustimmung und verbundenem Handy der Vertrauensperson
+
+    static var selbst: Bool { data["selbst"] as? String == "ja" }
+
+    /// Alle Zahlen, die hinausgehen. Die Seite «Dein Wochenbericht» zeigt genau diese (begleiterDaten in main.js, h = "i": iPhone).
+    static func daten(bis: Date = Date()) -> [String: Any] {
+        let r = week(end: bis), cal = Calendar(identifier: .gregorian), glaube = AppStore.shared.settings.modus == "glaube"
+        let vor = { (n: Int) in cal.date(byAdding: .day, value: -n, to: bis)! }
+        let tage = (0..<7).map { i -> String in
+            switch Diary.shared.day(Day.key(vor(6 - i)))["rein"] as? Bool { case true?: return "g"; case false?: return "f"; default: return "o" }
+        }.joined()
+        let wochen = glaube ? [] : (1...5).reversed().map { week(end: vor(7 * $0)).rein }
+        return ["v": 1, "h": "i", "n": String(Look.vorname.prefix(40)), "von": r.from, "bis": r.to, "md": glaube ? "g" : "k", "tg": glaube ? "" : tage,
+                "r": r.rein, "f": r.gefallen, "o": r.offen, "st": r.streak, "nf": r.notfall, "nw": r.widerstanden, "fo": r.fokus, "be": r.bewegung,
+                "p": r.pages, "i": r.images, "min": r.minutes, "fr": r.freigaben, "ae": r.aenderungen, "gl": r.gelockert,
+                "vg": r.verlaufGeloescht, "ve": r.verlaufEintraege, "w": wochen]
+    }
+
+    /// Versiegelt mit dem Freigabe-Schlüssel (siegel in lib/begleiter.js), damit der Begleiter ihn als echt erkennt
+    private static func senden(bis: Date) -> Bool {
+        guard let key = RemoteCode.eigener() else { return false }
+        var d = daten(bis: bis)
+        d["ma"] = Meldung.abos.count
+        guard let j = try? JSONSerialization.data(withJSONObject: d) else { return false }
+        let p = WebPush.b64url(j)
+        guard p.count <= 2500 else { return false }
+        let s = WebPush.b64url(Data(HMAC<SHA256>.authenticationCode(for: Data(("lumen-bericht|" + p).utf8), using: SymmetricKey(data: key))))
+        return Meldung.melden("bericht", Day.key(bis), 0, .init(p: p, s: String(s.prefix(22))))
+    }
+
+    /// Letzter Berichtstag um 9 Uhr
+    private static func faellig(_ jetzt: Date = Date()) -> Date {
+        let cal = Calendar(identifier: .gregorian), neun = cal.date(bySettingHour: 9, minute: 0, second: 0, of: jetzt)!
+        let zurueck = (jsWeekday(jetzt) - AppStore.shared.settings.reportDay + 7) % 7
+        let f = cal.date(byAdding: .day, value: -zurueck, to: neun)!
+        return f > jetzt ? cal.date(byAdding: .day, value: -7, to: f)! : f
+    }
+
+    /// War Lumen am Berichtstag zu, geht er beim nächsten Öffnen hinaus
+    private static func selbstSenden() {
+        let f = faellig(), tag = Day.key(f)
+        guard f.timeIntervalSince1970 * 1000 >= (data["selbstSeit"] as? NSNumber)?.doubleValue ?? 0, (data["lastReport"] as? String ?? "") < tag,
+              senden(bis: Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: f)!) else { return }
+        data["lastReport"] = tag
+        data["gesendet"] = Date().timeIntervalSince1970 * 1000
+        save()
+    }
+
+    /// Seite «Dein Wochenbericht» (mac-app/ui/wochenbericht.js)
+    static func handle(_ cmd: String, page: String) -> Any? {
+        guard page == "wochenbericht.html", !Kinder.shared.aktiv else { return nil }
+        switch cmd {
+        case "ein": data["selbst"] = "ja"; data["selbstSeit"] = Date().timeIntervalSince1970 * 1000; save()
+        case "nein": data["selbst"] = "nein"; save()
+        case "aus":   // Die Vertrauensperson erfährt es, damit sie nicht vergeblich wartet
+            if selbst { Meldung.melden("bericht", "aus") }
+            data["selbst"] = "nein"; save()
+        case "jetzt":
+            guard selbst else { return ["ok": false, "error": I18n.t("Nicht möglich.")] as [String: Any] }
+            guard senden(bis: Date()) else { return ["ok": false, "error": I18n.t("Er ging gerade erst hinaus.")] as [String: Any] }
+            data["gesendet"] = Date().timeIntervalSince1970 * 1000; save()
+        default: break
+        }
+        let naechster = Calendar(identifier: .gregorian).date(byAdding: .day, value: 7, to: faellig())!
+        return ["ok": true, "bereit": Meldung.bereit, "selbst": data["selbst"] as? String ?? "", "gesendet": data["gesendet"] ?? 0,
+                "naechster": naechster.timeIntervalSince1970 * 1000, "mail": !AppStore.shared.settings.reportEmail.isEmpty, "daten": daten()] as [String: Any]
+    }
+
     /// Am gewählten Wochentag ab 9 Uhr einmal den Bericht vorbereiten (wie am Mac).
     static func tick() {
+        if selbst, Meldung.bereit { selbstSenden(); return }
         let s = AppStore.shared.settings
         guard !s.reportEmail.isEmpty, UIApplication.shared.applicationState == .active else { return }
         let now = Date(), cal = Calendar(identifier: .gregorian)

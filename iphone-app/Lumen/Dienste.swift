@@ -387,12 +387,19 @@ enum Begleiter {
     static func ermutigung() -> Any {
         guard let x = liste().last, x["weg"] as? Bool != true, let at = (x["at"] as? NSNumber)?.doubleValue,
               Date().timeIntervalSince1970 * 1000 - at < 14 * 86_400_000 else { return NSNull() }
-        return ["t": x["t"] ?? "", "v": x["v"] ?? "", "at": at, "geschickt": x["geschickt"] as? [String] ?? [], "push": false] as [String: Any]
+        return ["t": x["t"] ?? "", "v": x["v"] ?? "", "at": at, "geschickt": x["geschickt"] as? [String] ?? [], "push": Meldung.bereit] as [String: Any]
     }
     /// Antwort («Danke», «Bete für mich»): Lumen legt nur den Text ins Teilen-Blatt, geschickt wird er von der Person selbst.
     static func antworten(_ arg: Any?) async -> [String: Any] {
         guard let a = arg as? [String: Any], let art = a["art"] as? String, ["danke", "gebet", "reden"].contains(art),
-              let text = a["text"] as? String, !text.isEmpty, let at = (liste().last?["at"] as? NSNumber)?.doubleValue, let top = lumenOben() else { return ["ok": false] }
+              let text = a["text"] as? String, !text.isEmpty, let at = (liste().last?["at"] as? NSNumber)?.doubleValue else { return ["ok": false] }
+        if a["weg"] as? String == "push" {   // Handy der Vertrauensperson ist verbunden: direkt und verschlüsselt, nur die Art
+            guard Meldung.bereit else { return ["ok": false] }
+            Meldung.melden("antwort", art)
+            geschickt(art, at)
+            return ["ok": true]
+        }
+        guard let top = lumenOben() else { return ["ok": false] }
         // «Kopieren» zählt nicht als geschickt: Der Knopf bleibt dann stehen
         let ok: Bool = await withCheckedContinuation { c in
             let vc = UIActivityViewController(activityItems: [String(text.prefix(300))], applicationActivities: nil)
@@ -400,13 +407,15 @@ enum Begleiter {
             vc.popoverPresentationController?.sourceView = top.view
             top.present(vc, animated: true)
         }
-        var l = liste()
-        if ok, let i = l.lastIndex(where: { ($0["at"] as? NSNumber)?.doubleValue == at }) {
-            var g = l[i]["geschickt"] as? [String] ?? []
-            if !g.contains(art) { g.append(art) }
-            l[i]["geschickt"] = g; speichern(l)
-        }
+        if ok { geschickt(art, at) }
         return ["ok": ok]
+    }
+    private static func geschickt(_ art: String, _ at: Double) {
+        var l = liste()
+        guard let i = l.lastIndex(where: { ($0["at"] as? NSNumber)?.doubleValue == at }) else { return }
+        var g = l[i]["geschickt"] as? [String] ?? []
+        if !g.contains(art) { g.append(art) }
+        l[i]["geschickt"] = g; speichern(l)
     }
     /// «In Lumen öffnen» auf der Begleiter-Seite (lumenapp://ermutigung#e=…): gleiche Prüfung wie bei einem Link im Browser
     static func oeffnen(_ url: URL) {

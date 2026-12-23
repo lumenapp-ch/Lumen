@@ -128,10 +128,10 @@ function ermAntworten(e) {
   };
   for (const art of arten) {
     const b = knopf(ERM_ANTWORT[art][da.includes(art) ? 1 : 0], async () => {
-      if (window.lumenIOS) { await L.ermutigungAntwort({ art, weg: 'teilen', text: T(ERM_ANTWORT[art][2]) }); return ermutigung(); }
+      if (window.lumenIOS && !e.push) { await L.ermutigungAntwort({ art, weg: 'teilen', text: T(ERM_ANTWORT[art][2]) }); return ermutigung(); }
       if (!e.push) return wege(art, b);
       b.disabled = true; b.textContent = 'Wird gesendet …';
-      const r = await L.ermutigungAntwort({ art, weg: 'push' }).catch(() => null);
+      const r = await L.ermutigungAntwort({ art, weg: 'push', text: T(ERM_ANTWORT[art][2]) }).catch(() => null);
       if (r && r.ok) return ermutigung();
       b.disabled = false; b.textContent = ERM_ANTWORT[art][0]; wege(art, b); // Wächter antwortet nicht: von Hand schicken
     });

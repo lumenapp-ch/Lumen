@@ -553,3 +553,13 @@ Seite schliessen|Fermer la page|Chiudi la pagina|Close page
 Neue Seite|Nouvelle page|Nuova pagina|New page
 Alle schliessen|Tout fermer|Chiudi tutte|Close all
 Alle offenen Seiten schliessen?|Fermer toutes les pages ouvertes ?|Chiudere tutte le pagine aperte?|Close all open pages?
+
+# Sofort-Meldungen am iPhone (23.12.)
+Sofort-Meldungen|Alertes instantanées|Avvisi immediati|Instant alerts
+Zuerst «Freigabe aus der Ferne» einrichten.|Configure d’abord « Déblocage à distance ».|Configura prima «Sblocco a distanza».|Set up “Remote approval” first.
+Letzte Meldung angekommen: %@|Dernière alerte arrivée : %@|Ultimo avviso arrivato: %@|Last alert delivered: %@
+Link aus dem Begleiter einfügen|Coller le lien du Compagnon|Incolla il link del Compagno|Paste link from the Companion
+Testmeldung senden|Envoyer une alerte de test|Invia un avviso di prova|Send test alert
+Dein Wochenbericht|Ton rapport hebdomadaire|Il tuo resoconto settimanale|Your weekly report
+Handys entfernen|Retirer les téléphones|Rimuovi i telefoni|Remove phones
+Deine Vertrauensperson öffnet im Begleiter «Hilfe», dann «Sofort-Meldungen», und schickt dir den Link. Sie erfährt danach verschlüsselt, wenn du sie um Hilfe bittest, mehrere Seiten gesperrt wurden oder jemand den Schutz ausschaltet. Nie eine Adresse. Das iPhone meldet nur, solange Lumen offen ist.|Ta personne de confiance ouvre dans le Compagnon « Aide », puis « Alertes instantanées », et t’envoie le lien. Elle apprend ensuite, de façon chiffrée, quand tu lui demandes de l’aide, quand plusieurs pages ont été bloquées ou quand quelqu’un désactive la protection. Jamais une adresse. L’iPhone n’envoie des alertes que tant que Lumen est ouvert.|La tua persona di fiducia apre nel Compagno «Aiuto», poi «Avvisi immediati», e ti manda il link. Da allora viene a sapere, in forma cifrata, quando le chiedi aiuto, quando sono state bloccate più pagine o quando qualcuno disattiva la protezione. Mai un indirizzo. L’iPhone invia avvisi solo finché Lumen è aperto.|Your trusted person opens “Help” in the Companion, then “Instant alerts”, and sends you the link. From then on they learn, encrypted, when you ask them for help, when several pages were blocked or when someone turns off the protection. Never an address. The iPhone only sends alerts while Lumen is open.
