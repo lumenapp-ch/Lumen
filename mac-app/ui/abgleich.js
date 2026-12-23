@@ -10,6 +10,7 @@ const NAMEN = {
   haushalt: ['Haushaltsbuch', 'Buchungen, Budgets, Sparziele und Daueraufträge'],
   kontakte: ['Kontakte', 'Adressbuch mit Geburtstagen'],
   lesezeichen: ['Lesezeichen', 'Im Lumen-Browser'],
+  spaeterlesen: ['Später lesen', 'Gemerkte Seiten'],
   webapps: ['Eigene Web-Apps', 'In der Seitenleiste'],
   profil: ['Mein Profil', 'Adresse, Zahlungsangaben und Profilbild'],
   darstellung: ['Darstellung', 'Hintergrund, Hell und Dunkel, Schrift, Uhr'],

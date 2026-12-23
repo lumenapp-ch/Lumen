@@ -8,7 +8,7 @@ const sicher = require('./sicher-schreiben');
 const path = require('path');
 const crypto = require('crypto');
 
-const DATEIEN = ['tagebuch.json', 'darstellung.json', 'werkzeuge.json', 'aufgaben.json', 'notizen.json', 'haushalt.json', 'bookmarks.json', 'fokuszeiten.json', 'karte.json', 'timer.json', 'wetter.json', 'uebersetzen.json', 'verlauf.json', 'bericht.json', 'mail.json', 'passwoerter.json', 'passkeys.json', 'profil.json', 'privat.json', 'termine.json', 'kontakte.json',
+const DATEIEN = ['tagebuch.json', 'darstellung.json', 'werkzeuge.json', 'aufgaben.json', 'notizen.json', 'haushalt.json', 'bookmarks.json', 'spaeter-lesen.json', 'fokuszeiten.json', 'karte.json', 'timer.json', 'wetter.json', 'uebersetzen.json', 'verlauf.json', 'bericht.json', 'mail.json', 'passwoerter.json', 'passkeys.json', 'profil.json', 'privat.json', 'termine.json', 'kontakte.json',
   'webapps.json', 'dokumente.json', 'ermutigungen.json', 'nachrichten.json', 'assistent.json'];
 const KDF = { N: 1 << 15, maxmem: 64 << 20 };
 
@@ -94,6 +94,7 @@ function einspielen(dir, safeStorage, inhalt, opt = {}) {
     'fokuszeiten.json': (j, cur) => schreiben('fokuszeiten.json', cur ? { ...j, ...cur, zeiten: liste(cur.zeiten, j.zeiten, nachId) } : j),
     'timer.json': (j, cur) => schreiben('timer.json', cur ? { ...j, ...cur, wecker: liste(cur.wecker, j.wecker, nachId) } : j),
     'bookmarks.json': (j, cur) => schreiben('bookmarks.json', liste(cur, j, x => x && x.url)),
+    'spaeter-lesen.json': (j, cur) => schreiben('spaeter-lesen.json', cur ? { ...j, ...cur, liste: liste(cur.liste, j.liste, x => x && x.url, x => +x.geaendert || 0) } : j),
     'verlauf.json': (j, cur) => schreiben('verlauf.json', liste(cur, j, x => x && typeof x.u === 'string' ? x.t + '|' + x.u : null).sort((a, b) => a.t - b.t)),
     'ermutigungen.json': (j, cur) => schreiben('ermutigungen.json', liste(cur, j, x => x && x.t + '|' + x.d).sort((a, b) => (+a.at || 0) - (+b.at || 0)).slice(-50)),
     'webapps.json': (j, cur) => {
