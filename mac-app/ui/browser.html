@@ -83,22 +83,9 @@
 
   <div class="ovcard hidden" id="ovFocus">
     <div class="ovhead"><span class="ovicon">☀︎</span><div><h2 id="fTitle">Kurz innehalten</h2><p id="fSub"></p></div></div>
-    <div id="fQ">
-      <label class="q">1. Was wolltest du eigentlich im Internet erledigen?</label>
-      <textarea id="fZiel" rows="2" placeholder="Ehrlich und kurz …"></textarea>
-      <label class="q">2. Bringt dich das, was du gerade tust, deinem Ziel für heute näher?</label>
-      <div class="yn"><button class="opt" data-h="1">Ja, es ist wirklich wichtig</button><button class="opt" data-h="0">Nein, ehrlich gesagt nicht</button></div>
-      <label class="q">3. Was ist jetzt dein nächster Schritt?</label>
-      <div class="chips" id="fTasks"></div>
-      <input type="text" id="fNext" placeholder="z. B. Vortrag weiterarbeiten">
-      <div class="ovbtns"><span class="hint" id="fHint">Beantworte alle drei Fragen.</span><span style="flex:1"></span><button id="fGo" disabled>Weiter</button></div>
-    </div>
-    <div id="fCalm" class="hidden">
-      <div class="calm"><div class="breath"></div><p>Atme dreimal tief durch.</p><blockquote id="fWord"></blockquote><p class="mine" id="fMine"></p></div>
-      <div class="movebox"><label class="q">Bewegung statt Bildschirm</label><div id="fMove"></div></div>
-      <div class="ovbtns"><span class="hint" id="fWait"></span><span style="flex:1"></span>
-        <button class="sec hidden" id="fCont">Weiter surfen (10 Minuten)</button><button id="fBack" disabled>Zurück zum Fokus</button></div>
-    </div>
+    <div class="calm"><div class="breath"></div><p>Atme dreimal tief durch.</p><blockquote id="fWord"></blockquote></div>
+    <div class="movebox"><label class="q">Bewegung statt Bildschirm</label><div id="fMove"></div></div>
+    <div class="ovbtns"><button class="sec" id="fCont">Weiter surfen</button><span style="flex:1"></span><button id="fBack">Für jetzt genug</button></div>
   </div>
 </div>
 <script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>

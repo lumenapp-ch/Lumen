@@ -61,6 +61,7 @@
     sos: () => post('blocked', 'sos'),
     diary: () => post('blocked', 'diary'),
     fokusEnde: () => post('blocked', 'fokusEnde'),
+    atem: cmd => post('blocked', 'atem', cmd === 'weiter' ? 'weiter' : 'info'),
     schlafPlus: () => post('blocked', 'schlafPlus'),
     ruhe: (cmd, art) => post('blocked', 'ruhe', { cmd: String(cmd), art: String(art) }),
     release: (pin, mode) => post('blocked', 'release', { pin: String(pin), mode: mode === 'always' ? 'always' : 'hour' }),

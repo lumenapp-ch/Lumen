@@ -8116,6 +8116,7 @@ if (location.href.startsWith("lumen://app/blocked")) {
     info: () => ipcRenderer.invoke("blockedPage"),
     sos: () => ipcRenderer.invoke("blockedPage", "sos"),
     diary: () => ipcRenderer.invoke("blockedPage", "diary"),
+    atem: (cmd) => ipcRenderer.invoke("blockedPage", { atem: cmd === "weiter" ? "weiter" : "info" }),
     fokusEnde: () => ipcRenderer.invoke("fokus", "beenden"),
     schlafPlus: () => ipcRenderer.invoke("fokus", "schlafPlus"),
     ruhe: (cmd, art) => ipcRenderer.invoke("blockedPage", { ruhe: { cmd: String(cmd), art: String(art) } }),

@@ -20,8 +20,10 @@ struct FilterSettings: Codable, Equatable {
     var allowlist: [String] = []
     var blocklist: [String] = []
     var focusGuard = true
-    var focusMinutes = 15          // Minuten auf ablenkenden Seiten bis zur Unterbrechung
-    var focusLongMinutes = 60      // Minuten Surfen am Stück bis zur Pausen-Frage (0 = aus)
+    var focusMinutes = 15          // nur noch für ältere Versionen auf anderen Geräten
+    var atemAb = 3                 // Atempause ab dem wievielten Öffnen am Tag (2, 3 oder 5)
+    var atemSeiten = ["youtube", "sozial", "news"]   // Gruppen: youtube, sozial, news, shopping
+    var focusLongMinutes = 60      // Minuten Surfen am Stück bis zu einer kurzen Pause (0 = aus)
     var focusSites: [String] = []  // zusätzliche ablenkende Seiten
     var eveningFrom = ""           // Abendruhe ab (z. B. "21:30"), leer = aus
     var eveningTo = "06:00"
@@ -57,6 +59,8 @@ struct FilterSettings: Codable, Equatable {
         blocklist = try c.decodeIfPresent([String].self, forKey: .blocklist) ?? d.blocklist
         focusGuard = try c.decodeIfPresent(Bool.self, forKey: .focusGuard) ?? d.focusGuard
         focusMinutes = try c.decodeIfPresent(Int.self, forKey: .focusMinutes) ?? d.focusMinutes
+        atemAb = try c.decodeIfPresent(Int.self, forKey: .atemAb) ?? d.atemAb
+        atemSeiten = try c.decodeIfPresent([String].self, forKey: .atemSeiten) ?? d.atemSeiten
         focusLongMinutes = try c.decodeIfPresent(Int.self, forKey: .focusLongMinutes) ?? d.focusLongMinutes
         focusSites = try c.decodeIfPresent([String].self, forKey: .focusSites) ?? d.focusSites
         eveningFrom = try c.decodeIfPresent(String.self, forKey: .eveningFrom) ?? d.eveningFrom

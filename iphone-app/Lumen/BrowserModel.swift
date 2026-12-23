@@ -19,6 +19,7 @@ enum BlockReason: Equatable {
     case ruht(String)     // «Mein Tagesablauf»: ruht nur, kein Schutz
     case dienst(String)   // Schutzregeln für Dienste (Mac 1.73): dienst, dienstzu, dienstteil
     case noch             // iPhone eines Kindes: Seite noch nicht von den Eltern erlaubt
+    case atem             // Atempause ab dem dritten Öffnen (Atempause.swift), kein Schutz
     case warnung          // mehrere Suchen in dieselbe Richtung: kurz innehalten (Versuche.swift)
     case suche(String)    // Suchbegriff, YouTube-Video oder Livestream gesperrt (wie am Mac): suche, video, live
 
@@ -36,6 +37,7 @@ enum BlockReason: Equatable {
         case .suche(let art): return art
         case .noch: return "noch"
         case .warnung: return "warnung"
+        case .atem: return "atem"
         }
     }
 }
@@ -463,7 +465,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             page.webView.load(URLRequest(url: u))
         }
         var ruhe = reason == .evening
-        if reason == .warnung { ruhe = true }
+        if reason == .warnung || reason == .atem { ruhe = true }
         if case .ruht = reason { ruhe = true }   // zählt nicht als Sperre
         if !ruhe {
             store.stats.pages += 1
@@ -631,6 +633,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 if case .redirect(let z) = r { webView.load(URLRequest(url: z)) } else if case .block(let art) = r { showBlocked(.dienst(art), host: url.host ?? "", url: url) }
                 return .cancel
             }
+            if isMain, Atempause.noetig(url, webView) { showBlocked(.atem); return .cancel }
             if isMain { blocked = nil }
             // „+2“ verhindert, dass Links in fremden Apps (z. B. YouTube-App) aufgehen.
             return WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2) ?? .allow

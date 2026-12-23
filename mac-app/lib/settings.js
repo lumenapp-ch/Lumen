@@ -47,10 +47,12 @@ const DEFAULTS = {
   browserMinutes: 0,        // Tageslimit für den Lumen-Browser, 0 = unbegrenzt
   quietFrom: '',            // z. B. '22:30' – Sperrzeit für Browser und begrenzte Apps
   quietTo: '',              // z. B. '06:00'
-  // Fokus-Wächter: unterbricht langes Surfen auf ablenkenden Seiten mit ein paar Fragen
+  // Atempause vor Zeitfresser-Seiten ab dem dritten Öffnen am Tag (lib/atempause.js), dazu eine Pause nach langem Surfen
   focusGuard: true,
-  focusMinutes: 15,         // Minuten auf ablenkenden Seiten bis zur Unterbrechung
-  focusLongMinutes: 60,     // Minuten Surfen am Stück bis zur Pausen-Frage (0 = aus)
+  atemAb: 3,                // ab dem wievielten Öffnen am Tag (2, 3 oder 5)
+  atemSeiten: ['youtube', 'sozial', 'news'], // Gruppen: youtube, sozial, news, shopping
+  focusMinutes: 15,         // nur noch für ältere Versionen auf anderen Geräten
+  focusLongMinutes: 60,     // Minuten Surfen am Stück bis zu einer kurzen Pause (0 = aus)
   focusSites: [],           // zusätzliche ablenkende Seiten
   eveningFrom: '',          // Abend-Abschaltung: ab dann nur Tagebuch, Bibel, kirchliche Seiten (z. B. '21:30')
   eveningTo: '06:00',

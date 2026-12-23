@@ -8,7 +8,7 @@ function summary(s) {
     s.enabled ? 'Filter ist eingeschaltet.' : 'Filter ist ausgeschaltet.',
     `Gesperrte Apps: ${s.blockedApps.length ? s.blockedApps.join(', ') : 'keine'}.`,
     s.browserMinutes ? `Tageslimit Browser: ${s.browserMinutes} Minuten (heute genutzt: ${s.usage.used}).` : 'Kein Tageslimit für den Browser.',
-    s.focusGuard ? `Fokus-Wächter: nach ${s.focusMinutes} Minuten Ablenkung.` : 'Fokus-Wächter ist aus.',
+    s.focusGuard ? `Atempause ab dem ${s.atemAb || 3}. Öffnen am Tag.` : 'Atempause ist aus.',
     s.eveningFrom ? `Abendruhe ab ${s.eveningFrom} Uhr.` : 'Keine Abendruhe.',
     s.reportEmail ? 'Wochenbericht geht an die Vertrauensperson.' : 'Kein Wochenbericht eingerichtet.',
     s.quietFrom && s.quietTo ? `Sperrzeit: ${s.quietFrom} bis ${s.quietTo} Uhr.` : 'Keine Sperrzeit.'
@@ -17,6 +17,15 @@ function summary(s) {
   for (const l of lines) { const p = document.createElement('p'); p.textContent = l; p.style.margin = '0 0 4px'; box.append(p); }
 }
 
+// Kleine Vorschau neben der Einstellung: was beim wievielten Öffnen passiert
+function atemVorschau() {
+  const ab = +$('atemAb').value || 3, box = $('atemVor'); box.textContent = ''; box.classList.toggle('aus', !$('focusGuard').checked);
+  for (let n = 1; n <= ab; n++) {
+    if (ab === 5 && n > 1 && n < 4) continue;
+    const z = document.createElement('div'), i = document.createElement('i'), t = document.createElement('span'), an = n === ab && $('focusGuard').checked;
+    z.classList.toggle('an', n === ab); i.textContent = n; t.textContent = an ? '10 Sekunden atmen' : 'öffnet sofort'; z.append(i, t); box.append(z);
+  }
+}
 async function render() {
   const s = await k.settings('get');
   $('lock').classList.toggle('hidden', s.unlocked);
@@ -57,7 +66,8 @@ async function render() {
   $('reportEmail').value = s.reportEmail || ''; $('reportDay').value = String(s.reportDay ?? 1);
   k.settings('report').then(r => { if (!r || !r.ok) return; $('reportPreview').textContent = r.text;
     $('riskInfo').textContent = r.risk.length ? 'Bisher gelernt: schwierig ist es oft ' + r.risk.join(' und ') + '.' : 'Bisher noch keine wiederkehrenden schwierigen Zeiten erkannt.'; });
-  $('focusMinutes').value = s.focusMinutes ?? 15; $('focusLongMinutes').value = s.focusLongMinutes ?? 60; $('focusSites').value = (s.focusSites || []).join('\n');
+  $('atemAb').value = String(s.atemAb || 3); for (const c of $('atemGruppen').querySelectorAll('input')) c.checked = (s.atemSeiten || []).includes(c.value); atemVorschau();
+  $('focusLongMinutes').value = s.focusLongMinutes ?? 60; $('focusSites').value = (s.focusSites || []).join('\n');
   $('pinInfo').textContent = s.hasPin
     ? 'Ein Passwort ist gesetzt. Zum Ändern hier ein neues eingeben.'
     : 'Noch kein Passwort gesetzt. Die Vertrauensperson sollte jetzt eines festlegen und für sich behalten.';
@@ -158,6 +168,7 @@ async function pvSetzen(cmd, extra) {
 $('pvMitCode').onclick = () => pvSetzen('pinVergessen', { code: $('pvCode').value });
 $('pvMitAdmin').onclick = () => pvSetzen('pinVergessenAdmin', {});
 
+$('atemAb').onchange = $('focusGuard').onchange = atemVorschau;
 $('save').onclick = async () => {
   const lines = id => $(id).value.split('\n').map(x => x.trim()).filter(Boolean);
   const patch = { strictness: $('strictness').value };
@@ -169,7 +180,8 @@ $('save').onclick = async () => {
   patch.browserMinutes = +$('browserMinutes').value || 0;
   patch.eveningFrom = $('eveningFrom').value.trim(); patch.eveningTo = $('eveningTo').value.trim() || '06:00';
   patch.reportEmail = $('reportEmail').value.trim(); patch.reportDay = +$('reportDay').value;
-  patch.focusMinutes = +$('focusMinutes').value || 15; patch.focusLongMinutes = +$('focusLongMinutes').value || 0; patch.focusSites = lines('focusSites');
+  patch.atemAb = +$('atemAb').value || 3; patch.atemSeiten = [...$('atemGruppen').querySelectorAll('input:checked')].map(c => c.value);
+  patch.focusLongMinutes = +$('focusLongMinutes').value || 0; patch.focusSites = lines('focusSites');
   patch.quietFrom = $('quietFrom').value.trim();
   patch.quietTo = $('quietTo').value.trim();
   patch.messenger = [['mWhatsapp', 'whatsapp'], ['mTelegram', 'telegram'], ['mThreema', 'threema'], ['mZoom', 'zoom']].filter(([id]) => $(id).checked).map(([, m]) => m);

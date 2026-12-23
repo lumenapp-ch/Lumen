@@ -22,8 +22,20 @@ enum Suche {
         VE.stufe = function () { return VZ.stufe(); };
         VE.liste = function () { return VZ.liste(); };
         """)
+        // Atempause (Atempause.swift)
+        c.evaluateScript("var AT = (function () { var module = { exports: {} };\n" + Web.text("atempause.js") + "\nreturn module.exports; })();")
+        c.evaluateScript("""
+        AT.lesen = function (s, tag) { var x = null; try { x = JSON.parse(s); } catch (e) {} return AT.bereit(x, tag); };
+        AT.auf = function (s, tag, k, t, ab, z) { var st = AT.lesen(s, tag), n = AT.oeffnen(st, k, t, ab, z); return { n: n, stand: JSON.stringify(st) }; };
+        var AT_DA = AT.da;
+        AT.da = function (s, tag, k, t) { var st = AT.lesen(s, tag); AT_DA(st, k, t); return { n: 0, stand: JSON.stringify(st) }; };
+        """)
         return c
     }()
+    static func atem(_ fn: String, _ args: [Any]) -> Any? {
+        guard let v = call("AT", fn, args), !v.isNull, !v.isUndefined else { return nil }
+        return v.toObject()
+    }
     /// JavaScriptCore kennt «URL» und «URLSearchParams» nicht (gibt es nur in Webseiten): kleine Nachbildung
     private static let polyfill = #"""
 if (typeof URLSearchParams === 'undefined') {

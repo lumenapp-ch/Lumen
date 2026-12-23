@@ -68,6 +68,8 @@ details.mehr textarea{margin-top:4px}
 .choices2{display:grid;gap:8px}.wahl{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:#fff;cursor:pointer}.wahl:has(input:checked){border-color:var(--acc);background:#fffaf0}.wahl input{margin-top:3px;accent-color:var(--acc)}.wahl b{display:block}.wahl small{display:block;color:var(--mut);font-size:12.5px}
 .lockwrap{max-width:680px;margin:0 auto;padding:40px 18px}
 @media (max-width:860px){.lay{grid-template-columns:64px 1fr}nav{padding:20px 8px}nav .kopf>div:last-child,nav .nt,nav a .z,nav .unten{display:none}nav .kopf{margin:0 0 14px;justify-content:center}nav a{justify-content:center;padding:8px}.save{margin:20px -20px 0;padding:12px 20px}main{padding:24px 20px 0}.tiles{grid-template-columns:1fr}.ab>p,.ab .txt,.ab .inner{margin-left:0}}
+.atemwahl{display:grid;grid-template-columns:1fr 210px;gap:18px;align-items:center}@media (max-width:700px){.atemwahl{grid-template-columns:1fr}}
+.atemvor{background:#fbf4e8;border:1px solid #eadfcd;border-radius:16px;padding:14px;display:grid;gap:8px;font-size:13px;color:#26304f}.atemvor div{display:flex;align-items:center;gap:10px}.atemvor i{width:26px;height:26px;border-radius:50%;flex:none;background:#fffdf9;border:1px solid #d9c49a;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}.atemvor .an i{background:radial-gradient(circle,#fdf3d6,#efc565);animation:av 5s ease-in-out infinite}.atemvor.aus .an i{animation:none;background:#fffdf9}@keyframes av{0%,100%{transform:scale(.85)}50%{transform:scale(1.12)}}@media (prefers-reduced-motion:reduce){.atemvor .an i{animation:none}}
 </style></head>
 <body>
 <div id="lockOuter" class="lockwrap">
@@ -219,14 +221,24 @@ details.mehr textarea{margin-top:4px}
         <p id="riskInfo" style="margin-top:8px;font-size:13px"></p>
       </div>
       <div class="teil">
-        <h3><span class="t gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></span>Fokus-Wächter</h3>
-        <p>Merkt, wenn lange auf ablenkenden Seiten gesurft wird (Nachrichten, Videos, soziale Netzwerke, Shopping). Dann sperrt Lumen den Browser, bis ein paar Fragen beantwortet sind. Kirchliche Seiten zählen nie als Ablenkung.</p>
-        <div class="rows" style="margin-bottom:10px"><label class="row"><input type="checkbox" id="focusGuard"><span>Fokus-Wächter eingeschaltet</span></label></div>
-    <div class="grid">
-      <label>Unterbrechen nach so vielen Minuten Ablenkung<input type="text" id="focusMinutes" inputmode="numeric"></label>
-      <label>Pause nach so vielen Minuten Surfen am Stück (0 = aus)<input type="text" id="focusLongMinutes" inputmode="numeric"></label>
+        <h3><span class="t gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></span>Atempause</h3>
+        <p>YouTube, soziale Netzwerke und Nachrichten: Beim ersten und zweiten Öffnen am Tag passiert nichts. Danach atmest du zuerst zehn Sekunden durch und entscheidest neu. Kein Video wird unterbrochen.</p>
+        <div class="rows" style="margin-bottom:10px"><label class="row"><input type="checkbox" id="focusGuard"><span>Atempause eingeschaltet</span></label></div>
+    <div class="atemwahl"><div>
+      <label>Ab dem wievielten Öffnen am Tag?<select id="atemAb"><option value="2">ab dem 2. Mal</option><option value="3">ab dem 3. Mal</option><option value="5">ab dem 5. Mal</option></select></label>
+      <div class="rows" style="margin-top:10px" id="atemGruppen">
+        <label class="row"><input type="checkbox" value="youtube"><span>YouTube</span></label>
+        <label class="row"><input type="checkbox" value="sozial"><span>Instagram, Facebook, TikTok und andere</span></label>
+        <label class="row"><input type="checkbox" value="news"><span>Nachrichten und Sport</span></label>
+        <label class="row"><input type="checkbox" value="shopping"><span>Shopping</span></label>
+      </div></div>
+      <div class="atemvor" id="atemVor" role="img" aria-label="Vorschau"></div>
     </div>
-    <label style="display:block;margin-top:10px">Weitere ablenkende Seiten (eine pro Zeile)<textarea id="focusSites" style="min-height:60px" placeholder="z. B. beispiel-news.ch"></textarea></label>
+    <p style="font-size:13px;margin:10px 0">Zählt nicht mit: neu laden, das nächste Video, Links aus Mail und Chats, kirchliche Seiten und die Rückkehr innert 10 Minuten.</p>
+    <div class="grid">
+      <label>Kurze Pause nach so vielen Minuten Surfen am Stück (0 = aus)<input type="text" id="focusLongMinutes" inputmode="numeric"></label>
+    </div>
+    <label style="display:block;margin-top:10px">Weitere Seiten mit Atempause (eine pro Zeile)<textarea id="focusSites" style="min-height:60px" placeholder="z. B. beispiel-news.ch"></textarea></label>
       </div>
     </div>
   </section>

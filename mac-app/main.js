@@ -295,6 +295,14 @@ function setupFilter() {
       }
     }
     if (r !== 'block' && !(r && r.redirect)) { const w = werbe.netz(d); if (w) return cb(w); } // Werbung und Tracker: nur zusätzlich sperren
+    if (d.resourceType === 'mainFrame' && r !== 'block') {
+      const atem = atemPruefen(d, cu);
+      if (atem) {
+        const wc = d.webContents; wc.__lumenAtem = { ...atem, url: d.url, ab: Date.now() };
+        setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#atem'); });
+        return cb({ cancel: true });
+      }
+    }
     if (r === 'allow') return cb({});
     if (r === 'block') {
       if (d.resourceType === 'mainFrame' && d.webContents) {
@@ -2072,12 +2080,11 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'sosAnlauf': if (overlay === 'sos') { if (Date.now() < sosUntil()) sosHilfe = true; else closeOverlay(); } if (!locked) openPage('anlaufstellen'); break; // Notfall: mit echten Menschen reden ist ein guter Ausweg
     case 'closeOverlay': if (overlay === 'sos' && Date.now() >= sosUntil()) closeOverlay(); break;
     case 'focusDone': {
-      if (overlay !== 'focus' || !arg) break;
-      diaryLog(d => { (d.fokus ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), art: focusKind, ziel: String(arg.ziel || '').slice(0, 300), hilft: !!arg.hilft, naechster: String(arg.next || '').slice(0, 300) }); });
+      if (overlay !== 'focus') break;
+      diaryLog(d => { (d.fokus ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), art: 'long' }); });
       broadcastDiary();
-      focus.distract = 0; focus.browse = 0;
-      if (arg.action === 'continue' && arg.hilft) focus.graceUntil = Date.now() + 10 * 60000;
-      else if (focusKind === 'distract' && t && /^https?:/.test(t.view.webContents.getURL())) t.view.webContents.loadURL(START);
+      focus.browse = 0;
+      if (arg !== 'weiter' && t && /^https?:/.test(t.view.webContents.getURL())) t.view.webContents.loadURL(START);
       closeOverlay();
       break;
     }
@@ -2778,19 +2785,15 @@ function openWizard() {
   wizardWin.loadURL('lumen://app/wizard.html');
 }
 // ---- Notfall und Fokus-Wächter ----
-const DISTRACT = ['srf.ch', '20min.ch', 'blick.ch', 'watson.ch', 'nzz.ch', 'tagesanzeiger.ch', 'bazonline.ch', 'luzernerzeitung.ch', 'aargauerzeitung.ch', 'nau.ch', 'cash.ch',
-  'spiegel.de', 'bild.de', 'welt.de', 'n-tv.de', 'tagesschau.de', 'zdf.de', 'faz.net', 'sueddeutsche.de', 'focus.de', 't-online.de', 'stern.de', 'zeit.de', 'orf.at', 'krone.at',
-  'cnn.com', 'bbc.com', 'bbc.co.uk', 'nytimes.com', 'theguardian.com', 'foxnews.com', 'reuters.com', 'apnews.com', 'aljazeera.com', 'news.google.com', 'msn.com', 'yahoo.com', 'gmx.ch', 'web.de',
-  'youtube.com', 'reddit.com', 'instagram.com', 'facebook.com', 'tiktok.com', 'x.com', 'twitter.com', 'threads.net', '9gag.com', 'twitch.tv', 'pinterest.com', 'tumblr.com', 'vimeo.com', 'dailymotion.com',
-  'amazon.de', 'amazon.com', 'galaxus.ch', 'digitec.ch', 'zalando.ch', 'aliexpress.com', 'temu.com', 'wish.com', 'ricardo.ch', 'tutti.ch', 'ebay.de', 'ebay.ch', 'anibis.ch',
-  'transfermarkt.de', 'transfermarkt.ch', 'kicker.de', 'sport1.de', 'ran.de', 'chess.com', 'wikipedia.org'];
+const atemLib = require('./lib/atempause');
+const DISTRACT = atemLib.alle(); // Wikipedia, Schach und Mail-Anbieter gehören seit 23.12. nicht mehr dazu
 // Kirchliches zählt nie als Ablenkung
 const CHURCH_SITES = ['vaticannews.va', 'vatican.va', 'catholon.com', 'kath.ch', 'katholisch.de', 'domradio.de', 'kath.net', 'catholicnewsagency.com', 'ewtn.de', 'ewtn.com',
   'die-tagespost.de', 'kirche-in-not.ch', 'kirche-in-not.de', 'petrusbruderschaft.de', 'fssp.org', 'pius.info', 'bistum-chur.ch', 'bistum-basel.ch', 'bistum-stgallen.ch',
   'kathpedia.com', 'erzabtei-beuron.de', 'stundenbuch.katholisch.de', 'bibleserver.com', 'radiovaticana.va', 'opusdei.org', 'kirchenzeitung.ch', 'livenet.ch', 'adoremus.ch'];
 const CHURCH_WORDS = /\b(messe|heilige messe|hl\. messe|rosenkranz|predigt|katechese|katechismus|heilige[rn]?|gebet|beten|papst|kirche|kirchlich|evangelium|bibel|jesus|christus|maria|gottesdienst|anbetung|beichte|eucharistie|liturgie|vatikan|bischof|priester|kloster|novene|vesper|laudes|lobpreis|glaube|catholic|katholisch|rosary|sermon|homily|mass)\b/i;
 const DEFAULT_ALTERNATIVES = ['Laufen oder spazieren gehen', '20 Liegestützen', 'Jemanden anrufen', 'Kalt duschen', 'Rosenkranz beten', 'Aufräumen', 'Ein Buch lesen', 'Zu den anderen gehen'];
-const focus = { distract: 0, browse: 0, away: 0, graceUntil: 0, lastHost: '' };
+const focus = { browse: 0, away: 0, graceUntil: 0 };
 let focusKind = null;
 function hostIn(host, list) { host = host.replace(/^www\./, ''); return list.some(d => host === d || host.endsWith('.' + d)); }
 function focusInfo() {
@@ -2929,7 +2932,7 @@ function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; la
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
-if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { atem: () => atemLesen().besuche, atemAlt: () => { for (const b of Object.values(atemLesen().besuche)) b.z -= 11 * 60000; }, versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
@@ -2939,15 +2942,34 @@ function focusTick() {
   if (!s.enabled || !s.focusGuard || locked || overlay || !win || win.isDestroyed()) return;
   const seiten = zeitSeiten(); // nebeneinander: beide Seiten zählen
   const focused = win.isFocused() && !win.isMinimized() && seiten.length > 0;
-  if (!focused) { focus.away += 15; if (focus.away >= 10 * 60) { focus.distract = 0; focus.browse = 0; } return; }
+  if (!focused) { focus.away += 15; if (focus.away >= 10 * 60) focus.browse = 0; return; }
   focus.away = 0;
   focus.browse += 15;
-  const ab = seiten.find(x => { let u = x.url; try { u = decodeURIComponent(u); } catch {} return ablenkend(x) && !CHURCH_WORDS.test(u); });
-  if (ab) { focus.distract += 15; focus.lastHost = ab.host.replace(/^www\./, ''); }
+  for (const x of seiten) atemDa(x.host);
   if (Date.now() < focus.graceUntil) return;
-  const mins = Math.max(1, s.focusMinutes || 15); // auch in schwierigen Zeiten gleich lang (23.12.)
-  if (focus.distract >= mins * 60) { focusKind = 'distract'; openOverlay('focus', { kind: 'distract', minutes: Math.round(focus.distract / 60), host: focus.lastHost }); }
-  else if (s.focusLongMinutes > 0 && focus.browse >= s.focusLongMinutes * 60) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
+  // Pause nach langem Surfen: nie mitten in einem Video, sondern erst, wenn nichts mehr läuft
+  if (s.focusLongMinutes > 0 && focus.browse >= s.focusLongMinutes * 60 && !vorneTabs().some(t => t.view.webContents.isCurrentlyAudible())) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
+}
+
+// ---- Atempause ab dem dritten Öffnen (lib/atempause.js) ----
+const ATEM_DATEI = () => path.join(app.getPath('userData'), 'atempause.json');
+let atemStand = null;
+const atemLesen = () => { if (!atemStand) { try { atemStand = JSON.parse(fs.readFileSync(ATEM_DATEI(), 'utf8')); } catch {} } return atemStand = atemLib.bereit(atemStand, todayStr()); };
+const atemSichern = () => { try { sicher.schreibenJson(ATEM_DATEI(), atemStand); } catch {} };
+const atemSeite = host => atemLib.seite(host, s.atemSeiten, s.focusSites);
+function atemDa(host) { const a = atemSeite(host); if (a) { atemLib.da(atemLesen(), a.k, Date.now()); atemSichern(); } }
+// Gibt { name, n } zurück, wenn vor dieser Seite eine Atempause kommt
+function atemPruefen(d, url) {
+  const wc = d.webContents; if (!s.enabled || !s.focusGuard || !s.setupDone || !wc || wc.isDestroyed() || !tabs.some(t => t.view.webContents === wc)) return null;
+  const host = hostVonUrl(url), a = atemSeite(host); if (!a) return null;
+  let klar = url; try { klar = decodeURIComponent(url); } catch {}
+  if (hostIn(host, CHURCH_SITES) || CHURCH_WORDS.test(klar)) return null;
+  const jetzt = wc.getURL() || '', dort = atemSeite(hostVonUrl(jetzt));
+  if (dort && dort.k === a.k) { atemDa(host); return null; } // Wechsel innerhalb der Seite, neu laden
+  // Neuer Tab ohne Herkunft: Link aus Mail, Chat oder einer anderen App
+  const selbst = !!jetzt || !!d.referrer || Date.now() - (wc.__lumenGetippt || 0) < 4000;
+  const n = atemLib.oeffnen(atemLesen(), a.k, Date.now(), s.atemAb, selbst); atemSichern();
+  return n ? { name: a.name, n, url } : null;
 }
 
 // ---- Suche mit unpassenden Begriffen: sofort sperren (ohne Suchbegriff zu speichern) ----
@@ -3024,6 +3046,12 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/blocked')) return null;
   if (cmd === 'sos') { startSos(); return true; }
   if (cmd === 'diary') { openDiary(); return true; }
+  if (cmd && typeof cmd === 'object' && cmd.atem) { // Atempause: { atem: 'info' | 'weiter' }
+    const a = e.sender.__lumenAtem; if (!a) return null;
+    if (cmd.atem === 'info') return { name: a.name, n: a.n, sekunden: atemLib.SEKUNDEN };
+    if (Date.now() - a.ab < (atemLib.SEKUNDEN - 1) * 1000) return false;
+    atemDa(hostVonUrl(a.url)); e.sender.__lumenAtem = null; e.sender.loadURL(a.url); return true;
+  }
   if (cmd && typeof cmd === 'object' && cmd.ruhe) return taRuheSeite(e.sender, cmd.ruhe);
   if (cmd && typeof cmd === 'object' && cmd.release) return releaseBlocked(e.sender, cmd.release);
   if (cmd && typeof cmd === 'object' && cmd.anfrage) return anfrageErstellen(e.sender, cmd.anfrage);
@@ -6819,6 +6847,8 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if (Array.isArray(p.blockedApps)) next.blockedApps = [...new Set(p.blockedApps.map(a => String(a).trim().replace(/\.app$/i, '')).filter(Boolean))];
       if (Array.isArray(p.appAusnahmen)) next.appAusnahmen = [...new Set(p.appAusnahmen.map(a => String(a).trim().replace(/\.(app|exe)$/i, '').slice(0, 80)).filter(Boolean))].slice(0, 50);
       if (Array.isArray(p.appLimits)) next.appLimits = p.appLimits.filter(l => l && l.app).map(l => ({ app: String(l.app).trim().replace(/\.app$/i, ''), minutes: Math.max(0, Math.round(+l.minutes || 0)) }));
+      if ('atemAb' in p) next.atemAb = [2, 3, 5].includes(+p.atemAb) ? +p.atemAb : 3;
+      if (Array.isArray(p.atemSeiten)) next.atemSeiten = Object.keys(atemLib.GRUPPEN).filter(g => p.atemSeiten.includes(g));
       for (const k of ['focusMinutes', 'focusLongMinutes']) if (k in p) next[k] = Math.max(0, Math.min(600, Math.round(+p[k] || 0)));
       if ('browserMinutes' in p) next.browserMinutes = Math.max(0, Math.round(+p.browserMinutes || 0));
       for (const k of ['quietFrom', 'quietTo', 'eveningFrom', 'eveningTo']) if (k in p) next[k] = /^\d{1,2}:\d{2}$/.test(p[k]) ? p[k] : '';

@@ -655,6 +655,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 let a = arg as? [String: Any] ?? [:]
                 return (await Kinder.shared.fragen(art: a["art"] as? String ?? "", grund: a["grund"] as? String ?? ""), nil)
             case "diary": Navigation.shared.openJournal(); return (true, nil)
+            case "atem": return (Atempause.handle(arg), nil)
             case "schlafPlus":
                 return (FocusTimes.extendSleep(), nil)
             case "ruhe": return (Tagesablauf.ruheSeite(arg), nil)
@@ -822,6 +823,7 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
         if url.scheme == "about" { return .allow }
         if url.scheme == "http" || url.scheme == "https" {
             if webView.url?.lastPathComponent == "start.html" { Versuche.getippt = Date() }   // Suchfeld der Startseite
+            Atempause.fremderLink = webView.url?.lastPathComponent == "mail.html"   // Links aus der Mail zählen nicht
             Navigation.shared.closePages()
             Navigation.shared.openInBrowser(url: url)
         }

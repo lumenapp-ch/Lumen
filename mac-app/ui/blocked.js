@@ -100,6 +100,23 @@ if (kind === 'ruht') {
   if (B && B.ruhe) B.ruhe('info', ruhtArt).then(i => { if (!i || !i.titel) return; $('title').textContent = i.name ? i.name + ' ruht gerade' : i.titel; $('lead').textContent = i.text; });
 }
 if (kind === 'explizit' || kind === 'text' || kind === 'suche' || kind === 'video' || kind === 'live' || kind === 'kanal') $('note').textContent = 'Lumen hat diesen Moment ohne Adresse in deinem Tagebuch vermerkt. So erkennst du später dein Muster.';
+if (kind === 'atem') {
+  document.body.classList.add('atem'); document.title = 'Kurz innehalten'; $('haupt').hidden = true; $('atem').hidden = false;
+  $('atemNein').onclick = () => location.replace('lumen://app/start.html');
+  (B && B.atem ? B.atem('info') : Promise.resolve(null)).then(i => {
+    if (!i) return location.replace('lumen://app/start.html');
+    $('atemText').textContent = `Du öffnest ${i.name} heute zum ${i.n}. Mal.`; $('atemWeiter').textContent = `Weiter zu ${i.name}`;
+    const ende = Date.now() + i.sekunden * 1000;
+    const tick = () => {
+      const n = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
+      $('atemWort').textContent = n > i.sekunden / 2 ? 'einatmen' : 'ausatmen';
+      $('atemZeit').textContent = n > 1 ? `Noch ${n} Sekunden` : n ? 'Noch 1 Sekunde' : ''; $('atemWeiter').disabled = n > 0;
+      if (!n) clearInterval(uhr);
+    };
+    const uhr = setInterval(tick, 250); tick();
+    $('atemWeiter').onclick = () => { $('atemWeiter').disabled = true; B.atem('weiter').then(ok => { if (!ok) $('atemWeiter').disabled = false; }); };
+  });
+}
 $('home').onclick = () => location.replace('lumen://app/start.html');
 $('sos').onclick = () => B && B.sos();
 $('vorwPause').onclick = () => B && B.sos();

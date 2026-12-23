@@ -13,19 +13,18 @@ final class Guard: ObservableObject {
     @Published private(set) var mode: String?        // nil | "sos" | "focus"
     private var focusKind: String?
     private var extra: [String: Any] = [:]
-    private var distract = 0, browse = 0, away = 0
-    private var graceUntil = Date.distantPast
-    private var lastHost = ""
+    private var browse = 0, away = 0
+
     private var timer: Timer?
 
     lazy var page = PageModel(start: "ueberlagerung.html")
 
     static let distractSites = ["srf.ch", "20min.ch", "blick.ch", "watson.ch", "nzz.ch", "tagesanzeiger.ch", "bazonline.ch", "luzernerzeitung.ch", "aargauerzeitung.ch", "nau.ch", "cash.ch",
         "spiegel.de", "bild.de", "welt.de", "n-tv.de", "tagesschau.de", "zdf.de", "faz.net", "sueddeutsche.de", "focus.de", "t-online.de", "stern.de", "zeit.de", "orf.at", "krone.at",
-        "cnn.com", "bbc.com", "bbc.co.uk", "nytimes.com", "theguardian.com", "foxnews.com", "reuters.com", "apnews.com", "aljazeera.com", "news.google.com", "msn.com", "yahoo.com", "gmx.ch", "web.de",
+        "cnn.com", "bbc.com", "bbc.co.uk", "nytimes.com", "theguardian.com", "foxnews.com", "reuters.com", "apnews.com", "aljazeera.com", "news.google.com", "msn.com",
         "youtube.com", "reddit.com", "instagram.com", "facebook.com", "tiktok.com", "x.com", "twitter.com", "threads.net", "9gag.com", "twitch.tv", "pinterest.com", "tumblr.com", "vimeo.com", "dailymotion.com",
         "amazon.de", "amazon.com", "galaxus.ch", "digitec.ch", "zalando.ch", "aliexpress.com", "temu.com", "wish.com", "ricardo.ch", "tutti.ch", "ebay.de", "ebay.ch", "anibis.ch",
-        "transfermarkt.de", "transfermarkt.ch", "kicker.de", "sport1.de", "ran.de", "chess.com", "wikipedia.org"]
+        "transfermarkt.de", "transfermarkt.ch", "kicker.de", "sport1.de", "ran.de"]
     // Kirchliches zählt nie als Ablenkung
     static let churchSites = ["vaticannews.va", "vatican.va", "catholon.com", "kath.ch", "katholisch.de", "domradio.de", "kath.net", "catholicnewsagency.com", "ewtn.de", "ewtn.com",
         "die-tagespost.de", "kirche-in-not.ch", "kirche-in-not.de", "petrusbruderschaft.de", "fssp.org", "pius.info", "bistum-chur.ch", "bistum-basel.ch", "bistum-stgallen.ch",
@@ -162,21 +161,15 @@ final class Guard: ObservableObject {
         case "closePage", "closeToBrowser":
             Navigation.shared.closePages()
         case "focusDone":
-            guard mode == "focus", let a = arg as? [String: Any] else { break }
-            let hilft = a["hilft"] as? Bool ?? false
-            let kind = focusKind
+            guard mode == "focus" else { break }
             Diary.shared.log { d in
                 var list = d["fokus"] as? [[String: Any]] ?? []
-                list.append(["zeit": Diary.timeNow(), "art": kind.map { $0 as Any } ?? NSNull(),
-                             "ziel": String((a["ziel"] as? String ?? "").prefix(300)), "hilft": hilft,
-                             "naechster": String((a["next"] as? String ?? "").prefix(300))])
+                list.append(["zeit": Diary.timeNow(), "art": "long"])
                 d["fokus"] = list
             }
             Diary.shared.changed()
-            distract = 0
             browse = 0
-            if a["action"] as? String == "continue" && hilft { graceUntil = Date().addingTimeInterval(10 * 60) }
-            else if kind == "distract" { BrowserModel.shared.goHome() }
+            if arg as? String != "weiter" { BrowserModel.shared.goHome() }
             close()
         default:
             break
@@ -224,29 +217,26 @@ final class Guard: ObservableObject {
             && b.hasPage && b.blocked == nil && isWeb
         if !watching {
             away += 15
-            if away >= 10 * 60 { distract = 0; browse = 0 }
+            if away >= 10 * 60 { browse = 0 }
             return
         }
         away = 0
         browse += 15
         Report.count("seconds", 15)
-        let host = (url?.host ?? "").lowercased()
-        let text = b.title + " " + (url?.absoluteString.removingPercentEncoding ?? "")
-        let church = Self.hostIn(host, Self.churchSites)
-            || Self.churchWords.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
-        if !church && Self.hostIn(host, Self.distractSites + s.focusSites) {
-            distract += 15
-            lastHost = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
-        }
-        if Date() < graceUntil { return }
-        let mins = max(1, s.focusMinutes) // auch in schwierigen Zeiten gleich lang (23.12., wie am Mac)
+        Atempause.da(url?.host ?? "")
         let longMins = s.focusLongMinutes
-        if distract >= mins * 60 {
-            focusKind = "distract"
-            open("focus", extra: ["kind": "distract", "minutes": distract / 60, "host": lastHost])
-        } else if longMins > 0 && browse >= longMins * 60 {
-            focusKind = "long"
-            open("focus", extra: ["kind": "long", "minutes": browse / 60])
+        guard longMins > 0, browse >= longMins * 60 else { return }
+        // Pause nach langem Surfen: nie mitten in einem Video, sondern erst, wenn nichts mehr läuft
+        b.webView.requestMediaPlaybackState { zustand in
+            Task { @MainActor in
+                guard zustand != .playing, Guard.shared.mode == nil else { return }
+                Guard.shared.langePause()
+            }
         }
+    }
+    private func langePause() {
+        guard browse > 0 else { return }
+        focusKind = "long"
+        open("focus", extra: ["kind": "long", "minutes": browse / 60])
     }
 }

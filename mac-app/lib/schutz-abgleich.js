@@ -9,7 +9,7 @@ const FELDER = {
   enabled: 'an', blockDomains: 'an', blockExtended: 'an', blockKeywords: 'an', safeSearch: 'an', imageFilter: 'an',
   bildschirmPruefung: 'an', messengerPruefen: 'an', videoFilter: 'an', textFilter: 'an', strict: 'an', focusGuard: 'an', youtubeRuhig: 'an', riskLearning: 'an', versuchePause: 'an',
   allowlist: 'weniger', blocklist: 'mehr', focusSites: 'mehr', messenger: 'weniger',
-  focusMinutes: 'minuten', focusLongMinutes: 'minuten',
+  focusMinutes: 'minuten', focusLongMinutes: 'minuten', atemAb: 'minuten', atemSeiten: 'mehr',
   eveningFrom: 'wert', eveningTo: 'wert', shopMode: 'wert', dienstRegeln: 'wert', modus: 'wert',
   // nur Mac (am iPhone mitgetragen, aber nicht angewendet)
   systemWide: 'an', vpnSperren: 'an', fremdeBrowserSperren: 'an', telegramNurKontakte: 'an',
@@ -143,10 +143,10 @@ function zusammen(pw, l, f, b) {
 const NAMEN = {
   enabled: 'Schutz an', blockDomains: 'Sperrliste', blockExtended: 'Erweiterte Sperrliste', blockKeywords: 'Suchwörter sperren',
   safeSearch: 'Sichere Suche', imageFilter: 'Bildfilter', bildschirmPruefung: 'Bildschirm prüfen', videoFilter: 'Videofilter',
-  textFilter: 'Textfilter', strict: 'Strenge Stufe', focusGuard: 'Fokus-Wächter', youtubeRuhig: 'YouTube in Ruhe',
+  textFilter: 'Textfilter', strict: 'Strenge Stufe', focusGuard: 'Atempause', youtubeRuhig: 'YouTube in Ruhe',
   riskLearning: 'Schwierige Zeiten lernen', versuchePause: 'Pause nach mehreren Versuchen', allowlist: 'Immer erlaubte Seiten', blocklist: 'Eigene gesperrte Seiten',
   focusSites: 'Ablenkende Seiten', messenger: 'Messenger', messengerPruefen: 'Bilder in Messengern erst nach der Prüfung', focusMinutes: 'Minuten bis zur Unterbrechung',
-  focusLongMinutes: 'Minuten bis zur Pause', eveningFrom: 'Abendruhe ab', eveningTo: 'Abendruhe bis', shopMode: 'Einkaufen',
+  focusLongMinutes: 'Minuten bis zur Pause', atemAb: 'Atempause ab', atemSeiten: 'Seiten mit Atempause', eveningFrom: 'Abendruhe ab', eveningTo: 'Abendruhe bis', shopMode: 'Einkaufen',
   dienstRegeln: 'Regeln für Dienste', modus: 'Ausrichtung', systemWide: 'Sperrliste für alle Apps', vpnSperren: 'VPN sperren',
   fremdeBrowserSperren: 'Andere Browser sperren', telegramNurKontakte: 'Telegram nur Kontakte', blockedApps: 'Gesperrte Apps',
   appAusnahmen: 'Erlaubte Apps', telegramFrei: 'Freigegebene Telegram-Kanäle', browserMinutes: 'Zeitlimit Browser',

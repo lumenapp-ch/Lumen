@@ -432,7 +432,7 @@ function renderMoments() {
   const d = data.days[cur] || {}, box = $('moments'); box.innerHTML = '';
   const nf = d.notfall || [], fk = d.fokus || [], sp = d.sperren || [];
   $('momentsPill').textContent = nf.length + fk.length + sp.length ? `${nf.length} Notfall · ${sp.length} gesperrt · ${fk.length} Fokus` : 'keine';
-  if (!nf.length && !fk.length && !sp.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Hier erscheint automatisch, wenn du den Notfall-Knopf drückst oder der Fokus-Wächter dich unterbricht.'; box.append(p); }
+  if (!nf.length && !fk.length && !sp.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Hier erscheint automatisch, wenn du den Notfall-Knopf drückst oder nach langem Surfen eine Pause kommt.'; box.append(p); }
   nf.forEach((e, i) => {
     const el = document.createElement('div'); el.className = 'moment';
     const h = document.createElement('div'); h.className = 'mh';
@@ -458,6 +458,7 @@ function renderMoments() {
     h.innerHTML = `<b>${f.zeit}</b><span class="tag focus">${f.art === 'long' ? 'Pause' : f.art === 'fokuszeit-beendet' ? 'Fokuszeit beendet' : 'Fokus'}</span>`;
     const p = document.createElement('p'); p.className = 'fk';
     if (f.art === 'fokuszeit-beendet') { p.textContent = `«${f.ziel}» wurde vorzeitig beendet. Was hat dich rausgeholt?`; el.append(h, p); box.append(el); continue; }
+    if (f.art === 'long' && !f.ziel && !f.naechster) { p.textContent = 'Pause nach langem Surfen.'; el.append(h, p); box.append(el); continue; }
     p.textContent = `Wollte: ${f.ziel || '–'} · Hilfreich: ${f.hilft ? 'ja' : 'nein'} · Nächster Schritt: ${f.naechster || '–'}`;
     el.append(h, p); box.append(el);
   }

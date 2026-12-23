@@ -269,7 +269,7 @@ $('diary').onclick = () => k.ui('openDiary');
 k.ui('state').then(st => renderBookmarks(st.bookmarks || []));
 
 // ---------- Notfall und Fokus ----------
-let tmr = null, fState = {};
+let tmr = null;
 function showOverlay(d) {
   const on = !!(d && d.mode);
   $('ov').classList.toggle('hidden', !on);
@@ -300,43 +300,14 @@ function showOverlay(d) {
     };
     tick(); tmr = setInterval(tick, 1000);
   } else {
-    fState = { hilft: null, next: '', info: d };
-    $('fTitle').textContent = d.kind === 'long' ? 'Zeit für eine kurze Pause' : 'Kurz innehalten';
-    $('fSub').textContent = d.kind === 'long'
-      ? `Du surfst seit ${d.minutes} Minuten am Stück. Bevor es weitergeht, ein paar ehrliche Fragen.`
-      : `Du bist seit ${d.minutes} Minuten auf Seiten wie ${d.host || 'Nachrichten oder Videos'}. Ist das gerade wirklich wichtig?`;
-    $('fQ').classList.remove('hidden'); $('fCalm').classList.add('hidden');
+    $('fTitle').textContent = 'Zeit für eine kurze Pause';
+    $('fSub').textContent = `Du surfst seit ${d.minutes} Minuten am Stück. Steh kurz auf, bevor es weitergeht.`;
     lumenMoveBox($('fMove'), m => k.ui('move', m), 'fokus');
-    $('fZiel').value = ''; $('fNext').value = '';
-    document.querySelectorAll('.opt').forEach(b => b.classList.remove('on'));
-    const box = $('fTasks'); box.innerHTML = '';
-    for (const t of d.tasks || []) {
-      const b = document.createElement('button'); b.textContent = t;
-      b.onclick = () => { box.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); $('fNext').value = t; checkF(); };
-      box.append(b);
-    }
-    checkF(); setTimeout(() => $('fZiel').focus(), 50);
+    const w = lumenWord(), q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
   }
 }
-function checkF() {
-  const ok = $('fZiel').value.trim().length >= 3 && fState.hilft !== null && $('fNext').value.trim().length >= 2;
-  $('fGo').disabled = !ok; $('fHint').textContent = ok ? '' : 'Beantworte alle drei Fragen.';
-}
-$('fZiel').oninput = checkF; $('fNext').oninput = () => { $('fTasks').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.textContent === $('fNext').value)); checkF(); };
-document.querySelectorAll('.opt').forEach(b => b.onclick = () => { document.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); b.classList.add('on'); fState.hilft = b.dataset.h === '1'; checkF(); });
-$('fGo').onclick = () => {
-  $('fQ').classList.add('hidden'); $('fCalm').classList.remove('hidden');
-  const w = lumenWord(); const q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
-  $('fMine').textContent = 'Dein nächster Schritt: ' + $('fNext').value.trim();
-  $('fCont').classList.toggle('hidden', !fState.hilft);
-  $('fBack').textContent = fState.info.kind === 'long' && fState.hilft ? 'Pause gemacht, weiter' : 'Zurück zum Fokus';
-  let n = 20; $('fBack').disabled = true; $('fCont').disabled = true; $('fWait').textContent = `Noch ${n} Sekunden Stille …`;
-  clearInterval(tmr);
-  tmr = setInterval(() => { n--; $('fWait').textContent = n > 0 ? `Noch ${n} Sekunden Stille …` : ''; if (n <= 0) { clearInterval(tmr); $('fBack').disabled = false; $('fCont').disabled = false; } }, 1000);
-};
-const done = action => k.ui('focusDone', { ziel: $('fZiel').value, hilft: fState.hilft, next: $('fNext').value, action });
-$('fBack').onclick = () => done(fState.info.kind === 'long' && fState.hilft ? 'continue' : 'close');
-$('fCont').onclick = () => done('continue');
+$('fBack').onclick = () => k.ui('focusDone', 'genug');
+$('fCont').onclick = () => k.ui('focusDone', 'weiter');
 $('sosBtn').onclick = () => k.ui('sos');
 $('sosWon').onclick = () => k.ui('sosWon');
 $('sosGenug').onclick = () => k.ui('sosEnde', 'genug');
