@@ -36,9 +36,10 @@ function zeile(text, icon, sub) {
   const pic = $('pic'); if (pic) pic.style.backgroundImage = `url("bilder/${liste[tag % liste.length]}.jpg")`;
 })();
 if (kind === 'text') $('lead').textContent = 'Der Text dieser Seite ist nicht gut für dich. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.';
-if (kind === 'video') { $('title').textContent = 'Dieses Video ist gesperrt'; $('lead').textContent = 'Titel oder Bilder dieses Videos zeigen freizügige Kleidung oder Anzügliches. Du musst dir das nicht ansehen. Was brauchst du gerade wirklich?'; }
+if (kind === 'video') { $('title').textContent = 'Dieses Video ist gesperrt'; $('lead').textContent = 'Lumen hat dieses Video aus Vorsicht gesperrt: Titel, Kanal oder Bilder sind aufgefallen. Du musst dir das nicht ansehen. Was brauchst du gerade wirklich?'; }
 if (kind === 'live') { $('title').textContent = 'Dieser Livestream ist angehalten'; $('lead').textContent = 'In diesem Stream sind freizügige oder anzügliche Bilder aufgetaucht, oder er läuft in einer Kategorie, die dir nicht guttut. Was brauchst du gerade wirklich?'; }
 if (kind === 'suche') { $('title').textContent = 'Diese Suche ist gesperrt'; $('lead').textContent = 'Der Suchbegriff passt nicht zu dem, was du dir vorgenommen hast. Atme kurz durch. Was brauchst du gerade wirklich?'; }
+if (kind === 'warnung') { $('title').textContent = 'Kurz innehalten'; $('lead').textContent = 'Deine Suchen gehen gerade in eine Richtung, die dir nicht guttut. Atme kurz durch. Du musst dem Drang nicht nachgeben.'; }
 if (kind === 'kanal') { $('title').textContent = 'Telegram-Kanal gesperrt'; $('lead').textContent = 'Neuen Kanälen und Gruppen beitreten geht in Lumen erst, wenn deine Vertrauensperson sie freigibt. Kanäle und Gruppen, in denen du schon bist, und Chats mit Kontakten gehen weiter.'; }
 if (kind === 'eigene') { $('title').textContent = 'Diese Seite ist gesperrt'; $('lead').textContent = 'Sie steht auf deiner eigenen Sperrliste. Was wolltest du eigentlich tun?'; }
 if (kind === 'dienst') { $('title').textContent = 'Braucht eine Freigabe'; $('lead').textContent = 'Dieser Dienst öffnet sich in Lumen nur, wenn deine Vertrauensperson zustimmt.'; $('sos').classList.add('hidden'); }
@@ -99,8 +100,27 @@ if (kind === 'ruht') {
   if (B && B.ruhe) B.ruhe('info', ruhtArt).then(i => { if (!i || !i.titel) return; $('title').textContent = i.name ? i.name + ' ruht gerade' : i.titel; $('lead').textContent = i.text; });
 }
 if (kind === 'explizit' || kind === 'text' || kind === 'suche' || kind === 'video' || kind === 'live' || kind === 'kanal') $('note').textContent = 'Lumen hat diesen Moment ohne Adresse in deinem Tagebuch vermerkt. So erkennst du später dein Muster.';
+if (kind === 'atem') {
+  document.body.classList.add('atem'); document.title = 'Kurz innehalten'; $('haupt').hidden = true; $('atem').hidden = false;
+  $('atemNein').onclick = () => location.replace('lumen://app/start.html');
+  (B && B.atem ? B.atem('info') : Promise.resolve(null)).then(i => {
+    if (!i) return location.replace('lumen://app/start.html');
+    $('atemText').textContent = `Du öffnest ${i.name} heute zum ${i.n}. Mal.`; $('atemWeiter').textContent = `Weiter zu ${i.name}`;
+    const ende = Date.now() + i.sekunden * 1000;
+    const tick = () => {
+      const n = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
+      $('atemWort').textContent = n > i.sekunden / 2 ? 'einatmen' : 'ausatmen';
+      $('atemZeit').textContent = n > 1 ? `Noch ${n} Sekunden` : n ? 'Noch 1 Sekunde' : ''; $('atemWeiter').disabled = n > 0;
+      if (!n) clearInterval(uhr);
+    };
+    const uhr = setInterval(tick, 250); tick();
+    $('atemWeiter').onclick = () => { $('atemWeiter').disabled = true; B.atem('weiter').then(ok => { if (!ok) $('atemWeiter').disabled = false; }); };
+  });
+}
 $('home').onclick = () => location.replace('lumen://app/start.html');
 $('sos').onclick = () => B && B.sos();
+$('vorwPause').onclick = () => B && B.sos();
+if (['suche', 'explizit', 'warnung'].includes(kind) && B && B.info) B.info().then(i => { if (i && i.warnung) { $('vorw').classList.remove('hidden'); $('sos').classList.add('hidden'); } });
 $('diary').onclick = () => B && B.diary();
 async function release(mode) {
   $('relErr').textContent = '';
@@ -167,7 +187,7 @@ if (B && kind !== 'ruht') B.info().then(i => {
     if (kind === 'dienstteil') { $('title').textContent = 'Dieser Teil von ' + i.dienst + ' ist geschlossen'; $('lead').textContent = i.dienstText; }
     if (kind === 'dienstzu') { $('title').textContent = i.dienst + ' ist gesperrt'; $('lead').textContent = i.dienstText; }
     if (kind === 'dienstteil' && /^https:/.test(i.zurueck || '')) { const z = zeile('Zurück zu ' + i.dienst, 'zurueck'); z.onclick = () => location.replace(i.zurueck); $('home').before(z); }
-    if (kind === 'dienst') { $('relHour').textContent = (i.minuten || 30) + ' Minuten freigeben'; $('relAlways').classList.add('hidden'); $('rel').open = true; const sm = $('rel').querySelector('summary span'); if (sm) sm.textContent = 'Freigabe durch die Vertrauensperson'; }
+    if (kind === 'dienst') { $('relHour').textContent = (i.minuten >= 120 ? i.minuten / 60 + ' Stunden freigeben' : (i.minuten || 30) + ' Minuten freigeben'); $('relAlways').classList.add('hidden'); $('rel').open = true; const sm = $('rel').querySelector('summary span'); if (sm) sm.textContent = 'Freigabe durch die Vertrauensperson'; }
   }
   if (!i || kind === 'abend' || kind === 'fokus' || kind === 'schlaf') return;
   if (i.canRelease && i.host && kind !== 'suche' && kind !== 'video' && kind !== 'live' && kind !== 'dienstteil' && kind !== 'dienstzu') { $('rel').classList.remove('hidden'); $('relHost').textContent = kind === 'kanal' ? 'diesen Kanal' : i.host; }

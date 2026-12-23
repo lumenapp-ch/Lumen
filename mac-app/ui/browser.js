@@ -1,15 +1,46 @@
 const k = window.lumen;
 const $ = id => document.getElementById(id);
 let tabs = [], dragTab = null;
+let gruppen = [], gruppeTippt = null; // Tab-Gruppen { id, name, farbe, zu }; Gruppe, deren Name gerade eingetippt wird
 
 let innerPage = null;
 let waTabs = []; // offene Web-App-Tabs (WhatsApp, Karte, eigene Web-Apps), auch die verdeckten
+// Buchstabe für angeheftete Tabs: aus der Adresse, sonst aus dem Titel
+function tabBuchstabe(t) { let h = ''; try { h = new URL(t.url).hostname.replace(/^(www|m)\./, ''); } catch {} return ((h || t.title || '·')[0] || '·').toUpperCase(); }
+function gruppenSchild(g) {
+  const n = tabs.filter(t => t.gruppe === g.id).length;
+  if (gruppeTippt === g.id) {
+    const el = document.createElement('div'); el.className = 'gruppe gr-' + g.farbe;
+    const f = document.createElement('input'); f.maxLength = 30; f.value = g.name || ''; f.placeholder = 'Name der Gruppe'; f.setAttribute('aria-label', 'Name der Gruppe');
+    const fertig = ok => { if (gruppeTippt !== g.id) return; gruppeTippt = null; if (ok) { g.name = f.value.trim(); k.ui('gruppeName', { id: g.id, name: f.value }); } render(); };
+    f.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') fertig(true); else if (e.key === 'Escape') fertig(false); };
+    f.onblur = () => fertig(true);
+    el.append(f); requestAnimationFrame(() => { f.focus(); f.select(); });
+    return el;
+  }
+  const el = document.createElement('button'); el.className = 'gruppe gr-' + g.farbe + (g.name || g.zu ? '' : ' leer');
+  const s = document.createElement('span'); s.textContent = g.name + (g.zu ? (g.name ? ' · ' : '') + n : ''); s.translate = false; el.append(s);
+  const name = g.name || (window.t ? window.t('Gruppe ohne Namen') : 'Gruppe ohne Namen');
+  el.title = name; el.setAttribute('aria-label', name + ' · ' + n); el.setAttribute('aria-expanded', String(!g.zu));
+  el.onclick = () => k.ui('gruppeKlappen', g.id);
+  el.oncontextmenu = e => { e.preventDefault(); k.ui('gruppeMenue', g.id); };
+  el.ondragover = e => { if (dragTab == null) return; e.preventDefault(); el.classList.add('ziel'); };
+  el.ondragleave = () => el.classList.remove('ziel');
+  el.ondrop = e => { e.preventDefault(); if (dragTab != null) k.ui('tabInGruppe', { id: dragTab, gruppe: g.id }); };
+  return el;
+}
 function render() {
+  if (gruppeTippt && $('tabs').contains(document.activeElement)) return; // beim Eintippen des Gruppennamens nicht neu zeichnen
   const box = $('tabs'); box.textContent = '';
+  let letzte = null;
   for (const t of tabs) {
+    const g = t.gruppe && gruppen.find(x => x.id === t.gruppe);
+    if (g && letzte !== g.id) box.append(gruppenSchild(g));
+    letzte = g ? g.id : null;
+    if (g && g.zu) continue;
     const el = document.createElement('div');
-    el.className = 'tab' + (t.active && !innerPage ? ' active' : '') + (t.geteilt ? ' paar paar-' + t.geteilt : ''); // nebeneinander gezeigte Tabs gehören zusammen
-    const label = document.createElement('span'); label.textContent = (t.loading ? '⏳ ' : '') + t.title;
+    el.className = 'tab' + (t.active && !innerPage ? ' active' : '') + (t.geteilt ? ' paar paar-' + t.geteilt : '') + (t.fest ? ' fest' : '') + (g ? ' gr-' + g.farbe : ''); // nebeneinander gezeigte Tabs gehören zusammen
+    const label = document.createElement('span'); label.textContent = t.fest ? tabBuchstabe(t) : (t.loading ? '⏳ ' : '') + t.title;
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Tab schliessen';
     x.onclick = e => { e.stopPropagation(); k.ui('closeTab', t.id); };
     // Lautsprecher, sobald im Tab Ton läuft; Klick schaltet den Tab stumm (21.12.)
@@ -42,8 +73,9 @@ function render() {
       let nach = tabs.findIndex(x => x.id === t.id) + (e.clientX > r.left + r.width / 2 ? 1 : 0); if (von < nach) nach--;
       k.ui('moveTab', { id: dragTab, to: nach });
     };
-    if (ton) el.append(ton);
-    el.append(label, x); box.append(el);
+    if (t.fest) { el.append(label); if (ton) el.append(ton); label.translate = false; } // angeheftet: ohne ×, schliessen über Rechtsklick oder ⌘W
+    else { if (ton) el.append(ton); el.append(label, x); }
+    box.append(el);
   }
   // Messenger, Karte und eigene Web-Apps erscheinen als eigener Tab: die Webseite daneben bleibt offen (Wunsch 18.12.).
   // Sie bleiben auch offen, wenn man in einen anderen Tab wechselt (Wunsch 20.12.), bis man sie mit × schliesst.
@@ -98,6 +130,9 @@ function showLock(d) {
   showUsage(d.usage);
 }
 
+k.on('gruppen', g => { gruppen = Array.isArray(g) ? g : []; });
+k.on('gruppeName', id => { gruppeTippt = id; render(); });
+$('tabListe').onclick = () => k.ui('tabListe');
 k.on('tabs', t => { tabs = t; render(); });
 k.on('inner', i => { innerPage = i; render(); });
 k.on('waTabs', l => { waTabs = Array.isArray(l) ? l : []; render(); });
@@ -179,7 +214,7 @@ $('forward').onclick = () => k.ui('forward');
 $('reload').onclick = () => k.ui($('reload').dataset.laedt === 'true' ? 'stop' : 'reload');
 $('newTab').onclick = () => k.ui('newTab');
 $('settings').onclick = () => k.ui('seite', 'einstellungen'); // Übersicht aller Einstellungen (Feinschliff 17.12.)
-k.ui('state').then(st => { tabs = st.tabs; render(); showLock({ locked: st.locked, usage: st.usage }); });
+k.ui('state').then(st => { gruppen = st.gruppen || []; tabs = st.tabs; render(); showLock({ locked: st.locked, usage: st.usage }); });
 $('pwBtn').onclick = () => k.ui('openPasswoerter');
 $('ueBtn').onclick = () => k.ui('uebersetzen');
 $('wbBtn').onclick = () => k.ui('werbeblocker');
@@ -206,9 +241,10 @@ if (k.on) k.on('zoomHinweis', p => {
     clearTimeout(wt); wt = setTimeout(() => { sum = 0; fertig = false; }, 220);
     if (fertig || Math.abs(ev.deltaX) < Math.abs(ev.deltaY)) return;
     sum += ev.deltaX;
-    if (Math.abs(sum) < 60 || tabs.length < 2) return;
+    const da = tabs.filter(t => !gruppen.some(g => g.zu && g.id === t.gruppe));
+    if (Math.abs(sum) < 60 || da.length < 2) return;
     fertig = true;
-    const i = Math.max(0, tabs.findIndex(t => t.active)), n = tabs[(i + (sum > 0 ? 1 : -1) + tabs.length) % tabs.length];
+    const i = Math.max(0, da.findIndex(t => t.active)), n = da[(i + (sum > 0 ? 1 : -1) + da.length) % da.length];
     if (n) k.ui('activate', n.id);
   }, { passive: true });
 }
@@ -231,8 +267,21 @@ let dragUrl = null;
 function renderBookmarks(list) {
   const bar = $('bmbar'); bar.textContent = '';
   if (!list.length) { const e = document.createElement('span'); e.className = 'empty'; e.textContent = 'Mit ☆ legst du Lesezeichen an.'; bar.append(e); return; }
+  // Ordner zuerst, jeder klappt als Menü auf; ein Lesezeichen lässt sich hineinziehen
+  for (const o of [...new Set(list.map(b => b.ordner).filter(Boolean))]) {
+    const el = document.createElement('div'); el.className = 'bm ordner'; el.title = o;
+    el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span></span><svg class="pf" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const s = el.querySelector('span'); s.textContent = o; s.translate = false;
+    el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-haspopup', 'menu'); el.dataset.a11yKlick = '1'; el.setAttribute('aria-label', o);
+    el.onclick = () => k.ui('lzOrdner', o); el.oncontextmenu = e => { e.preventDefault(); k.ui('lzOrdner', o); };
+    el.ondragover = e => { if (!dragUrl) return; e.preventDefault(); el.classList.add('ziel'); };
+    el.ondragleave = () => el.classList.remove('ziel');
+    el.ondrop = e => { e.preventDefault(); if (dragUrl) k.ui('lzInOrdner', { url: dragUrl, ordner: o }); };
+    bar.append(el);
+  }
   list.forEach((b, idx) => {
-    const el = document.createElement('div'); el.className = 'bm'; el.title = b.url;
+    if (b.ordner) return;
+    const el = document.createElement('div'); el.className = 'bm'; el.title = b.url; el.oncontextmenu = e => { e.preventDefault(); k.ui('lzMenue', b.url); };
     const fav = document.createElement('span'); fav.className = 'fav'; fav.textContent = '●';
     const t = document.createElement('span'); t.textContent = b.title;
     const rm = document.createElement('button'); rm.className = 'rm'; rm.textContent = '×'; rm.title = 'Lesezeichen entfernen';
@@ -269,7 +318,7 @@ $('diary').onclick = () => k.ui('openDiary');
 k.ui('state').then(st => renderBookmarks(st.bookmarks || []));
 
 // ---------- Notfall und Fokus ----------
-let tmr = null, fState = {};
+let tmr = null;
 function showOverlay(d) {
   const on = !!(d && d.mode);
   $('ov').classList.toggle('hidden', !on);
@@ -277,7 +326,7 @@ function showOverlay(d) {
   $('ovSos').classList.toggle('hidden', d.mode !== 'sos');
   $('ovFocus').classList.toggle('hidden', d.mode !== 'focus');
   if (d.mode === 'sos') {
-    $('sosContact').textContent = d.contact ? `Schreib oder ruf jetzt ${d.contact} an. Ein ehrliches Wort nimmt der Versuchung die Kraft.` : 'Melde dich bei deiner Vertrauensperson. Ein ehrliches Wort nimmt der Versuchung die Kraft.';
+    lumenHelfer($('sosHelfer'), (cmd, arg) => k.ui('helfer', { cmd, arg }), () => k.ui('sosAnlauf'));
     setupSosNote(a => k.ui('sosNote', a), d);
     sosMeldenZeigen();
     setupAlternatives(a => k.ui('sosNote', a), d.alternativen || [], d.alternative);
@@ -286,57 +335,31 @@ function showOverlay(d) {
     window.sosChanged = sel => lumenPlans(d.plaene || [], sel); sosChanged(sosSel);
     lumenWave(a => k.ui('sosNote', a), () => sosSel.drang);
     $('sosWhy').textContent = d.why || 'Trage dein Warum im Tagebuch unter ⚙︎ ein.';
+    $('ovSos').classList.toggle('vonselbst', !!d.vonSelbst);
     clearInterval(tmr);
     const tick = () => {
       const left = Math.max(0, Math.ceil(((d.until || 0) - Date.now()) / 1000));
       $('tmr').textContent = left ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : '✓';
       $('sosWon').disabled = left > 0;
       $('tmrTxt').textContent = left ? 'Der Browser bleibt gesperrt, bis die Zeit um ist. Nutze sie für die Schritte unten.' : 'Geschafft. Gott sei Dank! Du kannst jetzt weitermachen.';
+      $('sosTitel').textContent = !d.vonSelbst ? 'Jetzt nicht. Du schaffst das.' : left ? 'Lumen macht Pause' : 'Zwölf Minuten geschafft';
+      if (left && d.vonSelbst) $('tmrTxt').textContent = 'Der Browser bleibt gesperrt, bis die Zeit um ist. Deine offenen Seiten bleiben, wie sie sind.';
+      $('sosDanach').classList.toggle('hidden', !!left || !d.vonSelbst);
       if (!left) clearInterval(tmr);
     };
     tick(); tmr = setInterval(tick, 1000);
   } else {
-    fState = { hilft: null, next: '', info: d };
-    $('fTitle').textContent = d.kind === 'long' ? 'Zeit für eine kurze Pause' : 'Kurz innehalten';
-    $('fSub').textContent = d.kind === 'long'
-      ? `Du surfst seit ${d.minutes} Minuten am Stück. Bevor es weitergeht, ein paar ehrliche Fragen.`
-      : `Du bist seit ${d.minutes} Minuten auf Seiten wie ${d.host || 'Nachrichten oder Videos'}. Ist das gerade wirklich wichtig?`;
-    $('fQ').classList.remove('hidden'); $('fCalm').classList.add('hidden');
-    lumenMoveBox($('fMove'), m => k.ui('move', m), 'fokus');
-    $('fZiel').value = ''; $('fNext').value = '';
-    document.querySelectorAll('.opt').forEach(b => b.classList.remove('on'));
-    const box = $('fTasks'); box.innerHTML = '';
-    for (const t of d.tasks || []) {
-      const b = document.createElement('button'); b.textContent = t;
-      b.onclick = () => { box.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); $('fNext').value = t; checkF(); };
-      box.append(b);
-    }
-    checkF(); setTimeout(() => $('fZiel').focus(), 50);
+    $('fTitle').textContent = 'Noch etwas Bestimmtes oder genug für heute?';
+    $('fSub').textContent = d.kind === 'kurz' ? `Du schaust seit ${d.minutes} Minuten kurze Videos.` : `Du bist seit ${d.minutes} Minuten im Internet.`;
+    const w = lumenWord(), q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
   }
 }
-function checkF() {
-  const ok = $('fZiel').value.trim().length >= 3 && fState.hilft !== null && $('fNext').value.trim().length >= 2;
-  $('fGo').disabled = !ok; $('fHint').textContent = ok ? '' : 'Beantworte alle drei Fragen.';
-}
-$('fZiel').oninput = checkF; $('fNext').oninput = () => { $('fTasks').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.textContent === $('fNext').value)); checkF(); };
-document.querySelectorAll('.opt').forEach(b => b.onclick = () => { document.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); b.classList.add('on'); fState.hilft = b.dataset.h === '1'; checkF(); });
-$('fGo').onclick = () => {
-  $('fQ').classList.add('hidden'); $('fCalm').classList.remove('hidden');
-  const w = lumenWord(); const q = $('fWord'); q.textContent = window.zitat(w.text); const c = document.createElement('cite'); c.textContent = w.ref; q.append(c);
-  $('fMine').textContent = 'Dein nächster Schritt: ' + $('fNext').value.trim();
-  $('fCont').classList.toggle('hidden', !fState.hilft);
-  $('fBack').textContent = fState.info.kind === 'long' && fState.hilft ? 'Pause gemacht, weiter' : 'Zurück zum Fokus';
-  let n = 20; $('fBack').disabled = true; $('fCont').disabled = true; $('fWait').textContent = `Noch ${n} Sekunden Stille …`;
-  clearInterval(tmr);
-  tmr = setInterval(() => { n--; $('fWait').textContent = n > 0 ? `Noch ${n} Sekunden Stille …` : ''; if (n <= 0) { clearInterval(tmr); $('fBack').disabled = false; $('fCont').disabled = false; } }, 1000);
-};
-const done = action => k.ui('focusDone', { ziel: $('fZiel').value, hilft: fState.hilft, next: $('fNext').value, action });
-$('fBack').onclick = () => done(fState.info.kind === 'long' && fState.hilft ? 'continue' : 'close');
-$('fCont').onclick = () => done('continue');
+$('fBack').onclick = () => k.ui('focusDone', 'genug');
+$('fCont').onclick = () => k.ui('focusDone', 'weiter');
 $('sosBtn').onclick = () => k.ui('sos');
-if ($('sosAnlauf')) $('sosAnlauf').onclick = () => k.ui('sosAnlauf');
-if ($('sosAnlaufGross')) $('sosAnlaufGross').onclick = () => k.ui('sosAnlauf');
 $('sosWon').onclick = () => k.ui('sosWon');
+$('sosGenug').onclick = () => k.ui('sosEnde', 'genug');
+$('sosWeiter').onclick = () => k.ui('sosEnde');
 document.querySelectorAll('[data-ui]').forEach(b => b.onclick = () => k.ui(b.dataset.ui));
 k.on('overlay', showOverlay);
 k.ui('state').then(st => { if (st.overlay) showOverlay(st.overlay); });
@@ -344,10 +367,12 @@ k.ui('state').then(st => { if (st.overlay) showOverlay(st.overlay); });
 // ---------- Notiz im Notfall (wird ins Tagebuch geschrieben) ----------
 const FEELINGS = ['müde', 'gelangweilt', 'einsam', 'gestresst', 'überfordert', 'traurig', 'wütend', 'ängstlich', 'leer', 'unruhig', 'abgelehnt', 'unzufrieden'];
 const TRIGGERS = ['Allein am Abend', 'Im Bett mit Handy', 'Nichts zu tun', 'Etwas gesehen', 'Social Media', 'Streit', 'Misserfolg', 'Arbeit, Druck', 'Wenig Schlaf', 'Gedanken, Fantasie', 'Alkohol'];
-let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosT = null;
+let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosSenden = null;
+const sosSpeichern = lumenVerzoegert(async () => { await sosSenden({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400);
 function setupSosNote(send, d) {
   sosSel = { gefuehle: (d.gefuehle || []).slice(), ausloeser: (d.ausloeser || []).slice(), drang: d.drang || 0 };
-  const push = () => { clearTimeout(sosT); $('sosSaved').textContent = '…'; sosT = setTimeout(async () => { await send({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400); };
+  sosSenden = send;
+  const push = () => { $('sosSaved').textContent = '…'; sosSpeichern.bald(); };
   const chips = (id, list, key) => {
     const box = $(id); box.innerHTML = '';
     for (const t of list) {
@@ -440,7 +465,7 @@ if (k.on) k.on('timerKlang', timerKlang);
 async function sosMeldenZeigen() {
   const b = $('sosMelden'); if (!b || !k.meldung) return;
   const m = await k.meldung('get').catch(() => null);
-  b.classList.toggle('hidden', !(m && m.bereit && m.abos && m.abos.length));
+  $('sosMeldenBox').classList.toggle('hidden', !(m && m.bereit && m.abos && m.abos.length));
 }
 $('sosMelden')?.addEventListener('click', async () => {
   const b = $('sosMelden'); b.disabled = true; $('sosGemeldet').textContent = 'Einen Moment …';

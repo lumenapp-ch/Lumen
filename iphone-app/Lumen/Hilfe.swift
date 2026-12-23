@@ -139,7 +139,7 @@ enum Rueckmeldung {
     }
 
     static func handle(_ cmd: String, _ arg: Any?, page: String) -> Any? {
-        guard page == "rueckmeldung.html" else { return nil }
+        guard page == "rueckmeldung.html", !Alter.unter18 else { return nil }
         let a = arg as? [String: Any] ?? [:]
         let art = ["fehler": "Fehler", "idee": "Idee", "lob": "Danke"][a["art"] as? String ?? ""] ?? "Rückmeldung"
         let text = String((a["text"] as? String ?? "").prefix(6000)) + ((a["technik"] as? Bool) == true ? "\n\n---\n" + technik : "")

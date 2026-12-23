@@ -280,7 +280,8 @@ async function scanStarten() {
 $('scan').addEventListener('click', scanStarten);
 
 // ---------------- Ein Dokument ----------------
-let speichernT = null, seitenBilder = [];
+let speichernT = null, wartet = null, seitenBilder = [];
+lumenSichernBei(() => { if (!wartet) return null; clearTimeout(speichernT); const los = wartet; wartet = null; return los(); });
 function schliessenDetail() { offen = null; $('det').classList.add('hidden'); $('seiten').innerHTML = ''; seitenBilder = []; document.querySelector('.app').inert = false; zeigen(); }
 $('zurueck').addEventListener('click', schliessenDetail);
 async function oeffnen(id) {
@@ -320,7 +321,7 @@ function infoZeigen(d) {
     <div class="sw"><div>${t('Erkannter Text')}<small>${d.hatText ? t('Durchsuchbar, lokal erkannt') : t('Noch kein Text')}</small></div><button class="sec" data-a="text" style="margin-left:auto">${d.hatText ? t('Zeigen') : t('Text erkennen')}</button></div>
     <div id="iTxt"></div>
     <div class="acts"><button class="sec" data-a="kopie">${t('Kopie sichern …')}</button><button class="sec weg" data-a="weg">${t('Löschen')}</button></div>`;
-  const spare = (felder, sofort) => { clearTimeout(speichernT); const los = async () => { const r = await A('aendern', { id: d.id, felder }); if (r && r.fehler) toast(r.fehler); else if (r && r.ansicht) { v = r.ansicht; const n = v.dokumente.find(x => x.id === d.id); if (n && sofort) infoZeigen(n); } }; if (sofort) los(); else speichernT = setTimeout(los, 500); };
+  const spare = (felder, sofort) => { clearTimeout(speichernT); const los = async () => { const r = await A('aendern', { id: d.id, felder }); if (r && r.fehler) toast(r.fehler); else if (r && r.ansicht) { v = r.ansicht; const n = v.dokumente.find(x => x.id === d.id); if (n && sofort) infoZeigen(n); } }; wartet = null; if (sofort) los(); else { wartet = los; speichernT = setTimeout(() => { wartet = null; los(); }, 500); } };
   $('iT').addEventListener('input', () => spare({ titel: $('iT').value }));
   $('iNo').addEventListener('input', () => spare({ notiz: $('iNo').value }));
   $('iN').addEventListener('input', () => spare({ nummer: $('iN').value }));

@@ -110,6 +110,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             html = if (j >= 0) html.substring(0, j) + fuss + html.substring(j) else html + fuss
             WebResourceResponse("text/html", "utf-8", 200, "OK", mapOf("Cache-Control" to "no-cache", "Content-Security-Policy" to csp, "X-Frame-Options" to "SAMEORIGIN"), ByteArrayInputStream(html.toByteArray()))
         } catch (e: Exception) { fehlt() }
+        if (pfad == "bild-modell.bin" && wenigSpeicher) return fehlt()
         return try {
             val s = activity.assets.open(asset)
             WebResourceResponse(Lumen.mime(pfad), "utf-8", 200, "OK", mapOf("Access-Control-Allow-Origin" to Lumen.ORIGIN, "Cache-Control" to "no-cache"), s)
@@ -127,6 +128,12 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
         val bis = (m.groupValues[2].toLongOrNull() ?: Long.MAX_VALUE).coerceAtMost(erstes.gesamt - 1)
         return WebResourceResponse(erstes.typ, null, 206, "Partial Content",
             mapOf("Cache-Control" to "no-store", "Accept-Ranges" to "bytes", "Content-Range" to "bytes $von-$bis/${erstes.gesamt}"), s)
+    }
+    /** Handys mit wenig Speicher: ohne das zweite, grosse Bildmodell. Das kleine urteilt dann allein und strenger (classifier-src.js). */
+    private val wenigSpeicher by lazy {
+        val am = activity.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val i = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        am.isLowRamDevice || i.totalMem < 2_500_000_000L
     }
     private val csps = ConcurrentHashMap<String, String>()
     /** Schutzregeln für Lumen-Seiten, gleich wie lumenCsp() in main.js. */
@@ -158,7 +165,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
         when (m.optString("t")) {
             "wc" -> wcBefehl(m, null)
             "notify" -> mitteilung(m)
-            "shell" -> when (m.optString("op")) { "openExternal" -> extern(m.optString("url")); "openPath" -> Dateien.oeffnen(activity, m.optString("path")) }
+            "shell" -> when (m.optString("op")) { "openExternal" -> extern(m.optString("url")); "openPath" -> Dateien.oeffnen(activity, m.optString("path")); "heim" -> activity.moveTaskToBack(true) }
             "clipboard" -> (activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Lumen", m.optString("text")))
             "menu" -> menue(m)
             "app" -> when (m.optString("op")) { "quit" -> activity.beenden(); "relaunch" -> activity.neuStarten(); "focus" -> {} }
@@ -214,6 +221,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
                 val vor = if (i > 0) l.getItemAtIndex(i - 1)?.url else null
                 if (vor != null && Lumen.toNode(vor) == m.optString("ziel") && wc.web.canGoBackOrForward(-2)) wc.web.goBackOrForward(-2) else if (wc.web.canGoBack()) wc.web.goBack()
             }
+            "goToIndex" -> { val n = m.optInt("i") - wc.web.copyBackForwardList().currentIndex; if (n != 0 && wc.web.canGoBackOrForward(n)) wc.web.goBackOrForward(n) }
             "find" -> m.optString("text").let { if (it.isEmpty()) wc.web.clearMatches() else if (m.optBoolean("weiter")) wc.web.findNext(m.optBoolean("vor", true)) else wc.web.findAllAsync(it) }
             "download" -> download(wc, m.optString("url"), "", "", "", 0)
             "attach" -> {

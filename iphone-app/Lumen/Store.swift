@@ -20,13 +20,16 @@ struct FilterSettings: Codable, Equatable {
     var allowlist: [String] = []
     var blocklist: [String] = []
     var focusGuard = true
-    var focusMinutes = 15          // Minuten auf ablenkenden Seiten bis zur Unterbrechung
-    var focusLongMinutes = 60      // Minuten Surfen am Stück bis zur Pausen-Frage (0 = aus)
+    var focusMinutes = 15          // nur noch für ältere Versionen auf anderen Geräten
+    var atemAb = 3                 // Atempause ab dem wievielten Öffnen am Tag (2, 3 oder 5)
+    var atemSeiten = ["youtube", "sozial", "news"]   // Gruppen: youtube, sozial, news, shopping
+    var focusLongMinutes = 60      // Minuten Surfen am Stück bis zu einer kurzen Pause (0 = aus)
     var focusSites: [String] = []  // zusätzliche ablenkende Seiten
     var eveningFrom = ""           // Abendruhe ab (z. B. "21:30"), leer = aus
     var eveningTo = "06:00"
     var youtubeRuhig = true        // YouTube in Ruhe (wie Mac 1.22)
     var shopMode = true            // Einkaufen in Kleidergeschäften (wie Mac 1.14)
+    var versuchePause = true       // Notfall-Pause von selbst nach mehreren eindeutigen Versuchen
     var riskLearning = true        // schwierige Zeiten lernen und dann strenger sein
     var reportEmail = ""           // Wochenbericht an die Vertrauensperson
     var reportDay = 1              // 0 = Sonntag, 1 = Montag …
@@ -56,10 +59,13 @@ struct FilterSettings: Codable, Equatable {
         blocklist = try c.decodeIfPresent([String].self, forKey: .blocklist) ?? d.blocklist
         focusGuard = try c.decodeIfPresent(Bool.self, forKey: .focusGuard) ?? d.focusGuard
         focusMinutes = try c.decodeIfPresent(Int.self, forKey: .focusMinutes) ?? d.focusMinutes
+        atemAb = try c.decodeIfPresent(Int.self, forKey: .atemAb) ?? d.atemAb
+        atemSeiten = try c.decodeIfPresent([String].self, forKey: .atemSeiten) ?? d.atemSeiten
         focusLongMinutes = try c.decodeIfPresent(Int.self, forKey: .focusLongMinutes) ?? d.focusLongMinutes
         focusSites = try c.decodeIfPresent([String].self, forKey: .focusSites) ?? d.focusSites
         eveningFrom = try c.decodeIfPresent(String.self, forKey: .eveningFrom) ?? d.eveningFrom
         eveningTo = try c.decodeIfPresent(String.self, forKey: .eveningTo) ?? d.eveningTo
+        versuchePause = try c.decodeIfPresent(Bool.self, forKey: .versuchePause) ?? d.versuchePause
         riskLearning = try c.decodeIfPresent(Bool.self, forKey: .riskLearning) ?? d.riskLearning
         shopMode = try c.decodeIfPresent(Bool.self, forKey: .shopMode) ?? d.shopMode
         youtubeRuhig = try c.decodeIfPresent(Bool.self, forKey: .youtubeRuhig) ?? d.youtubeRuhig
@@ -75,6 +81,8 @@ struct Bookmark: Codable, Identifiable, Hashable {
     var id = UUID()
     var title: String
     var url: String
+    /// Name des Ordners (eine Ebene, wie am Mac); nil: ohne Ordner
+    var ordner: String? = nil
 }
 
 struct Stats: Codable, Equatable {
@@ -283,7 +291,7 @@ final class AppStore: ObservableObject {
         changeBase = nil
         let b = settings
         guard a != b else { return }
-        let off: [KeyPath<FilterSettings, Bool>] = [\.messengerPruefen, \.enabled, \.imageFilter, \.textFilter, \.videoFilter, \.safeSearch, \.blockDomains, \.focusGuard, \.riskLearning, \.youtubeRuhig]
+        let off: [KeyPath<FilterSettings, Bool>] = [\.messengerPruefen, \.enabled, \.imageFilter, \.textFilter, \.videoFilter, \.safeSearch, \.blockDomains, \.focusGuard, \.riskLearning, \.youtubeRuhig, \.versuchePause]
         let looser = off.contains { a[keyPath: $0] && !b[keyPath: $0] }
             || Set(b.allowlist).subtracting(a.allowlist).count > 0
             || (a.strict && !b.strict)
@@ -362,6 +370,14 @@ final class AppStore: ObservableObject {
 
     // MARK: Lesezeichen
 
+    /// Ordner umbenennen oder (neu: nil) auflösen, in einem Schritt gespeichert
+    func ordnerAendern(_ alt: String, _ neu: String?) {
+        bookmarks = bookmarks.map { b in
+            guard b.ordner == alt else { return b }
+            var x = b; x.ordner = neu; return x
+        }
+    }
+
     func isBookmarked(_ url: URL?) -> Bool {
         guard let s = url?.absoluteString else { return false }
         return bookmarks.contains { $0.url == s }
@@ -377,12 +393,18 @@ final class AppStore: ObservableObject {
 
 // MARK: Abgleich (wie AB.lesezeichen am Mac)
 extension AppStore {
-    func abLesen() -> [String: Any] { ["liste": bookmarks.map { ["url": $0.url, "title": $0.title] }] }
+    /// Lesezeichen in Ordnern stehen in einem eigenen Feld, siehe abLesen in mac-app/lib/lesezeichen.js
+    func abLesen() -> [String: Any] {
+        ["liste": bookmarks.filter { $0.ordner == nil }.map { ["url": $0.url, "title": $0.title] },
+         "inOrdnern": bookmarks.filter { $0.ordner != nil }.map { ["url": $0.url, "title": $0.title, "ordner": $0.ordner ?? ""] }]
+    }
     func abSchreiben(_ m: [String: Any]) {
         let alt = Dictionary(bookmarks.map { ($0.url, $0.id) }, uniquingKeysWith: { a, _ in a })
-        bookmarks = ((m["liste"] as? [[String: Any]]) ?? []).compactMap { x -> Bookmark? in
-            guard let u = x["url"] as? String, u.range(of: "^https?://[^\\s]{1,2000}$", options: [.regularExpression, .caseInsensitive]) != nil else { return nil }
-            return Bookmark(id: alt[u] ?? UUID(), title: String((x["title"] as? String ?? u).prefix(120)), url: u)
-        }.prefix(500).map { $0 }
+        var da = Set<String>()
+        bookmarks = (((m["liste"] as? [[String: Any]]) ?? []) + ((m["inOrdnern"] as? [[String: Any]]) ?? [])).compactMap { x -> Bookmark? in
+            guard let u = x["url"] as? String, u.range(of: "^https?://[^\\s]{1,2000}$", options: [.regularExpression, .caseInsensitive]) != nil, da.insert(u).inserted else { return nil }
+            let o = Lesezeichen.name(x["ordner"] as? String ?? "")
+            return Bookmark(id: alt[u] ?? UUID(), title: String((x["title"] as? String ?? u).prefix(120)), url: u, ordner: o.isEmpty ? nil : o)
+        }.prefix(Lesezeichen.max).map { $0 }
     }
 }

@@ -45,7 +45,11 @@ function vorlagen() {
   }
 }
 vorlagen(); document.addEventListener('lumen-ausrichtung', vorlagen);
-$('eGo').onclick = () => start({ titel: $('eT').value, arbeit: +$('eA').value, pause: +$('eP').value, runden: +$('eR').value });
+$('eA').oninput = () => $('eHinweis').classList.add('hidden');
+$('eGo').onclick = () => {
+  if (!(+$('eA').value >= 1)) { $('eHinweis').classList.remove('hidden'); $('eA').focus(); return; }
+  start({ titel: $('eT').value, arbeit: +$('eA').value, pause: +$('eP').value, runden: +$('eR').value });
+};
 $('plus').onclick = () => T('plus').then(zeige);
 $('stopp').onclick = () => {
   const l = stand && stand.laeuft;

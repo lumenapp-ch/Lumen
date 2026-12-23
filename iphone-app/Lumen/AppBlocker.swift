@@ -35,14 +35,19 @@ final class AppBlocker: ObservableObject {
         if let d = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: d) {
             selection = s
         }
-        authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         pruefeZugriff()
+    }
+
+    /// Nicht mit «== .approved» vergleichen: Seit iOS 26.4 gibt es eine zweite Art von Ja (mit Zugriff auf Nutzungsdaten, nur EU)
+    private static var erlaubt: Bool {
+        let s = AuthorizationCenter.shared.authorizationStatus
+        return s != .denied && s != .notDetermined
     }
 
     /// Beim Start und bei jeder Rückkehr in die App: Wurde der Zugriff entzogen, sind die App-Sperren und der
     /// Löschschutz weg. Das hält Lumen fest (Wochenbericht) und zeigt es deutlich an.
     func pruefeZugriff() {
-        authorized = AuthorizationCenter.shared.authorizationStatus == .approved
+        authorized = Self.erlaubt
         let warErlaubt = UserDefaults.standard.bool(forKey: "lumen.fcErlaubt")
         if authorized {
             UserDefaults.standard.set(true, forKey: "lumen.fcErlaubt")
@@ -56,13 +61,17 @@ final class AppBlocker: ObservableObject {
 
     func authorize() async {
         do {
-            try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
-            authorized = AuthorizationCenter.shared.authorizationStatus == .approved
+            // iPhone eines Kindes: Apple fragt nach dem Apple Account der Eltern statt nach Face ID. Danach kann das Kind Lumen ohne sie
+            // nicht löschen und den Zugriff nicht ausschalten.
+            try await AuthorizationCenter.shared.requestAuthorization(for: Kinder.shared.aktiv ? .child : .individual)
+            pruefeZugriff()
             message = ""
             apply()
         } catch {
             authorized = false
-            message = "Das iPhone hat den Zugriff nicht erlaubt. Versuche es später noch einmal."
+            message = Kinder.shared.aktiv && (error as? FamilyControlsError) == .invalidAccountType
+                ? "Dafür muss auf diesem iPhone der Apple Account deines Kindes aus eurer Familienfreigabe angemeldet sein."
+                : "Das iPhone hat den Zugriff nicht erlaubt. Versuche es später noch einmal."
         }
     }
 
@@ -75,8 +84,10 @@ final class AppBlocker: ObservableObject {
         managed.application.denyAppRemoval = true
         // Inhalte ab 18 in Apple-Apps (Bücher, Apple TV, Musik, Podcasts, App Store, Safari)
         if adultContent {
-            managed.media.maximumTVShowRating = 400          // Apple-Skala: Filme ab 18 gesperrt (Annahme, auf dem Gerät prüfen)
-            managed.media.maximumMovieRating = 400
+            // Apples Skala ist bei Serien und Filmen verschieden (Doku ManagedSettings, US-Stufen): Serien 400 = TV-PG, 500 = TV-14;
+            // Filme 300 = PG-13, 400 = R. Bei 400 wären Filme mit R noch erlaubt, oft mit eindeutigen Szenen.
+            managed.media.maximumTVShowRating = 400
+            managed.media.maximumMovieRating = 300
             managed.media.denyExplicitContent = true            // Musik, Podcasts, Bücher
             managed.media.denyBookstoreErotica = true
             managed.appStore.maximumRating = 600             // Apple-Skala: Apps bis 17+, keine 18+-Apps
@@ -90,6 +101,19 @@ final class AppBlocker: ObservableObject {
             managed.webContent.blockedByFilter = nil
         }
         if let d = try? JSONEncoder().encode(selection) { try? d.write(to: file, options: .atomic) }
+    }
+
+    /// «Kinderschutz beenden»: alle Sperren aufheben und den Zugriff zurückgeben, sonst liesse sich Lumen danach nicht löschen
+    func beenden() {
+        managed.clearAllSettings()
+        selection = FamilyActivitySelection()
+        try? FileManager.default.removeItem(at: file)
+        UserDefaults.standard.set(false, forKey: "lumen.fcErlaubt")   // selbst zurückgegeben, nicht entzogen
+        UserDefaults.standard.set(false, forKey: "lumen.fcEntzogen")
+        entzogen = false
+        guard authorized else { return }
+        authorized = false
+        AuthorizationCenter.shared.revokeAuthorization { _ in }
     }
 
     func unblock(_ token: ApplicationToken) {
@@ -119,7 +143,7 @@ struct AppsView: View {
             Section {
                 NavigationLink { PhoneProtectionGuide() } label: { Label("Lumen fest machen (Bildschirmzeit-Code)", systemImage: "lock.shield") }
             } footer: {
-                Text("Mit einem Bildschirmzeit-Code, den nur die Vertrauensperson kennt, lässt sich Lumen nicht mehr löschen und der Zugriff nicht mehr ausschalten.")
+                Text("Mit einem Bildschirmzeit-Code, den nur die Vertrauensperson kennt, lässt sich Lumen nicht mehr löschen. Schaltet jemand den Zugriff trotzdem aus, zeigt Lumen es hier an und zählt es im Wochenbericht.")
             }
             .listRowBackground(Theme.card)
             if !blocker.authorized {

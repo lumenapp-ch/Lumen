@@ -88,6 +88,12 @@
   };
   app.whenReady().then(() => { bioFragen(); setInterval(bioFragen, 5 * 60000); });
 
+  // Telefon, SMS und WhatsApp: nur anbieten, was es auf diesem Handy gibt
+  let wege = [];
+  const wegeFragen = () => ab.request({ t: 'android', op: 'wege' }, 10000).then(l => { if (Array.isArray(l)) wege = l; }).catch(() => {});
+  app.getApplicationNameForProtocol = p => wege.includes(String(p).split(':')[0]) ? String(p) : '';
+  app.whenReady().then(() => { wegeFragen(); setInterval(wegeFragen, 5 * 60000); });
+
   // Updates (gleiche Nummer wie Mac, iPhone, Windows): latest-android.json aus dem neuesten Release laden,
   // Signaturen (Ed25519) und SHA-256 prüfen wie am Mac (lib/updater.js), dann fragt Android einmal «Installieren».
   const updater = require('./lib/updater');

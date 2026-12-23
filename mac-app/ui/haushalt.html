@@ -25,7 +25,7 @@ h1{font:600 30px LumenTitel,Georgia,serif;margin:0}.sub{color:var(--mut);font-si
 .tipp{font-size:13px;border-radius:12px;padding:7px 12px;background:var(--card);border:1px solid var(--bd);display:flex;gap:7px;align-items:center}
 .tipp:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--acc);flex:none}
 .tipp.warn:before{background:var(--aus)}.tipp.gut:before,.tipp.spende:before{background:var(--ein)}.tipp.acht:before{background:#d1a54a}
-.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}.grid>*{min-width:0}
 .c{padding:16px 18px;margin-bottom:16px}
 .c h2{font:600 18px LumenTitel,serif;margin:0 0 10px;display:flex;align-items:center;gap:8px}.c h2 .r{margin-left:auto;font:600 12.5px LumenText;color:var(--acc);cursor:pointer;background:none;border:0;padding:0}
 .add{display:flex;gap:8px;align-items:center;background:var(--soft);border:1px dashed #e1cfa6;border-radius:14px;padding:10px;margin-bottom:6px;flex-wrap:wrap}
@@ -45,7 +45,7 @@ h1{font:600 30px LumenTitel,Georgia,serif;margin:0}.sub{color:var(--mut);font-si
 .e .t{flex:1;min-width:0}.e .t div{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.e .t small{color:var(--mut);font-size:12px}
 .e .b{font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag{font-size:10.5px;font-weight:800;color:var(--acc);background:#fff3d6;border-radius:20px;padding:1px 7px;margin-left:6px;vertical-align:1px}
-.leer{color:var(--mut);font-size:13.5px;padding:22px 8px;text-align:center;line-height:1.6}
+.leer{color:var(--mut);font-size:13.5px;padding:22px 8px;text-align:center;line-height:1.6}.leer.schlicht{padding:10px 0;text-align:left}
 .donut{display:flex;gap:18px;align-items:center}
 .donut svg{flex:none}
 .leg{flex:1;font-size:13px;min-width:0}.leg div{display:flex;align-items:center;gap:8px;padding:3px 4px;border-radius:7px;cursor:pointer}.leg div:hover,.leg div.on{background:rgba(168,120,31,.08)}
@@ -88,7 +88,7 @@ table.imp select{font-size:12.5px;padding:3px 6px;border-radius:7px;border:1px s
 .toast.an{opacity:1;transform:translateX(-50%)}
 .symwahl{display:flex;flex-wrap:wrap;gap:4px}.symwahl button{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:0;display:grid;place-items:center}
 .symwahl button.on{border-color:var(--acc);background:#fff3d6;color:var(--acc)}.symwahl svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:900px){.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr}}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
 <div class="top"><div><h1>Haushaltsbuch</h1><div class="sub">Einnahmen und Ausgaben, verschlüsselt auf diesem Mac.</div></div>
 <button class="pill" id="auge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Beträge verbergen</span></button>

@@ -8,7 +8,7 @@
     const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k || ''); if (!m) return '';
     const d = new Date(+m[1], m[2] - 1, +m[3]), h = new Date(), n = Math.round((d - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5), loc = window.LUMEN_LOCALE || 'de-CH';
     if (lang) return d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const t = n === 0 ? T('Heute') : n === 1 ? T('Morgen') : n === -1 ? T('Gestern') : d.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: d.getFullYear() === h.getFullYear() ? undefined : 'numeric' });
+    const t = n === 0 ? T('Heute') : n === 1 ? window.lumenMorgen : n === -1 ? T('Gestern') : d.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: d.getFullYear() === h.getFullYear() ? undefined : 'numeric' });
     return t + (zeit ? ', ' + zeit : '');
   }
   // Ein Treffer als { titel, unter, wann } (fertiges HTML, Inhalte der Person werden nie übersetzt)

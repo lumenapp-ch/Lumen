@@ -2,7 +2,7 @@
 // MIT-, BSD-, Apache- und ähnliche Lizenzen verlangen, dass ihr Text mit dem Programm mitkommt. Beim Zusammenpacken
 // (esbuild, minify) gehen die Hinweise in den Dateien oft verloren, darum stehen sie hier gesammelt.
 // Welche Pakete wirklich in Lumen landen, sagt esbuild selbst (metafile), dazu die Ordner, die fertig kopiert werden.
-// Aufruf: node build/lizenzen.mjs   (nach npm ci; für die KI-Hilfe auch npm ci in ki-motor/, sonst fehlt sie in der Liste)
+// Aufruf: node build/lizenzen.mjs   (nach npm ci)
 import * as esbuild from 'esbuild';
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,16 +60,6 @@ for (const [ein, platform, w] of BUENDEL) {
   }
 }
 for (const [name, w] of KOPIERT) merke(path.join(NM, name), w);
-// KI-Hilfe (nur Mac mit Apple-Chip): node-llama-cpp und alles, was es mitbringt
-const KI = path.join(APP, 'ki-motor', 'node_modules');
-if (fs.existsSync(KI)) {
-  const lock = JSON.parse(fs.readFileSync(path.join(APP, 'ki-motor', 'package-lock.json'), 'utf8'));
-  for (const [k, v] of Object.entries(lock.packages || {})) {
-    if (!k || v.dev || v.optional) continue;
-    merke(path.join(APP, 'ki-motor', k), 'mac');
-  }
-  merke(path.join(KI, '@node-llama-cpp', 'mac-arm64-metal'), 'mac');
-} else console.warn('Hinweis: ki-motor/node_modules fehlt, die KI-Hilfe fehlt in der Liste (npm ci in ki-motor/).');
 
 // Lizenztext je Paket (LICENSE, LICENCE, COPYING, NOTICE …); gleiche Texte nur einmal speichern
 const texte = [], textNr = new Map();
@@ -118,6 +108,9 @@ for (const [ordner, p] of [...pakete].sort((a, b) => a[1].name.localeCompare(b[1
   if (liste.some(x => x[0] === p.name && x[1] === p.version)) continue;
   liste.push([p.name, p.version, p.lizenz, nr, p.wo]);
 }
+// Bildmodell von Lumen (ui/bild-modell.bin): kein npm-Paket, Lizenz liegt in build/bildmodell/
+texte.push(fs.readFileSync(path.join(APP, 'build', 'bildmodell', 'LICENSE'), 'utf8').trim());
+liste.push(['TinyCLIP', 'ViT-40M-32', 'MIT', texte.length - 1, 'beide']);
 const ohne = liste.filter(x => x[3] < 0).map(x => x[0]);
 if (ohne.length) console.warn('Ohne Lizenztext (nur Name der Lizenz):', ohne.join(', '));
 const kopf = '// Erzeugt mit build/lizenzen.mjs. Nicht von Hand ändern.\n';

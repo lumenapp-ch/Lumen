@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, webContents, session, protocol, ipcMain, net, Menu, shell, dialog, clipboard, desktopCapturer, safeStorage: schluesselbundSpeicher, systemPreferences, screen, utilityProcess } = require('electron');
+const { app, BrowserWindow, WebContentsView, webContents, session, protocol, ipcMain, net, Menu, shell, dialog, clipboard, desktopCapturer, safeStorage: schluesselbundSpeicher, systemPreferences, screen } = require('electron');
 const i18n = require('./lib/i18n'); // Lumen in vier Sprachen: übersetzt Menüs, Dialoge und Mitteilungen
 const { Notification } = i18n.einhaengen(require('electron'));
 const pwLib = require('./lib/passwoerter');
@@ -9,6 +9,7 @@ const pkLib = require('./lib/passkeys'); // eigene Passkeys (Mac, 21.12.)
 const tresorLib = require('./lib/tresor');
 let tresor = null;
 const sicher = require('./lib/sicher-schreiben');
+const { altesLoeschen } = require('./lib/altes-loeschen');
 const safeStorage = process.platform === 'darwin'
   ? ['isEncryptionAvailable', 'encryptString', 'decryptString'].reduce((o, f) => (o[f] = (...a) => (tresor || (tresor = tresorLib.create(app.getPath('userData'), { name: app.getName(), fallback: schluesselbundSpeicher })))[f](...a), o), {})
   : schluesselbundSpeicher;
@@ -20,6 +21,9 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const settings = require('./lib/settings');
 const plattform = require('./lib/plattform'); // Mac oder Windows: Systempfade und Schutz
+const tabOrdnung = require('./lib/tab-ordnung'); // Tabs anheften und gruppieren
+const lzLib = require('./lib/lesezeichen'); // Lesezeichen-Ordner, Übernahme aus anderen Browsern, Später lesen
+const betrug = require('./lib/betrug'); // Warnung vor Betrugsseiten, Vergleich auf dem Gerät
 const werbe = require('./lib/werbeblocker'); // Werbeblocker und Cookie-Banner (lokal)
 const webappIds = new Set(); // Messenger, Karte, Zoom: ohne Werbeblocker, damit sie sicher laufen
 const filter = require('./lib/filter');
@@ -58,6 +62,8 @@ async function bioPruefen(wofuer) { try { if (process.platform === 'darwin') { a
 }
 const DATA = path.join(__dirname, 'data');
 const BLOCKED = 'lumen://app/blocked.html';
+const BETRUG = 'lumen://app/betrug.html';
+const betrugSeite = new Map(); // webContents-ID → { url, host } der zurückgehaltenen Seite
 const START = 'lumen://app/start.html';
 const BAR_HEIGHT = 112;
 const SIDE_W = 60; // schmale Seitenleiste links; beim Drüberfahren klappt sie über der Seite auf (200)
@@ -79,6 +85,9 @@ let classifierWin = null;
 let splash = null;      // Startbild-Ansicht beim Öffnen
 let splashSchonGezeigt = false;
 let overlay = null;    // null | 'sos' | 'focus'
+let sosHilfe = false;  // Notfall: Anlaufstellen liegen über der Notfall-Seite, der Browser bleibt gesperrt (23.12.)
+const SOS_HILFE = ['anlaufstellen', 'beichte'];
+const hilfeOffen = () => overlay === 'sos' && sosHilfe && !locked && !!inner && SOS_HILFE.includes(inner.name);
 let locked = null;     // null | 'quiet' | 'limit'
 const tabs = [];       // { id, view }
 let activeId = null;
@@ -250,8 +259,13 @@ function setupFilter() {
     if (d.resourceType === 'mainFrame' && d.webContents) d.webContents.__lumenPost = d.method === 'POST'; // abgeschicktes Formular: Tab nie schlafen legen (neu laden schickte es nochmals)
     const cu = ohneUebersetzung(d.url); // übersetzte Seiten werden wie das Original geprüft
     const r = filter.check(cu, effS(), DATA);
+    const vs = d.resourceType === 'mainFrame' && !hilfeSeite(cu) ? versuchSeite(d, cu) : '';
     if (s.enabled && (/^(mainFrame|subFrame)$/.test(d.resourceType) || (/^(xhr|fetch|other)$/.test(d.resourceType) && /search|suggest|complete|query|such/i.test(d.url.split('?')[0]))) && suchfilter.badUrl(cu) && !hilfeSeite(cu)) {
       if (d.resourceType === 'mainFrame') suchSperre(d.webContents);
+      return cb({ cancel: true });
+    }
+    if (vs && r !== 'block') { // offene Suche in dieselbe Richtung: Vorwarnung, oder die Pause beginnt gerade
+      const wc = d.webContents; setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(vs === 'pause' ? START : BLOCKED + '#warnung'); });
       return cb({ cancel: true });
     }
     if (d.resourceType === 'mainFrame' && inSchlaf() && !eveningAllowed(cu)) {
@@ -264,10 +278,6 @@ function setupFilter() {
       if (wc) setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#abend'); });
       return cb({ cancel: true });
     }
-    if (d.resourceType === 'mainFrame' && s.enabled && s.youtubeRuhig !== false) { // Shorts als normales Video öffnen
-      const m = /^https:\/\/(?:www\.|m\.)?youtube\.com\/shorts\/([\w-]{6,})/.exec(d.url);
-      if (m) return cb({ redirectURL: 'https://www.youtube.com/watch?v=' + m[1] });
-    }
     if (d.resourceType === 'mainFrame' && s.enabled && /^https?:/.test(cu)) { // Schutzregeln: Instagram, TikTok …
       const dz = dienstZiel(d.webContents, cu);
       if (dz) return cb(dz.redirect ? { redirectURL: dz.redirect } : { cancel: true });
@@ -279,6 +289,12 @@ function setupFilter() {
         if (wc) setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#fokus'); });
         return cb({ cancel: true });
       }
+      const falle = s.betrugWarnung !== false && betrug.treffer(cu); // nachgemachte Bank-, Post- oder Paketseite: erst warnen
+      if (falle) {
+        const wc = d.webContents;
+        if (wc) { betrugSeite.set(wc.id, { url: d.url, host: falle }); setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BETRUG); }); }
+        return cb({ cancel: true });
+      }
       const ruht = taRuhtUrl(cu); // Mein Tagesablauf: nur Ruhe, kein Schutz (öffnen geht auf der Seite ohne Passwort)
       if (ruht) {
         const wc = d.webContents; if (wc) { lastBlocked.set(wc.id, d.url); taSeite.delete(wc.id); }
@@ -287,6 +303,14 @@ function setupFilter() {
       }
     }
     if (r !== 'block' && !(r && r.redirect)) { const w = werbe.netz(d); if (w) return cb(w); } // Werbung und Tracker: nur zusätzlich sperren
+    if (d.resourceType === 'mainFrame' && r !== 'block') {
+      const atem = atemPruefen(d, cu);
+      if (atem) {
+        const wc = d.webContents; wc.__lumenAtem = { ...atem, url: d.url, ab: Date.now() };
+        setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#atem'); });
+        return cb({ cancel: true });
+      }
+    }
     if (r === 'allow') return cb({});
     if (r === 'block') {
       if (d.resourceType === 'mainFrame' && d.webContents) {
@@ -314,7 +338,7 @@ function setupFilter() {
   ses.webRequest.onHeadersReceived({ urls: ['https://*/*'], types: ['mainFrame'] }, (d, cb) => { pruefseiteMerken(d); cb({}); });
   ses.setDisplayMediaRequestHandler(bildschirmTeilen); // Bildschirm teilen nur auf Videoanruf-Seiten (21.12.)
   ses.setPermissionCheckHandler((wc, perm, origin, d) => { const st = seitenRechtStand(wc, perm, origin, d); return st === null ? !(RECHT_FRAGBAR[perm] && istFragWc(wc)) : st; });
-  ses.setPermissionRequestHandler((wc, perm, cb, d) => seitenRechtFragen(wc, perm, d, cb) || cb(['fullscreen', 'clipboard-sanitized-write'].includes(perm) || (['speaker-selection', 'storage-access', 'top-level-storage-access'].includes(perm) && istTabWc(wc)) || (perm === 'openExternal' && anmeldung.appLinkDirekt(d && d.externalURL)) || (perm === 'geolocation' && !!inner && inner.name === 'karte' && inner.view.webContents === wc && MAPS_OK(String((d && d.requestingUrl) || wc.getURL()))) ||
+  ses.setPermissionRequestHandler((wc, perm, cb0, d, cb = perm === 'media' ? ja => { if (ja) anrufMerken(wc); cb0(ja); } : cb0) => seitenRechtFragen(wc, perm, d, cb) || cb(['fullscreen', 'clipboard-sanitized-write'].includes(perm) || (['speaker-selection', 'storage-access', 'top-level-storage-access'].includes(perm) && istTabWc(wc)) || (perm === 'openExternal' && anmeldung.appLinkDirekt(d && d.externalURL)) || (perm === 'geolocation' && !!inner && inner.name === 'karte' && inner.view.webContents === wc && MAPS_OK(String((d && d.requestingUrl) || wc.getURL()))) ||
     (perm === 'display-capture' && teilenErlaubt(wc, (d && d.requestingUrl) || wc.getURL())) || (['media', 'display-capture'].includes(perm) && !!inner && istWebApp(inner.name) && webappDef(inner.name).kamera && inner.view.webContents === wc && webappDef(inner.name).ok(String((d && d.requestingUrl) || wc.getURL()))) || (['media', 'display-capture', 'notifications'].includes(perm) && !!inner && MESSENGER.includes(inner.name) && inner.view.webContents === wc && WEBAPPS[inner.name].ok(String((d && d.requestingUrl) || wc.getURL()))))); // Standort nur für Google Maps; Kamera/Mikrofon nur für Zoom und Messenger in ihrer Lumen-Seite. Lautsprecher wählen (Videoanrufe) und eingebettete Anmeldungen (Storage Access, z. B. SharePoint in Teams) in Tabs: erlaubt (20.12.)
 }
 
@@ -362,8 +386,6 @@ function chromeMarke(kopf) {
 }
 
 // ---------- Bilderkennung (lokal, im verborgenen Fenster) ----------
-let jobId = 0;
-const jobs = new Map();
 const cache = new Map();
 // ---------- Kamera, Mikrofon, Mitteilungen, Einfügen und Standort: in normalen Tabs einmal pro Seite fragen (20.12.) ----------
 // Wie in Chrome: «meet.google.com möchte deine Kamera benutzen» → Erlauben / Nicht erlauben, die Antwort gilt für diese Seite.
@@ -460,27 +482,22 @@ ipcMain.on('seitenRechtStand', e => {
 function seitenRechteVon(url) { const o = rechtUrsprung(url); const r = o && rechteLaden()[o]; return r && Object.keys(r).length ? o : ''; }
 function seitenRechteZuruecksetzen(o) { const l = rechteLaden(); if (l[o]) { delete l[o]; rechteSpeichern(); } }
 
-function createClassifier() {
-  classifierWin = new BrowserWindow({
-    show: false,
-    webPreferences: { preload: path.join(__dirname, 'ui', 'classifier-preload.js'), backgroundThrottling: false, sandbox: true }
-  });
-  classifierWin.loadURL('lumen://app/classifier.html');
-  classifierWin.on('closed', () => { classifierWin = null; });
-}
-ipcMain.on('classified', (e, { id, result }) => {
-  const j = jobs.get(id);
-  if (j) { jobs.delete(id); j(result); }
+// Bilderkennung in einem unsichtbaren Fenster. Stürzt sie ab oder hängt sie, startet sie von selbst neu (lib/erkennung.js).
+const bildMotor = require('./lib/erkennung')({
+  haengt: plattform.ANDROID ? 180000 : 60000, // auf einem einfachen Handy dauert das Laden der Modelle beim ersten Bild deutlich länger
+  starten: ({ weg }) => {
+    const w = classifierWin = new BrowserWindow({
+      show: false,
+      webPreferences: { preload: path.join(__dirname, 'ui', 'classifier-preload.js'), backgroundThrottling: false, sandbox: true }
+    });
+    w.webContents.on('render-process-gone', (e, d) => setImmediate(() => weg(d.reason === 'clean-exit'))); // erst nach dem Ereignis abräumen
+    w.on('closed', () => { if (classifierWin === w) classifierWin = null; weg(true); }); // beim Beenden von Lumen
+    return { bereit: w.loadURL('lumen://app/classifier.html'), senden: a => w.webContents.send('classify', a), beenden: () => { if (!w.isDestroyed()) w.destroy(); } };
+  }
 });
-function classifierJob(payload, timeout = 30000) {
-  if (!classifierWin) createClassifier();
-  const id = ++jobId;
-  return new Promise(resolve => {
-    jobs.set(id, resolve);
-    classifierWin.webContents.send('classify', { id, ...payload });
-    setTimeout(() => { if (jobs.has(id)) { jobs.delete(id); resolve({ ok: false, error: 'timeout' }); } }, timeout);
-  });
-}
+app.on('child-process-gone', (e, d) => { if (d.type === 'GPU' && d.reason !== 'clean-exit') bildMotor.neuStarten(); });
+ipcMain.on('classified', (e, { id, result }) => { if (classifierWin && e.sender === classifierWin.webContents) bildMotor.antwort(id, result); });
+const classifierJob = (payload, timeout) => bildMotor.pruefen(payload, timeout);
 const classifyBytes = (bytes, type, prio) => classifierJob({ bytes, type, prio: !!prio });
 function verdictOf(sc) {
   if (!sc) return 'ok';
@@ -720,10 +737,10 @@ async function releaseBlocked(wc, arg) {
 // Gesperrte Adresse freigeben (Passwort, Code oder Freigabe-Link sind schon geprüft)
 async function freigabeAnwenden(url, mode) {
   let host = ''; try { host = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return { ok: false }; }
-  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten, der Filter bleibt dabei an
-    dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.FREIGABE_MIN * 60000);
+  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten (Streaming 3 Stunden), der Filter bleibt dabei an
+    dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.minuten(url) * 60000);
     countDay('freigaben');
-    return { ok: true, minuten: dienste.FREIGABE_MIN };
+    return { ok: true, minuten: dienste.minuten(url) };
   }
   const kanal = tgKanal(url);
   if (kanal) { // Telegram-Kanal oder -Gruppe einzeln freigeben
@@ -750,11 +767,13 @@ ipcMain.handle('kf', async (e, msg) => {
       const vertraut = eigeneSeite(e.senderFrame && e.senderFrame.url); // eigene Lumen-Website: Film und Bilder ungeprüft
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
-      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false };
+      return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false,
+        streaming: dienste.streaming(e.sender.getURL()) }; // offen ist ein Streaming-Dienst nur mit Freigabe
     }
     case 'classify': {
       const r = await classify(msg, (e.senderFrame && e.senderFrame.url) || e.sender.getURL());
-      return r;
+      // Bilderkennung ausgefallen: verdecken, in jeder Stufe und auch in Chats
+      return r.ausfall ? { ok: true, scores: { porn: 1, hentai: 0, sexy: 0, neutral: 0, drawing: 0 } } : r;
     }
     case 'imageHidden': stats.images++; countDay('images'); return true;
     case 'blockPage':
@@ -776,11 +795,13 @@ const DEFAULT_BOOKMARKS = [
   { url: 'https://www.deepl.com/', title: 'DeepL' },
   { url: 'https://www.srf.ch/news', title: 'SRF News' }
 ];
+let lzStand = 0, lzGesendet = -1; // die Leiste bekommt die Liste nur, wenn sich etwas geändert hat (nach einer Übernahme können es Tausende sein)
 function loadBookmarks() {
   bookmarksFile = path.join(app.getPath('userData'), 'bookmarks.json');
-  try { bookmarks = sicher.lesenStreng(bookmarksFile); } catch { bookmarks = DEFAULT_BOOKMARKS.slice(); }
+  try { bookmarks = lzLib.sauber(sicher.lesenStreng(bookmarksFile)); } catch { bookmarks = DEFAULT_BOOKMARKS.slice(); }
+  lzStand++;
 }
-function saveBookmarks() { try { sicher.schreiben(bookmarksFile, JSON.stringify(bookmarks, null, 2)); } catch {} }
+function saveBookmarks() { lzStand++; try { sicher.schreiben(bookmarksFile, JSON.stringify(bookmarks, null, 2)); } catch {} lzSeiteSenden(); }
 
 // ---------- Downloads: erst prüfen, dann speichern ----------
 const downloads = [];
@@ -1014,7 +1035,7 @@ async function checkDownload(file, nameEcht) {
   if (PROGRAMM.test(name)) return { ok: false, programm: true, reason: PROGRAMM_GRUND };
   if (IMG.test(name)) {
     const r = await classifierJob({ bytes: fs.readFileSync(file), type: '' }, 5 * 60000);
-    if (!r.ok) return strict ? { ok: false, reason: 'Bild konnte nicht geprüft werden.' } : { ok: true };
+    if (!r.ok) return strict || r.ausfall ? { ok: false, reason: 'Bild konnte nicht geprüft werden.' } : { ok: true };
     return verdictOf(r.scores) === 'bad' ? { ok: false, reason: 'Das Bild ist unangemessen.' } : { ok: true };
   }
   if (VID.test(name)) {
@@ -1038,7 +1059,7 @@ async function checkDownload(file, nameEcht) {
         if (pw == null) return { ok: false, reason: 'Das PDF ist mit einem Passwort geschützt und wurde nicht geprüft.' };
         r = await classifierJob({ pdf: 'lumen://app/__dl/' + token, strict, passwort: pw }, 10 * 60000);
       }
-      if (!r.ok) return strict ? { ok: false, reason: 'Das PDF konnte nicht geprüft werden.' } : { ok: true };
+      if (!r.ok) return strict || r.ausfall ? { ok: false, reason: 'Das PDF konnte nicht geprüft werden.' } : { ok: true };
       if (r.bad) return { ok: false, reason: `Unangemessene Seiten gefunden (${r.badFrames} von ${r.frames} geprüften Seiten).` };
       if (r.text && textfilter.bad(r.text, strict)) return { ok: false, reason: 'Das PDF enthält unpassende Texte.' };
       return { ok: true };
@@ -1109,15 +1130,17 @@ function setupDownloads() {
 
 // ---------- Tabs ----------
 const teilungSeite = id => !teilung ? '' : id === teilung.l ? 'l' : id === teilung.r ? 'r' : ''; // für die Tabs oben
+// Ist die Ansicht noch da? Schliesst sich eine Seite, ist view.webContents nicht mehr gesetzt (nicht nur «isDestroyed»)
+const lebt = v => !!(v && v.webContents && !v.webContents.isDestroyed());
 function tabState(t) {
   const wc = t.view.webContents;
   let url = wc.getURL();
-  if (t.spaeter) return { id: t.id, title: t.spaeter.ti || t.spaeter.u, url: t.spaeter.u, loading: false, canBack: false, canForward: false, active: t.id === activeId, geteilt: teilungSeite(t.id), bookmarked: bookmarks.some(b => b.url === t.spaeter.u) };
+  if (t.spaeter) return { id: t.id, title: t.spaeter.ti || t.spaeter.u, url: t.spaeter.u, loading: false, canBack: false, canForward: false, active: t.id === activeId, geteilt: teilungSeite(t.id), fest: !!t.fest, gruppe: t.gruppe || null, bookmarked: bookmarks.some(b => b.url === t.spaeter.u) };
   if (url.startsWith('lumen://app/start')) url = '';
   else if (istFehlerSeite(url)) url = fehlerZiel(url);
   return { id: t.id, title: wc.getTitle() || 'Neuer Tab', url, loading: wc.isLoading(),
-    canBack: wc.navigationHistory.canGoBack(), canForward: wc.navigationHistory.canGoForward(), active: t.id === activeId, geteilt: teilungSeite(t.id),
-    bookmarked: bookmarks.some(b => b.url === wc.getURL()), ton: wc.isCurrentlyAudible(), stumm: wc.isAudioMuted() };
+    canBack: wc.navigationHistory.canGoBack(), canForward: wc.navigationHistory.canGoForward(), active: t.id === activeId, geteilt: teilungSeite(t.id), fest: !!t.fest, gruppe: t.gruppe || null,
+    bookmarked: bookmarks.some(b => b.url === wc.getURL()), ton: wc.isCurrentlyAudible(), stumm: wc.isAudioMuted(), ...(plattform.ANDROID ? { gemerkt: spaeterHat(wc.getURL()) } : {}) };
 }
 // Heruntergeladene Dateien als «aus dem Internet» markieren (wie Safari und Chrome), damit macOS oder Windows beim Öffnen prüft und fragt
 function quarantaene(f, url) {
@@ -1128,11 +1151,16 @@ function quarantaene(f, url) {
   try { require('child_process').execFile('/usr/bin/xattr', ['-w', 'com.apple.quarantine', wert, f], () => {}); } catch {}
 }
 function sendTabs() {
-  if (win && !win.isDestroyed()) { win.webContents.send('tabs', tabs.map(tabState)); win.webContents.send('bookmarks', bookmarks); }
+  if (win && !win.isDestroyed()) { 
+    win.webContents.send('gruppen', gruppen);
+    win.webContents.send('tabs', tabs.filter(t => lebt(t.view)).map(tabState));
+    if (lzGesendet !== lzStand) { lzGesendet = lzStand; win.webContents.send('bookmarks', bookmarks); }
+    tabListeSenden();
+  }
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', ki: 'Lumi', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -1159,6 +1187,7 @@ function innerPage(name, hash) {
 // wenn man in einen anderen Tab oder auf eine Lumen-Seite wechselt (Wunsch 20.12.: vorher war z. B. WhatsApp danach zu).
 function closeInner(quiet, schliessen) {
   if (!inner) return;
+  if (!quiet) sosHilfe = false; // zurück zur Notfall-Seite
   const v = inner.view, name = inner.name, shim = inner.shim; inner = null;
   try { win.contentView.removeChildView(v); } catch {}
   if (!schliessen && webappDef(name) && v.webContents && !v.webContents.isDestroyed()) waParken(name, v, shim);
@@ -1166,10 +1195,16 @@ function closeInner(quiet, schliessen) {
   if (!quiet) { layout(); if (win && !win.isDestroyed()) win.webContents.send('inner', null); }
   waTabsSenden();
 }
+// Lumen-Seiten speichern beim Tippen mit kurzer Verzögerung (ui/sichern.js). Vor dem Schliessen holen sie das nach,
+// sonst gehen die letzten Worte verloren. Webseiten und Web-Apps schliessen sofort.
+function sichernDann(wc, weiter) {
+  if (!wc || wc.isDestroyed() || wc.isCrashed() || !(wc.getURL() || '').startsWith('lumen://app/')) { weiter(); return Promise.resolve(); }
+  return Promise.race([wc.executeJavaScript('window.lumenJetztSichern ? window.lumenJetztSichern().then(() => 1) : 1').catch(() => {}), new Promise(r => setTimeout(r, 800))]).then(weiter);
+}
 function waBeenden(name, v) {
   const i = waOffen.indexOf(name); if (i >= 0) waOffen.splice(i, 1);
   // Messenger laufen im Hintergrund weiter, damit neue Nachrichten gezählt und gemeldet werden
-  if (!(msgBg[name] && msgBg[name].view === v && nachrEinst().hintergrund !== false)) { try { v.webContents.close(); } catch {} if (msgBg[name] && msgBg[name].view === v) delete msgBg[name]; }
+  if (!(msgBg[name] && msgBg[name].view === v && nachrEinst().hintergrund !== false)) { sichernDann(v.webContents, () => { try { v.webContents.close(); } catch {} }); if (msgBg[name] && msgBg[name].view === v) delete msgBg[name]; }
   else bgUnterlegen(v);
 }
 // ---------- Offene Web-App-Tabs: bleiben geladen, auch wenn gerade ein anderer Tab vorne ist ----------
@@ -1208,7 +1243,7 @@ let teilerView = null, teilerOben = ''; // Rahmen und Griff, liegt hinter den be
 const TEILER_B = 12, TEILER_R = 3; // Breite des Griffs, Platz für den Rahmen
 const geteilt = () => !!teilung && (activeId === teilung.l || activeId === teilung.r);
 // Die Webseiten, die gerade zu sehen sind: beide Seiten oder nur der vordere Tab. Schutz und Zeiten müssen immer alle davon prüfen.
-function vorneTabs() { return (geteilt() ? [teilung.l, teilung.r] : [activeId]).map(id => tabs.find(t => t.id === id)).filter(Boolean); }
+function vorneTabs() { return (geteilt() ? [teilung.l, teilung.r] : [activeId]).map(id => tabs.find(t => t.id === id)).filter(t => t && lebt(t.view)); }
 function teilungMasse(w, h) {
   const x0 = SIDE_W, breite = Math.max(0, w - SIDE_W), hoehe = Math.max(0, h - BAR_HEIGHT), platz = Math.max(0, breite - TEILER_B);
   const min = Math.min(280, platz / 2), lb = Math.round(Math.max(min, Math.min(platz - min, breite * teilung.anteil - TEILER_B / 2)));
@@ -1245,7 +1280,7 @@ function teilen(l, r) {
   if (!a || !b || a === b || locked || overlay) return;
   closeInner(); suchenZu();
   teilung = { l, r, anteil: teilung ? teilung.anteil : 0.5 }; teilerOben = '';
-  tabs.splice(tabs.indexOf(b), 1); tabs.splice(tabs.indexOf(a) + 1, 0, b); // die beiden Tabs stehen auch oben nebeneinander
+  tabs.splice(tabs.indexOf(b), 1); tabs.splice(tabs.indexOf(a) + 1, 0, b); if (!a.fest) { b.fest = false; b.gruppe = a.gruppe || null; } tabsOrdnen(); // die beiden Tabs stehen auch oben nebeneinander
   tabWecken(a); activate(r); b.view.webContents.focus(); tabsMerkenBald();
 }
 function teilungEnde() { if (!teilung) return; teilung = null; teilerOben = ''; layout(); sendTabs(); }
@@ -1279,12 +1314,12 @@ async function tabDarfSchlafen(t) {
 }
 let tabSchlafLaeuft = false;
 async function tabsSchlafen(nach = TAB_SCHLAF_NACH) {
-  if (tabSchlafLaeuft) return; tabSchlafLaeuft = true;
+  if (tabSchlafLaeuft || plattform.ANDROID) return; tabSchlafLaeuft = true; // Android teilt sich einen Prozess für alle Seiten: Schlafen spart dort nichts und lüde sie nur neu
   try {
     const jetzt = Date.now(), vorne = vorneTabs();
     for (const t of vorne) t.gesehen = jetzt;
     for (const t of tabs.slice()) {
-      if (vorne.includes(t) || jetzt - t.gesehen < nach || t.view.webContents.isDestroyed() || !(await tabDarfSchlafen(t))) continue;
+      if (vorne.includes(t) || jetzt - t.gesehen < nach || !lebt(t.view) || !(await tabDarfSchlafen(t))) continue;
       t.schlaeft = true;
       t.view.webContents.forcefullyCrashRenderer();
     }
@@ -1293,7 +1328,7 @@ async function tabsSchlafen(nach = TAB_SCHLAF_NACH) {
 setInterval(() => tabsSchlafen().catch(() => {}), 60000);
 function tabWecken(t) {
   t.gesehen = Date.now();
-  if (t.schlaeft) { t.schlaeft = false; if (!t.view.webContents.isDestroyed()) t.view.webContents.reload(); return; }
+  if (t.schlaeft) { t.schlaeft = false; if (lebt(t.view)) t.view.webContents.reload(); return; }
   if (!t.spaeter) return; const u = t.spaeter.u; t.spaeter = null; t.view.webContents.loadURL(u).catch(() => {}); }
 // Linkziel unten links, solange die Maus auf einem Link liegt (wie Safari/Chrome, 21.12.). Nur Text, nichts wird geladen.
 let linkView = null, linkText = '', linkTab = null;
@@ -1332,7 +1367,7 @@ function vollbildView() {
 function vollbildVerlassen(wc) { wc.executeJavaScript('document.fullscreenElement && document.exitFullscreen().catch(() => {}); 0', true).catch(() => {}); }
 let vollbildAn = false;
 function layout() {
-  if (!win) return;
+  if (!win || win.isDestroyed()) return;
   const [w, h] = win.getContentSize();
   const voll = vollbildView();
   // Verdeckte Fensterleiste: Ihr Ziehbereich würde sonst Klicks oben im Video abfangen
@@ -1349,9 +1384,9 @@ function layout() {
     return;
   }
   if (inner) {
-    const showI = !overlay;
+    const hilfe = hilfeOffen(), showI = !overlay || hilfe, links = hilfe && !plattform.ANDROID ? 0 : SIDE_W; // im Notfall ist die Seitenleiste zu (auf dem Handy gibt es keine)
     inner.view.setVisible(showI);
-    if (showI) inner.view.setBounds({ x: SIDE_W, y: BAR_HEIGHT, width: Math.max(0, w - SIDE_W), height: Math.max(0, h - BAR_HEIGHT) });
+    if (showI) inner.view.setBounds({ x: links, y: BAR_HEIGHT, width: Math.max(0, w - links), height: Math.max(0, h - BAR_HEIGHT) });
   }
   let gedeckt = !!inner && !overlay;
   const zwei = geteilt() && !locked && !overlay && !inner ? teilungMasse(w, h) : null;
@@ -1379,6 +1414,7 @@ function layout() {
     sideView.setBounds({ x: 0, y: BAR_HEIGHT, width: sidePanel ? w : sideOpen ? 200 : SIDE_W, height: Math.max(0, h - BAR_HEIGHT) });
     if (!splash) win.contentView.addChildView(sideView); // immer zuoberst, damit die aufgeklappte Leiste über der Seite liegt
     if (vorView && vorRect) { vorView.setVisible(!(locked || overlay)); vorView.setBounds(vorRect); win.contentView.addChildView(vorView); } // Vorschläge der Adressleiste über allem
+    if (tabListe) { if (locked || overlay) tabListeZu(); else { const b = Math.min(TAB_LISTE_B, w); tabListe.setBounds({ x: w - b, y: 34, width: b, height: Math.max(0, Math.min(620, h - 40)) }); win.contentView.addChildView(tabListe); } }
     if (palette) { palette.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(palette); }
     if (asOffen && asView) { asView.setBounds({ x: 0, y: 0, width: w, height: h }); win.contentView.addChildView(asView); }
     if (linkView) {
@@ -1398,7 +1434,7 @@ function createSide() {
   win.contentView.addChildView(sideView); layout();
 }
 // Symbole auf der Startseite (bis 10, selbst gewählt); alles Übrige steht in der Seitenleiste (werkzeuge.json)
-const WZ_ALLE = ['tagebuch', 'programm', 'kurs', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'nachrichten', 'dokumente', 'dateitresor', 'uebersetzer', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
+const WZ_ALLE = ['tagebuch', 'programm', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'dokumente', 'dateitresor', 'uebersetzer', 'timer', 'rechner', 'qr', 'tagesablauf', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
 const WZ_STANDARD = ['tagebuch', 'heute', 'bibel', 'programm', 'kalender', 'mail', 'karte'];
 let wzCache = null;
 function wzStart() {
@@ -1414,11 +1450,20 @@ function maybeLeiste() {
   innerPage('leiste');
 }
 // Seitenleiste selbst gewählt (Aufräumen 19.12.): werkzeuge.json { start, leiste, zuletzt }. Ohne Wahl gilt ein Vorschlag, und Lumen fragt einmal.
-const WZ_PERSOENLICH = ['profil', 'passwoerter', 'tagesablauf', 'fokuszeiten', 'sicherung', 'zuhause', 'darstellung'];
+const WZ_PERSOENLICH = ['profil', 'passwoerter', 'tagesablauf', 'sicherung', 'zuhause', 'darstellung'];
 const WZ_LEISTE_STANDARD = ['tagebuch', 'programm', 'aufgaben', 'notizen', 'kalender', 'mail'];
 let wzDaten = null;
 const wzFile = () => path.join(app.getPath('userData'), 'werkzeuge.json');
-function wzLaden() { if (!wzDaten) { try { wzDaten = sicher.lesenStreng(wzFile()) || {}; } catch { wzDaten = {}; } } return wzDaten; }
+// Seit 23.12. ohne eigenes Symbol: Wer sie angeheftet hatte, findet an derselben Stelle die Seite, auf der sie jetzt stehen. Übriges fällt beim Lesen weg (wzGueltig).
+const WZ_OHNE_SYMBOL = ['kurs', 'nachschlagen', 'fokuszeiten']; // öffnen sich über Suche, Links und Rechtsklick
+const WZ_UMGEZOGEN = { kurs: 'programm', fokuszeiten: 'tagesablauf' };
+function wzLaden() {
+  if (!wzDaten) {
+    try { wzDaten = sicher.lesenStreng(wzFile()) || {}; } catch { wzDaten = {}; }
+    for (const f of ['start', 'leiste', 'zuletzt']) if (Array.isArray(wzDaten[f])) wzDaten[f] = [...new Set(wzDaten[f].map(k => WZ_UMGEZOGEN[k] || k))];
+  }
+  return wzDaten;
+}
 function wzSpeichern() { try { sicher.schreiben(wzFile(), JSON.stringify({ ...wzLaden(), start: wzCache || wzLaden().start })); } catch {} }
 const wzGueltig = k => (WZ_ALLE.includes(k) || istWebApp(k)) && (!MESSENGER.includes(k) || messengerAn().includes(k)) && (k !== 'zuhause' || s.zuhauseSchutz);
 function wzLeiste() {
@@ -1497,12 +1542,12 @@ ipcMain.handle('side', (e, cmd) => {
 });
 function seiteOeffnen(arg) {
   const t = active();
-  if (locked || overlay) return;
+  if (locked || (overlay && !(hilfeOffen() && SOS_HILFE.includes(arg)))) return;
   if (sidePanel) { sidePanel = false; layout(); }
   if (arg === 'leiste-waehlen') return innerPage('werkzeuge', '#leiste');
   if (arg === 'darstellung-sprache') return innerPage('darstellung', '#sprache');
-  if (['tagebuch', 'bibel', 'nachrichten'].includes(arg)) wzBenutzt(arg);
-  if (arg === 'tagebuch') openDiary(); else if (arg === 'verlaufSeite') openHistory(); else if (arg === 'bibel') { closeInner(); if (t) t.view.webContents.loadURL('lumen://app/bibel.html'); } else if (arg === 'nachrichten') { closeInner(); newTab('https://www.srf.ch/news'); } else if (arg === 'settings') openSettings(); else if (SEITEN.includes(arg) || istWebApp(arg)) openPage(arg); else if (arg === 'webapp-neu') innerPage('werkzeuge', '#neu');
+  if (['tagebuch', 'bibel'].includes(arg)) wzBenutzt(arg);
+  if (arg === 'tagebuch') openDiary(); else if (arg === 'verlaufSeite') openHistory(); else if (arg === 'bibel') { closeInner(); if (t) t.view.webContents.loadURL('lumen://app/bibel.html'); } else if (arg === 'settings') openSettings(); else if (SEITEN.includes(arg) || istWebApp(arg)) openPage(arg); else if (arg === 'webapp-neu') innerPage('werkzeuge', '#neu');
 }
 // Webseiten zoomen: ⌘+ / ⌘− / ⌘0, Trackpad und Knopf in der Leiste. Chromium merkt sich die Stufe je Webseite.
 const ZOOM_STUFEN = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
@@ -1571,15 +1616,12 @@ async function kontextMenue(wc, p, art) {
   const darf = !locked && !overlay;
   if (p.isEditable) {
     items.push(...bearbeitenPunkte(p, wc)); sep();
-    // KI-Hilfe: markierten Text verbessern und auf Wunsch gleich im Feld ersetzen
-    if (sel && darf && kiBereit()) { const k = (modus, o) => () => kiOeffnen(modus, sel, o, wc); items.push({ label: 'Lumi', submenu: [{ label: 'Verbessern', click: k('verbessern', { ton: 'freundlich' }) }, { label: 'Förmlicher', click: k('verbessern', { ton: 'foermlich' }) }, { label: 'Kürzer machen', click: k('verbessern', { ton: 'kuerzer' }) }, { label: 'Übersetzen …', click: k('uebersetzen') }] }); sep(); }
   }
   if (sel && !p.isEditable) {
     items.push({ label: 'Kopieren', role: 'copy' }); sep();
     const kurz = selK.length > 28 ? selK.slice(0, 26) + '…' : selK;
     if (darf && selK.split(' ').length <= 4) items.push({ label: `«${kurz}» nachschlagen`, click: () => openPageQ('nachschlagen', selK) });
     if (darf) items.push({ label: 'Auswahl übersetzen', click: () => openPageQ('uebersetzer', selK) });
-    if (darf && kiBereit()) items.push({ label: 'Lumi', submenu: [{ label: 'Erklären', click: () => kiOeffnen('gespraech', i18n.t('Erkläre mir bitte einfach:') + ' ' + sel) }, { label: 'Zusammenfassen', click: () => kiOeffnen('zusammenfassen', sel) }, { label: 'Übersetzen', click: () => kiOeffnen('uebersetzen', sel) }] });
     if (darf && selK.length <= 200 && !(s.enabled && suchfilter.bad(selK))) items.push({ label: 'Mit Google suchen (gefiltert)', click: () => newTab('https://www.google.com/search?safe=active&q=' + encodeURIComponent(selK)) });
     items.push(kmSprechen.has(wc.id) ? { label: 'Vorlesen stoppen', click: () => { kmSprechen.delete(wc.id); wc.executeJavaScript('speechSynthesis.cancel()').catch(() => {}); } } : { label: 'Vorlesen', click: () => kmVorlesen(wc, sel) });
     sep();
@@ -1600,12 +1642,13 @@ async function kontextMenue(wc, p, art) {
   }
   if (p.linkURL && /^(https?|mailto):/.test(p.linkURL)) {
     const l = p.linkURL, http = /^https?:/.test(l);
-    if (http && darf) items.push({ label: 'Link in neuem Tab öffnen', click: () => { closeInner(); newTab(l); } }, { label: 'Link im Hintergrund öffnen', click: () => newTab(l, true) });
+    if (http && darf) items.push({ label: 'Link in neuem Tab öffnen', click: () => { closeInner(); tabAus(wc, newTab(l)); } }, { label: 'Link im Hintergrund öffnen', click: () => tabAus(wc, newTab(l, true)) });
     { const hier = art === 'tab' && tabs.find(x => x.view.webContents === wc); if (http && darf && hier) items.push({ label: 'Link rechts daneben öffnen', click: () => { if (tabs.includes(hier)) teilen(hier.id, newTab(l, true).id); } }); }
     items.push({ label: 'Link kopieren', click: () => clipboard.writeText(l.replace(/^mailto:/, '')) });
     if (http) items.push({ label: 'Verknüpfte Datei speichern unter …', click: () => { dlFragenUrls.add(l); wc.downloadURL(l); } });
     if (http && darf) items.push({ label: 'QR-Code für diesen Link …', click: () => openPageQ('qr', l) });
     if (http) items.push({ label: 'Link als Lesezeichen sichern', enabled: !bookmarks.some(b => b.url === l), click: () => { bookmarks.push({ url: l, title: (kmText(p.linkText) || l).slice(0, 60) }); saveBookmarks(); sendTabs(); } },
+      { label: 'Link später lesen', enabled: !spaeterHat(l), click: () => spaeterMerken(l, kmText(p.linkText)) },
       { label: 'Link per Mail senden', click: () => shell.openExternal('mailto:?subject=' + encodeURIComponent(kmText(p.linkText).slice(0, 80)) + '&body=' + encodeURIComponent(l)) });
     sep();
   }
@@ -1621,19 +1664,19 @@ async function kontextMenue(wc, p, art) {
   }
   if (!sel && !p.isEditable && !p.linkURL && p.mediaType !== 'image') {
     if (url.startsWith('lumen://app/start')) {
-      if (darf) items.push({ label: 'Startseite anpassen …', click: () => openPage('werkzeuge') }, { label: 'Darstellung …', click: () => openPage('darstellung') });
+      if (darf) items.push({ label: 'Startseite anpassen …', click: () => innerPage('werkzeuge', '#leiste') }, { label: 'Darstellung …', click: () => openPage('darstellung') });
     } else if (art === 'tab') {
       items.push({ label: 'Zurück', enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() }, { label: 'Vorwärts', enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() }, { label: 'Neu laden', click: () => wc.reload() });
       if (web) {
         const hat = bookmarks.some(b => b.url === url); sep();
         items.push({ label: hat ? 'Lesezeichen entfernen' : 'Lesezeichen setzen', click: () => { const i = bookmarks.findIndex(b => b.url === url); if (i >= 0) bookmarks.splice(i, 1); else bookmarks.push({ url, title: (wc.getTitle() || url).slice(0, 60) }); saveBookmarks(); sendTabs(); } },
+          { label: spaeterHat(url) ? 'Aus «Später lesen» entfernen' : 'Später lesen', click: () => spaeterUmschalten(wc) },
           { label: 'Link der Seite kopieren', click: () => clipboard.writeText(url) },
           ...(seitenRechteVon(url) ? [{ label: 'Erlaubnisse dieser Seite zurücksetzen (Kamera, Mitteilungen …)', click: () => { seitenRechteZuruecksetzen(seitenRechteVon(url)); wc.reload(); } }] : []),
           { label: 'QR-Code für diese Seite …', enabled: darf, click: () => openPageQ('qr', url) },
           { label: 'Im Lesemodus öffnen', enabled: darf, click: () => wc.executeJavaScript(readerJs()).catch(() => {}) });
         sep();
         items.push({ label: 'Seite auf Deutsch übersetzen', click: () => seiteUebersetzen(wc, i18n.sprache()) });
-        if (darf && kiBereit()) items.push({ label: 'Seite von Lumi zusammenfassen lassen', click: async () => { let t = ''; try { t = await wc.executeJavaScript("((document.querySelector('article')||document.querySelector('main')||document.body).innerText||'').slice(0,24000)"); } catch {} if (t.trim()) kiOeffnen('zusammenfassen', t, { titel: wc.getTitle() }); } });
       } else sep();
       items.push(kmSprechen.has(wc.id) ? { label: 'Vorlesen stoppen', click: () => { kmSprechen.delete(wc.id); wc.executeJavaScript('speechSynthesis.cancel()').catch(() => {}); } }
         : { label: 'Seite vorlesen', click: async () => { let t = ''; try { t = await wc.executeJavaScript("((document.querySelector('article')||document.querySelector('main')||document.body).innerText||'').slice(0,20000)"); } catch {} kmVorlesen(wc, t); } },
@@ -1684,9 +1727,9 @@ function fensterAufHandler(wc, { url, disposition }) {
   const tabArt = ['foreground-tab', 'background-tab', 'new-window'].includes(disposition);
   if (tabArt && (/^https?:/.test(url) || url === 'about:blank' || url === '') && !locked && win && !win.isDestroyed()) {
     return { action: 'allow', outlivesOpener: true, overrideBrowserWindowOptions: { webPreferences: tabPrefs() },
-      createWindow: o => newTab(url, disposition === 'background-tab', null, o && o.webContents).view.webContents };
+      createWindow: o => tabAus(wc, newTab(url, disposition === 'background-tab', null, o && o.webContents)).view.webContents };
   }
-  if (/^https?:/.test(url)) newTab(url, disposition === 'background-tab');
+  if (/^https?:/.test(url)) tabAus(wc, newTab(url, disposition === 'background-tab'));
   return { action: 'deny' };
 }
 function anmeldeFensterEinrichten(fw) {
@@ -1772,6 +1815,7 @@ function tabNeuLaden(wc) { if (!wc || wc.isDestroyed()) return; const u = wc.get
 function tabZurueck(wc) {
   if (!wc || wc.isDestroyed()) return;
   const h = wc.navigationHistory;
+  if (wc.getURL() === BETRUG && typeof h.getEntryAtIndex === 'function') return betrugZurueck(wc);
   if (istFehlerSeite(wc.getURL()) && typeof h.goBackPast === 'function') return h.goBackPast(fehlerZiel(wc.getURL())); // Android
   if (istFehlerSeite(wc.getURL()) && typeof h.getEntryAtIndex === 'function') { const i = h.getActiveIndex(), vor = i > 0 ? h.getEntryAtIndex(i - 1) : null; if (vor && fehlerZiel(wc.getURL()) === vor.url && h.canGoToOffset(-2)) return h.goToOffset(-2); }
   h.goBack();
@@ -1794,26 +1838,30 @@ const zuletztZu = [];
 const tabsDatei = () => path.join(app.getPath('userData'), 'tabs.json');
 const tabUrl = wc => { const t = tabs.find(x => x.view.webContents === wc); if (t && t.spaeter) return t.spaeter.u; const u = wc.getURL(); return istFehlerSeite(u) ? fehlerZiel(u) : u; };
 const merkbar = u => /^https?:|^lumen:\/\/app\/bibel/.test(u || '');
-function tabWiederOeffnen() { if (locked || overlay || !win) return; const u = zuletztZu.pop(); if (u) { closeInner(); newTab(u); } }
+function tabWiederOeffnen() { if (locked || overlay || !win) return; const x = zuletztZu.pop(); if (x) { closeInner(); newTab(x.u); } }
 let tabsMerkenUhr = null;
 function tabsMerkenBald() { clearTimeout(tabsMerkenUhr); tabsMerkenUhr = setTimeout(tabsMerken, 2500); }
 function tabsMerken() {
   clearTimeout(tabsMerkenUhr); tabsMerkenUhr = null;
   if (!tabsGeladen || !win) return; // erst nach dem Wiederherstellen schreiben; ohne Fenster nicht mit leerer Liste überschreiben
-  try { sicher.schreiben(tabsDatei(), JSON.stringify({ at: Date.now(), tabs: tabs.filter(t => !t.view.webContents.isDestroyed()).map(t => ({ u: tabUrl(t.view.webContents), ti: t.spaeter ? t.spaeter.ti : String(t.view.webContents.getTitle() || '').slice(0, 80) })).filter(x => merkbar(x.u)).slice(-15) })); } catch {}
+  const liste = tabs.filter(t => lebt(t.view)).map(t => ({ u: tabUrl(t.view.webContents), ti: t.spaeter ? t.spaeter.ti : String(t.view.webContents.getTitle() || '').slice(0, 80), ...(t.fest ? { f: 1 } : t.gruppe ? { g: t.gruppe } : {}) })).filter(x => merkbar(x.u));
+  try { sicher.schreiben(tabsDatei(), JSON.stringify({ at: Date.now(), tabs: tabOrdnung.merken(liste), gruppen })); } catch {}
 }
 let tabsGeladen = false;
-function tabsVonFrueher() { try { const f = JSON.parse(fs.readFileSync(tabsDatei(), 'utf8')); return (Array.isArray(f.tabs) ? f.tabs : []).filter(x => x && typeof x.u === 'string' && merkbar(x.u)).slice(-15); } catch { return []; } }
+function tabsVonFrueher() { let j = null; try { j = JSON.parse(fs.readFileSync(tabsDatei(), 'utf8')); } catch {} return tabOrdnung.lesen(j, merkbar); }
 
 const tabPrefs = () => ({ session: ses, preload: path.join(__dirname, 'ui', 'content-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: true, devTools: false });
 // fremdWc: schon von Chromium angelegter Tab einer Seite (window.open), behält die Verbindung zur öffnenden Seite
 function newTab(url = START, hintergrund, spaeter, fremdWc) {
   const view = new WebContentsView(fremdWc ? { webPreferences: tabPrefs(), webContents: fremdWc } : { webPreferences: tabPrefs() });
-  const t = { id: nextTabId++, view, gesehen: Date.now(), fremd: !!fremdWc };
+  const t = { id: nextTabId++, view, gesehen: Date.now(), fremd: !!fremdWc, von: fremdWc ? activeId : null };
   tabs.push(t);
   win.contentView.addChildView(view);
   if (splash) win.contentView.addChildView(splash); // Startbild bleibt oben
   const wc = view.webContents;
+  // Auch Seiten schliessen Tabs selbst (window.close: Werbung, Weiterleitungen, Bankfenster). Der Tab muss dann sofort aus der Liste,
+  // vor allen anderen Zuhörern: Sonst brach die nächste Seite mit «Cannot read properties of undefined (getURL)» ab (23.12.).
+  wc.prependOnceListener('destroyed', () => tabEntfernen(t.id));
   lumenLaedtImmer(wc);
   wc.setVisualZoomLevelLimits(1, 3).catch(() => {}); // Zoomen mit zwei Fingern auf dem Trackpad
   wc.on('focus', () => teilungFokus(t));
@@ -1836,7 +1884,7 @@ function newTab(url = START, hintergrund, spaeter, fremdWc) {
   wc.on('did-navigate', () => { t.getippt = false; delete wc.__lumenBp; bpSig.delete(wc); }); // neu geladene Seite: Verwischung ist weg, also frisch prüfen
   wc.on('did-navigate', (e, u) => recordHistory(wc, u));
   for (const ev of ['did-navigate', 'did-navigate-in-page']) wc.on(ev, (e, u) => { ermutigungPruefen(u); meldungLinkPruefen(u); freigabeLinkPruefen(u, wc).catch(() => {}); begleitenLinkPruefen(u, wc); });
-  wc.on('did-navigate-in-page', (e, u, main) => { if (main && s.enabled && suchfilter.badUrl(u)) return suchSperre(wc); if (main) recordHistory(wc, u); });
+  wc.on('did-navigate-in-page', (e, u, main) => { if (main && s.enabled && suchfilter.badUrl(u)) return suchSperre(wc, 'suche', suchfilter.queryOf(u)); if (main) recordHistory(wc, u); });
   wc.on('page-title-updated', (e, title) => updateHistoryTitle(wc.getURL(), title));
   if (spaeter) t.spaeter = { u: url, ti: String(spaeter.ti || '') }; // wiederhergestellter Tab: lädt erst, wenn man ihn anklickt (spart Speicher beim Start)
   else if (!fremdWc) wc.loadURL(url);
@@ -1846,7 +1894,7 @@ function newTab(url = START, hintergrund, spaeter, fremdWc) {
 // Rechtsklick auf einen Tab (21.12.): stummschalten, neu laden, schliessen
 function tabMenue(id) {
   const t = tabs.find(x => x.id === id);
-  if (!t || locked || overlay || t.view.webContents.isDestroyed()) return;
+  if (!t || locked || overlay || !lebt(t.view)) return;
   const wc = t.view.webContents, andere = tabs.filter(x => x !== t);
   Menu.buildFromTemplate([
     { label: wc.isAudioMuted() ? 'Ton des Tabs einschalten' : 'Tab stummschalten', click: () => { if (!wc.isDestroyed()) { wc.setAudioMuted(!wc.isAudioMuted()); sendTabs(); } } },
@@ -1854,12 +1902,246 @@ function tabMenue(id) {
     { type: 'separator' },
     ...(teilungSeite(t.id) ? teilungPunkte() : t.id === activeId ? [{ label: 'Neuen Tab rechts daneben öffnen', click: teilungNeuerTab }] : [{ label: 'Rechts daneben zeigen', click: () => teilen(activeId, t.id) }]),
     { type: 'separator' },
+    { label: t.fest ? 'Tab loslösen' : 'Tab anheften', click: () => tabFest(t.id, !t.fest) },
+    ...(t.fest ? [] : [{ label: 'Tab-Gruppe', submenu: [
+      { label: 'Neue Gruppe …', click: () => gruppeNeu(t.id) },
+      ...gruppen.filter(g => g.id !== t.gruppe).map(g => ({ label: gruppenName(g).replace(/&/g, '&&'), eigen: true, click: () => tabInGruppe(t.id, g.id) })),
+      ...(t.gruppe ? [{ type: 'separator' }, { label: 'Aus der Gruppe nehmen', click: () => tabInGruppe(t.id, null) }] : [])
+    ] }]),
+    { type: 'separator' },
     { label: 'Tab schliessen', click: () => closeTab(t.id) },
-    { label: 'Andere Tabs schliessen', enabled: andere.length > 0, click: () => andere.forEach(x => closeTab(x.id)) }
+    { label: 'Andere Tabs schliessen', enabled: andere.some(x => !x.fest), click: () => andere.filter(x => !x.fest).forEach(x => closeTab(x.id)) }
   ]).popup({ window: win });
 }
+// ---------- Tabs anheften und gruppieren (23.12.), Ordnung in lib/tab-ordnung.js ----------
+let gruppen = []; // { id, name, farbe, zu }
+const gruppenName = g => g.name || i18n.t('Gruppe ohne Namen');
+function tabsOrdnen() {
+  const r = tabOrdnung.ordnen(tabs, gruppen);
+  tabs.splice(0, tabs.length, ...r.tabs); gruppen = r.gruppen;
+}
+function tabsGeaendert() { tabsOrdnen(); sendTabs(); tabsMerkenBald(); }
+// Neuer Tab aus einer Seite heraus: gehört zur selben Gruppe wie sie
+function tabAus(wc, neu) {
+  const von = tabs.find(t => t.view.webContents === wc);
+  if (von && von.gruppe && neu && neu !== von) { neu.gruppe = von.gruppe; tabsGeaendert(); }
+  return neu;
+}
+function tabFest(id, an) { const t = tabs.find(x => x.id === id); if (!t || locked || overlay) return; t.fest = !!an; t.gruppe = null; tabsGeaendert(); }
+function tabInGruppe(id, g) {
+  const t = tabs.find(x => x.id === id); if (!t || locked || overlay || (g && !gruppen.some(x => x.id === g))) return;
+  t.fest = false; t.gruppe = g || null; if (g && id === activeId) gruppen.find(x => x.id === g).zu = false; tabsGeaendert();
+}
+function gruppeNeu(id) {
+  const t = tabs.find(x => x.id === id); if (!t || locked || overlay) return;
+  const g = { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: '', farbe: tabOrdnung.farbeNeu(gruppen), zu: false };
+  gruppen.push(g); t.fest = false; t.gruppe = g.id; tabsGeaendert();
+  if (win && !win.isDestroyed()) { win.webContents.focus(); win.webContents.send('gruppeName', g.id); } // gleich oben eintippen
+}
+function gruppeKlappen(id, zu) {
+  const g = gruppen.find(x => x.id === id); if (!g || locked || overlay) return;
+  g.zu = zu == null ? !g.zu : !!zu;
+  const a = active();
+  if (g.zu && a && a.gruppe === id) { // der offene Tab verschwindet mit: zum nächsten, den man noch sieht
+    const i = tabs.indexOf(a), da = tabOrdnung.sichtbar(tabs, gruppen), n = da.find(t => tabs.indexOf(t) > i) || da[da.length - 1];
+    if (n) activate(n.id); else newTab();
+  }
+  tabsGeaendert();
+}
+function gruppeMenue(id) {
+  const g = gruppen.find(x => x.id === id); if (!g || locked || overlay) return;
+  const drin = () => tabs.filter(t => t.gruppe === id), F = { gold: 'Gold', blau: 'Blau', gruen: 'Grün', rot: 'Rot', violett: 'Violett', grau: 'Grau' };
+  Menu.buildFromTemplate([
+    { label: g.zu ? 'Gruppe aufklappen' : 'Gruppe einklappen', click: () => gruppeKlappen(id) },
+    { label: 'Neuer Tab in dieser Gruppe', click: () => { closeInner(); g.zu = false; const t = newTab(); t.gruppe = id; tabsGeaendert(); adresseFokus(); } },
+    { label: 'Umbenennen …', click: () => { if (win && !win.isDestroyed()) { win.webContents.focus(); win.webContents.send('gruppeName', id); } } },
+    { label: 'Farbe', submenu: tabOrdnung.FARBEN.map(f => ({ label: F[f], type: 'radio', checked: g.farbe === f, click: () => { g.farbe = f; tabsGeaendert(); } })) },
+    { type: 'separator' },
+    { label: 'Gruppe auflösen, Tabs behalten', click: () => { for (const t of drin()) t.gruppe = null; tabsGeaendert(); } },
+    { label: 'Alle Tabs der Gruppe schliessen', click: () => drin().forEach(t => closeTab(t.id)) }
+  ]).popup({ window: win });
+}
+// Liste der offenen Tabs mit Suche, dazu die eben geschlossenen (Knopf rechts neben den Tabs, ⇧⌘A)
+let tabListe = null;
+const TAB_LISTE_B = 372;
+function tabListeZu() {
+  if (!tabListe) return; const v = tabListe; tabListe = null;
+  try { win.contentView.removeChildView(v); v.webContents.close(); } catch {}
+}
+function tabListeUmschalten() {
+  if (tabListe) return tabListeZu();
+  if (!win || win.isDestroyed() || locked || overlay || splash) return;
+  const v = tabListe = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'ui', 'ui-preload.js'), sandbox: true, devTools: false } });
+  v.setBackgroundColor('#00000000');
+  v.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  v.webContents.on('will-navigate', ev => ev.preventDefault());
+  v.webContents.on('did-finish-load', () => { if (tabListe === v) v.webContents.focus(); });
+  v.webContents.on('blur', () => setTimeout(() => { if (tabListe === v && lebt(v) && !v.webContents.isFocused()) tabListeZu(); }, 150));
+  v.webContents.loadURL('lumen://app/tabliste.html');
+  win.contentView.addChildView(v); layout();
+}
+const tabListeDaten = () => ({ gruppen, tabs: tabs.filter(t => lebt(t.view)).map(tabState).map(({ id, title, url, active, fest, gruppe, ton }) => ({ id, title, url, active, fest, gruppe, ton })),
+  zu: pv().gesperrt('verlauf') ? [] : zuletztZu.slice(-10).reverse() }); // der Verlauf ist privat und gerade zu: nichts Geschlossenes zeigen
+function tabListeSenden() { if (lebt(tabListe)) tabListe.webContents.send('tabliste', tabListeDaten()); }
+ipcMain.handle('tabliste', (e, cmd, arg) => {
+  if (!lebt(tabListe) || e.sender !== tabListe.webContents) return null;
+  if (cmd === 'daten') return tabListeDaten();
+  if (cmd === 'zu') { tabListeZu(); const t = active(); if (t && !inner) t.view.webContents.focus(); return true; }
+  if (locked || overlay) return null;
+  if (cmd === 'oeffnen') { tabListeZu(); if (tabs.some(t => t.id === arg)) { closeInner(); activate(arg); active().view.webContents.focus(); } return true; }
+  if (cmd === 'schliessen') { closeTab(arg); return true; }
+  if (cmd === 'wieder') { const i = zuletztZu.findIndex(x => x.t === (arg && arg.t) && x.u === arg.u); if (i >= 0 && !pv().gesperrt('verlauf')) { const [x] = zuletztZu.splice(i, 1); tabListeZu(); closeInner(); newTab(x.u); } return true; }
+  if (cmd === 'neu') { tabListeZu(); closeInner(); newTab(); adresseFokus(); return true; }
+  return null;
+});
+
+// ---------- Später lesen (23.12.): spaeter-lesen.json, im Abgleich «spaeterlesen» ----------
+let splListe = null;
+const splDatei = () => path.join(app.getPath('userData'), 'spaeter-lesen.json');
+function splLaden() { if (!splListe) { const j = sicher.lesenJson(splDatei()); splListe = lzLib.spaeterSauber(j && j.liste); } return splListe; }
+function splSichern(l) { splListe = lzLib.spaeterSauber(l); try { sicher.schreibenJson(splDatei(), { liste: splListe }); } catch {} lzSeiteSenden(); }
+const spaeterHat = url => splLaden().some(x => x.url === url && !x.gelesen);
+function spaeterMerken(url, titel, min = 0) {
+  if (!/^https?:/i.test(url || '')) return;
+  const jetzt = Date.now(), alt = splLaden().find(x => x.url === url);
+  splSichern([{ url, titel: titel || (alt && alt.titel) || url, at: jetzt, min: min || (alt && alt.min) || 0, gelesen: 0, geaendert: jetzt }, ...splListe.filter(x => x.url !== url)]);
+}
+async function spaeterUmschalten(wc) {
+  if (!wc || wc.isDestroyed()) return;
+  const url = wc.getURL(); if (!/^https?:/.test(url)) return;
+  if (spaeterHat(url)) return splSichern(splListe.filter(x => x.url !== url));
+  spaeterMerken(url, wc.getTitle());
+  // Lesezeit aus der offenen Seite schätzen, nichts wird dafür geladen oder gespeichert
+  let n = 0; try { n = await wc.executeJavaScript("((document.querySelector('article')||document.querySelector('main')||document.body).innerText||'').split(/\\s+/).length"); } catch {}
+  const min = lzLib.minuten(n), x = splLaden().find(y => y.url === url);
+  if (min && x) splSichern(splListe.map(y => y === x ? { ...y, min } : y));
+}
+
+// ---------- Seite «Lesezeichen und Später lesen», Ordner, Übernahme aus anderen Browsern ----------
+const lzDarf = url => { try { return !(s.enabled && (filter.check(url, effS(), DATA) === 'block' || suchfilter.badUrl(url))); } catch { return true; } };
+const lzBrowser = () => {
+  const h = app.getPath('home'), A = process.env.LOCALAPPDATA || path.join(h, 'AppData', 'Local'), S = path.join(h, 'Library', 'Application Support');
+  const orte = plattform.WIN ? { Chrome: path.join(A, 'Google', 'Chrome', 'User Data'), Edge: path.join(A, 'Microsoft', 'Edge', 'User Data'), Brave: path.join(A, 'BraveSoftware', 'Brave-Browser', 'User Data') }
+    : { Chrome: path.join(S, 'Google', 'Chrome'), Edge: path.join(S, 'Microsoft Edge'), Brave: path.join(S, 'BraveSoftware', 'Brave-Browser') };
+  const da = plattform.MAC ? ['Safari'] : [];
+  for (const [n, o] of Object.entries(orte)) if (fs.existsSync(o)) da.push(n);
+  return { da, orte };
+};
+function lzAusBrowser(name) {
+  if (name === 'Safari') {
+    const xml = require('child_process').execFileSync('/usr/bin/plutil', ['-convert', 'xml1', '-o', '-', path.join(app.getPath('home'), 'Library', 'Safari', 'Bookmarks.plist')], { maxBuffer: 80 << 20, timeout: 15000, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8');
+    return lzLib.ausSafariXml(xml);
+  }
+  const ort = lzBrowser().orte[name]; if (!ort) return null;
+  const liste = []; // alle Profile
+  for (const p of fs.readdirSync(ort).filter(x => /^(Default|Profile \d+)$/.test(x))) { try { liste.push(...lzLib.ausChrome(JSON.parse(fs.readFileSync(path.join(ort, p, 'Bookmarks'), 'utf8'))).liste); } catch {} }
+  return { liste, spaeter: [] };
+}
+function lzUebernehmen(neu, quelle) {
+  const r = lzLib.uebernehmen(bookmarks, neu.liste, quelle, lzDarf);
+  if (r.dazu) { bookmarks = r.liste; saveBookmarks(); }
+  const jetzt = Date.now(), sp = (neu.spaeter || []).filter(x => lzDarf(x.url) && !splLaden().some(y => y.url === x.url)).map((x, i) => ({ url: x.url, titel: x.title, at: jetzt - i, geaendert: jetzt }));
+  if (sp.length) splSichern([...splListe, ...sp]);
+  sendTabs();
+  return { ok: true, dazu: r.dazu, doppelt: r.doppelt, gesperrt: r.gesperrt, spaeter: sp.length };
+}
+const lzSeiteDaten = () => ({ liste: bookmarks, ordner: lzLib.ordner(bookmarks), spaeter: splLaden(), browser: lzBrowser().da });
+function lzSeiteSenden() { if (inner && inner.name === 'lesezeichen' && lebt(inner.view)) inner.view.webContents.send('lesezeichen', lzSeiteDaten()); }
+function lzInOrdner(url, ordner) {
+  const b = bookmarks.find(x => x.url === url); if (!b) return;
+  const o = lzLib.ordnerName(ordner); if (o) b.ordner = o; else delete b.ordner;
+  saveBookmarks(); sendTabs();
+}
+ipcMain.handle('lesezeichen', async (e, cmd, arg) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/lesezeichen.html') || !inner || e.sender !== inner.view.webContents || locked || overlay) return null;
+  const a = arg && typeof arg === 'object' ? arg : {};
+  switch (cmd) {
+    case 'daten': return lzSeiteDaten();
+    case 'oeffnen': {
+      const url = String(a.url || ''); if (!lzLib.urlOk(url)) return null;
+      const x = splLaden().find(y => y.url === url);
+      if (a.spaeter && x) splSichern(splListe.map(y => y === x ? { ...y, gelesen: Date.now(), geaendert: Date.now() } : y));
+      closeInner(); const t = active(), leer = t && (t.view.webContents.getURL() || '').startsWith(START);
+      if (leer) t.view.webContents.loadURL(url); else newTab(url);
+      return true;
+    }
+    case 'aendern': { const b = bookmarks.find(x => x.url === a.url); if (!b) return null; const n = String(a.title || '').replace(/\s+/g, ' ').trim().slice(0, 120); if (n) b.title = n; lzInOrdner(b.url, a.ordner); return true; }
+    case 'loeschen': bookmarks = bookmarks.filter(x => x.url !== a.url); saveBookmarks(); sendTabs(); return true;
+    case 'ordnerName': { const neu = lzLib.ordnerName(a.neu); if (!neu || !a.alt) return null; for (const b of bookmarks) if (b.ordner === a.alt) b.ordner = neu; saveBookmarks(); sendTabs(); return true; }
+    case 'ordnerAufloesen': for (const b of bookmarks) if (b.ordner === a.name) delete b.ordner; saveBookmarks(); sendTabs(); return true;
+    case 'ordnerLoeschen': bookmarks = bookmarks.filter(b => !b.ordner || b.ordner !== a.name); saveBookmarks(); sendTabs(); return true;
+    case 'gelesen': splSichern(splLaden().map(x => x.url === a.url ? { ...x, gelesen: a.an ? Date.now() : 0, geaendert: Date.now() } : x)); return true;
+    case 'spaeterWeg': splSichern(splLaden().filter(x => x.url !== a.url)); return true;
+    case 'gelesenLeeren': splSichern(splLaden().filter(x => !x.gelesen)); return true;
+    case 'uebernehmen': {
+      if (!lzBrowser().da.includes(a.browser)) return null;
+      try { return lzUebernehmen(lzAusBrowser(a.browser), a.browser); }
+      catch { return { ok: false, grund: a.browser === 'Safari' ? 'safari' : 'lesen' }; } // macOS lässt Safari-Daten nur mit «Festplattenvollzugriff» lesen
+    }
+    case 'datei': {
+      const r = await dialog.showOpenDialog(win, { title: i18n.t('Lesezeichen aus einer Datei übernehmen'), properties: ['openFile'], filters: [{ name: i18n.t('Lesezeichen'), extensions: ['html', 'htm'] }] });
+      if (r.canceled || !r.filePaths[0]) return { ok: false, grund: '' };
+      try {
+        if (fs.statSync(r.filePaths[0]).size > 40e6) throw new Error('gross');
+        const neu = lzLib.ausHtml(fs.readFileSync(r.filePaths[0], 'utf8'));
+        if (!neu.liste.length && !neu.spaeter.length) return { ok: false, grund: 'leer' };
+        return lzUebernehmen(neu, i18n.t('Übernommen'));
+      } catch { return { ok: false, grund: 'lesen' }; }
+    }
+  }
+  return null;
+});
+// Lesezeichen-Leiste: Ordner als Menü, Rechtsklick auf ein Lesezeichen
+const lzMenueTitel = b => String(b.title || b.url).slice(0, 60).replace(/&/g, '&&');
+function lzOeffnen(url, neu) { if (locked || overlay || !lzLib.urlOk(url)) return; closeInner(); const t = active(); if (neu || !t) newTab(url); else t.view.webContents.loadURL(url); }
+function lzOrdnerMenue(name) {
+  const drin = bookmarks.filter(b => b.ordner === name); if (!drin.length || locked || overlay) return;
+  Menu.buildFromTemplate([
+    ...drin.slice(0, 60).map(b => ({ label: lzMenueTitel(b), eigen: true, click: (m, w, ev) => lzOeffnen(b.url, ev && (ev.metaKey || ev.ctrlKey)) })),
+    ...(drin.length > 60 ? [{ label: 'Alle anzeigen …', click: () => openPage('lesezeichen') }] : []),
+    { type: 'separator' },
+    { label: 'Alle in Tabs öffnen', enabled: drin.length <= 20, click: () => { closeInner(); drin.forEach(b => newTab(b.url, true)); } },
+    { label: 'Ordner bearbeiten …', click: () => innerPage('lesezeichen', '#ordner=' + encodeURIComponent(name)) }
+  ]).popup({ window: win });
+}
+function lzMenue(url) {
+  const b = bookmarks.find(x => x.url === url); if (!b || locked || overlay) return;
+  Menu.buildFromTemplate([
+    { label: 'Öffnen', click: () => lzOeffnen(url) }, { label: 'In neuem Tab öffnen', click: () => lzOeffnen(url, true) },
+    { type: 'separator' },
+    { label: 'In Ordner legen', submenu: [...lzLib.ordner(bookmarks).map(o => ({ label: o.replace(/&/g, '&&'), eigen: true, click: () => lzInOrdner(url, o) })), { label: 'Neuer Ordner …', click: () => innerPage('lesezeichen', '#url=' + encodeURIComponent(url)) }] },
+    { label: 'Umbenennen …', click: () => innerPage('lesezeichen', '#url=' + encodeURIComponent(url)) },
+    { label: 'Lesezeichen entfernen', click: () => { bookmarks = bookmarks.filter(x => x.url !== url); saveBookmarks(); sendTabs(); } }
+  ]).popup({ window: win });
+}
+
+// ---------- Warnung vor Betrugsseiten (23.12.), Liste und Vergleich in lib/betrug.js ----------
+const BETRUG_LISTE = process.env.LUMEN_BETRUG_URL || 'https://github.com/lumenapp-ch/Lumen/releases/download/betrugsliste/betrug.bin';
+const betrugHolen = () => s.betrugWarnung !== false ? betrug.holen(u => net.fetch(u, { cache: 'no-store', credentials: 'omit' }), BETRUG_LISTE) : Promise.resolve(false);
+// Die abgebrochene Seite selbst kann als leerer Eintrag im Verlauf stehen, wenn sie vor der Warnung ankam: Auch sie zählt nicht als Schritt.
+function betrugEintrag(wc, i) { const d = betrugSeite.get(wc.id), u = (wc.navigationHistory.getEntryAtIndex(i) || {}).url; return u === BETRUG || !!(d && u === d.url); }
+function betrugZurueck(wc) {
+  const h = wc.navigationHistory;
+  let i = h.getActiveIndex(); while (i >= 0 && betrugEintrag(wc, i)) i--;
+  if (i >= 0) h.goToIndex(i); else wc.loadURL(START);
+}
+ipcMain.handle('betrug', (e, cmd) => {
+  const wc = e.sender, d = betrugSeite.get(wc.id);
+  if (!(wc.getURL() || '').startsWith(BETRUG)) return null;
+  if (cmd === 'info') return { host: d ? d.host : '' };
+  const h = wc.navigationHistory;
+  if (cmd === 'zurueck') { betrugZurueck(wc); return true; }
+  if (cmd === 'oeffnen' && d) { // die übrigen Regeln prüfen die Seite wie immer
+    betrug.oeffnen(d.host);
+    wc.once('did-navigate', () => { // die Warnung aus dem Verlauf nehmen, sonst führt «Zurück» wieder zu ihr
+      for (let i = h.length() - 1; i >= 0; i--) if (i !== h.getActiveIndex() && betrugEintrag(wc, i)) h.removeEntryAtIndex(i);
+    });
+    wc.loadURL(d.url); return true;
+  }
+  return null;
+});
 function lesezeichenUmschalten(t) {
-  if (!t || t.view.webContents.isDestroyed()) return;
+  if (!t || !lebt(t.view)) return;
   const url = t.view.webContents.getURL();
   if (!/^https?:/.test(url)) return;
   const i = bookmarks.findIndex(b => b.url === url);
@@ -1881,7 +2163,7 @@ ipcMain.on('geste-zoom', (e, scale) => {
   zoomHinweis(Math.round(t.view.webContents.getZoomFactor() * Math.max(1, Math.min(5, +scale)) * 100));
 });
 function zoomHinweis(p) { if (win && !win.isDestroyed()) win.webContents.send('zoomHinweis', p); }
-function activate(id) { if (id !== activeId) suchenZu(); activeId = id; linkText = ''; for (const t of vorneTabs()) tabWecken(t); layout(); sendTabs(); zoomMelden(); }
+function activate(id) { if (id !== activeId) suchenZu(); activeId = id; { const t = tabs.find(x => x.id === id), g = t && t.gruppe && gruppen.find(x => x.id === t.gruppe); if (g) g.zu = false; } linkText = ''; for (const t of vorneTabs()) tabWecken(t); layout(); sendTabs(); zoomMelden(); }
 // ---- Ermutigungen der Vertrauensperson (Link aus dem Lumen Begleiter) → still auf die Startseite ----
 const ermFile = () => path.join(app.getPath('userData'), 'ermutigungen.json');
 function ermutigungen() { try { const l = JSON.parse(fs.readFileSync(ermFile(), 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } }
@@ -1922,12 +2204,12 @@ async function ermutigungAntwort(arg) {
 function closeTab(id, sofort) {
   const t = tabs.find(x => x.id === id);
   if (!t) return;
+  if (!lebt(t.view)) return tabEntfernen(id);
   const wc = t.view.webContents;
-  if (!sofort && !t.spaeter && !locked && !wc.isDestroyed() && !wc.isCrashed() && /^https?:/.test(wc.getURL())) {
+  if (!sofort && !t.spaeter && !locked && !wc.isCrashed() && /^https?:/.test(wc.getURL())) {
     if (t.schliesst) return;
     t.schliesst = true;
-    try { t.letzteUrl = tabUrl(wc); } catch {}
-    wc.once('destroyed', () => tabEntfernen(id));
+    try { t.letzteUrl = tabUrl(wc); t.letzterTitel = wc.getTitle(); } catch {}
     wc.close({ waitForBeforeUnload: true });
     return;
   }
@@ -1939,11 +2221,14 @@ function tabEntfernen(id) {
   const partner = teilung && (id === teilung.l ? teilung.r : id === teilung.r ? teilung.l : null);
   if (partner) { teilung = null; teilerOben = ''; }
   const [t] = tabs.splice(i, 1);
-  try { const u = t.letzteUrl || (t.spaeter ? t.spaeter.u : tabUrl(t.view.webContents)); if (merkbar(u)) { zuletztZu.push(u); if (zuletztZu.length > 25) zuletztZu.shift(); } } catch {}
-  win.contentView.removeChildView(t.view);
-  try { if (!t.view.webContents.isDestroyed()) t.view.webContents.close(); } catch {}
+  try { const u = t.letzteUrl || (t.spaeter ? t.spaeter.u : tabUrl(t.view.webContents)); if (merkbar(u)) { zuletztZu.push({ u, ti: t.letzterTitel || (t.spaeter ? t.spaeter.ti : lebt(t.view) ? t.view.webContents.getTitle() : '') || u, t: Date.now() }); if (zuletztZu.length > 25) zuletztZu.shift(); } } catch {}
+  if (!win || win.isDestroyed()) return; // das ganze Fenster geht zu
+  try { win.contentView.removeChildView(t.view); } catch {}
+  const selbst = !lebt(t.view) && !t.schliesst; // die Seite hat sich selbst geschlossen: zurück zur Seite, die sie geöffnet hat
+  try { if (!selbst) t.view.webContents.close(); } catch {}
+  tabsOrdnen();
   if (!tabs.length) newTab();
-  else if (activeId === id) activate(partner || tabs[Math.min(i, tabs.length - 1)].id);
+  else if (activeId === id) activate(partner || (selbst && tabs.some(x => x.id === t.von) && t.von) || tabs[Math.min(i, tabs.length - 1)].id);
   else { if (partner) layout(); sendTabs(); }
   tabsMerkenBald();
 }
@@ -1965,7 +2250,7 @@ function verlassenFragen(wc, ev) {
   if (r === 0) ev.preventDefault();
   else if (t) t.schliesst = false;
 }
-const active = () => tabs.find(t => t.id === activeId);
+const active = () => tabs.find(t => t.id === activeId && lebt(t.view));
 
 function toUrl(input) {
   const q = String(input || '').trim();
@@ -1985,7 +2270,7 @@ ipcMain.handle('titelfarbe', (e, f) => {
 ipcMain.handle('ui', (e, cmd, arg) => {
   const t = active();
   switch (cmd) {
-    case 'navigate': closeInner(); if (t && !locked && !overlay) { const ziel = toUrl(arg); if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) suchSperre(t.view.webContents); else t.view.webContents.loadURL(ziel); } break;
+    case 'navigate': closeInner(); if (t && !locked && !overlay) { const ziel = toUrl(arg); getippt(t.view.webContents); if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) suchSperre(t.view.webContents, 'suche', suchfilter.queryOf(ziel) || arg); else t.view.webContents.loadURL(ziel); } break;
     case 'back': if (inner) { innerZurueck(); break; } if (t) tabZurueck(t.view.webContents); break;
     case 'forward': if (t) t.view.webContents.navigationHistory.goForward(); break;
     case 'reload': if (inner && webappDef(inner.name)) { const iw = inner.view.webContents; iw.__waVersuche = 0; if (iw.isCrashed() || iw.__waTimer || istFehlerSeite(iw.getURL())) waNeuLaden(iw, inner.name); else iw.reload(); break; } if (t) tabNeuLaden(t.view.webContents); break; // in einer Web-App lädt der Knopf die Web-App neu, nicht den Tab dahinter
@@ -2001,11 +2286,19 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'nachrichten': nachrMenu(); break;
     case 'openLink': if (typeof arg === 'string' && /^https?:\/\//.test(arg) && !locked && !overlay) { closeInner(); newTab(arg); } break;
     case 'closeTab': closeTab(arg); break;
-    case 'tabStumm': { const t = tabs.find(x => x.id === arg); if (t && !t.view.webContents.isDestroyed()) { t.view.webContents.setAudioMuted(!t.view.webContents.isAudioMuted()); sendTabs(); } break; }
+    case 'tabStumm': { const t = tabs.find(x => x.id === arg); if (t && lebt(t.view)) { t.view.webContents.setAudioMuted(!t.view.webContents.isAudioMuted()); sendTabs(); } break; }
     case 'tabMenue': tabMenue(arg); break;
     case 'teilungAnteil': if (teilerView && e.sender === teilerView.webContents && geteilt() && Number.isFinite(arg)) { teilung.anteil = Math.max(0.05, Math.min(0.95, arg)); teilungZiehen(); } break;
     case 'teilungMenue': if (teilerView && e.sender === teilerView.webContents && geteilt()) Menu.buildFromTemplate(teilungPunkte()).popup({ window: win }); break;
-    case 'moveTab': { const von = tabs.findIndex(x => arg && x.id === arg.id), nach = Math.max(0, Math.min(tabs.length - 1, Number(arg && arg.to) | 0)); if (von < 0 || von === nach) break; const [x] = tabs.splice(von, 1); tabs.splice(nach, 0, x); sendTabs(); try { tabsMerken(); } catch {} break; }
+    case 'moveTab': { if (!arg) break; const l = tabOrdnung.verschieben(tabs, arg.id, Number(arg.to)); tabs.splice(0, tabs.length, ...l); tabsOrdnen(); sendTabs(); try { tabsMerken(); } catch {} break; }
+    case 'tabInGruppe': if (arg) tabInGruppe(arg.id, arg.gruppe); break;
+    case 'gruppeKlappen': gruppeKlappen(arg); break;
+    case 'gruppeMenue': gruppeMenue(arg); break;
+    case 'gruppeName': { const g = gruppen.find(x => arg && x.id === arg.id); if (g) { g.name = tabOrdnung.nameSauber(arg.name); tabsGeaendert(); } break; }
+    case 'tabListe': if (win && e.sender === win.webContents) tabListeUmschalten(); break;
+    case 'lzOrdner': lzOrdnerMenue(arg); break;
+    case 'lzMenue': lzMenue(arg); break;
+    case 'lzInOrdner': if (arg) lzInOrdner(arg.url, arg.ordner); break;
     case 'innerZu': if (inner) { closeInner(false, true); win.webContents.focus(); } break; // × am eigenen Tab der Messenger-/Web-App-Ansicht
     case 'waTab': if (typeof arg === 'string' && waOffen.includes(arg) && webappDef(arg)) openPage(arg); break; // verdeckten Web-App-Tab wieder nach vorne holen
     case 'waZu': if (typeof arg === 'string' && waOffen.includes(arg)) { if (inner && inner.name === arg) closeInner(false, true); else waTabZu(arg); } break;
@@ -2047,22 +2340,25 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'openKarte': openPage('karte'); break;
     case 'home': closeInner(); if (!locked && !overlay) { if (t) t.view.webContents.loadURL(START); else newTab(); } break;
     case 'seite': seiteOeffnen(arg); break;
+    case 'spaeterLesen': if (t && !inner && !locked && !overlay) spaeterUmschalten(t.view.webContents).then(sendTabs); break; // Menü «⋯» auf Android
     case 'openLook': openPage('darstellung', 'Lumen – Darstellung', 720, 820); break;
     case 'einfuehrungOeffne': einfuehrungOeffne(arg); break;
     case 'openHelp': openPage('hilfe', 'Lumen – Einführung', 760, 720); break;
     case 'sos': startSos(); break;
     case 'sosWon': if (Date.now() >= sosUntil()) { const e = sosEntry(); if (e) e.widerstanden = true; diaryLog(d => { d.siege = (d.siege || 0) + 1; }); broadcastDiary(); closeOverlay(); } break;
+    case 'sosEnde': if (Date.now() >= sosUntil()) { closeOverlay(); if (arg === 'genug') { closeInner(); if (t) t.view.webContents.loadURL(START); if (win) win.minimize(); } } break; // nach der Pause von selbst
     case 'sosNote': return sosNote(arg);
     case 'move': return noteMove(arg);
-    case 'sosAnlauf': if (overlay === 'sos') closeOverlay(); if (!locked) openPage('anlaufstellen'); break; // Notfall: mit echten Menschen reden ist ein guter Ausweg
+    case 'helfer': return helferCmd(arg);
+    case 'sosAnlauf': if (overlay === 'sos') { if (Date.now() < sosUntil()) sosHilfe = true; else closeOverlay(); } if (!locked) openPage('anlaufstellen'); break; // Notfall: mit echten Menschen reden ist ein guter Ausweg
+    case 'wochenberichtDa': return berichtWeg.bereit() || !!s.reportEmail;
     case 'closeOverlay': if (overlay === 'sos' && Date.now() >= sosUntil()) closeOverlay(); break;
     case 'focusDone': {
-      if (overlay !== 'focus' || !arg) break;
-      diaryLog(d => { (d.fokus ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), art: focusKind, ziel: String(arg.ziel || '').slice(0, 300), hilft: !!arg.hilft, naechster: String(arg.next || '').slice(0, 300) }); });
+      if (overlay !== 'focus') break;
+      diaryLog(d => { (d.fokus ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), art: 'long' }); });
       broadcastDiary();
-      focus.distract = 0; focus.browse = 0;
-      if (arg.action === 'continue' && arg.hilft) focus.graceUntil = Date.now() + 10 * 60000;
-      else if (focusKind === 'distract' && t && /^https?:/.test(t.view.webContents.getURL())) t.view.webContents.loadURL(START);
+      focus.browse = focus.kurz = 0;
+      if (arg !== 'weiter' && t && /^https?:/.test(t.view.webContents.getURL())) t.view.webContents.loadURL(START);
       closeOverlay();
       break;
     }
@@ -2084,7 +2380,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'profilbild': return profilBild();
     case 'timerStand': return tmStand(); // laufender Timer als kleine Anzeige oben in der Leiste, auf jedem Tab (Wunsch 19.12.)
     case 'openTimer': openPage('timer'); break;
-    case 'state': return { tabs: tabs.map(tabState), locked, usage: usageInfo(), bookmarks, overlay: overlay ? { mode: overlay, ...focusInfo(), kind: focusKind, until: sosUntil(), ...(() => { const e = sosEntry() || {}; return { gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0 }; })() } : null };
+    case 'state': return { tabs: tabs.filter(t => lebt(t.view)).map(tabState), gruppen, locked, usage: usageInfo(), bookmarks, overlay: overlay ? { mode: overlay, ...focusInfo(), kind: focusKind, until: sosUntil(), ...(() => { const e = sosEntry() || {}; return { vonSelbst: !!e.vonSelbst, gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0 }; })() } : null };
   }
   return true;
 });
@@ -2103,11 +2399,13 @@ function mehrMenu(t) {
     { type: 'separator' },
     { label: 'Lesemodus', accelerator: 'Shift+CmdOrCtrl+R', registerAccelerator: false, enabled: web, click: () => { if (t && !locked && !overlay) t.view.webContents.executeJavaScript(readerJs()).catch(() => {}); } },
     { label: t && bookmarks.some(b => b.url === url) ? 'Lesezeichen entfernen' : 'Lesezeichen setzen', accelerator: 'CmdOrCtrl+D', registerAccelerator: false, enabled: web, click: () => lesezeichenUmschalten(t) },
+    { label: spaeterHat(url) ? 'Aus «Später lesen» entfernen' : 'Später lesen', accelerator: 'CmdOrCtrl+Shift+D', registerAccelerator: false, enabled: web, click: () => { if (t && lebt(t.view)) spaeterUmschalten(t.view.webContents); } },
     { label: 'Seite übersetzen …', enabled: web, click: spaeter(() => uebersetzenMenu(t)) },
     { label: 'Seitengrösse', enabled: web, submenu: [{ label: 'Vergrössern', click: () => seiteZoom(1) }, { label: 'Verkleinern', click: () => seiteZoom(-1) }, { label: 'Originalgrösse (100 %)', click: () => seiteZoom(0) }, { type: 'separator' }, { label: 'Jetzt: ' + z + ' %', enabled: false }] },
     { type: 'separator' },
     { label: 'Passwörter', accelerator: 'Alt+CmdOrCtrl+P', registerAccelerator: false, click: () => openPage('passwoerter') },
     { label: 'Verlauf', accelerator: 'CmdOrCtrl+Y', registerAccelerator: false, click: () => openHistory() },
+    { label: 'Lesezeichen und Später lesen …', accelerator: 'Alt+CmdOrCtrl+B', registerAccelerator: false, click: () => openPage('lesezeichen') },
     { label: 'Downloads', click: () => openDownloads() },
     { label: 'Werbeblocker …', enabled: web, click: spaeter(() => werbeMenu(t)) },
     { type: 'separator' },
@@ -2265,7 +2563,8 @@ function vorOeffnen(url) {
   if (win && !win.isDestroyed()) win.webContents.send('adresseZu');
   const t = active(); closeInner();
   if (!t || locked || overlay || !/^https?:\/\//i.test(String(url || ''))) return;
-  if (s.enabled && suchfilter.badUrl(url)) return suchSperre(t.view.webContents);
+  if (s.enabled && suchfilter.badUrl(url)) return suchSperre(t.view.webContents, 'suche', suchfilter.queryOf(url));
+  getippt(t.view.webContents);
   t.view.webContents.loadURL(url);
 }
 ipcMain.handle('adresse', (e, cmd, arg) => {
@@ -2319,7 +2618,7 @@ function afSuchen(q) {
   return { gruppen: allesFinden.suchen(afKorpus, String(q || '').slice(0, 200)), zu: allesFinden.BEREICHE.filter(b => pv().gesperrt(b)), touchId: touchIdDa(), hatCode: pv().hatCode(),
     appleFehlt: !!cfg.appleCal && process.platform === 'darwin' && !pv().gesperrt('kalender') && (!afApple || Date.now() - afApple.t > 30 * 60000) };
 }
-// Termine aus dem Apple-Kalender (ein Jahr zurück und voraus), höchstens alle 30 Minuten, weil dafür die Kalender-App antworten muss
+// Termine aus dem Apple-Kalender (ein Jahr zurück und voraus), höchstens alle 30 Minuten; fragt nie nach der Erlaubnis
 async function afAppleHolen() {
   if (!(diaryLoad().config || {}).appleCal || pv().gesperrt('kalender')) return false;
   const a = new Date(), b = new Date(); a.setFullYear(a.getFullYear() - 1); b.setFullYear(b.getFullYear() + 1);
@@ -2350,7 +2649,8 @@ function schnellNavigieren(arg) {
   if (locked || overlay) return;
   const ziel = toUrl(arg);
   const t = active();
-  if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) { if (t) suchSperre(t.view.webContents); return; }
+  if (s.enabled && (suchfilter.badUrl(ziel) || (!/^https?:/i.test(String(arg || '').trim()) && suchfilter.bad(arg)))) { if (t) suchSperre(t.view.webContents, 'suche', suchfilter.queryOf(ziel) || arg); return; }
+  if (t) getippt(t.view.webContents);
   if (t) t.view.webContents.loadURL(ziel); else newTab(ziel);
 }
 ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
@@ -2398,7 +2698,6 @@ ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
       else if (k === 'downloads') openDownloads();
       else if (['status', 'hilfe', 'warum', 'verstehen', 'datenschutz'].includes(k)) openPage(k);
       else if (k === 'sos') { if (!glaube()) startSos(); }
-      else if (k === 'nachrichten' && locked) break;
       else seiteOeffnen(k);
       break;
     }
@@ -2407,7 +2706,7 @@ ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
     case 'suche': if (typeof arg.q === 'string' && arg.q.trim()) schnellNavigieren(arg.q.slice(0, 500)); break;
     case 'tab': if (tabs.some(x => x.id === arg.id)) { closeInner(); activate(arg.id); } break;
     case 'bibel': closeInner(); if (!locked && typeof arg.ref === 'string' && /^[\w%.-]+(\/\d{1,3}){0,2}$/.test(arg.ref)) { const u = 'lumen://app/bibel.html#' + arg.ref; if (t) t.view.webContents.loadURL(u); else newTab(u); } break;
-    case 'q': if (['nachschlagen', 'uebersetzer', 'rechner', 'qr', 'ki'].includes(arg.seite)) openPageQ(arg.seite, arg.q); break;
+    case 'q': if (['nachschlagen', 'uebersetzer', 'rechner', 'qr'].includes(arg.seite)) openPageQ(arg.seite, arg.q); break;
     case 'fund': // Treffer aus den eigenen Sachen: Seite öffnen und genau dort hinspringen (die Seite selbst bleibt geschützt)
       if (locked || !allesFinden.BEREICHE.includes(arg.b) || typeof arg.id !== 'string' || arg.id.length > 400) break;
       if (arg.b === 'tagebuch') { if (kalDatum(arg.id)) { openDiary(); setTimeout(() => diaryWin && !diaryWin.isDestroyed() && diaryWin.webContents.send('do', 'goto:' + arg.id), 700); } }
@@ -2533,23 +2832,11 @@ const asT = (s, ...a) => { let r = i18n.t(s); a.forEach((x, i) => { r = r.split(
 const asSprechZeit = t => i18n.sprache() === 'de' ? t.replace(/(\d\d):(\d\d) Uhr/, (m, h, mi) => +h + ' Uhr' + (+mi ? ' ' + +mi : '')) : t;
 const asSeite = k => i18n.t(assistentKern.NAMEN[k] || k);
 const AS_TAGE = { de: ['Heute', 'Morgen', 'Übermorgen'], fr: ['Aujourd’hui', 'Demain', 'Après-demain'], it: ['Oggi', 'Domani', 'Dopodomani'], en: ['Today', 'Tomorrow', 'The day after tomorrow'] };
-// Sieht der Satz wie eine Wissensfrage aus? (für die KI-Hilfe)
-const asIstFrage = t => /\?\s*$/.test(t) || /^(wer|was|wie|wann|wo|warum|wieso|weshalb|welche[rsmn]?|erkläre?|erzähl|qui|que|quoi|comment|quand|où|pourquoi|quel(le)?s?|chi|che|cosa|come|quando|dove|perché|quale|who|what|how|when|where|why|which|explain|tell me)\b/i.test(String(t).trim());
 async function asBefehl(text) {
   asTasteEnde();
-  const b = assistentKern.verstehen(text, new Date(), i18n.sprache()); let gesagt = String(text).replace(/[.。]+$/, '').trim().slice(0, 200);
+  const b = assistentKern.verstehen(text, new Date(), i18n.sprache()), gesagt = String(text).replace(/[.。]+$/, '').trim().slice(0, 200);
   if (b.art === 'leer') { if (asOffen) asAnKarte({ zustand: 'nichts' }); return; }
   if (b.art === 'stopp') return asSchliessen();
-  // KI-Hilfe (falls eingeschaltet): Wissensfragen, die kein fester Befehl sind, beantwortet das eigene Modell
-  // «Hey Lumen, frag Lumi …» geht immer an Lumi (Whisper schreibt den Namen manchmal «Lumie» oder «Lumy»)
-  const anLumi = /^(?:frag(?:e)?|demande à|chiedi a|ask)\s+lum(?:i|ie|y)[,:.]?\s+(.+)$/i.exec(gesagt) || /^lum(?:i|ie|y)[,:]\s*(.+)$/i.exec(gesagt);
-  if (anLumi || ((b.art === 'unbekannt' || (b.art === 'q' && b.seite === 'nachschlagen')) && asIstFrage(gesagt))) if (kiBereit() && !locked && !overlay) {
-    if (anLumi) gesagt = anLumi[1];
-    asZeigen({ zustand: 'ergebnis', gesagt, antwort: { art: 'info', titel: asT('Ich überlege …'), text: asT('Lumi sucht auf deinem Mac eine Antwort.') } });
-    const r = await ki().kurzeAntwort(gesagt);
-    if (r.fehler) return asZeigen({ zustand: 'ergebnis', gesagt, antwort: { art: 'warn', titel: asT('Das hat nicht geklappt'), text: r.fehler } });
-    return asZeigen({ zustand: 'ergebnis', gesagt, antwort: { art: 'info', titel: 'Lumi', text: r.text + (r.gefiltert ? '' : '\n' + asT('KI-Antwort, kann Fehler enthalten')), sprich: r.text, knoepfe: [{ t: asT('Bei Lumi weiterfragen'), a: 'oeffnen:ki', p: true }] } });
-  }
   if (AS_SELBST.includes(b.art)) return asZeigen({ zustand: 'selbst', gesagt, befehl: b });
   let antwort;
   try { antwort = await asAusfuehren(b); } catch (err) { antwort = { art: 'warn', titel: asT('Das hat nicht geklappt'), text: String((err && err.message) || '') }; }
@@ -2754,7 +3041,7 @@ function httpAnmeldenAntwort(sender, a) {
 // Android: Zum Einschalten des Schutzes geht man in die Android-Einstellungen, und bei wenig Speicher beendet Android Lumen dabei.
 // Dann geht die Einrichtung beim nächsten Öffnen beim Schutz weiter, statt halb fertig zu verschwinden.
 const einrichtungOffen = () => path.join(app.getPath('userData'), 'einrichtung-offen.json');
-const einrichtungWeiter = () => plattform.ANDROID && !!s.setupDone && !s.kind && !settings.isProtected() && !fernWartet() && fs.existsSync(einrichtungOffen());
+const einrichtungWeiter = () => plattform.ANDROID && !!s.setupDone && !s.kind && (!!s.pinHash || !!fernLesen()) && !settings.isProtected() && !fernWartet() && fs.existsSync(einrichtungOffen());
 function openWizard(weiter) {
   if (wizardWin && !wizardWin.isDestroyed()) return wizardWin.focus();
   wizardWin = new BrowserWindow({
@@ -2766,19 +3053,15 @@ function openWizard(weiter) {
   wizardWin.loadURL('lumen://app/wizard.html' + (weiter === true ? '#weiter' : ''));
 }
 // ---- Notfall und Fokus-Wächter ----
-const DISTRACT = ['srf.ch', '20min.ch', 'blick.ch', 'watson.ch', 'nzz.ch', 'tagesanzeiger.ch', 'bazonline.ch', 'luzernerzeitung.ch', 'aargauerzeitung.ch', 'nau.ch', 'cash.ch',
-  'spiegel.de', 'bild.de', 'welt.de', 'n-tv.de', 'tagesschau.de', 'zdf.de', 'faz.net', 'sueddeutsche.de', 'focus.de', 't-online.de', 'stern.de', 'zeit.de', 'orf.at', 'krone.at',
-  'cnn.com', 'bbc.com', 'bbc.co.uk', 'nytimes.com', 'theguardian.com', 'foxnews.com', 'reuters.com', 'apnews.com', 'aljazeera.com', 'news.google.com', 'msn.com', 'yahoo.com', 'gmx.ch', 'web.de',
-  'youtube.com', 'reddit.com', 'instagram.com', 'facebook.com', 'tiktok.com', 'x.com', 'twitter.com', 'threads.net', '9gag.com', 'twitch.tv', 'pinterest.com', 'tumblr.com', 'vimeo.com', 'dailymotion.com',
-  'amazon.de', 'amazon.com', 'galaxus.ch', 'digitec.ch', 'zalando.ch', 'aliexpress.com', 'temu.com', 'wish.com', 'ricardo.ch', 'tutti.ch', 'ebay.de', 'ebay.ch', 'anibis.ch',
-  'transfermarkt.de', 'transfermarkt.ch', 'kicker.de', 'sport1.de', 'ran.de', 'chess.com', 'wikipedia.org'];
+const atemLib = require('./lib/atempause');
+const DISTRACT = atemLib.alle(); // Wikipedia, Schach und Mail-Anbieter gehören seit 23.12. nicht mehr dazu
 // Kirchliches zählt nie als Ablenkung
 const CHURCH_SITES = ['vaticannews.va', 'vatican.va', 'catholon.com', 'kath.ch', 'katholisch.de', 'domradio.de', 'kath.net', 'catholicnewsagency.com', 'ewtn.de', 'ewtn.com',
   'die-tagespost.de', 'kirche-in-not.ch', 'kirche-in-not.de', 'petrusbruderschaft.de', 'fssp.org', 'pius.info', 'bistum-chur.ch', 'bistum-basel.ch', 'bistum-stgallen.ch',
   'kathpedia.com', 'erzabtei-beuron.de', 'stundenbuch.katholisch.de', 'bibleserver.com', 'radiovaticana.va', 'opusdei.org', 'kirchenzeitung.ch', 'livenet.ch', 'adoremus.ch'];
 const CHURCH_WORDS = /\b(messe|heilige messe|hl\. messe|rosenkranz|predigt|katechese|katechismus|heilige[rn]?|gebet|beten|papst|kirche|kirchlich|evangelium|bibel|jesus|christus|maria|gottesdienst|anbetung|beichte|eucharistie|liturgie|vatikan|bischof|priester|kloster|novene|vesper|laudes|lobpreis|glaube|catholic|katholisch|rosary|sermon|homily|mass)\b/i;
 const DEFAULT_ALTERNATIVES = ['Laufen oder spazieren gehen', '20 Liegestützen', 'Jemanden anrufen', 'Kalt duschen', 'Rosenkranz beten', 'Aufräumen', 'Ein Buch lesen', 'Zu den anderen gehen'];
-const focus = { distract: 0, browse: 0, away: 0, graceUntil: 0, lastHost: '' };
+const focus = { browse: 0, kurz: 0, away: 0 };
 let focusKind = null;
 function hostIn(host, list) { host = host.replace(/^www\./, ''); return list.some(d => host === d || host.endsWith('.' + d)); }
 function focusInfo() {
@@ -2789,7 +3072,7 @@ function focusInfo() {
     alternativen: (c.alternativen && c.alternativen.length ? c.alternativen : DEFAULT_ALTERNATIVES), alternative: (sosEntry() || {}).alternative || '', plaene: Array.isArray(c.plaene) ? c.plaene : [] };
 }
 function todayStr(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-const SERVER_KEYS = ['notfall', 'fokus', 'siege', 'fallZeit', 'sperren', 'zeit', 'bewegung', 'lernzeit'];
+const SERVER_KEYS = ['notfall', 'fokus', 'siege', 'fallZeit', 'sperren', 'zeit', 'bewegung', 'lernzeit', 'nach'];
 // Bewegung statt Bildschirm: kurze Übung als erledigt vermerken (aus Notfall, Fokus-Pause oder Tagebuch)
 function noteMove(arg) {
   if (!arg || typeof arg.t !== 'string') return false;
@@ -2811,16 +3094,109 @@ function sosNote(arg) {
   if ('drang' in arg) e.drang = Math.max(0, Math.min(10, Math.round(+arg.drang || 0)));
   diarySave(); broadcastDiary(); return true;
 }
+// Am Morgen nach einem Fall (ui/nachfall.js): einmal fragen, was vorher war, auf Wunsch einen Satz in die Wenn-Dann-Pläne übernehmen.
+const nachfallLib = require('./ui/nachfall');
+const gesternStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return todayStr(d); };
+const nachFallOffen = dd => { const g = dd.days[gesternStr()] || {}; return new Date().getHours() >= 4 && g.rein === false && !g.nach; };
+function nachFall(arg) {
+  const dd = diaryLoad(), k = gesternStr(), g = dd.days[k];
+  if (!g || g.rein !== false) return false;
+  const jetzt = Date.now(), a = arg || {};
+  g.nach = { vor: (Array.isArray(a.vor) ? a.vor : []).filter(v => ['muede', 'allein', 'stress', 'langweilig'].includes(v)), t: jetzt }; g._t = jetzt;
+  const alt = Array.isArray((dd.config || {}).plaene) ? dd.config.plaene : [];
+  const neu = (Array.isArray(a.plaene) ? a.plaene : []).slice(0, 4).map(p => ({ wenn: String((p && p.wenn) || '').trim().slice(0, 200), dann: String((p && p.dann) || '').trim().slice(0, 200) }))
+    .filter(p => p.wenn && p.dann && !alt.some(q => q.wenn === p.wenn && q.dann === p.dann));
+  if (neu.length) dd.config = { ...(dd.config || {}), plaene: [...neu, ...alt].slice(0, 20), _t: jetzt }; // zuoberst: Der Notfall zeigt nur die ersten
+  diarySave(); return true;
+}
+// Notfall: Vertrauensperson anrufen oder ihr schreiben (ui/helfer.js). Name und Nummer liegen im Tagebuch, Lumen sendet nie von selbst.
+const helferSauber = l => (Array.isArray(l) ? l : []).map(h => ({ n: String((h && h.n) || '').replace(/\s+/g, ' ').trim().slice(0, 60), t: String((h && h.t) || '').replace(/[^\d+ ()\/.-]/g, '').trim().slice(0, 30) })).filter(h => h.n && h.t.replace(/\D/g, '').length >= 3).slice(0, 2);
+const appFuer = p => { try { return !!app.getApplicationNameForProtocol(p); } catch { return false; } };
+async function helferCmd(a) {
+  const cmd = a && a.cmd, arg = a && a.arg, dd = diaryLoad();
+  if (cmd === 'info') return { helfer: helferSauber((dd.config || {}).helfer), contact: (dd.config || {}).contact || '', land: i18n.land ? i18n.land() : '',
+    wege: { anrufen: appFuer('tel://'), nachrichten: appFuer('sms://'), whatsapp: appFuer('whatsapp://'), kontakte: !pv().gesperrt('kontakte') && fs.existsSync(path.join(app.getPath('userData'), 'kontakte.json')) } };
+  if (cmd === 'speichern') {
+    const l = helferSauber(arg); dd.config = { ...(dd.config || {}), helfer: l, _t: Date.now() };
+    if (l[0]) dd.config.contact = l[0].n;
+    diarySave(); broadcastDiary(); return { helfer: l };
+  }
+  if (cmd === 'kontakte') {
+    const q = String(arg || '').trim().toLowerCase(); if (q.length < 2 || pv().gesperrt('kontakte')) return [];
+    return ktLoad().kontakte.filter(k => (k.tel || []).length && (k.vn + ' ' + k.nn).toLowerCase().includes(q)).slice(0, 5).map(k => ({ n: (k.vn + ' ' + k.nn).trim(), t: (k.tel.find(t => t.a === 'mobil') || k.tel[0]).w }));
+  }
+  if (cmd === 'kopieren' && typeof arg === 'string') { clipboard.writeText(arg.slice(0, 500)); return true; }
+  if (cmd === 'oeffnen' && arg) {
+    const nr = String(arg.nr || '').replace(/[^\d+]/g, '').slice(0, 16), text = encodeURIComponent(String(arg.text || '').slice(0, 300));
+    if (nr.length < 3) return false;
+    const u = arg.weg === 'anrufen' ? 'tel:' + nr : arg.weg === 'nachrichten' ? 'sms:' + nr + (plattform.ANDROID ? '?' : '&') + 'body=' + text : arg.weg === 'whatsapp' ? 'whatsapp://send?phone=' + nr.replace('+', '') + '&text=' + text : '';
+    return u ? shell.openExternal(u).then(() => true, () => false) : false;
+  }
+  return null;
+}
 function broadcastDiary() { if (diaryWin && !diaryWin.isDestroyed()) diaryWin.webContents.send('diary-changed'); }
 // Modus (Wahl 17.12.): 'glaube' = sicher surfen und im Glauben wachsen, ohne Reinheits-Teile; 'kampf' = alles (Standard für Bestehende)
 const glaube = () => s && s.modus === 'glaube';
-function startSos() {
+// ---- Notfall-Pause von selbst (23.12.): mehrere eindeutige Versuche innert 15 Minuten (Regeln in lib/versuche.js) ----
+// Es zählt nur, was jemand selbst sucht oder öffnet: Adresszeile, Suchfeld, Treffer einer Suche. Weiterleitungen, aufgesprungene
+// Fenster, Werbung, Links aus Mail und Chats zählen nie. Gespeichert werden nur Uhrzeit und Punkte.
+const versucheLib = require('./lib/versuche');
+let vZaehler = null, vWartet = null;
+const versucheZ = () => vZaehler || (vZaehler = versucheLib.zaehler(diaryLoad().versuche));
+const versucheAn = () => !!(s && s.enabled && s.setupDone && s.versuchePause !== false && !glaube());
+const versucheSichern = () => { diaryLoad().versuche = versucheZ().liste(); diarySave(); };
+function versuch(was, p) {
+  if (!p || !versucheAn() || overlay === 'sos') return '';
+  const st = versucheZ().versuch(was, p); if (st === null) return '';
+  versucheSichern();
+  if (st === 'pause' && !vWartet) vWartet = setTimeout(() => pauseVonSelbst(Date.now()), 300);
+  return st;
+}
+function getippt(wc) { if (wc && !wc.isDestroyed()) wc.__lumenGetippt = Date.now(); }
+const vAnfragen = new Set();
+function versuchSeite(d, url) {
+  if (vAnfragen.has(d.id)) return ''; // gleiche Nummer: Weiterleitung
+  vAnfragen.add(d.id); if (vAnfragen.size > 400) vAnfragen.delete(vAnfragen.values().next().value);
+  const wc = d.webContents; if (!wc || wc.isDestroyed() || !versucheAn() || !istTabWc(wc)) return '';
+  const selbst = Date.now() - (wc.__lumenGetippt || 0) < 4000 || /^lumen:\/\/app\/(start|blocked)/.test(wc.getURL() || '');
+  wc.__lumenGetippt = 0;
+  const host = hostVonUrl(url).replace(/^www\./, ''), von = hostVonUrl(d.referrer).replace(/^www\./, ''), q = suchfilter.queryOf(url);
+  if (q && (selbst || (von && von === host))) return versuch('s:' + q, versucheLib.suche(q));
+  return !q && (selbst || /^(google\.[a-z.]+|bing\.com|duckduckgo\.com|ecosia\.org|startpage\.com|qwant\.com|swisscows\.com|search\.brave\.com|[a-z.]*search\.yahoo\.com)$/.test(von)) ? versuch('h:' + host, versucheLib.seite(host)) : '';
+}
+// Läuft gerade ein Anruf (Mikrofon oder Kamera erlaubt und Ton zu hören), wartet die Pause, bis er zu Ende ist
+const anrufe = new Map(); // webContents-ID → { host, laut }
+function anrufMerken(wc) { try { anrufe.set(wc.id, { host: hostVonUrl(wc.getURL()), laut: Date.now() }); } catch {} }
+function imAnruf(id) {
+  for (const [i, a] of anrufe) {
+    const wc = webContents.fromId(i);
+    if (!wc || wc.isDestroyed() || hostVonUrl(wc.getURL()) !== a.host) { anrufe.delete(i); continue; }
+    if (wc.isCurrentlyAudible()) a.laut = Date.now();
+    if ((id == null || id === i) && Date.now() - a.laut < 60000) return true;
+  }
+  return false;
+}
+function pauseVonSelbst(seit) {
+  vWartet = null;
+  if (!versucheAn() || overlay === 'sos') return;
+  if (imAnruf() || Date.now() - seit < 0) { vWartet = setTimeout(() => pauseVonSelbst(seit), 5000); return; }
+  startSos(true);
+}
+// Ton und Video der Tabs halten an, die Seiten selbst bleiben, wie sie sind
+function medienHalten() {
+  for (const t of tabs) {
+    const wc = t.view.webContents; if (!wc || wc.isDestroyed() || !/^https?:/.test(wc.getURL()) || imAnruf(wc.id)) continue;
+    for (const f of wc.mainFrame.framesInSubtree) f.executeJavaScript("document.querySelectorAll('video,audio').forEach(m => { try { m.pause(); } catch {} }); 0").catch(() => {});
+  }
+}
+function startSos(vonSelbst = false) {
   if (glaube()) return;
+  versucheZ().leeren(); versucheSichern(); medienHalten();
   const dd = diaryLoad();
   if (!(dd.sosUntil > Date.now())) {
     dd.sosUntil = Date.now() + SOS_MIN * 60000;
     const k = todayStr(); dd.days[k] ||= {};
-    (dd.days[k].notfall ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), gedanken: '', ausloeser: [], widerstanden: false });
+    (dd.days[k].notfall ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), gedanken: '', ausloeser: [], widerstanden: false, ...(vonSelbst === true ? { vonSelbst: true } : {}) });
     dd.sosEntry = { day: k, i: dd.days[k].notfall.length - 1 };
     diarySave();
   }
@@ -2830,43 +3206,78 @@ function startSos() {
 function openOverlay(mode, extra = {}) {
   if (!win || win.isDestroyed()) return;
   if (overlay === 'focus' && mode === 'sos') return; // Fokus-Fragen zuerst beantworten
-  overlay = mode; layout();
+  overlay = mode; sosHilfe = false; layout();
   const e = sosEntry() || {};
-  win.webContents.send('overlay', { mode, ...focusInfo(), until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, ...extra });
+  win.webContents.send('overlay', { mode, ...focusInfo(), until: sosUntil(), vonSelbst: !!e.vonSelbst, gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, ...extra });
   win.show(); win.focus();
 }
-function closeOverlay() { overlay = null; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
-if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
+function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
+if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, focusTick: () => focusTick(), videoFrage: () => videoFrage(), overlayArt: () => overlay, risiko: () => riskNow(0), bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
 if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
+if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { tagebuch: () => diaryLoad(), mailErsatz: (konto, teil) => { mailLoad().konten = [{ ...konto, pass: safeStorage.encryptString('x').toString('base64') }]; mailLib = { ...require('./lib/mail-bundle.js'), ...teil }; return mailLib; }, atem: () => atemLesen().besuche, atemAlt: () => { for (const b of Object.values(atemLesen().besuche)) b.z -= 11 * 60000; }, versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
 function zeitSeiten() {
   return vorneTabs().map(t => { const wc = t.view.webContents, url = wc.isDestroyed() ? '' : wc.getURL(); let host = ''; try { host = new URL(url).hostname; } catch {} return { url, host, title: url ? wc.getTitle() || '' : '' }; }).filter(x => /^https?:/.test(x.url));
 }
 const ablenkend = x => !hostIn(x.host, CHURCH_SITES) && !CHURCH_WORDS.test(x.title) && hostIn(x.host, DISTRACT.concat(s.focusSites || []));
-function focusTick() {
+async function focusTick() {
   if (!s.enabled || !s.focusGuard || locked || overlay || !win || win.isDestroyed()) return;
   const seiten = zeitSeiten(); // nebeneinander: beide Seiten zählen
   const focused = win.isFocused() && !win.isMinimized() && seiten.length > 0;
-  if (!focused) { focus.away += 15; if (focus.away >= 10 * 60) { focus.distract = 0; focus.browse = 0; } return; }
+  if (!focused) { focus.away += 15; if (focus.away >= 10 * 60) focus.browse = focus.kurz = 0; return; }
   focus.away = 0;
   focus.browse += 15;
-  const ab = seiten.find(x => { let u = x.url; try { u = decodeURIComponent(u); } catch {} return ablenkend(x) && !CHURCH_WORDS.test(u); });
-  if (ab) { focus.distract += 15; focus.lastHost = ab.host.replace(/^www\./, ''); }
-  if (Date.now() < focus.graceUntil) return;
-  const risky = riskNow(0);
-  const mins = Math.max(1, risky ? Math.min(5, s.focusMinutes || 15) : (s.focusMinutes || 15));
-  if (focus.distract >= mins * 60) { focusKind = 'distract'; openOverlay('focus', { kind: 'distract', minutes: Math.round(focus.distract / 60), host: focus.lastHost }); }
-  else if (s.focusLongMinutes > 0 && focus.browse >= (risky ? Math.min(20, s.focusLongMinutes) : s.focusLongMinutes) * 60) { focusKind = 'long'; openOverlay('focus', { kind: 'long', minutes: Math.round(focus.browse / 60) }); }
+  for (const x of seiten) atemDa(x.host);
+  if (seiten.some(x => atemLib.kurzSeite(x.url)) || await videoStand() === 'kurz') focus.kurz += 15;
+  await videoFrage();
+}
+// Zwischen den Videos statt mittendrin (Wunsch der Person 23.12.): nach etwa einer Stunde eine kurze Frage, bei Kurzvideos
+// am laufenden Band schon nach einer Viertelstunde. Ein ausgesuchtes Video läuft vorher immer ganz durch.
+async function videoFrage() {
+  const bereit = () => s.enabled && s.focusGuard && s.focusLongMinutes > 0 && !locked && !overlay && win && !win.isDestroyed() && win.isFocused() && !win.isMinimized() && zeitSeiten().length > 0;
+  const kurz = focus.kurz >= atemLib.KURZ_MIN * 60, lang = focus.browse >= s.focusLongMinutes * 60;
+  if (!(kurz || lang) || !bereit() || await videoStand() === 'lang' || !bereit()) return;
+  focusKind = kurz && !lang ? 'kurz' : 'long';
+  openOverlay('focus', { kind: focusKind, minutes: Math.round((focusKind === 'kurz' ? focus.kurz : focus.browse) / 60) });
+  for (const t of vorneTabs()) t.view.webContents.executeJavaScript("document.querySelectorAll('video,audio').forEach(m => m.pause())").catch(() => {});
+}
+// Was läuft vorne? 'lang' = ausgesuchtes Video, auch kurz angehalten; 'kurz' = Kurzvideo; '' = nichts
+async function videoStand() {
+  const rahmen = vorneTabs().flatMap(t => { try { return t.view.webContents.mainFrame.framesInSubtree; } catch { return []; } });
+  const l = await Promise.race([Promise.all(rahmen.map(f => f.executeJavaScript(atemLib.VIDEO_STAND).catch(() => ''))), new Promise(r => setTimeout(() => r([]), 2000))]);
+  return l.includes('lang') ? 'lang' : l.includes('kurz') ? 'kurz' : '';
+}
+
+// ---- Atempause ab dem dritten Öffnen (lib/atempause.js) ----
+const ATEM_DATEI = () => path.join(app.getPath('userData'), 'atempause.json');
+let atemStand = null;
+const atemLesen = () => { if (!atemStand) { try { atemStand = JSON.parse(fs.readFileSync(ATEM_DATEI(), 'utf8')); } catch {} } return atemStand = atemLib.bereit(atemStand, todayStr()); };
+const atemSichern = () => { try { sicher.schreibenJson(ATEM_DATEI(), atemStand); } catch {} };
+const atemSeite = host => atemLib.seite(host, s.atemSeiten, s.focusSites);
+function atemDa(host) { const a = atemSeite(host); if (a) { atemLib.da(atemLesen(), a.k, Date.now()); atemSichern(); } }
+// Gibt { name, n } zurück, wenn vor dieser Seite eine Atempause kommt
+function atemPruefen(d, url) {
+  const wc = d.webContents; if (!s.enabled || !s.focusGuard || !s.setupDone || !wc || wc.isDestroyed() || !tabs.some(t => t.view.webContents === wc)) return null;
+  const host = hostVonUrl(url), a = atemSeite(host); if (!a) return null;
+  let klar = url; try { klar = decodeURIComponent(url); } catch {}
+  if (hostIn(host, CHURCH_SITES) || CHURCH_WORDS.test(klar)) return null;
+  const jetzt = wc.getURL() || '', dort = atemSeite(hostVonUrl(jetzt));
+  if (dort && dort.k === a.k) { atemDa(host); return null; } // Wechsel innerhalb der Seite, neu laden
+  // Neuer Tab ohne Herkunft: Link aus Mail, Chat oder einer anderen App
+  const selbst = !!jetzt || !!d.referrer || Date.now() - (wc.__lumenGetippt || 0) < 4000;
+  const n = atemLib.oeffnen(atemLesen(), a.k, Date.now(), s.atemAb, selbst); atemSichern();
+  return n ? { name: a.name, n, url } : null;
 }
 
 // ---- Suche mit unpassenden Begriffen: sofort sperren (ohne Suchbegriff zu speichern) ----
-function suchSperre(wc, art = 'suche') {
+function suchSperre(wc, art = 'suche', q = '') {
   if (!wc || wc.isDestroyed()) return;
+  if (art === 'suche' && q) versuch('s:' + q, versucheLib.suche(q));
   stats.pages++; countDay('pages'); noteBlocked(art, '');
   setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#' + art); });
 }
-ipcMain.on('suchsperre', e => { if (s.enabled) suchSperre(e.sender); });
+ipcMain.on('suchsperre', e => { if (!s.enabled) return; const q = e.sender.__lumenSuche; e.sender.__lumenSuche = ''; suchSperre(e.sender, 'suche', q); });
 // YouTube-Sperrmodus (Restricted Mode) sperrt auch harmlose Videos (z. B. «Traditio» der FSSPX: «Video nicht verfügbar»).
 // Ein einzelnes Video darf dann ohne diesen Modus laden, aber nur wenn Lumens eigene Titelprüfung es durchlässt;
 // das Video wird danach streng Bild für Bild geprüft (ein auffälliges Bild sperrt es). Gilt nur für diesen Tab und dieses Video.
@@ -2884,7 +3295,7 @@ ipcMain.handle('ytfrei', (e, a) => {
   const wc = e.sender, v = ytVid(wc.getURL());
   if (!s.enabled || !v || !a || typeof a !== 'object' || a.v !== v) return false;
   // Musikvideos, die YouTube selbst einschränkt, bleiben zu (22.12.): Das sind meist genau die freizügigen
-  if (!['ok', 'kirche'].includes(suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat))) return false;
+  if (a.ab18 === true || !['ok', 'kirche', 'ruhig'].includes(suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat))) return false;
   const neu = !ytFrei.has(wc.id);
   ytFrei.set(wc.id, { v, bis: Date.now() + 3 * 3600e3 });
   if (neu) {
@@ -2903,7 +3314,9 @@ ipcMain.on('livesperre', e => { if (s.enabled && /^https:/.test(e.sender.getURL(
 // Seiten-Suchfelder fragen hier nach (der Begriff wird nur geprüft, nicht gespeichert)
 ipcMain.on('videopruefung', (e, a) => { e.returnValue = s.enabled && a && typeof a === 'object' ? suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) : 'ok'; });
 ipcMain.on('videoseite', (e, host) => { e.returnValue = suchfilter.videoSeite(host); });
-ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q === 'string' && suchfilter.bad(q)); });
+ipcMain.on('seitenart', (e, a) => { e.returnValue = suchfilter.seitenArt(a); }); // bekannter Anbieter, Nachrichten, Bildung, Sport
+ipcMain.on('altersurteil', (e, liste) => { e.returnValue = s.enabled && Array.isArray(liste) ? suchfilter.altersUrteil(liste) : 0; });
+ipcMain.on('suchpruefung', (e, q) => { e.returnValue = !!(s.enabled && typeof q === 'string' && suchfilter.bad(q)); if (e.returnValue) e.sender.__lumenSuche = q.slice(0, 300); });
 
 // ---- Gesperrte Seiten im Tagebuch vermerken (ohne Adresse, nur Zeit und Art) ----
 const lastNote = new Map();
@@ -2933,6 +3346,12 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/blocked')) return null;
   if (cmd === 'sos') { startSos(); return true; }
   if (cmd === 'diary') { openDiary(); return true; }
+  if (cmd && typeof cmd === 'object' && cmd.atem) { // Atempause: { atem: 'info' | 'weiter' }
+    const a = e.sender.__lumenAtem; if (!a) return null;
+    if (cmd.atem === 'info') return { name: a.name, n: a.n, sekunden: atemLib.SEKUNDEN };
+    if (Date.now() - a.ab < (atemLib.SEKUNDEN - 1) * 1000) return false;
+    atemDa(hostVonUrl(a.url)); e.sender.__lumenAtem = null; e.sender.loadURL(a.url); return true;
+  }
   if (cmd && typeof cmd === 'object' && cmd.ruhe) return taRuheSeite(e.sender, cmd.ruhe);
   if (cmd && typeof cmd === 'object' && cmd.release) return releaseBlocked(e.sender, cmd.release);
   if (cmd && typeof cmd === 'object' && cmd.anfrage) return anfrageErstellen(e.sender, cmd.anfrage);
@@ -2941,7 +3360,8 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const z = fzActive();
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
-  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: dienste.FREIGABE_MIN,
+  return { dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
+    warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
 
@@ -3091,6 +3511,7 @@ ipcMain.handle('anlauf', (e, cmd, arg) => {
   if (!/^lumen:\/\/app\/(anlaufstellen|kurs|beichte)\.html/.test(e.sender.getURL() || '')) return null;
   // Anrufen über tel: (iPhone über Continuity oder FaceTime). Notrufnummern gehen auch, wenn Lumen gesperrt ist.
   if (cmd === 'anrufen' && typeof arg === 'string') { const n = arg.replace(/[^\d+]/g, '').slice(0, 20); if (n.length >= 2) shell.openExternal('tel:' + n); return true; }
+  if (['oeffnen', 'route'].includes(cmd) && hilfeOffen()) return 'notfall'; // die Seite erklärt, warum sich gerade nichts öffnet
   if (cmd === 'oeffnen' && typeof arg === 'string' && /^https:\/\/[^\s]{1,500}$/.test(arg) && !locked && !overlay) { closeInner(); newTab(arg); return true; }
   // Beichte: Route im Karten-Werkzeug; eingegebenen Ort über die Ortssuche (wie Karte und Wetter) in Koordinaten umwandeln
   if (cmd === 'route' && typeof arg === 'string' && arg.trim()) { openPageQ('karte', arg.replace(/\s+/g, ' ').trim().slice(0, 160)); return true; }
@@ -3307,12 +3728,13 @@ ipcMain.handle('programm', (e, cmd, arg) => {
     let abschnitt = ''; for (const [ab, name] of def.abschnitte || []) if ((heute || len) >= ab) abschnitt = name;
     let woche = ''; for (const [ab, name] of def.wochen || []) if ((heute || len) >= ab) woche = name;
     // «Neu anfangen»: am Tag nach einem Tagebuch-Eintrag «gefallen» (nur 90 Tage Freiheit), bis man es schliesst
-    const gestern = todayStr(new Date(Date.now() - 864e5)), gefallen = id === 'reinheit' && heute > 1 && (dd.days[gestern] || {}).rein === false && !(pr.neu || {})[todayStr()];
+    const gestern = todayStr(new Date(Date.now() - 864e5)), gefallen = id === 'reinheit' && heute > 1 && (dd.days[gestern] || {}).rein === false && !(dd.days[gestern] || {}).nach && !(pr.neu || {})[todayStr()];
     return { aktiv: true, id, titel: def.titel, untertitel: def.untertitel, start: pr.start, len, n, abschnitt, woche, heute: heute ? def.tage[heute - 1] : null, aufgabe: !!((pr.aufgabe || {})[heute]), tage, fertig: n > len || (n === len && !!(pr.done || {})[len]), erledigt: Object.keys(pr.done || {}).length, profil: pr.profil || null, fragen: id === 'reinheit', gefallen, ar: arJetzt(),
       ...(def.bewegung ? { bewegung: def.bewegung, bew: { stufe: (pr.bew || {}).stufe || null, tage: (pr.bew || {}).tage || {} } } : {}) };
   }
   // «Mein Plan für schwere Momente»: Warum und Wenn-Dann-Pläne sind dieselben wie im Tagebuch (und im Notfall), der Rest liegt verschlüsselt in dd.schwerePlan
   if (cmd === 'schwer') { const c = dd.config || {}; return { warum: c.why || '', wennDann: c.plaene || [], t: Object.fromEntries(Object.entries(dd.schwerePlan || {}).map(([k2, v]) => [k2, (v && v.t) || ''])) }; }
+  if (cmd === 'nachFall') return nachFall(arg);
   if (cmd === 'schwerSetzen' && arg && /^[a-z]{2,20}$/.test(String(arg.key || ''))) {
     const t = String(arg.text || '').slice(0, 4000);
     if (arg.key === 'warum') dd.config = { ...(dd.config || {}), why: t.trim(), _t: Date.now() };
@@ -3323,14 +3745,17 @@ ipcMain.handle('programm', (e, cmd, arg) => {
     const L = arg.liste.slice(0, 20).map(p => ({ wenn: String((p && p.wenn) || '').trim().slice(0, 200), dann: String((p && p.dann) || '').trim().slice(0, 200) })).filter(p => p.wenn && p.dann);
     dd.config = { ...(dd.config || {}), plaene: L, _t: Date.now() }; return fertig();
   }
+  // Bis 4 Uhr zählt noch der Tag, den die Seite zeigt: Wer kurz nach Mitternacht abhakt, meint den Vortag (wie im Tagebuch)
+  const gezeigterTag = n => (arg && +arg.n === n - 1 && n > 1 && new Date().getHours() < 4 ? n - 1 : n);
   if (istSaison) {
     if (!zeitwegLaeuft(dd, k)) return false;
-    if (cmd === 'erledigt') { ((dd.zeitweg ||= {})[k.id] ||= {})[k.n] = Date.now(); return fertig(); }
-    if (cmd === 'aufgabe') { ((dd.zeitwegAufgabe ||= {})[k.id] ||= {})[k.n] = !!arg.wert; return fertig(); }
+    const kn = gezeigterTag(k.n);
+    if (cmd === 'erledigt') { ((dd.zeitweg ||= {})[k.id] ||= {})[kn] = Date.now(); return fertig(); }
+    if (cmd === 'aufgabe') { ((dd.zeitwegAufgabe ||= {})[k.id] ||= {})[kn] = !!arg.wert; return fertig(); }
     return false;
   }
   const st = progState(dd, id); if (!st) return false;
-  const { pr, len, n } = st;
+  const { pr, len } = st, n = gezeigterTag(st.n);
   if (cmd === 'tagSetzen') { // man steigt nicht immer bei Tag 1 ein
     const tag = Math.max(1, Math.min(len, parseInt(arg.tag, 10) || 1));
     const t = new Date(); t.setDate(t.getDate() - (tag - 1));
@@ -3341,7 +3766,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   // Lebensstand und Geschlecht passen einzelne Tage an; bleibt nur auf dem Gerät (verschlüsselt, Abgleich mit eigenen Geräten)
   const LS = ['single', 'beziehung', 'verheiratet', 'getrennt', 'geweiht', 'keine'], GS = ['mann', 'frau', 'keine'];
   if (cmd === 'profil') { pr.profil = { ls: LS.includes(arg.ls) ? arg.ls : 'keine', gs: GS.includes(arg.gs) ? arg.gs : 'keine' }; return save(pr); }
-  if (cmd === 'neuGesehen') { pr.neu = { [todayStr()]: true }; return save(pr); }
+  if (cmd === 'neuGesehen') { if (nachFallOffen(dd)) nachFall(); pr.neu = { [todayStr()]: true }; return save(pr); }
   if (n < 1 || n > len) return false;
   if (cmd === 'erledigt') { (pr.done ||= {})[n] = Date.now(); return save(pr); }
   if (cmd === 'aufgabe') { (pr.aufgabe ||= {})[n] = !!arg.wert; return save(pr); }
@@ -3350,8 +3775,18 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
-const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'ki', 'timer', 'rechner', 'qr', 'sprachassistent'];
+const SEITEN = ['wochenbericht', 'lesezeichen', 'neuigkeiten', 'verstehen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'timer', 'rechner', 'qr', 'sprachassistent'];
+// Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»): einmal pro Woche auf der Startseite daran erinnern.
+// Kein Zwang: «Später» schweigt wieder eine Woche. Ein offener Link zählt schon als Antwort.
+const VP_WOCHE = 7 * 86400000, vpFrageFile = () => path.join(app.getPath('userData'), 'vp-frage.json');
+function vpFrage(tun) {
+  if (!s.setupDone || s.pinHash || settings.isProtected() || fernLesen()) return false;
+  let seit = 0; try { seit = +JSON.parse(fs.readFileSync(vpFrageFile(), 'utf8')).seit || 0; } catch {}
+  if (tun === 'spaeter' || tun === 'oeffnen' || !seit || seit > Date.now()) { seit = Date.now(); try { sicher.schreiben(vpFrageFile(), JSON.stringify({ seit })); } catch {} }
+  if (tun === 'oeffnen') { fernSeite('', true); return true; }
+  return Date.now() - seit >= VP_WOCHE;
+}
 ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/start')) return null;
   if (cmd === 'openDiary') { openDiary(); return true; }
@@ -3361,6 +3796,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'meinWort') return kmMeinWort();
   if (cmd === 'nachrichten') return nachrZahlen();
   if (cmd === 'ermutigungWeg') { const l = ermutigungen(); if (l.length) { l[l.length - 1].weg = true; try { sicher.schreiben(ermFile(), JSON.stringify(l)); } catch {} } return true; }
+  if (cmd === 'vpFrage') return vpFrage(arg);
   if (cmd === 'calendar') { openPage('kalender', 'Lumen – Kalender', 1040, 820); return true; }
   if (cmd === 'look') { openPage('darstellung', 'Lumen – Darstellung', 720, 820); return true; }
   if (cmd === 'heute') { openPage('heute'); return true; }
@@ -3370,7 +3806,8 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'programm') { openPage('programm'); return true; }
   if (cmd === 'karte') { openPage('karte'); return true; }
   if (cmd === 'werkzeug' && WERKZEUGE.includes(arg)) { openPage(arg); return true; }
-  if (cmd === 'seite' && (WZ_ALLE.includes(arg) || arg === 'werkzeuge' || arg === 'abgleich' || istWebApp(arg))) { seiteOeffnen(arg); return true; }
+  if (cmd === 'seite' && arg === 'werkzeuge') { seiteOeffnen('leiste-waehlen'); return true; } // «Startseite anpassen» (start.js): gleich mit Häuschen und Nadeln
+  if (cmd === 'seite' && (WZ_ALLE.includes(arg) || WZ_OHNE_SYMBOL.includes(arg) || arg === 'werkzeuge' || arg === 'abgleich' || istWebApp(arg))) { seiteOeffnen(arg); return true; }
   if (cmd === 'symbole') return wzStart();
   if (cmd === 'tag') return taTun(arg && arg.cmd, arg && arg.arg);
   const dd = diaryLoad(), c = dd.config || {}, x = dd.days[todayStr()] || {};
@@ -3379,9 +3816,10 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   const rTotal = routine.length + (x.routineExtra || []).filter(i => i.t).length;
   const tasks = (x.tasks || []).flat().filter(t => t && t.t).concat(agHeute().map(a => ({ t: a.t + (a.zeit ? ' (' + a.zeit + ')' : ''), d: a.erledigt || !!(a.wdh && a.erledigtAm && todayStr(new Date(a.erledigtAm)) === todayStr()) })));
   const p = streakPattern();
-  return { streak: p.streak, day: p.day, critical: p.critical, median: p.median, goal: +c.goal || 30,
+  const l30 = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return todayStr(d); });
+  return { streak: p.streak, tage30: nachfallLib.reineTage(dd.days, l30), day: p.day, critical: p.critical, median: p.median, goal: +c.goal || 30,
     routine: [rDone, rTotal], ave: x.ave || {}, tasks: [tasks.filter(t => t.d).length, tasks.length],
-    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
+    open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, zurueck: !glaube() && nachFallOffen(dd), abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
 });
 
 // ---- Tagebuch (bleibt nur auf diesem Mac, im Benutzerordner) ----
@@ -3456,7 +3894,10 @@ ipcMain.handle('diary', (e, cmd, arg) => {
     diarySave(); broadcastDiary(); return { ok: true, n };
   }
   if (cmd === 'skipPrior') { d.config = { ...(d.config || {}), vorher: { n: 0, am: todayStr() }, _t: Date.now() }; diarySave(); return { ok: true }; }
-  if (cmd === 'saveConfig' && arg) { d.config = { ...arg, _t: Date.now() }; diarySave(); scheduleDiaryReminders(); return true; }
+  if (cmd === 'helfer') return helferCmd(arg);
+  if (cmd === 'nachFall') return nachFall(arg);
+  if (cmd === 'saveConfig' && arg) { const { helfer, contact } = d.config || {}; d.config = { ...arg, ...(helfer ? { helfer, contact } : {}), _t: Date.now() }; // die Nummern ändert nur helferCmd
+    diarySave(); scheduleDiaryReminders(); return true; }
   if (cmd === 'sos') { startSos(); broadcastDiary(); const e = sosEntry() || {}; return { until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, alternative: e.alternative || '' }; }
   if (cmd === 'sosNote') return sosNote(arg);
   if (cmd === 'move') return noteMove(arg);
@@ -3466,7 +3907,6 @@ ipcMain.handle('diary', (e, cmd, arg) => {
   if (cmd === 'milestone' && Number.isInteger(arg)) { d.milestones ||= []; if (!d.milestones.includes(arg)) d.milestones.push(arg); diarySave(); return true; }
   if (cmd === 'fall') { const k = todayStr(); d.days[k] ||= {}; d.days[k].fallZeit = arg ? new Date().toTimeString().slice(0, 5) : undefined; diarySave(); return true; }
   if (cmd === 'backup') return diaryBackup(e.sender, arg);
-  if (cmd === 'syncSetup') return syncSetup(arg);
   if (cmd === 'syncSetupAgain') { syncNow(); const st = syncState(); return st.error ? { ok: false, error: st.error } : { ok: true }; }
   if (cmd === 'syncOff') { syncState({ on: false }); return { ok: true }; }
   if (cmd === 'syncStatus') { const st = syncState(); return { on: !!st.on, last: st.last || 0, error: st.error || '', icloud: fs.existsSync(ICLOUD) }; }
@@ -3497,7 +3937,7 @@ ipcMain.handle('umzug', async (e, cmd, pw) => {
   if (typeof pw !== 'string' || !pw) return { ok: false, error: 'Bitte das Passwort eingeben.' }; // ältere Sicherungen dürfen kürzere Passwörter haben
   if (cmd === 'sichern') {
     if (pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
-    if (!(await pfBestaetigen(e.sender, 'alle Lumen-Daten mit Passwörtern und Profil sichern'))) return { ok: false, error: 'Nicht bestätigt.' };
+    if (!(await pfBestaetigen(e.sender, 'alle Lumen-Daten mit Passwörtern und Profil sichern', 'Alles in eine Datei sichern?', 'Sichern'))) return { ok: false, error: 'Nicht bestätigt.' };
     const r = await dialog.showSaveDialog(w, { title: 'Lumen sichern', defaultPath: path.join(app.getPath('documents'), 'Lumen-Umzug-' + todayStr() + '.lumenumzug'), filters: [{ name: 'Lumen-Umzug', extensions: ['lumenumzug'] }] });
     if (r.canceled || !r.filePath) return { ok: false };
     try {
@@ -3529,18 +3969,19 @@ ipcMain.handle('umzug', async (e, cmd, pw) => {
   }
   return null;
 });
-// ---- Tagebuch-Sicherung: AES-256-GCM, Schlüssel per scrypt aus eigenem Passwort ----
+// ---- Tagebuch-Sicherung: AES-256-GCM, Schlüssel aus eigenem Passwort (lib/schluessel.js) ----
 const crypto = require('crypto');
+const schluesselLib = require('./lib/schluessel');
 async function diaryBackup(sender, pw) {
   if (typeof pw !== 'string' || pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
   flushUsage();
   const w = BrowserWindow.fromWebContents(sender) || win;
   const r = await dialog.showSaveDialog(w, { title: 'Tagebuch sichern', defaultPath: path.join(app.getPath('documents'), 'Lumen-Tagebuch-' + todayStr() + '.lumensicherung'), filters: [{ name: 'Lumen-Sicherung', extensions: ['lumensicherung'] }] });
   if (r.canceled || !r.filePath) return { ok: false };
-  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), key = crypto.scryptSync(pw, salt, 32, { N: 1 << 15, maxmem: 64 << 20 });
+  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), key = schluesselLib.ableiten(pw, salt, schluesselLib.KDF);
   const c = crypto.createCipheriv('aes-256-gcm', key, iv);
   const data = Buffer.concat([c.update(JSON.stringify(diaryLoad())), c.final()]);
-  const out = { lumen: 'tagebuch', v: 1, salt: salt.toString('base64'), iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') };
+  const out = { lumen: 'tagebuch', v: 2, kdf: { ...schluesselLib.KDF }, salt: salt.toString('base64'), iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') };
   try { fs.writeFileSync(r.filePath, JSON.stringify(out)); } catch (err) { return { ok: false, error: 'Konnte nicht speichern: ' + err.message }; }
   const dd = diaryLoad(); dd.config = { ...(dd.config || {}), lastBackup: todayStr() }; diarySave();
   return { ok: true, file: path.basename(r.filePath) };
@@ -3554,7 +3995,7 @@ async function diaryRestore(sender, pw) {
   try {
     const f = JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8'));
     if (f.lumen !== 'tagebuch') throw new Error();
-    const key = crypto.scryptSync(pw, Buffer.from(f.salt, 'base64'), 32, { N: 1 << 15, maxmem: 64 << 20 });
+    const key = schluesselLib.ableiten(pw, Buffer.from(f.salt, 'base64'), f.kdf);
     const dc = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(f.iv, 'base64'));
     dc.setAuthTag(Buffer.from(f.tag, 'base64'));
     restored = JSON.parse(Buffer.concat([dc.update(Buffer.from(f.data, 'base64')), dc.final()]).toString('utf8'));
@@ -3586,7 +4027,8 @@ function flushUsage() {
   diarySave();
 }
 
-// ---- Tagebuch-Abgleich Mac <-> iPhone über iCloud Drive (verschlüsselt, gleiches Format wie die Sicherung) ----
+// ---- Tagebuch-Abgleich Mac <-> iPhone über iCloud Drive (verschlüsselt) ----
+// Älterer Weg, durch «Abgleich zwischen Geräten» ersetzt: läuft mit dem gespeicherten Schlüssel weiter, neu einrichten geht nicht mehr
 // Windows: iCloud für Windows legt iCloud Drive unter %USERPROFILE%\iCloudDrive ab
 const ICLOUD = plattform.WIN ? path.join(os.homedir(), 'iCloudDrive') : path.join(os.homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs');
 const SYNC_FILE = path.join(ICLOUD, 'Lumen', 'Tagebuch.lumensicherung');
@@ -3597,7 +4039,6 @@ function syncState(patch) {
   if (patch) { st = { ...st, ...patch }; try { sicher.schreiben(f, JSON.stringify(st), 0o600); } catch {} }
   return st;
 }
-const SYNC_KDF = { N: 1 << 15, maxmem: 64 << 20 };
 function encryptDiary(obj, salt, key) {
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv);
   const data = Buffer.concat([c.update(JSON.stringify(obj)), c.final()]);
@@ -3632,23 +4073,6 @@ function syncNow() {
   } catch (err) { syncState({ error: err.message.includes('authenticate') ? 'Entschlüsseln fehlgeschlagen. Stimmt das Passwort?' : err.message }); }
   finally { syncing = false; }
 }
-function syncSetup(pw) {
-  if (typeof pw !== 'string' || !pw) return { ok: false, error: 'Bitte das Passwort eingeben.' };
-  if (!fs.existsSync(ICLOUD)) return { ok: false, error: 'iCloud Drive ist auf diesem Mac nicht eingeschaltet (Systemeinstellungen → Apple-ID → iCloud → iCloud Drive).' };
-  let salt = crypto.randomBytes(16);
-  if (!fs.existsSync(SYNC_FILE) && pw.length < 10) return { ok: false, error: 'Das Passwort braucht mindestens 10 Zeichen.' };
-  if (fs.existsSync(SYNC_FILE)) {
-    try {
-      const f = JSON.parse(fs.readFileSync(SYNC_FILE, 'utf8')); salt = Buffer.from(f.salt, 'base64');
-      decryptDiary(f, crypto.scryptSync(pw, salt, 32, SYNC_KDF));
-    } catch { return { ok: false, error: 'In iCloud liegt schon ein Tagebuch mit einem anderen Passwort. Bitte dasselbe Passwort wie auf dem anderen Gerät verwenden.' }; }
-  }
-  const key = crypto.scryptSync(pw, salt, 32, SYNC_KDF);
-  syncState({ on: true, salt: salt.toString('base64'), key: key.toString('base64'), error: '' });
-  syncNow();
-  const st = syncState();
-  return st.error ? { ok: false, error: st.error } : { ok: true, last: st.last };
-}
 
 // ---- Abgleich zwischen Geräten (1.82): Tagebuch, Notizen, Passwörter, Aufgaben, Lesezeichen, Web-Apps, Profil, Darstellung ----
 // Verschlüsselt in iCloud Drive/Lumen/Abgleich (lib/abgleich.js). Seit 2.22 auch Verlauf, Mail-Konten und der Schutz: strenger gilt
@@ -3656,7 +4080,7 @@ function syncSetup(pw) {
 const abLib = require('./lib/abgleich');
 const AB_ORDNER = path.join(ICLOUD, 'Lumen', 'Abgleich');
 const AB_TRESOR = path.join(AB_ORDNER, 'tresor.json');
-const AB_STANDARD = { tagebuch: true, notizen: true, passwoerter: true, aufgaben: true, kalender: true, haushalt: false, kontakte: true, lesezeichen: true, webapps: true, profil: false, darstellung: false, dateitresor: false, schutz: true, verlauf: true, mail: true };
+const AB_STANDARD = { tagebuch: true, notizen: true, passwoerter: true, aufgaben: true, kalender: true, haushalt: false, kontakte: true, lesezeichen: true, spaeterlesen: true, webapps: true, profil: false, darstellung: false, dateitresor: false, schutz: true, verlauf: true, mail: true };
 const AB_HEIKEL = ['passwoerter', 'profil', 'haushalt', 'dateitresor', 'mail'];
 const AB_HEIKEL_TEXT = { mail: 'deine Mail-Konten mit deinen anderen Geräten abgleichen', passwoerter: 'deine Passwörter mit deinen anderen Geräten abgleichen', profil: 'Mein Profil mit deinen anderen Geräten abgleichen', haushalt: 'dein Haushaltsbuch mit deinen anderen Geräten abgleichen', dateitresor: 'den Dateitresor mit deinen anderen Geräten abgleichen' };
 let abSt = null, abKey = null, abLaeuft = false, abT = null;
@@ -3870,9 +4294,14 @@ const AB = {
     }
   },
   lesezeichen: {
-    lesen() { if (!bookmarks) loadBookmarks(); return { liste: bookmarks }; },
-    zusammen(key, l, f, b, fernZuerst) { const r = abLib.dreiWege(key, l.liste, f.liste, b, x => x && x.url, { fernZuerst }); return { obj: { liste: r.liste }, basis: r.basis }; },
-    schreiben(m) { bookmarks = m.liste.filter(x => x && abUrlOk(x.url)).slice(0, 500).map(x => ({ url: x.url, title: String(x.title || x.url).slice(0, 120) })); saveBookmarks(); sendTabs(); }
+    lesen() { if (!bookmarks) loadBookmarks(); return lzLib.abLesen(bookmarks); },
+    zusammen(key, l, f, b, fernZuerst) { return lzLib.abZusammen((x, y, z) => abLib.dreiWege(key, x, y, z, e => e && e.url, { fernZuerst }), l, f, b); },
+    schreiben(m) { bookmarks = lzLib.sauber(lzLib.abAlle(m).filter(x => x && abUrlOk(x.url))); saveBookmarks(); sendTabs(); }
+  },
+  spaeterlesen: {
+    lesen() { return { liste: splLaden() }; },
+    zusammen(key, l, f, b, fernZuerst) { const r = abLib.dreiWege(key, l.liste, f.liste, b, x => x && x.url, { fernZuerst, zeit: x => x.geaendert || 0 }); return { obj: { liste: r.liste }, basis: r.basis }; },
+    schreiben(m) { splSichern(m.liste.filter(x => x && abUrlOk(x.url))); }
   },
   webapps: {
     lesen() { return { liste: webAppsLaden() }; },
@@ -3975,6 +4404,7 @@ async function abJetzt(erzwingen) {
       abKey = null; abSt = { bereiche: st.bereiche, fehler: 'Der Abgleich wurde auf einem anderen Gerät beendet und in iCloud gelöscht. Deine Daten auf diesem Mac sind noch da.' }; abSpeichern(); return { ok: false, error: abSt.fehler };
     }
     if (!meta) abLib.schreibenSicher(AB_TRESOR, JSON.stringify(st.verpackt));
+    else { const neu = abLib.tresorErneuern(key, meta); if (neu) { abLib.schreibenSicher(AB_TRESOR, JSON.stringify(neu)); st.verpackt = neu; } }
     abLib.kopplungenAufraeumen(AB_ORDNER);
     st.fehlerB = {};
     for (const name of abLib.BEREICHE) {
@@ -4570,7 +5000,7 @@ function kartePage(name = 'karte') {
     return pk.shim;
   }
   const bg = msgBg[name];
-  if (bg && !bg.view.webContents.isDestroyed()) { // läuft schon im Hintergrund
+  if (bg && lebt(bg.view)) { // läuft schon im Hintergrund
     bg.unten = false; bg.view.setVisible(true); win.contentView.addChildView(bg.view); inner = { name, view: bg.view, shim: bg.shim };
     layout(); bg.view.webContents.focus(); waInnerMelden(); nachrGesehen(name);
     waWiederbeleben(bg.view.webContents, name); // lief im Hintergrund ins Leere (z. B. noch kein Netz beim Mac-Start): jetzt sofort neu laden
@@ -4636,7 +5066,7 @@ function webappView(name) {
     if (d && d.reason === 'clean-exit') return;
     clearTimeout(vwc.__waTimer); vwc.__waTimer = setTimeout(() => waNeuLaden(vwc, name), 1000);
   });
-  vwc.once('destroyed', () => { clearTimeout(vwc.__waTimer); if (waPark[name] && waPark[name].view === view) { delete waPark[name]; waTabsSenden(); } });
+  vwc.once('destroyed', () => { clearTimeout(vwc.__waTimer); if (msgBg[name] && msgBg[name].view === view) delete msgBg[name]; if (inner && inner.view === view) closeInner(false, true); if (waPark[name] && waPark[name].view === view) { delete waPark[name]; waTabsSenden(); } });
   vwc.loadURL(W.url).catch(() => {}); // Fehler fängt did-fail-load ab
   const shim = {
     webContents: vwc,
@@ -4704,7 +5134,7 @@ function nachrHaken(name, vwc) {
     nachrMeld[name]++; nachrSenden();
     nachrMitteilung(name, String(d.t || ''), String(d.b || ''));
   });
-  vwc.once('destroyed', () => { delete nachrTitel[name]; nachrMeld[name] = 0; if (msgBg[name] && msgBg[name].view.webContents === vwc) delete msgBg[name]; nachrSenden(); });
+  vwc.once('destroyed', () => { delete nachrTitel[name]; nachrMeld[name] = 0; nachrSenden(); }); // msgBg räumt webappView auf
 }
 // Messenger im Hintergrund starten oder beenden (nach dem Start und wenn sich die Auswahl ändert)
 function nachrHintergrund() {
@@ -4766,7 +5196,7 @@ function nachrMenu() {
 }
 // Hilfeseite der Lumen-Website in der Sprache der App
 const hilfeImInternet = () => begleiter.BASE + ({ fr: 'fr/', it: 'it/', en: 'en/' }[i18n.sprache()] || '') + 'hilfe.html';
-function openPage(name) { wzBenutzt(name); if (MESSENGER.includes(name) && !messengerAn().includes(name)) return; if (name === 'zuhause' && !s.zuhauseSchutz) return openSettings('s-filter'); if (taRuhtSeite(name)) return taZeigeRuhe(name); pageWins[name] = webappDef(name) ? kartePage(name) : innerPage(name); }
+function openPage(name) { if (name === 'fokuszeiten') return innerPage('tagesablauf', '#eigene'); wzBenutzt(name); if (MESSENGER.includes(name) && !messengerAn().includes(name)) return; if (name === 'zuhause' && !s.zuhauseSchutz) return openSettings('s-filter'); if (taRuhtSeite(name)) return taZeigeRuhe(name); pageWins[name] = webappDef(name) ? kartePage(name) : innerPage(name); }
 // Einführung: «Ausprobieren» öffnet eine Funktion; Zurück (Pfeil oder Wischen) führt dann wieder zu den ersten Schritten
 let einfuehrungZurueck = false;
 function einfuehrungOeffne(k) {
@@ -4802,7 +5232,7 @@ function termineTick() {
   for (const t of termine().faellig()) {
     if (!Notification.isSupported()) break;
     const zeit = t.ganz ? 'Ganztägig' : t.start.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
-    const vor = t.erin === 1440 ? 'Morgen' : t.erin ? 'In ' + (t.erin === 60 ? '1 Stunde' : t.erin + ' Minuten') : 'Jetzt';
+    const vor = t.erin === 1440 ? (AS_TAGE[i18n.sprache()] || AS_TAGE.de)[1] : t.erin ? 'In ' + (t.erin === 60 ? '1 Stunde' : t.erin + ' Minuten') : 'Jetzt';
     const n = new Notification({ title: t.t, body: i18n.t(vor) + ' · ' + i18n.t(zeit) + (t.ort ? ' · ' + t.ort : '') });
     n.on('click', () => { if (!locked && !overlay) openPage('kalender', 'Lumen – Kalender', 1040, 820); }); n.show();
   }
@@ -4823,11 +5253,11 @@ ipcMain.handle('calendar', async (e, cmd, arg) => {
     return { days, aufgaben, termine: T.vorkommen(arg.von, arg.bis, typeof arg.such === 'string' ? arg.such.slice(0, 100) : ''), apple: !!(d.config || {}).appleCal, ebenen: x.ebenen, appleAus: x.appleAus, ...ktKalender(arg.von, arg.bis) };
   }
   if (cmd === 'speichern' && arg) { const r = T.setzen(arg); abBald(); return r; }
-  if (cmd === 'loeschen' && arg) { const r = T.loeschen(String(arg.id || '')); abBald(); return r; }
+  if (cmd === 'loeschen' && arg) { const r = kalDatum(arg.nur) ? T.einmalWeg(String(arg.id || ''), arg.nur) : T.loeschen(String(arg.id || '')); abBald(); return r; }
   if (cmd === 'ebenen' && arg && typeof arg === 'object') { const v = {}; for (const k of ['termine', 'apple', 'kirchenjahr', 'tagebuch', 'aufgaben', 'geburtstage']) v[k] = arg[k] !== false; T.einstellung('ebenen', v); return true; }
   if (cmd === 'appleAus' && Array.isArray(arg)) { T.einstellung('appleAus', arg.filter(s => typeof s === 'string').map(s => s.slice(0, 200)).slice(0, 50)); return true; }
   if (cmd === 'ansicht' && ['tag', 'woche', 'monat', 'liste'].includes(arg)) { T.einstellung('ansicht', arg); return true; }
-  if (cmd === 'apple') return (d.config || {}).appleCal && arg && kalDatum(arg.von) && kalDatum(arg.bis) ? termineLib.appleLesen(arg.von, arg.bis) : { ok: false, off: true };
+  if (cmd === 'apple') return (d.config || {}).appleCal && arg && kalDatum(arg.von) && kalDatum(arg.bis) ? termineLib.appleLesen(arg.von, arg.bis, true) : { ok: false, off: true };
   if (cmd === 'appleSpeichern' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('speichern', arg);
   if (cmd === 'appleLoeschen' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('loeschen', arg);
   if (cmd === 'appleZeigen' && arg && (d.config || {}).appleCal) return termineLib.appleSchreiben('zeigen', arg);
@@ -4894,10 +5324,10 @@ function fzAllowed(z, url) {
 }
 ipcMain.handle('fokus', (e, cmd, arg) => {
   const u = e.sender.getURL() || '';
-  if (!/^lumen:\/\/app\/(fokuszeiten|blocked|start|browser)/.test(u)) return null;
+  if (!/^lumen:\/\/app\/(tagesablauf|blocked|start|browser)/.test(u)) return null;
   const d = fzLoad();
   if (cmd === 'list') return { zeiten: d.zeiten, aktiv: fzActive(), schlaf: schlafCfg(), imSchlaf: inSchlaf() };
-  if (cmd === 'save' && /fokuszeiten/.test(u)) {
+  if (cmd === 'save' && /tagesablauf/.test(u)) {
     const zs = Array.isArray(arg) ? arg : (arg && Array.isArray(arg.zeiten) ? arg.zeiten : []);
     d.zeiten = zs.map(fzClean).filter(Boolean).slice(0, 30);
     if (arg && arg.schlaf) { const c = arg.schlaf, hm = v => /^\d\d:\d\d$/.test(v) ? v : null; d.schlaf = { an: !!c.an, ab: hm(c.ab) || '22:30', bis: hm(c.bis) || '06:30' }; }
@@ -5082,7 +5512,7 @@ ipcMain.handle('rueckmeldung', async (e, cmd, arg) => {
   return null;
 });
 ipcMain.handle('privatWahl', (e, cmd, arg) => {
-  if (!/^lumen:\/\/app\/wizard\.html/.test(e.sender.getURL() || '') || s.setupDone) return null;
+  if (!/^lumen:\/\/app\/wizard\.html/.test(e.sender.getURL() || '') || (s.setupDone && !(wizardWin && !wizardWin.isDestroyed() && e.sender === wizardWin.webContents))) return null; // die Einrichtung speichert vor ihrer letzten Seite
   if (cmd === 'get') return { bereiche: privatLib.BEREICHE.map(([k, t]) => ({ k, t, fest: privatLib.FEST.includes(k) })), touchId: touchIdDa() };
   if (cmd === 'setzen' && Array.isArray(arg)) return pv().wahl(arg.filter(x => typeof x === 'string')).bereiche.filter(b => b.an).map(b => b.k);
   return null;
@@ -5224,10 +5654,10 @@ ipcMain.handle('passkey', async (e, art, o) => {
 // Mein Profil: Adresse direkt, Zahlungsangaben nur nach Bestätigung (Touch ID oder Rückfrage)
 let pfStore = null;
 const pfS = () => pfStore || (pfStore = profilLib.create(app.getPath('userData'), safeStorage));
-async function pfBestaetigen(wc, wofuer) {
+async function pfBestaetigen(wc, wofuer, frage = 'Zahlungsangaben einfüllen?', knopf = 'Einfüllen') {
   if (touchIdDa()) return bioPruefen(wofuer);
   const w = BrowserWindow.fromWebContents(wc) || win;
-  const r = await dialog.showMessageBox(w, { type: 'question', buttons: ['Einfüllen', 'Abbrechen'], defaultId: 0, cancelId: 1, message: 'Zahlungsangaben einfüllen?', detail: wofuer });
+  const r = await dialog.showMessageBox(w, { type: 'question', buttons: [knopf, 'Abbrechen'], defaultId: 0, cancelId: 1, message: frage, detail: wofuer });
   return r.response === 0;
 }
 let pfOffenBis = 0;
@@ -5268,7 +5698,7 @@ ipcMain.handle('profil', async (e, cmd, arg) => { // nur die Seite «Mein Profil
   }
   if (cmd === 'adresse' && arg) { return st.setAdresse(arg); }
   if (cmd === 'zahlungZeigen') {
-    if (Date.now() > pfOffenBis && !(pv().istOffen() && pv().geschuetzt('profil'))) { if (!(await pfBestaetigen(e.sender, 'deine Zahlungsangaben anzeigen'))) return null; pfOffenBis = Date.now() + 5 * 60000; }
+    if (Date.now() > pfOffenBis && !(pv().istOffen() && pv().geschuetzt('profil'))) { if (!(await pfBestaetigen(e.sender, 'deine Zahlungsangaben anzeigen', 'Zahlungsangaben anzeigen?', 'Anzeigen'))) return null; pfOffenBis = Date.now() + 5 * 60000; }
     return st.zahlung();
   }
   if (cmd === 'zahlung' && arg) { if (Date.now() > pfOffenBis && !(pv().istOffen() && pv().geschuetzt('profil'))) return false; return st.setZahlung(arg); }
@@ -5512,15 +5942,16 @@ function tmPhase2() { const l = tmLoad().laeuft; if (!l) return; if (timerFokus)
 
 // ---------- Aufgaben und Erinnerungen ----------
 let agFile = null, ag = null;
+const aufgabenLib = require('./lib/aufgaben');
 const agLoad = () => { if (ag) return ag; agFile = path.join(app.getPath('userData'), 'aufgaben.json'); try { ag = sicher.lesenStreng(agFile); } catch { ag = {}; } ag.liste ||= []; return ag; };
 const agSave = () => { try { sicher.schreiben(agFile, JSON.stringify(ag)); } catch {} };
 function agClean(x) {
   if (!x || typeof x.t !== 'string' || !x.t.trim()) return null;
   return { id: String(x.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), t: x.t.trim().slice(0, 200), notiz: String(x.notiz || '').slice(0, 1000),
     datum: /^\d{4}-\d\d-\d\d$/.test(x.datum || '') ? x.datum : '', zeit: /^\d\d:\d\d$/.test(x.zeit || '') ? x.zeit : '',
-    wdh: ['taeglich', 'woechentlich', 'monatlich'].includes(x.wdh) ? x.wdh : '', erledigt: !!x.erledigt, erledigtAm: x.erledigtAm || 0, erinnert: x.erinnert || '' };
+    wdh: ['taeglich', 'woechentlich', 'monatlich'].includes(x.wdh) ? x.wdh : '', erledigt: !!x.erledigt, erledigtAm: x.erledigtAm || 0, erinnert: x.erinnert || '', ...(x.monatstag ? { monatstag: +x.monatstag || 0 } : {}) };
 }
-function agNext(x) { const [y, m, d] = x.datum.split('-').map(Number), n = new Date(y, m - 1, d); if (x.wdh === 'taeglich') n.setDate(d + 1); else if (x.wdh === 'woechentlich') n.setDate(d + 7); else n.setMonth(m); return todayStr(n); }
+const agNext = (x, heute = todayStr()) => aufgabenLib.naechstes(x, heute);
 function agHeute() { const h = todayStr(); return agLoad().liste.filter(x => x.datum && x.datum <= h && (!x.erledigt || (x.erledigtAm && todayStr(new Date(x.erledigtAm)) === h))); }
 function agTick() {
   const a = agLoad(), now = new Date(), h = todayStr(now), hm = now.toTimeString().slice(0, 5); let ch = false;
@@ -5534,7 +5965,7 @@ ipcMain.handle('aufgaben', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/aufgaben')) return null;
   const a = agLoad();
   if (cmd === 'liste') { const x = diaryLoad().days[todayStr()] || {}; return { liste: a.liste, tagebuch: (x.tasks || []).flat().filter(t => t && t.t).map(t => ({ t: t.t, d: !!t.d })) }; }
-  if (cmd === 'speichern') { const x = agClean(arg); if (!x) return false; const i = a.liste.findIndex(y => y.id === x.id); if (i >= 0) { if (a.liste[i].datum + a.liste[i].zeit !== x.datum + x.zeit) x.erinnert = ''; a.liste[i] = x; } else a.liste.push(x); agSave(); return a.liste; }
+  if (cmd === 'speichern') { const x = agClean(arg); if (!x) return false; const i = a.liste.findIndex(y => y.id === x.id); const mt = aufgabenLib.monatstag(x, a.liste[i]); if (mt) x.monatstag = mt; else delete x.monatstag; if (i >= 0) { if (a.liste[i].datum + a.liste[i].zeit !== x.datum + x.zeit) x.erinnert = ''; a.liste[i] = x; } else a.liste.push(x); agSave(); return a.liste; }
   if (cmd === 'erledigt' && arg) { const x = a.liste.find(y => y.id === arg.id); if (!x) return false;
     if (arg.an && x.wdh && x.datum) { x.datum = agNext(x); x.erinnert = ''; x.erledigtAm = Date.now(); } else { x.erledigt = !!arg.an; x.erledigtAm = arg.an ? Date.now() : 0; }
     agSave(); return a.liste; }
@@ -5649,7 +6080,7 @@ const hbKatIds = () => new Set(hb.kategorien.map(k => k.id));
 function hbAnsicht(ym) {
   const a = hbLoad(); if (!/^\d{4}-\d{2}$/.test(ym || '')) ym = hbLib.tagKey(new Date()).slice(0, 7);
   const fmt = c => (c / 100).toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return { daten: a, ym, heute: hbLib.tagKey(new Date()), monat: hbLib.monat(a, ym), jahr: hbLib.jahr(a, ym.slice(0, 4)), hinweise: hbLib.hinweise(a, ym, undefined, fmt),
+  return { daten: a, ym, heute: hbLib.tagKey(new Date()), monat: hbLib.monat(a, ym), jahr: hbLib.jahr(a, ym.slice(0, 4)), hinweise: hbLib.hinweise(a, ym, undefined, fmt, typeof i18n === 'undefined' ? undefined : i18n.locale()),
     ziele: hbLib.zielStand(a), feste: hbLib.festeKosten(a), fehler: hbFehler, farben: hbLib.FARBEN, symbole: hbLib.SYMBOLE };
 }
 ipcMain.handle('haushalt', async (e, cmd, arg) => {
@@ -5665,7 +6096,7 @@ ipcMain.handle('haushalt', async (e, cmd, arg) => {
     const x = hbLib.buchungSauber({ ...(alt || {}), ...arg.b, id: alt ? alt.id : hbLib.id() }, hbKatIds(), new Set(a.ziele.map(z => z.id)));
     if (!x) return { fehler: 'Bitte einen Betrag und ein gültiges Datum angeben.' };
     if (alt) Object.keys(alt).forEach(k => delete alt[k]), Object.assign(alt, x); else a.buchungen.push(x);
-    if (x.text && x.kat !== hbLib.SPAREN) hbLib.lernen(a, x.text, x.kat);
+    if (x.text && x.kat !== hbLib.SPAREN && !arg.nichtLernen) hbLib.lernen(a, x.text, x.kat);
     if (arg.wiederholen && hbLib.RHYTHMEN.includes(arg.wiederholen) && !x.wdh) {
       const w = hbLib.wiederkehrendSauber({ text: x.text, betrag: x.betrag, art: x.art, kat: x.kat, rhythmus: arg.wiederholen, start: x.datum, letzte: x.datum, zahlart: x.zahlart }, hbKatIds());
       if (w) { a.wiederkehrend.push(w); x.wdh = w.id; }
@@ -5696,6 +6127,7 @@ ipcMain.handle('haushalt', async (e, cmd, arg) => {
       const w = hbLib.wiederkehrendSauber({ ...(alt || {}), ...arg.w, id: alt ? alt.id : hbLib.id(), letzte: alt ? alt.letzte : '' }, hbKatIds());
       if (!w) return { fehler: 'Bitte Betrag und Startdatum angeben.' };
       if (!alt && w.start <= heute && arg.w.nurKuenftig) w.letzte = heute; // bereits Bezahltes nicht doppelt
+      if (alt && alt.pause && !w.pause) hbLib.fortsetzen(w, heute); // die Monate der Pause nicht nachbuchen
       if (alt) Object.assign(alt, w); else a.wiederkehrend.push(w);
       hbLib.faelligeBuchen(a);
     }
@@ -5766,36 +6198,45 @@ const ktSave = (sofort) => {
   if (sofort) w(); else ktT = setTimeout(w, 300);
 };
 function ktAnsicht() {
-  const a = ktLoad(), { erinnert: _e, ...rest } = a;
+  const a = ktLoad(), { erinnert: _e, ...rest } = a, { stand: _s, ...apple } = a.apple; rest.apple = apple;
   const q = pageQ.kontakte || ''; pageQ.kontakte = '';
   return { daten: rest, bald: ktLib.bald(a, new Date(), 8, 60), fehler: ktFehler, mac: process.platform === 'darwin', laeuft: !!ktLaeuft, oeffne: q, ar: arJetzt() };
 }
 const ktSenden = () => { for (const w of require('electron').webContents.getAllWebContents()) { if (!w.isDestroyed() && /^lumen:\/\/app\/(kontakte|kalender)/.test(w.getURL() || '')) w.send('kontakte-neu'); } };
-// Mit den Apple-Kontakten abgleichen: lesen, zusammenführen, Änderungen aus Lumen zurückschreiben
-function ktAppleAbgleich() {
+// Mit den Apple-Kontakten abgleichen: lesen, zusammenführen, Änderungen aus Lumen zurückschreiben (die Kontakte-App bleibt zu).
+// fragen: nur nach einem Klick darf macOS nach der Erlaubnis fragen
+function ktAppleAbgleich(fragen) {
   if (ktLaeuft) return ktLaeuft;
   const a = ktLoad(); if (!a.apple.an || ktFehler) return Promise.resolve({ ok: false });
+  a.apple.versucht = Date.now();
+  const scheitert = r => { a.apple.fehler = r.error; a.apple.fehlversuche = (a.apple.fehlversuche || 0) + 1; ktSave(true); return r; };
   ktLaeuft = (async () => {
-    const r = await ktApple.lesen();
-    if (!r.ok) { a.apple.fehler = r.error; ktSave(); return r; }
-    const { raus, stat } = ktLib.appleZusammen(a, r.kontakte);
+    const r = await ktApple.lesen(fragen);
+    if (!a.apple.an) return { ok: false }; // inzwischen gelöst
+    if (!r.ok) return scheitert(r);
+    const stand = ktApple.zeiten(a, r.kontakte), { raus, stat } = ktLib.appleZusammen(a, r.kontakte);
+    a.apple.stand = stand; a.apple.fehler = '';
     if (a.apple.modus === 'beide' && stat.nachApple) {
-      const w = await ktApple.schreiben(raus);
-      if (!w.ok) { a.apple.fehler = w.error; a.apple.weg = raus.loeschen; ktSave(true); return w; }
+      const geschickt = new Map(raus.neu.concat(raus.aendern).map(k => [k.id, k.geaendert])), w = await ktApple.schreiben(raus);
+      if (!w.ok) { a.apple.weg = [...new Set([...a.apple.weg, ...raus.loeschen])]; return scheitert(w); }
       const jetzt = Date.now();
-      for (const k of raus.neu.concat(raus.aendern)) { if (w.neu && w.neu[k.id]) k.apple = w.neu[k.id]; if (k.apple) { k.syncT = Math.max(jetzt, k.geaendert); k.appleT = (w.t && w.t[k.id]) || k.appleT || 0; } }
+      // Nur was wirklich gespeichert ist, gilt als abgeglichen; der Rest (auch was inzwischen geändert wurde) kommt beim nächsten Mal nochmals dran
+      if (a.apple.an) for (const k of raus.neu.concat(raus.aendern)) if (w.ids[k.id]) { k.apple = w.ids[k.id]; k.syncT = k.geaendert === geschickt.get(k.id) ? Math.max(jetzt, k.geaendert) : geschickt.get(k.id); k.appleT = (w.stand[k.apple] || [])[1] || k.appleT || 0; }
+      Object.assign(a.apple.stand, w.stand);
       if (w.fehler) a.apple.fehler = w.fehler + ' Änderungen liessen sich nicht in Apple-Kontakte schreiben.';
-      else a.apple.fehler = '';
-    } else a.apple.fehler = '';
-    a.apple.zuletzt = Date.now(); ktSave(true);
+    }
+    if (stat.fehlen) a.apple.fehler = ktLib.appleFehlen(stat.fehlen);
+    a.apple.zuletzt = Date.now(); a.apple.fehlversuche = 0; ktSave(true);
     return { ok: true, stat };
   })().finally(() => { ktLaeuft = null; ktSenden(); });
   return ktLaeuft;
 }
+// Von selbst höchstens alle 30 Minuten; nach Fehlern immer seltener (1, 2, 4 … bis 16 Stunden), nie gleich nochmals
+const ktFaellig = (a, minuten) => a.apple.an && !ktLaeuft && Date.now() - Math.max(a.apple.zuletzt, a.apple.versucht || 0) > minuten * 60000 * 2 ** Math.min(5, a.apple.fehlversuche || 0);
 function ktTick() {
   if (!kt && !fs.existsSync(path.join(app.getPath('userData'), 'kontakte.json'))) return;
   const a = ktLoad(); if (ktFehler) return;
-  if (a.apple.an && Date.now() - a.apple.zuletzt > 30 * 60000 && !ktLaeuft) ktAppleAbgleich().catch(() => {});
+  if (ktFaellig(a, 30)) ktAppleAbgleich().catch(() => {});
   const f = ktLib.faellig(a); if (!f.length) return; ktSave();
   if (!Notification.isSupported()) return;
   const beten = a.erin.beten && arJetzt() !== 'ohne';
@@ -5810,7 +6251,7 @@ ipcMain.handle('kontakte', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/kontakte')) return null;
   const a = ktLoad();
   if (ktFehler && cmd !== 'ansicht') return { fehler: 'Die Kontakte liessen sich nicht entschlüsseln. Lumen ändert nichts daran.' };
-  if (cmd === 'ansicht') { if (a.apple.an && Date.now() - a.apple.zuletzt > 5 * 60000) ktAppleAbgleich().catch(() => {}); return ktAnsicht(); }
+  if (cmd === 'ansicht') { if (ktFaellig(a, 5)) ktAppleAbgleich().catch(() => {}); return ktAnsicht(); }
   if (cmd === 'speichern' && arg && arg.k) {
     const alt = arg.k.id ? a.kontakte.find(x => x.id === arg.k.id) : null;
     const x = ktLib.kontaktSauber({ ...(alt || {}), ...arg.k, id: alt ? alt.id : undefined, apple: alt && alt.apple, appleT: alt && alt.appleT, syncT: alt && alt.syncT, erstellt: alt ? alt.erstellt : Date.now(), geaendert: Date.now() }, a.gruppen);
@@ -5842,15 +6283,15 @@ ipcMain.handle('kontakte', async (e, cmd, arg) => {
     if (process.platform !== 'darwin') return { fehler: 'Die Apple-Kontakte gehen nur auf dem Mac.' };
     if (arg.modus === 'holen' || arg.modus === 'beide') a.apple.modus = arg.modus;
     if (typeof arg.an === 'boolean') {
-      a.apple.an = arg.an; a.apple.fehler = '';
+      a.apple.an = arg.an; a.apple.fehler = ''; a.apple.fehlversuche = 0;
       // Verknüpfung lösen: die Kontakte bleiben in Lumen, aber ohne Bezug zu Apple
-      if (!arg.an) { for (const k of a.kontakte) { delete k.apple; delete k.appleT; delete k.syncT; } a.apple.zuletzt = 0; a.apple.weg = []; }
+      if (!arg.an) { for (const k of a.kontakte) { delete k.apple; delete k.appleT; delete k.syncT; } a.apple.zuletzt = 0; a.apple.weg = []; delete a.apple.stand; }
     }
     ktSave(true);
-    if (a.apple.an) { const r = await ktAppleAbgleich(); return { ...ktAnsicht(), ergebnis: r }; }
+    if (a.apple.an) { const r = await ktAppleAbgleich(true); return { ...ktAnsicht(), ergebnis: r }; }
     return ktAnsicht();
   }
-  if (cmd === 'appleJetzt') { const r = await ktAppleAbgleich(); return { ...ktAnsicht(), ergebnis: r }; }
+  if (cmd === 'appleJetzt') { const r = await ktAppleAbgleich(true); return { ...ktAnsicht(), ergebnis: r }; }
   if (cmd === 'import') {
     const w = BrowserWindow.fromWebContents(e.sender) || win;
     let datei = null, text = typeof (arg && arg.text) === 'string' && arg.text.length <= 30e6 ? arg.text : null;
@@ -6033,77 +6474,6 @@ ipcMain.handle('webSprache', async (e, pcm, lang) => {
   const text = String(r.text || '').slice(0, 500);
   if (s.enabled && text && suchfilter.bad(text)) return { fehler: 'no-match' }; // unpassende Begriffe gar nicht erst in die Seite
   return { text };
-});
-// ---------- KI-Hilfe (1.98): eigenes KI-Modell, läuft ganz auf dem Mac (lib/ki.js, ki-motor/) ----------
-let kiObj = null, kiQuelle = null, kiLand = '';
-// Krisentelefon und Notruf des Landes: aus den Anlaufstellen (dort gewählt) oder aus den Geräteeinstellungen
-function kiKrise() {
-  const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, 'ui', 'anlaufstellen-daten.js'), 'utf8'), { window: w });
-  const A = w.LUMEN_ANLAUF; return A.krise[kiLand || A.landFuer(i18n.land())] || null;
-}
-function ki() {
-  if (kiObj) return kiObj;
-  kiObj = require('./lib/ki').erstellen({
-    app, net, utilityProcess, textfilter, motorDir: path.join(__dirname, 'ki-motor'),
-    urlOk: u => { try { return !(s.enabled !== false && (filter.check(u, effS(), DATA) === 'block' || suchfilter.badUrl(u))); } catch { return false; } },
-    sprache: () => i18n.sprache(), ausrichtung: () => arJetzt(), krise: kiKrise
-  });
-  kiObj.hoeren(m => kiAnSeiten({ ...m, art: m.typ, typ: 'download' }));
-  return kiObj;
-}
-const kiBereit = () => { try { return ki().bereit(); } catch { return false; } };
-function kiAnSeiten(m) { for (const w of webContents.getAllWebContents()) if ((w.getURL() || '').startsWith('lumen://app/ki.html') && !w.isDestroyed()) w.send('ki', m); }
-function kiOeffnen(modus, text, optionen, quelle) {
-  if (locked || overlay) return;
-  pageQ.ki = JSON.stringify({ modus, text: String(text || '').slice(0, 24000), optionen: optionen || {}, ersetzen: !!quelle });
-  kiQuelle = quelle && !quelle.isDestroyed() ? quelle : null;
-  openPage('ki');
-}
-// Bibelstelle aus der eingebauten Bibel holen, damit die KI den echten Wortlaut erklärt und keine Verse erfindet
-function kiBibel(stelle) {
-  const r = kmBibelRef(String(stelle || '').replace(/^\s*psalm(en)?\b/i, 'Ps').replace(/\s*[-–]\s*(\d{1,3})\s*$/, '')); if (!r) return null;
-  const [buch, kap, vers] = decodeURIComponent(r.ref).split('/');
-  const b = (kmBibel || []).find(x => x[2] === buch); if (!b) return null;
-  const bis = +((/[-–]\s*(\d{1,3})\s*$/.exec(stelle) || [])[1] || 0);
-  const L = i18n.sprache(), datei = d => path.join(__dirname, 'ui', 'bibel', ...(d ? [d] : []), b[0] + '.json');
-  let buchDaten = null; for (const d of [L !== 'de' ? L : '', '']) { try { buchDaten = JSON.parse(fs.readFileSync(datei(d), 'utf8')); break; } catch {} }
-  const kd = (buchDaten || []).find(k => k[0] === +kap); if (!kd) return null;
-  const von = +vers || 1, ende = +vers ? Math.max(bis, von) : Math.min(kd[1].length, 40);
-  const verse = kd[1].filter(v => v[0] >= von && v[0] <= ende).map(v => v[0] + ' ' + v[1]);
-  return verse.length ? { text: verse.join('\n').slice(0, 6000), quelle: (({ de: 'Allioli', fr: 'Crampon', it: 'Martini', en: 'Douay-Rheims' })[L] || 'Allioli') + ', ' + r.titel + (bis && +vers ? '–' + bis : '') + (b[2] === 'Ps' && L === 'de' ? ' (Psalmen nach der Zählung der Vulgata, oft eins tiefer als in heutigen Bibeln)' : '') } : null;
-}
-ipcMain.handle('ki', async (e, cmd, arg) => {
-  if (!(e.sender.getURL() || '').startsWith('lumen://app/ki.html')) return null;
-  const K = ki();
-  if (cmd === 'start') { kiLand = typeof arg === 'string' && /^[a-z]{2,8}$/.test(arg) ? arg : ''; let q = null; try { q = pageQ.ki ? JSON.parse(pageQ.ki) : null; } catch {} pageQ.ki = ''; try { K.vorwaermen(); } catch {} return { q, stand: K.stand() }; }
-  if (cmd === 'stand') return K.stand();
-  if (cmd === 'laden' && typeof arg === 'string') return K.herunterladen(arg);
-  if (cmd === 'abbrechen') return K.abbrechen();
-  if (cmd === 'loeschen' && typeof arg === 'string') return K.loeschen(arg);
-  if (cmd === 'waehlen' && typeof arg === 'string') return K.waehlen(arg);
-  if (cmd === 'setzen' && arg && typeof arg === 'object') return K.setzen(arg);
-  if (cmd === 'fragen' && arg && typeof arg.id === 'string') {
-    const wc = e.sender, verlauf = Array.isArray(arg.verlauf) ? arg.verlauf.slice(-20) : [];
-    const optionen = { ...(arg.optionen && typeof arg.optionen === 'object' ? arg.optionen : {}), bibelHolen: kiBibel };
-    K.fragen({ id: arg.id.slice(0, 40), modus: String(arg.modus || 'gespraech'), verlauf, text: String(arg.text || ''), optionen, web: typeof arg.web === 'boolean' ? arg.web : undefined },
-      m => { if (!wc.isDestroyed()) wc.send('ki', { ...m, id: arg.id }); });
-    return true;
-  }
-  if (cmd === 'stoppen' && typeof arg === 'string') return K.stoppen(arg);
-  if (cmd === 'link' && typeof arg === 'string' && /^https?:\/\//.test(arg)) { closeInner(); newTab(arg); return true; }
-  if (cmd === 'kopieren' && typeof arg === 'string') { clipboard.writeText(arg.slice(0, 100000)); return true; }
-  if (cmd === 'ersetzen' && typeof arg === 'string') {
-    const q = kiQuelle; kiQuelle = null;
-    if (!q || q.isDestroyed()) { clipboard.writeText(arg); return { kopiert: true }; }
-    closeInner(); q.focus(); setTimeout(() => { if (!q.isDestroyed()) q.insertText(arg.slice(0, 100000)); }, 150); return true;
-  }
-  if (cmd === 'notiz' && typeof arg === 'string' && arg.trim()) {
-    const a = nzLoad(), esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const titel = i18n.t('Von Lumi') + ' · ' + new Date().toLocaleDateString(i18n.sprache() + '-CH');
-    a.notizen.push({ id: nzId(), erstellt: Date.now(), geaendert: Date.now(), titel, html: arg.slice(0, 50000).split(/\n{2,}/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join(''), ordner: '', pin: false });
-    nzSave(true); return true;
-  }
-  return null;
 });
 ipcMain.handle('nachschlagen', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/nachschlagen')) return null;
@@ -6451,6 +6821,7 @@ const mailKurz = k => (k.titel || '').trim() || (({ 'icloud.com': 'iCloud', 'me.
 function mailErr(e, user) {
   const m = String((e && (e.responseText || e.response || e.message)) || e);
   const d = (String(user || '').split('@')[1] || '').toLowerCase();
+  if (/\b552\b|message size|size limit|too large|exceeds/i.test(m)) return 'Die Mail ist deinem Anbieter zu gross. Sende weniger oder kleinere Anhänge.';
   const auth = (e && e.authenticationFailed) || /AUTHENTICATIONFAILED|authentication failed|invalid credentials|login failed|\b535\b|\b534\b|Invalid login|Username and Password not accepted/i.test(m);
   if (auth) {
     if (/^(icloud|me|mac)\.com$/.test(d)) return 'Apple hat die Anmeldung abgelehnt. Gib das App-Passwort ein (sieht so aus: abcd-efgh-ijkl-mnop), nicht dein normales Apple-Passwort. Erstelle sonst ein neues.';
@@ -6468,6 +6839,52 @@ function mailCacheLesen() { if (!mailCache) { try { mailCache = sicher.lesenStre
 let mailCacheT = null;
 function mailCacheSchreiben(key, list) { mailCacheLesen()[key] = list.slice(0, 80); clearTimeout(mailCacheT); mailCacheT = setTimeout(() => { try { sicher.schreiben(mailCacheFile(), JSON.stringify(mailCache), 0o600); } catch {} }, 1500); }
 const MAIL_TRACKER = /\/(open|opened|track|tracking|pixel|beacon|wf\/open|e\/o|o\.gif|t\.gif|spacer\.gif)(\b|\/|\?|\.)|[?&](open_id|trk|tracking_id)=|(^https?:\/\/)([^/]*\.)?(list-manage\.com\/track|mailtrack\.io|mailstat\.us|mandrillapp\.com\/track|sendgrid\.net\/wf\/open|hubspotemail\.net|t\.sidekickopen|emltrk\.com|pixel\.)/i;
+// ---- Anhänge: erst prüfen (dieselben Regeln wie bei Downloads), dann zeigen oder sichern ----
+const mailAnh = require('./lib/mail-anhang');
+const mailUrteile = new Map(), mailGesichert = new Map(), mailAus = new Map(); // Urteil je Bild, schon gesicherte Dateien, Dateien zum Senden
+let mailAusNr = 0;
+const MAIL_PROGRAMM = 'Programme öffnet Lumen nicht aus Mails.';
+async function mailAnhang(k, arg) { // { key, name, art, content } oder null
+  const i = +arg.i, ordner = String(arg.ordner || 'INBOX'), uid = +arg.uid;
+  if (!uid || !Number.isInteger(i) || i < 0) return null;
+  const x = await mailM().anhang(k, ordner, uid, i); if (!x) return null;
+  return { key: [k.id, ordner, uid, i].join('|'), name: mailAnh.name(x.name), art: mailAnh.art(x.name, x.type), type: x.type, content: x.content };
+}
+function mailUrteil(x) {
+  if (x.art === 'programm') return Promise.resolve({ ok: false, reason: MAIL_PROGRAMM });
+  if (mailUrteile.has(x.key)) return mailUrteile.get(x.key);
+  const p = (async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-mail-')), f = path.join(dir, x.name);
+    try { fs.writeFileSync(f, x.content, { mode: 0o600 }); const r = await checkDownload(f, x.name); return r.programm ? { ok: false, reason: MAIL_PROGRAMM } : r; }
+    catch { return { ok: false, reason: 'Prüfung fehlgeschlagen.' }; }
+    finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  })();
+  if (x.art === 'bild') { mailUrteile.set(x.key, p); if (mailUrteile.size > 300) mailUrteile.delete(mailUrteile.keys().next().value); p.then(r => { if (!r.ok) { stats.images++; countDay('images'); } }); }
+  return p;
+}
+async function mailSichern(x) {
+  const da = mailGesichert.get(x.key); if (da && fs.existsSync(da)) return { ok: true, pfad: da, name: path.basename(da) };
+  const r = await mailUrteil(x); if (!r.ok) return { ok: false, error: r.reason };
+  let ziel = null;
+  if (dlImmerFragen()) { ziel = await dlOrtWaehlen(x.name); if (!ziel) return { ok: false, abgebrochen: true }; }
+  else ziel = uniquePath(app.getPath('downloads'), x.name);
+  try { fs.writeFileSync(ziel, x.content); } catch { return { ok: false, error: 'Die Datei konnte nicht gesichert werden.' }; }
+  quarantaene(ziel); mailGesichert.set(x.key, ziel);
+  downloads.unshift({ id: ++dlSeq, name: path.basename(ziel), path: ziel, state: 'Fertig', received: x.content.length, total: x.content.length }); sendDownloads(true);
+  return { ok: true, pfad: ziel, name: path.basename(ziel) };
+}
+const mailAusListe = l => l.map(id => ({ id, name: mailAus.get(id).name, size: mailAus.get(id).content.length }));
+function mailAusDazu(name, content, type) { const id = 'a' + (++mailAusNr); mailAus.set(id, { name: mailAnh.name(name), content, type: type || '' }); return id; }
+// Was hinausgeht: Empfänger, Kopie, Blindkopie und Dateien, für Senden und Entwurf gleich
+function mailInhalt(k, arg) {
+  const adr = t => String(t || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 4000);
+  const anhaenge = (Array.isArray(arg.anhaenge) ? arg.anhaenge : []).map(id => mailAus.get(id)).filter(Boolean);
+  return { zuGross: anhaenge.reduce((n, x) => n + x.content.length, 0) > mailAnh.MAX,
+    fehlt: Array.isArray(arg.anhaenge) && anhaenge.length < arg.anhaenge.length,
+    m: { von: [k.user, ...(k.aliase || [])].find(x => x.toLowerCase() === String(arg.von || '').toLowerCase()) || k.user, to: adr(arg.to), cc: adr(arg.cc), bcc: adr(arg.bcc),
+      subject: String(arg.subject || '').slice(0, 300), text: String(arg.text || '').slice(0, 200000), anhaenge } };
+}
+const MAIL_ZU_GROSS = 'Zusammen dürfen die Anhänge höchstens 20 MB gross sein.', MAIL_FEHLT = 'Ein Anhang ist nicht mehr da. Bitte hänge ihn nochmals an.';
 async function mailCleanHtml(msg) { // Bilder prüfen: nur unbedenkliche Bilder werden eingebettet, alles andere bleibt weg
   let html = msg.html || '', shown = 0, hidden = 0;
   const strict = s.strictness === 'strict' || riskNow(0);
@@ -6494,7 +6911,7 @@ async function mailCleanHtml(msg) { // Bilder prüfen: nur unbedenkliche Bilder 
     } catch {}
     if (!bytes || bytes.length > 5e6) { repl.set(src, ''); continue; }
     let ok = bytes.length < 2500; // Zähl-Pixel und winzige Symbole
-    if (!ok) { try { const r = await classifyBytes(bytes, type); ok = r.ok && verdictOf(r.scores) !== 'bad'; if (!ok && !r.ok) ok = !strict; } catch { ok = false; } }
+    if (!ok) { try { const r = await classifyBytes(bytes, type); ok = r.ok && verdictOf(r.scores) !== 'bad'; if (!ok && !r.ok) ok = !strict && !r.ausfall; } catch { ok = false; } }
     if (ok) { shown++; repl.set(src, `data:${/^image\//.test(type) ? type.split(';')[0] : 'image/png'};base64,${bytes.toString('base64')}`); }
     else { hidden++; repl.set(src, ''); }
   }
@@ -6578,18 +6995,49 @@ ipcMain.handle('mail', async (e, cmd, arg) => {
         let h = ''; try { h = new URL(x[1]).hostname.replace(/^www\./, ''); } catch { continue; } links.push({ url: x[1], text: t || h, host: h });
       }
       for (const x of (m.html ? [] : (m.text || '').matchAll(/https?:\/\/[^\s<>"']+/g))) { if (links.length < 25 && !seen.has(x[0])) { seen.add(x[0]); let h = ''; try { h = new URL(x[0]).hostname; } catch { continue; } links.push({ url: x[0], text: h, host: h }); } }
-      return { ok: true, links, subject: m.subject, from: m.from, fromAddr: m.fromAddr, to: m.to, toAddr: m.toAddr || '', date: m.date, html: c.html, text: m.text || '', hidden: c.hidden, shown: c.shown, messageId: m.messageId, references: m.references, konto: k.id, kontoUser: k.user };
+      return { ok: true, links, subject: m.subject, from: m.from, fromAddr: m.fromAddr, to: m.to, toAddr: m.toAddr || '', date: m.date, html: c.html, text: m.text || '', hidden: c.hidden, shown: c.shown, messageId: m.messageId, references: m.references, anListe: m.anListe, ccListe: m.ccListe, bccListe: m.bccListe, antwortAn: m.antwortAn,
+        anhaenge: m.anhaenge.map(x => ({ i: x.i, name: mailAnh.name(x.name), size: x.size, art: mailAnh.art(x.name, x.type) })), konto: k.id, kontoUser: k.user };
     }
     if (cmd === 'loeschen' && arg.uid) { await mailM().loeschen(k, arg.ordner || 'INBOX', arg.uid); setTimeout(mailPruefen, 1500); return { ok: true }; }
-    if (cmd === 'senden' && arg.to) {
-      const von = [k.user, ...(k.aliase || [])].find(x => x.toLowerCase() === String(arg.von || '').toLowerCase()) || k.user;
-      await mailM().send(k, { von, to: String(arg.to).slice(0, 500), subject: String(arg.subject || '').slice(0, 300), text: String(arg.text || '').slice(0, 200000), inReplyTo: arg.inReplyTo, references: arg.references });
+    // Anhang der geöffneten Mail: prüfen (nur Bilder, bevor sie erscheinen), zeigen, in «Dokumente» öffnen, sichern
+    if (cmd === 'anhangPruefen' || cmd === 'anhangZeigen' || cmd === 'anhangOeffnen' || cmd === 'anhangSichern') {
+      const x = await mailAnhang(k, arg); if (!x) return { ok: false, error: 'Der Anhang ist nicht mehr da. Öffne die Mail nochmals.' };
+      if (cmd === 'anhangSichern') { const r = await mailSichern(x); return { ok: r.ok, name: r.name, error: r.error, abgebrochen: r.abgebrochen }; }
+      if (cmd === 'anhangOeffnen') {
+        if (x.art !== 'seite') return { ok: false, error: MAIL_PROGRAMM };
+        const r = await mailSichern(x); if (!r.ok) return { ok: false, error: r.error, abgebrochen: r.abgebrochen };
+        dkLoad(); dkErlaubt.add(r.pfad); setTimeout(() => openPageQ('dokumente', r.pfad), 50); return { ok: true, name: r.name };
+      }
+      if (x.art !== 'bild') return { ok: x.art !== 'programm' };
+      const r = await mailUrteil(x); if (!r.ok) return { ok: false, error: r.reason };
+      if (cmd === 'anhangPruefen') return { ok: true };
+      const t = /^image\/(png|jpeg|gif|webp|bmp|avif)$/i.test(x.type) ? x.type.toLowerCase() : 'image/' + ({ png: 'png', gif: 'gif', webp: 'webp', bmp: 'bmp', avif: 'avif' }[path.extname(x.name).slice(1).toLowerCase()] || 'jpeg');
+      return { ok: true, url: `data:${t};base64,${x.content.toString('base64')}` };
+    }
+    // Dateien zum Senden: Die Seite kennt nur Nummer, Name und Grösse, der Inhalt bleibt hier
+    if (cmd === 'dateiWaehlen') {
+      const r = await dialog.showOpenDialog(win, { title: i18n.t('Datei anhängen'), properties: ['openFile', 'multiSelections'] });
+      if (r.canceled) return { ok: true, liste: [] };
+      const summe = r.filePaths.reduce((n, p) => { try { return n + fs.statSync(p).size; } catch { return n; } }, +arg.schon || 0);
+      if (summe > mailAnh.MAX) return { ok: false, error: MAIL_ZU_GROSS };
+      const ids = []; for (const p of r.filePaths) { try { ids.push(mailAusDazu(path.basename(p), fs.readFileSync(p))); } catch { return { ok: false, error: 'Die Datei konnte nicht gelesen werden.' }; } }
+      return { ok: true, liste: mailAusListe(ids) };
+    }
+    if (cmd === 'anhaengeVon' && arg.uid) { // beim Weiterleiten und beim Weiterschreiben eines Entwurfs; Gesperrtes bleibt weg
+      const ids = []; let weg = 0;
+      for (const i of (Array.isArray(arg.nur) ? arg.nur : []).slice(0, 50)) { const x = await mailAnhang(k, { ...arg, i }); if (!x) continue; if (!arg.entwurf && (x.art === 'programm' || (x.art === 'bild' && !(await mailUrteil(x)).ok))) { weg++; continue; } ids.push(mailAusDazu(x.name, x.content, x.type)); }
+      return { ok: true, liste: mailAusListe(ids), weg };
+    }
+    if (cmd === 'anhangWeg') { if (arg.alle) mailAus.clear(); else mailAus.delete(arg.id); return true; }
+    if (cmd === 'senden' && (arg.to || arg.cc || arg.bcc)) {
+      const x = mailInhalt(k, arg); if (x.zuGross) return { ok: false, error: MAIL_ZU_GROSS }; if (x.fehlt) return { ok: false, error: MAIL_FEHLT };
+      await mailM().send(k, { ...x.m, inReplyTo: arg.inReplyTo, references: arg.references });
       if (arg.entwurf && arg.entwurf.uid) mailM().entwurfWeg(k, String(arg.entwurf.ordner || ''), +arg.entwurf.uid).catch(() => {});
       return { ok: true };
     }
     if (cmd === 'entwurf') {
-      const von = [k.user, ...(k.aliase || [])].find(x => x.toLowerCase() === String(arg.von || '').toLowerCase()) || k.user;
-      try { await mailM().entwurfSichern(k, { von, to: String(arg.to || '').slice(0, 500), subject: String(arg.subject || '').slice(0, 300), text: String(arg.text || '').slice(0, 200000), alt: arg.alt && arg.alt.uid ? { ordner: String(arg.alt.ordner || ''), uid: +arg.alt.uid } : null }); }
+      const x = mailInhalt(k, arg); if (x.zuGross) return { ok: false, error: MAIL_ZU_GROSS }; if (x.fehlt) return { ok: false, error: MAIL_FEHLT };
+      try { await mailM().entwurfSichern(k, { ...x.m, alt: arg.alt && arg.alt.uid ? { ordner: String(arg.alt.ordner || ''), uid: +arg.alt.uid } : null }); }
       catch (err) { if (err && err.keinOrdner) return { ok: false, error: err.message }; throw err; }
       return { ok: true };
     }
@@ -6621,7 +7069,7 @@ function scheduleDiaryReminders() {
 function openSettings(abschnitt) { settingsWin = innerPage('settings', typeof abschnitt === 'string' && /^s-[a-z]+$/.test(abschnitt) ? '#' + abschnitt : ''); }
 
 const LIST_KEYS = ['allowlist', 'blocklist', 'focusSites'];
-const BOOL_KEYS = ['messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard'];
+const BOOL_KEYS = ['betrugWarnung', 'messengerPruefen', 'bildschirmPruefung', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'youtubeRuhig', 'shopMode', 'riskLearning', 'enabled', 'blockDomains', 'blockExtended', 'blockKeywords', 'safeSearch', 'imageFilter', 'videoFilter', 'textFilter', 'systemWide', 'focusGuard', 'versuchePause'];
 function normDomain(d) {
   d = String(d || '').trim().toLowerCase();
   try { if (d.includes('://')) d = new URL(d).hostname; } catch { return ''; }
@@ -6760,6 +7208,8 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if (Array.isArray(p.blockedApps)) next.blockedApps = [...new Set(p.blockedApps.map(a => String(a).trim().replace(/\.app$/i, '')).filter(Boolean))];
       if (Array.isArray(p.appAusnahmen)) next.appAusnahmen = [...new Set(p.appAusnahmen.map(a => String(a).trim().replace(/\.(app|exe)$/i, '').slice(0, 80)).filter(Boolean))].slice(0, 50);
       if (Array.isArray(p.appLimits)) next.appLimits = p.appLimits.filter(l => l && l.app).map(l => ({ app: String(l.app).trim().replace(/\.app$/i, ''), minutes: Math.max(0, Math.round(+l.minutes || 0)) }));
+      if ('atemAb' in p) next.atemAb = [2, 3, 5].includes(+p.atemAb) ? +p.atemAb : 3;
+      if (Array.isArray(p.atemSeiten)) next.atemSeiten = Object.keys(atemLib.GRUPPEN).filter(g => p.atemSeiten.includes(g));
       for (const k of ['focusMinutes', 'focusLongMinutes']) if (k in p) next[k] = Math.max(0, Math.min(600, Math.round(+p[k] || 0)));
       if ('browserMinutes' in p) next.browserMinutes = Math.max(0, Math.round(+p.browserMinutes || 0));
       for (const k of ['quietFrom', 'quietTo', 'eveningFrom', 'eveningTo']) if (k in p) next[k] = /^\d{1,2}:\d{2}$/.test(p[k]) ? p[k] : '';
@@ -6971,7 +7421,7 @@ function countDay(key, n = 1) {
 }
 // Für den Wochenbericht: wurde der Schutz gelockert? (nur Zahlen, keine Inhalte)
 function noteSettingsChange(a, b) {
-  const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
+  const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig', 'versuchePause'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
     (b.allowlist || []).length > (a.allowlist || []).length || (b.appAusnahmen || []).length > (a.appAusnahmen || []).length || (b.blockedApps || []).length < (a.blockedApps || []).length ||
     (a.browserMinutes > 0 && (!b.browserMinutes || b.browserMinutes > a.browserMinutes)) || (a.strictness === 'strict' && b.strictness !== 'strict') ||
     (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });
@@ -7112,7 +7562,7 @@ function reportText(r) {
     (r.geloescht ? `ACHTUNG: Lumen wurde ${r.geloescht}-mal gelöscht und vom Wächter sofort wiederhergestellt.\n` : '') +
     (r.antraege ? `Antrag zum Entfernen von Lumen gestellt: ${r.antraege}-mal\n` : '') +
     (r.antrag && r.antrag.status === 'gesendet' ? `Offener Antrag zum Entfernen: wartet auf deine Antwort\n` : '') +
-    (r.zuhauseAus ? `Hinweis: Der Filter im Heim-WLAN wirkte bei ${r.zuhauseAus} Prüfung${r.zuhauseAus > 1 ? 'en' : ''} nicht.\n` : '') +
+    (r.zuhauseAus ? (r.zuhauseAus > 1 ? `Hinweis: Der Filter im Heim-WLAN wirkte bei ${r.zuhauseAus} Prüfungen nicht.\n` : `Hinweis: Der Filter im Heim-WLAN wirkte bei 1 Prüfung nicht.\n`) : '') +
     (r.waechterAus ? `ACHTUNG: Der Lumen-Wächter war ${r.waechterAus} Min. nicht aktiv.\n` : settings.isProtected() ? `Lumen-Wächter: lief die ganze Zeit\n` : `Geschützter Modus: nicht eingerichtet\n`) + `\n` +
     `Der Bericht enthält nur Zahlen. Das Tagebuch selbst bleibt privat.`;
 }
@@ -7146,11 +7596,61 @@ async function sendReport(manual = false) {
   if (!manual && Notification.isSupported()) new Notification({ title: 'Wochenbericht bereit', body: 'Die E-Mail an deine Vertrauensperson ist vorbereitet. Bitte abschicken.' }).show();
   return true;
 }
+// ---- Wochenbericht von selbst (Wunsch der Person 23.12.): Der Wächter versiegelt ihn und schickt ihn wie eine Sofort-Meldung
+// verschlüsselt aufs Handy der Vertrauensperson. Nur mit Zustimmung (bericht.json: selbst = 'ja'), nur wenn ein Handy verbunden ist;
+// sonst und am iPhone bleibt die E-Mail. War der Computer am Berichtstag aus, geht er beim nächsten Start hinaus.
+const berichtWeg = { bereit: () => pushBereit(), senden: job => settings.waechterFrage(job) };
+if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { berichtWeg, bericht: () => berichtLoad(), berichtSelbst: d => berichtSelbst(d ? new Date(d) : new Date()) }));
+const tagVor = d => { const x = new Date(d); x.setHours(12); x.setDate(x.getDate() - 1); return todayStr(x); };
+function berichtFaellig(jetzt) { // letzter Berichtstag um 9 Uhr
+  const d = new Date(jetzt); d.setHours(9, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - (s.reportDay ?? 1) + 7) % 7);
+  if (d > jetzt) d.setDate(d.getDate() - 7);
+  return d;
+}
+let berichtLaeuft = false, berichtVersuch = 0;
+async function berichtSenden(bis) {
+  const p = begleiter.enc(begleiterDaten(weekReport(bis))); if (p.length > 1900) return 'falsch';
+  return (await berichtWeg.senden({ cmd: 'meldung-bericht', p })).ergebnis;
+}
+async function berichtSelbst(jetzt = new Date()) {
+  const b = berichtLoad(), f = berichtFaellig(jetzt), tag = todayStr(f);
+  if (b.selbst !== 'ja' || f.getTime() < (b.selbstSeit || 0) || (b.lastReport || '') >= tag) return false;
+  if (berichtLaeuft || Date.now() - berichtVersuch < 10 * 60000) return false; // hat es nicht geklappt: in 10 Minuten nochmals
+  berichtLaeuft = true; berichtVersuch = Date.now();
+  try {
+    if (await berichtSenden(tagVor(f)) !== 'ok') return false;
+    b.lastReport = tag; b.gesendet = Date.now(); berichtVersuch = 0; berichtSave(); return true;
+  } finally { berichtLaeuft = false; }
+}
+ipcMain.handle('wochenbericht', async (e, cmd) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/wochenbericht')) return null;
+  const b = berichtLoad();
+  if (cmd === 'ein') { b.selbst = 'ja'; b.selbstSeit = Date.now(); berichtSave(); }
+  else if (cmd === 'nein') { b.selbst = 'nein'; berichtSave(); }
+  else if (cmd === 'aus') {
+    // Erst Bescheid geben, dann ausschalten: Die Vertrauensperson soll nicht vergeblich warten
+    if (b.selbst === 'ja' && berichtWeg.bereit()) { const r = (await berichtWeg.senden({ cmd: 'meldung-bericht-aus' })).ergebnis; if (r !== 'ok' && r !== 'gerade') return { ok: false, error: r === 'keinWaechter' ? MELDUNG_FEHLER[r] : 'Nicht möglich.' }; }
+    b.selbst = 'nein'; berichtSave();
+  } else if (cmd === 'jetzt') {
+    if (b.selbst !== 'ja') return { ok: false, error: 'Nicht möglich.' };
+    const r = await berichtSenden(todayStr()); if (r !== 'ok') return { ok: false, error: r === 'gerade' ? 'Er ging gerade erst hinaus.' : r === 'keinWaechter' ? MELDUNG_FEHLER[r] : 'Nicht möglich.' };
+    b.gesendet = Date.now(); berichtSave();
+  }
+  const naechster = berichtFaellig(new Date()); naechster.setDate(naechster.getDate() + 7);
+  return { ok: true, bereit: berichtWeg.bereit(), selbst: b.selbst || '', gesendet: b.gesendet || 0, naechster: naechster.getTime(), mail: !!s.reportEmail, daten: begleiterDaten(weekReport()) };
+});
 function reportTick() {
   const now = new Date(), b = berichtLoad();
   // Surfzeit des Tages festhalten
   const u = usageInfo(); b.days[todayStr()] ||= {};
   if (u.used > (b.days[todayStr()].minutes || 0)) { b.days[todayStr()].minutes = u.used; berichtSave(); }
+  if (berichtWeg.bereit()) {
+    if (b.selbst === 'ja') { berichtSelbst(now); return; }
+    if (!b.selbst && !b.gefragt && now.getDay() === (s.reportDay ?? 1) && now.getHours() >= 9) {
+      b.gefragt = todayStr(); berichtSave();
+      if (Notification.isSupported()) { const n = new Notification({ title: i18n.t('Wochenbericht'), body: i18n.t('Lumen kann ihn von selbst senden. Schau an, was darin steht, und entscheide.') }); n.on('click', () => openPage('wochenbericht')); n.show(); }
+    }
+  }
   if (!s.reportEmail || now.getDay() !== (s.reportDay ?? 1) || now.getHours() < 9) return;
   if (b.lastReport === todayStr()) return;
   sendReport();
@@ -7158,28 +7658,7 @@ function reportTick() {
 
 // ---------- Schwierige Zeiten lernen ----------
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-function riskProfile() {
-  const dd = diaryLoad(), events = [];
-  const since = new Date(); since.setDate(since.getDate() - 60);
-  for (const [k, x] of Object.entries(dd.days)) {
-    const d = new Date(k + 'T12:00:00'); if (d < since) continue;
-    for (const e of x.notfall || []) events.push([d.getDay(), +String(e.zeit).slice(0, 2)]);
-    for (const e of x.sperren || []) if (e.art !== 'abend') events.push([d.getDay(), +String(e.zeit).slice(0, 2)]);
-    if (x.rein === false && x.fallZeit) events.push([d.getDay(), +String(x.fallZeit).slice(0, 2)]);
-  }
-  const slots = [], byHour = {}, byWdHour = {};
-  for (const [wd, h] of events) { const b = Math.floor(h / 2) * 2; byHour[b] = (byHour[b] || 0) + 1; byWdHour[wd + ':' + b] = (byWdHour[wd + ':' + b] || 0) + 1; }
-  // jeden Tag: mindestens 3 Momente im selben 2-Stunden-Fenster
-  for (const [b, n] of Object.entries(byHour)) if (n >= 3) slots.push({ days: [0, 1, 2, 3, 4, 5, 6], from: +b, to: +b + 2, n });
-  // bestimmte Wochentage: mindestens 2 Momente
-  for (const [key, n] of Object.entries(byWdHour)) {
-    const [wd, b] = key.split(':').map(Number);
-    if (n >= 2 && !slots.some(x => x.from === b && x.days.length === 7)) {
-      const ex = slots.find(x => x.from === b && x.days.length < 7); if (ex) ex.days.push(wd); else slots.push({ days: [wd], from: b, to: b + 2, n });
-    }
-  }
-  return { events: events.length, slots };
-}
+const riskProfile = () => require('./lib/schwierige-zeiten').profil(diaryLoad().days);
 function describeSlots(p) {
   return p.slots.map(x => (x.days.length === 7 ? 'täglich' : x.days.sort().map(d => WD[d]).join(', ')) + ` ${String(x.from).padStart(2, '0')}–${String(x.to % 24).padStart(2, '0')} Uhr`);
 }
@@ -7316,7 +7795,7 @@ function checkUpdateReady() {
 let updateQuitAt = 0;
 function sessionFile() { return path.join(app.getPath('userData'), 'sitzung.json'); }
 function quitForUpdate() {
-  try { sicher.schreiben(sessionFile(), JSON.stringify({ at: Date.now(), urls: tabs.map(t => t.view.webContents.getURL()).filter(u => /^https?:|^lumen:\/\/app\/bibel/.test(u)).slice(0, 20) })); } catch {}
+  try { sicher.schreiben(sessionFile(), JSON.stringify({ at: Date.now(), merk: 1, urls: tabs.map(t => t.view.webContents.getURL()).filter(u => /^https?:|^lumen:\/\/app\/bibel/.test(u)).slice(0, 20) })); } catch {}
   app.quit();
 }
 function checkUpdateComing() {
@@ -7331,6 +7810,7 @@ function checkUpdateComing() {
 function restoreSession() {
   try {
     const f = JSON.parse(fs.readFileSync(sessionFile(), 'utf8')); fs.unlinkSync(sessionFile());
+    if (f.merk && fs.existsSync(tabsDatei())) return false; // tabs.json hat dieselben Tabs samt Anheftung und Gruppen
     if (Date.now() - f.at < 15 * 60000) { pendingUrls.push(...(f.urls || [])); return true; }
   } catch {}
   return false;
@@ -7371,8 +7851,8 @@ function adresseFokus() {
   setTimeout(los, 80);
   if (t && t.view.webContents.isLoading()) t.view.webContents.once('did-finish-load', () => setTimeout(los, 30));
 }
-function tabWechseln(r) { if (locked || overlay || !tabs.length) return; if (inner) closeInner(); const i = tabs.findIndex(x => x.id === activeId); activate(tabs[(i + r + tabs.length) % tabs.length].id); }
-function tabNummer(n) { if (locked || overlay || !tabs.length) return; if (inner) closeInner(); const t = n === 9 ? tabs[tabs.length - 1] : tabs[n - 1]; if (t) activate(t.id); }
+function tabWechseln(r) { if (locked || overlay || !tabs.length) return; if (inner) closeInner(); const l = tabOrdnung.sichtbar(tabs, gruppen), i = l.findIndex(x => x.id === activeId); if (l.length) activate(l[(i + r + l.length) % l.length].id); }
+function tabNummer(n) { if (locked || overlay || !tabs.length) return; if (inner) closeInner(); const l = tabOrdnung.sichtbar(tabs, gruppen), t = n === 9 ? l[l.length - 1] : l[n - 1]; if (t) activate(t.id); }
 
 // ---------- Menü ----------
 function buildMenu() {
@@ -7390,7 +7870,6 @@ function buildMenu() {
       { label: 'Mein Patron …', click: () => openPage('patron') },
       { label: 'Karte …', accelerator: 'Alt+CmdOrCtrl+L', click: () => openPage('karte') },
       { label: 'Mein Tagesablauf …', click: () => openPage('tagesablauf') },
-      { label: 'Fokuszeiten …', click: () => openPage('fokuszeiten') },
       { label: 'Passwörter …', accelerator: 'Alt+CmdOrCtrl+P', click: () => openPage('passwoerter') },
       { label: 'Mein Profil …', click: () => openPage('profil') },
       { label: 'Umzug und Sicherung …', click: () => openPage('sicherung') },
@@ -7404,6 +7883,7 @@ function buildMenu() {
       { label: 'Neuer Tab', accelerator: 'CmdOrCtrl+T', click: () => { if (locked || overlay) return; closeInner(); newTab(); adresseFokus(); } },
       { label: 'Tab schliessen', accelerator: 'CmdOrCtrl+W', click: () => { if (inner) return closeInner(false, true); t() && closeTab(t().id); } },
       { label: 'Geschlossenen Tab wieder öffnen', accelerator: 'CmdOrCtrl+Shift+T', click: tabWiederOeffnen },
+      { label: 'Offene Tabs durchsuchen …', accelerator: 'CmdOrCtrl+Shift+A', click: tabListeUmschalten },
       { label: 'Adresse eingeben', accelerator: 'CmdOrCtrl+L', click: () => win.webContents.send('focus-address') },
       { label: 'Schnellsuche …', accelerator: 'CmdOrCtrl+K', click: openPalette },
       { label: 'Sprachassistent: jetzt zuhören', accelerator: plattform.WIN ? 'Ctrl+Alt+Space' : 'Alt+Space', click: () => asZuhoeren(true) }] },
@@ -7442,6 +7922,10 @@ function buildMenu() {
       { label: 'Notfall-Hilfe', accelerator: 'CmdOrCtrl+Alt+H', click: () => openOverlay('sos') }] },
     { label: 'Lesezeichen', submenu: [
       { label: 'Lesezeichen setzen oder entfernen', accelerator: 'CmdOrCtrl+D', click: () => win && win.webContents.send('do', 'toggleBookmark') },
+      { label: 'Später lesen', accelerator: 'CmdOrCtrl+Shift+D', click: () => { const at = active(); if (at && !inner && !locked && !overlay) spaeterUmschalten(at.view.webContents); } },
+      { label: 'Lesezeichen und Später lesen …', accelerator: 'Alt+CmdOrCtrl+B', click: () => openPage('lesezeichen') },
+      { label: 'Aus Safari, Chrome oder einer Datei übernehmen …', click: () => { if (!locked && !overlay) innerPage('lesezeichen', '#uebernehmen'); } },
+      { type: 'separator' },
       { label: 'Verlauf', accelerator: 'CmdOrCtrl+Y', click: openHistory },
       { label: 'Lesemodus', accelerator: 'CmdOrCtrl+Shift+R', click: () => { const at = active(); if (at && /^https?:/.test(at.view.webContents.getURL()) && !locked && !overlay) at.view.webContents.executeJavaScript(readerJs()).catch(() => {}); } },
       { label: 'Downloads', accelerator: 'CmdOrCtrl+Shift+J', click: openDownloads },
@@ -7463,9 +7947,8 @@ function titelLeiste() {
 // Sonst zeigte das neue Fenster eine alte Lumen-Seite, alte Ansichten oder Messenger, die gar nicht mehr darin liegen (21.12.).
 function fensterWeg() {
   const zu = v => { try { if (v && v.webContents && !v.webContents.isDestroyed()) v.webContents.close(); } catch {} };
-  for (const t of tabs) zu(t.view);
-  tabs.length = 0; activeId = null;
-  if (inner) { zu(inner.view); inner = null; }
+  activeId = null; gruppen = []; lzGesendet = -1; if (tabListe) { const v = tabListe; tabListe = null; zu(v); } for (const t of tabs.splice(0)) zu(t.view); // erst vergessen, dann schliessen
+  if (inner) { const v = inner.view; inner = null; zu(v); }
   for (const n of Object.keys(waPark)) { zu(waPark[n].view); delete waPark[n]; }
   waOffen.length = 0;
   for (const n of Object.keys(msgBg)) { zu(msgBg[n].view); delete msgBg[n]; } // nachrHintergrund() legt sie im neuen Fenster wieder an
@@ -7525,9 +8008,11 @@ function createWindow() {
   if (!mitSplash) { try { win.setOpacity(0); } catch {} setTimeout(zeigen, 1500); }
   win.webContents.once('did-finish-load', () => {
     const nachUpdate = restoreSession();
-    const frueher = nachUpdate ? [] : tabsVonFrueher(); // Tabs vom letzten Mal (auch nach einem Absturz) im Hintergrund, vorne die Startseite
+    const frueher = nachUpdate ? { tabs: [], gruppen: [] } : tabsVonFrueher(); // Tabs vom letzten Mal (auch nach einem Absturz) im Hintergrund, vorne die Startseite
     newTab(process.env.LUMEN_START_URL || START);
-    for (const x of frueher) newTab(x.u, true, { ti: x.ti });
+    gruppen = gruppen.concat(frueher.gruppen); lzGesendet = -1;
+    for (const x of frueher.tabs) { const t = newTab(x.u, true, { ti: x.ti }); t.fest = !!x.f; t.gruppe = x.g || null; }
+    tabsOrdnen();
     for (const u of pendingUrls.splice(0)) newTab(u);
     tabsGeladen = true; tabsMerkenBald();
     const act = tabs.find(t => t.id === activeId);
@@ -7547,10 +8032,11 @@ function createWindow() {
 
 app.whenReady().then(() => {
   i18n.setzen(lookLoad().sprache);
-  try { i18n.landSetzen(app.getLocaleCountryCode()); } catch {} // für die Notrufnummern (Anlaufstellen, Lumi)
+  try { i18n.landSetzen(app.getLocaleCountryCode()); } catch {} // für die Notrufnummern (Anlaufstellen)
   if (helloWin) helloWin.verfuegbar().catch(() => {}); // Windows Hello eingerichtet? (für die privaten Bereiche)
   { const pm = require('electron').powerMonitor; for (const ev of ['lock-screen', 'suspend', 'user-did-resign-active']) pm.on(ev, () => privatSperren()); } // Bildschirm gesperrt, Ruhezustand, Benutzer gewechselt
   settings.init(app.getPath('userData'));
+  altesLoeschen(app.getPath('userData'));
   s = settings.load();
   ses = session.fromPartition('persist:lumen');
   ses.setUserAgent(normalUA(ses.getUserAgent())); // wie ein normaler Chrome: YouTube und Google liefern sonst teils abgespeckte oder kaputte Seiten
@@ -7567,17 +8053,19 @@ app.whenReady().then(() => {
   serveUi(ses);
   werbe.setup({ app, ipcMain, aus: wc => webappIds.has(wc.id) });
   setupFilter();
+  betrug.init(app.getPath('userData'));
+  setTimeout(() => betrugHolen().catch(() => {}), 12000); setInterval(() => betrugHolen().catch(() => {}), 3600000);
   loadBookmarks();
   setupDownloads();
   buildMenu();
-  createClassifier();
+  bildMotor.start();
   createWindow();
   try { neuigkeitenStart(); } catch (e) { console.error('Neuigkeiten', e.message); }
   setTimeout(() => updateInfoSenden(true), 6000);
   setInterval(checkTime, 15000);
   setInterval(checkUpdateComing, 4000);
   scheduleDiaryReminders();
-  setInterval(focusTick, 15000);
+  setInterval(focusTick, 15000); setInterval(videoFrage, 2000); // die Frage kommt gleich am Ende des Videos
   setInterval(fzTick, 20000); setTimeout(fzTick, 4000);
   setInterval(() => { try { weckerTick(); agTick(); } catch {} try { termineTick(); } catch {} try { ktTick(); } catch (err) { console.error('Kontakte', err.message); } try { dtTick(); } catch {} }, 15000); setTimeout(() => { try { const l = tmLoad().laeuft; if (l) { if (l.sperre && l.phase === 'arbeit' && Date.now() < l.ende) timerFokus = { id: 'timer-' + l.start, titel: l.titel, art: 'ablenkung', erlaubt: [], suche: true, von: '', bis: new Date(l.ende).toTimeString().slice(0, 5), an: true, tage: [] }; tmCheck(); } agTick(); } catch {} }, 3000);
   setInterval(usageTick, 30000);
@@ -7594,8 +8082,16 @@ app.whenReady().then(() => {
   // Beenden mit ⌘Q, während ein Timer läuft oder bald ein Wecker kommt: fragen, ob Lumen lieber im Hintergrund weiterläuft (Wunsch 19.12.)
   { let darfBeenden = false; const pm = require('electron').powerMonitor;
     pm.on('shutdown', () => { darfBeenden = true; });
+    // Zuerst sichern, was in der offenen Seite oder im Notfall gerade getippt wurde (nicht beim Herunterfahren: das soll Lumen nie aufhalten)
+    let gesichert = false;
     app.on('before-quit', e => {
-      if (darfBeenden || updateQuitAt || !plattform.MAC || !win || win.isDestroyed()) return;
+      if (gesichert || darfBeenden || updateQuitAt || !win || win.isDestroyed()) return;
+      const l = [inner && inner.view.webContents, overlay && win.webContents].filter(Boolean); if (!l.length) return;
+      e.preventDefault(); gesichert = true; setTimeout(() => { gesichert = false; }, 3000);
+      Promise.all(l.map(wc => sichernDann(wc, () => {}))).finally(() => app.quit());
+    });
+    app.on('before-quit', e => {
+      if (e.defaultPrevented || darfBeenden || updateQuitAt || !plattform.MAC || !win || win.isDestroyed()) return;
       const l = tmLoad().laeuft, w = naechsterWecker();
       if (!l && !w) return;
       const was = l ? `Der Timer «${l.titel}» läuft noch bis ${new Date(l.ende).toTimeString().slice(0, 5)} Uhr.` : w.w.titel ? `Der Wecker «${w.w.titel}» ist um ${w.w.zeit} Uhr gestellt.` : `Der Wecker ist um ${w.w.zeit} Uhr gestellt.`;

@@ -25,7 +25,7 @@ const MAIL_ART = { privat: 'Privat', arbeit: 'Arbeit', andere: 'Andere' };
 const MONATE = Array.from({ length: 12 }, (_, i) => new Date(2024, i, 1).toLocaleDateString(LOC(), { month: 'long' }));
 
 const tr = s => (window.t ? window.t(s) : s);
-let V = null, gewaehlt = '', gruppe = '', such = '', bearbeiten = null, gebetAuf = false;
+let V = null, gewaehlt = '', gruppe = '', such = '', bearbeiten = null, gebetAuf = false, offen = false, listeY = 0;
 const D = () => V.daten;
 const name = k => [k.vn, k.nn].filter(Boolean).join(' ') || k.firma || '';
 const initialen = k => { const a = (k.vn || '').trim(), b = (k.nn || '').trim(); return ((a[0] || '') + (b[0] || '') || (k.firma || '?').slice(0, 2)).toUpperCase(); };
@@ -62,25 +62,30 @@ function gebText(k) { // «22. Dezember 1968» oder «22. Dezember»
 async function laden(r) {
   V = r || await K('ansicht'); if (!V) return;
   $('fehler').classList.toggle('hidden', !V.fehler); if (V.fehler) $('fehler').textContent = 'Die Kontakte liessen sich auf diesem Mac nicht entschlüsseln. Lumen ändert nichts daran.';
-  if (V.oeffne && D().kontakte.some(k => k.id === V.oeffne)) { gewaehlt = V.oeffne; bearbeiten = null; }
-  if (gewaehlt && !D().kontakte.some(k => k.id === gewaehlt)) gewaehlt = '';
+  if (V.oeffne && D().kontakte.some(k => k.id === V.oeffne)) { gewaehlt = V.oeffne; bearbeiten = null; offen = true; }
+  if (gewaehlt && !D().kontakte.some(k => k.id === gewaehlt)) { gewaehlt = ''; offen = false; }
   if (!gewaehlt && !bearbeiten && D().kontakte.length) { const l = gefiltert(), f = l.find(k => k.fav) || l[0]; gewaehlt = f ? f.id : ''; }
   if (gruppe && !D().gruppen.includes(gruppe) && gruppe !== '*fav') gruppe = '';
   zeichne();
-  if (!laden.ziel) { laden.ziel = true; window.lumenZiel(id => { if (D().kontakte.some(k => k.id === id)) { gewaehlt = id; bearbeiten = null; zeichne(); } }); } // Treffer aus «Alles finden»
+  if (!laden.ziel) { laden.ziel = true; window.lumenZiel(id => { if (D().kontakte.some(k => k.id === id)) person(id); }); } // Treffer aus «Alles finden»
 }
+const einfach = s => String(s || '').toLocaleLowerCase(LOC()).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function gefiltert() {
-  const q = such.trim().toLocaleLowerCase(LOC()), qz = q.replace(/\D/g, '');
+  // Akzente zählen nicht («elodie» findet Élodie), und 079 … findet auch +41 79 …
+  const q = einfach(such.trim()), qz = q.replace(/\D/g, '').replace(/^0+/, '');
   return D().kontakte.filter(k => {
     if (gruppe === '*fav' ? !k.fav : gruppe && k.gruppe !== gruppe) return false;
     if (!q) return true;
-    const t = [k.vn, k.nn, k.firma, k.rel, k.notiz, ...k.mail.map(m => m.w), ...k.adr.map(a => a.ort + ' ' + a.strasse)].join(' ').toLocaleLowerCase(LOC());
+    const t = einfach([k.vn, k.nn, k.firma, k.rel, k.notiz, ...k.mail.map(m => m.w), ...k.adr.map(a => a.ort + ' ' + a.strasse)].join(' '));
     return t.includes(q) || (qz.length >= 3 && k.tel.some(x => x.w.replace(/\D/g, '').includes(qz)));
   }).sort((a, b) => sortKey(a).localeCompare(sortKey(b), LOC()));
 }
 
 // ---------- Zeichnen ----------
-function zeichne() { gruppenLeiste(); liste(); syncZeile(); baldStreifen(); inhalt(); }
+// Auf schmalen Bildschirmen ist entweder die Liste oder die Person zu sehen (kontakte.html, @media)
+function person(id) { if (!offen) listeY = scrollY; gewaehlt = id; bearbeiten = null; gebetAuf = false; offen = true; zeichne(); if (innerWidth <= 760) scrollTo(0, 0); }
+function zurListe() { offen = false; bearbeiten = null; zeichne(); scrollTo(0, listeY); }
+function zeichne() { document.body.classList.toggle('offen', !!bearbeiten || (offen && !!D().kontakte.length)); document.body.classList.toggle('ohne-kontakte', !D().kontakte.length); document.body.classList.toggle('formular', !!bearbeiten); gruppenLeiste(); liste(); syncZeile(); baldStreifen(); inhalt(); }
 function gruppenLeiste() {
   const w = $('gruppen'); w.textContent = '';
   const knopf = (wert, text) => { const b = el('button', 'pill' + (gruppe === wert ? ' on' : ''), text); b.setAttribute('aria-pressed', gruppe === wert); b.onclick = () => { gruppe = gruppe === wert && wert ? '' : wert; zeichne(); }; w.append(b); };
@@ -93,7 +98,7 @@ function zeile(k) {
   const n = el('div', 'n'); n.append(el('b', '', name(k)), el('small', '', [k.rel, k.gruppe ? tr(k.gruppe) : k.firma].filter(Boolean).join(' · ') || (k.tel[0] || k.mail[0] || {}).w || ''));
   b.append(avatar(k), n);
   const x = naechster(k); if (x && x.tage <= 14) b.append(el('span', 'k', x.tage <= 1 ? tageText(x.tage) : x.tage <= 7 ? 'in ' + x.tage + ' Tagen' : x.datum.toLocaleDateString(LOC(), { day: 'numeric', month: 'numeric' }) + '.'));
-  b.onclick = () => { gewaehlt = k.id; bearbeiten = null; gebetAuf = false; zeichne(); };
+  b.onclick = () => person(k.id);
   return b;
 }
 function liste() {
@@ -138,8 +143,8 @@ function baldStreifen() {
   for (const x of l.slice(0, 3)) {
     const c = el('button', 'c'), n = el('div', 'n'); n.append(el('b', '', name(x.k)), el('small', '', x.text));
     const tg = el('div', 'tg' + (x.tage <= 1 ? ' heute' : ''));
-    if (x.tage <= 1) tg.textContent = x.tage === 0 ? 'Heute' : 'Morgen'; else { tg.textContent = x.tage; tg.append(el('span', '', 'Tage')); }
-    c.append(avatar(x.k), n, tg); c.onclick = () => { gewaehlt = x.k.id; bearbeiten = null; zeichne(); };
+    if (x.tage <= 1) tg.textContent = x.tage === 0 ? 'Heute' : window.lumenMorgen; else { tg.textContent = x.tage; tg.append(el('span', '', 'Tage')); }
+    c.append(avatar(x.k), n, tg); c.onclick = () => person(x.k.id);
     w.append(c);
   }
 }
@@ -196,7 +201,7 @@ function detail(k) {
   g.innerHTML = `<h3>${svg('torte')}Geburtstag</h3>`;
   const x = naechster(k), e = D().erin;
   if (x) {
-    const big = el('div', 'big', x.tage === 0 ? 'Heute' : x.tage === 1 ? 'Morgen' : 'in ' + x.tage + ' Tagen');
+    const big = el('div', 'big', x.tage === 0 ? 'Heute' : x.tage === 1 ? window.lumenMorgen : 'in ' + x.tage + ' Tagen');
     if (x.alter) big.append(el('i', '', ' · ' + (x.tage === 0 ? 'wird heute ' : 'wird ') + x.alter));
     g.append(big);
     const row = (a, b) => { const r = el('div', 'row'); r.append(el('span', '', a), el('b', '', b)); g.append(r); };
@@ -242,7 +247,7 @@ function denken(k) {
 }
 
 // ---------- Bearbeiten ----------
-function neu() { bearbeiten = { vn: '', nn: '', firma: '', rel: '', gruppe: gruppe && gruppe !== '*fav' ? gruppe : '', tel: [{ a: 'mobil', w: '' }], mail: [{ a: 'privat', w: '' }], adr: [], geb: '', nt: '', notiz: '', fav: false }; zeichne(); setTimeout(() => $('eVn') && $('eVn').focus(), 30); }
+function neu() { bearbeiten = { vn: '', nn: '', firma: '', rel: '', gruppe: gruppe && gruppe !== '*fav' ? gruppe : '', tel: [{ a: 'mobil', w: '' }], mail: [{ a: 'privat', w: '' }], adr: [], geb: '', nt: '', notiz: '', fav: false }; zeichne(); $('eVn').focus(); } // sofort: später nähme es dir das Feld weg, in dem du schon tippst
 function formular(k) {
   const c = el('div', 'c ed'), fg = el('div', 'fg');
   c.append(el('h2', '', k.id ? name(k) || 'Kontakt bearbeiten' : 'Neuer Kontakt'));
@@ -314,11 +319,11 @@ function formular(k) {
     const weg = el('button', 'weg', 'Kontakt löschen');
     weg.onclick = async () => {
       if (weg.dataset.sicher !== '1') { weg.dataset.sicher = '1'; weg.textContent = k.apple && D().apple.an && D().apple.modus === 'beide' ? 'Auch in Apple-Kontakten löschen?' : 'Wirklich löschen?'; setTimeout(() => { weg.dataset.sicher = ''; weg.textContent = 'Kontakt löschen'; }, 4000); return; }
-      const r = await K('loeschen', { id: k.id }); bearbeiten = null; gewaehlt = ''; if (r && !r.fehler) laden(r); toast('Gelöscht.');
+      const r = await K('loeschen', { id: k.id }); bearbeiten = null; gewaehlt = ''; offen = false; if (r && !r.fehler) laden(r); toast('Gelöscht.');
     };
     kn.append(weg);
-  } else kn.append(el('span', '', '')).style.marginRight = 'auto';
-  const ab2 = el('button', 'sec', 'Abbrechen'); ab2.onclick = () => { bearbeiten = null; zeichne(); };
+  } else { const luecke = el('span'); luecke.style.marginRight = 'auto'; kn.append(luecke); }
+  const ab2 = el('button', 'sec', 'Abbrechen'); ab2.onclick = () => { bearbeiten = null; if (!k.id) offen = false; zeichne(); };
   const ok = el('button', '', 'Speichern');
   ok.onclick = async () => {
     let geb = '';
@@ -339,7 +344,7 @@ function formular(k) {
     ok.disabled = true;
     const r = await K('speichern', { k: x }); ok.disabled = false;
     if (!r || r.fehler) { err.textContent = (r && r.fehler) || 'Konnte nicht gespeichert werden.'; return; }
-    bearbeiten = null; gewaehlt = r.id; laden(r);
+    bearbeiten = null; gewaehlt = r.id; offen = true; laden(r);
   };
   kn.append(ab2, ok); c.append(err, kn);
   c.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); ok.click(); } if (e.key === 'Escape') { e.preventDefault(); ab2.click(); } });
@@ -355,7 +360,7 @@ function verknuepfen() {
   const a = D().apple;
   const opt = (ico, titel, text, status, statusCls, on) => { const o = el('div', 'o' + (on ? ' on' : '')), i = el('div', 'oi'), t = el('div', 't'); i.innerHTML = svg(ico, ''); t.append(el('b', '', titel), el('p', '', text)); o.append(i, t); if (status) o.append(el('span', 'st ' + statusCls, status)); b.append(o); return t; };
   if (V.mac) {
-    const t = opt('apple', 'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud.',
+    const t = opt('apple', 'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud. Notizen gibt Apple nicht heraus, sie bleiben getrennt.',
       !a.an ? 'Nicht verknüpft' : a.fehler ? 'Problem' : 'Verknüpft · ' + D().kontakte.filter(k => k.apple).length, !a.an ? 'grau' : a.fehler ? 'rot' : 'gruen', a.an);
     const w = el('div', 'wahl');
     const modus = (m, text) => { const p = el('button', 'pill' + (a.an && a.modus === m ? ' on' : ''), text); p.onclick = async () => { p.textContent = 'Verbinde …'; const r = await K('apple', { an: true, modus: m }); ergebnis(r); verknuepfen(); }; w.append(p); };
@@ -395,7 +400,7 @@ function verknuepfen() {
   const gi = el('input'); gi.placeholder = '+ Neue Gruppe'; gi.setAttribute('aria-label', 'Neue Gruppe'); gi.maxLength = 40;
   gi.onkeydown = async ev => { if (ev.key === 'Enter' && gi.value.trim()) { const r = await K('gruppen', [...D().gruppen, gi.value.trim()]); if (r) { V = r; zeichne(); verknuepfen(); setTimeout(() => { const n = $('blattIn').querySelector('.gruppen input'); if (n) n.focus(); }, 20); } } };
   gw.append(gi); b.append(gw);
-  const hin = el('div', 'hin'); hin.innerHTML = svg('schloss'); hin.append(el('span', '', 'Alles bleibt auf deinen Geräten. Lumen schickt keine Kontakte an fremde Dienste.' + (V.mac ? ' macOS fragt einmal, ob Lumen die Kontakte-App steuern darf.' : '')));
+  const hin = el('div', 'hin'); hin.innerHTML = svg('schloss'); hin.append(el('span', '', 'Alles bleibt auf deinen Geräten. Lumen schickt keine Kontakte an fremde Dienste.' + (V.mac ? ' macOS fragt einmal, ob Lumen auf deine Kontakte zugreifen darf.' : '')));
   b.append(hin);
   $('blatt').classList.remove('hidden');
 }
@@ -417,10 +422,11 @@ async function importieren(text) {
 
 // ---------- Bedienung ----------
 $('neuBtn').onclick = neu;
+$('zurueck').onclick = zurListe;
 $('verkBtn').onclick = verknuepfen;
 $('blatt').addEventListener('mousedown', e => { if (e.target === $('blatt')) zu(); });
 let suchT; $('such').addEventListener('input', () => { clearTimeout(suchT); suchT = setTimeout(() => { such = $('such').value; const l = gefiltert(); if (l.length && !l.some(k => k.id === gewaehlt) && !bearbeiten) gewaehlt = l[0].id; zeichne(); }, 150); });
-$('such').addEventListener('keydown', e => { if (e.key === 'Enter') { const l = gefiltert(); if (l[0]) { gewaehlt = l[0].id; bearbeiten = null; zeichne(); } } });
+$('such').addEventListener('keydown', e => { if (e.key === 'Enter') { const l = gefiltert(); if (l[0]) person(l[0].id); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('blatt').classList.contains('hidden')) { e.preventDefault(); e.stopPropagation(); zu(); return; }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); $('such').focus(); $('such').select(); return; }

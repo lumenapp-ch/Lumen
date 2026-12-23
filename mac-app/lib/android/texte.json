@@ -397,5 +397,65 @@
   "en": "In Lumen under “Protection and filter”. It’s best if your trusted person sets it.",
   "fr": "Dans Lumen, sous « Protection et filtre ». Le mieux est que ta personne de confiance le règle.",
   "it": "In Lumen, in «Protezione e filtro». È meglio che lo imposti la tua persona di fiducia."
+ },
+ "Lumen filtert ab jetzt. Ändern lässt sich alles beim Zahnrad oben in der Leiste.": {
+  "de": "Lumen filtert ab jetzt. Ändern lässt sich alles unter «Mehr» › Einstellungen.",
+  "en": "Lumen is filtering from now on. You can change everything under “More” › Settings.",
+  "fr": "Lumen filtre dès maintenant. Tu peux tout modifier sous « Plus » › Réglages.",
+  "it": "Lumen filtra da adesso. Puoi cambiare tutto sotto «Altro» › Impostazioni."
+ },
+ "Safari, Chrome und andere schliessen sich wieder.": {
+  "de": "Chrome, Firefox und andere schliessen sich wieder.",
+  "en": "Chrome, Firefox and others close again.",
+  "fr": "Chrome, Firefox et d’autres se referment aussitôt.",
+  "it": "Chrome, Firefox e altri si richiudono."
+ },
+ "Apple TV, Netflix, VLC und andere.": {
+  "de": "YouTube, TikTok, Netflix und andere.",
+  "en": "YouTube, TikTok, Netflix and others.",
+  "fr": "YouTube, TikTok, Netflix et d’autres.",
+  "it": "YouTube, TikTok, Netflix e altre."
+ },
+ "Kann ich meine Lesezeichen aus Safari oder Chrome mitnehmen?": {
+  "de": "Kann ich meine Lesezeichen aus einem anderen Browser mitnehmen?",
+  "en": "Can I bring my bookmarks from another browser?",
+  "fr": "Puis-je reprendre mes signets d’un autre navigateur ?",
+  "it": "Posso portare con me i segnalibri di un altro browser?"
+ },
+ "Ja. Öffne «Lesezeichen und Später lesen» im Menü der Seite und klicke auf «Übernehmen». Lumen findet die Browser auf deinem Computer oder liest eine exportierte Datei. Die Ordner bleiben erhalten, und im anderen Browser ändert sich nichts.": {
+  "de": "Ja, mit einer Datei. Exportiere die Lesezeichen am Computer im anderen Browser und schick dir die Datei aufs Handy. Öffne dann in Lumen «Mehr» › Lesezeichen und tippe auf «Übernehmen». Die Ordner bleiben erhalten.",
+  "en": "Yes, with a file. On your computer, export the bookmarks from the other browser and send the file to your phone. Then open “More” › Bookmarks in Lumen and tap “Import”. The folders are kept.",
+  "fr": "Oui, avec un fichier. Sur ton ordinateur, exporte les signets de l’autre navigateur et envoie-toi le fichier sur le téléphone. Ouvre ensuite « Plus » › Signets dans Lumen et touche « Importer ». Les dossiers sont conservés.",
+  "it": "Sì, con un file. Al computer esporta i segnalibri dall’altro browser e inviati il file sul telefono. Poi in Lumen apri «Altro» › Segnalibri e tocca «Importa». Le cartelle restano."
+ },
+ "Klicke mit rechts auf einen Tab: Du kannst ihn anheften oder mit anderen in eine Gruppe legen. Der kleine Pfeil bei den Tabs zeigt alle offenen und kürzlich geschlossenen Seiten, mit Suche. Was du in Ruhe lesen willst, legst du mit «Später lesen» beiseite.": {
+  "de": "Tippe oben rechts auf ⋯: Unten im Menü stehen alle offenen Tabs. Was du in Ruhe lesen willst, legst du dort mit «Später lesen» beiseite. Du findest es unter «Lesezeichen» wieder.",
+  "en": "Tap ⋯ at the top right: all open tabs are listed at the bottom of the menu. To read something in peace later, set it aside there with “Read later”. You’ll find it again under “Bookmarks”.",
+  "fr": "Touche ⋯ en haut à droite : tous les onglets ouverts sont en bas du menu. Pour lire quelque chose au calme, mets-le de côté avec « À lire plus tard ». Tu le retrouves sous « Signets ».",
+  "it": "Tocca ⋯ in alto a destra: in fondo al menu ci sono tutte le schede aperte. Quello che vuoi leggere con calma lo metti da parte con «Leggi dopo». Lo ritrovi sotto «Segnalibri»."
+ },
+ "Häuschen: auf die Startseite ({0} von 10). Nadel: in deine Seitenleiste.": {
+  "de": "Tippe auf das Häuschen, dann steht ein Werkzeug auf der Startseite ({0} von 10).",
+  "en": "Tap the little house to put a tool on the start page ({0} of 10).",
+  "fr": "Touche la petite maison pour mettre un outil sur la page d’accueil ({0} sur 10).",
+  "it": "Tocca la casetta per mettere uno strumento nella pagina iniziale ({0} di 10)."
+ },
+ "Für jeden Dienst: welche Regel gilt und ob er als Web-App in der Seitenleiste steht. Die Regel gilt überall in Lumen, auch im normalen Browser-Tab.": {
+  "de": "Für jeden Dienst: welche Regel gilt. Sie gilt überall in Lumen, auch im normalen Browser-Tab.",
+  "en": "For each service: which rule applies. It applies everywhere in Lumen, including normal browser tabs.",
+  "fr": "Pour chaque service : la règle qui s’applique. Elle vaut partout dans Lumen, aussi dans un onglet normal du navigateur.",
+  "it": "Per ogni servizio: quale regola vale. Vale ovunque in Lumen, anche in una normale scheda del browser."
+ },
+ "Nicht mehr merken": {
+  "de": "Nicht mehr merken",
+  "en": "Remove from list",
+  "fr": "Ne plus garder",
+  "it": "Non tenere più"
+ },
+ "In der Leiste": {
+  "de": "Ohne Ordner",
+  "en": "No folder",
+  "fr": "Sans dossier",
+  "it": "Senza cartella"
  }
 }

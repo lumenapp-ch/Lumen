@@ -2,8 +2,11 @@
 <style>
 body{padding:30px 18px 70px}.wrap{max-width:720px;margin:0 auto}
 .kopf .datum{font-size:13px;color:var(--mut);letter-spacing:.04em}
-.kopf h1{font:600 30px/1.2 LumenTitel,Georgia,serif;margin:4px 0 8px}
+.kopf h1{font:600 34px/1.2 LumenTitel,Georgia,serif;margin:4px 0 8px}
 .kj{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--fg)}.kj i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+#hText{margin:14px 0 0;font-size:16.5px;line-height:1.65;color:var(--fg)}#hText:empty{display:none}
+.sprung{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.sprung a{border:1px solid #e3d5bb;border-radius:18px;padding:6px 14px;font:600 13.5px LumenText,-apple-system,sans-serif;color:var(--fg);background:#fffdf9;text-decoration:none}.sprung a:hover{border-color:var(--acc)}
+.les{scroll-margin-top:16px}
 .heilig{margin:24px 0 8px;padding:22px 24px;border-radius:20px;background:linear-gradient(160deg,#fffdf9,#fbf0da);border:1px solid #ecd9b0}
 .heilig .label,.les .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:600}
 .heilig h2{font:600 24px/1.25 LumenTitel,Georgia,serif;margin:6px 0 10px}
@@ -18,10 +21,10 @@ body{padding:30px 18px 70px}.wrap{max-width:720px;margin:0 auto}
 .leer{color:var(--mut);font-size:14.5px}
 .heilig a{color:var(--acc)}.note{font-size:12px;color:var(--mut);margin-top:34px}
 </style></head><body><div class="wrap">
-<div class="kopf"><div class="datum" id="datum"></div><h1 id="titel">Tagesheiliger</h1><div class="kj" id="kj"></div></div>
-<div class="heilig" id="heilig" style="display:none"><div class="label">Heilige und Selige des Tages</div><h2 id="hName"></h2><p id="hText"></p></div>
+<div class="kopf"><div class="datum" id="datum"></div><h1 id="titel">Tagesheiliger</h1><div class="kj" id="kj"></div><p id="hText"></p></div>
+<nav class="sprung" id="sprung" aria-label="Lesungen"></nav>
 <div id="lesungen"></div>
 <p class="note" id="note">Bibeltexte: Allioli-Übersetzung (gemeinfrei), eingebaut und offline. Leseordnung nach dem römischen Messbuch; im deutschen Sprachgebiet kann sie an einzelnen Tagen abweichen.</p>
 </div>
-<script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="heute.js"></script>
+<script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="sichern.js"></script><script src="heute.js"></script>
 <script src="look.js"></script></body></html>

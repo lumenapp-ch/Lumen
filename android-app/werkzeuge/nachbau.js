@@ -72,6 +72,7 @@ class Nachbau {
       if (m.op === 'sprache') this.sprache = m.sprache;
       if (m.op === 'einstellungen') { this.geraet.geschuetzt = !!m.s.geschuetzt; this.einst = m.s; }
       if (m.op === 'apps') return [{ pkg: 'com.whatsapp', label: 'WhatsApp', icon: '' }, { pkg: 'com.google.android.youtube', label: 'YouTube', icon: '' }];
+      if (m.op === 'wege') return ['tel', 'sms', 'whatsapp'];
       if (m.op === 'status') return { ...this.geraet };
       return null;
     }
@@ -86,6 +87,7 @@ class Nachbau {
     const p = await w.bereit;
     switch (m.op) {
       case 'loadURL': w.url = toWeb(m.url); p.goto(w.url).catch(() => {}); return;
+      case 'goToIndex': { const u = (w.verlauf || [])[m.i]; if (u) { w.verlauf = w.verlauf.slice(0, m.i); p.goto(toWeb(u)).catch(() => {}); } return; }
       case 'reload': p.reload().catch(() => {}); return;
       case 'send': p.evaluate(([c, a]) => window.__lumenIpc && window.__lumenIpc.emit(c, a), [m.ch, m.args]).catch(() => {}); return;
       case 'capture': { const jpg = (await p.screenshot({ type: 'jpeg', quality: 60 })).toString('base64'); return { w: 448, h: 900, teile: Array(5).fill({ klein: jpg.slice(0, 400), jpg }) }; }
@@ -113,11 +115,11 @@ class Nachbau {
       if(location.host==='app.lumen.internal'&&window.top===window&&document.documentElement)document.documentElement.classList.add('android');
       try{(function(require,process,module,exports){${vor}\n})(window.__lumenRequire,{platform:'android',env:{},versions:{electron:'45'},argv:[]},{exports:{}},{})}catch(e){console.error('Lumen-Preload',e)}})();`);
     await p.route('**/*', r => this.anfrage(w, r));
-    p.on('framenavigated', f => { if (f !== p.mainFrame()) return; w.url = f.url(); this.ereignis(w, 'did-navigate', [toNode(w.url), 200, 'OK']); });
+    p.on('framenavigated', f => { if (f !== p.mainFrame()) return; w.url = f.url(); w.verlauf = [...(w.verlauf || []), toNode(w.url)]; this.ereignis(w, 'did-navigate', [toNode(w.url), 200, 'OK']); });
     p.on('load', async () => { const t = await p.title().catch(() => ''); w.titel = t; this.ereignis(w, 'page-title-updated', [t, true]); this.ereignis(w, 'did-stop-loading', [], false); this.ereignis(w, 'did-finish-load', [], false); });
     return p;
   }
-  ereignis(w, name, args = [], laden) { this.senden({ t: 'wcEvent', wc: w.id, name, args, st: { url: toNode(w.url), title: w.titel || '', canBack: false, canFwd: false, ...(laden === undefined ? {} : { loading: laden }) } }); }
+  ereignis(w, name, args = [], laden) { this.senden({ t: 'wcEvent', wc: w.id, name, args, st: { url: toNode(w.url), title: w.titel || '', canBack: false, canFwd: false, verlauf: w.verlauf || [], index: Math.max(0, (w.verlauf || []).length - 1), ...(laden === undefined ? {} : { loading: laden }) } }); }
   async vonSeite(w, p, m) {
     const zurueck = o => p.evaluate(s => window.__lumenRein && window.__lumenRein(s), JSON.stringify(o)).catch(() => {});
     if (m.k === 'invoke' || m.k === 'send') {

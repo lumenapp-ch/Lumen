@@ -5,7 +5,8 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// Verschlüsselte Tagebuch-Sicherung im selben Format wie am Mac (.lumensicherung):
-/// {lumen:'tagebuch', v:1, salt, iv, tag, data}, AES-256-GCM, Schlüssel per scrypt (N=2^15, r=8, p=1).
+/// {lumen:'tagebuch', v:2, kdf, salt, iv, tag, data}, AES-256-GCM, Schlüssel per PBKDF2 (mac-app/lib/schluessel.js).
+/// Nur Apples eigene Bausteine (CryptoKit, CommonCrypto). Sicherungen von früher (scrypt, ohne kdf.art) öffnet darum nur der Computer.
 @MainActor
 enum Backup {
     static func run(_ cmd: String, password pw: String) async -> [String: Any] {
@@ -21,9 +22,9 @@ enum Backup {
         let salt = random(16), iv = random(12)
         let out: [String: Any]
         do {
-            let key = await deriveKey(pw, salt: salt)
+            guard let key = await deriveKey(pw, salt: salt, kdf: kdfNeu) else { return ["ok": false, "error": "Die Sicherung liess sich nicht verschlüsseln."] }
             let box = try AES.GCM.seal(plain, using: SymmetricKey(data: key), nonce: AES.GCM.Nonce(data: iv))
-            out = ["lumen": "tagebuch", "v": 1, "salt": salt.base64EncodedString(), "iv": iv.base64EncodedString(),
+            out = ["lumen": "tagebuch", "v": 2, "kdf": kdfNeu, "salt": salt.base64EncodedString(), "iv": iv.base64EncodedString(),
                    "tag": box.tag.base64EncodedString(), "data": box.ciphertext.base64EncodedString()]
         } catch { return ["ok": false, "error": "Die Sicherung liess sich nicht verschlüsseln."] }
         let name = "Lumen-Tagebuch-" + Diary.todayKey() + ".lumensicherung"
@@ -50,7 +51,10 @@ enum Backup {
               let salt = Data(base64Encoded: f["salt"] as? String ?? ""), let iv = Data(base64Encoded: f["iv"] as? String ?? ""),
               let tag = Data(base64Encoded: f["tag"] as? String ?? ""), let ct = Data(base64Encoded: f["data"] as? String ?? "")
         else { return fail }
-        let key = await deriveKey(pw, salt: salt)
+        guard istNeu(f["kdf"]) else {
+            return ["ok": false, "error": "Diese Sicherung stammt von einer älteren Lumen-Version. Lade sie am Computer in Lumen und sichere das Tagebuch dort neu, dann lässt sie sich auch hier öffnen."]
+        }
+        guard let key = await deriveKey(pw, salt: salt, kdf: f["kdf"]) else { return fail }
         guard let nonce = try? AES.GCM.Nonce(data: iv),
               let box = try? AES.GCM.SealedBox(nonce: nonce, ciphertext: ct, tag: tag),
               let plain = try? AES.GCM.open(box, using: SymmetricKey(data: key)),
@@ -68,27 +72,29 @@ enum Backup {
         return Data(b)
     }
 
-    /// scrypt(pw, salt, N=2^15, r=8, p=1, 32 Bytes) – läuft im Hintergrund.
-    static func deriveKey(_ pw: String, salt: Data) async -> Data {
-        await Task.detached(priority: .userInitiated) {
-            let p = Data(pw.utf8)
-            let b = pbkdf2(p, salt, 128 * 8)
-            let mixed = ScryptCore.roMix([UInt8](b), n: 1 << 15, r: 8)
-            return pbkdf2(p, Data(mixed), 32)
-        }.value
+    /// Verfahren für neue Dateien, gleich wie in mac-app/lib/schluessel.js
+    static let kdfNeu: [String: Any] = ["art": "pbkdf2", "i": 600_000]
+    static func istNeu(_ kdf: Any?) -> Bool { (kdf as? [String: Any])?["art"] as? String == "pbkdf2" }
+
+    /// Schlüssel aus Passwort oder Ersatz-Code, läuft im Hintergrund. nil bei einem unbekannten Verfahren.
+    static func deriveKey(_ pw: String, salt: Data, kdf: Any?) async -> Data? {
+        // Die Zahl steht unverschlüsselt in der Datei: nichts Schwächeres annehmen und nichts, was Lumen lange blockiert
+        guard istNeu(kdf), let i = ((kdf as? [String: Any])?["i"] as? NSNumber)?.intValue, (600_000...5_000_000).contains(i) else { return nil }
+        return await Task.detached(priority: .userInitiated) { pbkdf2(Data(pw.utf8), salt, runden: i) }.value
     }
 
-    nonisolated static func pbkdf2(_ pw: Data, _ salt: Data, _ len: Int) -> Data {
-        var out = [UInt8](repeating: 0, count: len)
-        pw.withUnsafeBytes { pp in
+    /// PBKDF2-HMAC-SHA256 aus CommonCrypto, 32 Bytes
+    nonisolated static func pbkdf2(_ pw: Data, _ salt: Data, runden: Int) -> Data? {
+        var out = [UInt8](repeating: 0, count: 32)
+        let status = pw.withUnsafeBytes { pp in
             salt.withUnsafeBytes { sp in
-                _ = CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2),
-                                         pp.baseAddress?.assumingMemoryBound(to: CChar.self), pw.count,
-                                         sp.baseAddress?.assumingMemoryBound(to: UInt8.self), salt.count,
-                                         CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), 1, &out, len)
+                CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2),
+                                     pp.baseAddress?.assumingMemoryBound(to: CChar.self), pw.count,
+                                     sp.baseAddress?.assumingMemoryBound(to: UInt8.self), salt.count,
+                                     CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(runden), &out, 32)
             }
         }
-        return Data(out)
+        return status == Int32(kCCSuccess) ? Data(out) : nil
     }
 }
 

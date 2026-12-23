@@ -1,40 +1,57 @@
-// Alle Werkzeuge nach Thema; mit dem Häuschen wählt man, was auf der Startseite steht (bis 10)
+// Alle Werkzeuge in Kästen nach Thema (Wahl 23.12.). Erst unter «Anpassen» erscheinen Häuschen (Startseite, bis 10) und Nadel (Seitenleiste).
 // Dazu «Meine Web-Apps»: eigene Web-Apps hinzufügen und entfernen (18.12.)
 const L = window.lumen, N = window.LUMEN_NAMEN, TON = window.LUMEN_TON;
 const $ = id => document.getElementById(id);
 const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const HAUS = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>';
+const HAUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>';
 const TAG = { schutz: '<span class="tag s">Schutzregeln</span>', freigabe: '<span class="tag f">nur mit Freigabe</span>' };
-let start = [], msg = [], wa = [], leiste = [];
-const NADEL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg>';
+let start = [], msg = [], wa = [], leiste = [], anpassen = false;
+const NADEL = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg>';
 const nrm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const tx = x => (window.t ? window.t(x) : x);
+// Anordnung der Kästen auf 12 Spalten; Microsoft 365 teilt sich die letzte Zeile mit «Praktisches»
+const REIHE = [['Mein Weg', 's5'], ['Hilfe und Begleitung', 's7'], ['Glaube', ''], ['Dokumente und Wissen', ''], ['Planen und Kontakt', ''], ['Meine Web-Apps', ''], ['Microsoft 365', 's5'], ['Praktisches', 's12']];
+function eintrag([k, d]) {
+  const st = start.includes(k), le = leiste.includes(k), w = wa.find(x => x.id === k), n = esc(tx(N[k]));
+  const info = [w ? w.host : tx(d), w && w.stufe === 'schutz' ? tx('Schutzregeln') : '', w && w.stufe === 'freigabe' ? tx('nur mit Freigabe') : ''].filter(Boolean).join(' · ');
+  const t1 = tx(st ? 'Von der Startseite nehmen' : 'Auf die Startseite'), t2 = tx(le ? 'Aus der Seitenleiste nehmen' : 'In die Seitenleiste');
+  return `<div class="i" data-k="${k}" title="${esc(info)}"${anpassen ? ' role="group"' : ' role="button" tabindex="0"'} aria-label="${n}"><span class="tile ${TON[k]}">${window.lumenSvg(k, 30)}</span><b>${esc(N[k])}</b>` +
+    (anpassen ? `<button class="star${st ? ' on' : ''}" data-f="${k}" aria-pressed="${st}" title="${esc(t1)}" aria-label="${n}: ${esc(t1)}">${HAUS}</button>` +
+      `<button class="pin${le ? ' on' : ''}" data-p="${k}" aria-pressed="${le}" title="${esc(t2)}" aria-label="${n}: ${esc(t2)}">${NADEL}</button>` +
+      (w ? `${TAG[w.stufe] || ''}<button class="weg" data-weg="${k}">Entfernen</button>` : '') : '') + '</div>';
+}
 function zeichnen() {
-  $('zahl').textContent = `Auf der Startseite: ${start.length} von 10`;
-  $('zahlL').textContent = `In der Seitenleiste: ${leiste.length}`;
-  const q = nrm($('suche').value.trim());
-  const gr = window.lumenThemen(msg).map(([g, l]) => [g, l.filter(([k, d]) => !q || [N[k], tx(N[k]), d, tx(d)].some(x => nrm(x).includes(q)))]).filter(([, l]) => l.length || !q);
-  if (!gr.some(([g]) => g === 'Meine Web-Apps')) { const i = gr.findIndex(([g]) => g === 'Mail und Chats'); gr.splice(i >= 0 ? i + 1 : Math.min(2, gr.length), 0, ['Meine Web-Apps', []]); }
-  $('g').innerHTML = gr.map(([n, l]) => `<div class="grp">${n}</div><div class="grid">` + l.map(([k, d]) => {
-    const on = start.includes(k), w = wa.find(x => x.id === k);
-    const sub = w ? `${esc(w.host)}${TAG[w.stufe] || ''}<br><button class="weg" data-weg="${k}">Entfernen</button>` : d;
-    return `<div class="card" data-k="${k}" role="button" tabindex="0"><span class="tile ${TON[k]}">${window.lumenSvg(k, 24)}</span><div><b>${esc(N[k])}</b><small>${sub}</small></div>` +
-      `<button class="star${on ? ' on' : ''}" data-f="${k}" title="${on ? 'Von der Startseite nehmen' : 'Auf die Startseite'}">${HAUS}</button>` +
-      `<button class="pin${leiste.includes(k) ? ' on' : ''}" data-p="${k}" title="${leiste.includes(k) ? 'Aus der Seitenleiste nehmen' : 'In die Seitenleiste'}">${NADEL}</button></div>`;
-  }).join('') + (n === 'Meine Web-Apps' && !q ? '<div class="card add" id="neu" role="button" tabindex="0"><span class="tile gold" style="font:400 26px LumenText,sans-serif">+</span><div><b>Web-App hinzufügen</b><small>Jede Seite mit Web-Version</small></div></div>' : '') + '</div>').join('');
-  for (const c of document.querySelectorAll('.card[data-k]')) { c.onclick = () => L.ui('seite', c.dataset.k); c.oncontextmenu = e => { e.preventDefault(); L.leiste('menu', c.dataset.k); }; }
-  for (const p of document.querySelectorAll('.pin')) p.onclick = async e => {
-    e.stopPropagation(); const k = p.dataset.p;
+  document.body.classList.toggle('anp', anpassen);
+  $('anpassen').textContent = anpassen ? 'Fertig' : 'Anpassen'; $('anpassen').setAttribute('aria-pressed', String(anpassen));
+  $('anpassen').hidden = !!window.lumenIOS && !wa.length; // am iPhone wählt man Favoriten unter «Mehr», hier gibt es nur Web-Apps zu entfernen
+  $('anph').classList.toggle('hidden', !anpassen);
+  $('anph').textContent = `Häuschen: auf die Startseite (${start.length} von 10). Nadel: in deine Seitenleiste.`;
+  const q = nrm($('suche').value.trim()), fokus = document.activeElement && (document.activeElement.dataset.f ? '[data-f="' + document.activeElement.dataset.f + '"]' : document.activeElement.dataset.p ? '[data-p="' + document.activeElement.dataset.p + '"]' : '');
+  const gr = new Map(window.lumenThemen(msg));
+  if (q) {
+    const l = [...gr].flatMap(([, x]) => x).filter(([k, d]) => [N[k], tx(N[k]), d, tx(d)].some(x => nrm(x).includes(q)));
+    $('g').innerHTML = l.length ? `<div class="ks"><section class="k s12"><div class="r">${l.map(eintrag).join('')}</div></section></div>` : '<p class="anph">Nichts gefunden.</p>';
+  } else {
+    if (!gr.has('Meine Web-Apps')) gr.set('Meine Web-Apps', []);
+    const namen = REIHE.map(([n]) => n), alle = [...REIHE, ...[...gr.keys()].filter(n => !namen.includes(n)).map(n => [n, 's12'])];
+    $('g').innerHTML = '<div class="ks">' + alle.filter(([n]) => gr.has(n)).map(([n, s]) => {
+      if (n === 'Praktisches' && gr.has('Microsoft 365')) s = 's7';
+      return `<section class="k ${s}"><h2 class="grp">${n}</h2><div class="r">${gr.get(n).map(eintrag).join('')}` +
+        (n === 'Meine Web-Apps' ? `<div class="i" id="neu" role="button" tabindex="0" aria-label="${esc(tx('Web-App hinzufügen'))}" title="${esc(tx('Web-App hinzufügen'))}"><span class="tile plus">+</span><b>Hinzufügen</b></div>` : '') +
+        (n === 'Hilfe und Begleitung' ? '<p class="hilfetext">Hier findest du Menschen, die zuhören. Und du kannst selbst jemanden begleiten.</p>' : '') + '</div></section>';
+    }).join('') + '</div>';
+  }
+  for (const c of document.querySelectorAll('.i[data-k]')) { if (!anpassen) c.onclick = () => L.ui('seite', c.dataset.k); c.oncontextmenu = e => { e.preventDefault(); L.leiste('menu', c.dataset.k); }; }
+  for (const p of document.querySelectorAll('.pin')) p.onclick = async () => {
+    const k = p.dataset.p;
     leiste = await L.leiste(leiste.includes(k) ? 'weg' : 'dazu', k) || leiste; zeichnen();
   };
   if ($('neu')) $('neu').onclick = () => oeffnen();
-  for (const b of document.querySelectorAll('.weg')) b.onclick = async e => {
-    e.stopPropagation();
+  for (const b of document.querySelectorAll('.weg')) b.onclick = async () => {
     if (b.dataset.sicher !== '1') { b.dataset.sicher = '1'; b.textContent = 'Wirklich entfernen?'; return; }
     await L.werkzeuge('webappWeg', b.dataset.weg); location.replace('werkzeuge.html');
   };
-  for (const s of document.querySelectorAll('.star')) s.onclick = async e => {
-    e.stopPropagation();
+  for (const s of document.querySelectorAll('.star')) s.onclick = async () => {
     const k = s.dataset.f, m = $('msg');
     m.textContent = '';
     if (start.includes(k)) start = start.filter(x => x !== k);
@@ -42,7 +59,9 @@ function zeichnen() {
     else start = start.concat(k);
     start = await L.werkzeuge('setzen', start) || start; zeichnen();
   };
+  if (fokus && document.querySelector(fokus)) document.querySelector(fokus).focus();
 }
+$('anpassen').onclick = () => { anpassen = !anpassen; $('msg').textContent = ''; zeichnen(); };
 
 // ---------- Fenster «Web-App hinzufügen» ----------
 document.documentElement.append($('dim')); // ausserhalb von body: body hat eine Einblend-Animation, die position:fixed verschiebt
@@ -88,12 +107,8 @@ $('wOk').onclick = hinzu;
 window.lumenSymNeu = () => zeichnen();
 $('suche').oninput = () => zeichnen();
 Promise.all([L.werkzeuge('start'), L.werkzeuge('messenger'), L.werkzeuge('webapps'), L.werkzeuge('beliebt'), L.leiste('get')]).then(([f, m, w, b, ls]) => {
+  anpassen = location.hash === '#leiste'; // «Seitenleiste wählen …» öffnet gleich das Anpassen
   start = f || []; msg = m || []; wa = w || []; leiste = (ls && ls.leiste) || []; zeichnen();
-  if (location.hash === '#leiste') { // «Seitenleiste wählen …»
-    const h = document.createElement('div'); h.className = 'leistehin';
-    h.textContent = tx('Tippe bei jedem Werkzeug auf die Nadel: dann steht es links in deiner Seitenleiste. Alles andere findest du unter «Alle Werkzeuge».');
-    $('msg').after(h);
-  }
   const bl = (b || []).filter(x => !x.da && !x.gruppe);
   const ms = (b || []).filter(x => x.gruppe === 'Microsoft 365' && !x.da);
   $('chips').innerHTML = bl.map((x, i) => `<button class="chip" data-i="${i}">${esc(x.name)}${TAG[x.stufe] || ''}</button>`).join('') +
@@ -105,5 +120,5 @@ Promise.all([L.werkzeuge('start'), L.werkzeuge('messenger'), L.werkzeuge('webapp
     if (r && r.ok) location.replace('werkzeuge.html'); else { $('msAlle').textContent = 'Ging nicht'; }
   };
   if (location.hash === '#neu') oeffnen();
-  window.addEventListener('hashchange', () => { if (location.hash === '#neu') oeffnen(); });
+  window.addEventListener('hashchange', () => { if (location.hash === '#neu') oeffnen(); if (location.hash === '#leiste') { anpassen = true; zeichnen(); } });
 });

@@ -94,6 +94,7 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
 <div class="top"><div class="gr"><h1 id="greet">Willkommen</h1><div class="date" id="date"></div></div><div class="sp"></div><div class="uhr" id="uhr" aria-hidden="true"></div><button class="wx" id="wx" title="Wetter und Karte"><b id="wxT"></b><span id="wxOrt">Wetter</span></button></div>
 <form id="suche"><input id="q" placeholder="Im Web suchen" autofocus></form>
 </div></div><div class="wrap">
+<div class="erm hidden" id="vpf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 20c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><path d="M13.6 15.5c.9-.4 1.8-.5 2.9-.5 2.7 0 4.9 1.7 5.5 5"/></svg><div><b>Wer könnte mit dir gehen?</b><p>Mit einem Menschen an deiner Seite hält der Schutz viel besser. Vielleicht eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger?</p><div class="erma"><button type="button" id="vpfJa">Vertrauensperson verbinden</button><button type="button" id="vpfNein">Später</button></div></div></div>
 <div class="erm hidden" id="erm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.7-7 10-7 10z"/></svg><div><b id="ermV">Von deiner Vertrauensperson</b><p id="ermT" translate="no"></p><div class="erma" id="ermA"></div><div class="erma hidden" id="ermW" role="group" aria-label="Wie möchtest du es schicken?"></div></div><button id="ermX" title="Ausblenden">×</button></div>
 
 <div class="main">
@@ -120,7 +121,7 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
 <div class="icons">
   <div class="c weg" id="weg">
     <div class="label">Mein Weg</div>
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" id="ring"/></svg><div class="num"><b id="streak">0</b><span>Tage</span></div></div>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" id="ring"/></svg><div class="num"><b id="streak">0</b><span id="streakL">Tage</span></div></div>
     <h4 id="phase"></h4><p id="goal"></p><div class="warn" id="warn"></div>
     <button class="sec" id="statBtn" style="margin-top:12px;font-size:13px;padding:6px 12px">Meine Statistik</button>
   </div>
@@ -131,7 +132,7 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
 <footer class="band" aria-label="Wort für heute"><blockquote id="verse"></blockquote></footer>
 </div>
 </div>
-<script src="verses.js"></script><script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="jahreszeit.js"></script><script src="patrone.js"></script><script src="symbole.js"></script><script src="webapps.js"></script><script src="start.js"></script>
+<script src="verses.js"></script><script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="jahreszeit.js"></script><script src="patrone.js"></script><script src="symbole.js"></script><script src="webapps.js"></script><script src="sichern.js"></script><script src="start.js"></script>
 <script src="bilder.js"></script><script src="hintergrund.js"></script><script src="look.js"></script>
 <script>
 // Startseite passt immer ohne Scrollen auf den Bildschirm (Wunsch 17.12.): bei wenig Platz wird alles gleichmässig verkleinert

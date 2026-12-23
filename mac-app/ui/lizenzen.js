@@ -100,6 +100,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
   zeile(b, 'Liste gesperrter Seiten', 'Aus der Erweiterung «porn» der StevenBlack-Hosts (MIT); sie enthält Listen von Sinfonietta, Clefspeare13, brijrajparmar27 (MIT) und Tiuxo (CC BY 4.0).', ['MIT', 'CC BY 4.0'], ['StevenBlack/hosts', 'https://github.com/StevenBlack/hosts']);
   zeile(b, 'Erweiterte Sperrliste', 'Aus der Liste «porn» des Block List Project.', ['Unlicense'], ['Block List Project', 'https://github.com/blocklistproject/Lists']);
   if (!IOS) {
+    zeile(b, 'Liste der Betrugsseiten (Mac und Windows)', 'Phishing.Database von Mitchell Krog, Nissar Chababy und Mitwirkenden. Lumen lässt die bekanntesten Seiten nach der Tranco-Liste weg, damit keine davon irrtümlich eine Warnung auslöst.', ['MIT'], ['Phishing.Database', 'https://github.com/Phishing-Database/Phishing.Database']);
     zeile(b, 'Werbeblocker und Cookie-Hinweise (Mac)', 'EasyList, EasyPrivacy, EasyList Germany und EasyList Cookie List (The EasyList authors, CC BY-SA 3.0 oder GPL-3.0); uBlock-Origin-Filterlisten (Raymond Hill und Mitwirkende, GPL-3.0); Peter Lowe\'s Ad and tracking server list (für nicht-kommerzielle Nutzung); Regeln von DuckDuckGo Autoconsent (MPL-2.0).', ['CC BY-SA 3.0', 'GPL-3.0', 'MPL-2.0'], ['easylist.to', 'https://easylist.to']);
   }
 }
@@ -107,13 +108,12 @@ function zeile(box, titel, text, lizenzen, quelle) {
 // ---------- Erkennung auf dem Gerät ----------
 {
   const b = $('ki');
-  zeile(b, 'Bilderkennung', 'NSFWJS (Modell MobileNetV2) mit TensorFlow.js, läuft auf dem Gerät.', ['MIT', 'Apache-2.0']);
+  zeile(b, 'Bilderkennung', 'TinyCLIP von Microsoft mit einer eigenen Entscheidungsstufe von Lumen, angelernt mit Open Images von Google (CC BY 4.0), dazu NSFWJS (Modell MobileNetV2). Läuft mit TensorFlow.js auf dem Gerät.', ['MIT', 'Apache-2.0']);
   if (IOS) {
     zeile(b, 'Texterkennung und Scanner', 'Vision und VisionKit von Apple, auf dem iPhone.', []);
   } else {
     zeile(b, 'Diktieren und Sprachassistent', 'Whisper (Modell «base») von OpenAI in der ONNX-Fassung der onnx-community, mit Transformers.js und ONNX Runtime.', ['MIT', 'Apache-2.0']);
     zeile(b, 'Texterkennung', 'Tesseract und tesseract.js mit den Tesseract-Sprachdaten (Deutsch, Französisch, Italienisch, Englisch).', ['Apache-2.0']);
-    zeile(b, 'Lumi (KI-Hilfe)', 'Qwen3-Modelle von Alibaba Cloud (Qwen Team). Sie werden erst beim Einschalten von Hugging Face geladen; ausgeführt mit node-llama-cpp und llama.cpp.', ['Apache-2.0', 'MIT']);
   }
 }
 

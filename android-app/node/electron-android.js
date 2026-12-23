@@ -48,7 +48,10 @@ class NavigationHistory {
   goForward() { this.wc._cmd('goForward'); }
   goBackPast(ziel) { this.wc._cmd('goBackPast', { ziel: String(ziel || '') }); } // Zurück auf der Fehlerseite: am fehlgeschlagenen Eintrag vorbei
   getActiveIndex() { return this.wc._st.index || 0; }
-  length() { return this.wc._st.length || 1; }
+  length() { return (this.wc._st.verlauf || [1]).length; }
+  getEntryAtIndex(i) { const url = (this.wc._st.verlauf || [])[i]; return url === undefined ? null : { url, title: '' }; }
+  goToIndex(i) { this.wc._cmd('goToIndex', { i }); }
+  removeEntryAtIndex() { return false; } // kann die WebView nicht: «Zurück» führt dann nochmals über die Seite
   clear() { this.wc._cmd('clearHistory'); }
 }
 // Alle WebViews teilen sich auf Android einen Prozess: Das Laden der Bilderkennung hielte sonst die erste Seite viele Sekunden auf.
@@ -73,7 +76,8 @@ class WebContents extends EventEmitter {
     this._openHandler = null;
     this.session = opts.session || session.defaultSession;
     this.navigationHistory = new NavigationHistory(this);
-    this.mainFrame = weich({ url: '', frames: [], framesInSubtree: [] }, 'mainFrame');
+    const rahmen = this.mainFrame = weich({ url: '', frames: [], executeJavaScript: c => this.executeJavaScript(c) }, 'mainFrame');
+    Object.defineProperty(rahmen, 'framesInSubtree', { value: [rahmen] }); // eingebettete Seiten kennt Node hier nicht
     this._kind = opts.kind || 'view';
     this._ua = '';
     alleWc.set(this.id, this);
@@ -223,7 +227,7 @@ class BrowserWindow extends EventEmitter {
   isVisible() { return this._shown; }
   isFocused() { return this._shown; }
   isMinimized() { return false; } isMaximized() { return true; } isFullScreen() { return false; }
-  minimize() {} maximize() {} unmaximize() {} restore() {} setFullScreen() {} center() {}
+  minimize() { bridge.post({ t: 'shell', op: 'heim' }); } maximize() {} unmaximize() {} restore() {} setFullScreen() {} center() {}
   getContentSize() { return [fensterGroesse.width, fensterGroesse.height]; }
   getSize() { return this.getContentSize(); }
   getBounds() { return { x: 0, y: 0, ...fensterGroesse }; }

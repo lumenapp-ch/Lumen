@@ -19,7 +19,7 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.small{font-size:13px;c
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
 .lab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#a8781f;font-weight:700}
 .wk{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1e7d3}
-.tonwahl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.wk .tonwahl{flex-basis:100%;padding-left:32px;margin-top:-4px}
+.tonwahl{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mut)}.wk .tonwahl{flex-basis:100%;padding-left:32px;margin-top:-4px}
 .tonwahl select{width:auto;padding:4px 8px;font-size:13px}.tonwahl .hoer{background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:999px;padding:4px 11px;font-size:12.5px}.tonwahl .hoer::before{content:"▶ ";font-size:10px}.tonwahl .hoer:hover{border-color:#a8781f}
 .wk input[type=time]{font:600 18px LumenTitel,Georgia,serif;padding:4px 8px;border-radius:10px}
 .wk .tage{display:flex;gap:3px}.wk .tage button{width:28px;height:28px;padding:0;border-radius:50%;font-size:11.5px;background:#fff;color:var(--mut);border:1px solid var(--bd)}.wk .tage button.on{background:#26304f;color:#fff;border-color:#26304f}
@@ -48,6 +48,7 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.small{font-size:13px;c
     <label>Runden<input type="number" id="eR" value="1" min="1" max="12"></label>
     <button id="eGo">Starten</button>
   </div>
+  <p class="small hidden" id="eHinweis" role="alert" style="color:var(--bad);margin:8px 0 0">Gib mindestens 1 Minute ein.</p>
   <label class="chk"><input type="checkbox" id="sperre"> Während der Arbeitszeit Ablenkungen im Browser sperren</label> <a href="#" id="zuFokus" style="font-size:12.5px;color:var(--acc)">Feste Zeiten jede Woche? Zu den Fokuszeiten</a>
   <div class="tonwahl" id="timerTon" style="margin-top:12px"></div>
 </div>

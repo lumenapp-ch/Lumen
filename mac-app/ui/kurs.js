@@ -44,6 +44,7 @@ function intro() {
 
 function seitenliste() {
   const nav = $('liste'); nav.innerHTML = '';
+  faltZeile();
   let et = -1;
   stand.lektionen.forEach((s, i) => {
     const l = K.lektionen[i];
@@ -56,10 +57,20 @@ function seitenliste() {
     if (!s.frei) b.setAttribute('aria-disabled', 'true');
     b.setAttribute('aria-current', sel === s.n ? 'true' : 'false');
     b.append(nr, tx);
-    b.onclick = () => { if (!s.frei) return; sel = s.n; zeichne(); scrollTo({ top: 0, behavior: 'smooth' }); };
+    b.onclick = () => { if (!s.frei) return; sel = s.n; faltAuf = false; zeichne(); scrollTo({ top: 0, behavior: 'smooth' }); };
     nav.append(b);
   });
 }
+// Auf schmalen Bildschirmen steht die Lektion zuerst, die Liste liegt hinter einer Zeile
+let faltAuf = false;
+function faltZeile() {
+  const f = $('falt'), s = stand.lektionen.find(x => x.n === sel); f.textContent = '';
+  const tx = el('span', '', s ? T(`Lektion ${s.n} von ${stand.lektionen.length}`) : T('Alle Lektionen'));
+  tx.append(el('small', '', T(faltAuf ? 'Lektionen ausblenden' : 'alle Lektionen zeigen')));
+  f.append(el('b', '', !s ? '✓' : s.done ? '✓' : String(s.n)), tx); f.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+  f.setAttribute('aria-expanded', String(faltAuf));
+}
+$('falt').onclick = () => { faltAuf = !faltAuf; faltZeile(); };
 
 function fragenText(l, n) {
   const zeilen = [T('Lektion {n}: {t}').replace('{n}', n).replace('{t}', T(l.t)), '', T(l.kurz), '', T('Zum Einstieg:')];

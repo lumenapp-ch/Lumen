@@ -1,0 +1,22 @@
+/* Notfall: Menschen erreichen (helfer.js) */
+.helfer{background:#f6e3d4;border:1px solid #ecc9ad;border-radius:16px;padding:16px 18px;margin:0 0 16px;color:#26304f}
+.helfer .h-person+.h-person{border-top:1px solid #ecc9ad;margin-top:14px;padding-top:14px}
+.helfer .h-titel{display:block;font-size:18px;margin:0 0 10px;color:#26304f}
+.helfer .h-knoepfe{display:flex;gap:10px;flex-wrap:wrap}.helfer .h-knoepfe button{flex:1 1 130px;min-height:46px;border-radius:13px;font-size:16px;font-weight:700;padding:11px 14px}
+.helfer .h-ruf{background:#a04f1f;color:#fff;border:0}.helfer .h-ruf:hover{background:#884017}
+.helfer .h-fuss{display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14.5px;color:#6b5a48}
+.helfer .h-link{background:none!important;border:0!important;color:#7c4a12!important;font-weight:700;padding:6px 2px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important}
+.helfer .h-leise{margin-left:auto;font-weight:400}
+.helfer .h-klein{margin:0 0 12px;font-size:14px;color:#6b5a48}.helfer .h-saetze+.h-knoepfe+.h-klein{margin:12px 0 4px}
+.helfer .h-saetze{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.helfer .h-satz{background:#fffdf9;color:#26304f;border:1px solid #ecc9ad;border-radius:12px;padding:12px 14px;text-align:left;font-size:15.5px;font-weight:400}
+.helfer .h-satz.on{border:2px solid #a04f1f;padding:11px 13px}
+.helfer .h-zeile{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}.helfer .h-zeile input{flex:1 1 150px;min-width:0;min-height:44px;font-size:16px;border-radius:11px;padding:9px 12px}
+.helfer .h-weg{background:none;border:0;color:#7c4a12;font-size:20px;padding:0 10px}
+.helfer .h-treffer{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.helfer .h-treffer:empty{display:none}.helfer .h-treffer button{font-size:13.5px;padding:6px 11px;border-radius:16px}
+.helfer .h-err{color:#a3341f;font-size:14px;margin:6px 0}.helfer .h-err:empty{display:none}
+.helfer .h-nummer{font:600 34px LumenTitel,Georgia,serif;margin:4px 0 12px;user-select:text;-webkit-user-select:text}
+.helfer .h-qr{width:170px;height:170px;border-radius:12px;overflow:hidden;margin:0 0 8px}.helfer .h-qr svg{display:block;width:100%;height:100%}
+.helfer .h-nr{font-size:14.5px;color:#6b5a48;margin:-6px 0 10px}
+.helfer .h-stand{font-size:15.5px;margin:0 0 4px}
+.sheet #cHelfer.helfer{background:none;border:0;padding:0;margin:0 0 12px}

@@ -6,6 +6,16 @@ header{height:112px;background:#f7f1e8;border-bottom:1px solid var(--bd);-webkit
 #tabs{display:flex;gap:4px;min-width:0;flex:0 1 auto;overflow:hidden}
 .tab{-webkit-app-region:no-drag;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 12px;width:210px;min-width:80px;border-radius:8px 8px 0 0;background:#efe6d7;color:var(--mut);font-size:12.5px;cursor:default}
 .tab.active{background:#fffdf9;color:var(--fg)}
+#tabsLuecke{flex:1 0 24px}
+#tabListe{color:var(--acc)}
+/* Angeheftete Tabs: schmal, mit dem Anfangsbuchstaben der Seite */
+.tab.fest{flex:none;width:42px;min-width:42px;padding:0;justify-content:center;font-weight:700;color:var(--acc)}.tab.fest span{flex:none}.tab.fest .ton{padding:0;margin:0 0 0 1px;font-size:9px}
+/* Tab-Gruppen: Namensschild in der Farbe der Gruppe, derselbe Strich über ihren Tabs */
+.gr-gold{--gr:#8f6415}.gr-blau{--gr:#3b5a9d}.gr-gruen{--gr:#4b7a47}.gr-rot{--gr:#a33b2b}.gr-violett{--gr:#6b4a8c}.gr-grau{--gr:#6a6459}
+.tab[class*=gr-]{box-shadow:inset 0 3px 0 var(--gr)}
+.gruppe{-webkit-app-region:no-drag;flex:none;align-self:center;display:flex;align-items:center;max-width:150px;height:22px;padding:0 10px;border:0;border-radius:11px;background:var(--gr);color:#fff;font:600 12px LumenText,sans-serif;cursor:default;white-space:nowrap}
+.gruppe span{overflow:hidden;text-overflow:ellipsis}.gruppe.leer{min-width:22px;padding:0 7px}.gruppe:focus-visible{outline:2px solid var(--gr);outline-offset:2px}.gruppe.ziel{box-shadow:0 0 0 3px var(--bd)}
+.gruppe input{width:96px;height:18px;border:0;outline:0;background:none;color:#fff;font:inherit;padding:0}.gruppe input::placeholder{color:#fff;opacity:.75}
 .tab.paar{border-bottom:2px solid var(--acc)}.tab.paar:not(.active){color:var(--fg)}.tab.paar-l{border-top-right-radius:0;margin-right:-1px}.tab.paar-r{border-top-left-radius:0}
 .tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab .x{border:0;background:none;color:var(--mut);padding:0 4px;font-size:14px;border-radius:4px}
@@ -34,6 +44,7 @@ button.icon:disabled{opacity:.3}
 .bm:hover{background:#f3eadb}.bm span{overflow:hidden;text-overflow:ellipsis}
 .bm .rm{display:none;border:0;background:none;color:var(--mut);padding:0;font-size:13px}.bm:hover .rm{display:inline}
 .bm.dragging,.tab.dragging{opacity:.4}.tab.drop-l{box-shadow:inset 2px 0 0 var(--acc)}.tab.drop-r{box-shadow:inset -2px 0 0 var(--acc)}.bm.drop-l{box-shadow:inset 2px 0 0 var(--acc)}.bm.drop-r{box-shadow:inset -2px 0 0 var(--acc)}
+.bm.ordner svg{flex:none;width:15px;height:15px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linejoin:round}.bm.ordner svg.pf{width:11px;height:11px;stroke-width:2.4;stroke-linecap:round}.bm.ordner.ziel{background:#f3eadb;box-shadow:inset 0 0 0 1.5px var(--acc)}
 .bm .fav{color:var(--acc);font-size:11px}
 #bmbar .empty{font-size:12px;color:var(--mut);padding-left:4px}
 #star.on{color:var(--acc)}
@@ -47,10 +58,6 @@ button.icon:disabled{opacity:.3}
 .ovhead h2{font:600 25px/1.2 LumenTitel,Georgia,"Times New Roman",serif;margin:2px 0 6px}
 .ovhead p{margin:0}
 .ovicon{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:22px;color:#f3c65e;background:linear-gradient(145deg,#2d3a63,#1d2647);box-shadow:0 6px 16px rgba(38,48,79,.3)}
-.sosreden{display:flex;align-items:center;gap:14px;background:#f6e3d4;border:1px solid #ecc9ad;border-radius:14px;padding:12px 14px 12px 16px;margin:0 0 16px}
-.sosreden-i{width:40px;height:40px;border-radius:12px;background:#fff6ee;color:#b0602e;display:grid;place-items:center;flex:none}
-.sosreden div{flex:1;display:flex;flex-direction:column;gap:2px}.sosreden b{font-size:15px;color:#26304f}.sosreden div span{font-size:13px;color:#6b5a48}
-.sosreden button{background:#b0602e;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:700;white-space:nowrap;cursor:pointer}.sosreden button:hover{background:#984f22}
 .timer{display:flex;align-items:center;gap:16px;background:#fbf0da;border-radius:14px;padding:12px 16px;margin:6px 0 16px}
 .timer b{flex:none;font:600 34px LumenTitel,Georgia,serif;font-variant-numeric:tabular-nums}
 #tmrTxt{font-size:13.5px;color:var(--fg)}
@@ -61,10 +68,10 @@ label.q{display:block;font:600 16px LumenTitel,Georgia,serif;margin:18px 0 8px}
 #ovFocus textarea,#ovFocus input{font-size:15px;border-radius:10px;background:#fffcf6}
 .yn{display:flex;gap:10px}
 .opt{flex:1;background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:11px}
-.opt.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt.on{background:var(--acc)!important;border-color:var(--acc);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chips button{background:#fbf0da;color:var(--fg);border:1px solid #efdcb5;border-radius:16px;padding:5px 12px;font-size:13px}
-.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chips button.on{background:var(--acc)!important;color:#fff;border-color:var(--acc)}
 .hint{font-size:12px;color:var(--mut)}
 .calm{text-align:center;padding:10px 0}
 .calm p{font-size:15px}
@@ -155,3 +162,6 @@ button#dl.ausgelagert.laedt{display:inline-grid!important}
 #suchFeld::-webkit-search-cancel-button{display:none}
 #suchZahl{font-size:12px;color:#8a7f70;min-width:46px;text-align:right;white-space:nowrap}
 #suchZahl.keine{color:#b3412f}
+.sosmelden{margin:-4px 0 16px}
+#sosDanach p{margin:0 0 10px;font-size:16px}#sosDanach button{display:block;width:100%;min-height:48px;border-radius:13px;font-size:16px;font-weight:700;margin:0 0 10px}#sosDanach{margin:0 0 16px}
+#ovSos.vonselbst .ovbtns{display:none}

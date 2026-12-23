@@ -5,7 +5,7 @@ import WebKit
 import ImageIO
 import AVFoundation
 
-// Bilderkennung: das gleiche KI-Modell wie am Mac (nsfwjs), läuft unsichtbar und ganz auf dem iPhone.
+// Bilderkennung: die gleichen KI-Modelle wie am Mac (build/classifier-src.js), läuft unsichtbar und ganz auf dem iPhone.
 // Bilder werden von der App geladen, auf 224×224 Pixel verkleinert und dem Modell übergeben.
 
 private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
@@ -17,7 +17,7 @@ private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
 }
 
 @MainActor
-final class Classifier: NSObject, WKScriptMessageHandler {
+final class Classifier: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     static let shared = Classifier()
 
     let webView: WKWebView
@@ -38,13 +38,14 @@ final class Classifier: NSObject, WKScriptMessageHandler {
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 4, height: 4), configuration: config)
         super.init()
         config.userContentController.add(WeakMessageHandler(self), name: "kfc")
-        webView.load(URLRequest(url: URL(string: "lumen://app/classifier.html")!))
+        webView.navigationDelegate = self
+        laden()
     }
 
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let id = body["id"] as? String else { return }
         let r = body["r"] as? [String: Any] ?? ["ok": false]
-        pending.removeValue(forKey: id)?.resume(returning: r)
+        fertig(id, r)
     }
 
     static let failed: [String: Any] = ["ok": false]
@@ -73,7 +74,7 @@ final class Classifier: NSObject, WKScriptMessageHandler {
             var worst: [String: Any]?
             var worstSum = -1.0
             for f in frames {
-                let r = await run(f)
+                let r = await run(f, video: src == "video-frame")
                 guard r["ok"] as? Bool == true else { return r }
                 let sc = r["scores"] as? [String: Any] ?? [:]
                 func v(_ k: String) -> Double { (sc[k] as? NSNumber)?.doubleValue ?? 0 }
@@ -82,28 +83,82 @@ final class Classifier: NSObject, WKScriptMessageHandler {
             }
             return remember(key, worst ?? Self.failed)
         }
-        guard let small = Self.shrink(data) else { return remember(key, Self.failed) }
-        let result = await run(small)
+        guard let bild = UIImage(data: data), let small = Self.verkleinert(bild) else { return remember(key, Self.failed) }
+        let result = await run(small, video: src == "video-frame")
         if result["ok"] as? Bool == true { return remember(key, result) }
         return result
     }
 
-    /// Ein verkleinertes JPEG (224×224) von der Bilderkennung bewerten lassen
-    private func run(_ small: Data) async -> [String: Any] {
-
+    /// Ein verkleinertes JPEG von der Bilderkennung bewerten lassen (siehe classifier-src.js)
+    private func run(_ small: Data, video: Bool = false) async -> [String: Any] {
         let id = UUID().uuidString
-        let result: [String: Any] = await withCheckedContinuation { cont in
+        return await withCheckedContinuation { cont in
             pending[id] = cont
-            webView.callAsyncJavaScript("__lumenJob(id, b64, type)",
-                                        arguments: ["id": id, "b64": small.base64EncodedString(), "type": "image/jpeg"],
-                                        in: nil, in: .page, completionHandler: nil)
+            auftraege[id] = Auftrag(b64: small.base64EncodedString(), typ: video ? "image/jpeg;video" : "image/jpeg")
+            reihe.append(id)
+            senden()
             Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 25_000_000_000)
-                self?.pending.removeValue(forKey: id)?.resume(returning: Self.failed)
+                guard let self, let a = self.auftraege[id] else { return }
+                self.fertig(id, a.versuche == 1 && self.bereit ? Self.failed : Self.ausfall)
             }
         }
-        return result
     }
+
+    // MARK: Neustart nach einem Absturz (23.12.)
+    // iOS beendet die Bilderkennung bei knappem Speicher von selbst. Dann startet sie neu, und wartende Bilder kommen
+    // nochmals dran. Klappt es auch beim zweiten Mal nicht, gilt das Bild als ausgefallen, und die Seite verdeckt es.
+
+    private struct Auftrag { let b64: String; let typ: String; var versuche = 0 }
+    private var auftraege: [String: Auftrag] = [:]
+    private var reihe: [String] = []
+    private var bereit = false
+    private var abstuerze: [Date] = []
+    static let ausfall: [String: Any] = ["ok": false, "ausfall": true]
+
+    private func senden() {
+        guard bereit else { return } // vor dem Laden wartet alles in der Reihe
+        for id in reihe {
+            guard var a = auftraege[id] else { continue }
+            a.versuche += 1
+            auftraege[id] = a
+            webView.callAsyncJavaScript("__lumenJob(id, b64, type)", arguments: ["id": id, "b64": a.b64, "type": a.typ],
+                                        in: nil, in: .page, completionHandler: nil)
+        }
+        reihe = []
+    }
+
+    private func fertig(_ id: String, _ ergebnis: [String: Any]) {
+        auftraege.removeValue(forKey: id)
+        pending.removeValue(forKey: id)?.resume(returning: ergebnis)
+    }
+
+    private func laden() {
+        webView.load(URLRequest(url: URL(string: "lumen://app/classifier.html")!))
+    }
+
+    private func neuStarten() {
+        bereit = false
+        for (id, a) in auftraege where a.versuche > 1 { fertig(id, Self.ausfall) }
+        reihe = Array(auftraege.keys)
+        let jetzt = Date()
+        abstuerze = abstuerze.filter { jetzt.timeIntervalSince($0) < 60 } + [jetzt]
+        guard abstuerze.count > 5 else { return laden() }
+        // Stürzt sie immer wieder ab: kurze Pause, damit das iPhone nicht heissläuft
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            self?.laden()
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        bereit = true
+        senden()
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { neuStarten() }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { neuStarten() }
 
     /// Bild eines Videos von einem fremden Server an der laufenden Stelle: Die Seite darf es nicht auslesen,
     /// darum holt die App das Bild selbst (wie am Mac über die Bilderkennung).
@@ -121,7 +176,7 @@ final class Classifier: NSObject, WKScriptMessageHandler {
             gen.generateCGImagesAsynchronously(forTimes: [NSValue(time: zeit)]) { _, img, _, _, _ in cont.resume(returning: img) }
         }
         guard let cg, let small = Self.shrink(UIImage(cgImage: cg)) else { return Self.failed }
-        return await run(small)
+        return await run(small, video: true)
     }
 
     /// Bis zu 8 Einzelbilder eines bewegten Bildes, über die ganze Länge verteilt (leer bei Standbildern)
@@ -132,7 +187,7 @@ final class Classifier: NSObject, WKScriptMessageHandler {
         let proben = min(8, n)
         return (0..<proben).compactMap { i in
             guard let cg = CGImageSourceCreateImageAtIndex(src, i * n / proben, nil) else { return nil }
-            return shrink(UIImage(cgImage: cg))
+            return verkleinert(UIImage(cgImage: cg))
         }
     }
 
@@ -172,10 +227,25 @@ final class Classifier: NSObject, WKScriptMessageHandler {
         return out.jpegData(compressionQuality: 0.85)
     }
 
+    /// Verkleinert auf höchstens 448 Pixel und behält das Seitenverhältnis.
+    nonisolated static func verkleinert(_ img: UIImage) -> Data? {
+        guard img.size.width > 0, img.size.height > 0 else { return nil }
+        let m = min(1, 448 / max(img.size.width, img.size.height))
+        let ziel = CGSize(width: max(1, (img.size.width * m).rounded()), height: max(1, (img.size.height * m).rounded()))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: ziel, format: format).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(origin: .zero, size: ziel))
+            img.draw(in: CGRect(origin: .zero, size: ziel))
+        }.jpegData(compressionQuality: 0.85)
+    }
+
     /// Prüft eine heruntergeladene Bilddatei. true = unbedenklich.
     func isImageFileOK(_ url: URL, strict: Bool) async -> Bool {
         guard let data = try? Data(contentsOf: url),
-              let b64 = Self.shrink(data)?.base64EncodedString() else { return false }
+              let b64 = UIImage(data: data).flatMap(Self.verkleinert)?.base64EncodedString() else { return false }
         let r = await classify(src: "download", dataUrl: "data:image/jpeg;base64," + b64)
         guard r["ok"] as? Bool == true else { return false }
         guard let s = r["scores"] as? [String: Any] else { return true }

@@ -16,8 +16,11 @@ const BASIS = 'https://lumenapp-ch.github.io/Lumen/';
 // Bestätigungscode aus der Google Search Console (Methode «HTML-Tag», nur der Wert von content="…"). Leer = kein Tag.
 const GOOGLE_BESTAETIGUNG = 'OYx8Rst_upd07Iwu0IsloDFNU4KpWWyW-JwYz_i3rdU';
 
-// Solange BALD gilt, ist die Website nicht öffentlich: nur eine «Bald verfügbar»-Seite, dazu Begleiter, Datenschutz, Impressum.
-const BALD = false;
+// SCHALTER: true = Website offline. Statt der Startseite erscheint in allen vier Sprachen «Wir arbeiten gerade an dieser Seite»,
+// der Film wird nicht ausgeliefert, und Suchmaschinen sollen nichts aufnehmen. Online bleiben, was App und Vertrauenspersonen
+// brauchen: Begleiter samt alten Links, Hilfe, Anleitung, Rückmeldung, Datenschutz, Nutzungsbedingungen, Impressum.
+// Wieder einschalten: auf false setzen, mehr nicht. Ganze Website lokal ansehen: LUMEN_VORSCHAU=1 node website/bauen.js
+const BALD = true && !process.env.LUMEN_VORSCHAU;
 
 // Sprachen: Deutsch liegt oben, die anderen in Unterordnern (fr/, it/, en/) mit eigenen Seiten in src/<sprache>/.
 const SPRACHEN = ['de', 'fr', 'it', 'en'];
@@ -138,6 +141,7 @@ function seite({ titel, beschreibung, seite: id }, inhalt, l = 'de', datei = 'in
   const zu = (sp, f) => `${pre}${sp === 'de' ? '' : sp + '/'}${f}`;
   if (pre) inhalt = inhalt.replace(/(src|srcset|href|poster)="(img|begleiter)\//g, `$1="${pre}$2/`);
   const NAV = [['index.html#funktionen', u.nav[0], 'start'], ['anleitung.html', u.nav[1], 'anleitung'], ['hilfe.html', u.nav[2], 'hilfe']];
+  if (BALD) NAV.shift(); // «Funktionen» steht auf der Startseite
   const nav = NAV.map(([h, t, s]) => `<a href="${h}"${s === id && s !== 'start' ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const wahl = SPRACHEN.map(sp => `<a href="${zu(sp, datei)}" hreflang="${sp}" lang="${sp}" title="${UI[sp].name}"${sp === l ? ' aria-current="true"' : ''}>${sp.toUpperCase()}</a>`).join('');
   const alt = SPRACHEN.map(sp => `<link rel="alternate" hreflang="${sp}" href="${url(sp, datei)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${url('de', datei)}">`;
@@ -146,7 +150,7 @@ function seite({ titel, beschreibung, seite: id }, inhalt, l = 'de', datei = 'in
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(titel)}</title>
+${BALD ? '<meta name="robots" content="noindex">\n' : ''}<title>${esc(titel)}</title>
 <meta name="description" content="${esc(beschreibung)}">
 <meta name="theme-color" content="#fbf4e8">
 <link rel="canonical" href="${url(l, datei)}">
@@ -176,7 +180,7 @@ if (/^#([kabexmfivw]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(loca
 <div class="top" id="top"><div class="wrap">
   <a class="brand" href="index.html"><img src="${pre}img/schriftzug.svg" alt="Lumen" width="116" height="33"></a>
   <button class="menu" aria-expanded="false" aria-controls="nav">${u.menu}</button>
-  <nav class="nav" id="nav" aria-label="${u.hauptmenu}">${nav}<a class="btn pri" href="index.html#download">${u.download}</a><span class="spr" role="group" aria-label="${u.sprache}">${wahl}</span></nav>
+  <nav class="nav" id="nav" aria-label="${u.hauptmenu}">${nav}${BALD ? '' : `<a class="btn pri" href="index.html#download">${u.download}</a>`}<span class="spr" role="group" aria-label="${u.sprache}">${wahl}</span></nav>
 </div></div>
 ${id === 'start' ? `<main id="inhalt">${inhalt}${weitersagen(l)}</main>` : inhalt}
 <footer><div class="wrap">
@@ -231,29 +235,63 @@ function impressum(l = 'de') {
     `<main class="page legal" id="inhalt"><div class="wrap"><h1>${u[0]}</h1>${uebersetze(md(im), l)}</div></main>`, l, 'impressum.html');
 }
 
-function bald() {
+// Startseite, solange BALD gilt
+const BALD_TEXT = {
+  de: ['Wir arbeiten gerade an dieser Seite', 'Die Website von Lumen wird überarbeitet und ist bald wieder online.', 'Nutzt du Lumen schon? Die App, der Begleiter und die Hilfe funktionieren wie gewohnt.'],
+  fr: ['Nous travaillons sur ce site', 'Le site de Lumen est en cours de remaniement et sera bientôt de retour.', 'Tu utilises déjà Lumen ? L’app, le Compagnon et l’aide fonctionnent comme d’habitude.'],
+  it: ['Stiamo lavorando a questo sito', 'Il sito di Lumen è in fase di revisione e tornerà presto online.', 'Usi già Lumen? L’app, il Compagno e l’aiuto funzionano come sempre.'],
+  en: ['We’re working on this site', 'The Lumen website is being reworked and will be back online soon.', 'Already using Lumen? The app, the Companion and the help pages work as usual.']
+};
+// Weihnachtszeit: Das Bild wechselt von selbst (Schweizer Zeit), ab dem letzten Eintrag erscheint das gewöhnliche Bergbild.
+// Gemeinfreie Gemälde: Michael Rieser (1828–1905), Carl Bloch (1834–1890), Gerard van Honthorst (1592–1656),
+// James Tissot (1836–1902).
+const WEIHNACHT = [
+  ['2026-12-01T00:00:00+01:00', 'bild unterwegs'],
+  ['2026-12-24T00:00:00+01:00', 'bild hirten'],
+  ['2026-12-24T21:00:00+01:00', 'bild krippe'],
+  ['2027-01-06T00:00:00+01:00', 'bild koenige'],
+  ['2027-01-11T00:00:00+01:00', '']
+];
+const WUNSCH = { de: 'Lumen wünscht dir gesegnete Weihnachten', fr: 'Lumen te souhaite un saint et joyeux Noël', it: 'Lumen ti augura un santo Natale', en: 'Lumen wishes you a blessed Christmas' };
+const STERN = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 53.5 43 72 28 57 46.500 100 50 57 53.500 72 72 53.500 57 50 100 46.500 57 28 72 43 53.500 0 50 43 46.500 28 28 46.500 43z"/></svg>';
+function bald(l) {
+  const u = UI[l], [titel, text, nutzer] = BALD_TEXT[l], pre = l === 'de' ? '' : '../';
+  const wahl = SPRACHEN.map(sp => `<a href="${pre}${sp === 'de' ? '' : sp + '/'}index.html" hreflang="${sp}" lang="${sp}" title="${UI[sp].name}"${sp === l ? ' aria-current="true"' : ''}>${sp.toUpperCase()}</a>`).join('');
   return `<!DOCTYPE html>
-<html lang="de">
+<html lang="${l}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Lumen</title>
-<meta name="theme-color" content="#fbf4e8">
-<link rel="icon" href="img/icon-64.png">
-<link rel="stylesheet" href="site.css">
-<script>
+<meta name="robots" content="noindex">
+<title>Lumen – ${esc(titel)}</title>
+<meta name="description" content="${esc(text)}">
+<meta name="theme-color" content="#2b2438">
+${GOOGLE_BESTAETIGUNG && l === 'de' ? `<meta name="google-site-verification" content="${esc(GOOGLE_BESTAETIGUNG)}">\n` : ''}<link rel="icon" href="${pre}img/icon-64.png">
+<link rel="apple-touch-icon" href="${pre}img/apple-touch-icon.png">
+<link rel="stylesheet" href="${pre}site.css">
+${l === 'de' ? `<script>
 // Lumen-Begleiter-Links von früher weiterleiten
 if (/^#([kabexmfivw]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(location.hash)) location.replace('begleiter/' + location.hash);
+</script>` : ''}
+<script>
+(function () { var j = Date.now(), k = ''; ${JSON.stringify(WEIHNACHT)}.forEach(function (w) { if (j >= Date.parse(w[0])) k = w[1]; });
+  if (k) document.documentElement.className = 'weihnacht ' + k; })();
 </script>
 </head>
-<body>
-<main class="hero" style="min-height:100vh;display:flex;align-items:center"><div class="wrap">
-  <img class="icon" src="img/lumen-512.png" alt="" width="104" height="104">
-  <h1>Lumen</h1>
-  <p class="lead">Bald verfügbar.</p>
-  <p class="mut" style="margin-top:40px;font-size:14px"><a href="begleiter/">Begleiter</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a> · <a href="impressum.html">Impressum</a></p>
-</div></main>
+<body class="bald">
+<main class="held">
+  <picture><source media="(max-width:720px)" srcset="${pre}img/berge-handy.webp"><img class="held-b" src="${pre}img/berge.webp" alt="" width="1920" height="1080" loading="lazy"></picture>
+  <div class="wn-b" aria-hidden="true"></div>
+  <div class="wrap">
+    <img class="bald-i" src="${pre}img/lumen-192.png" alt="Lumen" width="76" height="76">
+    <p class="wn-w">${STERN}${WUNSCH[l]}</p>
+    <h1>${titel}.</h1>
+    <p class="lead">${text}</p>
+    <p class="bald-n">${nutzer}</p>
+    <nav class="bald-l" aria-label="${u.fuss}"><a href="${pre}begleiter/">${u.links[2]}</a><a href="hilfe.html">${u.links[1]}</a><a href="mailto:kontakt.lumen@icloud.com">${u.links[5]}</a><a href="datenschutz.html">${u.links[3]}</a><a href="nutzungsbedingungen.html">${u.links[6]}</a><a href="impressum.html">${u.links[4]}</a></nav>
+    <div class="bald-s" role="group" aria-label="${u.sprache}">${wahl}</div>
+  </div>
+</main>
 </body>
 </html>
 `;
@@ -274,16 +312,16 @@ const schreibe = (f, html) => fs.writeFileSync(f, mitCsp(html, path.basename(f))
 
 fs.rmSync(ZIEL, { recursive: true, force: true });
 fs.mkdirSync(ZIEL, { recursive: true });
-if (BALD) schreibe(path.join(ZIEL, 'index.html'), bald());
-else for (const l of SPRACHEN) {
+for (const l of SPRACHEN) {
   const von = l === 'de' ? path.join(W, 'src') : path.join(W, 'src', l), nach = l === 'de' ? ZIEL : path.join(ZIEL, l);
   fs.mkdirSync(nach, { recursive: true });
   for (const f of fs.readdirSync(von).filter(f => f.endsWith('.html'))) {
+    if (BALD && f === 'index.html') { schreibe(path.join(nach, f), bald(l)); continue; }
     const [d, inhalt] = kopfdaten(fs.readFileSync(path.join(von, f), 'utf8'));
     schreibe(path.join(nach, f), seite(d, inhalt, l, f));
   }
 }
-for (const l of BALD ? ['de'] : SPRACHEN) {
+for (const l of SPRACHEN) {
   const nach = l === 'de' ? ZIEL : path.join(ZIEL, l);
   schreibe(path.join(nach, 'datenschutz.html'), datenschutz(l));
   schreibe(path.join(nach, 'nutzungsbedingungen.html'), nutzungsbedingungen(l));
@@ -310,7 +348,8 @@ fs.writeFileSync(path.join(ZIEL, '.nojekyll'), '');
 // Für Suchmaschinen: robots.txt und sitemap.xml (mit allen Sprachfassungen jeder Seite).
 // Hinweis: Google liest robots.txt nur ganz oben auf der Domain; unter github.io/Lumen/ zählt die Sitemap,
 // die in der Search Console eingereicht wird. Mit eigener Domain greift auch robots.txt.
-if (BALD) fs.writeFileSync(path.join(ZIEL, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+// Offline kein «Disallow»: Sonst sähen Suchmaschinen das noindex auf den Seiten nicht.
+if (BALD) fs.writeFileSync(path.join(ZIEL, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 else {
   fs.writeFileSync(path.join(ZIEL, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASIS}sitemap.xml\n`);
   const SEITEN = ['index.html', 'anleitung.html', 'hilfe.html', 'rueckmeldung.html', 'datenschutz.html', 'nutzungsbedingungen.html', 'impressum.html'];

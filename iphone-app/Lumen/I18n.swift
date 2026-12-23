@@ -10,11 +10,12 @@ enum I18n {
         let l = Look.sprache
         if let c = cache, c.0 == l { return c.1 }
         var t = "{}"
-        if l != "de", let s = try? String(contentsOf: Web.url("i18n/\(l).json"), encoding: .utf8) { t = s }
+        if Geraet.iPad, let d = try? JSONSerialization.data(withJSONObject: Geraet.woerterbuch(l)), let s = String(data: d, encoding: .utf8) { t = s }
+        else if l != "de", let s = try? String(contentsOf: Web.url("i18n/\(l).json"), encoding: .utf8) { t = s }
         let lang = (try? JSONSerialization.data(withJSONObject: [l], options: [])).flatMap { String(data: $0, encoding: .utf8) } ?? "[\"de\"]"
         // Land aus den iPhone-Einstellungen, nur für die Notrufnummern (bleibt auf dem Gerät)
         let land = (Locale.current.region?.identifier ?? "").filter { $0.isASCII && $0.isLetter }
-        let js = "window.LUMEN_LANG=\(lang)[0];window.LUMEN_LAND='\(land)';window.LUMEN_T=\(t);"
+        let js = "window.LUMEN_LANG=\(lang)[0];window.LUMEN_LAND='\(land)';window.LUMEN_T=\(t);" + (Geraet.iPad ? "document.documentElement.classList.add('ipad');" : "")
         cache = (l, js)
         return js
     }
@@ -27,7 +28,8 @@ enum I18n {
         let l = Look.sprache
         if woerter == nil {
             // Das Wörterbuch enthält auch «__bibel» (ein Objekt), darum nur die Texte übernehmen
-            woerter = l == "de" ? [:] : ((try? Data(contentsOf: Web.url("i18n/\(l).json"))).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }?.compactMapValues { $0 as? String } ?? [:])
+            if Geraet.iPad { woerter = Geraet.woerterbuch(l).compactMapValues { $0 as? String } }
+            else { woerter = l == "de" ? [:] : ((try? Data(contentsOf: Web.url("i18n/\(l).json"))).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }?.compactMapValues { $0 as? String } ?? [:]) }
         }
         var s = woerter?[de] ?? de
         for (i, a) in args.enumerated() { s = s.replacingOccurrences(of: "{\(i)}", with: a) }
@@ -38,7 +40,7 @@ enum I18n {
     /// Texte, die nur in Localizable.xcstrings stehen, findet er auch. Unbekanntes bleibt, wie es ist.
     private static var muster: [(NSRegularExpression, String)]?
     static func satz(_ de: String) -> String {
-        guard Look.sprache != "de", !de.isEmpty else { return de }
+        guard Look.sprache != "de" || Geraet.iPad, !de.isEmpty else { return de }
         let direkt = t(de)
         if direkt != de { return direkt }
         let w = woerter ?? [:], ganz = NSRange(de.startIndex..., in: de)

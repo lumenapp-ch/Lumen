@@ -150,6 +150,8 @@ async function schutzPruefen(zusatz = '') {
 async function browserPruefen() {
   oeffnen(); await warte(6000); foto('start');
   await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(5000); foto('einstellungen');
+  await js(LEISTE, `window.lumen.ui('seite','lesezeichen')`);
+  pruefe('Lesezeichen öffnen sich', await bis(async () => (await seiten()).some(p => /lesezeichen\.html/.test(p.url)), 20000, 1500)); foto('lesezeichen');
   sh(`am start -a android.intent.action.VIEW -d https://example.com ${PKG}`);
   pruefe('Webseite öffnet sich in Lumen', await bis(async () => (await seiten()).some(p => /example\.com/.test(p.url) && /Example/.test(p.title)), 45000, 2000)); foto('webseite');
   pruefe('Bildschirmprüfung sieht die Seite', await bis(() => /aufnahme \d+ [1-9]\d+x[1-9]\d+/.test(sh('logcat -d -s LumenWc | grep aufnahme | tail -3')), 20000, 2000));
@@ -192,6 +194,9 @@ async function update() {
   pruefe('Nach dem Update läuft der Systemfilter weiter', await bis(vpnAn, 40000, 2000));
   oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
   await wirdAbgewehrt('Schutz gilt nach dem Update weiter', `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);
+  oeffnen(); await warte(3000); // erst ganz am Schluss: Die Notfall-Pause dauert zwölf Minuten
+  await js(LEISTE, `window.lumen.ui('sos')`);
+  pruefe('Notfall-Hilfe erscheint mit Knöpfen', await bis(async () => (await js(LEISTE, `(()=>{const h=document.getElementById('sosHelfer');return h&&h.offsetParent!==null?h.querySelectorAll('button').length:0})()`)) > 0, 15000, 1000)); foto('notfall');
 }
 async function entfernen() {
   oeffnen(); await warte(8000);

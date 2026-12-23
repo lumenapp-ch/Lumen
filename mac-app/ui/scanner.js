@@ -380,7 +380,7 @@ export function scannen(opt) {
       const buf = new Uint8Array(await f.arrayBuffer());
       if (buf[0] === 0x25 && buf[1] === 0x50) { // PDF: Seiten als Bilder übernehmen
         const pdfjs = await import('./pdfjs/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = './pdfjs/pdf.worker.min.mjs';
-        const d = await pdfjs.getDocument({ data: buf, isEvalSupported: false }).promise;
+        let d; try { d = await pdfjs.getDocument({ data: buf, isEvalSupported: false }).promise; } catch { alert(t('Diese PDF konnte nicht geöffnet werden. Vielleicht ist sie beschädigt oder mit einem Passwort geschützt.')); return; }
         for (let n = 1; n <= Math.min(d.numPages, 60); n++) { const p = await d.getPage(n), vp = p.getViewport({ scale: 2 }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await p.render({ canvasContext: g, viewport: vp }).promise; seiten.push({ roh: c, grad: 0 }); }
         seitenZeigen(); return;
       }

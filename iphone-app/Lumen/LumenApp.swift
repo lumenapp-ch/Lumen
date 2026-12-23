@@ -85,7 +85,6 @@ final class Navigation: ObservableObject {
     var showLook: Bool { get { offen("darstellung") } set { schalter("darstellung")(newValue) } }
     var showWarum: Bool { get { offen("warum") } set { schalter("warum")(newValue) } }
     var showHeute: Bool { get { offen("heute") } set { schalter("heute")(newValue) } }
-    var showFokus: Bool { get { offen("fokuszeiten") } set { schalter("fokuszeiten")(newValue) } }
     var showWetter: Bool { get { offen("wetter") } set { schalter("wetter")(newValue) } }
     var showStatistik: Bool { get { offen("statistik") } set { schalter("statistik")(newValue) } }
     var showKarte: Bool { get { offen("karte") } set { schalter("karte")(newValue) } }
@@ -127,7 +126,6 @@ final class Navigation: ObservableObject {
     lazy var programmPage = PageModel(start: "programm.html")
     lazy var statistikPage = PageModel(start: "statistik.html")
     lazy var wetterPage = PageModel(start: "wetter.html")
-    lazy var fokusPage = PageModel(start: "fokuszeiten.html")
     var heuteHash = ""   // Sprung auf der Seite «Heute», z. B. «#stille»
     lazy var heutePage = PageModel(start: "heute.html")
     lazy var warumPage = PageModel(start: "warum.html")
@@ -157,11 +155,12 @@ final class Navigation: ObservableObject {
 
     func openInBrowser(_ input: String) {
         browserZeigen()
+        if BrowserModel.shared.hasPage, BrowserModel.shared.blocked == nil { BrowserModel.shared.neueSeite() }   // die offene Seite bleibt stehen
         BrowserModel.shared.open(input)
     }
     func openInBrowser(url: URL) {
         browserZeigen()
-        BrowserModel.shared.open(url: url)
+        BrowserModel.shared.oeffnenDaneben(url)
     }
     /// Der Browser selbst muss zu sehen sein, keine darüber geöffnete Seite (z. B. das Tagebuch)
     func browserZeigen() {
@@ -178,14 +177,13 @@ final class Navigation: ObservableObject {
     /// Seiten aus der Mac-Seitenleiste (ui 'seite')
     func openSeite(_ name: String, hash: String = "") {
         closePages()
-        if Kinder.shared.versteckt.contains(name) { return }
+        if Kinder.shared.versteckt.contains(name) || Alter.versteckt.contains(name) { return }
         if let art = Tagesablauf.ruhtSeite(name) { BrowserModel.shared.zeigeRuhe(art, seite: name); return }
         switch name {
         case "tagebuch": openJournal()
         case "webapp-neu" where !Kinder.shared.aktiv: zeige("dienste")   // Schalter für alles, was in Lumen läuft
         case "webapp-adresse", "webapp-neu": seite("werkzeuge").load("werkzeuge.html#neu"); blatt = Blatt(id: "werkzeuge")   // direkt zum Eingabefeld
         case "bibel": openBible("")
-        case "nachrichten": openInBrowser("https://www.srf.ch/news")
         case "settings": showSettings = true
         case "kindinfo": if Kinder.shared.aktiv { zeige("kindinfo") }
         case "programm": showProgramm = true
@@ -194,7 +192,7 @@ final class Navigation: ObservableObject {
         case "statistik": showStatistik = true
         case "karte": showKarte = true
         case "wetter": showWetter = true
-        case "fokuszeiten": showFokus = true
+        case "fokuszeiten": openSeite("tagesablauf", hash: "#eigene")   // Fokus- und Schlafenszeiten stehen in «Mein Tagesablauf»
         case "aufgaben": showAufgaben = true
         case "timer": showTimer = true
         case "darstellung": showLook = true
@@ -265,6 +263,7 @@ struct RootView: View {
             ClassifierHost().frame(width: 4, height: 4).allowsHitTesting(false)
             UebersetzerHost(ort: "haupt")   // Apples Übersetzung für «Seite übersetzen» im Browser
             if store.setupDone {
+                BreiterRahmen {   // iPad: Seitenleiste links statt der Reiter unten
                 TabView(selection: $nav.tab) {
                     Stapel(tab: .browser) { BrowserView() }
                         .tabItem { Label("Browser", systemImage: "globe") }
@@ -280,6 +279,7 @@ struct RootView: View {
                     Stapel(tab: .more) { MoreView() }
                         .tabItem { Label("Mehr", systemImage: "square.grid.2x2") }
                         .tag(Navigation.Tab.more)
+                }
                 }
             } else if store.nurBegleiten {
                 NurBegleitenView()
@@ -332,11 +332,17 @@ struct RootView: View {
                 Task { try? await Task.sleep(nanoseconds: 4_000_000_000); if fern.offen != nil, !nav.showHelp, Guard.shared.mode == nil { fern.zeigen = true } }
             }
         }
+        #if ALTERSABFRAGE
+        .task(id: startbild) { if !startbild { await Altersabfrage.pruefen() } }   // erst nach der Animation beim Öffnen
+        #endif
         .sheet(isPresented: $fern.zeigen) { FernBlatt() }
         .onChange(of: store.setupDone) { _, done in if done { nav.introOnce() } }
         .onChange(of: scenePhase) { _, p in Privat.shared.phase(p); 
             #if FAMILY_CONTROLS || DEBUG
             if p == .active { AppBlocker.shared.pruefeZugriff() }
+            #endif
+            #if WIDGETS_EIGENE || DEBUG
+            if p == .active { WidgetDaten.uebernehmen() } else if p == .inactive { Task { await WidgetDaten.schreiben() } }
             #endif
         }
     }
@@ -345,6 +351,7 @@ struct RootView: View {
 /// Ein Reiter mit eigenem Seitenstapel: Unterseiten kommen von rechts, oben links «Zurück», Wischen vom Rand geht zurück.
 struct Stapel<Inhalt: View>: View {
     @EnvironmentObject var nav: Navigation
+    @Environment(\.lumenBreit) private var breit
     let tab: Navigation.Tab
     @ViewBuilder let inhalt: () -> Inhalt
 
@@ -352,7 +359,9 @@ struct Stapel<Inhalt: View>: View {
         NavigationStack(path: nav.pfad(tab)) {
             inhalt()
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: String.self) { ZielSeite(id: $0) }
+                .toolbar(breit ? .hidden : .automatic, for: .tabBar)
+                .ignoresSafeArea(.container, edges: breit ? .bottom : [])   // ohne Reiter unten gehen die Seiten bis an den Rand
+                .navigationDestination(for: String.self) { ZielSeite(id: $0).toolbar(breit ? .hidden : .automatic, for: .tabBar) }
         }
     }
 }
@@ -365,7 +374,7 @@ struct ZielSeite: View {
     static let titel: [String: String] = [
         "tagebuch": "Tagebuch", "bibel": "Bibel",
         "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
-        "statistik": "Meine Statistik", "wetter": "Wetter", "fokuszeiten": "Fokuszeiten", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen",
+        "statistik": "Meine Statistik", "wetter": "Wetter", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen",
         "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
         "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
@@ -399,7 +408,6 @@ struct ZielSeite: View {
         case "timer": SeitenInhalt(model: nav.timerPage).onAppear { nav.timerPage.run("typeof load === 'function' && load()") }
         case "statistik": SeitenInhalt(model: nav.statistikPage, bereich: "statistik").onAppear { nav.statistikPage.load("statistik.html") }
         case "wetter": SeitenInhalt(model: nav.wetterPage)
-        case "fokuszeiten": SeitenInhalt(model: nav.fokusPage).onAppear { nav.fokusPage.run("typeof load === 'function' && load()") }
         case "heute": SeitenInhalt(model: nav.heutePage).onAppear { nav.heutePage.load("heute.html" + (nav.heuteAnker.isEmpty ? nav.heuteHash : nav.heuteAnker)); nav.heuteAnker = ""; nav.heuteHash = "" }
         case "warum": SeitenInhalt(model: nav.warumPage)
         case "darstellung": SeitenInhalt(model: nav.lookPage)
@@ -415,8 +423,10 @@ struct ZielSeite: View {
 struct SeitenInhalt: View {
     let model: PageModel
     var bereich: String = ""
+    @Environment(\.lumenBreit) private var breit
     var body: some View {
         PrivatTor(bereich: bereich, seite: model) { PageContainer(model: model) }
+            .ignoresSafeArea(.container, edges: breit ? .bottom : [])
             .background(Theme.bg)
             .background { if bereich == "uebersetzer" { UebersetzerHost(ort: "blatt") } }
     }
@@ -471,6 +481,7 @@ enum Vorschau {
         Privat.shared.wahl([])
         if v.hasPrefix("kind") { Kinder.shared.vorschau() }
         Task { @MainActor in
+            await iPadQuer()
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             switch v {
             case "kind-mehr": nav.tab = .more
@@ -500,6 +511,7 @@ enum Vorschau {
                 Messenger.vorschau = true
                 Task { for u in ["https://www.youtube.com", "https://www.notion.so"] { _ = await WebApps.neu(["url": u]) }; await WebApps.messengerSymboleHolen(); nav.whatsappHinweis = v == "whatsapp-hinweis" }
             case "notfall": nav.tab = .browser; nav.openSOS()
+            case "seiten", "seiten-offen", "seiten-lesezeichen", "seiten-spaeter": await seiten(v, nav)
             case "einfuehrung": nav.showHelp = true
             // Bauprüfung: Sprung aus einem Widget, z. B. «ziel-suche», «ziel-evangelium», «ziel-bibel»
             case let z where z.hasPrefix("ziel-"):
@@ -515,6 +527,22 @@ enum Vorschau {
             default: if v.hasPrefix("https://") { nav.openInBrowser(v) } else { nav.openSeite(v) }
             }
         }
+    }
+    /// Offene Seiten, Lesezeichen mit Ordnern und «Später lesen» mit Beispielen; «seiten» wechselt zurück zur ersten Seite
+    private static func seiten(_ v: String, _ nav: Navigation) async {
+        let b = BrowserModel.shared, wiki = "https://de.wikipedia.org/wiki/"
+        nav.tab = .browser
+        b.alleSchliessen()
+        for n in ["Oeschinensee", "Apfelkuchen", "Matterhorn"] {
+            b.neueSeite(URL(string: wiki + n)!)
+            try? await Task.sleep(nanoseconds: 9_000_000_000)
+            await b.bildMachen()
+        }
+        b.neueSeite(URL(string: wiki + "Fahrplan")!, hintergrund: true)
+        AppStore.shared.bookmarks = [Bookmark(title: "Wikipedia", url: "https://de.wikipedia.org/")] + ["Apfelkuchen", "Zopf"].map { Bookmark(title: $0, url: wiki + $0, ordner: "Rezepte") }
+        for (n, m) in [("Gezeiten", 9), ("Angelus", 4), ("Wandern", 6)] { SpaeterLesen.shared.merken(URL(string: wiki + n)!, titel: n, minuten: m) }
+        if v == "seiten", let erste = b.seiten.first { b.waehlen(erste.id) }
+        if v != "seiten" { NotificationCenter.default.post(name: Notification.Name("LumenVorschauSeiten"), object: v) }
     }
     private static func suche(_ v: String, _ nav: Navigation) async {
         _ = Tasks.handle("speichern", ["id": "vorschau1", "t": "Alte Police kündigen", "datum": Day.key()], page: "aufgaben.html")

@@ -105,6 +105,16 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
 .welcome-nav .zur{visibility:hidden}
 .lang{display:flex;gap:8px;justify-content:center;margin:0 0 20px;position:relative;z-index:1}.lang button{font:600 13.5px LumenText,sans-serif;border:1.5px solid #eadfcd;background:#fffdf9;color:#5d6278;border-radius:999px;padding:7px 15px;cursor:pointer;transition:border-color .2s,background .2s}.lang button:hover{border-color:#dcc79f}.lang button.sel{border-color:#c9a254;background:#fff3d6;color:#26304f;box-shadow:0 0 0 3px rgba(217,180,106,.16)}
 
+/* Kürzere Einrichtung */
+.drei{grid-template-columns:repeat(3,1fr)}.drei .choice{flex-direction:column;align-items:flex-start;gap:9px;padding:13px 14px}.drei .choice b{white-space:nowrap}.drei .choice span{display:block;line-height:1.4;font-size:13px}
+.zeilen{background:#fffdf9;border:1.5px solid #eadfcd;border-radius:18px;padding:2px 18px}.ze{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid #f1e8d8}.ze:last-child{border-bottom:0}
+.ze .zi{flex:none;color:#a8781f}.ze .zi svg{width:24px;height:24px;display:block}.ze .t{flex:1;min-width:0}.ze .t b{display:block;font-size:15px}.ze .t span{font-size:13.5px;line-height:1.4;color:#7d7462}.ze .seg{flex:none;width:186px;margin:0}
+.wer{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.wer span{background:#fffdf9;border:1.5px solid #eadfcd;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;color:#26304f}
+.frage{background:#fffdf9;border:1.5px solid #eadfcd;border-radius:16px;padding:14px 16px;display:flex;gap:16px;align-items:center}.frage q{flex:1;font:440 16px/1.45 LumenTitel,Georgia,serif;color:#26304f;quotes:var(--zitat,"«" "»")}
+.kop{flex:none;border:1.5px solid #dcc79f;background:#fff8e6;color:#8a6420;border-radius:11px;padding:9px 13px;font:700 13px LumenText,sans-serif;cursor:pointer}
+.extras{display:flex;flex-wrap:wrap;gap:9px}.extras button{display:flex;align-items:center;gap:8px;border:1.5px solid #eadfcd;background:#fffdf9;border-radius:999px;padding:8px 15px 8px 11px;font:700 13.5px LumenText,sans-serif;color:#26304f;cursor:pointer}.extras button:hover{border-color:#dcc79f}.extras svg{width:18px;height:18px;color:#a8781f;display:block}.extras button.ok{border-color:#a8c39b;background:#f1f6ec}.extras button.ok svg{color:#4f7a4a}
+.wegs{display:flex;gap:26px;justify-content:center;margin-top:18px}.wegs .nurbeg{margin:0;white-space:nowrap}.nurbeg.inl{margin:0;padding:0;font-size:12px}.welcome .logo{width:108px;height:108px;margin-bottom:20px}.welcome .logo img{width:108px;height:108px;border-radius:25px}
+
 /* Live-Vorschau rechts (21.12.) */
 .rahmen{display:flex;height:100vh}.rahmen .wrap{flex:none;width:640px;height:100vh}
 #vorschau{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:26px 30px 26px 6px}
@@ -196,9 +206,8 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <h1>Willkommen bei Lumen</h1>
   <p class="lead">Lumen ist ein geschützter Browser und ein Begleiter für jeden Tag. Die Prüfung läuft nur auf deinem Gerät.</p>
   <label class="name">Wie heisst du? <small>(freiwillig, für den Gruss auf der Startseite)</small><input class="feld" type="text" id="vorname" maxlength="30" placeholder="Vorname" autocomplete="off"></label>
-  <button class="nurbeg" id="nurBegleiten" type="button">Ich will nur jemanden begleiten</button>
-  <p class="nbhinweis">Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe.</p>
-  <button class="nurbeg" id="nbLesen" type="button">Nutzungsbedingungen lesen</button>
+  <div class="wegs"><button class="nurbeg" data-android="aus" id="schonGeraet" type="button">Mit einem anderen Gerät verbinden</button><button class="nurbeg" id="nurBegleiten" type="button">Ich will nur jemanden begleiten</button></div>
+  <p class="nbhinweis">Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe.<br><button class="nurbeg inl" id="nbLesen" type="button">Nutzungsbedingungen lesen</button></p>
 </section>
 
 <section class="step" data-step="geraete">
@@ -221,17 +230,72 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
 </section>
 
 <section class="step" data-step="ausrichtung">
-  <div class="ico" data-i="schild"></div>
-  <h1>Welche Rolle spielt der Glaube für dich?</h1>
-  <p class="lead">Danach richtet Lumen Tagesinhalte, Gebete und Kalender aus. Du kannst es später unter Darstellung ändern.</p>
-  <div class="choices" data-group="ausrichtung">
-    <button class="choice sel" data-value="katholisch"><i class="r"></i><div class="t"><b>Katholisch</b><span>Tagesheiliger, Mein Patron, Lesungen der Messe, Kirchenjahr mit Farben, Ave Maria und Rosenkranz, Lehre der Kirche.</span></div></button>
-    <button class="choice" data-value="christlich"><i class="r"></i><div class="t"><b>Christlich</b><span>Bibellese für jeden Tag, Bibelwort, Gebet durch den Tag und die grossen christlichen Feste. Ohne Heilige.</span></div></button>
-    <button class="choice" data-value="ohne"><i class="r"></i><div class="t"><b>Ohne Konfession</b><span>Ein Gedanke für jeden Tag, Weisheiten aus der Bibel, Momente der Stille. Weihnachten und Ostern bleiben im Kalender.</span></div></button>
+  <h1>Was passt zu dir?</h1>
+  <p class="lead">Zwei Antworten genügen. Beides kannst du später ändern.</p>
+  <p class="sub">Welche Rolle spielt der Glaube für dich?</p>
+  <div class="choices drei" data-group="ausrichtung">
+    <button class="choice sel" data-value="katholisch"><i class="r"></i><div class="t"><b>Katholisch</b><span>Tagesheiliger, Lesungen, Kirchenjahr, Rosenkranz</span></div></button>
+    <button class="choice" data-value="christlich"><i class="r"></i><div class="t"><b>Christlich</b><span>Bibellese, Bibelwort und Gebet, ohne Heilige</span></div></button>
+    <button class="choice" data-value="ohne"><i class="r"></i><div class="t"><b>Ohne Konfession</b><span>Ein Gedanke für jeden Tag und Momente der Stille</span></div></button>
   </div>
-  <p class="lead" style="font-size:13px;margin-top:14px">Alle Schutz-Funktionen sind bei jeder Wahl gleich.</p>
+  <p class="sub" style="margin-top:22px">Wofür möchtest du Lumen nutzen?</p>
+  <div class="choices" data-group="modus">
+    <button class="choice sel" data-value="glaube"><i class="r"></i><div class="t"><b id="mGlaubeT">Sicher surfen und im Glauben wachsen</b><span id="mGlaubeS">Gefilterter Browser, Tagebuch, Kalender und Werkzeuge für jeden Tag.</span></div></button>
+    <button class="choice" data-value="kampf"><i class="r"></i><div class="t"><b>Ich kämpfe mit Pornografie oder Unreinheit</b><span>Dazu Tageszähler, Notfall-Knopf und der 90-Tage-Weg «Freiheit».</span></div></button>
+  </div>
+  <p class="lead" style="font-size:13px;margin-top:14px">Diese Antworten bleiben nur auf diesem Mac.</p>
 </section>
 
+<section class="step" data-step="schutz">
+  <h1>So schützt dich Lumen</h1>
+  <p class="lead">Das empfehlen wir. Passt es für dich, geh einfach weiter.</p>
+  <div class="zeilen">
+    <div class="ze"><span class="zi" data-i="auge"></span><div class="t"><b>Bilder und Seiten</b><span id="zStrict"></span></div><div class="seg" data-group="strictness"><button class="sel" data-value="strict">Streng</button><button data-value="normal">Normal</button></div></div>
+    <div class="ze"><span class="zi" data-i="fenster"></span><div class="t"><b>Andere Browser</b><span id="zBrowser"></span></div><div class="seg" data-group="blockBrowsers"><button class="sel" data-value="yes">Sperren</button><button data-value="no">Erlauben</button></div></div>
+    <div class="ze"><span class="zi" data-i="film"></span><div class="t"><b>Film- und Video-Apps</b><span id="zFilm"></span></div><div class="seg" data-group="streaming"><button class="sel" data-value="block">Sperren</button><button data-value="allow">Erlauben</button></div></div>
+  </div>
+  <p class="sub" style="margin-top:22px">Wenn du magst, gleich dazu</p>
+  <div class="extras">
+    <button type="button" data-android="aus" data-x="messenger"><span data-i="sprechblase"></span>Messenger und Zoom</button>
+    <button type="button" data-x="time"><span data-i="mond"></span>Nachtruhe und Surfzeit</button>
+  </div>
+</section>
+
+<section class="step" data-step="vp">
+  <h1>Wer geht mit dir?</h1>
+  <p class="lead">Ein Filter allein hält nicht lange. Darum hütet ein Mensch, dem du vertraust, das Passwort und gibt Seiten frei. Dein Tagebuch sieht er nie.</p>
+  <div class="choices" data-group="wo">
+    <button class="choice sel" data-value="hier"><i class="r"></i><div class="t"><b>Meine Vertrauensperson ist gerade hier</b><span>Sie wählt gleich das Passwort.</span></div></button>
+    <button class="choice" data-value="fern"><i class="r"></i><div class="t"><b>Ich schicke ihr einen Link</b><span>Sie bestätigt auf ihrem Handy, wo immer sie ist.</span></div></button>
+    <button class="choice" data-value="niemand"><i class="r"></i><div class="t"><b>Ich habe noch niemanden</b><span>Lumen filtert trotzdem ab heute. Wir helfen dir, jemanden zu finden.</span></div></button>
+  </div>
+  <div class="hint"><span data-i="info"></span><span><b>Wer eignet sich?</b> Eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. <b>Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin:</b> Freigaben und Berichte machen aus Liebe Kontrolle.</span></div>
+</section>
+<section class="step" data-step="niemand">
+  <h1>Du kannst heute schon anfangen</h1>
+  <p class="lead">Lumen prüft ab jetzt jede Seite und jedes Bild. Eine Vertrauensperson kannst du jederzeit dazunehmen.</p>
+  <div class="hint" style="margin:0 0 18px"><span data-i="info"></span><span><b>Gut zu wissen:</b> <span>Bis dahin kannst du den Schutz selbst lockern und Lumen wieder löschen. Richtig fest wird er erst mit einem zweiten Menschen.</span></span></div>
+  <p class="sub">Wer könnte es sein?</p>
+  <div class="wer"><span>Ein guter Freund oder eine gute Freundin des gleichen Geschlechts</span><span>Ein Mentor oder jemand aus deiner Gemeinschaft</span><span>Ein Priester oder Seelsorger</span></div>
+  <p class="sub" style="margin-top:20px">So kannst du fragen</p>
+  <div class="frage"><q>Ich arbeite an etwas, das mir wichtig ist. Würdest du mich dabei begleiten? Du musst nichts können, nur ab und zu nachfragen.</q><button type="button" class="kop" id="kopieren">Text kopieren</button></div>
+  <div class="fehl" id="nMsg"></div>
+</section>
+
+<section class="step" data-step="fern">
+  <div class="ico" data-i="handy"></div>
+  <div id="fernBox"></div>
+</section>
+<section class="step" data-step="pin">
+  <div class="ico" data-i="schloss"></div>
+  <h1>Passwort der Vertrauensperson</h1>
+  <p class="lead">Ab hier macht am besten deine <b>Vertrauensperson</b> weiter. Mit diesem Passwort lassen sich die Einstellungen später ändern. Nur sie sollte es kennen.</p>
+  <div class="pw"><input class="feld" type="password" id="pin1" autocomplete="new-password" placeholder="Passwort (mindestens 10 Zeichen)"><button class="auge" id="auge" type="button" title="Passwort zeigen"></button></div>
+  <div class="staerke" id="staerke"><i></i><i></i><i></i><i></i></div>
+  <div class="stxt" id="stxt">Tipp: Drei Wörter, die nur sie kennt, sind stark und leicht zu merken.</div>
+  <div class="pw" style="margin-top:10px"><input class="feld" type="password" id="pin2" autocomplete="new-password" placeholder="Noch einmal eingeben"></div>
+  <div class="fehl" id="pinMsg"></div>
+</section>
 <section class="step" data-step="aussehen">
   <div class="ico" data-i="auge"></div>
   <h1>Wie soll Lumen aussehen?</h1>
@@ -252,77 +316,6 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
     <button class="fb" data-value="kirchenjahr" id="fbKj"><i style="background:conic-gradient(#6b4a8c 0 25%,#a8781f 0 50%,#4f7a4a 0 75%,#8e2f3c 0)"></i>Nach dem Kirchenjahr</button>
   </div>
 </section>
-
-<section class="step" data-step="modus">
-  <div class="ico" data-i="schild"></div>
-  <h1>Wofür möchtest du Lumen nutzen?</h1>
-  <p class="lead">So zeigt Lumen nur, was du brauchst. Deine Vertrauensperson kann es später unter Einstellungen ändern.</p>
-  <div class="choices" data-group="modus">
-    <button class="choice sel" data-value="glaube"><i class="r"></i><div class="t"><b id="mGlaubeT">Sicher surfen und im Glauben wachsen</b><span id="mGlaubeS">Gefilterter Browser, Apps und Zeiten, Tagesheiliger, Bibel, Kalender, Werkzeuge und ein Tagebuch für jeden Tag.</span></div></button>
-    <button class="choice" data-value="kampf"><i class="r"></i><div class="t"><b>Ich kämpfe mit Pornografie oder Unreinheit</b><span>Alles oben, dazu Tageszähler, Notfall-Knopf, Meilensteine, der 90-Tage-Plan «Freiheit» und Warnungen in schwierigen Zeiten.</span></div></button>
-  </div>
-  <p class="lead" style="font-size:13px;margin-top:14px">Du bist damit nicht allein. Diese Antwort bleibt nur auf diesem Mac.</p>
-</section>
-
-<section class="step" data-step="vp">
-  <div class="ico" data-i="weg"></div>
-  <h1>Deine Vertrauensperson</h1>
-  <p class="lead">Sie ist der wichtigste Teil von Lumen. Ein Filter allein hält nicht lange. Was wirklich hilft, ist ein Mensch, der mit dir geht.</p>
-  <ul class="liste"><li><span data-i="schloss"></span>Nur sie kennt das Passwort. So lockerst du den Schutz nicht in einem schwachen Moment.</li><li><span data-i="handy"></span>Sie gibt Seiten frei und bekommt einmal pro Woche einen Bericht, nur mit Zahlen. Dein Tagebuch sieht sie nie.</li><li><span data-i="weg"></span>Sie ist kein Aufpasser, sondern ein Weggefährte. Wer seinen Kampf teilt, nimmt ihm viel von seiner Macht.</li></ul>
-  <div class="hint"><span data-i="info"></span><span><b>Wer eignet sich?</b> Ein Mensch, dem du vertraust und der dich nicht verurteilt: eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. <b>Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin.</b> Wenn du fällst, ist er oder sie selbst verletzt und kann dich nicht ruhig begleiten. Freigaben und Wochenberichte machen aus Liebe Kontrolle, und aus Scham wirst du weniger ehrlich. So leidet eure Beziehung, statt zu wachsen.</span></div>
-  <p class="lead" style="margin-top:12px"><b>Frag sie, bevor du weitermachst.</b></p>
-</section>
-
-<section class="step" data-step="wo">
-  <div class="ico" data-i="handy"></div>
-  <h1>Ist deine Vertrauensperson gerade bei dir?</h1>
-  <div class="choices" data-group="wo">
-    <button class="choice sel" data-value="hier"><i class="r"></i><div class="t"><b>Ja, sie ist hier</b></div></button>
-    <button class="choice" data-value="fern"><i class="r"></i><div class="t"><b>Nein, ich schicke ihr einen Link</b></div></button>
-  </div>
-</section>
-
-<section class="step" data-step="fern">
-  <div class="ico" data-i="handy"></div>
-  <div id="fernBox"></div>
-</section>
-
-<section class="step" data-step="pin">
-  <div class="ico" data-i="schloss"></div>
-  <h1>Passwort der Vertrauensperson</h1>
-  <p class="lead">Ab hier macht am besten deine <b>Vertrauensperson</b> weiter. Mit diesem Passwort lassen sich die Einstellungen später ändern. Nur sie sollte es kennen.</p>
-  <div class="pw"><input class="feld" type="password" id="pin1" autocomplete="new-password" placeholder="Passwort (mindestens 10 Zeichen)"><button class="auge" id="auge" type="button" title="Passwort zeigen"></button></div>
-  <div class="staerke" id="staerke"><i></i><i></i><i></i><i></i></div>
-  <div class="stxt" id="stxt">Tipp: Drei Wörter, die nur sie kennt, sind stark und leicht zu merken.</div>
-  <div class="pw" style="margin-top:10px"><input class="feld" type="password" id="pin2" autocomplete="new-password" placeholder="Noch einmal eingeben"></div>
-  <div class="fehl" id="pinMsg"></div>
-</section>
-
-<section class="step" data-step="strict">
-  <div class="ico" data-i="auge"></div>
-  <h1>Wie streng soll Lumen sein?</h1>
-  <p class="lead">Das lässt sich später jederzeit ändern.</p>
-  <div class="choices" data-group="strictness">
-    <button class="choice sel" data-value="strict"><i class="r"></i><div class="t"><b>Streng <em>empfohlen</em></b><span>Verwischt auch leicht bekleidete Personen und sperrt Seiten mit anzüglichen Texten.</span></div></button>
-    <button class="choice" data-value="normal"><i class="r"></i><div class="t"><b>Normal</b><span>Verwischt nur eindeutige Bilder und Videos.</span></div></button>
-  </div>
-</section>
-
-<section class="step" data-step="apps">
-  <div class="ico" data-i="fenster"></div>
-  <h1>Andere Browser und Film-Apps</h1>
-  <p class="lead">Wenn Safari, Chrome und andere Browser gesperrt sind, bleibt nur Lumen zum Surfen.</p>
-  <div class="choices" data-group="blockBrowsers">
-    <button class="choice sel" data-value="yes"><i class="r"></i><div class="t"><b>Nur noch Lumen <em>empfohlen</em></b><span>Andere Browser schliessen sich sofort wieder.</span></div></button>
-    <button class="choice" data-value="no"><i class="r"></i><div class="t"><b>Andere Browser erlauben</b><span>Der Filter wirkt dann nur in Lumen.</span></div></button>
-  </div>
-  <p class="sub" style="margin-top:20px">Film- und Video-Apps</p>
-  <div class="choices two" data-group="streaming">
-    <button class="choice sel" data-value="block"><i class="r"></i><div class="t"><b>Sperren <em>empfohlen</em></b><span>Apple TV, Netflix, VLC …</span></div></button>
-    <button class="choice" data-value="allow"><i class="r"></i><div class="t"><b>Erlauben</b><span>Werden nicht gefiltert</span></div></button>
-  </div>
-</section>
-
 <section class="step" data-step="messenger">
   <div class="ico" data-i="sprechblase"></div>
   <h1>Messenger und Zoom</h1>
@@ -336,7 +329,6 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <label class="schalter hidden" id="tgZeile"><input type="checkbox" id="tgKontakte" checked><i class="s"></i><span>Neue Telegram-Kanäle und -Gruppen nur mit Freigabe der Vertrauensperson</span></label>
   <div class="hint"><span data-i="info"></span><span>Signal lässt sich nicht in Lumen öffnen. Es kann in den Einstellungen unter «Apps» erlaubt oder gesperrt werden.</span></div>
 </section>
-
 <section class="step" data-step="leiste">
   <div class="ico" data-i="kacheln"></div>
   <h1>Was soll in deine Seitenleiste?</h1>
@@ -344,7 +336,6 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <div id="leisteWahl" class="leisteWahl"></div>
   <p class="lwZahl" id="leisteZahl"></p>
 </section>
-
 <section class="step" data-step="privat">
   <div class="ico" data-i="schloss"></div>
   <h1 id="pvTitel">Was soll Touch ID schützen?</h1>
@@ -375,7 +366,6 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   </div>
   <div class="eigen hidden" id="mEigen"><label><input class="feld" type="number" id="mStd" min="0.25" max="16" step="0.25" value="1.5"> Stunden pro Tag</label></div>
 </section>
-
 <section class="step" data-step="protect">
   <div class="ico" data-i="schild"></div>
   <h1>Gegen Entfernen schützen</h1>
@@ -386,7 +376,6 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <div class="hint hidden" id="fvHint" data-android="aus"><span data-i="info"></span><span><b id="fvName">FileVault</b> ist auf diesem Mac aus. Dein Tagebuch verschlüsselt Lumen selbst. Für alle übrigen Daten empfehlen wir, die Festplatte zu verschlüsseln. <a href="#" id="fvLink">Jetzt einschalten</a></span></div>
   <div class="fehl" id="protMsg"></div>
 </section>
-
 <section class="step" data-step="remote">
   <div class="ico" data-i="handy"></div>
   <h1>Freigabe-Code fürs Handy</h1>
@@ -394,13 +383,35 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <div class="qrbox hidden" id="qrBox"><canvas id="qr" width="300" height="300"></canvas><div><div id="qrLumen"><b class="qrtitel">Am einfachsten mit der Lumen-App</b><ol><li>Auf dem Handy der Vertrauensperson Lumen öffnen, dann «Ich begleite».</li><li>«Vertrauensperson» wählen und auf «QR-Code scannen» tippen.</li><li>Diesen Code scannen. Fertig.</li></ol><p class="qrzwei"><b>Keine Lumen-App?</b> Mit der Handy-Kamera scannen und auf den Link tippen.</p></div><div id="qrCodeApp" class="hidden"><ol><li>Auf dem Handy eine Code-App öffnen, z. B. Google Authenticator oder Microsoft Authenticator.</li><li>«Code hinzufügen» wählen und diesen QR-Code scannen.</li><li>Fertig. Der Eintrag heisst «Lumen».</li></ol></div><details><summary>Andere Wege</summary><p><a href="#" id="qrWechsel">Lieber eine Code-App wie Google Authenticator?</a></p><p>Oder Schlüssel von Hand eingeben:</p><div class="key" id="qrKey"></div></details></div></div>
   <div class="fehl" id="remoteMsg"></div>
 </section>
-
 <section class="step" data-step="done">
   <div class="ico" data-i="haken"></div>
   <h1>Alles bereit</h1>
   <p class="lead" id="doneText">Lumen schützt dich ab jetzt. Ändern lässt sich alles beim Zahnrad oben in der Leiste.</p>
   <ul class="sum" id="sum"></ul>
+  <p class="sub" style="margin-top:22px">Wenn du magst, gleich noch</p>
+  <div class="extras">
+    <button type="button" data-x="aussehen"><span data-i="auge"></span>Aussehen</button>
+    <button type="button" data-android="aus" data-x="leiste"><span data-i="kacheln"></span>Seitenleiste</button>
+    <button type="button" data-x="privat"><span data-i="schloss"></span><span id="xPrivat">Touch ID</span></button>
+  </div>
+  <p class="lead" style="font-size:13px;margin-top:12px">Alles davon kannst du auch später in Lumen ändern.</p>
 </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </div>
 
 <div class="nav" id="nav"><button class="zur" id="back"><span data-i="links"></span>Zurück</button><div class="rechts"><button class="spaeter hidden" id="skip">Später</button><button class="go" id="next">Einverstanden und beginnen</button></div></div>

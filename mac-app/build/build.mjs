@@ -7,6 +7,9 @@ const N=[APP+'/node_modules'];
   const a=t.indexOf('// WISCHEN-START'), b=t.indexOf('// WISCHEN-ENDE'); if(a<0||b<0) throw new Error('Wischen-Block fehlt in ui-preload.js');
   const kopf=t.slice(a,t.indexOf('\n',a)+1); fs.writeFileSync(up,t.slice(0,a)+kopf+w+t.slice(b)); }
 await esbuild.build({entryPoints:[APP+'/build/classifier-src.js'],bundle:true,format:'iife',outfile:APP+'/ui/classifier.js',minify:true,nodePaths:N,define:{'process.env.NODE_ENV':'"production"'},logLevel:'warning'});
+{ const fs=await import('node:fs'); fs.copyFileSync(APP+'/node_modules/@tensorflow/tfjs-backend-wasm/wasm-out/tfjs-backend-wasm-simd.wasm',APP+'/ui/tfjs-backend-wasm-simd.wasm'); } // rechnet, wo keine Grafikkarte da ist
+// iPhone: dieselbe Bilderkennung
+{ const fs=await import('node:fs'); const ios=path.resolve(APP,'../iphone-app/WebEigen'); if(fs.existsSync(ios)) fs.copyFileSync(APP+'/ui/classifier.js',ios+'/classifier.js'); }
 // iPhone: gleiches Passwortskript, «electron» durch die Brücke zur App ersetzt
 { const fs=await import('node:fs'); const ios=path.resolve(APP,'../iphone-app'); if(fs.existsSync(ios+'/WebEigen')) await esbuild.build({entryPoints:[APP+'/build/pw-src.js'],bundle:true,format:'iife',platform:'browser',alias:{electron:ios+'/Werkzeuge/passwort-bruecke.js'},outfile:ios+'/WebEigen/passwort.js',logLevel:'warning'}); }
 await esbuild.build({entryPoints:[APP+'/build/content-preload-src.js'],bundle:true,format:'cjs',platform:'browser',external:['electron'],loader:{'.css':'text'},outfile:APP+'/ui/content-preload.js',logLevel:'warning'});
@@ -15,8 +18,6 @@ await esbuild.build({entryPoints:[APP+'/build/qr-src.js'],bundle:true,format:'ii
 await esbuild.build({entryPoints:[APP+'/build/diktat-src.js'],bundle:true,format:'iife',outfile:APP+'/ui/diktat-whisper.js',minify:true,nodePaths:N,logLevel:'warning'});
 { const { diktatVorbereiten } = await import('./diktat-modell.mjs'); await diktatVorbereiten(APP); }
 { const { ocrVorbereiten } = await import('./ocr-vorbereiten.mjs'); ocrVorbereiten(APP); }
-// KI-Hilfe: llama.cpp für Apple-Chip (das Modell selbst lädt erst, wer die KI einschaltet)
-if (process.platform !== 'win32') { const { kiMotorVorbereiten } = await import('./ki-motor.mjs'); await kiMotorVorbereiten(APP, (process.env.LUMEN_KI_PLATTFORM || 'mac-arm64-metal').split(',')); }
 console.log('ok');
 await esbuild.build({entryPoints:[APP+'/build/psl-src.js'],bundle:true,platform:'node',format:'cjs',target:'node20',outfile:APP+'/lib/psl-bundle.js',minify:true,nodePaths:N,logLevel:'warning'});
 await esbuild.build({entryPoints:[APP+'/build/mail-src.js'],bundle:true,platform:'node',format:'cjs',target:'node20',external:['electron'],outfile:APP+'/lib/mail-bundle.js',minify:true,nodePaths:N,logLevel:'warning'});

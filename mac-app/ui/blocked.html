@@ -32,8 +32,8 @@ h1{font:500 36px/1.15 LumenTitel,Georgia,"Times New Roman",serif;margin:0 0 12px
 .list .i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#fbf1dc;color:#a8781f;flex:none}
 .list .t{flex:1;min-width:0}.list .t small{display:block;font-weight:400;color:#857a6a;font-size:13px;margin-top:1px}.list .t small:empty{display:none}
 .list .chev{width:18px;height:18px;opacity:.45}
-.list button.sos{background:#26304f;color:#fff}.list button.sos:hover{background:#2e3a5f}
-.list button.sos .i{background:rgba(243,198,94,.18);color:#f3c65e}.list button.sos .t small{color:#c9cede}
+.list button.sos{background:#26304f!important;color:#fff!important}.list button.sos:hover{background:#2e3a5f!important} /* fest: im weissen Thema war der Knopf sonst weiss auf weiss */
+.list button.sos .i{background:rgba(243,198,94,.18)!important;color:#f3c65e}.list button.sos .t small{color:#c9cede}
 .list button.sos .t .l{color:#fff!important}.list button.sos .t small{color:#c9cede!important}.list button.sos .i{color:#f3c65e!important}
 .note{font-size:12.5px;color:#9a8f7f;margin:14px 0 0}.note:empty{display:none}
 .rel{margin-top:14px}
@@ -51,7 +51,18 @@ h1{font:500 36px/1.15 LumenTitel,Georgia,"Times New Roman",serif;margin:0 0 12px
 .kindfrage button{border-radius:11px;padding:12px 14px;font-size:15px;font-weight:700}.kindfrage #kfSenden{width:100%;margin-top:10px}
 .kindfrage .row{display:flex;gap:8px}.kindfrage .row input{flex:1;min-width:0}.kindfrage .row button{flex:none}
 .kindfrage .err{color:#b0412e;font-size:13.5px;margin:8px 0 0}.kindfrage .err:empty{display:none}.kindfrage .ok{color:#4f7a4a;font-size:14px;margin:10px 0 0}
-.hidden{display:none!important}
+.vorw{background:#fffdf9;border:2px solid #e2b553;border-radius:18px;padding:16px 18px;margin:0 0 22px;color:#26304f}
+.vorw b{display:block;font-size:17px;line-height:1.4}.vorw span{display:block;color:#7a6f60;font-size:14.5px;margin:4px 0 14px}
+.vorw button{width:100%;min-height:46px;border-radius:13px;font-size:16px;font-weight:700}
+.hidden,[hidden]{display:none!important}
+/* Atempause vor einer Zeitfresser-Seite: ganze Seite, ein atmender Kreis, zwei Knöpfe */
+body.atem{grid-template-columns:1fr}body.atem .pic{display:none}
+#atem .inner{max-width:440px;margin:auto;text-align:center}#atem .lead{margin-bottom:8px}#atem .zeit{color:#7a6f60;font-size:15px;min-height:1.5em;margin:0 0 24px}
+.kreis{width:210px;height:210px;margin:20px auto 40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fdf3d6 0%,#f0d38c 100%);animation:atmen 10s ease-in-out}
+.kreis span{font:500 25px LumenTitel,Georgia,serif;color:#26304f}
+@keyframes atmen{0%,100%{transform:scale(.82)}45%,55%{transform:scale(1.1)}}
+#atem .knoepfe button{display:block;width:100%;min-height:50px;border-radius:14px;font-size:16.5px;font-weight:700;margin:0 0 10px}#atem .knoepfe button:disabled{opacity:.55}
+@media (prefers-reduced-motion:reduce){.kreis{animation:none}}
 /* Kleines Fenster: Bild als Band oben */
 @media (max-width:880px){
   body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
@@ -66,11 +77,13 @@ h1{font:500 36px/1.15 LumenTitel,Georgia,"Times New Roman",serif;margin:0 0 12px
     <p class="nur-ohne">Atme ein. Atme aus. Du darfst neu wählen.</p>
   </div>
 </div>
-<main class="side"><div class="inner">
+<main class="side" id="atem" hidden><div class="inner"><div class="kreis"><span id="atemWort">einatmen</span></div><h1>Kurz innehalten</h1><p class="lead" id="atemText"></p><p class="zeit" id="atemZeit"></p><div class="knoepfe"><button id="atemNein">Lieber etwas anderes</button><button class="sec" id="atemWeiter" disabled>Weiter</button></div></div></main>
+<main class="side" id="haupt"><div class="inner">
   <div class="tag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Lumen passt auf dich auf</span></div>
   <h1 id="title">Halt. Hier geht es nicht weiter.</h1>
   <p class="lead" id="lead">Diese Seite hätte dir nicht gutgetan. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.</p>
   <div class="links hidden" id="abendLinks"><a href="lumen://app/tagebuch.html">Tagebuch</a><a href="lumen://app/bibel.html">Bibel</a><a href="https://www.vaticannews.va/de/tagesevangelium.html">Tagesevangelium</a></div>
+  <div class="vorw hidden" id="vorw"><b>Beim nächsten Versuch macht Lumen 12 Minuten Pause.</b><span>Damit du Abstand gewinnst.</span><button id="vorwPause">Jetzt Pause machen</button></div>
   <div class="why hidden" id="why"><b>Dein Warum</b><p id="whyTxt"></p></div>
   <div class="plans hidden" id="plans"><b>Deine Pläne</b><div id="planList"></div></div>
   <div class="kindfrage hidden" id="kindFrage">
