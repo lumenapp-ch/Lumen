@@ -200,11 +200,11 @@ IPHONE_TEXTE = {
     ],
     'kontakte.js': [
         ("'Android, Google und andere'", "'Google und andere'"),
-        ("'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud.'",
+        ("'Apple-Kontakte (iPhone, iCloud)', 'Alle Kontakte aus der Kontakte-App dieses Macs, also auch die deines iPhones über iCloud. Notizen gibt Apple nicht heraus, sie bleiben getrennt.'",
          "'iPhone-Kontakte (iCloud)', 'Alle Kontakte aus der Kontakte-App dieses iPhones, also auch die aus iCloud.'"),
         ("'Exportiere deine Kontakte auf dem Handy (Kontakte-App → Exportieren) oder unter contacts.google.com als Datei (.vcf) und wähl sie hier oder zieh sie ins Fenster. Lumen erkennt Doppelte.'",
          "'Exportiere deine Kontakte unter contacts.google.com als Datei (.vcf), leg sie in die Dateien-App und wähl sie hier. Lumen erkennt Doppelte.'"),
-        (" macOS fragt einmal, ob Lumen die Kontakte-App steuern darf.", " Das iPhone fragt einmal, ob Lumen deine Kontakte sehen darf."),
+        (" macOS fragt einmal, ob Lumen auf deine Kontakte zugreifen darf.", " Das iPhone fragt einmal, ob Lumen deine Kontakte sehen darf."),
         ("'Nicht mit Apple-Kontakten verknüpft'", "'Nicht mit den iPhone-Kontakten verknüpft'"),
         ("'Gleicht mit Apple-Kontakten ab …'", "'Gleicht mit den iPhone-Kontakten ab …'"),
         ("'Apple-Kontakte: ' + a.fehler", "'iPhone-Kontakte: ' + a.fehler"),
