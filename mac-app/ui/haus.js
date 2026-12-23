@@ -5,6 +5,7 @@ const DIENSTE = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['snapchat', 
 const VORSCHLAG = ['Morgengebet', 'Ohne Handy aufstehen', 'Zehn Minuten hinausgehen', 'Jeden Tag fünf Seiten lesen', 'Um 22 Uhr schlafen gehen'].map(x => (window.t ? window.t(x) : x)); // gespeichert wird der Text in der Sprache der App
 let d = { warum: '', hilfe: '', verzicht: {}, gewohnheiten: [] }, nr = 0; // nr = Infinity: Übersicht am Schluss
 const ohne = () => window.lumenAusrichtung === 'ohne', kampf = () => !document.documentElement.classList.contains('modus-glaube');
+const langBis = x => !!x.bis && x.bis - Date.now() > 30 * 36e5, tag = ms => new Date(ms).toLocaleDateString(window.LUMEN_LOCALE || 'de-CH', { day: 'numeric', month: 'long' }); // zwei Wochen weglassen (nachfall.js)
 const sende = async (cmd, arg) => { d = (await window.lumen.haus(cmd, arg)) || d; };
 const wahl = (txt, an, tun, eigen) => { const b = el('button', 'w', txt); b.type = 'button'; b.translate = !eigen; b.setAttribute('aria-pressed', String(an)); b.onclick = tun; return b; };
 // Nach dem Antippen neu zeichnen und auf demselben Knopf bleiben
@@ -16,10 +17,10 @@ const FRAGEN = {
     t.onchange = () => sende('warum', t.value); box.append(t);
   } },
   verzicht: { s: 'Verzicht', t: 'Was lässt du eine Zeit lang weg?', l: 'Weniger Ablenkung macht dich stärker. Lumen öffnet dann diese Seiten nicht mehr.', bau(box) {
-    const v = d.verzicht || {}, an = k => !!v[k] && !v[k].bis;
+    const v = d.verzicht || {}, an = k => !!v[k] && (!v[k].bis || langBis(v[k]));
     DIENSTE.forEach(([k, n], i) => box.append(wahl(n, an(k), () => neu('verzicht', { k, an: !an(k) }, i), true)));
-    const w = DIENSTE.filter(([k]) => v[k] && v[k].bis).map(x => x[1]);
-    $('klein').textContent = w.length ? w.join(', ') + ': öffnet sich morgen früh wieder.' : 'Gilt im Lumen-Browser auf all deinen Geräten mit Abgleich. Änderst du es später, öffnet sich die Seite am nächsten Morgen wieder.';
+    const w = DIENSTE.filter(([k]) => v[k] && v[k].bis).map(([k, n]) => (window.t || String)(langBis(v[k]) ? '{0}: öffnet sich am {1} wieder.' : '{0}: öffnet sich morgen früh wieder.').replace('{0}', n).replace('{1}', tag(v[k].bis)));
+    $('klein').textContent = w.length ? w.join(' ') : 'Gilt im Lumen-Browser auf all deinen Geräten mit Abgleich. Änderst du es später, öffnet sich die Seite am nächsten Morgen wieder.';
   } },
   gewohnheit: { s: 'Gewohnheiten', t: 'Was möchtest du einüben?', l: 'Fang klein an. Höchstens drei Gewohnheiten auf einmal.', bau(box) {
     const g = d.gewohnheiten, voll = g.length >= 3, alle = [...VORSCHLAG.filter((x, i) => i || !ohne() || g.includes(x)), ...g.filter(x => !VORSCHLAG.includes(x))];
@@ -45,7 +46,7 @@ function zeigen() {
   $('zurueck').hidden = nr === 0; $('saeule').hidden = !f;
   if (f) { $('saeule').textContent = f.s; $('titel').textContent = f.t; $('lead').textContent = f.l; f.bau(box); $('weiter').textContent = 'Weiter'; return; }
   $('titel').textContent = 'Dein Haus steht.'; $('lead').textContent = 'Lumen baut jeden Tag mit dir daran weiter. Du kannst hier jederzeit etwas ändern.'; $('weiter').textContent = 'Fertig';
-  const w = DIENSTE.filter(([x]) => (d.verzicht || {})[x] && !d.verzicht[x].bis).map(x => x[1]).join(', '), u = el('ul', 'zeilen');
+  const w = DIENSTE.filter(([x]) => (d.verzicht || {})[x] && (!d.verzicht[x].bis || langBis(d.verzicht[x]))).map(x => x[1]).join(', '), u = el('ul', 'zeilen');
   for (const x of l) {
     const wert = { warum: d.warum, verzicht: w, gewohnheit: d.gewohnheiten, hilfe: window.lumenErsteHilfeName(d.hilfe) }[x], li = el('li'), texte = [].concat(wert || []).filter(Boolean);
     li.append(el('b', '', FRAGEN[x].s)); (texte.length ? texte : ['Noch offen']).forEach(t => { const s = el('span', '', t); s.style.display = 'block'; if (x === 'warum' || x === 'verzicht' && texte.length) s.translate = false; li.append(s); });

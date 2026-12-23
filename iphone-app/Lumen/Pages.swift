@@ -301,32 +301,64 @@ final class Diary {
         return g["rein"] as? Bool == false && (g["nach"] == nil || g["nach"] is NSNull)
     }
 
-    func nachFall(_ arg: Any?) -> Bool {
+    /// Säule, Satz für den Plan und die gewählte Hilfe, Regeln wie nachFall in main.js. «Später» lässt die Frage nur noch im Tagebuch stehen.
+    func nachFall(_ arg: Any?) -> Any {
         let k = Self.gesternKey(), a = arg as? [String: Any] ?? [:]
         var g = day(k)
         guard g["rein"] as? Bool == false else { return false }
         let jetzt = Date().timeIntervalSince1970 * 1000
-        let vor = (a["vor"] as? [String] ?? []).filter { ["muede", "allein", "stress", "langweilig"].contains($0) }
-        g["nach"] = ["vor": vor, "t": jetzt] as [String: Any]
+        func txt(_ v: Any?, _ n: Int) -> String { String((v as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(n)) }
+        if a["spaeter"] as? Bool == true {
+            if g["nach"] == nil || g["nach"] is NSNull {
+                g["nach"] = ["spaeter": true, "t": jetzt] as [String: Any]
+                g["_t"] = jetzt
+                setDay(k, g)
+                changed()
+            }
+            return ["ok": true] as [String: Any]
+        }
+        let gewaehlt = txt(a["vor"], 20), grund = txt(a["grund"], 200)
+        let vor = ["spaet", "offen", "leer", "allein", "fern", "warum", "egal"].contains(gewaehlt) ? gewaehlt : ""
+        var schon = 0
+        if !vor.isEmpty, vor != "egal" {
+            let seit = Self.todayKey(Calendar(identifier: .gregorian).date(byAdding: .day, value: -90, to: Date()) ?? Date())
+            schon = days.keys.filter { $0 >= seit && $0 != k && (day($0)["nach"] as? [String: Any])?["vor"] as? String == vor }.count
+        }
+        var nach: [String: Any] = ["vor": vor, "t": jetzt]
+        if !grund.isEmpty { nach["grund"] = grund }
+        g["nach"] = nach
         g["_t"] = jetzt
         setDay(k, g)
-        let alt = config["plaene"] as? [[String: Any]] ?? []
-        var neu: [[String: Any]] = []
-        for p in (a["plaene"] as? [[String: Any]] ?? []).prefix(4) {
-            let w = String((p["wenn"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
-            let d = String((p["dann"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
-            if w.isEmpty || d.isEmpty { continue }
-            if alt.contains(where: { $0["wenn"] as? String == w && $0["dann"] as? String == d }) { continue }
-            neu.append(["wenn": w, "dann": d])
+
+        var c = config, neu = false, hilfe: Bool?
+        let plan = a["plan"] as? [String: Any], wenn = txt(plan?["wenn"], 200), dann = txt(plan?["dann"], 200)
+        if !wenn.isEmpty, !dann.isEmpty {
+            let alt = (c["plaene"] as? [[String: Any]] ?? []).filter { $0["wenn"] as? String != wenn || $0["dann"] as? String != dann }
+            c["plaene"] = Array(([["wenn": wenn, "dann": dann]] + alt).prefix(20))
+            neu = true
         }
-        if !neu.isEmpty {
-            var c = config
-            c["plaene"] = Array((neu + alt).prefix(20))
-            c["_t"] = jetzt
-            setTop("config", c)
+        let h = a["hilfe"] as? [String: Any] ?? [:]
+        switch h["art"] as? String ?? "" {
+        case "schlaf": hilfe = FocusTimes.schlafAb22()
+        case "verzicht":
+            c["verzicht"] = Dienste.verzichtTage(c["verzicht"], txt(h["k"], 20), 14)
+            neu = true; hilfe = true
+        case "gewohnheit":   // höchstens drei auf einmal, wie in «Dein Haus»
+            let l = c["routine"] as? [String] ?? Self.defaultRoutine, n = txt(h["k"], 80)
+            let geht = !n.isEmpty && (l.contains(n) || l.count < 3)
+            if geht, !l.contains(n) { c["routine"] = l + [n]; neu = true }
+            hilfe = geht
+        case "warum":
+            let w = txt(h["k"], 600)
+            if !w.isEmpty { c["why"] = w; c["warumBis"] = jetzt + 7 * 864e5; neu = true; hilfe = true }
+        default: break
         }
+        if neu { c["_t"] = jetzt; setTop("config", c) }
         changed()
-        return true
+        Navigation.shared.seiteNeu("start")
+        var r: [String: Any] = ["ok": true, "schon": schon]
+        if let hilfe { r["hilfe"] = hilfe }
+        return r
     }
 
     /// Eine Gewohnheit von heute auf der Startseite abhaken oder zurücknehmen
@@ -392,7 +424,7 @@ final class Diary {
                 "goal": goal > 0 ? goal : 30, "routine": [rDone, rTotal], "gewohnheiten": extra.isEmpty ? routine.map { [$0, done[$0] as? Bool == true] as [Any] } : [], "ave": x["ave"] ?? [String: Any](),
                 "tasks": [tasks.filter { $0["d"] as? Bool == true }.count, tasks.count],
                 "open": Array(tasks.filter { $0["d"] as? Bool != true }.compactMap { $0["t"] as? String }.prefix(5)),
-                "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "saeule": x["saeule"] ?? NSNull(), "zurueck": AppStore.shared.settings.modus != "glaube" && nachFallOffen(), "abend": abend, "tag": Tagesablauf.ansicht()]
+                "leitsatz": x["leitsatz"] as? String ?? "", "warum": ((c["warumBis"] as? NSNumber)?.doubleValue ?? 0) > Date().timeIntervalSince1970 * 1000 ? c["why"] as? String ?? "" : "", "rein": x["rein"] ?? NSNull(), "saeule": x["saeule"] ?? NSNull(), "zurueck": AppStore.shared.settings.modus != "glaube" && nachFallOffen(), "abend": abend, "tag": Tagesablauf.ansicht()]
     }
 
     /// Offene Aufgaben, Leitsatz, Warum und Vertrauensperson – für Notfall und Fokus-Fragen.

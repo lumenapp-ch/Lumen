@@ -57,6 +57,24 @@ enum FocusTimes {
         return ["ok": true, "url": BrowserModel.shared.lastBlockedURL?.absoluteString ?? ""]
     }
 
+    /// Hilfe nach einem Fall: Schlafenszeit ab 22 Uhr. Eine frühere bleibt, dann gibt es nichts zu ändern (false).
+    static func schlafAb22() -> Bool {
+        let c = schlafCfg(), m = mins(c["ab"] as? String ?? "")
+        if c["an"] as? Bool == true, m >= 17 * 60, m <= 22 * 60 { return false }
+        var o = stored
+        o["schlaf"] = ["an": true, "ab": "22:00", "bis": c["bis"] as? String ?? "06:30"] as [String: Any]
+        sichern(o)
+        return true
+    }
+
+    private static func sichern(_ o: [String: Any]) {
+        cache = o
+        if let d = try? JSONSerialization.data(withJSONObject: o) {
+            try? d.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+        scheduleNotifications()
+    }
+
     private static func mins(_ v: String) -> Int {
         let p = v.split(separator: ":").compactMap { Int($0) }
         return p.count == 2 ? p[0] * 60 + p[1] : 0
@@ -128,11 +146,7 @@ enum FocusTimes {
             if let c = (arg as? [String: Any])?["schlaf"] as? [String: Any] {
                 o["schlaf"] = ["an": c["an"] as? Bool ?? false, "ab": hm(c["ab"]) ?? "22:30", "bis": hm(c["bis"]) ?? "06:30"]
             }
-            cache = o
-            if let d = try? JSONSerialization.data(withJSONObject: o) {
-                try? d.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            }
-            scheduleNotifications()
+            sichern(o)
             return ["ok": true, "zeiten": z] as [String: Any]
         case "open":
             Navigation.shared.openSeite("fokuszeiten")
