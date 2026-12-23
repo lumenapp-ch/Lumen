@@ -29,7 +29,7 @@ function day(k = cur) {
 function isEmpty(d) {
   return !d || (!Object.values(d.routine || {}).some(Boolean) && !(d.tasks || []).flat().some(x => x.t) &&
     !(d.own || []).some(x => x.t) && !(d.routineExtra || []).some(x => x.t) && !Object.values(d.ave || {}).some(Boolean) && !d.notizen &&
-    !d.leitsatz && !d.ende && !d.impuls && !d.weg && !d.woche && !d.minus && !d.plus && !(d.dank || []).some(Boolean) && !d.gefuehle && d.rein == null && d.moodM == null && d.moodA == null);
+    !d.leitsatz && !d.ende && !d.impuls && !d.weg && !d.woche && !d.minus && !d.plus && !(d.dank || []).some(Boolean) && !d.gefuehle && !d.saeule && !Object.values(d.getragen || {}).some(Boolean) && d.rein == null && d.moodM == null && d.moodA == null);
 }
 
 function save() {
@@ -371,6 +371,23 @@ $('carry').onclick = () => {
 };
 
 // ---------- Abend ----------
+// Eine Frage vor allem anderen: welche Säule heute getragen hat. Bleibt im Tagebuch, die Statistik zeigt es über Wochen.
+const TRAG = {
+  schutz: ['Schutz', 'Ich bin der Gefahr aus dem Weg gegangen'], verzicht: ['Verzicht', 'Ich habe etwas losgelassen'],
+  gewohnheiten: ['Gewohnheiten', 'Ich habe mich an etwas Gutes gehalten'], gemeinschaft: ['Gemeinschaft', 'Ich war mit jemandem ehrlich'],
+  glaube: ['Glaube', 'Ich habe gebetet'], warum: ['Mein Warum', 'Ich wusste, wofür']
+};
+function renderTrag() {
+  const g = day().getragen || {}, ohne = window.lumenAusrichtung === 'ohne', nurGlaube = document.documentElement.classList.contains('modus-glaube');
+  $('trag').replaceChildren(...['schutz', 'verzicht', 'gewohnheiten', 'gemeinschaft', ohne ? 'warum' : 'glaube'].map(k => {
+    const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span');
+    n.textContent = TRAG[k][0]; t.textContent = k === 'schutz' && nurGlaube ? 'Ich habe mich nicht ablenken lassen' : TRAG[k][1];
+    b.type = 'button'; b.className = g[k] ? 'on' : ''; b.setAttribute('aria-pressed', String(!!g[k])); b.append(n, t);
+    b.onclick = () => { const d = day(), x = { ...d.getragen }; if (x[k]) delete x[k]; else x[k] = true; if (Object.keys(x).length) d.getragen = x; else delete d.getragen; b.classList.toggle('on', !!x[k]); b.setAttribute('aria-pressed', String(!!x[k])); save(); };
+    return b;
+  }));
+}
+window.addEventListener('lumen-ausrichtung', () => { if (data) { renderTrag(); applyReadonly(); } });
 const PURE_YES = ['Danke, Herr, für diesen Tag. Morgen wieder, mit deiner Hilfe.', 'Ein weiterer Tag in Freiheit. Gott sei Dank!', 'Treu im Kleinen. Darauf lässt sich bauen.'];
 const PURE_YES_OHNE = ['Ein weiterer Tag in Freiheit. Gut gemacht!', 'Treu im Kleinen. Darauf lässt sich bauen.', 'Heute bestanden. Morgen wieder.'];
 const PURE_NO = 'Fallen ist menschlich, liegen bleiben nicht. Gott wartet auf dich wie der Vater auf den verlorenen Sohn. Geh bald zur Beichte und fang morgen neu an. Du bist nicht allein.';
@@ -522,7 +539,7 @@ function render() {
   const d = day();
   if (cur === todayKey()) routineMigrieren();
   ownAuf = false;
-  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderPure(); renderNachFall(); renderStreak();
+  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderTrag(); renderPure(); renderNachFall(); renderStreak();
   renderMood('moodM', 'moodM'); renderMood('moodA', 'moodA');
   for (const id of ['leitsatz', 'minus', 'plus', 'gefuehle', 'notizen']) $(id).value = d[id] || '';
   for (let i = 0; i < 3; i++) $('dank' + i).value = (d.dank || [])[i] || '';

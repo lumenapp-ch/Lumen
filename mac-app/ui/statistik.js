@@ -38,6 +38,46 @@ function schwer(days) {
   if (!l.length) { const p = document.createElement('p'); p.className = 'small'; p.style.margin = '0'; p.textContent = 'Wenn du im Notfall antippst, was es ausgelöst hat, steht es hier.'; a.append(p); }
   for (const [t, q] of l) { const d = document.createElement('div'); d.className = 'au'; d.innerHTML = '<div><span></span><b></b></div><i><u></u></i>'; d.querySelector('span').textContent = t; d.querySelector('b').textContent = q; d.querySelector('u').style.width = 100 * q / l[0][1] + '%'; a.append(d); }
 }
+// «Was dich trägt»: das Haus mit Licht in jeder Säule, aus den Antworten am Abend (tagebuch.js, getragen). Höchstens ein Hinweis, keine Punkte.
+const SAEULEN = [['schutz', 'Schutz'], ['verzicht', 'Verzicht'], ['gewohnheiten', 'Gewohnheiten'], ['gemeinschaft', 'Gemeinschaft']];
+const WENIG = {
+  schutz: 'Schutz kam bisher selten vor. Überleg für diese Woche: Wann wird es eng, und was hilft dir dann?',
+  verzicht: 'Verzicht kam bisher selten vor. Lass diese Woche eine Kleinigkeit weg, die dich nicht frei macht.',
+  gewohnheiten: 'Gewohnheiten kamen bisher selten vor. Such dir eine kleine aus und mach sie jeden Tag zur gleichen Zeit.',
+  gemeinschaft: 'Gemeinschaft kam bisher selten vor. Ruf diese Woche jemanden an, dem du vertraust.'
+};
+function traegt(days) {
+  const T = window.t || (s => s), fund = window.lumenAusrichtung === 'ohne' ? 'Mein Warum' : 'Glaube';
+  const mit = days.map(([, x]) => x.getragen).filter(g => g && Object.values(g).some(Boolean)), alle = mit.length;
+  const n = [...SAEULEN.map(([k]) => mit.filter(g => g[k]).length), mit.filter(g => g.glaube || g.warum).length];
+  $('trText').textContent = alle ? 'Aus deinen Antworten am Abend. Je höher das Licht in einer Säule steht, desto öfter hat sie dich getragen.' : 'Tippe am Abend im Tagebuch an, was dich getragen hat. Hier siehst du dann, welche Säule dich hält.';
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  const e = (art, attr, text) => { const x = document.createElementNS(NS, art); for (const [k, v] of Object.entries(attr)) x.setAttribute(k, v); if (text != null) x.textContent = text; svg.append(x); return x; };
+  // Wort so gross wie möglich, aber nie breiter als sein Platz (Übersetzungen sind verschieden lang)
+  const wort = (t, x, y, breite, gross, a) => e('text', { x, y, 'text-anchor': 'middle', 'font-size': Math.min(gross, breite / (t.length * .56)).toFixed(1), fill: '#fff', ...a }, t);
+  const licht = '#f0c462', stein = '#46527a', hell = '#e9e2d6', dunkel = '#26304f';
+  svg.setAttribute('viewBox', '0 0 340 366'); svg.setAttribute('role', 'img'); svg.setAttribute('class', 'tf-haus');
+  svg.setAttribute('aria-label', T('Was dich trägt') + ': ' + [...SAEULEN.map(s => s[1]), fund].map((s, i) => T(s) + ' ' + n[i]).join(', '));
+  e('rect', { width: 340, height: 366, rx: 16, fill: '#16264d' });
+  e('path', { d: 'M170 12v24M160.500 21h19', stroke: hell, 'stroke-width': 3.5, fill: 'none' }); e('path', { d: 'M170 36L330 94H10z', fill: hell });
+  wort(T('Freiheit'), 170, 83, 150, 21, { class: 'z', fill: dunkel }); e('rect', { x: 16, y: 94, width: 308, height: 12, fill: '#cfc5b4' });
+  SAEULEN.forEach(([, name], i) => {
+    const x = 22 + 80 * i, h = alle ? 168 * n[i] / alle : 0, y = 284 - h, innen = h > 44;
+    e('rect', { x: x - 3, y: 106, width: 62, height: 10, rx: 2, fill: hell }); e('rect', { x: x + 2, y: 116, width: 52, height: 168, fill: stein });
+    if (h) e('rect', { x: x + 2, y, width: 52, height: h, fill: licht });
+    e('rect', { x: x - 3, y: 284, width: 62, height: 8, rx: 2, fill: hell });
+    if (alle) e('text', { x: x + 28, y: innen ? y + 31 : y - 9, 'text-anchor': 'middle', 'font-size': 25, class: 'z', fill: innen ? dunkel : '#fff' }, n[i]);
+    wort(T(name), x + 28, 309, 76, 14);
+  });
+  const an = alle ? 320 * n[4] / alle : 0;
+  e('rect', { x: 10, y: 319, width: 320, height: 36, rx: 4, fill: stein }); if (an) e('rect', { x: 10, y: 319, width: an, height: 36, rx: 4, fill: licht });
+  e('text', { x: 24, y: 343.5, 'font-size': 19, class: 'z', fill: an > 130 ? dunkel : '#fff' }, T(fund));
+  if (alle) e('text', { x: 316, y: 345, 'text-anchor': 'end', 'font-size': 23, class: 'z', fill: an > 300 ? dunkel : '#fff' }, n[4]);
+  $('trHaus').replaceChildren(svg);
+  // Ein Hinweis erst nach zehn Abenden und nur zur Säule, die klar am seltensten vorkam
+  const reihe = SAEULEN.map(([k], i) => [k, n[i]]).sort((a, b) => a[1] - b[1]), w = alle >= 10 && reihe[0][1] <= alle / 4 && reihe[0][1] < reihe[1][1] ? reihe[0][0] : null;
+  $('trRat').classList.toggle('hidden', !w); $('trRat').textContent = w ? WENIG[w] : '';
+}
 function render() {
   const days = [], now = new Date();
   for (let i = span - 1; i >= 0; i--) { const d = new Date(now); d.setDate(now.getDate() - i); days.push([key(d), data.days[key(d)] || {}]); }
@@ -62,7 +102,7 @@ function render() {
   tile(Z, zeit(surfDays ? Math.round(surf / surfDays / 60) : 0), 'im Schnitt'); tile(Z, proz(abl, surf), 'davon Ablenkung'); tile(Z, fok, 'Fokus-Unterbrechungen');
   const st = $('strip'); st.innerHTML = ''; st.classList.toggle('kurz', span <= 30);
   for (const [k, x] of days) { const i = document.createElement('i'); if (x.rein === true) i.className = 'r'; else if (x.rein === false) i.className = 'f'; if (k === key(now)) i.classList.add('h'); i.title = k; st.append(i); }
-  schwer(days);
+  traegt(days); schwer(days);
   const ch = $('chart'); ch.innerHTML = '';
   const last = days.slice(-Math.min(span, 60)); const max = Math.max(60, ...last.map(([, x]) => (x.zeit && x.zeit.surf) || 0));
   for (const [k, x] of last) { const d = document.createElement('div'); const v = (x.zeit && x.zeit.surf) || 0; d.style.height = (100 * v / max) + '%'; if (x.zeit && x.zeit.ablenkung > v / 2) d.className = 'ab'; d.title = `${k}: ${Math.round(v / 60)} Min.`; ch.append(d); }
@@ -75,4 +115,5 @@ function render() {
 for (const b of document.querySelectorAll('#seg button')) b.onclick = () => { span = +b.dataset.v; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); render(); };
 window.lumen.diary('get').then(d => { data = d || { days: {} }; render(); });
 window.lumenModus = () => { if (data) render(); };
+window.addEventListener('lumen-ausrichtung', () => { if (data) render(); });
 lumenNeuerTag();
