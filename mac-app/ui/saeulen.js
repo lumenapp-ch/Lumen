@@ -1,13 +1,13 @@
 // Die Säulen von Lumen: Der Glaube (ohne Konfession «Mein Warum») ist das Fundament, darauf stehen vier Säulen.
 // Jeder Wochentag hat seine Säule und einen kleinen Schritt dazu. Gebraucht auf der Startseite (start.js) und auf saeule.html.
-// Bilder: aus der Bildbibliothek (bilder.js), «saeule-gemeinschaft» ist ein Standbild aus dem Pexels-Video 4830414 (Pexels-Lizenz).
+// Bilder: aus der Bildbibliothek (bilder.js), «saeule-gemeinschaft» ist ein Standbild aus dem Pexels-Video 4830414 (Pexels-Lizenz), «saeule-glaube» das Pexels-Foto 796285 (Pexels-Lizenz).
 (function () {
   'use strict';
   const NAME = { schutz: 'Schutz', verzicht: 'Verzicht', gewohnheiten: 'Gewohnheiten', gemeinschaft: 'Gemeinschaft', glaube: 'Glaube', warum: 'Mein Warum' };
   // Bild und Ausschnitt (background-position)
   const BILD = {
     schutz: ['stadt-mont-saint-michel', '52% 50%'], verzicht: ['wasser-steg-see', '50% 45%'], gewohnheiten: ['himmel-weizenfeld-im-abendlicht', '50% 45%'],
-    gemeinschaft: ['saeule-gemeinschaft', '50% 78%'], glaube: ['berge-gipfelkreuz-im-abendlicht', '71% 50%'], warum: ['himmel-baum-am-weg-bei-sonnenaufgang', '50% 45%']
+    gemeinschaft: ['saeule-gemeinschaft', '50% 78%'], glaube: ['saeule-glaube', '72% 38%'], warum: ['himmel-baum-am-weg-bei-sonnenaufgang', '50% 45%']
   };
   const WOCHE = ['schutz', 'gewohnheiten', 'gemeinschaft', 'gewohnheiten', 'verzicht', 'gemeinschaft', 'glaube']; // Montag bis Sonntag
   // Je Säule 18 Schritte in drei Gruppen zu sechs (GRUPPE)
