@@ -86,7 +86,15 @@ async function alteWebansicht() {
 async function einrichten() {
   oeffnen();
   const lebt = await bis(() => sh(`pidof ${PKG}`).trim(), 20000);
-  const da = lebt && await bis(async () => (await seiten()).some(p => /wizard\.html/.test(p.url)), 180000, 3000);
+  // Auf dem frischen Emulator erneuern sich die Google-Play-Dienste gerade. Die WebView holt bei ihnen die Emoji-Schrift, und Android
+  // beendet dann Lumen mit («depends on provider … FontsProvider»). Nur in diesem Fall einmal neu öffnen, wie es ein Mensch täte.
+  let neu = false;
+  const da = lebt && await bis(async () => {
+    if (!neu && !sh(`pidof ${PKG}`).trim() && /Killing \d+:ch\.lumenapp\.lumen\/.*depends on provider com\.google\.android\.gms/.test(sh('logcat -d -s ActivityManager'))) {
+      neu = true; console.log('Play-Dienste haben sich erneuert und Lumen mit beendet: einmal neu geöffnet'); oeffnen();
+    }
+    return (await seiten()).some(p => /wizard\.html/.test(p.url));
+  }, 180000, 3000);
   pruefe('Lumen startet, die Einrichtung erscheint', da); foto('einrichtung');
   if (!da) { einrichten.gescheitert = true; return; } // alles Weitere wäre sinnlos
   await warte(6000); foto('einrichtung-da');
