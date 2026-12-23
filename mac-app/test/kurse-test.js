@@ -2,8 +2,10 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const UI = path.join(__dirname, '..', 'ui'), lies = f => JSON.parse(fs.readFileSync(path.join(UI, f), 'utf8'));
 const PLAN = new Set([...fs.readFileSync(path.join(UI, 'programm.js'), 'utf8').match(/const PLAN = (\[.*?\]\]);/)[1].matchAll(/\['([a-z]+)'/g)].map(m => m[1]));
+// «frauen» wartet, bis der Text gegengelesen und übersetzt ist (meta.yaml: wartet); ist er im Bau, wird er mitgeprüft
 const KURSE = { erstehilfe: 7, frauen: 28 }, GLAUBE = /\b(Gott|Gottes|Herr,|Jesus|Christus|Maria|Beichte|Amen|Heilige[nr]?|Gebet|Psalm|Kirche)\b/;
 const de = lies('programme.json');
+if (!de.frauen) delete KURSE.frauen;
 for (const s of ['', '.en', '.fr', '.it']) {
   const P = lies(`programme${s}.json`), W = lies(`wege-ausrichtung${s}.json`), l = s.slice(1) || 'de';
   for (const [k, n] of Object.entries(KURSE)) {

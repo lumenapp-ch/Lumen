@@ -7,9 +7,25 @@ erstehilfe:
       titel: Erste Hilfe in 7 Tagen
       untertitel: Neu anfangen oder nach einem Fall wieder Boden finden
       text: "Sieben kurze Tage für den Anfang: ein klares Warum, eine erste Hürde, ein Mensch, der es weiss, ein Weg durch den Drang und ein Plan für danach. Zehn Minuten am Tag genügen."
+  en:
+    katholisch:
+      titel: First aid in 7 days
+      untertitel: Start fresh or find your footing again after a fall
+      text: "Seven short days for the beginning: a clear why, a first hurdle, someone who knows, a way through the urge and a plan for afterwards. Ten minutes a day are enough."
+  fr:
+    katholisch:
+      titel: Premiers secours en 7 jours
+      untertitel: Recommencer ou retrouver pied après une chute
+      text: "Sept jours brefs pour commencer : un pourquoi clair, un premier obstacle, une personne qui sait, un chemin à travers l’envie et un plan pour la suite. Dix minutes par jour suffisent."
+  it:
+    katholisch:
+      titel: Primo soccorso in 7 giorni
+      untertitel: Ricominciare o ritrovare terreno dopo una caduta
+      text: "Sette giorni brevi per cominciare: un perché chiaro, un primo ostacolo, una persona che lo sa, una via attraverso l’impulso e un piano per il dopo. Bastano dieci minuti al giorno."
 frauen:
   rang: 3
   tage: 28
+  wartet: true   # erst in Lumen, wenn der Text gegengelesen und in vier Sprachen da ist
   de:
     katholisch:
       titel: Frei und geliebt

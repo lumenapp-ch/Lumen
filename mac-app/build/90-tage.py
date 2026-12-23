@@ -30,6 +30,8 @@ def baue(l):
     wege = json.load(open(wp, encoding='utf-8'))
     for kurs, km in (lies('meta.yaml', K) or {}).items():
         kt, m = lies(f'{kurs}.kath.{l}.yaml', K), km.get(l)
+        if km.get('wartet'): prog.pop(kurs, None); wege.pop(kurs, None); continue
+        if km.get('wartet'): prog.pop(kurs, None); wege.pop(kurs, None); continue
         if not kt or not m: continue
         assert [d['n'] for d in kt] == list(range(1, km['tage'] + 1)), (kurs, l)
         prog[kurs] = {**m['katholisch'], 'kampf': True, 'rang': km['rang'], 'tage': [tag_json(d) for d in kt]}
