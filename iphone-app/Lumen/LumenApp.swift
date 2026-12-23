@@ -61,6 +61,8 @@ final class Navigation: ObservableObject {
     @Published var whatsappHinweis = false
     /// Vom Such-Widget: Browser zeigen und gleich die Tastatur öffnen
     @Published var sucheFokus = false
+    /// Von «Durchatmen»: ohne Startanimation gleich zur Hilfe
+    @Published var eilig = false
     /// Vom Evangelium-Widget: Seite «Heute» beim Evangelium öffnen
     var heuteAnker = ""
     var farbschema: ColorScheme? { thema == "dunkel" ? .dark : thema == "system" ? nil : .light }
@@ -198,6 +200,8 @@ final class Navigation: ObservableObject {
         case "darstellung": showLook = true
         case "hilfe": showHelp = true
         case "status": showStatus = true
+        case "durchatmen": if !Kinder.shared.aktiv { zeige(name) }
+        case "bilderwarnung": if !Kinder.shared.aktiv { zeige(name) }
         case "home": tab = .start
         #if STANDARDBROWSER || DEBUG
         case "standardbrowser": if Standardbrowser.da { zeige(name) }
@@ -210,7 +214,7 @@ final class Navigation: ObservableObject {
                 Task { @MainActor in try? await Task.sleep(nanoseconds: 350_000_000); self.blatt = Blatt(id: name) }
                 break
             }
-            let erlaubt = ["tagesablauf", "mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum", "verstehen"]
+            let erlaubt = ["tagesablauf", "mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "wochenbericht", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum", "verstehen"]
             guard erlaubt.contains(name) else { break }
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 350_000_000)   // erst das alte Blatt schliessen lassen
@@ -294,6 +298,7 @@ struct RootView: View {
         .overlay { if WidgetVorschau.an { WidgetVorschau() } }
         #endif
         .preferredColorScheme(nav.farbschema)
+        .onReceive(nav.$eilig) { if $0 { startbild = false; nav.eilig = false } }
         #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
         .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { startbild = false } }   // Link angetippt: gleich die Seite, ohne Animation
         #endif
@@ -303,6 +308,7 @@ struct RootView: View {
                 startbild = false   // wer vom Widget kommt, will gleich ans Ziel
                 if url.host == "begleiten" { Begleiten.oeffnen(url) }   // «In Lumen öffnen» auf der Begleiter-Seite
                 else if url.host == "verbinden" { Fern.shared.oeffnen(url) }   // Bestätigung der Vertrauensperson
+                else if url.host == "meldung" { Meldung.oeffnen(url) }   // Handy der Vertrauensperson für Sofort-Meldungen
                 else if store.setupDone, url.host == "ermutigung" { Begleiter.oeffnen(url) }
                 else if store.setupDone { WidgetZiel.oeffnen(url, nav: nav) }
                 return
@@ -374,13 +380,14 @@ struct ZielSeite: View {
     static let titel: [String: String] = [
         "tagebuch": "Tagebuch", "bibel": "Bibel",
         "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
-        "statistik": "Meine Statistik", "wetter": "Wetter", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen",
+        "statistik": "Meine Statistik", "wochenbericht": "Dein Wochenbericht", "wetter": "Wetter", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen",
         "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
         "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
-        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "dienste": "Dienste in Lumen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser"]
+        "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "dienste": "Dienste in Lumen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser",
+        "durchatmen": "Hilfe mit einem Tipp", "bilderwarnung": "Warnung vor heiklen Bildern"]
 
     var body: some View {
         inhalt
@@ -396,6 +403,8 @@ struct ZielSeite: View {
         case "touchid": PrivatEinstellungen(eingebettet: true)
         case "kindinfo": KindInfoSeite()
         case "dienste": DiensteSeite()
+        case "durchatmen": DurchatmenGuide()
+        case "bilderwarnung": BilderWarnungGuide()
         #if STANDARDBROWSER || DEBUG
         case "standardbrowser": StandardbrowserSeite()
         #endif

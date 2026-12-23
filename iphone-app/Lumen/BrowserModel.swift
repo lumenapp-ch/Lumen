@@ -766,6 +766,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if !ruhe {
             store.stats.pages += 1
             Report.count("pages")
+            Meldung.sperre()
         }
         aktiv.geladen = nil
         webView.stopLoading()
@@ -870,6 +871,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         // Links zum Verbinden von Vertrauenspersonen gehen in Lumen selbst auf, nicht auf der Website
         if isMain, DomainFilter.eigeneSeite(url), let f = url.fragment, !Kinder.shared.aktiv {
             if f.hasPrefix("w="), Fern.shared.offen != nil { Fern.shared.oeffnen(url); return .cancel }
+            if f.hasPrefix("m="), Meldung.blob("#" + f) != nil { Meldung.oeffnen(url); return .cancel }
             if f.hasPrefix("v="), let u = URL(string: "lumenapp://begleiten#" + f) { Begleiten.oeffnen(u); return .cancel }
         }
         if isMain { Begleiter.aufnehmen(url.absoluteString) }   // Ermutigung der Vertrauensperson: auf die Startseite legen

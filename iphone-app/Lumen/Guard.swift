@@ -204,6 +204,7 @@ final class Guard: ObservableObject {
     private func tick() {
         Risk.tick()
         Report.tick()
+        Meldung.tick()
         let s = AppStore.shared.settings
         let b = BrowserModel.shared
         countUsage(s, b)

@@ -71,6 +71,10 @@ jobs:
         run: |
           swiftc -o "$RUNNER_TEMP/ablage-test" iphone-app/Lumen/SchutzAblage.swift iphone-app/Werkzeuge/schutzablage-test/main.swift
           "$RUNNER_TEMP/ablage-test"
+      - name: Sofort-Meldungen prüfen (Verschlüsselung nach RFC 8291, Link aus dem Begleiter)
+        run: |
+          swiftc -o "$RUNNER_TEMP/meldung-test" iphone-app/Lumen/WebPush.swift iphone-app/Werkzeuge/meldung-test/main.swift
+          "$RUNNER_TEMP/meldung-test"
       - name: Für den iPhone-Simulator bauen (ohne Signatur)
         run: |
           A=$(uname -m)

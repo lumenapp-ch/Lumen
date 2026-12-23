@@ -264,6 +264,7 @@ final class AppStore: ObservableObject {
         let jetzt = Date().timeIntervalSince1970
         lock.fehl = Array(((lock.fehl ?? []).filter { jetzt - $0 < 86400 } + [jetzt]).suffix(50))
         Report.count("pinFehler")
+        Meldung.falschesPasswort(lock.fehl ?? [])
         try? await Task.sleep(nanoseconds: 1_500_000_000) // bremst Ausprobieren
     }
 
@@ -325,6 +326,7 @@ final class AppStore: ObservableObject {
             let jetzt = Date().timeIntervalSince1970
             lock.fehl = Array(((lock.fehl ?? []).filter { jetzt - $0 < 86400 } + [jetzt]).suffix(50))
             Report.count("pinFehler")
+            Meldung.falschesPasswort(lock.fehl ?? [])
             try? await Task.sleep(nanoseconds: 1_500_000_000) // bremst Ausprobieren
             return false
         }

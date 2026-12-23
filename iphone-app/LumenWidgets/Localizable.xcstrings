@@ -221,6 +221,28 @@
         }
       }
     },
+    "Durchatmen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respirer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a breath"
+          }
+        }
+      }
+    },
     "English": {
       "localizations": {
         "fr": {
@@ -833,6 +855,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "YouTube"
+          }
+        }
+      }
+    },
+    "Ziel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target"
+          }
+        }
+      }
+    },
+    "Öffnet Lumen gleich bei der Hilfe für schwere Momente.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre Lumen directement sur l’aide pour les moments difficiles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre Lumen direttamente all’aiuto per i momenti difficili."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Lumen right at the help for hard moments."
           }
         }
       }

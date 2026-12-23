@@ -7,6 +7,10 @@ function show(id) { for (const x of ['wahl', 'aktiv', 'fertig']) $(x).classList.
 
 // Karten der Kurse: Bild, Dauer, Versprechen, was man bekommt, für wen (Werbung im besten Sinn)
 const KINFO = {
+  erstehilfe: { bild: 'himmel-baum-am-weg-bei-sonnenaufgang', badge: '7 Tage · etwa 10 Minuten am Tag', lab: 'Für den Anfang', vers: 'Neu anfangen oder nach einem Fall wieder Boden finden.',
+    punkte: ['Jeden Tag nur ein Schritt', 'Eine Hürde, ein Mensch, ein Plan', 'Danach geht es weiter, wenn du willst'], fuer: 'du jetzt Hilfe brauchst und noch nicht an 90 Tage denken magst.' },
+  frauen: { bild: 'blumen-kirschbluete', badge: '28 Tage · etwa 10 Minuten am Tag', lab: 'Für Frauen', vers: 'Du bist nicht die Einzige.',
+    punkte: ['Über Geschichten, Chats und Fantasien, nicht nur über Bilder', 'Trost, Einsamkeit, Vergleich und alte Wunden', 'Dein eigener Plan für schwere Momente'], fuer: 'du als Frau damit kämpfst und kaum jemandem davon erzählen kannst.' },
   reinheit: { bild: 'berge-schneeberge-bei-sonnenaufgang', badge: '90 Tage · etwa 10 Minuten am Tag', lab: 'Für dich allein', vers: 'Ein Weg zu einem freien Herzen, Tag für Tag.',
     punkte: ['Jeden Tag ein Wort, ein Impuls, ein Vorsatz und eine Übung', 'Dein eigener Plan für schwere Momente wächst mit', 'Wenn du fällst: neu anfangen statt aufgeben'], fuer: 'du ernsthaft von einer Gewohnheit loskommen willst.' }
 };
@@ -29,7 +33,7 @@ async function liste() {
     // Advent und Fastenzeit: in Vorbereitung, nur wer schon unterwegs ist, sieht seinen Weg
     if (p.saison && !p.laeuft) continue;
     const info = KINFO[p.id] || { bild: p.saison ? 'kirche-adventskranz' : 'himmel-sonnenaufgang', lab: p.untertitel, vers: p.text };
-    const [c, inn] = karte(info, p.titel);
+    const [c, inn] = karte(info, p.titel); c.dataset.kurs = p.id;
     const k = mk('div', 'knopfe');
     if (p.laeuft) {
       c.querySelector('.bild').append(Object.assign(mk('span', 'gruen', 'Läuft schon'), { style: 'left:auto;right:12px' }));
@@ -76,7 +80,7 @@ $('warumKurs').onclick = () => { kursStart(true); scrollTo(0, 0); };
 document.querySelectorAll('#kstart .o[data-zu]').forEach(b => b.onclick = () => {
   localStorage.setItem(KSTART, $('kstartAus').checked ? '1' : '0');
   if (b.dataset.zu === 'kurs') return window.lumen.ui('seite', 'kurs');
-  kursStartZu(); liste().then(() => { const k = $('liste').firstElementChild; if (k) k.scrollIntoView({ behavior: 'smooth' }); });
+  kursStartZu(); liste().then(() => { const k = $('liste').querySelector(`[data-kurs="${b.dataset.zu}"]`); if (k) k.scrollIntoView({ behavior: 'smooth' }); });
 });
 
 function weg(s) {
@@ -150,7 +154,7 @@ async function laden() {
     $('hGut').textContent = s.n === s.len ? (s.saison ? 'Gesegnete Festtage!' : 'Geschafft! Morgen wartet deine Urkunde.') : `Gut gemacht. Morgen öffnet sich Tag ${s.n + 1}.`;
   }
   weg(s);
-  $('spLinks').classList.toggle('hidden', !s.fragen);
+  $('spLinks').classList.toggle('hidden', !s.plan);
   if (!$('schwer').classList.contains('hidden')) schwerZeigen();
 }
 

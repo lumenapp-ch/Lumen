@@ -70,6 +70,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Ansichten.swift,
+				Durchatmen.swift,
 				EigeneAnsichten.swift,
 				EigeneDaten.swift,
 				Texte.swift,
