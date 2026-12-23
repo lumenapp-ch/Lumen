@@ -26,8 +26,9 @@ async function werte(modell, flaeche) {
 // Urteil nach dem Massstab von Lumen (23.12.): Das alte Modell (NSFWJS) hielt 28 von 100 harmlosen Bildern für anzüglich, das neue
 // (build/bildmodell.js) noch 2 bis 3, bei etwas mehr Treffern. Das neue entscheidet darum über leicht Bekleidetes und Aufreizendes.
 // Für Eindeutiges zählen beide: Was das alte für eindeutig hält, wird nur frei, wenn das neue praktisch sicher ist, dass es harmlos ist.
+// Ist sich das alte ganz sicher (EINDEUTIG), behält es das letzte Wort: Eindeutiges wurde nie an echten Bildern gemessen.
 // Gilt für Standbilder und Videobilder. Fehlt das neue Modell oder kann das Gerät nur mit reinem JavaScript rechnen, gilt das alte Urteil allein (strenger).
-const GRENZE = 0.6, SEHR_SICHER = 0.9, HARMLOS = 0.05, LANGSAM = 4000;
+const GRENZE = 0.6, SEHR_SICHER = 0.9, HARMLOS = 0.05, EINDEUTIG = 0.97, LANGSAM = 4000;
 let massstabP = null, zeiten = [];
 const massstab = () => massstabP || (massstabP = (async () => {
   await getModel();
@@ -45,7 +46,7 @@ async function urteil(flaeche) {
   if (zeiten.length > 4 && Math.min(...zeiten.slice(-3)) > LANGSAM && alt.porn + alt.hentai + alt.sexy < 0.1) return alt;
   let p;
   try { const t = performance.now(); p = await neu(flaeche); zeiten = [...zeiten.slice(-9), performance.now() - t]; } catch (e) { console.warn('Lumen: neues Bildmodell', e && e.message); return alt; }
-  const f = p < HARMLOS ? 0.2 : 1, sexy = aufreizend(p), porn = alt.porn * f, hentai = alt.hentai * f;
+  const f = p < HARMLOS && alt.porn + alt.hentai < EINDEUTIG ? 0.2 : 1, sexy = aufreizend(p), porn = alt.porn * f, hentai = alt.hentai * f;
   return { porn, hentai, sexy, neutral: Math.max(0, 1 - Math.max(sexy, porn + hentai)), drawing: alt.drawing };
 }
 // Bewegte Bilder (GIF, WebP, PNG): bis zu 8 Einzelbilder über die ganze Länge prüfen, das ungünstigste zählt.
