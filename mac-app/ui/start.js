@@ -209,7 +209,7 @@ function saeuleZeigen(x) {
 }
 // Dein Tag als Weg vom Morgen zum Abend. Gemachtes leuchtet, das, was jetzt dran ist, hat einen Ring.
 const PT = {
-  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', morgen: '<path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 5v3M4.800 9.800l1.700 1.700M19.200 9.800l-1.700 1.700"/>', stille: '<path d="M12 3c2.500 3 4 5 4 7.200a4 4 0 0 1-8 0C8 8 9.500 6 12 3zM8 21v-5h8v5"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', gewohnheit: '<path d="M12 20V11M12 13c0-4-2.500-6-7-6 0 4.500 2.500 6 7 6zM12 11c0-3.500 2.500-6 7-6 0 4.500-2.500 6-7 6z"/>', morgen: '<path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 5v3M4.800 9.800l1.700 1.700M19.200 9.800l-1.700 1.700"/>', stille: '<path d="M12 3c2.500 3 4 5 4 7.200a4 4 0 0 1-8 0C8 8 9.500 6 12 3zM8 21v-5h8v5"/>',
   aufgaben: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', fokus: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', kurs: '<path d="M3 19L9.500 8l4 6 2.500-3.500L21 19z"/>', ziel: '<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>', abend: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>'
 };
 let pfAlt = '';
@@ -217,8 +217,11 @@ function pfadZeigen(t, kurse) {
   const von = (a, b) => `${a} von ${b}`, [r, rAlle] = t.routine, [a, aAlle] = t.tasks, buch = () => L.openDiary(), kind = document.documentElement.classList.contains('kind');
   const gebet = ['m', 't', 'a'].filter(k => (t.ave[k] || 0) >= 3).length, f = t.fokus, wz = t.wochenziel, stunde = new Date().getHours();
   const jetzt = t.zurueck || (stunde >= 18 && !t.abend) ? 'abend' : stunde < 11 && r < rAlle ? 'morgen' : !aAlle || a < aAlle ? 'aufgaben' : '';
+  // Bis drei Gewohnheiten stehen einzeln da und lassen sich gleich abhaken, mehr nur zusammen (Tagebuch)
+  const gw = !kind && L.gewohnheit && t.gewohnheiten && t.gewohnheiten.length <= 3 ? t.gewohnheiten : [];
   const l = [
-    rAlle && ['morgen', 'Morgenroutine', r < rAlle ? von(r, rAlle) : 'Gemacht', r >= rAlle, buch],
+    ...(gw.length ? gw.map(([n, ok]) => ['gewohnheit', n, ok ? 'Gemacht' : 'Antippen', ok, () => L.gewohnheit(n).then(refresh), true])
+      : [rAlle && ['morgen', 'Gewohnheiten', r < rAlle ? von(r, rAlle) : 'Gemacht', r >= rAlle, buch]]),
     ['stille', { katholisch: 'Ave Maria', christlich: 'Gebet', ohne: 'Stille' }[window.lumenAusrichtung || 'katholisch'], gebet < 3 ? von(gebet, 3) : 'Gemacht', gebet === 3, buch],
     ['aufgaben', aAlle ? 'Aufgaben' : 'Ziele für heute', !aAlle ? 'Eintragen' : a < aAlle ? von(a, aAlle) : 'Gemacht', aAlle > 0 && a >= aAlle, buch],
     f && ['fokus', f.titel, f.aktiv ? `bis ${f.bis} Uhr` : `${f.von}–${f.bis} Uhr`, false, () => L.fokus && L.fokus(), true],
@@ -253,7 +256,7 @@ function refresh() { if (L) L.today().then(t => {
   if (t.leitsatz) fr.append(eigenes('„' + t.leitsatz + '“'));
   if (t.open.length) { if (t.leitsatz) fr.append(' · '); fr.append(neu('span', '', 'Noch offen:'), ' ', eigenes(t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : ''))); }
   if (!fr.firstChild) fr.append(neu('span', '', t.abend ? 'Schön. Du hast auf den Tag geschaut.' : $('pfad').querySelector('.on') ? 'Schön, du bist unterwegs.' : 'Fang mit etwas Kleinem an.'));
-  $('diaryLabel').textContent = t.zurueck ? 'Kurz zurückschauen' : h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Morgenroutine abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';
+  $('diaryLabel').textContent = t.zurueck ? 'Kurz zurückschauen' : h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Gewohnheiten abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';
 }); }
 refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); window.lumenModus = () => refresh(); window.addEventListener('focus', refresh);
 

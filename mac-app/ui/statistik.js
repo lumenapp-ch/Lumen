@@ -57,7 +57,7 @@ function render() {
   const R = $('tRein'), W = $('tGew'), Z = $('tZeit'); R.innerHTML = W.innerHTML = Z.innerHTML = '';
   tile(R, rein, rein === 1 ? 'reiner Tag' : 'reine Tage'); tile(R, best, 'Tage längste Serie'); tile(R, fall, fall === 1 ? 'Tag gefallen' : 'Tage gefallen');
   tile(R, nf ? `${sieg} von ${nf}` : '0', nf ? 'Mal widerstanden mit Notfall-Hilfe' : 'Mal Notfall-Hilfe');
-  if (routine.length) tile(W, proz(rFull, rDays), 'ganze Morgenroutine');
+  if (routine.length) tile(W, proz(rFull, rDays), 'alle Gewohnheiten');
   tile(W, ave, 'Tage mit allen drei Ave'); tile(W, dank, 'Tage Dankbarkeit'); tile(W, bew, 'Mal Bewegung');
   tile(Z, zeit(surfDays ? Math.round(surf / surfDays / 60) : 0), 'im Schnitt'); tile(Z, proz(abl, surf), 'davon Ablenkung'); tile(Z, fok, 'Fokus-Unterbrechungen');
   const st = $('strip'); st.innerHTML = ''; st.classList.toggle('kurz', span <= 30);

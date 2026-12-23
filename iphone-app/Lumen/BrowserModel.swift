@@ -612,8 +612,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func dienstZiel(_ url: URL) -> DienstZiel? {
         guard store.settings.enabled, url.scheme == "https" || url.scheme == "http" else { return nil }
         let u = url.absoluteString, st = Dienste.stufe(u)
-        if st == "offen" { return nil }
         if st == "zu" { return .block("dienstzu") }
+        if Dienste.verzichtet(u) { return .block("dienstverzicht") }
+        if st == "offen" { return nil }
         if st == "freigabe" { return Dienste.istFrei(u) || Kinder.shared.geoeffnet(url.host ?? "") ? nil : .block("dienst") }
         if Dienste.teilZu(u) { return .block("dienstteil") }
         if let z = Dienste.startZiel(u), let zu = URL(string: z), zu != url { return .redirect(zu) }

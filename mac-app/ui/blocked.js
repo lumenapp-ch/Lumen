@@ -44,6 +44,7 @@ if (kind === 'kanal') { $('title').textContent = 'Telegram-Kanal gesperrt'; $('l
 if (kind === 'eigene') { $('title').textContent = 'Diese Seite ist gesperrt'; $('lead').textContent = 'Sie steht auf deiner eigenen Sperrliste. Was wolltest du eigentlich tun?'; }
 if (kind === 'dienst') { $('title').textContent = 'Braucht eine Freigabe'; $('lead').textContent = 'Dieser Dienst öffnet sich in Lumen nur, wenn deine Vertrauensperson zustimmt.'; $('sos').classList.add('hidden'); }
 if (kind === 'dienstteil') { $('title').textContent = 'Dieser Teil ist geschlossen'; $('lead').textContent = 'Lumen zeigt hier nur das Nötige. Was wolltest du eigentlich tun?'; $('sos').classList.add('hidden'); }
+if (kind === 'dienstverzicht') { $('title').textContent = 'Das lässt du gerade weg'; $('lead').textContent = 'So hast du es dir unter «Dein Haus» vorgenommen. Jedes Mal, wenn du verzichtest, wirst du freier.'; }
 if (kind === 'dienstzu') { $('title').textContent = 'Gesperrt'; $('lead').textContent = 'Deine Vertrauensperson hat diesen Dienst in Lumen gesperrt.'; $('sos').classList.add('hidden'); }
 if (kind === 'abend') {
   $('title').textContent = 'Abendruhe';
@@ -190,7 +191,7 @@ if (B && kind !== 'ruht') B.info().then(i => {
     if (kind === 'dienst') { $('relHour').textContent = (i.minuten >= 120 ? i.minuten / 60 + ' Stunden freigeben' : (i.minuten || 30) + ' Minuten freigeben'); $('relAlways').classList.add('hidden'); $('rel').open = true; const sm = $('rel').querySelector('summary span'); if (sm) sm.textContent = 'Freigabe durch die Vertrauensperson'; }
   }
   if (!i || kind === 'abend' || kind === 'fokus' || kind === 'schlaf') return;
-  if (i.canRelease && i.host && kind !== 'suche' && kind !== 'video' && kind !== 'live' && kind !== 'dienstteil' && kind !== 'dienstzu') { $('rel').classList.remove('hidden'); $('relHost').textContent = kind === 'kanal' ? 'diesen Kanal' : i.host; }
+  if (i.canRelease && i.host && kind !== 'suche' && kind !== 'video' && kind !== 'live' && kind !== 'dienstteil' && kind !== 'dienstzu' && kind !== 'dienstverzicht') { $('rel').classList.remove('hidden'); $('relHost').textContent = kind === 'kanal' ? 'diesen Kanal' : i.host; }
   if (!('push' in i)) $('frag').classList.add('hidden'); // iPhone: Anfrage an den Begleiter gibt es dort (noch) nicht, nur Code oder Passwort
   if (i.push) { $('fragPush').classList.remove('hidden'); $('fragKopie').textContent = 'Als Nachricht'; }
   if (i.mail === false) $('fragMail').classList.add('hidden');

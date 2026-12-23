@@ -680,11 +680,13 @@ function pinFehler(r) {
 }
 // ---- Schutzregeln für schwierige Dienste (lib/dienste.js), im Browser wie als Web-App ----
 const dienstFrei = new Map(); // Regel-Schlüssel -> freigegeben bis
+const verzichtet = url => dienste.verzichtet(url, (diaryLoad().config || {}).verzicht, Date.now());
 function dienstZiel(wc, url) {
   const st = dienste.stufe(url, s);
-  if (st === 'offen') return null;
   const sperre = art => { if (wc) { lastBlocked.set(wc.id, url); setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#' + art); }); } return { cancel: true }; };
   if (st === 'zu') return sperre('dienstzu');
+  if (verzichtet(url)) return sperre('dienstverzicht');
+  if (st === 'offen') return null;
   if (st === 'freigabe') return (dienstFrei.get(dienste.schluessel(url)) || 0) > Date.now() ? null : sperre('dienst');
   if (dienste.teilZu(url, s)) return sperre('dienstteil');
   const z = dienste.startZiel(url, s);
@@ -714,6 +716,7 @@ setInterval(() => {
       if (wc.isDestroyed() || wc.session !== ses) continue;
       const u = wc.getURL(); if (!/^https?:/.test(u)) continue;
       const st = dienste.stufe(u, s);
+      if (st !== 'zu' && verzichtet(u)) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + '#dienstverzicht'); continue; }
       if (st === 'zu' || (st === 'freigabe' && (dienstFrei.get(dienste.schluessel(u)) || 0) <= Date.now())) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + (st === 'zu' ? '#dienstzu' : '#dienst')); }
     } catch {}
   }
@@ -1157,7 +1160,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -2691,7 +2694,7 @@ ipcMain.handle('schnellsuche', async (e, cmd, arg) => {
       if (k === 'home') { closeInner(); if (!locked) { if (t) t.view.webContents.loadURL(START); else newTab(); } }
       else if (k === 'verlauf') openHistory();
       else if (k === 'downloads') openDownloads();
-      else if (['status', 'hilfe', 'warum', 'verstehen', 'datenschutz'].includes(k)) openPage(k);
+      else if (['status', 'hilfe', 'warum', 'verstehen', 'haus', 'datenschutz'].includes(k)) openPage(k);
       else if (k === 'sos') { if (!glaube()) startSos(); }
       else seiteOeffnen(k);
       break;
@@ -3400,7 +3403,7 @@ ipcMain.handle('history', (e, cmd, arg) => {
 // ---- Tagesübersicht für die Startseite ----
 const DEFAULT_ROUTINE = [];
 // Wochenziel: am Sonntag gesetzt, gilt Montag bis Sonntag danach
-const ZIELE = { ave: 'Alle drei Ave Maria', bewegung: 'Bewegung', routine: 'Ganze Morgenroutine', dank: 'Dankbarkeit notiert', tagebuch: 'Abend im Tagebuch', browser: 'Browserzeit unter 1 Std.' };
+const ZIELE = { ave: 'Alle drei Ave Maria', bewegung: 'Bewegung', routine: 'Alle Gewohnheiten', dank: 'Dankbarkeit notiert', tagebuch: 'Abend im Tagebuch', browser: 'Browserzeit unter 1 Std.' };
 function wochenziel(dd) {
   const now = new Date(); const sun = new Date(now); sun.setDate(now.getDate() - (now.getDay() || 7)); // letzter Sonntag (heute zählt erst ab Montag)
   if (now.getDay() === 0) { const t = dd.days[todayStr(now)] || {}; const z0 = t.woche && t.woche.ziel; if (z0 && ZIELE[z0.art]) return { art: z0.art, titel: ZIELE[z0.art], n: z0.n, ist: 0, neu: true }; }
@@ -3656,6 +3659,7 @@ ipcMain.handle('kurs', (e, cmd, arg) => {
 // Säule des Tages (saeule.html): s = Säule, i = Platz in saeulen.js oder t = eigener Schritt, ok = gemacht. Steht nur im Tagebuch.
 ipcMain.handle('saeule', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/saeule.html')) return null;
+  if (cmd === 'haus') { openPage('haus'); return true; }
   const dd = diaryLoad(), k = todayStr();
   if (cmd === 'setzen' && arg && typeof arg === 'object') {
     const neu = { ok: arg.ok === true };
@@ -3668,6 +3672,19 @@ ipcMain.handle('saeule', (e, cmd, arg) => {
     diarySave(); broadcastDiary();
   }
   return (dd.days[k] || {}).saeule || { ok: false };
+});
+// «Dein Haus» (haus.html): vier kurze Fragen, eine je Säule. Alle Antworten stehen in der Konfiguration des Tagebuchs.
+ipcMain.handle('haus', (e, cmd, arg) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/haus.html')) return null;
+  const dd = diaryLoad(), c = dd.config || {}, neu = {};
+  if (cmd === 'fertig') { innerZurueck(); return true; }
+  if (cmd === 'warum' && typeof arg === 'string') neu.why = arg.trim().slice(0, 600);
+  if (cmd === 'hilfe' && ['ruf', 'raus', 'plan', 'welle', 'gebet'].includes(arg)) neu.ersteHilfe = arg;
+  if (cmd === 'verzicht' && arg && typeof arg === 'object') neu.verzicht = dienste.verzichtSetzen(c.verzicht, String(arg.k), arg.an === true, Date.now());
+  if (cmd === 'gewohnheiten' && Array.isArray(arg)) neu.routine = [...new Set(arg.map(t => String(t).trim().slice(0, 80)).filter(Boolean))].slice(0, 40);
+  if (Object.keys(neu).length) { dd.config = { ...c, ...neu, _t: Date.now() }; diarySave(); broadcastDiary(); }
+  const x = dd.config || {};
+  return { warum: x.why || '', hilfe: x.ersteHilfe || '', verzicht: dienste.verzichtSetzen(x.verzicht, '', false, Date.now()), gewohnheiten: Array.isArray(x.routine) ? x.routine : [] };
 });
 ipcMain.handle('programm', (e, cmd, arg) => {
   // «Zuerst verstehen»: liest und schreibt nur die gewählten Tagesschritte im Plan für schwere Momente
@@ -3774,7 +3791,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'saeule', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'saeule', 'haus', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'timer', 'rechner', 'qr', 'sprachassistent'];
 // Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»): einmal pro Woche auf der Startseite daran erinnern.
 // Kein Zwang: «Später» schweigt wieder eine Woche. Ein offener Link zählt schon als Antwort.
@@ -3807,7 +3824,11 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   if (cmd === 'werkzeug' && WERKZEUGE.includes(arg)) { openPage(arg); return true; }
   if (cmd === 'seite' && arg === 'werkzeuge') { seiteOeffnen('leiste-waehlen'); return true; } // «Startseite anpassen» (start.js): gleich mit Häuschen und Nadeln
   if (cmd === 'seite' && (WZ_ALLE.includes(arg) || WZ_OHNE_SYMBOL.includes(arg) || arg === 'werkzeuge' || arg === 'abgleich' || istWebApp(arg))) { seiteOeffnen(arg); return true; }
-  if (cmd === 'seite' && arg === 'saeule') { openPage('saeule'); return true; }
+  if (cmd === 'seite' && (arg === 'saeule' || arg === 'haus')) { openPage(arg); return true; }
+  if (cmd === 'gewohnheit') { // eine Gewohnheit von heute auf der Startseite abhaken oder zurücknehmen
+    const dd = diaryLoad(), k = todayStr(), g = ((dd.config || {}).routine || []).find(r => r === arg); if (!g) return false;
+    const x = dd.days[k] ||= {}; x.routine = { ...(x.routine || {}), [g]: !(x.routine || {})[g] }; x._t = Date.now(); diarySave(); broadcastDiary(); return true;
+  }
   if (cmd === 'symbole') return wzStart();
   if (cmd === 'tag') return taTun(arg && arg.cmd, arg && arg.arg);
   const dd = diaryLoad(), c = dd.config || {}, x = dd.days[todayStr()] || {};
@@ -3818,7 +3839,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
   const p = streakPattern();
   const l30 = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return todayStr(d); });
   return { streak: p.streak, tage30: nachfallLib.reineTage(dd.days, l30), day: p.day, critical: p.critical, median: p.median, goal: +c.goal || 30,
-    routine: [rDone, rTotal], ave: x.ave || {}, tasks: [tasks.filter(t => t.d).length, tasks.length],
+    routine: [rDone, rTotal], gewohnheiten: rTotal === routine.length ? routine.map(r => [r, !!(x.routine || {})[r]]) : [], ave: x.ave || {}, tasks: [tasks.filter(t => t.d).length, tasks.length],
     open: tasks.filter(t => !t.d).map(t => t.t).slice(0, 5), leitsatz: x.leitsatz || '', rein: x.rein ?? null, saeule: x.saeule || null, zurueck: !glaube() && nachFallOffen(dd), abend: !!(x.gefuehle || x.minus || x.plus), fokus: fzToday(), wochenziel: wochenziel(dd), programme: alleProgInfos(dd), programm: alleProgInfos(dd)[0] || null, tag: taLib.ansicht(taRoh(), taKontext()) };
 });
 
@@ -5206,7 +5227,7 @@ function einfuehrungOeffne(k) {
   if (k === 'hintergrund') innerPage('darstellung', '#bildCard');
   else if (k === 'begleiter') openSettings('s-bericht');
   else if (k === 'status') openPage('status');
-  else if (k === 'verstehen') openPage('verstehen');
+  else if (k === 'verstehen' || k === 'haus') openPage(k);
   else if (['patron', 'tagebuch', 'mail', 'werkzeuge', 'webapp-neu'].includes(k)) seiteOeffnen(k);
   else einfuehrungZurueck = false;
 }
@@ -7044,7 +7065,7 @@ function scheduleDiaryReminders() {
   diaryTimer = setInterval(() => {
     const now = new Date(), hm = now.toTimeString().slice(0, 5), day = now.toDateString();
     for (const [key, time, title, body] of [
-      ['m', cfg.morning ?? '07:00', 'Guten Morgen', 'Zeit für deine Morgenroutine und die Ziele für heute.'],
+      ['m', cfg.morning ?? '07:00', 'Guten Morgen', 'Zeit für deine Gewohnheiten und die Ziele für heute.'],
       ['a', cfg.evening ?? '21:30', 'Abendreflexion', 'Wie war dein Tag? Nimm dir ein paar Minuten für dein Tagebuch.'],
       ['e', '15:00', 'Wann endet dein Tag heute?', 'Kurz festlegen, ab wann du den Tag im Tagebuch abschliesst. Standard: ' + (cfg.abschlussAb || '21:00') + ' Uhr.'],
       ['w', now.getDay() === 0 ? (cfg.weekReview ?? '18:00') : '', 'Wochenrückblick', 'Nimm dir fünf Minuten: Was war gut, wofür bist du dankbar, was nimmst du dir vor?']]) {

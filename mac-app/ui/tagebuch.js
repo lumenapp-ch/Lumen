@@ -192,13 +192,13 @@ function renderRoutine() {
     if (/bibel/i.test(txt)) { extra = document.createElement('a'); extra.href = '#'; extra.textContent = 'Bibel öffnen';
       extra.onclick = e => { e.preventDefault(); L.diary('openBible', ''); }; }
     const row = checkRow(txt, d.routine[txt], () => { d.routine[txt] = !d.routine[txt]; renderRoutine(); save(); }, extra);
-    const del = document.createElement('a'); del.href = '#'; del.className = 'rdel'; del.textContent = '×'; del.title = 'Aus der Morgenroutine entfernen (gilt ab heute)';
+    const del = document.createElement('a'); del.href = '#'; del.className = 'rdel'; del.textContent = '×'; del.title = 'Aus den Gewohnheiten entfernen (gilt ab heute)';
     del.onclick = e => { e.preventDefault(); e.stopPropagation(); routineSetzen(routineList().filter(x => x !== txt)); };
     row.append(del); box.append(row);
   });
   if (!list.length) {
     const p = document.createElement('p'); p.className = 'emptyHint';
-    const a = document.createElement('a'); a.href = '#'; a.textContent = 'Morgenroutine festlegen';
+    const a = document.createElement('a'); a.href = '#'; a.textContent = 'Gewohnheiten wählen';
     a.onclick = e => { e.preventDefault(); $('cfg').click(); setTimeout(() => $('cRoutine').focus(), 100); };
     p.append('Noch leer. Was willst du jeden Morgen tun? ', a); box.append(p);
   }
@@ -206,7 +206,7 @@ function renderRoutine() {
   const done = list.filter(t => d.routine[t]).length + ex.filter(x => x.d).length;
   $('routinePct').textContent = Math.round(100 * done / Math.max(1, list.length + ex.length)) + ' %';
 }
-// Morgenroutine gilt jeden Tag, bis man sie ändert (Wunsch 17.12.): neue Punkte kommen dauerhaft dazu
+// Meine Gewohnheiten gilt jeden Tag, bis man sie ändert (Wunsch 17.12.): neue Punkte kommen dauerhaft dazu
 async function routineSetzen(list) { data.config = { ...cfg(), routine: list }; renderRoutine(); applyReadonly(); await L.diary('saveConfig', data.config); }
 function routineNeu() {
   const box = $('routineExtra'); box.innerHTML = '';

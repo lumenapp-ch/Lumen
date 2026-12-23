@@ -80,7 +80,7 @@
           <em style="color:${a[0]}">${esc(T(karte[1]))}</em>
         </div>
         <div class="tf-karte tf-tag${z.fokus === 'modus' ? ' tf-hl' : ''}">
-          ${kampf ? `<div class="tf-zaehler"><span style="border-color:${a[0]};color:${a[0]}">1</span><div><small style="color:${a[0]}">${esc(T('Tag 1'))}</small><b>${esc(T('Frei seit heute'))}</b></div></div>` : `<small style="color:${a[0]}">${esc(T('Dein Tag'))}</small><b>${esc(T('Morgenroutine'))}</b>`}
+          ${kampf ? `<div class="tf-zaehler"><span style="border-color:${a[0]};color:${a[0]}">1</span><div><small style="color:${a[0]}">${esc(T('Tag 1'))}</small><b>${esc(T('Frei seit heute'))}</b></div></div>` : `<small style="color:${a[0]}">${esc(T('Dein Tag'))}</small><b>${esc(T('Meine Gewohnheiten'))}</b>`}
           ${zeilen(2, [80])}
           ${z.ausrichtung === 'katholisch' ? '<div class="tf-perlen"><i></i><i></i><i></i></div>' : ''}
           <span class="tf-knopf" style="background:linear-gradient(135deg,${a[1]},${a[0]})">${esc(T('Tagebuch'))}</span>

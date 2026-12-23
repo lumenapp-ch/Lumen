@@ -81,10 +81,10 @@
     </div>
     <div class="grid2">
       <div class="card">
-        <h3>Morgenroutine</h3>
+        <h3>Meine Gewohnheiten</h3>
         <div id="routine" class="checks"></div>
         <div class="extra" id="routineExtra"></div>
-        <button class="add" id="addRoutine">＋ Punkt zur Morgenroutine</button>
+        <button class="add" id="addRoutine">＋ Gewohnheit</button>
       </div>
       <div class="card">
         <h3>Leitsatz des Tages</h3>
@@ -142,7 +142,7 @@
       </div>
       <label class="f">Wem will ich nächste Woche bewusst Gutes tun?</label><input type="text" id="w_gutes">
       <label class="f">Mein Wochenziel (Lumen zählt mit)</label>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="wzArt" style="width:auto"><option value="">kein Ziel</option><option value="ave" id="wzAve">Alle drei Ave Maria</option><option value="routine">Ganze Morgenroutine</option><option value="bewegung">Bewegung</option><option value="dank">Dankbarkeit notieren</option><option value="tagebuch">Abend im Tagebuch</option><option value="browser">Browserzeit unter 1 Std.</option></select>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="wzArt" style="width:auto"><option value="">kein Ziel</option><option value="ave" id="wzAve">Alle drei Ave Maria</option><option value="routine">Alle Gewohnheiten</option><option value="bewegung">Bewegung</option><option value="dank">Dankbarkeit notieren</option><option value="tagebuch">Abend im Tagebuch</option><option value="browser">Browserzeit unter 1 Std.</option></select>
       <input type="number" id="wzN" min="1" max="21" style="width:70px"> <span id="wzEinheit" class="small">Tage</span></div>
     </div>
     <div class="card">
@@ -219,7 +219,7 @@
 <div class="modal hidden" id="cfgModal"><div class="sheet">
   <button class="close" data-close>×</button>
   <h2>Tagebuch anpassen</h2>
-  <label class="f">Morgenroutine (ein Punkt pro Zeile)</label>
+  <label class="f">Gewohnheiten (eine pro Zeile)</label>
   <textarea id="cRoutine" rows="6"></textarea>
   <label class="f">Bereiche der Verantwortung (genau drei, durch Komma getrennt)</label>
   <input type="text" id="cAreas">

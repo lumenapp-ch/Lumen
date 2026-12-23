@@ -240,7 +240,7 @@ final class Diary {
     /// Neue Tagebücher starten leer: die Routine legt jede Person selbst fest (wie Mac 1.9).
     static let defaultRoutine: [String] = []
 
-    static let ziele = ["ave": "Alle drei Ave Maria", "bewegung": "Bewegung", "routine": "Ganze Morgenroutine",
+    static let ziele = ["ave": "Alle drei Ave Maria", "bewegung": "Bewegung", "routine": "Alle Gewohnheiten",
                         "dank": "Dankbarkeit notiert", "tagebuch": "Abend im Tagebuch", "browser": "Browserzeit unter 1 Std."]
 
     /// Wochenziel vom letzten Sonntag und der Stand dieser Woche (wie Mac 1.24)
@@ -329,9 +329,38 @@ final class Diary {
         return true
     }
 
+    /// Eine Gewohnheit von heute auf der Startseite abhaken oder zurücknehmen
+    func gewohnheit(_ name: String) -> Bool {
+        guard (config["routine"] as? [String] ?? []).contains(name) else { return false }
+        log { d in var r = d["routine"] as? [String: Any] ?? [:]; r[name] = !(r[name] as? Bool == true); d["routine"] = r }
+        changed(); return true
+    }
+
+    /// «Dein Haus» (haus.html), wie am Mac: vier kurze Fragen, alle Antworten in der Konfiguration des Tagebuchs
+    func haus(_ cmd: String, _ arg: Any?, page: String) -> Any? {
+        guard page == "haus.html" else { return nil }
+        var c = config, neu = true
+        switch cmd {
+        case "fertig": Navigation.shared.closePages(); return true
+        case "warum": c["why"] = String((arg as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(600))
+        case "hilfe": if let a = arg as? String, ["ruf", "raus", "plan", "welle", "gebet"].contains(a) { c["ersteHilfe"] = a } else { neu = false }
+        case "verzicht":
+            let a = arg as? [String: Any] ?? [:]
+            c["verzicht"] = Dienste.verzichtSetzen(c["verzicht"], a["k"] as? String ?? "", a["an"] as? Bool == true)
+        case "gewohnheiten":
+            var l: [String] = []
+            for t in arg as? [String] ?? [] { let x = String(t.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)); if !x.isEmpty, !l.contains(x) { l.append(x) } }
+            c["routine"] = Array(l.prefix(40))
+        default: neu = false
+        }
+        if neu { c["_t"] = Date().timeIntervalSince1970 * 1000; setTop("config", c); changed(); Navigation.shared.seiteNeu("start") }
+        return ["warum": c["why"] ?? "", "hilfe": c["ersteHilfe"] ?? "", "verzicht": Dienste.verzichtSetzen(c["verzicht"], "", false), "gewohnheiten": c["routine"] ?? [Any]()]
+    }
+
     /// Säule des Tages (saeule.html): s = Säule, i = Platz in saeulen.js oder t = eigener Schritt, ok = gemacht. Wie am Mac nur im Tagebuch.
     func saeule(_ cmd: String, _ arg: Any?, page: String) -> Any? {
         guard page == "saeule.html" else { return nil }
+        if cmd == "haus" { Navigation.shared.openSeite("haus"); return true }
         if cmd == "setzen", let a = arg as? [String: Any] {
             var neu: [String: Any] = ["ok": a["ok"] as? Bool == true]
             if let s = a["s"] as? String, ["schutz", "verzicht", "gewohnheiten", "gemeinschaft", "glaube", "warum"].contains(s) {
@@ -360,7 +389,7 @@ final class Diary {
         let abend = ["gefuehle", "minus", "plus"].contains { !((x[$0] as? String) ?? "").isEmpty }
         let progs = Program.alleInfos()
         return ["programme": progs, "programm": progs.first ?? NSNull(), "wochenziel": wochenziel(), "fokus": FocusTimes.today(), "streak": p["streak"] ?? 0, "tage30": reineTage30() ?? NSNull(), "day": p["day"] ?? 1, "critical": p["critical"] ?? false, "median": p["median"] ?? NSNull(),
-                "goal": goal > 0 ? goal : 30, "routine": [rDone, rTotal], "ave": x["ave"] ?? [String: Any](),
+                "goal": goal > 0 ? goal : 30, "routine": [rDone, rTotal], "gewohnheiten": extra.isEmpty ? routine.map { [$0, done[$0] as? Bool == true] as [Any] } : [], "ave": x["ave"] ?? [String: Any](),
                 "tasks": [tasks.filter { $0["d"] as? Bool == true }.count, tasks.count],
                 "open": Array(tasks.filter { $0["d"] as? Bool != true }.compactMap { $0["t"] as? String }.prefix(5)),
                 "leitsatz": x["leitsatz"] as? String ?? "", "rein": x["rein"] ?? NSNull(), "saeule": x["saeule"] ?? NSNull(), "zurueck": AppStore.shared.settings.modus != "glaube" && nachFallOffen(), "abend": abend, "tag": Tagesablauf.ansicht()]
@@ -629,7 +658,7 @@ final class Diary {
     func scheduleReminders() {
         let cfg = config
         let items: [(String, String, String, String, Int?)] = [
-            ("lumen.morgen", cfg["morning"] as? String ?? "07:00", "Guten Morgen", "Zeit für deine Morgenroutine und die Ziele für heute.", nil),
+            ("lumen.morgen", cfg["morning"] as? String ?? "07:00", "Guten Morgen", "Zeit für deine Gewohnheiten und die Ziele für heute.", nil),
             ("lumen.abend", cfg["evening"] as? String ?? "21:30", "Abendreflexion", "Wie war dein Tag? Nimm dir ein paar Minuten für dein Tagebuch.", nil),
             // Sonntag (weekday 1): Wochenrückblick
             ("lumen.ende", "15:00", "Wann endet dein Tag heute?",
@@ -693,6 +722,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "kontakte" { return (await Kontakte.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "anlauf" { return (await Anlauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "begleiten" { return (await Begleiten.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "haus" { return (Diary.shared.haus(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "saeule" { return (Diary.shared.saeule(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "kurs" { return (Kurs.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "rueckmeldung" { return (Rueckmeldung.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
@@ -751,6 +781,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "start" {
             switch cmd {
             case "openDiary": Navigation.shared.openJournal(); return (true, nil)
+            case "gewohnheit": return (Diary.shared.gewohnheit(arg as? String ?? ""), nil)
             case "tag":
                 let a = arg as? [String: Any] ?? [:]
                 return (Tagesablauf.tun(a["cmd"] as? String ?? "", a["arg"].flatMap { $0 is NSNull ? nil : $0 }), nil)

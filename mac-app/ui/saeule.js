@@ -44,6 +44,7 @@ function waehlen(S, o, jetzt) {
   $('eigen').onsubmit = e => { e.preventDefault(); const t = $('eigenT').value.trim(); if (t) { $('eigenT').value = ''; nimm({ s: sucht, t }); } };
 }
 $('zurueck').onclick = () => { sucht = ''; zeigen(); };
+$('haus').onclick = () => window.lumen.saeule('haus');
 async function laden() {
   heute = new Date(); if (gewaehlt == null) gewaehlt = wt();
   stand = (await window.lumen.saeule('stand')) || stand; zeigen();

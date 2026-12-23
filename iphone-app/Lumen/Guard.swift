@@ -155,6 +155,7 @@ final class Guard: ObservableObject {
             case "begleiter": Navigation.shared.openSeite("settings")
             case "status": Navigation.shared.openSeite("status")
             case "verstehen": Navigation.shared.openSeite("verstehen")
+            case "haus": Navigation.shared.openSeite("haus")
             case let k where ["webapp-neu", "werkzeuge"].contains(k): Navigation.shared.openSeite(k)
             case let k where ["patron", "tagebuch"].contains(k): Navigation.shared.openSeite(k)
             default: break
