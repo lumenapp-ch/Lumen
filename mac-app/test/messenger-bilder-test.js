@@ -6,6 +6,8 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const { messengerSeite } = require('../lib/messenger-seiten');
 const W = 'https://web.whatsapp.com/';
 assert(messengerSeite(W) && messengerSeite(W, 'https://web.whatsapp.com/x'));
+// Threema Web leitet von web.threema.ch auf web.threema.com um (gesehen am 22.12.2026)
+for (const u of ['https://web.threema.ch/', 'https://web.threema.com/']) assert(messengerSeite(u, u), u);
 for (const [a, b] of [['https://www.instagram.com/'], ['http://web.whatsapp.com/'], ['https://web.whatsapp.com.boese.ch/'], [W, 'https://boese.ch/'], [W, ''], ['https://boese.ch/', W]]) assert(!messengerSeite(a, b), a + ' ' + b);
 
 const { _electron } = require('playwright');

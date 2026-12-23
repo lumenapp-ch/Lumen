@@ -38,12 +38,16 @@
   v:
   - Garde ton cœur plus que toute autre chose, car de lui jaillissent les sources de la vie.
   - Spr 4,23
-  i: Quand on est fatigué et seul, on décide moins bien le soir que le matin. Les personnes qui se maîtrisent bien ne luttent pas plus souvent contre les tentations, elles y entrent plus rarement. Elles posent des obstacles avant que cela devienne difficile. Ce n’est pas de la méfiance envers toi, c’est de la prudence.
+  i: 'Quand on est fatigué et seul, on décide moins bien le soir que le matin. Les personnes qui se maîtrisent bien ne luttent pas plus souvent contre les tentations, elles y entrent plus rarement. Elles posent des obstacles avant que cela devienne difficile. Ce n’est pas de la méfiance envers toi, c’est de la prudence.
+
+
+    Les obstacles ont aussi un coût. Quand on renonce à une app, on manque des choses, et cela a le droit de faire mal. Commence aujourd’hui par une seule.'
   vor: Quand je vais me coucher, alors le téléphone reste dehors.
-  a: 'Trois obstacles : téléphone et ordinateur hors de la chambre la nuit (si nécessaire, achète un réveil). Vérifie que Lumen protège tous tes appareils. Supprime une app ou un compte qui te tire régulièrement vers le bas. Lumen note ces obstacles dans ton plan.'
+  a: 'Trois obstacles : téléphone et ordinateur hors de la chambre la nuit (si nécessaire, achète un réveil). Vérifie que Lumen protège tous tes appareils. Renonce à une première app qui te tire régulièrement vers le bas : ci-dessous, tu décides laquelle. Lumen note ces obstacles dans ton plan.'
   f: Où ai-je évité une tentation aujourd’hui au lieu de lutter contre elle ?
   g: Seigneur, donne-moi la prudence d’éviter les chemins qui me rendent faible. Amen.
   plan: huerden
+  apps: eine
 - n: 5
   t: La vague
   v:
@@ -271,17 +275,20 @@
   f: Comment mon corps s’est-il senti après avoir bougé ?
   g: Créateur, merci pour mon corps. Fais que j’en use bien et que je te serve par lui. Amen.
   plan: notbewegung
-- n: 27
-  t: L’écran avec mesure
+- t: De quoi ai-je vraiment besoin ?
   v:
-  - 'Prenez bien garde à votre conduite : ne vivez pas comme des fous, mais comme des sages.'
-  - Eph 5,15
-  i: Faire défiler sans but ouvre beaucoup de portes qu’on ne voulait pas ouvrir. Des règles claires t’épargnent des décisions. Il ne s’agit pas de renoncer à tout, mais de trouver une bonne mesure.
-  vor: Si je remarque que je fais défiler sans but, alors je pose l’appareil.
-  a: 'Fixe trois règles, par exemple : pas de téléphone dans la salle de bain, pas au lit, réseaux sociaux seulement à heures fixes. Lumen peut aider avec des limites de temps et des temps de concentration.'
-  f: Combien de temps ai-je passé aujourd’hui sans but devant l’écran ?
-  g: Seigneur, apprends-moi à bien utiliser mon temps. Amen.
-  plan: huerden
+  - Tout m’est permis, mais tout n’est pas utile ; tout m’est permis, mais moi, je ne me laisserai dominer par quoi que ce soit.
+  - 1 Kor 6,12
+  i: 'Certaines apps te rendent vraiment service. D’autres sont là seulement parce qu’elles l’ont toujours été, et elles te coûtent chaque jour du temps, du calme et parfois davantage. Aujourd’hui, tu les passes en revue une par une et tu te demandes : ai-je besoin de toi, ou me suis-je seulement habitué à toi ?
+
+
+    Renoncer fait mal. Tu vas manquer quelque chose, et ta main cherchera encore un moment dans le vide. Cela ne veut pas dire que tu t’y prends mal. Jésus n’a jamais promis que le chemin avec lui ne coûte rien. Mais il le fait avec toi, et ce que tu lâches fait de la place pour ce que tu aimes vraiment.'
+  vor: Si ma main cherche une app qui n’est plus là, alors je pose le téléphone et je supporte ce vide pendant une minute.
+  a: 'Prends environ 15 minutes et passe tes apps en revue une par une. Décide pour chacune : est-ce qu’elle reste, est-ce que je l’utilise seulement sur l’ordinateur, est-ce que je la bloque ou est-ce que je la supprime ?'
+  f: Qu’est-ce qui m’a manqué aujourd’hui, et qu’ai-je eu à la place ?
+  g: Seigneur, tu sais à quoi je suis attaché. Donne-moi le courage de lâcher ce qui me lie, et reste près de moi quand je ressens le vide. Amen.
+  apps: wahl
+  n: 27
 - n: 28
   t: Quatre semaines
   v:
@@ -362,6 +369,7 @@
   i: Cinq semaines. Tu connais maintenant ta chaîne, tes déclencheurs, tes petits renards et ton feu tricolore. Ce n’est pas une raison d’avoir honte, mais un savoir qui protège.
   a: 'Relecture de la semaine : qu’est-ce qui m’a aidé ? Qu’est-ce qui était difficile ? Qu’est-ce que je garde ? Montre ton feu tricolore à ta personne de confiance, si tu veux. Dans le cours « En chemin ensemble », la leçon 5 approfondit ce thème.'
   g: Merci, Seigneur, pour tout ce que j’ai appris sur moi. Continue de me conduire. Amen.
+  apps: rueck
 - n: 36
   t: L’ennui, une invitation
   v:
@@ -444,6 +452,7 @@
   i: 'Tu sais maintenant non seulement quand cela devient difficile, mais aussi pourquoi. Cela change le combat : il se dirige moins contre toi et davantage vers ce dont tu as vraiment besoin.'
   a: 'Relecture de la semaine : qu’est-ce qui m’a aidé ? Qu’est-ce qui était difficile ? Qu’est-ce que je garde ? Raconte à ta personne de confiance quel désir tu as découvert, si tu veux. Dans le cours « En chemin ensemble », la leçon 6 approfondit ce thème.'
   g: Merci, Seigneur, de vouloir me donner la vie en abondance. Amen.
+  apps: noch
 - n: 43
   t: La voix de l’excuse
   v:

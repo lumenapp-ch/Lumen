@@ -38,12 +38,16 @@
   v:
   - Più di ogni cosa degna di cura custodisci il tuo cuore, perché da esso sgorga la vita.
   - Spr 4,23
-  i: Chi è stanco e solo decide peggio la sera che la mattina. Le persone che si dominano bene non combattono più spesso contro le tentazioni, ci finiscono dentro più raramente. Mettono ostacoli prima che diventi difficile. Non è sfiducia verso di te, è prudenza.
+  i: 'Chi è stanco e solo decide peggio la sera che la mattina. Le persone che si dominano bene non combattono più spesso contro le tentazioni, ci finiscono dentro più raramente. Mettono ostacoli prima che diventi difficile. Non è sfiducia verso di te, è prudenza.
+
+
+    Gli ostacoli hanno anche un costo. Chi rinuncia a un’app si perde delle cose, e questo può fare male. Comincia oggi con una sola.'
   vor: Quando vado a letto, allora il telefono resta fuori.
-  a: 'Tre ostacoli: telefono e portatile fuori dalla camera durante la notte (se serve, compra una sveglia). Controlla che Lumen protegga tutti i tuoi dispositivi. Elimina un’app o un account che ti trascina regolarmente in basso. Lumen annota gli ostacoli nel tuo piano.'
+  a: 'Tre ostacoli: telefono e portatile fuori dalla camera durante la notte (se serve, compra una sveglia). Controlla che Lumen protegga tutti i tuoi dispositivi. Rinuncia a una prima app che ti trascina regolarmente in basso: qui sotto decidi quale. Lumen annota gli ostacoli nel tuo piano.'
   f: Dove oggi ho evitato una tentazione invece di combatterla?
   g: Signore, dammi la prudenza di evitare le strade che mi rendono debole. Amen.
   plan: huerden
+  apps: eine
 - n: 5
   t: L’onda
   v:
@@ -271,17 +275,20 @@
   f: Come si è sentito il mio corpo dopo il movimento?
   g: Creatore, grazie per il mio corpo. Fa’ che lo usi bene e che con esso ti serva. Amen.
   plan: notbewegung
-- n: 27
-  t: Lo schermo con misura
+- t: Di che cosa ho davvero bisogno?
   v:
-  - Fate molta attenzione al vostro modo di vivere, comportandovi non da stolti ma da saggi.
-  - Eph 5,15
-  i: Scorrere senza meta apre molte porte che non si volevano aprire. Regole chiare ti risparmiano decisioni. Non si tratta di rinunciare a tutto, ma di trovare una buona misura.
-  vor: Se mi accorgo che scorro senza meta, allora metto via il dispositivo.
-  a: 'Stabilisci tre regole, per esempio: niente telefono in bagno, non a letto, social solo in orari fissi. Lumen può aiutare con limiti di tempo e orari di concentrazione.'
-  f: Quanto tempo ho passato oggi senza meta davanti allo schermo?
-  g: Signore, insegnami a usare bene il mio tempo. Amen.
-  plan: huerden
+  - Tutto mi è permesso, ma non tutto torna bene. Tutto mi è permesso, ma io non sarò schiavo di cosa alcuna.
+  - 1 Kor 6,12
+  i: 'Alcune app ti servono davvero. Altre ci sono solo perché ci sono sempre state, e ogni giorno ti costano tempo, calma e a volte di più. Oggi le passi in rassegna una per una e chiedi: ho bisogno di te, o mi sono solo abituato a te?
+
+
+    Rinunciare fa male. Ti perderai qualcosa, e per un po’ la mano cercherà ancora nel vuoto. Non vuol dire che stai sbagliando. Gesù non ha mai promesso che la via con lui non costi nulla. Ma la percorre con te, e ciò che lasci andare fa spazio a ciò che ami davvero.'
+  vor: Se la mia mano cerca un’app che non c’è più, allora metto via il telefono e resto un minuto in quel vuoto.
+  a: 'Prenditi circa 15 minuti e passa in rassegna le tue app una per una. Decidi per ciascuna: resta, la uso solo al computer, la blocco o la elimino?'
+  f: Che cosa mi è mancato oggi, e che cosa ho avuto al suo posto?
+  g: Signore, tu sai a che cosa sono attaccato. Dammi il coraggio di lasciare ciò che mi lega, e resta con me quando sento il vuoto. Amen.
+  apps: wahl
+  n: 27
 - n: 28
   t: Quattro settimane
   v:
@@ -362,6 +369,7 @@
   i: Cinque settimane. Ora conosci la tua catena, i tuoi fattori scatenanti, le tue piccole volpi e il tuo semaforo. Non è motivo di vergogna, ma conoscenza che protegge.
   a: 'Revisione della settimana: che cosa mi ha aiutato? Che cosa è stato difficile? Che cosa porto con me? Mostra il tuo semaforo alla tua persona di fiducia, se vuoi. Nel corso «In cammino insieme» la lezione 5 approfondisce questo tema.'
   g: Grazie, Signore, per tutto ciò che ho imparato su di me. Continua a guidarmi. Amen.
+  apps: rueck
 - n: 36
   t: La noia come invito
   v:
@@ -444,6 +452,7 @@
   i: 'Ora sai non solo quando diventa difficile, ma anche perché. Questo cambia la lotta: si rivolge meno contro di te e più verso ciò di cui hai davvero bisogno.'
   a: 'Revisione della settimana: che cosa mi ha aiutato? Che cosa è stato difficile? Che cosa porto con me? Racconta alla tua persona di fiducia quale desiderio hai scoperto, se vuoi. Nel corso «In cammino insieme» la lezione 6 approfondisce questo tema.'
   g: Grazie, Signore, perché vuoi donarmi la vita in abbondanza. Amen.
+  apps: noch
 - n: 43
   t: La voce della scusa
   v:

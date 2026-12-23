@@ -12,7 +12,7 @@ def lies(name):
     return yaml.safe_load(open(p, encoding='utf-8')) if os.path.exists(p) else None
 
 def tag_json(d):
-    x = {k: d[k] for k in ('t', 'v', 'i', 'vor', 'a', 'plan', 'f', 'g', 'hilfe', 'ls', 'gs') if k in d and d[k] not in (None, {}, '')}
+    x = {k: d[k] for k in ('t', 'v', 'i', 'vor', 'a', 'plan', 'apps', 'f', 'g', 'hilfe', 'ls', 'gs') if k in d and d[k] not in (None, {}, '')}
     return x
 
 def baue(l):

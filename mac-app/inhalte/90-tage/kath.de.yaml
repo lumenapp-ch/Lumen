@@ -38,13 +38,17 @@
   v:
   - Mehr als alles hüte dein Herz; denn von ihm geht das Leben aus.
   - Spr 4,23
-  i: Wer müde und allein ist, entscheidet am Abend schlechter als am Morgen. Menschen, die sich gut im Griff haben, kämpfen nicht öfter gegen Versuchungen, sie geraten seltener hinein. Sie bauen Hürden ein, bevor es schwer wird. Das ist kein Misstrauen gegen dich, sondern Klugheit.
+  i: 'Wer müde und allein ist, entscheidet am Abend schlechter als am Morgen. Menschen, die sich gut im Griff haben, kämpfen nicht öfter gegen Versuchungen, sie geraten seltener hinein. Sie bauen Hürden ein, bevor es schwer wird. Das ist kein Misstrauen gegen dich, sondern Klugheit.
+
+
+    Hürden kosten auch etwas. Wer eine App weglässt, verpasst Dinge, und das darf wehtun. Fang heute mit einer einzigen an.'
   vor: Wenn ich ins Bett gehe, dann bleibt das Handy draussen.
-  a: 'Drei Hürden: Handy und Laptop über Nacht ausserhalb des Schlafzimmers (falls nötig einen Wecker kaufen). Prüfen, ob Lumen auf allen deinen Geräten schützt. Eine App oder ein Konto entfernen, das dich regelmässig hinunterzieht. Lumen notiert die Hürden in deinem Plan.'
+  a: 'Drei Hürden: Handy und Laptop über Nacht ausserhalb des Schlafzimmers (falls nötig einen Wecker kaufen). Prüfen, ob Lumen auf allen deinen Geräten schützt. Eine erste App weglassen, die dich regelmässig hinunterzieht: Unten entscheidest du, welche. Lumen notiert die Hürden in deinem Plan.'
   f: Wo bin ich heute einer Versuchung ausgewichen, statt gegen sie zu kämpfen?
   g: Herr, gib mir Klugheit, die Wege zu meiden, die mich schwach machen. Amen.
   n: 4
   plan: huerden
+  apps: eine
 - t: Die Welle
   v:
   - Gott ist uns Zuflucht und Stärke, als mächtig erfahren, als Helfer in Nöten.
@@ -272,17 +276,20 @@
   g: Schöpfer, danke für meinen Leib. Lass mich ihn gut gebrauchen und dir damit dienen. Amen.
   n: 26
   plan: notbewegung
-- t: Bildschirm mit Mass
+- t: Was brauche ich wirklich?
   v:
-  - Achtet also sorgfältig darauf, wie ihr euer Leben führt, nicht wie Toren, sondern wie Kluge!
-  - Eph 5,15
-  i: Ziellos scrollen öffnet viele Türen, die man nicht öffnen wollte. Klare Regeln nehmen dir Entscheidungen ab. Es geht nicht um Verzicht auf alles, sondern um ein gutes Mass.
-  vor: Wenn ich merke, dass ich ohne Ziel scrolle, dann lege ich das Gerät weg.
-  a: 'Leg drei Regeln fest, etwa: kein Handy im Bad, nicht im Bett, soziale Medien nur zu festen Zeiten. Lumen kann mit Zeitlimits und Fokuszeiten helfen.'
-  f: Wie viel Zeit habe ich heute ohne Ziel am Bildschirm verbracht?
-  g: Herr, lehre mich, meine Zeit gut zu nutzen. Amen.
+  - Alles ist mir erlaubt, aber nicht alles frommt; alles ist mir erlaubt, aber ich will mich von nichts knechten lassen.
+  - 1 Kor 6,12
+  i: 'Manche App dient dir wirklich. Andere sind nur da, weil sie schon immer da waren, und sie kosten dich jeden Tag Zeit, Ruhe und manchmal mehr. Heute gehst du sie einzeln durch und fragst: Brauche ich dich, oder habe ich mich nur an dich gewöhnt?
+
+
+    Verzichten tut weh. Du wirst etwas verpassen, und die Hand greift noch eine Weile ins Leere. Das heisst nicht, dass du es falsch machst. Jesus hat nie versprochen, dass der Weg mit ihm nichts kostet. Aber er geht ihn mit dir, und was du loslässt, macht Platz für das, was du wirklich liebst.'
+  vor: Wenn meine Hand nach einer App sucht, die nicht mehr da ist, dann lege ich das Handy weg und halte die Lücke eine Minute aus.
+  a: 'Nimm dir etwa 15 Minuten und geh deine Apps einzeln durch. Entscheide bei jeder: Bleibt sie, nutze ich sie nur noch am Computer, sperre ich sie oder lösche ich sie?'
+  f: Was hat mir heute gefehlt, und was hatte ich dafür?
+  g: Herr, du weisst, woran ich hänge. Gib mir Mut, loszulassen, was mich bindet, und bleib bei mir, wenn es leer wird. Amen.
+  apps: wahl
   n: 27
-  plan: huerden
 - t: Vier Wochen
   v:
   - 'Ich erhebe meine Augen zu den Bergen: Woher kommt mir Hilfe? Meine Hilfe kommt vom Herrn.'
@@ -363,6 +370,7 @@
   a: 'Wochenrückblick: Was hat mir geholfen? Was war schwer? Was nehme ich mit? Zeig deiner Vertrauensperson deine Ampel, wenn du magst. Im Kurs «Gemeinsam unterwegs» vertieft Lektion 5 dieses Thema.'
   g: Danke, Herr, für alles, was ich über mich gelernt habe. Führe mich weiter. Amen.
   n: 35
+  apps: rueck
 - t: Langeweile als Einladung
   v:
   - Lasst ab und erkennt, dass ich Gott bin!
@@ -445,6 +453,7 @@
   a: 'Wochenrückblick: Was hat mir geholfen? Was war schwer? Was nehme ich mit? Erzähl deiner Vertrauensperson, welche Sehnsucht du entdeckt hast, wenn du magst. Im Kurs «Gemeinsam unterwegs» vertieft Lektion 6 dieses Thema.'
   g: Danke, Herr, dass du mir das Leben in Fülle schenken willst. Amen.
   n: 42
+  apps: noch
 - t: Die Stimme der Ausrede
   v:
   - Die Wahrheit wird euch befreien.

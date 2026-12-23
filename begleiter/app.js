@@ -880,10 +880,11 @@ function kurs(arg) {
       <div class="lbl" style="margin-top:12px">Zum Einstieg</div><ul class="kursf">${li(K.checkin.vp)}</ul>
       <div class="lbl" style="margin-top:12px">Fragen, die du stellen kannst</div><ol class="kursf">${li(l.vp)}</ol>
       <details style="margin-top:6px"><summary>Zum Vertiefen</summary><ol class="kursf">${li(l.vpv)}</ol></details>
+      ${l.z ? `<div class="lbl" style="margin-top:12px">Übung zu zweit</div><p><b>${esc(KT(l.z.t))}</b></p><p>${esc(KT(l.z.an))}</p><ol class="kursf">${li(l.z.vp)}</ol>` : ''}
       <div class="lbl" style="margin-top:12px">Was hilft</div><ul class="kursf">${li(l.hilft)}</ul>
       <div class="lbl" style="margin-top:12px">Lieber nicht</div><ul class="kursf">${li(l.nicht)}</ul>
       <div class="tip"><b>Für dich:</b> ${esc(KT(l.tip))}</div>
-      <details style="margin-top:8px"><summary>Was ${esc(name())} in dieser Lektion liest</summary>${l.p.map(p => `<p>${esc(KT(p))}</p>`).join('')}<p><b>Übung «${esc(KT(l.ut))}»:</b> ${esc(KT(l.u))}</p></details>
+      <details style="margin-top:8px"><summary>Was ${esc(name())} in dieser Lektion liest</summary>${l.p.map(p => `<p>${esc(KT(p))}</p>`).join('')}<p><b>Übung «${esc(KT(l.ut))}»:</b> ${esc(KT(l.u))}</p>${l.z ? `<p><b>Übung «${esc(KT(l.z.t))}»:</b> ${l.z.p.map(p => esc(KT(p))).join(' ')}</p>` : ''}</details>
      </div>`;
   }
   app.innerHTML = `<a class="back" href="#hilfe">‹ Hilfe</a>` + kopf('Gemeinsam unterwegs', 'Leitfaden für eure Gespräche') +

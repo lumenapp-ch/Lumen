@@ -2,7 +2,7 @@
 // Braucht playwright (wie die Fenster-Tests).
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), assert = require('assert');
 (async () => {
-  const b = await chromium.launch(), ui = path.join(__dirname, '..', 'ui');
+  const b = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' })), ui = path.join(__dirname, '..', 'ui');
   const bild = [...fs.readFileSync(path.join(ui, 'bilder', 'wald-fruehlingsweg-klein.jpg'))];
   for (const datei of [path.join(ui, 'classifier.js'), path.join(ui, '..', '..', 'iphone-app', 'WebEigen', 'classifier.js')]) {
     const p = await b.newPage(); await p.setContent('<p></p>');

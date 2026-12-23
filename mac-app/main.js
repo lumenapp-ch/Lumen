@@ -539,6 +539,9 @@ async function bildschirmPruefen(wcTest, tab) {
   const url = wc.getURL();
   let host = ''; try { host = new URL(url).hostname; } catch {}
   if (!/^https?:/.test(url) || eigeneSeite(url) || hostAllowed(host) || wc.__lumenBp === url) return 'frei';
+  // YouTube-Video: Der Videofilter prüft jedes laufende Bild selbst, samt Titel und Kanal. Die Bildschirmprüfung kennt den Titel nicht
+  // und verwischte bei einem einzigen Fehlalarm die ganze Seite (22.12.).
+  if (s.videoFilter !== false && ytVid(url)) return 'video';
   // Ganz verdecktes Fenster oder gesperrter Bildschirm: Niemand sieht die Seite, darum nur alle 30 Sekunden statt alle 2 (22.12., Akku)
   if (!wcTest) {
     let verdeckt = asGesperrt; try { verdeckt = verdeckt || wc.mainFrame.visibilityState === 'hidden'; } catch {}
@@ -2901,7 +2904,7 @@ ipcMain.handle('ytfrei', (e, a) => {
   const wc = e.sender, v = ytVid(wc.getURL());
   if (!s.enabled || !v || !a || typeof a !== 'object' || a.v !== v) return false;
   // Musikvideos, die YouTube selbst einschränkt, bleiben zu (22.12.): Das sind meist genau die freizügigen
-  if (suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat) !== 'ok') return false;
+  if (!['ok', 'kirche'].includes(suchfilter.videoUrteil(a.titel, a.kanal, a.text, a.kat))) return false;
   const neu = !ytFrei.has(wc.id);
   ytFrei.set(wc.id, { v, bis: Date.now() + 3 * 3600e3 });
   if (neu) {
@@ -4348,7 +4351,7 @@ const WEBAPPS = {
   whatsapp: { url: 'https://web.whatsapp.com/', ok: u => /^https:\/\/([a-z0-9-]+\.)*whatsapp\.(com|net)\//i.test(u), titel: 'WhatsApp' },
   telegram: { url: 'https://web.telegram.org/k/', ok: u => /^https:\/\/([a-z0-9-]+\.)*(telegram\.org|t\.me)\//i.test(u), titel: 'Telegram' },
   zoom: { url: 'https://app.zoom.us/wc/home', ok: u => /^https:\/\/([a-z0-9-]+\.)*zoom\.(us|com)\//i.test(u), titel: 'Zoom' },
-  threema: { url: 'https://web.threema.ch/', ok: u => /^https:\/\/([a-z0-9-]+\.)*threema\.ch\//i.test(u), titel: 'Threema' }
+  threema: { url: 'https://web.threema.com/', ok: u => /^https:\/\/([a-z0-9-]+\.)*threema\.(ch|com)\//i.test(u), titel: 'Threema' }
 };
 const MESSENGER = ['whatsapp', 'telegram', 'threema', 'zoom'];
 // ---------- Messenger-Links auf Webseiten (Wunsch 18.12.) ----------
@@ -4371,7 +4374,7 @@ function messengerZiel(roh) {
     return { name: 'telegram', ziel: inv ? 'https://web.telegram.org/k/#?tgaddr=' + encodeURIComponent('tg://join?invite=' + inv) : u ? 'https://web.telegram.org/k/#@' + u : WEBAPPS.telegram.url };
   }
   if (h === 'web.telegram.org') return { name: 'telegram', ziel: x.toString().replace(/^http:/, 'https:') };
-  if (h === 'threema.id' || h === 'web.threema.ch') return { name: 'threema', ziel: WEBAPPS.threema.url };
+  if (h === 'threema.id' || h === 'web.threema.ch' || h === 'web.threema.com') return { name: 'threema', ziel: WEBAPPS.threema.url };
   if (/(^|\.)zoom\.(us|com)$/.test(h)) { const id = (/^\/(?:j|my|wc\/join)\/(\d{9,11})/.exec(p) || [])[1]; if (id) return { name: 'zoom', ziel: 'https://app.zoom.us/wc/join/' + id + (q.get('pwd') ? '?pwd=' + encodeURIComponent(q.get('pwd')) : '') }; }
   return null;
 }

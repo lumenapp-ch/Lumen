@@ -59,7 +59,9 @@ const SEITE = `<!doctype html><title>Predigt zum Advent - YouTube</title><style>
     const n = await ansicht(neu); f = await fenster();
     pruefe(n.sichtbar && n.b.y > 0 && !f.voll && !(await js('!!document.fullscreenElement')), 'neuer Tab beendet das Vollbild ' + JSON.stringify([n, f]));
 
-    // Bildschirmprüfung schlägt an: Vollbild endet, damit der Hinweis zu sehen ist
+    // Bildschirmprüfung schlägt an: Vollbild endet, damit der Hinweis zu sehen ist. Nicht auf /watch: YouTube-Videoseiten lässt sie aus,
+    // dort prüft der Videofilter jedes Bild selbst (test/youtube-start-test.js)
+    await js(`history.pushState({}, '', '/@kanal'); 1`);
     await T('setS', { bildschirmPruefung: true, imageFilter: true, enabled: true }); await T('activate', id); await w(500);
     await js(`document.getElementById('movie_player').requestFullscreen().then(() => 1)`); await w(1200);
     await T('bildschirm', id, { porn: 1, hentai: 0, sexy: 0, neutral: 0, drawing: 0 }); await w(800);

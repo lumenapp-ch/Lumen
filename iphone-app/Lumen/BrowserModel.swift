@@ -412,12 +412,6 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func open(url: URL) {
         blocked = nil
         hasPage = true
-        #if DEBUG
-        // Versuch in der Test-App: WhatsApp Web gibt es nur als Computer-Ansicht (wie «Desktop-Website» in Safari)
-        let gross = url.host == "web.whatsapp.com"
-        webView.customUserAgent = gross ? "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15" : nil
-        webView.configuration.defaultWebpagePreferences.preferredContentMode = gross ? .desktop : .mobile
-        #endif
         webView.load(URLRequest(url: url))
     }
 
@@ -490,7 +484,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     /// Chats: Fotos, Videos und Status erscheinen sofort, Lumen verdeckt nur Eindeutiges (Mac: lib/messenger-seiten.js, 22.12.)
     static func messengerSeite(_ url: URL?) -> Bool {
         guard let url, url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else { return false }
-        return ["web.whatsapp.com", "web.telegram.org", "web.threema.ch", "www.messenger.com", "messenger.com", "messages.google.com"].contains(host)
+        return ["web.whatsapp.com", "web.telegram.org", "web.threema.ch", "web.threema.com", "www.messenger.com", "messenger.com", "messages.google.com"].contains(host)
     }
     /// Auf dem iPhone eines Kindes gilt immer die volle Strenge.
     private func messengerOffen(_ url: URL?) -> Bool {
@@ -1081,6 +1075,9 @@ extension BrowserModel {
               UIApplication.shared.applicationState == .active, webView.window != nil,
               let url = webView.url, let scheme = url.scheme, scheme == "http" || scheme == "https",
               !DomainFilter.eigeneSeite(url), !DomainFilter.hostMatches(DomainFilter.cleanHost(url), effectiveSettings().allowlist), bpSeite != url else { return }
+        // YouTube-Video: Der Videofilter prüft jedes laufende Bild selbst, samt Titel und Kanal; ein einziger Fehlalarm hier
+        // verwischte sonst die ganze Seite (22.12., wie am Mac)
+        if s.videoFilter, url.path == "/watch", DomainFilter.hostMatches(DomainFilter.cleanHost(url), ["youtube.com"]) { return }
         bpLaeuft = true
         defer { bpLaeuft = false }
         guard let bild = await bpAufnahme() else { return }

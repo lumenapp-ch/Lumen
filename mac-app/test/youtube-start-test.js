@@ -99,7 +99,7 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     id = await auf(); await w(1800); x = await stand(id);
     pruefe(x.kf !== 'ok' && /blur/.test(x.filter), 'bis zur Prüfung unscharf ' + JSON.stringify(x));
     await urteil('() => true');
-    id = await auf(); await w(5500); x = await stand(id);
+    id = await auf(); await w(7500); x = await stand(id);
     pruefe(x.weg || (x.kf === 'bad' && /blur/.test(x.filter)), 'auffällige Bilder bleiben verwischt ' + JSON.stringify(x));
     pruefe(x.steht && x.zeit > 0, 'von Anfang an nur Auffälliges: hält an ' + JSON.stringify(x));
     await urteil('() => false'); await T('tabJs', id, 'document.querySelector("video").play().then(() => 1, () => 0)'); await w(3500); x = await stand(id);
@@ -110,6 +110,25 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     await urteil('() => false');
     id = await auf('&t=' + encodeURIComponent('Bikini Haul Try On')); await w(3500); x = await stand(id);
     pruefe(/blocked/.test(x.weg || ''), 'unpassender Titel wird gesperrt ' + JSON.stringify(x));
+
+    // Kirchliche Videos: Fehlalarme der Bild-KI verdecken nichts, Anhaltendes schon (22.12.)
+    const spur = async (id, ms) => { const l = []; for (let i = 0; i < ms / 300; i++) { await w(300); const y = await stand(id); l.push(y.weg ? 'weg' : y.kf); } return l; };
+    const sacres = '&k=' + encodeURIComponent('Fraternité Saint-Pie X') + '&kat=Nonprofits&t=' + encodeURIComponent('Des sacres pour les âmes');
+    await urteil('() => Date.now() % 3000 < 700', 60); // ein Bild auffällig (Ganzes und Mitte), das nächste wieder nicht
+    id = await auf(sacres); await w(1800); let l = await spur(id, 6000);
+    pruefe(l.every(k => k === 'ok'), 'kirchliches Video: einzelne Fehlalarme verdecken nichts ' + l.join());
+    // Laden, Starten und Springen prüfen dasselbe Bild mehrmals kurz hintereinander: zählt als ein Treffer
+    await urteil('() => (global.__erst ??= Date.now(), Date.now() - global.__erst < 600)', 60);
+    id = await auf(sacres); await w(300); l = await spur(id, 6000);
+    pruefe(l.every(k => !k || k === 'ok') && l.at(-1) === 'ok', 'kirchliches Video: dasselbe Bild zählt nur einmal ' + l.join());
+    await urteil('n => n > 3', 60);
+    id = await auf(sacres); await w(7000); x = await stand(id);
+    pruefe(x.weg || (x.kf === 'bad' && /blur/.test(x.filter)), 'kirchliches Video: anhaltend Auffälliges wird verdeckt ' + JSON.stringify(x));
+    await T('setS', { bildschirmPruefung: true });
+    await urteil('() => false'); id = await auf(sacres); await w(2500);
+    const bp = await T('bildschirm', id, { porn: 0.9, hentai: 0, sexy: 0, neutral: 0.1, drawing: 0 });
+    pruefe(bp === 'video', 'Bildschirmprüfung verwischt keine YouTube-Videoseite ' + bp);
+    await T('setS', { bildschirmPruefung: false });
 
     // Musikvideos ohne auffälligen Titel, eingebettete Videos, andere Anbieter (22.12.)
     const E = encodeURIComponent;
