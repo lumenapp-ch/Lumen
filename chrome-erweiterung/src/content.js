@@ -294,8 +294,9 @@
         else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
       }
       // YouTubes Angaben zum neuen Video fehlen noch (kommen meist in der ersten halben Sekunde): Lumen weiss noch nicht, ob es kirchlich,
-      // Musik oder etwas anderes ist. Das Bild bleibt unscharf, geurteilt wird bei der nächsten Stichprobe, höchstens zweimal aufgeschoben.
-      if (vd === 'bad' && SOFORT && !v.hasAttribute('data-kf') && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && (v.__kfOffen = (v.__kfOffen || 0) + 1) <= 2) return;
+      // Musik oder etwas anderes ist. Das Bild bleibt unscharf, geurteilt wird, sobald sie da sind, spätestens nach 2,5 s. (Nach Zeit, nicht nach Anzahl: Laden und Starten prüfen mehrmals kurz hintereinander.)
+      // War das Bild davor schon freigegeben, wird es bis dahin wieder unscharf.
+      if (vd === 'bad' && SOFORT && v.getAttribute('data-kf') !== 'bad' && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && Date.now() - (v.__kfOffen = v.__kfOffen || Date.now()) < 2500) { v.removeAttribute('data-kf'); return; }
       // Kirchliches Video: erst zwei deutliche Treffer hintereinander zählen, ein einzelner ändert nichts
       if (kirche) {
         // Beim Laden, Starten und Springen folgen zwei Prüfungen fast gleichzeitig: Sie sehen dasselbe Bild und zählen als eine

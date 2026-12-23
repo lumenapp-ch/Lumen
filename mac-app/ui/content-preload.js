@@ -7033,7 +7033,10 @@ var require_content2 = __commonJS({
             } else if (kirche) vd = deutlich(r.scores, 0.75, 0.85, 0.95) && deutlich(mitte || r.scores, 0.75, 0.85, 0.95) ? "bad" : "ok";
             else if (mitte && !deutlich(r.scores, 0.85, 0.9, 0.97)) vd = videoVerdict(mitte, false);
           }
-          if (vd === "bad" && SOFORT && !v.hasAttribute("data-kf") && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && (v.__kfOffen = (v.__kfOffen || 0) + 1) <= 2) return;
+          if (vd === "bad" && SOFORT && v.getAttribute("data-kf") !== "bad" && globalThis.__lumenYtBekannt && !globalThis.__lumenYtBekannt() && Date.now() - (v.__kfOffen = v.__kfOffen || Date.now()) < 2500) {
+            v.removeAttribute("data-kf");
+            return;
+          }
           if (kirche) {
             if (vd === "bad" && v.__kfKirche === 1 && Date.now() - v.__kfKircheZeit < 800) return;
             v.__kfKirche = vd === "bad" ? (v.__kfKirche || 0) + 1 : 0;
