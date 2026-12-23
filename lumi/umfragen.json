@@ -1,0 +1,125 @@
+{
+ "de": {
+  "Wer eignet sich als Vertrauensperson?": [
+   "Darf meine Frau, mein Mann, mein Freund oder meine Freundin meine Vertrauensperson sein?",
+   "Wen soll ich als Vertrauensperson nehmen?"
+  ],
+  "Ich möchte die Vertrauensperson wechseln.": [
+   "Kann ich eine andere Vertrauensperson nehmen?"
+  ],
+  "Wie entferne ich Lumen?": [
+   "Wie lösche oder deinstalliere ich Lumen?",
+   "Wie werde ich Lumen los?"
+  ],
+  "Wie ziehe ich auf einen neuen Computer um?": [
+   "Ich habe einen neuen Mac gekauft"
+  ],
+  "Wer sieht mein Tagebuch?": [
+   "Kann jemand mein Tagebuch lesen?"
+  ],
+  "Warum gerade dann?": [
+   "Warum falle ich am Abend, wenn ich allein, müde oder gestresst bin?"
+  ],
+  "Du bist damit nicht allein": [
+   "Haben andere auch dieses Problem? Bin ich der Einzige?"
+  ],
+  "Ein Fall ist kein Zusammenbruch": [
+   "Schadet ein Rückfall? Ist nach einem Rückfall alles verloren?"
+  ],
+  "Was im Kopf passiert": [
+   "Was macht Pornografie mit dem Gehirn?"
+  ],
+  "Ist das eine Sucht?": [
+   "Ist Pornografie eine Sucht? Bin ich süchtig?"
+  ],
+  "Worum es geht": [
+   "Warum ist Pornografie schlecht? Was sagt die Kirche zu Pornografie?"
+  ],
+  "Der Drang ist eine Welle": [
+   "Was hilft gegen den Drang? Wie lange dauert der Drang?",
+   "Hört das Verlangen irgendwann auf?"
+  ],
+  "Vater unser": [
+   "Vaterunser",
+   "Wie geht das Vaterunser?"
+  ],
+  "Kreuzzeichen": [
+   "Wie macht man das Kreuzzeichen?"
+  ],
+  "Salve Regina": [
+   "Sei gegrüsst, o Königin"
+  ],
+  "Eine Stunde nüchtern vor der Kommunion": [
+   "Darf ich vor der Messe etwas trinken oder frühstücken?"
+  ],
+  "Bewegung dämpft Verlangen": [
+   "Hilft Sport?"
+  ]
+ },
+ "en": {
+  "Who makes a good trusted person?": [
+   "Can my wife, husband, boyfriend or girlfriend be my trusted person?",
+   "Whom should I choose as my trusted person?"
+  ],
+  "I want to change my trusted person.": [
+   "Can I choose another trusted person?"
+  ],
+  "How do I remove Lumen?": [
+   "How do I delete or uninstall Lumen?",
+   "How do I get rid of Lumen?"
+  ],
+  "How do I move to a new computer?": [
+   "I bought a new Mac"
+  ],
+  "Who sees my journal?": [
+   "Can anyone read my journal?"
+  ],
+  "One hour’s fast before Communion": [
+   "May I drink or have breakfast before Mass?"
+  ]
+ },
+ "fr": {
+  "Qui peut être ma personne de confiance ?": [
+   "Ma femme, mon mari ou mon petit ami peut-il être ma personne de confiance ?",
+   "Qui choisir comme personne de confiance ?"
+  ],
+  "Je veux changer de personne de confiance.": [
+   "Puis-je prendre une autre personne de confiance ?"
+  ],
+  "Comment retirer Lumen ?": [
+   "Comment supprimer ou désinstaller Lumen ?",
+   "Comment me débarrasser de Lumen ?"
+  ],
+  "Comment passer à un nouvel ordinateur ?": [
+   "J’ai acheté un nouveau Mac"
+  ],
+  "Qui voit mon journal ?": [
+   "Quelqu’un peut-il lire mon journal ?"
+  ],
+  "Une heure de jeûne avant la communion": [
+   "Puis-je boire ou prendre le petit déjeuner avant la messe ?"
+  ]
+ },
+ "it": {
+  "Chi può essere la mia persona di fiducia?": [
+   "Mia moglie, mio marito o il mio ragazzo può essere la mia persona di fiducia?",
+   "Chi scegliere come persona di fiducia?"
+  ],
+  "Voglio cambiare persona di fiducia.": [
+   "Posso prendere un’altra persona di fiducia?"
+  ],
+  "Come rimuovo Lumen?": [
+   "Come elimino o disinstallo Lumen?",
+   "Come tolgo Lumen?"
+  ],
+  "Come passo a un nuovo computer?": [
+   "Ho comprato un nuovo Mac"
+  ],
+  "Chi vede il mio diario?": [
+   "Qualcuno può leggere il mio diario?"
+  ],
+  "Un’ora di digiuno prima della Comunione": [
+   "Posso bere o fare colazione prima della Messa?"
+  ]
+ }
+}
