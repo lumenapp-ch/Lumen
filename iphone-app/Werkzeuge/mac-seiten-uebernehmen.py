@@ -522,6 +522,8 @@ def datenschutz_iphone():
             'en': ('re:\\.\\s*On Windows, Google learns the address of the page or the text you have translated', ''),
             'fr': ('re:\\.\\s*Sous Windows, Google apprend l’adresse de la page ou le texte que tu fais traduire', ''),
             'it': ('re:\\.\\s*Su Windows Google viene a sapere l’indirizzo della pagina o il testo che fai tradurre', '')}),
+        ('geht er am Mac und unter Windows stattdessen', 'geht er am Mac stattdessen', {
+            'en': ('on the Mac and on Windows it instead', 'on the Mac it instead'), 'fr': ('(Mac et Windows)', '(Mac)'), 'it': ('su Mac e Windows va invece', 'su Mac va invece')}),
         # Der Absatz «Zum Schlüssel am Mac» fehlt am iPhone: Verweise darauf weg
         ('re:,\\s*siehe unten', '', {'en': ('re:,\\s*see below', ''), 'fr': ('re:,\\s*voir ci-dessous', ''), 'it': ('re:,\\s*vedi sotto', '')}),
         ('durch macOS bzw. Windows', 'durch macOS bzw. iOS', {

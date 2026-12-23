@@ -11,6 +11,7 @@ const notfall = profil(tage(i => i < 3 && { notfall: [{ zeit: '22:15' }] }), jet
 assert.deepStrictEqual(notfall.slots, [{ days: [0, 1, 2, 3, 4, 5, 6], from: 22, to: 24, n: 3 }], 'drei Notfälle abends');
 assert.strictEqual(profil(tage(i => i < 3 && { sperren: [{ zeit: '23:05', art: 'suche' }] }), jetzt).slots.length, 1, 'unpassende Suchen zählen');
 assert.strictEqual(profil(tage(i => i < 3 && { rein: false, fallZeit: '21:40' }), jetzt).events, 3, 'eingetragene Fälle zählen');
+assert.strictEqual(profil(tage(i => i === 1 && { sperren: ['22:01', '22:04', '22:09'].map(zeit => ({ zeit, art: 'suche' })), notfall: [{ zeit: '22:10' }] }), jetzt).events, 1, 'mehrere Versuche an einem Abend samt Pause sind ein Moment');
 assert.deepStrictEqual(profil(tage(i => (i === 1 || i === 8) && { notfall: [{ zeit: '16:00' }] }), jetzt).slots, [{ days: [2], from: 16, to: 18, n: 2 }], 'zweimal am selben Wochentag');
 assert.strictEqual(profil({ '2026-09-01': { notfall: [{ zeit: '10:00' }, { zeit: '10:10' }, { zeit: '10:20' }] } }, jetzt).events, 0, 'älter als 60 Tage zählt nicht');
 
