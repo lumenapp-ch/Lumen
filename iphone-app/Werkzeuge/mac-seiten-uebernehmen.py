@@ -71,6 +71,11 @@ shutil.copy2(src.parent / 'lib' / 'versuche.js', dst / 'versuche.js')  # Notfall
 shutil.copy2(src.parent / 'lib' / 'atempause.js', dst / 'atempause.js')  # Atempause.swift
 shutil.copy2(src.parent / 'lib' / 'mail-anhang.js', dst / 'mail-anhang.js')  # MailAnhang.swift
 shutil.copy2(src.parent / 'lib' / 'filter.js', dst / 'filter.js')
+# «Du hast es dir gewünscht» (zwischenfrage.js): Punkte der Neuigkeiten mit einem Wunsch, dazu die Baunummer dieser Version
+import subprocess as _wsp
+(dst / 'wuensche.json').write_text(_wsp.run(['node', '-e', 'const N = require(process.argv[1]), p = require(process.argv[2]); '
+    'process.stdout.write(JSON.stringify({ build: N.buildVon({ version: p.version, build: p.lumenBuild }), wuensche: N.wuensche("iphone") }))',
+    str(src.parent / 'lib' / 'neuigkeiten.js'), str(src.parent / 'package.json')], capture_output=True, text=True, check=True).stdout, encoding='utf-8')
 # Wettertexte und Symbole aus main.js (WX_CODES) als JSON
 import json as _json, re as _re, subprocess as _sp
 _m = _re.search(r'const WX_CODES = (\{[\s\S]*?\});', (src.parent / 'main.js').read_text(encoding='utf-8'))

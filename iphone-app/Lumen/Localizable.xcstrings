@@ -5121,6 +5121,28 @@
         }
       }
     },
+    "Fehlt dir etwas, oder geht etwas nicht? Sag es uns unter Mehr › «Rückmeldung geben». Wir lesen jede Rückmeldung und wollen Lumen wirklich besser machen. Ab und zu fragen wir dich auch kurz.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il te manque quelque chose, ou quelque chose ne marche pas ? Dis-le-nous sous Plus › « Donner un avis ». Nous lisons chaque message et voulons vraiment améliorer Lumen. De temps en temps, nous te poserons aussi une courte question."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti manca qualcosa o qualcosa non funziona? Scrivicelo in Altro › «Invia un feedback». Leggiamo ogni messaggio e vogliamo davvero migliorare Lumen. Ogni tanto ti faremo anche una breve domanda."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is something missing, or not working? Tell us under More › “Send feedback”. We read every message and truly want to make Lumen better. Now and then we’ll also ask you a quick question."
+          }
+        }
+      }
+    },
     "Fertig": {
       "localizations": {
         "fr": {
@@ -7817,6 +7839,28 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Lumen ist neu. Hilf mit!": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen est tout nouveau. Aide-nous !"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen è nuovo. Dacci una mano!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen is new. Help shape it!"
           }
         }
       }

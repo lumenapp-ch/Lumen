@@ -455,12 +455,30 @@ struct SetupWizard: View {
             #if STANDARDBROWSER || DEBUG
             if Standardbrowser.da { StandardbrowserInhalt(kurz: true).card() }
             #endif
+            if !Alter.unter18 { hilfMit }
             Button("Lumen starten") {
                 store.setupDone = true
                 Diary.shared.scheduleReminders()
             }
             .buttonStyle(LumenButtonStyle())
         }
+    }
+
+    /// Lumen ist neu: um Rückmeldungen bitten. Sendet nichts. Das iPhone eines Kindes richten Eltern auf einem anderen Weg ein und sehen das nicht.
+    private var hilfMit: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: "sunrise").font(.title.weight(.medium)).foregroundStyle(Color(hex: 0xffe08a)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Lumen ist neu. Hilf mit!").font(.headline)
+                Text("Fehlt dir etwas, oder geht etwas nicht? Sag es uns unter Mehr › «Rückmeldung geben». Wir lesen jede Rückmeldung und wollen Lumen wirklich besser machen. Ab und zu fragen wir dich auch kurz.")
+                    .font(.subheadline)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [Color(hex: 0x26304f), Color(hex: 0x4b4f78), Color(hex: 0x8a5a58)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
     }
 
     /// Freiwilliger Teil: öffnen, wählen, zurück auf die letzte Seite

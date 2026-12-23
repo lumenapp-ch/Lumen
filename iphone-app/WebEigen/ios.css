@@ -530,3 +530,7 @@ html.ipad #suchfeldKarte{display:none!important}   /* Darstellung: am iPad steht
   body:has(#mini) .app > .det{grid-column:2;grid-row:1}
   body:has(#mini) .app > .side{grid-column:2;grid-row:2;border-right:0;border-left:1px solid var(--bd);overflow:auto}
 }
+
+/* Zwischenfrage (zwischenfrage.js): Der Hilfe-Knopf rückt über die Karte, damit er immer ohne Rollen sichtbar bleibt */
+body.heuteneu.mitfrage .page #sos{order:-2;margin-bottom:0}
+body.heuteneu.mitfrage #zf{order:-1;margin:0 0 6px}

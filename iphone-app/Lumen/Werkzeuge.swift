@@ -62,6 +62,7 @@ enum Werkzeuge {
         case "symbole": return .some(start())
         case "ermutigung": return .some(Begleiter.ermutigung())
         case "vpFrage": return .some(Fern.vpFrage(arg as? String ?? ""))
+        case "zwischenfrage": return .some(Zwischenfrage.handle(arg))
         case "ermutigungWeg": Begleiter.ermutigungWeg(); return .some(true)
         case "meinWort": return .some(NSNull())
         case "nachrichten": return .some([String: Any]())

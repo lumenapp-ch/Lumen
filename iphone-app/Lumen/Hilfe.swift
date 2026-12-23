@@ -156,3 +156,45 @@ enum Rueckmeldung {
         }
     }
 }
+
+/// Zwischenfrage «Wie gut hilft dir Lumen?» auf der Startseite. Regeln und Karte: mac-app/ui/zwischenfrage.js. Hier nur der Stand auf diesem
+/// iPhone und ob es passt (wie zwischenfrage() in main.js). Nie auf dem iPhone eines Kindes und nicht unter 18.
+@MainActor
+enum Zwischenfrage {
+    private static let schluessel = "zwischenfrage"
+
+    static func handle(_ arg: Any?) -> Any {
+        guard AppStore.shared.setupDone, !Kinder.shared.aktiv, !Alter.unter18, let a = arg as? [String: Any] else { return NSNull() }
+        if a["cmd"] as? String == "setzen" {
+            guard let s = sauber(a["stand"]) else { return false }
+            UserDefaults.standard.set(s, forKey: schluessel)
+            return true
+        }
+        guard a["cmd"] as? String == "holen" else { return NSNull() }
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let stand: Any = sauber(UserDefaults.standard.dictionary(forKey: schluessel)).map { $0 as Any } ?? NSNull()
+        return ["stand": stand, "ruhig": ruhig, "key": Rueckmeldung.schluessel, "technik": "Lumen \(v) · \(UIDevice.current.model) · \(Look.sprache)"] as [String: Any]
+    }
+
+    /// Nicht, wenn heute oder gestern ein Notfall, eine Sperre oder ein Fall war. Aus dem Tagebuch geht nur dieses Ja oder Nein an die Seite.
+    private static var ruhig: Bool {
+        let d = Diary.shared
+        if d.sosActive { return false }
+        for n in [0, 1] {
+            guard let tag = Calendar.current.date(byAdding: .day, value: -n, to: Date()) else { return false }
+            let x = d.day(Diary.todayKey(tag))
+            if !(x["notfall"] as? [Any] ?? []).isEmpty || !(x["sperren"] as? [Any] ?? []).isEmpty || (x["rein"] as? Bool) == false { return false }
+        }
+        return true
+    }
+
+    private static func sauber(_ x: Any?) -> [String: Any]? {
+        guard let a = x as? [String: Any] else { return nil }
+        func zahl(_ k: String) -> Double { max(0, ((a[k] as? NSNumber)?.doubleValue ?? 0).rounded()) }
+        var wunsch = a["wunsch"] as? String ?? ""
+        if wunsch.range(of: "^[a-z-]{1,24}$", options: .regularExpression) == nil { wunsch = "" }
+        let tage = (a["tage"] as? [String] ?? []).filter { $0.range(of: "^\\d{4}-\\d\\d-\\d\\d$", options: .regularExpression) != nil }
+        return ["seit": zahl("seit"), "naechste": zahl("naechste"), "runde": zahl("runde"), "weg": zahl("weg"), "nie": (a["nie"] as? Bool) == true,
+                "tage": Array(tage.suffix(3)), "wunsch": wunsch, "wunschBuild": zahl("wunschBuild")]
+    }
+}
