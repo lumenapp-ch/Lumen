@@ -281,6 +281,8 @@ enum Report {
     // MARK: Von selbst senden (wie berichtSelbst in main.js): nur mit Zustimmung und verbundenem Handy der Vertrauensperson
 
     static var selbst: Bool { data["selbst"] as? String == "ja" }
+    /// Sofort-Meldungen ausgeschaltet: Verbindet sie sich später wieder, fragt Lumen von neuem
+    static func nichtMehrSelbst() { if selbst { data["selbst"] = ""; save() } }
 
     /// Alle Zahlen, die hinausgehen. Die Seite «Dein Wochenbericht» zeigt genau diese (begleiterDaten in main.js, h = "i": iPhone).
     static func daten(bis: Date = Date()) -> [String: Any] {

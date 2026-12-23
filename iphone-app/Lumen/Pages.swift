@@ -661,7 +661,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "diary" { return (Diary.shared.handle(cmd, arg), nil) }
         if kind == "ui" && cmd == "helfer" { return (await Helfer.handle(arg), nil) }
         if kind == "ui" { return (Guard.shared.handleUI(cmd, arg), nil) }
-        if kind == "meldung" { return (Meldung.handle(cmd, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "meldung" { return (await Meldung.handle(cmd, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "wochenbericht" { return (Report.handle(cmd, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "log" { NSLog("LUMENJS %@", String(describing: arg ?? "")); return (nil, nil) }
         if kind == "dateitresor" { return (await Dateitresor.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }

@@ -1681,6 +1681,28 @@
         }
       }
     },
+    "Ausschalten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off"
+          }
+        }
+      }
+    },
     "Automatisch": {
       "localizations": {
         "fr": {
@@ -3597,78 +3619,68 @@
         }
       }
     },
-    "Deine Vertrauensperson öffnet im Begleiter «Hilfe», dann «Sofort-Meldungen», und schickt dir den Link. Sie erfährt danach verschlüsselt, wenn du sie um Hilfe bittest, mehrere Seiten gesperrt wurden oder jemand den Schutz ausschaltet. Nie eine Adresse. Das iPhone meldet nur, solange Lumen offen ist.": {
+    "Deine Vertrauensperson bekommt eine Meldung, wenn …": {
       "localizations": {
         "fr": {
-          "variations": {
-            "device": {
-              "ipad": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Ta personne de confiance ouvre dans le Compagnon « Aide », puis « Alertes instantanées », et t’envoie le lien. Elle apprend ensuite, de façon chiffrée, quand tu lui demandes de l’aide, quand plusieurs pages ont été bloquées ou quand quelqu’un désactive la protection. Jamais une adresse. L’iPad n’envoie des alertes que tant que Lumen est ouvert."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Ta personne de confiance ouvre dans le Compagnon « Aide », puis « Alertes instantanées », et t’envoie le lien. Elle apprend ensuite, de façon chiffrée, quand tu lui demandes de l’aide, quand plusieurs pages ont été bloquées ou quand quelqu’un désactive la protection. Jamais une adresse. L’iPhone n’envoie des alertes que tant que Lumen est ouvert."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta personne de confiance reçoit une alerte quand …"
           }
         },
         "it": {
-          "variations": {
-            "device": {
-              "ipad": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "La tua persona di fiducia apre nel Compagno «Aiuto», poi «Avvisi immediati», e ti manda il link. Da allora viene a sapere, in forma cifrata, quando le chiedi aiuto, quando sono state bloccate più pagine o quando qualcuno disattiva la protezione. Mai un indirizzo. L’iPad invia avvisi solo finché Lumen è aperto."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "La tua persona di fiducia apre nel Compagno «Aiuto», poi «Avvisi immediati», e ti manda il link. Da allora viene a sapere, in forma cifrata, quando le chiedi aiuto, quando sono state bloccate più pagine o quando qualcuno disattiva la protezione. Mai un indirizzo. L’iPhone invia avvisi solo finché Lumen è aperto."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua persona di fiducia riceve un avviso quando …"
           }
         },
         "en": {
-          "variations": {
-            "device": {
-              "ipad": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Your trusted person opens “Help” in the Companion, then “Instant alerts”, and sends you the link. From then on they learn, encrypted, when you ask them for help, when several pages were blocked or when someone turns off the protection. Never an address. The iPad only sends alerts while Lumen is open."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Your trusted person opens “Help” in the Companion, then “Instant alerts”, and sends you the link. From then on they learn, encrypted, when you ask them for help, when several pages were blocked or when someone turns off the protection. Never an address. The iPhone only sends alerts while Lumen is open."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your trusted person gets an alert when …"
+          }
+        }
+      }
+    },
+    "Deine Vertrauensperson bekommt eine letzte Meldung darüber. Der Wochenbericht geht dann auch nicht mehr von selbst hinaus.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta personne de confiance reçoit une dernière alerte à ce sujet. Le rapport hebdomadaire ne part alors plus tout seul non plus."
           }
         },
-        "de": {
-          "variations": {
-            "device": {
-              "ipad": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Deine Vertrauensperson öffnet im Begleiter «Hilfe», dann «Sofort-Meldungen», und schickt dir den Link. Sie erfährt danach verschlüsselt, wenn du sie um Hilfe bittest, mehrere Seiten gesperrt wurden oder jemand den Schutz ausschaltet. Nie eine Adresse. Das iPad meldet nur, solange Lumen offen ist."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Deine Vertrauensperson öffnet im Begleiter «Hilfe», dann «Sofort-Meldungen», und schickt dir den Link. Sie erfährt danach verschlüsselt, wenn du sie um Hilfe bittest, mehrere Seiten gesperrt wurden oder jemand den Schutz ausschaltet. Nie eine Adresse. Das iPhone meldet nur, solange Lumen offen ist."
-                }
-              }
-            }
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua persona di fiducia riceve un ultimo avviso. Anche il resoconto settimanale non partirà più da solo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your trusted person gets one last alert about it. The weekly report will no longer go out by itself either."
+          }
+        }
+      }
+    },
+    "Deine Vertrauensperson öffnet im Begleiter «Hilfe», dann «Sofort-Meldungen», und schickt dir den Link. Lumen fragt dich dann, bevor etwas hinausgeht. Was gemeldet wird, steht unter «Mehr» bei «Sofort-Meldungen».": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta personne de confiance ouvre dans le Compagnon « Aide », puis « Alertes instantanées », et t’envoie le lien. Lumen te demande alors ton accord avant tout envoi. Ce qui est signalé se trouve sous « Plus », dans « Alertes instantanées »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua persona di fiducia apre nel Compagno «Aiuto», poi «Avvisi immediati», e ti manda il link. Lumen ti chiede allora il consenso prima di inviare qualcosa. Che cosa viene segnalato si trova in «Altro», alla voce «Avvisi immediati»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your trusted person opens “Help” in the Companion, then “Instant alerts”, and sends you the link. Lumen then asks you before anything is sent. What gets reported is listed under “More”, in “Instant alerts”."
           }
         }
       }
@@ -4239,6 +4251,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings are protected"
+          }
+        }
+      }
+    },
+    "Die Meldung ist verschlüsselt und nennt nie eine Adresse, ein Bild oder dein Tagebuch. Das iPhone meldet nur, solange Lumen offen ist.": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L’alerte est chiffrée et ne mentionne jamais une adresse, une image ou ton journal. L’iPad n’envoie des alertes que tant que Lumen est ouvert."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L’alerte est chiffrée et ne mentionne jamais une adresse, une image ou ton journal. L’iPhone n’envoie des alertes que tant que Lumen est ouvert."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L’avviso è cifrato e non riporta mai un indirizzo, un’immagine o il tuo diario. L’iPad invia avvisi solo finché Lumen è aperto."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L’avviso è cifrato e non riporta mai un indirizzo, un’immagine o il tuo diario. L’iPhone invia avvisi solo finché Lumen è aperto."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The alert is encrypted and never mentions an address, a picture or your journal. The iPad only sends alerts while Lumen is open."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The alert is encrypted and never mentions an address, a picture or your journal. The iPhone only sends alerts while Lumen is open."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die Meldung ist verschlüsselt und nennt nie eine Adresse, ein Bild oder dein Tagebuch. Das iPad meldet nur, solange Lumen offen ist."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die Meldung ist verschlüsselt und nennt nie eine Adresse, ein Bild oder dein Tagebuch. Das iPhone meldet nur, solange Lumen offen ist."
+                }
+              }
+            }
           }
         }
       }
@@ -6633,28 +6721,6 @@
         }
       }
     },
-    "Handys entfernen": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retirer les téléphones"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rimuovi i telefoni"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove phones"
-          }
-        }
-      }
-    },
     "Hast du Lumen schon auf einem anderen Gerät?": {
       "localizations": {
         "fr": {
@@ -8149,24 +8215,24 @@
         }
       }
     },
-    "Letzte Meldung angekommen: %@": {
+    "Letzte Meldung verschickt: %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dernière alerte arrivée : %@"
+            "value": "Dernière alerte envoyée : %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ultimo avviso arrivato: %@"
+            "value": "Ultimo avviso inviato: %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last alert delivered: %@"
+            "value": "Last alert sent: %@"
           }
         }
       }
@@ -12077,6 +12143,72 @@
         }
       }
     },
+    "Sofort-Meldungen ausschalten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les alertes instantanées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva gli avvisi immediati"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off instant alerts"
+          }
+        }
+      }
+    },
+    "Sofort-Meldungen ausschalten?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les alertes instantanées ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivare gli avvisi immediati?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off instant alerts?"
+          }
+        }
+      }
+    },
+    "Sofort-Meldungen sind ausgeschaltet. Um sie wieder einzuschalten, schickt dir deine Vertrauensperson einen neuen Link aus dem Begleiter.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les alertes instantanées sont désactivées. Pour les réactiver, ta personne de confiance t’envoie un nouveau lien depuis le Compagnon."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli avvisi immediati sono disattivati. Per riattivarli, la tua persona di fiducia ti manda un nuovo link dal Compagno."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant alerts are turned off. To turn them on again, your trusted person sends you a new link from the Companion."
+          }
+        }
+      }
+    },
     "Soziale Medien sind zu.": {
       "localizations": {
         "fr": {
@@ -14737,6 +14869,28 @@
         }
       }
     },
+    "der Schutz oder der Bildschirmzeit-Zugriff ausgeschaltet wird": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la protection ou l’accès au Temps d’écran est désactivé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vengono disattivati la protezione o l’accesso a Tempo di utilizzo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protection or Screen Time access is turned off"
+          }
+        }
+      }
+    },
     "der auf deiner Seite steht.": {
       "localizations": {
         "fr": {
@@ -14755,6 +14909,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "that is on your side."
+          }
+        }
+      }
+    },
+    "du Lumen am Tag zum ersten Mal öffnest": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu ouvres Lumen pour la première fois de la journée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "apri Lumen per la prima volta nella giornata"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you open Lumen for the first time that day"
+          }
+        }
+      }
+    },
+    "du sie im Notfall um Hilfe bittest": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu lui demandes de l’aide en cas d’urgence"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in un’emergenza le chiedi aiuto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you ask them for help in an emergency"
           }
         }
       }
@@ -14911,6 +15109,50 @@
         }
       }
     },
+    "in kurzer Zeit mehrere Seiten gesperrt werden": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plusieurs pages sont bloquées en peu de temps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in poco tempo vengono bloccate più pagine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "several pages are blocked in a short time"
+          }
+        }
+      }
+    },
+    "mehrmals ein falsches Passwort eingegeben wird": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un mot de passe erroné est saisi plusieurs fois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "viene inserita più volte una password errata"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a wrong password is entered several times"
+          }
+        }
+      }
+    },
     "seit %@": {
       "localizations": {
         "fr": {
@@ -15043,24 +15285,24 @@
         }
       }
     },
-    "Öffnet Lumen gleich bei der Hilfe für schwere Momente.": {
+    "Öffnet Lumen bei der Hilfe für schwere Momente und pausiert den Browser 12 Minuten.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Lumen directement sur l’aide pour les moments difficiles."
+            "value": "Ouvre Lumen sur l’aide pour les moments difficiles et met le navigateur en pause 12 minutes."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre Lumen direttamente all’aiuto per i momenti difficili."
+            "value": "Apre Lumen sull’aiuto per i momenti difficili e mette in pausa il browser per 12 minuti."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens Lumen right at the help for hard moments."
+            "value": "Opens Lumen at the help for hard moments and pauses the browser for 12 minutes."
           }
         }
       }

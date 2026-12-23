@@ -7483,8 +7483,20 @@ ipcMain.handle('meldung', async (e, cmd, arg) => {
     case 'get': return meldungInfo();
     case 'hilfe': { // Hilfe-Knopf: darf die Person selbst drücken
       if (!meldungBereit()) return { ok: false, error: 'Sofort-Meldungen sind auf diesem Mac nicht eingerichtet.' };
-      const a = await settings.waechterFrage({ cmd: 'hilfe' });
-      return a.ergebnis === 'ok' ? { ok: true } : a.ergebnis === 'gerade' ? { ok: true, schon: true } : { ok: false, error: a.ergebnis === 'keinAbo' ? 'Die Vertrauensperson hat Sofort-Meldungen noch nicht eingeschaltet.' : MELDUNG_FEHLER[a.ergebnis] || 'Nicht möglich.' };
+      const seit = Date.now(), a = await settings.waechterFrage({ cmd: 'hilfe' });
+      if (a.ergebnis === 'ok' || a.ergebnis === 'gerade') {
+        // «Weiss Bescheid» erst, wenn der Mitteilungsdienst sie angenommen hat (höchstens 8 Sekunden warten).
+        // «gerade»: Die Bitte ist höchstens zwei Minuten alt (PAUSE in lib/meldung.js)
+        const schon = a.ergebnis === 'gerade', ab = schon ? seit - 2 * 60000 : seit;
+        for (let n = 0; n < 16; n++) {
+          const st = meldungStatus() || {};
+          if (st.hilfe >= ab) return { ok: true, schon };
+          if (!schon && st.at >= seit && !st.schlange) return { ok: false, error: 'Das hat nicht geklappt. Ruf sie direkt an.' };
+          await new Promise(r => setTimeout(r, 500));
+        }
+        return { ok: true, wartet: true };
+      }
+      return { ok: false, error: a.ergebnis === 'keinAbo' ? 'Die Vertrauensperson hat Sofort-Meldungen noch nicht eingeschaltet.' : MELDUNG_FEHLER[a.ergebnis] || 'Nicht möglich.' };
     }
     case 'test': {
       if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };

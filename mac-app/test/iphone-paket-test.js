@@ -42,6 +42,11 @@ pruefe('5.1.1 und 5.1.2: jede fremde Adresse ist bekannt und steht in der Datens
     if (wort !== '-') assert(da.has(h), h + ' kommt im Code nicht mehr vor: aus iphone-adressen.json nehmen, Datenschutzerklärung prüfen');
     if (wort !== '-') assert(ds.includes(wort), `DATENSCHUTZ.md nennt «${wort}» nicht (${h})`);
   }
+  // Mitteilungsdienste der Sofort-Meldungen stehen ohne https:// im Code (WebPush.swift): Jeder Anbieter muss in der Tabelle der Empfänger stehen
+  const anbieter = { 'push.apple.com': 'Apple', 'fcm.googleapis.com': 'Google', 'android.googleapis.com': 'Google', 'push.services.mozilla.com': 'Mozilla', 'notify.windows.com': 'Microsoft' };
+  const dienste = [.../static let dienste = \[([^\]]+)\]/.exec(code.find(([f]) => /WebPush\.swift$/.test(f))[1])[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  const zeile = ds.split('\n').find(z => z.startsWith('| Sofort-Meldungen an die Vertrauensperson')); assert(dienste.length && zeile);
+  for (const d of dienste) assert(anbieter[d] && zeile.includes(anbieter[d]), `Mitteilungsdienst ${d}: Anbieter hier und in der Tabelle in DATENSCHUTZ.md eintragen`);
 });
 
 pruefe('5.1.1: Datenschutz-Manifest passt zum Code und zum Label', () => {

@@ -4,7 +4,7 @@ import Foundation
 /// Rechnen für die Sofort-Meldungen (gleich wie mac-app/lib/meldung.js), ohne Oberfläche:
 /// Werkzeuge/meldung-test prüft es mit dem Beispiel aus der Norm und einem Link aus der Mac-App.
 enum WebPush {
-    struct Abo: Codable, Equatable { var id: String; var e: String; var p: String; var a: String; var vp: String; var vd: String; var g: String; var seit: Double; var ok: Double?; var fehler: String? }
+    struct Abo: Codable, Equatable { var id: String; var e: String; var p: String; var a: String; var vp: String; var vd: String; var g: String; var seit: Double; var ok: Double?; var fehler: String?; var weg: Bool? }
 
     // Nur bekannte Mitteilungsdienste der Browser: Ein Link darf Lumen nicht an beliebige Adressen schicken lassen
     static let dienste = ["push.apple.com", "fcm.googleapis.com", "android.googleapis.com", "push.services.mozilla.com", "notify.windows.com"]

@@ -470,7 +470,7 @@ async function sosMeldenZeigen() {
 $('sosMelden')?.addEventListener('click', async () => {
   const b = $('sosMelden'); b.disabled = true; $('sosGemeldet').textContent = 'Einen Moment …';
   const r = await k.meldung('hilfe').catch(() => null);
-  $('sosGemeldet').textContent = r && r.ok ? (r.schon ? 'Deine Vertrauensperson wurde gerade benachrichtigt.' : 'Deine Vertrauensperson weiss jetzt Bescheid. Du bist nicht allein.') : ((r && r.error) || 'Das hat nicht geklappt. Ruf sie direkt an.');
+  $('sosGemeldet').textContent = r && r.ok ? (r.wartet ? 'Die Meldung ist unterwegs. Wenn es eilt, ruf sie direkt an.' : r.schon ? 'Deine Vertrauensperson wurde gerade benachrichtigt.' : 'Deine Vertrauensperson weiss jetzt Bescheid. Du bist nicht allein.') : ((r && r.error) || 'Das hat nicht geklappt. Ruf sie direkt an.');
   b.disabled = false;
 });
 

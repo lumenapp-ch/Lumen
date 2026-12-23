@@ -36,6 +36,7 @@ enum Werkzeuge {
         case "messenger": return Messenger.an + (Zuhause.an ? ["zuhause"] : [])
         case "amIPhone": return Array(nichtAmIPhone)
         case "kind": return Kinder.shared.aktiv
+        case "meldungenDa": return Meldung.bereit
         case "durchatmenDa": return AppStore.shared.settings.modus != "glaube"
         case "wochenberichtDa": return !Kinder.shared.aktiv && (Meldung.bereit || !AppStore.shared.settings.reportEmail.isEmpty)
         #if STANDARDBROWSER || DEBUG
