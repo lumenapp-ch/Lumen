@@ -37,12 +37,7 @@
         "de": "Hast du am iPhone einen eigenen sechsstelligen Code, setze ihn bitte einmal neu. Bis dahin gelten Face ID und der Code des iPhones.",
         "en": "If you use your own six-digit code on your iPhone, please set it again once. Until then, Face ID and your iPhone passcode work.",
         "fr": "Si tu utilises ton propre code à six chiffres sur l’iPhone, définis-le à nouveau une fois. D’ici là, Face ID et le code de l’iPhone fonctionnent.",
-        "it": "Se usi un tuo codice a sei cifre sull’iPhone, impostalo di nuovo una volta. Fino ad allora valgono Face ID e il codice dell’iPhone." },
-      { "geraete": ["mac"],
-        "de": "Die Kontakte- und die Kalender-App gehen nicht mehr von selbst auf. macOS fragt dafür einmal neu, ob Lumen zugreifen darf.",
-        "en": "The Contacts and Calendar apps no longer open by themselves. macOS will ask you once more whether Lumen may have access.",
-        "fr": "Les apps Contacts et Calendrier ne s’ouvrent plus toutes seules. macOS te demandera une nouvelle fois si Lumen peut y accéder.",
-        "it": "Le app Contatti e Calendario non si aprono più da sole. macOS ti chiederà ancora una volta se Lumen può accedervi." }
+        "it": "Se usi un tuo codice a sei cifre sull’iPhone, impostalo di nuovo una volta. Fino ad allora valgono Face ID e il codice dell’iPhone." }
     ]
   },
   {
