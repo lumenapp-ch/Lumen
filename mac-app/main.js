@@ -3645,6 +3645,7 @@ ipcMain.handle('begleiten', async (e, cmd, arg) => {
     case 'schutzEinrichten': if (s.setupDone) return false; try { fs.unlinkSync(path.join(app.getPath('userData'), 'nur-begleiten.json')); } catch {} openWizard(); return true;
     case 'extern': {
       const u = String(arg || '');
+      if (plattform.ANDROID && /^https:\/\/wa\.me\/\?text=/.test(u) && app.getApplicationNameForProtocol('whatsapp://')) { shell.openExternal('whatsapp://send' + new URL(u).search); return true; } // am Handy die App
       if (/^https:\/\/wa\.me\//.test(u)) { closeInner(); newTab(u); return true; } // WhatsApp im Lumen-Browser (nie an einem fremden Browser vorbei)
       if (/^https:\/\/lumenapp-ch\.github\.io\//.test(u)) { closeInner(); newTab(u); return true; }
       if (u === 'https://support.apple.com/125399') { closeInner(); newTab(u); return true; } // Altersfreigabe: Ausnahme für das Kind
@@ -4706,8 +4707,9 @@ async function zuhausePruefen(vonHand) {
   })();
   try { return await zuhauseLaeuft; } finally { zuhauseLaeuft = null; }
 }
-setInterval(() => { if (s && s.zuhauseSchutz) zuhausePruefen(false).catch(() => {}); }, 3 * 3600000);
-setTimeout(() => { if (s && s.zuhauseSchutz) zuhausePruefen(false).catch(() => {}); }, 90000);
+// Ein Handy ist oft in fremden WLANs, deren Router dieselbe Adresse hat wie der zu Hause: Dort prüft Lumen nur auf Knopfdruck
+setInterval(() => { if (s && s.zuhauseSchutz && !plattform.ANDROID) zuhausePruefen(false).catch(() => {}); }, 3 * 3600000);
+setTimeout(() => { if (s && s.zuhauseSchutz && !plattform.ANDROID) zuhausePruefen(false).catch(() => {}); }, 90000);
 
 // ---- Administrator-Konto (21.12., Windows ab 2.36): Mit Admin-Rechten lässt sich jeder Schutz aufheben. ----
 // Ist der Schutz eingerichtet und das tägliche Konto noch Administrator, erinnert Lumen alle 3 Tage daran

@@ -51,7 +51,9 @@ function sh(cmd, args) {
   return new Promise(resolve => execFile(cmd, args, { timeout: 4000, windowsHide: true }, (e, out) => resolve(e ? '' : String(out))));
 }
 // Router-Adresse (Standard-Gateway) des aktuellen Netzes; auf dem Mac auch die Namensserver, die der Router per DHCP verteilt
+const netz = { holen: null }; // Android: Das Handy nennt sein WLAN selbst ({ gw, dns, dhcp }), siehe main-android.js
 async function gateway() {
+  if (netz.holen) { const n = (await netz.holen()) || {}; const l = (n.dns || []).map(String); return { gw: n.gw || '', dhcp: n.dhcp ? l : null, system: l }; }
   if (process.platform === 'darwin') {
     const out = await sh('/sbin/route', ['-n', 'get', 'default']);
     const gw = (/gateway:\s*([0-9.]+)/.exec(out) || [])[1] || '';
@@ -95,8 +97,8 @@ async function routerErkennen(gw, fetchFn) {
 
 // Gesamtprüfung: zuerst der Router selbst, dann die Namensserver, die dieses Gerät gerade nutzt.
 async function pruefen({ fetchFn } = {}) {
-  const { gw, dhcp } = await gateway();
-  const system = dns.getServers().map(s => s.replace(/^\[|\](:\d+)?$/g, '').replace(/%.*$/, '')).filter(Boolean);
+  const { gw, dhcp, system: eigene } = await gateway();
+  const system = (eigene || dns.getServers()).map(s => s.replace(/^\[|\](:\d+)?$/g, '').replace(/%.*$/, '')).filter(Boolean);
   const kandidaten = [...new Set([gw, ...system].filter(Boolean))];
   const ergebnisse = await Promise.all(kandidaten.map(pruefeServer));
   const router = ergebnisse.find(e => e.server === gw) || null;
@@ -124,4 +126,4 @@ function urteil(p) {
   return 'nein';
 }
 
-module.exports = { DIENSTE, pruefen, pruefeServer, urteil, istSperrAntwort, routerAusTitel, privatIp };
+module.exports = { netz, DIENSTE, pruefen, pruefeServer, urteil, istSperrAntwort, routerAusTitel, privatIp };

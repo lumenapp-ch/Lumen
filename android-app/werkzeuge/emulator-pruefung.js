@@ -173,6 +173,26 @@ async function browserPruefen() {
   sh('input keyevent 4');
   pruefe('Zurück-Taste schliesst «Downloads»', await bis(async () => { const l = await seiten(); return l.length > 0 && !l.some(p => /downloads\.html/.test(p.url)); }, 15000, 1000));
 }
+// Seiten für andere Geräte: Filter im WLAN-Router und das iPhone eines Kindes
+async function zuhauseUndKind() {
+  oeffnen(); await warte(3000);
+  await js(LEISTE, `window.lumen.ui('openSettings')`); await bis(() => js('settings.html', `!!document.getElementById('unlockPin')`), 20000, 1500);
+  await js('settings.html', `(()=>{document.getElementById('unlockPin').value='drei blaue Berge';document.getElementById('unlockForm').requestSubmit()})()`);
+  await bis(() => js('settings.html', `!document.getElementById('main').classList.contains('hidden')`), 20000, 1500);
+  await js('settings.html', `(()=>{document.getElementById('zuhauseSchutz').checked=true;document.getElementById('save').click()})()`); await warte(4000);
+  await js(LEISTE, `window.lumen.ui('seite','zuhause')`);
+  pruefe('«Zuhause schützen» öffnet sich', await bis(() => js('zuhause.html', `!!document.querySelector('#pruefen')&&!!document.querySelector('.kopie')`), 20000, 1500));
+  await js('zuhause.html', `document.getElementById('pruefen').click()`);
+  // Im WLAN des Emulators filtert niemand: Lumen muss den Namensserver 10.0.2.3 finden, trotz des eigenen Filters im Handy
+  const u = await bis(() => js('zuhause.html', `(()=>{const e=document.getElementById('sum');return e.classList.contains('nein')&&e.innerText})()`), 40000, 2000);
+  pruefe('Prüfung fragt das WLAN, nicht den eigenen Filter', /10\.0\.2\.3/.test(u || ''), u || await js('zuhause.html', `document.getElementById('sum').innerText`)); foto('zuhause');
+  await js(LEISTE, `window.lumen.ui('seite','begleiten')`); await bis(() => js('begleiten.html', `!!document.getElementById('pinIn')`), 20000, 1500);
+  await js('begleiten.html', `(()=>{for(const f of ['pinIn','pinIn2'])document.getElementById(f).value='4826';document.getElementById('pinOk').click()})()`); await warte(3000);
+  await js('begleiten.html', `location.hash='kind/neu'`); await bis(() => js('begleiten.html', `!!document.getElementById('kN')`), 15000, 1000);
+  await js('begleiten.html', `(()=>{document.getElementById('kN').value='Lukas';document.getElementById('kW').click()})()`);
+  pruefe('QR-Code fürs iPhone eines Kindes erscheint', await bis(() => js('begleiten.html', `(()=>{const e=document.querySelector('#kQ svg');return !!e&&e.getBoundingClientRect().width>200})()`), 20000, 1500)); await warte(1500); foto('kind-qr');
+  await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(2000);
+}
 async function neustart() {
   sh('svc power reboot'); await warte(20000); // herunterfahren wie mit der Taste; «adb reboot» reisst Android ab, bevor es die VPN-Erlaubnis gespeichert hat
   adb('wait-for-device');
@@ -219,7 +239,7 @@ async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-Ap
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
-  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Neustart', neustart], ['Update', update], ['Entfernen', entfernen], ['Ausgabe', ausgabeVersion]]) {
+  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], ['Zuhause und Kind', zuhauseUndKind], ['Neustart', neustart], ['Update', update], ['Entfernen', entfernen], ['Ausgabe', ausgabeVersion]]) {
     if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }

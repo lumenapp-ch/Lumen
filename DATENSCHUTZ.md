@@ -200,7 +200,8 @@ Für Lumen auf Android gilt alles oben Gesagte genauso: Es gibt keinen Server vo
 - **Downloads:** Geprüfte Downloads legt Lumen in den Ordner «Downloads» des Handys. Dort können sie auch andere Apps sehen, denen du den Zugriff auf Dateien erlaubt hast. Löschst du einen Download gleich danach in Lumen, ist auch diese Datei weg, ohne Papierkorb. Später löschst du sie in der Dateien-App des Handys.
 - **Übersetzen:** Texte und Webseiten übersetzt auf Android der Übersetzungsdienst von Google (siehe Abschnitt 4), erst wenn du übersetzen lässt.
 - **Betrugsseiten und Wochenbericht:** Die Liste bekannter Betrugsseiten und der Wochenbericht, der mit deiner Zustimmung von selbst zur Vertrauensperson geht, funktionieren auf Android genauso wie am Mac.
-- **Nicht auf Android:** der Abgleich zwischen Geräten über iCloud, Hey Lumen und die Filterung im ganzen Heimnetz.
+- **Zuhause schützen (nur wenn du es einschaltest):** Auf dem Handy prüft Lumen den Filter in eurem WLAN nur, wenn du auf «Jetzt prüfen» oder «Router-Seite öffnen» tippst, nicht regelmässig. Sonst gilt dasselbe wie am Mac.
+- **Nicht auf Android:** der Abgleich zwischen Geräten über iCloud und Hey Lumen.
 
 ## 10. Chrome-Erweiterung
 
