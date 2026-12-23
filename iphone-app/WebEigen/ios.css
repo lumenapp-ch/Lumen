@@ -247,12 +247,9 @@ html.ios-nativ.th-dunkel:not(.tf-n) .box .row:active{background:#2c2c2e!importan
 #lex{display:none!important}                                   /* Nachschlagen: Lexikon von macOS */
 .upd:has(#updSuchen){display:none!important}                   /* Status: Updates kommen über den App Store */
 body:has(#g) .pin,body:has(#g) #zahlL,body:has(#g) .leistehin{display:none!important}   /* Alle Werkzeuge: Nadel für die Mac-Seitenleiste */
-details#tasten{display:none!important}                         /* Hilfe: Tastenkürzel für Tastatur und Maus */
 body:has(#tour) .kapitel{min-width:0}
 /* Akku: Kerzenflackern am Adventskranz nur kurz, nicht endlos (Startseite rechnete im Ruhezustand dauernd mit) */
 html.anim .lkFl{animation-iteration-count:3!important}
-/* App Store (Regel 2.1: keine Platzhalter): Kurse «Bald / In Vorbereitung» am iPhone ausblenden, bis sie fertig sind */
-#baldListe,h3:has(+ #baldListe),.finder .o.bald{display:none!important}
 
 /* Anlaufstellen am iPhone (echtes iPhone 21.12.): Hinweise als ruhige Liste statt ungleicher Pillen,
    Notrufe einspaltig mit vollem Symbol, Text links (die allgemeine .sos-Regel für das Tagebuch gilt hier nicht) */

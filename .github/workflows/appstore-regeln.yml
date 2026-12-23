@@ -1,0 +1,22 @@
+# Schaut jede Woche nach, ob Apple die App-Store-Richtlinien geändert hat. Weicht das Datum von .github/appstore-regelstand.txt ab,
+# schlägt der Lauf fehl und GitHub meldet es per Mail. Dann die Änderungen durchgehen und das neue Datum eintragen.
+name: App-Store-Regeln
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regelstand:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Datum der Richtlinien vergleichen
+        run: |
+          neu=$(curl -fsSL --retry 3 https://developer.apple.com/app-store/review/guidelines/ | tr '\n' ' ' | grep -oiE 'Last Updated:[^A-Z]*(<[^>]*>)*[^<]*' | grep -oE '(January|February|March|April|May|June|July|August|September|October|November|December) [0-9]{1,2}, 20[0-9]{2}' | head -1 || true)
+          alt=$(cat .github/appstore-regelstand.txt)
+          echo "Geprüfter Stand: $alt, bei Apple: ${neu:-nicht gefunden}"
+          if [ -z "$neu" ]; then echo "::warning::Datum auf Apples Seite nicht gefunden, bitte das Muster anpassen."; exit 1; fi
+          if [ "$neu" != "$alt" ]; then echo "::error::Apple hat die Richtlinien geändert ($neu). Änderungen durchgehen: https://developer.apple.com/news/"; exit 1; fi
