@@ -1387,7 +1387,7 @@ const TASTEN = /^(?:Arrow(?:Left|Right|Up|Down)|Home|End|PageUp|PageDown|Enter|T
 function vollbildTaste(wc, ev, i) {
   if (!vollbildAn || !vollbildWc || vollbildWc.isDestroyed() || wc === vollbildWc || i.meta || i.control || i.alt || !win || win.isDestroyed()) return;
   if (wc !== win.webContents && !win.contentView.children.some(v => v.webContents === wc)) return;
-  const keyCode = i.key === ' ' ? 'space' : TASTEN.test(i.key) ? i.key.replace('Arrow', '') : i.key.length === 1 ? i.key : '';
+  const keyCode = i.key === ' ' ? 'space' : TASTEN.test(i.key) ? i.key.replace(/^Arrow/, '') : i.key.length === 1 ? i.key : '';
   if (!keyCode && i.key !== 'Escape') return;
   ev.preventDefault();
   if (i.key === 'Escape') { if (i.type === 'keyDown') vollbildVerlassen(vollbildWc); return; }
