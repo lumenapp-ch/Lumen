@@ -6,6 +6,14 @@ const REIHE = { bistum: 0, fssp: 1, icrsp: 2, fsspx: 3 };
 const D = window.LUMEN_BEICHTE, A = (c, a) => window.lumen && window.lumen.anlauf ? window.lumen.anlauf(c, a) : null;
 const $ = id => document.getElementById(id);
 const tr = s => (window.t ? window.t(s) : s);
+// Während der Notfall-Pause bleibt der Browser zu: kurz sagen, warum sich die Webseite nicht öffnet
+function notfallHinweis(r) {
+  if (r !== 'notfall') return;
+  let h = document.getElementById('notfallHinweis');
+  if (!h) { h = document.createElement('div'); h.id = 'notfallHinweis'; h.setAttribute('role', 'status'); h.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;font-family:LumenText,-apple-system,BlinkMacSystemFont,sans-serif;width:max-content;max-width:min(520px,90vw);padding:13px 18px;border-radius:14px;background:#26304f;color:#fff;font-size:15px;line-height:1.4;box-shadow:0 8px 28px rgba(40,30,10,.3)'; document.documentElement.append(h); }
+  h.textContent = tr('Webseiten öffnen sich erst nach der Notfall-Pause wieder. Anrufen kannst du schon jetzt.');
+  clearTimeout(notfallHinweis.t); notfallHinweis.t = setTimeout(() => h.remove(), 6000);
+}
 const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const BILDER = ['kirche-kerze', 'kirche-meer-von-kerzen', 'kirche-kirchenschiff', 'kirche-kathedrale-mit-glasfenster', 'kirche-opferkerzen'];
 const tag = Math.floor(Date.now() / 864e5);
@@ -53,8 +61,8 @@ function zeichnen(neuAusrichten) {
     const kn = k.querySelector('.kn');
     const knopf = (ico, text, fn) => { const b = document.createElement('button'); b.innerHTML = ICO[ico] + esc(tr(text)); b.onclick = e => { e.stopPropagation(); fn(); }; kn.append(b); };
     if (o.tel) knopf('tel', 'Anrufen', () => A('anrufen', o.tel));
-    if (o.web) knopf('web', 'Webseite', () => A('oeffnen', o.web));
-    knopf('route', 'Route', () => A('route', o.a === 'bistum' ? o.n.split(',').reverse().join(' ').trim() : o.adr));
+    if (o.web) knopf('web', 'Webseite', async () => notfallHinweis(await A('oeffnen', o.web)));
+    knopf('route', 'Route', async () => notfallHinweis(await A('route', o.a === 'bistum' ? o.n.split(',').reverse().join(' ').trim() : o.adr)));
     k.onclick = () => waehlen(o.i, true);
     box.append(k);
     const m = L.marker([o.lat, o.lon], { icon: pinIcon(o, nr, o.i === akt), title: o.n, riseOnHover: true }).addTo(ebene);
