@@ -230,6 +230,15 @@
     const zeigen = () => {
       if (document.activeElement !== f) return;
       const v = window.visualViewport, unten = v ? v.offsetTop + v.height : innerHeight, r = f.getBoundingClientRect();
+      // In einem langen Text zählt die Zeile mit der Schreibmarke, nicht das ganze Feld (lange Notiz, ganz unten angetippt)
+      const w = f.isContentEditable && getSelection(), k = w && w.rangeCount && f.contains(w.focusNode) ? w.getRangeAt(0) : null;
+      if (k) {
+        const n = k.startContainer.nodeType === 1 ? k.startContainer.childNodes[k.startOffset] || k.startContainer : k.startContainer;
+        const z = k.getClientRects()[0] || (n.nodeType === 1 ? n : n.parentElement).getBoundingClientRect();
+        let b = f.parentElement; while (b && !(b.scrollHeight > b.clientHeight && /auto|scroll/.test(getComputedStyle(b).overflowY))) b = b.parentElement;
+        if (b && z.bottom > unten - 20) b.scrollTop += z.bottom - unten + 60;
+        return;
+      }
       if (unten - r.top < Math.min(r.height, 120)) f.scrollIntoView({ block: 'center' });
     };
     for (const t of [450, 1000]) setTimeout(zeigen, t);
