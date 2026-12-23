@@ -47,7 +47,7 @@ async function amIphone(B) {
   vm.runInContext(fs.readFileSync(path.join(WEB, 'werbeblocker-kern.js'), 'utf8'), c);
   const WB = vm.runInContext('WB', c), p = { an: true, cookies: true, ausnahmen: [], cookieAus: [] };
   WB.laden(g('cookies-regeln'), g('cookies-ausblenden'));
-  const b = await chromium.launch(), e = {};
+  const b = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' })), e = {}; // GitHub hat nur Chrome
   try {
     await Promise.all(Object.keys(SEITEN).map(async k => {
       const s = await b.newPage({ viewport: { width: 390, height: 800 } }), u = B + k;
