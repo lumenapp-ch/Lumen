@@ -1,0 +1,25 @@
+# Prüft auf einem echten Mac, dass beim Wechsel vom eigenen Zertifikat auf Apples Zertifikat nichts verloren geht (Daten, Start, Wächter).
+# Braucht kein Apple-Konto. Läuft von Hand und wenn sich der Test, die Rechte oder das Signieren ändern.
+name: Mac-Signaturwechsel prüfen
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/mac-signatur-wechsel.yml', 'mac-app/test/mac-echt/signatur-wechsel.sh', 'mac-app/build/entitlements-mac.plist']
+permissions:
+  contents: read
+concurrency:
+  group: mac-signatur-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  wechsel:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Veröffentlichte Mac-App laden
+        run: |
+          curl -fsSL -o mac.zip https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-AppleSilicon.zip
+          ditto -x -k mac.zip app
+      - name: Signatur wechseln wie bei einem Update
+        run: bash mac-app/test/mac-echt/signatur-wechsel.sh app/Lumen.app

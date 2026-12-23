@@ -414,7 +414,7 @@ struct PhoneProtectionGuide: View {
                 GuideStep(n: 7, text: "**Beschränkungen › Änderungen erlauben**: *Code-Änderungen* und *Accountänderungen* auf **Nicht erlauben**. So lässt sich weder der Code noch die Apple-ID umgehen.")
                 // «Apps sperren» gibt es nur mit Apples Family-Controls-Erlaubnis; ohne sie darf die Anleitung nicht darauf verweisen (Regel 2.5.19)
                 #if FAMILY_CONTROLS || DEBUG
-                GuideStep(n: 8, text: "In Lumen unter **Apps sperren und Inhalte ab 18** den Bildschirmzeit-Zugriff erlauben. Mit dem Code oben lässt er sich danach nicht mehr ausschalten.")
+                GuideStep(n: 8, text: "In Lumen unter **Apps sperren und Inhalte ab 18** den Bildschirmzeit-Zugriff erlauben.")
                 GuideStep(n: 9, text: "Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.")
                 #else
                 GuideStep(n: 8, text: "Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.")
@@ -511,12 +511,16 @@ struct MessengerSection: View {
     var body: some View {
         Section {
             ForEach(DienstWahl.shared.dienste) { DienstZeile(dienst: $0) }
-            Toggle(isOn: Binding(get: { store.settings.messengerPruefen }, set: { v in store.updateSettings { $0.messengerPruefen = v } })) {
+            Toggle(isOn: Binding(get: { store.settings.messengerPruefen || Alter.unter18 }, set: { v in store.updateSettings { $0.messengerPruefen = v } })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Bilder und Videos erst nach der Prüfung zeigen")
                     Text("Normalerweise erscheinen Fotos, Videos und Status in WhatsApp, Telegram, Threema und Messenger sofort, und Lumen verdeckt nur Eindeutiges. Eingeschaltet gilt auch dort die volle Strenge: Alles bleibt unscharf, bis es geprüft ist.").font(.caption).foregroundStyle(Theme.muted)
+                    #if ALTERSABFRAGE
+                    if Alter.unter18 { Text("Für Minderjährige ist das immer eingeschaltet.").font(.caption).foregroundStyle(Theme.muted) }
+                    #endif
                 }
             }
+            .disabled(Alter.unter18)
         } header: { Text("Chats und Netzwerke") } footer: {
             #if FAMILY_CONTROLS || DEBUG
             Text("WhatsApp, Threema und Zoom haben am iPhone keine brauchbare Webversion. In ihren Apps kann Lumen nichts filtern. Ihre Apps lassen sich unter «Apps sperren» sperren.")

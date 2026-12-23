@@ -409,6 +409,17 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if let target { open(url: target) }
     }
 
+    #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
+    /// Ein Link aus einer anderen App wartet noch auf die Sperrliste: nicht so lange die Startseite zeigen, als wäre nichts geschehen
+    func linkKommt(_ ziel: URL) {
+        blocked = nil
+        webView.stopLoading()
+        hasPage = true
+        url = ziel
+        isLoading = true
+    }
+    #endif
+
     func open(url: URL) {
         blocked = nil
         hasPage = true
@@ -486,9 +497,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         guard let url, url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else { return false }
         return ["web.whatsapp.com", "web.telegram.org", "web.threema.ch", "web.threema.com", "www.messenger.com", "messenger.com", "messages.google.com"].contains(host)
     }
-    /// Auf dem iPhone eines Kindes gilt immer die volle Strenge.
+    /// Auf dem iPhone eines Kindes und für Minderjährige (Altersabfrage) gilt immer die volle Strenge.
     private func messengerOffen(_ url: URL?) -> Bool {
-        !store.settings.messengerPruefen && !Kinder.shared.aktiv && Self.messengerSeite(url)
+        !store.settings.messengerPruefen && !Kinder.shared.aktiv && !Alter.unter18 && Self.messengerSeite(url)
     }
 
     // MARK: Nachrichten aus der Seite
@@ -553,7 +564,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
         if isMain { Begleiter.aufnehmen(url.absoluteString) }   // Ermutigung der Vertrauensperson: auf die Startseite legen
         // iPhone eines Kindes: keine Rückmeldung an den Herausgeber (in der App ist sie ausgeblendet, hier die Website)
-        if isMain, Kinder.shared.aktiv, DomainFilter.rueckmeldeSeite(url) {
+        if isMain, Kinder.shared.aktiv || Alter.unter18, DomainFilter.rueckmeldeSeite(url) {
             showToast("Rückmeldungen an Lumen schreiben deine Eltern auf ihrem eigenen Gerät.")
             return .cancel
         }

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Baut das iPhone-Archiv für den App Store. Genutzt von testflight.yml (danach Signatur und Versand) und iphone-archiv-pruefen.yml (ohne Konto).
+# Aufruf: archivieren.sh <Ziel .xcarchive> [weitere Build-Einstellungen für xcodebuild …]
+# Umgebung: LUMEN_ALTERSABFRAGE (ja/nein), LUMEN_FAMILY_CONTROLS (ja), LUMEN_STANDARDBROWSER (pruefung/ja)
+#
+# Das Archiv wird nur ad hoc signiert, damit die Berechtigungen darin stehen. Mit automatischer Signatur verlangt Apple schon beim
+# Archivieren ein angemeldetes Test-iPhone und legt auf jedem frischen GitHub-Rechner ein neues Entwicklungszertifikat an, bis die
+# erlaubte Zahl voll ist. Das Zertifikat für den App Store kommt erst beim Export dazu.
+set -euo pipefail
+ZIEL="$1"; shift
+HIER="$(cd "$(dirname "$0")" && pwd)"
+T="${RUNNER_TEMP:-$(mktemp -d)}"
+RECHTE="$T/Lumen.entitlements"; rm -f "$RECHTE"
+
+if [ "${LUMEN_ALTERSABFRAGE:-}" = "ja" ]; then
+  SDK=$(xcrun --sdk iphoneos --show-sdk-version)
+  if [ "$(printf '26.4\n%s\n' "$SDK" | sort -V | head -1)" != "26.4" ]; then
+    echo "::error::Die Altersabfrage braucht das iOS-SDK ab 26.4, dieser Rechner hat $SDK. Runner macos-26-intel nehmen."; exit 1
+  fi
+fi
+BED=$(python3 "$HIER/berechtigungen.py" "$RECHTE" --alter "${LUMEN_ALTERSABFRAGE:-}" --family "${LUMEN_FAMILY_CONTROLS:-}" --browser "${LUMEN_STANDARDBROWSER:-}")
+echo "Eingeschaltet: ${BED:-nichts}"
+# LUMEN_BEDINGUNGEN statt SWIFT_ACTIVE_COMPILATION_CONDITIONS: Das ersetzte auch die Bedingung LUMEN_WIDGET der Widgets, und ihr Bau schlüge fehl
+EINST=("LUMEN_BEDINGUNGEN=$BED")
+[ ! -f "$RECHTE" ] || EINST+=("LUMEN_RECHTE=$RECHTE")
+
+LOG="$T/archiv.log"
+if ! xcodebuild -project "$HIER/../Lumen.xcodeproj" -scheme Lumen -configuration Release -destination 'generic/platform=iOS' \
+    -archivePath "$ZIEL" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES "${EINST[@]}" "$@" archive > "$LOG" 2>&1; then
+  grep -E "error:|warning: .*(sign|profile|entitlement)" "$LOG" | sort -u | head -60 || true
+  tail -30 "$LOG"; exit 1
+fi
+tail -3 "$LOG"
+
+# Steht im Archiv genau das, was eingeschaltet ist? (Regel 2.5.19: nichts Ruhendes im Paket)
+APP="$ZIEL/Products/Applications/Lumen.app"
+fehler() { echo "::error::$1"; exit 1; }
+[ -d "$APP" ] || fehler "Lumen.app fehlt im Archiv"
+for e in LumenWidgets Sperrliste; do ls "$APP/PlugIns" | grep -qi "$e" || fehler "Erweiterung $e fehlt im Archiv: $(ls "$APP/PlugIns")"; done
+codesign -d --entitlements - --xml "$APP" > "$T/archiv-rechte.plist" 2>/dev/null || true
+hat() { grep -q "<key>$1</key>" "$T/archiv-rechte.plist"; }
+nutzt() { otool -L "$APP/Lumen" | grep -q "/$1.framework/"; }
+pruefe() { # <eingeschaltet ja/nein> <Berechtigung oder -> <Framework oder -> <Name>
+  local r=$2 f=$3
+  if [ "$1" = "ja" ]; then
+    [ "$r" = "-" ] || hat "$r" || fehler "$4 eingeschaltet, aber die Berechtigung $r fehlt im Archiv"
+    [ "$f" = "-" ] || nutzt "$f" || fehler "$4 eingeschaltet, aber $f ist nicht eingebunden"
+  else
+    [ "$r" = "-" ] || ! hat "$r" || fehler "$4 ausgeschaltet, aber die Berechtigung $r steht im Archiv"
+    [ "$f" = "-" ] || ! nutzt "$f" || fehler "$4 ausgeschaltet, aber $f ist eingebunden"
+  fi
+}
+pruefe "${LUMEN_ALTERSABFRAGE:-nein}" com.apple.developer.declared-age-range DeclaredAgeRange "Altersabfrage"
+pruefe "${LUMEN_FAMILY_CONTROLS:-nein}" com.apple.developer.family-controls FamilyControls "App-Sperren"
+pruefe "${LUMEN_STANDARDBROWSER:-nein}" com.apple.developer.web-browser - "Standardbrowser"
+if plutil -extract CFBundleURLTypes json -o - "$APP/Info.plist" | grep -q '"https"'; then W=ja; else W=nein; fi
+case "${LUMEN_STANDARDBROWSER:-nein}" in ja|pruefung) S=ja;; *) S=nein;; esac
+[ "$W" = "$S" ] || fehler "Weblinks aus anderen Apps: im Archiv $W, erwartet $S"
+echo "Archiv in Ordnung: $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist"), $(du -sh "$APP" | cut -f1), Berechtigungen: $(grep -o '<key>[^<]*' "$T/archiv-rechte.plist" | sed 's/<key>//' | tr '\n' ' ')"

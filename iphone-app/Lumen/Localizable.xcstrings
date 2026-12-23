@@ -1079,6 +1079,28 @@
         }
       }
     },
+    "Bestätigt. Andere Apps sperrst du in den Einstellungen unter «Apps sperren».": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmé. Pour bloquer d’autres apps, va dans les réglages, sous « Bloquer des apps »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confermato. Le altre app si bloccano nelle impostazioni, in «Bloccare app»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmed. You can block other apps in Settings under “Block apps”."
+          }
+        }
+      }
+    },
     "Bestätigung bekommen? Tippe sie an oder füge sie hier ein.": {
       "localizations": {
         "fr": {
@@ -1581,6 +1603,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "YOUR DAY"
+          }
+        }
+      }
+    },
+    "Dafür muss auf diesem iPhone der Apple Account deines Kindes aus eurer Familienfreigabe angemeldet sein.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour cela, le compte Apple de ton enfant, membre de votre partage familial, doit être connecté sur cet iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per questo, su questo iPhone deve essere collegato l’Apple Account di tuo figlio, parte del vostro gruppo In famiglia."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For this, your child’s Apple Account from your Family Sharing group must be signed in on this iPhone."
           }
         }
       }
@@ -2395,6 +2439,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "The code is wrong. %lld attempts left."
+          }
+        }
+      }
+    },
+    "Der Schutz im Lumen-Browser steht. Bestätige hier einmal mit deinem Apple Account, dann kann dein Kind Lumen nicht löschen, und du kannst andere Apps in Lumen sperren.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La protection dans le navigateur Lumen est en place. Confirme ici une fois avec ton compte Apple : ton enfant ne pourra pas supprimer Lumen, et tu pourras bloquer d’autres apps dans Lumen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La protezione nel browser Lumen è attiva. Conferma qui una volta con il tuo Apple Account: tuo figlio non potrà eliminare Lumen e tu potrai bloccare altre app in Lumen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection in the Lumen browser is in place. Confirm once here with your Apple Account. Your child then can’t delete Lumen, and you can block other apps in Lumen."
           }
         }
       }
@@ -3741,6 +3807,28 @@
         }
       }
     },
+    "Für Minderjährige ist das immer eingeschaltet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les mineurs, c’est toujours activé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per i minorenni è sempre attivo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is always on for under-18s."
+          }
+        }
+      }
+    },
     "Ganzes iPhone schützen": {
       "localizations": {
         "fr": {
@@ -4577,24 +4665,24 @@
         }
       }
     },
-    "In Lumen unter **Apps sperren und Inhalte ab 18** den Bildschirmzeit-Zugriff erlauben. Mit dem Code oben lässt er sich danach nicht mehr ausschalten.": {
+    "In Lumen unter **Apps sperren und Inhalte ab 18** den Bildschirmzeit-Zugriff erlauben.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Lumen, sous **Bloquer des apps et les contenus 18+**, autorise l’accès Temps d’écran. Avec le code ci-dessus, il ne peut plus être désactivé ensuite."
+            "value": "Dans Lumen, sous **Bloquer des apps et les contenus 18+**, autorise l’accès Temps d’écran."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Lumen, in **Bloccare app e contenuti 18+**, consenti l’accesso a Tempo di utilizzo. Con il codice sopra non si può più disattivare."
+            "value": "In Lumen, in **Bloccare app e contenuti 18+**, consenti l’accesso a Tempo di utilizzo."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Lumen, under **Block apps and 18+ content**, allow Screen Time access. With the passcode above it can no longer be turned off."
+            "value": "In Lumen, under **Block apps and 18+ content**, allow Screen Time access."
           }
         }
       }
@@ -5853,6 +5941,28 @@
         }
       }
     },
+    "Mit Apple Account der Eltern bestätigen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer avec le compte Apple des parents"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma con l’Apple Account dei genitori"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with a parent’s Apple Account"
+          }
+        }
+      }
+    },
     "Mit Tageszähler, Notfall-Knopf, Meilensteinen, Plan «Freiheit», Frühwarnungen und Rückfall-Zahlen im Wochenbericht.": {
       "localizations": {
         "fr": {
@@ -5985,24 +6095,24 @@
         }
       }
     },
-    "Mit einem Bildschirmzeit-Code, den nur die Vertrauensperson kennt, lässt sich Lumen nicht mehr löschen und der Zugriff nicht mehr ausschalten.": {
+    "Mit einem Bildschirmzeit-Code, den nur die Vertrauensperson kennt, lässt sich Lumen nicht mehr löschen. Schaltet jemand den Zugriff trotzdem aus, zeigt Lumen es hier an und zählt es im Wochenbericht.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec un code Temps d’écran que seule la personne de confiance connaît, Lumen ne peut plus être supprimé et son accès ne peut plus être désactivé."
+            "value": "Avec un code Temps d’écran que seule la personne de confiance connaît, Lumen ne peut plus être supprimé. Si quelqu’un désactive malgré tout l’accès, Lumen l’affiche ici et le compte dans le rapport hebdomadaire."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con un codice Tempo di utilizzo che conosce solo la persona di fiducia, Lumen non si può più eliminare e il suo accesso non si può più disattivare."
+            "value": "Con un codice Tempo di utilizzo che conosce solo la persona di fiducia, Lumen non si può più eliminare. Se qualcuno disattiva comunque l’accesso, Lumen lo mostra qui e lo conta nel rapporto settimanale."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With a Screen Time passcode that only the trusted person knows, Lumen can no longer be deleted and its access can no longer be turned off."
+            "value": "With a Screen Time passcode only the trusted person knows, Lumen can no longer be deleted. If someone turns off access anyway, Lumen shows it here and counts it in the weekly report."
           }
         }
       }
@@ -7741,6 +7851,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Status"
+          }
+        }
+      }
+    },
+    "Stelle danach noch Apples Bildschirmzeit ein. Das geht auch ohne diese Bestätigung.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle ensuite Temps d’écran d’Apple. Cela marche aussi sans cette confirmation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poi imposta anche Tempo di utilizzo di Apple. Funziona anche senza questa conferma."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then set up Apple’s Screen Time as well. That also works without this confirmation."
           }
         }
       }

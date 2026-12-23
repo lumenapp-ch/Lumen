@@ -2,6 +2,7 @@
 # Von Hand starten (Actions → «iPhone an TestFlight senden» → Run workflow) oder von release.yml bei jedem Update.
 # Secrets: APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, APPSTORE_KEY_P8 (API-Schlüssel mit Zugriff «Admin», nötig für die
 # Cloud-Signatur), APPLE_TEAM_ID. Repo-Variable LUMEN_FAMILY_CONTROLS = ja erst, wenn Apple Family Controls erlaubt hat.
+# Altersabfrage (USA): immer dabei, ausser die Repo-Variable LUMEN_ALTERSABFRAGE steht auf «nein».
 # Repo-Variable LUMEN_STANDARDBROWSER = ja erst, wenn Apple Lumen als Standardbrowser erlaubt hat (com.apple.developer.web-browser).
 name: iPhone an TestFlight senden
 on:
@@ -13,6 +14,9 @@ on:
       standardbrowser:
         description: 'Standardbrowser: «pruefung» = Fassung für Apples Prüfung des Antrags, leer = Repo-Variable LUMEN_STANDARDBROWSER'
         default: ''
+      runner:
+        description: 'Mac von GitHub (braucht Xcode mit iOS-SDK ab 26.4 für die Altersabfrage; macos-26 = Apple Silicon)'
+        default: 'macos-26-intel'
   workflow_call:
 concurrency:
   group: testflight
@@ -37,15 +41,16 @@ jobs:
   testflight:
     needs: konto
     if: ${{ !cancelled() && needs.konto.outputs.da == 'yes' }}
-    runs-on: macos-15-intel # Apple-Silicon-Runner von GitHub fielen am 21.12. mehrmals aus
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }} # Intel: Apple-Silicon-Runner von GitHub fielen am 21.12. mehrmals aus
     timeout-minutes: 60
     env:
       KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
       ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
       KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
       TEAM: ${{ secrets.APPLE_TEAM_ID }}
-      LUMEN_FC: ${{ vars.LUMEN_FAMILY_CONTROLS }}
-      LUMEN_SB: ${{ inputs.standardbrowser || vars.LUMEN_STANDARDBROWSER }}
+      LUMEN_ALTERSABFRAGE: ${{ vars.LUMEN_ALTERSABFRAGE || 'ja' }}
+      LUMEN_FAMILY_CONTROLS: ${{ vars.LUMEN_FAMILY_CONTROLS }}
+      LUMEN_STANDARDBROWSER: ${{ inputs.standardbrowser || vars.LUMEN_STANDARDBROWSER }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Mac-Seiten übernehmen
@@ -55,7 +60,7 @@ jobs:
         run: |
           set -eo pipefail
           X=$(ls -d /Applications/Xcode_[0-9]*.app | grep -v -i beta | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
-          umask 077; printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/key.p8"; trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
+          (umask 077; printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/key.p8"); trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
           # Version im App Store: Eingabe beim Start von Hand, sonst Repo-Variable LUMEN_APPSTORE_VERSION, sonst 1.0.
           # Auch beim Aufruf aus release.yml (Mac-Version 2.x) bleibt das iPhone so bei der Store-Version, bis sie
           # jemand nach der ersten Freigabe durch Apple in der Variable erhöht. «paket» nimmt die Nummer aus package.json.
@@ -64,17 +69,9 @@ jobs:
           # Build-Nummer: immer steigend, auch über verschiedene Abläufe hinweg (JJMMTT.HHMM)
           B=$(date -u +%y%m%d.%H%M)
           echo "Version: ${V:-package.json} · Build: $B"
-          # Funktionen, die Apple einzeln erlaubt (Family Controls, Standardbrowser): Berechtigungsdatei und Compiler-Bedingungen
-          RECHTE="$RUNNER_TEMP/Lumen.entitlements"; FC=()
-          BED=$(python3 iphone-app/Werkzeuge/berechtigungen.py "$RECHTE" --family "$LUMEN_FC" --browser "$LUMEN_SB")
-          [ -z "$BED" ] || FC+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=$BED")
-          [ ! -f "$RECHTE" ] || FC+=("LUMEN_FC_ENTITLEMENTS=$RECHTE")
-          echo "Freigeschaltet: ${BED:-nichts}"
+          # Bauen und prüfen ohne Apple-Zertifikat (siehe archivieren.sh); signiert wird erst beim Export, mit Apples Cloud-Signatur
+          iphone-app/Werkzeuge/archivieren.sh "$RUNNER_TEMP/Lumen.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$B" $VER
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/key.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
-          xcodebuild -project iphone-app/Lumen.xcodeproj -scheme Lumen -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Lumen.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$B" $VER "${FC[@]}" $AUTH archive > archive.log 2>&1 \
-            || { grep -E "error:|warning: .*(sign|profile|entitlement)" archive.log | sort -u | head -60; tail -30 archive.log; exit 1; }
-          tail -5 archive.log
           cat > "$RUNNER_TEMP/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -86,5 +83,6 @@ jobs:
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           EOF
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Lumen.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" $AUTH 2>&1 | tail -40
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Lumen.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" $AUTH 2>&1 | tail -40 \
+            | sed -E 's/((Apple|iPhone|iOS) (Distribution|Development)): [^("]*/\1: … /g'   # Name aus dem Zertifikat nicht ins öffentliche Protokoll
           echo "::notice::iPhone-App hochgeladen (Version ${V:-package.json}, Build $B). Apple verarbeitet sie in etwa 15 Minuten, dann erscheint sie in TestFlight."

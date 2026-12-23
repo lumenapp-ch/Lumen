@@ -1,0 +1,28 @@
+# Sagt in klaren Sätzen, was am Apple-Entwicklerkonto oder an den GitHub-Secrets noch fehlt. Liest nur, sendet und ändert bei Apple nichts.
+# Von Hand starten (Actions → «Apple-Konto prüfen» → Run workflow), sobald die Secrets gesetzt sind.
+name: Apple-Konto prüfen
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/apple-konto-pruefen.yml', 'iphone-app/Werkzeuge/apple-konto-pruefen*.py']
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Selbsttest mit nachgebautem Apple-Server
+        run: python3 iphone-app/Werkzeuge/apple-konto-pruefen-test.py
+      - name: Konto und Secrets prüfen
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          LUMEN_DEVID_P12: ${{ secrets.LUMEN_DEVID_P12 }}
+          LUMEN_DEVID_P12_PASS: ${{ secrets.LUMEN_DEVID_P12_PASS }}
+        run: python3 iphone-app/Werkzeuge/apple-konto-pruefen.py
