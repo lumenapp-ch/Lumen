@@ -73,7 +73,7 @@ final class Classifier: NSObject, WKScriptMessageHandler {
             var worst: [String: Any]?
             var worstSum = -1.0
             for f in frames {
-                let r = await run(f)
+                let r = await run(f, video: src == "video-frame")
                 guard r["ok"] as? Bool == true else { return r }
                 let sc = r["scores"] as? [String: Any] ?? [:]
                 func v(_ k: String) -> Double { (sc[k] as? NSNumber)?.doubleValue ?? 0 }
@@ -82,20 +82,20 @@ final class Classifier: NSObject, WKScriptMessageHandler {
             }
             return remember(key, worst ?? Self.failed)
         }
-        guard let small = Self.shrink(data) else { return remember(key, Self.failed) }
-        let result = await run(small)
+        guard let bild = UIImage(data: data), let small = Self.verkleinert(bild) else { return remember(key, Self.failed) }
+        let result = await run(small, video: src == "video-frame")
         if result["ok"] as? Bool == true { return remember(key, result) }
         return result
     }
 
-    /// Ein verkleinertes JPEG (224×224) von der Bilderkennung bewerten lassen
-    private func run(_ small: Data) async -> [String: Any] {
+    /// Ein verkleinertes JPEG von der Bilderkennung bewerten lassen (Videobilder ohne zweite Meinung, siehe classifier-src.js)
+    private func run(_ small: Data, video: Bool = false) async -> [String: Any] {
 
         let id = UUID().uuidString
         let result: [String: Any] = await withCheckedContinuation { cont in
             pending[id] = cont
             webView.callAsyncJavaScript("__lumenJob(id, b64, type)",
-                                        arguments: ["id": id, "b64": small.base64EncodedString(), "type": "image/jpeg"],
+                                        arguments: ["id": id, "b64": small.base64EncodedString(), "type": video ? "image/jpeg;video" : "image/jpeg"],
                                         in: nil, in: .page, completionHandler: nil)
             Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 25_000_000_000)
@@ -121,7 +121,7 @@ final class Classifier: NSObject, WKScriptMessageHandler {
             gen.generateCGImagesAsynchronously(forTimes: [NSValue(time: zeit)]) { _, img, _, _, _ in cont.resume(returning: img) }
         }
         guard let cg, let small = Self.shrink(UIImage(cgImage: cg)) else { return Self.failed }
-        return await run(small)
+        return await run(small, video: true)
     }
 
     /// Bis zu 8 Einzelbilder eines bewegten Bildes, über die ganze Länge verteilt (leer bei Standbildern)
@@ -132,7 +132,7 @@ final class Classifier: NSObject, WKScriptMessageHandler {
         let proben = min(8, n)
         return (0..<proben).compactMap { i in
             guard let cg = CGImageSourceCreateImageAtIndex(src, i * n / proben, nil) else { return nil }
-            return shrink(UIImage(cgImage: cg))
+            return verkleinert(UIImage(cgImage: cg))
         }
     }
 
@@ -172,10 +172,25 @@ final class Classifier: NSObject, WKScriptMessageHandler {
         return out.jpegData(compressionQuality: 0.85)
     }
 
+    /// Verkleinert auf höchstens 448 Pixel und behält das Seitenverhältnis (die zweite Meinung schaut auch die unverzerrte Mitte an).
+    nonisolated static func verkleinert(_ img: UIImage) -> Data? {
+        guard img.size.width > 0, img.size.height > 0 else { return nil }
+        let m = min(1, 448 / max(img.size.width, img.size.height))
+        let ziel = CGSize(width: max(1, (img.size.width * m).rounded()), height: max(1, (img.size.height * m).rounded()))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: ziel, format: format).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(origin: .zero, size: ziel))
+            img.draw(in: CGRect(origin: .zero, size: ziel))
+        }.jpegData(compressionQuality: 0.85)
+    }
+
     /// Prüft eine heruntergeladene Bilddatei. true = unbedenklich.
     func isImageFileOK(_ url: URL, strict: Bool) async -> Bool {
         guard let data = try? Data(contentsOf: url),
-              let b64 = Self.shrink(data)?.base64EncodedString() else { return false }
+              let b64 = UIImage(data: data).flatMap(Self.verkleinert)?.base64EncodedString() else { return false }
         let r = await classify(src: "download", dataUrl: "data:image/jpeg;base64," + b64)
         guard r["ok"] as? Bool == true else { return false }
         guard let s = r["scores"] as? [String: Any] else { return true }

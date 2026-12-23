@@ -6740,6 +6740,14 @@ var require_content2 = __commonJS({
         } else ctx.drawImage(el, 0, 0, 224, 224);
         return canvas.toDataURL("image/jpeg", 0.8);
       }
+      function standbild(img) {
+        const w = img.naturalWidth, h = img.naturalHeight, m = Math.min(1, 448 / Math.max(w, h));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w * m));
+        c.height = Math.max(1, Math.round(h * m));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL("image/jpeg", 0.85);
+      }
       async function istCode(img) {
         if (typeof BarcodeDetector === "undefined") return false;
         try {
@@ -6791,7 +6799,7 @@ var require_content2 = __commonJS({
           }
           if (src.startsWith("blob:") || gleich && !/\.(gif|webp|apng)(\?|#|$)/i.test(src)) {
             try {
-              msg.dataUrl = snapshot(img);
+              msg.dataUrl = standbild(img);
             } catch {
             }
           }
@@ -6804,7 +6812,7 @@ var require_content2 = __commonJS({
         let r = msg.src.startsWith("blob:") && !msg.dataUrl ? null : await send(msg);
         if (!r || !r.ok) {
           try {
-            r = await send({ type: "classify", src, dataUrl: snapshot(img) });
+            r = await send({ type: "classify", src, dataUrl: standbild(img) });
           } catch {
             r = null;
           }

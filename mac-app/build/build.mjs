@@ -7,6 +7,8 @@ const N=[APP+'/node_modules'];
   const a=t.indexOf('// WISCHEN-START'), b=t.indexOf('// WISCHEN-ENDE'); if(a<0||b<0) throw new Error('Wischen-Block fehlt in ui-preload.js');
   const kopf=t.slice(a,t.indexOf('\n',a)+1); fs.writeFileSync(up,t.slice(0,a)+kopf+w+t.slice(b)); }
 await esbuild.build({entryPoints:[APP+'/build/classifier-src.js'],bundle:true,format:'iife',outfile:APP+'/ui/classifier.js',minify:true,nodePaths:N,define:{'process.env.NODE_ENV':'"production"'},logLevel:'warning'});
+// iPhone: dieselbe Bilderkennung
+{ const fs=await import('node:fs'); const ios=path.resolve(APP,'../iphone-app/WebEigen'); if(fs.existsSync(ios)) fs.copyFileSync(APP+'/ui/classifier.js',ios+'/classifier.js'); }
 // iPhone: gleiches Passwortskript, «electron» durch die Brücke zur App ersetzt
 { const fs=await import('node:fs'); const ios=path.resolve(APP,'../iphone-app'); if(fs.existsSync(ios+'/WebEigen')) await esbuild.build({entryPoints:[APP+'/build/pw-src.js'],bundle:true,format:'iife',platform:'browser',alias:{electron:ios+'/Werkzeuge/passwort-bruecke.js'},outfile:ios+'/WebEigen/passwort.js',logLevel:'warning'}); }
 await esbuild.build({entryPoints:[APP+'/build/content-preload-src.js'],bundle:true,format:'cjs',platform:'browser',external:['electron'],loader:{'.css':'text'},outfile:APP+'/ui/content-preload.js',logLevel:'warning'});
