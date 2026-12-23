@@ -159,8 +159,8 @@ if (['explizit', 'text', 'suche', 'warnung', 'video', 'live'].includes(kind)) { 
   const x = rfLesen(), n = Date.now(); rfSchreiben({ ...x, t: [...x.t.filter(z => z <= n && n - z < RF_FENSTER), n].slice(-5) });
 }
 function sperrfrage(i) {
-  const m = i.melden, x = rfLesen(), jetzt = Date.now();
-  if (kind !== 'text' || !m || !m.adresse || !m.key || i.warnung || x.t.length > 2 || (x.ruhe > jetzt && x.ruhe <= jetzt + RF_RUHE)) return;
+  const m = i.melden, x = rfLesen(), jetzt = Date.now(), adresse = m && window.lumenMeldeadresse(m.url); // gekürzt: genau das wird gezeigt und gesendet
+  if (kind !== 'text' || !adresse || !m.key || i.warnung || x.t.length > 2 || (x.ruhe > jetzt && x.ruhe <= jetzt + RF_RUHE)) return;
   const T = s => (window.t ? window.t(s) : s), ort = $('rf');
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = T(txt); return e; };
   const knopf = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.onclick = fn; return b; };
@@ -168,14 +168,14 @@ function sperrfrage(i) {
   const reihe = (cls, ...k) => { const d = el('div', cls); d.append(...k); return d; };
   const ja = () => { rfSchreiben({ ...rfLesen(), ruhe: Date.now() + RF_RUHE }); zeigen(el('p', '', 'Danke. Gut, dass du hier stehen bleibst.')); };
   const nein = () => {
-    const adr = el('div', 'adr'), err = el('p', 'err'); adr.translate = false; adr.textContent = m.adresse; err.hidden = true;
+    const adr = el('div', 'adr'), err = el('p', 'err'); adr.translate = false; adr.textContent = adresse; err.hidden = true;
     const s = knopf('', 'Einverstanden und senden', async () => {
       s.disabled = true; s.textContent = T('Wird gesendet …'); err.hidden = true;
-      if (await melden(m).catch(() => false)) return fertig();
+      if (await melden(m, adresse).catch(() => false)) return fertig();
       s.disabled = false; s.textContent = T('Einverstanden und senden'); err.textContent = T('Das Senden hat nicht geklappt. Prüf deine Internetverbindung und versuch es nochmals.'); err.hidden = false;
     });
     zeigen(el('h2', '', 'Danke für den Hinweis'), el('p', '', 'Die Seite bleibt zu. Schick uns die Adresse, dann schauen wir nach, was los war. War es ein Irrtum, beheben wir ihn für alle.'), adr,
-      el('small', '', 'Gesendet wird nur diese Adresse, dazu Lumen-Version, Gerät und Sprache. Sie geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude hilft beim Prüfen.'),
+      el('small', '', 'Gesendet wird nur diese Adresse, dazu Lumen-Version, Gerät und Sprache. Sie geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude von Anthropic hilft beim Prüfen.'),
       err, reihe('kn breit', knopf('sec', 'Nicht senden', () => ort.classList.add('hidden')), s));
   };
   const fertig = () => {
@@ -187,9 +187,9 @@ function sperrfrage(i) {
   ort.classList.remove('hidden');
 }
 // Direkt aus dieser Seite an den Formular-Dienst, wie bei «Rückmeldung geben». Die Mail an Lumen ist immer deutsch.
-async function melden(m) {
+async function melden(m, adresse) {
   const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ access_key: m.key, subject: 'Lumen: Sperre falsch', from_name: 'Lumen', message: `Zu Unrecht gesperrt (Text der Seite): ${m.adresse}\n\n---\n${m.technik}`, botcheck: '' }) });
+    body: JSON.stringify({ access_key: m.key, subject: 'Lumen: Sperre falsch', from_name: 'Lumen', message: `Zu Unrecht gesperrt (Text der Seite): ${adresse}\n\n---\n${m.technik}`, botcheck: '' }) });
   const j = await r.json().catch(() => ({})); return r.ok && j.success !== false;
 }
 // iPhone eines Kindes (Kinder.swift): andere Worte, statt der Vertrauensperson die Eltern, kein Vermerk im Tagebuch

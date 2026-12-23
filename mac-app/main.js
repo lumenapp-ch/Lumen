@@ -3317,8 +3317,6 @@ function noteBlocked(art, host) {
   diaryLog(d => { (d.sperren ||= []).push({ zeit: new Date().toTimeString().slice(0, 5), art }); });
   broadcastDiary();
 }
-// Für die Rückfrage «War diese Sperre richtig?»: Adresse ohne Zugangsdaten, Suchwörter und Anker
-const ohneAnhang = url => { try { const u = new URL(url); return (u.hostname.replace(/^www\./, '') + u.pathname).replace(/\/$/, '').slice(0, 300); } catch { return ''; } };
 const ANFRAGE_ARTEN = { explizit: 'Anstössige Inhalte erkannt', text: 'Text der Seite ist anstössig', kanal: 'Neuer Telegram-Kanal oder neue Gruppe', eigene: 'Steht auf der eigenen Sperrliste', dienst: 'Braucht eine Freigabe (z. B. TikTok)' };
 async function anfrageErstellen(wc, arg) {
   const url = lastBlocked.get(wc.id);
@@ -3352,7 +3350,7 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const z = fzActive();
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
-  return { melden: /^https?:/.test(bu) ? { adresse: ohneAnhang(bu), key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() } : null,
+  return { melden: /^https?:/.test(bu) ? { url: bu, key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() } : null,
     dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
     warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };

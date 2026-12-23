@@ -181,13 +181,10 @@ enum Zwischenfrage {
     }
 
     /// Sperrseite, «War diese Sperre richtig?»: was die Seite nach «Einverstanden und senden» melden darf. Nie bei Kindern und unter 18.
-    /// Adresse ohne Zugangsdaten, Suchwörter und Anker.
+    /// Gekürzt wird die Adresse in ui/meldeadresse.js, gleich wie am Computer.
     static func melden(_ url: URL?) -> Any {
-        guard !Kinder.shared.aktiv, !Alter.unter18, let u = url, let c = URLComponents(url: u, resolvingAgainstBaseURL: false),
-              c.scheme == "https" || c.scheme == "http", let host = c.host, !host.isEmpty else { return NSNull() }
-        var a = (host.hasPrefix("www.") ? String(host.dropFirst(4)) : host) + c.percentEncodedPath
-        if a.hasSuffix("/") { a.removeLast() }
-        return ["adresse": String(a.prefix(300)), "key": Rueckmeldung.schluessel, "technik": geraet]
+        guard !Kinder.shared.aktiv, !Alter.unter18, let u = url, u.scheme == "https" || u.scheme == "http" else { return NSNull() }
+        return ["url": u.absoluteString, "key": Rueckmeldung.schluessel, "technik": geraet]
     }
 
     /// Nicht, wenn heute oder gestern ein Notfall, eine Sperre oder ein Fall war. Aus dem Tagebuch geht nur dieses Ja oder Nein an die Seite.

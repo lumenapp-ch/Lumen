@@ -114,7 +114,7 @@
       });
       // «Etwas anderes» sagt ohne Worte nichts aus: erst senden, wenn etwas dasteht
       const pruef = () => { s.disabled = !!w[3] && ta.value.trim().length < 3; }; ta.oninput = pruef; pruef();
-      seite('klein', FRAGEN[S.runde % 2], g, h, ta, el('small', '', 'Geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude hilft beim Sortieren. Dazu kommen Lumen-Version, Gerät und Sprache, aber nichts aus Tagebuch oder Verlauf.'), w3, s);
+      seite('klein', FRAGEN[S.runde % 2], g, h, ta, el('small', '', 'Geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude von Anthropic hilft beim Sortieren. Dazu kommen Lumen-Version, Gerät und Sprache, aber nichts aus Tagebuch oder Verlauf.'), w3, s);
     };
     const danke = w => {
       const d = el('div'); d.setAttribute('role', 'status');
