@@ -41,7 +41,7 @@ final class LinksVonAussen: ObservableObject {
             await BrowserModel.shared.regelnAbwarten()
             guard self.wartet == url, Guard.shared.mode == nil else { return }
             self.wartet = nil
-            BrowserModel.shared.open(url: url)
+            BrowserModel.shared.oeffnenDaneben(url)
         }
     }
 

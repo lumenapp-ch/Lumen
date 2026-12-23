@@ -99,7 +99,8 @@ function menuText(items) {
   return items.map(it => {
     if (!it || typeof it !== 'object') return it;
     const n = { ...it };
-    for (const k of ['label', 'sublabel', 'toolTip']) if (typeof n[k] === 'string') n[k] = t(n[k]);
+    if (n.eigen) delete n.eigen; // eigene Namen der Person (Gruppe, Ordner, Seitentitel): nie übersetzen, «&» ist unter Windows sonst eine Taste
+    else for (const k of ['label', 'sublabel', 'toolTip']) if (typeof n[k] === 'string') n[k] = t(n[k]);
     if (Array.isArray(n.submenu)) n.submenu = menuText(n.submenu);
     return n;
   });

@@ -55,6 +55,7 @@ const DEFAULTS = {
   eveningFrom: '',          // Abend-Abschaltung: ab dann nur Tagebuch, Bibel, kirchliche Seiten (z. B. '21:30')
   eveningTo: '06:00',
   youtubeRuhig: true,       // YouTube ohne Empfehlungen, Shorts und Autoplay
+  betrugWarnung: true,      // vor bekannten Betrugsseiten warnen (lib/betrug.js)
   shopMode: true,           // Kleidergeschäfte: Produktbilder zeigen, Fotos mit Models bleiben verwischt
   riskLearning: true,       // schwierige Zeiten lernen und dann strenger sein
   reportEmail: '',          // Wochenbericht an die Vertrauensperson

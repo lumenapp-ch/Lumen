@@ -137,6 +137,7 @@ jobs:
             xcrun simctl terminate "$DEV" ch.lumenapp.lumen 2>/dev/null || true
             xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau "$s" -LumenThema '${{ inputs.thema }}' -LumenQuer '${{ inputs.quer }}'
             sleep 18
+            case "$s" in seiten*) sleep 35;; esac   # öffnet zuerst mehrere Webseiten nacheinander
             xcrun simctl io "$DEV" screenshot "bilder/$s.png"
             # Noch das leere Startbild (langsamer Simulator): etwas warten und nochmals aufnehmen
             for n in 1 2; do [ "$(stat -f %z "bilder/$s.png")" -lt 160000 ] || break; sleep 12; xcrun simctl io "$DEV" screenshot "bilder/$s.png"; done

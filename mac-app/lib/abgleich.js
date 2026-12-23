@@ -10,7 +10,7 @@ const crypto = require('crypto');
 const schluessel = require('./schluessel');
 
 const ENDUNG = '.lumen';
-const BEREICHE = ['tagebuch', 'notizen', 'passwoerter', 'aufgaben', 'kalender', 'haushalt', 'kontakte', 'lesezeichen', 'webapps', 'profil', 'darstellung', 'dateitresor', 'verlauf', 'mail', 'schutz'];
+const BEREICHE = ['tagebuch', 'notizen', 'passwoerter', 'aufgaben', 'kalender', 'haushalt', 'kontakte', 'lesezeichen', 'spaeterlesen', 'webapps', 'profil', 'darstellung', 'dateitresor', 'verlauf', 'mail', 'schutz'];
 
 const b64 = b => Buffer.from(b).toString('base64');
 const unb64 = s => Buffer.from(String(s || ''), 'base64');

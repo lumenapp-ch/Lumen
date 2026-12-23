@@ -133,6 +133,28 @@
         }
       }
     },
+    "%lld offene Seiten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pages ouvertes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pagine aperte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld open pages"
+          }
+        }
+      }
+    },
     "%lld von 6": {
       "localizations": {
         "fr": {
@@ -539,6 +561,28 @@
         }
       }
     },
+    "1 offene Seite": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 page ouverte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 pagina aperta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 open page"
+          }
+        }
+      }
+    },
     "Ab": {
       "localizations": {
         "fr": {
@@ -803,6 +847,50 @@
         }
       }
     },
+    "Alle offenen Seiten schliessen?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer toutes les pages ouvertes ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudere tutte le pagine aperte?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close all open pages?"
+          }
+        }
+      }
+    },
+    "Alle schliessen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout fermer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi tutte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close all"
+          }
+        }
+      }
+    },
     "Alles bereit": {
       "localizations": {
         "fr": {
@@ -821,6 +909,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "All set"
+          }
+        }
+      }
+    },
+    "Alles gelesen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est lu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto letto."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All read."
           }
         }
       }
@@ -865,6 +975,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show as QR code"
+          }
+        }
+      }
+    },
+    "Als gelesen abhaken": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme lu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segna come letta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as read"
           }
         }
       }
@@ -1129,6 +1261,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tasks"
+          }
+        }
+      }
+    },
+    "Aus Safari: Einstellungen, Apps, Safari, Exportieren. Aus Chrome: am Computer im Lesezeichen-Manager exportieren. Liegt die Datei in einem ZIP, tippe es zuerst in der Dateien-App an. Alles bleibt auf deinem iPhone.": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Depuis Safari : Réglages, Apps, Safari, Exporter. Depuis Chrome : exporte les favoris sur l’ordinateur, dans le gestionnaire de favoris. Si le fichier est dans un ZIP, touche d’abord celui-ci dans l’app Fichiers. Tout reste sur ton iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Depuis Safari : Réglages, Apps, Safari, Exporter. Depuis Chrome : exporte les favoris sur l’ordinateur, dans le gestionnaire de favoris. Si le fichier est dans un ZIP, touche d’abord celui-ci dans l’app Fichiers. Tout reste sur ton iPhone."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Da Safari: Impostazioni, App, Safari, Esporta. Da Chrome: esporta i preferiti sul computer, nella gestione dei preferiti. Se il file è in uno ZIP, toccalo prima nell’app File. Tutto resta sul tuo iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Da Safari: Impostazioni, App, Safari, Esporta. Da Chrome: esporta i preferiti sul computer, nella gestione dei preferiti. Se il file è in uno ZIP, toccalo prima nell’app File. Tutto resta sul tuo iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "From Safari: Settings, Apps, Safari, Export. From Chrome: export the bookmarks on a computer, in the bookmark manager. If the file is inside a ZIP, tap the ZIP in the Files app first. Everything stays on your iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "From Safari: Settings, Apps, Safari, Export. From Chrome: export the bookmarks on a computer, in the bookmark manager. If the file is inside a ZIP, tap the ZIP in the Files app first. Everything stays on your iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aus Safari: Einstellungen, Apps, Safari, Exportieren. Aus Chrome: am Computer im Lesezeichen-Manager exportieren. Liegt die Datei in einem ZIP, tippe es zuerst in der Dateien-App an. Alles bleibt auf deinem iPad."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aus Safari: Einstellungen, Apps, Safari, Exportieren. Aus Chrome: am Computer im Lesezeichen-Manager exportieren. Liegt die Datei in einem ZIP, tippe es zuerst in der Dateien-App an. Alles bleibt auf deinem iPhone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Aus einer Datei übernehmen …": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer depuis un fichier…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa da un file…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from a file…"
+          }
+        }
+      }
+    },
+    "Aus «Später lesen» entfernen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer de « À lire plus tard »"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Togli da «Leggi dopo»"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from “Read later”"
           }
         }
       }
@@ -4815,6 +5067,50 @@
         }
       }
     },
+    "Gelesen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lette"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read"
+          }
+        }
+      }
+    },
+    "Gelesene entfernen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer les pages lues"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Togli le pagine lette"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove read items"
+          }
+        }
+      }
+    },
     "Gemeinsam unterwegs": {
       "localizations": {
         "fr": {
@@ -4833,6 +5129,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Walking together"
+          }
+        }
+      }
+    },
+    "Gemerkte Seiten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages à lire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagine salvate"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved pages"
           }
         }
       }
@@ -6143,6 +6461,50 @@
         }
       }
     },
+    "Kein Lesezeichen passt dazu.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun signet ne correspond."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun segnalibro corrisponde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No bookmark matches."
+          }
+        }
+      }
+    },
+    "Kein Ordner": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna cartella"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No folder"
+          }
+        }
+      }
+    },
     "Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.": {
       "localizations": {
         "fr": {
@@ -6161,6 +6523,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "No recommendations on the home page or next to the video, no Shorts, no autoplay, no comments. Search, subscriptions and the video itself remain."
+          }
+        }
+      }
+    },
+    "Keine Seite offen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune page ouverte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna pagina aperta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pages open"
           }
         }
       }
@@ -6363,6 +6747,50 @@
         }
       }
     },
+    "Lesezeichen suchen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher un signet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca un segnalibro"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search bookmarks"
+          }
+        }
+      }
+    },
+    "Lesezeichen ändern": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le signet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica segnalibro"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit bookmark"
+          }
+        }
+      }
+    },
     "Lest das am besten zusammen.": {
       "localizations": {
         "fr": {
@@ -6425,6 +6853,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Always open links safely"
+          }
+        }
+      }
+    },
+    "Liste": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elenco"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
           }
         }
       }
@@ -7819,6 +8269,50 @@
         }
       }
     },
+    "Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Name des Ordners": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome della cartella"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder name"
+          }
+        }
+      }
+    },
     "Nein, das ist mein erstes Gerät": {
       "localizations": {
         "fr": {
@@ -7947,6 +8441,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "You won’t get alerts for new messages here."
+          }
+        }
+      }
+    },
+    "Neue Seite": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova pagina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New page"
           }
         }
       }
@@ -8127,6 +8643,28 @@
         }
       }
     },
+    "Noch keine Lesezeichen. Mit dem Stern unten in der Leiste legst du eines an.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de signets. L’étoile dans la barre du bas te permet d’en ajouter un."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessun segnalibro. Con la stella nella barra in basso ne aggiungi uno."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No bookmarks yet. Use the star in the bar at the bottom to add one."
+          }
+        }
+      }
+    },
     "Noch keine wiederkehrenden Zeiten erkannt.": {
       "localizations": {
         "fr": {
@@ -8149,6 +8687,28 @@
         }
       }
     },
+    "Noch nichts gemerkt. Öffne eine Seite, tippe unten auf «Mehr» und dann auf «Später lesen».": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien pour l’instant. Ouvre une page, touche « Plus » en bas, puis « À lire plus tard »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora niente. Apri una pagina, tocca «Altro» in basso e poi «Leggi dopo»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing saved yet. Open a page, tap “More” at the bottom and then “Read later”."
+          }
+        }
+      }
+    },
     "Nochmals": {
       "localizations": {
         "fr": {
@@ -8167,6 +8727,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Again"
+          }
+        }
+      }
+    },
+    "Nochmals lesen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rileggi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read again"
           }
         }
       }
@@ -8413,6 +8995,28 @@
         }
       }
     },
+    "Offene Seiten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages ouvertes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagine aperte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open pages"
+          }
+        }
+      }
+    },
     "Ohne Tageszähler, Notfall-Knopf, Meilensteine und Plan «Freiheit».": {
       "localizations": {
         "fr": {
@@ -8453,6 +9057,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "Without day counter, emergency button, milestones, the “Freedom” plan and early warnings."
+          }
+        }
+      }
+    },
+    "Ordner": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartella"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        }
+      }
+    },
+    "Ordner auflösen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dissoudre le dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sciogli cartella"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungroup folder"
+          }
+        }
+      }
+    },
+    "Ordner löschen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina cartella"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete folder"
+          }
+        }
+      }
+    },
+    "Ordner mit allen Lesezeichen darin löschen?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le dossier et tous ses signets ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare la cartella con tutti i suoi segnalibri?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the folder and all its bookmarks?"
+          }
+        }
+      }
+    },
+    "Ordner umbenennen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer le dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rinomina cartella"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename folder"
           }
         }
       }
@@ -9039,6 +9753,72 @@
         }
       }
     },
+    "Schrift grösser": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte plus grand"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testo più grande"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larger text"
+          }
+        }
+      }
+    },
+    "Schrift kleiner": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte plus petit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testo più piccolo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smaller text"
+          }
+        }
+      }
+    },
+    "Schriftgrösse": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille du texte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensione del testo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text size"
+          }
+        }
+      }
+    },
     "Schutz eingeschaltet": {
       "localizations": {
         "fr": {
@@ -9199,6 +9979,72 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Seite schliessen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi la pagina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close page"
+          }
+        }
+      }
+    },
+    "Seite teilen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi la pagina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share page"
+          }
+        }
+      }
+    },
+    "Seite übersetzen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci la pagina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate page"
           }
         }
       }
@@ -9555,6 +10401,28 @@
         }
       }
     },
+    "Speichern": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
     "Sperrliste (rund 45 000 Seiten)": {
       "localizations": {
         "fr": {
@@ -9617,6 +10485,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Later"
+          }
+        }
+      }
+    },
+    "Später lesen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À lire plus tard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi dopo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read later"
           }
         }
       }
@@ -10309,6 +11199,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unmute page"
+          }
+        }
+      }
+    },
+    "Umbenennen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rinomina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
+          }
+        }
+      }
+    },
+    "Ungelesen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non lus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non lette"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unread"
           }
         }
       }
@@ -11835,6 +12769,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Popular” and “All” stay blocked"
+          }
+        }
+      }
+    },
+    "Ändern": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
           }
         }
       }

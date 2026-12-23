@@ -12,6 +12,9 @@ struct BrowserView: View {
     @State private var address = ""
     @State private var editing = false
     @State private var showBookmarks = false
+    @State private var showSpaeter = false
+    @State private var showSeiten = false
+    @ObservedObject private var spaeter = SpaeterLesen.shared
     @State private var showDownloads = false
     @FocusState private var focused: Bool
     @State private var vor: [AdressVorschlag] = []
@@ -35,10 +38,11 @@ struct BrowserView: View {
             // Seite: behält ihre Grösse, die Tastatur legt sich darüber (echtes iPhone, 21.12.)
             VStack(spacing: 0) {
                 if oben && !ruhig { addressBar }
+                if breit && model.blocked == nil { SeitenReiter(model: model) }
                 ZStack {
                     Theme.bg.ignoresSafeArea()
                     if model.gezogen > 0 { emptyPage }   // liegt darunter, während die erste Seite weggewischt wird
-                    WebViewContainer(model: model)
+                    WebViewContainer(model: model).id(model.aktivId)   // andere Seite gewählt: andere Ansicht
                         .offset(x: model.gezogen)
                         .shadow(color: .black.opacity(model.gezogen > 0 ? 0.18 : 0), radius: 10)
                         .opacity(model.hasPage && model.blocked == nil ? 1 : 0)
@@ -109,15 +113,15 @@ struct BrowserView: View {
                 .ignoresSafeArea(.keyboard)
                 .background { if guardian.mode != nil { Theme.bg.ignoresSafeArea() } }   // auch hinter der Uhr nichts vom Browser
         }
-        .sheet(isPresented: $showBookmarks) { BookmarksSheet() }
+        .modifier(BrowserBlaetter(lesezeichen: $showBookmarks, spaeter: $showSpaeter, seiten: $showSeiten))
         .sheet(isPresented: $showDownloads) { DownloadsSheet() }
         #if LINKS_VON_AUSSEN || STANDARDBROWSER || DEBUG
-        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { showBookmarks = false; showDownloads = false; focused = false; mitte = false } }
+        .onReceive(LinksVonAussen.shared.$geoeffnet) { if $0 > 0 { showBookmarks = false; showSpaeter = false; showSeiten = false; showDownloads = false; focused = false; mitte = false } }
         #endif
         .sheet(isPresented: Binding(get: { model.popup != nil }, set: { if !$0 { model.popupSchliessen() } })) {
             AnmeldeFenster(model: model)
         }
-        .onReceive(guardian.$mode) { if $0 != nil { model.popupSchliessen() } } // Notfall/Fokus sperrt: Anmeldefenster zu
+        .onReceive(guardian.$mode) { if $0 != nil { model.popupSchliessen(); showSeiten = false } } // Notfall/Fokus sperrt: Anmeldefenster und Übersicht zu
         .animation(.easeInOut(duration: 0.2), value: model.toast)
         .task(id: nav.sucheFokus) {
             guard nav.sucheFokus else { return }
@@ -129,6 +133,11 @@ struct BrowserView: View {
             }
             nav.sucheFokus = false
         }
+        #if DEBUG
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("LumenVorschauSeiten"))) { n in
+            switch n.object as? String { case "seiten-offen": showSeiten = true; case "seiten-lesezeichen": showBookmarks = true; default: showSpaeter = true }
+        }
+        #endif
         .onChange(of: ruhig) { _, zu in if !zu { eingabe = ""; mitte = false } }
     }
 
@@ -182,6 +191,7 @@ struct BrowserView: View {
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border))
                 if breit {
                     BreiteKnoepfeRechts(model: model)
+                    seitenKnopf().font(.system(size: 19)).foregroundStyle(Theme.accent)
                     Menu { mehrEintraege } label: { Image(systemName: "ellipsis.circle") }
                         .font(.system(size: 19)).foregroundStyle(Theme.accent).accessibilityLabel("Mehr")
                 } else if store.settings.modus != "glaube" { notfallKnopf }
@@ -290,14 +300,15 @@ struct BrowserView: View {
             Button { nav.openJournal() } label: { Image(systemName: "pencil.line") }
                 .accessibilityLabel("Tagebuch")
             Spacer()
+            seitenKnopf()
+            Spacer()
             Menu {
                 mehrEintraege
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel("Mehr")
-            Spacer()
-            Button { model.goHome() } label: { Image(systemName: "house") }
-                .accessibilityLabel("Startseite")
         }
+        .frame(maxWidth: 760)
+        .frame(maxWidth: .infinity)
         .font(.system(size: 19))
         .foregroundStyle(Theme.accent)
         .padding(.horizontal, 22)
@@ -305,10 +316,33 @@ struct BrowserView: View {
         .background(Theme.card.shadow(.drop(color: Theme.shadow.opacity(0.08), radius: 6)))
     }
 
+    /// Übersicht der offenen Seiten; dort führt «+» zur Startseite
+    private func seitenKnopf(_ mass: CGFloat? = nil) -> some View {
+        Button { focused = false; mitte = false; showSeiten = true } label: { Image(systemName: "square.on.square").frame(width: mass, height: mass).contentShape(Rectangle()) }
+            .accessibilityLabel("Offene Seiten")
+            .accessibilityValue(Text(verbatim: String(model.seiten.filter { $0.hatSeite }.count)))
+    }
+
     /// Menü «Mehr»: Lesezeichen, Verlauf, Suchfeld oben oder unten; auf einer offenen Seite dazu Suchen, Lesemodus und Ton
     @ViewBuilder private var mehrEintraege: some View {
         let seite = model.hasPage && model.blocked == nil
+        if seite {
+            Button { model.teilen() } label: { Label("Seite teilen", systemImage: "square.and.arrow.up") }
+            Button { model.spaeterLesen() } label: {
+                spaeter.hat(model.url) ? Label("Aus «Später lesen» entfernen", systemImage: "bookmark.slash") : Label("Später lesen", systemImage: "bookmark")
+            }
+            Button { model.uebersetzen() } label: { Label("Seite übersetzen", systemImage: "character.bubble") }
+            ControlGroup {
+                Button { model.schriftAendern(-1) } label: { Text(verbatim: "A−") }.accessibilityLabel("Schrift kleiner")
+                Button { model.schriftAendern(0) } label: { Text(verbatim: "\(model.schrift) %") }.accessibilityLabel(Text(verbatim: I18n.t("Schriftgrösse {0} %, zurücksetzen", String(model.schrift))))
+                Button { model.schriftAendern(1) } label: { Text(verbatim: "A+") }.accessibilityLabel("Schrift grösser")
+            } label: { Text("Schriftgrösse") }
+                .controlGroupStyle(.compactMenu)
+                .menuActionDismissBehavior(.disabled)   // die Seite dahinter zeigt die Wirkung sofort
+            Divider()
+        }
         Button { showBookmarks = true } label: { Label("Lesezeichen", systemImage: "book") }
+        Button { showSpaeter = true } label: { Label("Gemerkte Seiten", systemImage: "books.vertical") }
         Button { nav.showHistory = true } label: { Label("Verlauf", systemImage: "clock.arrow.circlepath") }
         Button { showDownloads = true } label: { Label("Downloads", systemImage: "arrow.down.circle") }
         if !seite { Button { nav.openJournal() } label: { Label("Tagebuch", systemImage: "pencil.line") } }   // auf einer Seite steht es in der Leiste
@@ -377,6 +411,10 @@ struct BrowserView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in grund.neu() }   // «Wechselt von selbst»
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 8) {
+                if model.seiten.contains(where: { $0.hatSeite }) {
+                    seitenKnopf(42).font(.system(size: 18)).foregroundStyle(Theme.accent)
+                        .background(Circle().fill(grund.bild == nil ? Color.clear : Theme.card.opacity(0.92)))
+                }
                 Menu { mehrEintraege } label: { Image(systemName: "ellipsis").font(.system(size: 19)).foregroundStyle(Theme.accent).frame(width: 42, height: 42)
                     .background(Circle().fill(grund.bild == nil ? Color.clear : Theme.card.opacity(0.92))) }
                     .accessibilityLabel("Mehr")
@@ -438,9 +476,12 @@ struct BrowserView: View {
         #endif
     }
 
+    /// Zuerst die ohne Ordner: Sie entsprechen der Leiste am Mac
+    private var startLesezeichen: [Bookmark] { store.bookmarks.filter { $0.ordner == nil } + store.bookmarks.filter { $0.ordner != nil } }
+
     private func lesezeichenZeile(_ zahl: Int, ganz: Bool) -> some View {
         HStack(spacing: 8) {
-            ForEach(store.bookmarks.prefix(zahl)) { b in
+            ForEach(startLesezeichen.prefix(zahl)) { b in
                 Button { model.open(b.url) } label: {
                     Text(b.title).font(.footnote.weight(.semibold)).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
                         .fixedSize(horizontal: ganz, vertical: false)
@@ -608,38 +649,16 @@ struct WebAppKacheln: View {
     }
 }
 
-struct BookmarksSheet: View {
-    @EnvironmentObject var store: AppStore
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(store.bookmarks) { b in
-                    Button {
-                        if let u = URL(string: b.url) { BrowserModel.shared.open(url: u) }
-                        dismiss()
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(b.title).foregroundStyle(Theme.text)
-                            Text(b.url).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
-                        }
-                    }
-                }
-                .onDelete { store.bookmarks.remove(atOffsets: $0) }
-                .onMove { store.bookmarks.move(fromOffsets: $0, toOffset: $1) }
-                .listRowBackground(Theme.card)
-            }
-            .scrollContentBackground(.hidden)
-            .background(Theme.bg)
-            .navigationTitle("Lesezeichen")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) { EditButton() }
-                ToolbarItem(placement: .topBarTrailing) { Button("Fertig") { dismiss() } }
-            }
-        }
-        .tint(Theme.accent)
+/// Blätter des Browsers: Lesezeichen, gemerkte und offene Seiten
+private struct BrowserBlaetter: ViewModifier {
+    @Binding var lesezeichen: Bool
+    @Binding var spaeter: Bool
+    @Binding var seiten: Bool
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $lesezeichen) { LesezeichenBlatt() }
+            .sheet(isPresented: $spaeter) { LesezeichenBlatt(bereich: 1) }
+            .fullScreenCover(isPresented: $seiten) { SeitenUebersicht() }
     }
 }
 
