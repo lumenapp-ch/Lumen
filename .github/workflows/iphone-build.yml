@@ -71,6 +71,10 @@ jobs:
         run: |
           swiftc -o "$RUNNER_TEMP/ablage-test" iphone-app/Lumen/SchutzAblage.swift iphone-app/Werkzeuge/schutzablage-test/main.swift
           "$RUNNER_TEMP/ablage-test"
+      - name: Sofort-Meldungen prüfen (Verschlüsselung nach RFC 8291, Link aus dem Begleiter)
+        run: |
+          swiftc -o "$RUNNER_TEMP/meldung-test" iphone-app/Lumen/WebPush.swift iphone-app/Werkzeuge/meldung-test/main.swift
+          "$RUNNER_TEMP/meldung-test"
       - name: Für den iPhone-Simulator bauen (ohne Signatur)
         run: |
           A=$(uname -m)
@@ -134,13 +138,15 @@ jobs:
           # Erster Start dauert länger (WebKit, Filterregeln): einmal vorwärmen
           xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau start -LumenThema '${{ inputs.thema }}'; sleep 40
           for s in ${{ inputs.bilder }}; do
+            d=$(printf %s "$s" | tr -c 'A-Za-z0-9._-' '-')   # auch eine ganze Adresse ergibt einen Dateinamen
             xcrun simctl terminate "$DEV" ch.lumenapp.lumen 2>/dev/null || true
             xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau "$s" -LumenThema '${{ inputs.thema }}' -LumenQuer '${{ inputs.quer }}'
             sleep 18
             case "$s" in seiten*) sleep 35;; esac   # öffnet zuerst mehrere Webseiten nacheinander
-            xcrun simctl io "$DEV" screenshot "bilder/$s.png"
+            case '${{ inputs.geraet }}' in iPad*) sleep 45;; esac   # iPad-Simulator ist auf den Rechnern von GitHub viel langsamer: sonst zeigt jedes Bild noch die Startseite
+            xcrun simctl io "$DEV" screenshot "bilder/$d.png"
             # Noch das leere Startbild (langsamer Simulator): etwas warten und nochmals aufnehmen
-            for n in 1 2; do [ "$(stat -f %z "bilder/$s.png")" -lt 160000 ] || break; sleep 12; xcrun simctl io "$DEV" screenshot "bilder/$s.png"; done
+            for n in 1 2 3 4 5 6; do [ "$(stat -f %z "bilder/$d.png")" -lt 160000 ] || break; sleep 12; xcrun simctl io "$DEV" screenshot "bilder/$d.png"; done
           done
           if [ '${{ inputs.messen }}' = 'ja' ]; then
             # Speicher (RSS in MB) und Prozessorlast: Startseite 60 s ruhig, dann Browser mit einer Bilderseite
@@ -158,7 +164,7 @@ jobs:
           # Verkleinert als Text ins Protokoll (Artefakte lassen sich nicht überall herunterladen)
           if [ '${{ inputs.gross }}' = 'ja' ]; then Z=""; Q=92; else Z="-Z 900"; Q=70; fi
           for f in bilder/*.png; do sips $Z -s format jpeg -s formatOptions $Q "$f" --out "${f%.png}.jpg" >/dev/null; echo "BILD-ANFANG $(basename "${f%.png}")"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "BILD-ENDE"; done
-          xcrun simctl spawn "$DEV" log show --last 15m --predicate 'process == "Lumen"' --style compact | grep -E "LUMENJS|Fatal|fault|Exception|Kontakte:|Dateitresor:" | grep -v SecTaskLoadEntitlements | tail -60 || true
+          xcrun simctl spawn "$DEV" log show --last 15m --predicate 'process == "Lumen"' --style compact | grep -E "LUMENJS|LumenQuer|Fatal|fault|Exception|Kontakte:|Dateitresor:" | grep -v SecTaskLoadEntitlements | tail -60 || true
       - name: Bildschirmfotos aufbewahren
         if: ${{ inputs.bilder != '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

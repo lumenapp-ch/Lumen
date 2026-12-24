@@ -74,7 +74,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(6000);
     await app.evaluate(({ shell }) => { global.__ext = []; shell.openExternal = async u => { global.__ext.push(u); }; });
     const t1 = await app.evaluate(({}, u) => global.__lumenTest.newTab(u), basis + '/erkennen');
-    await sleep(3500);
+    // Der Rahmen meldet sich als Letzter (1,5 s nach dem Laden): auf langsamen Rechnern darauf warten statt fest 3,5 s
+    for (let i = 0; i < 60 && !(await app.evaluate(({}, id) => global.__lumenTest.tabJs(id, 'typeof R === "object" && Object.keys(R).length === 4'), t1).catch(() => false)); i++) await sleep(250);
     pruefe('Webseite erreicht lumen://', await app.evaluate(({}, id) => global.__lumenTest.tabJs(id, 'JSON.stringify(R)'), t1).then(JSON.parse), { skript: 'gesperrt', bild: 'gesperrt', fetch: 'gesperrt', rahmen: 'gesperrt' });
     const t2 = await app.evaluate(({}, u) => global.__lumenTest.newTab(u), basis + '/wegleiten');
     await sleep(2000);

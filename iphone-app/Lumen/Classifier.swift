@@ -66,8 +66,16 @@ final class Classifier: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             }
         }
         guard let data else { return Self.failed }
-        if type.contains("svg") { return remember(key, ["ok": true, "scores": NSNull()]) }
         guard data.count < 25_000_000 else { return remember(key, Self.failed) }
+        if type.contains("svg") {
+            // Reine Zeichnungen und Symbole sind frei. Steckt ein Foto darin, zeichnet und prüft classifier-src.js die Datei.
+            let text = String(decoding: data, as: UTF8.self)
+            guard text.range(of: "<(\\w+:)?(image|feImage|foreignObject)[\\s>]", options: [.regularExpression, .caseInsensitive]) != nil else {
+                return remember(key, ["ok": true, "scores": NSNull()])
+            }
+            let r = await run(data, typ: "image/svg+xml")
+            return r["ok"] as? Bool == true ? remember(key, r) : r
+        }
         // Bewegte Bilder (GIF, WebP, PNG): mehrere Einzelbilder prüfen, das ungünstigste zählt (früher nur das erste Bild)
         let frames = Self.frames(data)
         if frames.count > 1 {
@@ -90,11 +98,11 @@ final class Classifier: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     }
 
     /// Ein verkleinertes JPEG von der Bilderkennung bewerten lassen (siehe classifier-src.js)
-    private func run(_ small: Data, video: Bool = false) async -> [String: Any] {
+    private func run(_ small: Data, video: Bool = false, typ: String = "image/jpeg") async -> [String: Any] {
         let id = UUID().uuidString
         return await withCheckedContinuation { cont in
             pending[id] = cont
-            auftraege[id] = Auftrag(b64: small.base64EncodedString(), typ: video ? "image/jpeg;video" : "image/jpeg")
+            auftraege[id] = Auftrag(b64: small.base64EncodedString(), typ: video ? typ + ";video" : typ)
             reihe.append(id)
             senden()
             Task { @MainActor [weak self] in
@@ -179,16 +187,32 @@ final class Classifier: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         return await run(small, video: true)
     }
 
-    /// Bis zu 8 Einzelbilder eines bewegten Bildes, über die ganze Länge verteilt (leer bei Standbildern)
+    /// 8 Einzelbilder eines bewegten Bildes, über die ganze Länge verteilt, dazu die 4 am längsten gezeigten (leer bei Standbildern)
     nonisolated static func frames(_ data: Data) -> [Data] {
         guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return [] }
         let n = CGImageSourceGetCount(src)
         guard n > 1 else { return [] }
         let proben = min(8, n)
-        return (0..<proben).compactMap { i in
-            guard let cg = CGImageSourceCreateImageAtIndex(src, i * n / proben, nil) else { return nil }
+        var stellen = (0..<proben).map { $0 * n / proben }
+        if n > proben && n <= 300 {
+            let zeiten = (0..<n).map { dauer(src, $0) }
+            let mittel = zeiten.reduce(0, +) / Double(n)
+            let lange = (0..<n).filter { zeiten[$0] > 1.5 * mittel }.sorted { zeiten[$0] > zeiten[$1] }.prefix(4)
+            stellen += lange.filter { !stellen.contains($0) }
+        }
+        return stellen.compactMap { stelle in
+            guard let cg = CGImageSourceCreateImageAtIndex(src, stelle, nil) else { return nil }
             return verkleinert(UIImage(cgImage: cg))
         }
+    }
+
+    /// Wie lange ein Einzelbild gezeigt wird, in Sekunden (0, wenn unbekannt)
+    nonisolated private static func dauer(_ src: CGImageSource, _ i: Int) -> Double {
+        guard let p = CGImageSourceCopyPropertiesAtIndex(src, i, nil) as? [CFString: Any] else { return 0 }
+        for (art, feld) in [(kCGImagePropertyGIFDictionary, kCGImagePropertyGIFUnclampedDelayTime), (kCGImagePropertyPNGDictionary, kCGImagePropertyAPNGUnclampedDelayTime), (kCGImagePropertyWebPDictionary, kCGImagePropertyWebPUnclampedDelayTime)] {
+            if let d = (p[art] as? [CFString: Any])?[feld] as? NSNumber { return d.doubleValue }
+        }
+        return 0
     }
 
     private func remember(_ key: String?, _ r: [String: Any]) -> [String: Any] {

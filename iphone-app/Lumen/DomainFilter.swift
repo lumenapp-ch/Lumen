@@ -16,10 +16,6 @@ final class DomainFilter: @unchecked Sendable {
     private var base: Set<String>?
     private var extended: Set<String>?
 
-    private static let keywords = try! NSRegularExpression(
-        pattern: "(porn|hentai|xxx|nsfw|xvideo|xhamster|redtube|youporn|camgirl|livejasmin|chaturbate|stripchat|bongacams|erotik|erotic|fetish|bdsm|onlyfans|fansly|seitensprung|sexkontakt|sexdate|swinger|escort)",
-        options: [.caseInsensitive])
-
     /// Lädt die Listen im Hintergrund, damit die erste Seite nicht warten muss.
     func prepare(_ s: FilterSettings) {
         queue.async {
@@ -72,6 +68,7 @@ final class DomainFilter: @unchecked Sendable {
 
     static func cleanHost(_ url: URL) -> String {
         var h = (url.host ?? "").lowercased()
+        while h.hasSuffix(".") { h.removeLast() }
         if h.hasPrefix("www.") { h.removeFirst(4) }
         return h
     }
@@ -79,11 +76,15 @@ final class DomainFilter: @unchecked Sendable {
     func check(_ url: URL, _ s: FilterSettings, tiefe: Int = 0) -> FilterDecision {
         guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return .allow }
         guard s.enabled else { return .allow }
+        // Einheitliche Schreibweise der Adresse, damit alle Regeln dasselbe vergleichen
+        if tiefe < 2, (url.host ?? "").hasSuffix("."), let gleich = Suche.einheitlich(url) {
+            let r = check(gleich, s, tiefe: tiefe + 1)
+            return r == .allow ? .redirect(gleich) : r
+        }
         let host = Self.cleanHost(url)
         if Self.hostMatches(host, s.allowlist) { return .allow }
         if Self.hostMatches(host, s.blocklist) { return .block }
-        if s.blockKeywords,
-           Self.keywords.firstMatch(in: host, range: NSRange(host.startIndex..., in: host)) != nil { return .block }
+        if s.blockKeywords, Suche.stichwort(host) { return .block }
         if s.blockKeywords, Suche.kiAdresse(url) { return .block }
         if s.blockDomains, Suche.oeffentlicheIp(url.host ?? "") { return .block }
         if s.blockDomains {

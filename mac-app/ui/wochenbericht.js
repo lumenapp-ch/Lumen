@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id), W = cmd => window.lumen.wochenberic
 const LOC = window.LUMEN_LOCALE || 'de-CH';
 const tagName = (t, o) => new Date(t).toLocaleDateString(LOC, o);
 function zeilen(d) {
+  const iPhone = d.h === 'i'; // dort gibt es weder Wächter noch Antrag
   const l = [], z = (t, v, gross) => l.push([t, v, gross]), mal = n => `${n}-mal`;
   if (d.md === 'k') {
     z('Reine Tage', `${d.r} von 7`, true); z('Notfall-Hilfe genutzt', mal(d.nf), true);
@@ -14,7 +15,8 @@ function zeilen(d) {
   }
   z('Fokus-Unterbrechungen', d.fo); z('Bewegung statt Bildschirm', mal(d.be)); z('Gesperrte Seiten', d.p); z('Verwischte Bilder', d.i);
   z('Surfzeit', `${Math.floor(d.min / 60)} Std. ${d.min % 60} Min.`); z('Freigaben deiner Vertrauensperson', d.fr); z('Verlauf gelöscht', mal(d.vg)); z('Einzelne Einträge gelöscht', d.ve);
-  z('Einstellungen geändert', d.ae); z('Lumen gelöscht', mal(d.g)); z('Antrag zum Entfernen gestellt', mal(d.an)); if (d.ao) z('Offener Antrag zum Entfernen', 'ja'); z('Lumen-Wächter', d.gs ? (d.wa ? `${d.wa} Min. aus` : 'lief immer') : 'nicht eingerichtet');
+  z('Einstellungen geändert', d.ae);
+  if (!iPhone) { z('Lumen gelöscht', mal(d.g)); z('Antrag zum Entfernen gestellt', mal(d.an)); if (d.ao) z('Offener Antrag zum Entfernen', 'ja'); z('Lumen-Wächter', d.gs ? (d.wa ? `${d.wa} Min. aus` : 'lief immer') : 'nicht eingerichtet'); }
   if (d.n) z('Dein Name', d.n);
   return l;
 }

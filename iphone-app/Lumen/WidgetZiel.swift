@@ -14,6 +14,7 @@ enum WidgetZiel {
             nav.closePages()
             nav.tab = .browser
             nav.sucheFokus = true
+        case "durchatmen": durchatmen(nav)
         case "heute": heute(nav, "")
         case "evangelium":
             // «Ohne Konfession» zeigt auf «Heute» keine Lesungen: dann direkt in die Bibel
@@ -28,6 +29,14 @@ enum WidgetZiel {
         case "seite" where seiten.contains(rest): seite(rest, nav)
         default: break
         }
+    }
+
+    /// Notfall-Knopf von ausserhalb. Läuft die Pause schon, beginnt sie nicht von vorn (Diary.startSos).
+    /// Im Glaubens-Modus und beim Kind gibt es keinen Notfall: Dort öffnet sich Lumen bei den Gebeten.
+    static func durchatmen(_ nav: Navigation) {
+        nav.eilig = true
+        nav.closePages()
+        if AppStore.shared.settings.modus == "glaube" { nav.openSeite("gebete") } else { nav.openSOS() }
     }
 
     private static func seite(_ name: String, _ nav: Navigation) {

@@ -45,20 +45,9 @@ function regeln() {
 }
 
 const hostVon = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
-// Bot-Prüfungen (Cloudflare Turnstile, hCaptcha, reCAPTCHA) nie anfassen: Sie erkennen jede Veränderung der Seite
-// und lassen dann nicht durch (19.12.). Hier blockt der Werbeblocker nichts und spritzt nichts ein.
-const PRUEFUNG = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha|www\.gstatic\.com\/recaptcha)(\/|$)|\/cdn-cgi\/challenge-platform\//i;
-const istPruefung = u => PRUEFUNG.test(String(u || ''));
-// Anmelde- und Konto-Seiten (Google, Apple, Microsoft, Mail-Dienste): nichts blocken, nichts ausblenden, keine Cookie-Klicks
-const { anmeldeSeite } = require('./anmeldung');
-// Betrugs- und Bot-Schutz (20.12.): Banken, PayPal, Shops und Bot-Prüfungen brauchen diese Dienste. Gesperrt kommen
-// «Zugriff verweigert», endlose «Drücken und halten»-Prüfungen oder abgelehnte Zahlungen. Darum nie sperren.
-const SICHER = /(^|\.)(online-metrix\.net|threatmetrix\.com|perimeterx\.net|px-cdn\.net|px-cloud\.net|pxchk\.net|datadome\.co|captcha-delivery\.com|sift\.com|siftscience\.com|iesnare\.com|iovation\.com|fpnpmcdn\.net|fpjscdn\.net|fingerprint\.com|kaptcha\.com|kount\.net|forter\.com|riskified\.com|signifyd\.com|biocatch\.com|arkoselabs\.com|funcaptcha\.com|cardinalcommerce\.com|m\.stripe\.com|m\.stripe\.network|hcaptcha\.com|recaptcha\.net|challenges\.cloudflare\.com|c\.paypal\.com|paypalobjects\.com|nsureapi\.com|seon\.io|accertify\.net|cybersource\.com|nudatasecurity\.com|trusteer\.com|inauth\.com|imperva\.com|incapsula\.com|akamaihd\.net)$/i;
-const sicherHost = u => { try { const x = new URL(u); return SICHER.test(x.hostname) || /^\/(fp\/|recaptcha\/)/.test(x.pathname) && /(^|\.)google\.com$/.test(x.hostname); } catch { return false; } };
-// Bank-, Zahlungs- und Behörden-Anmeldeseiten: Werbeblocker und Cookie-Klicks ganz aus (dort gibt es keine Werbung,
-// aber Prüfskripte, die nicht fehlen dürfen; 3-D Secure, E-Banking, TWINT, SwissID, AGOV)
-const ZAHLUNG = /(^|\.)(paypal\.com|paypal\.me|twint\.ch|postfinance\.ch|ubs\.com|credit-suisse\.com|raiffeisen\.ch|migrosbank\.ch|cler\.ch|valiant\.ch|yuh\.com|neon-free\.ch|revolut\.com|n26\.com|wise\.com|swissquote\.ch|swissquote\.com|cembra\.ch|cornercard\.ch|viseca\.ch|one\.viseca\.ch|swisscard\.ch|bonus\.ch|aduno\.ch|cs\.ch|bcge\.ch|bcv\.ch|bcf\.ch|bcvs\.ch|bcn\.ch|bcj\.ch|bancastato\.ch|[a-z]{1,4}kb\.ch|sparkasse\.de|commerzbank\.de|deutsche-bank\.de|dkb\.de|ing\.de|comdirect\.de|postbank\.de|volksbank\.de|vr\.de|raiffeisen\.at|erstebank\.at|bawag\.at|stripe\.com|datatrans\.com|datatrans\.ch|saferpay\.com|six-payment-services\.com|worldline\.com|adyen\.com|klarna\.com|mollie\.com|payrexx\.com|sumup\.com|nexi\.it|cardinalcommerce\.com|swissid\.ch|agov\.ch|eiam\.admin\.ch|login\.admin\.ch|ch\.ch)$|^(ebanking|e-banking|netbanking|onlinebanking|online-banking|banking|secure|3ds|3dsecure|acs|mobilebanking|login|auth|id)[0-9-]*\.[a-z0-9-]*(bank|kb|banque|banca|finance|pay)[a-z0-9-]*\.[a-z.]+$/i;
-const zahlungsSeite = u => { try { const x = new URL(u); return x.protocol === 'https:' && ZAHLUNG.test(x.hostname); } catch { return false; } };
+// Wo der Werbeblocker nie eingreift: Bot-Prüfungen, Anmelden, Betrugsschutz, Banken (gleiche Regeln am iPhone)
+const { istPruefung, anmeldeSeite, sicherHost, zahlungsSeite, ytHost } = require('./werbe-seiten');
+const hinweise = require('./cookie-hinweise');
 // Cookie-Hinweis auf dieser Seite selbst beantworten (z. B. «Zustimmen oder Abo», Karten und Videos, die erst nach Zustimmung laden), 20.12.
 function cookieSelbst(url) { const h = hostVon(url); return !!h && laden().cookieAus.some(a => h === a || h.endsWith('.' + a)); }
 function ausnahme(url) {
@@ -77,8 +66,6 @@ function aktivFuer(wc) {
 // Netzwerk: Antwort für onBeforeRequest, oder null, wenn Lumen normal weitermacht
 // YouTube: die fest eingebauten Listen (Stand beim Herausgeben) veralten schnell, ihre Skripte und Sperren
 // auf YouTube legen dann den Player lahm (weisser Bildschirm, Werbeblocker-Sperre von YouTube). Auf YouTube darum nur Werbeflächen ausblenden; der Bild- und Videofilter von Lumen läuft wie überall.
-const YT_EIGEN = /(^|\.)(youtube\.com|youtube-nocookie\.com|googlevideo\.com|ytimg\.com|youtubei\.googleapis\.com)$/;
-const ytHost = u => { try { return YT_EIGEN.test(new URL(u).hostname); } catch { return false; } };
 function netz(d) {
   if (!d.webContents || d.resourceType === 'mainFrame') return null;
   if (ytHost(d.url) || ytHost(d.webContents.getURL())) return null;
@@ -138,7 +125,7 @@ function setup(o) {
     const isTop = !e.senderFrame || e.senderFrame === wc.mainFrame;
     try {
       return {
-        config: { enabled: true, autoAction: 'optOut', disabledCmps: [], enablePrehide: true, enableCosmeticRules: true, enableGeneratedRules: true, enableHeuristicDetection: true, enablePopupMutationObserver: true, detectRetries: 20, isMainWorld: false, prehideTimeout: 2000, heuristicMode: 'tier1', logs: { lifecycle: false, rulesteps: false, detectionsteps: false, evals: false, errors: false, messages: false, waits: false } },
+        config: hinweise.config(),
         rules: { autoconsent: [], compact: B.filterCompactRules(regeln(), { url, mainFrame: isTop }) }
       };
     } catch { return null; }
@@ -149,7 +136,7 @@ function setup(o) {
     try { return await fr.executeJavaScript('(' + B.evalSnippets[id].toString() + ')()', true); } catch { return false; }
   });
   // Ablehnen ging nicht (unbekannter Hinweis): dann wenigstens ausblenden, mit den Cookie-Listen (EasyList Cookie, uBlock Origin)
-  ipcMain.handle('lumen-cookies-rest', (e, url, f) => {
+  ipcMain.handle('lumen-cookies-rest', async (e, url, f) => {
     const wc = e.sender;
     if (!laden().cookies || !aktivFuer(wc) || typeof url !== 'string' || cookieSelbst(url) || cookieSelbst(wc.getURL()) || anmeldeSeite(url) || !cEng() || !f || typeof f !== 'object') return;
     try {
@@ -158,7 +145,9 @@ function setup(o) {
       const a = cookieEngine.getCosmeticsFilters({ ...basis, getBaseRules: true, getInjectionRules: false, getRulesFromHostname: true, getRulesFromDOM: false });
       const b = cookieEngine.getCosmeticsFilters({ ...basis, classes: arr(f.classes), ids: arr(f.ids), hrefs: [], getBaseRules: false, getInjectionRules: false, getRulesFromHostname: false, getRulesFromDOM: true });
       const st = [a, b].filter(x => x.active !== false).map(x => x.styles).join('\n');
-      if (st.trim()) wc.insertCSS(st, { cssOrigin: 'user' }).catch(() => {});
+      if (!st.trim()) return false;
+      await wc.insertCSS(st, { cssOrigin: 'user' });
+      return true;
     } catch {}
   });
   ipcMain.on('lumen-cookies-fertig', e => { if (aktivFuer(e.sender)) zaehle('cookies'); });

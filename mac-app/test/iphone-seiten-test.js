@@ -88,6 +88,26 @@ const darf = (seite, z) => seite === 'datenschutz.html' && (/Firebase/.test(z) |
       }, [bereich, zeigen]);
       if (!rollt || unten > 701) funde.push(seite + '.html (' + width + '): langer Inhalt lässt sich nicht rollen');
     }
+    // Der schwere Moment ist immer dunkel: In jedem Thema gelten dieselben Schrift- und Flächenfarben (dunkle Schrift auf dunkler Karte, 23.12.)
+    const notfall = async thema => {
+      const g = await c.newPage();
+      await g.addInitScript(thema => {
+        const antwort = m => m.kind === 'look' ? { thema } : m.cmd === 'helfer' ? { helfer: [], wege: {}, contact: '' }
+          : m.cmd === 'state' ? { bookmarks: [], overlay: { mode: 'sos', until: Date.now() + 6e5, plaene: [], alternativen: [], ausloeser: [], gefuehle: [] } } : null;
+        window.webkit = { messageHandlers: { lumenui: { postMessage: m => Promise.resolve(antwort(m)) } } };
+      }, thema);
+      await g.goto(basis + 'de/ueberlagerung.html', { waitUntil: 'domcontentloaded' });
+      await g.waitForSelector('.helfer .h-titel'); await g.waitForTimeout(500);
+      const farben = await g.evaluate(() => [...document.querySelectorAll('#ovSos .hz-text *')].filter(e => e.getClientRects().length).map(e => { const f = getComputedStyle(e); return `${e.className || e.tagName}: ${f.color} ${f.backgroundColor}`; }));
+      const aktiv = await g.evaluate(() => document.documentElement.className);
+      await g.close(); return { farben, aktiv };
+    };
+    const [soll, ...themen] = await Promise.all(['creme', 'weiss', 'dunkel'].map(notfall));
+    themen.forEach((x, i) => {
+      const name = ['weiss', 'dunkel'][i];
+      if (!x.aktiv.includes('th-' + name)) funde.push('Notfall: Thema ' + name + ' nicht aktiv');
+      x.farben.forEach((f, j) => { if (f !== soll.farben[j]) funde.push(`Notfall (${name}): ${f} statt ${soll.farben[j]}`); });
+    });
     assert.deepStrictEqual(funde.sort(), []);
     console.log(`iPhone-Seiten: ok (${n} Aufrufe)`);
   } finally { await browser.close(); server.close(); paket.weg(); }

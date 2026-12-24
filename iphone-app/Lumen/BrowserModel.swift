@@ -141,6 +141,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         ucc.addUserScript(WKUserScript(source: Self.videoTexte() + Web.text("youtube.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: world))
         // Titel, Kanal und Einordnung des YouTube-Videos: Hilfsskript in der Welt der Seite selbst (mac-app/lib/yt-angaben.js)
         ucc.addUserScript(WKUserScript(source: Web.text("yt-angaben.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: .page))
+        // Cookie-Hinweise ablehnen (Werbeblocker.swift)
+        ucc.addUserScript(WKUserScript(source: Web.text("cookies.js"), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: world))
         // «Passwort sichern?» und Ausfüllen nach Face ID: gleiches Skript wie am Mac (build/pw-src.js → WebEigen/passwort.js)
         ucc.addUserScript(WKUserScript(source: Passwoerter.skript(), injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
 
@@ -174,6 +176,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 if seite.hatSeite, let u = wv.url, u.scheme == "http" || u.scheme == "https" { seite.url = u; self.seitenMerken() }
                 guard self.aktivId == seite.id else { return }
                 self.url = wv.url
+                if self.popup == nil { Werbeblocker.shared.anwenden(wv.url) }
                 History.record(wv.url, title: wv.title ?? "")
                 self.dienstPruefen(wv.url)
                 self.suchePruefen(wv.url)   // Suchen ohne neues Laden (YouTube, Instagram …)
@@ -304,6 +307,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         isLoading = s.ansicht?.isLoading ?? false
         progress = s.ansicht?.estimatedProgress ?? 0
         guard s.hatSeite else { return }
+        Werbeblocker.shared.anwenden(wartet ?? s.url)
         if let wartet { open(url: wartet); return }
         guard let u = s.url else { return }
         if regelnPruefen(u) { return }
@@ -492,6 +496,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     private var allowWatch: AnyCancellable?
     private var rulesId = ""
     private var regelnDa = false
+    private var sperrRegeln: WKContentRuleList?
     /// Wartet, bis die Sperrliste aktiv ist (nach einem Kaltstart über einen Link), höchstens 8 Sekunden
     func regelnAbwarten() async {
         _ = webView   // legt den Browser an und lädt die Liste
@@ -528,9 +533,13 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let rs = WKContentRuleListStore.default()
         let apply: (WKContentRuleList) -> Void = { [weak self] list in
             guard let self, self.rulesId == id else { return }
-            ucc.removeAllContentRuleLists()
+            // Zuerst die neue Liste, dann die alte weg: nie ein Moment ohne Schutz. Die Listen des Werbeblockers bleiben.
+            let alt = self.sperrRegeln
             ucc.add(list)
+            if let alt, alt.identifier != list.identifier { ucc.remove(alt) }
+            self.sperrRegeln = list
             self.regelnDa = true
+            Werbeblocker.shared.starten(ucc)
             // alte, nicht mehr gebrauchte Listen aufräumen
             rs?.getAvailableContentRuleListIdentifiers { ids in
                 for o in ids ?? [] where o != id && o.hasPrefix("lumen-sperrliste") {
@@ -612,8 +621,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func dienstZiel(_ url: URL) -> DienstZiel? {
         guard store.settings.enabled, url.scheme == "https" || url.scheme == "http" else { return nil }
         let u = url.absoluteString, st = Dienste.stufe(u)
-        if st == "offen" { return nil }
         if st == "zu" { return .block("dienstzu") }
+        if Dienste.verzichtet(u) { return .block("dienstverzicht") }
+        if st == "offen" { return nil }
         if st == "freigabe" { return Dienste.istFrei(u) || Kinder.shared.geoeffnet(url.host ?? "") ? nil : .block("dienst") }
         if Dienste.teilZu(u) { return .block("dienstteil") }
         if let z = Dienste.startZiel(u), let zu = URL(string: z), zu != url { return .redirect(zu) }
@@ -766,6 +776,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if !ruhe {
             store.stats.pages += 1
             Report.count("pages")
+            Meldung.sperre()
         }
         aktiv.geladen = nil
         webView.stopLoading()
@@ -838,6 +849,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         case "pw":
             let o = message.frameInfo.securityOrigin
             return await Passwoerter.seite(m, frame: WKFrameInfoLite(isMainFrame: message.frameInfo.isMainFrame && message.webView === webView, scheme: o.protocol, host: o.host))
+        case "cookies", "cookiesRest", "cookiesEval":
+            return await Werbeblocker.shared.cookies(type, m, message)
         case "blockPage":
             if let h = imHintergrund(message.webView) { if message.frameInfo.isMainFrame { zuruecklegen(h, message.webView?.url) }; return true }
             if message.frameInfo.isMainFrame { showBlocked(.text, host: webView.url?.host ?? "", url: webView.url) }
@@ -870,6 +883,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         // Links zum Verbinden von Vertrauenspersonen gehen in Lumen selbst auf, nicht auf der Website
         if isMain, DomainFilter.eigeneSeite(url), let f = url.fragment, !Kinder.shared.aktiv {
             if f.hasPrefix("w="), Fern.shared.offen != nil { Fern.shared.oeffnen(url); return .cancel }
+            if f.hasPrefix("m="), Meldung.blob("#" + f) != nil { Meldung.oeffnen(url); return .cancel }
             if f.hasPrefix("v="), let u = URL(string: "lumenapp://begleiten#" + f) { Begleiten.oeffnen(u); return .cancel }
         }
         if isMain { Begleiter.aufnehmen(url.absoluteString) }   // Ermutigung der Vertrauensperson: auf die Startseite legen
@@ -933,7 +947,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 return .cancel
             }
             if isMain, Atempause.noetig(url, von: seiten.first { $0.ansicht === webView }?.geladen) { showBlocked(.atem); return .cancel }
-            if isMain { blocked = nil }
+            if isMain { blocked = nil; Werbeblocker.shared.anwenden(url) }
             // „+2“ verhindert, dass Links in fremden Apps (z. B. YouTube-App) und damit am Filter vorbei aufgehen.
             // Der Wert steht nicht in Apples Anleitung (Regel 2.5.1). Geprüft am 23.12.2026: Firefox und DuckDuckGo nutzen im
             // App Store genau dieselbe Zeile. Der dokumentierte Weg (abbrechen und selbst laden) verliert bei Anmeldefenstern die
@@ -1006,8 +1020,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     }
 
     func popupSchliessen() {
-        popup?.stopLoading()
+        guard let offen = popup else { return }
+        offen.stopLoading()
         popup = nil
+        Werbeblocker.shared.anwenden(aktiv.url)
     }
 
     private var appFrage = Date.distantPast
