@@ -165,8 +165,8 @@ async function browserPruefen() {
   sh(`am start -a android.intent.action.VIEW -d https://example.com ${PKG}`);
   pruefe('Webseite öffnet sich in Lumen', await bis(async () => (await seiten()).some(p => /example\.com/.test(p.url) && /Example/.test(p.title)), 45000, 2000)); foto('webseite');
   pruefe('Bildschirmprüfung sieht die Seite', await bis(() => /aufnahme \d+ [1-9]\d+x[1-9]\d+/.test(sh('logcat -d -s LumenWc | grep aufnahme | tail -3')), 20000, 2000));
-  sh(`am start -a android.intent.action.VIEW -d http://neverssl.com ${PKG}`);
-  pruefe('Auch eine Seite ohne https öffnet sich', await bis(async () => (await seiten()).some(p => /neverssl/.test(p.url) && /neverssl/i.test(p.title)), 45000, 2000));
+  const ohneHttps = async frist => { sh(`am start -a android.intent.action.VIEW -d http://neverssl.com ${PKG}`); return bis(async () => (await seiten()).some(p => /neverssl/.test(p.url) && /neverssl/i.test(p.title)), frist, 2000); };
+  pruefe('Auch eine Seite ohne https öffnet sich', await ohneHttps(30000) || await ohneHttps(45000)); // zweiter Versuch, falls der fremde Server die Verbindung abbricht
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`);
   pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); await warte(2500); foto('gesperrt');
   sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`);
