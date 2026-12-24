@@ -25,28 +25,28 @@ const BALD = true && !process.env.LUMEN_VORSCHAU;
 // Sprachen: Deutsch liegt oben, die anderen in Unterordnern (fr/, it/, en/) mit eigenen Seiten in src/<sprache>/.
 const SPRACHEN = ['de', 'fr', 'it', 'en'];
 const UI = {
-  de: { name: 'Deutsch', ja: 'Ja', nav: ['Die Säulen', 'Für Eltern', 'Fragen'], download: 'Kostenlos laden', menu: 'Menü', zu: 'Schliessen', start: 'Lumen, zur Startseite', skip: 'Zum Inhalt', hauptmenu: 'Hauptmenü', fuss: 'Fusszeile', sprache: 'Sprache',
+  de: { name: 'Deutsch', ja: 'Ja', nav: ['Die Säulen', 'Für Eltern', 'Fragen', 'Routinen'], download: 'Kostenlos laden', menu: 'Menü', zu: 'Schliessen', start: 'Lumen, zur Startseite', skip: 'Zum Inhalt', hauptmenu: 'Hauptmenü', fuss: 'Fusszeile', sprache: 'Sprache',
     claim: 'Kostenlos, ohne Konto, ohne Werbung.', krise: 'In einer Krise (Schweiz): Die Dargebotene Hand, Telefon 143 · Notfall 144 / 112',
     links: ['Anleitung', 'Hilfe', 'Begleiter', 'Datenschutz', 'Impressum', 'Kontakt', 'Nutzungsbedingungen', 'Rückmeldung'],
     ds: ['Datenschutz', 'Datenschutzerklärung', 'Stand:', 'Datenschutz – Lumen', 'Datenschutzerklärung für Lumen, den Lumen Begleiter und diese Website.', 'Inhalt'],
     nb: ['Nutzungsbedingungen', 'Nutzungsbedingungen', 'Stand:', 'Nutzungsbedingungen – Lumen', 'Nutzungsbedingungen für Lumen, den Lumen Begleiter und diese Website.', 'Inhalt'],
     im: ['Impressum', 'Impressum – Lumen', 'Impressum von Lumen.'],
     locale: 'de_CH', app: 'Kostenloser Browser mit eingebautem Inhaltsfilter, Tagebuch, Glaube und Vertrauensperson. Alles bleibt auf deinem Gerät.' },
-  fr: { name: 'Français', ja: 'Oui', nav: ['Les piliers', 'Pour les parents', 'Questions'], download: 'Télécharger', menu: 'Menu', zu: 'Fermer', start: 'Lumen, page d’accueil', skip: 'Aller au contenu', hauptmenu: 'Menu principal', fuss: 'Pied de page', sprache: 'Langue',
+  fr: { name: 'Français', ja: 'Oui', nav: ['Les piliers', 'Pour les parents', 'Questions', 'Les routines'], download: 'Télécharger', menu: 'Menu', zu: 'Fermer', start: 'Lumen, page d’accueil', skip: 'Aller au contenu', hauptmenu: 'Menu principal', fuss: 'Pied de page', sprache: 'Langue',
     claim: 'Gratuit, sans compte, sans publicité.', krise: 'En cas de crise (Suisse) : La Main Tendue, téléphone 143 · Urgence 144 / 112',
     links: ['Guide', 'Aide', 'Compagnon', 'Confidentialité', 'Mentions légales', 'Contact', 'Conditions d’utilisation', 'Ton avis'],
     ds: ['Confidentialité', 'Politique de confidentialité', 'Mise à jour :', 'Confidentialité – Lumen', 'Politique de confidentialité de Lumen, du Lumen Compagnon et de ce site.', 'Sommaire'],
     nb: ['Conditions d’utilisation', 'Conditions d’utilisation', 'Mise à jour :', 'Conditions d’utilisation – Lumen', 'Conditions d’utilisation de Lumen, du Lumen Compagnon et de ce site.', 'Sommaire'],
     im: ['Mentions légales', 'Mentions légales – Lumen', 'Mentions légales de Lumen.'],
     locale: 'fr_CH', app: 'Navigateur gratuit avec filtre de contenu intégré, journal, foi et personne de confiance. Tout reste sur ton appareil.' },
-  it: { name: 'Italiano', ja: 'Sì', nav: ['I pilastri', 'Per i genitori', 'Domande'], download: 'Scarica gratis', menu: 'Menu', zu: 'Chiudi', start: 'Lumen, pagina iniziale', skip: 'Vai al contenuto', hauptmenu: 'Menu principale', fuss: 'Piè di pagina', sprache: 'Lingua',
+  it: { name: 'Italiano', ja: 'Sì', nav: ['I pilastri', 'Per i genitori', 'Domande', 'Le routine'], download: 'Scarica gratis', menu: 'Menu', zu: 'Chiudi', start: 'Lumen, pagina iniziale', skip: 'Vai al contenuto', hauptmenu: 'Menu principale', fuss: 'Piè di pagina', sprache: 'Lingua',
     claim: 'Gratis, senza account, senza pubblicità.', krise: 'In caso di crisi (Svizzera): Telefono Amico, telefono 143 · Emergenza 144 / 112',
     links: ['Guida', 'Aiuto', 'Compagno', 'Privacy', 'Note legali', 'Contatto', 'Condizioni d’uso', 'Feedback'],
     ds: ['Privacy', 'Informativa sulla privacy', 'Aggiornata al', 'Privacy – Lumen', 'Informativa sulla privacy di Lumen, del Lumen Compagno e di questo sito.', 'Indice'],
     nb: ['Condizioni d’uso', 'Condizioni d’uso', 'Aggiornate al', 'Condizioni d’uso – Lumen', 'Condizioni d’uso di Lumen, del Lumen Compagno e di questo sito.', 'Indice'],
     im: ['Note legali', 'Note legali – Lumen', 'Note legali di Lumen.'],
     locale: 'it_CH', app: 'Browser gratuito con filtro dei contenuti integrato, diario, fede e persona di fiducia. Tutto resta sul tuo dispositivo.' },
-  en: { name: 'English', ja: 'Yes', nav: ['The pillars', 'For parents', 'Questions'], download: 'Get it free', menu: 'Menu', zu: 'Close', start: 'Lumen, home page', skip: 'Skip to content', hauptmenu: 'Main menu', fuss: 'Footer', sprache: 'Language',
+  en: { name: 'English', ja: 'Yes', nav: ['The pillars', 'For parents', 'Questions', 'Routines'], download: 'Get it free', menu: 'Menu', zu: 'Close', start: 'Lumen, home page', skip: 'Skip to content', hauptmenu: 'Main menu', fuss: 'Footer', sprache: 'Language',
     claim: 'Free, no account, no ads.', krise: 'In a crisis (Switzerland): Die Dargebotene Hand, phone 143 · Emergency 144 / 112',
     links: ['Guide', 'Help', 'Companion', 'Privacy', 'Legal notice', 'Contact', 'Terms of use', 'Feedback'],
     ds: ['Privacy', 'Privacy policy', 'Last updated:', 'Privacy – Lumen', 'Privacy policy for Lumen, the Lumen Companion and this website.', 'Contents'],
@@ -144,7 +144,7 @@ function seite({ titel, beschreibung, seite: id, kopf }, inhalt, l = 'de', datei
   if (pre) inhalt = inhalt.replace(/(src|srcset|href|poster)="(img|begleiter)\//g, `$1="${pre}$2/`);
   // Offline gibt es nur die Seiten, die App und Vertrauenspersonen brauchen: dann stehen oben Anleitung und Fragen
   const NAV = BALD ? [['anleitung.html', u.links[0], 'anleitung'], ['hilfe.html', u.nav[2], 'hilfe']]
-    : [['saeulen.html', u.nav[0], 'saeulen'], ['eltern.html', u.nav[1], 'eltern'], ['hilfe.html', u.nav[2], 'hilfe']];
+    : [['saeulen.html', u.nav[0], 'saeulen'], ['routinen.html', u.nav[3], 'routinen'], ['eltern.html', u.nav[1], 'eltern'], ['anleitung.html', u.links[0], 'anleitung'], ['hilfe.html', u.nav[2], 'hilfe']];
   const nav = NAV.map(([h, t, s]) => `<a href="${h}"${s === id ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const wahl = SPRACHEN.map(sp => `<a href="${zu(sp, datei)}" hreflang="${sp}" lang="${sp}"${sp === l ? ' aria-current="true"' : ''}>${UI[sp].name}</a>`).join('');
   const skripte = { start: ['start.js', 'kerze.js'], saeulen: ['seiten.js'], routinen: ['seiten.js', 'kerze.js'], eltern: ['seiten.js'], hilfe: ['seiten.js'] }[id] || [];
