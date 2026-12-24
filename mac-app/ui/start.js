@@ -66,7 +66,8 @@ const kursOeffnen = () => L && L.programm && L.programm();
 let startZahl = {};
 async function symbole() {
   $('wegIc').className = window.LUMEN_TON.weg; $('wegIc').innerHTML = window.lumenSvg('weg', 24);
-  const l = window.lumenArStart((L && L.symbole && await L.symbole()) || window.LUMEN_START_STANDARD);
+  const links = (L && L.leiste && await L.leiste()) || []; // unten steht nur, was weder in der Seitenleiste noch als Karte oben da ist
+  const l = window.lumenArStart((L && L.symbole && await L.symbole()) || window.LUMEN_START_STANDARD).filter(k => k !== 'heute' && !links.includes(k));
   $('symbole').innerHTML = l.map(k => `<a class="ic${(window._ruht || []).includes(k) ? ' ruht' : ''}" href="#" data-seite="${k}"${k === 'programm' ? ' id="progTile"' : ''}><div class="${window.LUMEN_TON[k]}">${window.lumenSvg(k, 24)}</div>${k === 'programm' ? '<i class="dotp" id="prgDot"></i>' : ''}${startZahl[k] ? `<i class="nz">${startZahl[k] > 99 ? '99+' : startZahl[k]}</i>` : ''}${window.LUMEN_NAMEN[k]}</a>`).join('');
   if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
   for (const a of document.querySelectorAll('.ic[data-seite]')) a.onclick = e => { e.preventDefault(); L && L.seite && L.seite(a.dataset.seite); };
@@ -208,13 +209,13 @@ function saeuleZeigen(x, weg) {
   const an = !!window.lumenSaeulen && !document.documentElement.classList.contains('kind'), k = $('sk');
   k.classList.toggle('hidden', !an); if (!an) return;
   const w = weg && window.lumenSaeulen.weg(weg.n, window.lumenAusrichtung);
-  const ein = w ? { ok: weg.erledigt } : x || {}, s = w ? { ...w, schritt: weg.tag } : window.lumenSaeulen.fuerTag(new Date(), { ausrichtung: window.lumenAusrichtung, modus: document.documentElement.classList.contains('modus-glaube') ? 'glaube' : '' }, ein);
+  const ein = w ? { ok: weg.erledigt } : x || {}, s = w ? { ...w, schritt: weg.erledigt ? '' : 'Dein Schritt für heute ist bereit.' } : window.lumenSaeulen.fuerTag(new Date(), { ausrichtung: window.lumenAusrichtung, modus: document.documentElement.classList.contains('modus-glaube') ? 'glaube' : '' }, ein);
   const stand = JSON.stringify([s, !!ein.ok]); if (stand === skAlt) return; skAlt = stand;
   k.style.setProperty('background-image', `url("bilder/${s.bild}.jpg"), url("bilder/${s.bild}-klein.jpg")`, 'important'); k.style.setProperty('background-position', s.ort, 'important');
   const ja = neu('span', 'ja'); ja.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; ja.append(neu('span', '', 'Gemacht'));
   const t = neu('span', 't', s.schritt); if (s.eigen) t.translate = false;
   k.onclick = w ? kursOeffnen : () => L && L.seite && L.seite('saeule');
-  k.replaceChildren(neu('span', '', w ? `Tag ${weg.n} von 90` : 'Heute'), neu('b', '', s.name), t, ein.ok ? ja : neu('span', 'auf', 'Öffnen'));
+  k.replaceChildren(neu('span', '', w ? 'Dein Weg' : 'Heute'), neu('b', '', s.name), t, ein.ok ? ja : neu('span', 'auf', 'Öffnen'));
 }
 // Dein Tag als Weg vom Morgen zum Abend. Gemachtes leuchtet, das, was jetzt dran ist, hat einen Ring.
 const PT = {
@@ -225,10 +226,9 @@ let pfAlt = '';
 function pfadZeigen(t, kurse) {
   const von = (a, b) => `${a} von ${b}`, [r, rAlle] = t.routine, [a, aAlle] = t.tasks, buch = () => L.openDiary(), kind = document.documentElement.classList.contains('kind');
   const gebet = ['m', 't', 'a'].filter(k => (t.ave[k] || 0) >= 3).length, f = t.fokus, wz = t.wochenziel, stunde = new Date().getHours();
-  const jetzt = t.zurueck || (stunde >= 18 && !t.abend) ? 'abend' : stunde < 11 && r < rAlle ? 'morgen' : !aAlle || a < aAlle ? 'aufgaben' : '';
   // Bis drei Gewohnheiten stehen einzeln da und lassen sich gleich abhaken, mehr nur zusammen (Tagebuch)
   const gw = !kind && L.gewohnheit && t.gewohnheiten && t.gewohnheiten.length <= 3 ? t.gewohnheiten : [];
-  const l = [
+  let l = [
     ...(gw.length ? gw.map(([n, ok]) => ['gewohnheit', n, ok ? 'Gemacht' : 'Antippen', ok, () => L.gewohnheit(n).then(refresh), true])
       : [rAlle && ['morgen', 'Gewohnheiten', r < rAlle ? von(r, rAlle) : 'Gemacht', r >= rAlle, buch]]),
     ['stille', { katholisch: 'Ave Maria', christlich: 'Gebet', ohne: 'Stille' }[window.lumenAusrichtung || 'katholisch'], gebet < 3 ? von(gebet, 3) : 'Gemacht', gebet === 3, buch],
@@ -238,12 +238,25 @@ function pfadZeigen(t, kurse) {
     wz && !wz.neu && ['ziel', wz.titel, von(wz.ist, wz.n), wz.ist >= wz.n, buch, true],
     ['abend', 'Am Abend', t.abend ? 'Gemacht' : 'Kurz zurückschauen', !!t.abend, buch]
   ].filter(Boolean);
-  const stand = JSON.stringify([l, jetzt]); if (stand === pfAlt) return; pfAlt = stand;
-  $('pfad').replaceChildren(...l.map(([art, titel, unter, ok, tun, eigen, tip]) => {
-    const b = neu('button', 'pt'), i = neu('i', 'tf-pt'), x = neu('span'), n = neu('b', '', titel); b.type = 'button'; b.classList.toggle('on', ok); b.onclick = tun; if (tip) b.title = tip; if (eigen) n.translate = false;
+  // Höchstens sechs Punkte, damit der Weg auf einen Blick zu lesen ist: zuerst Gewohnheiten zusammenfassen, dann Kurse, dann Wochenziel und Fokuszeit weglassen
+  const zuviel = () => l.length > 6, nach = (art, neu) => { const i = l.findIndex(x => x[0] === art); l = l.filter(x => x[0] !== art); if (neu) l.splice(i, 0, neu); };
+  if (zuviel() && gw.length > 1) nach('gewohnheit', ['morgen', 'Gewohnheiten', r < rAlle ? von(r, rAlle) : 'Gemacht', r >= rAlle, buch]);
+  if (zuviel() && kurse.length > 1) nach('kurs', ['kurs', 'Kurse', '', kurse.every(k => k.fertig || k.erledigt), kursOeffnen]);
+  if (zuviel()) nach('ziel'); if (zuviel() && !(f && f.aktiv)) nach('fokus');
+  // Was jetzt dran ist: am Morgen die Gewohnheiten, tagsüber Fokuszeit, Aufgaben oder Gebet, ab 18 Uhr der Rückblick. Nur dieser Punkt sagt mehr als seinen Namen.
+  const offen = (...arten) => { for (const a of arten) { const x = l.find(y => y[0] === a && !y[3]); if (x) return x; } };
+  const jetzt = t.zurueck || stunde >= 18 ? offen('abend') : f && f.aktiv ? offen('fokus') : stunde < 11 ? offen('gewohnheit', 'morgen', 'stille', 'aufgaben') : offen('aufgaben', 'stille', 'gewohnheit', 'morgen', 'kurs');
+  if (jetzt && jetzt[0] === 'abend') { jetzt[1] = t.zurueck ? 'Kurz zurückschauen' : 'Am Abend'; if (t.zurueck) jetzt[2] = ''; }
+  const stand = JSON.stringify([l, l.indexOf(jetzt)]); if (stand === pfAlt) return; pfAlt = stand;
+  $('pfad').replaceChildren(...l.map(p => {
+    const [art, titel, unter, ok, tun, eigen, tip] = p, dran = p === jetzt;
+    const b = neu('button', 'pt'), i = neu('i', 'tf-pt'), x = neu('span', 'ptx'), n = neu('b', '', titel); b.type = 'button'; b.classList.toggle('on', ok); b.onclick = tun; if (tip || unter) b.title = tip || unter; if (eigen) n.translate = false;
     i.innerHTML = `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="${ok ? 3 : 1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PT[ok ? 'ok' : art]}</svg>`;
-    if (art === jetzt && !ok) b.setAttribute('aria-current', 'step'); // der Ring in start.html hängt daran
-    x.append(n, neu('small', '', unter)); b.append(i, x); return b;
+    x.append(n); if (ok) x.append(neu('span', 'vo', 'Gemacht'));
+    if (!dran) { b.append(i, x); return b; }
+    b.classList.add('tf-dran'); b.setAttribute('aria-current', 'step'); if (unter) x.append(neu('small', '', unter));
+    const pf = neu('span', 'pf'); pf.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art === 'gewohnheit' ? PT.ok : '<path d="M9 5l7 7-7 7"/>'}</svg>`;
+    b.append(i, x, pf); return b;
   }));
 }
 function refresh() { if (L) L.today().then(t => {
@@ -263,9 +276,7 @@ function refresh() { if (L) L.today().then(t => {
   const fr = $('frage'), eigenes = txt => { const x = neu('span', '', txt); x.translate = false; return x; }; fr.textContent = '';
   if (t.warum) fr.append(neu('span', '', 'Dein Warum:'), ' ', eigenes('„' + t.warum + '“')); // eine Woche lang nach einem Fall (nachfall.js)
   else if (t.leitsatz) fr.append(eigenes('„' + t.leitsatz + '“'));
-  if (t.open.length && !t.warum) { if (t.leitsatz) fr.append(' · '); fr.append(neu('span', '', 'Noch offen:'), ' ', eigenes(t.open.slice(0, 2).join(', ') + (t.open.length > 2 ? ' …' : ''))); }
   if (!fr.firstChild) fr.append(neu('span', '', t.abend ? 'Schön. Du hast auf den Tag geschaut.' : $('pfad').querySelector('.on') ? 'Schön, du bist unterwegs.' : 'Fang mit etwas Kleinem an.'));
-  $('diaryLabel').textContent = t.zurueck ? 'Kurz zurückschauen' : h >= 18 && !t.abend ? 'Abendreflexion schreiben' : h < 11 && t.routine[0] < t.routine[1] ? 'Gewohnheiten abhaken' : !t.tasks[1] ? 'Ziele für heute eintragen' : 'Tagebuch öffnen';
 }); }
 refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); window.lumenModus = () => refresh(); window.addEventListener('focus', refresh);
 

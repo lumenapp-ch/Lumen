@@ -25,7 +25,7 @@ function zeichnen() {
   $('anpassen').textContent = anpassen ? 'Fertig' : 'Anpassen'; $('anpassen').setAttribute('aria-pressed', String(anpassen));
   $('anpassen').hidden = !!window.lumenIOS && !wa.length; // am iPhone wählt man Favoriten unter «Mehr», hier gibt es nur Web-Apps zu entfernen
   $('anph').classList.toggle('hidden', !anpassen);
-  $('anph').textContent = `Häuschen: auf die Startseite (${start.length} von 10). Nadel: in deine Seitenleiste.`;
+  $('anph').textContent = `Häuschen: auf die Startseite (${start.length} von 10). Nadel: in deine Seitenleiste. Was in der Seitenleiste steht, zeigt die Startseite nicht nochmals.`;
   const q = nrm($('suche').value.trim()), fokus = document.activeElement && (document.activeElement.dataset.f ? '[data-f="' + document.activeElement.dataset.f + '"]' : document.activeElement.dataset.p ? '[data-p="' + document.activeElement.dataset.p + '"]' : '');
   const gr = new Map(window.lumenThemen(msg));
   if (q) {

@@ -24,7 +24,7 @@
   }
   function themeCss(l) {
     const f = farbe(l), [a, hell, mittel] = PAL[f]; let c = '';
-    if (f !== 'gold' && page === 'start.html') c += `:root{--acc:${a}}.big,#ganz .sos{background:${a}!important}#q:focus{border-color:${a}!important}.heute .mehr span{text-decoration-color:${mittel}!important}`;
+    if (f !== 'gold' && page === 'start.html') c += `:root{--acc:${a}}.big,#ganz .sos,.pt.tf-dran{background:${a}!important}#q:focus{border-color:${a}!important}.heute .mehr span{text-decoration-color:${mittel}!important}`;
     else if (f !== 'gold') c += `:root{--acc:${a}}
 .label,.heute .mehr b,.band cite a,.prg .pl,.prg .pa,h3.lab,.lab{color:${a}!important}
 .heute{background:linear-gradient(155deg,#fffdf9 0%,${hell} 100%)!important;border-color:${mittel}!important}.heute .mehr span{border-color:${mittel}!important}
@@ -32,8 +32,8 @@
 .prog .bar i{background:linear-gradient(90deg,${mittel},${a})!important}.beads i.on{background:${a}!important;border-color:${a}!important}
 .band{background:linear-gradient(90deg,${hell},#fbf7f0 50%,${hell})!important;border-color:${mittel}!important}
 input:focus,#q:focus{border-color:${a}!important}`;
-    if (l.dichte === 'kompakt') c += `.top{margin-bottom:12px!important}.kopf{padding-top:24px!important}body.kopfbild .kopf{padding:44px 0 20px!important}.wrap{padding-top:22px!important}#q{height:42px!important}.z{padding:7px 0!important}.heute h2{font-size:28px!important;margin:4px 0 8px!important}.heute p{font-size:15px!important}.icons{margin:18px 0 16px -13px!important}.ic div{width:42px!important;height:42px!important}.band{padding-top:12px!important;padding-bottom:14px!important}.band blockquote{font-size:17px!important}.card{padding:12px 14px;margin-bottom:10px}`;
-    if (l.dichte === 'luftig') c += `.top{margin-bottom:30px!important}body.kopfbild .kopf{padding:120px 0 46px!important}.wrap{padding-top:52px!important}#q{height:58px!important}.z{padding:15px 0!important}.icons{margin:46px 0 42px -13px!important}.ic{width:88px!important}.ic div{width:58px!important;height:58px!important}.card{padding:22px 24px;margin-bottom:20px}`;
+    if (l.dichte === 'kompakt') c += `.top{margin-bottom:12px!important}.kopf{padding-top:24px!important}body.kopfbild .kopf{padding:44px 0 20px!important}.wrap{padding-top:22px!important}#q{height:42px!important}.z{padding:7px 0!important}.heute h2{font-size:28px!important;margin:4px 0 8px!important}.heute p{font-size:15px!important}.icons{margin:12px 0 10px -8px!important}.band{padding-top:12px!important;padding-bottom:14px!important}.band blockquote{font-size:17px!important}.card{padding:12px 14px;margin-bottom:10px}`;
+    if (l.dichte === 'luftig') c += `.top{margin-bottom:30px!important}body.kopfbild .kopf{padding:120px 0 46px!important}.wrap{padding-top:52px!important}#q{height:58px!important}.z{padding:15px 0!important}.icons{margin:40px 0 34px -8px!important}.card{padding:22px 24px;margin-bottom:20px}`;
     if (l.illu !== false) c += `.leer:not(.schlicht),.empty:not(.schlicht){text-align:center}.leer:not(.schlicht)::before,.empty:not(.schlicht)::before{content:"";display:block;width:200px;height:128px;margin:8px auto 6px;background:url("illu.svg") no-repeat center/contain;opacity:.95}`;
     return c;
   }

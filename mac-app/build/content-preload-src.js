@@ -52,6 +52,7 @@ if (location.href.startsWith('lumen://app/start')) {
     seite: n => ipcRenderer.invoke('startInfo', 'seite', n),
     gewohnheit: t => ipcRenderer.invoke('startInfo', 'gewohnheit', String(t)),
     symbole: () => ipcRenderer.invoke('startInfo', 'symbole'),
+    leiste: () => ipcRenderer.invoke('startInfo', 'leiste'),
     ermutigung: () => ipcRenderer.invoke('startInfo', 'ermutigung'),
     ermutigungWeg: () => ipcRenderer.invoke('startInfo', 'ermutigungWeg'),
     ermutigungAntwort: a => ipcRenderer.invoke('startInfo', 'ermutigungAntwort', a),

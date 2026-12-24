@@ -3904,6 +3904,7 @@ ipcMain.handle('startInfo', (e, cmd, arg) => {
     const x = dd.days[k] ||= {}; x.routine = { ...(x.routine || {}), [g]: !(x.routine || {})[g] }; x._t = Date.now(); diarySave(); broadcastDiary(); return true;
   }
   if (cmd === 'symbole') return wzStart();
+  if (cmd === 'leiste') return wzLeiste(); // unten auf der Startseite steht nur, was hier fehlt
   if (cmd === 'tag') return taTun(arg && arg.cmd, arg && arg.arg);
   const dd = diaryLoad(), c = dd.config || {}, x = dd.days[todayStr()] || {};
   const routine = (Array.isArray(c.routine) ? c.routine : DEFAULT_ROUTINE);
