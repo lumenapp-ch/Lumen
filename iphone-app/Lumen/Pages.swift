@@ -101,7 +101,7 @@ final class Diary {
         return u.appendingPathComponent("tagebuch.json")
     }()
     /// Notfall- und Fokus-Einträge schreibt nur Lumen selbst.
-    private static let ownKeys = ["notfall", "fokus", "siege", "fallZeit", "sperren", "zeit", "bewegung", "lernzeit", "nach"]
+    private static let ownKeys = ["notfall", "fokus", "siege", "fallZeit", "sperren", "zeit", "bewegung", "lernzeit", "nach", "routinen"]
 
     private init() {
         if let d = try? Data(contentsOf: file),
@@ -598,6 +598,7 @@ final class Diary {
             guard var c = arg as? [String: Any] else { return nil }
             // Die Nummern für den Notfall ändert nur Helfer.swift
             if let alt = data["config"] as? [String: Any], let h = alt["helfer"] { c["helfer"] = h; c["contact"] = alt["contact"] }
+            c["routinen"] = config["routinen"]   // ändert nur Routinen.swift
             c["_t"] = Date().timeIntervalSince1970 * 1000
             data["config"] = c
             save()
@@ -757,6 +758,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "zuhause" { return (await Zuhause.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "anlauf" { return (await Anlauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "begleiten" { return (await Begleiten.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "routinen" { return (Routinen.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "haus" { return (Diary.shared.haus(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "saeule" { return (Diary.shared.saeule(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "kurs" { return (Kurs.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }

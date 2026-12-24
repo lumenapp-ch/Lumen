@@ -25,7 +25,7 @@ window.lumenBereiche = {
     impulse: [['Klein genug für schlechte Tage', 'Viele Vorsätze sind für gute Tage gemacht. Am ersten müden Abend fallen sie um. Nimm dir so wenig vor, dass du es auch dann schaffst, wenn alles schiefgeht. Mehr darf es immer werden.', 'Halbiere eine Gewohnheit, die dir schwerfällt.'],
       ['Häng es an etwas an', 'Neues bleibt leichter, wenn es an etwas hängt, das du ohnehin tust. Nach dem Zähneputzen, nach dem Kaffee, wenn du die Haustür schliesst. Dann musst du nicht daran denken.', 'Wähle einen festen Moment: «Nach dem … mache ich …»'],
       ['Einmal auslassen ist kein Ende', 'Du wirst Tage verpassen. Das gehört dazu. Entscheidend ist nur, dass du am nächsten Tag weitermachst, ohne es doppelt nachzuholen und ohne dich zu beschimpfen.', 'Nimm heute etwas wieder auf, das eingeschlafen ist.']],
-    dazu: [['Dein Haus', 'haus'], ['Mein Tagesablauf', 'tagesablauf']] },
+    dazu: [['Meine Routinen', 'routinen'], ['Dein Haus', 'haus'], ['Mein Tagesablauf', 'tagesablauf']] },
   gemeinschaft: { ruf: 'Geh nicht allein.', kurz: 'Ein Mensch weiss Bescheid, fragt nach und macht dir Mut. Was ausgesprochen ist, verliert seine Macht.',
     sinn: ['Gemeinschaft heisst hier vor allem: deine Vertrauensperson. Das ist jemand, dem du ehrlich sagen kannst, wie es steht, und der bleibt, auch wenn du gefallen bist.',
       'Sie ist keine Aufsicht. Sie erinnert dich daran, wer du sein willst, wenn du es selbst gerade vergisst. Und du bist auch für sie da, denn Freundschaft geht in beide Richtungen.'],
