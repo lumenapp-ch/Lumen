@@ -63,6 +63,9 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
       ipcMain.removeHandler('kf');
       ipcMain.handle('kf', async (e, m) => {
         if (!m || m.type !== 'classify') return echt(e, m);
+        // Eine Bildprüfung der vorigen Seite kann noch unterwegs sein: Sie zählt nicht mit, sonst verschiebt sich das vorgegebene Urteil
+        let von = null; try { von = new URL(e.senderFrame.url).searchParams.get('lauf'); } catch {}
+        if (von && von !== String(global.__lauf)) return { ok: true, scores: { porn: 0, hentai: 0, sexy: 0, neutral: 1, drawing: 0 } };
         const n = global.__n++; await new Promise(r => setTimeout(r, global.__dauer));
         const b = global.__urteil(n);
         if (b === 'aus') return { ok: false, error: 'timeout' };
@@ -72,7 +75,8 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     await T('setS', { bildschirmPruefung: false });
     const urteil = (f, dauer = 300) => app.evaluate((e, [f, d]) => { global.__n = 0; global.__dauer = d; global.__urteil = eval(f); }, [f, dauer]);
     const stand = id => T('tabJs', id, `(() => { const v = document.querySelector('video'); return v ? { zeit: v.currentTime, steht: v.paused, pausen: window.pausen, lief: Math.round(window.lief), kf: v.getAttribute('data-kf'), filter: getComputedStyle(v).filter } : { weg: location.href }; })()`);
-    const auf = (q = '') => T('newTab', 'https://www.youtube.com/watch?v=abcdefghijk' + q);
+    let lauf = 0;
+    const auf = async (q = '') => { await app.evaluate((e, l) => { global.__lauf = l; }, ++lauf); return T('newTab', 'https://www.youtube.com/watch?v=abcdefghijk&lauf=' + lauf + q); };
 
     await urteil('() => false');
     let id = await auf(); await w(4000); let x = await stand(id);

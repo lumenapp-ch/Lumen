@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Kurse</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="nachfall.css">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Kurse</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="erste-hilfe.css"><link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="nachfall.css">
 <style>
 body{padding:28px 18px 70px}.wrap{max-width:860px;margin:0 auto}
 h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}
@@ -19,6 +19,8 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}
 .vers q{display:block;font:500 21px/1.45 LumenTitel,Georgia,serif;quotes:var(--zitat,"«" "»")}.vers cite{display:block;margin-top:8px;font-size:13px;color:var(--mut);font-style:normal}
 .heute p.imp{font-size:16.5px;line-height:1.7;margin:0 0 18px}
 .box{border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.wsaeule{display:flex;align-items:center;gap:14px;margin:10px 0 20px;padding:10px;border:1px solid var(--bd);border-radius:14px}.wsaeule i{flex:none;width:92px;height:64px;border-radius:9px;background:#26304f center/cover}
+.wsaeule b{display:block;font:600 19px/1.25 LumenTitel,Georgia,serif;color:var(--fg)}.wsaeule span{display:block;font-size:15px;line-height:1.45;margin-top:2px}
 .box .lab{margin-bottom:6px}.box div.t{font-size:15.5px;line-height:1.55}
 .auf{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.auf input{width:20px;height:20px;margin-top:2px;accent-color:#a8781f;flex:none}
 .gebet{font:italic 500 17px/1.6 LumenTitel,Georgia,serif;color:var(--fg);text-align:center;margin:20px 6px 6px}
@@ -128,6 +130,18 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
 .kk .mehr{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--fg)}.kk .mehr ol{margin:6px 0 0;padding-left:20px}
 .kk.bald{opacity:.75}.kgrid.klein{grid-template-columns:repeat(3,1fr)}.klein .kk .bild{height:100px}.klein .kk h2{font-size:19px}
 @media (max-width:720px){.vier,.zahlen,.opt,.kgrid{grid-template-columns:1fr}.khero h1{font-size:32px}}
+.slist{display:grid;grid-template-columns:1fr 1fr;gap:26px 18px;margin-top:14px}.slist p{margin:10px 4px 0;font-size:15px;line-height:1.55;color:var(--fg)}.slist>div:last-child{grid-column:1/-1}
+.tf-sb{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;width:100%;box-sizing:border-box;min-height:168px;padding:16px 20px;border:0;border-radius:18px;overflow:hidden;background:#26304f center/cover;color:#fff;text-align:left;text-shadow:0 1px 10px rgba(12,18,38,.75)}
+.tf-sb::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(14,20,42,.05) 30%,rgba(14,20,42,.78))}
+.tf-sb b,.tf-sb h1{font:600 26px/1.15 LumenTitel,Georgia,serif;margin:0;color:#fff}.tf-sb span{font-size:15.5px;margin-top:3px;color:#fff}.tf-sb small{font-size:15px;color:#fff}
+#bereich{max-width:680px;margin:0 auto}#bereich .tf-sb{min-height:230px;padding:22px 26px}#bereich .tf-sb h1{font-size:38px}
+#bereich .bsatz{font:500 21px/1.42 LumenTitel,Georgia,serif;color:var(--fg);margin:24px 0 8px}#bereich h2{font:600 20px LumenTitel,Georgia,serif;color:var(--fg);margin:30px 0 8px}
+#bereich p{font-size:16.5px;line-height:1.62;margin:0 0 12px;color:var(--fg)}#bereich .hz{border-left:4px solid var(--acc);background:#f6ecd8;border-radius:0 14px 14px 0;padding:14px 18px;margin-top:22px}#bereich .hz b{font-weight:700;color:var(--fg)}#bereich .hz p{margin:4px 0 0}
+#bereich .im{display:block;width:100%;text-align:left;margin:0 0 10px;padding:14px 18px;border:1.5px solid #e2d4b8;border-radius:14px;background:#fffdf9;color:var(--fg);font:400 15px/1.5 LumenText,sans-serif}#bereich .im b{display:block;font:600 18px/1.3 LumenTitel,Georgia,serif}
+#bereich .im:hover{border-color:var(--acc)}#bereich .knopfe{margin-top:26px}
+.kgrid:empty{display:none}#liste2 .kk,#liste .kk:only-child{grid-column:1/-1}@media (min-width:721px){#liste2 .kk,#liste .kk:only-child{display:grid;grid-template-columns:42% 1fr}#liste2 .bild,#liste .kk:only-child .bild{height:auto;min-height:230px}}
+@media (max-width:720px){.slist{grid-template-columns:1fr}.tf-sb{min-height:150px}#bereich .tf-sb{min-height:190px}#bereich .tf-sb h1{font-size:32px}}
+@media (min-width:721px){#bereiche>div:last-child .tf-sb{min-height:270px}#bereiche [data-saeule=warum]{background-position:50% 22%!important}}
 .verst{display:grid;grid-template-columns:210px 1fr;width:100%;padding:0;margin:18px 0 0;text-align:left;border:1px solid var(--bd);border-radius:20px;overflow:hidden;background:var(--card);color:var(--fg);cursor:pointer}
 .verst:hover{border-color:var(--acc)}.verst .vb{background:#d9cdb5 center/cover;min-height:132px}.verst .vt{padding:18px 22px;display:flex;flex-direction:column;justify-content:center;gap:5px}
 .verst b{font:600 22px/1.2 LumenTitel,Georgia,serif}.verst .vt span{font-size:15.5px;line-height:1.5}.verst i{font-style:normal;font-weight:700;color:var(--acc);font-size:15px}
@@ -156,6 +170,7 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <h2 class="ks">Welcher Kurs passt zu dir?</h2>
   <div class="finder"><div>Wie willst du gehen?</div>
     <div class="opt">
+      <button class="o" data-zu="erstehilfe"><b>Ich brauche jetzt Hilfe</b>Sieben kurze Tage, ein Schritt nach dem anderen.<i>→ Erste Hilfe in 7 Tagen</i></button>
       <button class="o" data-zu="reinheit"><b>Für mich allein</b>Jeden Tag ein Schritt, in deinem Tempo.<i>→ 90 Tage Freiheit</i></button>
       <button class="o" data-zu="kurs"><b>Mit einem Menschen</b>Einmal pro Woche ein ehrliches Gespräch.<i>→ Gemeinsam unterwegs</i></button>
       <div class="o bald nur-glaube"><b>Durchs Kirchenjahr</b>Advent und Fastenzeit bewusst gehen.<i>Bald</i></div>
@@ -167,11 +182,13 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
 
 <div id="wahl">
   <div class="kopf"><div><h1 id="wahlH">Kurse</h1><p class="small" id="wahlP" style="margin:0">Geführte Kurse, die dich Schritt für Schritt begleiten. Jeder Tag öffnet sich erst an seinem Tag. Alles bleibt auf deinem Gerät. Du kannst mehrere Kurse gleichzeitig gehen.</p></div><div class="sp"></div><a class="small nur-kampf" id="warumKurs" style="cursor:pointer;color:var(--acc);white-space:nowrap">Warum ein Kurs hilft</a></div>
-  <button class="verst nur-kath nur-kampf" data-verst="1"><span class="vb" style="background-image:url('bilder/wald-fruehlingsweg-klein.jpg')"></span><span class="vt"><b>Zuerst verstehen</b><span>Was dahintersteckt, was wirklich hilft und wie dein Tag dich dabei trägt. Acht kurze Kapitel.</span><i>Jetzt lesen</i></span></button>
   <div class="kgrid" id="liste"></div>
+  <div class="nur-kampf" id="staerken"><h2 class="ks">Was möchtest du stärken?</h2><div class="slist" id="bereiche"></div></div>
+  <h2 class="ks nur-kampf">Weitere Kurse</h2>
+  <button class="verst nur-kath nur-kampf" data-verst="1"><span class="vb" style="background-image:url('bilder/wald-fruehlingsweg-klein.jpg')"></span><span class="vt"><b>Zuerst verstehen</b><span>Was dahintersteckt, was wirklich hilft und wie dein Tag dich dabei trägt. Acht kurze Kapitel.</span><i>Jetzt lesen</i></span></button>
+  <div class="kgrid" id="liste2"></div>
   <h3 style="font:600 18px LumenTitel,Georgia,serif;margin:28px 0 0">Bald</h3>
   <div class="kgrid klein" id="baldListe">
-    <div class="kk bald"><div class="bild" style="background-image:url('bilder/himmel-baum-am-weg-bei-sonnenaufgang-klein.jpg')"><span>In Vorbereitung</span></div><div class="in"><div class="lab">7 Tage</div><h2>Erste Hilfe in 7 Tagen</h2><p class="vers">Neu anfangen oder nach einem Fall wieder Boden finden.</p></div></div>
     <div class="kk bald"><div class="bild" style="background-image:url('bilder/wasser-steg-am-see-klein.jpg')"><span>In Vorbereitung</span></div><div class="in"><div class="lab">30 Tage</div><h2>Frei vom Bildschirm</h2><p class="vers">Weniger Handy, Social Media und Games, mehr echte Ruhe.</p></div></div>
     <div class="kk bald"><div class="bild" style="background-image:url('bilder/wald-waldweg-klein.jpg')"><span>In Vorbereitung</span></div><div class="in"><div class="lab">8 Wochen</div><h2>Stark im Körper</h2><p class="vers">Übungen ohne Geräte. Bewegung hilft gegen den Drang.</p></div></div>
     <div class="kk bald"><div class="bild" style="background-image:url('bilder/winter-bank-am-verschneiten-see-klein.jpg')"><span>In Vorbereitung</span></div><div class="in"><div class="lab">4 Wochen</div><h2>Einsamkeit und Leere</h2><p class="vers">Echte Verbindung statt Ersatz.</p></div></div>
@@ -183,6 +200,8 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
     <div class="kk bald nur-kath"><div class="bild" style="background-image:url('bilder/kirche-meer-von-kerzen-klein.jpg')"><span>In Vorbereitung</span></div><div class="in"><div class="lab">Gebet</div><h2>Novenen</h2><p class="vers">Neun Tage Gebet in einem Anliegen.</p></div></div>
   </div>
 </div>
+
+<div id="bereich" class="hidden"></div>
 
 <div id="aktiv" class="hidden">
   <div class="kopf"><div><div class="lab" id="aLab"></div><div class="tagnr" id="aTag"></div></div><div class="sp"></div><div class="small" id="aStand"></div></div>
@@ -207,7 +226,7 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <div class="card neu hidden" id="neu">
     <div class="lab">Neu anfangen</div>
     <h2>Du bist gestern gefallen. Heute stehst du auf.</h2>
-    <p style="line-height:1.65;margin:0" id="neuText">Ein Fall löscht deinen Weg nicht aus. Du musst nicht von vorne beginnen, du gehst einfach weiter. Scham will dich verstecken, aber du bist mehr als dein schwächster Moment. Nimm dir zwei Minuten für diese vier Fragen:</p>
+    <p style="line-height:1.65;margin:0" id="neuText">Ein Fall löscht deinen Weg nicht aus. Du musst nicht von vorne beginnen, du gehst einfach weiter. Scham will dich verstecken, aber du bist mehr als dein schwächster Moment. Nimm dir zwei Minuten dafür:</p>
     <div id="neuVor"></div>
     <p class="small" id="neuVorOk"></p>
     <div class="planfeld"><textarea id="neuTa" placeholder="Was ich daraus lerne und ab heute ändere …"></textarea></div>
@@ -217,6 +236,7 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <div class="card heute" id="heute">
     <div class="band hidden" id="hBand"></div>
     <div class="lab" id="hAbschnitt"></div>
+    <div class="wsaeule hidden" id="hSaeule"><i id="hSBild"></i><div><b id="hSName"></b><span id="hSSchritt"></span></div></div>
     <h2 id="hTitel"></h2>
     <div class="vers"><q id="hVers"></q><cite id="hRef"></cite></div>
     <p class="imp" id="hImp"></p>
@@ -273,4 +293,4 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <div class="knopfe" style="justify-content:center"><button id="uDruck">Urkunde drucken oder als PDF sichern</button><button class="sec" id="uNeu">Neuen Plan wählen</button></div>
 </div>
 </div>
-<script src="sichern.js"></script><script src="nachfall.js"></script><script src="programm.js"></script><script src="look.js"></script></body></html>
+<script src="sichern.js"></script><script src="helfer.js"></script><script src="nachfall.js"></script><script src="erste-hilfe.js"></script><script src="saeulen.js"></script><script src="bereiche.js"></script><script src="programm.js"></script><script src="look.js"></script></body></html>

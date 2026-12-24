@@ -7,16 +7,16 @@ var __commonJS = (cb, mod) => function __require() {
   }
 };
 
-// chrome-erweiterung/src/content.css
+// ../chrome-erweiterung/src/content.css
 var require_content = __commonJS({
-  "chrome-erweiterung/src/content.css"(exports, module2) {
+  "../chrome-erweiterung/src/content.css"(exports, module2) {
     module2.exports = 'html:not([data-kf-off]) img:not([data-kf="ok"]),\nhtml:not([data-kf-off]) input[type="image"]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) svg image:not([data-kf="ok"]),\nhtml:not([data-kf-off]) canvas[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) object[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-off]) embed[data-kf]:not([data-kf="ok"]),\nhtml:not([data-kf-novideo]) video:not([data-kf="ok"]) {\n  filter: blur(28px) !important;\n  clip-path: inset(0) !important;\n}\nhtml:not([data-kf-off]) img[data-kf="bad"],\nhtml:not([data-kf-off]) input[type="image"][data-kf="bad"],\nhtml:not([data-kf-off]) svg image[data-kf="bad"],\nhtml:not([data-kf-off]) canvas[data-kf="bad"],\nhtml:not([data-kf-off]) object[data-kf="bad"],\nhtml:not([data-kf-off]) embed[data-kf="bad"],\nhtml:not([data-kf-novideo]) video[data-kf="bad"] {\n  filter: blur(48px) grayscale(1) brightness(0.55) !important;\n  clip-path: inset(0) !important;\n}\n/* Beitr\xE4ge, die die Seite selbst als \xABnur f\xFCr Erwachsene\xBB markiert (Reddit u. \xE4.) */\nhtml:not([data-kf-off]) shreddit-post[nsfw],\nhtml:not([data-kf-off]) shreddit-post[over-18],\nhtml:not([data-kf-off]) [data-nsfw="true"],\nhtml:not([data-kf-off]) [data-over18="true"] {\n  display: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-text="bad"] {\n  filter: blur(7px) grayscale(1) !important;\n  opacity: 0.35 !important;\n  pointer-events: none !important;\n  user-select: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-bg="wait"],\nhtml:not([data-kf-off]) [data-kf-bg="bad"] {\n  background-image: none !important;\n  border-image-source: none !important;\n  -webkit-mask-image: none !important;\n  mask-image: none !important;\n  list-style-image: none !important;\n}\nhtml:not([data-kf-off]) [data-kf-bg="wait"]::before,\nhtml:not([data-kf-off]) [data-kf-bg="wait"]::after,\nhtml:not([data-kf-off]) [data-kf-bg="bad"]::before,\nhtml:not([data-kf-off]) [data-kf-bg="bad"]::after {\n  background-image: none !important;\n  content: none !important;\n}\n';
   }
 });
 
-// mac-app/lib/bot-pruefung.js
+// lib/bot-pruefung.js
 var require_bot_pruefung = __commonJS({
-  "mac-app/lib/bot-pruefung.js"(exports, module2) {
+  "lib/bot-pruefung.js"(exports, module2) {
     var RAHMEN = /^https:\/\/(challenges\.cloudflare\.com|([a-z0-9-]+\.)*hcaptcha\.com|www\.recaptcha\.net|www\.google\.com\/recaptcha|geo\.captcha-delivery\.com|([a-z0-9-]+\.)*arkoselabs\.com|([a-z0-9-]+\.)*funcaptcha\.com)(\/|$)/i;
     function pruefRahmen(url, ursprung) {
       url = String(url || "");
@@ -35,9 +35,9 @@ var require_bot_pruefung = __commonJS({
   }
 });
 
-// mac-app/lib/eigene-seite.js
+// lib/eigene-seite.js
 var require_eigene_seite = __commonJS({
-  "mac-app/lib/eigene-seite.js"(exports, module2) {
+  "lib/eigene-seite.js"(exports, module2) {
     var HOST = "lumenapp-ch.github.io";
     var PFAD = /^\/lumen(\/|$)/i;
     function eigeneSeite(url) {
@@ -53,9 +53,9 @@ var require_eigene_seite = __commonJS({
   }
 });
 
-// chrome-erweiterung/src/schatten.js
+// ../chrome-erweiterung/src/schatten.js
 var require_schatten = __commonJS({
-  "chrome-erweiterung/src/schatten.js"(exports, module2) {
+  "../chrome-erweiterung/src/schatten.js"(exports, module2) {
     module2.exports = function lumenSchatten(CSS) {
       if (window.__lumenSchatten) return;
       window.__lumenSchatten = true;
@@ -103,9 +103,9 @@ var require_schatten = __commonJS({
   }
 });
 
-// mac-app/lib/wischen.js
+// lib/wischen.js
 var require_wischen = __commonJS({
-  "mac-app/lib/wischen.js"(exports, module2) {
+  "lib/wischen.js"(exports, module2) {
     function lumenWischen(ipc) {
       if (window.top !== window) return;
       const SCHWELLE = 150;
@@ -224,9 +224,9 @@ var require_wischen = __commonJS({
   }
 });
 
-// mac-app/build/seitenrechte-src.js
+// build/seitenrechte-src.js
 var require_seitenrechte_src = __commonJS({
-  "mac-app/build/seitenrechte-src.js"(exports, module2) {
+  "build/seitenrechte-src.js"(exports, module2) {
     module2.exports = function seitenrechte(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol)) return;
       let st;
@@ -304,9 +304,9 @@ var require_seitenrechte_src = __commonJS({
   }
 });
 
-// mac-app/lib/anmeldung.js
+// lib/anmeldung.js
 var require_anmeldung = __commonJS({
-  "mac-app/lib/anmeldung.js"(exports, module2) {
+  "lib/anmeldung.js"(exports, module2) {
     var HOSTS = /* @__PURE__ */ new Set([
       // Google
       "accounts.google.com",
@@ -399,9 +399,9 @@ var require_anmeldung = __commonJS({
   }
 });
 
-// mac-app/build/kennung-src.js
+// build/kennung-src.js
 var require_kennung_src = __commonJS({
-  "mac-app/build/kennung-src.js"(exports, module2) {
+  "build/kennung-src.js"(exports, module2) {
     module2.exports = function kennung() {
       if (!/^https?:$/.test(location.protocol) || require_anmeldung().googleAnmeldung(location.href)) return;
       try {
@@ -442,9 +442,9 @@ var require_kennung_src = __commonJS({
   }
 });
 
-// mac-app/build/websprache-src.js
+// build/websprache-src.js
 var require_websprache_src = __commonJS({
-  "mac-app/build/websprache-src.js"(exports, module2) {
+  "build/websprache-src.js"(exports, module2) {
     module2.exports = function websprache(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol)) return;
       try {
@@ -618,9 +618,9 @@ var require_websprache_src = __commonJS({
   }
 });
 
-// mac-app/build/passkeys-src.js
+// build/passkeys-src.js
 var require_passkeys_src = __commonJS({
-  "mac-app/build/passkeys-src.js"(exports, module2) {
+  "build/passkeys-src.js"(exports, module2) {
     module2.exports = function passkeys(ipcRenderer2) {
       if (!/^https:$/.test(location.protocol) || window.top !== window) return;
       let da;
@@ -731,9 +731,9 @@ var require_passkeys_src = __commonJS({
   }
 });
 
-// mac-app/lib/nachrichten-hook.js
+// lib/nachrichten-hook.js
 var require_nachrichten_hook = __commonJS({
-  "mac-app/lib/nachrichten-hook.js"(exports, module2) {
+  "lib/nachrichten-hook.js"(exports, module2) {
     module2.exports = `(() => { if (window.__lumenN) return; window.__lumenN = 1;
   const melden = (t, o) => { try { console.debug('LUMEN-N' + JSON.stringify({ t: String(t || '').slice(0, 200), b: String((o && o.body) || '').slice(0, 400), g: String((o && o.tag) || '').slice(0, 100) })); } catch (e) {} };
   class N extends EventTarget {
@@ -750,9 +750,9 @@ var require_nachrichten_hook = __commonJS({
   }
 });
 
-// mac-app/build/lt.js
+// build/lt.js
 var require_lt = __commonJS({
-  "mac-app/build/lt.js"(exports, module2) {
+  "build/lt.js"(exports, module2) {
     var TEXTE = [
       "Anmelden als {0}",
       "Gespeicherte Anmeldung w\xE4hlen",
@@ -799,9 +799,9 @@ var require_lt = __commonJS({
   }
 });
 
-// mac-app/build/pw-src.js
+// build/pw-src.js
 var require_pw_src = __commonJS({
-  "mac-app/build/pw-src.js"() {
+  "build/pw-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var lt = require_lt();
     var call = (cmd, arg) => ipcRenderer2.invoke("pw", cmd, arg).catch(() => null);
@@ -1060,9 +1060,9 @@ var require_pw_src = __commonJS({
   }
 });
 
-// mac-app/build/pf-src.js
+// build/pf-src.js
 var require_pf_src = __commonJS({
-  "mac-app/build/pf-src.js"() {
+  "build/pf-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var lt = require_lt();
     var call = (cmd, arg) => ipcRenderer2.invoke("pf", cmd, arg).catch(() => null);
@@ -1230,9 +1230,9 @@ var require_pf_src = __commonJS({
   }
 });
 
-// mac-app/lib/yt-angaben.js
+// lib/yt-angaben.js
 var require_yt_angaben = __commonJS({
-  "mac-app/lib/yt-angaben.js"(exports, module2) {
+  "lib/yt-angaben.js"(exports, module2) {
     module2.exports = `(() => {
   if (!/(^|\\.)youtube(-nocookie)?\\.com$/.test(location.hostname) || window.__lumenYtAngaben) return;
   window.__lumenYtAngaben = true;
@@ -1252,9 +1252,9 @@ var require_yt_angaben = __commonJS({
   }
 });
 
-// mac-app/build/yt-src.js
+// build/yt-src.js
 var require_yt_src = __commonJS({
-  "mac-app/build/yt-src.js"() {
+  "build/yt-src.js"() {
     var { ipcRenderer: ipcRenderer2, webFrame: webFrame2 } = require("electron");
     var lt = require_lt();
     var CSS = `
@@ -1432,6 +1432,8 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
             hinweise.delete(w);
             continue;
           }
+          if (document.fullscreenElement === w) document.exitFullscreen().catch(() => {
+          });
           const ziel = document.fullscreenElement && document.fullscreenElement !== w && document.fullscreenElement.contains(w) ? document.fullscreenElement : document.documentElement;
           if (h.parentNode !== ziel) ziel.appendChild(h);
           h.style.left = b.left + "px";
@@ -1683,9 +1685,9 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
   }
 });
 
-// ../Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
+// node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
 var require_dist = __commonJS({
-  "../Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
+  "node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
     "use strict";
     var electron = require("electron");
     var SCRIPT_ID = "ghostery-adblocker-script";
@@ -1893,9 +1895,9 @@ var require_dist = __commonJS({
   }
 });
 
-// ../Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
+// node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
 var require_autoconsent_cjs = __commonJS({
-  "../Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
+  "node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
     "use strict";
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -6783,25 +6785,74 @@ var require_autoconsent_cjs = __commonJS({
   }
 });
 
-// mac-app/build/cookies-src.js
+// build/cookies-ausblenden-src.js
+var require_cookies_ausblenden_src = __commonJS({
+  "build/cookies-ausblenden-src.js"(exports, module2) {
+    var sichtbar = (el) => el.getClientRects().length > 0;
+    var schwebt = (el) => ["fixed", "sticky", "absolute"].includes(getComputedStyle(el).position);
+    function abdunklung(el) {
+      if (getComputedStyle(el).position !== "fixed" || (el.innerText || "").trim() || el.querySelector("img,video,canvas,svg,iframe,input,button,a")) return false;
+      const r = el.getBoundingClientRect(), f = getComputedStyle(el);
+      return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9 && f.backgroundImage === "none" && f.pointerEvents !== "none";
+    }
+    var anderesFenster = () => [...document.querySelectorAll("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]")].some(sichtbar);
+    function freigeben() {
+      if (anderesFenster()) return;
+      const W = document.documentElement, B = document.body;
+      if (!B) return;
+      for (const el of B.querySelectorAll("div,section,aside,span")) if (sichtbar(el) && abdunklung(el)) el.style.setProperty("display", "none", "important");
+      for (const el of document.querySelectorAll("[inert]")) el.removeAttribute("inert");
+      if (getComputedStyle(B).position === "fixed") B.style.setProperty("position", "static", "important");
+      const w = getComputedStyle(W), b = getComputedStyle(B), zu = (f) => /hidden|clip/.test(f.overflowY);
+      if ((zu(w) || zu(b)) && Math.max(W.scrollHeight, B.scrollHeight) > innerHeight + 1) {
+        if (zu(b)) {
+          if (/hidden|clip/.test(b.overflowX)) W.style.setProperty("overflow-x", "hidden", "important");
+          B.style.setProperty("overflow", "visible", "important");
+        }
+        W.style.setProperty("overflow-y", "auto", "important");
+      }
+      for (const el of [W, B]) if (getComputedStyle(el).touchAction === "none") el.style.setProperty("touch-action", "auto", "important");
+    }
+    module2.exports = async (holen) => {
+      if (!document.documentElement) return;
+      const ids = /* @__PURE__ */ new Set(), classes = /* @__PURE__ */ new Set(), kasten = [];
+      for (const el of document.querySelectorAll("[id],[class]")) {
+        if (el.id) ids.add(el.id);
+        for (const c of el.classList) classes.add(c);
+        if (sichtbar(el) && schwebt(el)) kasten.push(el);
+        if (ids.size + classes.size > 8e3) break;
+      }
+      if (!await holen({ ids: [...ids], classes: [...classes] })) return;
+      await new Promise((f) => requestAnimationFrame(() => setTimeout(f, 50)));
+      const weg = kasten.filter((el) => el.isConnected && !sichtbar(el));
+      if (!weg.length) return;
+      for (const el of weg) {
+        const d = el.closest("dialog[open]");
+        if (d && !sichtbar(d)) try {
+          d.close();
+        } catch {
+        }
+      }
+      freigeben();
+      for (const t of [500, 1500, 4e3]) setTimeout(freigeben, t);
+    };
+  }
+});
+
+// build/cookies-src.js
 var require_cookies_src = __commonJS({
-  "mac-app/build/cookies-src.js"() {
+  "build/cookies-src.js"() {
     var { ipcRenderer: ipcRenderer2 } = require("electron");
     var AutoConsent = require_autoconsent_cjs().default;
+    var hinweisAusblenden = require_cookies_ausblenden_src();
     if (/^https?:/.test(location.href)) {
       ipcRenderer2.invoke("lumen-cookies", location.href).then((r) => {
         if (!r) return;
-        let consent = null, rest = false;
+        let consent = null, rest = false, gefunden = false;
         const ausblenden = () => {
-          if (rest || !document.documentElement) return;
+          if (rest) return;
           rest = true;
-          const ids = /* @__PURE__ */ new Set(), classes = /* @__PURE__ */ new Set();
-          for (const el of document.querySelectorAll("[id],[class]")) {
-            if (el.id) ids.add(el.id);
-            for (const c of el.classList) classes.add(c);
-            if (ids.size + classes.size > 8e3) break;
-          }
-          ipcRenderer2.invoke("lumen-cookies-rest", location.href, { ids: [...ids], classes: [...classes] }).catch(() => {
+          hinweisAusblenden((f) => ipcRenderer2.invoke("lumen-cookies-rest", location.href, f)).catch(() => {
           });
         };
         const send = async (msg) => {
@@ -6811,18 +6862,22 @@ var require_cookies_src = __commonJS({
             const result = await ipcRenderer2.invoke("lumen-cookies-eval", msg.snippetId).catch(() => false);
             if (consent) consent.receiveMessageCallback({ type: "evalResp", id: msg.id, result });
           } else if (msg.type === "autoconsentDone") ipcRenderer2.send("lumen-cookies-fertig");
+          else if (msg.type === "cmpDetected") gefunden = true;
           else if (msg.type === "report" && msg.state && ["nothingDetected", "optOutFailed"].includes(msg.state.lifecycle)) ausblenden();
         };
         consent = new AutoConsent(send);
+        setTimeout(() => {
+          if (!gefunden) ausblenden();
+        }, 6e3);
       }).catch(() => {
       });
     }
   }
 });
 
-// chrome-erweiterung/src/content.js
+// ../chrome-erweiterung/src/content.js
 var require_content2 = __commonJS({
-  "chrome-erweiterung/src/content.js"() {
+  "../chrome-erweiterung/src/content.js"() {
     (() => {
       if (window.__lumen) return;
       window.__lumen = true;
@@ -7265,7 +7320,21 @@ var require_content2 = __commonJS({
               if (!geschuetzt(v) || !schwarz()) r = await send({ type: "classify", src: "video-frame", dataUrl: bild });
             } else {
               const src = v.currentSrc || v.src;
-              r = /^https?:/i.test(src) ? await send({ type: "classify", src: "video-frame", videoUrl: src, t: v.currentTime }) : null;
+              const warten = setTimeout(() => {
+                if (gen !== v.__kfGen || live || v.paused || istAnruf(v) || v.getAttribute("data-kf") === "bad") return;
+                const u = unknownVerdict();
+                setState(v, u);
+                if (u === "bad") {
+                  v.__kfOk = 0;
+                  v.__kfFail = Math.max(v.__kfFail || 0, 3);
+                  liveStumm(v);
+                }
+              }, 3e3);
+              try {
+                r = /^https?:/i.test(src) ? await send({ type: "classify", src: "video-frame", videoUrl: src, t: v.currentTime }) : null;
+              } finally {
+                clearTimeout(warten);
+              }
               if ((!r || !r.ok) && live) {
                 liveStumm(v);
                 setState(v, "bad");
@@ -7552,7 +7621,8 @@ var require_content2 = __commonJS({
         "sexting",
         "cumshot\\p{L}*",
         "creampie",
-        "fick\\p{L}*",
+        "fick(?!er(?:t|s)|ett|ensch|l|el)\\p{L}*",
+        "gefickt\\p{L}*",
         "bumsen",
         "pussy",
         "titten",
@@ -7568,6 +7638,7 @@ var require_content2 = __commonJS({
         "fetisch\\p{L}*",
         "fetish\\p{L}*",
         "callgirl\\p{L}*",
+        "escort[- ]?(?:agentur\\p{L}*|damen?|girls?|lad(?:y|ys|ies))",
         "bordell\\p{L}*",
         "strip-?club\\p{L}*",
         "sexarbeit\\p{L}*",
@@ -7576,7 +7647,7 @@ var require_content2 = __commonJS({
         "sexdate\\p{L}*",
         "one-night-stand\\p{L}*",
         "hookup\\p{L}*",
-        "baise\\p{L}*",
+        "bais(?:e|\xE9|\xE9e|ent|eur|euse)s?",
         "salope\\p{L}*",
         "scopa(?:re|ta)",
         "sesso orale",
@@ -7612,11 +7683,8 @@ var require_content2 = __commonJS({
         "wardrobe malfunction",
         "thirst trap\\p{L}*",
         "oben ohne",
-        "st\xF6hnt\\p{L}*",
-        "st\xF6hnen",
-        "moan\\p{L}*",
+        "moan(?:s|ed|ing)?",
         "liebesspiel\\p{L}*",
-        "vorspiel",
         "foreplay",
         "quickie",
         "wollust",
@@ -7624,12 +7692,8 @@ var require_content2 = __commonJS({
         "tabulos\\p{L}*",
         "zieht sich aus",
         "zog sich aus",
-        "entkleid\\p{L}*",
-        "undress\\p{L}*",
-        "g\xE9mi\\p{L}*",
-        "d\xE9shabill\\p{L}*",
-        "gemit\\p{L}*",
-        "spogliat\\p{L}*",
+        "undress(?:es|ing)? (?:her|him|any|girls?|women|woman|people|photos?)",
+        "entkleidet (?:sie|ihn|frauen|m\xE4dchen)",
         "perizoma",
         "scollatissim\\p{L}*",
         // weitere Sprachen (21.12.): Spanisch, Portugiesisch, Niederländisch, Polnisch, Russisch, Türkisch
@@ -7652,7 +7716,7 @@ var require_content2 = __commonJS({
         "\u043F\u043E\u0440\u043D\\p{L}*",
         "\u043C\u0438\u043D\u0435\u0442\\p{L}*",
         "\u0448\u043B\u044E\u0445\\p{L}*",
-        "\u0442\u0440\u0430\u0445\\p{L}*",
+        "\u0442\u0440\u0430\u0445(?!\u0435[\u0438\u044F\u0439\u044E\u0435])\\p{L}*",
         "\u0433\u043E\u043B\u044B\u0435 (?:\u0434\u0435\u0432\u0443\u0448\u043A\u0438|\u0436\u0435\u043D\u0449\u0438\u043D\u044B)",
         "siki\u015F\\p{L}*",
         "\xE7\u0131plak (?:kad\u0131n|k\u0131z)\\p{L}*",
@@ -7667,6 +7731,15 @@ var require_content2 = __commonJS({
       ]);
       const EXPLICIT_CJK = /(エロ動画|エロ画像|アダルト動画|セックス|ポルノ|無修正|色情|做爱|黄片|成人视频|成人影片|裸照|야동|섹스|포르노)/gu;
       const SEXUAL = rx([
+        "vorspiel",
+        "st\xF6hnt\\p{L}*",
+        "st\xF6hnen",
+        "entkleid\\p{L}*",
+        "undress(?:es|ing)?",
+        "g\xE9miss\\p{L}*",
+        "gemit\\p{L}*",
+        "d\xE9shabill\\p{L}*",
+        "spogliat[aoie]",
         "sex",
         "sexy",
         "sexuell\\p{L}*",
@@ -7694,14 +7767,14 @@ var require_content2 = __commonJS({
         "erotic\\p{L}*",
         "\xE9rotique",
         "erotico",
-        "nackt\\p{L}*",
+        "nackt(?!schneck|mull|samer)\\p{L}*",
         "naked",
         "nude",
         "nudity",
         "nu(?:e|es)",
         "nudo",
         "nuda",
-        "escort\\p{L}*",
+        "escort(?!ed|ing)\\p{L}*",
         "prostitu\\p{L}*",
         "rotlicht\\p{L}*",
         "stripper\\p{L}*",
@@ -7713,7 +7786,7 @@ var require_content2 = __commonJS({
         "reizw\xE4sche",
         "unterw\xE4sche",
         "bikini\\p{L}*",
-        "freiz\xFCgig\\p{L}*",
+        "freiz\xFCgig(?!keit)\\p{L}*",
         "verf\xFChr\\p{L}*",
         "seduc\\p{L}*",
         "s\xE9duction",
@@ -7921,10 +7994,12 @@ var require_content2 = __commonJS({
       ]);
       const count = (re, t) => (t.match(re) || []).length;
       const HELP_STARK = /(porno?sucht|pornografiesucht|sexsucht|porn(?:ography)? addiction|pornoabhängig\p{L}*|frei von porn\p{L}*|freiheit von porn\p{L}*|porno-?frei|porn-?free|loskommen|ausstieg|aufhören|aufhoeren|quit porn|stop porn|nofap|recovery|rückfall|keusch\p{L}*|reinheit|befrei\p{L}*|freedom from|break free|dépendance|dipendenza|addiction)/iu;
-      const HART = new RegExp("(?:^|[^\\p{L}])(xxx|hentai|nsfw|camgirl\\p{L}*|onlyfans|fansly|blowjob\\p{L}*|handjob\\p{L}*|gangbang\\p{L}*|cumshot\\p{L}*|creampie|milf|dildo\\p{L}*|pussy|titten|threesome|gruppensex|analsex|oralsex|sexvideo\\p{L}*|sexfilm\\p{L}*|sexcam\\p{L}*|nacktbild\\p{L}*|nacktvideo\\p{L}*|nudes|striptease|lapdance|fick\\p{L}*|bumsen)(?=$|[^\\p{L}])", "giu");
+      const HART = new RegExp("(?:^|[^\\p{L}])(xxx|hentai|nsfw|camgirl\\p{L}*|onlyfans|fansly|blowjob\\p{L}*|handjob\\p{L}*|gangbang\\p{L}*|cumshot\\p{L}*|creampie|milf|dildo\\p{L}*|pussy|titten|threesome|gruppensex|analsex|oralsex|sexvideo\\p{L}*|sexfilm\\p{L}*|sexcam\\p{L}*|nacktbild\\p{L}*|nacktvideo\\p{L}*|nudes|striptease|lapdance|fick(?!er(?:t|s)|ett|ensch|l|el)\\p{L}*|bumsen|salope\\p{L}*|fellation\\p{L}*|partouze\\p{L}*|pompin\\p{L}*)(?=$|[^\\p{L}])", "giu");
       const hartZahl = (t) => (normText(t).match(HART) || []).length;
+      const hartArten = (t) => new Set([...normText(t).matchAll(HART)].map((m) => m[1].toLowerCase())).size;
       const HELP = /(hilf\p{L}*|helfen|gegen|loskommen|los\s?werden|aufhören|aufhoeren|überwind\p{L}*|befrei\p{L}*|sucht\p{L}*|süchtig\p{L}*|abhängig\p{L}*|entzug\p{L}*|rückfall\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|therapie\p{L}*|beratung\p{L}*|keusch\p{L}*|reinheit|beichte|nofap|quit\p{L}*|stop(?:p(?:en)?)?|overcom\p{L}*|recover\p{L}*|addict\p{L}*|how to stop|break free|freedom from|aide|aiuto|arrêter|smettere|sortir de|uscire da|dépendance|dipendenza|help)/iu;
-      const WEAK = /^(heiss\p{L}*|hot|lust|flirt\p{L}*|dating|im bett|nacht mit|intim\p{L}*|sinnlich\p{L}*|leidenschaftlich\p{L}*|bikini\p{L}*|unterwäsche|geil\p{L}*|chaude?s?|coquin\p{L}*|seins|amante|amants?|begehren|desire|désir|desiderio|curves|flaunt\p{L}*|sizzling|provocative|revealing|sheer|aufs bett|ins bett|into bed|onto the bed|on the bed|prickelnd\p{L}*|tanga\p{L}*|thong\p{L}*|bollent\p{L}*|provocant\p{L}*|excité\p{L}*|eccitat\p{L}*|ausgezogen|erregt\p{L}*)$/iu;
+      const WEAK = /^(vorspiel|stöhn\p{L}*|entkleid\p{L}*|undress\p{L}*|gémiss\p{L}*|gemit\p{L}*|déshabill\p{L}*|spogliat\p{L}*|affäre\p{L}*|geliebte\p{L}*|liebhaber\p{L}*|verführ\p{L}*|seduc\p{L}*|séduction|brüste|nag(?:ie|a|i|o)|nues|heiss\p{L}*|hot|lust|flirt\p{L}*|dating|im bett|nacht mit|intim\p{L}*|sinnlich\p{L}*|leidenschaftlich\p{L}*|bikini\p{L}*|unterwäsche|geil\p{L}*|chaude?s?|coquin\p{L}*|seins|amante|amants?|begehren|desire|désir|desiderio|curves|flaunt\p{L}*|sizzling|provocative|revealing|sheer|aufs bett|ins bett|into bed|onto the bed|on the bed|prickelnd\p{L}*|tanga\p{L}*|thong\p{L}*|bollent\p{L}*|provocant\p{L}*|excité\p{L}*|eccitat\p{L}*|ausgezogen|erregt\p{L}*)$/iu;
+      const HILFE_TITEL = new RegExp(B + "(hilf\\p{L}*|helfen|loskommen|los\\s?werden|aufh\xF6ren|aufhoeren|\xFCberwind\\p{L}*|befrei\\p{L}*|\\p{L}+sucht|sucht(?:hilfe|beratung|klinik|therapie|gefahr|pr\xE4vention)\\p{L}*|s\xFCchtig\\p{L}*|abh\xE4ngig\\p{L}*|entzug\\p{L}*|r\xFCckfall\\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|\\p{L}*therapie\\p{L}*|\\p{L}*beratung\\p{L}*|keusch\\p{L}*|reinheit|beichte|nofap|quit(?:ting|s)?|stop(?:p(?:en|t)?)?|gegen|overcom\\p{L}*|recover\\p{L}*|addict\\p{L}*|break free|freedom from|aide|aiuto|arr\xEAter|smettere|sortir de|uscire da|d\xE9pendance|dipendenza|help)" + E, "iu");
       const SHOP_OK = /^(unterwäsche|dessous|lingerie|bikini\p{L}*)$/iu;
       const UNSICHTBAR = /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/g;
       const DOPPEL = { \u0430: "a", \u0432: "b", \u0435: "e", \u0451: "e", \u043A: "k", \u043C: "m", \u043D: "h", \u043E: "o", \u0440: "p", \u0441: "c", \u0442: "t", \u0443: "y", \u0445: "x", \u0456: "i", \u0458: "j", \u0455: "s", "\u0501": "d", "\u051B": "q", "\u051D": "w", \u03B1: "a", \u03B2: "b", \u03B5: "e", \u03B9: "i", \u03BA: "k", \u03BD: "v", \u03BF: "o", \u03C1: "p", \u03C4: "t", \u03C5: "u", \u03C7: "x" };
@@ -7940,7 +8015,23 @@ var require_content2 = __commonJS({
         const a = scoreText1(normText(t)), oa = ohneAkzente(t) !== t ? scoreText1(ohneAkzente(normText(t))) : a;
         return { ex: Math.max(a.ex, oa.ex), sex: Math.max(a.sex, oa.sex), ctx: Math.max(a.ctx, oa.ctx) };
       }
+      const HARMLOS = rx([
+        "ford escort\\p{L}*",
+        "police escort\\p{L}*",
+        "escort (?:destroyers?|carriers?|fighters?|vessels?)",
+        "(?:great|blue|coal|long-tailed|marsh|willow) tits?",
+        "xxx\\.? (?:ol[iy]mp\\p{L}*|lutz|jeux olympiques|giochi olimpici)",
+        "(?:au|ci|en|l\xE0|par)[- ]dessous",
+        "dessous (?:de|du|des)(?! (?:dentelle|soie|femme|luxe))",
+        "sexualdimorph\\p{L}*",
+        "sexual (?:dimorphism|selection)",
+        "sexuelle(?:r|n)? (?:bel\xE4stigung\\p{L}*|\xFCbergriff\\p{L}*)",
+        "bikini-?atoll\\p{L}*",
+        "warenfetisch\\p{L}*",
+        "fetisch der ware"
+      ]);
       function scoreText1(t) {
+        t = t.replace(HARMLOS, " ");
         const ex = count(EXPLICIT, t) + count(EXPLICIT_CJK, t);
         const all = [...t.matchAll(SEXUAL)].map((m) => m[1].toLowerCase()).filter((w) => !(shopPage && SHOP_OK.test(w)));
         const strong = all.filter((w) => !WEAK.test(w)).length;
@@ -7988,8 +8079,10 @@ var require_content2 = __commonJS({
         const density = (b.ex * 5 + b.sex * 2) / Math.max(1, words / 400);
         const serious = ctx2 >= 4 && h.ex === 0 && b.ex <= 2;
         if (serious) return false;
-        if (HELP.test(head + " " + q) && b.ex <= Math.max(8, words / 120)) return false;
+        const grob = hartZahl(head + " " + body);
+        if (HILFE_TITEL.test(head + " " + q) && b.ex <= Math.max(8, words / 120) && (grob === 0 || grob <= 3 && b.ctx >= 2 || b.ctx >= 2 * grob)) return false;
         if (HELP_STARK.test(head + " " + q) && hartZahl(body) <= 3 && b.ctx >= 3 && h.ex <= 3) return false;
+        if (density >= 20 && ctx2 < 3 && hartArten(body) >= 3) return true;
         if (headHit && (h.ex >= 1 || b.ex + b.sex >= 2)) return true;
         if (density < (strict ? 6 : 10)) return false;
         return "abschnitte";
@@ -8059,7 +8152,7 @@ var require_content2 = __commonJS({
           const box = el.closest('article,li,[class*="teaser"],[class*="card"],[class*="story"]') || el;
           const roh = (box.innerText || "").slice(0, 2e3), txt = kiBericht ? kiSauber(roh, kiBericht, 3) : kiSauber(roh, roh, 1);
           const sc = scoreText(txt);
-          const helpful = (sc.ctx >= 2 || HELP.test(txt)) && sc.ex <= 2;
+          const helpful = (sc.ctx >= 2 || (sc.ex ? HILFE_TITEL.test(txt) && !hartZahl(txt) : HELP.test(txt))) && sc.ex <= 2;
           const bad = helpful || sc.ctx >= 2 && sc.ex === 0 ? false : sc.ex >= 1 || sc.sex >= (strict ? 1 : 2);
           if (bad) {
             box.setAttribute("data-kf-text", "bad");
@@ -8381,7 +8474,7 @@ var require_content2 = __commonJS({
   }
 });
 
-// mac-app/build/content-preload-src.js
+// build/content-preload-src.js
 var { ipcRenderer, webFrame } = require("electron");
 var css = require_content();
 var bot = require_bot_pruefung();
@@ -8439,12 +8532,14 @@ if (location.href.startsWith("lumen://app/start")) {
     karte: () => ipcRenderer.invoke("startInfo", "karte"),
     werkzeug: (n) => ipcRenderer.invoke("startInfo", "werkzeug", n),
     seite: (n) => ipcRenderer.invoke("startInfo", "seite", n),
+    gewohnheit: (t) => ipcRenderer.invoke("startInfo", "gewohnheit", String(t)),
     symbole: () => ipcRenderer.invoke("startInfo", "symbole"),
     ermutigung: () => ipcRenderer.invoke("startInfo", "ermutigung"),
     ermutigungWeg: () => ipcRenderer.invoke("startInfo", "ermutigungWeg"),
     ermutigungAntwort: (a) => ipcRenderer.invoke("startInfo", "ermutigungAntwort", a),
     meinWort: () => ipcRenderer.invoke("startInfo", "meinWort"),
     nachrichten: () => ipcRenderer.invoke("startInfo", "nachrichten"),
+    zwischenfrage: (cmd, stand) => ipcRenderer.invoke("startInfo", "zwischenfrage", { cmd: String(cmd), stand }),
     vpFrage: (tun) => ipcRenderer.invoke("startInfo", "vpFrage", tun),
     tag: (cmd, arg) => ipcRenderer.invoke("startInfo", "tag", { cmd: String(cmd), arg })
   });

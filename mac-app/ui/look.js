@@ -128,13 +128,22 @@ input:focus,#q:focus{border-color:${a}!important}`;
     }
     return out;
   }
+  // Ein Bereich mit «tf-nacht» (schwerer Moment) ist immer dunkel: Umgerechnete Regeln gelten darin nicht, sonst steht dunkle Schrift auf dunklem Grund.
+  // «:where» zählt nicht beim Vorrang, die übrigen Regeln bleiben also gleich stark.
+  let nacht = false;
+  function ohneNacht(sel) {
+    if (!nacht) return sel;
+    const teile = ['']; let tief = 0;
+    for (const z of sel) { if (z === '(' || z === '[') tief++; else if (z === ')' || z === ']') tief--; if (z === ',' && !tief) teile.push(''); else teile[teile.length - 1] += z; }
+    return teile.map(x => { const [, vorn, hinten] = x.trim().match(/^([^]*?)(::[^]*)?$/); return `${vorn}:where(:not(.tf-nacht,.tf-nacht *))${hinten || ''}`; }).join(',');
+  }
   function regeln(list, th) {
     let out = '';
     for (const r of list) {
       if (r.type === 1) {
         if (r.selectorText.includes('.tf-')) continue;
         // Eigene Farben einer Seite für das dunkle oder weisse Thema sind schon fertig: unverändert festhalten, nicht nochmals umrechnen
-        const d = r.selectorText.includes('.th-') ? r.style.cssText.replace(/\s*!important/g, '').replace(/;/g, '!important;') : deklarationen(r.style, th); if (d) out += `${r.selectorText}{${d}}\n`; }
+        const d = r.selectorText.includes('.th-') ? r.style.cssText.replace(/\s*!important/g, '').replace(/;/g, '!important;') : deklarationen(r.style, th); if (d) out += `${ohneNacht(r.selectorText)}{${d}}\n`; }
       else if (r.type === 4 && r.cssRules) { const inner = regeln(r.cssRules, th); if (inner) out += `@media ${r.conditionText || r.media.mediaText}{${inner}}\n`; }
     }
     return out;
@@ -143,6 +152,7 @@ input:focus,#q:focus{border-color:${a}!important}`;
   let themaAktiv = 'creme', themaPlan = 0, themaMo = null;
   function themaCssBauen() {
     const th = themaAktiv; let css = '';
+    nacht = !!document.querySelector('.tf-nacht');
     themaVars = {};
     for (const sh of document.styleSheets) { if (sh.ownerNode && sh.ownerNode.id === 'lumenThema') continue; let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules || []) if (r.type === 1 && /^:root$|^html$/.test(r.selectorText)) for (const k of ['--fg', '--ink', '--text']) { const x = r.style.getPropertyValue(k); if (x) themaVars[k] = x.trim(); } }
     for (const sh of document.styleSheets) {

@@ -1,0 +1,47 @@
+/* Zwischenfrage auf der Startseite (zwischenfrage.js). Dunkel und Weiss rechnet look.js aus diesen Farben. */
+#zf{container-type:inline-size;margin:0 0 28px;color:#26304f}
+.zfk{position:relative;border-radius:20px;overflow:hidden;background:#fffdf9;border:1px solid #e6dcc8;box-shadow:0 6px 22px rgba(60,40,10,.1);transition:opacity .45s}
+.zfk.weg{opacity:0}
+.zfk [hidden]{display:none!important}
+.zff{position:relative;height:172px;overflow:hidden;background:#141b33}
+.zfk.klein .zff{height:104px}
+.zff img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 46%}
+.zfx{position:absolute;z-index:2;right:4px;top:4px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.zfx i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(80,84,104,.72)}
+.zfx svg{width:12px;height:12px;color:#fff;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;fill:none}
+.zfi{padding:18px 20px 20px;outline:none}
+.zfi h3{font:600 23px/1.22 var(--schrift-titel);margin:0 0 4px;color:#26304f;text-wrap:balance}
+.zfi p{margin:0;color:#645a4b;font-size:16px;line-height:1.45}
+.zfi .zfl{color:#8f6413;font-weight:600;font-size:15px}.zfl+h3{margin-top:4px}
+.zfk.ohnebild .zfi h3{padding-right:36px}
+.zfi input[type=range]{display:block;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:10px 0 0;padding:0;border:0;background:none;cursor:pointer;--v:12%}
+.zfi input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#a8781f var(--v),#e5dac4 var(--v))}
+.zfi input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#a8781f;border:4px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px rgba(60,40,10,.16),0 2px 8px rgba(60,40,10,.28)}
+.zfe{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:#645a4b}.zfe b{color:#26304f;font-weight:600}
+.zfb{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px;min-height:48px}
+.zfi .zft{border:0;background:none;min-height:44px;padding:0;font:500 15px var(--schrift-text);color:#645a4b;cursor:pointer}.zfi .zft:hover{text-decoration:underline;text-underline-offset:3px}
+.zfi .zfh{min-height:48px;border:0;border-radius:12px;background:#26304f;color:#fff;font:600 16px var(--schrift-text);padding:0 24px;cursor:pointer;transition:opacity .25s}.zfi .zfh:disabled{opacity:.4;cursor:default}
+.zfc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.zfc button{min-height:48px;border:1px solid #dfd3bc;background:#fff;color:#26304f;border-radius:12px;padding:8px 13px;font:600 15.5px/1.2 var(--schrift-text);text-align:left;cursor:pointer;overflow-wrap:anywhere}.zfc button:hover{border-color:#a8781f}
+.zfc button:last-child{grid-column:1/-1}
+.zfg{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 2px}
+.zfi textarea{display:block;box-sizing:border-box;width:100%;min-height:76px;resize:none;border:1px solid #dfd3bc;border-radius:12px;background:#fff;color:#26304f;font:16px/1.4 var(--schrift-text);padding:11px 13px;margin:12px 0}
+.zfi small{display:block;font-size:13.5px;line-height:1.42;color:#645a4b;margin:0 0 14px}
+.zfi .zfw{color:#93352a;font-size:14.5px;margin:0 0 12px}
+.zfi .zfs{width:100%}
+/* «tf-»: Die Fotos behalten auch im Dunkeln ihre Farben */
+.tf-zfp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tf-zfp button{position:relative;height:168px;border:0;border-radius:14px;overflow:hidden;padding:0;cursor:pointer;background:#26304f}
+.tf-zfp img{width:100%;height:100%;object-fit:cover;display:block}
+.tf-zfp span{position:absolute;inset:auto 0 0;padding:44px 9px 10px;color:#fff;font:600 15px/1.18 var(--schrift-titel);text-align:left;overflow-wrap:anywhere;hyphens:auto;background:linear-gradient(transparent,rgba(18,23,45,.88))}
+.zfk :focus-visible{outline:3px solid #a8781f;outline-offset:2px}.zfi:focus-visible{outline:none}
+@container(min-width:620px){
+  .zfk:not(.ohnebild){display:grid;grid-template-columns:42% 1fr;min-height:262px}
+  .zfk .zff,.zfk.klein .zff{height:auto}
+  .zfk:not(.ohnebild) .zfx{right:auto;left:4px}
+  .zfi{align-self:center;padding:22px 28px}
+  .zfc{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .zfi .zfs{width:auto}
+  .tf-zfp span{font-size:18px;padding-left:14px}
+}
+@media(prefers-reduced-motion:reduce){.zfk,.zfk *{transition:none!important}}

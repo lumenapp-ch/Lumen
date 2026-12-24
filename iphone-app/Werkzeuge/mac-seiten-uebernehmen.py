@@ -23,13 +23,13 @@ _pt = re.sub(r'MARKETING_VERSION = [0-9.]+;', 'MARKETING_VERSION = ' + _ver + ';
 _pb.write_text(_pt, encoding='utf-8')
 # Alle Lumen-Seiten und ihre Dateien übernehmen (nur die Electron-Vorladeskripte nicht)
 SKIP = {'ui-preload.js', 'content-preload.js', 'classifier-preload.js', 'classifier.html', 'classifier.js'}  # Bilderkennung hat eine eigene iPhone-Fassung
-# Seiten, die es nur am Mac gibt (Hey Lumen, Zuhause-Filter, Sicherung, Mac-Einstellungen und -Browserleiste …),
+# Seiten, die es nur am Mac gibt (Hey Lumen, Sicherung, Mac-Einstellungen und -Browserleiste …),
 # kommen nicht ins iPhone-Paket: Apple-Regel 2.5.19 verbietet ruhende, unerreichbare Funktionen in der App.
 NUR_MAC = ('assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprachen', 'assistent-worklet', 'sprachassistent',
-           'zuhause', 'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
+           'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'neuigkeiten', 'touchid', 'vorschlaege', 'websprache', 'fehler',
            'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler',
-           'lesezeichen', 'tabliste', 'betrug', 'wochenbericht')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
+           'lesezeichen', 'tabliste', 'betrug')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
 SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'}  # browser.css braucht ueberlagerung.html
 for f in src.iterdir():
     if f.name in SKIP or f.name.startswith('.'):
@@ -71,6 +71,11 @@ shutil.copy2(src.parent / 'lib' / 'versuche.js', dst / 'versuche.js')  # Notfall
 shutil.copy2(src.parent / 'lib' / 'atempause.js', dst / 'atempause.js')  # Atempause.swift
 shutil.copy2(src.parent / 'lib' / 'mail-anhang.js', dst / 'mail-anhang.js')  # MailAnhang.swift
 shutil.copy2(src.parent / 'lib' / 'filter.js', dst / 'filter.js')
+# «Du hast es dir gewünscht» (zwischenfrage.js): Punkte der Neuigkeiten mit einem Wunsch, dazu die Baunummer dieser Version
+import subprocess as _wsp
+(dst / 'wuensche.json').write_text(_wsp.run(['node', '-e', 'const N = require(process.argv[1]), p = require(process.argv[2]); '
+    'process.stdout.write(JSON.stringify({ build: N.buildVon({ version: p.version, build: p.lumenBuild }), wuensche: N.wuensche("iphone") }))',
+    str(src.parent / 'lib' / 'neuigkeiten.js'), str(src.parent / 'package.json')], capture_output=True, text=True, check=True).stdout, encoding='utf-8')
 # Wettertexte und Symbole aus main.js (WX_CODES) als JSON
 import json as _json, re as _re, subprocess as _sp
 _m = _re.search(r'const WX_CODES = (\{[\s\S]*?\});', (src.parent / 'main.js').read_text(encoding='utf-8'))
@@ -111,7 +116,7 @@ if yt.exists():
     t = t.replace("  if (webFrame.executeJavaScript) webFrame.executeJavaScript(require('../lib/yt-angaben.js')).catch(() => {});\n", '')
     (dst / 'yt-angaben.js').write_text(_sp.run(['node', '-e', 'process.stdout.write(require(process.argv[1]))', str(src.parent / 'lib' / 'yt-angaben.js')],
                                                capture_output=True, text=True, check=True).stdout, encoding='utf-8')
-    # Lumen blockt am iPhone keine Werbung (Texte im App Store sagen dasselbe): leere Werbeplätze bleiben, wie YouTube sie zeigt
+    # Der Werbeblocker greift auf YouTube nie ein (lib/werbe-seiten.js): leere Werbeplätze bleiben, wie YouTube sie zeigt
     assert t.count(' ytd-ad-slot-renderer, #masthead-ad,') == 1, 'yt-src.js: Werbeplätze stehen anders als erwartet'
     t = t.replace(' ytd-ad-slot-renderer, #masthead-ad,', '')
     assert 'require(' not in t, 'yt-src.js: unbekannter Aufbau'
@@ -244,6 +249,27 @@ IPHONE_TEXTE = {
         ('title="Alles löschen (Esc)"', 'title="Alles löschen"'),
     ],
     'qr.html': [('Alles geschieht auf deinem Mac.', 'Alles geschieht auf deinem iPhone.')],
+    # «Zuhause schützen» (23.12.): prüft am iPhone nur auf Tippen (Zuhause.swift), denn ein iPhone ist oft in fremden WLANs
+    'zuhause.html': [
+        ('Drück auf «Jetzt prüfen», sobald du mit dem WLAN zu Hause verbunden bist.', 'Tippe auf «Jetzt prüfen», sobald dein iPhone mit dem WLAN zu Hause verbunden ist.'),
+        ('Drück danach oben auf «Jetzt prüfen». Lumen fragt dafür den Router nach zwei bekannten Erwachsenen-Seiten und einer harmlosen Seite. Wirkt der Filter, findet der Router die Erwachsenen-Seiten nicht mehr. Solange der Schutz eingeschaltet ist, prüft Lumen das alle drei Stunden und meldet sich, wenn der Filter zu Hause nicht mehr wirkt.',
+         'Tippe danach oben auf «Jetzt prüfen». Lumen fragt dafür den Router nach zwei bekannten Erwachsenen-Seiten und einer harmlosen Seite. Wirkt der Filter, findet der Router die Erwachsenen-Seiten nicht mehr. Beim ersten Mal fragt das iPhone, ob Lumen Geräte in deinem Netzwerk finden darf. Lumen braucht das nur für die Frage an den Router. Am iPhone prüft Lumen nur, wenn du tippst, weil es oft in fremden WLANs ist.'),
+        ('Auf diesem Computer schützt Lumen weiterhin wie bisher, mit oder ohne Filter im Router.', 'Auf diesem iPhone schützt Lumen weiterhin wie bisher, mit oder ohne Filter im Router.'),
+        ('In Lumen schaltet die Vertrauensperson diese Seite und die regelmässige Prüfung unter <a href="#" id="zuEinst">Einstellungen › Filter › Schutz fürs ganze Zuhause</a> aus.', 'In Lumen schaltet die Vertrauensperson diese Seite unter <a href="#" id="zuEinst">Einstellungen › Mehr Schutz</a> aus.'),
+        ('Dafür hilft «Privates DNS» (Android) oder die Lumen-App.', 'Dafür hilft die Lumen-App oder «Privates DNS» in den Einstellungen des Handys.'),   # Regel 2.3.10
+        ('und speichert das Ergebnis nur auf diesem Computer.', 'und speichert das Ergebnis nur auf diesem iPhone.'),
+    ],
+    'zuhause.js': [
+        ("'Der Router filtert, aber dieses Gerät kennt noch einen Namensserver, der nicht filtert. Oft ist das der IPv6-Server des Anbieters: Trag im Router auch die beiden IPv6-Adressen ein.'",
+         "'Der Router filtert, aber dieses iPhone findet die Seiten auf einem anderen Weg. Oft ist das der IPv6-Server des Anbieters: Trag im Router auch die beiden IPv6-Adressen ein. Auch ein VPN oder iCloud Privat-Relay kann der Grund sein.'"),
+        ("'Nur dieser Computer ist eingestellt', 'Die Filter-Adressen stehen in diesem Computer, nicht im Router. Fernseher, Konsolen und Gäste sind noch nicht geschützt.'",
+         "'Auf diesem iPhone wirkt der Filter', 'Beim Router selbst konnte Lumen ihn nicht bestätigen. Prüf in Schritt 2, ob die Adressen im Router stehen. Sonst sind Fernseher, Konsolen und Gäste noch nicht geschützt.'"),
+        ("'Lumen erreicht keinen Namensserver. Bist du mit dem WLAN verbunden?'", "'Verbinde dein iPhone mit dem WLAN zu Hause und tippe nochmals auf «Jetzt prüfen».'"),
+        ('Die Vertrauensperson schaltet sie in den Einstellungen unter Filter ein.', 'Die Vertrauensperson schaltet sie in den Einstellungen unter «Mehr Schutz» ein.'),
+        ("['Android-Handy',", "['Andere Handys',"),
+        ('Fernseher mit Google TV oder Android TV (z. B. Sony, Philips)', 'Fernseher mit Google TV (z. B. Sony, Philips)'),
+        ('«Router-Seite öffnen» drücken', 'Auf «Router-Seite öffnen» tippen'),
+    ],
     'wetter.html': [('Der Standort bleibt auf deinem Mac;', 'Der Standort bleibt auf deinem iPhone;')],
     'qr.html#2': [('<b>Code vor die Kamera halten</b>oder ein Bild hierher ziehen, mit ⌘V einfügen', '<b>Code vor die Kamera halten</b>')],
     'qrseite.js#2': [("Lumen hat keinen Zugriff auf die Kamera. Du kannst ihn in den Systemeinstellungen unter «Datenschutz & Sicherheit» › «Kamera» erlauben.",
@@ -309,7 +335,7 @@ def ohne_ruhende_teile():
     # Werkzeuge, deren Seiten in NUR_MAC stehen, auch aus der Werkzeugliste
     p = dst / 'symbole.js'
     s = p.read_text(encoding='utf-8')
-    for k in ('sprachassistent', 'sicherung', 'zuhause'):
+    for k in ('sprachassistent', 'sicherung'):
         s, a = re.subn(r",? ?\['" + k + r"', '[^']*'\]", '', s)
         s, b = re.subn(r"(?<=[ {])" + k + r": '[^']*',? ?", '', s)
         assert a == 1 and b == 1, 'symbole.js: Eintrag ' + k + ' nicht gefunden'
@@ -331,8 +357,8 @@ ov = ov + '<div hidden>' + stubs + '</div>\n'
     '<!doctype html><html lang="de"><head><meta charset="utf-8">' + HEAD +
     '<script src="sprache.js"></script><script src="i18n.js"></script>'   # ohne sie blieb Notfall in jeder Sprache deutsch (23.12.)
     '<title>Lumen</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="browser.css">'
-    '<link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
-    '<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'
+    '<link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="erste-hilfe.css"><link rel="stylesheet" href="ios.css"></head><body class="ov-page">\n' + ov +
+    '<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="erste-hilfe.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>'
     '<script src="sichern.js"></script><script src="ueberlagerung.js"></script><script src="look.js"></script>\n</body></html>\n', encoding='utf-8')
 
 # Haushaltsbuch: Logik (lib/haushalt.js) und Befehle (aus main.js) für JavaScriptCore in der iPhone-App
@@ -502,7 +528,7 @@ def datenschutz_iphone():
                    'Kamera beim Scannen von Dokumenten', 'Touch ID und eigener Code', 'Administrator-Recht abgeben',
                    'Laufende Programme', 'Unbekannte Browser, VPN', 'Erstes Öffnen der Mac-App',
                    'Schutz fürs ganze Zuhause', 'Termine in einem Apple-Kalender',
-                   'Apple-Kontakte (nur wenn du sie verknüpfst)', 'Älterer Tagebuch-Abgleich', 'Sofort-Meldungen an die Vertrauensperson (nur wenn'):
+                   'Apple-Kontakte (nur wenn du sie verknüpfst)', 'Älterer Tagebuch-Abgleich'):
         s, n = re.subn(r'<tr>\s*<td>' + re.escape(anfang) + r'.*?</tr>\s*', '', s, flags=re.S)
         if n != 1: print('Hinweis: Mac-Zeile nicht genau einmal gefunden:', anfang, n)
     # Speicherort am Mac und Schlüssel am Mac: am iPhone ein eigener Satz (Übersetzung in mac-app/i18n)
@@ -518,9 +544,9 @@ def datenschutz_iphone():
     s = re.sub(r', unter Windows (?:unter|in) <code>[^<]*</code>', '', s)
     p.write_text(s, encoding='utf-8')
     ersetzen_uebersetzt('datenschutz.html', [
-        ('für Mac, Windows, iPhone und Android', 'für Mac und iPhone', {
-            'en': ('for Mac, Windows, iPhone and Android', 'for Mac and iPhone'), 'fr': ('pour Mac, Windows, iPhone et Android', 'pour Mac et iPhone'),
-            'it': ('per Mac, Windows, iPhone e Android', 'per Mac e iPhone')}),
+        ('für Mac, Windows, iPhone, iPad und Android', 'für Mac, iPhone und iPad', {
+            'en': ('for Mac, Windows, iPhone, iPad and Android', 'for Mac, iPhone and iPad'), 'fr': ('pour Mac, Windows, iPhone, iPad et Android', 'pour Mac, iPhone et iPad'),
+            'it': ('per Mac, Windows, iPhone, iPad e Android', 'per Mac, iPhone e iPad')}),
         (', die <strong>Lumen-Chrome-Erweiterung</strong>', '', {
             'en': (', the <strong>Lumen Chrome extension</strong>', ''), 'fr': (', à l’<strong>extension Chrome Lumen</strong>', ''),
             'it': (', per l’<strong>estensione Chrome di Lumen</strong>', '')}),
@@ -563,8 +589,8 @@ def datenschutz_iphone():
             'en': ('re:\\.\\s*On Windows, Google learns the address of the page or the text you have translated', ''),
             'fr': ('re:\\.\\s*Sous Windows, Google apprend l’adresse de la page ou le texte que tu fais traduire', ''),
             'it': ('re:\\.\\s*Su Windows Google viene a sapere l’indirizzo della pagina o il testo che fai tradurre', '')}),
-        ('geht er am Mac und unter Windows stattdessen', 'geht er am Mac stattdessen', {
-            'en': ('on the Mac and on Windows it instead', 'on the Mac it instead'), 'fr': ('(Mac et Windows)', '(Mac)'), 'it': ('su Mac e Windows va invece', 'su Mac va invece')}),
+        ('liegt am Mac und unter Windows nur für', 'liegt am Mac nur für', {
+            'en': ('on Mac and Windows, readable', 'on the Mac, readable'), 'fr': ('sur Mac et Windows dans la zone', 'sur Mac dans la zone'), 'it': ('su Mac e Windows nell’area', 'su Mac nell’area')}),
         # Der Absatz «Zum Schlüssel am Mac» fehlt am iPhone: Verweise darauf weg
         ('re:,\\s*siehe unten', '', {'en': ('re:,\\s*see below', ''), 'fr': ('re:,\\s*voir ci-dessous', ''), 'it': ('re:,\\s*vedi sotto', '')}),
         ('durch macOS bzw. Windows', 'durch macOS bzw. iOS', {

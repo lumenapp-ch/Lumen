@@ -17,7 +17,8 @@ const LIZ = {
   'Unlicense': 'https://unlicense.org',
   'GPL-3.0': 'https://www.gnu.org/licenses/gpl-3.0.html',
   'MPL-2.0': 'https://www.mozilla.org/MPL/2.0/',
-  'Pexels-Lizenz': 'https://www.pexels.com/de-de/lizenz/'
+  'Pexels-Lizenz': 'https://www.pexels.com/de-de/lizenz/',
+  'Unsplash-Lizenz': 'https://unsplash.com/license'
 };
 // Eintrag: Titel, Beschreibung, [Lizenz-Schlüssel oder freier Text], [Link-Text, Adresse]
 function zeile(box, titel, text, lizenzen, quelle) {
@@ -49,6 +50,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
   const b = $('bilder'), B = window.LUMEN_BILDER || {};
   const alle = Object.values(B), pexels = alle.filter(x => /Pexels/.test(x.quelle || ''));
   zeile(b, `${pexels.length} Fotos von Pexels`, 'Frei nutzbar nach der Pexels-Lizenz. Fotografin oder Fotograf steht bei jedem Bild unter Darstellung › Hintergrund.', ['Pexels-Lizenz']);
+  zeile(b, 'Bilder der Festtagsgrüsse', 'Fotos von Pexels: Georg Manfred Heinlein (Advent, bearbeitet), Frank Cone (Neujahr) und Chen Te (Pfingsten). Fotos von Unsplash: ian borg (Weihnachten, bearbeitet) und Pisit Heng (Ostern).', ['Pexels-Lizenz', 'Unsplash-Lizenz']);
   for (const x of alle.filter(x => !/Pexels/.test(x.quelle || ''))) {
     const q = x.quelle || '';
     const liz = (q.match(/CC BY-SA [34]\.0|CC0/) || [])[0];
@@ -102,7 +104,10 @@ function zeile(box, titel, text, lizenzen, quelle) {
   if (!IOS) {
     zeile(b, 'Liste der Betrugsseiten (Mac und Windows)', 'Phishing.Database von Mitchell Krog, Nissar Chababy und Mitwirkenden. Lumen lässt die bekanntesten Seiten nach der Tranco-Liste weg, damit keine davon irrtümlich eine Warnung auslöst.', ['MIT'], ['Phishing.Database', 'https://github.com/Phishing-Database/Phishing.Database']);
     zeile(b, 'Werbeblocker und Cookie-Hinweise (Mac)', 'EasyList, EasyPrivacy, EasyList Germany und EasyList Cookie List (The EasyList authors, CC BY-SA 3.0 oder GPL-3.0); uBlock-Origin-Filterlisten (Raymond Hill und Mitwirkende, GPL-3.0); Peter Lowe\'s Ad and tracking server list (für nicht-kommerzielle Nutzung); Regeln von DuckDuckGo Autoconsent (MPL-2.0).', ['CC BY-SA 3.0', 'GPL-3.0', 'MPL-2.0'], ['easylist.to', 'https://easylist.to']);
+  } else {
+    zeile(b, 'Werbeblocker und Cookie-Hinweise', 'EasyList, EasyPrivacy, EasyList Germany und EasyList Cookie List (The EasyList authors, CC BY-SA 3.0), für das iPhone in das Format von WebKit umgewandelt; die umgewandelten Listen stehen unter derselben Lizenz. Regeln von DuckDuckGo Autoconsent (MPL-2.0).', ['CC BY-SA 3.0', 'MPL-2.0'], ['easylist.to', 'https://easylist.to']);
   }
+  zeile(b, 'DuckDuckGo Autoconsent', 'Regeln, mit denen Lumen Cookie-Hinweise ablehnt. Der Quellcode ist öffentlich.', ['MPL-2.0'], ['github.com/duckduckgo/autoconsent', 'https://github.com/duckduckgo/autoconsent']);
 }
 
 // ---------- Erkennung auf dem Gerät ----------

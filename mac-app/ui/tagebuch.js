@@ -29,7 +29,7 @@ function day(k = cur) {
 function isEmpty(d) {
   return !d || (!Object.values(d.routine || {}).some(Boolean) && !(d.tasks || []).flat().some(x => x.t) &&
     !(d.own || []).some(x => x.t) && !(d.routineExtra || []).some(x => x.t) && !Object.values(d.ave || {}).some(Boolean) && !d.notizen &&
-    !d.leitsatz && !d.ende && !d.impuls && !d.weg && !d.woche && !d.minus && !d.plus && !(d.dank || []).some(Boolean) && !d.gefuehle && d.rein == null && d.moodM == null && d.moodA == null);
+    !d.leitsatz && !d.ende && !d.impuls && !d.weg && !d.woche && !d.minus && !d.plus && !(d.dank || []).some(Boolean) && !d.gefuehle && !d.saeule && !Object.values(d.getragen || {}).some(Boolean) && d.rein == null && d.moodM == null && d.moodA == null);
 }
 
 function save() {
@@ -132,7 +132,7 @@ function renderMilestones(n) {
 function showMilestone(m, title, [text, ref]) {
   $('msN').textContent = m === 365 ? '1' : m; document.querySelector('.medal span').textContent = m === 365 ? 'Jahr' : m === 1 ? 'Tag' : 'Tage';
   $('msTitle').textContent = title + ' in Reinheit';
-  $('msQuote').innerHTML = ''; $('msQuote').append(window.zitat(text)); const c = document.createElement('cite'); c.textContent = ref; $('msQuote').append(c);
+  $('msQuote').innerHTML = ''; $('msQuote').append(window.zitat(window.t(text))); const c = document.createElement('cite'); c.textContent = ref; $('msQuote').append(c);
   let won = 0, ave = 0, tasks = 0;
   for (let i = 0; i < m; i++) {
     const x = data.days[addDays(todayKey(), -i)]; if (!x) continue;
@@ -180,7 +180,7 @@ async function renderPhase() {
 function checkRow(text, on, toggle, extra) {
   const r = document.createElement('div'); r.className = 'check' + (on ? ' on' : '');
   const b = document.createElement('span'); b.className = 'box'; b.textContent = '✓';
-  const t = document.createElement('span'); t.className = 't'; t.textContent = text;
+  const t = document.createElement('span'); t.className = 't'; t.textContent = text; t.translate = false; // eigene Gewohnheit, eigene Worte
   r.append(b, t); if (extra) r.append(extra);
   r.onclick = e => { if (e.target.tagName === 'A') return; toggle(); };
   return r;
@@ -192,13 +192,13 @@ function renderRoutine() {
     if (/bibel/i.test(txt)) { extra = document.createElement('a'); extra.href = '#'; extra.textContent = 'Bibel öffnen';
       extra.onclick = e => { e.preventDefault(); L.diary('openBible', ''); }; }
     const row = checkRow(txt, d.routine[txt], () => { d.routine[txt] = !d.routine[txt]; renderRoutine(); save(); }, extra);
-    const del = document.createElement('a'); del.href = '#'; del.className = 'rdel'; del.textContent = '×'; del.title = 'Aus der Morgenroutine entfernen (gilt ab heute)';
+    const del = document.createElement('a'); del.href = '#'; del.className = 'rdel'; del.textContent = '×'; del.title = 'Aus den Gewohnheiten entfernen (gilt ab heute)';
     del.onclick = e => { e.preventDefault(); e.stopPropagation(); routineSetzen(routineList().filter(x => x !== txt)); };
     row.append(del); box.append(row);
   });
   if (!list.length) {
     const p = document.createElement('p'); p.className = 'emptyHint';
-    const a = document.createElement('a'); a.href = '#'; a.textContent = 'Morgenroutine festlegen';
+    const a = document.createElement('a'); a.href = '#'; a.textContent = 'Gewohnheiten wählen';
     a.onclick = e => { e.preventDefault(); $('cfg').click(); setTimeout(() => $('cRoutine').focus(), 100); };
     p.append('Noch leer. Was willst du jeden Morgen tun? ', a); box.append(p);
   }
@@ -206,7 +206,7 @@ function renderRoutine() {
   const done = list.filter(t => d.routine[t]).length + ex.filter(x => x.d).length;
   $('routinePct').textContent = Math.round(100 * done / Math.max(1, list.length + ex.length)) + ' %';
 }
-// Morgenroutine gilt jeden Tag, bis man sie ändert (Wunsch 17.12.): neue Punkte kommen dauerhaft dazu
+// Meine Gewohnheiten gilt jeden Tag, bis man sie ändert (Wunsch 17.12.): neue Punkte kommen dauerhaft dazu
 async function routineSetzen(list) { data.config = { ...cfg(), routine: list }; renderRoutine(); applyReadonly(); await L.diary('saveConfig', data.config); }
 function routineNeu() {
   const box = $('routineExtra'); box.innerHTML = '';
@@ -317,7 +317,7 @@ function renderTasks() {
     // Überschrift jederzeit umbenennen (gilt ab heute; frühere Tage behalten ihren Namen)
     const label = (d.areaNames && d.areaNames[ai]) || name;
     const h = document.createElement('h4'); h.innerHTML = `<i>${AREA_ICONS[ai]}</i>`;
-    const nm = document.createElement('span'); nm.className = 'aname'; nm.textContent = label; nm.title = 'Zum Umbenennen klicken';
+    const nm = document.createElement('span'); nm.className = 'aname'; nm.textContent = label; nm.translate = DEFAULT_AREAS.includes(label); nm.title = 'Zum Umbenennen klicken';
     const pen = document.createElement('button'); pen.className = 'pen'; pen.title = 'Umbenennen'; pen.textContent = '✎';
     const edit = () => {
       const inp = document.createElement('input'); inp.type = 'text'; inp.value = label; inp.className = 'aedit'; inp.maxLength = 40;
@@ -371,6 +371,23 @@ $('carry').onclick = () => {
 };
 
 // ---------- Abend ----------
+// Eine Frage vor allem anderen: welche Säule heute getragen hat. Bleibt im Tagebuch, die Statistik zeigt es über Wochen.
+const TRAG = {
+  schutz: ['Schutz', 'Ich bin der Gefahr aus dem Weg gegangen'], verzicht: ['Verzicht', 'Ich habe etwas losgelassen'],
+  gewohnheiten: ['Gewohnheiten', 'Ich habe mich an etwas Gutes gehalten'], gemeinschaft: ['Gemeinschaft', 'Ich war mit jemandem ehrlich'],
+  glaube: ['Glaube', 'Ich habe gebetet'], warum: ['Mein Warum', 'Ich wusste, wofür']
+};
+function renderTrag() {
+  const g = day().getragen || {}, ohne = window.lumenAusrichtung === 'ohne', nurGlaube = document.documentElement.classList.contains('modus-glaube');
+  $('trag').replaceChildren(...['schutz', 'verzicht', 'gewohnheiten', 'gemeinschaft', ohne ? 'warum' : 'glaube'].map(k => {
+    const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span');
+    n.textContent = TRAG[k][0]; t.textContent = k === 'schutz' && nurGlaube ? 'Ich habe mich nicht ablenken lassen' : TRAG[k][1];
+    b.type = 'button'; b.className = g[k] ? 'on' : ''; b.setAttribute('aria-pressed', String(!!g[k])); b.append(n, t);
+    b.onclick = () => { const d = day(), x = { ...d.getragen }; if (x[k]) delete x[k]; else x[k] = true; if (Object.keys(x).length) d.getragen = x; else delete d.getragen; b.classList.toggle('on', !!x[k]); b.setAttribute('aria-pressed', String(!!x[k])); save(); };
+    return b;
+  }));
+}
+document.addEventListener('lumen-ausrichtung', () => { if (data) { renderTrag(); applyReadonly(); } });
 const PURE_YES = ['Danke, Herr, für diesen Tag. Morgen wieder, mit deiner Hilfe.', 'Ein weiterer Tag in Freiheit. Gott sei Dank!', 'Treu im Kleinen. Darauf lässt sich bauen.'];
 const PURE_YES_OHNE = ['Ein weiterer Tag in Freiheit. Gut gemacht!', 'Treu im Kleinen. Darauf lässt sich bauen.', 'Heute bestanden. Morgen wieder.'];
 const PURE_NO = 'Fallen ist menschlich, liegen bleiben nicht. Gott wartet auf dich wie der Vater auf den verlorenen Sohn. Geh bald zur Beichte und fang morgen neu an. Du bist nicht allein.';
@@ -417,7 +434,7 @@ function renderPure() {
   if (r === false && dayState(cur) !== 'zu') {
     if (fh.dataset.tag !== cur) { // beim Tippen in anderen Feldern nicht neu aufbauen, sonst gehen die Häkchen verloren
       fh.dataset.tag = cur; const c = cfg(), name = ((c.helfer || [])[0] || {}).n || (/\p{L}/u.test(c.contact || '') ? c.contact : '');
-      lumenNachFall.abend(fh, { tage: lumenNachFall.reineTage(data.days, letzte30()), name, helfer: (cmd, arg) => L.diary('helfer', { cmd, arg }) });
+      lumenNachFall.abend(fh, { tage: lumenNachFall.reineTage(data.days, letzte30()), name });
     }
     return;
   }
@@ -425,15 +442,19 @@ function renderPure() {
   if (r === false) { const m = lumenMotivation('fall', keyToDate(cur).getDate()); fh.innerHTML = '<b></b> <span></span><small></small>'; fh.querySelector('b').textContent = m.h + '.'; fh.querySelector('span').textContent = m.t; fh.querySelector('small').textContent = m.q; fh.classList.remove('hidden'); }
   else fh.classList.add('hidden');
 }
-// Am Morgen nach einem Fall einmal die Frage nach dem Vorher (ab 4 Uhr, vorher ist noch «gestern Abend»)
+// Am Morgen nach einem Fall einmal die Frage, welche Säule man stärken möchte (ab 4 Uhr, vorher ist noch «gestern Abend»).
+// Einmal offen, bleibt die Karte bis zum Schluss stehen, auch wenn das Tagebuch neu lädt.
+let nfTag = '';
 function renderNachFall() {
-  const k = $('nfMorgen'), g = data.days[addDays(todayKey(), -1)] || {};
-  const offen = cur === todayKey() && new Date().getHours() >= 4 && g.rein === false && !g.nach;
+  const k = $('nfMorgen'), heute = todayKey(), g = data.days[addDays(heute, -1)] || {};
+  const offen = cur === heute && (nfTag === heute || (new Date().getHours() >= 4 && g.rein === false && (!g.nach || !!g.nach.spaeter)));
   if (offen === !k.classList.contains('hidden')) return;
-  k.classList.toggle('hidden', !offen); if (!offen) return;
-  lumenNachFall.morgen(k.querySelector('div'), arg => L.diary('nachFall', arg), async ja => {
-    const f = await L.diary('get'); if (f) { data.config = f.config; g.nach = ((f.days || {})[addDays(todayKey(), -1)] || {}).nach; }
-    k.querySelector('div').replaceChildren(Object.assign(document.createElement('p'), { className: 'nf-gut', textContent: ja ? 'Steht in deinem Plan. Er erscheint beim Notfall.' : 'In Ordnung. Heute ist ein neuer Tag.' }));
+  k.classList.toggle('hidden', !offen); if (!offen || nfTag === heute) return;
+  nfTag = heute; const c = cfg();
+  lumenNachFall.morgen(k.querySelector('div'), {
+    warum: c.why, name: ((c.helfer || [])[0] || {}).n || (/\p{L}/u.test(c.contact || '') ? c.contact : ''), spaeter: !!(g.nach && g.nach.spaeter),
+    sende: async arg => { const r = await L.diary('nachFall', arg), f = await L.diary('get'); if (f) { data.config = f.config; g.nach = ((f.days || {})[addDays(todayKey(), -1)] || {}).nach; } return r; },
+    fertig: () => { nfTag = ''; k.classList.add('hidden'); L.ui('home'); }
   });
 }
 function renderWissen() {
@@ -522,7 +543,7 @@ function render() {
   const d = day();
   if (cur === todayKey()) routineMigrieren();
   ownAuf = false;
-  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderPure(); renderNachFall(); renderStreak();
+  renderDate(); renderPhase(); renderMoments(); renderRoutine(); renderRoutineExtra(); renderAve(); renderOwn(); renderTasks(); renderTrag(); renderPure(); renderNachFall(); renderStreak();
   renderMood('moodM', 'moodM'); renderMood('moodA', 'moodA');
   for (const id of ['leitsatz', 'minus', 'plus', 'gefuehle', 'notizen']) $(id).value = d[id] || '';
   for (let i = 0; i < 3; i++) $('dank' + i).value = (d.dank || [])[i] || '';
@@ -607,7 +628,7 @@ function showMonth(y, m) {
   const mc = $('mMood'); mc.innerHTML = '';
   for (const [a, b] of mood) { const c = document.createElement('div'); for (const [v, cls] of [[a, ''], [b, 'a']]) { const i = document.createElement('i'); i.className = cls; i.style.height = v == null ? '0' : ((v + 1) * 9) + 'px'; c.append(i); } mc.append(c); }
   const list = (id, arr) => { const ul = $(id); ul.innerHTML = ''; if (!arr.length) { ul.innerHTML = '<li class="empty2" style="list-style:none">Noch keine Einträge.</li>'; return; }
-    for (const [d, t] of arr.slice(-6)) { const li = document.createElement('li'); li.textContent = t; const sm = document.createElement('small'); sm.textContent = d + '. ' + MONTHS[m].slice(0, 3); li.append(sm); ul.append(li); } };
+    for (const [d, t] of arr.slice(-6)) { const li = document.createElement('li'); const w = document.createElement('span'); w.translate = false; w.textContent = t; li.append(w); const sm = document.createElement('small'); sm.textContent = d + '. ' + MONTHS[m].slice(0, 3); li.append(sm); ul.append(li); } };
   list('mPlus', plus); list('mWords', words);
   const now = new Date(); $('mNext').disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
   $('monthModal').classList.remove('hidden');
@@ -627,28 +648,10 @@ function autoMonth() {
 }
 
 // ---------- Hilfe ----------
-let tmr = null;
-$('sos').onclick = async () => {
-  const r = await L.diary('sos'), until = r.until;
-  setupSosNote(a => L.diary('sosNote', a), r);
-  setupAlternatives(a => L.diary('sosNote', a), alternatives(), r.alternative);
-  window.sosChanged = sel => lumenPlans(cfg().plaene || [], sel); sosChanged(sosSel);
-  lumenWave(a => L.diary('sosNote', a), () => sosSel.drang);
-  clearInterval(tmr);
-  const tick = () => {
-    const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-    $('tmr').textContent = left ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : '✓';
-    $('tmrTxt').textContent = left ? 'Der Browser ist gesperrt, bis die Zeit um ist. Nutze sie für die Schritte unten.' : 'Geschafft. Gott sei Dank!';
-    if (!left) clearInterval(tmr);
-  };
-  tick(); tmr = setInterval(tick, 1000);
-  $('sosWhy').textContent = cfg().why || 'Trage dein Warum unter ⚙︎ ein. Es hilft, sich in schweren Momenten daran zu erinnern.';
-  lumenHelfer($('sosHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }), () => L.ui('sosAnlauf'));
-  $('sosModal').classList.remove('hidden');
-};
+$('sos').onclick = () => L.diary('sos'); // öffnet die Notfall-Seite im Browser
 
 // ---------- Anpassen ----------
-let editPlans = [];
+let editPlans = [], ersteHilfe = '';
 function renderPlanEditor() {
   const box = $('cPlans'); box.innerHTML = '';
   editPlans.forEach((p, i) => {
@@ -669,6 +672,7 @@ $('cfg').onclick = () => {
   $('wennList').innerHTML = ''; for (const w of [...FEELINGS, ...TRIGGERS]) { const o = document.createElement('option'); o.value = w; $('wennList').append(o); }
   renderPlanEditor();
   $('cWhy').value = c.why || '';
+  ersteHilfe = c.ersteHilfe || ''; lumenErsteHilfeWahl($('cErst'), ersteHilfe, k => { ersteHilfe = k; });
   lumenHelferFormular($('cHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
   $('cAbschluss').value = c.abschlussAb || '21:00';
   $('cMorning').value = c.morning ?? '07:00'; $('cEvening').value = c.evening ?? '21:30'; $('cGoal').value = c.goal || 30;
@@ -684,7 +688,7 @@ $('cSave').onclick = async () => {
     areas: a.length === 3 ? a : DEFAULT_AREAS,
     plaene: editPlans.filter(p => p.wenn.trim() && p.dann.trim()).map(p => ({ wenn: p.wenn.trim(), dann: p.dann.trim().replace(/\.$/, '') })),
     alternativen: $('cAlt').value.split('\n').map(x => x.trim()).filter(Boolean),
-    why: $('cWhy').value.trim(),
+    why: $('cWhy').value.trim(), ersteHilfe,
     morning: $('cMorning').value, evening: $('cEvening').value, abschlussAb: clampAbschluss($('cAbschluss').value),
     goal: Math.max(1, parseInt($('cGoal').value, 10) || 30)
   };
@@ -698,40 +702,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 
 L.diary('get').then(d => { data = d || data; data.days ||= {}; render(); setTimeout(autoMonth, 600); });
 
-// ---------- Notiz im Notfall (wird ins Tagebuch geschrieben) ----------
+// ---------- Vorschläge für das «Wenn» ----------
 const FEELINGS = ['müde', 'gelangweilt', 'einsam', 'gestresst', 'überfordert', 'traurig', 'wütend', 'ängstlich', 'leer', 'unruhig', 'abgelehnt', 'unzufrieden'];
 const TRIGGERS = ['Allein am Abend', 'Im Bett mit Handy', 'Nichts zu tun', 'Etwas gesehen', 'Social Media', 'Streit', 'Misserfolg', 'Arbeit, Druck', 'Wenig Schlaf', 'Gedanken, Fantasie', 'Alkohol'];
-let sosSel = { gefuehle: [], ausloeser: [], drang: 0 }, sosSenden = null;
-const sosSpeichern = lumenVerzoegert(async () => { await sosSenden({ gedanken: $('sosNote').value, ...sosSel }); $('sosSaved').textContent = 'Im Tagebuch gespeichert ✓'; }, 400);
-function setupSosNote(send, d) {
-  sosSel = { gefuehle: (d.gefuehle || []).slice(), ausloeser: (d.ausloeser || []).slice(), drang: d.drang || 0 };
-  sosSenden = send;
-  const push = () => { $('sosSaved').textContent = '…'; sosSpeichern.bald(); };
-  const chips = (id, list, key) => {
-    const box = $(id); box.innerHTML = '';
-    for (const t of list) {
-      const b = document.createElement('button'); b.textContent = t; if (sosSel[key].includes(t)) b.className = 'on';
-      b.onclick = () => { const a = sosSel[key], i = a.indexOf(t); if (i >= 0) a.splice(i, 1); else a.push(t); b.classList.toggle('on', i < 0); push(); if (window.sosChanged) sosChanged(sosSel); };
-      box.append(b);
-    }
-  };
-  chips('sosFeel', FEELINGS, 'gefuehle'); chips('sosTrig', TRIGGERS, 'ausloeser');
-  const dr = $('sosDrang'); dr.innerHTML = '';
-  const showD = () => { $('sosDrangV').textContent = sosSel.drang ? sosSel.drang + ' von 10' : '–'; dr.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i < sosSel.drang)); };
-  for (let i = 1; i <= 10; i++) { const b = document.createElement('button'); b.textContent = i; b.onclick = () => { sosSel.drang = sosSel.drang === i ? 0 : i; showD(); push(); }; dr.append(b); }
-  showD();
-  $('sosNote').value = d.gedanken || '';
-  $('sosNote').oninput = push;
-}
-
-function setupAlternatives(send, list, chosen) {
-  const box = $('sosAlt'); box.innerHTML = '';
-  for (const t of list) {
-    const b = document.createElement('button'); b.textContent = t; if (t === chosen) b.className = 'on';
-    b.onclick = () => { box.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); send({ alternative: t }); };
-    box.append(b);
-  }
-}
 
 // ---------- Bildschirmzeit ----------
 function fmtMin(sec) { const m = Math.round(sec / 60); return m < 60 ? m + ' Min.' : Math.floor(m / 60) + ' Std. ' + (m % 60 ? (m % 60) + ' Min.' : ''); }

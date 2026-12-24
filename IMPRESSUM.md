@@ -22,7 +22,7 @@ Wer in der Schweiz in einer akuten Krise ist, wendet sich an die Dargebotene Han
 - Hintergrundbilder: Fotos von Pexels (Pexels-Lizenz), einzelne Fotos von Wikimedia Commons (CC BY-SA 3.0 und 4.0, CC0) und gemeinfreie Gemälde. Urheber und Lizenz stehen bei jedem Bild unter Darstellung und unter «Lizenzen und Quellen».
 - Karten, Ortssuche und Routen: © OpenStreetMap-Mitwirkende (ODbL), Routen über den Dienst der FOSSGIS. Fahrplandaten: transport.opendata.ch.
 - Nachschlagen: Wikipedia und Wiktionary (CC BY-SA 4.0).
-- Sperrlisten: StevenBlack-Hosts, Erweiterung «porn» (MIT, mit Listen unter CC BY 4.0), und Block List Project (Unlicense). Werbeblocker am Mac: EasyList (CC BY-SA 3.0), Filterlisten von uBlock Origin (GPL-3.0) und die Liste von Peter Lowe.
+- Sperrlisten: StevenBlack-Hosts, Erweiterung «porn» (MIT, mit Listen unter CC BY 4.0), und Block List Project (Unlicense). Werbeblocker am Mac: EasyList (CC BY-SA 3.0), Filterlisten von uBlock Origin (GPL-3.0) und die Liste von Peter Lowe. Werbeblocker am iPhone: EasyList, EasyPrivacy, EasyList Germany und EasyList Cookie List (CC BY-SA 3.0, für WebKit umgewandelt) sowie Regeln von DuckDuckGo Autoconsent (MPL-2.0).
 - Betrugsseiten: Phishing.Database (MIT-Lizenz), ohne die bekanntesten Seiten nach der Tranco-Liste.
 - Wetterdaten: Open-Meteo (CC BY 4.0).
 - Bilderkennung auf dem Gerät: TinyCLIP von Microsoft (MIT-Lizenz) mit einer eigenen Entscheidungsstufe von Lumen, angelernt mit Open Images von Google (CC BY 4.0), dazu NSFWJS und TensorFlow.js (MIT- bzw. Apache-Lizenz).

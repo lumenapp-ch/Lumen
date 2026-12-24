@@ -511,5 +511,11 @@
   "en": "Not needed on a phone with Lumen. Otherwise: Settings › Network & Internet › Private DNS › Private DNS provider hostname:",
   "fr": "Inutile sur un téléphone avec Lumen. Sinon : Paramètres › Réseau et Internet › DNS privé › Nom d’hôte du fournisseur DNS privé :",
   "it": "Su un telefono con Lumen non serve. Altrimenti: Impostazioni › Rete e Internet › DNS privato › Nome host del provider DNS privato:"
+ },
+ "Gilt im Lumen-Browser auf all deinen Geräten mit Abgleich. Änderst du es später, öffnet sich die Seite am nächsten Morgen wieder.": {
+  "de": "Gilt im Lumen-Browser. Änderst du es später, öffnet sich die Seite am nächsten Morgen wieder.",
+  "en": "Applies in the Lumen browser. If you change it later, the site opens again the next morning.",
+  "fr": "Valable dans le navigateur Lumen. Si tu changes d’avis plus tard, le site se rouvre le lendemain matin.",
+  "it": "Vale nel browser Lumen. Se cambi idea più tardi, il sito si riapre la mattina dopo."
  }
 }

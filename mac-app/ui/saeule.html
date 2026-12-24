@@ -1,0 +1,25 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Die Säule von heute</title><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="saeule.css"></head><body>
+<main class="seite">
+  <div class="bild tf-saeule" id="bild"><h1 id="name" tabindex="-1"></h1></div>
+  <div class="text">
+    <div id="tag">
+    <div class="woche" id="woche" role="group" aria-label="Wochentag"></div>
+    <p class="wann" id="wann"></p>
+    <h2 class="schritt" id="schritt" tabindex="-1"></h2>
+    <div id="tun" aria-live="polite"></div>
+    <p class="gebet nur-glaube">Herr, hilf mir heute dabei.</p>
+    <button type="button" class="link" id="haus">Dein Haus ansehen und ändern</button>
+    </div>
+    <div id="wahl" hidden>
+      <h2 class="schritt" id="wahlTitel" tabindex="-1">Was passt heute besser?</h2>
+      <div class="saeulen" id="saeulen" role="group" aria-label="Säule"></div>
+      <div id="liste"></div>
+      <h3>Oder etwas Eigenes</h3>
+      <form class="eigen" id="eigen"><input id="eigenT" maxlength="120" placeholder="Dein Schritt für heute" aria-label="Dein Schritt für heute" autocomplete="off"><button class="k">Wählen</button></form>
+      <button type="button" class="k" id="zurueck">Zurück</button>
+    </div>
+  </div>
+</main>
+<script src="look.js"></script><script src="saeulen.js"></script><script src="saeule.js"></script>
+</body></html>

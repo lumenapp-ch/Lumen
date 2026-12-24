@@ -60,7 +60,7 @@ Die Seiten kommen unverändert aus der Mac-App. Wenn sich das Mac-Tagebuch ände
 
 ## Stand
 Diese Version wurde auf GitHub für den iPhone-Simulator gebaut und dort gestartet, aber noch nicht auf einem echten iPhone ausprobiert. Zeigt Xcode einen Fehler, schick einfach ein Bildschirmfoto in den Chat.
-Nicht am iPhone: Passwörter (dafür gibt es Apples Passwörter-App), Werbe- und Cookie-Blocker, Hey Lumen, gesprochene Gebete und Sofort-Meldungen an die Vertrauensperson.
+Nicht am iPhone: Passwörter (dafür gibt es Apples Passwörter-App), Werbe- und Cookie-Blocker, Hey Lumen und gesprochene Gebete.
 Was Apple nicht erlaubt: Eine App kann nicht im Hintergrund mithören («Hey Lumen») und andere Apps nur mit dem bezahlten Entwicklerkonto sperren.
 
 ## Mit dem Mac abgleichen

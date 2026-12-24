@@ -4,6 +4,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const WDH = { taeglich: 'täglich', woechentlich: 'jede Woche', monatlich: 'jeden Monat' };
 let liste = [], tagebuch = [], offenId = null, notizSp = null, wahl = '';
+const uhr = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
 const notiz = lumenVerzoegert(() => notizSp && notizSp(), 500);
 function wann(x) {
@@ -14,12 +15,13 @@ function wann(x) {
   const T = window.t || (s => s);
   return T(tag + (x.zeit ? ', ' + x.zeit + ' Uhr' : '')) + (x.wdh ? ' · ' + T(WDH[x.wdh]) : '');
 }
-// «Überfällig seit gestern», in der letzten Woche mit Wochentag, sonst mit Datum
+// Was liegen blieb, steht ruhig da: «Von gestern», in der letzten Woche mit Wochentag, sonst mit Datum. Nichts davon ist rot (wie bei den Säulen).
+const VON = ['Von Sonntag', 'Von Montag', 'Von Dienstag', 'Von Mittwoch', 'Von Donnerstag', 'Von Freitag', 'Von Samstag'];
 function seit(x) {
   const T = window.t || (s => s), [y, mo, d] = x.datum.split('-').map(Number), dt = new Date(y, mo - 1, d);
-  if (x.datum === key(plus(-1))) return T('Überfällig seit gestern');
-  const tag = dt.toLocaleDateString(window.LUMEN_LOCALE || 'de-CH', x.datum > key(plus(-7)) ? { weekday: 'long' } : { day: 'numeric', month: 'long' });
-  return T(`Überfällig seit ${tag}`);
+  if (x.datum === key(plus(-1))) return T('Von gestern');
+  if (x.datum > key(plus(-7))) return T(VON[dt.getDay()]);
+  return T('Vom {0}').replace('{0}', dt.toLocaleDateString(window.LUMEN_LOCALE || 'de-CH', { day: 'numeric', month: 'long' }));
 }
 function zeile(x) {
   const h = key(new Date()), r = el('div', 'a' + (x.erledigt ? ' done' : '') + (offenId === x.id ? ' auf' : ''));
@@ -28,7 +30,10 @@ function zeile(x) {
   if (offenId === x.id) { tt.type = 'text'; tt.value = x.t; tt.maxLength = 200; tt.setAttribute('aria-label', 'Aufgabe'); tt.onclick = e => e.stopPropagation(); tt.onkeydown = e => { if (e.key === 'Enter') sv.click(); }; }
   t.append(tt);
   const spaet = !x.erledigt && x.datum && x.datum < h, w = spaet ? '' : wann(x);
-  if (spaet || w || x.notiz) { const sm = el('small', '', [w, x.notiz ? '📝 ' + (window.t || (s => s))('Notiz') : ''].filter(Boolean).join(' · ')); if (spaet) { if (sm.textContent) sm.prepend(' · '); sm.prepend(el('b', 'rot', seit(x) + (x.wdh ? ' · ' + (window.t || (s => s))(WDH[x.wdh]) : ''))); } t.append(sm); }
+  if (spaet || w || x.notiz) { const sm = el('small', '', [w, x.notiz ? '📝 ' + (window.t || (s => s))('Notiz') : ''].filter(Boolean).join(' · ')); if (spaet) { if (sm.textContent) sm.prepend(' · '); sm.prepend(el('b', 'alt', seit(x) + (x.wdh ? ' · ' + (window.t || (s => s))(WDH[x.wdh]) : ''))); }
+    // Wiederholtes behält seinen Tag: Abhaken führt von selbst zum nächsten Mal
+    if (spaet && !x.wdh) { const b = el('button', '', 'Auf heute verschieben'); b.type = 'button'; b.onclick = async e => { e.stopPropagation(); await notiz.sofort(); liste = await A('speichern', { ...x, datum: h, zeit: x.zeit > uhr() ? x.zeit : '' }); zeichne(); }; sm.append(b); }
+    t.append(sm); }
   t.onclick = async () => { await notiz.sofort(); offenId = offenId === x.id ? null : x.id; zeichne(); };
   const ed = el('div', 'ed'), ta = el('textarea'); ta.placeholder = 'Notiz'; ta.value = x.notiz;
   // Text und Notiz speichern sich beim Tippen selbst, damit beim Wechsel zu einer anderen Aufgabe nichts verloren geht

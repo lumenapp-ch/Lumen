@@ -26,6 +26,8 @@ if (location.protocol === 'lumen:' && location.host === 'app') contextBridge.exp
   kontakte: (cmd, arg) => ipcRenderer.invoke('kontakte', cmd, arg),
   anlauf: (cmd, arg) => ipcRenderer.invoke('anlauf', cmd, arg),
   kurs: (cmd, arg) => ipcRenderer.invoke('kurs', cmd, arg),
+  saeule: (cmd, arg) => ipcRenderer.invoke('saeule', cmd, arg),
+  haus: (cmd, arg) => ipcRenderer.invoke('haus', cmd, arg),
   dateitresor: (cmd, arg) => ipcRenderer.invoke('dateitresor', cmd, arg),
   side: cmd => ipcRenderer.invoke('side', cmd),
   uebersetzer: (cmd, arg) => ipcRenderer.invoke('uebersetzer', cmd, arg),
@@ -54,7 +56,7 @@ if (location.protocol === 'lumen:' && location.host === 'app') contextBridge.exp
 });
 
 // Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) laufen im Browser-Fenster; zurück geht über den Zurück-Pfeil oben oder ⌘[ / Esc-frei
-const BACK_PAGES = ['lesezeichen.html', 'begleiten.html', 'fern.html', 'rueckmeldung.html', 'anlaufstellen.html', 'beichte.html', 'kurs.html', 'kontakte.html', 'privat.html', 'dateitresor.html', 'haushalt.html', 'leiste.html', 'touchid.html', 'zuhause.html', 'patron.html', 'sicherung.html', 'abgleich.html', 'profil.html', 'werkzeuge.html', 'nachschlagen.html', 'uebersetzer.html', 'dokumente.html', 'timer.html', 'sprachassistent.html', 'rechner.html', 'qr.html', 'aufgaben.html', 'notizen.html', 'karte.html', 'programm.html', 'statistik.html', 'mail.html', 'wetter.html', 'passwoerter.html', 'tagesablauf.html', 'heute.html', 'warum.html', 'verstehen.html', 'darstellung.html', 'tagebuch.html', 'settings.html', 'verlauf.html', 'status.html', 'neuigkeiten.html', 'hilfe.html', 'kalender.html'];
+const BACK_PAGES = ['haus.html', 'lesezeichen.html', 'begleiten.html', 'fern.html', 'rueckmeldung.html', 'anlaufstellen.html', 'beichte.html', 'kurs.html', 'kontakte.html', 'privat.html', 'dateitresor.html', 'haushalt.html', 'leiste.html', 'touchid.html', 'zuhause.html', 'patron.html', 'sicherung.html', 'abgleich.html', 'profil.html', 'werkzeuge.html', 'nachschlagen.html', 'uebersetzer.html', 'dokumente.html', 'timer.html', 'sprachassistent.html', 'rechner.html', 'qr.html', 'aufgaben.html', 'notizen.html', 'karte.html', 'programm.html', 'statistik.html', 'mail.html', 'wetter.html', 'passwoerter.html', 'tagesablauf.html', 'heute.html', 'warum.html', 'verstehen.html', 'saeule.html', 'darstellung.html', 'tagebuch.html', 'settings.html', 'verlauf.html', 'status.html', 'neuigkeiten.html', 'hilfe.html', 'kalender.html'];
 window.addEventListener('DOMContentLoaded', () => {
   const page = location.pathname.split('/').pop();
   if (location.protocol !== 'lumen:' || !BACK_PAGES.includes(page)) return;

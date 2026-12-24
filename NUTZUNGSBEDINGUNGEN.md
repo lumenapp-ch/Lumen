@@ -2,7 +2,7 @@
 
 Stand: 23. Dezember 2026
 
-Diese Bedingungen gelten für die App **Lumen** für Mac, Windows, iPhone und Android, die Web-App **Lumen Begleiter** und die **Website von Lumen**.
+Diese Bedingungen gelten für die App **Lumen** für Mac, Windows, iPhone, iPad und Android, die Web-App **Lumen Begleiter** und die **Website von Lumen**.
 
 ## Kurz gesagt
 

@@ -210,6 +210,36 @@
           }
         }
       }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Zwecktext (Info.plist), Deutsch steht in den Build-Einstellungen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen braucht das, um deinen Router zu fragen, ob der Familienfilter wirkt, und wenn du im Browser ein Gerät in deinem Netz öffnest. Von selbst sucht Lumen keine Geräte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen needs this to ask your router whether the family filter is working, and when you open a device on your network in the browser. Lumen never looks for devices on its own."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen en a besoin pour demander à ton routeur si le filtre familial fonctionne, et lorsque tu ouvres dans le navigateur un appareil de ton réseau. Lumen ne cherche jamais d’appareils de lui-même."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen ne ha bisogno per chiedere al tuo router se il filtro famiglia funziona e quando apri nel browser un dispositivo della tua rete. Lumen non cerca mai dispositivi da solo."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

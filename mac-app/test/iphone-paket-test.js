@@ -42,13 +42,18 @@ pruefe('5.1.1 und 5.1.2: jede fremde Adresse ist bekannt und steht in der Datens
     if (wort !== '-') assert(da.has(h), h + ' kommt im Code nicht mehr vor: aus iphone-adressen.json nehmen, Datenschutzerklärung prüfen');
     if (wort !== '-') assert(ds.includes(wort), `DATENSCHUTZ.md nennt «${wort}» nicht (${h})`);
   }
+  // Mitteilungsdienste der Sofort-Meldungen stehen ohne https:// im Code (WebPush.swift): Jeder Anbieter muss in der Tabelle der Empfänger stehen
+  const anbieter = { 'push.apple.com': 'Apple', 'fcm.googleapis.com': 'Google', 'android.googleapis.com': 'Google', 'push.services.mozilla.com': 'Mozilla', 'notify.windows.com': 'Microsoft' };
+  const dienste = [.../static let dienste = \[([^\]]+)\]/.exec(code.find(([f]) => /WebPush\.swift$/.test(f))[1])[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  const zeile = ds.split('\n').find(z => z.startsWith('| Sofort-Meldungen an die Vertrauensperson')); assert(dienste.length && zeile);
+  for (const d of dienste) assert(anbieter[d] && zeile.includes(anbieter[d]), `Mitteilungsdienst ${d}: Anbieter hier und in der Tabelle in DATENSCHUTZ.md eintragen`);
 });
 
 pruefe('5.1.1: Datenschutz-Manifest passt zum Code und zum Label', () => {
   const m = lies(path.join(IOS, 'Lumen', 'PrivacyInfo.xcprivacy')).replace(/<!--[\s\S]*?-->/g, ''), alles = code.filter(([f]) => /^Lumen[\\/]/.test(f)).map(x => x[1]).join('\n');
   assert(/<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(m), 'kein Tracking');
   // Muss zu angaben-fuer-apple.md und zum Label in App Store Connect passen: Ändert sich etwas, beides nachführen
-  assert.deepStrictEqual([...m.matchAll(/<string>NSPrivacyCollectedDataType(?!Purpose)([A-Za-z]+)<\/string>/g)].map(x => x[1]).sort(), ['CustomerSupport', 'EmailAddress', 'OtherDiagnosticData']);
+  assert.deepStrictEqual([...m.matchAll(/<string>NSPrivacyCollectedDataType(?!Purpose)([A-Za-z]+)<\/string>/g)].map(x => x[1]).sort(), ['BrowsingHistory', 'CustomerSupport', 'EmailAddress', 'OtherDiagnosticData', 'OtherUserContent']);
   const brauchen = { UserDefaults: /UserDefaults/, FileTimestamp: /modificationDate|creationDate|contentModificationDate|\.creationDateKey/, SystemBootTime: /systemUptime|mach_absolute_time/, DiskSpace: /volumeAvailableCapacity|systemFreeSize|attributesOfFileSystem/, ActiveKeyboards: /activeInputModes/ };
   for (const [k, r] of Object.entries(brauchen)) assert.strictEqual(m.includes('NSPrivacyAccessedAPICategory' + k), r.test(alles), `Manifest und Code passen nicht zusammen: ${k}`);
   assert(!/ASIdentifierManager|ATTrackingManager|AdSupport|FirebaseAnalytics|GoogleAnalytics|Sentry|Crashlytics/.test(alles), 'fremde Messdienste');
@@ -72,11 +77,11 @@ try {
     const p = seiten.find(([f]) => f === 'programm.html')[1];
     assert(!/In Vorbereitung|baldListe|>Bald</.test(p), 'programm.html kündigt Kurse an');
     const s = seiten.find(([f]) => f === 'symbole.js')[1], g = s.slice(s.indexOf('LUMEN_GRUPPEN ='), s.indexOf('LUMEN_NUR_SUCHE'));
-    for (const k of ['sprachassistent', 'zuhause', 'sicherung']) assert(!g.includes(`['${k}'`), 'symbole.js: ' + k + ' gibt es am iPhone nicht');
+    for (const k of ['sprachassistent', 'sicherung']) assert(!g.includes(`['${k}'`), 'symbole.js: ' + k + ' gibt es am iPhone nicht');
     const namen = new Set(seiten.map(x => x[0])), tot = []; // die Ausnahmen unten öffnen eine Webseite oder eine Ansicht in Swift
     for (const [, k] of g.matchAll(/\['([a-z]+)', '/g)) if (!namen.has(k + '.html') && !['mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'nachrichten'].includes(k)) tot.push(k);
     assert.deepStrictEqual(tot, [], 'Werkzeug ohne Seite im Paket');
-    for (const f of ['assistent.js', 'sprachassistent.html', 'zuhause.html', 'sicherung.html', 'settings.html', 'browser.js']) assert(!namen.has(f), f + ' gehört nicht ins iPhone-Paket');
+    for (const f of ['assistent.js', 'sprachassistent.html', 'sicherung.html', 'settings.html', 'browser.js']) assert(!namen.has(f), f + ' gehört nicht ins iPhone-Paket');
   });
   pruefe('2.3.10 und 2.4.4: keine fremden Plattformen, kein Mac-Wortlaut, kein Rat zum Neustart', () => {
     const funde = [], html = seiten.filter(([f]) => /^[^/\\]+\.html$/.test(f));

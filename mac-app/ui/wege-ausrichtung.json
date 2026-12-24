@@ -747,5 +747,32 @@
    "titel": "40 Tage",
    "untertitel": "Jeden Tag ein Schritt zu mehr Freiheit, bis Ostern"
   }
+ },
+ "erstehilfe": {
+  "christlich": {
+   "tage": {
+    "6": {
+     "i": "Nach einem Fall kommt oft der gefährlichste Gedanke: «Jetzt ist es auch egal.» Er ist falsch. Was du in den Wochen davor geübt hast, ist nicht weg. Entscheidend ist die nächste Stunde: Bleibst du liegen, oder stehst du auf? Bring es ehrlich vor Gott. Er ist treu und vergibt, wenn wir unsere Schuld bekennen. Und sag es dem Menschen, der dich begleitet.",
+     "a": "Leg jetzt drei Schritte fest, die du nach einem Fall tust, und zwar am selben Tag. Zum Beispiel: beten, der Vertrauensperson schreiben, eine Hürde verstärken."
+    }
+   }
+  },
+  "ohne": {
+   "tage": {
+    "1": {
+     "i": "Vielleicht bist du gerade gefallen. Vielleicht willst du zum ersten Mal ernsthaft aufhören. Beides ist ein guter Moment für diesen Kurs. Du musst heute nicht dein ganzes Leben ändern und auch nicht versprechen, dass es nie mehr vorkommt. Für heute reicht ein Tag. Morgen ist wieder einer. Du fängst dort an, wo du stehst, nicht dort, wo du sein möchtest."
+    },
+    "3": {
+     "i": "Was niemand weiss, wird im Dunkeln stärker. Sobald ein Mensch davon weiss und trotzdem zu dir hält, verliert die Scham einen grossen Teil ihrer Macht. Du musst nicht alles erzählen. Drei Sätze genügen. Es sollte jemand sein, der schweigen kann, der dich nicht verurteilt und der dein Geschlecht hat: ein Freund, eine Freundin, eine Beraterin oder ein Berater. Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin."
+    },
+    "4": {
+     "i": "Ein Drang fühlt sich an, als würde er immer stärker, bis du nachgibst. So ist es aber nicht. Er steigt, wird am höchsten und fällt wieder, wie eine Welle. Meistens dauert das nur Minuten. Du musst sie nicht besiegen. Du musst nur stehen bleiben, bis sie vorbei ist. Und du darfst um Hilfe rufen, bevor du untergehst."
+    },
+    "6": {
+     "i": "Nach einem Fall kommt oft der gefährlichste Gedanke: «Jetzt ist es auch egal.» Er ist falsch. Was du in den Wochen davor geübt hast, ist nicht weg. Entscheidend ist die nächste Stunde: Bleibst du liegen, oder stehst du auf? Mach dich nicht fertig, aber mach es auch nicht klein. Sag es dem Menschen, der dich begleitet, und geh weiter.",
+     "a": "Leg jetzt drei Schritte fest, die du nach einem Fall tust, und zwar am selben Tag. Zum Beispiel: an die frische Luft gehen, der Vertrauensperson schreiben, eine Hürde verstärken."
+    }
+   }
+  }
  }
 }

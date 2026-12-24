@@ -21,7 +21,7 @@ const DIENSTE = [/(^|\.)push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^android\
 const MAX_ABOS = 5;
 const MIN = 60000, STD = 60 * MIN, TAG = 24 * STD;
 // Wie oft dieselbe Art höchstens gemeldet wird (sonst stumpft die Vertrauensperson ab)
-const PAUSE = { umgehung: 30 * MIN, sperren: 30 * MIN, hilfe: 2 * MIN, anfrage: MIN, antwort: MIN, bericht: MIN, leben: 0, zurueck: 0, test: 0, verbunden: 0 };
+const PAUSE = { umgehung: 30 * MIN, sperren: 30 * MIN, hilfe: 2 * MIN, anfrage: MIN, antwort: MIN, bericht: MIN, leben: 0, zurueck: 0, test: 0, verbunden: 0, aus: 0 };
 // Antwort auf eine Ermutigung (Knöpfe auf der Startseite): nur die Art, nie freier Text
 const ANTWORTEN = ['danke', 'gebet', 'reden'];
 const SPERREN_ANZAHL = 3, SPERREN_FENSTER = 10 * MIN;
@@ -139,7 +139,7 @@ function create(opts = {}) {
   function speichern() {
     try {
       fs.writeFileSync(FILE + '.tmp', JSON.stringify(st), { mode: 0o600 }); fs.chmodSync(FILE + '.tmp', 0o600); privat(FILE + '.tmp'); fs.renameSync(FILE + '.tmp', FILE);
-      const pub = { abos: st.abos.map(a => ({ id: a.id, g: a.g, seit: a.seit, ok: a.ok || 0, fehler: a.fehler || '' })), letzte: st.letzte || 0, leben: st.leben || '', schlange: st.schlange.length, entfernt: st.entfernt || 0, at: now() };
+      const pub = { abos: st.abos.map(a => ({ id: a.id, g: a.g, seit: a.seit, ok: a.ok || 0, fehler: a.fehler || '' })), letzte: st.letzte || 0, hilfe: st.hilfe || 0, leben: st.leben || '', schlange: st.schlange.length, entfernt: st.entfernt || 0, at: now() };
       fs.writeFileSync(STATUS + '.tmp', JSON.stringify(pub)); fs.chmodSync(STATUS + '.tmp', 0o644); fs.renameSync(STATUS + '.tmp', STATUS);
     } catch (e) { log('meldung speichern', e.message); }
   }
@@ -182,7 +182,7 @@ function create(opts = {}) {
               Urgency: m.t === 'leben' ? 'normal' : 'high', Authorization: vapidKopf(a.e, a.vp, a.vd, now())
             }, verschluesseln(inhalt, a.p, a.a));
           } catch (e) { r = { status: 0, fehler: e.message }; }
-          if (r.status >= 200 && r.status < 300) { a.ok = now(); a.fehler = ''; m.an = m.an.filter(x => x !== id); }
+          if (r.status >= 200 && r.status < 300) { a.ok = now(); a.fehler = ''; if (m.t === 'hilfe') st.hilfe = a.ok; m.an = m.an.filter(x => x !== id); }
           else if (r.status === 404 || r.status === 410) { // Abo gibt es nicht mehr (Mitteilungen abgeschaltet oder Begleiter gelöscht)
             st.abos = st.abos.filter(x => x.id !== id); st.entfernt = now(); m.an = m.an.filter(x => x !== id);
             log('Sofort-Meldung: Abo ungültig, entfernt', a.g);

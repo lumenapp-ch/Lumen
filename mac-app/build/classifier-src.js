@@ -49,7 +49,7 @@ async function urteil(flaeche) {
   const f = p < HARMLOS && alt.porn + alt.hentai < EINDEUTIG ? 0.2 : 1, sexy = aufreizend(p), porn = alt.porn * f, hentai = alt.hentai * f;
   return { porn, hentai, sexy, neutral: Math.max(0, 1 - Math.max(sexy, porn + hentai)), drawing: alt.drawing, figur }; // figur gibt es nur, wenn das neue Modell geurteilt hat
 }
-// Bewegte Bilder (GIF, WebP, PNG): bis zu 8 Einzelbilder über die ganze Länge prüfen, das ungünstigste zählt.
+// Bewegte Bilder (GIF, WebP, PNG): 8 Einzelbilder über die ganze Länge und die 4 am längsten gezeigten prüfen, das ungünstigste zählt.
 // Früher sah Lumen nur das erste Bild, das oft harmlos ist.
 function bewegt(bytes, type) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes.buffer || bytes);
@@ -66,22 +66,42 @@ async function runBewegt(id, bytes, typ) {
     await dec.tracks.ready;
     const n = dec.tracks.selectedTrack ? dec.tracks.selectedTrack.frameCount : 1;
     if (!n || n < 2) { dec.close(); return false; }
-    const proben = Math.min(8, n), schlimmst = { porn: 0, hentai: 0, sexy: 0, neutral: 1, drawing: 0 };
-    for (let i = 0; i < proben; i++) {
-      const { image } = await dec.decode({ frameIndex: Math.floor(i * n / proben) });
+    const stellen = new Set(Array.from({ length: Math.min(8, n) }, (_, i) => Math.floor(i * n / Math.min(8, n))));
+    if (n > 8 && n <= 300) {
+      const dauer = [];
+      for (let i = 0; i < n; i++) { const { image } = await dec.decode({ frameIndex: i }); dauer.push([image.duration || 0, i]); image.close(); }
+      const mittel = dauer.reduce((a, x) => a + x[0], 0) / n;
+      dauer.filter(x => x[0] > 1.5 * mittel).sort((a, b) => b[0] - a[0]).slice(0, 4).forEach(x => stellen.add(x[1]));
+    }
+    const schlimmst = { porn: 0, hentai: 0, sexy: 0, neutral: 1, drawing: 0 };
+    for (const stelle of stellen) {
+      const { image } = await dec.decode({ frameIndex: stelle });
       ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(image, 0, 0, SIZE, SIZE);
       image.close();
       const sc = await urteil(canvas);
       if (sc.porn + sc.hentai + sc.sexy > schlimmst.porn + schlimmst.hentai + schlimmst.sexy) Object.assign(schlimmst, sc);
     }
     dec.close();
-    window.kfc.reply(id, { ok: true, scores: schlimmst, frames: proben });
+    window.kfc.reply(id, { ok: true, scores: schlimmst, frames: stellen.size });
     return true;
   } catch { try { dec && dec.close(); } catch {} return false; }
 }
+// SVG-Dateien sind meist Symbole und Zeichnungen. Steckt ein Foto darin, wird die Datei gezeichnet und wie ein Foto geprüft.
+async function svgZeichnen(bytes) {
+  if (!/<(?:\w+:)?(?:image|feImage|foreignObject)[\s>]/i.test(new TextDecoder().decode(bytes))) return false;
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/svg+xml' }));
+  try {
+    const bild = new Image(); bild.src = url; await bild.decode();
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, SIZE, SIZE); ctx.drawImage(bild, 0, 0, SIZE, SIZE);
+    return true;
+  } finally { URL.revokeObjectURL(url); }
+}
 async function run({ id, bytes, type }) {
   try {
-    if (/svg/.test(type)) return window.kfc.reply(id, { ok: true, scores: null });
+    if (/svg/.test(type)) {
+      if (!await svgZeichnen(bytes)) return window.kfc.reply(id, { ok: true, scores: null }); // reine Zeichnung
+      return window.kfc.reply(id, { ok: true, scores: await urteil(canvas) });
+    }
     const bt = bewegt(bytes, type);
     if (bt && await runBewegt(id, bytes, bt)) return;
     const bmp = await createImageBitmap(new Blob([bytes], { type }));
@@ -143,6 +163,17 @@ async function runPdf({ id, pdf, strict, passwort }) {
 }
 // Ein Bild aus einem fremden Video (über lumen://app/__vp/…, siehe main.js): Video-Elemente bleiben für weitere Stichproben offen
 const frameVideos = new Map();
+const frameWeg = v => { if (v.dataset.ganz) URL.revokeObjectURL(v.dataset.ganz); v.removeAttribute('src'); v.load(); };
+const ohneSprung = new Set(); // Videos, die sich nicht ganz laden liessen: nicht bei jedem Bild nochmals versuchen
+async function ganzLaden(adresse, hoechstens = 80e6) {
+  const abbruch = new AbortController(), uhr = setTimeout(() => abbruch.abort(), 15000);
+  try {
+    const r = await fetch(adresse, { signal: abbruch.signal }); if (!r.ok) throw new Error('Format');
+    const teile = []; let n = 0;
+    for (const l = r.body.getReader(); ;) { const { done, value } = await l.read(); if (done) break; n += value.length; if (n > hoechstens) { abbruch.abort(); throw new Error('zu gross'); } teile.push(value); }
+    return URL.createObjectURL(new Blob(teile, { type: r.headers.get('content-type') || 'video/mp4' }));
+  } finally { clearTimeout(uhr); }
+}
 async function runFrame({ id, frame, t }) {
   try {
     let v = frameVideos.get(frame);
@@ -150,15 +181,27 @@ async function runFrame({ id, frame, t }) {
       v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = frame;
       await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('Format')); setTimeout(() => rej(new Error('Zeit')), 15000); });
       frameVideos.set(frame, v);
-      while (frameVideos.size > 4) { const [k, alt] = frameVideos.entries().next().value; alt.removeAttribute('src'); alt.load(); frameVideos.delete(k); }
+      while (frameVideos.size > 4) { const [k, alt] = frameVideos.entries().next().value; frameWeg(alt); frameVideos.delete(k); }
     }
     const d = isFinite(v.duration) && v.duration > 0 ? v.duration : t + 1;
     v.currentTime = Math.min(Math.max(0, t), Math.max(0, d - 0.1));
-    await new Promise((res, rej) => { v.onseeked = res; v.onerror = () => rej(new Error('Seek')); setTimeout(() => rej(new Error('Seek')), 10000); });
+    const da = () => new Promise((res, rej) => { v.onseeked = res; v.onerror = () => rej(new Error('Seek')); setTimeout(() => rej(new Error('Seek')), 10000); });
+    await da();
+    // Manche Server lassen kein Springen zu, das Video bleibt dann am Anfang stehen. Dann lädt Lumen es ganz und springt darin.
+    // Geht auch das nicht, gilt das Bild als nicht geprüft. Nie den Anfang für die laufende Stelle halten.
+    const ziel = () => Math.min(Math.max(0, t), Math.max(0, (isFinite(v.duration) && v.duration > 0 ? v.duration : t + 1) - 0.1));
+    if (Math.abs(v.currentTime - ziel()) > 1.5) {
+      if (v.src.startsWith('blob:') || ohneSprung.has(frame)) throw new Error('Seek');
+      const ganz = await ganzLaden(frame).catch(e => { ohneSprung.add(frame); if (ohneSprung.size > 200) ohneSprung.delete(ohneSprung.values().next().value); throw e; });
+      v.src = ganz; v.dataset.ganz = ganz;
+      await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('Format')); setTimeout(() => rej(new Error('Zeit')), 10000); });
+      const s = da(); v.currentTime = ziel(); await s;
+      if (Math.abs(v.currentTime - ziel()) > 1.5) throw new Error('Seek');
+    }
     ctx.drawImage(v, 0, 0, SIZE, SIZE);
     window.kfc.reply(id, { ok: true, scores: { ...(await scoreCanvas()), neutral: 0, drawing: 0 } });
   } catch (e) {
-    const v = frameVideos.get(frame); if (v) { v.removeAttribute('src'); v.load(); frameVideos.delete(frame); }
+    const v = frameVideos.get(frame); if (v) { frameWeg(v); frameVideos.delete(frame); }
     window.kfc.reply(id, { ok: false, error: String(e && e.message || e) });
   }
 }

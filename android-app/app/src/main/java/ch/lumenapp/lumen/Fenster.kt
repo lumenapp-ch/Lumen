@@ -140,7 +140,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
     private fun lumenCsp(html: String, seite: String): String {
         val sha = { t: String -> android.util.Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(t.toByteArray()), android.util.Base64.NO_WRAP) }
         val hashes = Regex("<script>([\\s\\S]*?)</script>").findAll(html).joinToString("") { " 'sha256-" + sha(it.groupValues[1]) + "'" }
-        val formular = if (seite == "rueckmeldung.html") " https://api.web3forms.com" else ""
+        val formular = if (seite in listOf("rueckmeldung.html", "start.html", "blocked.html")) " https://api.web3forms.com" else ""
         return "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'$hashes; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; " +
             "media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob:$formular; worker-src 'self' blob:; frame-src 'self' blob: data:; " +
             "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"

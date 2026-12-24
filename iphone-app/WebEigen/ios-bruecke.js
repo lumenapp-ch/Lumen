@@ -8,7 +8,7 @@
   window.addEventListener('unhandledrejection', e => { try { post('log', 'fehler', String(location.pathname.split('/').pop()) + ': ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason).slice(0, 300)); } catch (_) {} });
   // Alle Bereiche wie im Mac-Vorladeskript (ui-preload.js); unbekannte Befehle beantwortet die App mit null
   const NS = ['ui', 'calendar', 'history', 'diary', 'look', 'fokus', 'tagesablauf', 'wetter', 'mail', 'karte', 'timer', 'aufgaben', 'notizen', 'side', 'uebersetzer',
-    'werkzeuge', 'nachschlagen', 'dokumente', 'programm', 'schnellsuche', 'profil', 'umzug', 'haushalt', 'rechner', 'qr', 'abgleich', 'privat', 'anlauf', 'kurs', 'rueckmeldung', 'kontakte', 'dateitresor', 'privatWahl', 'meldung', 'ocr', 'begleiten', 'leiste'];
+    'werkzeuge', 'nachschlagen', 'dokumente', 'programm', 'schnellsuche', 'profil', 'umzug', 'haushalt', 'rechner', 'qr', 'abgleich', 'privat', 'anlauf', 'kurs', 'saeule', 'haus', 'rueckmeldung', 'kontakte', 'dateitresor', 'privatWahl', 'meldung', 'ocr', 'begleiten', 'leiste', 'wochenbericht', 'zuhause'];
   window.lumen = {
     settings: (cmd, arg) => post('settings', cmd, arg),
     status: () => post('status', 'get'),
@@ -19,7 +19,7 @@
   for (const n of NS) window.lumen[n] = (cmd, arg) => post(n, cmd, arg);
   // iPhone-Stil (schlicht wie Apples Apps) oder Lumen-Stil: Wechsel in der Darstellung gilt sofort
   // Diese Seiten öffnen als ganze Seite mit Titel in der iPhone-Kopfleiste (ZielSeite): der gleiche Titel steht nicht noch einmal darunter
-  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter)\.html$/.test(location.pathname))
+  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter|wochenbericht|zuhause)\.html$/.test(location.pathname))
     document.documentElement.classList.add('ohne-titel');
   window.lumen.on('look-changed', l => { if (l) document.documentElement.classList.toggle('ios-nativ', l.iphoneStil === 'nativ'); });
   // Dokumente: PDF-Daten holt die Seite selbst über lumen://app/__dok/…
@@ -50,11 +50,18 @@
     wetterOpen: () => post('wetter', 'open'),
     werkzeug: n => post('start', 'werkzeug', n),
     seite: n => post('start', 'seite', n),
+    gewohnheit: t => post('start', 'gewohnheit', String(t)),
     tag: (cmd, arg) => post('start', 'tag', { cmd: String(cmd), arg: arg === undefined ? null : arg })
   };
   for (const n of ['openDiary', 'sos', 'calendar', 'look', 'heute', 'fokus', 'mail', 'statistik', 'programm', 'karte', 'symbole', 'ermutigung', 'ermutigungWeg', 'meinWort', 'nachrichten'])
     window.lumenStart[n] = () => post('start', n);
   window.lumenStart.vpFrage = tun => post('start', 'vpFrage', tun ? String(tun) : null);
+  // Zwischenfrage: Stand und Zeitpunkt aus der App, erfüllte Wünsche aus der Datei, die beim Bau aus den Neuigkeiten entsteht
+  window.lumenStart.zwischenfrage = async (cmd, stand) => {
+    const r = await post('start', 'zwischenfrage', { cmd: String(cmd), stand: stand || null });
+    if (cmd !== 'holen' || !r) return r;
+    return { ...r, ...await (await fetch('wuensche.json')).json() };
+  };
   window.lumenStart.ermutigungAntwort = a => post('start', 'ermutigungAntwort', { art: String(a.art), text: String(a.text || '').slice(0, 300) });
   // Seite „gesperrt“ (wie window.lumenBlocked am Mac)
   window.lumenBlocked = {
@@ -107,17 +114,7 @@
   if (location.pathname.endsWith('dokumente.html')) {
     let t = 0; document.addEventListener('selectionchange', () => { clearTimeout(t); t = setTimeout(() => document.dispatchEvent(new MouseEvent('mouseup')), 450); });
   }
-  // Notfall am iPhone: zuerst nur Zeit, Reden und Drang-Welle; Notiz und weitere Schritte eingeklappt (21.12.)
   {
-    const falten = () => {
-      if (!document.body || !document.body.classList.contains('ov-page')) return;
-      const k = document.getElementById('ovSos'); if (!k || k.querySelector('details.mehrhilfe')) return;
-      const teile = [...k.querySelectorAll(':scope > .note, :scope > .plans, :scope > .wissenbox, :scope > .movebox, :scope > .alt')];
-      if (!teile.length) return;
-      const d = document.createElement('details'); d.className = 'mehrhilfe';
-      const s = document.createElement('summary'); s.textContent = window.t ? window.t('Notiz und weitere Schritte') : 'Notiz und weitere Schritte';
-      d.appendChild(s); const w = k.querySelector(':scope > .wavebox'); if (w) w.after(d); else teile[0].before(d); teile.forEach(x => d.appendChild(x));
-    };
     // «Mein Tag» und «Kurse» ruhig (Wunsch 21.12.: «alles viel zu voll»): nur der Teil, der jetzt dran ist, steht offen
     const T = x => window.t ? window.t(x) : x;
     const klappe = (kopf, teil, offen) => {
@@ -133,43 +130,19 @@
       const s = document.createElement('summary'); s.textContent = T(titel); d.appendChild(s);
       teile[0].before(d); teile.forEach(x => d.appendChild(x)); return d;
     };
-    // «Heute» mit «Mein Tag» zusammengelegt (Wahl der Person 22.12., vier Reiter): oben das eine, was jetzt dran ist,
-    // darunter Kurs, Tagesheiliger, Tagebuch und Bibel als Zeilen. Ruft start.js bei jedem Nachführen auf.
+    // «Heute» (Säulen, 23.12.): zwei Bilder, dann «Dein Tag» als Weg von oben nach unten (start.js, pfadZeigen),
+    // dazwischen der Notfall-Knopf, ganz unten als ruhige Zeile Tagebuch und Bibel.
     const heuteBauen = $ => {
       document.body.classList.add('heuteneu');
       const neu = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-      const jetzt = neu('div'); jetzt.id = 'jetzt'; $('today').prepend(jetzt);
-      const liste = neu('div'); liste.id = 'hliste'; $('today').after(liste); liste.after($('sos'));
-      const zeile = (sym, titel, unter, tun) => {
-        const b = neu('button', 'hz'); b.type = 'button'; const i = neu('i'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = window.lumenSvg(sym, 24);
-        const x = neu('span'); x.append(neu('b', '', titel)); if (unter) x.append(neu('small', '', unter)); b.append(i, x); b.onclick = tun; return b;
+      const liste = neu('div'); liste.id = 'hliste'; $('today').after(liste); $('links').after($('sos')); if ($('zf')) $('today').parentElement.prepend($('zf')); // Notfall gleich unter den Bildern: ohne Scrollen sichtbar
+      const L = window.lumenStart;
+      const zeile = (sym, titel, tun) => {
+        const b = neu('button', 'hz halb'); b.type = 'button'; const i = neu('i'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = window.lumenSvg(sym, 24);
+        const x = neu('span'); x.append(neu('b', '', titel)); b.append(i, x); b.onclick = tun; return b;
       };
-      const kranz = document.querySelector('#heuteCard .kranz'), L = window.lumenStart; let alt = '';
-      window.lumenHeuteZeigen = (t, kurse, h) => {
-        const [r, rAlle] = t.routine, [a, aAlle] = t.tasks, ar = window.lumenAusrichtung || 'katholisch';
-        const j = t.zurueck ? ['Guten Morgen', 'Eine kurze Frage zu gestern', 'Kurz zurückschauen']
-          : h >= 18 && !t.abend ? ['Abendreflexion', 'Wie war dein Tag?', 'Schreiben']
-          : h < 11 && r < rAlle ? ['Morgenroutine', `${r} von ${rAlle}`, 'Abhaken']
-          : !aAlle ? ['Ziele für heute', 'Was willst du heute schaffen?', 'Eintragen']
-          : a < aAlle ? ['Aufgaben', `${a} von ${aAlle}`, 'Öffnen'] : null;
-        const wer = ar === 'ohne' ? 'Gedanke für heute' : ar === 'christlich' ? 'Bibellese für heute' : 'Tagesheiliger';
-        const name = $('hName').textContent, unter = name === wer || name === T(wer) ? '' : name;
-        const fz = t.fokus ? (t.fokus.aktiv ? `Fokuszeit: ${t.fokus.titel} bis ${t.fokus.bis} Uhr` : `Heute ${t.fokus.von}–${t.fokus.bis} Uhr: ${t.fokus.titel}`) : '';
-        const pf = $('patronFest') ? $('patronFest').textContent : '';
-        const stand = JSON.stringify([pf, j, kurse.map(k => [k.titel, k.n, k.fertig, k.erledigt]), wer, unter, fz]); if (stand === alt) return; alt = stand;
-        jetzt.replaceChildren(neu('div', 'lab', j ? 'Jetzt dran' : 'Dein Tag'), neu('h2', '', j ? j[0] : 'Alles erledigt'));
-        if (j) { const k = neu('button', 'big', j[2]); k.type = 'button'; k.onclick = () => L.openDiary(); jetzt.append(neu('p', '', j[1]), k); }
-        if (kranz) jetzt.append(kranz); // Adventskranz klein oben rechts
-        liste.replaceChildren(...[
-          fz && zeile('fokuszeiten', fz, '', () => L.fokus && L.fokus()),
-          ...kurse.map(k => zeile('programm', k.titel, k.fertig ? 'geschafft' : `Tag ${k.n}` + (k.erledigt ? ' ✓' : ''), () => L.programm())),
-          !document.documentElement.classList.contains('kind') && zeile('heute', wer, unter, () => L.heute()),
-          pf && zeile('patron', pf, '', () => L.seite('patron')),
-          zeile('tagebuch', 'Tagebuch', '', () => L.openDiary()),
-          ar !== 'ohne' && zeile('bibel', 'Bibel', '', () => L.seite('bibel'))
-        ].filter(Boolean));
-        if (ar !== 'ohne') for (const z of [...liste.children].slice(-2)) z.classList.add('halb'); // Tagebuch und Bibel nebeneinander: mehr Platz fürs Bild
-      };
+      const zeilen = () => liste.replaceChildren(zeile('tagebuch', 'Tagebuch', () => L.openDiary()), ...(window.lumenAusrichtung === 'ohne' ? [] : [zeile('bibel', 'Bibel', () => L.seite('bibel'))]));
+      zeilen(); document.addEventListener('lumen-ausrichtung', zeilen); document.addEventListener('lumen-symstil', zeilen);
       if (typeof refresh === 'function') refresh(); // start.js hat schon einmal nachgeführt, bevor es diese Seite gab
     };
     const ruhig = () => {
@@ -215,12 +188,12 @@
           const zeile = ziel => { const z = document.createElement('section'); z.className = 'block zeile'; z.append(ziel); li.append(z); };
           if ($('spAuf')) zeile($('spAuf'));
           const ae = $('fAend'); if (ae && ae.firstChild && ae.firstChild.nodeType === 3) ae.firstChild.remove(); // «· » davor
-          const neu = document.createElement('a'); neu.textContent = T('Weiteren Kurs beginnen'); neu.setAttribute('role', 'button');
+          const neu = document.createElement('a'); neu.textContent = T('Alle Kurse'); neu.setAttribute('role', 'button');
           neu.onclick = () => { const n = document.querySelector('#tabs .neu'); if (n) { n.click(); scrollTo(0, 0); } }; zeile(neu);
         }
       }
     };
-    const alles = () => { falten(); ruhig(); };
+    const alles = () => ruhig();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alles); else alles();
   }
   // Setzt die Seite selbst den Fokus in ein Feld, rollt iOS es nicht immer über die Tastatur (Tagebuch › Eigene Punkte und Notizen)
@@ -230,6 +203,16 @@
     const zeigen = () => {
       if (document.activeElement !== f) return;
       const v = window.visualViewport, unten = v ? v.offsetTop + v.height : innerHeight, r = f.getBoundingClientRect();
+      // In einem langen Text zählt die Zeile mit der Schreibmarke, nicht das ganze Feld (lange Notiz, ganz unten angetippt)
+      const w = f.isContentEditable && getSelection(), k = w && w.rangeCount && f.contains(w.focusNode) ? w.getRangeAt(0) : null;
+      if (k) {
+        const n = k.startContainer.nodeType === 1 ? k.startContainer.childNodes[k.startOffset] || k.startContainer : k.startContainer;
+        // Leere Zeile oder leere Notiz: Dort gibt es kein Rechteck der Schreibmarke, sie steht oben im Element (nicht an seiner Unterkante)
+        const l = (n.nodeType === 1 ? n : n.parentElement).getBoundingClientRect(), z = k.getClientRects()[0] || { bottom: Math.min(l.bottom, l.top + 40) };
+        let b = f.parentElement; while (b && !(b.scrollHeight > b.clientHeight && /auto|scroll/.test(getComputedStyle(b).overflowY))) b = b.parentElement;
+        if (b && z.bottom > unten - 20) b.scrollTop += z.bottom - unten + 60;
+        return;
+      }
       if (unten - r.top < Math.min(r.height, 120)) f.scrollIntoView({ block: 'center' });
     };
     for (const t of [450, 1000]) setTimeout(zeigen, t);

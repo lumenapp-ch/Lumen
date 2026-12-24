@@ -9,6 +9,8 @@ struct LumenWidgets: WidgetBundle {
         EvangeliumWidget()
         WortWidget()
         HeiligerWidget()
+        DurchatmenWidget()
+        if #available(iOS 18.0, *) { DurchatmenKnopf() }
         #if WIDGETS_EIGENE
         WebAppsWidget()
         TermineWidget()

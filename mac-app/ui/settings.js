@@ -390,25 +390,33 @@ function rmRender(i) {
       return;
     }
     st.textContent = 'Die 24 Stunden Bedenkzeit sind vorbei. Willst du den Antrag jetzt wirklich an deine Vertrauensperson senden?';
-    rmButton(i.email ? 'Ja, E-Mail an Vertrauensperson vorbereiten' : 'Ja, Text für die Nachricht kopieren', () => rmDo('removalSend'));
+    rmButton(i.email ? 'Ja, E-Mail an Vertrauensperson vorbereiten' : 'Ja, Text für die Nachricht kopieren', async () => { if (await rmDo('removalSend') && !i.email) say($('rmMsg'), 'Text kopiert. Füge ihn jetzt in eine Nachricht an deine Vertrauensperson ein.'); });
     if (i.email) rmButton('Text kopieren (für iMessage)', () => rmDo('removalSend', 'copy'), true);
     rmButton('Nein, Antrag zurückziehen', () => rmDo('removalCancel'), true);
     return;
   }
   if (s.status === 'gesendet') {
-    st.textContent = `Antrag am ${rmFmt(s.gesendetAm)} an deine Vertrauensperson gesendet. ` + (i.codes ? 'Wenn sie einverstanden ist, nennt sie dir ihren aktuellen 6-stelligen Lumen-Code. Gib ihn hier ein.' : 'Sie muss vorbeikommen und hier mit ihrem Passwort den Schutz aufheben (Freigabe-Codes sind nicht eingerichtet).') + ' Ohne Antwort verfällt der Antrag nach 7 Tagen.';
+    // Lumen verschickt nichts selbst: klar sagen, was noch zu tun ist (23.12.: stand als «gesendet» da, obwohl nur kopiert)
+    st.classList.add('off'); st.textContent = `Antrag bestätigt am ${rmFmt(s.gesendetAm)}. Ohne Antwort verfällt er nach 7 Tagen.`;
+    const teil = (titel, text) => { const d = document.createElement('div'), h = document.createElement('b'), p = document.createElement('p'); d.style.cssText = 'flex:1 1 100%;margin-top:4px'; h.textContent = titel; p.textContent = text; p.style.margin = '3px 0 2px'; d.append(h, p); a.append(d); };
+    const kopiert = async arg => { if (await rmDo('removalSend', arg)) say($('rmMsg'), 'Text kopiert. Füge ihn jetzt in eine Nachricht an deine Vertrauensperson ein.'); };
+    teil('1. Antrag selbst schicken', i.email ? 'Lumen verschickt nichts von allein. Schicke die vorbereitete E-Mail ab, oder kopiere den Text in eine andere Nachricht.' : 'Lumen verschickt nichts von allein. Kopiere den Text und schicke ihn deiner Vertrauensperson, z. B. per WhatsApp.');
+    if (i.email) rmButton('E-Mail nochmals öffnen', () => rmDo('removalSend'));
+    rmButton('Text kopieren', () => kopiert('copy'), !!i.email);
+    if (i.meldung) { const p = document.createElement('p'); p.style.cssText = 'flex:1 1 100%;margin:0'; p.textContent = 'Das verbundene Handy bekommt zusätzlich eine Sofort-Meldung.'; a.append(p); }
     if (i.codes) {
+      teil('2. Freigabe-Code eingeben', 'Ist deine Vertrauensperson einverstanden, nennt sie dir den Code aus ihrem Lumen Begleiter. Er wechselt alle 30 Sekunden.');
       const inp = document.createElement('input'); inp.placeholder = '6-stelliger Code'; inp.inputMode = 'numeric'; inp.maxLength = 7; inp.style.maxWidth = '160px'; a.append(inp);
       rmButton('Bestätigen und Lumen entfernen', async () => { if (await rmDo('removalCode', inp.value)) say($('rmMsg'), 'Code bestätigt. Lumen wird jetzt entfernt …'); });
-    }
-    rmButton(i.email ? 'Nachricht nochmals öffnen' : 'Text nochmals kopieren', () => rmDo('removalSend'), true);
+    } else teil('2. Schutz aufheben lassen', 'Deine Vertrauensperson muss vorbeikommen und hier mit ihrem Passwort den Schutz aufheben (Freigabe-Codes sind nicht eingerichtet).');
+    const leer = document.createElement('div'); leer.style.cssText = 'flex:1 1 100%;height:2px'; a.append(leer);
     rmButton('Antrag zurückziehen', () => rmDo('removalCancel'), true);
     return;
   }
   st.textContent = 'Antrag bestätigt. Lumen wird entfernt …';
 }
 async function rmLoad() { try { rmRender(await k.settings('removalGet')); } catch {} }
-rmLoad(); setInterval(() => { if (!document.activeElement || document.activeElement.tagName !== 'INPUT') rmLoad(); }, 30000);
+rmLoad(); setInterval(() => { if (!document.activeElement || document.activeElement.tagName !== 'INPUT' && !($('rmActions').querySelector('input') || {}).value) rmLoad(); }, 30000);
 
 // Normale Messenger-Apps sperren (wirkt nach «Speichern»)
 $('mAppsSperren').onclick = () => {

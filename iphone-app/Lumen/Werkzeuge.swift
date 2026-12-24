@@ -7,8 +7,9 @@ enum Werkzeuge {
                        "aufgaben", "notizen", "haushalt", "kontakte", "dateitresor", "rechner", "qr", "karte", "wetter", "dokumente", "uebersetzer", "timer", "tagesablauf",
                        "passwoerter", "profil", "sicherung", "zuhause", "darstellung", "sprachassistent"]
     static let standard = ["tagebuch", "heute", "bibel", "programm", "kalender", "karte"]
-    /// Seiten, die es am iPhone nicht gibt: Umzug (Mac), Sprachassistent (iOS hört nicht im Hintergrund; dafür Siri-Kurzbefehle)
-    static var nichtAmIPhone: Set<String> { Set(["sicherung", "sprachassistent", "zuhause"]).union(Kinder.shared.versteckt).union(Alter.versteckt) }
+    /// Seiten, die es am iPhone nicht gibt: Umzug (Mac), Sprachassistent (iOS hört nicht im Hintergrund; dafür Siri-Kurzbefehle).
+    /// «Zuhause schützen» erscheint wie am Mac erst, wenn es in den Einstellungen eingeschaltet ist.
+    static var nichtAmIPhone: Set<String> { Set(["sicherung", "sprachassistent"] + (Zuhause.an ? [] : ["zuhause"])).union(Kinder.shared.versteckt).union(Alter.versteckt) }
 
     private static let file: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Lumen", isDirectory: true)
@@ -32,9 +33,12 @@ enum Werkzeuge {
         guard ["werkzeuge.html", "mehr.html"].contains(page) else { return nil }
         switch cmd {
         case "start": return start()
-        case "messenger": return Messenger.an
+        case "messenger": return Messenger.an + (Zuhause.an ? ["zuhause"] : [])
         case "amIPhone": return Array(nichtAmIPhone)
         case "kind": return Kinder.shared.aktiv
+        case "meldungenDa": return Meldung.bereit
+        case "durchatmenDa": return AppStore.shared.settings.modus != "glaube"
+        case "wochenberichtDa": return !Kinder.shared.aktiv && (Meldung.bereit || !AppStore.shared.settings.reportEmail.isEmpty)
         #if STANDARDBROWSER || DEBUG
         case "standardbrowser": return Standardbrowser.da
         #endif
@@ -62,6 +66,7 @@ enum Werkzeuge {
         case "symbole": return .some(start())
         case "ermutigung": return .some(Begleiter.ermutigung())
         case "vpFrage": return .some(Fern.vpFrage(arg as? String ?? ""))
+        case "zwischenfrage": return .some(Zwischenfrage.handle(arg))
         case "ermutigungWeg": Begleiter.ermutigungWeg(); return .some(true)
         case "meinWort": return .some(NSNull())
         case "nachrichten": return .some([String: Any]())

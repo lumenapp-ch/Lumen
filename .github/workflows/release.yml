@@ -260,9 +260,11 @@ jobs:
           gh release upload "v${{ steps.v.outputs.version }}" --clobber "$RUNNER_TEMP/android/Lumen-Android.apk" "$RUNNER_TEMP/android/latest-android.json"
 
   # iPhone: an TestFlight senden (von dort aktualisiert sich die App selbst). Läuft erst, wenn die Apple-Secrets gesetzt sind.
+  # Zuerst ausgeschaltet (Wunsch der Person, 24.12.: beim App Store vorerst nichts tun): Erst die Repo-Variable LUMEN_TESTFLIGHT = an
+  # schickt jedes Update von selbst an TestFlight. Von Hand geht es über testflight.yml.
   testflight:
     needs: [vorab, release]
     # !cancelled(): läuft auch, wenn der iPhone-Bau übernommen und darum übersprungen wurde
-    if: ${{ !cancelled() && needs.vorab.outputs.exists == 'no' && needs.release.result == 'success' && inputs.ohne_iphone != 'ja' }}
+    if: ${{ !cancelled() && needs.vorab.outputs.exists == 'no' && needs.release.result == 'success' && inputs.ohne_iphone != 'ja' && vars.LUMEN_TESTFLIGHT == 'an' }}
     uses: ./.github/workflows/testflight.yml
     secrets: inherit

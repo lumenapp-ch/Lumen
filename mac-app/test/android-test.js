@@ -124,6 +124,13 @@ const bruecke = new Promise(fertig => {
   pruefe('Benutzername angedeutet', ['lukas@example.com', 'a@b.ch', 'lukas', ''].map(angedeutet), ['lu…@example.com', 'a…@b.ch', 'lu…', '']);
 }
 
+{ // Schutzregeln der Lumen-Seiten: Nur dieselben Seiten wie am Mac dürfen an den Formular-Dienst senden (lumenCsp in main.js und Fenster.kt)
+  const lies = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
+  const zeile = t => t.split('\n').find(z => z.includes("https://api.web3forms.com") && /seite/.test(z)) || '';
+  const seiten = z => (z.match(/[a-z]+\.html/g) || []).sort();
+  pruefe('Senden an den Formular-Dienst wie am Mac', seiten(zeile(lies('..', 'android-app/app/src/main/java/ch/lumenapp/lumen/Fenster.kt'))), seiten(zeile(lies('main.js'))));
+}
+
 Promise.all([zipFertig, bruecke]).then(() => {
 console.log(schlecht ? `${schlecht} Fehler, ${gut} gut` : `Android: alle ${gut} Prüfungen gut`);
 process.exit(schlecht ? 1 : 0);

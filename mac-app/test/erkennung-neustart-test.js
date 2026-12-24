@@ -60,7 +60,8 @@ async function inLumen() {
   await kurz();
   const fs = require('fs'), os = require('os'), http = require('http'), { _electron } = require('playwright');
   const bild = fs.readFileSync(path.join(DIR, 'ui', 'bilder', 'wald-fruehlingsweg-klein.jpg'));
-  const srv = http.createServer((q, r) => { if (/^\/b/.test(q.url)) { r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(bild); } r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<!doctype html><img src="/b${q.url.slice(1)}" width=300 height=200>`); });
+  const anderes = fs.readFileSync(path.join(DIR, 'ui', 'bilder', 'wald-herbstbaum-klein.jpg')); // für den Ausfall ein neues: Dasselbe Bild kennt Lumen schon als geprüft
+  const srv = http.createServer((q, r) => { if (/^\/b/.test(q.url)) { r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(/ausfall/.test(q.url) ? anderes : bild); } r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<!doctype html><img src="/b${q.url.slice(1)}" width=300 height=200>`); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-neustart-')), ud = path.join(home, '.config', 'Lumen'); fs.mkdirSync(ud, { recursive: true });
   fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify({ setupDone: true })); fs.writeFileSync(path.join(ud, 'werkzeuge.json'), JSON.stringify({ leisteGefragt: true })); fs.writeFileSync(path.join(ud, 'einfuehrung.json'), '{}');

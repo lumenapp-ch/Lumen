@@ -221,6 +221,28 @@
         }
       }
     },
+    "Durchatmen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respirer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a breath"
+          }
+        }
+      }
+    },
     "English": {
       "localizations": {
         "fr": {
@@ -833,6 +855,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "YouTube"
+          }
+        }
+      }
+    },
+    "Ziel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target"
+          }
+        }
+      }
+    },
+    "Öffnet Lumen bei der Hilfe für schwere Momente und pausiert den Browser 12 Minuten.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre Lumen sur l’aide pour les moments difficiles et met le navigateur en pause 12 minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre Lumen sull’aiuto per i momenti difficili e mette in pausa il browser per 12 minuti."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Lumen at the help for hard moments and pauses the browser for 12 minutes."
           }
         }
       }
