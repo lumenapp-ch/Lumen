@@ -47,7 +47,7 @@
         punkte: [[1, 'Hier suchst du im Internet.'], [2, 'Deine Web-Apps. Mit dem Plus fügst du weitere hinzu, zum Beispiel Telegram.'], [3, 'Hinter den drei Punkten liegen Lesezeichen, Verlauf und Downloads.']],
         szene: () => schirm('browser', true) },
       { kurz: 'Heute', nr: wo('heute'), h: 'Heute', lead: 'Hier beginnt dein Tag.',
-        punkte: [[1, ohne() ? 'Dein Schritt und ein Gedanke für heute. Du kannst die Kacheln selbst wählen.' : 'Dein Schritt für heute und der Tagesheilige. Du kannst die Kacheln selbst wählen.'], [2, '«Dein Tag» zeigt, was jetzt dran ist, vom Morgen bis zum Abend.'], [3, ohne() ? 'Dein Tagebuch kannst nur du lesen.' : 'Tagebuch und Bibel. Dein Tagebuch kannst nur du lesen.']],
+        punkte: [[1, ohne() ? 'Dein Schritt und ein Gedanke für heute. Du kannst die Kacheln selbst wählen.' : (window.lumenAusrichtung || 'katholisch') === 'katholisch' ? 'Dein Schritt für heute und der Tagesheilige. Du kannst die Kacheln selbst wählen.' : 'Dein Schritt und ein Bibelwort für heute. Du kannst die Kacheln selbst wählen.'], [2, '«Dein Tag» zeigt, was jetzt dran ist, vom Morgen bis zum Abend.'], [3, ohne() ? 'Dein Tagebuch kannst nur du lesen.' : 'Tagebuch und Bibel. Dein Tagebuch kannst nur du lesen.']],
         szene: () => schirm('heute', true) },
       ...(kind() ? [] : [{ kurz: 'Kurse', nr: wo('kurse'), h: 'Kurse', lead: 'Geführte Wege, die dich Schritt für Schritt begleiten.',
         punkte: [[1, 'Dein laufender Kurs steht oben. Jeder Tag öffnet sich an seinem Tag.'], [2, 'Darunter wählst du, was du stärken möchtest, und findest den passenden Kurs.']],
