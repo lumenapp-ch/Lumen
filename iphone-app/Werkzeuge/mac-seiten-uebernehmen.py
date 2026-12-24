@@ -436,6 +436,15 @@ def tagesablauf_lib():
         '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
         'var TA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
 tagesablauf_lib()
+# Mitteilungen und Wochenplan: gleiche Regeln wie am Mac (Mitteilungsplan.swift)
+def mitteilungen_lib():
+    lib = (src.parent / 'lib' / 'mitteilungen.js').read_text(encoding='utf-8')
+    assert 'require(' not in lib, 'lib/mitteilungen.js: unbekannter Aufbau'
+    (dst / 'mitteilungen-lib.js').write_text(
+        '// Mitteilungen und Zeiten am iPhone: gleiche Regeln wie am Mac (lib/mitteilungen.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var MT = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
+mitteilungen_lib()
 # Passwörter: gleiche Hauptadressen und gleiches Zusammenführen von Doppelten wie am Mac (Passwoerter.swift, abgleich-werk.js)
 def passwort_lib():
     lib = src.parent / 'lib'

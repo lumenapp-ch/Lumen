@@ -8711,5 +8711,7 @@
 "Dein Rückblick": "La tua retrospettiva",
 "Deine Abendroutine": "La tua routine serale",
 "Nimm dir ein paar Minuten für deinen Abend.": "Prenditi qualche minuto per la tua serata.",
-"Heute Nacht {0} bis {1} Uhr": "Stanotte dalle {0} alle {1}"
+"Heute Nacht {0} bis {1} Uhr": "Stanotte dalle {0} alle {1}",
+"Mitteilungen und Zeiten (welche Themen dich erreichen, «Heute alles still», «Diskret anzeigen», Bettzeit und Aufstehen je Wochentag)": "Notifiche e orari (quali temi ti raggiungono, «Oggi tutto in silenzio», «Mostra con discrezione», ora di dormire e sveglia per ogni giorno della settimana)",
+"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "solo su questo dispositivo. Lumen calcola sul dispositivo, a partire dal diario, quale promemoria serve ancora oggi, per esempio se la routine del mattino è già fatta. Con «Mostra con discrezione» le notifiche non contengono né nomi né contenuti"
 }

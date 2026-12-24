@@ -445,7 +445,7 @@ struct KindEinrichtung: View {
                 KindInfoInhalt()
                 Button("Lumen starten") {
                     store.setupDone = true
-                    Diary.shared.scheduleReminders()
+                    Mitteilungsplan.erlaubnisFragen()
                 }
                 .buttonStyle(LumenButtonStyle())
             }

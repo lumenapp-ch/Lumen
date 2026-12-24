@@ -27,21 +27,19 @@ enum FocusTimes {
     }
     static var zeiten: [[String: Any]] { stored["zeiten"] as? [[String: Any]] ?? [] }
 
-    // MARK: Schlafenszeit (wie Mac 1.24)
+    // MARK: Schlafenszeit (Wochenplan auf «Mitteilungen und Zeiten», Regeln in Mitteilungsplan.swift)
 
-    static func schlafCfg() -> [String: Any] {
-        let z = stored["schlaf"] as? [String: Any] ?? [:]
-        return ["an": z["an"] as? Bool ?? false, "ab": hm(z["ab"]) ?? "22:30", "bis": hm(z["bis"]) ?? "06:30"]
+    static var schlafRoh: [String: Any] { stored["schlaf"] as? [String: Any] ?? [:] }
+    static func schlafSetzen(_ s: [String: Any]) {
+        var o = stored, x = s
+        // ab und bis (Sonntag) bleiben für ältere Versionen stehen
+        if let so = (s["plan"] as? [[String: Any]])?.first { x["ab"] = so["ab"]; x["bis"] = so["bis"] }
+        o["schlaf"] = x
+        sichern(o)
     }
-
+    static func schlafCfg() -> [String: Any] { Mitteilungsplan.schlafCfg() }
     static func inSchlaf(_ now: Date = Date()) -> Bool {
-        let c = schlafCfg()
-        guard AppStore.shared.settings.enabled, c["an"] as? Bool == true, now >= schlafPlus.bis else { return false }
-        let f = mins(c["ab"] as? String ?? ""), t = mins(c["bis"] as? String ?? "")
-        guard f != t else { return false }
-        let cal = Calendar(identifier: .gregorian)
-        let m = cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)
-        return f < t ? m >= f && m < t : m >= f || m < t
+        AppStore.shared.settings.enabled && now >= schlafPlus.bis && Mitteilungsplan.imSchlaf(now)
     }
 
     /// Einmal pro Nacht 30 Minuten verlängern, wird vermerkt
@@ -59,11 +57,9 @@ enum FocusTimes {
 
     /// Hilfe nach einem Fall: Schlafenszeit ab 22 Uhr. Eine frühere bleibt, dann gibt es nichts zu ändern (false).
     static func schlafAb22() -> Bool {
-        let c = schlafCfg(), m = mins(c["ab"] as? String ?? "")
-        if c["an"] as? Bool == true, m >= 17 * 60, m <= 22 * 60 { return false }
-        var o = stored
-        o["schlaf"] = ["an": true, "ab": "22:00", "bis": c["bis"] as? String ?? "06:30"] as [String: Any]
-        sichern(o)
+        guard let neu = Mitteilungsplan.ab22() else { return false }
+        schlafSetzen(neu)
+        Mitteilungsplan.planen()
         return true
     }
 
@@ -143,9 +139,6 @@ enum FocusTimes {
             let z = Array(list.compactMap(clean).prefix(30))
             var o = stored
             o["zeiten"] = z
-            if let c = (arg as? [String: Any])?["schlaf"] as? [String: Any] {
-                o["schlaf"] = ["an": c["an"] as? Bool ?? false, "ab": hm(c["ab"]) ?? "22:30", "bis": hm(c["bis"]) ?? "06:30"]
-            }
             sichern(o)
             return ["ok": true, "zeiten": z] as [String: Any]
         case "open":
@@ -171,39 +164,15 @@ enum FocusTimes {
 
     /// Hinweis zu Beginn jeder Fokuszeit (wöchentlich wiederkehrend)
     static func scheduleNotifications() {
-        let center = UNUserNotificationCenter.current()
-        center.getPendingNotificationRequests { reqs in
-            let old = reqs.map(\.identifier).filter { $0.hasPrefix("lumen.fokuszeit.") || $0 == "lumen.schlaf" }
-            center.removePendingNotificationRequests(withIdentifiers: old)
-        }
-        // 15 Minuten vor der Schlafenszeit erinnern
-        let sc = schlafCfg()
-        if sc["an"] as? Bool == true, let ab = sc["ab"] as? String {
-            let m = (mins(ab) - 15 + 1440) % 1440
-            let content = UNMutableNotificationContent()
-            content.title = I18n.t("Bald Schlafenszeit")
-            content.body = I18n.t("Um {0} Uhr ist Schlafenszeit. Schliess den Tag im Tagebuch ab und leg den Bildschirm weg.", ab)
-            var dc = DateComponents()
-            dc.hour = m / 60
-            dc.minute = m % 60
-            center.add(UNNotificationRequest(identifier: "lumen.schlaf", content: content,
-                                             trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
-        }
+        var neu: [UNNotificationRequest] = []
         for z in zeiten where z["an"] as? Bool != false {
             guard let von = hm(z["von"]), let bis = hm(z["bis"]) else { continue }
             let titel = z["titel"] as? String ?? "Fokus"
-            let content = UNMutableNotificationContent()
-            content.title = I18n.t("Fokuszeit: {0}", titel)
-            content.body = I18n.t("Bis {0} Uhr ist Lumen auf {1} ausgerichtet.", bis, titel) + " "
+            let text = I18n.t("Bis {0} Uhr ist Lumen auf {1} ausgerichtet.", bis, titel) + " "
                 + (z["art"] as? String == "ablenkung" ? I18n.t("Ablenkungen sind gesperrt.") : I18n.t("Nur deine gewählten Seiten sind offen."))
-            for t in tage(z) {
-                var dc = DateComponents()
-                dc.weekday = t + 1
-                dc.hour = mins(von) / 60
-                dc.minute = mins(von) % 60
-                center.add(UNNotificationRequest(identifier: "lumen.fokuszeit.\(z["id"] ?? "")-\(t)", content: content,
-                                                 trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
-            }
+            let c = Mitteilungsplan.inhalt("fokus", I18n.t("Fokuszeit: {0}", titel), text, ton: false)
+            for t in tage(z) { neu += Mitteilungsplan.jedeWoche("fokus", id: "lumen.fokuszeit.\(z["id"] ?? "")-\(t)", c, tag: t, minuten: mins(von)) }
         }
+        Mitteilungsplan.ersetzen(["lumen.fokuszeit."], neu)
     }
 }

@@ -8727,5 +8727,7 @@
 "Dein Rückblick": "Ta rétrospective",
 "Deine Abendroutine": "Ta routine du soir",
 "Nimm dir ein paar Minuten für deinen Abend.": "Prends quelques minutes pour ta soirée.",
-"Heute Nacht {0} bis {1} Uhr": "Cette nuit, de {0} à {1}"
+"Heute Nacht {0} bis {1} Uhr": "Cette nuit, de {0} à {1}",
+"Mitteilungen und Zeiten (welche Themen dich erreichen, «Heute alles still», «Diskret anzeigen», Bettzeit und Aufstehen je Wochentag)": "Notifications et horaires (les thèmes qui te parviennent, « Silence pour aujourd’hui », « Affichage discret », coucher et lever pour chaque jour de la semaine)",
+"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "uniquement sur cet appareil. Lumen calcule sur l’appareil, à partir du journal, quel rappel est encore utile aujourd’hui, par exemple si la routine du matin est déjà faite. Avec « Affichage discret », les notifications ne contiennent ni nom ni contenu"
 }

@@ -8681,5 +8681,7 @@
 "Dein Rückblick": "Your look back",
 "Deine Abendroutine": "Your evening routine",
 "Nimm dir ein paar Minuten für deinen Abend.": "Take a few minutes for your evening.",
-"Heute Nacht {0} bis {1} Uhr": "Tonight {0} to {1}"
+"Heute Nacht {0} bis {1} Uhr": "Tonight {0} to {1}",
+"Mitteilungen und Zeiten (welche Themen dich erreichen, «Heute alles still», «Diskret anzeigen», Bettzeit und Aufstehen je Wochentag)": "Notifications and times (which topics reach you, “All quiet today”, “Show discreetly”, bedtime and getting up for each day of the week)",
+"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "on this device only. Lumen works out on the device, from the journal, which reminder is still needed today, for example whether the morning routine is already done. With “Show discreetly”, notifications contain neither names nor content"
 }
