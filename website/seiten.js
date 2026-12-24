@@ -16,5 +16,8 @@
       $$('.fragen section').forEach(x => { x.hidden = !$('details:not([hidden])', x); });
       leer.hidden = n > 0;
     };
+    // Link auf eine bestimmte Frage (hilfe.html#streaming): gleich aufklappen
+    const zeig = () => { const d = document.getElementById(location.hash.slice(1)); if (d && d.matches('details')) { d.open = true; d.scrollIntoView({ block: 'center' }); } };
+    addEventListener('hashchange', zeig); zeig();
   }
 })();

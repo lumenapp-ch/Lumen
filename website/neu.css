@@ -693,6 +693,7 @@ button.btn{font-family:Text;cursor:pointer}
 .bald.ganz~.mehrk{display:none}
 .alles summary{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .alles summary::-webkit-details-marker{display:none}
+section details p a{text-decoration:underline;text-underline-offset:3px}
 .alles summary::after{content:"+";font:400 30px/1 Text;color:#8a6414}
 .alles [open] summary::after{content:"–"}
 @media(max-width:700px){
