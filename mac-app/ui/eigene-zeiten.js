@@ -1,4 +1,4 @@
-// «Mein Tagesablauf», Abschnitt «Fokus- und Schlafenszeit» (bis 23.12. eine eigene Seite «Fokuszeiten»).
+// «Mein Tagesablauf», Abschnitt «Fokuszeit» (bis 23.12. eine eigene Seite «Fokuszeiten»).
 // Gespeichert wird wie bisher in fokuszeiten.json (Befehl «fokus»), darum bleibt alles Eingetragene bestehen.
 (() => {
   const FOKUS_SVG = '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>';
@@ -8,10 +8,10 @@
     { titel: 'Schule', tage: [1, 2, 3, 4, 5], von: '08:00', bis: '12:00' },
     { titel: 'Arbeit', tage: [1, 2, 3, 4, 5], von: '09:00', bis: '17:00' },
     { titel: 'Eigene', tage: null, von: '18:00', bis: '19:00' }];
-  let zeiten = [], schlaf = { an: false, ab: '22:30', bis: '06:30' }, aktiv = null;
+  let zeiten = [], schlaf = null, aktiv = null;
   const auf = new Set(), T = x => window.t ? window.t(x) : x;
   const speichern = lumenVerzoegert(async () => {
-    const r = await L.fokus('save', { zeiten, schlaf });
+    const r = await L.fokus('save', { zeiten });
     $('ezGesagt').textContent = r && r.ok ? 'Gespeichert ✓' : 'Konnte nicht speichern.';
     setTimeout(() => { $('ezGesagt').textContent = ''; }, 2500);
     const s = await L.fokus('list'); if (s) { aktiv = s.aktiv; for (const f of nach) f(); }
@@ -36,13 +36,15 @@
     for (const [k, v] of [['Von', a], ['Bis', b]]) { const e = el('input'); e.type = 'time'; e.value = v; e.setAttribute('aria-label', k); e.onchange = () => { if (e.value) fn(k, e.value); }; r.append(el('span', '', k === 'Von' ? 'Von' : 'bis'), e); }
     return r;
   }
+  // Die Nacht hat ihren eigenen Wochenplan auf «Mitteilungen und Zeiten»; hier steht nur, was heute gilt
+  function nachtZeile() {
+    const b = el('button', 'pfeil'), r = el('div', 'z'), f = el('span', 'fl schlaf'), t = el('div', 't'); b.type = 'button'; f.innerHTML = svg('schlaf');
+    t.append(el('b', '', 'Bettzeit und Mitteilungen'), el('small', '', schlaf ? `Heute Nacht ${uhr(schlaf.ab)} bis ${uhr(schlaf.bis)} Uhr` : ''));
+    r.append(f, t); r.insertAdjacentHTML('beforeend', svg('pf', 17, 'pf')); b.append(r); b.onclick = () => L.ui('seite', 'mitteilungen'); $('ezNacht').replaceChildren(b);
+  }
   function bauen() {
     const box = $('ez'); box.textContent = ''; nach = [];
-    const s = zeile('schlaf', 'schlaf', b => { b.textContent = 'Schlafenszeit'; }, () => schlaf.an ? [`${uhr(schlaf.ab)} bis ${uhr(schlaf.bis)} Uhr`, 'nur Bibel, Tagebuch und Gebet offen'] : ['Aus']);
-    s.i.append(schalter(schlaf.an, 'Schlafenszeit', x => { schlaf.an = x; save(); }),
-      vonBis(schlaf.ab, schlaf.bis, (k, v) => { schlaf[k === 'Von' ? 'ab' : 'bis'] = v; save(); }),
-      el('p', 'hin', '15 Minuten vorher erinnert dich Lumen. Einmal pro Nacht kannst du um 30 Minuten verlängern.'));
-    box.append(s.d);
+    box.hidden = !zeiten.length;
     zeiten.forEach(z => {
       const x = zeile(z.id, 'fokus', b => { b.textContent = z.titel; b.translate = false; }, () => {
         if (!z.tage.length) return ['Kein Tag gewählt'];
@@ -75,11 +77,11 @@
     };
     $('ezNeu').append(b);
   }
-  // Von «Fokus- und Schlafenszeiten» (Einstellungen, Suche, Startseite, Timer) gleich zu diesem Abschnitt
+  // Von «Fokuszeiten» (Einstellungen, Suche, Startseite, Timer) gleich zu diesem Abschnitt
   const hin = () => { if (location.hash === '#eigene') $('eigene').scrollIntoView({ block: 'start' }); };
   addEventListener('hashchange', hin);
   L.fokus('list').then(r => {
     if (!r) return;
-    zeiten = r.zeiten || []; schlaf = { ...schlaf, ...r.schlaf }; aktiv = r.aktiv; bauen(); hin(); setTimeout(hin, 300);
+    zeiten = r.zeiten || []; schlaf = r.schlaf; aktiv = r.aktiv; nachtZeile(); bauen(); hin(); setTimeout(hin, 300);
   });
 })();

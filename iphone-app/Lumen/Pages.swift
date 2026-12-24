@@ -522,7 +522,7 @@ final class Diary {
         switch cmd {
         case "get":
             flushUsage()
-            return data
+            return data.merging(["abschlussHeute": Mitteilungsplan.abschlussAb()]) { $1 }
         case "saveDay":
             guard let a = arg as? [String: Any], let date = a["date"] as? String,
                   date.range(of: "^\\d{4}-\\d\\d-\\d\\d$", options: .regularExpression) != nil else { return nil }
@@ -535,7 +535,7 @@ final class Diary {
             var next = a["day"] as? [String: Any] ?? [:]
             if isToday, !Self.sameRein(next["rein"], prev["rein"]) {
                 let per = (next["ende"] as? String).flatMap { $0.range(of: "^\\d{1,2}:\\d{2}$", options: .regularExpression) != nil ? $0 : nil }
-                let ab = (per ?? config["abschlussAb"] as? String ?? "21:00").split(separator: ":").compactMap { Int($0) }
+                let ab = (per ?? Mitteilungsplan.abschlussAb()).split(separator: ":").compactMap { Int($0) }
                 let abMin = min(23 * 60 + 30, max(per != nil ? 17 * 60 : 18 * 60, (ab.first ?? 21) * 60 + (ab.count > 1 ? ab[1] : 0)))
                 if cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now) < abMin {
                     next["rein"] = prev["rein"] ?? NSNull()
@@ -602,7 +602,6 @@ final class Diary {
             c["_t"] = Date().timeIntervalSince1970 * 1000
             data["config"] = c
             save()
-            scheduleReminders()
             return true
         case "sos":
             Guard.shared.startSos()
@@ -683,46 +682,11 @@ final class Diary {
 
     func save(sync: Bool = true) {
         if sync { Sync.soon(); Abgleich.bald() }
+        Mitteilungsplan.bald()
         guard let d = try? JSONSerialization.data(withJSONObject: data) else { return }
         try? d.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
-    /// Erinnerungen am Morgen und am Abend, wie am Mac (Standard 07:00 und 21:30).
-    func scheduleReminders() {
-        let cfg = config
-        let items: [(String, String, String, String, Int?)] = [
-            ("lumen.morgen", cfg["morning"] as? String ?? "07:00", "Guten Morgen", "Zeit für deine Gewohnheiten und die Ziele für heute.", nil),
-            ("lumen.abend", cfg["evening"] as? String ?? "21:30", "Abendreflexion", "Wie war dein Tag? Nimm dir ein paar Minuten für dein Tagebuch.", nil),
-            // Sonntag (weekday 1): Wochenrückblick
-            ("lumen.ende", "15:00", "Wann endet dein Tag heute?",
-             "Kurz festlegen, ab wann du den Tag im Tagebuch abschliesst. Standard: \(cfg["abschlussAb"] as? String ?? "21:00") Uhr.", nil),
-            ("lumen.woche", cfg["weekReview"] as? String ?? "18:00", "Wochenrückblick",
-             "Nimm dir fünf Minuten: Was war gut, wofür bist du dankbar, was nimmst du dir vor?", 1)
-        ]
-        let texte = items.map { ($0.0, $0.1, I18n.satz($0.2), I18n.satz($0.3), $0.4) }
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: items.map { $0.0 })
-        #if DEBUG
-        if UserDefaults.standard.string(forKey: "LumenVorschau") != nil { return }   // Bildschirmfotos ohne Mitteilungs-Frage
-        #endif
-        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
-            guard granted else { return }
-            for (id, time, title, body, weekday) in texte {
-                let parts = time.split(separator: ":").compactMap { Int($0) }
-                guard parts.count == 2 else { continue }
-                let content = UNMutableNotificationContent()
-                content.title = title
-                content.body = body
-                content.sound = .default
-                var dc = DateComponents()
-                dc.hour = parts[0]
-                dc.minute = parts[1]
-                dc.weekday = weekday
-                center.add(UNNotificationRequest(identifier: id, content: content,
-                                                 trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
-            }
-        }
-    }
 }
 
 private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
@@ -778,6 +742,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "programm" { return (Program.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "wetter" { return (await Weather.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "tagesablauf" { return (Tagesablauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "mitteilungen" { return (await Mitteilungsplan.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "fokus" { return (FocusTimes.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "look" && cmd == "foto" { return (await Look.foto(arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "look" { return (Look.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
