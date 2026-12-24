@@ -251,6 +251,7 @@ input:focus,#q:focus{border-color:${a}!important}`;
       window.lumenName = look.anzeigeName || ''; if (window.lumenGruss) window.lumenGruss(window.lumenName);
       window.lumenPatron = look.patron || ''; window.lumenNovene = look.novene || null; if (window.lumenPatronFest) window.lumenPatronFest(window.lumenPatron);
       window.lumenUhrArt = look.uhr || 'digital'; window.lumenUhrSek = !!look.sekunden; if (window.lumenUhr) window.lumenUhr();
+      if ((look.kacheln || '') !== (window.lumenKacheln || '')) { window.lumenKacheln = look.kacheln || ''; if (window.lumenKachelnNeu) window.lumenKachelnNeu(); } // welche zwei grossen Kacheln
       // Bild oben hinter dem Gruss: gewählt, «Wechselt von selbst» oder eigenes Foto; sonst die Berge (Standard seit 22.12.), bei «Kein Bild» nichts
       const H = window.LUMEN_HINTERGRUND, b = H ? H.jetzt(new Date(), look, window.LUMEN_BILDER || {}) : { id: '' };
       if (document.body) {

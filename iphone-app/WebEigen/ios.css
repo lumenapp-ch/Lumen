@@ -409,6 +409,8 @@ body.heuteneu .links{gap:12px}
 body.heuteneu .page .sk.tf-saeule{min-height:236px;padding:20px 22px!important;border-radius:18px}
 body.heuteneu .page .heute.tf-heute{min-height:150px;padding:16px 20px!important;border-radius:18px}
 body.heuteneu .heute.tf-heute h2{font-size:23px}
+body.heuteneu .page .sk.tf-saeule.kklein{min-height:150px;padding:16px 20px!important}body.heuteneu .page .sk.tf-saeule.kklein b{font-size:23px}
+body.heuteneu .page .heute.tf-heute.kgross{min-height:236px;padding:20px 22px!important}body.heuteneu .heute.tf-heute.kgross h2{font-size:30px}
 body.heuteneu .page .today:not(.ta) .frage{white-space:normal;font-size:17px}
 body.heuteneu .today .kranz{position:absolute;top:14px;right:0;margin:0}
 body.heuteneu .page .today h3{font-size:25px}
@@ -464,7 +466,7 @@ body.heuteneu #hliste{display:flex;flex-wrap:wrap;column-gap:20px;margin-top:20p
 body.heuteneu #hliste .hz{flex:1 0 100%;min-height:54px;padding:7px 0}
 body.heuteneu #hliste .hz.halb{flex:1 1 calc(50% - 10px);min-width:150px;width:auto} /* kleines Handy oder grosse Schrift: untereinander statt «Tagebuc-h» */
 body.heuteneu .today:has(.kranz) .frage{padding-right:84px}
-@media (max-width:350px){body.heuteneu .page .sk.tf-saeule b{font-size:32px}}
+@media (max-width:350px){body.heuteneu .page .sk.tf-saeule.kgross b{font-size:32px}}
 
 /* ---- Breite Bildschirme (iPad): gleiche Seiten, aber mit angenehmer Zeilenlänge ---- */
 @media (min-width:701px){

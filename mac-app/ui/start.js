@@ -67,12 +67,12 @@ let startZahl = {};
 async function symbole() {
   $('wegIc').className = window.LUMEN_TON.weg; $('wegIc').innerHTML = window.lumenSvg('weg', 24);
   const links = (L && L.leiste && await L.leiste()) || []; // unten steht nur, was weder in der Seitenleiste noch als Karte oben da ist
-  const l = window.lumenArStart((L && L.symbole && await L.symbole()) || window.LUMEN_START_STANDARD).filter(k => k !== 'heute' && !links.includes(k));
+  const l = window.lumenArStart((L && L.symbole && await L.symbole()) || window.LUMEN_START_STANDARD).filter(k => !(k === 'heute' && kachelWahl().includes('heute')) && !(k === 'programm' && kachelWahl().includes('kurs')) && !links.includes(k));
   $('symbole').innerHTML = l.map(k => `<a class="ic${(window._ruht || []).includes(k) ? ' ruht' : ''}" href="#" data-seite="${k}"${k === 'programm' ? ' id="progTile"' : ''}><div class="${window.LUMEN_TON[k]}">${window.lumenSvg(k, 24)}</div>${k === 'programm' ? '<i class="dotp" id="prgDot"></i>' : ''}${startZahl[k] ? `<i class="nz">${startZahl[k] > 99 ? '99+' : startZahl[k]}</i>` : ''}${window.LUMEN_NAMEN[k]}</a>`).join('');
   if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
   for (const a of document.querySelectorAll('.ic[data-seite]')) a.onclick = e => { e.preventDefault(); L && L.seite && L.seite(a.dataset.seite); };
 }
-symbole();
+kachelnOrdnen(); symbole();
 // Neue Nachrichten als Zahl auf den Symbolen (Mail, WhatsApp, Telegram, Threema), alle 15 Sekunden nachgeführt
 async function startNachr() { const z = (L && L.nachrichten && await L.nachrichten()) || {}; if (JSON.stringify(z) !== JSON.stringify(startZahl)) { startZahl = z; symbole(); } }
 // Über Mitternacht offen geblieben (am iPhone üblich): neu laden, sonst stehen Datum, Gruss und Heiliger von gestern neben der Säule von heute. Wer gerade schreibt, wird nicht gestört.
@@ -202,20 +202,41 @@ function tagZeigen(tag) {
   const f = neu('form'), q = neu('input'); q.placeholder = 'Im Web suchen'; q.setAttribute('aria-label', 'Im Web suchen'); q.value = getippt || $('q').value; f.onsubmit = suchen; f.append(q); g.append(f);
   if (fokus && !window.lumenIOS) q.focus();
 }
+// Die zwei grossen Kacheln (Wunsch 24.12.): Säule des Tages und Tagesheiliger, oder statt einer davon der eigene Kurs. Wahl unter «Darstellung», zuerst die grosse.
+// Auf Kindergeräten bleibt es bei der Voreinstellung.
+function kachelWahl() {
+  const w = String(window.lumenKacheln || '').split('-');
+  return !document.documentElement.classList.contains('kind') && w.length === 2 && w[0] !== w[1] && w.every(k => ['saeule', 'heute', 'kurs'].includes(k)) ? w : ['saeule', 'heute'];
+}
+function kachelnOrdnen() {
+  const w = kachelWahl(), da = { saeule: $('sk'), heute: $('heuteCard'), kurs: $('kk') };
+  for (const [k, e] of Object.entries(da)) { e.classList.toggle('kaus', !w.includes(k)); e.classList.toggle('kgross', k === w[0]); e.classList.toggle('kklein', k === w[1]); }
+  if ($('links').children[0] !== da[w[0]] || $('links').children[1] !== da[w[1]]) $('links').prepend(da[w[0]], da[w[1]]); // auch für Tastatur und VoiceOver in dieser Reihenfolge
+}
+window.lumenKachelnNeu = () => { kachelnOrdnen(); symbole(); refresh(); };
+function kachelFuellen(k, oben, name, text, { eigen, ok, knopf, bild, ort, tun }) {
+  k.style.setProperty('background-image', `url("bilder/${bild}.jpg"), url("bilder/${bild}-klein.jpg")`, 'important'); k.style.setProperty('background-position', ort || 'center', 'important');
+  const ja = neu('span', 'ja'); ja.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; ja.append(neu('span', '', 'Gemacht'));
+  const t = neu('span', 't', text); if (eigen) t.translate = false;
+  k.onclick = tun; k.replaceChildren(neu('span', '', oben), neu('b', '', name), t, ok ? ja : neu('span', 'auf', knopf || 'Öffnen'));
+}
+// Mein Kurs: wie bei der Säule ohne Zahl und Titel des Tages, die sieht man erst nach dem Öffnen
+let kkAlt = '';
+function kursZeigen(p) {
+  const stand = JSON.stringify(p ? [p.id, p.titel, p.fertig, p.erledigt] : 0); if (stand === kkAlt) return; kkAlt = stand;
+  if (!p) return kachelFuellen($('kk'), 'Mein Kurs', 'Finde deinen Weg', 'Jeden Tag ein kleiner Schritt.', { knopf: 'Kurse ansehen', bild: window.lumenSaeulen.kursBild({}), tun: kursOeffnen });
+  kachelFuellen($('kk'), 'Mein Kurs', p.titel, p.fertig ? 'Deine Urkunde wartet' : p.erledigt ? '' : 'Dein Schritt für heute ist bereit.', { ok: !p.fertig && p.erledigt, bild: window.lumenSaeulen.kursBild(p), tun: kursOeffnen });
+}
 // Säule des Tages: ein kleiner Schritt mit Bild, Antippen öffnet saeule.html. Auf Kindergeräten bleibt die Karte weg.
 let skAlt = '';
-// Wer «90 Tage Freiheit» geht, sieht hier stattdessen den Tag dieses Weges mit der Säule der Woche, damit nichts doppelt steht.
+// Wer «90 Tage Freiheit» geht, sieht hier stattdessen (ausser «Mein Kurs» steht als eigene Kachel da) den Tag dieses Weges mit der Säule der Woche, damit nichts doppelt steht.
 function saeuleZeigen(x, weg) {
   const an = !!window.lumenSaeulen && !document.documentElement.classList.contains('kind'), k = $('sk');
   k.classList.toggle('hidden', !an); if (!an) return;
   const w = weg && window.lumenSaeulen.weg(weg.n, window.lumenAusrichtung);
   const ein = w ? { ok: weg.erledigt } : x || {}, s = w ? { ...w, schritt: weg.erledigt ? '' : 'Dein Schritt für heute ist bereit.' } : window.lumenSaeulen.fuerTag(new Date(), { ausrichtung: window.lumenAusrichtung, modus: document.documentElement.classList.contains('modus-glaube') ? 'glaube' : '' }, ein);
   const stand = JSON.stringify([s, !!ein.ok]); if (stand === skAlt) return; skAlt = stand;
-  k.style.setProperty('background-image', `url("bilder/${s.bild}.jpg"), url("bilder/${s.bild}-klein.jpg")`, 'important'); k.style.setProperty('background-position', s.ort, 'important');
-  const ja = neu('span', 'ja'); ja.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; ja.append(neu('span', '', 'Gemacht'));
-  const t = neu('span', 't', s.schritt); if (s.eigen) t.translate = false;
-  k.onclick = w ? kursOeffnen : () => L && L.seite && L.seite('saeule');
-  k.replaceChildren(neu('span', '', w ? 'Dein Weg' : 'Heute'), neu('b', '', s.name), t, ein.ok ? ja : neu('span', 'auf', 'Öffnen'));
+  kachelFuellen(k, w ? 'Dein Weg' : 'Heute', s.name, s.schritt, { eigen: s.eigen, ok: ein.ok, bild: s.bild, ort: s.ort, tun: w ? kursOeffnen : () => L && L.seite && L.seite('saeule') });
 }
 // Dein Tag als Weg vom Morgen zum Abend. Gemachtes leuchtet, das, was jetzt dran ist, hat einen Ring.
 const PT = {
@@ -270,7 +291,9 @@ function refresh() { if (L) L.today().then(t => {
   if (t.critical) { $('wegDot').style.display = 'block'; $('warn').style.display = 'block'; $('warn').textContent = `Kritische Phase: bisher meist um Tag ${t.median} schwer. Bleib wachsam.`; }
   const pgs = (t.programme || (t.programm ? [t.programm] : [])).filter(p => !p.bald);
   const w90 = !document.documentElement.classList.contains('kind') && pgs.find(p => p.id === 'reinheit' && !p.fertig);
-  saeuleZeigen(t.saeule, w90); pfadZeigen(t, pgs.filter(p => p !== w90));
+  const wahl = kachelWahl(), kurs = wahl.includes('kurs') && (w90 || pgs.find(p => !p.fertig) || pgs[0]), oben = wahl.includes('kurs') ? kurs : w90; // der Kurs steht schon als Kachel da, nicht nochmals in «Dein Tag»
+  if (wahl.includes('kurs')) kursZeigen(kurs);
+  saeuleZeigen(t.saeule, wahl.includes('kurs') ? null : w90); pfadZeigen(t, pgs.filter(p => p !== oben));
   window._prgPunkt = pgs.some(pg => !pg.fertig && !pg.erledigt); if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
   // Nur der eigene Leitsatz und was noch offen ist; die Fragen für den Tag stehen im Tagebuch
   const fr = $('frage'), eigenes = txt => { const x = neu('span', '', txt); x.translate = false; return x; }; fr.textContent = '';

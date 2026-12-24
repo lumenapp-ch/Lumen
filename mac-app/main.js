@@ -7419,6 +7419,7 @@ function lookPruefen(l, arg) {
   if (['normal', 'gross', 'sehrgross', 'riesig', 'maximal'].includes(arg.schrift)) l.schrift = arg.schrift;
   if ('kontrast' in arg) l.kontrast = arg.kontrast === true || arg.kontrast === 'an';
   if (['digital', 'analog', 'aus'].includes(arg.uhr)) l.uhr = arg.uhr;
+  if (/^(saeule-(heute|kurs)|heute-(saeule|kurs)|kurs-(saeule|heute))$/.test(arg.kacheln || '')) l.kacheln = arg.kacheln; // die zwei Kacheln auf der Startseite, zuerst die grosse
   if (typeof arg.name === 'string') l.name = arg.name.replace(/[<>\n\r]/g, '').trim().slice(0, 30);
   if ('anim' in arg) l.anim = !!arg.anim;
   if (['app', 'linie'].includes(arg.symbole)) l.symbole = arg.symbole;

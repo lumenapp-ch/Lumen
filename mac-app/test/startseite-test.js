@@ -43,6 +43,27 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     const [zoom, hoehe] = await s.evaluate(() => [document.querySelector('.page').style.zoom, innerHeight]);
     if (hoehe >= 750) assert.strictEqual(zoom, '', 'verkleinert auf ' + zoom);
     if (process.env.BILDER) await s.screenshot({ path: path.join(process.env.BILDER, 'startseite.png') });
+    // Die zwei grossen Kacheln wählen (Darstellung): zuerst die grosse, dann die kleine; was oben steht, steht sonst nirgends
+    const kacheln = () => s.$$eval('#links > *', l => l.filter(e => e.getClientRects().length).map(e => e.id));
+    assert.deepStrictEqual(await kacheln(), ['sk', 'heuteCard'], 'Voreinstellung');
+    const nurVonDort = await s.evaluate(() => window.lumenLook.look('set', { kacheln: 'kurs-heute' }).catch(() => null));
+    assert.ok(!nurVonDort || !nurVonDort.kacheln, 'Gewählt wird nur unter «Darstellung»');
+    await s.evaluate(() => { window.lumenKacheln = 'heute-kurs'; window.lumenKachelnNeu(); });
+    assert.deepStrictEqual(await kacheln(), ['heuteCard', 'kk']); await s.waitForSelector('#kk b');
+    await s.evaluate(() => kursZeigen(null)); assert.ok((await s.innerText('#kk')).includes('Kurse ansehen'), 'ohne Kurs'); // im Advent läuft von selbst einer
+    await s.evaluate(() => { window.lumenKacheln = 'saeule-kurs'; window.lumenKachelnNeu(); }); await s.waitForSelector('.ic[data-seite=heute]'); // der Tagesheilige rückt nach unten
+    await s.evaluate(() => kursZeigen({ id: 'reinheit', titel: '90 Tage Freiheit', tag: 'Nach einem Fall', n: 17, len: 90, erledigt: false }));
+    const kk = await s.innerText('#kk'); assert.ok(kk.includes('90 Tage Freiheit') && kk.includes('Dein Schritt für heute ist bereit.') && !/17|Fall/.test(kk), kk);
+    await s.evaluate(() => { window.lumenKacheln = 'kurs-kurs'; window.lumenKachelnNeu(); }); assert.deepStrictEqual(await kacheln(), ['sk', 'heuteCard'], 'Unsinn: Voreinstellung');
+    // Darstellung: wählen, tauschen, bleibt gespeichert
+    const fenster = async re => { for (let i = 0; i < 100; i++) { const x = app.windows().filter(x => !x.isClosed() && re.test(x.url())).pop(); if (x) return x; await w(100); } throw new Error('fehlt: ' + re); };
+    await s.click('#anpassen'); const d = await fenster(/app\/werkzeuge/);
+    await d.click('#kachelnAuf'); await d.waitForSelector('#kachelCard', { state: 'visible' });
+    await d.click('#kKlein >> text=Mein Kurs'); await d.waitForSelector('#kKlein .on >> text=Mein Kurs');
+    await d.click('#kGross >> text=Mein Kurs'); await d.waitForSelector('#kGross .on >> text=Mein Kurs'); assert.strictEqual(await d.innerText('#kKlein .on'), 'Säule des Tages', 'getauscht');
+    if (process.env.BILDER) { await d.mouse.move(5, 5); await d.screenshot({ path: path.join(process.env.BILDER, 'kacheln-wahl.png') }); }
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'darstellung.json'))).kacheln, 'kurs-saeule');
+    s = await fenster(/app\/start/); await s.reload(); await s.waitForFunction(() => document.querySelector('#links').firstElementChild.id === 'kk');
     // Eine Gewohnheit gleich hier abhaken
     await s.reload(); await s.click('.pt >> text=Lesen'); await s.waitForSelector('.pt.on >> text=Lesen');
     console.log('ok: Startseite', hoehe);
