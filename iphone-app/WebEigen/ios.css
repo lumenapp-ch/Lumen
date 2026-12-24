@@ -406,11 +406,11 @@ html.kind .heuteneu #heuteCard{display:none!important}
 body.heuteneu .page .main .today:not(.ta){display:block;padding:26px 0 0!important}
 body.heuteneu .page .main .today.ta{padding:24px 0 0!important}
 body.heuteneu .links{gap:12px}
-body.heuteneu .page .sk.tf-saeule{min-height:236px;padding:20px 22px!important;border-radius:18px}
-body.heuteneu .page .heute.tf-heute{min-height:150px;padding:16px 20px!important;border-radius:18px}
+body.heuteneu .page .sk.tf-saeule{min-height:200px;padding:20px 22px!important;border-radius:18px}
+body.heuteneu .page .heute.tf-heute{min-height:104px;padding:14px 20px!important;border-radius:18px}
 body.heuteneu .heute.tf-heute h2{font-size:23px}
-body.heuteneu .page .sk.tf-saeule.kklein{min-height:150px;padding:16px 20px!important}body.heuteneu .page .sk.tf-saeule.kklein b{font-size:23px}
-body.heuteneu .page .heute.tf-heute.kgross{min-height:236px;padding:20px 22px!important}body.heuteneu .heute.tf-heute.kgross h2{font-size:30px}
+body.heuteneu .page .sk.tf-saeule.kklein{min-height:104px;padding:14px 20px!important}body.heuteneu .kklein .auf,body.heuteneu .page .heute.tf-heute.kklein .mehr{display:none} /* die ganze Kachel ist antippbar */body.heuteneu .page .sk.tf-saeule.kklein b{font-size:23px}
+body.heuteneu .page .heute.tf-heute.kgross{min-height:200px;padding:20px 22px!important}body.heuteneu .heute.tf-heute.kgross h2{font-size:30px}
 body.heuteneu .page .today:not(.ta) .frage{white-space:normal;font-size:17px}
 body.heuteneu .today .kranz{position:absolute;top:14px;right:0;margin:0}
 body.heuteneu .page .today h3{font-size:25px}
@@ -423,6 +423,14 @@ body.heuteneu .pt.tf-dran{flex:none;height:auto;min-height:64px;margin:4px 0;pad
 body.heuteneu .pt.tf-dran .tf-pt{width:44px;height:44px}
 body.heuteneu .pt.tf-dran b,body.heuteneu .pt.tf-dran small{white-space:normal}body.heuteneu .pt.tf-dran small{font-size:16px}
 body.heuteneu .page #today .big{display:block;width:100%;min-height:50px;margin-top:16px;padding:12px;border-radius:14px;font-size:17px}
+/* Wunsch 24.12. («bisschen voll»): zuerst nur, was jetzt dran ist, darüber der Tag als Reihe von Punkten. Antippen zeigt die Namen */
+body.heuteneu .pfad.zu{flex-flow:row wrap;justify-content:space-between;gap:0}
+body.heuteneu .pfad.tf-pfad.zu::before{inset:0 0 auto;width:auto;height:56px;border-radius:28px;background:linear-gradient(90deg,#ffd69a,#fdeec4 38%,#c9c3dc 72%,#3b4676)}
+body.heuteneu .pfad.zu .pt:not(.tf-dran){flex:0 0 auto;min-height:56px;padding:6px 6px}
+body.heuteneu .pfad.zu .pt:not(.tf-dran) .ptx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.heuteneu .pfad.zu .pt.tf-dran{order:9;flex:0 0 100%;margin:12px 0 0}
+@media (max-width:350px){body.heuteneu .pfad.zu .pt:not(.tf-dran){padding:6px 3px}}
+body.heuteneu #pfadMehr{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:var(--acc);font:600 16px LumenText,-apple-system,sans-serif}
 .ios-nativ .heuteneu .pt,.ios-nativ #hliste .hz{font-family:-apple-system,sans-serif}
 #hliste{display:block}
 #hliste .hz{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:9px 0;border:0;border-top:1px solid rgba(128,128,128,.2);background:none;color:var(--fg);text-align:left;font:400 17px/1.3 LumenText,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
