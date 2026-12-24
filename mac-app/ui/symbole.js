@@ -92,7 +92,7 @@ window.lumenGruppen = an => window.LUMEN_GRUPPEN.map(([g, l]) => [g, l.filter(([
 
 // ---------- App-Symbole (Wahl der Person 21., 22. und 24.12.) ----------
 // Klare Kachelfarbe, ein weisser Gegenstand mit Schattenton, höchstens ein farbiger Akzent. 64er Raster, Gegenstand etwa 42 hoch.
-// Alle selbst gezeichnet, keine fremden Logos nachahmen. Unter «Darstellung» lässt sich zu den Linien-Symbolen wechseln (look.symbole = 'linie').
+// Alle selbst gezeichnet, keine fremden Logos nachahmen. Unter «Darstellung» wählt man look.symbole: 'auto' (hell oder dunkel wie Lumen, Standard), 'hell', 'dunkel' oder 'linie' (früheres 'app' gilt als 'auto').
 window.LUMEN_APPSYM = {};
 {
 const G=(id,a,b,x1=0,y1=0,x2=0,y2=1)=>`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -158,29 +158,87 @@ routinen:svg(V('rox','#ff9d7a','#e2583a')+S('M47.500 32a15.500 15.500 0 1 1-5-11
 weg:svg(V('wgx','#6cc4ff','#2f93ea')+K(39,22,14,'#ffe68a').replace('/>',' opacity=".45"/>')+K(39,22,9.500,'#ffd02e')+F('M0 34c14-9 26-7 36-4 11 3 19 2 28-3v37H0z','#5ccf79')+F('M0 45c10-7 20-7 30-3s22 5 34-4v26H0z','#2faa55')+F('M38.500 30.600c4 1.900 2.500 4.400-3 7-8 3.800-8.500 7.900-1 11.400C41 52 40.500 57 34 64h18c4.500-8 1.500-13-6-16.500-5.500-2.600-5-4.500-.5-6.900 5.500-3 3.500-7.800-3.500-9.400z','#fff')),
 });
 }
+// Dunkle Fassung der App-Symbole wie am Home-Bildschirm des iPhones (Wunsch 24.12.): gleiche Zeichnung, dunkler Grund,
+// das Zeichen trägt die Farbe der Kachel. Sie wird aus der hellen Fassung gerechnet, damit neue Symbole von selbst auch dunkel da sind.
+(() => {
+  const A = window.LUMEN_APPSYM;
+  const GRUND = ['#40434c', '#1c1e23'], LOCH = '#202126';
+  const hsl = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m; let h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; } return [h * 60, s, l]; };
+  const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  // Hauptfarbe je Zeichen (oben, unten), wo die Kachelfarbe auf Dunkel zu dunkel wäre
+  const HAUPT = { mail:['#6cbcff','#2f86f0'], aufgaben:['#8ce685','#36b85a'], tagebuch:['#e3a06a','#b86c36'], notizen:['#ffdb57','#f5ac0e'], timer:['#f4f6fa','#c3cad8'], rechner:['#e9ecf2','#aeb6c5'], qr:['#ffffff','#cfd4de'], settings:['#dfe4ec','#98a3b5'], profil:['#c3d0e8','#8195b8'], dateitresor:['#ccd5e6','#8b98b2'], alle:['#a9bdf5','#6f88d6'], beichte:['#c793ff','#8f4fe0'], fokuszeiten:['#99a6ff','#5f6eea'], uebersetzer:['#a7a4ff','#6a62f0'], programm:['#86a1ff','#4c69ee'], haushalt:['#56dc9b','#1fa66c'], sicherung:['#4cdba6','#17a273'], nachschlagen:['#54d0f7','#16a0dc'], bibel:['#ff6d63','#dd2f35'], kontakte:['#e9b182','#bd7a45'], einfuehrung:['#86d1ff','#3b9bf0'], heute_christlich:['#ffd458','#f5a313'], zuhause:['#8fcbff','#4289e6'], patron:['#4fd8ea','#159bb2'], kurs:['#86dc64','#45a82b'] };
+  // Einzelne Farben, die von der Regel abweichen
+  const EIGEN = { kontakte: { '#ffc53d': '#ffc53d', '#e93d33': '#ff5a4d', '#4aa3f0': '#4aa3f0' }, tagebuch: { '#e93d33': '#ff5a4d' }, heute: { '#fff6d8': '#ffe08a' }, dateitresor: { '#aeb7c8': '#7d889f' }, heute_ohne: { '#fff0c9': '#c79a3a' }, tagesablauf: { '#ffe2ae': '#b9803a' }, einfuehrung: { '#d9efff': '#1c2c44', '#26304f': '#dbe6f5' }, patron: { '#0c7387': '#202126' } };
+  // Ganze Bilder, die eigene dunkle Zeichnungen brauchen
+  const NEU = {};
+  const gr = id => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${GRUND[0]}"/><stop offset="1" stop-color="${GRUND[1]}"/></linearGradient>`;
+  const G = (id, d = '') => gr(id) + d + `</defs><rect width="64" height="64" fill="url(#${id})"/>`;
+  const svg = x => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${x}</svg>`;
+  const lin = (id, a, b, y1 = 8, y2 = 56) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  // Landkarte bei Nacht: dieselben Strassen, Wiesen und Nadel
+  NEU.karte = svg('<rect width="64" height="64" fill="#24272e"/><path d="M0 0h27L15 26 0 32z" fill="#2c5a3c"/><path d="M64 36v28H36l8-19z" fill="#2c5a3c"/><path d="M-4 52C14 46 22 60 34 70" fill="none" stroke="#2f6fa8" stroke-width="11"/><path d="M-4 39C16 33 28 30 34 18S46 2 48-4" fill="none" stroke="#6a707e" stroke-width="7.5"/><path d="M26 32c10 2 18 14 42 12" fill="none" stroke="#6a707e" stroke-width="5.5"/><g transform="translate(36 47) scale(1.42)"><path d="M0 0C-3.5-5.500-10-11.500-10-19a10 10 0 0 1 20 0C10-11.500 3.500-5.500 0 0z" fill="#ff5147"/><circle cy="-19" r="3.900" fill="#fff"/></g>');
+  // Weg zum Licht bei Dämmerung
+  NEU.weg = svg('<defs>' + lin('zdwa', '#262b45', '#4a3a4e', 0, 40) + '</defs><rect width="64" height="64" fill="url(#zdwa)"/><circle cx="39" cy="22" r="14" fill="#ffd77a" opacity=".22"/><circle cx="39" cy="22" r="9.500" fill="#ffc93a"/><path d="M0 34c14-9 26-7 36-4 11 3 19 2 28-3v37H0z" fill="#2b6b45"/><path d="M0 45c10-7 20-7 30-3s22 5 34-4v26H0z" fill="#1a4a30"/><path d="M38.500 30.600c4 1.900 2.500 4.400-3 7-8 3.800-8.500 7.900-1 11.400C41 52 40.500 57 34 64h18c4.500-8 1.500-13-6-16.500-5.500-2.600-5-4.500-.5-6.900 5.500-3 3.500-7.800-3.500-9.400z" fill="#f6e3b4"/>');
+  // Kalenderblatt: Das Blatt bleibt hell, damit die Zahl auch klein lesbar ist
+  NEU.kalender = svg(G('zdka', lin('zdkb', '#ff7468', '#e6413a', 11, 24)) + '<rect x="13" y="18" width="38" height="40" rx="6" fill="#4a4d57"/><rect x="9" y="11" width="46" height="43" rx="6.500" fill="#f4f5f8"/><path d="M15.500 11h33a6.500 6.500 0 0 1 6.500 6.500V24H9v-6.500a6.500 6.500 0 0 1 6.500-6.500z" fill="url(#zdkb)"/><path d="M21.500 7.500v8M42.500 7.500v8" fill="none" stroke="#ffd0cb" stroke-width="4.200" stroke-linecap="round"/><text x="32" y="49" text-anchor="middle" font-family="LumenText,Helvetica,Arial,sans-serif" font-weight="700" font-size="29" fill="#1d1f26">21</text>');
+  // Briefumschlag in Blau
+  NEU.mail = svg(G('zdma', lin('zdmb', '#74c2ff', '#2b80ee', 15, 50)) + '<rect x="9" y="15.500" width="46" height="34" rx="5.500" fill="url(#zdmb)"/><path d="M11 46.800 26.500 32M53 46.800 37.500 32" stroke="#1c4f9e" stroke-width="2" stroke-linecap="round"/><path d="M10.500 19 28.800 34.600a5 5 0 0 0 6.400 0L53.500 19" fill="none" stroke="#1b1d23" stroke-width="3.400" stroke-linecap="round"/>');
+  // Aufgaben: Häkchen in Grün, ohne Blatt
+  NEU.aufgaben = svg(G('zdau', lin('zdav', '#8ce685', '#36b85a')) + [0, 1, 2].map(i => { const y = 13 + i * 14; return (i < 2 ? `<rect x="11" y="${y}" width="11" height="11" rx="3.200" fill="url(#zdav)"/><path d="M13.800 ${y + 5.700}l2.200 2.300 3.500-4.500" fill="none" stroke="#17191d" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>` : `<rect x="12.200" y="${y + 1.200}" width="8.600" height="8.600" rx="2.400" fill="none" stroke="#8a90a0" stroke-width="2.400"/>`) + `<rect x="28" y="${y + 3.300}" width="${[25, 20, 23][i]}" height="4.400" rx="2.200" fill="${i < 2 ? '#8b919f' : '#eef0f4'}"/>`; }).join(''));
+  // Hörer in Rot mit hellem Herz
+  NEU.anlaufstellen = svg(G('zdan', lin('zdao', '#ff9079', '#e2463a')) + `<path d="${A.anlaufstellen.match(/<path d="([^"]+)"/)[1]}" fill="url(#zdao)"/>` + '<path transform="translate(44 20) scale(1.05)" d="M0 9C-6 4.5-10 1-10-3.5-10-7-7.5-9-5-9-2.8-9-1-7.8 0-6 1-7.8 2.8-9 5-9 7.5-9 10-7 10-3.5 10 1 6 4.5 0 9z" fill="#ffe3dc"/>');
+  const fertig = {};
+  window.lumenDunkel = k => fertig[k] || (fertig[k] = NEU[k] || umrechnen(k));
+  const umrechnen = k => {
+    const x = A[k], m = x && x.match(/stop-color="(#\w{6})"\/><stop offset="1" stop-color="(#\w{6})"/); if (!m) return x; // ohne Kachelgrund bleibt es, wie es ist
+    const [a, b] = HAUPT[k] || [mix(m[1], '#ffffff', .08), m[2]], [H] = hsl(m[1]);
+    const zwei = mix(mix(a, b, .5), GRUND[1], .45), e = EIGEN[k] || {}, id = 'zd' + k.replace(/[^a-z]/g, '');
+    let i = 0;
+    let y = x.replace(/#fff(?![0-9a-f])/g, '#ffffff').replace(/#[0-9a-f]{6}/g, c => {
+      i++; if (i === 1) return GRUND[0]; if (i === 2) return GRUND[1];
+      if (e[c]) return e[c];
+      const [h, s, l] = hsl(c), nah = Math.min(Math.abs(h - H), 360 - Math.abs(h - H)) < 28;
+      if (l > .985) return `url(#${id})`;
+      if (l > .74 && (nah || s < .3)) return zwei;
+      if (nah && l < .74) return LOCH;
+      return c;
+    });
+    return y.replace('<defs>', '<defs>' + lin(id, a, b));
+  };
+})();
 (() => {
   const A = window.LUMEN_APPSYM, TON0 = { ...window.LUMEN_TON };
   let n = 0;
   if (!document.getElementById('lumenAppCss')) {
     const st = document.createElement('style'); st.id = 'lumenAppCss';
-    st.textContent = '.app{background:none!important;border-color:transparent!important;overflow:hidden!important;box-shadow:0 1px 2.5px rgba(60,40,10,.22)!important;color:inherit}.app.frei{overflow:visible!important;box-shadow:none!important}svg.lapp{width:100%!important;height:100%!important;display:block;max-width:none}';
+    st.textContent = '.app{background:none!important;border-color:transparent!important;overflow:hidden!important;box-shadow:0 1px 2.5px rgba(60,40,10,.22)!important;color:inherit}.app.frei{overflow:visible!important;box-shadow:none!important}'
+      + '.app.tf-dunkel{outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}' // «tf-»: look.js färbt den feinen Rand nicht um
+      + 'svg.lapp{width:100%!important;height:100%!important;display:block;max-width:none}';
     (document.head || document.documentElement).appendChild(st);
   }
   const an = k => window.lumenSymStil !== 'linie' && A[k];
   // «Bibellese» (christlich) und «Gedanke» (ohne) haben ein eigenes Zeichen
-  const bild = k => k === 'heute' && A['heute_' + window.lumenAusrichtung] || A[k];
-  window.lumenSymStilAnwenden = () => { for (const k of Object.keys(A)) window.LUMEN_TON[k] = an(k) ? (A[k].includes('data-frei') ? 'app frei' : 'app') : TON0[k]; };
+  const bild = k => { const n = k === 'heute' && A['heute_' + window.lumenAusrichtung] ? 'heute_' + window.lumenAusrichtung : k; return window.lumenSymStil === 'dunkel' ? window.lumenDunkel(n) : A[n]; };
+  window.lumenSymStilAnwenden = () => { for (const k of Object.keys(A)) window.LUMEN_TON[k] = an(k) ? (A[k].includes('data-frei') ? 'app frei' : window.lumenSymStil === 'dunkel' ? 'app tf-dunkel' : 'app') : TON0[k]; };
   const svg = window.lumenSvg;
   window.lumenSvg = (k, s) => {
     if (!an(k)) return svg(k, s);
     n++; // eigene Kennungen je Bild, sonst greifen Verläufe in versteckten Teilen ins Leere
-    let x = bild(k).replace(/(id="|url\(#)([a-z]+)/g, (m, a, b) => a + b + '_' + n).replace('<svg ', '<svg class="lapp" aria-hidden="true" ');
+    let x = bild(k).replace(/(id="|url\(#)([a-z]+)/g, (m, a, b) => a + b + '_' + n).replace('<svg ', `<svg class="lapp" data-sym="${k}" data-gr="${s || ''}" aria-hidden="true" `);
     if (k === 'kalender') x = x.replace('>21<', '>' + new Date().getDate() + '<');
     return x;
   };
   window.lumenSymStilAnwenden();
   document.addEventListener('lumen-ausrichtung', () => { window.lumenSymStilAnwenden(); if (window.lumenSymNeu) try { window.lumenSymNeu(); } catch {} });
-  document.addEventListener('lumen-symstil', () => { window.lumenSymStilAnwenden(); if (window.lumenSymNeu) try { window.lumenSymNeu(); } catch {} });
+  // Seiten, die ihre Symbole nur einmal zeichnen (Mehr am iPhone, Hilfe, Einrichtung): die vorhandenen an Ort und Stelle tauschen
+  const tauschen = alt => {
+    for (const el of document.querySelectorAll('svg.lapp[data-sym]')) {
+      const k = el.dataset.sym, p = el.parentElement;
+      if (p && p.classList.contains('app')) { p.classList.remove(...alt[k].split(' ')); p.classList.add(...window.LUMEN_TON[k].split(' ')); }
+      el.outerHTML = window.lumenSvg(k, +el.dataset.gr || undefined);
+    }
+  };
+  document.addEventListener('lumen-symstil', () => { const alt = { ...window.LUMEN_TON }; window.lumenSymStilAnwenden(); try { if (window.lumenSymNeu) window.lumenSymNeu(); else tauschen(alt); } catch {} });
 })();
 
 // Eigene Web-Apps (Wunsch 18.12.): kommen aus lumen://app/webapps.js, mit dem echten Symbol der Seite
