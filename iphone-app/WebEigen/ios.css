@@ -649,3 +649,258 @@ body:has(#tour) .punkte li[data-reiter]{padding:3px 8px}
 .ws.ws-breit{flex-direction:row-reverse;width:370px;height:262px}.ws-breit .ws-leiste{width:78px;height:auto;flex-direction:column;border-top:0;border-right:1px solid #e4dccb;padding:8px 0}.ws-breit .ws-leiste button{flex:0 0 46px}
 .ws-breit .ws-in{min-width:0}.ws-breit .ws-leiste .ws-not{font-size:11px;padding:0 5px;gap:3px;height:28px;justify-content:center}.ws-breit .ws-leiste>.ws-not,.ws-breit .ws-notort{margin:auto 4px 0}.ws-breit .ws-notort .ws-not{display:flex}.ws-breit .ws-notort .ws-pin{left:50%;top:-14px;margin-left:-12px}
 @media (min-width:700px){.ws-zwei .ws{width:370px}}
+
+/* ---------- Eine ruhige Gestaltung für alle Seiten (24.12., Wunsch: «muss professionell sein», nicht zu voll, nicht zu leer) ----------
+   Regeln für beide Stile: Beschriftungen in normaler Schrift statt goldener Grossbuchstaben, eine Fläche statt Kasten im Kasten,
+   Gold = etwas tun, Dunkelblau = gewählt, Auswahlknöpfe in einer Reihe zum Wischen, leere Seiten ohne die immer gleiche Zeichnung.
+   «:not(.tf-n)» hält look.js davon ab, die Farben hier umzurechnen. */
+html:not(.tf-n){--ruhe-feld:rgba(118,118,128,.13);--ruhe-linie:rgba(128,128,128,.22);--ruhe-gold:rgba(168,120,31,.13);--rot-blau:#26304f}
+html.th-dunkel:not(.tf-n){--ruhe-feld:rgba(118,118,128,.26);--ruhe-gold:rgba(214,168,82,.2);--rot-blau:#e9e4da;--rot-aufblau:#1c1c1e}
+html:not(.tf-n) body *{text-transform:none!important}
+html:not(.tf-n) :is(.lab,.label,.eyebrow,.lb,.dl,.bu,.day,.zt,.k>small,.liste>h4,.gruppen>h4,.gruppen~h4,h4.gt):not(.x):not(svg *){font-size:15px!important;font-weight:600!important;letter-spacing:0!important;color:var(--mut)!important}
+html:not(.tf-n) div>h4{letter-spacing:0!important}
+html:not(.tf-n) .held .lab{color:rgba(255,255,255,.85)!important}
+
+/* Felder heller, ohne schwere graue Balken */
+html.ios-nativ:not(.th-dunkel):not(.tf-n):not(.x) :is(input[type=text],input[type=search],input:not([type]),input[type=email],input[type=tel],input[type=number],input[type=url],input[type=password],input[type=date],input[type=time],select){background-color:var(--ruhe-feld)!important}
+html.ios-nativ.th-dunkel:not(.tf-n):not(.x) :is(input[type=text],input[type=search],input:not([type]),input[type=email],input[type=tel],input[type=number],input[type=url],input[type=password],input[type=date],input[type=time],select){background-color:var(--ruhe-feld)!important}
+html:not(.tf-n):not(.x) #q{background-color:var(--ruhe-feld)!important}
+html.ios-nativ:not(.tf-n):not(.x):not(.y) .such>input:not(#q):not(.such){background-color:transparent!important}
+html:not(.tf-n) input::placeholder{color:var(--mut);opacity:.8}
+/* Kästchen zum Abhaken: «.box» heisst auf der Seite «Mehr» die weisse Liste, im Tagebuch das Kästchen */
+html.ios-nativ:not(.tf-n):not(.x) span.box{border:2px solid var(--ruhe-linie)!important;border-radius:8px!important;background:transparent!important;color:transparent!important}
+html.ios-nativ:not(.tf-n):not(.x) .on>span.box{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+
+/* Zitate: aufrecht in der Buchschrift, ohne goldenen Balken */
+html:not(.tf-n):not(.x):not(.y) :is(blockquote,.vers,.wort,.word,.band) :is(blockquote,q,p,span,b,i,em),html:not(.tf-n):not(.x):not(.y) :is(.vers,.wort q,.word q,.band blockquote,textarea.motto){font-style:normal!important}
+html.ios-nativ:not(.tf-n):not(.x):not(.y) :is(.word .q,.word q,.word blockquote,.band blockquote,.band blockquote span,.kurse #heute .vers,.wort q,.gebet,.karte p){font-family:LumenTitel,Georgia,serif!important}
+html:not(.tf-n):not(.x) .kurse #heute .vers,html:not(.tf-n):not(.x) .wort{border-left:0!important;border-radius:14px!important}
+
+/* Leere Bereiche */
+html:not(.tf-n):not(.x) :is(.leer,.empty)::before{display:none!important}
+html:not(.tf-n):not(.x) :is(.leer,.empty){text-align:center;color:var(--mut);padding:22px 16px;font-size:15px;line-height:1.45}
+html:not(.tf-n):not(.x) .seitenleer::before{content:'';display:block!important;width:64px;height:64px;margin:14px auto 16px!important;background:var(--seitensym) center/contain no-repeat;opacity:1}
+label:has(>#illu){display:none!important}   /* Darstellung: Zeichnungen auf leeren Seiten gibt es am iPhone nicht mehr */
+
+@media (max-width:700px){
+  /* Einleitungssatz unter dem Titel: Der Titel steht schon in der Kopfleiste */
+  .ohne-titel body:is(:has(#schnell),:has(#vorl),:has(#add.add),:has(#keys)) .wrap>p.small:first-of-type,.ohne-titel #seiteGebete .top,.ohne-titel body:has(#add.add) .top .sub{display:none}
+  /* Auswahlknöpfe in einer Reihe zum Wischen */
+  :is(#schnell,#gruppen,#filter.filter,#themen.chips,.sprung,.kurse #tabs){display:flex;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-left:-18px!important;margin-right:-18px!important;padding:2px 18px;-webkit-overflow-scrolling:touch}
+  :is(#schnell,#gruppen,#filter.filter,#themen.chips,.sprung)::-webkit-scrollbar,.reiter::-webkit-scrollbar{display:none}
+  :is(#schnell,#gruppen,#filter.filter,#themen.chips,.sprung)>*{flex:none!important;white-space:nowrap}
+  html:not(.tf-n) :is(#schnell>button,#gruppen>.pill,#filter>.pill,#themen>button,.sprung>a){min-height:36px;padding:0 14px!important;border:0!important;border-radius:18px!important;background:var(--ruhe-feld)!important;color:var(--fg)!important;font-size:15px!important;font-weight:500!important;display:inline-flex;align-items:center;gap:6px}
+  html:not(.tf-n) :is(#schnell>button.on,#gruppen>.pill.on,#filter>.pill.on,#themen>button.on){background:var(--rot-blau)!important;color:var(--rot-aufblau,#fff)!important}
+  /* Zweiter Knopf: goldene Schrift auf zartem Gold statt Umriss; genug hoch für den Daumen */
+  html:not(.tf-n) :is(button,.btn).sec:not(.nav):not(.small){border-color:transparent!important;background:var(--ruhe-gold)!important;color:var(--acc)!important;min-height:44px;font-weight:600}
+
+  /* Tagebuch: leere Zeilen erscheinen erst, wenn die vorige ausgefüllt ist */
+  .meintag .task .n,.meintag .area h4 i,.meintag .bhead .sun{display:none}
+  .meintag .task:has(input:placeholder-shown)~.task:has(input:placeholder-shown){display:none}
+  .meintag .area:has(.task input:placeholder-shown) .add{display:none}
+  .meintag .area .add{border:0;background:none;color:var(--acc);font-size:15px;font-weight:600;padding:8px 0;min-height:44px}
+  .meintag .task{margin:0;min-height:44px;gap:12px}
+  html:not(.tf-n):not(.x):not(.y):not(.z):not(.zz) .meintag .task input[type=text]{background:none!important;border:0!important;border-radius:0!important;padding:8px 0;font-size:17px!important}
+  .meintag #tasks{gap:0!important;border-radius:14px;overflow:hidden}
+  .meintag #tasks .area{margin:0;border-radius:0!important;box-shadow:none;padding:14px 16px 8px}.meintag #tasks .area h4{margin-bottom:2px}
+  .meintag #tasks .area+.area{border-top:1px solid var(--ruhe-linie)!important}
+  .meintag .bhead .pill{border:0;background:none;padding:0;color:var(--mut);font-size:15px}
+  .meintag #endeAsk{border:0;border-radius:14px}
+  html:not(.tf-n) .meintag header .small.sec{border:0!important;background:none!important;font-size:15px;font-weight:600}
+
+  /* Aufgaben: eine Liste mit feinen Linien statt einzelner Kästen, Löschen erst in der geöffneten Aufgabe */
+  body:has(#schnell) .neu{margin:6px 0 10px}
+  body:has(#schnell) .neu button{border-radius:12px;min-height:46px}
+  body:has(#schnell) .lab{margin:24px 16px 7px;align-items:baseline}body:has(#schnell) .lab a{color:var(--acc);font-size:15px}
+  :is(#heute,#spaeter,#offen,#erledigt):has(>.a){background:var(--ios-karte,var(--card));border-radius:14px;overflow:hidden}
+  html:not(.ios-nativ) :is(#heute,#spaeter,#offen,#erledigt):has(>.a){border:1px solid var(--bd)}
+  :is(#heute,#spaeter,#offen,#erledigt)>.a{border:0;border-radius:0;margin:0;background:none;padding:12px 16px;position:relative}
+  :is(#heute,#spaeter,#offen,#erledigt)>.a+.a::before{content:'';position:absolute;top:0;left:52px;right:0;border-top:1px solid var(--ruhe-linie)}
+  .a input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px!important;height:24px!important;margin:0!important;border:2px solid var(--ruhe-linie);border-radius:50%;background:center/14px no-repeat;padding:0}
+  .a input[type=checkbox]:checked{background-color:var(--acc);border-color:var(--acc);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.500 7.500 3 3 6-7'/%3E%3C/svg%3E")}
+  .a .t div:first-child{font-size:17px}.a .t small{font-size:14px}
+  .a:not(.auf)>.x{display:none}.a.auf>.x{min-width:44px;min-height:32px;font-size:22px}
+  body:has(#schnell) .tb{background:var(--ios-karte,var(--card));border:0;border-radius:14px;padding:12px 16px}body:has(#schnell) .tb .hinweis{padding:0;font-size:15px}
+  html:not(.ios-nativ) body:has(#schnell) .tb{border:1px solid var(--bd)}
+
+  /* Kalender: Plus neben dem Monat, ein Knopf für den Tag, Punkte nur für Termine */
+  body:has(#mini) .top>#neu{order:0;width:38px!important;height:38px;min-height:0;padding:0;margin:0!important;border-radius:50%;font-size:0;gap:0;display:grid;place-items:center;flex:none}
+  body:has(#mini) .top>#neu svg{width:18px;height:18px;margin:0}
+  body:has(#mini) .mon .punkte{display:none!important}
+  body:has(#mini) .mon .wd{color:var(--mut)!important;font-size:13px;font-weight:500;letter-spacing:0}
+  body:has(#mini) .kj{border:0!important;background:var(--ruhe-feld)!important;border-radius:12px;padding:11px 14px}
+  body:has(#mini) .kj .zt{font-size:14px!important}body:has(#mini) .kj p{font-size:16px;color:var(--fg)}
+  body:has(#mini) .zeitband{display:none}
+  body:has(#mini) .det .de{border:0;border-radius:0;background:none;padding-left:0;padding-right:0}
+  body:has(#mini) .det .tb>span{border:0;background:none;padding:0;font-size:16px}
+  html.ios-nativ body:has(#mini) .top .seg{border-radius:10px;padding:2px;background:var(--ruhe-feld)!important}
+  body:has(#mini) .side>.lab{margin-top:26px!important}
+
+  /* Kontakte */
+  body:has(#gruppen) .top .sub{display:none}body:has(#gruppen) .top h1{display:block!important}
+  body:has(#gruppen) .such{border:0!important;background:var(--ruhe-feld)!important}
+  body:has(#gruppen) .liste{padding-left:14px;padding-right:14px}
+  body:has(#gruppen) .p.on{background:none!important}body:has(#gruppen) .p b{font-size:17px;font-weight:500}body:has(#gruppen) .p small{font-size:14px}
+  body:has(#gruppen) .p .k{font-size:13px;font-weight:600}
+  body:has(#gruppen) .bald .c{border:0;border-radius:14px}
+
+  /* Gebete: zuerst die Liste, ein Gebet öffnet sich als eigene Seite */
+  body.gebetliste #seiteGebete .grid>div:last-child,body.gebetoffen #seiteGebete #liste{display:none}
+  body.gebetliste #liste{padding:0!important;background:none!important;border:0!important;box-shadow:none}
+  body.gebetliste #liste h4{margin:22px 16px 7px}
+  body.gebetliste #liste button{border-radius:0;background:var(--ios-karte,var(--card))!important;min-height:48px;padding:0 16px;font-size:17px;font-weight:400;position:relative}
+  body.gebetliste #liste h4+button{border-radius:14px 14px 0 0}body.gebetliste #liste button:last-child,body.gebetliste #liste button:has(+h4){border-radius:0 0 14px 14px}body.gebetliste #liste h4+button:last-child,body.gebetliste #liste h4+button:has(+h4){border-radius:14px}
+  body.gebetliste #liste button[data-id]::after{content:'›';font-size:22px;opacity:.35}
+  body.gebetliste #liste button+button::before{content:'';position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--ruhe-linie)}
+  body.gebetliste #liste small{font-size:15px}
+  body.gebetoffen .held.gebet{background:none!important;border:0!important;box-shadow:none;padding:4px 4px 20px;min-height:0;text-align:left}
+  body.gebetoffen .held.gebet :is(.orn,#gGruppe){display:none}body.gebetoffen .held.gebet h2{font-size:28px;margin:4px 0 16px}
+  body.gebetoffen .held.gebet .text{margin:0;max-width:none;font:20px/1.65 LumenTitel,Georgia,serif}body.gebetoffen .text .antw{font-style:normal;border-color:var(--ruhe-linie)}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y) body.gebetoffen .held.gebet .text :is(span,div,b){font-family:LumenTitel,Georgia,serif!important}
+  body.gebetoffen #rkEin{display:none}
+  .gebetzurueck{background:none;border:0;color:var(--acc);font-weight:600;font-size:17px;padding:4px 0;min-height:44px;display:none}body.gebetoffen .gebetzurueck{display:block}
+
+  /* Haushalt: Einnahmen, Ausgaben und Rest auf einer Karte */
+  .kpi:has(#kEin){gap:0;background:var(--ios-karte,var(--card));border-radius:14px;overflow:hidden}
+  html:not(.ios-nativ) .kpi:has(#kEin){border:1px solid var(--bd)}
+  .kpi:has(#kEin)>.k{border:0;border-radius:0;background:none;box-shadow:none;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;padding:12px 16px}
+  .kpi:has(#kEin)>.k+.k{border-top:1px solid var(--ruhe-linie)}.kpi:has(#kEin)>.k .v{font-size:19px;margin:0}.kpi:has(#kEin)>.k .v i{font-size:13px}
+  .kpi:has(#kEin)>.k small{font-size:16px!important;color:var(--fg)!important;font-weight:400!important}.kpi:has(#kEin)>.k .d{grid-column:1/-1;min-height:0;font-size:14px}.kpi:has(#kEin)>.k .bar{grid-column:1/-1}
+  .kpi:has(#kEin)>.k:last-child small{font-weight:600!important}.kpi:has(#kEin)>.k:last-child .v{font-size:22px}
+  #add.add{background:none!important;border:0;padding:0;gap:10px}#add.add>*{flex:1 1 calc(50% - 5px);min-width:0;width:auto!important;max-width:none!important;min-height:44px;box-sizing:border-box}
+  #add.add :is(.seg,.was,.go){flex:1 0 100%}#add.add .seg{border:0;background:var(--ruhe-feld)!important;padding:2px;border-radius:10px}#add.add .seg button{flex:1;border-radius:8px;font-size:15px;min-height:38px}#add.add .betrag{text-align:left}
+  body:has(#add.add) .c{border-radius:14px}html.ios-nativ body:has(#add.add) .c{border:0}
+  body:has(#add.add) .top{margin-bottom:12px}.werk .pill,.top .pill#auge{border:0;background:var(--ruhe-feld)!important;min-height:38px;border-radius:19px}
+  .tipps:has(.tipp){margin:0 2px 14px}.tipps .tipp{border:0;background:none;padding:2px 0;font-size:14px;border-radius:0}
+
+  /* Hinweis zur Sicherung: alles linksbündig, Knöpfe darunter */
+  html:not(.tf-n) #sicherhinweis.laut{border:0;border-radius:14px;padding:14px 16px;gap:6px 12px;background:var(--ios-karte,var(--card));align-items:baseline}
+  #sicherhinweis b{font-size:16px!important}#sicherhinweis .warum,#sicherhinweis.laut p{font-size:15px!important}#sicherhinweis .kn{margin:6px 0 0!important;flex:1 0 100%;order:10}#sicherhinweis .kn button{font-size:15px!important;min-height:40px!important;padding:0 16px!important}
+
+  /* Verlauf */
+  html.ios-nativ header:has(#clear){background:var(--ruhe-grund,#f2f2f7)!important;border:0}html.ios-nativ.th-dunkel header:has(#clear){background:#000!important}
+  html:not(.tf-n) #clear{background:none!important;color:var(--acc,#a8781f)!important;font-weight:600;padding-right:0}
+  body:has(#clear) main h2{font-size:15px;color:var(--mut,#6d6d72)!important;letter-spacing:0;font-weight:600}
+  body:has(#clear) #list:empty+*,body:has(#clear) .row{border-radius:0}
+
+  /* Wochenbericht: was null ist, steht hinter einer Zeile zum Aufklappen */
+  .wbrest>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:46px;border-top:1px solid var(--bd);color:var(--acc);font-weight:600;cursor:pointer}.wbrest>summary::-webkit-details-marker{display:none}.wbrest>summary::after{content:'›';font-size:22px;transform:rotate(90deg);opacity:.6}.wbrest[open]>summary::after{transform:rotate(-90deg)}
+  .wbrest .zeile:first-of-type{border-top:1px solid var(--bd)}
+
+  /* Mail: Anbieter als Liste */
+  #anbieter.anbieter{display:block;margin:0 -16px}
+  html:not(.tf-n) #anbieter.anbieter>button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0!important;border-top:1px solid var(--ruhe-linie)!important;border-radius:0;background:none!important;color:var(--fg)!important;padding:6px 16px;font-size:17px;font-weight:400;text-align:left}
+  #anbieter.anbieter>button::after{content:'›';margin-left:auto;font-size:22px;opacity:.35}#anbieter.anbieter>button small{margin:0;font-size:14px}
+
+  /* Patron, Bibel, Beichte, Notizen, Tagesheiliger: Kacheln ohne Rahmen und ohne Farbstriche */
+  html.ios-nativ:not(.tf-n) :is(.karte,.gruppe,.wahl,.b,.k:not(.kpi .k),.wo,.st,.thema,.li,.m,.art>button,.n):not(.x):not(svg *){border:0!important}
+  .gruppe>i{display:none!important}
+  html.ios-nativ:not(.tf-n) .karte.ev{background:var(--ios-karte,#fff)!important}
+  #grid.grid:has(>.wahl){display:block!important;background:var(--ios-karte,var(--card));border-radius:14px;overflow:hidden}
+  #grid.grid>.wahl{border:0!important;border-radius:0!important;box-shadow:none!important;padding:12px 16px!important;background:none!important}#grid.grid>.wahl+.wahl{border-top:1px solid var(--ruhe-linie)!important}
+  .wahl b{font-size:17px}.wahl span{font-size:15px}.wahl small{font-size:14px;font-weight:500;color:var(--mut)}
+  .such:has(#vnOk){flex-wrap:nowrap}.such #vn{flex:1;max-width:none}.such #vnOk{flex:none;white-space:nowrap}
+  body:has(#tool) .n{border-radius:14px}body:has(#tool) .n.on:not(.x){background:var(--ios-karte,var(--card))}
+  .kn>button{min-height:40px!important}
+
+  /* Titelbilder: niedriger, ohne Überzeile */
+  .held>.in>.lab{display:none}.held>.in{padding:22px 20px 20px!important}.held>.in h1{font-size:26px!important}
+  /* Mein Profil: schlicht */
+  html:not(.tf-n) body:has(#ava) .hero{background:none!important;border:0!important;box-shadow:none;padding:14px 0 18px}body:has(#ava) .hero::after{display:none}
+  html:not(.tf-n) body:has(#ava) .chips .chip{border:0;background:none;padding:0 6px}
+  .kohne{aspect-ratio:auto!important;min-height:64px;background:var(--ruhe-feld)!important;border:0!important}
+  /* Kurse: Reiter ohne Punkt, der laufende Kurs nur einmal genannt */
+  html:not(.tf-n) .kurse #tabs button{border:0!important;font-size:15px}html:not(.tf-n) .kurse #tabs button:not(.an){background:var(--ruhe-feld)!important}
+  .kurse #tabs button i,.kurse #tabs button::before{display:none!important}
+  .kurse:has(#tabs button) #aLab{display:none}
+  .kurse #heute .box,.kurse #hSaeule{border:0!important}.kurse #hSaeule{background:var(--ios-karte,var(--card))!important;border-radius:14px}
+  /* Startseite: feiner Schliff, Aufbau unverändert */
+  body.heuteneu #hliste .hz{border-radius:0}body.heuteneu #hliste .hz.halb{border-top:0}
+}
+html.ios-nativ body.heuteneu .page #sos{font-family:-apple-system,system-ui,sans-serif!important}
+@media (max-width:700px){
+  html.ios-nativ:not(.tf-n):not(.x):not(.y) .kurse #heute .vers *{font-family:LumenTitel,Georgia,serif!important}
+  body:has(#add.add) .top{display:flex;align-items:center;flex-wrap:nowrap;gap:8px}body:has(#add.add) .top .mon{margin:0!important;order:1;flex:1}body:has(#add.add) .top>div:first-child{display:none}body:has(#add.add) .top #auge{order:2;flex:none;margin:0}
+  .day span{white-space:nowrap;padding-left:10px}
+  body:has(#gruppen):not(.offen):not(.formular) .top{position:absolute;top:0;right:14px;z-index:2;padding:0!important;margin:14px 0 0!important}
+  body:has(#gruppen):not(.offen):not(.formular):not(.ohne-kontakte) .side .such{margin-right:98px}
+  body:has(#tool) .grp{margin-left:16px!important}
+  html.ios-nativ:not(.th-dunkel):not(.tf-n) body:has(#tool) .app>:is(.list,.side){background:#f2f2f7!important}html.ios-nativ.th-dunkel:not(.tf-n) body:has(#tool) .app>:is(.list,.side){background:#000!important}
+  html.ios-nativ:not(.tf-n) body:has(#tool) .list .n{background:var(--ios-karte)!important}
+  body.gebetliste #liste h4:first-child{margin-top:4px}
+  body:has(#mini) .det .knopf{min-height:44px}
+}
+@media (max-width:700px){
+  #gruppen{margin-left:-14px!important;margin-right:-14px!important;padding:2px 14px!important}
+  body:has(#add.add) .top #auge{width:38px;padding:0!important;justify-content:center}body:has(#add.add) .top #auge span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.gebetoffen .held.gebet{padding:0 2px 20px!important;display:block}body.gebetoffen .held.gebet h2{margin:0 0 14px}body.gebetoffen .held.gebet .text{padding:0}
+  /* Timer: Vorlagen als ruhige Flächen, der eigene Timer hinter einer Zeile */
+  #vorl.vorl>button{border:0!important;background:var(--ruhe-feld)!important;border-radius:12px;display:flex;flex-direction:column;justify-content:center}#vorl.vorl>button b{font-size:16px}
+  .eigenauf{border-top:1px solid var(--ruhe-linie);margin-top:16px}.eigenauf>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:17px;cursor:pointer}.eigenauf>summary::-webkit-details-marker{display:none}.eigenauf>summary::after{content:'›';font-size:22px;opacity:.35;transform:rotate(90deg)}.eigenauf[open]>summary::after{transform:rotate(-90deg)}
+  .eigenauf .eigen{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 14px}.eigenauf .eigen label:first-child,.eigenauf .eigen button{grid-column:1/-1}.eigenauf .eigen input{width:100%!important;box-sizing:border-box}.eigenauf .eigen button{min-height:46px}
+  #neu .chk{border-top:1px solid var(--ruhe-linie);padding-top:14px;font-size:16px}
+  .tonwahl{flex-wrap:nowrap!important}.tonwahl select{flex:1;min-width:0}.tonwahl .hoer{border:0!important;background:none!important;color:var(--acc)!important;font-size:15px!important;font-weight:600;flex:none}
+  /* Beichte: eine Hauptsache in Gold, alles andere zurückhaltend */
+  html:not(.tf-n) .knopf.such-k{background:var(--acc)!important;color:#fff!important;border-radius:12px}
+  html:not(.tf-n) :is(#nahe,.knopf.nah,.knopf:not(.such-k):not(.det .knopf)):not(.x){background:var(--ruhe-gold)!important;color:var(--acc)!important;border:0;border-radius:12px;box-shadow:none}
+  #liste.liste>.k .kn>button,.st .kn>button{border:0!important;font-size:15px!important;font-weight:600!important;border-radius:12px}
+  html:not(.tf-n) #liste.liste>.k .kn>button,html:not(.tf-n) .st .kn>button.sec{background:var(--ruhe-gold)!important;color:var(--acc)!important}
+  /* Anlaufstellen: die Notrufe als eine Liste */
+  .held>.in>:is(.vers,.wort,blockquote){display:none!important}
+  html:not(.tf-n) body:has(.sofort) .eilt{background:var(--ios-karte,var(--card))!important;border:0!important;border-radius:14px;padding:14px 0 14px}
+  body:has(.sofort) .eilt .kt{padding:0 16px;margin-bottom:4px;font-size:15px;letter-spacing:0}body:has(.sofort) .eilt>:not(.kt):not(.sofort){margin-left:16px;margin-right:16px}
+  body:has(.sofort) .sofort{gap:0!important}
+  html:not(.tf-n) body:has(.sofort) .sofort .sos{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}html:not(.tf-n) body:has(.sofort) .sofort .sos+.sos{border-top:1px solid var(--ruhe-linie)!important}
+  body:has(.sofort) .mut{flex-flow:row wrap;gap:4px 16px;margin:14px 4px 22px}body:has(.sofort) .mut span{font-size:14px;font-weight:500;color:var(--mut)}
+  .kohne{background-image:none!important}
+  html:not(.tf-n) #seg.seg>button:not(.on){border:0!important;background:var(--ruhe-feld)!important}
+}
+@media (max-width:700px){
+  html:not(.tf-n):not(.x):not(.y) :is(h2,h3).lab{font-size:18px!important;color:var(--fg)!important}
+  html:not(.tf-n) body:has(#updSuchen) .card>h2,html:not(.tf-n) main>.card>h2:first-child{font-size:15px!important;font-weight:600!important;color:var(--mut)!important;letter-spacing:0}
+  html:not(.tf-n) #keys.keys>button:not(.eq){border:0!important;background:var(--ruhe-feld)!important}html:not(.tf-n) #keys.keys>button.op{background:var(--ruhe-gold)!important;color:var(--acc)!important;font-size:20px}
+  html.ios-nativ:not(.tf-n) .rech .anz{border:0!important;background:none!important;padding:4px 2px 14px}
+  html:not(.tf-n) .wege>button{border:0!important;border-radius:0!important;background:none!important;min-height:48px;font-size:17px;font-weight:400;padding-left:2px}.wege{gap:0!important}.wege>button+button{border-top:1px solid var(--ruhe-linie)!important}
+  html.ios-nativ:not(.tf-n) :is(.felder>textarea,#aus){border:0!important;border-radius:14px;resize:none;background:var(--ios-karte)!important}
+  .leiste:has(#tausch) #go{min-height:46px}
+  html.ios-nativ:not(.tf-n) .cols>.list{border:0!important;border-radius:14px;background:var(--ios-karte)!important}
+  body:has(#imp):has(#neu) .bar{flex-wrap:wrap}
+  html.ios-nativ:not(.tf-n) body:has(#nav) :is(.side,.bar){background:none!important;border:0!important}
+  html:not(.tf-n) body:has(#nav) #nav .it{min-height:36px;border-radius:18px;background:var(--ruhe-feld)!important;color:var(--fg)!important;padding:0 14px}html:not(.tf-n) body:has(#nav) #nav .it.on,html:not(.tf-n) body:has(#nav) #nav .it.an{background:var(--rot-blau)!important;color:var(--rot-aufblau,#fff)!important}#nav .it.on svg{color:inherit!important}
+  html.ios-nativ:not(.tf-n) body:has(#mitte) :is(.links,.mitte,.app){background:none!important;border:0!important}
+  body:has(#mitte) .links .knoepfe>*{justify-content:center;text-align:center;font-size:15px;min-height:46px;padding:0 8px}
+}
+html:not(.tf-n){--fg-gold:var(--acc)}html.th-dunkel:not(.tf-n){--fg-gold:#dcb062}
+@media (max-width:700px){
+  html:not(.tf-n):not(.x) .seitenleer::before{border-radius:15px}
+  html.th-dunkel:not(.tf-n):not(.x):not(.y) :is(button,.btn).sec:not(.nav):not(.small),html.th-dunkel:not(.tf-n):not(.x):not(.y) :is(#keys.keys>button.op,#liste.liste>.k .kn>button,.st .kn>button.sec,.knopf.nah){color:var(--fg-gold)!important}
+  html:not(.tf-n) #keys.keys>button.eq{color:#fff!important}
+  /* Lumen-Stil: weisse Karten auf weisser Seite brauchen ihren feinen Rand */
+  html:not(.ios-nativ):not(.tf-n):not(.x) :is(#sicherhinweis.laut,.meintag #endeAsk,.eilt){border:1px solid var(--bd)!important}
+  html:not(.ios-nativ) .meintag #tasks{border:1px solid var(--bd)}html:not(.ios-nativ) .meintag #tasks .area{border:0!important}html:not(.ios-nativ) .meintag #tasks .area+.area{border-top:1px solid var(--ruhe-linie)!important}
+  html.ios-nativ:not(.tf-n):not(.x) :is(.c,.meintag #endeAsk,body:has(#schnell) .tb):not(svg *):not(.bald .c){background:var(--ios-karte)!important}
+  html.ios-nativ.th-dunkel:not(.tf-n) body:has(#mini) .seg button:not(.on){background:none!important}html.ios-nativ.th-dunkel:not(.tf-n):not(.x) body:has(#mini) .seg button.on{background:#636366!important}
+}
+/* Der schwere Moment ist in jedem Thema dunkel: überall dasselbe helle Gold */
+@media (max-width:700px){html:not(.tf-n) #ovSos.hz :is(button,.btn).sec,html:not(.tf-n) #ovSos :is(button,.btn).sec{color:#dcb062!important}}
+@media (max-width:700px){
+  html:not(.tf-n):not(.x) .hero .lab:not(.y){color:rgba(255,255,255,.88)!important;font-size:14px!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .such>#vn{background-color:var(--ruhe-feld)!important;border:0;border-radius:10px;padding:10px 12px}
+  html:not(.tf-n):not(.x) .felder>textarea,html:not(.tf-n):not(.x) body:has(#antwort) textarea#text{border:0!important;background:var(--ruhe-feld)!important;resize:none;font-size:16px}
+  html.th-weiss:not(.ios-nativ):not(.tf-n):not(.x) :is(body:has(#clear),header:has(#clear)){background:#fff!important}
+  header:has(#clear){flex-wrap:wrap}header #clear{order:2;margin-left:auto}header #clear~*{order:1}header:has(#clear) #q{order:3;flex:1 0 100%;width:100%}
+}
+html.ios-nativ:not(.tf-n):not(.x):not(.y):not(.z):not(.w) .such>input#vn:not(.such){background-color:var(--ruhe-feld)!important}
+/* Rückmeldung: Die gewählte Art war im iPhone-Stil nicht zu sehen */
+html.ios-nativ:not(.tf-n):not(.x):not(.y) .art>button[role=radio]{display:grid;grid-template-columns:34px 1fr;align-items:center;border:0!important;border-radius:12px;background:var(--ruhe-feld)!important;padding:11px 13px}
+html.ios-nativ:not(.tf-n) .art>button .e{grid-row:1/3}html.ios-nativ:not(.tf-n) .art>button b{margin:0}
+html.ios-nativ:not(.tf-n):not(.x):not(.y) .art>button[role=radio][aria-checked=true]{background:var(--rot-blau)!important}
+html.ios-nativ:not(.tf-n):not(.x) .art>button[aria-checked=true] :is(b,small,.e){color:var(--rot-aufblau,#fff)!important}
+@media (max-width:700px){
+  html:not(.tf-n):not(.x):not(.y):not(.z) body.gebetoffen .held.gebet{background:none!important;padding:0 2px 20px!important}
+  html:not(.tf-n):not(.x) body.gebetoffen .held.gebet h2{min-height:0;margin:0 0 12px!important;padding:0!important}
+  html.ios-nativ:not(.th-dunkel):not(.tf-n):not(.x):not(.y) body:has(#mini) .top .seg button:not(.on){background:none!important;box-shadow:none}
+  html.ohne-titel body.gebetoffen{padding-top:6px}
+}
+html:not(.tf-n):not(.x):not(.y):not(.z) body:has(#verbinden) :is(button,summary,a) :is(b,.lab,.label,.lb):not(.x),html:not(.tf-n):not(.x):not(.y) body:has(#verbinden) :is(summary,.zeile,.lb){color:var(--fg)!important}
+html.ios-nativ:not(.tf-n):not(.x) #list .search{background:#f2f2f7!important}html.ios-nativ.th-dunkel:not(.tf-n):not(.x) #list .search{background:#000!important}

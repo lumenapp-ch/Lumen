@@ -36,9 +36,12 @@ async function zeigen() {
     const t = new Date(d.von + 'T12:00:00'); t.setDate(t.getDate() + i);
     const e = document.createElement('div'), s = document.createElement('i'); s.className = c === 'g' ? 'g' : c === 'f' ? 'f' : ''; e.append(s, tagName(t, { weekday: 'short' }).replace(/\.$/, '')); return e;
   }));
+  let ziel = box, rest = null;
   for (const [t, v, gross] of zeilen(d)) {
+    // iPhone: Zuerst das Wichtigste, alle übrigen Zahlen hinter einer Zeile zum Aufklappen
+    if (window.lumenIOS && !gross && !rest) { rest = document.createElement('details'); rest.className = 'wbrest'; const s = document.createElement('summary'); s.textContent = 'Alle weiteren Zahlen'; rest.append(s); box.append(rest); ziel = rest; }
     const e = document.createElement('div'); e.className = 'zeile' + (gross ? ' gross' : '');
-    const a = document.createElement('span'), b = document.createElement('b'); a.textContent = t; b.textContent = v; e.append(a, b); box.append(e);
+    const a = document.createElement('span'), b = document.createElement('b'); a.textContent = t; b.textContent = v; e.append(a, b); ziel.append(e);
   }
   const an = r.selbst === 'ja', tag = tagName(r.naechster, { weekday: 'long' });
   $('sub').textContent = !r.bereit ? 'Von selbst senden geht, sobald das Handy deiner Vertrauensperson für Sofort-Meldungen verbunden ist.'
