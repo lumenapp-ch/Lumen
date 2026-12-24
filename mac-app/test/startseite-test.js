@@ -15,6 +15,8 @@ const w = ms => new Promise(r => setTimeout(r, ms));
   try {
     let s; for (let i = 0; i < 150 && !s; i++) { s = app.windows().find(x => !x.isClosed() && /lumen:\/\/app\/start/.test(x.url())); await w(100); }
     assert.ok(s, 'Startseite'); await s.waitForSelector('.pt'); await s.waitForSelector('.ic[data-seite]');
+    // An Festtagen liegt zuerst der Festtagsgruss über der Seite (ui/gruss.js, geprüft in gruss-app-test.js)
+    if (await s.$('.tf-gruss')) await s.click('.tf-gruss .grj');
     assert.deepStrictEqual(await s.$$eval('.ic[data-seite]', l => l.map(e => e.dataset.seite)), ['bibel', 'karte'], 'unten nur, was links und oben fehlt');
     // Verschiedene Tage und Stunden: dieselbe Seite mit ausgedachten Angaben zeichnen
     const zeige = (stunde, t, kurse) => s.evaluate(([stunde, t, kurse]) => {
