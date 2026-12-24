@@ -68,7 +68,8 @@ enum Begleiten {
                 if await UIApplication.shared.open(url, options: [.universalLinksOnly: true]) { return true }
                 Navigation.shared.closePages(); Navigation.shared.openInBrowser(url: url); return true
             }
-            if url.host == "lumenapp-ch.github.io" || s == "https://support.apple.com/125399" { Navigation.shared.closePages(); Navigation.shared.openInBrowser(url: url); return true }
+            let hilfeSeite = ["help.netflix.com", "help.disneyplus.com", "support.apple.com", "support.google.com", "support.spotify.com"].contains(url.host ?? "") || s.hasPrefix("https://www.primevideo.com/help?")   // Anleitungen «Filme und Serien», «Musik und Geräte» und Altersfreigabe
+            if url.host == "lumenapp-ch.github.io" || (url.scheme == "https" && hilfeSeite) { Navigation.shared.closePages(); Navigation.shared.openInBrowser(url: url); return true }
             return false
         case "link":
             defer { link = nil }

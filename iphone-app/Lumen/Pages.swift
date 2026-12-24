@@ -101,7 +101,7 @@ final class Diary {
         return u.appendingPathComponent("tagebuch.json")
     }()
     /// Notfall- und Fokus-Einträge schreibt nur Lumen selbst.
-    private static let ownKeys = ["notfall", "fokus", "siege", "fallZeit", "sperren", "zeit", "bewegung", "lernzeit", "nach"]
+    private static let ownKeys = ["notfall", "fokus", "siege", "fallZeit", "sperren", "zeit", "bewegung", "lernzeit", "nach", "routinen"]
 
     private init() {
         if let d = try? Data(contentsOf: file),
@@ -522,7 +522,7 @@ final class Diary {
         switch cmd {
         case "get":
             flushUsage()
-            return data
+            return data.merging(["abschlussHeute": Mitteilungsplan.abschlussAb()]) { $1 }
         case "saveDay":
             guard let a = arg as? [String: Any], let date = a["date"] as? String,
                   date.range(of: "^\\d{4}-\\d\\d-\\d\\d$", options: .regularExpression) != nil else { return nil }
@@ -535,7 +535,7 @@ final class Diary {
             var next = a["day"] as? [String: Any] ?? [:]
             if isToday, !Self.sameRein(next["rein"], prev["rein"]) {
                 let per = (next["ende"] as? String).flatMap { $0.range(of: "^\\d{1,2}:\\d{2}$", options: .regularExpression) != nil ? $0 : nil }
-                let ab = (per ?? config["abschlussAb"] as? String ?? "21:00").split(separator: ":").compactMap { Int($0) }
+                let ab = (per ?? Mitteilungsplan.abschlussAb()).split(separator: ":").compactMap { Int($0) }
                 let abMin = min(23 * 60 + 30, max(per != nil ? 17 * 60 : 18 * 60, (ab.first ?? 21) * 60 + (ab.count > 1 ? ab[1] : 0)))
                 if cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now) < abMin {
                     next["rein"] = prev["rein"] ?? NSNull()
@@ -598,10 +598,10 @@ final class Diary {
             guard var c = arg as? [String: Any] else { return nil }
             // Die Nummern für den Notfall ändert nur Helfer.swift
             if let alt = data["config"] as? [String: Any], let h = alt["helfer"] { c["helfer"] = h; c["contact"] = alt["contact"] }
+            c["routinen"] = config["routinen"]   // ändert nur Routinen.swift
             c["_t"] = Date().timeIntervalSince1970 * 1000
             data["config"] = c
             save()
-            scheduleReminders()
             return true
         case "sos":
             Guard.shared.startSos()
@@ -682,46 +682,11 @@ final class Diary {
 
     func save(sync: Bool = true) {
         if sync { Sync.soon(); Abgleich.bald() }
+        Mitteilungsplan.bald()
         guard let d = try? JSONSerialization.data(withJSONObject: data) else { return }
         try? d.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
-    /// Erinnerungen am Morgen und am Abend, wie am Mac (Standard 07:00 und 21:30).
-    func scheduleReminders() {
-        let cfg = config
-        let items: [(String, String, String, String, Int?)] = [
-            ("lumen.morgen", cfg["morning"] as? String ?? "07:00", "Guten Morgen", "Zeit für deine Gewohnheiten und die Ziele für heute.", nil),
-            ("lumen.abend", cfg["evening"] as? String ?? "21:30", "Abendreflexion", "Wie war dein Tag? Nimm dir ein paar Minuten für dein Tagebuch.", nil),
-            // Sonntag (weekday 1): Wochenrückblick
-            ("lumen.ende", "15:00", "Wann endet dein Tag heute?",
-             "Kurz festlegen, ab wann du den Tag im Tagebuch abschliesst. Standard: \(cfg["abschlussAb"] as? String ?? "21:00") Uhr.", nil),
-            ("lumen.woche", cfg["weekReview"] as? String ?? "18:00", "Wochenrückblick",
-             "Nimm dir fünf Minuten: Was war gut, wofür bist du dankbar, was nimmst du dir vor?", 1)
-        ]
-        let texte = items.map { ($0.0, $0.1, I18n.satz($0.2), I18n.satz($0.3), $0.4) }
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: items.map { $0.0 })
-        #if DEBUG
-        if UserDefaults.standard.string(forKey: "LumenVorschau") != nil { return }   // Bildschirmfotos ohne Mitteilungs-Frage
-        #endif
-        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
-            guard granted else { return }
-            for (id, time, title, body, weekday) in texte {
-                let parts = time.split(separator: ":").compactMap { Int($0) }
-                guard parts.count == 2 else { continue }
-                let content = UNMutableNotificationContent()
-                content.title = title
-                content.body = body
-                content.sound = .default
-                var dc = DateComponents()
-                dc.hour = parts[0]
-                dc.minute = parts[1]
-                dc.weekday = weekday
-                center.add(UNNotificationRequest(identifier: id, content: content,
-                                                 trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
-            }
-        }
-    }
 }
 
 private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
@@ -757,6 +722,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "zuhause" { return (await Zuhause.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "anlauf" { return (await Anlauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "begleiten" { return (await Begleiten.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "routinen" { return (Routinen.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "haus" { return (Diary.shared.haus(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "saeule" { return (Diary.shared.saeule(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "kurs" { return (Kurs.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
@@ -776,6 +742,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
         if kind == "programm" { return (Program.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "wetter" { return (await Weather.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "tagesablauf" { return (Tagesablauf.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
+        if kind == "mitteilungen" { return (await Mitteilungsplan.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "fokus" { return (FocusTimes.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "look" && cmd == "foto" { return (await Look.foto(arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
         if kind == "look" { return (Look.handle(cmd, arg, page: message.webView?.url?.lastPathComponent ?? ""), nil) }
@@ -804,7 +771,7 @@ private final class WeakUIHandler: NSObject, WKScriptMessageHandlerWithReply {
                 let c = Diary.shared.config
                 let bu = BrowserModel.shared.lastBlockedURL?.absoluteString ?? ""
                 let zurueck = BrowserModel.shared.lastBlockedURL.flatMap { u in u.host.map { "\(u.scheme ?? "https")://\($0)/" } } ?? ""
-                return (["kind": Kinder.shared.aktiv, "melden": Zwischenfrage.melden(BrowserModel.shared.lastBlockedURL), "warnung": Versuche.warnung, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "kurz": bu.isEmpty ? "" : Dienste.kurzName(bu), "kurzUm": Dienste.kurzIstUm(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": bu.isEmpty ? 30 : Dienste.minuten(bu),
+                return (["kind": Kinder.shared.aktiv, "melden": Zwischenfrage.melden(BrowserModel.shared.lastBlockedURL), "warnung": Versuche.warnung, "dienst": bu.isEmpty ? "" : Dienste.name(bu), "kurz": bu.isEmpty ? "" : Dienste.kurzName(bu), "kurzUm": Dienste.kurzIstUm(bu), "dienstText": bu.isEmpty ? "" : Dienste.regelText(bu), "zurueck": zurueck, "minuten": bu.isEmpty ? 30 : Dienste.minuten(bu), "streaming": !bu.isEmpty && Dienste.streaming(bu),
                          "why": c["why"] as? String ?? "", "plaene": c["plaene"] as? [Any] ?? [], "contact": c["contact"] as? String ?? "",
                          "host": BrowserModel.shared.lastBlockedHost, "canRelease": AppStore.shared.hasPin,
                          "fokus": FocusTimes.active().map { ["titel": $0["titel"] ?? "", "bis": $0["bis"] ?? "", "art": $0["art"] ?? ""] as Any } ?? NSNull()] as [String: Any], nil)

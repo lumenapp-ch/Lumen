@@ -163,28 +163,15 @@ enum LumenCalendar {
         let bis = Day.key(Date().addingTimeInterval(30 * 86400))
         let liste = t("((a, b) => T.vorkommen(a, b, ''))", [heute, bis]) as? [[String: Any]] ?? []
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd'T'HH:mm"
-        let center = UNUserNotificationCenter.current()
-        center.getPendingNotificationRequests { reqs in
-            let alt = reqs.map(\.identifier).filter { $0.hasPrefix("lumen.termin.") }
-            center.removePendingNotificationRequests(withIdentifiers: alt)
-            Task { @MainActor in
-                var n = 0
-                for x in liste where n < 60 {
-                    guard let erin = (x["erin"] as? NSNumber)?.intValue, let s = x["s"] as? String, let start = f.date(from: s) else { continue }
-                    let wann = start.addingTimeInterval(-Double(erin) * 60)
-                    guard wann > Date() else { continue }
-                    let c = UNMutableNotificationContent()
-                    c.title = x["t"] as? String ?? String(localized: "Termin")
-                    let zeit = (x["a"] as? Bool == true) ? String(localized: "Ganztägig") : String(localized: "\(String(s.suffix(5))) Uhr")
-                    let ort = (x["ort"] as? String).flatMap { $0.isEmpty ? nil : " · " + $0 } ?? ""
-                    c.body = zeit + ort
-                    c.sound = .default
-                    let trig = UNTimeIntervalNotificationTrigger(timeInterval: max(1, wann.timeIntervalSinceNow), repeats: false)
-                    center.add(UNNotificationRequest(identifier: "lumen.termin.\(x["id"] ?? "")-\(s)", content: c, trigger: trig))
-                    n += 1
-                }
-            }
+        var neu: [UNNotificationRequest] = []
+        for x in liste where neu.count < 40 {   // iOS nimmt je App höchstens 64 an
+            guard let erin = (x["erin"] as? NSNumber)?.intValue, let s = x["s"] as? String, let start = f.date(from: s) else { continue }
+            let zeit = (x["a"] as? Bool == true) ? String(localized: "Ganztägig") : String(localized: "\(String(s.suffix(5))) Uhr")
+            let ort = (x["ort"] as? String).flatMap { $0.isEmpty ? nil : " · " + $0 } ?? ""
+            let c = Mitteilungsplan.inhalt("kalender", x["t"] as? String ?? String(localized: "Termin"), zeit + ort)
+            neu += Mitteilungsplan.einmal("kalender", id: "lumen.termin.\(x["id"] ?? "")-\(s)", c, wann: start.addingTimeInterval(-Double(erin) * 60))
         }
+        Mitteilungsplan.ersetzen(["lumen.termin."], neu)
     }
 
     // MARK: Apple-Kalender (EventKit)

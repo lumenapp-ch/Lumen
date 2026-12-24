@@ -9541,6 +9541,28 @@
         }
       }
     },
+    "Meine Routinen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes routines"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mie routine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My routines"
+          }
+        }
+      }
+    },
     "Meine Statistik": {
       "localizations": {
         "fr": {

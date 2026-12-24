@@ -458,7 +458,7 @@ struct SetupWizard: View {
             if !Alter.unter18 { hilfMit }
             Button("Lumen starten") {
                 store.setupDone = true
-                Diary.shared.scheduleReminders()
+                Mitteilungsplan.erlaubnisFragen()
             }
             .buttonStyle(LumenButtonStyle())
         }

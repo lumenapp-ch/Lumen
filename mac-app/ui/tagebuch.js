@@ -394,26 +394,20 @@ const PURE_NO = 'Fallen ist menschlich, liegen bleiben nicht. Gott wartet auf di
 // ---------- Tag abschliessen erst am Abend, vergangene Tage nur ansehen ----------
 const hmMin = hm => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + (m || 0); };
 function clampAbschluss(v) { const m = /^\d{1,2}:\d{2}$/.test(v || '') ? hmMin(v) : 21 * 60; const c = Math.min(23 * 60 + 30, Math.max(18 * 60, m)); return String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0'); }
-const abschlussAb = () => clampAbschluss(cfg().abschlussAb || '21:00');
+// Spätestens dann, wenn am Abend die Mitteilung zum Rückblick kommt (lib/mitteilungen.js)
+const abschlussAb = () => clampAbschluss(data.abschlussHeute || cfg().abschlussAb || '21:00');
 function dayState(k) {
   const t = todayKey(), now = new Date();
   if (k === t) return 'heute';
   if (k === addDays(t, -1) && now.getHours() < 4) return 'nachfrist'; // kurz nach Mitternacht darf der Vortag noch abgeschlossen werden
   return 'zu';
 }
-// Abschlusszeit pro Tag: Standard aus ⚙︎, für heute anpassbar (17:00 bis 23:30)
+// Abschlusszeit: Standard aus ⚙︎; ältere Versionen fragten täglich danach (17:00 bis 23:30)
 function endeHeute(k = cur) { const e = (data.days[k] || {}).ende; if (/^\d{1,2}:\d{2}$/.test(e || '')) { const m = Math.min(23 * 60 + 30, Math.max(17 * 60, hmMin(e))); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); } return abschlussAb(); }
 function finishOpen(k) {
   const st = dayState(k); if (st === 'nachfrist') return true; if (st !== 'heute') return false;
   const n = new Date(); return n.getHours() * 60 + n.getMinutes() >= hmMin(endeHeute(k));
 }
-function renderEndeAsk() {
-  const d = data.days[cur] || {};
-  const show = dayState(cur) === 'heute' && !d.ende && !finishOpen(cur) && d.rein == null;
-  $('endeAsk').classList.toggle('hidden', !show);
-  if (show && document.activeElement !== $('endeTime')) $('endeTime').value = abschlussAb();
-}
-$('endeOk').onclick = () => { const d = day(); d.ende = $('endeTime').value || abschlussAb(); save(); renderEndeAsk(); renderPure(); };
 function applyReadonly() {
   const ro = dayState(cur) === 'zu';
   document.querySelector('main').classList.toggle('readonly', ro); $('roNote').classList.toggle('hidden', !ro);
@@ -428,7 +422,6 @@ function renderPure() {
   $('pureYes').classList.toggle('on', r === true); $('pureNo').classList.toggle('on', r === false);
   $('pureMsg').textContent = r === true ? (window.lumenAusrichtung === 'ohne' ? PURE_YES_OHNE : PURE_YES)[keyToDate(cur).getDate() % 3] : r === false ? ar().nein
     : (!open && dayState(cur) === 'heute' ? `Den Tag schliesst du am Abend ab, heute ab ${endeHeute()} Uhr. Bis dahin: Schritt für Schritt.` : '');
-  if (!open && dayState(cur) === 'heute' && r == null) { const a = document.createElement('button'); a.className = 'link'; a.textContent = ' Zeit ändern'; a.onclick = () => { const d = day(); delete d.ende; $('endeAsk').classList.remove('hidden'); $('endeTime').value = endeHeute(); $('endeTime').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; $('pureMsg').append(a); }
   // Nach einem Fall: ehrlicher, aufrichtender Hinweis aus der Forschung (gegen Scham-Spirale)
   let fh = $('fallHelp'); if (!fh) { fh = document.createElement('div'); fh.id = 'fallHelp'; fh.className = 'fallhelp'; $('pureMsg').after(fh); }
   if (r === false && dayState(cur) !== 'zu') {
@@ -552,9 +545,9 @@ function render() {
   renderWeg(d); renderWoche(d); renderMove(d); renderWissen();
   const why = cfg().why;
   $('whyBox').classList.toggle('hidden', !why); $('whyTxt').textContent = why || '';
-  applyReadonly(); renderEndeAsk(); renderReiter();
+  applyReadonly(); renderReiter();
 }
-setInterval(() => { renderPure(); renderNachFall(); applyReadonly(); renderEndeAsk(); renderReiter(); }, 60000);
+setInterval(() => { renderPure(); renderNachFall(); applyReadonly(); renderReiter(); }, 60000);
 lumenNeuerTag();
 
 // ---------- Reiter Morgen / Durch den Tag / Abend (Wahl 23.12.) ----------
@@ -675,11 +668,12 @@ $('cfg').onclick = () => {
   ersteHilfe = c.ersteHilfe || ''; lumenErsteHilfeWahl($('cErst'), ersteHilfe, k => { ersteHilfe = k; });
   lumenHelferFormular($('cHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
   $('cAbschluss').value = c.abschlussAb || '21:00';
-  $('cMorning').value = c.morning ?? '07:00'; $('cEvening').value = c.evening ?? '21:30'; $('cGoal').value = c.goal || 30;
+  $('cGoal').value = c.goal || 30;
   $('bMsg').textContent = cfg().lastBackup ? 'Letzte Sicherung: ' + keyToDate(cfg().lastBackup).toLocaleDateString((window.LUMEN_LOCALE || 'de-CH')) : 'Noch keine Sicherung erstellt.';
   syncStatus();
   $('cfgModal').classList.remove('hidden');
 };
+$('cMitteilungen').onclick = () => L.ui('seite', 'mitteilungen');
 $('cSave').onclick = async () => {
   const a = $('cAreas').value.split(',').map(s => s.trim()).filter(Boolean);
   data.config = {
@@ -689,10 +683,10 @@ $('cSave').onclick = async () => {
     plaene: editPlans.filter(p => p.wenn.trim() && p.dann.trim()).map(p => ({ wenn: p.wenn.trim(), dann: p.dann.trim().replace(/\.$/, '') })),
     alternativen: $('cAlt').value.split('\n').map(x => x.trim()).filter(Boolean),
     why: $('cWhy').value.trim(), ersteHilfe,
-    morning: $('cMorning').value, evening: $('cEvening').value, abschlussAb: clampAbschluss($('cAbschluss').value),
+    abschlussAb: clampAbschluss($('cAbschluss').value),
     goal: Math.max(1, parseInt($('cGoal').value, 10) || 30)
   };
-  await L.diary('saveConfig', data.config);
+  await L.diary('saveConfig', data.config); data.abschlussHeute = (await L.diary('get')).abschlussHeute;
   $('cfgModal').classList.add('hidden'); render();
 };
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => {
@@ -739,6 +733,7 @@ async function syncStatus() {
   $('sOff').classList.toggle('hidden', !st.on); $('sOn').classList.toggle('hidden', !st.on); $('sPw').classList.add('hidden');
   $('sMsg').textContent = st.on ? (st.error ? st.error : 'Der alte Tagebuch-Abgleich mit dem iPhone ist noch an. Zuletzt: ' + (st.last ? ago(st.last) : 'noch nie') + '.') : '';
 }
+$('zuRoutinen').onclick = () => L.ui('seite', 'routinen');
 $('sOpen').onclick = () => L.ui('seite', 'abgleich');
 $('sOn').onclick = async () => {
   $('sMsg').textContent = 'Einen Moment …';

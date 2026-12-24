@@ -289,7 +289,6 @@ button.ghost{background:#efe3cc;color:var(--fg)}
 main.readonly .block{pointer-events:none;opacity:.92}
 .ronote{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#f3f1fa;border:1px solid #dfe3f0;font-size:13.5px}
 .choice:disabled{opacity:.45;cursor:not-allowed}
-.endeask{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fffaf0;border:1px solid #f1e3c6;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.endeask input{width:auto}
 .pureMsg .link{margin-left:6px;font-style:normal}
 
 /* Eigene Punkte: eingeklappt, solange leer */
@@ -315,4 +314,4 @@ main.readonly #routine .rdel,main.readonly #addRoutine{display:none}
 .mitreiter .badges{margin:12px 0}
 .mitreiter .doppelt{display:none}
 .mitreiter[data-reiter=morgen]>.block:not([data-zeit=morgen]),.mitreiter[data-reiter=tag]>.block:not([data-zeit=tag]),.mitreiter[data-reiter=abend]>.block:not([data-zeit=abend]){display:none}
-.mitreiter:not([data-reiter=abend])>.endeask{display:none}
+
