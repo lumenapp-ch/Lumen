@@ -189,6 +189,7 @@ IPHONE_TEXTE = {
         ('Diese Seite findest du jederzeit unter Hilfe oder mit ⌘ K.', 'Diese Seite findest du jederzeit unter Mehr → Einführung.'),
     ],
     'hilfe.html': [
+        ('<script src="hilfe.js"></script>', '<script src="hilfe-ios.js"></script><script src="hilfe.js"></script>'),
         ('Drück <kbd>⌘</kbd> <kbd>K</kbd> und tipp ein paar Buchstaben, zum Beispiel «Mail» oder «Patron». Mit der Eingabetaste öffnet sich die Seite.',
          'Tippe unten auf «Mehr» und oben ins Suchfeld, zum Beispiel «Patron». Ein Tipp auf den Eintrag öffnet die Seite.'),
         ('Klicke mit rechts auf einen Tab: Du kannst ihn anheften oder mit anderen in eine Gruppe legen. Der kleine Pfeil bei den Tabs zeigt alle offenen und kürzlich geschlossenen Seiten, mit Suche. Was du in Ruhe lesen willst, legst du mit «Später lesen» beiseite.',

@@ -583,3 +583,69 @@ html.ipad .ov-page #ovSos.tf-nacht .hz-bild{height:calc(100vh + env(safe-area-in
 @media (min-width:761px) and (max-width:1040px) and (max-aspect-ratio:5/4){html.ipad .ov-page #ovSos.tf-nacht{display:block}
   html.ipad .ov-page #ovSos.tf-nacht .hz-bild{position:relative;height:52vw;background-position:50% 85%}
   html.ipad .ov-page #ovSos.tf-nacht .hz-text{max-width:700px;margin:0 auto}}
+
+/* ---- Einführung «Wo ist was?» (hilfe-ios.js): kleine Bildschirme mit goldenen Zahlen ---- */
+body:has(#tour) .kapitel button{color:transparent!important;padding:0;height:5px;flex:1!important;border-radius:3px}
+body:has(#tour) .kapitel{padding:8px 0}
+html:has(#tour),body:has(#tour){overflow-x:clip} /* sonst klebt die Zeile mit «Weiter» nicht am unteren Rand */
+body:has(#tour) .handy{zoom:.82;margin:16px auto -40px}
+body:has(#tour) .kopf{margin-bottom:8px}
+body:has(#tour) .text h1{font-size:27px;margin-bottom:6px}
+body:has(#tour) .text .lead{font-size:15.5px;margin-bottom:14px;line-height:1.45}
+body:has(#tour) .nr{margin-bottom:5px;text-transform:none;letter-spacing:0;font-size:13.5px}
+body:has(#tour) .text{padding-top:16px!important}
+body:has(#tour) .unten{padding-top:12px!important}
+body:has(#tour) .punkte{gap:2px;margin:0 -8px}
+body:has(#tour) .punkte li{padding:5px 8px;border-radius:12px;align-items:center;transition:background .2s}
+body:has(#tour) .punkte li .pi{margin:0}
+body:has(#tour) .punkte li[data-reiter] span:last-child{font-size:14.5px}
+body:has(#tour) .punkte li b{display:block;font-size:16px;color:#26304f;line-height:1.25}
+body:has(#tour) .punkte li.an{background:#fbefd6}
+.punkte li .ws-zahl,.ws-pin{border:0;padding:0;border-radius:50%!important;background:#a8781f!important;color:#fff!important;font:700 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;display:grid;place-items:center}
+.punkte li .ws-zahl{width:26px!important;height:26px!important}
+.ws{position:relative;width:308px;max-width:100%;height:238px;margin:11px auto;border-radius:22px;background:#f2f2f7;border:1px solid #dccfae;overflow:hidden;display:flex;flex-direction:column;color:#26304f;font:600 13px LumenText,-apple-system,sans-serif}
+.ws-in{flex:1;min-height:0;padding:12px 14px;display:flex;flex-direction:column;gap:9px;position:relative}
+.ws-leiste{height:50px;flex:none;display:flex;background:#fffdf9;border-top:1px solid #e4dccb}
+.ws-leiste button{flex:1;border:0;background:none;padding:0;color:#6d6a66;font:600 11px LumenText,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ws-leiste svg{width:21px;height:21px}
+.ws-leiste .an{color:#8a6115}
+#tour[data-art=reiter] .ws-leiste .an{background:#fbefd6}
+.ws-ort{position:relative;cursor:pointer}
+.ws-pin{position:absolute;width:24px;height:24px;top:50%;left:-9px;margin-top:-12px;outline:2px solid #fff;z-index:2;transition:transform .2s}
+.ws-ort.an>.ws-pin{transform:scale(1.25)}
+.ws-ort.an::after{content:'';position:absolute;inset:-4px;border:2.5px solid #a8781f;border-radius:14px;pointer-events:none}
+.ws-app{display:inline-grid;place-items:center;border-radius:9px;overflow:hidden}.ws-app svg{display:block;width:34px;height:34px}.ws-app{flex:none;width:34px;height:34px}.ws-app.klein,.ws-app.klein svg{width:23px;height:23px;border-radius:6px}
+.ws-plus{width:34px;height:34px;border-radius:9px;border:1.5px dashed #a8781f;color:#a8781f;display:inline-grid;place-items:center;font-size:20px;font-weight:400;box-sizing:border-box}
+.ws-browser{align-items:center;background:#faf6ee}
+.ws-oben{display:flex;gap:10px;align-self:flex-end;align-items:center;height:32px}
+.ws-punkte{display:flex;gap:4px;padding:12px 8px 12px 18px}.ws-punkte i{width:5px;height:5px;border-radius:50%;background:#a8781f}
+.ws-punkte .ws-pin{left:-10px}
+.ws-not{display:inline-flex;align-items:center;gap:5px;background:#f8e2e4;color:#8e2f3c;border-radius:16px;padding:0 12px 0 9px;height:32px;font-weight:700}.ws-not svg{width:16px;height:16px}
+.ws-logo{width:42px;height:42px;border-radius:11px}
+.ws-feld{flex:none;width:100%;box-sizing:border-box;height:40px;border-radius:13px;background:#fff;border:1px solid #d9bf87;display:flex;align-items:center;gap:8px;padding:0 20px;color:#857a6a}.ws-feld svg{width:16px;height:16px;color:#a8781f}
+.ws-apps{display:flex;gap:16px;padding:4px 22px}.ws-apps .ws-pin{left:-8px}
+.ws-heute{padding-top:0;gap:10px;background:#faf6ee}
+.ws-kopfbild{height:46px;flex:none;margin:0 -14px;background:url(bilder/berge-morgendaemmerung-klein.jpg) center/cover;color:#fff;display:flex;align-items:flex-end;padding:0 16px 7px;font-size:16px;text-shadow:0 1px 5px #0009}
+.ws-kacheln,.ws-saeulen{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;height:60px;flex:none}
+.ws-kacheln span,.ws-saeulen span{border-radius:12px;background:center/cover;position:relative;overflow:hidden;color:#fff;display:flex;align-items:flex-end;padding:7px 10px 7px 20px}
+.ws-kacheln span::before,.ws-saeulen span::before{content:'';position:absolute;inset:0;background:linear-gradient(#0f152a40,#0f152ab8)}.ws-kacheln b,.ws-saeulen b{position:relative}
+.ws-tag{flex:none;display:flex;justify-content:space-between;border-radius:18px;height:34px;padding:0 14px 0 24px;align-items:center;background:linear-gradient(90deg,#fbe3a3,#e6ddd2 45%,#8d8fb8 75%,#26304f)}
+.ws-tag i{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#26304f}.ws-tag i.an{background:#f0b429}.ws-tag svg{width:15px;height:15px}
+.ws-paar{display:flex;gap:16px;padding-left:22px}.ws-paar span:not(.ws-app){display:flex;gap:8px;align-items:center;flex:1}.ws-paar .ws-app{border-radius:6px}
+.ws-titel{font-size:21px;font-weight:700}
+.ws-kurs{background:#fff;border-radius:13px;padding:10px 14px 12px 24px}.ws-kurs small{color:#8a6115;display:block;font-size:12px}.ws-kurs b{font-size:16px}.ws-kurs u{display:block;height:6px;border-radius:3px;background:#eadfcd;margin-top:8px}.ws-kurs u i{display:block;height:6px;width:19%;border-radius:3px;background:#a8781f}
+.ws-saeulen{grid-template-columns:1fr 1fr;height:66px}
+.ws-mehr{gap:7px;padding-top:9px}.ws-mehr .ws-titel{font-size:19px;line-height:1.1}
+.ws-such{height:28px;border-radius:9px;background:#e0e0e6;display:flex;align-items:center;padding-left:24px;color:#6b6b72;font-weight:500}
+.ws-fav{display:flex;justify-content:space-between;background:#fff;border-radius:12px;padding:7px 14px 7px 26px}
+.ws-zeile{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:5px 12px 5px 24px;font-size:14px}.ws-zeile em{margin-left:auto;color:#b9b9be;font-style:normal;font-size:18px;line-height:1}.ws-zeile .ws-app{border-radius:6px}
+.ws-sos{display:flex;align-items:center;justify-content:center;gap:7px;background:#f8e2e4;color:#8e2f3c;border-radius:18px;height:36px;font-weight:700;padding-left:14px}.ws-sos svg{width:16px;height:16px;flex:none}
+.ws-zwei{padding:1px 0}.ws-zwei .ws{height:116px;margin:12px auto}.ws-zwei .ws-oben{align-self:stretch}.ws-oben em{font:700 18px LumenText,sans-serif;margin-right:auto}
+.ws-notort.an::after{border-radius:22px}.ws-notort .ws-pin{left:-13px}
+.ws-navy{background:#44506f;color:#fff}.ws-app.ws-navy svg{width:15px;height:15px}.ws-kopfbild{height:42px}.ws-browser{gap:7px}.ws-logo{width:38px;height:38px}.ws-mehr{gap:6px}.ws-such{flex:none}.ws-fav{flex:none;padding-top:5px;padding-bottom:5px}
+body:has(#tour) .punkte li[data-reiter]{padding:3px 8px}
+@media (max-height:600px){.ws,.ws-zwei .ws{zoom:.78}body:has(#tour) .logo-g,body:has(#tour) .logo-g img{width:104px;height:104px}body:has(#tour) .bild{min-height:180px!important}}
+/* iPad: Leiste links */
+.ws.ws-breit{flex-direction:row-reverse;width:370px;height:262px}.ws-breit .ws-leiste{width:78px;height:auto;flex-direction:column;border-top:0;border-right:1px solid #e4dccb;padding:8px 0}.ws-breit .ws-leiste button{flex:0 0 46px}
+.ws-breit .ws-in{min-width:0}.ws-breit .ws-leiste .ws-not{font-size:11px;padding:0 5px;gap:3px;height:28px;justify-content:center}.ws-breit .ws-leiste>.ws-not,.ws-breit .ws-notort{margin:auto 4px 0}.ws-breit .ws-notort .ws-not{display:flex}.ws-breit .ws-notort .ws-pin{left:50%;top:-14px;margin-left:-12px}
+@media (min-width:700px){.ws-zwei .ws{width:370px}}
