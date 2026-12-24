@@ -69,13 +69,13 @@
     let fest = null, rang = '', festFarbe = null;
     for (const [md, r, n, f] of MOV) if (same(md, d)) { fest = n; rang = r || (sun ? 'S' : ''); festFarbe = f; break; }
     const fx = FIX[key(d)];
-    let heilige = '';
+    let heilige = '', gedenken = false;
     if (fx) {
       const [r, n, f] = fx;
       const strong = r === 'H' || (r === 'F' && !sun);
       const blocked = zeit === 'Österliches Triduum' || (d > add(E, -7) && d < add(E, 8)) || (zeit === 'Fastenzeit' && r !== 'H') || (sun && r !== 'H' && zeit !== 'Zeit im Jahreskreis');
       if (!fest && strong && !blocked) { fest = n; rang = r; festFarbe = f || null; }
-      else heilige = n;
+      else { heilige = n; gedenken = /^(Hl|Sel)\. /.test(n) || r === 'G'; }
     }
     if (!fest && sun) { fest = 'Sonntag'; rang = 'S'; }
     if (festFarbe && (rang === 'H' || rang === 'F' || (fest && rang === 'S') || rang === '' && fest)) farbe = festFarbe;
@@ -83,7 +83,7 @@
     let fasten = '';
     if (same(d, ash) || same(d, add(E, -2))) fasten = 'Fast- und Abstinenztag';
     else if (d.getDay() === 5 && rang !== 'H') fasten = zeit === 'Fastenzeit' ? 'Freitag der Fastenzeit: Verzicht und Busse' : 'Freitag: Tag der Busse (Verzicht)';
-    return { zeit, farbe: FARBE[farbe] || farbe, farbCode: farbe, fest, rang, heilige, fasten, sonntag: sun };
+    return { zeit, farbe: FARBE[farbe] || farbe, farbCode: farbe, fest, rang, heilige, gedenken, fasten, sonntag: sun };
   };
   window.lumenOstern = easter;
   // Ausrichtung «christlich» (ohne Heilige, ohne Bussfreitage) und «ohne Konfession» (nur grosse Feste und Jahreszeiten)

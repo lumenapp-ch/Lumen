@@ -57,34 +57,33 @@ const WENIG = {
   gewohnheiten: 'Gewohnheiten kamen bisher selten vor. Such dir eine kleine aus und mach sie jeden Tag zur gleichen Zeit.',
   gemeinschaft: 'Gemeinschaft kam bisher selten vor. Ruf diese Woche jemanden an, dem du vertraust.'
 };
+// Umrisse im Hausbild: vier Säulen, dann das Fundament
+const saeule = (o1, o2, s1, s2, u1, u2, f1, f2) => `M${o1} 513H${o2}L${s2} 545L${u2} 875H${f2}V907H${f1}V875H${u1}L${s1} 545Z`;
+const UMRISS = [saeule(490, 598, 505, 581, 494, 582, 484, 588), saeule(662, 770, 677, 754, 666, 762, 650, 770), saeule(832, 942, 847, 925, 838, 936, 830, 949), saeule(1003, 1111, 1019, 1097, 1014, 1107, 1012, 1118), 'M396 907V893H1204V921H1192V998H1230V1028H369V998H408V921H396Z'];
 function traegt(days) {
   const T = window.t || (s => s), fund = window.lumenAusrichtung === 'ohne' ? 'Mein Warum' : 'Glaube';
   const mit = days.map(([, x]) => x.getragen).filter(g => g && Object.values(g).some(Boolean)), alle = mit.length;
   const n = [...SAEULEN.map(([k]) => mit.filter(g => g[k]).length), mit.filter(g => g.glaube || g.warum).length];
-  $('trText').textContent = alle ? 'Aus deinen Antworten am Abend. Je höher das Licht in einer Säule steht, desto öfter hat sie dich getragen.' : 'Tippe am Abend im Tagebuch an, was dich getragen hat. Hier siehst du dann, welche Säule dich hält.';
+  $('trText').textContent = alle ? 'Aus deinen Antworten am Abend. Je heller eine Säule leuchtet, desto öfter hat sie dich getragen.' : 'Tippe am Abend im Tagebuch an, was dich getragen hat. Hier siehst du dann, welche Säule dich hält.';
+  const namen = [...SAEULEN.map(x => x[1]), fund];
+  // Dasselbe Hausbild wie überall; darüber dieselbe Aufnahme heller, nur in den Umrissen der Säulen und des Fundaments (Masse im Bild 1600 × 1083)
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-  const e = (art, attr, text) => { const x = document.createElementNS(NS, art); for (const [k, v] of Object.entries(attr)) x.setAttribute(k, v); if (text != null) x.textContent = text; svg.append(x); return x; };
-  // Wort so gross wie möglich, aber nie breiter als sein Platz (Übersetzungen sind verschieden lang)
-  const wort = (t, x, y, breite, gross, a) => e('text', { x, y, 'text-anchor': 'middle', 'font-size': Math.min(gross, breite / (t.length * .56)).toFixed(1), fill: '#fff', ...a }, t);
-  const licht = '#f0c462', stein = '#46527a', hell = '#e9e2d6', dunkel = '#26304f';
-  svg.setAttribute('viewBox', '0 0 340 366'); svg.setAttribute('role', 'img'); svg.setAttribute('class', 'tf-haus');
-  svg.setAttribute('aria-label', T('Was dich trägt') + ': ' + [...SAEULEN.map(s => s[1]), fund].map((s, i) => T(s) + ' ' + n[i]).join(', '));
-  e('rect', { width: 340, height: 366, rx: 16, fill: '#16264d' });
-  e('path', { d: 'M170 12v24M160.500 21h19', stroke: hell, 'stroke-width': 3.5, fill: 'none' }); e('path', { d: 'M170 36L330 94H10z', fill: hell });
-  wort(T('Freiheit'), 170, 83, 150, 21, { class: 'z', fill: dunkel }); e('rect', { x: 16, y: 94, width: 308, height: 12, fill: '#cfc5b4' });
-  SAEULEN.forEach(([, name], i) => {
-    const x = 22 + 80 * i, h = alle ? 168 * n[i] / alle : 0, y = 284 - h, innen = h > 44;
-    e('rect', { x: x - 3, y: 106, width: 62, height: 10, rx: 2, fill: hell }); e('rect', { x: x + 2, y: 116, width: 52, height: 168, fill: stein });
-    if (h) e('rect', { x: x + 2, y, width: 52, height: h, fill: licht });
-    e('rect', { x: x - 3, y: 284, width: 62, height: 8, rx: 2, fill: hell });
-    if (alle) e('text', { x: x + 28, y: innen ? y + 31 : y - 9, 'text-anchor': 'middle', 'font-size': 25, class: 'z', fill: innen ? dunkel : '#fff' }, n[i]);
-    wort(T(name), x + 28, 309, 76, 14);
+  const e = (art, attr, in_ = svg) => { const x = document.createElementNS(NS, art); for (const [k, v] of Object.entries(attr)) x.setAttribute(k, v); in_.append(x); return x; };
+  const bild = `bilder/haus-${window.lumenAusrichtung === 'ohne' ? 'ohne-' : ''}${window.LUMEN_LANG || 'de'}.jpg`, ganz = { href: bild, width: 1600, height: 1083 };
+  svg.setAttribute('viewBox', '330 190 940 870'); svg.setAttribute('role', 'img'); svg.setAttribute('class', 'tf-haus');
+  svg.setAttribute('aria-label', T('Was dich trägt') + ': ' + namen.map((x, i) => T(x) + ' ' + n[i]).join(', '));
+  e('image', { ...ganz, class: 'nacht' });
+  const defs = e('defs', {});
+  UMRISS.forEach((d, i) => {
+    if (!n[i]) return;
+    e('path', { d }, e('clipPath', { id: 'trS' + i }, defs));
+    const g = e('g', { 'clip-path': `url(#trS${i})`, opacity: (.3 + .7 * n[i] / alle).toFixed(2) });
+    e('image', { ...ganz, class: 'licht' }, g);
   });
-  const an = alle ? 320 * n[4] / alle : 0;
-  e('rect', { x: 10, y: 319, width: 320, height: 36, rx: 4, fill: stein }); if (an) e('rect', { x: 10, y: 319, width: an, height: 36, rx: 4, fill: licht });
-  e('text', { x: 24, y: 343.5, 'font-size': 19, class: 'z', fill: an > 130 ? dunkel : '#fff' }, T(fund));
-  if (alle) e('text', { x: 316, y: 345, 'text-anchor': 'end', 'font-size': 23, class: 'z', fill: an > 300 ? dunkel : '#fff' }, n[4]);
   $('trHaus').replaceChildren(svg);
+  // Die Zahlen daneben: wie oft jede Säule getragen hat, nie wie oft sie fehlte
+  const l = $('trListe'); l.textContent = ''; l.classList.toggle('hidden', !alle);
+  if (alle) namen.forEach((x, i) => { const z = document.createElement('div'), t = document.createElement('span'), b = document.createElement('b'), i_ = document.createElement('i'), u = document.createElement('u'); t.textContent = x; b.textContent = n[i] ? n[i] + '×' : ''; u.style.width = 100 * n[i] / alle + '%'; i_.append(u); z.append(t, b, i_); l.append(z); });
   // Ein Hinweis erst nach zehn Abenden und nur zur Säule, die klar am seltensten vorkam
   const reihe = SAEULEN.map(([k], i) => [k, n[i]]).sort((a, b) => a[1] - b[1]), w = alle >= 10 && reihe[0][1] <= alle / 4 && reihe[0][1] < reihe[1][1] ? reihe[0][0] : null;
   $('trRat').classList.toggle('hidden', !w); $('trRat').textContent = w ? WENIG[w] : '';

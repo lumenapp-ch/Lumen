@@ -25,10 +25,17 @@ const ICO = {
   web: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   route: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>'
 };
-const ORTE = D.orte.map((o, i) => ({ ...o, i }));
-// Länderwahl: einzelne Länder oder Gruppen. Ohne gespeicherte Wahl je nach App-Sprache.
+// Bistümer und Kathedralen in der gewählten Sprache (beichte-namen.js); wo keiner bekannt ist, bleibt der Name aus den Daten
+const NR = { en: 0, fr: 1, it: 2 }[window.LUMEN_LANG], NAMEN = window.LUMEN_BEICHTE_NAMEN;
+const inSprache = (art, x) => (NR !== undefined && x && (NAMEN[art][x] || [])[NR]) || x;
+const ORTE = D.orte.map((o, i) => ({ ...o, i, name: o.a === 'bistum' ? inSprache('kathedrale', o.n) : o.n, bistum: inSprache('bistum', o.zus) }));
+const SEITE = 20; // so viele Karten auf einmal, mehr auf Knopfdruck
+let zeigen = SEITE;
+// Länderwahl: einzelne Länder oder Gruppen. Ohne gespeicherte Wahl das eigene Land, sonst je nach App-Sprache.
 const GRUPPEN = { dach: ['ch', 'de', 'at'] };
-const STANDARD = { de: 'dach', fr: 'fr', it: 'it', en: '' }[window.LUMEN_LANG || 'de'] ?? 'dach';
+const HIER = String(window.LUMEN_LAND || '').toLowerCase();
+const STANDARD = ORTE.some(o => o.l === HIER) ? HIER : { de: 'dach', fr: 'fr', it: 'it', en: '' }[window.LUMEN_LANG || 'de'] ?? 'dach';
+const LAND = [...new Set([STANDARD, 'ch', 'de', 'at', 'fr', 'it', 'gb', 'ie', 'us', 'ca'])]; // Reihenfolge, solange kein Ort bekannt ist: das eigene Land zuerst
 let art = '', land = STANDARD, von = null, akt = -1;
 try { const g = localStorage.getItem('lumenBeichteLand'); if (g !== null) land = g; } catch {}
 const imLand = o => !land || (GRUPPEN[land] ? GRUPPEN[land].includes(o.l) : o.l === land);
@@ -48,28 +55,35 @@ function pinIcon(o, nr, an) {
 function gefiltert() {
   let L2 = ORTE.filter(o => (!art || o.a === art) && imLand(o));
   if (von) { L2.forEach(o => o.d = km(von, o)); L2.sort((a, b) => a.d - b.d); }
-  else L2.sort((a, b) => (REIHE[a.a] - REIHE[b.a]) || a.l.localeCompare(b.l) || a.n.localeCompare(b.n, 'de'));
+  else L2.sort((a, b) => (REIHE[a.a] - REIHE[b.a]) || LAND.indexOf(a.l) - LAND.indexOf(b.l) || a.name.localeCompare(b.name, window.LUMEN_LANG || 'de'));
   return L2;
 }
-function zeichnen(neuAusrichten) {
+// Eine Karte in der Liste; nr ist die Reihenfolge nach Entfernung
+function karte(o, nr) {
+  const k = document.createElement('div'); k.className = 'k' + (o.i === akt ? ' akt' : ''); k.setAttribute('role', 'listitem'); k.dataset.i = o.i; k.translate = false; // Namen und Adressen nicht nochmals übersetzen
+  k.innerHTML = `<div class="ob">${nr ? `<span class="nr c-${o.a}">${nr}</span>` : ''}<div style="flex:1;min-width:0"><b>${esc(o.name)}</b><div class="adr">${o.bistum ? esc(o.bistum) + '<br>' : ''}${esc(o.adr)}${o.ungefaehr ? ' · ' + esc(tr('Punkt nur ungefähr')) : ''}</div><span class="tag t-${o.a}">${esc(tr(D.arten[o.a]))}</span></div>${von ? `<span class="km">${kmText(o.d)}</span>` : ''}</div><div class="kn"></div>`;
+  const kn = k.querySelector('.kn');
+  const knopf = (ico, text, fn) => { const b = document.createElement('button'); b.innerHTML = ICO[ico] + esc(tr(text)); b.onclick = e => { e.stopPropagation(); fn(); }; kn.append(b); };
+  if (o.tel) knopf('tel', 'Anrufen', () => A('anrufen', o.tel));
+  if (o.web) knopf('web', 'Webseite', async () => notfallHinweis(await A('oeffnen', o.web)));
+  knopf('route', 'Route', async () => notfallHinweis(await A('route', o.a === 'bistum' ? o.n.split(',').reverse().join(' ').trim() : o.adr)));
+  k.onclick = () => waehlen(o.i, true);
+  return k;
+}
+function zeichnen(neuAusrichten, mehr) {
+  if (!mehr) zeigen = SEITE;
   const L2 = gefiltert(), box = $('liste'); box.innerHTML = ''; ebene.clearLayers(); pins.clear();
-  if (!L2.length) box.innerHTML = `<div class="leer">${esc(tr('Hier gibt es keine Einträge. Wähle oben einen anderen Filter.'))}</div>`;
+  if (!von) box.innerHTML = `<div class="wo"><b>${esc(tr('Wo bist du?'))}</b><p>${esc(tr('Gib oben deinen Ort ein oder tippe auf «In meiner Nähe». Dann stehen hier die nächsten Kirchen und Kapellen.'))}</p></div>`;
+  if (!L2.length) box.innerHTML += `<div class="leer">${esc(tr('Hier gibt es keine Einträge. Wähle oben einen anderen Filter.'))}</div>`;
   L2.forEach((o, n) => {
-    const nr = von && n < 99 ? n + 1 : '';
-    const k = document.createElement('div'); k.className = 'k' + (o.i === akt ? ' akt' : ''); k.setAttribute('role', 'listitem'); k.dataset.i = o.i;
-    k.innerHTML = `<div class="ob">${nr ? `<span class="nr c-${o.a}">${nr}</span>` : ''}<div style="flex:1;min-width:0"><b>${esc(o.n)}</b><div class="adr">${o.zus ? esc(o.zus) + '<br>' : ''}${esc(o.adr)}${o.ungefaehr ? ' · ' + esc(tr('Punkt nur ungefähr')) : ''}</div><span class="tag t-${o.a}">${esc(tr(D.arten[o.a]))}</span></div>${von ? `<span class="km">${kmText(o.d)}</span>` : ''}</div><div class="kn"></div>`;
-    const kn = k.querySelector('.kn');
-    const knopf = (ico, text, fn) => { const b = document.createElement('button'); b.innerHTML = ICO[ico] + esc(tr(text)); b.onclick = e => { e.stopPropagation(); fn(); }; kn.append(b); };
-    if (o.tel) knopf('tel', 'Anrufen', () => A('anrufen', o.tel));
-    if (o.web) knopf('web', 'Webseite', async () => notfallHinweis(await A('oeffnen', o.web)));
-    knopf('route', 'Route', async () => notfallHinweis(await A('route', o.a === 'bistum' ? o.n.split(',').reverse().join(' ').trim() : o.adr)));
-    k.onclick = () => waehlen(o.i, true);
-    box.append(k);
-    const m = L.marker([o.lat, o.lon], { icon: pinIcon(o, nr, o.i === akt), title: o.n, riseOnHover: true }).addTo(ebene);
-    m.bindPopup(`<b>${esc(o.n)}</b><br>${esc(o.adr)}${von ? '<br>' + kmText(o.d) : ''}`);
+    const nr = von && n < zeigen ? n + 1 : '';
+    if (n < zeigen) box.append(karte(o, nr));
+    const m = L.marker([o.lat, o.lon], { icon: pinIcon(o, nr, o.i === akt), title: o.name, riseOnHover: true }).addTo(ebene);
+    m.bindPopup(`<b>${esc(o.name)}</b><br>${esc(o.adr)}${von ? '<br>' + kmText(o.d) : ''}`);
     m.on('click', () => waehlen(o.i, false));
     pins.set(o.i, { m, o, nr });
   });
+  if (L2.length > zeigen) { const b = document.createElement('button'); b.className = 'mehr'; b.textContent = tr('Mehr anzeigen'); b.onclick = () => { const erste = zeigen; zeigen += SEITE; zeichnen(false, true); const k = box.querySelectorAll('.k')[erste]; if (k) { k.tabIndex = -1; k.focus({ preventScroll: true }); } }; box.append(b); }
   if (von) { if (!ichPin) ichPin = L.marker([von.lat, von.lon], { icon: L.divIcon({ className: '', html: '<div class="ich"></div>', iconSize: [16, 16] }), interactive: false, zIndexOffset: -100 }).addTo(map); else ichPin.setLatLng([von.lat, von.lon]); }
   else if (ichPin) { map.removeLayer(ichPin); ichPin = null; }
   if (neuAusrichten) ausrichten(L2);
@@ -86,12 +100,15 @@ function waehlen(i, zurKarte) {
   const p = pins.get(i); if (!p) return;
   p.m.setIcon(pinIcon(p.o, p.nr, true)); p.m.setZIndexOffset(1000);
   document.querySelectorAll('.k.akt').forEach(k => k.classList.remove('akt'));
-  const k = document.querySelector(`.k[data-i="${i}"]`); if (k) { k.classList.add('akt'); if (!zurKarte) k.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  let k = document.querySelector(`.k[data-i="${i}"]`);
+  // Auf der Karte angetippt, aber noch nicht in der kurzen Liste: zuoberst zeigen
+  if (!k) { k = karte(p.o, p.nr); $('liste').prepend(k); }
+  k.classList.add('akt'); if (!zurKarte) k.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   if (zurKarte) { map.flyTo([p.o.lat, p.o.lon], Math.max(map.getZoom(), 13), { duration: 0.6 }); p.m.openPopup(); }
 }
 function vonZeile() {
   const z = $('von');
-  if (!von) { z.textContent = tr('{0} Orte. Gib einen Ort ein oder tippe auf «In meiner Nähe», um die nächsten zuerst zu sehen.').replace('{0}', ORTE.length); return; }
+  if (!von) { z.textContent = tr('{0} Orte in Europa und Nordamerika').replace('{0}', ORTE.length); return; }
   z.innerHTML = `${esc(tr('Sortiert nach Entfernung von'))} <b>${esc(von.name)}</b> <button id="vonWeg">${esc(tr('Zurücksetzen'))}</button>`;
   $('vonWeg').onclick = () => { von = null; try { localStorage.removeItem('lumenBeichteVon'); } catch {} akt = -1; zeichnen(true); };
 }

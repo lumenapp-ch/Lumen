@@ -1,5 +1,36 @@
 [
   {
+    "version": "2.45.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "An Advent, Weihnachten, Neujahr, Ostern und Pfingsten begrüsst dich Lumen einmal mit einem Bild, ein paar Worten und einem Bibelvers.",
+        "en": "At Advent, Christmas, New Year, Easter and Pentecost, Lumen greets you once with a picture, a few words and a Bible verse.",
+        "fr": "À l’Avent, à Noël, au Nouvel An, à Pâques et à la Pentecôte, Lumen t’accueille une fois avec une image, quelques mots et un verset de la Bible.",
+        "it": "In Avvento, a Natale, a Capodanno, a Pasqua e a Pentecoste Lumen ti saluta una volta con un’immagine, qualche parola e un versetto della Bibbia." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Bei der Beichte gibst du zuerst deinen Ort an und siehst dann die nächsten Kirchen. Falsche Einträge sind entfernt.",
+        "en": "For confession, you first say where you are and then see the nearest churches. Wrong entries have been removed.",
+        "fr": "Pour la confession, tu indiques d’abord ton lieu, puis tu vois les églises les plus proches. Les entrées erronées ont été retirées.",
+        "it": "Per la confessione indichi prima il tuo luogo e poi vedi le chiese più vicine. Le voci sbagliate sono state tolte." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Liegengebliebene Aufgaben verschiebst du mit einem Tipp auf heute.",
+        "en": "You can move unfinished tasks to today with one tap.",
+        "fr": "Tu reportes les tâches en suspens à aujourd’hui d’un seul geste.",
+        "it": "Sposti a oggi le attività rimaste in sospeso con un tocco." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Im dunklen Kalender sind deine Termine jetzt gut lesbar, und die Statistik zeigt das Haus von Lumen.",
+        "en": "Your events are now easy to read in the dark calendar, and the statistics show the house of Lumen.",
+        "fr": "Dans le calendrier sombre, tes rendez-vous sont maintenant bien lisibles, et les statistiques montrent la maison de Lumen.",
+        "it": "Nel calendario scuro i tuoi appuntamenti ora si leggono bene, e le statistiche mostrano la casa di Lumen." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Was du selbst schreibst, zum Beispiel Termine, Aufgaben und Notizen, übersetzt Lumen nicht mehr.",
+        "en": "Lumen no longer translates what you write yourself, such as events, tasks and notes.",
+        "fr": "Lumen ne traduit plus ce que tu écris toi-même, par exemple tes rendez-vous, tâches et notes.",
+        "it": "Lumen non traduce più quello che scrivi tu, per esempio appuntamenti, attività e note." }
+    ]
+  },
+  {
     "version": "2.44.0",
     "schutz": true,
     "punkte": [

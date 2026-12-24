@@ -13,7 +13,8 @@ const hm = d => d.toLocaleTimeString((window.LUMEN_LOCALE || 'de-CH'), { hour: '
 const FARBEN = { gold: '#a8781f', salbei: '#4f7a4a', himmel: '#3f6f9f', wein: '#8e2f3c', violett: '#6b4a8c', navy: '#26304f' };
 const FARB_NAMEN = { gold: 'Gold', salbei: 'Salbei', himmel: 'Himmelblau', wein: 'Weinrot', violett: 'Violett', navy: 'Nachtblau' };
 const dunkel = () => document.documentElement.classList.contains('th-dunkel');
-function farbTon(hex) { // Hintergrund und Schrift für einen Termin aus seiner Farbe
+// Hintergrund und Schrift für einen Termin aus seiner Farbe. Die Schrift heisst «--fg-…», damit look.js sie im Dunkeln als Schrift umrechnet und nicht als Fläche.
+function farbTon(hex) {
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   if (dunkel()) return { c: hex, b: `rgba(${r},${g},${b},.28)`, f: '#ece7df' };
   const mix = (x, a) => Math.round(x + (255 - x) * a);
@@ -92,13 +93,15 @@ function patronFest(d) {
 }
 
 // ---------- Darstellung ----------
+// Aufgabe und Termin tragen eigene Worte: als Ganzes nie übersetzen, die Wörter von Lumen darin einzeln
+const aufChip = (t, vor) => { const c = el('div', 'ev auf', (t.erledigt ? '✓ ' : '○ ') + vor + t.t); c.translate = false; return c; };
 function evChip(t, mitZeit = true) {
   const f = farbTon(t.farbe), c = el('div', 'ev' + (t.a ? ' g' : ''));
-  c.style.setProperty('--evc', f.c); c.style.setProperty('--evb', f.b); c.style.setProperty('--evf', f.f);
+  c.style.setProperty('--evc', f.c); c.style.setProperty('--evb', f.b); c.style.setProperty('--fg-ev', f.f);
   if (!t.a && mitZeit) c.append(el('span', 'u', hm(t.S)));
-  { const n = el('span', '', t.t); n.translate = false; c.append(n); } // eigene Worte nie übersetzen
+  c.translate = false; c.append(el('span', '', t.t));
   if (t.quelle === 'geb') { const i = el('span', 'u'); i.innerHTML = t.geb ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-1px"><path d="M4 21h16v-8H4zM12 13V8"/></svg>' : '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-1px"><path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/></svg>'; c.prepend(i); }
-  c.title = (t.a ? 'Ganztägig' : hm(t.S) + '–' + hm(t.E)) + ' · ' + t.t + (t.ort ? ' · ' + t.ort : '') + (t.quelle === 'apple' ? ' (' + t.c + ')' : '') + (t.heilig ? ' · ' + t.heilig : '') + (t.quelle === 'geb' ? ' · Kontakt öffnen' : '');
+  c.title = (t.a ? T('Ganztägig') : hm(t.S) + '–' + hm(t.E)) + ' · ' + t.t + (t.ort ? ' · ' + t.ort : '') + (t.quelle === 'apple' ? ' (' + t.c + ')' : '') + (t.heilig ? ' · ' + T(t.heilig) : '') + (t.quelle === 'geb' ? ' · ' + T('Kontakt öffnen') : '');
   c.addEventListener('click', e => { e.stopPropagation(); oeffnen(t); });
   return c;
 }
@@ -198,7 +201,7 @@ function monat(v) {
     const tt = amTag(liste, d), au = aufgabenAm(k), alle = tt.length + au.length;
     let n = 0;
     for (const t of tt) { if (n >= Math.max(1, platz) && alle > platz) break; c.append(evChip(t)); n++; }
-    for (const t of au) { if (n >= Math.max(1, platz) && alle > platz) break; c.append(el('div', 'ev auf', (t.erledigt ? '✓ ' : '○ ') + t.t)); n++; }
+    for (const t of au) { if (n >= Math.max(1, platz) && alle > platz) break; c.append(aufChip(t, '')); n++; }
     if (alle > n) c.append(el('div', 'mehr-ev', '+ ' + (alle - n) + ' weitere'));
     if (ebenen.tagebuch || wegAn) {
       const p = el('div', 'punkte');
@@ -236,7 +239,7 @@ function woche(v, tage, alterScroll) {
     h.onclick = () => waehle(d); kopf.append(h);
     const zelle = el('div'); zelle.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0';
     for (const t of amTag(liste, d).filter(t => t.a || (t.E - t.S) >= 864e5)) zelle.append(evChip(t, false));
-    for (const t of aufgabenAm(k)) zelle.append(el('div', 'ev auf', (t.erledigt ? '✓ ' : '○ ') + (t.zeit ? t.zeit + ' ' : '') + t.t));
+    for (const t of aufgabenAm(k)) zelle.append(aufChip(t, t.zeit ? t.zeit + ' ' : ''));
     gz.append(zelle);
   }
   w.append(kopf, gz);
@@ -250,8 +253,8 @@ function woche(v, tage, alterScroll) {
       const a0 = Math.max(0, (t.S - tagAnfang(d)) / 36e5), b0 = Math.min(24, (t.E - tagAnfang(d)) / 36e5), f = farbTon(t.farbe);
       const b = el('div', 'blk'); b.style.top = a0 * STD + 'px'; b.style.height = Math.max(20, (b0 - a0) * STD - 2) + 'px';
       b.style.left = `calc(${t._l / t._n * 100}% + 3px)`; b.style.right = 'auto'; b.style.width = `calc(${100 / t._n}% - 6px)`;
-      b.style.setProperty('--evc', f.c); b.style.setProperty('--evb', f.b); b.style.setProperty('--evf', f.f);
-      b.append(el('b', '', t.t), el('span', '', hm(t.S) + '–' + hm(t.E) + (t.ort ? ' · ' + t.ort : '')));
+      b.style.setProperty('--evc', f.c); b.style.setProperty('--evb', f.b); b.style.setProperty('--fg-ev', f.f);
+      b.translate = false; b.append(el('b', '', t.t), el('span', '', hm(t.S) + '–' + hm(t.E) + (t.ort ? ' · ' + t.ort : '')));
       b.onclick = e => { e.stopPropagation(); oeffnen(t); }; sp.append(b);
     }
     if (k === heute) { const n = new Date(), j = el('div', 'jetzt'); j.style.top = (n.getHours() + n.getMinutes() / 60) * STD + 'px'; sp.append(j); }
@@ -271,7 +274,7 @@ function liste(v) {
     const e = el('div', 'e');
     if (fest) e.append(el('div', 'fest ' + kj.rang, fest));
     for (const t of tt) { const c = evChip(t); if (!t.a) c.firstChild.textContent = hm(t.S) + '–' + hm(t.E) + ' '; if (t.ort) c.append(document.createTextNode(' · ' + t.ort)); e.append(c); }
-    for (const t of au) e.append(el('div', 'ev auf', (t.erledigt ? '✓ ' : '○ ') + 'Aufgabe: ' + t.t));
+    for (const t of au) e.append(aufChip(t, T('Aufgabe:') + ' '));
     z.append(dd, e); z.onclick = () => { waehle(d); ansicht = 'tag'; laden(); }; w.append(z);
   }
   if (!n) w.append(el('div', 'leer', such ? 'Keine Termine gefunden.' : 'In den nächsten Wochen steht nichts an.'));
@@ -286,7 +289,7 @@ function detail() {
     if (kj.farbCode && ar() === 'katholisch') zt.append(el('i', 'lc c-' + kj.farbCode));
     zt.append(...stuecke(kj.zeit, kj.farbCode && ar() === 'katholisch' && kj.farbe)); c.append(zt);
     if (kj.fest && kj.fest !== 'Sonntag') c.append(el('div', 'fn', kj.fest)); else if (kj.sonntag) c.append(el('div', 'fn', 'Sonntag'));
-    if (kj.heilige) c.append(el('p', '', 'Gedenken: ' + kj.heilige));
+    if (kj.heilige) c.append(el('p', '', (kj.gedenken ? 'Gedenken: ' : '') + kj.heilige));
     if (pf) c.append(el('p', '', pf));
     if (kj.fasten) c.append(el('p', '', kj.fasten));
     if (kj.extra) c.append(el('p', '', kj.extra));

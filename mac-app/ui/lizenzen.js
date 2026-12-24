@@ -17,7 +17,8 @@ const LIZ = {
   'Unlicense': 'https://unlicense.org',
   'GPL-3.0': 'https://www.gnu.org/licenses/gpl-3.0.html',
   'MPL-2.0': 'https://www.mozilla.org/MPL/2.0/',
-  'Pexels-Lizenz': 'https://www.pexels.com/de-de/lizenz/'
+  'Pexels-Lizenz': 'https://www.pexels.com/de-de/lizenz/',
+  'Unsplash-Lizenz': 'https://unsplash.com/license'
 };
 // Eintrag: Titel, Beschreibung, [Lizenz-Schlüssel oder freier Text], [Link-Text, Adresse]
 function zeile(box, titel, text, lizenzen, quelle) {
@@ -49,6 +50,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
   const b = $('bilder'), B = window.LUMEN_BILDER || {};
   const alle = Object.values(B), pexels = alle.filter(x => /Pexels/.test(x.quelle || ''));
   zeile(b, `${pexels.length} Fotos von Pexels`, 'Frei nutzbar nach der Pexels-Lizenz. Fotografin oder Fotograf steht bei jedem Bild unter Darstellung › Hintergrund.', ['Pexels-Lizenz']);
+  zeile(b, 'Bilder der Festtagsgrüsse', 'Fotos von Pexels: Georg Manfred Heinlein (Advent, bearbeitet), Frank Cone (Neujahr) und Chen Te (Pfingsten). Fotos von Unsplash: ian borg (Weihnachten, bearbeitet) und Pisit Heng (Ostern).', ['Pexels-Lizenz', 'Unsplash-Lizenz']);
   for (const x of alle.filter(x => !/Pexels/.test(x.quelle || ''))) {
     const q = x.quelle || '';
     const liz = (q.match(/CC BY-SA [34]\.0|CC0/) || [])[0];

@@ -70,3 +70,7 @@ else
   echo "Kein Zertifikat: ad hoc signiert"
   for APP in "$@"; do "$RC" sign "$APP"; done
 fi
+
+# umask 077 schützt oben die Schlüssel, gilt aber auch für die Dateien der Signatur (_CodeSignature, angeheftete Beglaubigung).
+# In /Applications gehören sie root: Ohne Leserecht für alle hielte macOS die Signatur beim gewöhnlichen Benutzer für beschädigt.
+chmod -R go=rX "$@"
