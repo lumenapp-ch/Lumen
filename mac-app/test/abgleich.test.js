@@ -114,6 +114,24 @@ test('Unverändert: kein erneutes Schreiben', async () => {
   assert.strictEqual(fs.statSync(path.join(o, 'notizen.lumen')).mtimeMs, t1);
 });
 
+test('Gleiche Dateizeit: der Inhalt entscheidet, bis die Datei zur Ruhe gekommen ist', async () => {
+  const o = ordnerNeu(), { key, meta } = ab.tresorNeu('vier wörter nur für mich'), f = path.join(o, 'notizen.lumen');
+  const a = geraet([{ id: '1', t: 'alt', u: 1 }], key, meta.id), b = geraet([], key, meta.id), zeit = s => fs.utimesSync(f, s, s);
+  const jetzt = Math.floor(Date.now() / 1000);
+  await a.sync(o, false); zeit(jetzt); await a.sync(o); await b.sync(o);
+  b.daten.liste[0] = { id: '1', t: 'neu', u: 2 }; await b.sync(o); zeit(jetzt);
+  assert.strictEqual(a.st.stand.notizen.fern, fs.statSync(f).mtimeMs, 'gleiche Zeit, anderer Inhalt');
+  assert.strictEqual(await a.sync(o, false), true); assert.deepStrictEqual(texte(a), ['1:neu']);
+  assert.strictEqual(await a.sync(o, false), false); assert.ok(!a.st.stand.notizen.fest, 'frische Datei: weiter nach dem Inhalt sehen');
+  // Stand eines älteren Lumen ohne Prüfwert holt eine liegen gebliebene Änderung nach
+  delete a.st.stand.notizen.inhalt; a.daten.liste[0].t = 'neu'; assert.strictEqual(await a.sync(o, false), false); assert.ok(a.st.stand.notizen.inhalt);
+  // Ruhige Datei: einmal bestätigt, danach wird sie nicht mehr jedes Mal gelesen
+  zeit(jetzt - 60); await a.sync(o, false); await a.sync(o, false); assert.strictEqual(a.st.stand.notizen.fest, true);
+  const lesen = fs.readFileSync; let n = 0; fs.readFileSync = (...x) => { n++; return lesen(...x); };
+  try { assert.strictEqual(await a.sync(o, false), false); } finally { fs.readFileSync = lesen; }
+  assert.strictEqual(n, 0);
+});
+
 test('Prüfwerte verraten den Inhalt nicht und hängen vom Schlüssel ab', () => {
   const k1 = ab.tresorNeu('vier wörter nur für mich').key, k2 = ab.tresorNeu('vier wörter nur für mich').key;
   assert.notStrictEqual(ab.pruefwert(k1, { pw: 'geheim' }), ab.pruefwert(k2, { pw: 'geheim' }));
