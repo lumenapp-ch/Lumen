@@ -32,7 +32,12 @@
         "de": "Änderst du dasselbe Passwort auf zwei Geräten, gilt nach dem Abgleich zuverlässiger das neuere.",
         "en": "If you change the same password on two devices, syncing now keeps the newer one more reliably.",
         "fr": "Si tu changes le même mot de passe sur deux appareils, la synchronisation garde désormais plus sûrement le plus récent.",
-        "it": "Se cambi la stessa password su due dispositivi, la sincronizzazione ora mantiene in modo più affidabile quella più recente." }
+        "it": "Se cambi la stessa password su due dispositivi, la sincronizzazione ora mantiene in modo più affidabile quella più recente." },
+      { "geraete": ["iphone"],
+        "de": "Die Seiten sind ruhiger und einheitlicher gestaltet, das Wichtigste steht zuerst.",
+        "en": "The pages have a calmer, more consistent look, with the most important things first.",
+        "fr": "Les pages sont plus calmes et plus homogènes, l’essentiel apparaît en premier.",
+        "it": "Le pagine sono più sobrie e uniformi, con le cose più importanti per prime." }
     ]
   },
   {
