@@ -146,7 +146,7 @@ jobs:
             case '${{ inputs.geraet }}' in iPad*) sleep 45;; esac   # iPad-Simulator ist auf den Rechnern von GitHub viel langsamer: sonst zeigt jedes Bild noch die Startseite
             xcrun simctl io "$DEV" screenshot "bilder/$d.png"
             # Noch das leere Startbild (langsamer Simulator): etwas warten und nochmals aufnehmen
-            for n in 1 2; do [ "$(stat -f %z "bilder/$d.png")" -lt 160000 ] || break; sleep 12; xcrun simctl io "$DEV" screenshot "bilder/$d.png"; done
+            for n in 1 2 3 4 5 6; do [ "$(stat -f %z "bilder/$d.png")" -lt 160000 ] || break; sleep 12; xcrun simctl io "$DEV" screenshot "bilder/$d.png"; done
           done
           if [ '${{ inputs.messen }}' = 'ja' ]; then
             # Speicher (RSS in MB) und Prozessorlast: Startseite 60 s ruhig, dann Browser mit einer Bilderseite

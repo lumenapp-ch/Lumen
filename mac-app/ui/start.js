@@ -74,6 +74,12 @@ async function symbole() {
 symbole();
 // Neue Nachrichten als Zahl auf den Symbolen (Mail, WhatsApp, Telegram, Threema), alle 15 Sekunden nachgeführt
 async function startNachr() { const z = (L && L.nachrichten && await L.nachrichten()) || {}; if (JSON.stringify(z) !== JSON.stringify(startZahl)) { startZahl = z; symbole(); } }
+// Über Mitternacht offen geblieben (am iPhone üblich): neu laden, sonst stehen Datum, Gruss und Heiliger von gestern neben der Säule von heute. Wer gerade schreibt, wird nicht gestört.
+const neuerTag = () => {
+  const feld = document.activeElement, schreibt = feld && /^(INPUT|TEXTAREA)$/.test(feld.tagName) && feld.value;
+  if (!document.hidden && !schreibt && new Date().toDateString() !== now.toDateString()) location.reload();
+};
+setInterval(neuerTag, 15000); document.addEventListener('visibilitychange', neuerTag);
 startNachr(); setInterval(() => { if (!document.hidden) startNachr(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) startNachr(); });
 $('anpassen').onclick = e => { e.preventDefault(); L && L.seite && L.seite('werkzeuge'); };
 
