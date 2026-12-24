@@ -79,6 +79,7 @@ enum Abgleich {
         }
         if let e = err ?? fehler { throw Fehler.text("Konnte nicht in iCloud schreiben: " + e.localizedDescription) }
     }
+    private static func inhaltswert(_ d: Data) -> String { String(Data(SHA256.hash(data: d)).base64EncodedString().prefix(22)) }
     private static func mtime(_ u: URL) -> Double {
         ((try? FileManager.default.attributesOfItem(atPath: u.path)[.modificationDate]) as? Date)?.timeIntervalSince1970 ?? 0
     }
@@ -248,9 +249,20 @@ enum Abgleich {
         if !da && platzhalter(ordner, datei) { return false }
         let lokal = ohneExtras(name, try bereichLesen(name)), hLokal = pruefwert(lokal)
         let s = stand[name] as? [String: Any] ?? [:]
-        if !erzwingen, da, kopien.isEmpty, s["lokal"] as? String == hLokal, (s["fern"] as? NSNumber)?.doubleValue == mtime(ziel) { return false }
-        var m: Any = lokal, b: Any? = basis[name], fernHaupt: Any?
-        if da, let d = lesen(ziel) {
+        // Gleiche Dateizeit heisst nicht immer gleicher Inhalt: erst nach bestätigtem Inhalt («fest») genügt die Zeit (wie am Mac)
+        if !erzwingen, da, kopien.isEmpty, s["lokal"] as? String == hLokal, let zeit = (s["fern"] as? NSNumber)?.doubleValue, zeit == mtime(ziel) {
+            if s["fest"] as? Bool == true { return false }
+            guard let d = lesen(ziel) else { return false }
+            if s["inhalt"] as? String == inhaltswert(d) {
+                if Date().timeIntervalSince1970 - zeit > 5 { var sd = stand, neu = s; neu["fest"] = true; sd[name] = neu; stand = sd }
+                return false
+            }
+        }
+        var m: Any = lokal, b: Any? = basis[name], fernHaupt: Any?, inhalt = ""
+        if da {
+            // Gerade nicht lesbar (z. B. ohne Netz): später nochmals, nie mit dem hiesigen Stand überschreiben
+            guard let d = lesen(ziel) else { return false }
+            inhalt = inhaltswert(d)
             let f = try entschluesseln(key, name, d); fernHaupt = f
             (m, b) = zusammen(name, m, f, b, s["lokal"] as? String == hLokal)
         }
@@ -264,11 +276,11 @@ enum Abgleich {
         let jetzt = ohneExtras(name, try bereichLesen(name))
         if fernHaupt == nil || !gleich(jetzt, fernHaupt) {
             guard let e = verschluesseln(key, name, jetzt) else { throw Fehler.text("Verschlüsseln ging nicht.") }
-            try schreiben(e, ziel)
+            try schreiben(e, ziel); inhalt = inhaltswert(e)
         }
         for k in kopien { try? FileManager.default.removeItem(at: k) }
         var bs = basis; bs[name] = zusammen(name, jetzt, jetzt, [String: Any](), false).1; basis = bs
-        var sd = stand; sd[name] = ["lokal": pruefwert(jetzt), "fern": mtime(ziel)]; stand = sd
+        var sd = stand; sd[name] = ["lokal": pruefwert(jetzt), "fern": mtime(ziel), "inhalt": inhalt]; stand = sd
         return geaendert
     }
 

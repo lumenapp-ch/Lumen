@@ -11,13 +11,13 @@ final class Mitteilungen: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let id = response.notification.request.identifier
         let info = response.notification.request.content.userInfo
-        let kontakt = info["kontakt"] as? String ?? "", dok = info["dok"] as? String ?? ""
+        let kontakt = info["kontakt"] as? String ?? "", dok = info["dok"] as? String ?? "", seite = info["seite"] as? String ?? ""
         await MainActor.run {
             if id.hasPrefix("lumen.dt."), !dok.isEmpty { Dateitresor.oeffnen(dok) }
             else if id.hasPrefix("lumen.geb."), !kontakt.isEmpty { Kontakte.oeffne(kontakt) }
             else if id.hasPrefix("lumen.timer") || id.hasPrefix("lumen.wecker") { Navigation.shared.openSeite("timer") }
             else if id.hasPrefix("lumen.aufgabe") { Navigation.shared.openSeite("aufgaben") }
-            else if id == "lumen.abend" || id == "lumen.morgen" { Navigation.shared.openJournal() }
+            else if id.hasPrefix("lumen.mt.") { Mitteilungsplan.oeffnen(seite) }
         }
     }
 }
@@ -199,7 +199,7 @@ final class Navigation: ObservableObject {
         case "statistik": showStatistik = true
         case "karte": showKarte = true
         case "wetter": showWetter = true
-        case "fokuszeiten": openSeite("tagesablauf", hash: "#eigene")   // Fokus- und Schlafenszeiten stehen in «Mein Tagesablauf»
+        case "fokuszeiten": openSeite("tagesablauf", hash: "#eigene")   // Fokuszeiten stehen in «Mein Tagesablauf»
         case "aufgaben": showAufgaben = true
         case "timer": showTimer = true
         case "darstellung": showLook = true
@@ -220,7 +220,7 @@ final class Navigation: ObservableObject {
                 Task { @MainActor in try? await Task.sleep(nanoseconds: 350_000_000); self.blatt = Blatt(id: name) }
                 break
             }
-            let erlaubt = ["tagesablauf", "mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "saeule", "haus", "wochenbericht", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum", "verstehen", "zuhause"]
+            let erlaubt = ["tagesablauf", "mitteilungen", "mail", "abgleich", "anlaufstellen", "beichte", "gebete", "kurs", "saeule", "haus", "routinen", "wochenbericht", "begleiten", "rueckmeldung", "kontakte", "dateitresor", "passwoerter", "patron", "profil", "haushalt", "rechner", "qr", "notizen", "dokumente", "uebersetzer", "nachschlagen", "werkzeuge", "datenschutz", "lizenzen", "warum", "verstehen", "zuhause"]
             guard erlaubt.contains(name) else { break }
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 350_000_000)   // erst das alte Blatt schliessen lassen
@@ -329,11 +329,8 @@ struct RootView: View {
         .onAppear {
             Theme.thema = nav.thema
             Guard.shared.start()
-            LumenCalendar.erinnerungenPlanen()
             Toene.einrichten()
-            Kontakte.erinnerungenPlanen()
             Task { try? await Task.sleep(nanoseconds: 20_000_000_000); await WebApps.messengerSymboleHolen(); await WebApps.symboleNachholen() }
-            Dateitresor.erinnerungenPlanen()
             #if DEBUG
             Vorschau.anwenden(store: store, nav: nav)
             #endif
@@ -349,7 +346,8 @@ struct RootView: View {
         #endif
         .sheet(isPresented: $fern.zeigen) { FernBlatt() }
         .onChange(of: store.setupDone) { _, done in if done { nav.introOnce() } }
-        .onChange(of: scenePhase) { _, p in Privat.shared.phase(p); 
+        .onChange(of: scenePhase) { _, p in Privat.shared.phase(p)
+            if p == .active { Mitteilungsplan.zurueck() }   // neuer Tag, neuer Plan
             #if FAMILY_CONTROLS || DEBUG
             if p == .active { AppBlocker.shared.pruefeZugriff() }
             #endif
@@ -386,7 +384,7 @@ struct ZielSeite: View {
     static let titel: [String: String] = [
         "tagebuch": "Tagebuch", "bibel": "Bibel",
         "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
-        "statistik": "Meine Statistik", "wochenbericht": "Dein Wochenbericht", "wetter": "Wetter", "tagesablauf": "Mein Tagesablauf", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen", "saeule": "Die Säule von heute", "haus": "Dein Haus",
+        "statistik": "Meine Statistik", "wochenbericht": "Dein Wochenbericht", "wetter": "Wetter", "tagesablauf": "Mein Tagesablauf", "mitteilungen": "Mitteilungen und Zeiten", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen", "saeule": "Die Säule von heute", "haus": "Dein Haus", "routinen": "Meine Routinen",
         "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
         "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",
         "rueckmeldung": "Rückmeldung", "kontakte": "Kontakte", "dateitresor": "Dateitresor", "passwoerter": "Passwörter", "patron": "Mein Patron",

@@ -129,7 +129,7 @@ window.LUMEN_KURS = {
       v: ['Wahre dein Herz mit aller Wachsamkeit, denn von ihm geht das Leben aus.', 'Spr 4,23'],
       g: 'Ein ausgeruhter Kopf trifft bessere Entscheidungen.',
       ut: 'Schutz-Runde zu zweit',
-      u: 'Geht gemeinsam alle Geräte im Haushalt durch und schliesst eine Lücke sofort. Legt eine Abend-Regel fest: die Uhrzeit, ab der keine Bildschirme mehr laufen, und den Ort, an dem das Handy nachts liegt. Stell sie in Lumen unter «Schlafenszeit» ein. Nächste Woche fragt deine Vertrauensperson nach.',
+      u: 'Geht gemeinsam alle Geräte im Haushalt durch und schliesst eine Lücke sofort. Legt eine Abend-Regel fest: die Uhrzeit, ab der keine Bildschirme mehr laufen, und den Ort, an dem das Handy nachts liegt. Stell sie in Lumen unter «Mitteilungen und Zeiten» ein. Nächste Woche fragt deine Vertrauensperson nach.',
       z: {
         t: 'Welche App ist wirklich nötig?',
         p: ['Du erzählst, welche App dir am meisten Mühe macht. Dein Handy behältst du in der Hand. Entscheidet zusammen: Bleibt sie, nur noch am Computer in Lumen, sperren oder löschen? Wenn du sperrst, legt deine Vertrauensperson den Code fest.', 'Beide verzichten: Deine Vertrauensperson wählt auch eine App, die sie eine Woche weglässt. So geht keiner allein.'],

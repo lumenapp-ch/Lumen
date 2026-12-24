@@ -63,7 +63,7 @@ struct Seitenleiste: View {
         "notizen": "note.text", "haushalt": "creditcard", "kontakte": "person.crop.rectangle.stack", "dateitresor": "lock.doc",
         "rechner": "plus.forwardslash.minus", "qr": "qrcode", "karte": "map", "wetter": "cloud.sun", "nachrichten": "newspaper",
         "dokumente": "doc.text", "uebersetzer": "character.bubble", "nachschlagen": "text.magnifyingglass", "timer": "timer",
-        "tagesablauf": "clock", "fokuszeiten": "moon", "passwoerter": "key", "profil": "person.text.rectangle", "darstellung": "paintbrush"]
+        "tagesablauf": "clock", "routinen": "checkmark.circle", "fokuszeiten": "moon", "passwoerter": "key", "profil": "person.text.rectangle", "darstellung": "paintbrush"]
 
     /// Offene Unterseite, sonst nil
     private var seite: String? { nav.pfade[nav.tab]?.last }

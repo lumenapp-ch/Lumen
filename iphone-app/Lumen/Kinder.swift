@@ -344,7 +344,7 @@ final class Kinder: ObservableObject {
     /// Bereiche, die beim Kind nicht erscheinen: Kurse und Hilfen für Erwachsene, Begleiten, Abgleich, Mail
     var versteckt: Set<String> {
         guard let p = profil else { return [] }
-        var v: Set<String> = ["programm", "kurs", "wochenbericht", "warum", "verstehen", "saeule", "haus", "begleiten", "haushalt", "mail", "abgleich", "rueckmeldung", "statistik", "hilfe", "whatsapp", "telegram", "threema", "zoom"]
+        var v: Set<String> = ["programm", "kurs", "wochenbericht", "warum", "verstehen", "saeule", "haus", "routinen", "begleiten", "haushalt", "mail", "abgleich", "rueckmeldung", "statistik", "hilfe", "whatsapp", "telegram", "threema", "zoom"]
         if p.alter < 16 { v.insert("beichte") }
         if p.nur { v.insert("nachschlagen") }   // Das Lexikon käme sonst an der Liste vorbei
         return v
@@ -445,7 +445,7 @@ struct KindEinrichtung: View {
                 KindInfoInhalt()
                 Button("Lumen starten") {
                     store.setupDone = true
-                    Diary.shared.scheduleReminders()
+                    Mitteilungsplan.erlaubnisFragen()
                 }
                 .buttonStyle(LumenButtonStyle())
             }

@@ -14,7 +14,6 @@
 </header>
 
 <main>
-  <div id="endeAsk" class="endeask hidden"><b>Wann endet dein Tag heute?</b> Ab dann kannst du ihn abschliessen. <input type="time" id="endeTime" min="17:00" max="23:30"><button id="endeOk">Passt</button></div>
   <div id="roNote" class="ronote hidden">🔒 Dieser Tag ist abgeschlossen. Du kannst ihn ansehen, aber nicht mehr ändern.</div>
   <section class="card nur-kampf hidden" id="nfMorgen" aria-label="Neu anfangen"><h2>Guten Morgen</h2><div></div></section>
   <section class="hero">
@@ -85,6 +84,7 @@
         <div id="routine" class="checks"></div>
         <div class="extra" id="routineExtra"></div>
         <button class="add" id="addRoutine">＋ Gewohnheit</button>
+        <button class="add" id="zuRoutinen">Meine Routinen ansehen</button>
       </div>
       <div class="card">
         <h3>Leitsatz des Tages</h3>
@@ -242,8 +242,7 @@
   <label class="f">Meine Vertrauensperson im Notfall</label>
   <div id="cHelfer"></div>
   <div class="grid3 tight">
-    <div><label class="f">Erinnerung am Morgen</label><input type="time" id="cMorning"></div>
-    <div><label class="f">Erinnerung am Abend</label><input type="time" id="cEvening"></div>
+    <div><label class="f">Erinnerungen</label><button type="button" class="sec" id="cMitteilungen">Mitteilungen und Zeiten</button></div>
     <div><label class="f">Tag abschliessen ab (18–23 Uhr)</label><input type="time" id="cAbschluss" min="18:00" max="23:30"></div>
     <div><label class="f">Ziel (Tage)</label><input type="text" id="cGoal" inputmode="numeric"></div>
   </div>
