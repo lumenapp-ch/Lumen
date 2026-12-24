@@ -485,6 +485,7 @@ function seitenRechteZuruecksetzen(o) { const l = rechteLaden(); if (l[o]) { del
 
 // Bilderkennung in einem unsichtbaren Fenster. Stürzt sie ab oder hängt sie, startet sie von selbst neu (lib/erkennung.js).
 const bildMotor = require('./lib/erkennung')({
+  haengt: plattform.ANDROID ? 180000 : 60000, // auf einem einfachen Handy dauert das Laden der Modelle beim ersten Bild deutlich länger
   starten: ({ weg }) => {
     const w = classifierWin = new BrowserWindow({
       show: false,
@@ -871,8 +872,9 @@ const DOC_ZIP = /\.(epub|cbz|docx|docm|pptx|ppsx|xlsx|xlsm|odt|odp|ods|pages|key
 // Mac (21.12.): auch Skripte und Dateien, die beim Öffnen etwas ausführen (Terminal-Befehle, AppleScript, Kurzbefehle,
 // Automator, Java, Konfigurationsprofile, Link-Dateien, die eine Adresse ohne Lumen öffnen)
 const MAC_AUSFUEHRBAR = 'pkg|mpkg|dmg|app|command|sh|bash|zsh|csh|tcsh|ksh|fish|py|pl|rb|terminal|tool|scpt|scptd|applescript|workflow|action|shortcut|jar|mobileconfig|configprofile|prefpane|saver|qlgenerator|kext|osax|plugin|bundle|webloc|inetloc|fileloc|url|desktop';
-const PROGRAMM = plattform.WIN ? /\.(pkg|mpkg|dmg|app|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
-const PROGRAMM_IN_ZIP = plattform.WIN ? /(^|\/)[^/]+\.app(\/|$)|\.(pkg|mpkg|dmg|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('(^|/)[^/]+\\.app(/|$)|\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
+// Android: Apps (apk und Pakete davon) nur mit Freigabe, sonst käme ein anderer Browser ohne Filter aufs Handy
+const PROGRAMM = plattform.ANDROID ? /\.(apk|apks|apkm|xapk|aab|jar|dex|sh)$/i : plattform.WIN ? /\.(pkg|mpkg|dmg|app|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
+const PROGRAMM_IN_ZIP = plattform.ANDROID ? /\.(apk|apks|apkm|xapk|aab|dex)$/i : plattform.WIN ? /(^|\/)[^/]+\.app(\/|$)|\.(pkg|mpkg|dmg|exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|com|scr|ps1|vbs|jar)$/i : new RegExp('(^|/)[^/]+\\.app(/|$)|\\.(' + MAC_AUSFUEHRBAR + ')$', 'i');
 const PROGRAMM_GRUND = 'Programme und Installer brauchen die Freigabe deiner Vertrauensperson.';
 const NEVER = /\.(torrent)$/i;
 const publicDl = d => ({ id: d.id, name: d.name, state: d.state, reason: d.reason || '', received: d.received, total: d.total, done: !!d.path, freigabe: !!d.wartet && !!s.pinHash, gefragt: d.gefragt || 0, gefragtWeg: d.gefragtWeg || '', wartet: !!d.wartet, aktiv: d.aktiv || '' });
@@ -1010,8 +1012,9 @@ function uniquePath(dir, name) {
   return p;
 }
 const shBuf = (cmd, args) => new Promise(res => require('child_process').execFile(cmd, args, { maxBuffer: 1 << 26, encoding: 'buffer' }, (e, out) => res(e ? null : out)));
-const zipListe = file => plattform.WIN ? sh(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-tf', file]) : sh('/usr/bin/unzip', ['-Z1', file]);
-const zipEintrag = (file, e) => plattform.WIN ? shBuf(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xOf', file, e]) : shBuf('/usr/bin/unzip', ['-p', file, e]);
+// Android hat kein unzip: dort liest Lumen das Archiv selbst (lib/android/zip.js)
+const zipListe = file => plattform.ANDROID ? require('./lib/android/zip').liste(file) : plattform.WIN ? sh(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-tf', file]) : sh('/usr/bin/unzip', ['-Z1', file]);
+const zipEintrag = (file, e) => plattform.ANDROID ? require('./lib/android/zip').eintrag(file, e) : plattform.WIN ? shBuf(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xOf', file, e]) : shBuf('/usr/bin/unzip', ['-p', file, e]);
 const TEXT_IN_ZIP = /\.(x?html?|xml)$/i;
 // E-Book, Comic, Word & Co.: bis zu 40 Bilder (über das ganze Dokument verteilt) und den Text prüfen
 async function checkZipDokument(file, strict) {
@@ -1096,7 +1099,7 @@ async function checkDownload(file, nameEcht) {
   }
   if (DOC_ZIP.test(name)) return checkZipDokument(file, strict);
   if (ARCHIVE.test(name)) {
-    const list = plattform.WIN ? await sh(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-tf', file]) : await sh('/usr/bin/unzip', ['-Z1', file]);
+    const list = await zipListe(file);
     if (list === null) return strict ? { ok: false, reason: 'Archiv konnte nicht geprüft werden.' } : { ok: true };
     const entries = list.split(/\r?\n/);
     if (entries.some(e => PROGRAMM_IN_ZIP.test(e))) return { ok: false, programm: true, reason: PROGRAMM_GRUND };
@@ -1169,7 +1172,7 @@ function tabState(t) {
   else if (istFehlerSeite(url)) url = fehlerZiel(url);
   return { id: t.id, title: wc.getTitle() || 'Neuer Tab', url, loading: wc.isLoading(),
     canBack: wc.navigationHistory.canGoBack(), canForward: wc.navigationHistory.canGoForward(), active: t.id === activeId, geteilt: teilungSeite(t.id), fest: !!t.fest, gruppe: t.gruppe || null,
-    bookmarked: bookmarks.some(b => b.url === wc.getURL()), ton: wc.isCurrentlyAudible(), stumm: wc.isAudioMuted() };
+    bookmarked: bookmarks.some(b => b.url === wc.getURL()), ton: wc.isCurrentlyAudible(), stumm: wc.isAudioMuted(), ...(plattform.ANDROID ? { gemerkt: spaeterHat(wc.getURL()) } : {}) };
 }
 // Heruntergeladene Dateien als «aus dem Internet» markieren (wie Safari und Chrome), damit macOS oder Windows beim Öffnen prüft und fragt
 function quarantaene(f, url) {
@@ -1343,7 +1346,7 @@ async function tabDarfSchlafen(t) {
 }
 let tabSchlafLaeuft = false;
 async function tabsSchlafen(nach = TAB_SCHLAF_NACH) {
-  if (tabSchlafLaeuft) return; tabSchlafLaeuft = true;
+  if (tabSchlafLaeuft || plattform.ANDROID) return; tabSchlafLaeuft = true; // Android teilt sich einen Prozess für alle Seiten: Schlafen spart dort nichts und lüde sie nur neu
   try {
     const jetzt = Date.now(), vorne = vorneTabs();
     for (const t of vorne) t.gesehen = jetzt;
@@ -1445,7 +1448,7 @@ function layout() {
     return;
   }
   if (inner) {
-    const hilfe = hilfeOffen(), showI = !overlay || hilfe, links = hilfe ? 0 : SIDE_W; // im Notfall ist die Seitenleiste zu
+    const hilfe = hilfeOffen(), showI = !overlay || hilfe, links = hilfe && !plattform.ANDROID ? 0 : SIDE_W; // im Notfall ist die Seitenleiste zu (auf dem Handy gibt es keine)
     inner.view.setVisible(showI);
     if (showI) inner.view.setBounds({ x: links, y: BAR_HEIGHT, width: Math.max(0, w - links), height: Math.max(0, h - BAR_HEIGHT) });
   }
@@ -2256,8 +2259,9 @@ async function ermutigungAntwort(arg) {
     return { ok: true };
   }
   if (!text) return { ok: false };
+  if (arg.weg === 'whatsapp' && plattform.ANDROID) { shell.openExternal('whatsapp://send?text=' + t); return { ok: true }; } // am Handy die App, nicht WhatsApp Web
   if (arg.weg === 'whatsapp') { closeInner(); newTab('https://wa.me/?text=' + t); return { ok: true }; }
-  if (arg.weg === 'sms') { shell.openExternal('sms:?&body=' + t); return { ok: true }; }
+  if (arg.weg === 'sms') { shell.openExternal((plattform.ANDROID ? 'sms:?body=' : 'sms:?&body=') + t); return { ok: true }; }
   if (arg.weg === 'mail') { shell.openExternal(`mailto:${encodeURIComponent(s.reportEmail || '')}?subject=${encodeURIComponent(i18n.t('Danke für deine Worte'))}&body=${t}`); return { ok: true }; }
   clipboard.writeText(text);
   return { ok: true, kopiert: true };
@@ -2377,7 +2381,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
       try { sicher.schreiben(path.join(app.getPath('userData'), 'nur-begleiten.json'), JSON.stringify({ seit: Date.now() })); } catch {}
       wizardWin.close(); setTimeout(() => seiteOeffnen('begleiten'), 300); break;
     }
-    case 'closeWizard': if (wizardWin && !wizardWin.isDestroyed()) wizardWin.close(); setTimeout(maybeTour, 700); break; // Einführung direkt nach der Einrichtung
+    case 'closeWizard': try { fs.unlinkSync(einrichtungOffen()); } catch {} if (wizardWin && !wizardWin.isDestroyed()) wizardWin.close(); setTimeout(maybeTour, 700); break; // Einführung direkt nach der Einrichtung
     case 'restart': app.relaunch(); app.exit(0); break;
     case 'updateNow': if (updateQuitAt) quitForUpdate(); break;
     case 'toggleBookmark': lesezeichenUmschalten(t); break;
@@ -2407,6 +2411,7 @@ ipcMain.handle('ui', (e, cmd, arg) => {
     case 'openKarte': openPage('karte'); break;
     case 'home': closeInner(); if (!locked && !overlay) { if (t) t.view.webContents.loadURL(START); else newTab(); } break;
     case 'seite': seiteOeffnen(arg); break;
+    case 'spaeterLesen': if (t && !inner && !locked && !overlay) spaeterUmschalten(t.view.webContents).then(sendTabs); break; // Menü «⋯» auf Android
     case 'openLook': openPage('darstellung', 'Lumen – Darstellung', 720, 820); break;
     case 'einfuehrungOeffne': einfuehrungOeffne(arg); break;
     case 'openHelp': openPage('hilfe', 'Lumen – Einführung', 760, 720); break;
@@ -3104,14 +3109,19 @@ function httpAnmeldenAntwort(sender, a) {
   if (a.abbrechen) x.fertig_(null); else x.fertig_(String(a.name || '').slice(0, 300), String(a.passwort || '').slice(0, 300));
 }
 
-function openWizard() {
+// Android: Zum Einschalten des Schutzes geht man in die Android-Einstellungen, und bei wenig Speicher beendet Android Lumen dabei.
+// Dann geht die Einrichtung beim nächsten Öffnen beim Schutz weiter, statt halb fertig zu verschwinden.
+const einrichtungOffen = () => path.join(app.getPath('userData'), 'einrichtung-offen.json');
+const einrichtungWeiter = () => plattform.ANDROID && !!s.setupDone && !s.kind && (!!s.pinHash || !!fernLesen()) && !settings.isProtected() && !fernWartet() && fs.existsSync(einrichtungOffen());
+function openWizard(weiter) {
   if (wizardWin && !wizardWin.isDestroyed()) return wizardWin.focus();
   wizardWin = new BrowserWindow({
     width: 1120, height: 720, resizable: false, title: 'Lumen einrichten', backgroundColor: '#fbf4e8', parent: win || undefined, modal: !!win,
     webPreferences: { preload: path.join(__dirname, 'ui', 'ui-preload.js'), sandbox: true, devTools: false }
   });
   wizardWin.setMenuBarVisibility(false);
-  wizardWin.loadURL('lumen://app/wizard.html');
+  if (weiter === true) unlockedUntil.set(wizardWin.webContents.id, Date.now() + 10 * 60000); // wie beim ersten Mal: Das Passwort wurde eben erst gewählt, geschützt ist noch nichts
+  wizardWin.loadURL('lumen://app/wizard.html' + (weiter === true ? '#weiter' : ''));
 }
 // ---- Notfall und Fokus-Wächter ----
 const atemLib = require('./lib/atempause');
@@ -3201,7 +3211,7 @@ async function helferCmd(a) {
   if (cmd === 'oeffnen' && arg) {
     const nr = String(arg.nr || '').replace(/[^\d+]/g, '').slice(0, 16), text = encodeURIComponent(String(arg.text || '').slice(0, 300));
     if (nr.length < 3) return false;
-    const u = arg.weg === 'anrufen' ? 'tel:' + nr : arg.weg === 'nachrichten' ? 'sms:' + nr + '&body=' + text : arg.weg === 'whatsapp' ? 'whatsapp://send?phone=' + nr.replace('+', '') + '&text=' + text : '';
+    const u = arg.weg === 'anrufen' ? 'tel:' + nr : arg.weg === 'nachrichten' ? 'sms:' + nr + (plattform.ANDROID ? '?' : '&') + 'body=' + text : arg.weg === 'whatsapp' ? 'whatsapp://send?phone=' + nr.replace('+', '') + '&text=' + text : '';
     return u ? shell.openExternal(u).then(() => true, () => false) : false;
   }
   return null;
@@ -3613,6 +3623,7 @@ function kursStand(dd) {
 const fern = require('./lib/fern');
 const fernFile = () => path.join(app.getPath('userData'), 'fern.json');
 function fernLesen() { const r = tagebuchDatei.lesen(fernFile(), safeStorage); return r.daten && r.daten.i ? r.daten : null; }
+const fernWartet = () => { const f = fernLesen(); return !!f && !f.key; }; // Link verschickt, Bestätigung fehlt noch: kein Passwort, also auch noch kein Schutz
 function fernSchreiben(d) { if (d) tagebuchDatei.schreiben(fernFile(), d, safeStorage, tagebuchDatei.lesen(fernFile(), safeStorage).verschluesselt); else try { fs.unlinkSync(fernFile()); } catch {} }
 function fernStand() {
   const f = fernLesen();
@@ -3630,6 +3641,12 @@ function fernSeite(hash, frei) {
   if (w && frei) unlockedUntil.set(w.webContents.id, Date.now() + 10 * 60000);
   return w;
 }
+// Bestätigung prüfen und merken: '' oder der Fehler aus lib/fern.js
+function fernBestaetigen(f, text) {
+  if (f.key) return '';
+  const a = fern.pruefen(f, text); if (a.fehler) return a.fehler;
+  fernSchreiben({ i: f.i, key: a.key, pw: a.pw, vp: a.vp }); return '';
+}
 async function fernBefehl(wc, arg) {
   const cmd = arg && arg.cmd, f = fernLesen();
   if (cmd === 'stand') return { ...fernStand(), offen: isUnlocked(wc) };
@@ -3642,11 +3659,8 @@ async function fernBefehl(wc, arg) {
   if (cmd === 'weg') { fernSchreiben(null); return fernStand(); }
   if (cmd === 'pruefen') {
     if (!f) return { ok: false, error: 'Bitte schick zuerst einen Link.' };
-    if (!f.key) {
-      const a = fern.pruefen(f, arg.text);
-      if (a.fehler) return { ok: false, error: a.fehler === 'andere' ? 'Diese Bestätigung gehört zu einem anderen Link.' : 'Das ist keine Bestätigung aus Lumen.' };
-      fernSchreiben({ i: f.i, key: a.key, pw: a.pw, vp: a.vp });
-    }
+    const fehler = fernBestaetigen(f, arg.text);
+    if (fehler) return { ok: false, error: fehler === 'andere' ? 'Diese Bestätigung gehört zu einem anderen Link.' : 'Das ist keine Bestätigung aus Lumen.' };
     return fernStand();
   }
   return { ok: false };
@@ -3680,7 +3694,11 @@ function begleitenLinkPruefen(url, wc) {
   const i = u.indexOf('#'); if (i < 0) return;
   const frag = u.slice(i), m = /^#(?:.*&)?([kabxvw])=/.exec(frag); if (!m) return;
   // Bestätigung der Vertrauensperson: gehört zum eigenen Schutz, nicht zu «Ich begleite»
-  if (m[1] === 'w') { if (!fernLesen()) return; fernSeite(frag); }
+  if (m[1] === 'w') {
+    const f = fernLesen(); if (!f) return;
+    // Einrichtung noch offen: dort geht es gleich weiter (fern-ui.js fragt nach), eine zweite Seite läge verdeckt dahinter
+    if (wizardWin && !wizardWin.isDestroyed() && !s.setupDone) { fernBestaetigen(f, frag); wizardWin.focus(); } else fernSeite(frag);
+  }
   else if (!['k', 'v'].includes(m[1]) && !fs.existsSync(bgFile())) return; // wer den Bereich nicht nutzt, bekommt wie bisher die Web-App
   else innerPage('begleiten', frag);
   if (wc && !wc.isDestroyed()) setTimeout(() => { try { if (wc.canGoBack()) wc.goBack(); else wc.loadURL(START); } catch {} }, 50);
@@ -3710,6 +3728,7 @@ ipcMain.handle('begleiten', async (e, cmd, arg) => {
     case 'schutzEinrichten': if (s.setupDone) return false; try { fs.unlinkSync(path.join(app.getPath('userData'), 'nur-begleiten.json')); } catch {} openWizard(); return true;
     case 'extern': {
       const u = String(arg || '');
+      if (plattform.ANDROID && /^https:\/\/wa\.me\/\?text=/.test(u) && app.getApplicationNameForProtocol('whatsapp://')) { shell.openExternal('whatsapp://send' + new URL(u).search); return true; } // am Handy die App
       if (/^https:\/\/wa\.me\//.test(u)) { closeInner(); newTab(u); return true; } // WhatsApp im Lumen-Browser (nie an einem fremden Browser vorbei)
       if (/^https:\/\/lumenapp-ch\.github\.io\//.test(u)) { closeInner(); newTab(u); return true; }
       if (/^https:\/\/(help\.netflix\.com\/|help\.disneyplus\.com\/|www\.primevideo\.com\/help\?|support\.(apple|google|spotify)\.com\/)/.test(u)) { closeInner(); newTab(u); return true; } // Anleitungen «Filme und Serien», «Musik und Geräte»
@@ -3881,7 +3900,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'saeule', 'haus', 'routinen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'mitteilungen', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['wochenbericht', 'lesezeichen', 'neuigkeiten', 'verstehen', 'saeule', 'haus', 'routinen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'mitteilungen', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'timer', 'rechner', 'qr', 'sprachassistent'];
 // Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»): einmal pro Woche auf der Startseite daran erinnern.
 // Kein Zwang: «Später» schweigt wieder eine Woche. Ein offener Link zählt schon als Antwort.
@@ -3906,7 +3925,7 @@ function zfSauber(a) {
   return { seit: z(a.seit), naechste: z(a.naechste), runde: z(a.runde), weg: z(a.weg), nie: a.nie === true, tage: (Array.isArray(a.tage) ? a.tage : []).map(String).filter(t => /^\d{4}-\d\d-\d\d$/.test(t)).slice(-3),
     wunsch: /^[a-z-]{1,24}$/.test(a.wunsch) ? a.wunsch : '', wunschBuild: z(a.wunschBuild) };
 }
-const geraetText = () => `Lumen ${app.getVersion()} · ${plattform.WIN ? 'Windows' : 'Mac'} · ${i18n.sprache()}`;
+const geraetText = () => `Lumen ${app.getVersion()} · ${plattform.ANDROID ? 'Android' : plattform.WIN ? 'Windows' : 'Mac'} · ${i18n.sprache()}`;
 function zwischenfrage(arg) {
   if (!s.setupDone || locked || !arg) return null;
   if (arg.cmd === 'setzen') { const n = zfSauber(arg.stand); if (!n) return false; try { sicher.schreibenJson(zfDatei(), n); return true; } catch { return false; } }
@@ -4709,7 +4728,7 @@ async function latestManifest() {
   if (Date.now() - latestCache.t < 10 * 60000) return latestCache.m;
   try {
     const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).lumenUpdate.manifest;
-    const r = await net.fetch(plattform.WIN ? m.replace(/latest\.json$/, 'latest-win.json') : m, { cache: 'no-store' }); const j = r.ok ? await r.json() : null;
+    const r = await net.fetch(plattform.ANDROID ? m.replace(/latest\.json$/, 'latest-android.json') : plattform.WIN ? m.replace(/latest\.json$/, 'latest-win.json') : m, { cache: 'no-store' }); const j = r.ok ? await r.json() : null;
     latestCache = { t: Date.now(), v: j ? j.version : null, m: j };
   } catch { latestCache = { t: Date.now(), v: null, m: null }; }
   return latestCache.m;
@@ -4718,7 +4737,7 @@ async function latestVersion() { await latestManifest(); return latestCache.v; }
 // Neuer als diese Version? Über die signierte Baunummer (auch nach einem Neustart der Versionsnummer), sonst über die Version
 function updateNeu(m) {
   if (!m) return false;
-  try { return require('./lib/updater').istNeuer(m, START_PKG || { version: app.getVersion() }, plattform.WIN); }
+  try { return require('./lib/updater').istNeuer(m, START_PKG || { version: app.getVersion() }, plattform.ANDROID ? 'android' : plattform.WIN); }
   catch { return String(m.version).localeCompare(String(START_VERSION || app.getVersion()), undefined, { numeric: true }) > 0; }
 }
 // «Nach Updates suchen»: frisch nachsehen und den Wächter bitten, ein neues Update sofort zu holen (statt erst zur vollen Stunde)
@@ -4802,7 +4821,7 @@ ipcMain.handle('status', async e => {
   const st = syncState();
   const u = settings.readUsage();
   return {
-    version: START_VERSION || app.getVersion(), latest: await latestVersion(), updateDa: updateNeu(latestCache.m), updateArt: (i => !i.waechter ? 'hand' : i.modus)(updateInfo()), updateSuche: updateSuche && Date.now() - updateSuche.at < 30 * 60000 ? updateSuche : null, mac, win: plattform.WIN,
+    version: START_VERSION || app.getVersion(), latest: await latestVersion(), updateDa: updateNeu(latestCache.m), updateArt: (i => !i.waechter ? 'hand' : i.modus)(updateInfo()), updateSuche: updateSuche && Date.now() - updateSuche.at < 30 * 60000 ? updateSuche : null, mac, win: plattform.WIN, android: plattform.ANDROID,
     enabled: !!s.enabled, imageFilter: !!s.imageFilter, textFilter: !!s.textFilter, videoFilter: !!s.videoFilter, safeSearch: !!s.safeSearch,
     blockDomains: !!s.blockDomains, blockExtended: !!s.blockExtended, listDate, hasPin: !!s.pinHash,
     protected: settings.isProtected(), daemon: settings.daemonInstalled(), alive: watcherAlive(), lastBeat: u.updated || 0, hosts,
@@ -4839,8 +4858,9 @@ async function zuhausePruefen(vonHand) {
   })();
   try { return await zuhauseLaeuft; } finally { zuhauseLaeuft = null; }
 }
-setInterval(() => { if (s && s.zuhauseSchutz) zuhausePruefen(false).catch(() => {}); }, 3 * 3600000);
-setTimeout(() => { if (s && s.zuhauseSchutz) zuhausePruefen(false).catch(() => {}); }, 90000);
+// Ein Handy ist oft in fremden WLANs, deren Router dieselbe Adresse hat wie der zu Hause: Dort prüft Lumen nur auf Knopfdruck
+setInterval(() => { if (s && s.zuhauseSchutz && !plattform.ANDROID) zuhausePruefen(false).catch(() => {}); }, 3 * 3600000);
+setTimeout(() => { if (s && s.zuhauseSchutz && !plattform.ANDROID) zuhausePruefen(false).catch(() => {}); }, 90000);
 
 // ---- Administrator-Konto (21.12., Windows ab 2.36): Mit Admin-Rechten lässt sich jeder Schutz aufheben. ----
 // Ist der Schutz eingerichtet und das tägliche Konto noch Administrator, erinnert Lumen alle 3 Tage daran
@@ -4848,7 +4868,7 @@ setTimeout(() => { if (s && s.zuhauseSchutz) zuhausePruefen(false).catch(() => {
 const adminAbgeben = require('./lib/admin-abgeben');
 const adminHinweisDatei = () => path.join(app.getPath('userData'), 'admin-hinweis.json');
 async function adminHinweis() {
-  if (!plattform.SCHUTZ || !settings.isProtected() || !(await adminAbgeben.istAdmin())) return;
+  if (!plattform.SCHUTZ || plattform.ANDROID || !settings.isProtected() || !(await adminAbgeben.istAdmin())) return;
   let z = {}; try { z = JSON.parse(fs.readFileSync(adminHinweisDatei(), 'utf8')) || {}; } catch {}
   if (Date.now() - (+z.zuletzt || 0) < 3 * 86400000) return;
   try { sicher.schreiben(adminHinweisDatei(), JSON.stringify({ zuletzt: Date.now() })); } catch {}
@@ -5694,6 +5714,10 @@ async function pwUnlock() {
 }
 // Sicherheit: massgebend ist der Rahmen, aus dem die Anfrage kommt (nicht nur die Hauptseite).
 // So bekommt z. B. eine fremde Werbung, die in eine Seite eingebettet ist, keine Passwörter dieser Seite.
+async function pwFragen(wc, host) {
+  const r = await dialog.showMessageBox(BrowserWindow.fromWebContents(wc) || win, { type: 'question', buttons: [i18n.t('Einfüllen'), i18n.t('Abbrechen')], defaultId: 1, cancelId: 1, message: i18n.t('Passwort einfüllen?'), detail: host });
+  return r.response === 0;
+}
 function rahmenUrl(e) { try { return (e.senderFrame && e.senderFrame.url) || ''; } catch { return ''; } }
 ipcMain.handle('pw', (e, cmd, arg) => { // aus Webseiten-Tabs (nur eigene Adresse, nur https)
   const top = e.sender.getURL() || '', frame = rahmenUrl(e);
@@ -5701,9 +5725,15 @@ ipcMain.handle('pw', (e, cmd, arg) => { // aus Webseiten-Tabs (nur eigene Adress
   if (!host || !/^https:/.test(top) || !/^https:/.test(frame) || !tabs.some(t => t.view.webContents === e.sender)) return null;
   if (pwLib.baseDomain(pwLib.hostOf(frame)) !== pwLib.baseDomain(host)) return null;
   const st = pwS();
-  if (cmd === 'for') return st.available() ? st.forHost(host) : [];
+  // Android: Lumen und die Webseite laufen dort im selben Bereich. Darum sieht die Seite Namen nur angedeutet, und jedes Einfüllen
+  // muss die Person ausserhalb der Seite bestätigen (Finger, Gesicht oder Rückfrage), sonst könnte ein Skript der Seite es auslösen.
+  if (cmd === 'for') return !st.available() ? [] : plattform.ANDROID ? st.forHost(host).map(a => ({ id: a.id, user: pwLib.angedeutet(a.user) })) : st.forHost(host);
   if (cmd === 'fill' && arg && typeof arg.id === 'string') return (async () => { // erst nach Touch ID (bzw. Windows Hello), wenn vorhanden
     if (st.getForHost(arg.id, host) == null) return null;
+    if (plattform.ANDROID) {
+      if (touchIdDa() ? !(await bioPruefen('dein Passwort für ' + host + ' einfüllen')) : !(await pwFragen(e.sender, host))) return null;
+      return { user: (st.forHost(host).find(a => a.id === arg.id) || {}).user || '', pw: st.getForHost(arg.id, host) };
+    }
     const seite = pwLib.baseDomain(host); // Touch ID gilt 5 Minuten nur für diese eine Seite (21.12.), nicht für alle
     if (Date.now() >= (pwFuellenBis.get(seite) || 0) && touchIdDa()) { if (!(await bioPruefen('dein Passwort für ' + host + ' einfüllen'))) return null; pwFuellenBis.set(seite, Date.now() + 5 * 60000); }
     return st.getForHost(arg.id, host);
@@ -5820,7 +5850,7 @@ ipcMain.handle('pf', async (e, cmd, arg) => { // aus Webseiten-Tabs, nur https (
   if (cmd === 'hat') return st.hat();
   if (cmd === 'adresse') { // direkt nur, wenn der Knopf gut sichtbar war und das Formular zur Seite selbst gehört
     const host = pwLib.hostOf(url), fh = pwLib.hostOf(frame), fremd = !!fh && pwLib.baseDomain(fh) !== pwLib.baseDomain(host);
-    if (!(arg && arg.sichtbar === true) || fremd) {
+    if (!(arg && arg.sichtbar === true) || fremd || plattform.ANDROID) { // Android: siehe «pw»
       const w = BrowserWindow.fromWebContents(e.sender) || win;
       const r = await dialog.showMessageBox(w, { type: 'question', buttons: [i18n.t('Einfüllen'), i18n.t('Abbrechen')], defaultId: 1, cancelId: 1,
         message: i18n.t('Deine Angaben einfüllen?'), detail: i18n.t('Name, Adresse, E-Mail und Telefon gehen an diese Seite:') + ' ' + (fremd ? host + ' (' + fh + ')' : host) });
@@ -6827,7 +6857,7 @@ ipcMain.handle('dateitresor', async (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/dateitresor')) return null;
   const T = dt(), f = T.fehler();
   const w = BrowserWindow.fromWebContents(e.sender) || win;
-  if (cmd === 'faehig') return { scanner: 'web', ocr: 'web', export: true, kalender: true, plattform: process.platform === 'darwin' ? 'mac' : 'win' };
+  if (cmd === 'faehig') return { scanner: 'web', ocr: 'web', export: true, kalender: true, plattform: process.platform === 'darwin' ? 'mac' : plattform.ANDROID ? 'android' : 'win' };
   if (cmd === 'kamera') { if (process.platform !== 'darwin') return true; try { return await systemPreferences.askForMediaAccess('camera'); } catch { return true; } }
   if (f) return { fehler: f };
   const geaendert = () => { if (abLaden().an && abLaden().bereiche.dateitresor) abBald(); };
@@ -7250,6 +7280,8 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
     case 'pinVergessenAdmin': { // Passwort vergessen: neuer Wert mit dem Administrator-Passwort des Macs (macOS fragt selbst)
       const pin = String(arg && arg.pin || '');
       if (pin.length < 4) return { ok: false, error: 'Das Passwort braucht mindestens 4 Zeichen.' };
+      // Android kennt kein Administrator-Passwort: dort setzt nur die Vertrauensperson mit ihrem Code ein neues Passwort
+      if (plattform.ANDROID) return { ok: false, error: 'Auf dem Handy bitte den Code aus dem Begleiter nehmen.' };
       // Windows fragt in einem Administrator-Konto nur «Ja/Nein», nicht nach dem Passwort. Darum geht dieser Weg nur im
       // Standardkonto, wo die Vertrauensperson ihr Administrator-Passwort wirklich eingeben muss.
       if (plattform.WIN && (!settings.isProtected() || await adminAbgeben.istAdmin())) return { ok: false, error: 'Unter Windows bitte den Code aus dem Begleiter nehmen.' };
@@ -7357,6 +7389,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
         final = settings.withPin(next, arg.newPin);
       }
       try { await settings.save(final); } catch (err) { return { ok: false, error: 'Nicht gespeichert: ' + err.message }; }
+      if (plattform.ANDROID && p.setupDone && wizardWin && !wizardWin.isDestroyed() && wc === wizardWin.webContents) try { sicher.schreiben(einrichtungOffen(), JSON.stringify({ seit: Date.now() })); } catch {}
       noteSettingsChange(s, final);
       s = settings.load();
       if (typeof arg.newPin === 'string' && arg.newPin) fernSchreiben(null); // neues Passwort vor Ort: ein offener Link gilt nicht mehr
@@ -8163,6 +8196,7 @@ function createWindow() {
     checkTime();
     const nurBegleiten = !s.setupDone && fs.existsSync(path.join(app.getPath('userData'), 'nur-begleiten.json'));
     if ((!s.setupDone && !nurBegleiten) || process.env.LUMEN_WIZARD) openWizard();
+    else if (einrichtungWeiter()) openWizard(true);
     else if (nurBegleiten) setTimeout(() => seiteOeffnen('begleiten'), 1200);
     else if (s.setupDone && fernLesen()) setTimeout(() => { if (!inner && !locked && !overlay) fernSeite(); }, 4000); // Verbindung noch nicht fertig: daran erinnern
     setTimeout(nachrHintergrund, 8000); setTimeout(mailPruefen, 15000);
@@ -8184,7 +8218,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) => cb(perm !== 'geolocation' || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/wetter') || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/karte') || String((d && d.requestingUrl) || wc.getURL()).startsWith('lumen://app/beichte')));
   // OpenStreetMap-Kacheln (Karte, Wetter, Beichte): eigene Kennung statt Browser-Kennung, kein Referer (Regel der OSM-Kachelserver)
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://tile.openstreetmap.org/*'] }, (d, cb) => {
-    d.requestHeaders['User-Agent'] = 'Lumen/' + app.getVersion() + (process.platform === 'win32' ? ' (Windows-App' : ' (Mac-App') + '; +https://lumenapp-ch.github.io/Lumen/)';
+    d.requestHeaders['User-Agent'] = 'Lumen/' + app.getVersion() + (plattform.ANDROID ? ' (Android-App' : process.platform === 'win32' ? ' (Windows-App' : ' (Mac-App') + '; +https://lumenapp-ch.github.io/Lumen/)';
     delete d.requestHeaders.Referer;
     cb({ requestHeaders: d.requestHeaders });
   });
@@ -8258,7 +8292,7 @@ if (plattform.WIN) {
   const u0 = urlAus(process.argv); if (u0) pendingUrls.push(u0);
   app.on('second-instance', (e, argv) => {
     const u = urlAus(argv);
-    if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.focus(); if (u && tabs.length) newTab(u); else if (u) pendingUrls.push(u); }
+    if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.focus(); if (u && tabs.length) { if (!locked && !overlay) closeInner(); newTab(u); } else if (u) pendingUrls.push(u); }
     else if (u) pendingUrls.push(u);
   });
 }
@@ -8297,7 +8331,7 @@ async function askDefaultBrowserWin() {
 app.on('open-file', (e, file) => { e.preventDefault(); });
 app.on('open-url', (e, url) => {
   e.preventDefault();
-  if (win && tabs.length) { newTab(url); win.focus(); } else pendingUrls.push(url);
+  if (win && tabs.length) { if (!locked && !overlay) closeInner(); newTab(url); win.focus(); } else pendingUrls.push(url); // eine offene Lumen-Seite verdeckte sonst den neuen Tab
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('web-contents-created', (e, wc) => {

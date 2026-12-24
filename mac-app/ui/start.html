@@ -175,9 +175,10 @@ form{margin:0}
     if (busy) return; busy = true;
     p.style.zoom = ''; p.style.minHeight = '';
     // Grosse Schrift (Darstellung) soll gross bleiben: dann scrollt die Seite, statt wieder kleiner zu werden oder unten abzuschneiden
-    const gross = parseFloat(document.documentElement.style.zoom) || 1;
-    document.documentElement.style.overflowY = document.body.style.overflowY = gross > 1 ? 'auto' : '';
-    const h = p.scrollHeight, z = gross > 1 ? 1 : Math.max(0.5, Math.min(1, innerHeight / h));
+    // Auf dem Handy (Android) ebenso: Verkleinert wäre die Schrift dort nicht mehr lesbar
+    const scrollt = (parseFloat(document.documentElement.style.zoom) || 1) > 1 || document.documentElement.classList.contains('android');
+    document.documentElement.style.overflowY = document.body.style.overflowY = scrollt ? 'auto' : '';
+    const h = p.scrollHeight, z = scrollt ? 1 : Math.max(0.5, Math.min(1, innerHeight / h));
     if (z < 1) { p.style.zoom = z; p.style.minHeight = (innerHeight / z) + 'px'; }
     busy = false;
   }

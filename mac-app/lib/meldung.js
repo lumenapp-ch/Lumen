@@ -255,7 +255,8 @@ function create(opts = {}) {
   function tick(settings) {
     const jetzt = now();
     const vorher = st.lebt || 0, gleicherLauf = letzterTick > 0;
-    if (vorher && jetzt - vorher > WAECHTER_AUS_AB) {
+    // Android: Lumen läuft dort nicht dauernd, eine Pause ist normal. Ob der Wächter an ist, meldet die Android-App selbst.
+    if (!opts.ohneLuecken && vorher && jetzt - vorher > WAECHTER_AUS_AB) {
       const boot = jetzt - uptime() * 1000;
       if (!gleicherLauf && boot < vorher - MIN) melden('umgehung', 'waechterAus', Math.round((jetzt - vorher) / MIN)); // Mac lief, Wächter nicht
       else if (jetzt - vorher >= ZURUECK_AB) melden('zurueck', '', Math.floor((jetzt - vorher) / TAG));             // Mac war aus oder schlief

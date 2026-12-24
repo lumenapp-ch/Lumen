@@ -1,0 +1,539 @@
+{
+ "Legt die Einstellungen geschützt im System ab und startet den Wächter-Dienst für App-Sperren und Zeitlimits. macOS fragt dabei nach dem Administrator-Passwort. Damit der Schutz wirkt, sollte das tägliche Benutzerkonto ein Standardkonto sein und nur die Vertrauensperson das Administrator-Passwort kennen.": {
+  "de": "Danach gelten App-Sperren und Zeitlimits immer, und Lumen lässt sich nur noch mit Zustimmung der Vertrauensperson entfernen. Oben unter «Schutz auf diesem Handy» müssen dafür Lumen-Wächter und Löschschutz eingeschaltet sein.",
+  "en": "After that, app blocks and time limits always apply, and Lumen can only be removed if the trusted person agrees. For this, the Lumen guard and deletion protection must be switched on above under “Protection on this phone”.",
+  "fr": "Ensuite, les blocages d’apps et les limites de temps s’appliquent toujours, et Lumen ne peut plus être supprimé qu’avec l’accord de la personne de confiance. Pour cela, le gardien Lumen et la protection contre la suppression doivent être activés plus haut, sous « Protection sur ce téléphone ».",
+  "it": "Da quel momento i blocchi delle app e i limiti di tempo valgono sempre, e Lumen si può rimuovere solo con il consenso della persona di fiducia. Per questo, più in alto sotto «Protezione su questo telefono», devono essere attivi il guardiano Lumen e la protezione dall’eliminazione."
+ },
+ "Änderungen brauchen ab jetzt zusätzlich das Administrator-Passwort des Macs. Der Wächter-Dienst setzt App-Sperren und Zeitlimits durch, auch wenn Lumen geschlossen ist.": {
+  "de": "Änderungen brauchen das Passwort der Vertrauensperson. Der Lumen-Wächter setzt App-Sperren und Zeitlimits durch, auch wenn Lumen geschlossen ist.",
+  "en": "Changes need the trusted person’s password. The Lumen guard enforces app blocks and time limits even when Lumen is closed.",
+  "fr": "Les changements demandent le mot de passe de la personne de confiance. Le gardien Lumen applique les blocages d’apps et les limites de temps, même quand Lumen est fermé.",
+  "it": "Le modifiche richiedono la password della persona di fiducia. Il guardiano Lumen applica i blocchi delle app e i limiti di tempo anche quando Lumen è chiuso."
+ },
+ "✓ Geschützt: Einstellungen und Wächter-Dienst sind im System verankert.": {
+  "de": "✓ Geschützt: Entfernen geht nur mit der Vertrauensperson.",
+  "en": "✓ Protected: removal only works with the trusted person.",
+  "fr": "✓ Protégé : la suppression n’est possible qu’avec la personne de confiance.",
+  "it": "✓ Protetto: la rimozione è possibile solo con la persona di fiducia."
+ },
+ "Warte auf das Administrator-Passwort …": {
+  "de": "Der Schutz wird eingerichtet …",
+  "en": "Setting up the protection …",
+  "fr": "La protection se met en place …",
+  "it": "Configurazione della protezione …"
+ },
+ "Einen Moment … macOS fragt nach dem Administrator-Passwort.": {
+  "de": "Einen Moment …",
+  "en": "One moment …",
+  "fr": "Un instant …",
+  "it": "Un momento …"
+ },
+ "Jetzt wird Lumen fest im System verankert. Erst danach wirken App-Sperren und Zeiten auch dann, wenn Lumen geschlossen ist.": {
+  "de": "Schalte die Teile hier der Reihe nach ein. Erst danach wirken App-Sperren und Zeiten auch dann, wenn Lumen geschlossen ist.",
+  "en": "Switch on these parts one after the other. Only then do app blocks and times work even when Lumen is closed.",
+  "fr": "Active ces éléments l’un après l’autre. Ce n’est qu’ensuite que les blocages d’apps et les horaires agissent aussi quand Lumen est fermé.",
+  "it": "Attiva queste parti una dopo l’altra. Solo allora i blocchi delle app e gli orari funzionano anche quando Lumen è chiuso."
+ },
+ "Die Vertrauensperson wählt ein neues Passwort. Bestätigen kann sie es mit dem aktuellen Code aus ihrem Begleiter oder mit dem Administrator-Passwort dieses Macs.": {
+  "de": "Die Vertrauensperson wählt ein neues Passwort und bestätigt es mit dem aktuellen Code aus ihrem Begleiter.",
+  "en": "The trusted person chooses a new password and confirms it with the current code from their Companion.",
+  "fr": "La personne de confiance choisit un nouveau mot de passe et le confirme avec le code actuel de son Compagnon.",
+  "it": "La persona di fiducia sceglie una nuova password e la conferma con il codice attuale del suo Compagno."
+ },
+ "Freigabe-Codes gibt es erst im geschützten Modus. Bitte das Administrator-Passwort des Macs nehmen.": {
+  "de": "Freigabe-Codes gibt es erst, wenn der Schutz eingerichtet ist.",
+  "en": "Approval codes are only available once the protection is set up.",
+  "fr": "Les codes de déblocage n’existent qu’une fois la protection mise en place.",
+  "it": "I codici di sblocco esistono solo quando la protezione è configurata."
+ },
+ "Es sind noch keine Freigabe-Codes eingerichtet. Bitte das Administrator-Passwort des Macs nehmen.": {
+  "de": "Es sind keine Freigabe-Codes eingerichtet. Ohne sie lässt sich auf dem Handy kein neues Passwort setzen.",
+  "en": "No approval codes are set up. Without them, no new password can be set on the phone.",
+  "fr": "Aucun code de déblocage n’est configuré. Sans eux, il n’est pas possible de définir un nouveau mot de passe sur le téléphone.",
+  "it": "Non sono configurati codici di sblocco. Senza di essi non si può impostare una nuova password sul telefono."
+ },
+ "In den Einstellungen auf «Passwort vergessen?» klicken. Die Vertrauensperson wählt ein neues Passwort und bestätigt es mit dem aktuellen Code aus ihrem Begleiter oder mit dem Administrator-Passwort des Macs. Allein kann die betroffene Person das nicht.": {
+  "de": "In den Einstellungen auf «Passwort vergessen?» tippen. Die Vertrauensperson wählt ein neues Passwort und bestätigt es mit dem aktuellen Code aus ihrem Begleiter. Allein kann die betroffene Person das nicht.",
+  "en": "Tap “Forgot password?” in the settings. The trusted person chooses a new password and confirms it with the current code from their Companion. The person being supported can’t do this alone.",
+  "fr": "Dans les réglages, appuie sur « Mot de passe oublié ? ». La personne de confiance choisit un nouveau mot de passe et le confirme avec le code actuel de son Compagnon. La personne concernée ne peut pas le faire seule.",
+  "it": "Nelle impostazioni premi «Password dimenticata?». La persona di fiducia sceglie una nuova password e la conferma con il codice attuale del suo Compagno. La persona interessata non può farlo da sola."
+ },
+ "Lumen lässt sich nur mit dem Einverständnis deiner Vertrauensperson entfernen. So gehts: Du stellst einen Antrag, wartest 24 Stunden Bedenkzeit, bestätigst nochmals und schickst ihn ab. Erst wenn deine Vertrauensperson dir ihren Code nennt, entfernt Lumen sich selbst. Dein Tagebuch bleibt dabei auf dem Mac.": {
+  "de": "Lumen lässt sich nur mit dem Einverständnis deiner Vertrauensperson entfernen. So gehts: Du stellst einen Antrag, wartest 24 Stunden Bedenkzeit, bestätigst nochmals und schickst ihn ab. Nennt dir deine Vertrauensperson ihren Code, fragt Android, ob Lumen gelöscht werden soll. Dabei löscht Android auch dein Tagebuch und alles andere in Lumen. Sichere vorher, was du behalten willst.",
+  "en": "Lumen can only be removed with your trusted person’s consent. Here’s how: you make a request, wait 24 hours to think it over, confirm again and send it. Once your trusted person gives you their code, Android asks whether to delete Lumen. Android then also deletes your journal and everything else in Lumen. Back up anything you want to keep first.",
+  "fr": "Lumen ne peut être supprimé qu’avec l’accord de ta personne de confiance. Voici comment : tu fais une demande, tu attends 24 heures de réflexion, tu confirmes encore une fois et tu l’envoies. Quand ta personne de confiance te donne son code, Android demande s’il faut supprimer Lumen. Android efface alors aussi ton journal et tout le reste dans Lumen. Sauvegarde d’abord ce que tu veux garder.",
+  "it": "Lumen si può rimuovere solo con il consenso della tua persona di fiducia. Ecco come: fai una richiesta, aspetti 24 ore per riflettere, confermi di nuovo e la invii. Quando la tua persona di fiducia ti dà il suo codice, Android chiede se eliminare Lumen. Android cancella allora anche il tuo diario e tutto il resto in Lumen. Salva prima ciò che vuoi conservare."
+ },
+ "Geschützt. Ein gelöschtes Lumen legt der Wächter sofort wieder hin und vermerkt es im Wochenbericht.": {
+  "de": "Geschützt. Solange Löschschutz und Lumen-Wächter eingeschaltet sind, lässt sich Lumen nicht löschen. Schaltet sie jemand aus, steht es im Wochenbericht.",
+  "en": "Protected. While deletion protection and the Lumen guard are switched on, Lumen can’t be deleted. If someone switches them off, the weekly report says so.",
+  "fr": "Protégé. Tant que la protection contre la suppression et le gardien Lumen sont activés, Lumen ne peut pas être supprimé. Si quelqu’un les désactive, le rapport hebdomadaire l’indique.",
+  "it": "Protetto. Finché la protezione dall’eliminazione e il guardiano Lumen sono attivi, Lumen non si può eliminare. Se qualcuno li disattiva, lo indica il resoconto settimanale."
+ },
+ "Code bestätigt. Lumen wird jetzt entfernt …": {
+  "de": "Code bestätigt. Android fragt gleich, ob Lumen gelöscht werden soll.",
+  "en": "Code confirmed. Android will now ask whether to delete Lumen.",
+  "fr": "Code confirmé. Android va demander s’il faut supprimer Lumen.",
+  "it": "Codice confermato. Android chiederà ora se eliminare Lumen."
+ },
+ "Der Dienst, der App-Sperren und Zeitlimits durchsetzt, läuft gerade nicht. Meist hilft ein Neustart des Macs. Bleibt es so, sollte die Vertrauensperson den Schutz in den Einstellungen neu einrichten. Ausfälle stehen im Wochenbericht.": {
+  "de": "Der Lumen-Wächter, der App-Sperren und Zeitlimits durchsetzt, ist ausgeschaltet. Schalte ihn in Lumen unter Einstellungen › «Schutz auf diesem Handy» wieder ein. Ausfälle stehen im Wochenbericht.",
+  "en": "The Lumen guard, which enforces app blocks and time limits, is switched off. Switch it back on in Lumen under Settings › “Protection on this phone”. Interruptions are listed in the weekly report.",
+  "fr": "Le gardien Lumen, qui applique les blocages d’apps et les limites de temps, est désactivé. Réactive-le dans Lumen sous Réglages › « Protection sur ce téléphone ». Les interruptions figurent dans le rapport hebdomadaire.",
+  "it": "Il guardiano Lumen, che applica i blocchi delle app e i limiti di tempo, è disattivato. Riattivalo in Lumen sotto Impostazioni › «Protezione su questo telefono». Le interruzioni sono indicate nel resoconto settimanale."
+ },
+ "Der Lumen-Wächter antwortet gerade nicht. Bitte den Mac neu starten und nochmals versuchen.": {
+  "de": "Lumen antwortet gerade nicht. Bitte Lumen schliessen, neu öffnen und nochmals versuchen.",
+  "en": "Lumen isn’t responding right now. Please close Lumen, open it again and try once more.",
+  "fr": "Lumen ne répond pas pour l’instant. Ferme Lumen, rouvre-le et réessaie.",
+  "it": "Lumen al momento non risponde. Chiudi Lumen, riaprilo e riprova."
+ },
+ "Der Wächter-Dienst sucht stündlich nach einer neuen Version, prüft ihre Signatur und installiert sie selbst. Unter Lumen → Status siehst du, welche Version läuft.": {
+  "de": "Lumen sucht mehrmals am Tag nach einer neuen Version und prüft ihre Signatur. Dann fragt es dich, und du tippst einmal auf «Installieren». Unter Einstellungen › Status siehst du, welche Version läuft.",
+  "en": "Lumen looks for a new version several times a day and checks its signature. Then it asks you, and you tap “Install” once. Under Settings › Status you can see which version is running.",
+  "fr": "Lumen cherche une nouvelle version plusieurs fois par jour et vérifie sa signature. Ensuite, il te demande, et tu appuies une fois sur « Installer ». Sous Réglages › État, tu vois quelle version est installée.",
+  "it": "Lumen cerca una nuova versione più volte al giorno e ne verifica la firma. Poi te lo chiede e tu premi una volta «Installa». Sotto Impostazioni › Stato vedi quale versione è in uso."
+ },
+ "Lumen {0} wird geladen. Das dauert ein paar Minuten; danach schliesst sich Lumen kurz und öffnet sich wieder.": {
+  "de": "Lumen {0} wird geladen. Das dauert ein paar Minuten. Danach fragt Android, ob es installiert werden soll.",
+  "en": "Lumen {0} is downloading. This takes a few minutes. Then Android asks whether to install it.",
+  "fr": "Lumen {0} est en cours de téléchargement. Cela prend quelques minutes. Ensuite, Android demande s’il faut l’installer.",
+  "it": "Lumen {0} si sta scaricando. Ci vogliono alcuni minuti. Poi Android chiede se installarlo."
+ },
+ "Lumen {0} ist da und kommt automatisch.": {
+  "de": "Lumen {0} ist da. Gleich fragt dich Lumen, ob es installiert werden soll.",
+  "en": "Lumen {0} is here. Lumen will ask you shortly whether to install it.",
+  "fr": "Lumen {0} est là. Lumen va te demander s’il faut l’installer.",
+  "it": "Lumen {0} è disponibile. Tra poco Lumen ti chiederà se installarlo."
+ },
+ "Rechts siehst du sofort, wie es wirkt. Du kannst es später unter Darstellung ändern.": {
+  "de": "Unten siehst du sofort, wie es wirkt. Du kannst es später unter Darstellung ändern.",
+  "en": "Below you can see straight away what it looks like. You can change it later under Appearance.",
+  "fr": "En bas, tu vois tout de suite le résultat. Tu pourras le changer plus tard sous Affichage.",
+  "it": "Sotto vedi subito l’effetto. Puoi cambiarlo più tardi in Aspetto."
+ },
+ "Wie der Mac": {
+  "de": "Wie das Handy",
+  "en": "Like the phone",
+  "fr": "Comme le téléphone",
+  "it": "Come il telefono"
+ },
+ "Wenn Safari, Chrome und andere Browser gesperrt sind, bleibt nur Lumen zum Surfen.": {
+  "de": "Wenn Chrome und andere Browser gesperrt sind, bleibt nur Lumen zum Surfen.",
+  "en": "If Chrome and other browsers are blocked, only Lumen is left for browsing.",
+  "fr": "Si Chrome et les autres navigateurs sont bloqués, il ne reste que Lumen pour naviguer.",
+  "it": "Se Chrome e gli altri browser sono bloccati, per navigare resta solo Lumen."
+ },
+ "Apple TV, Netflix, VLC …": {
+  "de": "YouTube, TikTok, Netflix …",
+  "en": "YouTube, TikTok, Netflix …",
+  "fr": "YouTube, TikTok, Netflix …",
+  "it": "YouTube, TikTok, Netflix …"
+ },
+ "Lumen schützt dich ab jetzt. Ändern lässt sich alles beim Zahnrad oben in der Leiste.": {
+  "de": "Lumen schützt dich ab jetzt. Ändern lässt sich alles unter «Mehr» › Einstellungen.",
+  "en": "Lumen protects you from now on. You can change everything under “More” › Settings.",
+  "fr": "Lumen te protège désormais. Tu peux tout changer sous « Plus » › Réglages.",
+  "it": "Da ora Lumen ti protegge. Puoi cambiare tutto sotto «Altro» › Impostazioni."
+ },
+ "Lumen filtert ab jetzt. Den Schutz gegen Entfernen kannst du später beim Zahnrad oben in der Leiste einrichten.": {
+  "de": "Lumen filtert ab jetzt. Den Schutz gegen Entfernen kannst du später unter «Mehr» › Einstellungen einrichten.",
+  "en": "Lumen filters from now on. You can set up the protection against removal later under “More” › Settings.",
+  "fr": "Lumen filtre désormais. Tu pourras activer la protection contre la suppression plus tard sous « Plus » › Réglages.",
+  "it": "Da ora Lumen filtra. Puoi configurare la protezione dalla rimozione più tardi sotto «Altro» › Impostazioni."
+ },
+ "Schutz auf dem Mac": {
+  "de": "Schutz auf diesem Handy",
+  "en": "Protection on this phone",
+  "fr": "Protection sur ce téléphone",
+  "it": "Protezione su questo telefono"
+ },
+ "Was soll Touch ID schützen?": {
+  "de": "Was soll dein Gesicht oder Finger schützen?",
+  "en": "What should your face or fingerprint protect?",
+  "fr": "Que doit protéger ton visage ou ton empreinte ?",
+  "it": "Che cosa devono proteggere il tuo volto o la tua impronta?"
+ },
+ "Diese Bereiche gehen erst mit deinem Finger oder deinem eigenen Code auf, damit niemand am Mac hineinschaut. Du kannst das jederzeit ändern.": {
+  "de": "Diese Bereiche gehen erst mit Gesicht, Finger oder deinem eigenen Code auf, damit niemand hineinschaut. Du kannst das jederzeit ändern.",
+  "en": "These areas only open with your face, fingerprint or your own code, so nobody can look inside. You can change this at any time.",
+  "fr": "Ces espaces ne s’ouvrent qu’avec ton visage, ton empreinte ou ton propre code, pour que personne n’y regarde. Tu peux changer cela à tout moment.",
+  "it": "Queste sezioni si aprono solo con volto, impronta o il tuo codice, così nessuno può guardarci dentro. Puoi cambiarlo in ogni momento."
+ },
+ "Diese Bereiche gehen erst mit deinem eigenen Code oder dem Passwort deines Mac-Kontos auf, damit niemand am Mac hineinschaut. Du kannst das jederzeit ändern.": {
+  "de": "Diese Bereiche gehen erst mit deinem eigenen Code auf, damit niemand hineinschaut. Du kannst das jederzeit ändern.",
+  "en": "These areas only open with your own code, so nobody can look inside. You can change this at any time.",
+  "fr": "Ces espaces ne s’ouvrent qu’avec ton propre code, pour que personne n’y regarde. Tu peux changer cela à tout moment.",
+  "it": "Queste sezioni si aprono solo con il tuo codice, così nessuno può guardarci dentro. Puoi cambiarlo in ogni momento."
+ },
+ "Touch ID schützt": {
+  "de": "Gesicht oder Finger schützt",
+  "en": "Protected by face or fingerprint",
+  "fr": "Protégé par visage ou empreinte",
+  "it": "Protetto da volto o impronta"
+ },
+ "Auch in allen anderen Apps sperren<small>Bekannte Erwachsenen-Seiten, eigene Sperrliste und SafeSearch gelten dann für jede App auf dem Mac, nicht nur für Lumen. Wirkt nach «Schutz einrichten».</small>": {
+  "de": "Auch in allen anderen Apps sperren<small>Bekannte Erwachsenen-Seiten, eigene Sperrliste und SafeSearch gelten dann für jede App auf dem Handy, nicht nur für Lumen. Wirkt, sobald der Filter für das ganze Handy eingeschaltet ist.</small>",
+  "en": "Also block in all other apps<small>Known adult sites, your own block list and SafeSearch then apply to every app on the phone, not just Lumen. Takes effect once the filter for the whole phone is switched on.</small>",
+  "fr": "Bloquer aussi dans toutes les autres apps<small>Les sites pour adultes connus, ta liste de blocage et SafeSearch s’appliquent alors à chaque app du téléphone, pas seulement à Lumen. Prend effet dès que le filtre pour tout le téléphone est activé.</small>",
+  "it": "Blocca anche in tutte le altre app<small>Siti per adulti noti, elenco di blocco personale e SafeSearch valgono allora per ogni app del telefono, non solo per Lumen. Ha effetto appena il filtro per tutto il telefono è attivato.</small>"
+ },
+ "Gesperrte Apps, ein Name pro Zeile wie im Ordner Programme": {
+  "de": "Gesperrte Apps, ein Name pro Zeile, so wie er unter dem Symbol steht",
+  "en": "Blocked apps, one name per line, as shown under the icon",
+  "fr": "Apps bloquées, un nom par ligne, comme affiché sous l’icône",
+  "it": "App bloccate, un nome per riga, come indicato sotto l’icona"
+ },
+ "Lumen muss Standardbrowser sein: Systemeinstellungen → Schreibtisch & Dock → Standard-Webbrowser → Lumen. Oder im Menü «Lumen» → «Lumen als Standardbrowser festlegen».": {
+  "de": "Lumen muss Standardbrowser sein: in Lumen unter Einstellungen › «Schutz auf diesem Handy» › «Lumen als Standardbrowser».",
+  "en": "Lumen has to be the default browser: in Lumen under Settings › “Protection on this phone” › “Lumen as default browser”.",
+  "fr": "Lumen doit être le navigateur par défaut : dans Lumen sous Réglages › « Protection sur ce téléphone » › « Lumen comme navigateur par défaut ».",
+  "it": "Lumen deve essere il browser predefinito: in Lumen sotto Impostazioni › «Protezione su questo telefono» › «Lumen come browser predefinito»."
+ },
+ "Dein Tagebuch ist verschlüsselt und liess sich gerade nicht öffnen. Lumen hat nichts daran verändert. Bitte Lumen neu starten und, falls der Mac nach dem Schlüsselbund fragt, «Immer erlauben» wählen.": {
+  "de": "Dein Tagebuch ist verschlüsselt und liess sich gerade nicht öffnen. Lumen hat nichts daran verändert. Bitte Lumen neu starten.",
+  "en": "Your journal is encrypted and couldn’t be opened right now. Lumen hasn’t changed anything. Please restart Lumen.",
+  "fr": "Ton journal est chiffré et n’a pas pu être ouvert pour l’instant. Lumen n’y a rien changé. Redémarre Lumen.",
+  "it": "Il tuo diario è cifrato e al momento non si è potuto aprire. Lumen non l’ha modificato. Riavvia Lumen."
+ },
+ "Start": {
+  "en": "Home",
+  "fr": "Accueil",
+  "it": "Inizio"
+ },
+ "Browser": {
+  "en": "Browser",
+  "fr": "Navigateur",
+  "it": "Browser"
+ },
+ "Rückmeldung": {
+  "en": "Feedback",
+  "fr": "Retour",
+  "it": "Feedback"
+ },
+ "Schutz, Darstellung, Zeiten": {
+  "en": "Protection, appearance, times",
+  "fr": "Protection, affichage, horaires",
+  "it": "Protezione, aspetto, orari"
+ },
+ "Schutz auf diesem Handy": {
+  "en": "Protection on this phone",
+  "fr": "Protection sur ce téléphone",
+  "it": "Protezione su questo telefono"
+ },
+ "Diese Teile braucht Lumen auf Android. Einschalten geht jederzeit. Ist der Schutz eingerichtet, geht Ausschalten nur mit der Vertrauensperson.": {
+  "en": "Lumen needs these parts on Android. You can switch them on at any time. Once the protection is set up, switching them off only works with the trusted person.",
+  "fr": "Lumen a besoin de ces éléments sur Android. Tu peux les activer à tout moment. Une fois la protection mise en place, on ne peut les désactiver qu’avec la personne de confiance.",
+  "it": "Lumen ha bisogno di queste parti su Android. Puoi attivarle in ogni momento. Quando la protezione è configurata, si possono disattivare solo con la persona di fiducia."
+ },
+ "Sperrt gesperrte Apps und andere Browser, setzt Zeitlimits durch und schützt Lumen vor dem Abschalten. Dafür sieht er, welche App offen ist. Er speichert keine Bildschirminhalte und schickt nichts weg.": {
+  "en": "Closes blocked apps and other browsers, enforces time limits and protects Lumen from being switched off. To do this, it sees which app is open. It stores no screen contents and sends nothing.",
+  "fr": "Ferme les apps bloquées et les autres navigateurs, applique les limites de temps et empêche de désactiver Lumen. Pour cela, il voit quelle app est ouverte. Il n’enregistre aucun contenu d’écran et n’envoie rien.",
+  "it": "Chiude le app bloccate e gli altri browser, applica i limiti di tempo e impedisce di disattivare Lumen. Per questo vede quale app è aperta. Non salva contenuti dello schermo e non invia nulla."
+ },
+ "In der Liste «Lumen-Wächter» suchen (manchmal unter «Installierte Apps») und einschalten.": {
+  "en": "Find “Lumen guard” in the list (sometimes under “Installed apps”) and switch it on.",
+  "fr": "Cherche « Gardien Lumen » dans la liste (parfois sous « Applications installées ») et active-le.",
+  "it": "Cerca «Guardiano Lumen» nell’elenco (a volte sotto «App installate») e attivalo."
+ },
+ "Der Schalter ist grau oder gesperrt? Öffne die App-Info von Lumen, tippe oben rechts auf ⋮ und wähle «Eingeschränkte Einstellungen zulassen». Danach geht es.": {
+  "en": "Is the switch greyed out or blocked? Open Lumen’s app info, tap ⋮ at the top right and choose “Allow restricted settings”. Then it works.",
+  "fr": "L’interrupteur est gris ou bloqué ? Ouvre les infos de l’app Lumen, appuie sur ⋮ en haut à droite et choisis « Autoriser les paramètres restreints ». Ensuite, cela marche.",
+  "it": "L’interruttore è grigio o bloccato? Apri le informazioni dell’app Lumen, premi ⋮ in alto a destra e scegli «Consenti impostazioni con restrizioni». Poi funziona."
+ },
+ "App-Info öffnen": {
+  "en": "Open app info",
+  "fr": "Ouvrir les infos de l’app",
+  "it": "Apri info app"
+ },
+ "Lumen lässt sich nicht einfach löschen. Entfernen geht nur mit dem Antrag.": {
+  "en": "Lumen can’t simply be deleted. Removing it only works with the request.",
+  "fr": "Lumen ne peut pas être supprimé d’un geste. Il faut passer par la demande.",
+  "it": "Lumen non si può eliminare facilmente. Serve la richiesta."
+ },
+ "Filter für das ganze Handy": {
+  "en": "Filter for the whole phone",
+  "fr": "Filtre pour tout le téléphone",
+  "it": "Filtro per tutto il telefono"
+ },
+ "Gesperrte Seiten sind auch in anderen Apps gesperrt. Android nennt das eine VPN-Verbindung. Sie läuft nur auf dem Handy, nichts geht an einen Lumen-Server.": {
+  "en": "Blocked sites are blocked in other apps too. Android calls this a VPN connection. It only runs on the phone, nothing goes to a Lumen server.",
+  "fr": "Les sites bloqués le sont aussi dans les autres apps. Android appelle cela une connexion VPN. Elle reste sur le téléphone, rien ne va vers un serveur de Lumen.",
+  "it": "I siti bloccati lo sono anche nelle altre app. Android la chiama connessione VPN. Funziona solo sul telefono, niente va a un server di Lumen."
+ },
+ "Damit das Handy Lumen nicht zum Stromsparen beendet.": {
+  "en": "So the phone doesn’t stop Lumen to save power.",
+  "fr": "Pour que le téléphone n’arrête pas Lumen afin d’économiser la batterie.",
+  "it": "Così il telefono non chiude Lumen per risparmiare batteria."
+ },
+ "Lumen als Standardbrowser": {
+  "en": "Lumen as default browser",
+  "fr": "Lumen comme navigateur par défaut",
+  "it": "Lumen come browser predefinito"
+ },
+ "Links aus Mail und Nachrichten öffnen sich dann geschützt in Lumen.": {
+  "en": "Links from mail and messages then open protected in Lumen.",
+  "fr": "Les liens des mails et des messages s’ouvrent alors protégés dans Lumen.",
+  "it": "I link da mail e messaggi si aprono allora protetti in Lumen."
+ },
+ "Einschalten": {
+  "en": "Switch on",
+  "fr": "Activer",
+  "it": "Attiva"
+ },
+ "Festlegen": {
+  "en": "Set",
+  "fr": "Définir",
+  "it": "Imposta"
+ },
+ "«Privates DNS» ist fest eingestellt. Dann geht die Namensauflösung am Filter vorbei. Bitte unter Netzwerk › Privates DNS auf «Automatisch» stellen.": {
+  "en": "“Private DNS” is set to a fixed provider, so look-ups bypass the filter. Please set Network › Private DNS to “Automatic”.",
+  "fr": "Le « DNS privé » est réglé sur un fournisseur fixe. Les requêtes contournent alors le filtre. Règle Réseau › DNS privé sur « Automatique ».",
+  "it": "Il «DNS privato» è impostato su un fornitore fisso, quindi le richieste aggirano il filtro. Imposta Rete › DNS privato su «Automatico»."
+ },
+ "Zuerst oben unter «Schutz auf diesem Handy» den Lumen-Wächter und den Löschschutz einschalten.": {
+  "en": "First switch on the Lumen guard and deletion protection above under “Protection on this phone”.",
+  "fr": "Active d’abord plus haut, sous « Protection sur ce téléphone », le gardien Lumen et la protection contre la suppression.",
+  "it": "Attiva prima, più in alto sotto «Protezione su questo telefono», il guardiano Lumen e la protezione dall’eliminazione."
+ },
+ "Lumen-Wächter eingeschaltet": {
+  "en": "Lumen guard switched on",
+  "fr": "Gardien Lumen activé",
+  "it": "Guardiano Lumen attivo"
+ },
+ "Lumen lädt das Update. Das dauert ein paar Minuten. Danach schliesst sich Lumen kurz und öffnet sich wieder mit deinen Tabs.": {
+  "de": "Lumen lädt das Update. Das dauert ein paar Minuten. Danach fragt Android, ob es installiert werden soll.",
+  "en": "Lumen is downloading the update. This takes a few minutes. Then Android asks whether to install it.",
+  "fr": "Lumen télécharge la mise à jour. Cela prend quelques minutes. Ensuite, Android demande s’il faut l’installer.",
+  "it": "Lumen sta scaricando l’aggiornamento. Ci vogliono alcuni minuti. Poi Android chiede se installarlo."
+ },
+ "Lumen schliesst sich dafür kurz und öffnet sich wieder mit deinen Tabs.": {
+  "de": "Lumen lädt das Update, dann tippst du auf «Installieren». Dabei schliesst sich Lumen. Öffne es danach wieder, deine Tabs sind noch da.",
+  "en": "Lumen downloads the update, then you tap “Install”. Lumen closes while it installs. Open it again afterwards; your tabs will still be there.",
+  "fr": "Lumen télécharge la mise à jour, puis tu appuies sur « Installer ». Lumen se ferme pendant l’installation. Rouvre-le ensuite, tes onglets sont toujours là.",
+  "it": "Lumen scarica l’aggiornamento, poi premi «Installa». Lumen si chiude durante l’installazione. Riaprilo dopo: le tue schede sono ancora lì."
+ },
+ "Updates beheben auch Lücken im Schutz. Wichtige Schutz-Updates kannst du höchstens drei Tage verschieben, danach kommen sie von selbst.": {
+  "de": "Updates beheben auch Lücken im Schutz. Wichtige Schutz-Updates kannst du höchstens drei Tage verschieben, danach lädt Lumen sie von selbst. Android fragt vor dem Installieren immer noch einmal.",
+  "en": "Updates also close gaps in the protection. You can postpone important protection updates for up to three days; after that Lumen downloads them by itself. Android always asks once more before installing.",
+  "fr": "Les mises à jour corrigent aussi des failles de la protection. Tu peux repousser les mises à jour de protection importantes de trois jours au maximum ; ensuite, Lumen les télécharge tout seul. Android redemande toujours avant d’installer.",
+  "it": "Gli aggiornamenti chiudono anche le falle nella protezione. Puoi rimandare gli aggiornamenti di protezione importanti al massimo di tre giorni; poi Lumen li scarica da solo. Android chiede sempre conferma prima di installare."
+ },
+ "Dieses Update behebt eine Lücke im Schutz. Du kannst es verschieben, am {0} kommt es von selbst.": {
+  "de": "Dieses Update behebt eine Lücke im Schutz. Du kannst es verschieben, am {0} lädt Lumen es von selbst.",
+  "en": "This update closes a gap in the protection. You can postpone it; Lumen will download it by itself on {0}.",
+  "fr": "Cette mise à jour corrige une faille de la protection. Tu peux la repousser ; Lumen la téléchargera tout seul le {0}.",
+  "it": "Questo aggiornamento chiude una falla nella protezione. Puoi rimandarlo; Lumen lo scaricherà da solo {0}."
+ },
+ "Lumen aktualisiert sich selbst und zeigt dir danach, was neu ist.": {
+  "de": "Lumen lädt Updates selbst. Du tippst nur noch auf «Installieren» und siehst danach, was neu ist.",
+  "en": "Lumen downloads updates by itself. You only tap “Install” and then see what’s new.",
+  "fr": "Lumen télécharge les mises à jour tout seul. Tu n’as plus qu’à appuyer sur « Installer », puis tu vois ce qui est nouveau.",
+  "it": "Lumen scarica gli aggiornamenti da solo. Devi solo premere «Installa» e poi vedi le novità."
+ },
+ "<b>Code vor die Kamera halten</b>oder ein Bild hierher ziehen, mit ⌘V einfügen": {
+  "de": "<b>Code vor die Kamera halten</b>oder unten ein Bild wählen",
+  "en": "<b>Hold the code in front of the camera</b>or choose an image below",
+  "fr": "<b>Tiens le code devant la caméra</b>ou choisis une image ci-dessous",
+  "it": "<b>Tieni il codice davanti alla fotocamera</b>o scegli un’immagine qui sotto"
+ },
+ "Der Text ist kopiert. Setze ihn mit ⌘V ein.": {
+  "de": "Der Text ist kopiert. Drücke lange ins Textfeld und wähle «Einfügen».",
+  "en": "The text is copied. Press and hold in the text field and choose “Paste”.",
+  "fr": "Le texte est copié. Appuie longuement dans le champ et choisis « Coller ».",
+  "it": "Il testo è copiato. Tieni premuto nel campo e scegli «Incolla»."
+ },
+ "Tipp: Enter rechnet aus, Esc löscht, ↑ holt die letzte Rechnung. Ein Klick auf das Ergebnis kopiert es.": {
+  "de": "Tipp: Tippe auf das Ergebnis, um es zu kopieren.",
+  "en": "Tip: tap the result to copy it.",
+  "fr": "Astuce : appuie sur le résultat pour le copier.",
+  "it": "Suggerimento: premi sul risultato per copiarlo."
+ },
+ "Übersetzt die Seite im aktiven Tab. Neu laden zeigt wieder das Original. Auch per Rechtsklick auf der Seite möglich.": {
+  "de": "Übersetzt die Seite im aktiven Tab. Neu laden zeigt wieder das Original.",
+  "en": "Translates the page in the active tab. Reload to see the original again.",
+  "fr": "Traduit la page de l’onglet actif. Recharge pour revoir l’original.",
+  "it": "Traduce la pagina nella scheda attiva. Ricarica per rivedere l’originale."
+ },
+ "Der Text geht erst beim Übersetzen an den Übersetzungsdienst von Google, ohne Konto und ohne deinen Namen. Tagebuch und andere Daten bleiben auf deinem PC.": {
+  "de": "Der Text geht erst beim Übersetzen an den Übersetzungsdienst von Google, ohne Konto und ohne deinen Namen. Tagebuch und andere Daten bleiben auf deinem Handy.",
+  "en": "The text only goes to Google’s translation service when you translate, without an account and without your name. Your journal and other data stay on your phone.",
+  "fr": "Le texte n’est envoyé au service de traduction de Google qu’au moment de traduire, sans compte et sans ton nom. Ton journal et tes autres données restent sur ton téléphone.",
+  "it": "Il testo va al servizio di traduzione di Google solo quando traduci, senza account e senza il tuo nome. Il diario e gli altri dati restano sul tuo telefono."
+ },
+ "Lumen merkt sich deine Antwort für diese Web-App. Ändern kannst du sie per Rechtsklick auf die Web-App in der Seitenleiste.": {
+  "de": "Lumen merkt sich deine Antwort für diese Web-App.",
+  "en": "Lumen remembers your answer for this web app.",
+  "fr": "Lumen retient ta réponse pour cette app web.",
+  "it": "Lumen ricorda la tua risposta per questa web app."
+ },
+ "Mit eingeschaltetem Abgleich gilt es auf Mac und iPhone gleich.": {
+  "de": "Du kannst es jederzeit wieder ausschalten.",
+  "en": "You can switch it off again at any time.",
+  "fr": "Tu peux le désactiver à tout moment.",
+  "it": "Puoi disattivarlo in qualsiasi momento."
+ },
+ "Diese Daten lassen sich nur auf diesem Mac öffnen. Auf einem neuen Mac brauchst du eine Sicherung aus Lumen, Time Machine allein genügt nicht.": {
+  "de": "Diese Daten lassen sich nur auf diesem Handy öffnen. Auf einem neuen Handy brauchst du eine Sicherung aus Lumen, die Sicherung von Google genügt nicht.",
+  "en": "This data can only be opened on this phone. On a new phone you need a backup from Lumen; the Google backup is not enough.",
+  "fr": "Ces données ne peuvent être ouvertes que sur ce téléphone. Sur un nouveau téléphone, il te faut une sauvegarde de Lumen ; la sauvegarde Google ne suffit pas.",
+  "it": "Questi dati si possono aprire solo su questo telefono. Su un telefono nuovo ti serve un backup di Lumen; il backup di Google non basta."
+ },
+ "Dateien in den Papierkorb": {
+  "de": "Dateien löschen",
+  "en": "Delete files",
+  "fr": "Supprimer les fichiers",
+  "it": "Elimina i file"
+ },
+ "Ja. Wähle in der Einrichtung «Nein, ich schicke ihr einen Link». Sie öffnet den Link, tippt auf «Ja, gern» und schickt dir eine Bestätigung zurück. Öffne die Bestätigung in Lumen, und ihr seid verbunden. Beim nächsten Treffen setzt sie noch das Passwort des Computers oder den Code der Bildschirmzeit neu. Dann ist Lumen noch besser geschützt.": {
+  "de": "Ja. Wähle in der Einrichtung «Nein, ich schicke ihr einen Link». Sie öffnet den Link, tippt auf «Ja, gern» und schickt dir eine Bestätigung zurück. Öffne die Bestätigung in Lumen, und ihr seid verbunden.",
+  "en": "Yes. During setup, choose “No, I’ll send them a link”. They open the link, tap “Yes, gladly” and send you a confirmation back. Open the confirmation in Lumen and you’re connected.",
+  "fr": "Oui. Pendant la configuration, choisis « Non, je lui envoie un lien ». Elle ouvre le lien, touche « Oui, volontiers » et te renvoie une confirmation. Ouvre la confirmation dans Lumen, et vous êtes connectés.",
+  "it": "Sì. Durante la configurazione scegli «No, le invio un link». Lei apre il link, tocca «Sì, volentieri» e ti rimanda una conferma. Apri la conferma in Lumen e siete collegati."
+ },
+ "Am Computer in Lumen unter «Schutz und Filter», am Handy mit der Bildschirmzeit in den Einstellungen. Am besten legt deine Vertrauensperson den Code fest.": {
+  "de": "In Lumen unter «Schutz und Filter». Am besten stellt es deine Vertrauensperson ein.",
+  "en": "In Lumen under “Protection and filter”. It’s best if your trusted person sets it.",
+  "fr": "Dans Lumen, sous « Protection et filtre ». Le mieux est que ta personne de confiance le règle.",
+  "it": "In Lumen, in «Protezione e filtro». È meglio che lo imposti la tua persona di fiducia."
+ },
+ "Lumen filtert ab jetzt. Ändern lässt sich alles beim Zahnrad oben in der Leiste.": {
+  "de": "Lumen filtert ab jetzt. Ändern lässt sich alles unter «Mehr» › Einstellungen.",
+  "en": "Lumen is filtering from now on. You can change everything under “More” › Settings.",
+  "fr": "Lumen filtre dès maintenant. Tu peux tout modifier sous « Plus » › Réglages.",
+  "it": "Lumen filtra da adesso. Puoi cambiare tutto sotto «Altro» › Impostazioni."
+ },
+ "Safari, Chrome und andere schliessen sich wieder.": {
+  "de": "Chrome, Firefox und andere schliessen sich wieder.",
+  "en": "Chrome, Firefox and others close again.",
+  "fr": "Chrome, Firefox et d’autres se referment aussitôt.",
+  "it": "Chrome, Firefox e altri si richiudono."
+ },
+ "Apple TV, Netflix, VLC und andere.": {
+  "de": "YouTube, TikTok, Netflix und andere.",
+  "en": "YouTube, TikTok, Netflix and others.",
+  "fr": "YouTube, TikTok, Netflix et d’autres.",
+  "it": "YouTube, TikTok, Netflix e altre."
+ },
+ "Kann ich meine Lesezeichen aus Safari oder Chrome mitnehmen?": {
+  "de": "Kann ich meine Lesezeichen aus einem anderen Browser mitnehmen?",
+  "en": "Can I bring my bookmarks from another browser?",
+  "fr": "Puis-je reprendre mes signets d’un autre navigateur ?",
+  "it": "Posso portare con me i segnalibri di un altro browser?"
+ },
+ "Ja. Öffne «Lesezeichen und Später lesen» im Menü der Seite und klicke auf «Übernehmen». Lumen findet die Browser auf deinem Computer oder liest eine exportierte Datei. Die Ordner bleiben erhalten, und im anderen Browser ändert sich nichts.": {
+  "de": "Ja, mit einer Datei. Exportiere die Lesezeichen am Computer im anderen Browser und schick dir die Datei aufs Handy. Öffne dann in Lumen «Mehr» › Lesezeichen und tippe auf «Übernehmen». Die Ordner bleiben erhalten.",
+  "en": "Yes, with a file. On your computer, export the bookmarks from the other browser and send the file to your phone. Then open “More” › Bookmarks in Lumen and tap “Import”. The folders are kept.",
+  "fr": "Oui, avec un fichier. Sur ton ordinateur, exporte les signets de l’autre navigateur et envoie-toi le fichier sur le téléphone. Ouvre ensuite « Plus » › Signets dans Lumen et touche « Importer ». Les dossiers sont conservés.",
+  "it": "Sì, con un file. Al computer esporta i segnalibri dall’altro browser e inviati il file sul telefono. Poi in Lumen apri «Altro» › Segnalibri e tocca «Importa». Le cartelle restano."
+ },
+ "Klicke mit rechts auf einen Tab: Du kannst ihn anheften oder mit anderen in eine Gruppe legen. Der kleine Pfeil bei den Tabs zeigt alle offenen und kürzlich geschlossenen Seiten, mit Suche. Was du in Ruhe lesen willst, legst du mit «Später lesen» beiseite.": {
+  "de": "Tippe oben rechts auf ⋯: Unten im Menü stehen alle offenen Tabs. Was du in Ruhe lesen willst, legst du dort mit «Später lesen» beiseite. Du findest es unter «Lesezeichen» wieder.",
+  "en": "Tap ⋯ at the top right: all open tabs are listed at the bottom of the menu. To read something in peace later, set it aside there with “Read later”. You’ll find it again under “Bookmarks”.",
+  "fr": "Touche ⋯ en haut à droite : tous les onglets ouverts sont en bas du menu. Pour lire quelque chose au calme, mets-le de côté avec « À lire plus tard ». Tu le retrouves sous « Signets ».",
+  "it": "Tocca ⋯ in alto a destra: in fondo al menu ci sono tutte le schede aperte. Quello che vuoi leggere con calma lo metti da parte con «Leggi dopo». Lo ritrovi sotto «Segnalibri»."
+ },
+ "Häuschen: auf die Startseite ({0} von 10). Nadel: in deine Seitenleiste.": {
+  "de": "Tippe auf das Häuschen, dann steht ein Werkzeug auf der Startseite ({0} von 10).",
+  "en": "Tap the little house to put a tool on the start page ({0} of 10).",
+  "fr": "Touche la petite maison pour mettre un outil sur la page d’accueil ({0} sur 10).",
+  "it": "Tocca la casetta per mettere uno strumento nella pagina iniziale ({0} di 10)."
+ },
+ "Für jeden Dienst: welche Regel gilt und ob er als Web-App in der Seitenleiste steht. Die Regel gilt überall in Lumen, auch im normalen Browser-Tab.": {
+  "de": "Für jeden Dienst: welche Regel gilt. Sie gilt überall in Lumen, auch im normalen Browser-Tab.",
+  "en": "For each service: which rule applies. It applies everywhere in Lumen, including normal browser tabs.",
+  "fr": "Pour chaque service : la règle qui s’applique. Elle vaut partout dans Lumen, aussi dans un onglet normal du navigateur.",
+  "it": "Per ogni servizio: quale regola vale. Vale ovunque in Lumen, anche in una normale scheda del browser."
+ },
+ "Nicht mehr merken": {
+  "de": "Nicht mehr merken",
+  "en": "Remove from list",
+  "fr": "Ne plus garder",
+  "it": "Non tenere più"
+ },
+ "In der Leiste": {
+  "de": "Ohne Ordner",
+  "en": "No folder",
+  "fr": "Sans dossier",
+  "it": "Senza cartella"
+ },
+ "Auf diesem Computer schützt Lumen weiterhin wie bisher, mit oder ohne Filter im Router.": {
+  "de": "Auf diesem Handy schützt Lumen weiterhin wie bisher, mit oder ohne Filter im Router.",
+  "en": "On this phone Lumen keeps protecting as before, with or without a filter in the router.",
+  "fr": "Sur ce téléphone, Lumen continue de protéger comme avant, avec ou sans filtre dans le routeur.",
+  "it": "Su questo telefono Lumen continua a proteggere come prima, con o senza filtro nel router."
+ },
+ "Datenschutz: Der gewählte Filterdienst erfährt, welche Adressen die Geräte in eurem WLAN aufrufen. Lumen selbst schickt dorthin nichts ausser den Prüfanfragen und speichert das Ergebnis nur auf diesem Computer.": {
+  "de": "Datenschutz: Der gewählte Filterdienst erfährt, welche Adressen die Geräte in eurem WLAN aufrufen. Lumen selbst schickt dorthin nichts ausser den Prüfanfragen und speichert das Ergebnis nur auf diesem Handy.",
+  "en": "Privacy: the chosen filter service learns which addresses the devices on your Wi-Fi visit. Lumen itself sends it nothing but the check requests and stores the result only on this phone.",
+  "fr": "Confidentialité : le service de filtrage choisi apprend quelles adresses consultent les appareils de votre Wi-Fi. Lumen lui-même n’y envoie rien d’autre que les requêtes de vérification et n’enregistre le résultat que sur ce téléphone.",
+  "it": "Privacy: il servizio di filtro scelto viene a sapere quali indirizzi visitano i dispositivi della vostra rete Wi-Fi. Lumen stesso non vi invia nulla oltre alle richieste di verifica e salva il risultato solo su questo telefono."
+ },
+ "Den Filter im Router schaltest du aus, indem du die DNS-Einstellung dort wieder auf «automatisch» oder «vom Anbieter» stellst. In Lumen schaltet die Vertrauensperson diese Seite und die regelmässige Prüfung unter": {
+  "de": "Den Filter im Router schaltest du aus, indem du die DNS-Einstellung dort wieder auf «automatisch» oder «vom Anbieter» stellst. In Lumen schaltet die Vertrauensperson diese Seite unter",
+  "en": "You turn off the filter in the router by setting DNS back to “automatic” or “from provider”. In Lumen, the trusted person turns off this page under",
+  "fr": "Tu désactives le filtre dans le routeur en remettant le réglage DNS sur « automatique » ou « du fournisseur ». Dans Lumen, la personne de confiance désactive cette page sous",
+  "it": "Il filtro nel router si disattiva rimettendo l’impostazione DNS su «automatico» o «dal provider». In Lumen la persona di fiducia disattiva questa pagina in"
+ },
+ "Drück danach oben auf «Jetzt prüfen». Lumen fragt dafür den Router nach zwei bekannten Erwachsenen-Seiten und einer harmlosen Seite. Wirkt der Filter, findet der Router die Erwachsenen-Seiten nicht mehr. Solange der Schutz eingeschaltet ist, prüft Lumen das alle drei Stunden und meldet sich, wenn der Filter zu Hause nicht mehr wirkt.": {
+  "de": "Drück danach oben auf «Jetzt prüfen». Lumen fragt dafür den Router nach zwei bekannten Erwachsenen-Seiten und einer harmlosen Seite. Wirkt der Filter, findet der Router die Erwachsenen-Seiten nicht mehr. Unterwegs ist das Handy in anderen WLANs. Darum prüft Lumen hier nur, wenn du auf den Knopf drückst.",
+  "en": "Then press “Check now” at the top. Lumen asks the router for two well-known adult sites and one harmless site. If the filter works, the router no longer finds the adult sites. When you’re out, your phone uses other Wi-Fi networks. That’s why Lumen only checks here when you press the button.",
+  "fr": "Appuie ensuite en haut sur « Vérifier maintenant ». Lumen demande au routeur deux sites pour adultes connus et un site inoffensif. Si le filtre fonctionne, le routeur ne trouve plus les sites pour adultes. En déplacement, le téléphone utilise d’autres réseaux Wi-Fi. C’est pourquoi Lumen ne vérifie ici que lorsque tu appuies sur le bouton.",
+  "it": "Poi premi in alto «Verifica ora». Lumen chiede al router due noti siti per adulti e un sito innocuo. Se il filtro funziona, il router non trova più i siti per adulti. Fuori casa il telefono usa altre reti Wi-Fi. Per questo Lumen qui verifica solo quando premi il pulsante."
+ },
+ "Zeigt die Seite «Zuhause schützen»: Anleitung für einen Familienfilter im WLAN-Router, damit auch Fernseher, Spielkonsolen und Geräte von Gästen geschützt sind. Lumen prüft dann regelmässig, ob der Filter noch wirkt.": {
+  "de": "Zeigt die Seite «Zuhause schützen»: Anleitung für einen Familienfilter im WLAN-Router, damit auch Fernseher, Spielkonsolen und Geräte von Gästen geschützt sind. Dort prüfst du auch, ob der Filter wirkt.",
+  "en": "Shows the “Protect your home” page: instructions for a family filter in the Wi-Fi router so that TVs, game consoles and guests’ devices are protected too. You can also check there whether the filter works.",
+  "fr": "Affiche la page « Protéger la maison » : instructions pour un filtre familial dans le routeur Wi-Fi, afin que les téléviseurs, consoles de jeux et appareils des invités soient aussi protégés. Tu peux aussi y vérifier si le filtre fonctionne.",
+  "it": "Mostra la pagina «Proteggi la casa»: istruzioni per un filtro famiglia nel router Wi-Fi, così anche televisori, console e dispositivi degli ospiti sono protetti. Lì puoi anche verificare se il filtro funziona."
+ },
+ "Nur dieser Computer ist eingestellt": {
+  "de": "Dieses Handy nutzt den Filter",
+  "en": "This phone uses the filter",
+  "fr": "Ce téléphone utilise le filtre",
+  "it": "Questo telefono usa il filtro"
+ },
+ "nur dieser Computer": {
+  "de": "sicher nur auf diesem Handy",
+  "en": "only certain on this phone",
+  "fr": "certain seulement sur ce téléphone",
+  "it": "certo solo su questo telefono"
+ },
+ "Die Filter-Adressen stehen in diesem Computer, nicht im Router. Fernseher, Konsolen und Gäste sind noch nicht geschützt.": {
+  "de": "Ob auch Fernseher, Konsolen und Gäste geschützt sind, kann Lumen von hier aus nicht feststellen. Schau nach, ob die Filter-Adressen im Router stehen und nicht nur in diesem Handy.",
+  "en": "Lumen can’t tell from here whether TVs, consoles and guests are protected too. Check that the filter addresses are in the router and not just in this phone.",
+  "fr": "D’ici, Lumen ne peut pas savoir si les téléviseurs, les consoles et les invités sont aussi protégés. Vérifie que les adresses du filtre sont dans le routeur et pas seulement dans ce téléphone.",
+  "it": "Da qui Lumen non può sapere se anche televisori, console e ospiti sono protetti. Controlla che gli indirizzi del filtro siano nel router e non solo in questo telefono."
+ },
+ "Einstellungen › Netzwerk und Internet › Privates DNS › Hostname des privaten DNS-Anbieters:": {
+  "de": "Auf einem Handy mit Lumen ist das nicht nötig. Sonst: Einstellungen › Netzwerk und Internet › Privates DNS › Hostname des privaten DNS-Anbieters:",
+  "en": "Not needed on a phone with Lumen. Otherwise: Settings › Network & Internet › Private DNS › Private DNS provider hostname:",
+  "fr": "Inutile sur un téléphone avec Lumen. Sinon : Paramètres › Réseau et Internet › DNS privé › Nom d’hôte du fournisseur DNS privé :",
+  "it": "Su un telefono con Lumen non serve. Altrimenti: Impostazioni › Rete e Internet › DNS privato › Nome host del provider DNS privato:"
+ },
+ "Gilt im Lumen-Browser auf all deinen Geräten mit Abgleich. Änderst du es später, öffnet sich die Seite am nächsten Morgen wieder.": {
+  "de": "Gilt im Lumen-Browser. Änderst du es später, öffnet sich die Seite am nächsten Morgen wieder.",
+  "en": "Applies in the Lumen browser. If you change it later, the site opens again the next morning.",
+  "fr": "Valable dans le navigateur Lumen. Si tu changes d’avis plus tard, le site se rouvre le lendemain matin.",
+  "it": "Vale nel browser Lumen. Se cambi idea più tardi, il sito si riapre la mattina dopo."
+ },
+ "Weniger zeigen": {
+  "de": "Weniger zeigen",
+  "en": "Show less",
+  "fr": "Afficher moins",
+  "it": "Mostra meno"
+ },
+ "Alle Gebete": {
+  "de": "Alle Gebete",
+  "en": "All prayers",
+  "fr": "Toutes les prières",
+  "it": "Tutte le preghiere"
+ },
+ "Eigener Timer": {
+  "de": "Eigener Timer",
+  "en": "Your own timer",
+  "fr": "Minuteur personnel",
+  "it": "Timer personale"
+ }
+}

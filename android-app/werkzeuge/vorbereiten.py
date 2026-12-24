@@ -15,6 +15,10 @@ MAC = os.path.join(REPO, 'mac-app')
 MAIN = os.path.join(ANDROID, 'app', 'src', 'main')
 ASSETS = os.path.join(MAIN, 'assets')
 HOST = 'app.lumen.internal'
+# pdf.js braucht Neuerungen, die eine ältere «Android System WebView» (vor 2024) noch nicht kennt; auch im eigenen Worker
+PDF_AELTER = ('if(!Promise.withResolvers)Promise.withResolvers=function(){let resolve,reject;const promise=new this((a,b)=>{resolve=a;reject=b});return{promise,resolve,reject}};'
+    'if(!Promise.try)Promise.try=function(f,...a){return new this(r=>r(f(...a)))};'
+    'if(!AbortSignal.any)AbortSignal.any=l=>{const c=new AbortController();for(const s of l){if(s.aborted){c.abort(s.reason);break}s.addEventListener("abort",()=>c.abort(s.reason),{once:true,signal:c.signal})}return c.signal};\n')
 
 def text_anpassen(name, s):
     """Lumen-Adressen (lumen://app/…) auf die Android-Adresse umstellen."""
@@ -26,9 +30,15 @@ def text_anpassen(name, s):
         s = s.replace("location.protocol === 'lumen:' && location.host === 'app'", "location.host === '%s'" % HOST)
         s = s.replace("location.protocol !== 'lumen:'", "location.host !== '%s'" % HOST)
     if name == 'content-preload.js':
+        # Auf Android läuft das Preload in derselben Welt wie die Seite: den Schatten-Teil sofort aufrufen statt als Text einspielen
+        alt = 'webFrame.executeJavaScript("(" + require_schatten().toString() + ")(" + JSON.stringify(schattenCss) + ")");'
+        assert alt in s, 'content-preload.js hat sich geändert (Schatten-Teil)'
+        s = s.replace(alt, 'require_schatten()(schattenCss);')
         # Lumen-Seiten sind auf Android https-Seiten: die Webseiten-Teile dort nicht ausführen
         s = s.replace('/^https?:$/.test(location.protocol)', "(/^https?:$/.test(location.protocol) && location.host !== '%s')" % HOST)
         s = s.replace('/^https:$/.test(location.protocol)', "(/^https:$/.test(location.protocol) && location.host !== '%s')" % HOST)
+    if name in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
+        s = PDF_AELTER + s
     return s
 
 def ui_kopieren():
@@ -38,7 +48,7 @@ def ui_kopieren():
         os.makedirs(os.path.join(ziel, rel), exist_ok=True)
         for d in dateien:
             q, z = os.path.join(wurzel, d), os.path.join(ziel, rel, d)
-            if d.endswith(('.html', '.js', '.css')) and os.path.getsize(q) < 8_000_000:
+            if d.endswith(('.html', '.js', '.mjs', '.css')) and os.path.getsize(q) < 8_000_000:
                 with open(q, encoding='utf-8') as f: s = f.read()
                 with open(z, 'w', encoding='utf-8') as f: f.write(text_anpassen(d, s))
             else:
@@ -78,7 +88,7 @@ def node_projekt():
                 kopiere(q, os.path.join('mac', os.path.relpath(q, MAC)))
     # Skripte aus ui/, die main.js selbst lädt (require oder lesen), z. B. assistent-kern.js, anlaufstellen-daten.js
     with open(os.path.join(MAC, 'main.js'), encoding='utf-8') as f: mjs = f.read()
-    ui_js = set(re.findall(r"require\('\./ui/([\w.-]+\.js)'\)", mjs)) | set(re.findall(r"path\.join\(__dirname, 'ui', '([\w.-]+\.js)'\)", mjs))
+    ui_js = {d if d.endswith('.js') else d + '.js' for d in re.findall(r"require\('\./ui/([\w.-]+)'\)", mjs)} | set(re.findall(r"path\.join\(__dirname, 'ui', '([\w.-]+\.js)'\)", mjs))
     fertig = set()
     while ui_js:  # auch, was diese Skripte selbst laden (z. B. assistent-sprachen.js)
         d = ui_js.pop()
@@ -106,6 +116,26 @@ def liste_schreiben():
     with open(os.path.join(ziel, 'dateien.txt'), 'w') as f: f.write('\n'.join(sorted(liste)) + '\n')
     return len(liste)
 
+def handy_css():
+    """Die Handy-Anpassungen der Lumen-Seiten gibt es schon fürs iPhone. Android übernimmt sie, ohne Apples eigenen Stil."""
+    with open(os.path.join(REPO, 'iphone-app', 'WebEigen', 'ios.css'), encoding='utf-8') as f: s = f.read()
+    s = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
+    # Nur iPhone: Apple-Stil, Titel in der Kopfleiste, Passwörter vom System, Updates über den App Store
+    weg = ('ios-nativ', 'ohne-titel', 'data-w="passwoerter"', '#updSuchen')
+    zeilen = [z for z in s.split('\n') if z.strip() and not any(w in z for w in weg)]
+    s = '\n'.join(zeilen)
+    assert s.count('{') == s.count('}'), 'ios.css liess sich nicht übernehmen'
+    with open(os.path.join(ASSETS, 'android', 'handy.css'), 'w', encoding='utf-8') as f: f.write(s + '\n')
+
+def handy_js():
+    """Was zu diesen Anpassungen kein CSS ist (Gebete als Liste, eigener Timer zum Aufklappen …), steht in einem Block der iPhone-Brücke.
+    Derselbe Block läuft auf Android am Ende von android.js."""
+    with open(os.path.join(REPO, 'iphone-app', 'WebEigen', 'ios-bruecke.js'), encoding='utf-8') as f: s = f.read()
+    treffer = re.findall(r'^  \{\n    // Eine ruhige Gestaltung für alle Seiten.*?^  \}\n', s, flags=re.S | re.M)
+    assert len(treffer) == 1, 'Gestaltungs-Block in ios-bruecke.js nicht gefunden'
+    assert 'webkit' not in treffer[0], 'Der Gestaltungs-Block braucht etwas, das es nur am iPhone gibt'
+    with open(os.path.join(ASSETS, 'android', 'android.js'), 'a', encoding='utf-8') as f: f.write('\n// Aus iphone-app/WebEigen/ios-bruecke.js (vorbereiten.py)\n(() => {\n' + treffer[0] + '})();\n')
+
 def libnode(paket):
     q = os.path.join(paket, 'android', 'libnode')
     if not os.path.isdir(q): q = os.path.join(paket, 'package', 'android', 'libnode')
@@ -125,6 +155,8 @@ if __name__ == '__main__':
     ui_kopieren()
     for d in os.listdir(os.path.join(ANDROID, 'web')):
         shutil.copyfile(os.path.join(ANDROID, 'web', d), os.path.join(ASSETS, 'android', d))
+    handy_css()
+    handy_js()
     web, sync = kanaele()
     if len(sys.argv) > 2: shutil.copytree(sys.argv[2], os.path.join(ASSETS, 'node', 'node_modules'))
     n = node_projekt()

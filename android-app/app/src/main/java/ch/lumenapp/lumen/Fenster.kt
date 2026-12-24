@@ -29,6 +29,8 @@ import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 
 /** Verwaltet die WebViews (Fenster, Ansichten) so, wie die Mac-App sie über Electron anlegt. */
 class Fenster(val activity: MainActivity, val root: FrameLayout) {
@@ -79,8 +81,11 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
         var pfad = Uri.decode(req.url.path ?: "/").trimStart('/')
         if (pfad.isEmpty()) pfad = "start.html"
         if (pfad.contains("..")) return fehlt()
-        if (pfad == "webapps.js" || pfad.startsWith("__dl/")) {
-            val r = bridge.request(JSONObject().put("t", "protocol").put("wc", wc.id).put("url", "lumen://app/$pfad")
+        // Webseiten dürfen nichts von Lumen laden oder einbetten (wie lumenFuerTab in main.js): sonst erkennen sie, wer Lumen benutzt
+        if (!req.isForMainFrame && !wc.url.startsWith(Lumen.BASE) && !(req.requestHeaders["Referer"] ?: "").startsWith(Lumen.ORIGIN)) return fehlt()
+        if (pfad.startsWith("__dl/") || pfad.startsWith("__vp/")) return strom(wc, req, "lumen://app/$pfad")
+        if (pfad == "webapps.js" || pfad == "sprache.js" || pfad.startsWith("__")) {
+            val r = bridge.request(JSONObject().put("t", "protocol").put("wc", wc.id).put("url", "lumen://app/$pfad" + (req.url.encodedQuery?.let { "?$it" } ?: ""))
                 .put("headers", JSONObject(req.requestHeaders as Map<*, *>)), 10000) as? JSONObject ?: return fehlt()
             val h = HashMap<String, String>()
             r.optJSONObject("headers")?.let { o -> for (k in o.keys()) h[k] = o.getString(k) }
@@ -88,24 +93,71 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             val body = android.util.Base64.decode(r.optString("body", ""), android.util.Base64.DEFAULT)
             return WebResourceResponse(typ, "utf-8", r.optInt("status", 200), "OK", h, ByteArrayInputStream(body))
         }
-        val asset = if (pfad.startsWith("android/")) pfad else "ui/$pfad"
+        val asset = if (pfad.startsWith("android/")) pfad else "ui/" + lokaleDatei(pfad)
         if (pfad.endsWith(".html")) return try {
             // Handy-Breite und Android-Anpassungen gleich in die Seite schreiben
             var html = activity.assets.open(asset).bufferedReader().readText()
-            val kopf = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">" +
-                "<link id=\"lumenAndroidCss\" rel=\"stylesheet\" href=\"/android/android.css\">"
+            val csp = csps.getOrPut(asset) { lumenCsp(html, pfad) } // vor den Ergänzungen: die kommen als eigene Dateien
+            val kopf = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">"
+            val stil = "<link rel=\"stylesheet\" href=\"/android/handy.css\"><link id=\"lumenAndroidCss\" rel=\"stylesheet\" href=\"/android/android.css\">"
+            html = html.replaceFirst(Regex("<html(?![^>]*class=)", RegexOption.IGNORE_CASE), "<html class=\"android\"")
             val i = html.indexOf("<head>", ignoreCase = true)
             html = if (i >= 0) html.substring(0, i + 6) + kopf + html.substring(i + 6) else kopf + html
+            val e = html.indexOf("</head>", ignoreCase = true) // nach den Regeln der Seite, damit die fürs Handy gelten
+            html = if (e >= 0) html.substring(0, e) + stil + html.substring(e) else stil + html
             val j = html.lastIndexOf("</body>", ignoreCase = true)
             val fuss = "<script src=\"/android/android.js\"></script>"
             html = if (j >= 0) html.substring(0, j) + fuss + html.substring(j) else html + fuss
-            WebResourceResponse("text/html", "utf-8", 200, "OK", mapOf("Cache-Control" to "no-cache"), ByteArrayInputStream(html.toByteArray()))
+            WebResourceResponse("text/html", "utf-8", 200, "OK", mapOf("Cache-Control" to "no-cache", "Content-Security-Policy" to csp, "X-Frame-Options" to "SAMEORIGIN"), ByteArrayInputStream(html.toByteArray()))
         } catch (e: Exception) { fehlt() }
+        if (pfad == "bild-modell.bin" && wenigSpeicher) return fehlt()
         return try {
             val s = activity.assets.open(asset)
             WebResourceResponse(Lumen.mime(pfad), "utf-8", 200, "OK", mapOf("Access-Control-Allow-Origin" to Lumen.ORIGIN, "Cache-Control" to "no-cache"), s)
         } catch (e: Exception) { fehlt() }
     }
+    /** Geladene Dateien und Videos für die Prüfung: stückweise, mit Bereichen (die WebView überspringt den Anfang selbst). */
+    private fun strom(wc: Wc, req: WebResourceRequest, url: String): WebResourceResponse {
+        val range = req.requestHeaders.entries.firstOrNull { it.key.equals("Range", true) }?.value
+        val m = range?.let { Regex("bytes=(\\d+)-(\\d*)").find(it) }
+        val von = m?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+        val erstes = BrueckenStrom.stueck(bridge, wc.id, url, von) ?: return fehlt()
+        if (von > 0 && von >= erstes.gesamt) return fehlt()
+        val s = BrueckenStrom({ p -> BrueckenStrom.stueck(bridge, wc.id, url, p) }, erstes)
+        if (m == null) return WebResourceResponse(erstes.typ, null, 200, "OK", mapOf("Cache-Control" to "no-store", "Accept-Ranges" to "bytes"), s)
+        val bis = (m.groupValues[2].toLongOrNull() ?: Long.MAX_VALUE).coerceAtMost(erstes.gesamt - 1)
+        return WebResourceResponse(erstes.typ, null, 206, "Partial Content",
+            mapOf("Cache-Control" to "no-store", "Accept-Ranges" to "bytes", "Content-Range" to "bytes $von-$bis/${erstes.gesamt}"), s)
+    }
+    /** Handys mit wenig Speicher: ohne das zweite, grosse Bildmodell. Das kleine urteilt dann allein und strenger (classifier-src.js). */
+    private val wenigSpeicher by lazy {
+        val am = activity.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val i = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        am.isLowRamDevice || i.totalMem < 2_500_000_000L
+    }
+    private val csps = ConcurrentHashMap<String, String>()
+    /** Schutzregeln für Lumen-Seiten, gleich wie lumenCsp() in main.js. */
+    private fun lumenCsp(html: String, seite: String): String {
+        val sha = { t: String -> android.util.Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(t.toByteArray()), android.util.Base64.NO_WRAP) }
+        val hashes = Regex("<script>([\\s\\S]*?)</script>").findAll(html).joinToString("") { " 'sha256-" + sha(it.groupValues[1]) + "'" }
+        val formular = if (seite in listOf("rueckmeldung.html", "start.html", "blocked.html")) " https://api.web3forms.com" else ""
+        return "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'$hashes; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; " +
+            "media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob:$formular; worker-src 'self' blob:; frame-src 'self' blob: data:; " +
+            "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+    }
+    /** Inhalte je Sprache, wie lokaleDatei() in lib/i18n.js: «heilige.js» → «heilige.fr.js», «bibel/12.json» → «bibel/fr/12.json». */
+    private fun lokaleDatei(pfad: String): String {
+        val sp = Texte.sprache(activity)
+        if (sp == "de") return pfad
+        val dir = pfad.substringBeforeLast('/', ""); val name = pfad.substringAfterLast('/')
+        val vor = if (dir.isEmpty()) "" else "$dir/"
+        val a = name.substringBeforeLast('.') + "." + sp + "." + name.substringAfterLast('.')
+        if (a in uiOrdner(dir)) return vor + a
+        if (dir.substringAfterLast('/') == "bibel" && name in uiOrdner("$dir/$sp")) return "$vor$sp/$name"
+        return pfad
+    }
+    private val ordner = ConcurrentHashMap<String, Set<String>>()
+    private fun uiOrdner(d: String) = ordner.getOrPut(d) { (activity.assets.list(if (d.isEmpty()) "ui" else "ui/$d") ?: emptyArray()).toSet() }
     private fun fehlt() = WebResourceResponse("text/plain", "utf-8", 404, "Not Found", mapOf(), ByteArrayInputStream("Nicht gefunden".toByteArray()))
 
     // ---------- Nachrichten von Node ----------
@@ -113,11 +165,11 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
         when (m.optString("t")) {
             "wc" -> wcBefehl(m, null)
             "notify" -> mitteilung(m)
-            "shell" -> if (m.optString("op") == "openExternal") extern(m.optString("url"))
+            "shell" -> when (m.optString("op")) { "openExternal" -> extern(m.optString("url")); "openPath" -> Dateien.oeffnen(activity, m.optString("path")); "heim" -> activity.moveTaskToBack(true) }
             "clipboard" -> (activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Lumen", m.optString("text")))
             "menu" -> menue(m)
             "app" -> when (m.optString("op")) { "quit" -> activity.beenden(); "relaunch" -> activity.neuStarten(); "focus" -> {} }
-            "session" -> if (m.optString("op") == "clearStorage") { android.webkit.WebStorage.getInstance().deleteAllData(); android.webkit.CookieManager.getInstance().removeAllCookies(null) }
+            "session" -> if (m.optString("op") == "clearCache") wcs.values.firstOrNull()?.web?.clearCache(true) else if (m.optString("op") == "clearStorage") { android.webkit.WebStorage.getInstance().deleteAllData(); android.webkit.CookieManager.getInstance().removeAllCookies(null) }
             "cookie" -> cookie(m)
             "android" -> activity.androidVonNode(m)
         }
@@ -147,7 +199,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             return
         }
         val wc = wcs[id] ?: run { antwort?.invoke(JSONObject().put("error", "weg")); return }
-        if (BuildConfig.DEBUG || android.util.Log.isLoggable("LumenWc", android.util.Log.DEBUG) || true) android.util.Log.i("LumenWc", "${m.optString("op")} $id ${wc.kind} ${wc.preload} " + (m.optString("url").ifEmpty { m.opt("b")?.toString() ?: m.opt("v")?.toString() ?: m.optString("ch") }))
+        if (BuildConfig.DEBUG || android.util.Log.isLoggable("LumenWc", android.util.Log.DEBUG)) android.util.Log.i("LumenWc", "${m.optString("op")} $id ${wc.kind} ${wc.preload} " + (m.optString("url").ifEmpty { m.opt("b")?.toString() ?: m.opt("v")?.toString() ?: m.optString("ch") }))
         when (m.optString("op")) {
             "loadURL" -> wc.loadURL(m.optString("url"))
             "reload" -> wc.web.reload()
@@ -158,6 +210,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             "focus" -> wc.web.requestFocus()
             "send" -> wc.send(m.optString("ch"), m.optJSONArray("args") ?: JSONArray())
             "exec" -> wc.exec(m.optString("code")) { r -> antwort?.invoke(r) }
+            "capture" -> Aufnahme.machen(activity.window, wc.web) { r -> if (BuildConfig.DEBUG) Log.i("LumenWc", "aufnahme $id ${r?.optInt("w")}x${r?.optInt("h")}"); antwort?.invoke(r) }
             "insertCSS" -> wc.insertCSS(m.optString("css"))
             "setZoom" -> wc.web.settings.textZoom = (m.optDouble("zoom", 1.0) * 100).toInt()
             "setUserAgent" -> wc.web.settings.userAgentString = m.optString("ua").replace(Regex(" (Electron|Lumen)/\\S+"), "")
@@ -168,6 +221,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
                 val vor = if (i > 0) l.getItemAtIndex(i - 1)?.url else null
                 if (vor != null && Lumen.toNode(vor) == m.optString("ziel") && wc.web.canGoBackOrForward(-2)) wc.web.goBackOrForward(-2) else if (wc.web.canGoBack()) wc.web.goBack()
             }
+            "goToIndex" -> { val n = m.optInt("i") - wc.web.copyBackForwardList().currentIndex; if (n != 0 && wc.web.canGoBackOrForward(n)) wc.web.goBackOrForward(n) }
             "find" -> m.optString("text").let { if (it.isEmpty()) wc.web.clearMatches() else if (m.optBoolean("weiter")) wc.web.findNext(m.optBoolean("vor", true)) else wc.web.findAllAsync(it) }
             "download" -> download(wc, m.optString("url"), "", "", "", 0)
             "attach" -> {
@@ -192,7 +246,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
                 layout()
             }
         }
-        if (m.optString("op") != "exec") antwort?.invoke(null)
+        if (m.optString("op") !in setOf("exec", "capture")) antwort?.invoke(null)
     }
 
     /** Am Mac liegen die Ansichten nebeneinander; auf dem Handy füllt eine Ansicht den Platz zwischen Leiste oben und unten. */
@@ -221,13 +275,19 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
     /** Was gerade vorne zu sehen ist (für die Zurück-Taste). */
     fun vorne(): Wc? = wcs.values.filter { it.kind == "view" && it.attached && it.web.visibility == View.VISIBLE }.maxByOrNull { root.indexOfChild(it.web) }
 
+    // als Anfrage der Seite selbst schicken: so schliesst main.js nur diese Seite (sonst hielt es das Hauptfenster für ein Nebenfenster und schloss es)
+    private fun zuBrowser(wc: Wc) = bridge.requestAsync(JSONObject().put("t", "invoke").put("wc", wc.id).put("ch", "ui").put("args", JSONArray().put("closeToBrowser"))) {}
+
     fun zurueck(): Boolean {
-        weitereFenster.lastOrNull { it.shown }?.let { if (it.web.canGoBack()) it.web.goBack(); return true }
+        weitereFenster.lastOrNull { it.shown }?.let {
+            // Nebenfenster wie «Downloads» gehen mit der Zurück-Taste zu; die Einrichtung bleibt offen
+            if (it.web.canGoBack()) it.web.goBack() else if (!it.url.contains("wizard.html")) zuBrowser(it)
+            return true
+        }
         val v = vorne() ?: return false
         val fw = fensterWc ?: return false
         if (v.preload == "ui-preload.js" && v.bounds.optInt("x") > 0) {
-            // als Anfrage der Seite selbst schicken: so schliesst main.js nur diese Seite (sonst hielt es das Hauptfenster für ein Nebenfenster und schloss es)
-            bridge.requestAsync(JSONObject().put("t", "invoke").put("wc", v.id).put("ch", "ui").put("args", JSONArray().put("closeToBrowser"))) {}
+            zuBrowser(v)
             return true
         }
         if (v.preload == "content-preload.js" && v.web.canGoBack()) { v.web.goBack(); return true }
@@ -256,23 +316,16 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
 
     // Anmeldefenster von Routern und Firmenseiten (HTTP-Anmeldung, 20.12.); nichts wird gespeichert
     fun httpAnmelden(host: String, realm: String, unverschluesselt: Boolean, cb: (String?, String) -> Unit) {
-        val sp = java.util.Locale.getDefault().language
-        val tx = when (sp) {
-            "fr" -> listOf("Se connecter", "%s demande un nom d’utilisateur et un mot de passe.", "Nom d’utilisateur", "Mot de passe", "Annuler", "Attention : la connexion à ce site n’est pas chiffrée.")
-            "it" -> listOf("Accedi", "%s richiede un nome utente e una password.", "Nome utente", "Password", "Annulla", "Attenzione: la connessione a questo sito non è cifrata.")
-            "en" -> listOf("Sign in", "%s asks for a user name and password.", "User name", "Password", "Cancel", "Warning: the connection to this site is not encrypted.")
-            else -> listOf("Anmelden", "%s verlangt einen Benutzernamen und ein Passwort.", "Benutzername", "Passwort", "Abbrechen", "Achtung: Die Verbindung zu dieser Seite ist nicht verschlüsselt.")
-        }
         val box = android.widget.LinearLayout(activity).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(56, 16, 56, 0) }
-        val name = android.widget.EditText(activity).apply { hint = tx[2]; isSingleLine = true }
-        val pw = android.widget.EditText(activity).apply { hint = tx[3]; isSingleLine = true; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+        val name = android.widget.EditText(activity).apply { hint = Texte.t(activity, "benutzer"); isSingleLine = true }
+        val pw = android.widget.EditText(activity).apply { hint = Texte.t(activity, "passwort"); isSingleLine = true; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
         box.addView(name); box.addView(pw)
         var fertig = false
-        AlertDialog.Builder(activity).setTitle(tx[0])
-            .setMessage(tx[1].format(host) + (if (realm.isNotBlank()) " «${realm.take(80)}»" else "") + (if (unverschluesselt) "\n\n" + tx[5] else ""))
+        AlertDialog.Builder(activity).setTitle(Texte.t(activity, "anmelden"))
+            .setMessage(Texte.t(activity, "anmeldenText", host) + (if (realm.isNotBlank()) " «${realm.take(80)}»" else "") + (if (unverschluesselt) "\n\n" + Texte.t(activity, "unverschluesselt") else ""))
             .setView(box)
-            .setPositiveButton(tx[0]) { _, _ -> if (!fertig) { fertig = true; cb(name.text.toString(), pw.text.toString()) } }
-            .setNegativeButton(tx[4]) { _, _ -> if (!fertig) { fertig = true; cb(null, "") } }
+            .setPositiveButton(Texte.t(activity, "anmelden")) { _, _ -> if (!fertig) { fertig = true; cb(name.text.toString(), pw.text.toString()) } }
+            .setNegativeButton(Texte.t(activity, "abbrechen")) { _, _ -> if (!fertig) { fertig = true; cb(null, "") } }
             .setOnDismissListener { if (!fertig) { fertig = true; cb(null, "") } }
             .show()
     }
@@ -316,7 +369,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { antwort(JSONObject().put("ok", true)) }
             override fun onAuthenticationError(code: Int, msg: CharSequence) { antwort(JSONObject().put("ok", false)) }
         })
-        p.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Lumen").setSubtitle(grund.ifEmpty { "Bitte bestätigen" }).setAllowedAuthenticators(arten).build())
+        p.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Lumen").setSubtitle(grund.ifEmpty { Texte.t(activity, "bestaetigen") }).setAllowedAuthenticators(arten).build())
     }
 
     private fun cookie(m: JSONObject) {
@@ -341,7 +394,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
         // Mail, Telefon, Karte – und nach dem Anmelden zurück in die App, die es verlangt hat (z. B. claude://, msauth://).
         // Andere Browser, App-Läden und Systemteile bleiben zu, sonst liesse sich der Lumen-Schutz umgehen.
         if (s !in setOf("mailto", "tel", "sms", "geo") && !appRueckweg(s)) return
-        try { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (e: Exception) { Toast.makeText(activity, "Keine App dafür gefunden.", Toast.LENGTH_SHORT).show() }
+        try { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (e: Exception) { Toast.makeText(activity, Texte.t(activity, "keineApp"), Toast.LENGTH_SHORT).show() }
     }
 
     private fun appRueckweg(s: String): Boolean {
@@ -355,9 +408,19 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
     }
 
     fun download(wc: Wc, url: String, ua: String, cd: String, mime: String, len: Long) {
-        bridge.requestAsync(JSONObject().put("t", "download").put("wc", wc.id).put("url", url).put("cd", cd).put("mime", mime).put("len", len)) { r ->
-            if ((r as? JSONObject)?.optBoolean("ok") != true) Toast.makeText(activity, "Downloads kommen in einer nächsten Version.", Toast.LENGTH_SHORT).show()
+        if (url.startsWith("blob:")) { // gibt es nur in der Seite selbst: sie liest den Inhalt und schickt ihn als data:-Adresse
+            wc.exec("(async()=>{const b=await(await fetch(${JSONObject.quote(url)})).blob();if(b.size>40e6)return null;const m=window.__lumenDl||{};" +
+                "return{n:m.href===${JSONObject.quote(url)}?m.name:'',d:await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)})}})()") { r ->
+                val v = (r as? JSONObject)?.optJSONObject("value") ?: return@exec
+                if (!v.optString("d").startsWith("data:")) return@exec
+                val name = v.optString("n")
+                download(wc, v.getString("d"), ua, if (name.isEmpty()) cd else "attachment; filename*=UTF-8''" + Uri.encode(name), mime, 0)
+            }
+            return
         }
+        // Prüfung, Liste und Hinweise übernimmt Lumen (main.js) wie am Mac
+        bridge.requestAsync(JSONObject().put("t", "download").put("wc", wc.id).put("url", url).put("cd", cd).put("mime", mime).put("len", len)
+            .put("ua", ua.ifEmpty { wc.web.settings.userAgentString }).put("cookie", if (url.startsWith("http")) android.webkit.CookieManager.getInstance().getCookie(url) ?: "" else "")) { }
     }
 
     fun erlaubnis(wc: Wc, art: String, origin: String, medien: List<String> = emptyList(), cb: (Boolean) -> Unit) {
@@ -365,8 +428,8 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
             val ok = (r as? JSONObject)?.optBoolean("ok") == true
             if (!ok) { cb(false); return@requestAsync }
             val perms = if (art == "geolocation") arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-                else arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
-            activity.rechte(perms, cb)
+                else medien.map { if (it == "video") Manifest.permission.CAMERA else Manifest.permission.RECORD_AUDIO }.toTypedArray()
+            activity.rechte(perms, art != "geolocation", cb)
         }
     }
 

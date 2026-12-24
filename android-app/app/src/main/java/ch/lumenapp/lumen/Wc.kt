@@ -59,8 +59,8 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
 
         // Nachrichten aus der Seite (Electron-ipcRenderer) kommen über diesen Kanal; die Herkunft prüft Android selbst
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(web, "__lumenPort", setOf("*")) { _: WebView, msg: WebMessageCompat, origin: Uri, _: Boolean, reply: JavaScriptReplyProxy ->
-                nachricht(msg.data ?: "", origin, reply)
+            WebViewCompat.addWebMessageListener(web, "__lumenPort", setOf("*")) { _: WebView, msg: WebMessageCompat, origin: Uri, haupt: Boolean, reply: JavaScriptReplyProxy ->
+                nachricht(msg.data ?: "", origin, haupt, reply)
             }
         }
         web.addJavascriptInterface(SyncKanal(), "__lumenSync")
@@ -101,6 +101,7 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
     // ---------- an Node melden ----------
     private fun zustand(): JSONObject = JSONObject()
         .put("url", Lumen.toNode(url)).put("title", titel).put("canBack", web.canGoBack()).put("canFwd", web.canGoForward())
+        .also { o -> val l = web.copyBackForwardList(); o.put("index", maxOf(0, l.currentIndex)).put("verlauf", JSONArray((0 until l.size).map { Lumen.toNode(l.getItemAtIndex(it).url) })) }
     private fun ereignis(name: String, vararg args: Any?, laden: Boolean? = null) {
         val st = zustand(); if (laden != null) st.put("loading", laden)
         val a = JSONArray(); for (x in args) a.put(x ?: JSONObject.NULL)
@@ -121,17 +122,25 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
     fun exec(code: String, antwort: (Any?) -> Unit) {
         val i = execIds.getAndIncrement()
         execWarten[i] = { r -> antwort(r) }
-        val js = "(async()=>{let r;try{const v=await (0,eval)(${JSONObject.quote(code)});r={k:'exec',id:$i,value:v===undefined?null:v}}catch(e){r={k:'exec',id:$i,error:String(e&&e.message||e)}}" +
-            "try{window.__lumenPort.postMessage(JSON.stringify(r))}catch(e){r.value=null;window.__lumenPort.postMessage(JSON.stringify(r))}})()"
-        web.evaluateJavascript(js, null)
+        // Ohne eval: Lumen-Seiten und viele Webseiten verbieten es (Content-Security-Policy). Zuerst als Ausdruck, dessen Ergebnis
+        // (auch ein Promise) zurückkommt; ist es kein Ausdruck, meldet Android einen leeren Wert und das Skript läuft wörtlich.
+        val ausdruck = code.trim().trimEnd(';', ' ', '\n')
+        val js = "(async()=>{let r;try{const v=await (\n$ausdruck\n);r={k:'exec',id:$i,value:v===undefined?null:v}}catch(e){r={k:'exec',id:$i,error:String(e&&e.message||e)}}" +
+            "try{window.__lumenPort.postMessage(JSON.stringify(r))}catch(e){r.value=null;window.__lumenPort.postMessage(JSON.stringify(r))}})(),1"
+        web.evaluateJavascript(js) { ok ->
+            if (ok != "1") web.evaluateJavascript(code) { v ->
+                val wert = try { JSONArray("[$v]").opt(0) } catch (e: Exception) { null }
+                execWarten.remove(i)?.invoke(JSONObject().put("value", wert ?: JSONObject.NULL))
+            }
+        }
         web.postDelayed({ execWarten.remove(i)?.invoke(JSONObject().put("error", "timeout")) }, 30000)
     }
     fun insertCSS(css: String) {
-        web.evaluateJavascript("(()=>{const s=document.createElement('style');s.textContent=${JSONObject.quote(css)};(document.head||document.documentElement).appendChild(s)})()", null)
+        web.evaluateJavascript("window.__lumenStil&&window.__lumenStil(${JSONObject.quote(css)})", null)
     }
 
     // ---------- Seite → Node ----------
-    private fun nachricht(data: String, origin: Uri, reply: JavaScriptReplyProxy) {
+    private fun nachricht(data: String, origin: Uri, haupt: Boolean, reply: JavaScriptReplyProxy) {
         val m = try { JSONObject(data) } catch (e: Exception) { return }
         val vonLumen = origin.scheme == "https" && origin.host == Lumen.HOST
         when (m.optString("k")) {
@@ -143,6 +152,7 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
                     return
                 }
                 val o = JSONObject().put("t", m.optString("k")).put("wc", id).put("ch", ch).put("args", m.optJSONArray("args") ?: JSONArray())
+                    .put("rahmen", if (haupt) "" else "$origin/") // eingebettete Rahmen: Herkunft von Android, nicht von der Seite
                 f.bridge.requestAsync(o) { v ->
                     if (!inv) return@requestAsync
                     val r = JSONObject().put("k", "r").put("id", m.optInt("id"))
@@ -151,6 +161,7 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
                 }
             }
             "exec" -> execWarten.remove(m.optInt("id"))?.invoke(m)
+            "js" -> web.evaluateJavascript(m.optString("code"), null) // läuft nur in der Seite, die es schickt
             "insets" -> if (vonLumen && kind == "window") f.insets(m.optDouble("top", 0.0), m.optDouble("bottom", 0.0))
             "android" -> if (vonLumen) f.androidBefehl(this, m) { v ->
                 if (m.has("id")) try { reply.postMessage(JSONObject().put("k", "ar").put("id", m.optInt("id")).put("value", v ?: JSONObject.NULL).toString()) } catch (e: Exception) { }
@@ -298,7 +309,7 @@ class Wc(val id: Int, val kind: String, val preload: String, val partition: Stri
         override fun onPermissionRequest(request: PermissionRequest) {
             val res = request.resources.filter { it == PermissionRequest.RESOURCE_VIDEO_CAPTURE || it == PermissionRequest.RESOURCE_AUDIO_CAPTURE }
             if (res.isEmpty()) { request.deny(); return }
-            f.erlaubnis(this@Wc, "media", request.origin.toString(), if (res.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) listOf("video", "audio") else listOf("audio")) { ok -> if (ok) request.grant(res.toTypedArray()) else request.deny() }
+            f.erlaubnis(this@Wc, "media", request.origin.toString(), res.map { if (it == PermissionRequest.RESOURCE_VIDEO_CAPTURE) "video" else "audio" }) { ok -> if (ok) request.grant(res.toTypedArray()) else request.deny() }
         }
 
         override fun onShowFileChooser(view: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean =

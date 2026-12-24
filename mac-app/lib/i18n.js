@@ -11,6 +11,8 @@ const DIR = path.join(__dirname, '..', 'i18n');
 let sprache = 'de', land = '', T = {}, roh = {}, leer = true, muster = [], skript = null;
 const WIN = process.platform === 'win32' || !!(process.env.LUMEN_TEST && process.env.LUMEN_TEXTE_WIN);
 
+const ANDROID = process.platform === 'android' || !!(process.env.LUMEN_TEST && process.env.LUMEN_TEXTE_ANDROID);
+
 const norm = s => String(s).replace(/\s+/g, ' ').trim();
 const NUM = /\d+(?:[.,'’:]\d+)*/g;
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -21,10 +23,11 @@ function setzen(l) {
   if (sprache !== 'de') { try { T = JSON.parse(fs.readFileSync(path.join(DIR, sprache + '.json'), 'utf8')); } catch {} }
   roh = T;
   // Windows: aus den Mac-Texten die Fassung für Windows machen (PC, Windows-Einstellungen, Windows Hello …)
-  if (WIN) {
+  // Android ebenso (Handy, Android-Einstellungen, Gesicht oder Finger …)
+  if (WIN || ANDROID) {
     try {
       const alle = sprache === 'de' ? Object.keys(JSON.parse(fs.readFileSync(path.join(DIR, 'en.json'), 'utf8'))) : Object.keys(T);
-      T = require('./win/texte').anpassen(T, sprache, alle);
+      T = (ANDROID ? require('./android/texte') : require('./win/texte')).anpassen(T, sprache, alle);
     } catch {}
   }
   muster = [];

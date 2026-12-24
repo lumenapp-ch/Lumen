@@ -1,4 +1,4 @@
-<!-- titel: Guida – Lumen | beschreibung: Come installare e configurare Lumen su Mac, Windows e iPhone, passo dopo passo. | seite: anleitung -->
+<!-- titel: Guida – Lumen | beschreibung: Come installare e configurare Lumen su Mac, Windows, Android e iPhone, passo dopo passo. | seite: anleitung -->
 <main class="page" id="inhalt">
   <div class="wrap">
     <h1>Configurare Lumen</h1>
@@ -10,6 +10,7 @@
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" aria-controls="mac" id="t-mac">Mac</button>
       <button role="tab" aria-selected="false" aria-controls="win" id="t-win">Windows</button>
+      <button role="tab" aria-selected="false" aria-controls="and" id="t-and">Android</button>
       <button role="tab" aria-selected="false" aria-controls="iph" id="t-iph">iPhone</button>
     </div>
     <div id="mac" role="tabpanel" aria-labelledby="t-mac">
@@ -23,13 +24,25 @@
 
     <div id="win" role="tabpanel" aria-labelledby="t-win" hidden>
       <ol class="steps">
-        <li><b>Scaricare.</b> Fai clic su «Scarica per Windows» nella <a href="index.html#download">pagina iniziale</a>. Ti serve Windows 10 o 11 a 64 bit. Se già il browser ti avvisa, scegli «Conserva» per il file.</li>
+        <li><b>Scaricare.</b> Fai clic su «Scarica» sotto Windows nella <a href="index.html#download">pagina iniziale</a>. Ti serve Windows 10 o 11 a 64 bit. Se già il browser ti avvisa, scegli «Conserva» per il file.</li>
         <li><b>Aprire.</b> Apri «Lumen-Windows-Setup.exe» nella cartella «Download» con un doppio clic.</li>
         <li><b>Esegui comunque.</b> Windows segnala «PC protetto da Windows». Fai clic su «Ulteriori informazioni» e poi su «Esegui comunque». Serve solo alla prima installazione.<span class="wfs" aria-hidden="true"><span class="wf"><b>PC protetto da Windows</b><u class="hier">Ulteriori informazioni</u><i>Non eseguire</i></span><span class="wf"><b>PC protetto da Windows</b><s></s><em><i class="hier">Esegui comunque</i><i>Non eseguire</i></em></span></span></li>
         <li><b>Installare.</b> Rispondi «Sì» alla domanda di Windows e segui il programma di installazione. Poi Lumen si avvia e ti guida nella configurazione.</li>
       </ol>
       <div class="box tip"><b>Perché l’avviso?</b> Windows avvisa per i programmi che non conosce ancora e che non hanno una firma a pagamento. Lumen è gratuito e ne fa a meno. Fai clic su «Esegui comunque» solo se hai scaricato Lumen da questo sito.</div>
       <div class="box"><b>Manca il pulsante «Esegui comunque»?</b> Su alcuni PC recenti è attivo il «Controllo intelligente delle app» (Smart App Control). Blocca Lumen del tutto e non permette eccezioni per singoli programmi. Puoi disattivarlo in Sicurezza di Windows › Controllo delle app e del browser › Controllo intelligente delle app. Vale poi per tutti i programmi del PC e, a seconda della versione di Windows, si può riattivare solo reinstallando Windows. Pensaci quindi con calma.</div>
+    </div>
+
+    <div id="and" role="tabpanel" aria-labelledby="t-and" hidden>
+      <ol class="steps">
+        <li><b>Scaricare.</b> Apri questa pagina sul telefono e tocca «Scarica» sotto Android nella <a href="index.html#download">pagina iniziale</a>. Ti serve Android 10 o più recente. Se il browser ti avvisa riguardo al file, scegli «Scarica comunque».</li>
+        <li><b>Consentire l’installazione.</b> Apri il file scaricato. La prima volta Android chiede se il tuo browser può installare app. Tocca «Impostazioni», attiva «Consenti da questa origine» e torna indietro. Poi tocca «Installa».</li>
+        <li><b>Configurare.</b> Lumen si avvia con l’assistente di configurazione. È meglio farlo in due, perché la persona di fiducia sceglie la password.</li>
+        <li><b>Attivare la protezione.</b> L’assistente ti porta a tre interruttori: il «Guardiano Lumen» blocca le app e controlla i limiti di tempo, la protezione dall’eliminazione impedisce di rimuovere Lumen e il filtro agisce su tutto il telefono. Conferma ciascuno una volta.</li>
+      </ol>
+      <div class="box tip"><b>L’interruttore del Guardiano Lumen è grigio?</b> È normale per le app che non vengono dal Play Store. Apri Impostazioni › App › Lumen, tocca ⋮ in alto a destra e scegli «Consenti impostazioni con restrizioni». Dopo puoi attivare l’interruttore.</div>
+      <div class="box"><b>Perché queste domande?</b> Android lo chiede per ogni app che non viene dal Play Store. Scarica Lumen solo da questo sito. Poi è Lumen stesso ad avvisarti degli aggiornamenti.</div>
+      <div class="box"><b>Cosa Lumen non può fare su Android:</b> nessuna app può impedire il ripristino dei dati di fabbrica, la modalità provvisoria o l’accesso da un computer. Alcuni produttori chiudono le app in background per risparmiare batteria. Concedi quindi a Lumen l’eccezione per la batteria quando l’assistente la chiede. La sincronizzazione con Mac e iPhone non c’è su Android.</div>
     </div>
 
     <div id="iph" role="tabpanel" aria-labelledby="t-iph" hidden>
@@ -109,6 +122,7 @@
     <h2 id="entfernen">Rimuovere Lumen</h2>
     <p>Lumen di proposito non si può eliminare così facilmente. Nelle impostazioni fai una richiesta in «Rimuovi Lumen». Dopo 24 ore per pensarci la confermi di nuovo, e la persona di fiducia la approva con il suo codice. Poi Lumen si rimuove completamente.</p>
     <p><b>Windows:</b> finché la protezione non è ancora configurata, rimuovi Lumen come qualsiasi programma: Impostazioni › App › Lumen › «Disinstalla». Dopo è possibile solo con la richiesta.</p>
+    <p><b>Android:</b> finché la protezione non è ancora configurata, rimuovi Lumen come qualsiasi app. Dopo è possibile solo con la richiesta. Quando è approvata, Lumen toglie la protezione e Android ti chiede un’ultima volta se vuoi eliminare l’app.</p>
 
     <div class="box tip">Altre domande? Guarda l’<a href="hilfe.html">aiuto</a> o scrivi a <a href="mailto:kontakt.lumen@icloud.com">kontakt.lumen@icloud.com</a>.</div>
   </div>
@@ -120,5 +134,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 // Der Link «anleitung.html#windows» öffnet gleich den richtigen Reiter; wer an einem Windows-PC liest, sieht ihn ohnehin zuerst
 const zuWindows = () => { document.getElementById('t-win').click(); };
 if (location.hash === '#windows') { zuWindows(); document.getElementById('installieren').scrollIntoView(); }
+else if (location.hash === '#android') { document.getElementById('t-and').click(); document.getElementById('installieren').scrollIntoView(); }
 else if (/Windows NT/.test(navigator.userAgent)) zuWindows();
+else if (/Android/.test(navigator.userAgent)) document.getElementById('t-and').click();
 </script>

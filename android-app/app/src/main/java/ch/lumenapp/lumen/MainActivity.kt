@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val webGeht = Webansicht.aktuell(this)
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
         if (NodeRunner.laeuft) {
             // Android hat die Ansicht neu erstellt, Node hängt aber noch an der alten Verbindung: Lumen sauber neu starten
@@ -49,6 +50,7 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(s.left, s.top, s.right, maxOf(s.bottom, ime.bottom))
             insets
         }
+        if (!webGeht) { root.addView(Webansicht.hinweis(this)); return }
         fenster = Fenster(this, root)
         fenster.bridge.start {
             root.post { fenster.groesseMelden(erstes = true) }
@@ -72,7 +74,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun neuerIntent(i: Intent) {
+        if (!::fenster.isInitialized) return
         i.getStringExtra("mitteilung")?.let { fenster.bridge.send(JSONObject().put("t", "notifyClick").put("id", it)) }
+        // Mitteilung «Der Lumen-Filter ist aus» angetippt: Android gleich um die Erlaubnis bitten
+        if (i.getBooleanExtra("filterFragen", false)) { i.removeExtra("filterFragen"); val c = Schutz.cfg(this); if (c.enabled && c.systemWide && !Systemfilter.laeuft) systemfilterStarten {} }
+        if (i.getBooleanExtra("waechterFragen", false)) { i.removeExtra("waechterFragen"); Schutz.waechterSeite(this) }
+        // Nur in der Test-Version (Emulator-Prüfung): neue Version installieren und Entfernen anstossen, ohne auf GitHub oder 24 Stunden zu warten
+        if (BuildConfig.DEBUG) i.getStringExtra("lumenTest")?.let { Schutz.vonNode(this, JSONObject(it)) }
         val d = i.data
         if (i.action == Intent.ACTION_VIEW && d != null && (d.scheme == "http" || d.scheme == "https"))
             fenster.bridge.send(JSONObject().put("t", "appEvent").put("name", "open-url").put("url", d.toString()))
@@ -101,10 +109,12 @@ class MainActivity : AppCompatActivity() {
     // ---------- Rechte ----------
     private var rechteCb: ((Boolean) -> Unit)? = null
     private val rechteAnfrage = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        rechteCb?.invoke(r.values.any { it }); rechteCb = null
+        rechteCb?.invoke(if (alleNoetig) r.isNotEmpty() && r.values.all { it } else r.values.any { it }); rechteCb = null
     }
-    fun rechte(perms: Array<String>, cb: (Boolean) -> Unit) {
-        if (perms.any { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }) { cb(true); return }
+    private var alleNoetig = false
+    fun rechte(perms: Array<String>, alle: Boolean = false, cb: (Boolean) -> Unit) {
+        alleNoetig = alle
+        if (perms.count { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED } >= (if (alle) perms.size else 1)) { cb(true); return }
         rechteCb = cb; rechteAnfrage.launch(perms)
     }
 
@@ -176,6 +186,28 @@ class MainActivity : AppCompatActivity() {
         if (ok) { Schutz.prefs(this).edit().putBoolean("filterGewollt", true).apply(); Systemfilter.starten(this) }
         vpnCb?.invoke(ok); vpnCb = null
     }
+    private var standardCb: ((Boolean) -> Unit)? = null
+    private val standardFrage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { standardCb?.invoke(Schutz.standardBrowser(this)); standardCb = null }
+    /** Lumen als Standardbrowser vorschlagen: Android fragt die Person selbst. */
+    fun standardFragen(cb: (Boolean) -> Unit) {
+        try {
+            val rm = getSystemService(android.app.role.RoleManager::class.java)
+            standardCb = cb; standardFrage.launch(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_BROWSER))
+        } catch (e: Exception) {
+            standardCb = null
+            try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } catch (e: Exception) { }
+            cb(false)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!::fenster.isInitialized) { if (Webansicht.aktuell(this)) neuStarten(); return } // Android System WebView ist inzwischen aktualisiert
+        Aktualisieren.weiter(this) // zurück aus den Einstellungen: ein erlaubtes Update geht weiter
+        Pflege.nachsehen(this)
+        getSystemService(android.app.NotificationManager::class.java).cancel(10) // «Lumen ist aktualisiert» ist erledigt
+    }
+
     fun systemfilterStarten(cb: (Boolean) -> Unit) {
         val i = android.net.VpnService.prepare(this)
         if (i == null) { Schutz.prefs(this).edit().putBoolean("filterGewollt", true).apply(); Systemfilter.starten(this); cb(true); return }

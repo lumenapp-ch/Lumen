@@ -10,6 +10,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf0 0%,#fbf4e8 60
 .kapitel button::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:#eadfcd;transition:background .3s}
 .kapitel button.gesehen{color:#8f7a52}.kapitel button.gesehen::after{background:#d9b46a}
 .kapitel button.on{color:#26304f}.kapitel button.on::after{background:#a8781f}
+@media(max-width:560px){.kapitel button:not(.on){font-size:0}.kapitel button.on{flex:none;overflow:visible}}
 .ueber{border:0;background:none;color:#857a6a;font:600 13.5px LumenText,sans-serif;cursor:pointer;padding:4px 2px;white-space:nowrap}.ueber:hover{color:#26304f}
 .buehne{width:100%;max-width:1040px;height:min(560px,calc(100vh - 150px));min-height:470px;display:grid;grid-template-columns:1.08fr 1fr;background:#fffdf9;border:1px solid #eadfcd;border-radius:26px;box-shadow:0 24px 60px rgba(120,90,40,.13);overflow:hidden}
 .bild{position:relative;background:radial-gradient(ellipse at 40% 30%,#fffaf0 0%,#fbefd8 55%,#f3e0bd 100%);display:grid;place-items:center;overflow:hidden}

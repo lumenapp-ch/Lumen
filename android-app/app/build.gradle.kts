@@ -11,7 +11,13 @@ val macVersion: String = run {
     Regex("\"version\"\\s*:\\s*\"([^\"]+)\"").find(f.readText())?.groupValues?.get(1) ?: "0.0.0"
 }
 val teile = macVersion.split(".").map { it.toIntOrNull() ?: 0 }
-val code = teile.getOrElse(0) { 0 } * 1000000 + teile.getOrElse(1) { 0 } * 1000 + teile.getOrElse(2) { 0 }
+// Baunummer wie lib/updater.js (lumenBuild oder aus der Version). Die 3 Millionen davor halten sie über den Nummern der ersten Test-Apps.
+val bau: Int = run {
+    val f = rootProject.file("../mac-app/package.json")
+    Regex("\"lumenBuild\"\\s*:\\s*(\\d+)").find(f.readText())?.groupValues?.get(1)?.toInt()
+        ?: (teile.getOrElse(0) { 0 } * 10000 + minOf(teile.getOrElse(1) { 0 }, 99) * 100 + minOf(teile.getOrElse(2) { 0 }, 99))
+}
+val code = 3000000 + bau + (findProperty("testPlus")?.toString()?.toInt() ?: 0) // testPlus: neuere Test-App, um das Update zu prüfen
 
 val signierung = Properties().apply {
     val f = rootProject.file("signierung.properties")

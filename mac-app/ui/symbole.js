@@ -63,6 +63,8 @@ window.LUMEN_GRUPPEN = [
   ['Persönlich', [['profil', 'Adresse und Zahlung'], ['passwoerter', 'Sicher gespeichert'], ['tagesablauf', 'Tag und Fokuszeiten'], ['sicherung', 'Umzug auf neuen Mac'], ['zuhause', 'Fernseher, Konsolen, Gäste'], ['darstellung', 'Bild und Schrift']]]
 ];
 window.LUMEN_NUR_SUCHE = ['Persönlich'];
+// Am Handy (Android) gibt es kein «Hey Lumen» (nur Mac); Messenger laufen dort als eigene Apps
+if (document.documentElement.classList?.contains('android')) window.LUMEN_GRUPPEN = window.LUMEN_GRUPPEN.map(([g, l]) => [g, l.filter(([k]) => !['sprachassistent', 'whatsapp', 'telegram', 'threema', 'zoom'].includes(k))]).filter(([, l]) => l.length);
 // Kein eigenes Symbol mehr (Wahl 23.12.), nur noch über die Suche: Der Kurs steht unter «Kurse», Nachschlagen im Rechtsklick, Fokuszeiten in «Mein Tagesablauf»
 window.LUMEN_SUCHE_DAZU = [['Mein Weg', [['kurs', 'Kurs mit deiner Vertrauensperson']]], ['Dokumente und Wissen', [['nachschlagen', 'Wörter erklären']]], ['Persönlich', [['fokuszeiten', 'In «Mein Tagesablauf»'], ['mitteilungen', 'Was dich erreicht, Bettzeit je Wochentag']]]];
 // Seitenleiste: was man selbst wählt (beim Einrichten oder später); Vorschlag für den Anfang

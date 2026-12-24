@@ -175,23 +175,3 @@ if (process.platform === 'win32' && location.protocol === 'lumen:' && !location.
   // Strg+[ wie ⌘[ am Mac: zurück zum Browser
   window.addEventListener('keydown', ev => { if (ev.ctrlKey && !ev.metaKey && ev.key === '[' && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) ipcRenderer.invoke('ui', 'closeToBrowser'); });
 }
-
-// ---------- Android (Lumen für Android) ----------
-// Texte der Lumen-Seiten sprechen vom Mac; auf dem Handy heisst es «Handy», Touch ID ist die Entsperrung mit Gesicht oder Finger.
-if (process.platform === 'android' && location.host === 'app.lumen.internal' && !location.pathname.endsWith('/datenschutz.html')) {
-  const WORT = { de: ['Handy', 'Handys', 'Gesicht oder Finger'], fr: ['téléphone', 'téléphones', 'visage ou empreinte'], it: ['telefono', 'telefoni', 'volto o impronta'], en: ['phone', 'phones', 'face or fingerprint'] };
-  const ersatz = () => { const w = WORT[document.documentElement.lang] || WORT.de; return [[/\bmacOS\b/g, 'Android'], [/\bMacs\b/g, w[1]], [/\bMac\b/g, w[0]], [/\bTouch ID\b/g, w[2]], [/\bdeinem Finger\b/g, 'Gesicht oder Finger']]; };
-  const ersetze = t => { let n = t; for (const [re, z] of ersatz()) n = n.replace(re, z); return n; };
-  const AUS = /^(TEXTAREA|INPUT|SCRIPT|STYLE|CODE|PRE)$/;
-  const text = node => {
-    if (node.nodeType === 3) { const p = node.parentNode; if (p && !AUS.test(p.nodeName) && !(p.isContentEditable)) { const n = ersetze(node.nodeValue); if (n !== node.nodeValue) node.nodeValue = n; } return; }
-    if (node.nodeType !== 1 || AUS.test(node.nodeName) || node.isContentEditable) return;
-    for (const a of ['title', 'placeholder', 'aria-label']) { const v = node.getAttribute && node.getAttribute(a); if (v) { const n = ersetze(v); if (n !== v) node.setAttribute(a, n); } }
-    for (const c of node.childNodes) text(c);
-  };
-  window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => text(document.body), 0);
-    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') text(m.target); else for (const n of m.addedNodes) text(n); } })
-      .observe(document.body, { childList: true, subtree: true, characterData: true });
-  });
-}

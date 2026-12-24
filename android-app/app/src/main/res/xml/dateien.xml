@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nur der Ordner mit der geladenen neuen Lumen-Version wird für den Paket-Installer freigegeben -->
-<paths><cache-path name="update" path="update/" /></paths>
+<!-- Freigegeben wird immer nur eine einzelne Datei, die die Person öffnet -->
+<paths>
+    <cache-path name="tmp" path="tmp/" />
+    <files-path name="downloads" path="lumen/Downloads/" />
+    <files-path name="dokumente" path="lumen/Dokumente/" />
+</paths>

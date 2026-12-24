@@ -874,9 +874,9 @@ var require_pw_src = __commonJS({
     async function fill(pw, a) {
       const v = await call("fill", { id: a.id });
       if (!v) return;
-      const u = userFieldFor(pw);
-      if (u && a.user) setVal(u, a.user);
-      setVal(pw, v);
+      const u = userFieldFor(pw), name = v.pw ? v.user : a.user;
+      if (u && name) setVal(u, name);
+      setVal(pw, v.pw || v);
       closeMenu();
       if (chip) {
         chip.remove();

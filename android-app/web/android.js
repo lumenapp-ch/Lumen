@@ -1,5 +1,8 @@
 // Lumen für Android: Handy-Bedienung für die Seiten der Mac-App (Leiste unten, Menü «⋯», Zurück-Taste)
 (function () {
+  // Texte in der gewählten Sprache (Wörterbuch aus sprache.js, Android-Fassung aus lib/android/texte.json)
+  const T = s => (window.LUMEN_T && window.LUMEN_T[s]) || s;
+  startseite(); // dort gibt es window.lumen nicht
   const L = window.lumen; if (!L) return;
   const $ = id => document.getElementById(id);
   const seite = location.pathname.split('/').pop() || 'start.html';
@@ -22,15 +25,22 @@
   // Zurück-Taste von Android: Lumen-Seiten schliessen wie der Pfeil oben links
   window.__lumenZurueck = () => { L.ui('closeToBrowser'); };
 
+  // «Downloads» ist am Mac ein eigenes Fenster mit Schliessen-Knopf; auf dem Handy füllt es den Bildschirm und braucht einen Pfeil
+  if (seite === 'downloads.html') {
+    const b = document.createElement('button'); b.id = 'zurueckPfeil'; b.setAttribute('aria-label', T('Zurück')); b.innerHTML = SVG('<path d="m15 18-6-6 6-6"/>') + `<span>${T('Zurück')}</span>`;
+    b.onclick = window.__lumenZurueck; document.body.prepend(b);
+  }
+
   if (seite === 'browser.html') browserLeiste();
   if (seite === 'werkzeuge.html') werkzeuge();
-  if (seite === 'einstellungen.html') handySchutz();
+  // Einrichten: Die Vorschau steht am Handy direkt unter der Wahl des Aussehens
+  if (seite === 'wizard.html') { const v = $('vorschau'), st = document.querySelector('[data-step="aussehen"]'); if (v && st) st.append(v); }
 
   function browserLeiste() {
     let tabs = [], inner = null;
     const nav = document.createElement('nav'); nav.id = 'lumenNav';
     const knoepfe = [['start', 'Start', I.start], ['browser', 'Browser', I.browser], ['tag', 'Mein Tag', I.tag], ['plan', 'Mein Plan', I.plan], ['mehr', 'Mehr', I.mehr]];
-    nav.innerHTML = knoepfe.map(([k, t, i]) => `<button data-k="${k}">${SVG(i)}<span>${t}</span></button>`).join('');
+    nav.innerHTML = knoepfe.map(([k, t, i]) => `<button data-k="${k}">${SVG(i)}<span>${T(t)}</span></button>`).join('');
     document.body.append(nav);
     nav.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -55,21 +65,22 @@
     L.on('inner', i => { inner = i; markieren(); });
 
     // Menü «⋯»: alles, was am Mac in der Leiste oben steht
-    const mehr = document.createElement('button'); mehr.id = 'lumenMehr'; mehr.className = 'icon'; mehr.title = 'Mehr'; mehr.innerHTML = SVG(I.mehr);
+    const mehr = document.createElement('button'); mehr.id = 'lumenMehr'; mehr.className = 'icon'; mehr.title = T('Mehr'); mehr.innerHTML = SVG(I.mehr);
     $('toolbar').append(mehr);
     const sheet = document.createElement('div'); sheet.id = 'lumenSheet'; sheet.className = 'hidden';
     document.body.append(sheet);
     const zu = () => sheet.classList.add('hidden');
     sheet.onclick = e => { if (e.target === sheet) zu(); };
-    const tun = id => { zu(); const el = $(id); if (el) el.click(); };
+    const tun = id => { zu(); if (id === '@lesezeichen') return L.ui('seite', 'lesezeichen'); if (id === '@spaeterLesen') return L.ui('spaeterLesen'); const el = $(id); if (el) el.click(); };
     mehr.onclick = () => {
       const a = tabs.find(t => t.active);
       const r = [['newTab', 'Neuer Tab', I.neu], ['forward', 'Vorwärts', I.vor], ['reload', 'Neu laden', I.laden], ['star', a && a.bookmarked ? 'Gemerkt' : 'Merken', I.stern],
+        ...(a && a.url && !inner ? [['@spaeterLesen', a.gemerkt ? 'Nicht mehr merken' : 'Später lesen', I.uhr]] : []), ['@lesezeichen', 'Lesezeichen', I.stern],
         ['reader', 'Lesemodus', I.lesen], ['ueBtn', 'Übersetzen', I.ue], ['wbBtn', 'Werbeblocker', I.schild], ['pwBtn', 'Passwörter', I.schluessel],
         ['hist', 'Verlauf', I.uhr], ['dl', 'Downloads', I.dl], ['sucheBtn', 'Suchen', I.suche], ['profilBtn', 'Mein Profil', I.person], ['fbBtn', 'Rückmeldung', I.rede], ['settings', 'Einstellungen', I.zahnrad]];
-      sheet.innerHTML = '<div class="box"><div class="griff"></div><div class="reihe">' + r.map(([id, t, i]) => `<button data-id="${id}">${SVG(i)}${t}</button>`).join('') + '</div>' +
-        (tabs.length ? '<h3>Offene Tabs</h3><div class="tabs">' + tabs.map(t => `<div class="tabz${t.active ? ' on' : ''}" data-t="${t.id}"><span></span><button data-x="${t.id}" title="Schliessen">×</button></div>`).join('') + '</div>' : '') + '</div>';
-      sheet.querySelectorAll('.tabz span').forEach((s, i) => { s.textContent = tabs[i].title || tabs[i].url || 'Startseite'; });
+      sheet.innerHTML = '<div class="box"><div class="griff"></div><div class="reihe">' + r.map(([id, t, i]) => `<button data-id="${id}">${SVG(i)}<span>${T(t)}</span></button>`).join('') + '</div>' +
+        (tabs.length ? '<h3>' + T('Offene Tabs') + '</h3><div class="tabs">' + tabs.map(t => `<div class="tabz${t.active ? ' on' : ''}" data-t="${t.id}"><span></span><button data-x="${t.id}" title="${T('Schliessen')}">×</button></div>`).join('') + '</div>' : '') + '</div>';
+      sheet.querySelectorAll('.tabz span').forEach((s, i) => { s.textContent = tabs[i].title || tabs[i].url || T('Startseite'); });
       sheet.querySelectorAll('.reihe button').forEach(b => { b.onclick = () => tun(b.dataset.id); });
       sheet.querySelectorAll('.tabz').forEach(d => { d.onclick = e => { if (e.target.dataset.x) { L.ui('closeTab', +e.target.dataset.x); zu(); return; } zu(); L.ui('activate', +d.dataset.t); }; });
       sheet.classList.remove('hidden');
@@ -85,35 +96,76 @@
     window.addEventListener('load', melden); setTimeout(melden, 300);
   }
 
-  // Einstellungen: «Schutz auf diesem Handy» (Wächter, Löschschutz, Systemfilter, Akku)
-  function handySchutz() {
-    const A = window.lumenAndroid; if (!A) return;
-    const box = document.createElement('section'); box.id = 'handySchutz';
-    const ziel = document.querySelector('.sub') || document.querySelector('h1');
-    if (!ziel) return;
-    ziel.after(box);
-    const zeilen = [
-      ['waechter', 'Lumen-Wächter', 'Sperrt gesperrte Apps und andere Browser, setzt Zeitlimits durch und schützt Lumen vor dem Abschalten.', 'Einschalten', 'Unter «Bedienungshilfen» → «Lumen-Wächter» einschalten.'],
-      ['admin', 'Löschschutz', 'Lumen lässt sich nicht einfach löschen. Entfernen geht nur mit dem Antrag.', 'Einschalten', ''],
-      ['filter', 'Filter für das ganze Handy', 'Gesperrte Seiten sind auch in anderen Apps gesperrt. Läuft nur auf dem Handy, nichts geht an einen Server.', 'Einschalten', ''],
-      ['akku', 'Im Hintergrund weiterlaufen', 'Damit das Handy Lumen nicht zum Stromsparen beendet.', 'Erlauben', '']
-    ];
+  // «Schutz auf diesem Handy»: Wächter, Löschschutz, Systemfilter, Akku, Standardbrowser. Steht in den Einstellungen,
+  // im Schutz-Bereich der Vertrauensperson und beim Einrichten (wizard.js ruft lumenHandySchutz selbst auf).
+  const TEILE = [
+    ['waechter', 'Lumen-Wächter', 'Sperrt gesperrte Apps und andere Browser, setzt Zeitlimits durch und schützt Lumen vor dem Abschalten. Dafür sieht er, welche App offen ist. Er speichert keine Bildschirminhalte und schickt nichts weg.', 'Einschalten', 'In der Liste «Lumen-Wächter» suchen (manchmal unter «Installierte Apps») und einschalten.'],
+    ['admin', 'Löschschutz', 'Lumen lässt sich nicht einfach löschen. Entfernen geht nur mit dem Antrag.', 'Einschalten', ''],
+    ['filter', 'Filter für das ganze Handy', 'Gesperrte Seiten sind auch in anderen Apps gesperrt. Android nennt das eine VPN-Verbindung. Sie läuft nur auf dem Handy, nichts geht an einen Lumen-Server.', 'Einschalten', ''],
+    ['akku', 'Im Hintergrund weiterlaufen', 'Damit das Handy Lumen nicht zum Stromsparen beendet.', 'Erlauben', ''],
+    ['standard', 'Lumen als Standardbrowser', 'Links aus Mail und Nachrichten öffnen sich dann geschützt in Lumen.', 'Festlegen', '']
+  ];
+  let schutzUhr = null;
+  window.lumenHandySchutz = function (box, melden, voll) {
+    clearInterval(schutzUhr); schutzUhr = null;
+    const A = window.lumenAndroid; if (!A || !box) return;
+    box.classList.add('handySchutz');
+    let stand = '';
     const zeichnen = async () => {
       const st = (await A('status')) || {};
-      box.innerHTML = '<h2>Schutz auf diesem Handy</h2><p class="h2s">Diese Teile braucht Lumen auf Android. Einschalten geht jederzeit, ausschalten nur mit dem Antrag.</p>' +
-        zeilen.map(([k, t, d, b, h]) => `<div class="hs"><span class="hsP ${st[k] ? 'an' : ''}">${st[k] ? '✓' : '!'}</span><div><b>${t}</b><small>${d}${h && !st[k] ? '<br>' + h : ''}</small></div>${st[k] ? '<em>aktiv</em>' : `<button data-a="${k}">${b}</button>`}</div>`).join('') +
-        (st.filter ? '<p class="h2s" style="margin-top:8px">Tipp für die Vertrauensperson: In den Android-Einstellungen unter «VPN» bei Lumen «Durchgehend aktives VPN» und «Verbindungen ohne VPN blockieren» einschalten. <button class="link" data-a="vpnEinstellungen">VPN-Einstellungen öffnen</button></p>' : '') +
-        (st.privatesDns ? '<p class="warnung">«Privates DNS» ist fest eingestellt. Dann geht die Namensauflösung am Filter vorbei. Bitte unter Netzwerk → Privates DNS auf «Automatisch» stellen. <button class="link" data-a="dnsEinstellungen">Öffnen</button></p>' : '');
-      for (const b of box.querySelectorAll('button[data-a]')) b.onclick = async () => { await A(b.dataset.a); setTimeout(zeichnen, 800); };
+      if (melden) melden(st);
+      const jetzt = JSON.stringify([...TEILE.map(x => !!st[x[0]]), !!st.eingeschraenkt, !!st.privatesDns]);
+      if (jetzt === stand) return; // nichts geändert: Knöpfe nicht unter dem Finger austauschen
+      stand = jetzt;
+      const link = (a, t) => `<button type="button" class="hsLink" data-a="${a}">${T(t)}</button>`;
+      box.innerHTML = (voll ? `<h2>${T('Schutz auf diesem Handy')}</h2><p class="h2s">${T('Diese Teile braucht Lumen auf Android. Einschalten geht jederzeit. Ist der Schutz eingerichtet, geht Ausschalten nur mit der Vertrauensperson.')}</p>` : '') +
+        TEILE.map(([k, t, d, b, h]) => `<div class="hs${st[k] ? ' an' : ''}"><span class="hsP">${st[k] ? '✓' : '!'}</span><div class="hsT"><b>${T(t)}</b>${st[k] && !voll ? '' : `<small>${T(d)}</small>`}` +
+          (h && !st[k] ? `<small class="hsWie">${T(h)}</small>` + (st.eingeschraenkt ? `<small class="hsWie">${T('Der Schalter ist grau oder gesperrt? Öffne die App-Info von Lumen, tippe oben rechts auf ⋮ und wähle «Eingeschränkte Einstellungen zulassen». Danach geht es.')} ${link('appInfo', 'App-Info öffnen')}</small>` : '') : '') +
+          `</div>${st[k] ? `<em>${T('aktiv')}</em>` : `<button type="button" data-a="${k}">${T(b)}</button>`}</div>`).join('') +
+        (st.privatesDns ? `<p class="hsWarn">${T('«Privates DNS» ist fest eingestellt. Dann geht die Namensauflösung am Filter vorbei. Bitte unter Netzwerk › Privates DNS auf «Automatisch» stellen.')} ${link('dnsEinstellungen', 'Öffnen')}</p>` : '');
+      for (const b of box.querySelectorAll('button[data-a]')) b.onclick = async e => { e.preventDefault(); await A(b.dataset.a); setTimeout(zeichnen, 600); };
     };
-    const css = document.createElement('style');
-    css.textContent = '#handySchutz{margin:0 0 18px}#handySchutz .hs{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:8px}' +
-      '#handySchutz .hs b{display:block;font-size:14px}#handySchutz .hs small{color:var(--mut);font-size:12px}#handySchutz .hs>div{flex:1}' +
-      '#handySchutz .hsP{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fbefd6;color:#8a6416;font-weight:700}#handySchutz .hsP.an{background:#e3eedf;color:#4f7a4a}' +
-      '#handySchutz em{font-style:normal;color:#4f7a4a;font-size:12.5px}#handySchutz .warnung{background:#fdf0dc;border-radius:12px;padding:10px 12px;font-size:13px}#handySchutz .link{background:none;border:0;color:var(--acc);padding:0;font:inherit;text-decoration:underline}';
-    document.head.append(css);
     zeichnen();
-    setInterval(zeichnen, 3000); // nach der Rückkehr aus den Android-Einstellungen gleich aktuell
+    schutzUhr = setInterval(zeichnen, 2000); // nach der Rückkehr aus den Android-Einstellungen gleich aktuell
+  };
+  if (seite === 'einstellungen.html' || seite === 'settings.html') {
+    const box = document.createElement('section');
+    const ziel = seite === 'settings.html' ? document.querySelector('#s-schutz .inner') : document.querySelector('.sub');
+    if (ziel) { if (seite === 'settings.html') ziel.prepend(box); else ziel.after(box); window.lumenHandySchutz(box, null, true); }
+  }
+
+  // Passwörter mit der App «Passwörter» von Apple austauschen geht nur am Mac
+  if (seite === 'passwoerter.html') document.querySelectorAll('.nurmac:not(#pkBox)').forEach(e => e.remove());
+
+  // Notizen: eine Spalte nach der anderen (Ordner, Liste, Notiz) mit Zurück-Knöpfen, wie am iPhone
+  if (seite === 'notizen.html' && document.querySelector('.app')) {
+    const app = document.querySelector('.app');
+    const zeige = v => { app.classList.remove('v-side', 'v-list', 'v-ed'); app.classList.add('v-' + v); };
+    const knopf = v => { const b = document.createElement('button'); b.className = 'ios-zurueck'; b.textContent = '‹'; b.setAttribute('aria-label', T('Zurück')); b.onclick = e => { e.stopPropagation(); zeige(v); }; return b; };
+    const einbauen = () => {
+      const such = document.querySelector('#list .search'); if (such && !such.querySelector('.ios-zurueck')) such.prepend(knopf('side'));
+      const tool = $('tool'); if (tool && !tool.querySelector('.ios-zurueck')) tool.prepend(knopf('list'));
+    };
+    zeige('list'); einbauen(); new MutationObserver(einbauen).observe(app, { childList: true, subtree: true });
+    app.addEventListener('click', e => {
+      const t = e.target;
+      if (t.closest('.ios-zurueck') || t.closest('.mehr') || t.closest('input')) return;
+      if (t.closest('#side .it')) setTimeout(() => zeige('list'), 0);
+      else if (t.closest('#list .n') || t.closest('#list .neu') || t.closest('.nichts button')) setTimeout(() => zeige('ed'), 0);
+    }, true);
+  }
+
+  // Startseite wie am iPhone (handy.css, body.heuteneu): zwei Bilder nebeneinander, «Dein Tag» zuerst kurz.
+  // Notfall und Tagebuch stehen am Android-Handy schon in den Leisten oben und unten, darum hier nicht nochmals.
+  function startseite() {
+    const e = id => document.getElementById(id), pfad = e('pfad');
+    if (!pfad || !e('heuteCard') || e('pfadMehr')) return;
+    document.body.classList.add('heuteneu');
+    const mehr = document.createElement('button'); mehr.type = 'button'; mehr.id = 'pfadMehr'; mehr.setAttribute('aria-controls', 'pfad'); pfad.after(mehr);
+    const kurz = zu => { pfad.classList.toggle('zu', zu); mehr.textContent = zu ? T('Alles zeigen') : T('Weniger zeigen'); mehr.setAttribute('aria-expanded', String(!zu)); };
+    kurz(true); mehr.onclick = () => kurz(!pfad.classList.contains('zu'));
+    // Zugeklappt sind die Namen nicht zu sehen: Antippen zeigt sie zuerst, statt gleich etwas abzuhaken
+    pfad.addEventListener('click', ev => { if (pfad.classList.contains('zu') && !ev.target.closest('.tf-dran')) { ev.preventDefault(); ev.stopPropagation(); kurz(false); } }, true);
   }
 
   // «Mehr» (Alle Werkzeuge): Einstellungen gleich oben
@@ -121,10 +173,11 @@
     const los = () => {
       if ($('lumenEinst')) return;
       const g = $('g'); if (!g) return;
-      const d = document.createElement('div');
-      d.innerHTML = `<div class="grp">Lumen</div><div class="grid"><div class="card" id="lumenEinst" role="button" tabindex="0"><span class="tile gold">${SVG(I.zahnrad)}</span><div><b>Einstellungen</b><small>Schutz, Darstellung, Zeiten</small></div></div></div>`;
+      const d = document.createElement('div'); d.className = 'k'; d.id = 'lumenKasten';
+      const e = (id, ton, i, t) => `<div class="i" id="${id}" role="button" tabindex="0"><span class="tile ${ton}">${SVG(i)}</span><b>${T(t)}</b></div>`;
+      d.innerHTML = '<div class="grp">Lumen</div><div class="r">' + e('lumenEinst', 'gold', I.zahnrad, 'Einstellungen') + e('lumenLz', 'sonne', I.stern, 'Lesezeichen') + '</div>';
       g.parentNode.insertBefore(d, g);
-      $('lumenEinst').onclick = () => L.ui('seite', 'einstellungen');
+      for (const [id, ziel] of [['lumenEinst', 'einstellungen'], ['lumenLz', 'lesezeichen']]) { $(id).onclick = () => L.ui('seite', ziel); $(id).onkeydown = ev => { if (ev.key === 'Enter') L.ui('seite', ziel); }; }
     };
     if (document.readyState === 'complete') los(); else window.addEventListener('load', los);
     setTimeout(los, 600);

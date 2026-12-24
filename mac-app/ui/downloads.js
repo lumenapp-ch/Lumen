@@ -87,7 +87,7 @@ function loeschTeil(d) {
     box.append(el('div', 'st', 'Die zurückgehaltene Datei und die Anfrage dazu werden gelöscht. Brauchst du sie doch noch, lädst du sie einfach nochmals herunter.'));
     knopf('', 'Löschen', () => loeschen(d, true));
   } else {
-    knopf('', 'In den Papierkorb', () => loeschen(d, true));
+    knopf('', window.lumenAndroid ? 'Datei löschen' : 'In den Papierkorb', () => loeschen(d, true));
     knopf('sec', 'Nur aus der Liste', () => loeschen(d, false));
   }
   knopf('sec', 'Abbrechen', () => frageZeigen(d, false));

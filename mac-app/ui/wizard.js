@@ -5,6 +5,8 @@ let i = 0, platform = 'darwin', protectedNow = false, remoteDone = false;
 // Vertrauensperson aus der Ferne: 'offen' (Link verschickt, Bestätigung fehlt) oder 'da'. Ohne Bestätigung kein Passwort, also auch noch kein Schutz gegen Entfernen.
 let fernStand = '';
 const BROWSERS = ['Safari', 'Google Chrome', 'Firefox', 'Microsoft Edge', 'Opera', 'Brave Browser', 'Vivaldi', 'Arc', 'Tor Browser', 'Orion', 'DuckDuckGo', 'Chromium', 'Zen Browser', 'Min'];
+// Auf dem Handy heissen die Video-Apps anders; Netflix, Disney+ usw. sind gleich
+const STREAMING_HANDY = ['YouTube', 'YouTube Kids', 'TikTok', 'TikTok Lite', 'Google TV', 'Apple TV', 'Amazon Prime Video', 'Twitch'];
 const STREAMING = ['TV', 'Prime Video', 'Disney+', 'Netflix', 'Plex', 'Infuse', 'VLC', 'IINA', 'Movist', 'Kodi', 'QuickTime Player'];
 const MSG_APPS = { whatsapp: ['WhatsApp'], telegram: ['Telegram', 'Telegram Desktop'], threema: ['Threema', 'Threema Beta'], zoom: ['zoom.us'] };
 
@@ -64,6 +66,7 @@ function vorschau() {
 // Vorschläge nach den bisherigen Antworten (21.12., Wunsch: «Vorschläge machen, die plausibel sind»).
 // Vorgewählt wird nur beim ersten Besuch eines Schritts; jede Wahl bleibt frei.
 const besucht = new Set();
+const fortsetzen = location.hash === '#weiter'; // Android hat Lumen beim Einschalten des Schutzes beendet: dort geht es weiter
 function waehle(g, v) { const b = document.querySelector(`[data-group="${g}"] [data-value="${v}"]`); if (b) b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); }
 function leisteVorschlag() {
   const ar = val('ausrichtung'), kampf = val('modus') === 'kampf', l = [...window.LUMEN_LEISTE_STANDARD];
@@ -84,6 +87,7 @@ function vorschlagText(name) {
   if (name === 'time' && kampf) return 'Vorschlag für dich: Nachtruhe von 23 bis 6 Uhr. Spät in der Nacht, müde und allein, ist die Versuchung für viele am grössten. Du kannst auch «Keine» wählen.';
   if (name === 'time') return 'Vorschlag: eine Nachtruhe. Wer abends den Bildschirm weglegt, schläft meist besser. Freiwillig, auch «Keine» ist in Ordnung.';
   if (name === 'protect' && kampf) return 'Gerade für dich wichtig: Ohne diesen Schutz lässt sich Lumen in einem schwachen Moment einfach beenden.';
+  if (name === 'remote' && platform === 'android') return 'Wichtig auf dem Handy: Ohne diesen Code gibt es keinen Weg zurück, wenn die Vertrauensperson ihr Passwort vergisst.';
   if (name === 'remote' && kampf) return 'Gerade für dich hilfreich: So kann deine Vertrauensperson sofort helfen, auch wenn sie nicht da ist.';
   return '';
 }
@@ -122,12 +126,13 @@ let offen = false;
 $('auge').innerHTML = svg('auge');
 $('auge').onclick = () => { offen = !offen; for (const f of ['pin1', 'pin2']) $(f).type = offen ? 'text' : 'password'; $('auge').innerHTML = svg(offen ? 'augeZu' : 'auge'); };
 
+const mitSchutz = () => ['darwin', 'win32', 'android'].includes(platform);
 const istFern = () => val('wo') === 'fern', istNiemand = () => val('wo') === 'niemand';
 // Freiwillige Teile (23.12.): Messenger und Zeiten beim Schutz, denn nach dem Einrichten des Schutzes bräuchten sie nochmals das
 // Administrator-Passwort. Aussehen, Seitenleiste und Touch ID auf der letzten Seite.
 const EXTRAS = ['aussehen', 'messenger', 'leiste', 'time', 'privat'];
 let mitGeraet = false, extra = '', extraVon = '';
-const sichtbar = () => steps.filter(s => !EXTRAS.includes(s.dataset.step) && !(s.dataset.step === 'geraete' && !mitGeraet) && (istNiemand() ? !['pin', 'fern', 'protect', 'remote'].includes(s.dataset.step) : s.dataset.step !== 'niemand') && !(istFern() ? s.dataset.step === 'pin' || s.dataset.step === 'remote' || (s.dataset.step === 'protect' && fernStand !== 'da') : s.dataset.step === 'fern') && !(!['darwin', 'win32'].includes(platform) && ['protect', 'remote'].includes(s.dataset.step)));
+const sichtbar = () => steps.filter(s => !EXTRAS.includes(s.dataset.step) && !(s.dataset.step === 'geraete' && !mitGeraet) && (istNiemand() ? !['pin', 'fern', 'protect', 'remote'].includes(s.dataset.step) : s.dataset.step !== 'niemand') && !(istFern() ? s.dataset.step === 'pin' || s.dataset.step === 'remote' || (s.dataset.step === 'protect' && fernStand !== 'da') : s.dataset.step === 'fern') && !(!mitSchutz() && ['protect', 'remote'].includes(s.dataset.step)));
 function show(richtung = 1) {
   const st = steps[i], name = st.dataset.step;
   steps.forEach((s, n) => { s.classList.toggle('on', n === i); s.classList.toggle('gone', richtung > 0 ? n < i : false); });
@@ -138,7 +143,7 @@ function show(richtung = 1) {
   $('prog').style.visibility = name === 'welcome' || extra ? 'hidden' : 'visible';
   $('barI').style.width = name === 'done' ? '100%' : (pos / (v.length + 1) * 100) + '%';
   $('stepTxt').textContent = name === 'done' ? 'Fertig' : `Schritt ${pos} von ${v.length}`;
-  $('back').style.visibility = i > 0 && name !== 'done' && name !== 'remote' && !(name === 'protect' && protectedNow) ? 'visible' : 'hidden';
+  $('back').style.visibility = i > 0 && (!fortsetzen || extra) && name !== 'done' && name !== 'remote' && !(name === 'protect' && protectedNow) ? 'visible' : 'hidden';
   $('next').textContent = { welcome: 'Einverstanden und beginnen', protect: 'Jetzt schützen', remote: remoteDone ? 'Gescannt, weiter' : 'QR-Code anzeigen', done: 'Lumen starten' }[name] || (extra ? 'Übernehmen' : 'Weiter');
   $('next').classList.toggle('hidden', name === 'fern');
   if (name === 'fern') window.lumenFern($('fernBox'), { einrichtung: true, fertig: async () => { fernStand = 'da'; if (steps[i].dataset.step === 'fern' && await speichern()) weiter(); } });
@@ -147,9 +152,20 @@ function show(richtung = 1) {
   if (name === 'pin') setTimeout(() => $('pin1').focus(), 250);
   if (name === 'leiste') leisteZeigen();
   if (name === 'privat') privatZeigen();
+  if (platform === 'android') handyTeile(name);
   vorschlagen(name);
   if (name === 'aussehen') $('fbKj').classList.toggle('hidden', val('ausrichtung') === 'ohne');
   vorschau();
+}
+// Android: Statt eines Administrator-Passworts schaltet man hier Lumen-Wächter, Löschschutz und Filter ein (android.js)
+function handyTeile(name) {
+  const box = $('handyTeile'); if (!box || !window.lumenHandySchutz) return;
+  if (name !== 'protect') { window.lumenHandySchutz(null); $('next').disabled = false; return; }
+  window.lumenHandySchutz(box, st => {
+    if (steps[i].dataset.step !== 'protect') return;
+    const da = !!(st.waechter && st.admin); $('next').disabled = !da;
+    $('protMsg').style.color = '#857a6a'; $('protMsg').textContent = da ? '' : 'Lumen-Wächter und Löschschutz braucht es für den Schutz. Schalte beide ein, dann geht es weiter.';
+  });
 }
 function modusTexte() {
   const ar = val('ausrichtung');
@@ -184,7 +200,7 @@ function zusammenfassung() {
 async function saveAll() {
   const quiet = quietWert().split('-');
   // Mit dem Abgleich verbunden: eigene gesperrte Apps vom anderen Gerät behalten, nur die Wahl hier dazu
-  const gewaehlt = [...(val('blockBrowsers') === 'yes' ? BROWSERS : []), ...(val('streaming') === 'block' ? STREAMING : []), ...msgGewaehlt().flatMap(m => MSG_APPS[m])];
+  const gewaehlt = [...(val('blockBrowsers') === 'yes' ? BROWSERS : []), ...(val('streaming') === 'block' ? [...STREAMING, ...(platform === 'android' ? STREAMING_HANDY : [])] : []), ...msgGewaehlt().flatMap(m => MSG_APPS[m])];
   const vorgaben = new Set([...BROWSERS, ...STREAMING, ...Object.values(MSG_APPS).flat()]);
   const patch = {
     strictness: val('strictness'),
@@ -325,8 +341,13 @@ $('nbZu').onclick = () => $('nbFenster').close();
 // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (Einrichten geht später jederzeit über die Einstellungen)
 $('nurBegleiten').onclick = () => k.ui('nurBegleiten');
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('next').disabled && !$('next').classList.contains('hidden') && document.activeElement.tagName !== 'BUTTON') $('next').click(); });
-k.settings('get').then(s => {
+k.settings('get').then(async s => {
   platform = s.platform;
+  if (fortsetzen && platform === 'android') {
+    const f = await k.settings('fern', { cmd: 'stand' }).catch(() => null);
+    if (f && f.stand === 'bestaetigt') { waehle('wo', 'fern'); fernStand = 'da'; } // Vertrauensperson per Link verbunden: kein eigener Freigabe-Code nötig
+    i = steps.findIndex(x => x.dataset.step === 'protect'); $('sum').classList.add('hidden');
+  }
   if (s.festplatte === false) { $('fvHint').classList.remove('hidden'); if (s.platform === 'win32') $('fvName').textContent = 'BitLocker'; }
   show();
 });

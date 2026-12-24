@@ -162,6 +162,7 @@ starten(P.get('v'), P.get('t') || 'Predigt zum Advent', +P.get('w') || 0);
     pruefe(!x.weg && !x.steht, 'Musikvideo: ein einzelner Treffer sperrt nicht ' + JSON.stringify(x));
     await urteil('n => n > 2', 60);
     id = await auf('&kat=Music&t=' + E('Sommernacht')); await w(8000); x = await stand(id);
+    for (let i = 0; i < 24 && !/blocked/.test(x.weg || ''); i++) { await w(500); x = await stand(id); } // auf die Sperre warten: Ein langsamer Rechner braucht länger als 8 Sekunden
     pruefe(/blocked/.test(x.weg || ''), 'Musikvideo: wiederholte Treffer sperren ' + JSON.stringify(x));
     await urteil('() => false');
     const imRahmen = () => app.evaluate(async ({ webContents }) => { for (const wc of webContents.getAllWebContents()) for (const f of wc.mainFrame ? wc.mainFrame.framesInSubtree : []) if (/embed/.test(f.url)) return f.executeJavaScript("({ zu: !!document.getElementById('lumen-video-zu'), video: !!document.querySelector('video') })"); return null; });

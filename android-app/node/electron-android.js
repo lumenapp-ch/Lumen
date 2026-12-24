@@ -8,6 +8,7 @@ const fs = require('fs');
 const bridge = require('./bridge');
 
 const USER_DATA = process.env.LUMEN_USERDATA;
+const SPRACHEN = String(process.env.LUMEN_SPRACHEN || 'de-CH').split(',').filter(x => /^[A-Za-z]{2,3}([-_][A-Za-z0-9]+)*$/.test(x)); if (!SPRACHEN.length) SPRACHEN.push('de-CH');
 const VERSION = process.env.LUMEN_VERSION || '0.0.0';
 const log = (...a) => { try { console.log('[electron]', ...a); } catch {} };
 
@@ -17,7 +18,7 @@ function weich(obj, name) {
   return new Proxy(obj, {
     get(t, p, r) {
       if (p in t || typeof p === 'symbol') return Reflect.get(t, p, r);
-      if (p === 'then' || p === 'toJSON') return undefined;
+      if (p === 'then' || p === 'toJSON' || p[0] === '_') return undefined; // _… und __lumen…: eigene Merker von main.js, noch nicht gesetzt
       const k = name + '.' + String(p);
       if (!gemeldet.has(k)) { gemeldet.add(k); log('fehlt:', k); }
       return stumm(k);
@@ -47,8 +48,21 @@ class NavigationHistory {
   goForward() { this.wc._cmd('goForward'); }
   goBackPast(ziel) { this.wc._cmd('goBackPast', { ziel: String(ziel || '') }); } // Zurück auf der Fehlerseite: am fehlgeschlagenen Eintrag vorbei
   getActiveIndex() { return this.wc._st.index || 0; }
-  length() { return this.wc._st.length || 1; }
+  length() { return (this.wc._st.verlauf || [1]).length; }
+  getEntryAtIndex(i) { const url = (this.wc._st.verlauf || [])[i]; return url === undefined ? null : { url, title: '' }; }
+  goToIndex(i) { this.wc._cmd('goToIndex', { i }); }
+  removeEntryAtIndex() { return false; } // kann die WebView nicht: «Zurück» führt dann nochmals über die Seite
   clear() { this.wc._cmd('clearHistory'); }
+}
+// Alle WebViews teilen sich auf Android einen Prozess: Das Laden der Bilderkennung hielte sonst die erste Seite viele Sekunden auf.
+// Sie lädt darum gleich nach der ersten Lumen-Seite; Aufträge bis dahin gehen nicht verloren, sondern warten.
+let ersteSeite = false; const nachErster = [];
+const ersteSeiteDa = () => { if (ersteSeite) return; ersteSeite = true; for (const f of nachErster.splice(0)) f(); };
+function spaeterLaden(wc, url) {
+  wc._warten = wc._warten || [];
+  wc.once('did-finish-load', () => { const l = wc._warten || []; wc._warten = null; for (const o of l) wc._cmd('send', o); });
+  const los = () => wc._cmd('loadURL', { url: toAndroid(url) });
+  if (ersteSeite) los(); else { nachErster.push(los); setTimeout(ersteSeiteDa, 12000); }
 }
 class WebContents extends EventEmitter {
   constructor(opts = {}) {
@@ -57,11 +71,13 @@ class WebContents extends EventEmitter {
     this.id = nextWcId++;
     this._st = { url: '', title: '', loading: false, canBack: false, canFwd: false };
     this._destroyed = false;
+    this._warten = null; // Aufträge an eine Seite, die erst später lädt (spaeterLaden)
     this._zoom = 1;
     this._openHandler = null;
     this.session = opts.session || session.defaultSession;
     this.navigationHistory = new NavigationHistory(this);
-    this.mainFrame = weich({ url: '', frames: [], framesInSubtree: [] }, 'mainFrame');
+    const rahmen = this.mainFrame = weich({ url: '', frames: [], executeJavaScript: c => this.executeJavaScript(c) }, 'mainFrame');
+    Object.defineProperty(rahmen, 'framesInSubtree', { value: [rahmen] }); // eingebettete Seiten kennt Node hier nicht
     this._kind = opts.kind || 'view';
     this._ua = '';
     alleWc.set(this.id, this);
@@ -73,7 +89,7 @@ class WebContents extends EventEmitter {
   loadURL(url) {
     url = String(url);
     this._st.url = url; this.mainFrame.url = url; this._st.loading = true;
-    this._cmd('loadURL', { url: toAndroid(url) });
+    if (/\/classifier\.html$/.test(url)) spaeterLaden(this, url); else this._cmd('loadURL', { url: toAndroid(url) });
     return new Promise(res => { const f = () => { this.removeListener('did-fail-load', f); this.removeListener('did-finish-load', f); res(); }; this.once('did-finish-load', f); this.once('did-fail-load', f); setTimeout(f, 20000); });
   }
   loadFile(f) { return this.loadURL('file://' + f); }
@@ -99,7 +115,7 @@ class WebContents extends EventEmitter {
     this._destroyed = true; alleWc.delete(this.id);
     this.emit('destroyed');
   }
-  send(channel, ...args) { this._cmd('send', { ch: channel, args: sicher(args) }); }
+  send(channel, ...args) { const o = { ch: channel, args: sicher(args) }; if (this._warten) this._warten.push(o); else this._cmd('send', o); }
   executeJavaScript(code) {
     if (this._destroyed) return Promise.reject(new Error('zerstört'));
     return bridge.request({ t: 'wc', op: 'exec', wc: this.id, code: String(code) }, 30000).then(r => {
@@ -135,14 +151,19 @@ class WebContents extends EventEmitter {
   copyImageAt() {}
   findInPage(text, o) { this._cmd('find', { text: String(text), weiter: !!(o && o.findNext === false), vor: !(o && o.forward === false) }); return 1; }
   stopFindInPage() { this._cmd('find', { text: '' }); }
-  capturePage() { return Promise.resolve(nativeImage.createEmpty()); }
+  // Bild der sichtbaren Seite für die Bildschirmprüfung (main.js): Android liefert das Ganze und die vier Viertel fertig verkleinert
+  capturePage() {
+    if (this._destroyed) return Promise.resolve(nativeImage.createEmpty());
+    return bridge.request({ t: 'wc', op: 'capture', wc: this.id }, 5000).then(aufnahme, () => nativeImage.createEmpty());
+  }
   openDevTools() {} closeDevTools() {} isDevToolsOpened() { return false; }
   setIgnoreMenuShortcuts() {}
   invalidate() {}
   getType() { return this._kind === 'window' ? 'window' : 'browserView'; }
   get hostWebContents() { return null; }
 }
-function wcWeich(opts) { return weich(new WebContents(opts), 'webContents'); }
+// Auch e.sender ist dieses Objekt: main.js vergleicht oft «e.sender === fenster.webContents»
+function wcWeich(opts) { const w = weich(new WebContents(opts), 'webContents'); alleWc.set(w.id, w); return w; }
 function wcById(id) { return alleWc.get(id) || null; }
 
 // ---------- Ansichten und Fenster ----------
@@ -206,7 +227,7 @@ class BrowserWindow extends EventEmitter {
   isVisible() { return this._shown; }
   isFocused() { return this._shown; }
   isMinimized() { return false; } isMaximized() { return true; } isFullScreen() { return false; }
-  minimize() {} maximize() {} unmaximize() {} restore() {} setFullScreen() {} center() {}
+  minimize() { bridge.post({ t: 'shell', op: 'heim' }); } maximize() {} unmaximize() {} restore() {} setFullScreen() {} center() {}
   getContentSize() { return [fensterGroesse.width, fensterGroesse.height]; }
   getSize() { return this.getContentSize(); }
   getBounds() { return { x: 0, y: 0, ...fensterGroesse }; }
@@ -297,9 +318,10 @@ Object.assign(appObj, {
   getAppPath: () => process.env.LUMEN_MAC,
   getVersion: () => VERSION,
   getName: () => 'Lumen',
-  getLocale: () => 'de-CH',
-  getSystemLocale: () => 'de-CH',
-  getPreferredSystemLanguages: () => ['de-CH'],
+  getLocale: () => SPRACHEN[0],
+  getSystemLocale: () => SPRACHEN[0],
+  getPreferredSystemLanguages: () => SPRACHEN.slice(),
+  getLocaleCountryCode: () => (/[-_]([A-Z]{2})$/.exec(SPRACHEN[0]) || [])[1] || '',
   whenReady: () => bereitPromise,
   isReady: () => istBereit,
   quit: () => bridge.post({ t: 'app', op: 'quit' }),
@@ -340,11 +362,23 @@ const nativeImage = {
   createFromBuffer: b => weich({ isEmpty: () => !b || !b.length, toDataURL: () => 'data:image/png;base64,' + Buffer.from(b || []).toString('base64'), toPNG: () => b, resize() { return this; }, getSize: () => ({ width: 0, height: 0 }) }, 'nativeImage'),
   createFromDataURL: d => nativeImage.createFromBuffer(Buffer.from(String(d).split(',')[1] || '', 'base64'))
 };
+// Aufnahme einer Seite: crop() trifft eines der fertigen Teile (Reihenfolge wie bpKachelnPruefen in main.js), resize() ändert nichts mehr
+function aufnahme(r) {
+  if (!r || !r.w || !Array.isArray(r.teile) || r.teile.length !== 5) return nativeImage.createEmpty();
+  const buf = (t, k) => Buffer.from(String(t && t[k] || ''), 'base64');
+  const bild = (t, w, h) => weich({
+    isEmpty: () => false, getSize: () => ({ width: w, height: h }), resize() { return this; },
+    toBitmap: () => buf(t, 'klein'), toJPEG: () => buf(t, 'jpg'), toDataURL: () => 'data:image/jpeg;base64,' + String(t.jpg || ''),
+    crop: q => bild(q.width === w && q.height === h ? r.teile[0] : r.teile[1 + (q.x > 0 ? 1 : 0) + (q.y > 0 ? 2 : 0)], q.width, q.height)
+  }, 'nativeImage');
+  return bild(r.teile[0], r.w, r.h);
+}
 const shell = weich({
   openExternal: url => { bridge.post({ t: 'shell', op: 'openExternal', url: String(url) }); return Promise.resolve(); },
   openPath: p => { bridge.post({ t: 'shell', op: 'openPath', path: String(p) }); return Promise.resolve(''); },
   showItemInFolder: p => bridge.post({ t: 'shell', op: 'openPath', path: String(p) }),
-  trashItem: p => { try { fs.rmSync(p, { recursive: true, force: true }); } catch {} return Promise.resolve(); },
+  // Kein Papierkorb: Die Datei ist gleich weg, auch die Kopie im Ordner «Downloads» des Handys (Dateien.kt)
+  trashItem: async p => { fs.rmSync(p, { recursive: true, force: true }); bridge.post({ t: 'android', op: 'dateiWeg', path: String(p) }); },
   beep() {}
 }, 'shell');
 let zwischenablage = '';
@@ -462,8 +496,10 @@ function sicher(x) {
 }
 
 // ---------- Nachrichten von Android ----------
-function ereignisObjekt(wc, extra = {}) {
-  return Object.assign({ sender: wc, senderFrame: wc ? { url: wc.getURL(), top: null, parent: null, routingId: 1, processId: 1 } : null, frameId: 1, processId: 1, returnValue: undefined, preventDefault() { this.defaultPrevented = true; }, defaultPrevented: false, reply: (ch, ...a) => wc && wc.send(ch, ...a) }, extra);
+// rahmen: Herkunft eines eingebetteten Rahmens (z. B. Werbung in einer Seite), '' = die Hauptseite selbst, undefined = unbekannt.
+// Daran erkennt main.js, dass eine fremde Seite im Rahmen keine Passwörter der Hauptseite bekommt.
+function ereignisObjekt(wc, extra = {}, rahmen) {
+  return Object.assign({ sender: wc, senderFrame: !wc ? null : rahmen === '' ? wc.mainFrame : { url: rahmen === undefined ? wc.getURL() : rahmen, top: null, parent: null, routingId: 1, processId: 1 }, frameId: 1, processId: 1, returnValue: undefined, preventDefault() { this.defaultPrevented = true; }, defaultPrevented: false, reply: (ch, ...a) => wc && wc.send(ch, ...a) }, extra);
 }
 function auspacken(args) {
   return (args || []).map(function u(v) {
@@ -494,13 +530,25 @@ async function anfrage(m) {
   }
   return {};
 }
+// Bis zu so viele Bytes lesen. Kennt der Server keine Bereiche (200 statt 206), geht es nur mit einer ganzen, kleinen Datei.
+async function hoechstens(r, max) {
+  if (!r.body) return Buffer.alloc(0);
+  const grenze = r.status === 206 ? max : 16 * 1024 * 1024, teile = []; let n = 0;
+  const leser = r.body.getReader();
+  for (;;) {
+    const { done, value } = await leser.read(); if (done) return Buffer.concat(teile);
+    teile.push(Buffer.from(value)); n += value.length;
+    if (n >= grenze) { leser.cancel().catch(() => {}); return r.status === 206 ? Buffer.concat(teile).subarray(0, max) : null; }
+  }
+}
 async function protokoll(m) {
   const wc = wcById(m.wc);
   const ses = wc ? wc.session : session.defaultSession;
   const fn = ses._protocols.lumen || session.defaultSession._protocols.lumen;
   if (!fn) return { status: 404 };
   const r = await fn(new Request(m.url, { headers: m.headers || {} }));
-  const b = Buffer.from(await r.arrayBuffer());
+  const b = m.max ? await hoechstens(r, m.max) : Buffer.from(await r.arrayBuffer());
+  if (!b) return { status: 502 };
   const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
   return { status: r.status, headers: h, body: b.toString('base64') };
 }
@@ -518,10 +566,10 @@ bridge.onMessage(async m => {
     case 'invoke': {
       const wc = wcById(m.wc); const fn = handlers.get(m.ch);
       if (!fn) return { error: 'Kein Handler: ' + m.ch };
-      try { return { value: sicher([await fn(ereignisObjekt(wc), ...auspacken(m.args))])[0] }; } catch (e) { log('invoke', m.ch, e && e.stack); return { error: String(e && e.message || e) }; }
+      try { return { value: sicher([await fn(ereignisObjekt(wc, {}, m.rahmen), ...auspacken(m.args))])[0] }; } catch (e) { log('invoke', m.ch, e && e.stack); return { error: String(e && e.message || e) }; }
     }
     case 'send': {
-      const wc = wcById(m.wc); const ev = ereignisObjekt(wc);
+      const wc = wcById(m.wc); const ev = ereignisObjekt(wc, {}, m.rahmen);
       try { ipcMain.emit(m.ch, ev, ...auspacken(m.args)); } catch (e) { log('send', m.ch, e && e.stack); }
       return { value: sicher([ev.returnValue])[0] };
     }
@@ -535,6 +583,7 @@ bridge.onMessage(async m => {
       if (m.st) { Object.assign(wc._st, m.st); if (m.st.url != null) wc.mainFrame.url = m.st.url; }
       const ev = ereignisObjekt(wc);
       try { wc.emit(m.name, ev, ...(m.args || [])); } catch (e) { log('event', m.name, e && e.stack); }
+      if (m.name === 'did-finish-load' && /\/(start|wizard)\.html/.test(wc._st.url)) setTimeout(ersteSeiteDa, 300);
       if (m.name === 'did-finish-load') try { wc.emit('dom-ready', ev); } catch {}
       return { prevented: !!ev.defaultPrevented };
     }
@@ -566,7 +615,6 @@ bridge.onMessage(async m => {
       appObj.emit(m.name, { preventDefault() {} }); return;
     }
     case 'download': return require('./downloads').neu(m, { wcById, ereignisObjekt, session });
-    case 'android': return require('./android').nachricht(m);
   }
 });
 

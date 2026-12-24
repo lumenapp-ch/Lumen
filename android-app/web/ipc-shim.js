@@ -12,7 +12,9 @@
     if (v && typeof v === 'object' && !(v instanceof Date)) { var o = {}; for (var k in v) if (typeof v[k] !== 'function') o[k] = enc(v[k]); return o; }
     return v;
   }
+  var LUMEN = 'https://app.lumen.internal'; // main.js nennt Dateien lumen://app/__dl/… (geladene Datei), __vp/… (Video), __dt/… (Dateitresor)
   function dec(v) {
+    if (typeof v === 'string' && v.slice(0, 14) === 'lumen://app/__' && location.origin === LUMEN) return LUMEN + v.slice(11);
     if (v && typeof v === 'object') {
       if (typeof v.__buf === 'string') { var s = atob(v.__buf), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
       if (Array.isArray(v)) return v.map(dec);
@@ -45,13 +47,25 @@
     emit: function (ch, args) { (L[ch] || []).slice().forEach(function (f) { try { f.apply(null, [{ sender: ipcRenderer }].concat(dec(args || []))); } catch (e) { console.error(e); } }); }
   };
   var contextBridge = { exposeInMainWorld: function (k, v) { try { Object.defineProperty(window, k, { value: v, configurable: true, writable: true }); } catch (e) { window[k] = v; } } };
+  // Eigene Regeln in die Seite legen; verbietet die Seite <style> (Content-Security-Policy), dann als Stylesheet-Objekt
+  function stil(css) {
+    var w = document.head || document.documentElement;
+    if (w) { var s = document.createElement('style'); s.textContent = css; w.appendChild(s); try { if (s.sheet && s.sheet.cssRules.length) return; } catch (e) { return; } }
+    try { var b = new CSSStyleSheet(); b.replaceSync(css); document.adoptedStyleSheets = Array.from(document.adoptedStyleSheets).concat(b); } catch (e) { }
+  }
+  window.__lumenStil = stil;
   var webFrame = {
     setZoomFactor: function () {}, getZoomFactor: function () { return 1; }, setZoomLevel: function () {}, getZoomLevel: function () { return 0; },
     setVisualZoomLevelLimits: function () {},
-    insertCSS: function (css) { var s = document.createElement('style'); s.textContent = css; (document.head || document.documentElement).appendChild(s); return ''; },
-    executeJavaScript: function (c) { try { return Promise.resolve((0, eval)(c)); } catch (e) { return Promise.reject(e); } },
+    insertCSS: function (css) { stil(css); return ''; },
+    executeJavaScript: function (c) { post({ k: 'js', code: String(c) }); return Promise.resolve(); }, // Android führt es aus: eval verbieten viele Seiten
     top: null, parent: null, routingId: 1
   };
+  // Downloads aus der Seite selbst (blob:): Android nennt den Dateinamen nicht, und viele Seiten geben die Adresse sofort wieder frei
+  var merken = function (a) { if (a && a.hasAttribute && a.hasAttribute('download') && /^blob:/.test(a.href)) window.__lumenDl = { href: a.href, name: a.getAttribute('download') || '' }; };
+  document.addEventListener('click', function (e) { merken(e.target && e.target.closest && e.target.closest('a[download]')); }, true);
+  var klick = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { merken(this); return klick.apply(this, arguments); };
+  var frei = URL.revokeObjectURL; URL.revokeObjectURL = function (u) { setTimeout(function () { frei.call(URL, u); }, 15000); };
   window.__lumenRequire = function (name) { return name === 'electron' ? { ipcRenderer: ipcRenderer, contextBridge: contextBridge, webFrame: webFrame } : {}; };
   window.__lumenAndroid = function (o) { post(Object.assign({ k: 'android' }, o)); };
   // Android-Befehl mit Antwort (nur für Lumen-Seiten; Android prüft die Herkunft)

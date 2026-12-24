@@ -207,7 +207,7 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <h1>Willkommen bei Lumen</h1>
   <p class="lead">Lumen ist ein geschützter Browser und ein Begleiter für jeden Tag. Die Prüfung läuft nur auf deinem Gerät.</p>
   <label class="name">Wie heisst du? <small>(freiwillig, für den Gruss auf der Startseite)</small><input class="feld" type="text" id="vorname" maxlength="30" placeholder="Vorname" autocomplete="off"></label>
-  <div class="wegs"><button class="nurbeg" id="schonGeraet" type="button">Mit einem anderen Gerät verbinden</button><button class="nurbeg" id="nurBegleiten" type="button">Ich will nur jemanden begleiten</button></div>
+  <div class="wegs"><button class="nurbeg" data-android="aus" id="schonGeraet" type="button">Mit einem anderen Gerät verbinden</button><button class="nurbeg" id="nurBegleiten" type="button">Ich will nur jemanden begleiten</button></div>
   <p class="nbhinweis">Mit der Nutzung von Lumen bist du mit den Nutzungsbedingungen einverstanden: Kein Filter ist perfekt, und Lumen ersetzt keine Fachhilfe.<br><button class="nurbeg inl" id="nbLesen" type="button">Nutzungsbedingungen lesen</button></p>
 </section>
 
@@ -257,7 +257,7 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   </div>
   <p class="sub" style="margin-top:22px">Wenn du magst, gleich dazu</p>
   <div class="extras">
-    <button type="button" data-x="messenger"><span data-i="sprechblase"></span>Messenger und Zoom</button>
+    <button type="button" data-android="aus" data-x="messenger"><span data-i="sprechblase"></span>Messenger und Zoom</button>
     <button type="button" data-x="time"><span data-i="mond"></span>Nachtruhe und Surfzeit</button>
   </div>
 </section>
@@ -372,8 +372,9 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <h1>Gegen Entfernen schützen</h1>
   <p class="lead">Jetzt wird Lumen fest im System verankert. Erst danach wirken App-Sperren und Zeiten auch dann, wenn Lumen geschlossen ist.</p>
   <ul class="liste"><li><span data-i="haken"></span>Lumen lässt sich nicht einfach löschen oder beenden</li><li><span data-i="haken"></span>Gesperrte Apps und Zeiten gelten immer</li><li><span data-i="haken"></span>Entfernen nur mit Zustimmung der Vertrauensperson</li></ul>
-  <div class="hint"><span data-i="info"></span><span>macOS fragt gleich nach dem <b>Administrator-Passwort</b> dieses Macs. Die Vertrauensperson gibt es ein. Lumen muss dafür im Ordner «Programme» liegen.</span></div>
-  <div class="hint hidden" id="fvHint"><span data-i="info"></span><span><b id="fvName">FileVault</b> ist auf diesem Mac aus. Dein Tagebuch verschlüsselt Lumen selbst. Für alle übrigen Daten empfehlen wir, die Festplatte zu verschlüsseln. <a href="#" id="fvLink">Jetzt einschalten</a></span></div>
+  <div id="handyTeile"></div>
+  <div class="hint" data-android="aus"><span data-i="info"></span><span>macOS fragt gleich nach dem <b>Administrator-Passwort</b> dieses Macs. Die Vertrauensperson gibt es ein. Lumen muss dafür im Ordner «Programme» liegen.</span></div>
+  <div class="hint hidden" id="fvHint" data-android="aus"><span data-i="info"></span><span><b id="fvName">FileVault</b> ist auf diesem Mac aus. Dein Tagebuch verschlüsselt Lumen selbst. Für alle übrigen Daten empfehlen wir, die Festplatte zu verschlüsseln. <a href="#" id="fvLink">Jetzt einschalten</a></span></div>
   <div class="fehl" id="protMsg"></div>
 </section>
 <section class="step" data-step="remote">
@@ -391,7 +392,7 @@ h1{font:560 27px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;letter-spacing:-.00
   <p class="sub" style="margin-top:22px">Wenn du magst, gleich noch</p>
   <div class="extras">
     <button type="button" data-x="aussehen"><span data-i="auge"></span>Aussehen</button>
-    <button type="button" data-x="leiste"><span data-i="kacheln"></span>Seitenleiste</button>
+    <button type="button" data-android="aus" data-x="leiste"><span data-i="kacheln"></span>Seitenleiste</button>
     <button type="button" data-x="privat"><span data-i="schloss"></span><span id="xPrivat">Touch ID</span></button>
   </div>
   <p class="lead" style="font-size:13px;margin-top:12px">Alles davon kannst du auch später in Lumen ändern.</p>
