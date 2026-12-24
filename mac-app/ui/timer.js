@@ -5,7 +5,7 @@ const VORL = [
   { titel: 'Lernen', arbeit: 25, pause: 5, runden: 4, text: '4 × 25 Min. mit 5 Min. Pause', sperre: true },
   { titel: 'Konzentriert arbeiten', arbeit: 50, pause: 10, runden: 2, text: '2 × 50 Min. mit 10 Min. Pause', sperre: true },
   { titel: 'Gebet', arbeit: 10, text: '10 Minuten Stille' },
-  { titel: 'Rosenkranz', arbeit: 20, text: '20 Minuten' },
+  { titel: 'Rosenkranz', arbeit: 25, text: '25 Minuten' },
   { titel: 'Pause', arbeit: 15, text: '15 Minuten abschalten' },
   { titel: 'Bewegung', arbeit: 30, text: '30 Minuten draussen' }
 ];

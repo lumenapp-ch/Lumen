@@ -64,7 +64,7 @@ window.LUMEN_NUR_SUCHE = ['Persönlich'];
 window.LUMEN_SUCHE_DAZU = [['Mein Weg', [['kurs', 'Kurs mit deiner Vertrauensperson']]], ['Dokumente und Wissen', [['nachschlagen', 'Wörter erklären']]], ['Persönlich', [['fokuszeiten', 'In «Mein Tagesablauf»']]]];
 // Seitenleiste: was man selbst wählt (beim Einrichten oder später); Vorschlag für den Anfang
 window.LUMEN_LEISTE_STANDARD = ['tagebuch', 'programm', 'aufgaben', 'notizen', 'kalender', 'mail'];
-window.LUMEN_START_STANDARD = ['tagebuch', 'heute', 'bibel', 'programm', 'kalender', 'mail', 'karte'];
+window.LUMEN_START_STANDARD = ['heute', 'bibel', 'karte']; // nur, was in der Seitenleiste fehlt
 
 // Messenger erscheinen nur, wenn sie in den Einstellungen gewählt sind
 window.lumenGruppen = an => window.LUMEN_GRUPPEN.map(([g, l]) => [g, l.filter(([k]) => !['whatsapp', 'telegram', 'threema', 'zoom', 'zuhause'].includes(k) || (an || []).includes(k))]).filter(([, l]) => l.length);

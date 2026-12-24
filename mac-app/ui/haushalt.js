@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const H = (c, a) => window.lumen.haushalt(c, a);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const eigen = (e, ja = true) => { if (ja) e.translate = false; return e; }; // eigene Worte nie übersetzen
 const MONATE = (window.LUMEN_LANG && window.LUMEN_LANG !== 'de') ? Array.from({ length: 12 }, (_, i) => new Date(2020, i, 1).toLocaleDateString(window.LUMEN_LOCALE, { month: 'long' })) : ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const RHYTHMUS = { woche: 'jede Woche', monat: 'jeden Monat', quartal: 'alle 3 Monate', jahr: 'jedes Jahr' };
 const ZAHLART = { '': '–', karte: 'Debitkarte', kreditkarte: 'Kreditkarte', bar: 'Bar', twint: 'TWINT', konto: 'Überweisung' };
@@ -58,7 +59,7 @@ function zeichne() {
   const z = V.ziele.find(x => x.ziel && x.stand < x.ziel) || V.ziele[0];
   $('kUebrigD').replaceChildren();
   if (m.gespart) $('kUebrigD').append(document.createTextNode('davon gespart: '), geldEl(m.gespart), document.createTextNode(z ? ' · ' : ''));
-  if (z && z.ziel) { $('kUebrigD').append(document.createTextNode('«' + z.name + '»: '), geldEl(z.stand), document.createTextNode(' von ' + fmtKurz(z.ziel))); $('kZielBar').classList.remove('hidden'); $('kZielBar').firstChild.style.width = Math.min(100, Math.max(0, z.stand / z.ziel * 100)) + '%'; }
+  if (z && z.ziel) { $('kUebrigD').append(eigen(el('span', '', '«' + z.name + '»: ')), geldEl(z.stand), document.createTextNode(' von ' + fmtKurz(z.ziel))); $('kZielBar').classList.remove('hidden'); $('kZielBar').firstChild.style.width = Math.min(100, Math.max(0, z.stand / z.ziel * 100)) + '%'; }
   else { $('kZielBar').classList.add('hidden'); if (!m.gespart) $('kUebrigD').textContent = m.ein ? Math.round(Math.max(0, m.uebrig) / m.ein * 100) + ' % der Einnahmen' : ''; }
   // Hinweise
   const tp = $('tipps'); tp.replaceChildren();
@@ -79,7 +80,7 @@ function katListe(sel, a, wert) {
 function zeileBuchung(b) {
   const k = kat(b.kat), r = el('div', 'e'); r.tabIndex = 0; r.setAttribute('role', 'button');
   const ic = el('div', 'ic'); ic.innerHTML = svg(k.sym); ic.style.background = k.farbe + '22'; ic.style.color = k.farbe;
-  const t = el('div', 't'), tt = el('div', '', b.text || k.name);
+  const t = el('div', 't'), tt = el('div'); tt.append(eigen(el('span', '', b.text || k.name), !!b.text));
   if (b.wdh) { const w = V.daten.wiederkehrend.find(x => x.id === b.wdh); if (w) tt.append(el('span', 'tag', RHYTHMUS[w.rhythmus])); }
   if (b.ziel) tt.append(el('span', 'tag', 'Sparziel'));
   t.append(tt, el('small', '', [k.name, b.zahlart ? ZAHLART[b.zahlart] : '', b.notiz ? 'Notiz' : ''].filter(Boolean).join(' · ')));
@@ -146,7 +147,7 @@ function ziele() {
   for (const z of V.ziele) {
     const w = el('div', 'ziel'), kopf = el('div', 'kopf'), dot = el('i'); dot.style.cssText = `width:10px;height:10px;border-radius:3px;background:${z.farbe}`;
     const info = el('span', 'geld', fmt(z.stand) + (z.ziel ? ' von ' + fmt(z.ziel) : '') + (z.bis ? ' · bis ' + MONATE[+z.bis.slice(5) - 1] + ' ' + z.bis.slice(0, 4) : ''));
-    kopf.append(dot, el('span', '', z.name), info); kopf.children[1].style.cssText = 'margin:0;color:var(--fg);font-weight:700;font-size:14px';
+    kopf.append(dot, eigen(el('span', '', z.name)), info); kopf.children[1].style.cssText = 'margin:0;color:var(--fg);font-weight:700;font-size:14px';
     w.append(kopf);
     if (z.ziel) {
       const bar = el('div', 'bar'), b = el('b'); b.style.width = Math.min(100, Math.max(0, z.stand / z.ziel * 100)) + '%'; b.style.background = z.farbe; bar.append(b); w.append(bar);
@@ -288,7 +289,7 @@ function wdhBlatt() {
   const heute = V.heute;
   for (const w of [...V.daten.wiederkehrend].sort((a, b) => a.art.localeCompare(b.art) || b.betrag - a.betrag)) {
     const z = el('div', 'zeile'), k = kat(w.kat), ic = el('div', 'ic'); ic.innerHTML = svg(k.sym); ic.style.background = k.farbe + '22'; ic.style.color = k.farbe;
-    const n = el('div', 'n'); n.append(el('b', '', w.text));
+    const n = el('div', 'n'); n.append(eigen(el('b', '', w.text)));
     const naechster = naechsterTermin(w, heute);
     n.append(el('small', '', RHYTHMUS[w.rhythmus] + ' · ' + k.name + (w.pause ? ' · pausiert' : naechster ? ' · nächstes Mal ' + datumText(naechster).toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'), { day: 'numeric', month: 'long', year: 'numeric' }) : ' · beendet')));
     const b = el('b', 'geld ' + (w.art === 'ein' ? 'plus' : 'minus'), (w.art === 'ein' ? '+ ' : '− ') + fmt(w.betrag));

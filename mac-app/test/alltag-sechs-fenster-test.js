@@ -38,7 +38,7 @@ const plus = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() 
   try {
     // Aufgaben: Datum mit einem Tipp, Überfälliges, Text ändern (auch ohne «Speichern»)
     p = await auf('aufgaben');
-    assert.match(await p.innerText('#heute'), /Überfällig seit gestern/);
+    assert.match(await p.innerText('#heute'), /Von gestern/);
     await p.fill('#t', 'Kerzen'); await p.click('[data-d=morgen]'); await p.click('#add'); await w(200);
     assert.strictEqual(lies('aufgaben.json').liste.find(x => x.t === 'Kerzen').datum, key(plus(1)));
     await p.fill('#t', 'Altpapier'); await p.click('[data-f=w]'); await p.click('#add'); await w(200);
