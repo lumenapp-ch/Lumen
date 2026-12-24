@@ -815,6 +815,23 @@ button.btn{font-family:Text;cursor:pointer}
 section details p a{text-decoration:underline;text-underline-offset:3px}
 .alles summary::after{content:"+";font:400 30px/1 Text;color:#8a6414}
 .alles [open] summary::after{content:"–"}
+/* Seiten im Menü: ausführlicher */
+.warum{padding-top:20px}
+.warum .sl{margin:72px 0 0}
+.allt{margin-top:60px}
+.allt>h3{font-size:30px;margin-bottom:22px}
+.allt ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.allt li{background:#fffaf0;border-radius:20px;padding:26px 28px 28px}
+.allt li b{display:block;font:500 25px/1.2 Titel;margin-bottom:10px}
+.allt li p{font-size:18.5px}
+.allt .il{font-size:19px;margin-top:22px;max-width:44em}
+.allt .il b{display:block;color:#7d580d}
+.nacht{margin-top:130px;padding:110px 0;background:#26304f;color:#fff}
+.nacht .wd li{border-top-color:#ffffff38}
+.nacht .wd li>b{color:#f0c874}
+.nacht .sl{margin:44px 0 0}
+.sb~.ww{margin-top:120px;margin-bottom:120px}
+.rw .stm{padding:56px 64px}
 @media(max-width:700px){
 .h{grid-template-rows:570px 168px}
 .eh{padding-top:96px}
@@ -858,6 +875,14 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 .s[data-k=glaube]>span i{display:block;font-size:18px;margin-top:8px}
 .s[data-k=gemeinschaft]{background-position:50% 50%}
 .top h1:lang(it){font-size:56px}
+.allt{margin-top:40px}
+.allt ul{grid-template-columns:1fr;gap:12px}
+.allt li{padding:20px 22px 22px}
+.nacht{margin-top:84px;padding:76px 0}
+.warum{padding-top:0}
+.warum .sl{margin-top:48px}
+.sb~.ww{margin-top:76px;margin-bottom:76px}
+.rw .stm{padding:32px 24px}
 }
 @media(max-width:420px){
 .halt{grid-template-rows:minmax(48px,1fr) auto}

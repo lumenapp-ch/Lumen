@@ -164,3 +164,8 @@ ul.check li{padding:16px 0;border-top:1px solid var(--line)}
   .bild .bald-i{display:none}
   .weihnacht .wn-w{font-size:20px}
 }
+/* Anleitung: die erste Woche, ein Tag je Zeile */
+ul.woche{list-style:none;margin:22px 0 0;padding:0}
+ul.woche li{display:grid;grid-template-columns:110px 1fr;gap:2px 24px;margin:0;padding:15px 0;border-top:1px solid #dccbad}
+ul.woche p{margin:0}
+@media(max-width:640px){ul.woche li{grid-template-columns:1fr}}

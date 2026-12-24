@@ -8,6 +8,7 @@
   wahl('[data-rat]', '[data-r]', 'rat', 'r');
   wahl('[data-alter]', '[data-a]', 'alter', 'a');
   wahl('[data-kr]', '[data-krp]', 'kr', 'krp');
+  wahl('[data-tw]', '[data-twp]', 'tw', 'twp');
   const s = $('.such');
   if (s) {
     const alle = $$('.fragen details, .fragen [data-frage]').map(d => [d, d.textContent.toLowerCase()]), leer = $('.leerf');

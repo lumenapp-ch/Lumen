@@ -66,22 +66,22 @@
   "it": "253f709d91750ea3"
  },
  "website/src/anleitung.html": {
-  "de": "bb2e6aaec1087e49",
-  "en": "a0f0b3c082d42daa",
-  "fr": "11c2c9bdd1fc592f",
-  "it": "e5822c9aac6e67d6"
+  "de": "694fbea1af5ff451",
+  "en": "e6a19dde5b21faef",
+  "fr": "3856e8b6e6d22da7",
+  "it": "74dc5ae39a6715d1"
  },
  "website/src/eltern.html": {
-  "de": "5ffe112676b8c959",
-  "en": "6c84eeb3aed2fa5e",
-  "fr": "9c75b90914593684",
-  "it": "3473018231867f09"
+  "de": "94dce246239eca61",
+  "en": "888ca2c29a78069c",
+  "fr": "0b434d3f939c78fc",
+  "it": "33ceec5fde49a4c0"
  },
  "website/src/hilfe.html": {
-  "de": "fef192f98e0d758e",
-  "en": "b0c834efc69051d5",
-  "fr": "9bbd9151034cb4c1",
-  "it": "7ca5957ea1b26dbf"
+  "de": "632123848bbce863",
+  "en": "0ebea4bf5ddeca53",
+  "fr": "9b21a16b0827c81b",
+  "it": "fcd960b0ee863d1c"
  },
  "website/src/index.html": {
   "de": "57d83752b6a45640",
@@ -90,10 +90,10 @@
   "it": "9277ff5ee7e383ea"
  },
  "website/src/routinen.html": {
-  "de": "52b7cc4170ee55e3",
-  "en": "f8bed7f002cdf14c",
-  "fr": "afeb7e9b9b3eac4b",
-  "it": "c220f768034ae8bf"
+  "de": "f87df72177aed416",
+  "en": "5dac155d7a67a861",
+  "fr": "08a61dac1f1b849a",
+  "it": "8ea53ed946e54011"
  },
  "website/src/rueckmeldung.html": {
   "de": "213c38a1ea5f2f52",
@@ -102,9 +102,9 @@
   "it": "c92f1eb378a95b74"
  },
  "website/src/saeulen.html": {
-  "de": "05468cb4495ba2f3",
-  "en": "e957bcb7ba14d0b7",
-  "fr": "ff617e2c9f2f7dbf",
-  "it": "c96a881b64f47792"
+  "de": "8047a64807cca50e",
+  "en": "239fcaca756308bb",
+  "fr": "877d4d4dbe755a4e",
+  "it": "86e3fa54010786b5"
  }
 }
