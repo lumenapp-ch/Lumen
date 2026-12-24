@@ -19,4 +19,9 @@ html.anim .tf-gruss{animation:grAn .5s ease-out}html.anim .tf-gruss .grb{animati
   .tf-gruss .gri{width:100%;margin:46vh 0 0;padding:0 24px calc(26px + env(safe-area-inset-bottom))}
   .tf-gruss h1{font-size:37px}.tf-gruss p{font-size:18px;line-height:1.45;margin-top:12px}.tf-gruss blockquote{font-size:17px;margin-top:14px}.tf-gruss .grl{margin-top:14px;font-size:18px}.tf-gruss .grk{margin-top:18px}
 }
+/* Kleine Handys: Bild und Schrift kleiner, damit die Überschrift nicht über dem Gesicht liegt */
+@media(max-width:820px) and (max-height:760px){
+  .tf-gruss .grb{height:42%}.tf-gruss .gri{margin-top:36vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .tf-gruss h1{font-size:28px}.tf-gruss p{font-size:16px;line-height:1.4;margin-top:8px}.tf-gruss blockquote{font-size:15.5px;margin-top:10px}.tf-gruss cite{font-size:14px}.tf-gruss .grl{margin-top:10px;font-size:16px}.tf-gruss .grk{margin-top:12px;gap:2px 26px}
+}
 @media(prefers-reduced-motion:reduce){.tf-gruss,.tf-gruss *{animation:none!important;transition:none!important}}
