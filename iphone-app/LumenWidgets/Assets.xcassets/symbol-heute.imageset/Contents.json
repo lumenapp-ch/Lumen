@@ -4,6 +4,17 @@
       "idiom": "universal",
       "scale": "3x",
       "filename": "heute@3x.png"
+    },
+    {
+      "idiom": "universal",
+      "scale": "3x",
+      "filename": "heute-dunkel@3x.png",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     }
   ],
   "info": {

@@ -4,6 +4,17 @@
       "idiom": "universal",
       "scale": "3x",
       "filename": "gebete@3x.png"
+    },
+    {
+      "idiom": "universal",
+      "scale": "3x",
+      "filename": "gebete-dunkel@3x.png",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     }
   ],
   "info": {
