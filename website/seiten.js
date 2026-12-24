@@ -9,14 +9,14 @@
   wahl('[data-alter]', '[data-a]', 'alter', 'a');
   const s = $('.such');
   if (s) {
-    const alle = $$('.fragen details').map(d => [d, d.textContent.toLowerCase()]), leer = $('.leerf');
+    const alle = $$('.fragen details, .fragen [data-frage]').map(d => [d, d.textContent.toLowerCase()]), leer = $('.leerf');
     s.oninput = () => {
       const w = s.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
       for (const [d, t] of alle) { d.hidden = !w.every(x => t.includes(x)); if (!d.hidden) n++; else d.open = false; }
-      $$('.fragen section').forEach(x => { x.hidden = !$('details:not([hidden])', x); });
+      $$('.fragen section').forEach(x => { if (!x.matches('[data-frage]')) x.hidden = !$('details:not([hidden])', x); });
       leer.hidden = n > 0;
     };
-    // Link auf eine bestimmte Frage (hilfe.html#streaming): gleich aufklappen
+    // Link auf eine bestimmte Frage : gleich aufklappen
     const zeig = () => { const d = document.getElementById(location.hash.slice(1)); if (d && d.matches('details')) { d.open = true; d.scrollIntoView({ block: 'center' }); } };
     addEventListener('hashchange', zeig); zeig();
   }
