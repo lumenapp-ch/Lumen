@@ -36,6 +36,28 @@ Die Zahlen sind am Rechner nachgerechnet (Python, ohne die Zwischenstufen der Ap
 
 **Grenzen:** Die Bilder wurden bei der Entwicklung mit KI-Unterstützung nur von einer Stelle eingeordnet, ohne Zweitprüfung. Eindeutige Pornografie wurde nicht mit echten Bildern gemessen, nur mit Textbeschreibungen; dafür zählt NSFWJS weiterhin mit. Tanz in ganz bedeckter Kleidung war in den Testbildern kaum vertreten. Ob eine Bewegung aufreizend ist, zeigt ein einzelnes Bild oft nicht.
 
+## Kurzvideos im Hochformat: eigene Stufe «reiz» (24.12.2026)
+
+TikTok, Reels und Shorts sehen anders aus als die Bilder, mit denen die Entscheidungsstufe oben angelernt ist. Für Videos im Hochformat zählt darum eine dritte Zahl, `reiz.json`: wieder 512 Gewichte und ein Wert dazu auf denselben Merkmalen, also ohne zusätzliches Modell und ohne messbar mehr Rechenzeit. Entscheidend ist ihr Schnitt über die letzten acht Stichproben (ein Drittel ganzes Bild, zwei Drittel näherer Ausschnitt) ab 0, bei «Normal» ab 1, bei auffälligem YouTube-Titel ab −0,3. Ein einzelnes auffälliges Bild zählt nur, wenn der Schnitt nicht dagegen spricht. Eindeutiges (NSFWJS) zählt immer. Die ersten drei Stichproben folgen alle 0,5 Sekunden, wenn das Gerät schnell genug ist. Regel: `kurzvideo`, `reizSchnitt`, `kurzBestaetigt` in `chrome-erweiterung/src/content.js`.
+
+**Angelernt** nur mit Material, das das erlaubt: Kinetics-700 und OpenVid-1M (beide CC BY 4.0), auf 9:16 zugeschnitten, dazu Open Images (Angaben CC BY 4.0) und einzeln eingeordnete Tanz- und Bühnenclips aus OpenVid-1M als harmlose Gegenbeispiele. Zur fertigen Stufe kommen kleine Anteile von `kopf` (0,15) und `figur` (0,05). **Nur zum Messen und für die Schwelle**, nie für die Gewichte: 3300 echte Kurzvideos aus zwei Sammlungen zu Forschungszwecken. Kein Video und kein Bild davon liegt im Repo.
+
+Gemessen an der Hälfte, die weder zum Üben noch für die Schwelle diente, Stufe «Streng», höchstens 10 Sekunden je Video:
+
+| Kurzvideos | bis 2.45.0 | neu |
+|---|---|---|
+| Aufreizend, TikTok, 24 | 75 % | 92 % |
+| Aufreizender Tanz, 33 | 64 % | 76 % |
+| Grenzwertig, 95 | 56 % | 70 % |
+| Harmlos, zufällig gewählt, 697 | 7,0 % | 4,4 % |
+| Harmlos, Mode und Kleidung, 141 | 21 % | 14 % |
+| Harmlos, mit Tanz im Titel, 168 | 11 % | 17 % |
+| Harmlos, Strassen- und Übungstanz, 107 | 0,9 % | 11 % |
+
+Die letzten zwei Zeilen sind der Preis: Mehr harmloser Tanz wird verdeckt als vorher.
+
+**Vorbehalte:** Die Testhälfte wurde mehrmals angesehen (eine erste Fassung, dann mehrere Schwellen der endgültigen), die Schwelle wurde an der anderen Hälfte gewählt. Eingeordnet hat nur eine Stelle, die aufreizenden Gruppen sind klein (24 und 33), und harmlose Videos, bei denen gar nichts auffiel, wurden nicht einzeln angesehen. Gerechnet wurde am Rechner mit einem Bild pro Sekunde, nicht in der App. Videos im Querformat laufen unverändert nach der Regel oben. Bewegung, Ton und Text im Bild sieht die Stufe nicht.
+
 ## Aufbau der Datei
 
 4 Byte Länge (uint32, little endian), Beschreibung als JSON (`breite`, `koepfe`, `feld`, `schichten`, `mittel`, `streuung`, `teile`), danach die Gewichte in der Reihenfolge von `teile`: bei `int8` zuerst eine Skala (float32) je Zeile, dann die Werte, sonst float32.
