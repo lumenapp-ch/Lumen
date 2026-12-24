@@ -1,7 +1,7 @@
 /* Festtagsgruss über der Startseite (gruss.js). «tf-» = behält seine Farben auch im Dunkelmodus */
 .tf-gruss{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--gr);color:#fff;display:flex;flex-direction:column;justify-content:center;transition:opacity .55s;-webkit-tap-highlight-color:transparent}
 .tf-gruss.weg{opacity:0;pointer-events:none}
-.tf-gruss .grb{position:absolute;inset:0 0 0 36%;background-size:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
+.tf-gruss .grb{position:absolute;inset:0 0 0 36%;background-size:cover;-webkit-mask-image:linear-gradient(90deg,transparent 10%,#000 42%);mask-image:linear-gradient(90deg,transparent 10%,#000 42%)}
 .tf-gruss .gri{position:relative;width:min(43%,560px);box-sizing:border-box;margin-left:clamp(28px,7vw,110px);padding:48px 0;pointer-events:none}.tf-gruss .gri button{pointer-events:auto}
 .tf-gruss h1{font:600 clamp(38px,4.900vw,66px)/1.08 var(--schrift-titel);letter-spacing:-.015em;margin:0;color:#fff;text-wrap:balance;overflow-wrap:break-word}
 .tf-gruss p{font-size:21px;line-height:1.5;margin:20px 0 0;color:#fff;text-wrap:pretty}

@@ -49,6 +49,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
   const b = $('bilder'), B = window.LUMEN_BILDER || {};
   const alle = Object.values(B), pexels = alle.filter(x => /Pexels/.test(x.quelle || ''));
   zeile(b, `${pexels.length} Fotos von Pexels`, 'Frei nutzbar nach der Pexels-Lizenz. Fotografin oder Fotograf steht bei jedem Bild unter Darstellung › Hintergrund.', ['Pexels-Lizenz']);
+  zeile(b, 'Bilder der Festtagsgrüsse', 'Fotos von Georg Manfred Heinlein (Advent, bearbeitet), Milany Figueroa (Weihnachten), Frank Cone (Neujahr), William Gullo (Ostern) und Chen Te (Pfingsten), alle von Pexels.', ['Pexels-Lizenz']);
   for (const x of alle.filter(x => !/Pexels/.test(x.quelle || ''))) {
     const q = x.quelle || '';
     const liz = (q.match(/CC BY-SA [34]\.0|CC0/) || [])[0];
