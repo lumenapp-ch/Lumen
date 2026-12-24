@@ -50,8 +50,8 @@ const plus = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() 
 
     // Links auf die frühere Seite führen in den Tagesablauf, eingetragene Zeiten sind da und lassen sich ändern
     p = await auf('timer'); const t = p; p = await auf('tagesablauf', () => t.click('#zuFokus'));
-    assert.match(p.url(), /#eigene$/); assert.match(await p.innerText('#ez'), /3:00 bis 3:30 Uhr[\s\S]*Lernen[\s\S]*14:00 bis 16:00 Uhr/);
-    await p.click('#ez details:nth-child(2) summary'); await p.fill('#ez details:nth-child(2) input[type=text]', 'Schule'); await w(900);
+    assert.match(p.url(), /#eigene$/); assert.match(await p.innerText('#ez'), /Lernen[\s\S]*14:00 bis 16:00 Uhr/); assert.match(await p.innerText('#ezNacht'), /3:00 bis 3:30 Uhr/, 'die Nacht steht als Verweis auf den Wochenplan');
+    await p.click('#ez details:nth-child(1) summary'); await p.fill('#ez details:nth-child(1) input[type=text]', 'Schule'); await w(900);
     const fz = lies('fokuszeiten.json'); assert.deepStrictEqual([fz.zeiten.length, fz.zeiten[0].titel, fz.zeiten[0].erlaubt[0], fz.schlaf.an], [1, 'Schule', 'moodle.ch', true]);
 
     // Werkzeuge ohne Doppeltes; der Kurs bleibt über «Kurse» erreichbar

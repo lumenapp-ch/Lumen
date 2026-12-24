@@ -176,17 +176,14 @@ enum Tasks {
 
     /// Erinnerungen als Mitteilungen (auch wenn Lumen geschlossen ist)
     static func scheduleReminders() {
-        let items = liste
-        removeNotes(prefix: "lumen.aufgabe.") {
-            Task { @MainActor in
-                for x in items where x["erledigt"] as? Bool != true {
-                    guard let d = Diary.noon(x["datum"] as? String ?? ""), let z = hmOK(x["zeit"]) else { continue }
-                    let p = z.split(separator: ":").compactMap { Int($0) }
-                    let at = Calendar(identifier: .gregorian).date(bySettingHour: p[0], minute: p[1], second: 0, of: d)!
-                    if at > Date() { notify("lumen.aufgabe.\(x["id"] ?? "")", "Erinnerung", x["t"] as? String ?? "", at: at) }
-                }
-            }
+        var neu: [UNNotificationRequest] = []
+        for x in liste where x["erledigt"] as? Bool != true {
+            guard let d = Diary.noon(x["datum"] as? String ?? ""), let z = hmOK(x["zeit"]) else { continue }
+            let p = z.split(separator: ":").compactMap { Int($0) }
+            guard let at = Calendar(identifier: .gregorian).date(bySettingHour: p[0], minute: p[1], second: 0, of: d), at > Date() else { continue }
+            neu += Mitteilungsplan.einmal("aufgaben", id: "lumen.aufgabe.\(x["id"] ?? "")", Mitteilungsplan.inhalt("aufgaben", I18n.t("Erinnerung"), x["t"] as? String ?? ""), wann: at)
         }
+        Mitteilungsplan.ersetzen(["lumen.aufgabe."], neu)
     }
 
     static func handle(_ cmd: String, _ arg: Any?, page: String) -> Any? {

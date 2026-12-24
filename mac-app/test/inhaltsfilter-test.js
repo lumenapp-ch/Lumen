@@ -48,6 +48,10 @@ const seite = {
   geschichteEn: ['A steamy night', 'She slowly slipped out of her dress. He kissed her neck as his hands roamed over her bare skin. She pulled him onto the bed, moaning softly as their bodies pressed together in desire.', true]
 };
 for (const [k, [h, b, soll]] of Object.entries(seite)) pruefe('Seite ' + k, seitenUrteil(h, b, '', true), soll);
+// Zwei Studien, die «Meine Routinen» nur nennt und nicht verlinkt, weil Lumen sie sperrt. Fällt eine Zeile hier durch, darf der Link in routinen.js dazu
+seite.studieEntzug = ['The Pornography “Rebooting” Experience: A Qualitative Analysis of Abstinence Journals on an Online Pornography Abstinence Forum', 'An increasing number of individuals are using online forums to abstain from pornography (colloquially called “rebooting”) due to self-perceived pornography-related problems. The present qualitative study explored phenomenological experiences of abstinence among members of an online “rebooting” forum. A total of 104 abstinence journals by male forum members were systematically analyzed using thematic analysis.', true];
+seite.studieGruende = ['Why do people watch pornography? The motivational basis of pornography use', 'Pornography use is a prevalent behavior. Eight pornography use motivations were identified: sexual pleasure, sexual curiosity, fantasy, boredom avoidance, lack of sexual satisfaction, emotional distraction or suppression, stress reduction, and self-exploration. The scale showed strong psychometric properties in three samples.', true];
+for (const k of ['studieEntzug', 'studieGruende']) pruefe('Seite ' + k, seitenUrteil(seite[k][0], seite[k][1], '', true), true);
 pruefe('Text Mail unpassend', textfilter.bad('Sie posiert im knappen Bikini am Strand, lasziv und sexy', true), true);
 pruefe('Text Wetter', textfilter.bad('Wetter: heiss und sonnig am Strand', true), false);
 
@@ -55,6 +59,7 @@ pruefe('Text Wetter', textfilter.bad('Wetter: heiss und sonnig am Strand', true)
 const s = { enabled: true, allowlist: [], blocklist: [], blockKeywords: true, blockDomains: true, blockExtended: false, safeSearch: true };
 const D = path.join(__dirname, '../data');
 const adr = u => { const r = filter.check(u, s, D); return typeof r === 'object' ? 'umleiten' : r; };
+for (const [, u] of fs.readFileSync(path.join(__dirname, '../ui/routinen.js'), 'utf8').match(/const QUELLE = \{([^]+?)\};/)[1].matchAll(/'(https:[^']+)'/g)) pruefe('Studie offen: ' + u, adr(u) === 'block', false);
 for (const u of ['https://web.archive.org/web/2020/https://pornhub.com/', 'https://archive.ph/newest/https://xhamster.com/', 'https://translate.google.com/translate?u=https://xvideos.com',
   'https://www-xvideos-com.translate.goog/', 'https://12ft.io/https://pornhub.com/', 'https://www.croxyproxy.com/', 'https://www.proxysite.com/', 'https://yandex.ru/images/search?text=a', 'https://image.baidu.com/search?word=a'])
   pruefe('Adresse gesperrt: ' + u, adr(u), 'block');
