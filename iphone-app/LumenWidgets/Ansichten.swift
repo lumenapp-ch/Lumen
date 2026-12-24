@@ -150,8 +150,8 @@ struct SucheAnsicht: View {
             .overlay {
                 // Der Kalender zeigt wie in Lumen das heutige Datum
                 if id == "kalender" {
-                    Text("\(Texte.kalender.component(.day, from: tag))").font(.system(size: 18, weight: .bold, design: .serif))
-                        .foregroundStyle(Color(red: 0.17, green: 0.18, blue: 0.23)).offset(y: 7)
+                    Text("\(Texte.kalender.component(.day, from: tag))").font(.system(size: 25, weight: .bold))
+                        .foregroundStyle(Color(red: 0.15, green: 0.19, blue: 0.31)).offset(y: 5.8)
                 }
             }
     }

@@ -27,7 +27,22 @@ if (typeof URL === 'undefined') {
   URL.prototype.toString = function () { return this.href; };
 }
 """#
-    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln), "allowlist": AppStore.shared.settings.allowlist] }
+    private static func settingsJS() -> [String: Any] { (["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln).merging(kurzImmerZu ? ["kurzvideos": "zu"] : [:]) { $1 }, "allowlist": AppStore.shared.settings.allowlist, "kurzUm": kurzUm] as [String: Any]).merging(kurzZeiten) { $1 } }
+    private static var kurzZeiten: [String: Any] { let s = AppStore.shared.settings; return ["kurzInstagram": s.kurzInstagram, "kurzFacebook": s.kurzFacebook, "kurzYoutube": s.kurzYoutube] }
+    /// Reels und Shorts: Zeit des Tages (wie kurzTick in main.js), gezählt nur, solange ein Video läuft
+    private static var kurzStand: [String: Any] { ["tag": UserDefaults.standard.string(forKey: "kurzTag") ?? "", "sek": UserDefaults.standard.dictionary(forKey: "kurzSek") ?? [:]] }
+    private static var kurzRegeln: [String: Any] { (["dienstRegeln": AppStore.shared.settings.dienstRegeln] as [String: Any]).merging(kurzZeiten) { $1 } }
+    static var kurzUm: [String] { call("kurzVorbei", [kurzStand, Diary.todayKey(), kurzRegeln])?.toArray() as? [String] ?? [] }
+    static func kurzIstUm(_ url: String) -> Bool { call("kurzVon", [url]).flatMap { $0.isObject ? $0.objectForKeyedSubscript("id")?.toString() : nil }.map { kurzUm.contains($0) } ?? false }
+    /// Kennung des Dienstes, dessen Zeit auf dieser Seite läuft
+    static func kurzZaehlt(_ url: String) -> String? { call("kurzZaehlt", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
+    static func kurzDazu(_ id: String, _ sek: Int) {
+        guard let v = call("kurzStand", [kurzStand, Diary.todayKey()]), v.isObject else { return }
+        var z = v.objectForKeyedSubscript("sek")?.toDictionary() as? [String: Any] ?? [:]
+        z[id] = ((z[id] as? NSNumber)?.intValue ?? 0) + sek
+        UserDefaults.standard.set(v.objectForKeyedSubscript("tag")?.toString() ?? "", forKey: "kurzTag")
+        UserDefaults.standard.set(z, forKey: "kurzSek")
+    }
     private static func call(_ fn: String, _ args: [Any]) -> JSValue? {
         ctx?.objectForKeyedSubscript("D")?.objectForKeyedSubscript(fn)?.call(withArguments: args)
     }
@@ -49,16 +64,27 @@ if (typeof URL === 'undefined') {
     static func startZiel(_ url: String) -> String? { call("startZiel", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
     static func name(_ url: String) -> String { call("name", [url])?.toString() ?? "" }
     static func regelText(_ url: String) -> String { call("regelText", [url, settingsJS()])?.toString() ?? "" }
-    /// So lange gilt eine Freigabe (30 Minuten, Streaming 3 Stunden)
-    static func minuten(_ url: String) -> Int { max(1, Int(call("minuten", [url])?.toInt32() ?? 30)) }
+    /// Braucht die Adresse eine Freigabe? Schlüssel des Dienstes oder nur seiner Kurzvideos (Reels, Shorts)
+    static func freigabeFuer(_ url: String) -> String? { call("freigabeFuer", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
+    /// «Reels» oder «Shorts», sonst leer
+    static func kurzName(_ url: String) -> String {
+        guard let v = call("kurzVon", [url]), v.isObject else { return "" }
+        return v.objectForKeyedSubscript("kurzName")?.toString() ?? ""
+    }
+    /// Was man auf YouTube von den Shorts sieht: zu, eingang (Menüpunkt) oder frei
+    static func shortsSicht(_ url: String) -> String {
+        guard stufe(url) == "schutz" else { return "zu" }
+        return call("kurzSicht", [url, settingsJS(), freieSchluessel])?.toString() ?? "zu"
+    }
+    /// So lange gilt eine Freigabe (Reels und Shorts wählbar, sonst 30 Minuten, Streaming 3 Stunden)
+    static func minuten(_ url: String) -> Int { max(1, Int(call("minuten", [url, settingsJS()])?.toInt32() ?? 30)) }
     /// Film-Dienst mit Kopierschutz (Netflix, Disney+ …)?
     static func streaming(_ url: String) -> Bool { call("streaming", [url])?.toBool() ?? false }
     static func basis(_ host: String) -> String { call("basis", [host])?.toString() ?? host }
     static func schluessel(_ url: String) -> String? { call("schluessel", [url]).flatMap { $0.isString ? $0.toString() : nil } }
     /// Seitenstil des Dienstes (blendet z. B. Reels aus), falls Schutz gilt
     static func css(_ url: String) -> String? {
-        guard stufe(url) == "schutz", let c = ctx else { return nil }
-        let r = c.evaluateScript("(u => { try { const d = D.finde(new URL(u).hostname); return d && d.css || ''; } catch (e) { return ''; } })")?.call(withArguments: [url])?.toString() ?? ""
+        let r = call("stil", [url, settingsJS(), freieSchluessel])?.toString() ?? ""
         return r.isEmpty ? nil : r
     }
     /// Zusatz-Skript des Dienstes (z. B. Spotify), falls Schutz gilt
@@ -84,7 +110,10 @@ if (typeof URL === 'undefined') {
     }
     /// Freigaben auf Zeit (30 Min., Streaming 3 Std.) für Dienste mit Stufe «freigabe»
     static var frei: [String: Date] = [:]
-    static func istFrei(_ url: String) -> Bool { schluessel(url).map { (frei[$0] ?? .distantPast) > Date() } ?? false }
+    static func istFrei(_ schluessel: String) -> Bool { (frei[schluessel] ?? .distantPast) > Date() }
+    private static var freieSchluessel: [String] { frei.keys.filter { istFrei($0) } }
+    /// Reels und Shorts: für Kinder und Minderjährige immer gesperrt
+    static var kurzImmerZu: Bool { Kinder.shared.aktiv || Alter.unter18 }
 }
 
 /// Messenger wie am Mac (1.44). Am iPhone gibt es die eigenen Apps; im Lumen-Browser läuft nur Telegram gut.
@@ -237,6 +266,12 @@ enum WebApps {
         if st == "zu" { return ["ok": false, "fehler": Dienste.regelText(url)] }
         return ["ok": true, "name": Dienste.name(url), "stufe": st, "text": Dienste.regelText(url)]
     }
+    /// Gleiche Prüfung wie bei den Web-Apps, bevor ein Messenger auf die Startseite kommt; nil: darf hin
+    static func messengerFehler(_ k: String) -> String? {
+        guard !Kinder.shared.aktiv, let u = Messenger.urls[k] else { return "Diese Seite ist in Lumen gesperrt und lässt sich nicht hinzufügen." }
+        let r = pruefenURL(u)
+        return r["ok"] as? Bool == true ? nil : r["fehler"] as? String ?? "Das hat nicht geklappt."
+    }
     static func pruefen(_ arg: Any?) async -> Any? {
         guard let u = adresse(arg) else { return ["ok": false, "leer": true] }
         var r = pruefenURL(u); r["url"] = u; return r
@@ -246,7 +281,7 @@ enum WebApps {
         guard let base = URL(string: url), let origin = URL(string: "/", relativeTo: base)?.absoluteURL else { return nil }
         var kand: [(URL, Bool)] = []
         // Cookie-Zustimmungsseite (z. B. consent.youtube.com) überspringen, deren Symbol wäre falsch (Mac 21.12.)
-        if let (d, r) = try? await URLSession.shared.data(from: base), !(r.url?.host ?? "").hasPrefix("consent."), let html = String(data: d.prefix(400_000), encoding: .utf8) {
+        if let (d, r) = try? await URLSession.shared.data(for: URLRequest(url: base, timeoutInterval: 8)), !(r.url?.host ?? "").hasPrefix("consent."), let html = String(data: d.prefix(400_000), encoding: .utf8) {
             let re = try? NSRegularExpression(pattern: "<link\\b[^>]*>", options: .caseInsensitive)
             var gef: [(URL, Int, Bool)] = []
             for m in re?.matches(in: html, range: NSRange(html.startIndex..., in: html)) ?? [] {
@@ -266,7 +301,7 @@ enum WebApps {
         kand = extra.compactMap { URL(string: $0) }.filter { $0.scheme == "https" }.map { ($0, true) } + kand
         kand += [(origin.appendingPathComponent("apple-touch-icon.png"), true), (origin.appendingPathComponent("favicon.ico"), false)]
         for (u, voll) in kand {
-            guard let (d, r) = try? await URLSession.shared.data(from: u), (r as? HTTPURLResponse)?.statusCode == 200, !d.isEmpty, d.count <= 300_000 else { continue }
+            guard let (d, r) = try? await URLSession.shared.data(for: URLRequest(url: u, timeoutInterval: 8)), (r as? HTTPURLResponse)?.statusCode == 200, !d.isEmpty, d.count <= 300_000 else { continue }
             let typ = (r.mimeType ?? "").lowercased()
             guard ["image/png", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml", "image/jpeg", "image/webp", "image/gif"].contains(typ) else { continue }
             return ("data:\(typ);base64," + d.base64EncodedString(), voll)
@@ -328,6 +363,7 @@ enum WebApps {
         let nm = !name(a["name"]).isEmpty && bel == nil ? name(a["name"]) : ((bel?["name"] as? String) ?? (pr["name"] as? String ?? ""))
         l.append(["id": id, "url": wurl, "host": URL(string: wurl)?.host ?? host, "name": nm, "ton": toene.contains(a["ton"] as? String ?? "") ? a["ton"]! : "navy",
                   "icon": sym?.0 ?? "", "voll": sym?.1 ?? false, "symFest": sym != nil && !(bel?["icons"] as? [String] ?? []).isEmpty, "symVersuch": Date().timeIntervalSince1970 * 1000, "gruppe": bel?["gruppe"] ?? "", "at": Date().timeIntervalSince1970 * 1000])
+        if !still { zuletztDazu(id) }
         if still { cache = l; if let d = try? JSONSerialization.data(withJSONObject: l) { try? d.write(to: file, options: .atomic) } } else { speichern(l) }
         return ["ok": true, "id": id, "icon": sym != nil]
     }
@@ -360,10 +396,19 @@ enum WebApps {
         l += laden().map { w in
             ["id": w["id"] ?? "", "name": name(w["name"]), "icon": (w["icon"] as? String) ?? "", "ton": w["ton"] as? String ?? "navy"]
         }
-        return l.enumerated().sorted { a, b in
+        var r = l.enumerated().sorted { a, b in
             let x = oft[a.element["id"] as? String ?? ""] ?? 0, y = oft[b.element["id"] as? String ?? ""] ?? 0
             return x == y ? a.offset < b.offset : x > y
         }.map { $0.element }
+        // Eben Hinzugefügtes bleibt eine Woche in der ersten Reihe, sonst verschwände es ungenutzt gleich hinter «Alle»
+        let u = UserDefaults.standard
+        if let neu = u.string(forKey: "webAppNeu"), Date().timeIntervalSince1970 - u.double(forKey: "webAppNeuAt") < 7 * 86400,
+           let i = r.firstIndex(where: { $0["id"] as? String == neu }), i > 2 { r.insert(r.remove(at: i), at: 2) }
+        return r
+    }
+    static func zuletztDazu(_ id: String) {
+        UserDefaults.standard.set(id, forKey: "webAppNeu")
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "webAppNeuAt")
     }
     private static var zaehler: [String: Int] { UserDefaults.standard.dictionary(forKey: "webAppsBenutzt") as? [String: Int] ?? [:] }
     /// Echtes Logo eines eingeschalteten Dienstes («instagram», «telegram»), sonst nil
