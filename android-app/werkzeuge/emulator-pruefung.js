@@ -69,11 +69,18 @@ const ADMIN_SEITE = ueberListe("su 0 am start -n 'com.android.settings/.Settings
 const WAECHTER_LISTE = ueberListe('am start -a android.settings.ACCESSIBILITY_SETTINGS', /^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i);
 async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false, frist = 9000) {
   sh('input keyevent 3'); await warte(1500); const vorher = beweis ? gemeldet() : 0;
+  // Direkt nach dem Neustart braucht Chrome bis zu 5 Sekunden, bis es erscheint. Bis dahin steht noch die Startseite da, und das sähe wie
+  // «gesperrt» aus (24.12.). Darum zuerst warten, bis Android Chrome wirklich gezeigt hat, und danach muss es weg bleiben.
+  const chrome = typeof befehl === 'string' && befehl.includes('com.android.chrome');
+  const gezeigt = () => (sh('logcat -d -s ActivityTaskManager ActivityManager').match(/.*Displayed com\.android\.chrome\/.*/g) || []).pop() || '';
+  const zuletzt = chrome ? gezeigt() : '';
   const start = typeof befehl === 'function' ? await befehl() : sh(befehl); if (/Error|Exception|denied|not found/i.test(start)) console.log(name, start.trim().slice(0, 400));
   await warte(700); const zuerst = vorne();
   if (erlaubt) await warte(5000);
   const zuhause = () => { const v = vorne(); return v && !/settings|packageinstaller|vending|chrome|youtube|vpndialogs|permissioncontroller|^Application/i.test(v); };
-  const weg = erlaubt ? zuhause() : await bis(zuhause, frist, 500);
+  if (chrome && !await bis(() => gezeigt() !== zuletzt, 15000, 500)) console.log(name, 'Chrome ist nicht erschienen');
+  const bleibtWeg = async () => { if (!zuhause()) return false; if (chrome) await warte(2500); return zuhause(); };
+  const weg = erlaubt ? zuhause() : await bis(bleibtWeg, frist, 500);
   foto(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40));
   const belegt = !beweis || await bis(() => gemeldet() > vorher, 6000, 500);
   pruefe(name, erlaubt ? !weg : weg && belegt, `${belegt ? '' : 'Wächter hat nichts gemeldet, '}zuerst ${zuerst}, danach ${vorne()}`);
