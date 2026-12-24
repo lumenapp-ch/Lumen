@@ -57,6 +57,8 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     await s.evaluate(() => { window.lumenKacheln = 'kurs-kurs'; window.lumenKachelnNeu(); }); assert.deepStrictEqual(await kacheln(), ['sk', 'heuteCard'], 'Unsinn: Voreinstellung');
     // Darstellung: wählen, tauschen, bleibt gespeichert
     const fenster = async re => { for (let i = 0; i < 100; i++) { const x = app.windows().filter(x => !x.isClosed() && re.test(x.url())).pop(); if (x) return x; await w(100); } throw new Error('fehlt: ' + re); };
+    // An Festtagen (ab Heiligabend 16 Uhr) liegt der Festgruss über der Seite
+    if (await s.$('.tf-gruss')) { await s.click('.tf-gruss .grj'); await s.waitForSelector('.tf-gruss', { state: 'detached' }); }
     await s.click('#anpassen'); const d = await fenster(/app\/werkzeuge/);
     await d.click('#kachelnAuf'); await d.waitForSelector('#kachelCard', { state: 'visible' });
     await d.click('#kKlein >> text=Mein Kurs'); await d.waitForSelector('#kKlein .on >> text=Mein Kurs');
