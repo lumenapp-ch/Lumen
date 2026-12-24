@@ -1685,9 +1685,9 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
   }
 });
 
-// ../../../home/user/Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
+// node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs
 var require_dist = __commonJS({
-  "../../../home/user/Lumen/mac-app/node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
+  "node_modules/@ghostery/adblocker-electron-preload/dist/index.cjs"() {
     "use strict";
     var electron = require("electron");
     var SCRIPT_ID = "ghostery-adblocker-script";
@@ -1895,9 +1895,9 @@ var require_dist = __commonJS({
   }
 });
 
-// ../../../home/user/Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
+// node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js
 var require_autoconsent_cjs = __commonJS({
-  "../../../home/user/Lumen/mac-app/node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
+  "node_modules/@duckduckgo/autoconsent/dist/autoconsent.cjs.js"(exports, module2) {
     "use strict";
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
