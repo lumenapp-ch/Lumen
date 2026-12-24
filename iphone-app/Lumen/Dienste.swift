@@ -27,7 +27,7 @@ if (typeof URL === 'undefined') {
   URL.prototype.toString = function () { return this.href; };
 }
 """#
-    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln), "allowlist": AppStore.shared.settings.allowlist] }
+    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln).merging(kurzImmerZu ? ["kurzvideos": "zu"] : [:]) { $1 }, "allowlist": AppStore.shared.settings.allowlist, "kurzMinuten": AppStore.shared.settings.kurzMinuten] }
     private static func call(_ fn: String, _ args: [Any]) -> JSValue? {
         ctx?.objectForKeyedSubscript("D")?.objectForKeyedSubscript(fn)?.call(withArguments: args)
     }
@@ -49,16 +49,27 @@ if (typeof URL === 'undefined') {
     static func startZiel(_ url: String) -> String? { call("startZiel", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
     static func name(_ url: String) -> String { call("name", [url])?.toString() ?? "" }
     static func regelText(_ url: String) -> String { call("regelText", [url, settingsJS()])?.toString() ?? "" }
-    /// So lange gilt eine Freigabe (30 Minuten, Streaming 3 Stunden)
-    static func minuten(_ url: String) -> Int { max(1, Int(call("minuten", [url])?.toInt32() ?? 30)) }
+    /// Braucht die Adresse eine Freigabe? Schlüssel des Dienstes oder nur seiner Kurzvideos (Reels, Shorts)
+    static func freigabeFuer(_ url: String) -> String? { call("freigabeFuer", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
+    /// «Reels» oder «Shorts», sonst leer
+    static func kurzName(_ url: String) -> String {
+        guard let v = call("kurzVon", [url]), v.isObject else { return "" }
+        return v.objectForKeyedSubscript("kurzName")?.toString() ?? ""
+    }
+    /// Was man auf YouTube von den Shorts sieht: zu, eingang (Menüpunkt) oder frei
+    static func shortsSicht(_ url: String) -> String {
+        guard stufe(url) == "schutz" else { return "zu" }
+        return call("kurzSicht", [url, settingsJS(), freieSchluessel])?.toString() ?? "zu"
+    }
+    /// So lange gilt eine Freigabe (Reels und Shorts wählbar, sonst 30 Minuten, Streaming 3 Stunden)
+    static func minuten(_ url: String) -> Int { max(1, Int(call("minuten", [url, settingsJS()])?.toInt32() ?? 30)) }
     /// Film-Dienst mit Kopierschutz (Netflix, Disney+ …)?
     static func streaming(_ url: String) -> Bool { call("streaming", [url])?.toBool() ?? false }
     static func basis(_ host: String) -> String { call("basis", [host])?.toString() ?? host }
     static func schluessel(_ url: String) -> String? { call("schluessel", [url]).flatMap { $0.isString ? $0.toString() : nil } }
     /// Seitenstil des Dienstes (blendet z. B. Reels aus), falls Schutz gilt
     static func css(_ url: String) -> String? {
-        guard stufe(url) == "schutz", let c = ctx else { return nil }
-        let r = c.evaluateScript("(u => { try { const d = D.finde(new URL(u).hostname); return d && d.css || ''; } catch (e) { return ''; } })")?.call(withArguments: [url])?.toString() ?? ""
+        let r = call("stil", [url, settingsJS(), freieSchluessel])?.toString() ?? ""
         return r.isEmpty ? nil : r
     }
     /// Zusatz-Skript des Dienstes (z. B. Spotify), falls Schutz gilt
@@ -84,7 +95,10 @@ if (typeof URL === 'undefined') {
     }
     /// Freigaben auf Zeit (30 Min., Streaming 3 Std.) für Dienste mit Stufe «freigabe»
     static var frei: [String: Date] = [:]
-    static func istFrei(_ url: String) -> Bool { schluessel(url).map { (frei[$0] ?? .distantPast) > Date() } ?? false }
+    static func istFrei(_ schluessel: String) -> Bool { (frei[schluessel] ?? .distantPast) > Date() }
+    private static var freieSchluessel: [String] { frei.keys.filter { istFrei($0) } }
+    /// Reels und Shorts: für Kinder und Minderjährige immer gesperrt
+    static var kurzImmerZu: Bool { Kinder.shared.aktiv || Alter.unter18 }
 }
 
 /// Messenger wie am Mac (1.44). Am iPhone gibt es die eigenen Apps; im Lumen-Browser läuft nur Telegram gut.

@@ -47,6 +47,7 @@ main .ab:not(.auf),main .tiles:not(.auf){display:none}main{min-height:100vh;disp
 /* Dienste: Regel und Seitenleiste in einer Zeile */
 .dz{display:grid;grid-template-columns:minmax(0,1fr) 290px 52px;gap:4px 14px;align-items:center;padding:11px 0;border-top:1px solid #f1e9da}.dz:first-child{border-top:0}
 .dz b{display:block}.dz small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.dz .warum{grid-column:1/-1;margin:4px 0 2px;padding:11px 14px;border-radius:12px;background:#f8f1e3;font-size:13px;line-height:1.5}.dz .warum p{margin:0}.dz .warum label{display:flex;align-items:center;gap:12px;margin:10px 0 6px;font-weight:700}.dz .warum label[hidden]{display:none}.dz .warum select{width:auto}
 .dz-titel{margin:22px 0 8px;font-size:15px}
 .dz.kopf{font:700 11.5px LumenText,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#a8781f;padding:9px 0}.dz>:nth-child(3){justify-self:end}
 .dz details{grid-column:1/-1}.dz summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:13px}
@@ -150,7 +151,7 @@ main .ab:not(.auf),main .tiles:not(.auf){display:none}main{min-height:100vh;disp
     <label class="row"><input type="checkbox" id="imageFilter"><span>Bilder mit KI prüfen und anstössige verwischen</span></label>
     <label class="row"><input type="checkbox" id="bildschirmPruefung"><span>Sichtbaren Bereich zusätzlich prüfen (fängt Bilder, die Seiten auf Umwegen zeigen)</span></label>
     <label class="row"><input type="checkbox" id="videoFilter"><span>Videos erst nach der Prüfung abspielen<small>YouTube startet sofort und bleibt unscharf, bis das erste Bild geprüft ist. Danach prüft Lumen laufend weiter.</small></span></label>
-    <label class="row"><input type="checkbox" id="youtubeRuhig"><span>YouTube in Ruhe<small>Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.</small></span></label>
+    <label class="row"><input type="checkbox" id="youtubeRuhig"><span>YouTube in Ruhe<small>Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts ohne Freigabe, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.</small></span></label>
     <label class="row"><input type="checkbox" id="shopMode"><span>Einkaufen in Kleidergeschäften<small>Erkennt Online-Shops und lässt dort Produktfotos und Begriffe wie «Unterwäsche» zu, damit du normal einkaufen kannst. Fotos mit Models in Unterwäsche bleiben verwischt, Eindeutiges bleibt gesperrt. In schwierigen Zeiten und in der Abendruhe gilt wieder die volle Strenge.</small></span></label>
     <label class="row"><label class="row"><input type="checkbox" id="textFilter"><span>Texte prüfen<small>Sperrt Seiten mit vielen anzüglichen Begriffen, z. B. Liedtexte. Sachliche Seiten zu Aufklärung, Gesundheit oder Hilfe bleiben offen.</small></span></label>
       </div>

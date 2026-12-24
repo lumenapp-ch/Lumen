@@ -34,6 +34,7 @@ struct FilterSettings: Codable, Equatable {
     var riskLearning = true        // schwierige Zeiten lernen und dann strenger sein
     var reportEmail = ""           // Wochenbericht an die Vertrauensperson
     var reportDay = 1              // 0 = Sonntag, 1 = Montag …
+    var kurzMinuten = 15           // Reels und Shorts: Minuten je Freigabe
     var dienstRegeln: [String: String] = [:]   // Schutzregeln je Dienst (offen, schutz, freigabe, zu), nur Abweichungen
     var messenger: [String] = []               // gewählte Messenger (am iPhone: nur Telegram im Browser)
     var modus = "kampf"            // «kampf» oder «glaube» (Sicher surfen und im Glauben wachsen, wie Mac 1.51)
@@ -74,6 +75,7 @@ struct FilterSettings: Codable, Equatable {
         reportEmail = try c.decodeIfPresent(String.self, forKey: .reportEmail) ?? d.reportEmail
         reportDay = try c.decodeIfPresent(Int.self, forKey: .reportDay) ?? d.reportDay
         modus = try c.decodeIfPresent(String.self, forKey: .modus) ?? d.modus
+        kurzMinuten = try c.decodeIfPresent(Int.self, forKey: .kurzMinuten) ?? d.kurzMinuten
         dienstRegeln = try c.decodeIfPresent([String: String].self, forKey: .dienstRegeln) ?? d.dienstRegeln
         messenger = try c.decodeIfPresent([String].self, forKey: .messenger) ?? d.messenger
     }
@@ -300,7 +302,7 @@ final class AppStore: ObservableObject {
             || (a.strict && !b.strict)
             || (!a.shopMode && b.shopMode)
             || (a.modus != "glaube" && b.modus == "glaube")
-            || Dienste.lockerer(a.dienstRegeln, b.dienstRegeln)
+            || b.kurzMinuten > a.kurzMinuten || Dienste.lockerer(a.dienstRegeln, b.dienstRegeln)
         Report.count("aenderungen")
         if looser { Report.count("gelockert") }
     }

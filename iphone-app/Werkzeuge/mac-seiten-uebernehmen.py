@@ -106,9 +106,8 @@ if yt.exists():
         "};\n"
         "const webFrame = { insertCSS: css => { const st = document.createElement('style'); st.textContent = css + IOS_CSS; (document.head || document.documentElement).appendChild(st); } };\n"
         "// zusätzlich für die Handy-Seite m.youtube.com\n"
-        "const IOS_CSS = 'ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytm-comment-section-renderer, ytm-comments-entry-point-header-renderer,'"
-        " + 'ytm-browse[page-subtype=\"home\"] ytm-rich-grid-renderer, ytm-item-section-renderer[section-identifier=\"related-items\"], ytm-autonav-toggle-button-container,'"
-        " + 'ytm-pivot-bar-item-renderer:has(.pivot-shorts) { display: none !important; }';")
+        "const IOS_CSS = 'ytm-comment-section-renderer, ytm-comments-entry-point-header-renderer,'"
+        " + 'ytm-browse[page-subtype=\"home\"] ytm-rich-grid-renderer, ytm-item-section-renderer[section-identifier=\"related-items\"], ytm-autonav-toggle-button-container { display: none !important; }';")
     # Texte in der Lumen-Sprache (am Mac build/lt.js über IPC); am iPhone setzt die App window.__lumenLT
     t = t.replace("const lt = require('./lt.js');",
         "const lt = (s, ...w) => { const v = (window.__lumenLT || {})[s] ?? s; return w.length ? v.replace(/\\{(\\d)\\}/g, (_, i) => w[+i] ?? '') : v; };")

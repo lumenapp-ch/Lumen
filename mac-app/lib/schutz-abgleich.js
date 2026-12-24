@@ -9,7 +9,7 @@ const FELDER = {
   enabled: 'an', blockDomains: 'an', blockExtended: 'an', blockKeywords: 'an', safeSearch: 'an', imageFilter: 'an',
   bildschirmPruefung: 'an', messengerPruefen: 'an', videoFilter: 'an', textFilter: 'an', strict: 'an', focusGuard: 'an', youtubeRuhig: 'an', riskLearning: 'an', versuchePause: 'an',
   allowlist: 'weniger', blocklist: 'mehr', focusSites: 'mehr', messenger: 'weniger',
-  focusMinutes: 'minuten', focusLongMinutes: 'minuten', atemAb: 'minuten', atemSeiten: 'mehr',
+  kurzMinuten: 'minuten', focusMinutes: 'minuten', focusLongMinutes: 'minuten', atemAb: 'minuten', atemSeiten: 'mehr',
   eveningFrom: 'wert', eveningTo: 'wert', shopMode: 'wert', dienstRegeln: 'wert', modus: 'wert',
   // nur Mac (am iPhone mitgetragen, aber nicht angewendet)
   systemWide: 'an', vpnSperren: 'an', fremdeBrowserSperren: 'an', telegramNurKontakte: 'an',
@@ -147,7 +147,7 @@ const NAMEN = {
   riskLearning: 'Schwierige Zeiten lernen', versuchePause: 'Pause nach mehreren Versuchen', allowlist: 'Immer erlaubte Seiten', blocklist: 'Eigene gesperrte Seiten',
   focusSites: 'Ablenkende Seiten', messenger: 'Messenger', messengerPruefen: 'Bilder in Messengern erst nach der Prüfung', focusMinutes: 'Minuten bis zur Unterbrechung',
   focusLongMinutes: 'Minuten bis zur Pause', atemAb: 'Atempause ab', atemSeiten: 'Seiten mit Atempause', eveningFrom: 'Abendruhe ab', eveningTo: 'Abendruhe bis', shopMode: 'Einkaufen',
-  dienstRegeln: 'Regeln für Dienste', modus: 'Ausrichtung', systemWide: 'Sperrliste für alle Apps', vpnSperren: 'VPN sperren',
+  kurzMinuten: 'Minuten für Reels und Shorts', dienstRegeln: 'Regeln für Dienste', modus: 'Ausrichtung', systemWide: 'Sperrliste für alle Apps', vpnSperren: 'VPN sperren',
   fremdeBrowserSperren: 'Andere Browser sperren', telegramNurKontakte: 'Telegram nur Kontakte', blockedApps: 'Gesperrte Apps',
   appAusnahmen: 'Erlaubte Apps', telegramFrei: 'Freigegebene Telegram-Kanäle', browserMinutes: 'Zeitlimit Browser',
   quietFrom: 'Sperrzeit ab', quietTo: 'Sperrzeit bis', appLimits: 'Zeitlimits für Apps', blockMediaDownloads: 'Downloads von Bildern und Filmen'

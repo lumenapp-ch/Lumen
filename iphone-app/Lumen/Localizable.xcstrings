@@ -111,6 +111,28 @@
         }
       }
     },
+    "%lld Minuten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minuti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutes"
+          }
+        }
+      }
+    },
     "%lld gewählt": {
       "localizations": {
         "fr": {
@@ -1227,6 +1249,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "On the Mac: Settings › Sync between devices › “Connect iPhone”."
+          }
+        }
+      }
+    },
+    "Am besten begrenzt lassen: Der Filter arbeitet nicht zu 100 Prozent, einzelne heikle Videos können durchrutschen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mieux vaut garder une limite : le filtre n’est pas fiable à 100 %, certaines vidéos délicates peuvent passer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meglio lasciare un limite: il filtro non è sicuro al 100%, qualche video delicato può sfuggire."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best kept limited: the filter isn’t 100 per cent accurate, so the odd unsuitable video can slip through."
           }
         }
       }
@@ -5667,6 +5711,28 @@
         }
       }
     },
+    "Entdecken bleibt zu. Für Reels gilt eine eigene Regel.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explorer reste bloqué. Les Reels ont leur propre règle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esplora resta bloccato. Per i Reels vale una regola a parte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explore stays blocked. Reels have their own rule."
+          }
+        }
+      }
+    },
     "Entfernen": {
       "localizations": {
         "fr": {
@@ -6107,6 +6173,28 @@
         }
       }
     },
+    "Für Minderjährige bleiben sie gesperrt.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les mineurs, ils restent bloqués."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per i minorenni restano bloccati."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They stay blocked for under-18s."
+          }
+        }
+      }
+    },
     "Für Minderjährige ist das immer eingeschaltet.": {
       "localizations": {
         "fr": {
@@ -6125,6 +6213,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "This is always on for under-18s."
+          }
+        }
+      }
+    },
+    "Für Reels gilt eine eigene Regel. Chats gehen hier vielleicht nicht.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Reels ont leur propre règle. Les discussions ne marchent peut-être pas ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per i Reels vale una regola a parte. Le chat qui potrebbero non funzionare."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reels have their own rule. Chats may not work here."
+          }
+        }
+      }
+    },
+    "Für Shorts gilt eine eigene Regel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Shorts ont leur propre règle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per gli Shorts vale una regola a parte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shorts have their own rule"
           }
         }
       }
@@ -7863,24 +7995,24 @@
         }
       }
     },
-    "Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.": {
+    "Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts ohne Freigabe, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de recommandations sur l’accueil ni à côté de la vidéo, pas de Shorts, pas de vidéo suivante automatique, pas de commentaires. La recherche, les abonnements et la vidéo restent."
+            "value": "Pas de recommandations sur l’accueil ni à côté de la vidéo, pas de Shorts sans autorisation, pas de vidéo suivante automatique, pas de commentaires. La recherche, les abonnements et la vidéo restent."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niente consigli in home e accanto al video, niente Shorts, nessun video successivo automatico, niente commenti. Restano ricerca, iscrizioni e il video stesso."
+            "value": "Niente consigli in home e accanto al video, niente Shorts senza autorizzazione, nessun video successivo automatico, niente commenti. Restano ricerca, iscrizioni e il video stesso."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No recommendations on the home page or next to the video, no Shorts, no autoplay, no comments. Search, subscriptions and the video itself remain."
+            "value": "No recommendations on the home page or next to the video, no Shorts without approval, no autoplay, no comments. Search, subscriptions and the video itself remain."
           }
         }
       }
@@ -10605,6 +10737,28 @@
         }
       }
     },
+    "Nur mit Freigabe": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seulement avec autorisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo con autorizzazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only with approval"
+          }
+        }
+      }
+    },
     "Nur mit Freigabe, je 30 Minuten": {
       "localizations": {
         "fr": {
@@ -10711,6 +10865,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Or enter the recovery code"
+          }
+        }
+      }
+    },
+    "Offen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
           }
         }
       }
@@ -11221,46 +11397,24 @@
         }
       }
     },
-    "Reels bleiben zu. Chats gehen hier vielleicht nicht.": {
+    "Reels und Shorts": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les Reels restent bloqués. Les discussions ne marchent peut-être pas ici."
+            "value": "Reels et Shorts"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I Reels restano bloccati. Le chat qui potrebbero non funzionare."
+            "value": "Reels e Shorts"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reels stay blocked. Chats may not work here."
-          }
-        }
-      }
-    },
-    "Reels und Entdecken bleiben zu": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reels et Explorer restent bloqués"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reels ed Esplora restano bloccati"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reels and Explore stay blocked"
+            "value": "Reels and Shorts"
           }
         }
       }
@@ -11853,28 +12007,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Collapse sidebar"
-          }
-        }
-      }
-    },
-    "Shorts bleiben zu": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les Shorts restent bloqués"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli Shorts restano bloccati"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shorts stay blocked"
           }
         }
       }
@@ -12953,6 +13085,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Timer and alarm"
+          }
+        }
+      }
+    },
+    "Tipp: 15 Minuten pro Mal. Bei Kurzvideos kommt immer gleich das nächste, so vergeht schnell mehr Zeit, als man wollte.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conseil : 15 minutes à la fois. Avec les vidéos courtes, la suivante arrive aussitôt, et on y passe vite plus de temps que prévu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consiglio: 15 minuti alla volta. Con i video brevi arriva subito il successivo, e passa in fretta più tempo di quanto volevi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: 15 minutes at a time. With short videos the next one always follows straight away, so more time goes by than you meant to spend."
           }
         }
       }
@@ -14557,6 +14711,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shows the page “Protect your home” under “More”: how to set up a filter on your Wi-Fi, including for TVs, consoles and guests."
+          }
+        }
+      }
+    },
+    "Zeit pro Freigabe": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée par autorisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo per autorizzazione"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time per approval"
           }
         }
       }

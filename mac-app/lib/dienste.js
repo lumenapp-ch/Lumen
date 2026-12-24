@@ -58,15 +58,29 @@ const STREAMING = [
   ['rakutentv', 'Rakuten TV', ['rakuten.tv']]
 ];
 
+// Kurzvideos (Wahl der Person, 24.12.): Reels und Shorts gehen wie TikTok nur mit Freigabe auf, je Dienst für eine wählbare Zeit, der Filter läuft mit.
+// Eine Regel für alle drei Dienste, einstellbar durch die Vertrauensperson (dienstRegeln.kurzvideos). Je Dienst:
+//   kurz: Adressen der Kurzvideos, kurzName, kurzCss: Vorschauen und Links, sichtbar erst mit Freigabe,
+//   kurzEingang: der Menüpunkt, der zur Freigabe führt (nur bei «Gesperrt» ausgeblendet)
+const KURZ = 'kurzvideos';
+const KURZ_MIN = 15, KURZ_ZEITEN = [5, 10, 15, 20, 30, 45, 60]; // Minuten je Freigabe, wählbar (settings.kurzMinuten)
+
 const DIENSTE = [
+  { id: KURZ, name: 'Reels und Shorts', hosts: [], stufe: 'freigabe', text: 'Die Kurzvideos auf Instagram, Facebook und YouTube.',
+    warum: 'Am besten begrenzt lassen: Der Filter arbeitet nicht zu 100 Prozent, einzelne heikle Videos können durchrutschen.',
+    tipp: 'Tipp: 15 Minuten pro Mal. Bei Kurzvideos kommt immer gleich das nächste, so vergeht schnell mehr Zeit, als man wollte.' },
   { id: 'instagram', name: 'Instagram', hosts: ['instagram.com'], stufe: 'schutz',
-    text: 'Nur Nachrichten und Leute, denen du folgst. Entdecken, Reels und Suche bleiben zu.',
-    zu: [/^\/explore(\/|$)/, /^\/reels?(\/|$)/, /^\/[^/]+\/reels?(\/|$)/], start: '/?variant=following',
-    css: 'a[href^="/explore"],a[href^="/reels"],a[href^="/reel/"],a[href*="/reel/"],a[href$="/reels/"],a[href="#"]:has(svg[aria-label="Search"]),a[href="#"]:has(svg[aria-label="Suche"]),a[href="#"]:has(svg[aria-label="Suchen"]){display:none!important}' },
+    text: 'Nur Nachrichten und Leute, denen du folgst. Entdecken und Suche bleiben zu. Für Reels gilt eine eigene Regel.',
+    zu: [/^\/explore(\/|$)/], start: '/?variant=following',
+    kurz: [/^\/reels?(\/|$)/, /^\/[^/]+\/reels?(\/|$)/], kurzName: 'Reels',
+    kurzCss: 'a[href*="/reel/"],a[href$="/reels/"]:not([href^="/reels"]){display:none!important}', kurzEingang: 'a[href^="/reels"]{display:none!important}',
+    css: 'a[href^="/explore"],a[href="#"]:has(svg[aria-label="Search"]),a[href="#"]:has(svg[aria-label="Suche"]),a[href="#"]:has(svg[aria-label="Suchen"]){display:none!important}' },
   { id: 'facebook', name: 'Facebook', hosts: ['facebook.com', 'fb.com'], stufe: 'schutz',
-    text: 'Nur Nachrichten, Gruppen und Freunde. Watch, Reels und Gaming bleiben zu.',
-    zu: [/^\/watch(\/|$)/, /^\/reels?(\/|$)/, /^\/reel\//, /^\/gaming(\/|$)/],
-    css: 'a[href*="facebook.com/watch"],a[href^="/watch"],a[href*="/reel"],a[href^="/gaming"],a[href*="facebook.com/gaming"]{display:none!important}' },
+    text: 'Nur Nachrichten, Gruppen und Freunde. Watch und Gaming bleiben zu. Für Reels gilt eine eigene Regel.',
+    zu: [/^\/watch(\/|$)/, /^\/gaming(\/|$)/],
+    kurz: [/^\/reels?(\/|$)/, /^\/[^/]+\/reels?(\/|$)/], kurzName: 'Reels',
+    kurzCss: 'a[href*="/reel"]:not([href*="/reel/?"]){display:none!important}', kurzEingang: 'a[href*="/reel/?"]{display:none!important}',
+    css: 'a[href*="facebook.com/watch"],a[href^="/watch"],a[href^="/gaming"],a[href*="facebook.com/gaming"]{display:none!important}' },
   { id: 'x', name: 'X (Twitter)', hosts: ['x.com', 'twitter.com'], stufe: 'schutz',
     text: 'Nur Leute, denen du folgst. Entdecken und Trends bleiben zu. Bilder und Videos erst nach Prüfung.',
     zu: [/^\/explore(\/|$)/, /^\/i\/(trending|explore)/],
@@ -87,9 +101,10 @@ const DIENSTE = [
     css: 'a[href^="/ideas"],a[href^="/today"],a[href^="/explore"],a[href*="pinterest."][href*="/ideas/"],a[href*="pinterest."][href*="/today/"]{display:none!important}' },
   // Kennung «youtube.com»: So hiess die Regel schon, bevor YouTube hier stand (auch am iPhone der Kinder)
   { id: 'youtube.com', name: 'YouTube', hosts: ['youtube.com'], stufe: 'schutz',
-    text: 'Shorts bleiben zu, weil dort endlos neue Videos kommen. Suche, Abos und ganze Videos sind offen.',
-    zu: [/^\/shorts(\/|$)/, /^\/feed\/shorts(\/|$)/, /^\/source\/[^/]+\/shorts/],
-    css: 'ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),grid-shelf-view-model:has(ytm-shorts-lockup-view-model),ytm-shorts-lockup-view-model,ytm-shorts-lockup-view-model-v2,ytm-reel-shelf-renderer,ytd-guide-entry-renderer:has(a[title="Shorts"]),ytd-mini-guide-entry-renderer[aria-label="Shorts"],yt-tab-shape[tab-title="Shorts"],ytd-video-renderer:has(a[href^="/shorts/"]),ytm-pivot-bar-item-renderer:has(.pivot-shorts){display:none!important}' },
+    text: 'Suche, Abos und ganze Videos sind offen. Für Shorts gilt eine eigene Regel.',
+    kurz: [/^\/shorts(\/|$)/, /^\/feed\/shorts(\/|$)/, /^\/source\/[^/]+\/shorts/], kurzName: 'Shorts',
+    kurzCss: 'ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),grid-shelf-view-model:has(ytm-shorts-lockup-view-model),ytm-shorts-lockup-view-model,ytm-shorts-lockup-view-model-v2,ytm-reel-shelf-renderer,yt-tab-shape[tab-title="Shorts"],ytd-video-renderer:has(a[href^="/shorts/"]){display:none!important}',
+    kurzEingang: 'ytd-guide-entry-renderer:has(a[title="Shorts"]),ytd-mini-guide-entry-renderer[aria-label="Shorts"],ytm-pivot-bar-item-renderer:has(.pivot-shorts){display:none!important}' },
   { id: 'spotify', name: 'Spotify', hosts: ['spotify.com'], stufe: 'schutz',
     text: 'Lieder mit «E»-Zeichen (anstössiger Text) werden ausgeblendet und übersprungen.', js: SPOTIFY_JS },
   { id: 'microsoft', name: 'Microsoft 365', stufe: 'offen', text: 'Outlook, Word, Excel und Co. Läuft durch den Lumen-Filter wie Mail. Bing und MSN gehören nicht dazu.',
@@ -165,12 +180,39 @@ function stufe(url, s) {
   if (d && d.streaming && ((s && s.allowlist) || []).some(a => passt(h.replace(/^www\./, ''), a))) return 'offen';
   return d ? d.stufe : 'offen';
 }
-// Gesperrter Teil eines Dienstes mit Schutzregeln (z. B. Instagram Reels)?
+const pfadVon = url => { try { return new URL(url).pathname; } catch { return '/'; } };
+// Reels oder Shorts? Gibt den Dienst zurück
+function kurzVon(url) { const d = finde(hostVon(url)); return d && d.kurz && d.kurz.some(re => re.test(pfadVon(url))) ? d : null; }
+const kurzRegel = s => { const r = s && s.dienstRegeln && s.dienstRegeln[KURZ]; return ['offen', 'freigabe', 'zu'].includes(r) ? r : 'freigabe'; };
+// Gesperrter Teil eines Dienstes mit Schutzregeln (z. B. Instagram «Entdecken»)? Gesperrte Kurzvideos sind es auch, wenn der Dienst selbst offen ist.
 function teilZu(url, s) {
+  if (kurzRegel(s) === 'zu' && kurzVon(url)) return true;
   if (stufe(url, s) !== 'schutz') return false;
   const d = finde(hostVon(url)); if (!d || !d.zu) return false;
-  let p = '/'; try { p = new URL(url).pathname; } catch {}
-  return d.zu.some(re => re.test(p));
+  return d.zu.some(re => re.test(pfadVon(url)));
+}
+// Braucht diese Adresse eine Freigabe? Gibt den Schlüssel zurück, unter dem sie gilt: der ganze Dienst oder nur seine Kurzvideos, sonst null.
+// Eine Freigabe für Shorts öffnet darum nie mehr als Shorts.
+function freigabeFuer(url, s) {
+  const st = stufe(url, s);
+  if (st === 'freigabe') return schluessel(url);
+  const d = st === 'schutz' && kurzRegel(s) === 'freigabe' && kurzVon(url);
+  return d ? KURZ + ':' + d.id : null;
+}
+// frei: Funktion (Schlüssel → gilt gerade eine Freigabe?) oder Liste der geltenden Schlüssel (iPhone)
+const gilt = (frei, k) => typeof frei === 'function' ? frei(k) : (frei || []).includes(k);
+// Was sieht man von den Kurzvideos eines Dienstes? 'zu' (nichts), 'eingang' (nur den Menüpunkt) oder 'frei'
+function kurzSicht(url, s, frei) {
+  const d = finde(hostVon(url)); if (!d || !d.kurz) return 'zu';
+  const r = kurzRegel(s); if (r !== 'freigabe') return r === 'zu' ? 'zu' : 'frei';
+  return gilt(frei, KURZ + ':' + d.id) ? 'frei' : 'eingang';
+}
+// Seitenstil des Dienstes, solange die Schutzregeln gelten
+function stil(url, s, frei) {
+  if (stufe(url, s) !== 'schutz') return '';
+  const d = finde(hostVon(url)); if (!d) return '';
+  const k = d.kurz ? kurzSicht(url, s, frei) : 'frei';
+  return (d.css || '') + (k === 'frei' ? '' : d.kurzCss) + (k === 'zu' ? d.kurzEingang : '');
 }
 // Startseite eines Dienstes umleiten (Instagram: nur Gefolgte)
 function startZiel(url, s) {
@@ -181,6 +223,10 @@ function startZiel(url, s) {
 }
 function name(url) { const h = hostVon(url); const d = dienstVon(url); if (d) return d.name; const b = basis(h).split('.')[0]; return b ? b[0].toUpperCase() + b.slice(1) : ''; }
 function regelText(url, s) {
+  if (kurzVon(url)) { // Sperrseite für Reels und Shorts
+    if (kurzRegel(s) === 'zu') return 'Reels und Shorts sind in Lumen gesperrt. Das kann nur deine Vertrauensperson ändern.';
+    if (freigabeFuer(url, s)) return 'Hier kommen endlos neue Videos, die du nicht ausgesucht hast. Lumen prüft sie, erkennt aber nicht jedes heikle Video. Darum öffnen sie sich nur mit Freigabe deiner Vertrauensperson und nur für kurze Zeit.';
+  }
   const st = stufe(url, s), d = dienstVon(url), n = name(url);
   if (st === 'zu') return `${n} ist in Lumen gesperrt. Das kann nur deine Vertrauensperson ändern.`;
   if (st === 'freigabe') return d && d.stufe === 'freigabe' ? d.text : `${n} öffnet sich nur mit Freigabe deiner Vertrauensperson, jeweils für 30 Minuten.`;
@@ -188,11 +234,12 @@ function regelText(url, s) {
   return 'Läuft durch den Lumen-Filter wie im Browser.';
 }
 // So lange gilt eine Freigabe
-const minuten = url => { const d = dienstVon(url); return (d && d.minuten) || FREIGABE_MIN; };
+const kurzMinuten = s => { const n = +(s && s.kurzMinuten); return KURZ_ZEITEN.includes(n) ? n : KURZ_MIN; };
+const minuten = (url, s) => { if (String(freigabeFuer(url, s)).startsWith(KURZ)) return kurzMinuten(s); const d = dienstVon(url); return (d && d.minuten) || FREIGABE_MIN; };
 // Film-Dienst mit Kopierschutz? Ist er freigegeben, darf ein geschütztes Video laufen, obwohl Lumen es nicht prüfen kann.
 const streaming = url => { const d = dienstVon(url); return !!(d && d.streaming); };
 // Liste für die Einstellungen der Vertrauensperson
-const liste = () => DIENSTE.map(d => ({ id: d.id, name: d.name, host: d.hosts[0], stufe: d.stufe, text: d.text, schutz: d.stufe === 'schutz', minuten: d.minuten || FREIGABE_MIN }));
+const liste = () => DIENSTE.map(d => ({ id: d.id, name: d.name, host: d.hosts[0] || '', stufe: d.stufe, text: d.text, warum: d.warum || '', tipp: d.tipp || '', schutz: d.stufe === 'schutz', minuten: d.minuten || FREIGABE_MIN }));
 function lockerer(a, b) { // wurde irgendeine Regel gelockert? (für den Wochenbericht)
   const ra = (a && a.dienstRegeln) || {}, rb = (b && b.dienstRegeln) || {};
   const std = k => { const d = DIENSTE.find(x => x.id === k); return d ? d.stufe : 'offen'; };
@@ -203,6 +250,7 @@ function regelnSaeubern(r) {
   for (const [k, v] of Object.entries(r || {})) {
     if (!/^[a-z0-9.-]{2,80}$/.test(k) || !STUFEN.includes(v)) continue;
     const d = DIENSTE.find(x => x.id === k);
+    if (k === KURZ && v === 'schutz') continue; // gibt es dort nicht
     if (d ? v !== d.stufe : v !== 'offen') out[k] = v; // nur Abweichungen speichern
   }
   return out;
@@ -227,4 +275,4 @@ function verzichtTage(v, id, tage, jetzt) {
   if (!x || (x.bis && x.bis < m.getTime())) out[id] = { seit: x ? x.seit : jetzt, bis: m.getTime() };
   return out;
 }
-module.exports = { VERZICHT, verzichtet, verzichtSetzen, verzichtTage, BELIEBT, DIENSTE, STUFEN, FREIGABE_MIN, minuten, streaming, basis, finde, schluessel, stufe, teilZu, startZiel, name, regelText, liste, lockerer, regelnSaeubern, passt };
+module.exports = { KURZ, KURZ_MIN, KURZ_ZEITEN, kurzMinuten, VERZICHT, verzichtet, verzichtSetzen, verzichtTage, BELIEBT, DIENSTE, STUFEN, FREIGABE_MIN, minuten, streaming, basis, finde, schluessel, stufe, teilZu, freigabeFuer, kurzVon, kurzSicht, stil, startZiel, name, regelText, liste, lockerer, regelnSaeubern, passt };

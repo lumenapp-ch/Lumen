@@ -185,7 +185,8 @@ $('save').onclick = async () => {
   patch.quietTo = $('quietTo').value.trim();
   patch.messenger = [['mWhatsapp', 'whatsapp'], ['mTelegram', 'telegram'], ['mThreema', 'threema'], ['mZoom', 'zoom']].filter(([id]) => $(id).checked).map(([, m]) => m);
   patch.telegramNurKontakte = $('telegramNurKontakte').checked;
-  patch.dienstRegeln = {}; for (const sel of document.querySelectorAll('#waDienste select')) patch.dienstRegeln[sel.dataset.k] = sel.value;
+  patch.dienstRegeln = {}; for (const sel of document.querySelectorAll('#waDienste select[data-k]')) patch.dienstRegeln[sel.dataset.k] = sel.value;
+  if ($('kurzMinuten')) patch.kurzMinuten = +$('kurzMinuten').value;
   const waAn = [...document.querySelectorAll('#waDienste input[data-k]')].filter(x => x.checked && !x.dataset.da).map(x => x.dataset.k), waWeg = [...document.querySelectorAll('#waDienste input[data-id]')].filter(x => !x.checked && x.dataset.da).map(x => x.dataset.id);
   if (waAn.length || waWeg.length) { say($('saveMsg'), 'Web-Apps werden eingerichtet …'); const w = await k.settings('webapps', { an: waAn, weg: waWeg }); if (w && w.fehler) say($('saveMsg'), w.fehler, true); }
   patch.modus = $('modusGlaube').checked ? 'glaube' : 'kampf';
@@ -452,7 +453,7 @@ bereich(location.hash.slice(1));
 function webappsRender(s) {
   const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const R = s.dienstRegeln || {}, D = s.dienste || [], W = s.webApps || [], B = s.beliebt || [];
-  const zeilen = D.map(d => ({ k: d.id, name: d.name, text: d.text, std: d.stufe, schutz: d.schutz, lang: d.minuten > 30 }));
+  const zeilen = D.map(d => ({ k: d.id, name: d.name, text: d.text, std: d.stufe, schutz: d.schutz, lang: d.minuten > 30, warum: d.warum, tipp: d.tipp }));
   for (const x of [...B, ...W]) if (!zeilen.some(z => z.k === x.key)) zeilen.push({ k: x.key, name: x.gruppe || x.name, text: x.host, std: 'offen', schutz: false });
   const tx = x => (window.t ? window.t(x) : x);
   // Mehrere Apps eines Anbieters (Google Kalender, Docs …): die Regel gilt für alle, darum heisst die Zeile nach dem Anbieter
@@ -468,11 +469,15 @@ function webappsRender(s) {
   $('waDienste').innerHTML = '<div class="dz kopf"><span>Dienst</span><span>Regel</span><span>Leiste</span></div>' + zeilen.map((z, i) => {
     const v = R[z.k] || z.std, l = apps.filter(a => a.key === z.k);
     return (i === film ? '<h3 class="dz-titel">Filme und Serien (Streaming)</h3>' : '') + `<div class="dz"><div><b>${esc(z.name)}</b><small>${esc(z.text)}</small></div><select data-k="${esc(z.k)}" aria-label="${esc(tx(z.name))}: ${esc(tx('Regel'))}">` +
-      OPT.filter(([o]) => o !== 'schutz' || z.schutz).map(([o, n]) => `<option value="${o}"${o === v ? ' selected' : ''}>${o === 'freigabe' && z.lang ? 'Nur mit Freigabe (je 3 Std.)' : n}${o === z.std ? ' (Standard)' : ''}</option>`).join('') + '</select>' +
+      OPT.filter(([o]) => o !== 'schutz' || z.schutz).map(([o, n]) => `<option value="${o}"${o === v ? ' selected' : ''}>${o === 'freigabe' && z.lang ? 'Nur mit Freigabe (je 3 Std.)' : o === 'freigabe' && z.warum ? 'Nur mit Freigabe' : n}${o === z.std ? ' (Standard)' : ''}</option>`).join('') + '</select>' +
       (l.length === 1 ? schalter(l[0]) : '<span></span>') +
+      (z.warum ? `<div class="warum"><p>${esc(z.warum)}</p><label id="kurzZeit"${v === 'freigabe' ? '' : ' hidden'}><span>Zeit pro Freigabe</span><select id="kurzMinuten">${[5, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}"${m === (s.kurzMinuten || 15) ? ' selected' : ''}>${m} Minuten</option>`).join('')}</select></label><p id="kurzTipp"${v === 'freigabe' ? '' : ' hidden'}>${esc(z.tipp)}</p></div>` : '') +
       (l.length > 1 ? `<details><summary>Einzelne Apps in der Leiste: ${l.filter(a => a.an).length} von ${l.length}</summary>${l.map(a => `<label><span>${esc(a.name)}</span>${schalter(a)}</label>`).join('')}</details>` : '') + '</div>';
   }).join('');
-  $('waDienste').onchange = e => geaendert('wa-' + (e.target.dataset.id || e.target.dataset.k));
+  $('waDienste').onchange = e => {
+    if (e.target.dataset.k === 'kurzvideos') $('kurzZeit').hidden = $('kurzTipp').hidden = e.target.value !== 'freigabe';
+    geaendert('wa-' + (e.target.dataset.id || e.target.dataset.k || e.target.id));
+  };
 }
 
 // «Schutz fürs ganze Zuhause»: Seite öffnen (nur wenn der Schalter gespeichert eingeschaltet ist, sonst bleibt man hier)

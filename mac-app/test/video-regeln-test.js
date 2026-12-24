@@ -19,8 +19,8 @@ pruefe(st('https://www.netflix.com/', { allowlist: ['netflix.com'] }) === 'offen
 pruefe(st('https://www.netflix.com/', { dienstRegeln: { netflix: 'offen' } }) === 'offen', 'Vertrauensperson öffnet Netflix dauerhaft');
 pruefe(D.minuten('https://www.netflix.com/') === 180 && D.minuten('https://www.tiktok.com/') === 30, 'Freigabe: Film 3 Stunden, TikTok 30 Minuten');
 pruefe(D.schluessel('https://m.youtube.com/') === 'youtube.com' && st('https://www.youtube.com/', { dienstRegeln: { 'youtube.com': 'zu' } }) === 'zu', 'frühere YouTube-Regel (Kinder) gilt weiter');
-for (const u of ['https://www.youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/shorts/', 'https://www.instagram.com/reel/x/', 'https://www.instagram.com/jemand/reel/x/', 'https://www.instagram.com/jemand/reels/', 'https://www.facebook.com/reel/1']) pruefe(D.teilZu(u, {}), 'Kurzvideo zu: ' + u);
-for (const u of ['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.youtube.com/@kanal/videos', 'https://www.instagram.com/p/x/', 'https://www.instagram.com/jemand/']) pruefe(!D.teilZu(u, {}), 'bleibt offen: ' + u);
+for (const u of ['https://www.youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/shorts/', 'https://www.instagram.com/reel/x/', 'https://www.instagram.com/jemand/reel/x/', 'https://www.instagram.com/jemand/reels/', 'https://www.facebook.com/reel/1']) pruefe(/^kurzvideos:/.test(D.freigabeFuer(u, {})), 'Kurzvideo nur mit Freigabe: ' + u);
+for (const u of ['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.youtube.com/@kanal/videos', 'https://www.instagram.com/p/x/', 'https://www.instagram.com/jemand/']) pruefe(!D.teilZu(u, {}) && !D.freigabeFuer(u, {}), 'bleibt offen: ' + u);
 for (const [a, soll] of [['FSK 18', 18], ['FSK-16', 16], ['FSK ab 16 freigegeben', 16], ['FSK 12', 0], ['FSK 0', 0], ['ab 18 Jahren', 18], ['TV-MA', 18], ['R', 16], ['NC-17', 18], ['PG-13', 0], ['PG', 0], ['TV-14', 0], ['18+', 18], ['16+', 16], ['15', 16], ['VM18', 18], ['VM14', 0], ['interdit aux moins de 16 ans', 16], ['-18', 18], ['2018', 0], ['', 0], ['Not Rated', 0], ['adults only', 18]])
   pruefe(S.altersUrteil([a]) === soll, `Altersangabe «${a}» → ${soll}`, S.altersUrteil([a]));
 for (const [h, soll] of [['www.srf.ch', 'nachrichten'], ['www.nau.ch', 'nachrichten'], ['de.wikipedia.org', 'bildung'], ['www.uefa.com', 'sport'], ['www.vaticannews.va', 'kirche'], ['player.vimeo.com', 'bekannt'], ['rumble.com', ''], ['www.bitchute.com', ''], ['irgendeine-seite.example', ''], ['notsrf.ch', '']]) pruefe(S.seitenArt(h) === soll, `Seitenart ${h} → ${soll || 'unbekannt'}`, S.seitenArt(h));
@@ -173,8 +173,8 @@ else {
     await T('setS', { dienstRegeln: {} });
 
     // 7. Kurzvideos
-    id = await T('newTab', 'https://www.youtube.com/shorts/abcdefghijk'); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienstteil', '7. YouTube Shorts sind zu', x);
-    id = await T('newTab', 'https://www.youtube.com/watch?v=abcdefghijk&t=Predigt'); await w(1500); await T('tabJs', id, "history.pushState({}, '', '/shorts/abcdefghijk'); 1"); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienstteil', '7. Shorts auch beim Wechsel innerhalb von YouTube zu', x);
+    id = await T('newTab', 'https://www.youtube.com/shorts/abcdefghijk'); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienst', '7. YouTube Shorts nur mit Freigabe', x);
+    id = await T('newTab', 'https://www.youtube.com/watch?v=abcdefghijk&t=Predigt'); await w(1500); await T('tabJs', id, "history.pushState({}, '', '/shorts/abcdefghijk'); 1"); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienst', '7. Shorts auch beim Wechsel innerhalb von YouTube nur mit Freigabe', x);
     id = await T('newTab', 'https://www.tiktok.com/@x/video/1'); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienst', '7. TikTok nur mit Freigabe', x);
 
     // 8. Livestreams

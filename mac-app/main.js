@@ -682,15 +682,17 @@ function pinFehler(r) {
 }
 // ---- Schutzregeln für schwierige Dienste (lib/dienste.js), im Browser wie als Web-App ----
 const dienstFrei = new Map(); // Regel-Schlüssel -> freigegeben bis
+const istDienstFrei = k => (dienstFrei.get(k) || 0) > Date.now();
 const verzichtet = url => dienste.verzichtet(url, (diaryLoad().config || {}).verzicht, Date.now());
 function dienstZiel(wc, url) {
   const st = dienste.stufe(url, s);
   const sperre = art => { if (wc) { lastBlocked.set(wc.id, url); setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#' + art); }); } return { cancel: true }; };
   if (st === 'zu') return sperre('dienstzu');
   if (verzichtet(url)) return sperre('dienstverzicht');
-  if (st === 'offen') return null;
-  if (st === 'freigabe') return (dienstFrei.get(dienste.schluessel(url)) || 0) > Date.now() ? null : sperre('dienst');
   if (dienste.teilZu(url, s)) return sperre('dienstteil');
+  const k = dienste.freigabeFuer(url, s); // ganzer Dienst (TikTok) oder nur Reels und Shorts
+  if (k) return istDienstFrei(k) ? null : sperre('dienst');
+  if (st === 'offen') return null;
   const z = dienste.startZiel(url, s);
   return z ? { redirect: z } : null;
 }
@@ -706,7 +708,8 @@ function dienstHaken(wc) {
     if (wc.isDestroyed() || !s.enabled) return;
     const url = wc.getURL(); if (!/^https?:/.test(url) || dienste.stufe(url, s) !== 'schutz') return;
     let d = null; try { d = dienste.finde(new URL(url).hostname); } catch {}
-    if (d && d.css) wc.insertCSS(d.css).catch(() => {});
+    const css = dienste.stil(url, s, istDienstFrei);
+    if (css) wc.insertCSS(css).catch(() => {});
     if (d && d.js) wc.executeJavaScript(d.js).catch(() => {});
   });
 }
@@ -719,7 +722,8 @@ setInterval(() => {
       const u = wc.getURL(); if (!/^https?:/.test(u)) continue;
       const st = dienste.stufe(u, s);
       if (st !== 'zu' && verzichtet(u)) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + '#dienstverzicht'); continue; }
-      if (st === 'zu' || (st === 'freigabe' && (dienstFrei.get(dienste.schluessel(u)) || 0) <= Date.now())) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + (st === 'zu' ? '#dienstzu' : '#dienst')); }
+      const k = dienste.freigabeFuer(u, s), art = st === 'zu' ? 'dienstzu' : dienste.teilZu(u, s) ? 'dienstteil' : k && !istDienstFrei(k) ? 'dienst' : '';
+      if (art) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + '#' + art); }
     } catch {}
   }
 }, 20000);
@@ -741,10 +745,11 @@ async function releaseBlocked(wc, arg) {
 // Gesperrte Adresse freigeben (Passwort, Code oder Freigabe-Link sind schon geprüft)
 async function freigabeAnwenden(url, mode) {
   let host = ''; try { host = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return { ok: false }; }
-  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten (Streaming 3 Stunden), der Filter bleibt dabei an
-    dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.minuten(url) * 60000);
+  const dk = dienste.freigabeFuer(url, s);
+  if (dk) { // TikTok, Reels, Shorts & Co.: Freigabe gilt 30 Minuten (Streaming 3 Stunden), der Filter bleibt dabei an
+    dienstFrei.set(dk, Date.now() + dienste.minuten(url, s) * 60000);
     countDay('freigaben');
-    return { ok: true, minuten: dienste.minuten(url) };
+    return { ok: true, minuten: dienste.minuten(url, s) };
   }
   const kanal = tgKanal(url);
   if (kanal) { // Telegram-Kanal oder -Gruppe einzeln freigeben
@@ -772,6 +777,7 @@ ipcMain.handle('kf', async (e, msg) => {
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
       return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false,
+        shorts: dienste.stufe(e.sender.getURL(), s) === 'schutz' ? dienste.kurzSicht(e.sender.getURL(), s, istDienstFrei) : 'zu',
         streaming: dienste.streaming(e.sender.getURL()) }; // offen ist ein Streaming-Dienst nur mit Freigabe
     }
     case 'classify': {
@@ -2517,7 +2523,7 @@ function vorschlagOk(u) {
   if (!s.enabled) return true;
   try { if (filter.check(u, effS(), DATA) === 'block') return false; } catch { return false; }
   try { if (suchfilter.badUrl(u)) return false; } catch {}
-  try { const st = dienste.stufe(u, s); if (st === 'zu' || st === 'freigabe') return false; } catch {}
+  try { if (dienste.stufe(u, s) === 'zu' || dienste.teilZu(u, s) || dienste.freigabeFuer(u, s)) return false; } catch {}
   return true;
 }
 function adressVorschlaege(text) {
@@ -3405,7 +3411,7 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const bu = lastBlocked.get(e.sender.id) || '';
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
   return { melden: /^https?:/.test(bu) ? { url: bu, key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() } : null,
-    dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
+    dienst: bu ? dienste.name(bu) : '', kurz: bu ? (dienste.kurzVon(bu) || {}).kurzName || '' : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu, s) : dienste.FREIGABE_MIN,
     warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
@@ -7307,6 +7313,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if ('reportDay' in p) next.reportDay = Math.max(0, Math.min(6, Math.round(+p.reportDay || 0)));
       if (Array.isArray(p.messenger)) { next.messenger = [...new Set(p.messenger.filter(m => MESSENGER.includes(m)))]; for (const m of next.messenger) if (!messengerAn().includes(m)) wzNeuDazu(m); setTimeout(() => messengerSymboleHolen().catch(() => {}), 3000); }
       if ('telegramNurKontakte' in p) next.telegramNurKontakte = !!p.telegramNurKontakte;
+      if ('kurzMinuten' in p) next.kurzMinuten = dienste.kurzMinuten(p);
       if (p.dienstRegeln && typeof p.dienstRegeln === 'object') next.dienstRegeln = dienste.regelnSaeubern(p.dienstRegeln);
       if (p.modus === 'glaube' || p.modus === 'kampf') next.modus = p.modus;
       if (p.setupDone) next.setupDone = true;
@@ -7513,7 +7520,7 @@ function noteSettingsChange(a, b) {
   const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig', 'versuchePause'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
     (b.allowlist || []).length > (a.allowlist || []).length || (b.appAusnahmen || []).length > (a.appAusnahmen || []).length || (b.blockedApps || []).length < (a.blockedApps || []).length ||
     (a.browserMinutes > 0 && (!b.browserMinutes || b.browserMinutes > a.browserMinutes)) || (a.strictness === 'strict' && b.strictness !== 'strict') ||
-    (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });
+    (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || dienste.kurzMinuten(b) > dienste.kurzMinuten(a) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });
   countDay('aenderungen'); if (looser) countDay('gelockert');
 }
 // Ist die Festplatte verschlüsselt (FileVault bzw. BitLocker)? true, false oder null (unbekannt). Das Tagebuch ist zusätzlich

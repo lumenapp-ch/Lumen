@@ -579,8 +579,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             guard await store.unlock(pin) else { return ["ok": false, "error": "Passwort oder Code stimmt nicht."] }
         }
         let clean = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
-        if Dienste.stufe(url.absoluteString) == "freigabe", let k = Dienste.schluessel(url.absoluteString) {
-            // TikTok & Co.: Freigabe gilt 30 Minuten, Streaming 3 Stunden, der Filter bleibt dabei an
+        if let k = Dienste.freigabeFuer(url.absoluteString) {
+            // TikTok, Reels, Shorts & Co.: Freigabe gilt auf Zeit (Dienste.minuten), der Filter bleibt dabei an
             let minuten = Dienste.minuten(url.absoluteString)
             Dienste.frei[k] = Date().addingTimeInterval(Double(minuten) * 60)
             if !wasUnlocked { store.forgetChanges(); store.lockNow() }
@@ -623,9 +623,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let u = url.absoluteString, st = Dienste.stufe(u)
         if st == "zu" { return .block("dienstzu") }
         if Dienste.verzichtet(u) { return .block("dienstverzicht") }
-        if st == "offen" { return nil }
-        if st == "freigabe" { return Dienste.istFrei(u) || Kinder.shared.geoeffnet(url.host ?? "") ? nil : .block("dienst") }
         if Dienste.teilZu(u) { return .block("dienstteil") }
+        // ganzer Dienst (TikTok) oder nur Reels und Shorts
+        if let k = Dienste.freigabeFuer(u) { return Dienste.istFrei(k) || Kinder.shared.geoeffnet(url.host ?? "") ? nil : .block("dienst") }
+        if st == "offen" { return nil }
         if let z = Dienste.startZiel(u), let zu = URL(string: z), zu != url { return .redirect(zu) }
         return nil
     }
@@ -830,6 +831,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                     "strictness": (s.strict || Risk.now(leadMinutes: 0) != nil) ? "strict" : "normal",
                     "messenger": messengerOffen(message.webView === popup ? webView.url : message.webView?.url) && Self.messengerSeite(message.frameInfo.request.url),
                     "yt": s.enabled && s.youtubeRuhig,
+                    "shorts": Dienste.shortsSicht((message.webView ?? webView).url?.absoluteString ?? ""),
                     "streaming": Dienste.streaming((message.webView ?? webView).url?.absoluteString ?? ""),   // offen ist ein Streaming-Dienst nur mit Freigabe
                     "shop": s.shopMode && Risk.now(leadMinutes: 0) == nil && !Evening.active(s)] as [String: Any]
         case "classify":

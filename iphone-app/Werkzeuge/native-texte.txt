@@ -81,7 +81,7 @@ Inhalte|Contenus|Contenuti|Content
 Inhalte ab 18 sperren|Bloquer les contenus 18+|Blocca i contenuti 18+|Block 18+ content
 Jetzt alles sperren|Tout bloquer maintenant|Blocca tutto ora|Block everything now
 Kampf gegen Pornografie und Unreinheit|Combat contre la pornographie et l’impureté|Lotta contro la pornografia e l’impurità|Fight against pornography and impurity
-Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.|Pas de recommandations sur l’accueil ni à côté de la vidéo, pas de Shorts, pas de vidéo suivante automatique, pas de commentaires. La recherche, les abonnements et la vidéo restent.|Niente consigli in home e accanto al video, niente Shorts, nessun video successivo automatico, niente commenti. Restano ricerca, iscrizioni e il video stesso.|No recommendations on the home page or next to the video, no Shorts, no autoplay, no comments. Search, subscriptions and the video itself remain.
+Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts ohne Freigabe, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.|Pas de recommandations sur l’accueil ni à côté de la vidéo, pas de Shorts sans autorisation, pas de vidéo suivante automatique, pas de commentaires. La recherche, les abonnements et la vidéo restent.|Niente consigli in home e accanto al video, niente Shorts senza autorizzazione, nessun video successivo automatico, niente commenti. Restano ricerca, iscrizioni e il video stesso.|No recommendations on the home page or next to the video, no Shorts without approval, no autoplay, no comments. Search, subscriptions and the video itself remain.
 Lesezeichen|Signets|Segnalibri|Bookmarks
 Lesezeichen entfernen|Supprimer le signet|Rimuovi segnalibro|Remove bookmark
 Lumen bringt die Sperrliste auch für Safari mit, falls Safari nicht ganz ausgeschaltet ist.|Lumen fournit aussi la liste de blocage pour Safari, si Safari n’est pas complètement désactivé.|Lumen porta l’elenco di blocco anche per Safari, se Safari non è spento del tutto.|Lumen also brings the block list to Safari, in case Safari isn’t turned off completely.
@@ -471,10 +471,10 @@ Chats|Discussions|Chat|Chats
 Netzwerke|Réseaux|Social network|Networks
 Chats und Netzwerke|Discussions et réseaux|Chat e social network|Chats and networks
 Andere Webseite hinzufügen|Ajouter un autre site|Aggiungi un altro sito|Add another website
-Reels und Entdecken bleiben zu|Reels et Explorer restent bloqués|Reels ed Esplora restano bloccati|Reels and Explore stay blocked
-Reels bleiben zu. Chats gehen hier vielleicht nicht.|Les Reels restent bloqués. Les discussions ne marchent peut-être pas ici.|I Reels restano bloccati. Le chat qui potrebbero non funzionare.|Reels stay blocked. Chats may not work here.
+Entdecken bleibt zu. Für Reels gilt eine eigene Regel.|Explorer reste bloqué. Les Reels ont leur propre règle.|Esplora resta bloccato. Per i Reels vale una regola a parte.|Explore stays blocked. Reels have their own rule.
+Für Reels gilt eine eigene Regel. Chats gehen hier vielleicht nicht.|Les Reels ont leur propre règle. Les discussions ne marchent peut-être pas ici.|Per i Reels vale una regola a parte. Le chat qui potrebbero non funzionare.|Reels have their own rule. Chats may not work here.
 Entdecken bleibt zu|Explorer reste bloqué|Esplora resta bloccato|Explore stays blocked
-Shorts bleiben zu|Les Shorts restent bloqués|Gli Shorts restano bloccati|Shorts stay blocked
+Für Shorts gilt eine eigene Regel|Les Shorts ont leur propre règle|Per gli Shorts vale una regola a parte|Shorts have their own rule
 Die Suche bleibt zu|La recherche reste bloquée|La ricerca resta bloccata|Search stays blocked
 «Beliebt» und «Alle» bleiben zu|« Populaire » et « Tous » restent bloqués|«Popolari» e «Tutti» restano bloccati|“Popular” and “All” stay blocked
 Nur mit Freigabe, je 30 Minuten|Seulement avec autorisation, 30 minutes à la fois|Solo con autorizzazione, 30 minuti alla volta|Only with approval, 30 minutes at a time
@@ -613,3 +613,11 @@ Zeigt unter «Mehr» die Seite «Zuhause schützen»: So richtet ihr einen Filte
 Zuhause schützen|Protéger la maison|Proteggi la casa|Protect your home
 Zuhause schützen öffnen|Ouvrir « Protéger la maison »|Apri «Proteggi la casa»|Open “Protect your home”
 Die Säule von heute|Le pilier du jour|Il pilastro di oggi|Today’s pillar
+Reels und Shorts|Reels et Shorts|Reels e Shorts|Reels and Shorts
+Am besten begrenzt lassen: Der Filter arbeitet nicht zu 100 Prozent, einzelne heikle Videos können durchrutschen.|Mieux vaut garder une limite : le filtre n’est pas fiable à 100 %, certaines vidéos délicates peuvent passer.|Meglio lasciare un limite: il filtro non è sicuro al 100%, qualche video delicato può sfuggire.|Best kept limited: the filter isn’t 100 per cent accurate, so the odd unsuitable video can slip through.
+Tipp: 15 Minuten pro Mal. Bei Kurzvideos kommt immer gleich das nächste, so vergeht schnell mehr Zeit, als man wollte.|Conseil : 15 minutes à la fois. Avec les vidéos courtes, la suivante arrive aussitôt, et on y passe vite plus de temps que prévu.|Consiglio: 15 minuti alla volta. Con i video brevi arriva subito il successivo, e passa in fretta più tempo di quanto volevi.|Tip: 15 minutes at a time. With short videos the next one always follows straight away, so more time goes by than you meant to spend.
+Zeit pro Freigabe|Durée par autorisation|Tempo per autorizzazione|Time per approval
+Nur mit Freigabe|Seulement avec autorisation|Solo con autorizzazione|Only with approval
+Offen|Ouvert|Aperto|Open
+%lld Minuten|%lld minutes|%lld minuti|%lld minutes
+Für Minderjährige bleiben sie gesperrt.|Pour les mineurs, ils restent bloqués.|Per i minorenni restano bloccati.|They stay blocked for under-18s.
