@@ -161,3 +161,9 @@ html.android #zurueckPfeil svg{width:22px;height:22px}
 .android header:has(.hdr-right) .brand h1{font-size:22px;white-space:nowrap}
 /* Lesezeichen: Titel über die ganze Breite, Knöpfe darunter */
 .android #spListe .z,.android #lzListe .z{flex-wrap:wrap}.android #spListe .z .t,.android #lzListe .z .t{flex:1 1 100%}
+/* Ruhigere Gestaltung vom iPhone (2.47.0): Dort steht der Seitentitel in der Kopfleiste von iOS, hier in der Seite */
+html.android body:has(#gruppen):not(.offen):not(.formular):not(.x) .top{position:static;margin:14px 14px 0!important}
+html.android body:has(#gruppen):not(.offen):not(.formular):not(.ohne-kontakte):not(.x) .side .such{margin-right:0}
+html.android body:has(#mini) .side>h1{display:none!important}
+html.android body:has(#mini) .top #titel{font-size:18px!important;margin:0}
+html.android body.gebetoffen #seiteGebete .top{display:none}
