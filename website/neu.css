@@ -735,8 +735,8 @@ main>.rou:first-child .w{padding-top:190px}
 .rou .w,main>.rou:first-child .w{padding-top:30px;padding-bottom:80px}
 }
 @media(max-width:900px){
-.fos,.tz{grid-template-columns:1fr;gap:40px;margin-top:40px}
-.fos b{font-size:44px}
+.fos,.tz{grid-template-columns:minmax(0,1fr);gap:40px;margin-top:40px}
+.fos b{font-size:min(44px,10.4vw)}
 }
 .mh{padding:130px 0 0}
 .mh header{max-width:900px}
@@ -832,7 +832,7 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 .mh{padding-top:84px}
 .mh .lead{font-size:19px}
 .mh .wahl{padding:26px 0 18px}
-.mh article{grid-template-columns:1fr;gap:28px;padding:28px 20px;margin:0 -10px 16px;border-radius:24px;min-height:0}
+.mh article{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;gap:28px;padding:28px 20px;margin:0 -10px 16px;border-radius:24px;min-height:0}
 .stm{margin:0 -10px;padding:12px;border-radius:26px}
 .fragen .stm{margin:0 -10px 44px;padding:32px 24px}
 .stm .mz{margin:24px 12px 16px;font-size:19px}
