@@ -1189,7 +1189,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', mitteilungen: 'Mitteilungen und Zeiten', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -2234,7 +2234,7 @@ function ermutigungPruefen(url) {
   const er = begleiter.ermutigungAus(url); if (!er) return;
   const l = ermutigungen(); if (l.some(x => x.t === er.t && x.d === er.d)) return;
   l.push({ ...er, at: Date.now() }); try { sicher.schreiben(ermFile(), JSON.stringify(l.slice(-50))); } catch {}
-  if (Notification.isSupported()) new Notification({ title: 'Eine Ermutigung für dich', body: 'Sie steht jetzt auf deiner Startseite.' }).show();
+  mtZeigen('ermutigung', { title: 'Eine Ermutigung für dich', body: 'Sie steht jetzt auf deiner Startseite.' });
 }
 function ermutigungAktuell() { const l = ermutigungen(), x = l[l.length - 1]; return x && !x.weg && Date.now() - x.at < 14 * 86400000 ? { t: x.t, v: x.v, at: x.at, geschickt: x.geschickt || [], push: !!antwortHandys(x.v).length } : null; }
 // Antwort darauf («Danke», «Bete für mich»): direkt aufs Handy, wenn die Vertrauensperson Sofort-Meldungen eingeschaltet hat,
@@ -3871,7 +3871,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'saeule', 'haus', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'saeule', 'haus', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'mitteilungen', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'timer', 'rechner', 'qr', 'sprachassistent'];
 // Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»): einmal pro Woche auf der Startseite daran erinnern.
 // Kein Zwang: «Später» schweigt wieder eine Woche. Ein offener Link zählt schon als Antwort.
@@ -3981,7 +3981,7 @@ function diaryLoad() {
 function diarySave() { if (typeof riskCache !== 'undefined') riskCache.t = 0; if (typeof syncSoon === 'function') syncSoon(); if (typeof abBald === 'function') abBald(); diaryWrite(); }
 ipcMain.handle('diary', (e, cmd, arg) => {
   const d = diaryLoad();
-  if (cmd === 'get') { flushUsage(); return d; }
+  if (cmd === 'get') { flushUsage(); return { ...d, abschlussHeute: mtLib.abschlussAb(mtCfg(), mtSchlaf(), d.config) }; }
   if (cmd === 'saveDay' && arg && /^\d{4}-\d\d-\d\d$/.test(arg.date)) {
     // Nur heute (und kurz nach Mitternacht der Vortag) darf geändert werden; «rein» erst ab der Abschlusszeit
     const now = new Date(), y = new Date(now); y.setDate(y.getDate() - 1);
@@ -3990,7 +3990,7 @@ ipcMain.handle('diary', (e, cmd, arg) => {
     const prevRein = (d.days[arg.date] || {}).rein;
     if (arg.day && arg.day.rein !== prevRein && arg.date === todayStr(now)) {
       const per = /^\d{1,2}:\d{2}$/.test(arg.day.ende || '') ? arg.day.ende : null;
-      const ab = String(per || (d.config || {}).abschlussAb || '21:00').split(':').map(Number);
+      const ab = String(per || mtLib.abschlussAb(mtCfg(), mtSchlaf(), d.config)).split(':').map(Number);
       const abMin = Math.min(23 * 60 + 30, Math.max(per ? 17 * 60 : 18 * 60, (ab[0] || 21) * 60 + (ab[1] || 0)));
       if (now.getHours() * 60 + now.getMinutes() < abMin) arg.day = { ...arg.day, rein: prevRein ?? null };
     }
@@ -4020,7 +4020,7 @@ ipcMain.handle('diary', (e, cmd, arg) => {
   if (cmd === 'helfer') return helferCmd(arg);
   if (cmd === 'nachFall') return nachFall(arg);
   if (cmd === 'saveConfig' && arg) { const { helfer, contact } = d.config || {}; d.config = { ...arg, ...(helfer ? { helfer, contact } : {}), _t: Date.now() }; // die Nummern ändert nur helferCmd
-    diarySave(); scheduleDiaryReminders(); return true; }
+    diarySave(); return true; }
   if (cmd === 'sos') { startSos(); broadcastDiary(); const e = sosEntry() || {}; return { until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, alternative: e.alternative || '' }; }
   if (cmd === 'sosNote') return sosNote(arg);
   if (cmd === 'move') return noteMove(arg);
@@ -5233,13 +5233,12 @@ function nachrGesehen(name) { if (name in nachrMeld) { nachrMeld[name] = 0; nach
 // Mitteilung am Mac. Unangemessener Text wird nie gezeigt; auf Wunsch ohne Inhalt (für fremde Blicke auf den Bildschirm).
 function nachrMitteilung(quelle, titel, text) {
   const e = nachrEinst();
-  if (e.mitteilungen === false || locked || !Notification.isSupported() || taLib.ruhtSeite(taRoh(), quelle)) return;
+  if (locked || taLib.ruhtSeite(taRoh(), quelle)) return;
   const strict = s.strictness === 'strict' || riskNow(0);
   const sauber = s.enabled === false || !textfilter.bad(titel + ' ' + text, strict);
   const mitInhalt = e.inhalt !== false && sauber;
-  const n = new Notification({ title: mitInhalt && titel ? `${NACHR_NAMEN[quelle]}: ${titel}`.slice(0, 120) : NACHR_NAMEN[quelle], body: mitInhalt ? String(text || '').slice(0, 240) : (quelle === 'mail' ? 'Neue Mail' : 'Neue Nachricht'), silent: false });
-  n.on('click', () => { if (!win || win.isDestroyed()) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); openPage(quelle); });
-  n.show();
+  mtZeigen(quelle === 'mail' ? 'mail' : 'chats', { title: mitInhalt && titel ? `${NACHR_NAMEN[quelle]}: ${titel}`.slice(0, 120) : NACHR_NAMEN[quelle], body: mitInhalt ? String(text || '').slice(0, 240) : (quelle === 'mail' ? 'Neue Mail' : 'Neue Nachricht'), silent: false },
+    () => { if (!win || win.isDestroyed()) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); openPage(quelle); });
 }
 function nachrHaken(name, vwc) {
   const hook = require('./lib/nachrichten-hook.js');
@@ -5310,10 +5309,11 @@ function nachrMenu() {
   for (const n of NACHR_QUELLEN) if (messengerAn().includes(n)) items.push({ label: zeile(n, z[n]), icon: logo(n), click: () => openPage(n) });
   if (!messengerAn().some(n => NACHR_QUELLEN.includes(n))) items.push({ label: 'Messenger: unter Einstellungen auswählen', enabled: false });
   items.push({ type: 'separator' },
-    { label: 'Mitteilungen am Mac zeigen', type: 'checkbox', checked: e.mitteilungen !== false, click: m => nachrEinstSetzen('mitteilungen', m.checked) },
-    { label: 'Absender und Text in Mitteilungen zeigen', type: 'checkbox', checked: e.inhalt !== false, enabled: e.mitteilungen !== false, click: m => nachrEinstSetzen('inhalt', m.checked) },
+    { label: 'Mitteilungen am Mac zeigen', type: 'checkbox', checked: mtCfg().themen.mail, click: m => mtTun('thema', { k: 'mail', an: m.checked }) },
+    { label: 'Absender und Text in Mitteilungen zeigen', type: 'checkbox', checked: e.inhalt !== false && !mtCfg().diskret, enabled: mtCfg().themen.mail && !mtCfg().diskret, click: m => nachrEinstSetzen('inhalt', m.checked) },
     ...(plattform.WIN ? [] : [{ label: 'Zahl am Dock-Symbol', type: 'checkbox', checked: e.dock !== false, click: m => { nachrEinstSetzen('dock', m.checked); nachrSenden(); } }]),
     { label: 'Messenger im Hintergrund offen halten', type: 'checkbox', checked: e.hintergrund !== false, click: m => { nachrEinstSetzen('hintergrund', m.checked); nachrHintergrund(); } },
+    { label: 'Mitteilungen und Zeiten …', click: () => openPage('mitteilungen') },
     { type: 'separator' }, { label: 'Unangemessene Nachrichten zeigt Lumen nie an.', enabled: false });
   Menu.buildFromTemplate(items).popup({ window: win });
 }
@@ -5353,11 +5353,9 @@ let termineObj = null;
 const termine = () => termineObj || (termineObj = new termineLib.Termine(app.getPath('userData')));
 function termineTick() {
   for (const t of termine().faellig()) {
-    if (!Notification.isSupported()) break;
     const zeit = t.ganz ? 'Ganztägig' : t.start.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
     const vor = t.erin === 1440 ? (AS_TAGE[i18n.sprache()] || AS_TAGE.de)[1] : t.erin ? 'In ' + (t.erin === 60 ? '1 Stunde' : t.erin + ' Minuten') : 'Jetzt';
-    const n = new Notification({ title: t.t, body: i18n.t(vor) + ' · ' + i18n.t(zeit) + (t.ort ? ' · ' + t.ort : '') });
-    n.on('click', () => { if (!locked && !overlay) openPage('kalender', 'Lumen – Kalender', 1040, 820); }); n.show();
+    mtZeigen('kalender', { title: t.t, body: i18n.t(vor) + ' · ' + i18n.t(zeit) + (t.ort ? ' · ' + t.ort : '') }, () => { if (!locked && !overlay) openPage('kalender', 'Lumen – Kalender', 1040, 820); });
   }
 }
 const kalDatum = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s);
@@ -5426,19 +5424,52 @@ function fzActive(now = new Date()) {
 }
 // Schlafenszeit: ab der gewählten Zeit nur noch Bibel, Tagebuch, Gebet und kirchliche Seiten
 let schlafPlus = { tag: '', bis: 0 };
-function schlafCfg() { const z = fzLoad().schlaf || {}; return { an: !!z.an, ab: /^\d\d:\d\d$/.test(z.ab) ? z.ab : '22:30', bis: /^\d\d:\d\d$/.test(z.bis) ? z.bis : '06:30' }; }
-function inSchlaf(now = new Date()) {
-  const c = schlafCfg(); if (!s.enabled || !c.an) return false;
-  if (Date.now() < schlafPlus.bis) return false;
-  return inWindow(c.ab, c.bis);
-}
+// Die Zeiten stehen je Wochentag im Wochenplan (lib/mitteilungen.js); hier kommen die der laufenden oder nächsten Nacht zurück
+function schlafCfg() { const z = mtSchlaf(), n = mtLib.heutige(z); return { an: z.an, ab: n.ab, bis: n.auf }; }
+function inSchlaf(now = new Date()) { return !!s.enabled && Date.now() >= schlafPlus.bis && mtLib.imSchlaf(mtSchlaf(), now); }
 // Hilfe nach einem Fall: Schlafenszeit ab 22 Uhr. Eine frühere bleibt, dann gibt es nichts zu ändern (false).
-function schlafAb22() {
-  const c = schlafCfg(), m = hmMin(c.ab); if (c.an && m >= 17 * 60 && m <= 22 * 60) return false;
-  fzLoad().schlaf = { an: true, ab: '22:00', bis: c.bis };
-  try { sicher.schreiben(fzFile, JSON.stringify(fzLoad(), null, 1)); } catch {}
-  return true;
+function schlafAb22() { const neu = mtLib.ab22(mtSchlaf()); if (neu) mtSchlafSetzen(neu); return !!neu; }
+
+// ---- «Mitteilungen und Zeiten» (Regeln in lib/mitteilungen.js): Themen in mitteilungen.json, Wochenplan in fokuszeiten.json › schlaf ----
+const mtLib = require('./lib/mitteilungen');
+let mtCache = null, mtSeit = new Date();
+const mtDatei = () => path.join(app.getPath('userData'), 'mitteilungen.json');
+function mtCfg() {
+  if (mtCache) return mtCache;
+  let roh = null; try { roh = sicher.lesenStreng(mtDatei()); } catch {}
+  if (roh) return (mtCache = mtLib.sauber(roh));
+  // Noch nichts gewählt: Was bisher an anderen Orten eingestellt war (Glocke, Tagebuch), gilt weiter. Gespeichert wird erst eine eigene Wahl.
+  const cfg = mtLib.uebernehmen(nachrEinst(), diaryLoad().config, fzLoad().schlaf);
+  if (app.isReady() && !diaryFehler) mtCache = cfg; // sonst später nochmals, sobald das Tagebuch lesbar ist
+  return cfg;
 }
+const mtSchlaf = () => mtLib.schlafUebernehmen(fzLoad().schlaf, diaryLoad().config);
+function mtSchlafSetzen(z) { // ab und bis (Sonntag) bleiben für ältere Versionen stehen
+  fzLoad().schlaf = { an: z.an, ab: z.plan[0].ab, bis: z.plan[0].bis, plan: z.plan, spaeter: z.spaeter };
+  try { sicher.schreiben(fzFile, JSON.stringify(fzLoad(), null, 1)); } catch {}
+}
+function mtTun(cmd, arg) {
+  const r = mtLib.befehl(mtCfg(), mtSchlaf(), diaryLoad(), cmd, arg); if (!r) return false;
+  mtCache = r.cfg; try { sicher.schreiben(mtDatei(), JSON.stringify(mtCache)); } catch {} mtSchlafSetzen(r.schlaf); return true;
+}
+// Jede Mitteilung, die man abschalten kann, geht hier durch. Hinweise zum Schutz, Wecker und Timer nicht: Sie kommen immer.
+function mtZeigen(art, o, klick) {
+  if (!Notification.isSupported() || !mtLib.darf(mtCfg(), art)) return;
+  const t = mtLib.text(mtCfg(), art, o.title, o.body), n = new Notification({ ...o, title: t.titel, body: t.text });
+  if (klick) n.on('click', klick); n.show();
+}
+function mtTick() {
+  const jetzt = new Date(), seit = new Date(Math.max(mtSeit.getTime(), jetzt.getTime() - 10 * 60000)); mtSeit = jetzt; // nach dem Ruhezustand nichts Altes nachholen
+  for (const x of mtLib.faellig(mtCfg(), mtSchlaf(), diaryLoad(), seit, jetzt)) {
+    if (!Notification.isSupported()) break;
+    const n = new Notification({ title: x.titel, body: x.text }); n.on('click', () => { if (x.seite === 'tagebuch' || !SEITEN.includes(x.seite)) openDiary(); else if (!locked && !overlay) openPage(x.seite); }); n.show();
+  }
+}
+ipcMain.handle('mitteilungen', (e, cmd, arg) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/mitteilungen.html')) return null;
+  if (cmd !== 'stand' && !mtTun(cmd, arg)) return null;
+  return { ...mtLib.ansicht(mtCfg(), mtSchlaf(), diaryLoad()), geraet: plattform.WIN ? 'win' : 'mac' };
+});
 const SEARCH_HOSTS = ['google.com', 'google.ch', 'google.de', 'duckduckgo.com', 'bing.com', 'gstatic.com', 'wikipedia.org', 'wikimedia.org', 'deepl.com', 'leo.org', 'duden.de'];
 function fzToday() { // aktive oder nächste Fokuszeit heute
   const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), a = fzActive(now);
@@ -5460,7 +5491,6 @@ ipcMain.handle('fokus', (e, cmd, arg) => {
   if (cmd === 'save' && /tagesablauf/.test(u)) {
     const zs = Array.isArray(arg) ? arg : (arg && Array.isArray(arg.zeiten) ? arg.zeiten : []);
     d.zeiten = zs.map(fzClean).filter(Boolean).slice(0, 30);
-    if (arg && arg.schlaf) { const c = arg.schlaf, hm = v => /^\d\d:\d\d$/.test(v) ? v : null; d.schlaf = { an: !!c.an, ab: hm(c.ab) || '22:30', bis: hm(c.bis) || '06:30' }; }
     try { sicher.schreiben(fzFile, JSON.stringify(d, null, 1)); } catch {}
     return { ok: true, zeiten: d.zeiten };
   }
@@ -5482,19 +5512,11 @@ ipcMain.handle('fokus', (e, cmd, arg) => {
   return null;
 });
 let fzLast = null;
-let schlafMahn = '';
 function fzTick() {
-  const sc = schlafCfg();
-  if (sc.an && s.enabled) {
-    const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), a = hmMin(sc.ab), key = n.toDateString();
-    if (((a - m + 1440) % 1440) <= 15 && ((a - m + 1440) % 1440) >= 13 && schlafMahn !== key && Notification.isSupported()) {
-      schlafMahn = key; const no = new Notification({ title: 'Bald Schlafenszeit', body: `Um ${sc.ab} Uhr ist Schlafenszeit. Schliess den Tag im Tagebuch ab und leg den Bildschirm weg.` }); no.on('click', openDiary); no.show();
-    }
-  }
   const z = fzActive(), id = z ? z.id + new Date().toDateString() : null;
   if (id === fzLast) return;
   fzLast = id;
-  if (z && Notification.isSupported()) new Notification({ title: 'Fokuszeit: ' + z.titel, body: `Bis ${z.bis} Uhr ist Lumen auf ${z.titel} ausgerichtet. ` + (z.art === 'nur' ? 'Nur deine gewählten Seiten sind offen.' : 'Ablenkungen sind gesperrt.') }).show();
+  if (z) mtZeigen('fokus', { title: 'Fokuszeit: ' + z.titel, body: `Bis ${z.bis} Uhr ist Lumen auf ${z.titel} ausgerichtet. ` + (z.art === 'nur' ? 'Nur deine gewählten Seiten sind offen.' : 'Ablenkungen sind gesperrt.') });
   if (win && !win.isDestroyed()) win.webContents.send('fokuszeit', z ? { titel: z.titel, bis: z.bis } : null);
 }
 
@@ -6077,7 +6099,7 @@ function agTick() {
   const a = agLoad(), now = new Date(), h = todayStr(now), hm = now.toTimeString().slice(0, 5); let ch = false;
   for (const x of a.liste) if (!x.erledigt && x.datum && x.zeit && (x.datum < h || (x.datum === h && x.zeit <= hm)) && x.erinnert !== x.datum + x.zeit) {
     x.erinnert = x.datum + x.zeit; ch = true;
-    if (Notification.isSupported()) { const n = new Notification({ title: 'Erinnerung', body: x.t, sound: 'Glass' }); n.on('click', () => openPage('aufgaben')); n.show(); }
+    mtZeigen('aufgaben', { title: 'Erinnerung', body: x.t, sound: 'Glass' }, () => openPage('aufgaben'));
   }
   if (ch) agSave();
 }
@@ -6358,13 +6380,12 @@ function ktTick() {
   const a = ktLoad(); if (ktFehler) return;
   if (ktFaellig(a, 30)) ktAppleAbgleich().catch(() => {});
   const f = ktLib.faellig(a); if (!f.length) return; ktSave();
-  if (!Notification.isSupported()) return;
   const beten = a.erin.beten && arJetzt() !== 'ohne';
   for (const x of f.slice(0, 5)) {
     const title = x.art === 't' ? 'Heute hat ' + x.name + ' Geburtstag' : x.tage === 1 ? 'Morgen hat ' + x.name + ' Geburtstag' : 'In ' + x.tage + ' Tagen hat ' + x.name + ' Geburtstag';
     const wird = x.alter ? x.vn + ' wird ' + x.alter + '. ' : '';
     const body = x.art === 't' ? (beten ? (wird ? wird + 'Denk heute im Gebet an ' + x.vn + ' und schreib ein paar Zeilen.' : 'Denk heute im Gebet an ' + x.vn + ' und schreib ein paar Zeilen.') : (wird ? wird + 'Schreib ein paar Zeilen.' : 'Schreib ' + x.vn + ' ein paar Zeilen.')) : wird + 'Vielleicht eine Karte oder ein kleines Geschenk?';
-    const n = new Notification({ title, body }); n.on('click', () => { if (!locked && !overlay) { pageQ.kontakte = x.id; openPage('kontakte'); } }); n.show();
+    mtZeigen('geburtstage', { title, body }, () => { if (!locked && !overlay) { pageQ.kontakte = x.id; openPage('kontakte'); } });
   }
 }
 ipcMain.handle('kontakte', async (e, cmd, arg) => {
@@ -6788,10 +6809,8 @@ function dtTick() {
   if (Date.now() - dtTickZuletzt < 3600000) return; dtTickZuletzt = Date.now();
   if (!fs.existsSync(path.join(app.getPath('userData'), 'dateitresor', 'index.bin')) || dt().fehler()) return;
   for (const m of dt().meldungen()) {
-    if (!Notification.isSupported()) break;
     const body = m.tage === 0 ? 'Läuft heute ab.' : m.tage === 1 ? 'Läuft morgen ab.' : 'Läuft in ' + m.tage + ' Tagen ab.';
-    const n = new Notification({ title: m.titel, body });
-    n.on('click', () => { if (!locked && !overlay) openPageQ('dateitresor', m.id); }); n.show();
+    mtZeigen('dokumente', { title: m.titel, body }, () => { if (!locked && !overlay) openPageQ('dateitresor', m.id); });
   }
 }
 ipcMain.handle('dateitresor', async (e, cmd, arg) => {
@@ -7166,26 +7185,6 @@ ipcMain.handle('mail', async (e, cmd, arg) => {
 });
 
 function openDiary() { diaryWin = innerPage('tagebuch'); }
-let diaryTimer = null;
-function scheduleDiaryReminders() {
-  clearInterval(diaryTimer);
-  const cfg = (diaryLoad().config || {});
-  const fired = {};
-  diaryTimer = setInterval(() => {
-    const now = new Date(), hm = now.toTimeString().slice(0, 5), day = now.toDateString();
-    for (const [key, time, title, body] of [
-      ['m', cfg.morning ?? '07:00', 'Guten Morgen', 'Zeit für deine Gewohnheiten und die Ziele für heute.'],
-      ['a', cfg.evening ?? '21:30', 'Abendreflexion', 'Wie war dein Tag? Nimm dir ein paar Minuten für dein Tagebuch.'],
-      ['e', '15:00', 'Wann endet dein Tag heute?', 'Kurz festlegen, ab wann du den Tag im Tagebuch abschliesst. Standard: ' + (cfg.abschlussAb || '21:00') + ' Uhr.'],
-      ['w', now.getDay() === 0 ? (cfg.weekReview ?? '18:00') : '', 'Wochenrückblick', 'Nimm dir fünf Minuten: Was war gut, wofür bist du dankbar, was nimmst du dir vor?']]) {
-      if (time && hm === time && fired[key] !== day) {
-        fired[key] = day;
-        if (Notification.isSupported()) { const n = new Notification({ title, body }); n.on('click', openDiary); n.show(); }
-      }
-    }
-  }, 20000);
-}
-
 function openSettings(abschnitt) { settingsWin = innerPage('settings', typeof abschnitt === 'string' && /^s-[a-z]+$/.test(abschnitt) ? '#' + abschnitt : ''); }
 
 const LIST_KEYS = ['allowlist', 'blocklist', 'focusSites'];
@@ -7845,20 +7844,7 @@ function riskTick() {
   const key = todayStr() + ':' + r.slot.from;
   if (riskWarned[key]) return;
   riskWarned[key] = true;
-  const why = (diaryLoad().config || {}).why;
-  if (r.pattern) {
-    if (Notification.isSupported()) {
-      const n = new Notification({ title: `Tag ${r.pattern.day}: eine kritische Phase für dich`,
-        body: `Bisher wurde es meist nach etwa ${r.pattern.median} Tagen schwer. Lumen ist heute strenger. ` + (why ? 'Dein Warum: ' + why : '') });
-      n.on('click', openDiary); n.show();
-    }
-    return;
-  }
-  if (Notification.isSupported()) {
-    const n = new Notification({ title: r.active ? 'Jetzt ist oft eine schwierige Zeit' : 'Gleich beginnt oft eine schwierige Zeit',
-      body: (why ? 'Denk an dein Warum: ' + why + ' ' : '') + 'Lumen ist jetzt strenger. Steh kurz auf und beweg dich: ein Spaziergang, 20 Liegestützen oder die Treppe.' });
-    n.on('click', openDiary); n.show();
-  }
+  mtZeigen('schwer', { title: '', body: '' }, openDiary); // Text in lib/mitteilungen.js, auf dem Bildschirm nie beim Namen genannt
 }
 
 // ---------- Apps auf diesem Mac auflisten (für Schalter in den Einstellungen) ----------
@@ -8011,6 +7997,7 @@ function buildMenu() {
       { label: 'Mein Patron …', click: () => openPage('patron') },
       { label: 'Karte …', accelerator: 'Alt+CmdOrCtrl+L', click: () => openPage('karte') },
       { label: 'Mein Tagesablauf …', click: () => openPage('tagesablauf') },
+      { label: 'Mitteilungen und Zeiten …', click: () => openPage('mitteilungen') },
       { label: 'Passwörter …', accelerator: 'Alt+CmdOrCtrl+P', click: () => openPage('passwoerter') },
       { label: 'Mein Profil …', click: () => openPage('profil') },
       { label: 'Umzug und Sicherung …', click: () => openPage('sicherung') },
@@ -8206,7 +8193,7 @@ app.whenReady().then(() => {
   setTimeout(() => updateInfoSenden(true), 6000);
   setInterval(checkTime, 15000);
   setInterval(checkUpdateComing, 4000);
-  scheduleDiaryReminders();
+  mtSeit = new Date(); setInterval(() => { try { mtTick(); } catch (err) { console.error('Mitteilungen', err.message); } }, 20000);
   setInterval(focusTick, 15000); setInterval(videoFrage, 2000); // die Frage kommt gleich am Ende des Videos
   setInterval(fzTick, 20000); setTimeout(fzTick, 4000);
   setInterval(() => { try { weckerTick(); agTick(); } catch {} try { termineTick(); } catch {} try { ktTick(); } catch (err) { console.error('Kontakte', err.message); } try { dtTick(); } catch {} }, 15000); setTimeout(() => { try { const l = tmLoad().laeuft; if (l) { if (l.sperre && l.phase === 'arbeit' && Date.now() < l.ende) timerFokus = { id: 'timer-' + l.start, titel: l.titel, art: 'ablenkung', erlaubt: [], suche: true, von: '', bis: new Date(l.ende).toTimeString().slice(0, 5), an: true, tage: [] }; tmCheck(); } agTick(); } catch {} }, 3000);

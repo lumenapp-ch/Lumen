@@ -58,11 +58,11 @@ window.LUMEN_GRUPPEN = [
   ['Planen und Kontakt', [['kalender', 'Termine und Kirchenjahr'], ['aufgaben', 'Erinnerungen'], ['notizen', 'Gedanken und Listen'], ['timer', 'Lernzeit und Wecker'], ['mail', 'Posteingang'], ['kontakte', 'Adressen und Geburtstage'], ['whatsapp', 'Chats mit Bildfilter'], ['telegram', 'Chats mit Bildfilter'], ['threema', 'Chats mit Bildfilter'], ['zoom', 'Videotreffen im Browser']]],
   ['Dokumente und Wissen', [['dokumente', 'PDFs lesen und scannen'], ['dateitresor', 'Ausweise, Verträge, Scans'], ['uebersetzer', 'Texte übersetzen']]],
   ['Praktisches', [['karte', 'Orte und Wege'], ['wetter', 'Heute und morgen'], ['haushalt', 'Einnahmen und Ausgaben'], ['rechner', 'Rechnen und umrechnen'], ['qr', 'Lesen und erstellen'], ['sprachassistent', '«Hey Lumen» und Sprachbefehle']]],
-  ['Persönlich', [['profil', 'Adresse und Zahlung'], ['passwoerter', 'Sicher gespeichert'], ['tagesablauf', 'Tag, Fokuszeiten, Schlafenszeit'], ['sicherung', 'Umzug auf neuen Mac'], ['zuhause', 'Fernseher, Konsolen, Gäste'], ['darstellung', 'Bild und Schrift']]]
+  ['Persönlich', [['profil', 'Adresse und Zahlung'], ['passwoerter', 'Sicher gespeichert'], ['tagesablauf', 'Tag und Fokuszeiten'], ['sicherung', 'Umzug auf neuen Mac'], ['zuhause', 'Fernseher, Konsolen, Gäste'], ['darstellung', 'Bild und Schrift']]]
 ];
 window.LUMEN_NUR_SUCHE = ['Persönlich'];
 // Kein eigenes Symbol mehr (Wahl 23.12.), nur noch über die Suche: Der Kurs steht unter «Kurse», Nachschlagen im Rechtsklick, Fokuszeiten in «Mein Tagesablauf»
-window.LUMEN_SUCHE_DAZU = [['Mein Weg', [['kurs', 'Kurs mit deiner Vertrauensperson']]], ['Dokumente und Wissen', [['nachschlagen', 'Wörter erklären']]], ['Persönlich', [['fokuszeiten', 'In «Mein Tagesablauf»']]]];
+window.LUMEN_SUCHE_DAZU = [['Mein Weg', [['kurs', 'Kurs mit deiner Vertrauensperson']]], ['Dokumente und Wissen', [['nachschlagen', 'Wörter erklären']]], ['Persönlich', [['fokuszeiten', 'In «Mein Tagesablauf»'], ['mitteilungen', 'Was dich erreicht, Bettzeit je Wochentag']]]];
 // Seitenleiste: was man selbst wählt (beim Einrichten oder später); Vorschlag für den Anfang
 window.LUMEN_LEISTE_STANDARD = ['tagebuch', 'programm', 'aufgaben', 'notizen', 'kalender', 'mail'];
 window.LUMEN_START_STANDARD = ['heute', 'bibel', 'karte']; // nur, was in der Seitenleiste fehlt
