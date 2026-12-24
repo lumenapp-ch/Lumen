@@ -1189,7 +1189,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', routinen: 'Meine Routinen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -1495,7 +1495,7 @@ function createSide() {
   win.contentView.addChildView(sideView); layout();
 }
 // Symbole auf der Startseite (bis 10, selbst gewählt); alles Übrige steht in der Seitenleiste (werkzeuge.json)
-const WZ_ALLE = ['tagebuch', 'programm', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'dokumente', 'dateitresor', 'uebersetzer', 'timer', 'rechner', 'qr', 'tagesablauf', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
+const WZ_ALLE = ['tagebuch', 'programm', 'routinen', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'dokumente', 'dateitresor', 'uebersetzer', 'timer', 'rechner', 'qr', 'tagesablauf', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
 // Vorschlag für neue Nutzer (24.12.): unten nur, was links in der Seitenleiste fehlt. Wer Lumen schon hatte und nie gewählt hat, behält die bisherigen.
 const WZ_STANDARD = ['heute', 'bibel', 'karte'], WZ_BISHER = ['tagebuch', 'heute', 'bibel', 'programm', 'kalender', 'mail', 'karte'];
 let wzCache = null;
@@ -3133,7 +3133,7 @@ function focusInfo() {
     alternativen: (c.alternativen && c.alternativen.length ? c.alternativen : DEFAULT_ALTERNATIVES), alternative: (sosEntry() || {}).alternative || '', plaene: Array.isArray(c.plaene) ? c.plaene : [], ersteHilfe: c.ersteHilfe || '' };
 }
 function todayStr(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-const SERVER_KEYS = ['notfall', 'fokus', 'siege', 'fallZeit', 'sperren', 'zeit', 'bewegung', 'lernzeit', 'nach'];
+const SERVER_KEYS = ['notfall', 'fokus', 'siege', 'fallZeit', 'sperren', 'zeit', 'bewegung', 'lernzeit', 'nach', 'routinen'];
 // Bewegung statt Bildschirm: kurze Übung als erledigt vermerken (aus Notfall, Fokus-Pause oder Tagebuch)
 function noteMove(arg) {
   if (!arg || typeof arg.t !== 'string') return false;
@@ -3766,6 +3766,16 @@ ipcMain.handle('haus', (e, cmd, arg) => {
   const x = dd.config || {};
   return { warum: x.why || '', hilfe: x.ersteHilfe || '', verzicht: dienste.verzichtSetzen(x.verzicht, '', false, Date.now()), gewohnheiten: Array.isArray(x.routine) ? x.routine : [] };
 });
+// «Meine Routinen» (routinen.html): Regeln in lib/routinen.js. Gewählt in der Konfiguration des Tagebuchs, abgehakt am Tag.
+const routinenLib = require('./lib/routinen');
+ipcMain.handle('routinen', (e, cmd, arg) => {
+  if (!(e.sender.getURL() || '').startsWith('lumen://app/routinen.html')) return null;
+  const dd = diaryLoad(), k = todayStr(), x = routinenLib.befehl((dd.config || {}).routinen, (dd.days[k] || {}).routinen, cmd, arg && typeof arg === 'object' ? arg : {});
+  if (x.config) dd.config = { ...(dd.config || {}), routinen: x.config, _t: Date.now() };
+  if (x.tag) Object.assign(dd.days[k] ||= {}, { routinen: x.tag, _t: Date.now() });
+  if (x.config || x.tag) { diarySave(); broadcastDiary(); }
+  return { r: x.r, t: x.t, schwer: s.riskLearning && !glaube() ? routinenLib.schwer(riskProfile().slots) : '', mitteilungen: SEITEN.includes('mitteilungen') };
+});
 ipcMain.handle('programm', (e, cmd, arg) => {
   // «Zuerst verstehen»: liest und schreibt nur die gewählten Tagesschritte im Plan für schwere Momente
   if ((e.sender.getURL() || '').startsWith('lumen://app/verstehen.html')) {
@@ -3871,7 +3881,7 @@ ipcMain.handle('programm', (e, cmd, arg) => {
   if (cmd === 'bewegung') { const t = { ...((pr.bew || {}).tage || {}) }; if (arg.wert) t[n] = true; else delete t[n]; pr.bew = { ...(pr.bew || {}), tage: t }; return save(pr); }
   return false;
 });
-const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'saeule', 'haus', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
+const SEITEN = ['wochenbericht', 'neuigkeiten', 'verstehen', 'saeule', 'haus', 'routinen', 'begleiten', 'einstellungen', 'touchid', 'status', 'whatsapp', 'telegram', 'threema', 'zoom', 'patron', 'gebete', 'sicherung', 'abgleich', 'profil', 'werkzeuge', 'heute', 'programm', 'kalender', 'statistik', 'karte', 'mail', 'wetter', 'tagesablauf', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'anlaufstellen', 'beichte', 'kurs', 'timer', 'rechner', 'qr', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'darstellung', 'zuhause', 'sprachassistent', 'rueckmeldung'];
 const WERKZEUGE = ['karte', 'mail', 'wetter', 'fokuszeiten', 'passwoerter', 'aufgaben', 'notizen', 'haushalt', 'kontakte', 'uebersetzer', 'dokumente', 'dateitresor', 'nachschlagen', 'timer', 'rechner', 'qr', 'sprachassistent'];
 // Noch keine Vertrauensperson (Einrichtung: «Ich habe noch niemanden»): einmal pro Woche auf der Startseite daran erinnern.
 // Kein Zwang: «Später» schweigt wieder eine Woche. Ein offener Link zählt schon als Antwort.
@@ -4019,7 +4029,7 @@ ipcMain.handle('diary', (e, cmd, arg) => {
   if (cmd === 'skipPrior') { d.config = { ...(d.config || {}), vorher: { n: 0, am: todayStr() }, _t: Date.now() }; diarySave(); return { ok: true }; }
   if (cmd === 'helfer') return helferCmd(arg);
   if (cmd === 'nachFall') return nachFall(arg);
-  if (cmd === 'saveConfig' && arg) { const { helfer, contact } = d.config || {}; d.config = { ...arg, ...(helfer ? { helfer, contact } : {}), _t: Date.now() }; // die Nummern ändert nur helferCmd
+  if (cmd === 'saveConfig' && arg) { const { helfer, contact, routinen } = d.config || {}; d.config = { ...arg, ...(helfer ? { helfer, contact } : {}), routinen, _t: Date.now() }; // die Nummern ändert nur helferCmd, die Routinen nur routinen.html
     diarySave(); scheduleDiaryReminders(); return true; }
   if (cmd === 'sos') { startSos(); broadcastDiary(); const e = sosEntry() || {}; return { until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, alternative: e.alternative || '' }; }
   if (cmd === 'sosNote') return sosNote(arg);

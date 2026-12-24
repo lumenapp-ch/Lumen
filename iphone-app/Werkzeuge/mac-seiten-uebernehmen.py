@@ -453,6 +453,15 @@ def tagesablauf_lib():
         '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
         'var TA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
 tagesablauf_lib()
+# Meine Routinen: gleiche Regeln wie am Mac (Routinen.swift)
+def routinen_lib():
+    lib = (src.parent / 'lib' / 'routinen.js').read_text(encoding='utf-8')
+    assert 'require(' not in lib, 'lib/routinen.js: unbekannter Aufbau'
+    (dst / 'routinen-lib.js').write_text(
+        '// Meine Routinen am iPhone: gleiche Regeln wie am Mac (lib/routinen.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var RR = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
+routinen_lib()
 # Passwörter: gleiche Hauptadressen und gleiches Zusammenführen von Doppelten wie am Mac (Passwoerter.swift, abgleich-werk.js)
 def passwort_lib():
     lib = src.parent / 'lib'

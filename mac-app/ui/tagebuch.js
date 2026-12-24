@@ -739,6 +739,7 @@ async function syncStatus() {
   $('sOff').classList.toggle('hidden', !st.on); $('sOn').classList.toggle('hidden', !st.on); $('sPw').classList.add('hidden');
   $('sMsg').textContent = st.on ? (st.error ? st.error : 'Der alte Tagebuch-Abgleich mit dem iPhone ist noch an. Zuletzt: ' + (st.last ? ago(st.last) : 'noch nie') + '.') : '';
 }
+$('zuRoutinen').onclick = () => L.ui('seite', 'routinen');
 $('sOpen').onclick = () => L.ui('seite', 'abgleich');
 $('sOn').onclick = async () => {
   $('sMsg').textContent = 'Einen Moment …';

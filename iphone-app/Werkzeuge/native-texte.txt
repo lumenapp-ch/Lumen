@@ -627,3 +627,4 @@ Für Minderjährige bleiben sie gesperrt.|Pour les mineurs, ils restent bloqués
 Zeit pro Tag|Durée par jour|Tempo al giorno|Time per day
 Offen, mit Zeitlimit|Ouvert, avec limite de temps|Aperto, con limite di tempo|Open, with a time limit
 Offen, ohne Zeitlimit|Ouvert, sans limite de temps|Aperto, senza limite di tempo|Open, no time limit
+Meine Routinen|Mes routines|Le mie routine|My routines
