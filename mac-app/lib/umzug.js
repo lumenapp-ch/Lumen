@@ -9,7 +9,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const DATEIEN = ['tagebuch.json', 'darstellung.json', 'werkzeuge.json', 'aufgaben.json', 'notizen.json', 'haushalt.json', 'bookmarks.json', 'spaeter-lesen.json', 'fokuszeiten.json', 'karte.json', 'timer.json', 'wetter.json', 'uebersetzen.json', 'verlauf.json', 'bericht.json', 'mail.json', 'passwoerter.json', 'passkeys.json', 'profil.json', 'privat.json', 'termine.json', 'kontakte.json',
-  'webapps.json', 'dokumente.json', 'ermutigungen.json', 'nachrichten.json', 'assistent.json'];
+  'webapps.json', 'dokumente.json', 'ermutigungen.json', 'nachrichten.json', 'mitteilungen.json', 'assistent.json'];
 const KDF = { N: 1 << 15, maxmem: 64 << 20 };
 
 const tagebuchDatei = require('./tagebuch-datei');

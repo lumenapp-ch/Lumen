@@ -4,6 +4,17 @@
       "idiom": "universal",
       "scale": "3x",
       "filename": "bibel@3x.png"
+    },
+    {
+      "idiom": "universal",
+      "scale": "3x",
+      "filename": "bibel-dunkel@3x.png",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     }
   ],
   "info": {

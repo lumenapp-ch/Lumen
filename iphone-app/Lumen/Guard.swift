@@ -44,12 +44,10 @@ final class Guard: ObservableObject {
 
     /// Erzeugt den Wächter beim App-Start.
     func start() {
-        Risk.scheduleWarnings()
+        Mitteilungsplan.allesPlanen()
         Sync.soon(after: 8)
         Abgleich.bald(6)
-        FocusTimes.scheduleNotifications()
         TimerTool.start()
-        Tasks.scheduleReminders()
     }
 
     // MARK: Anzeige

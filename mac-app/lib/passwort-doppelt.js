@@ -117,6 +117,10 @@ function zusammen(dreiWege, l, f, b, fernZuerst, haupt) {
   const nachId = liste => new Map(liste.map(i => [id(i), i])), ml = nachId(L), mf = nachId(F);
   const items = it.liste.map(i => {
     const x = ml.get(id(i)), y = mf.get(id(i)); if (!x || !y) return i;
+    // Haben zwei Geräte gleichzeitig geändert und die Cloud behielt nur eine Fassung, sieht das hier aus wie eine Änderung
+    // dort allein. Kennt die gewählte Fassung das andere, neuere Passwort nicht, ist sie keine Nachfolgerin: das neuere gilt.
+    const o = i === x ? y : x;
+    if (o.pw !== i.pw && zeit(o) > zeit(i) && !(i.alt || []).some(a => a.pw === o.pw)) i = o;
     return mitAlt(i, [x, y].flatMap(e => [...(e.alt || []), { pw: e.pw, t: zeit(e) }]));
   });
   const nv = dreiWege(l.never, f.never, b.n, x => typeof x === 'string' ? x : null, { fernZuerst });

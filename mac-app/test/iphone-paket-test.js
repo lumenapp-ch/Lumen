@@ -89,6 +89,7 @@ try {
       const s = roh.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
       for (const m of s.matchAll(/.{0,40}\b(Windows|Android|Google Play|Microsoft Store)\b.{0,30}/g)) if (!(f === 'datenschutz.html' && /Firebase/.test(m[0]))) funde.push(f + ': ' + m[0]);
     }
+    for (const [f, roh] of seiten.filter(([f]) => /^begleiten-(app|sprachen)\.js$/.test(f))) for (const m of ohneKommentar(roh).matchAll(/.{0,40}(Android|Google Play|Play Store|Family Link).{0,30}/g)) funde.push(f + ': ' + m[0]);
     const texte = seiten.filter(([f]) => /^[^/\\]+\.(html|js)$/.test(f) && !/^datenschutz|\.(en|fr|it)\.|-sprachen/.test(f));
     for (const [f, roh] of texte) for (const m of ohneKommentar(roh).matchAll(/.{0,40}(Neustart des (Mac|iPhone)|starte dein(en|) (Mac|iPhone) neu|auf diesem Mac nicht|mit Touch ID (oder|statt|geschützt)|⌘-Klick).{0,30}/g)) funde.push(f + ': ' + m[0]);
     // Der Mac-Satz im gemeinsamen sicherungshinweis.js steht im Zweig, der am iPhone nie läuft
