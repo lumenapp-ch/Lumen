@@ -356,6 +356,17 @@ final class AppStore: ObservableObject {
         Abgleich.bald()   // Schutz-Abgleich: Änderung bald an die anderen Geräte
     }
 
+    /// Messenger auf der Browser-Startseite ein oder aus. Kein Schutz, darum wie die Web-Apps auch bei gesperrten Einstellungen
+    /// (24.12.: `updateSettings` lehnte Telegram dort stumm ab) und im Wochenbericht keine Änderung.
+    func messengerSetzen(_ k: String, _ an: Bool) {
+        func setzen(_ s: inout FilterSettings) {
+            s.messenger.removeAll { $0 == k }
+            if an { s.messenger.append(k) }
+        }
+        if var b = changeBase { setzen(&b); changeBase = b }
+        updateSettings(force: true) { setzen(&$0) }
+    }
+
     nonisolated static func normalizeDomain(_ input: String) -> String {
         var d = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if d.isEmpty { return "" }
