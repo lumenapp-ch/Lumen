@@ -324,8 +324,8 @@ window.LUMEN_BILDER = {
 // Bilder der Festtagsgrüsse (gruss.js), nicht als Hintergrund wählbar. Beim Adventskranz ist die zweite Kerze gelöscht: Der Gruss kommt am ersten Advent
 window.LUMEN_FESTBILDER = {
   "fest-advent": {"quelle": "Foto: Georg Manfred Heinlein, Pexels (Nr. 14745924), frei nutzbar (Pexels-Lizenz), bearbeitet"},
-  "fest-weihnachten": {"quelle": "Foto: Milany Figueroa, Pexels (Nr. 19650185), frei nutzbar (Pexels-Lizenz)"},
+  "fest-weihnachten": {"quelle": "Foto: ian borg, Unsplash (H_lN3mLYoKE), frei nutzbar (Unsplash-Lizenz), bearbeitet"},
   "fest-neujahr": {"quelle": "Foto: Frank Cone, Pexels (Nr. 2272123), frei nutzbar (Pexels-Lizenz)"},
-  "fest-ostern": {"quelle": "Foto: William Gullo, Pexels (Nr. 18969703), frei nutzbar (Pexels-Lizenz)"},
+  "fest-ostern": {"quelle": "Foto: Pisit Heng, Unsplash (ci1F55HaVWQ), frei nutzbar (Unsplash-Lizenz)"},
   "fest-pfingsten": {"quelle": "Foto: Chen Te, Pexels (Nr. 10044593), frei nutzbar (Pexels-Lizenz)"}
 };

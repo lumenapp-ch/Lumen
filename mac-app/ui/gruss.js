@@ -10,9 +10,9 @@
   // [Gruss, Worte, Bild, Bildausschnitt, Grundfarbe, Vers, Stelle]
   const GRUESSE = {
     advent: ['Einen gesegneten Advent', 'Die erste Kerze brennt. Nimm dir heute einen Moment Stille, bevor die Tage voll werden.', 'fest-advent', '18% 50%', '#0c0707', 'Das Volk, das in Finsternis wandelte, sah ein grosses Licht.', 'Jes 9,2'],
-    weihnachten: ['Gesegnete Weihnachten', 'Gott kommt als Kind zu uns, mitten in der Nacht und in einen Stall. Er kommt auch zu dir, so wie du heute bist.', 'fest-weihnachten', '56% 50%', '#1a0c0b', 'Fürchtet euch nicht! denn sehet, ich verkündige euch grosse Freude.', 'Lk 2,10'],
+    weihnachten: ['Gesegnete Weihnachten', 'Gott kommt als Kind zu uns, mitten in der Nacht und in einen Stall. Er kommt auch zu dir, so wie du heute bist.', 'fest-weihnachten', '82% 30%', '#030303', 'Fürchtet euch nicht! denn sehet, ich verkündige euch grosse Freude.', 'Lk 2,10'],
     neujahr: ['Ein gesegnetes neues Jahr', 'Was war, darf hinter dir liegen. Fang heute mit einem kleinen Schritt an. Du gehst ihn nicht allein.', 'fest-neujahr', '66% 40%', '#0b1230', 'Der Herr segne dich und behüte dich.', 'Num 6,24'],
-    ostern: ['Gesegnete Ostern', 'Das Grab ist leer. Christus ist stärker als jedes Dunkel, auch als deines.', 'fest-ostern', '50% 0%', '#2a1f26', 'Er ist nicht hier, sondern ist auferstanden.', 'Lk 24,6'],
+    ostern: ['Gesegnete Ostern', 'Das Grab ist leer. Christus ist stärker als jedes Dunkel, auch als deines.', 'fest-ostern', '50% 60%', '#2a160a', 'Er ist nicht hier, sondern ist auferstanden.', 'Lk 24,6'],
     pfingsten: ['Gesegnete Pfingsten', 'Der Heilige Geist gibt dir Kraft, wo deine eigene nicht reicht. Bitte ihn heute darum.', 'fest-pfingsten', '50% 52%', '#1d1004', 'Ihr werdet die Kraft des Heiligen Geistes empfangen.', 'Apg 1,8']
   };
 

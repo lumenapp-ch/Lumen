@@ -25,7 +25,7 @@ assert.ok(fs.existsSync(path.join(R, 'website', 'fonts', 'OFL.txt')));
 window.LUMEN_BILDER = null;
 require(path.join(UI, 'bilder.js'));
 for (const g of Object.values(require('../ui/gruss.js').GRUESSE)) assert.ok(window.LUMEN_FESTBILDER[g[2]], 'Festbild ohne Quelle: ' + g[2]);
-for (const [k, b] of Object.entries({ ...window.LUMEN_BILDER, ...window.LUMEN_FESTBILDER })) assert.ok(/Pexels|CC BY-SA [34]\.0|CC0|gemeinfrei|Public Domain/.test(b.quelle || ''), 'Bild ohne Lizenz: ' + k);
+for (const [k, b] of Object.entries({ ...window.LUMEN_BILDER, ...window.LUMEN_FESTBILDER })) assert.ok(/Pexels|Unsplash|CC BY-SA [34]\.0|CC0|gemeinfrei|Public Domain/.test(b.quelle || ''), 'Bild ohne Lizenz: ' + k);
 
 // Karte: keine Suche beim Tippen (Nominatim verbietet das), kein Esri-Luftbild, Nachweis nach den OSM-Regeln
 const karte = lies('karte.js');
