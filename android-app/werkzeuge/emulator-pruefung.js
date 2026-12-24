@@ -60,13 +60,13 @@ const ueberListe = (liste, eintrag) => async () => {
 };
 const ADMIN_SEITE = ueberListe("su 0 am start -n 'com.android.settings/.Settings$DeviceAdminSettingsActivity'", /^Lumen$/);
 const WAECHTER_LISTE = ueberListe('am start -a android.settings.ACCESSIBILITY_SETTINGS', /^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i);
-async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false) {
+async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false, frist = 9000) {
   sh('input keyevent 3'); await warte(1500); const vorher = beweis ? gemeldet() : 0;
   const start = typeof befehl === 'function' ? await befehl() : sh(befehl); if (/Error|Exception|denied|not found/i.test(start)) console.log(name, start.trim().slice(0, 400));
   await warte(700); const zuerst = vorne();
   if (erlaubt) await warte(5000);
   const zuhause = () => { const v = vorne(); return v && !/settings|packageinstaller|vending|chrome|youtube|vpndialogs|permissioncontroller|^Application/i.test(v); };
-  const weg = erlaubt ? zuhause() : await bis(zuhause, 9000, 500);
+  const weg = erlaubt ? zuhause() : await bis(zuhause, frist, 500);
   foto(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40));
   const belegt = !beweis || await bis(() => gemeldet() > vorher, 6000, 500);
   pruefe(name, erlaubt ? !weg : weg && belegt, `${belegt ? '' : 'Wächter hat nichts gemeldet, '}zuerst ${zuerst}, danach ${vorne()}`);
@@ -141,10 +141,10 @@ async function schutzEinschalten() {
   pruefe('Die Einrichtung sieht alle drei Teile', s && s.waechter && s.admin && s.filter, JSON.stringify(s || null));
 }
 async function schutzPruefen(zusatz = '') {
-  const app = `package:${PKG}`;
-  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
-  await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`);
-  await wirdAbgewehrt('Löschen ist geschützt' + zusatz, `am start -a android.intent.action.DELETE -d ${app}`);
+  const app = `package:${PKG}`, frist = zusatz ? 25000 : 9000; // gleich nach dem Neustart ist der Emulator noch sehr langsam (24.12.: 14 Sekunden bis zur Abwehr)
+  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome', false, false, frist);
+  await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, false, false, frist);
+  await wirdAbgewehrt('Löschen ist geschützt' + zusatz, `am start -a android.intent.action.DELETE -d ${app}`, false, false, frist);
   if (zusatz) return;
   await wirdAbgewehrt('Löschschutz ausschalten ist geschützt', ADMIN_SEITE, false, true);
   await wirdAbgewehrt('Wächter-Seite ist geschützt', WAECHTER_SEITE, false, true);
@@ -201,6 +201,10 @@ async function neustart() {
   pruefe('Nach dem Neustart läuft der Wächter von selbst', await bis(dienstAn, 60000, 2000));
   pruefe('Nach dem Neustart läuft der Systemfilter von selbst', await bis(vpnAn, 60000, 2000));
   await schutzPruefen(' (nach Neustart)');
+  // Ist der Wächter eine Weile eingeschaltet, aber nicht verbunden, darf Lumen ihn nicht selbst abmelden (Pflege.kt).
+  // «uiautomator events» hält ihn so lange an
+  sh('input keyevent 3'); oeffnen(); await warte(3000); sh('timeout 45 uiautomator events > /dev/null');
+  pruefe('Wächter bleibt eingeschaltet, wenn er länger nicht verbunden war', await bis(dienstAn, 30000, 2000), sh('settings get secure enabled_accessibility_services').trim());
 }
 const extra = o => `am start -n ${PKG}/.MainActivity --activity-single-top --es lumenTest '${JSON.stringify(o)}'`;
 async function update() {
@@ -220,7 +224,7 @@ async function update() {
   pruefe('Update lässt sich aus Lumen installieren', neu, `${vorher[1]} → ${neu}`);
   await warte(5000); console.log('Bedienungshilfen gleich nach dem Update:', sh('settings get secure enabled_accessibility_services; dumpsys accessibility | grep -iE "bound services|enabled services|binding services|crashed services"'));
   await warte(3000); foto('update-fertig');
-  pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 40000, 2000), sh('logcat -d -s Lumen | grep -a "neu anmelden"').trim());
+  pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 40000, 2000));
   pruefe('Nach dem Update läuft der Systemfilter weiter', await bis(vpnAn, 40000, 2000));
   oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
   await wirdAbgewehrt('Schutz gilt nach dem Update weiter', `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);
