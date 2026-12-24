@@ -60,3 +60,6 @@ textarea,input[type=text],input[type=time],input[type=date]{border-radius:3px!im
 .main>.c.heute,.main>.c.today{background:none!important;border:0!important;border-radius:0!important}.main>.c.today{border-left:1px solid #d8cfbf!important}
 .z{border:0!important;border-bottom:1px solid #d8cfbf!important}.kopf .wx{background:none!important;border:0!important}.wrap .band{border-top:1px solid #d8cfbf!important}
 @media (max-width:820px){.main>.c.today{border-left:0!important;border-top:1px solid #d8cfbf!important}}
+/* Schrift auf den zwei Bildern der Startseite bleibt hell (24.12.: war dunkel auf dunkel) */
+.main .heute.tf-heute h2,.main .heute.tf-heute .kj,.sk.tf-saeule b,.sk.tf-saeule .t{color:#fff!important}.main .heute.tf-heute .mehr b{color:#f8dc9a!important}
+.main .today:not(.ta){border-left:0!important}

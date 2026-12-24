@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const K = (c, a) => window.lumen.kontakte(c, a);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const eigen = (e, ja = true) => { if (ja) e.translate = false; return e; }; // eigene Worte nie übersetzen
 const LOC = () => window.LUMEN_LOCALE || 'de-CH';
 const ar = () => window.lumenAusrichtung || (V && V.ar) || 'katholisch';
 const SVG = {
@@ -95,7 +96,7 @@ function gruppenLeiste() {
 }
 function zeile(k) {
   const b = el('button', 'p' + (k.id === gewaehlt && !bearbeiten ? ' on' : '')); b.setAttribute('role', 'listitem');
-  const n = el('div', 'n'); n.append(el('b', '', name(k)), el('small', '', [k.rel, k.gruppe ? tr(k.gruppe) : k.firma].filter(Boolean).join(' · ') || (k.tel[0] || k.mail[0] || {}).w || ''));
+  const n = el('div', 'n'); n.append(eigen(el('b', '', name(k))), eigen(el('small', '', [k.rel, k.gruppe ? tr(k.gruppe) : k.firma].filter(Boolean).join(' · ') || (k.tel[0] || k.mail[0] || {}).w || '')));
   b.append(avatar(k), n);
   const x = naechster(k); if (x && x.tage <= 14) b.append(el('span', 'k', x.tage <= 1 ? tageText(x.tage) : x.tage <= 7 ? 'in ' + x.tage + ' Tagen' : x.datum.toLocaleDateString(LOC(), { day: 'numeric', month: 'numeric' }) + '.'));
   b.onclick = () => person(k.id);
@@ -141,7 +142,7 @@ function baldStreifen() {
   l.sort((a, b) => a.tage - b.tage || (a.nt - b.nt));
   w.classList.toggle('hidden', !l.length || !!bearbeiten);
   for (const x of l.slice(0, 3)) {
-    const c = el('button', 'c'), n = el('div', 'n'); n.append(el('b', '', name(x.k)), el('small', '', x.text));
+    const c = el('button', 'c'), n = el('div', 'n'); n.append(eigen(el('b', '', name(x.k))), el('small', '', x.text));
     const tg = el('div', 'tg' + (x.tage <= 1 ? ' heute' : ''));
     if (x.tage <= 1) tg.textContent = x.tage === 0 ? 'Heute' : window.lumenMorgen; else { tg.textContent = x.tage; tg.append(el('span', '', 'Tage')); }
     c.append(avatar(x.k), n, tg); c.onclick = () => person(x.k.id);
@@ -169,12 +170,12 @@ function leer() {
 }
 function detail(k) {
   const det = el('div', 'det'), links = el('div', 'c'), rechts = el('div');
-  const kart = el('div', 'kart'), info = el('div'), h = el('h2', '', name(k));
+  const kart = el('div', 'kart'), info = el('div'), h = el('h2'); h.append(eigen(el('span', '', name(k))));
   const st = el('button', 'stern' + (k.fav ? ' on' : '')); st.innerHTML = `<svg viewBox="0 0 24 24" fill="${k.fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${SVG.stern}</svg>`;
   st.title = k.fav ? 'Aus den Favoriten nehmen' : 'Zu den Favoriten'; st.setAttribute('aria-label', st.title); st.setAttribute('aria-pressed', k.fav);
   st.onclick = async () => { const r = await K('speichern', { k: { ...k, fav: !k.fav } }); if (r && !r.fehler) laden(r); };
   h.append(st); info.append(h);
-  const rel = [k.rel, k.gruppe && tr(k.gruppe), k.nn || k.vn ? k.firma : ''].filter(Boolean).join(' · '); if (rel) info.append(el('div', 'rel', rel));
+  const rel = [k.rel, k.gruppe && tr(k.gruppe), k.nn || k.vn ? k.firma : ''].filter(Boolean).join(' · '); if (rel) info.append(eigen(el('div', 'rel', rel)));
   const akt = el('div', 'akt');
   const knopf = (ico, text, fn, aus) => { const b = el('button'); b.innerHTML = svg(ico); b.append(text); b.disabled = !!aus; b.onclick = fn; akt.append(b); };
   knopf('mail', 'Mail', () => K('mail', { adresse: k.mail[0].w }), !k.mail.length);
@@ -182,7 +183,7 @@ function detail(k) {
   knopf('karte', 'Karte', () => K('karte', { adresse: adrText(k.adr[0]) }), !k.adr.length);
   info.append(akt); kart.append(avatar(k), info); links.append(kart);
   const f = el('div', 'f');
-  const z = (lab, wert, fn) => { const r = el('div', 'z'), w = el('div', 'w'); r.append(el('small', '', lab)); if (fn) { const a = el('a', '', wert); a.tabIndex = 0; a.onclick = fn; a.onkeydown = e => { if (e.key === 'Enter') fn(); }; w.append(a); } else w.textContent = wert; r.append(w); f.append(r); };
+  const z = (lab, wert, fn) => { const r = el('div', 'z'), w = eigen(el('div', 'w')); r.append(el('small', '', lab)); if (fn) { const a = el('a', '', wert); a.tabIndex = 0; a.onclick = fn; a.onkeydown = e => { if (e.key === 'Enter') fn(); }; w.append(a); } else w.textContent = wert; r.append(w); f.append(r); };
   for (const t of k.tel) z(TEL_ART[t.a] || 'Telefon', t.w, () => K('anrufen', { nummer: t.w }));
   for (const m of k.mail) z({ privat: 'E-Mail', arbeit: 'E-Mail Arbeit' }[m.a] || 'E-Mail andere', m.w, () => K('mail', { adresse: m.w }));
   for (const a of k.adr) z(a.a === 'arbeit' ? 'Adresse Arbeit' : 'Adresse', [a.strasse, [a.plz, a.ort].filter(Boolean).join(' '), a.land].filter(Boolean).join('\n'), () => K('karte', { adresse: adrText(a) }));
@@ -250,7 +251,7 @@ function denken(k) {
 function neu() { bearbeiten = { vn: '', nn: '', firma: '', rel: '', gruppe: gruppe && gruppe !== '*fav' ? gruppe : '', tel: [{ a: 'mobil', w: '' }], mail: [{ a: 'privat', w: '' }], adr: [], geb: '', nt: '', notiz: '', fav: false }; zeichne(); $('eVn').focus(); } // sofort: später nähme es dir das Feld weg, in dem du schon tippst
 function formular(k) {
   const c = el('div', 'c ed'), fg = el('div', 'fg');
-  c.append(el('h2', '', k.id ? name(k) || 'Kontakt bearbeiten' : 'Neuer Kontakt'));
+  c.append(eigen(el('h2', '', k.id ? name(k) || 'Kontakt bearbeiten' : 'Neuer Kontakt'), !!(k.id && name(k))));
   const inp = (id, wert, ph, typ = 'text') => { const i = el('input'); i.id = id; i.type = typ; i.value = wert || ''; if (ph) i.placeholder = ph; i.autocomplete = 'off'; return i; };
   const lab = (t, f) => { const l = el('label', '', t); if (f && f.id) l.htmlFor = f.id; fg.append(l); };
   const zwei = el('div', 'zwei'); const vn = inp('eVn', k.vn, 'Vorname'), nn = inp('eNn', k.nn, 'Nachname'); vn.setAttribute('aria-label', 'Vorname'); nn.setAttribute('aria-label', 'Nachname'); zwei.append(vn, nn);

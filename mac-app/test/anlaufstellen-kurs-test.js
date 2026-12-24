@@ -111,4 +111,11 @@ for (const o of B.orte) {
 for (const k of Object.keys(B.arten)) assert(B.orte.some(o => o.a === k), 'keine Orte für ' + k);
 const strengB = { ...streng, allowlist: [...bHosts] };
 for (const h of bHosts) assert.strictEqual(filter.check('https://' + h + '/', strengB, D), 'allow', 'Beichtseite gesperrt: ' + h);
+// Nur katholische Orte, keine Kirchen anderer Gemeinschaften (die Quelle Wikidata mischte sie darunter, 24.12.)
+for (const o of B.orte) assert(!/orthodox|anglikan|anglican|episcopal|church of (scotland|england|ireland)|polish national/i.test([o.n, o.zus, o.web].join(' ')), 'keine katholische Kirche: ' + o.n);
+for (const n of ['York Minster', 'Dunblane', 'Brechin', 'Dornoch', 'Kilfenora']) assert(!B.orte.some(o => o.a === 'bistum' && o.n.includes(n)), 'keine katholische Kathedrale: ' + n);
+// Jedes Bistum hat seinen Namen auf Englisch, Französisch und Italienisch
+require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../ui/beichte-namen.js'), 'utf8'), { window: wb });
+const ohneNamen = [...new Set(B.orte.filter(o => o.a === 'bistum' && o.zus && !(wb.LUMEN_BEICHTE_NAMEN.bistum[o.zus] || [])[0]).map(o => o.zus))];
+assert.deepStrictEqual(ohneNamen, [], 'Bistum ohne englischen Namen');
 console.log('anlaufstellen-kurs: ok,', A.stellen.length, 'Stellen,', B.orte.length, 'Beichtorte');

@@ -321,3 +321,11 @@ window.LUMEN_BILDER = {
   "kunst-heiligenfiguren-petersdom": {"titel": "Heiligenfiguren auf dem Petersdom", "quelle": "Foto: Pexels (Nr. 339887), frei nutzbar (Pexels-Lizenz)", "thema": "kunst"},
   "kunst-kyrill-und-method": {"titel": "Denkmal für Kyrill und Method", "quelle": "Foto: Pexels (Nr. 415736), frei nutzbar (Pexels-Lizenz)", "thema": "kunst"}
 };
+// Bilder der Festtagsgrüsse (gruss.js), nicht als Hintergrund wählbar. Beim Adventskranz ist die zweite Kerze gelöscht: Der Gruss kommt am ersten Advent
+window.LUMEN_FESTBILDER = {
+  "fest-advent": {"quelle": "Foto: Georg Manfred Heinlein, Pexels (Nr. 14745924), frei nutzbar (Pexels-Lizenz), bearbeitet"},
+  "fest-weihnachten": {"quelle": "Foto: ian borg, Unsplash (H_lN3mLYoKE), frei nutzbar (Unsplash-Lizenz), bearbeitet"},
+  "fest-neujahr": {"quelle": "Foto: Frank Cone, Pexels (Nr. 2272123), frei nutzbar (Pexels-Lizenz)"},
+  "fest-ostern": {"quelle": "Foto: Pisit Heng, Unsplash (ci1F55HaVWQ), frei nutzbar (Unsplash-Lizenz)"},
+  "fest-pfingsten": {"quelle": "Foto: Chen Te, Pexels (Nr. 10044593), frei nutzbar (Pexels-Lizenz)"}
+};

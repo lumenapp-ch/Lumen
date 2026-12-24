@@ -184,7 +184,7 @@ struct SettingsForm: View {
         Toggle(isOn: binding(\.youtubeRuhig)) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("YouTube in Ruhe")
-                Text("Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.")
+                Text("Keine Empfehlungen auf der Startseite und neben dem Video, Shorts nur nach ihrer eigenen Regel, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
         }
@@ -375,9 +375,13 @@ struct SettingsForm: View {
     }
 
     @ViewBuilder private var form: some View {
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "LumenVorschau") == "kurzvideos" { KurzvideosSection() }
+            #endif
             section0
             ModusSection()
             section1
+            KurzvideosSection()
             SchutzregelnSection()
             MessengerSection()
             section2
@@ -557,9 +561,45 @@ struct ModusSection: View {
     }
 }
 
+/// Reels und Shorts: eine Regel für Instagram, Facebook und YouTube, mit Zeit je Freigabe (Wunsch der Person, 24.12.)
+struct KurzvideosSection: View {
+    @EnvironmentObject var store: AppStore
+    private var regel: String { Dienste.kurzImmerZu ? "zu" : store.settings.dienstRegeln["kurzvideos"] ?? "zeit" }
+    private func zeit(_ name: String, _ feld: WritableKeyPath<FilterSettings, Int>) -> some View {
+        Picker(selection: Binding(get: { store.settings[keyPath: feld] }, set: { v in store.updateSettings { $0[keyPath: feld] = v } })) {
+            ForEach([5, 10, 15, 20, 30, 45, 60], id: \.self) { Text("\($0) Minuten").tag($0) }
+        } label: { Text(verbatim: name) }
+        .grosseSchriftAuswahl()
+    }
+    var body: some View {
+        Section {
+            Picker("Reels und Shorts", selection: Binding(get: { regel }, set: { v in store.updateSettings { $0.dienstRegeln["kurzvideos"] = (v == "zeit" ? nil : v) } })) {
+                Text("Offen, mit Zeitlimit").tag("zeit")
+                Text("Offen, ohne Zeitlimit").tag("offen")
+                Text("Nur mit Freigabe").tag("freigabe")
+                Text("Gesperrt").tag("zu")
+            }
+            .grosseSchriftAuswahl()
+            .disabled(Dienste.kurzImmerZu)
+            if regel == "freigabe" || regel == "zeit" {
+                Text(regel == "zeit" ? LocalizedStringKey("Zeit pro Tag") : LocalizedStringKey("Zeit pro Freigabe")).font(.subheadline).foregroundStyle(.secondary)
+                zeit("Instagram", \.kurzInstagram)
+                zeit("Facebook", \.kurzFacebook)
+                zeit("YouTube", \.kurzYoutube)
+            }
+        } header: { Text("Reels und Shorts") } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Am besten begrenzt lassen: Der Filter arbeitet nicht zu 100 Prozent, einzelne heikle Videos können durchrutschen.")
+                if regel == "freigabe" || regel == "zeit" { Text("Tipp: Lieber kurz halten, zum Beispiel 15 Minuten. Bei Kurzvideos kommt immer gleich das nächste, so vergeht schnell mehr Zeit, als man wollte.") }
+                if Alter.unter18 { Text("Für Minderjährige bleiben sie gesperrt.") }
+            }
+        }
+    }
+}
+
 struct SchutzregelnSection: View {
     @EnvironmentObject var store: AppStore
-    private let dienste: [[String: Any]] = Dienste.liste()
+    private let dienste: [[String: Any]] = Dienste.liste().filter { $0["id"] as? String != "kurzvideos" }
     private static let stufen: [(String, String)] = [("offen", "Offen"), ("schutz", "Mit Schutzregeln"), ("freigabe", "Nur mit Freigabe"), ("zu", "Gesperrt")]
     private func binding(_ d: [String: Any]) -> Binding<String> {
         let id = d["id"] as? String ?? "", std = d["stufe"] as? String ?? "offen"

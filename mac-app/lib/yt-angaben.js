@@ -6,7 +6,8 @@ module.exports = `(() => {
   window.__lumenYtAngaben = true;
   let alt = '', zuletzt = '';
   const lesen = () => { try {
-    const p = document.getElementById('movie_player') || document.querySelector('.html5-video-player');
+    // Bei Shorts bleibt der Player des vorher geöffneten Videos in der Seite: dort zählt der eigene
+    const p = (/^\\/shorts\\//.test(location.pathname) && document.querySelector('#shorts-player, ytd-shorts .html5-video-player')) || document.getElementById('movie_player') || document.querySelector('.html5-video-player');
     const r = p && p.getPlayerResponse && p.getPlayerResponse(), d = r && r.videoDetails;
     if (!d || !d.videoId || d.videoId === alt) return;
     const m = r.microformat && r.microformat.playerMicroformatRenderer;

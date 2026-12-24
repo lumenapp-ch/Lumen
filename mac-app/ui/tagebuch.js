@@ -132,7 +132,7 @@ function renderMilestones(n) {
 function showMilestone(m, title, [text, ref]) {
   $('msN').textContent = m === 365 ? '1' : m; document.querySelector('.medal span').textContent = m === 365 ? 'Jahr' : m === 1 ? 'Tag' : 'Tage';
   $('msTitle').textContent = title + ' in Reinheit';
-  $('msQuote').innerHTML = ''; $('msQuote').append(window.zitat(text)); const c = document.createElement('cite'); c.textContent = ref; $('msQuote').append(c);
+  $('msQuote').innerHTML = ''; $('msQuote').append(window.zitat(window.t(text))); const c = document.createElement('cite'); c.textContent = ref; $('msQuote').append(c);
   let won = 0, ave = 0, tasks = 0;
   for (let i = 0; i < m; i++) {
     const x = data.days[addDays(todayKey(), -i)]; if (!x) continue;
@@ -180,7 +180,7 @@ async function renderPhase() {
 function checkRow(text, on, toggle, extra) {
   const r = document.createElement('div'); r.className = 'check' + (on ? ' on' : '');
   const b = document.createElement('span'); b.className = 'box'; b.textContent = '✓';
-  const t = document.createElement('span'); t.className = 't'; t.textContent = text;
+  const t = document.createElement('span'); t.className = 't'; t.textContent = text; t.translate = false; // eigene Gewohnheit, eigene Worte
   r.append(b, t); if (extra) r.append(extra);
   r.onclick = e => { if (e.target.tagName === 'A') return; toggle(); };
   return r;
@@ -317,7 +317,7 @@ function renderTasks() {
     // Überschrift jederzeit umbenennen (gilt ab heute; frühere Tage behalten ihren Namen)
     const label = (d.areaNames && d.areaNames[ai]) || name;
     const h = document.createElement('h4'); h.innerHTML = `<i>${AREA_ICONS[ai]}</i>`;
-    const nm = document.createElement('span'); nm.className = 'aname'; nm.textContent = label; nm.title = 'Zum Umbenennen klicken';
+    const nm = document.createElement('span'); nm.className = 'aname'; nm.textContent = label; nm.translate = DEFAULT_AREAS.includes(label); nm.title = 'Zum Umbenennen klicken';
     const pen = document.createElement('button'); pen.className = 'pen'; pen.title = 'Umbenennen'; pen.textContent = '✎';
     const edit = () => {
       const inp = document.createElement('input'); inp.type = 'text'; inp.value = label; inp.className = 'aedit'; inp.maxLength = 40;
@@ -628,7 +628,7 @@ function showMonth(y, m) {
   const mc = $('mMood'); mc.innerHTML = '';
   for (const [a, b] of mood) { const c = document.createElement('div'); for (const [v, cls] of [[a, ''], [b, 'a']]) { const i = document.createElement('i'); i.className = cls; i.style.height = v == null ? '0' : ((v + 1) * 9) + 'px'; c.append(i); } mc.append(c); }
   const list = (id, arr) => { const ul = $(id); ul.innerHTML = ''; if (!arr.length) { ul.innerHTML = '<li class="empty2" style="list-style:none">Noch keine Einträge.</li>'; return; }
-    for (const [d, t] of arr.slice(-6)) { const li = document.createElement('li'); li.textContent = t; const sm = document.createElement('small'); sm.textContent = d + '. ' + MONTHS[m].slice(0, 3); li.append(sm); ul.append(li); } };
+    for (const [d, t] of arr.slice(-6)) { const li = document.createElement('li'); const w = document.createElement('span'); w.translate = false; w.textContent = t; li.append(w); const sm = document.createElement('small'); sm.textContent = d + '. ' + MONTHS[m].slice(0, 3); li.append(sm); ul.append(li); } };
   list('mPlus', plus); list('mWords', words);
   const now = new Date(); $('mNext').disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
   $('monthModal').classList.remove('hidden');

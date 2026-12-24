@@ -1,11 +1,13 @@
 // Bilderkennung nach dem Massstab von Lumen (23.12.): Sehmodell TinyCLIP ViT-40M/32 (MIT-Lizenz) mit einer
 // eigenen Entscheidungsstufe, die nach den Vorgaben von Lumen angelernt ist.
-// Es gibt zwei Zahlen aus. p, von 0 bis 1: Wie sicher gehört dieses Bild verdeckt? figur, ab 3: Jemand ist in ganzer Figur zu sehen, wie bei Tanz
-// (hilft nur bei Videos, siehe «tendenz» in chrome-erweiterung/src/content.js). Gerechnet wird mit TensorFlow.js, das
+// Es gibt drei Zahlen aus. p, von 0 bis 1: Wie sicher gehört dieses Bild verdeckt? figur, ab 3: Jemand ist in ganzer Figur zu sehen, wie bei Tanz.
+// reiz: Wie aufreizend wirkt eine Stichprobe aus einem Kurzvideo? Sagt erst im Schnitt über mehrere Bilder etwas aus. figur und reiz
+// helfen nur bei Videos, siehe «tendenz» in chrome-erweiterung/src/content.js. Gerechnet wird mit TensorFlow.js, das
 // Lumen schon mitbringt. Das Modell liegt als ui/bild-modell.bin in der App, aus dem Internet wird nichts geladen.
 // Herkunft, Messung und Aufbau der Datei: build/bildmodell/README.md
 import * as tf from '@tensorflow/tfjs';
 import figur from './bildmodell/figur.json';
+import reiz from './bildmodell/reiz.json';
 
 // Aufbau der Datei: 4 Byte Länge, Beschreibung als JSON (Name, Form, Skalen), danach die Gewichte (int8 je Zeile, sonst float32)
 // Erst entpackt, wenn eine Schicht gebraucht wird: So liegen nie alle Gewichte doppelt im Speicher (iPhone).
@@ -39,8 +41,10 @@ export function bildmodell(bytes) {
   const N = (x, n) => { const d = x.sub(x.mean(-1, true)); return d.div(d.square().mean(-1, true).add(1e-5).sqrt()).mul(n.w).add(n.b); };
   const teilen = x => x.reshape([x.shape[1], K, je]).transpose([1, 0, 2]);
   const gelu = x => x.mul(0.5).mul(x.div(Math.SQRT2).erf().add(1));
-  const fw = einmal(() => { const f = new Float32Array(Uint8Array.from(atob(figur.w), c => c.charCodeAt(0)).buffer); return { w: tf.keep(tf.tensor(f.slice(0, 512), [512, 1])), b: tf.keep(tf.tensor(f.slice(512))) }; });
-  // Fläche (Canvas, 224×224) → { p, figur }
+  // Zusätzliche Stufen (figur, reiz) auf denselben 512 Merkmalen: je 512 Gewichte und ein Wert dazu
+  const stufen = [figur, reiz].map(x => new Float32Array(Uint8Array.from(atob(x.w), c => c.charCodeAt(0)).buffer));
+  const fw = einmal(() => ({ w: tf.keep(tf.tensor2d(stufen.flatMap(f => [...f.slice(0, 512)]), [stufen.length, 512]).transpose()), b: tf.keep(tf.tensor1d(stufen.map(f => f[512]))) }));
+  // Fläche (Canvas, 224×224) → { p, figur, reiz }
   return async flaeche => {
     const y = tf.tidy(() => {
       let x = tf.browser.fromPixels(flaeche).toFloat().div(255).sub(tf.tensor1d(mittel)).div(tf.tensor1d(streuung)).expandDims(0);
@@ -55,8 +59,8 @@ export function bildmodell(bytes) {
       const y = x.div(x.square().sum(-1, true).sqrt()).mul(10);
       return tf.concat([D(y, m.kopf()).sigmoid().reshape([-1]), D(y, fw()).reshape([-1])]);
     });
-    const [p, f] = await y.data(); y.dispose();
+    const [p, f, r] = await y.data(); y.dispose();
     if (!(p >= 0 && p <= 1)) throw new Error('Bildmodell: kein Ergebnis');
-    return { p, figur: f };
+    return { p, figur: f, reiz: r };
   };
 }

@@ -50,7 +50,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
   <h1>Datenschutz, Nutzungsbedingungen und Impressum</h1>
   <div class="unter"><p>Diese Erklärung gilt für die App <strong>Lumen</strong> für Mac, Windows, iPhone, iPad und Android, die <strong>Lumen-Chrome-Erweiterung</strong>, die Web-App <strong>Lumen Begleiter</strong> und die <strong>Website von Lumen</strong>. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG). Wer Lumen in der EU nutzt, findet hier auch die Angaben nach der Datenschutz-Grundverordnung (DSGVO).</p>
 </div>
-  <div class="stand">Stand: 23. Dezember 2026</div>
+  <div class="stand">Stand: 24. Dezember 2026</div>
   <nav class="reiter"><a href="#datenschutz">Datenschutzerklärung</a><a href="#nutzung">Nutzungsbedingungen</a><a href="#impressum">Impressum</a></nav>
 </header>
 <section class="karte" id="datenschutz">
@@ -223,6 +223,10 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <tr>
 <td>Atempause (Zeitfresser-Seiten wie YouTube, soziale Netzwerke und Nachrichten)</td>
 <td>lokal, nur für den laufenden Tag: welche dieser Seiten du wie oft geöffnet hast und wann zuletzt. Am nächsten Tag beginnt die Zählung neu. Ob gerade ein Video läuft und wie lang es ist, prüft Lumen nur im Moment und speichert es nicht. Niemand sonst sieht das</td>
+</tr>
+<tr>
+<td>Reels und Shorts</td>
+<td>lokal, nur für den laufenden Tag: wie viele Sekunden Kurzvideos auf Instagram, Facebook und YouTube heute liefen, damit die gewählte Zeit gilt. Welche Videos es waren, speichert Lumen dafür nicht. Am nächsten Tag beginnt die Zählung neu</td>
 </tr>
 <tr>
 <td>Nach einem schweren Tag (welche Säule du stärken möchtest, dein eigener Grund, dein Vorsatz)</td>
@@ -413,7 +417,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <td>nur eine <strong>Ende-zu-Ende-verschlüsselte</strong> Nachricht (Web-Push, RFC 8291), ihre Grösse und Uhrzeit sowie die IP-Adresse deines Geräts; den Inhalt kann nur der Begleiter auf ihrem Handy lesen (siehe Abschnitt 6)</td>
 </tr>
 </tbody></table></div>
-<p>Den Standort deines Geräts fragt Lumen nur, wenn du beim Wetter oder auf der Karte «Mein Standort» oder bei «Beichte» «In meiner Nähe» wählst, und nur nach deiner Erlaubnis durch macOS bzw. Windows.</p>
+<p>Den Standort deines Geräts fragt Lumen nur, wenn du beim Wetter oder auf der Karte «Mein Standort» oder bei «Beichte» «In meiner Nähe» wählst, und nur nach deiner Erlaubnis durch macOS bzw. Windows. Den zuletzt gewählten Ort oder Standort merkt sich Lumen beim Wetter und bei «Beichte» nur auf deinem Gerät, bis du einen anderen wählst; bei «Beichte» löscht ihn «Zurücksetzen».</p>
 <p>Möchte eine Webseite im Lumen-Browser deine Kamera, dein Mikrofon, deinen Standort oder die Zwischenablage benutzen oder dir Mitteilungen schicken (z. B. Google Meet oder ein Webmail), fragt Lumen dich zuerst für diese Seite. Erst wenn du «Erlauben» wählst, bekommt die Seite Zugriff; was sie damit macht, regelt diese Seite. Lumen merkt sich deine Antwort nur auf dem Gerät; zurücksetzen kannst du sie im Menü der Seite. Bild- und Videoprüfung laufen dabei weiter.</p>
 <p>Bildschirm teilen (Mac) geht nur auf Videoanruf-Seiten wie Google Meet, Microsoft Teams, Zoom oder Webex und in Messenger- und Web-Apps mit Kamera. Lumen zeigt dir dann eine Auswahl, ob du den ganzen Bildschirm oder ein einzelnes Fenster teilst; erst nach deiner Wahl bekommt die Seite das Bild, und was sie damit macht, regelt diese Seite. Lumen selbst nimmt dabei nichts auf und speichert nichts. macOS fragt beim ersten Mal nach der Erlaubnis «Bildschirmaufnahme».</p>
 <p>Nutzt eine Webseite die Spracheingabe des Browsers (z. B. das Mikrofon-Symbol in einem Suchfeld), nimmt Lumen erst auf, wenn du dieser Seite das Mikrofon erlaubt hast. Die Sprache erkennt die eingebaute Spracherkennung <strong>auf dem Gerät</strong>; die Seite bekommt nur den erkannten Text, der Ton wird gleich verworfen. Für Sicherheits- und Betrugsschutz-Dienste von Banken, Zahlungs- und Anmeldeseiten (z. B. Captchas) macht der Werbeblocker eine Ausnahme, damit Zahlungen und Anmeldungen nicht scheitern; was diese Dienste erfassen, regelt die jeweilige Seite.</p>
@@ -462,7 +466,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <li><strong>Face ID und eigener Code:</strong> Welche Bereiche geschützt sind, wählst du beim Einrichten. Face ID prüft das iPhone selbst; Lumen erfährt nur «ja» oder «nein» und sieht dein Gesicht nie. Dein eigener Code wird nur als Prüfwert (PBKDF2) gespeichert.</li>
 <li><strong>Kontakte des iPhones (nur wenn du sie verknüpfst):</strong> Lumen liest über iOS Name, Firma, Nummern, E-Mail-Adressen, Adressen und Geburtstage, im Modus «In beide Richtungen» schreibt es Änderungen zurück. Notizen der iPhone-Kontakte liest Lumen nicht. Den Zugriff erlaubst und entziehst du in den iPhone-Einstellungen unter Apps → Lumen → Kontakte.</li>
 <li><strong>Kamera und Fotos:</strong> Die Kamera nutzt Lumen nur, solange das jeweilige Fenster offen ist: zum Scannen von Dokumenten (Dokumenten-Scanner von iOS), für QR-Codes und wenn du ein Foto für dein Profil, eine Notiz oder als Hintergrund aufnimmst; das Foto prüft der Bildfilter auf dem iPhone und es bleibt dort. In deine Fotos legt Lumen ein Bild nur, wenn du es selbst mit «Zu Fotos hinzufügen» sicherst; lesen kann Lumen deine Fotos nicht. Will eine Webseite im Lumen-Browser Kamera oder Mikrofon benutzen, fragt iOS dich zuerst. Den Text in gescannten Seiten erkennt die Texterkennung von Apple (Vision) <strong>auf dem iPhone</strong>; es geht nichts ins Internet.</li>
-<li><strong>Kalender, Standort, Mitteilungen:</strong> Den Apple-Kalender liest und ändert Lumen nur, wenn du es erlaubst. Den Standort nutzt Lumen nur für Wetter, Karte und «In meiner Nähe» auf der Seite «Beichte und Begleitung», wenn du es erlaubst; er wird nicht gespeichert. Erinnerungen, Timer und Wecker plant Lumen als Mitteilungen auf dem iPhone; sie gehen nicht über das Internet.</li>
+<li><strong>Kalender, Standort, Mitteilungen:</strong> Den Apple-Kalender liest und ändert Lumen nur, wenn du es erlaubst. Den Standort nutzt Lumen nur für Wetter, Karte und «In meiner Nähe» auf der Seite «Beichte und Begleitung», wenn du es erlaubst; Wetter und «Beichte» merken sich den letzten Ort nur auf deinem iPhone. Erinnerungen, Timer und Wecker plant Lumen als Mitteilungen auf dem iPhone; sie gehen nicht über das Internet.</li>
 <li><strong>Mail (nur wenn du ein Konto einrichtest):</strong> Lumen verbindet sich verschlüsselt (TLS) direkt mit dem Mail-Server deines Anbieters (z. B. Apple iCloud) und meldet sich mit deinem App-Passwort an. Mails werden nicht auf dem iPhone gespeichert, ausser der verschlüsselten Liste der zuletzt gezeigten Mails (Betreff, Absender, Datum, erste Zeilen). Text und Bilder prüft Lumen auf dem iPhone; Bilder aus dem Internet lädt Lumen erst beim Öffnen einer Mail und nur, um sie zu prüfen (der Absender sieht dabei die IP-Adresse des iPhones). Zählpixel lädt Lumen nie. Anhänge, die du bekommst, prüft Lumen auf dem iPhone, bevor du sie siehst. Anhänge, die du mitschickst, gehen nur an deinen Anbieter und die Empfänger.</li>
 <li><strong>Abgleich mit dem Mac (nur wenn du ihn einrichtest):</strong> wie in Abschnitt 5, im selben Format. Weil Lumen am iPhone kein eigenes iCloud-Recht hat, wählst du den Ordner einmal in der Dateien-App («iCloud Drive»); Lumen merkt sich nur diesen Ordner. Statt den Ersatz-Code einzutippen, kannst du den QR-Code scannen, den dein Mac zeigt.</li>
 <li><strong>Route zu einer Kirche:</strong> öffnet die Adresse in Apple Karten; was Apple dabei verarbeitet, regelt Apple.</li>
@@ -574,7 +578,7 @@ code{background:#f3ead9;border-radius:5px;padding:1px 5px;font-size:12.5px;word-
 <li>Programmcode: © Lumen App, alle Rechte vorbehalten. Versionen bis 2.41.1 stehen unter der MIT-Lizenz.</li>
 <li>Bibeltext: Allioli-Bibel (1914); in den anderen Sprachen Crampon (1923), Martini (1781) und Douay-Rheims (Challoner-Ausgabe 1752), alle gemeinfrei.</li>
 <li>Schriften: Lumen Schrift (auf Grundlage von Vollkorn) und Source Sans 3, SIL Open Font License.</li>
-<li>Symbole der Werkzeuge: Zeichen aus Phosphor Icons (MIT-Lizenz), übrige Symbole Lumen.</li>
+<li>Symbole der Werkzeuge: eigens für Lumen gezeichnet.</li>
 <li>Hintergrundbilder: Fotos von Pexels (Pexels-Lizenz), einzelne Fotos von Wikimedia Commons (CC BY-SA 3.0 und 4.0, CC0) und gemeinfreie Gemälde. Urheber und Lizenz stehen bei jedem Bild unter Darstellung und unter «Lizenzen und Quellen».</li>
 <li>Karten, Ortssuche und Routen: © OpenStreetMap-Mitwirkende (ODbL), Routen über den Dienst der FOSSGIS. Fahrplandaten: transport.opendata.ch.</li>
 <li>Nachschlagen: Wikipedia und Wiktionary (CC BY-SA 4.0).</li>

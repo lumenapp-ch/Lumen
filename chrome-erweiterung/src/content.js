@@ -288,6 +288,18 @@
   // und Gesichtern in Nahaufnahme täuscht der nähere Ausschnitt. Gemessen: build/bildmodell/README.md.
   const TENDENZ_LAENGE = 8, TENDENZ_AB = 3, GANZE_FIGUR = 3;
   const tendenzSchwelle = () => globalThis.__lumenYtStreng ? 0.2 : cfg.strictness !== 'strict' ? 0.45 : globalThis.__lumenMusik ? 0.3 : 0.25;
+  // Kurzvideos im Hochformat (TikTok, Reels, Shorts): eigene Stufe «reiz», angelernt auf Hochformat-Ausschnitten aus Videos. Hier entscheidet ihr
+  // Schnitt statt des Schnitts oben, und ein einzelnes auffälliges Bild zählt nur, wenn er nicht dagegen spricht: Gesichter, Essen
+  // und Trikots täuschen die Erkennung auf einzelnen Bildern. Die ersten Stichproben folgen dichter, damit das Urteil schneller da ist.
+  const KURZ_ABSTAND = 500, REIZ = 0, REIZ_VORSICHT = 0.3, REIZ_STUETZE = 0.3, REIZ_STUETZE_KLAR = 1, REIZ_AB = { 1: 1.5, 2: 0.7 };
+  const kurzvideo = v => v.videoHeight > v.videoWidth && !cfg.messenger && !istAnruf(v);
+  const reizSchwelle = () => (cfg.strictness !== 'strict' ? REIZ + 1 : REIZ) - (globalThis.__lumenYtStreng ? REIZ_VORSICHT : 0);
+  const reizSchnitt = (l, dazu) => { const x = l.map(y => y[2]).concat(dazu === undefined ? [] : dazu).slice(-TENDENZ_LAENGE); return x.reduce((a, y) => a + y, 0) / x.length; };
+  // Auffällig, aber nicht eindeutig: Passt das Bild zu dem, was Lumen vom Video bisher gesehen hat?
+  function kurzBestaetigt(v, s) {
+    if (typeof s.reiz !== 'number' || s.porn + s.hentai >= 0.3) return true;
+    return reizSchnitt(v.__kfTendenz || [], s.reiz) >= reizSchwelle() - (s.sexy >= 0.85 ? REIZ_STUETZE_KLAR : REIZ_STUETZE);
+  }
   function ausschnitt(v, unten) {
     const b = v.videoWidth, h = v.videoHeight;
     if (h > b) return [0, unten ? Math.max(0, h * 0.95 - b) : Math.min(h * 0.1, h - b), b, b]; // Hochformat: oben, dann unten
@@ -302,8 +314,9 @@
     let r = null;
     try { r = await send({ type: 'classify', src: 'video-frame', dataUrl: snapshot(v, false, ausschnitt(v, v.__kfUnten)) }); } catch {}
     if (gen !== v.__kfGen || !r || !r.ok || !r.scores || typeof r.scores.figur !== 'number') return;
-    const l = v.__kfTendenz = (v.__kfTendenz || []).concat([[(ganz.sexy + 2 * r.scores.sexy) / 3, ganz.figur]]).slice(-TENDENZ_LAENGE);
+    const l = v.__kfTendenz = (v.__kfTendenz || []).concat([[(ganz.sexy + 2 * r.scores.sexy) / 3, ganz.figur, (ganz.reiz + 2 * r.scores.reiz) / 3]]).slice(-TENDENZ_LAENGE);
     const mittel = i => l.reduce((a, x) => a + x[i], 0) / l.length;
+    if (kurzvideo(v)) { v.__kfTendenzBad = reizSchnitt(l) >= reizSchwelle() + (REIZ_AB[l.length] || 0); return; }
     v.__kfTendenzBad = l.length >= TENDENZ_AB && mittel(0) >= tendenzSchwelle() && mittel(1) >= GANZE_FIGUR;
   }
   // Winziges Graubild (16 × 9): Wechselt die Szene, prüft Lumen sofort und wartet nicht auf die nächste Stichprobe
@@ -384,6 +397,7 @@
       v.__kfFail = 0;
       v.__kfDauer = Date.now() - beginn;
       let vd = videoVerdict(r.scores, istAnruf(v));
+      if (vd === 'bad' && kurzvideo(v) && !kurzBestaetigt(v, r.scores)) vd = 'ok';
       const musik = !cfg.messenger && !istAnruf(v) && (globalThis.__lumenYtStreng || globalThis.__lumenMusik);
       // Zweiter Blick auf die Bildmitte. Musikvideos: Dort fallen Tanzende eher auf. Unauffällige YouTube-Titel: Gesichter und helle
       // Kleidung täuschen die Erkennung oft, darum muss die Mitte einen nicht ganz deutlichen Treffer bestätigen (22.12.).
@@ -511,7 +525,8 @@
       if (!nurLive) {
         if (v.__kfBusy) continue; // die Prüfung läuft noch, der nächste Blick kommt gleich danach
         // nach Videozeit: bei 2× Geschwindigkeit doppelt so oft; Videos ausserhalb des Bildes nur selten
-        const abstand = (imBild(v) ? VIDEO_INTERVAL : 4000) / Math.max(1, Math.min(16, v.playbackRate || 1));
+        const dicht = kurzvideo(v) && (v.__kfTendenz || []).length < TENDENZ_AB && (v.__kfDauer || 0) < 400;
+        const abstand = (imBild(v) ? dicht ? KURZ_ABSTAND : VIDEO_INTERVAL : 4000) / Math.max(1, Math.min(16, v.playbackRate || 1));
         const seit = jetzt - (v.__kfZuletzt || 0);
         // Vor dem festen Abstand nur, wenn das Bild gewechselt hat (höchstens dreimal pro Sekunde, auf langsamen Geräten seltener)
         if (seit < abstand - 50 && (seit < Math.max(300, 1.5 * (v.__kfDauer || 0)) || !imBild(v) || !schnitt(v))) continue;

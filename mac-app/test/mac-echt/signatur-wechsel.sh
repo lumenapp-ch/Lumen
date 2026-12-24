@@ -41,6 +41,7 @@ VORHER=$(summe); [ -n "$VORHER" ] || schlecht "Kein Schlüssel im Datenordner"
 echo "== Wechsel wie beim Update: neue Signatur, Hardened Runtime =="
 ditto "$ALT" "$T/neu/Lumen.app"
 codesign --force --deep --options runtime --entitlements "$ENT" -s - "$T/neu/Lumen.app"
+chmod -R go=rX "$T/neu/Lumen.app"   # wie am Schluss von mac-signieren.sh
 sudo mv "$APP" "$T/alt.app"; sudo ditto "$T/neu/Lumen.app" "$APP"; sudo chown -R root:wheel "$APP"; sudo chmod -R go-w "$APP"
 codesign --verify --deep --strict "$APP"
 codesign -dvv "$APP" 2>&1 | grep -E '^CodeDirectory' | grep -q runtime || schlecht "Hardened Runtime fehlt"

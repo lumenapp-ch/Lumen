@@ -101,7 +101,7 @@ function karte(d) {
   const meta = d.ablauf ? `${t('gültig bis')} ${datumKurz(new Date(d.ablauf + 'T00:00'))}` : `${d.gescannt ? t('Gescannt am') : t('Hinzugefügt am')} ${datumKurz(d.erstellt)}`;
   const seiten = d.typ === 'pdf' ? ` · ${d.seiten} ${d.seiten === 1 ? t('Seite') : t('Seiten')}` : '';
   const bild = vorschauen[d.id] ? `<img src="${vorschauen[d.id]}" alt="">` : `<div class="ph">${d.typ.toUpperCase()}</div>`;
-  b.innerHTML = `<div class="th">${bild}${marke(d)}</div><div class="b"><div class="t">${esc(d.titel)}</div><div class="m">${esc(meta + seiten)}</div>${q && d.auszug && treffer ? `<div class="a">${esc(d.auszug)}</div>` : ''}</div>`;
+  b.innerHTML = `<div class="th">${bild}${marke(d)}</div><div class="b"><div class="t" translate="no">${esc(d.titel)}</div><div class="m">${esc(meta + seiten)}</div>${q && d.auszug && treffer ? `<div class="a" translate="no">${esc(d.auszug)}</div>` : ''}</div>`;
   b.setAttribute('aria-label', d.titel + ', ' + katName(d.kat) + ', ' + meta);
   b.addEventListener('click', () => oeffnen(d.id));
   b.addEventListener('dragstart', ev => ev.dataTransfer.setData('text/lumen-dok', d.id));
