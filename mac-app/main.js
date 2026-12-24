@@ -3433,7 +3433,7 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const bu = lastBlocked.get(e.sender.id) || '', ds = dienstS();
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
   return { melden: /^https?:/.test(bu) ? { url: bu, key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() } : null,
-    dienst: bu ? dienste.name(bu) : '', kurz: bu ? (dienste.kurzVon(bu) || {}).kurzName || '' : '', dienstText: bu ? dienste.regelText(bu, ds) : '', kurzUm: !!bu && ds.kurzUm.includes((dienste.kurzVon(bu) || {}).id), zurueck, minuten: bu ? dienste.minuten(bu, ds) : dienste.FREIGABE_MIN,
+    dienst: bu ? dienste.name(bu) : '', kurz: bu ? (dienste.kurzVon(bu) || {}).kurzName || '' : '', dienstText: bu ? dienste.regelText(bu, ds) : '', kurzUm: !!bu && ds.kurzUm.includes((dienste.kurzVon(bu) || {}).id), zurueck, minuten: bu ? dienste.minuten(bu, ds) : dienste.FREIGABE_MIN, streaming: !!bu && dienste.streaming(bu),
     warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
@@ -3713,6 +3713,7 @@ ipcMain.handle('begleiten', async (e, cmd, arg) => {
       if (/^https:\/\/wa\.me\//.test(u)) { closeInner(); newTab(u); return true; } // WhatsApp im Lumen-Browser (nie an einem fremden Browser vorbei)
       if (/^https:\/\/lumenapp-ch\.github\.io\//.test(u)) { closeInner(); newTab(u); return true; }
       if (u === 'https://support.apple.com/125399') { closeInner(); newTab(u); return true; } // Altersfreigabe: Ausnahme für das Kind
+      if (/^https:\/\/(help\.netflix\.com\/|help\.disneyplus\.com\/|www\.primevideo\.com\/help\?)/.test(u)) { closeInner(); newTab(u); return true; } // Anleitung «Filme und Serien»
       if (/^(mailto|sms):/.test(u)) { shell.openExternal(u); return true; }
       return false;
     }

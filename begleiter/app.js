@@ -32,7 +32,7 @@ const hostSperre = H ? !!(await H.gesichert().catch(() => false)) : false;
 const nurBegleiten = H && H.nurBegleiten ? !!(await H.nurBegleiten().catch(() => false)) : false;
 // Mehrere begleitete Personen: jede mit eigenem Schlüssel, eigenen Berichten, Anfragen und Ermutigungen.
 // P ist die gerade gewählte Person. Eine neue Person kommt erst in die Liste, wenn sie einen Schlüssel hat.
-function personNeu(o = {}) { return { id: o.id || bytesToB64u(crypto.getRandomValues(new Uint8Array(6))), key: o.key || '', name: o.name || '', berichte: o.berichte || [], anfragen: o.anfragen || [], erm: o.erm || [], ...(o.kind ? { kind: o.kind } : {}), ...(o.pw ? { pw: o.pw } : {}), ...(o.fern ? { fern: o.fern } : {}) }; }
+function personNeu(o = {}) { return { id: o.id || bytesToB64u(crypto.getRandomValues(new Uint8Array(6))), key: o.key || '', name: o.name || '', berichte: o.berichte || [], anfragen: o.anfragen || [], erm: o.erm || [], ...(o.kind ? { kind: o.kind } : {}), ...(o.filme ? { filme: o.filme } : {}), ...(o.pw ? { pw: o.pw } : {}), ...(o.fern ? { fern: o.fern } : {}) }; }
 if (!Array.isArray(S.personen)) { // ältere Version mit nur einer Person übernehmen
   S.personen = S.key ? [personNeu(S)] : []; S.aktiv = S.personen[0] && S.personen[0].id;
   for (const k of ['key', 'name', 'berichte', 'anfragen', 'erm']) delete S[k];
@@ -172,6 +172,7 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-teilen]'); if (s) navigator.share({ text: s.dataset.teilen }).catch(() => {});
 });
 const SVG = {
+  film: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l5-2.8z"/></svg>',
   schild: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   uhr: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
   herz: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.7-7 10-7 10z"/></svg>',
@@ -967,10 +968,78 @@ function kurs(arg) {
     `<p class="small">Wähle die Lektion, die gerade dran ist. Beginne mit Lektion 0. ${esc(name().replace(/^./, c => c.toUpperCase()))} kann dir die Fragen auch per Mail schicken.</p>` + wahl + karte + ernst + nav;
 }
 
+// ---------- Filme und Serien (Netflix, Disney+, Prime Video) ----------
+// Lumen kann in kopiergeschützte Filme nicht hineinsehen. Diese Anleitung führt durch die Altersgrenze des Dienstes selbst.
+// Schritte und Menünamen stammen aus den Hilfeseiten der Dienste (24.12.2026), in jeder Sprache so, wie der Dienst sie nennt.
+// Gemerkt werden nur Dienst, Alter und Häkchen, bei der begleiteten Person auf diesem Gerät (P.filme).
+const FILM_ALTER = [6, 12, 16];
+const FILM_HILFE = {
+  netflix: `https://help.netflix.com/${SPRACHE}/node/114276`, netflixPin: `https://help.netflix.com/${SPRACHE}/node/122551`,
+  disney: { de: 'https://help.disneyplus.com/de/article/disneyplus-de-de-parental-controls', fr: 'https://help.disneyplus.com/fr/article/disneyplus-fr-fr-parental-controls', it: 'https://help.disneyplus.com/it/article/disneyplus-it-it-parental-controls' }[SPRACHE] || 'https://help.disneyplus.com/article/disneyplus-parental-controls',
+  prime: 'https://www.primevideo.com/help?nodeId=G7JSLWWBNGD4DSTU', primePin: 'https://www.primevideo.com/help?nodeId=G5VD9FKYCXW8RDK9'
+};
+const FILM_DIENSTE = { netflix: 'Netflix', disney: 'Disney+', prime: 'Prime Video' };
+// Je Schritt: t Titel, w Warum, s Handgriffe, h Hilfeseite. Schritt 2 (Grenze) und 5 (Probe) hängen am gewählten Alter.
+function filmSchritte(dienst, alter, n, kind) {
+  const eigen = { t: tr('Eigenes Profil für {a}', n) }, grenze = { t: tr('Altersgrenze auf {a} stellen', alter) };
+  const stufe = [tr('Stufe {a} wählen und speichern. Heissen die Stufen bei euch anders, nehmt die nächsttiefere.', alter)];
+  const andere = { t: tr('Andere Profile mit PIN schützen'), w: tr('Sonst reicht ein Wechsel ins nächste Profil.') };
+  const hand = { t: tr('Das Konto gehört in deine Hand') }, passwort = tr('Ein neues Passwort setzen, das nur du kennst.');
+  const neu = tr('Gibt es noch keines? Dann legt für {a} ein neues Profil an.', n);
+  const probe = { t: tr('Kurz ausprobieren'), w: tr('Öffnet am Fernseher und am Handy das Profil für {a} und sucht einen Film, der erst ab {b} ist. Er sollte nicht erscheinen.', n, alter === 6 ? 12 : alter === 12 ? 16 : 18),
+    s: [tr('Erscheint er doch? Einmal abmelden und wieder anmelden.'), tr('Auf manchen älteren Geräten wirken PIN-Sperren nicht. Dort Netflix und Co. besser löschen.')] };
+  if (dienst === 'netflix') return [
+    { ...eigen, w: tr('Das oberste Profil in der Liste ist das Hauptprofil. Du schützt es später mit einer PIN, darum braucht {a} ein anderes.', n), s: [tr('Nutzt {a} bisher das oberste? Dann legt ein neues Profil an.', n), tr('Das alte bleibt und bekommt in Schritt 3 eine PIN.')] },
+    { ...grenze, w: tr('Alles darüber verschwindet aus dem Profil für {a}.', n), s: [tr('Auf netflix.com «Konto» öffnen, dann «Profile».'), tr('«Kindersicherung anpassen» wählen und das Profil für {a} antippen.', n), tr('Mit dem Passwort oder einem Code bestätigen.'), ...stufe], h: FILM_HILFE.netflix },
+    { ...andere, s: [tr('Unter «Profile» jedes andere Profil öffnen, «Profilsperre» wählen und eine PIN setzen.'), tr('Beim Hauptprofil zusätzlich «PIN abfragen, um neue Profile hinzuzufügen» ankreuzen.'), tr('Die PIN kennst nur du.')], h: FILM_HILFE.netflixPin },
+    { ...hand, w: tr('Mit dem Passwort oder einem Code per Mail oder SMS lässt sich die Grenze wieder ändern.'), s: [passwort, tr('Mail-Adresse und Handynummer des Kontos auf deine ändern.')] }, probe];
+  if (dienst === 'disney') return [
+    { ...eigen, w: kind ? tr('Für kleine Kinder reicht der Junior-Modus. Eine Altersgrenze gibt es nur in einem Profil ohne ihn.') : tr('Ohne Junior-Modus, denn dort lässt sich keine Altersgrenze wählen.'), s: [neu] },
+    { ...grenze, w: tr('Alles darüber erscheint weder auf der Startseite noch in der Suche. Werbeclips sind davon nicht betroffen.'), s: [tr('«Profile bearbeiten» öffnen und das Profil für {a} wählen.', n), tr('Unter «Kindersicherung» auf «Altersfreigabe» tippen.'), tr('Das Passwort eingeben.'), ...stufe], h: FILM_HILFE.disney },
+    { ...andere, s: [tr('Bei jedem anderen Profil unter «Kindersicherung» eine «Profil-PIN» setzen.'), tr('Unter «Konto» die «Profileinrichtungssperre» einschalten. Dann braucht ein neues Profil das Passwort.')], h: FILM_HILFE.disney },
+    { ...hand, w: tr('Mit dem Passwort lässt sich die Grenze wieder ändern.'), s: [passwort, tr('Die Mail-Adresse des Kontos auf deine ändern.')] }, probe];
+  return [
+    { ...eigen, w: tr('Die Altersgrenze gilt je Profil, dafür auf allen Geräten, die es nutzen.'), s: [neu] },
+    { ...grenze, w: tr('So sieht {a} nur, was bis zu dieser Stufe freigegeben ist.', n), s: [tr('Auf primevideo.com das Profilmenü öffnen, dann die Profile verwalten.'), tr('Das Profil für {a} bearbeiten.', n), tr('Die Altersfreigabe öffnen.'), ...stufe], h: FILM_HILFE.prime },
+    { t: tr('PIN fürs Konto setzen'), w: tr('Die PIN gilt auf allen Geräten.'), s: [tr('Das Profil der Person öffnen, der das Konto gehört.'), tr('Dort in den Profil-Einstellungen eine Konto-PIN erstellen.'), tr('Ein Fire TV hat eine eigene Kindersicherung. Bitte dort separat einstellen.')], h: FILM_HILFE.primePin },
+    { ...hand, w: tr('Das Passwort öffnet auch den Einkauf bei Amazon. Braucht {a} das Konto dafür, ist Prime Video für euch vielleicht nicht der richtige Dienst.', n), s: [passwort] }, probe];
+}
+let filmAuf = null; // offener Schritt (null = der erste, der noch fehlt)
+function filme() {
+  if (!S.personen.includes(P)) { location.hash = 'hilfe'; return; }
+  const kind = B === 'kind', n = esc(name()), z = P.filme = { d: 'netflix', alter: kind ? 6 : 12, ok: {}, ...P.filme };
+  if (!FILM_DIENSTE[z.d]) z.d = 'netflix';
+  const ok = z.ok[z.d] = z.ok[z.d] || [], dienst = FILM_DIENSTE[z.d], L = filmSchritte(z.d, z.alter, n, kind), fertig = L.filter((_, i) => ok[i]).length;
+  const naechster = () => L.findIndex((_, i) => !ok[i]);
+  if (filmAuf === null) filmAuf = naechster();
+  const rat = kind ? { 6: tr('Für jüngere Kinder.'), 12: tr('Für ältere Kinder. Das meiste Heikle fällt weg.'), 16: tr('Hier kommen Sexszenen und Nacktheit eher vor. Wir raten davon ab.') }
+    : { 6: tr('Sehr sicher, aber kaum noch Filme für Erwachsene.'), 12: tr('Unsere Empfehlung. Das meiste Heikle fällt weg, und es bleibt eine gute Auswahl.'), 16: tr('Hier kommen Sexszenen und Nacktheit eher vor. Wir raten davon ab.') };
+  const nachricht = tr('{a} ist jetzt für dich eingestellt: Filme und Serien bis {b}. Stört dich trotzdem etwas, sag es mir. Du bist nicht allein damit.', dienst, z.alter);
+  app.innerHTML = `<a class="back" href="#hilfe">‹ Hilfe</a>` + kopf('Filme und Serien', tr('für {a}', name())) +
+    `<div class="card"><p>Bei Netflix und Co. kann Lumen nicht hineinsehen. Mit einer Altersgrenze fällt trotzdem das meiste Heikle weg.</p><p style="margin:0">Macht es am besten zusammen an einem Computer.</p></div>
+     <div class="card"><div class="lbl">Welcher Dienst?</div><div>${Object.entries(FILM_DIENSTE).map(([k, x]) => `<button class="chip${k === z.d ? ' on' : ''}" aria-pressed="${k === z.d}" data-fd="${k}" translate="no">${x}</button>`).join('')}</div>
+      <div class="lbl" style="margin-top:10px">Filme bis zu welchem Alter?</div><div>${FILM_ALTER.map(a => `<button class="chip${a === z.alter ? ' on' : ''}" aria-pressed="${a === z.alter}" data-fa="${a}">${tr('bis {a}', a)}</button>`).join('')}</div><p class="small" style="margin:2px 0 0">${rat[z.alter]}</p></div>
+     ${fertig === L.length ? `<div class="card" id="filmFertig" tabindex="-1"><h2>${tr('{a} ist eingestellt', dienst)}</h2><p>${tr('Auch bei Filmen bis {a} kann eine heikle Szene vorkommen. Sperrt solche Titel einzeln oder sprecht kurz darüber.', z.alter)}</p>
+      <div class="tip" style="margin:0 0 4px">${esc(nachricht)}</div><button class="btn pri" data-kopie="${esc(nachricht)}">${tr('Nachricht für {a} kopieren', n)}</button><button class="btn" id="filmNeu">Nochmals durchgehen</button></div>` : ''}
+     <div class="card"><div class="lbl">${tr('{a} von {b} Schritten erledigt', fertig, L.length)}</div><div class="bar"><i style="width:${fertig / L.length * 100}%"></i></div>
+      <div class="schritte">${L.map((x, i) => `<div class="st${ok[i] ? ' ok' : ''}"><button class="k" data-fi="${i}" aria-expanded="${filmAuf === i}"><span class="n">${ok[i] ? `<svg viewBox="0 0 24 24" role="img" aria-label="erledigt"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : i + 1}</span><span>${x.t}</span></button>${filmAuf === i ? `<div class="in"><p>${x.w}</p><ol>${x.s.map(y => `<li>${y}</li>`).join('')}</ol>${x.h ? `<p><a href="${x.h}" target="_blank" rel="noopener" data-extern>${tr('Hilfe von {a} dazu', dienst)}</a></p>` : ''}<button class="btn${ok[i] ? '' : ' pri'}" data-fok="${i}">${ok[i] ? 'Doch noch nicht erledigt' : 'Erledigt'}</button></div>` : ''}</div>`).join('')}</div></div>
+     <div class="tip">Andere Dienste: Gibt es dort keine Altersgrenze mit PIN, bleibt der Dienst besser gesperrt.</div>
+     <p class="small" style="margin:14px 4px 0">Lumen kann nicht prüfen, ob die Grenze noch gilt. Schau ab und zu nach. Deine Häkchen bleiben auf diesem Gerät.</p>`;
+  const neu = (fokus) => { save(); filme(); const f = app.querySelector(fokus); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); } };
+  const je = (attr, fn) => app.querySelectorAll(`[data-${attr}]`).forEach(b => { b.onclick = () => fn(b.getAttribute('data-' + attr)); });
+  je('fd', d => { z.d = d; filmAuf = null; neu(`[data-fd="${d}"]`); });
+  // Anderes Alter: Grenze und Probe müssen bei jedem Dienst nochmals gemacht werden, Profil und PIN bleiben erledigt
+  je('fa', a => { if (+a !== z.alter) { z.alter = +a; for (const k in z.ok) { z.ok[k][1] = false; z.ok[k][4] = false; } filmAuf = null; } neu(`[data-fa="${a}"]`); });
+  je('fi', i => { filmAuf = filmAuf === +i ? -1 : +i; neu(`[data-fi="${i}"]`); });
+  je('fok', i => { ok[i] = !ok[i]; if (ok[i]) filmAuf = naechster(); neu(filmAuf < 0 ? '#filmFertig' : `[data-fi="${filmAuf}"]`); });
+  if ($('filmNeu')) $('filmNeu').onclick = () => { z.ok[z.d] = []; filmAuf = 0; neu('[data-fi="0"]'); };
+}
+const FILM_LINK = `<div class="card"><a class="li" href="#filme" style="text-decoration:none;color:inherit">${SVG.film}<div>Filme und Serien<em>Netflix, Disney+ und Prime Video absichern</em></div>${SVG.pfeil}</a></div>`;
+
 function hilfe(scrollZu) {
   const ios = /iPhone|iPad/.test(navigator.userAgent);
   const kind = B === 'kind', leer = !B; // jeder Bereich hat seine eigene Hilfe, die Einstellungen unten sind gemeinsam
-  app.innerHTML = kopf('Hilfe', kind ? 'Mein Kind' : leer ? '' : 'gut begleiten') + bereichLeiste() + (kind ? GUT_ZU_WISSEN : leer ? '' :
+  app.innerHTML = kopf('Hilfe', kind ? 'Mein Kind' : leer ? '' : 'gut begleiten') + bereichLeiste() + (leer ? '' : FILM_LINK) + (kind ? GUT_ZU_WISSEN : leer ? '' :
     `<div class="card">
       <a class="btn pri" href="#kurs">Kurs «Gemeinsam unterwegs»: Leitfaden</a>
      </div>
@@ -1037,7 +1106,7 @@ const NUR_IN = { berichte: 'person', bericht: 'person', ermutigen: 'person', mel
 // Untere Leiste: Vertrauensperson mit Berichten und Ermutigen, Eltern mit Regeln
 function tabLeiste() {
   const seite = (location.hash.slice(1) || 'heute').split('/')[0];
-  const an = { bericht: 'berichte', kurs: 'hilfe', kind: B === 'kind' && P.kind ? 'regeln' : 'heute', kindqr: 'regeln' }[seite] || (['berichte', 'ermutigen', 'regeln', 'hilfe'].includes(seite) ? seite : 'heute');
+  const an = { bericht: 'berichte', kurs: 'hilfe', filme: 'hilfe', kind: B === 'kind' && P.kind ? 'regeln' : 'heute', kindqr: 'regeln' }[seite] || (['berichte', 'ermutigen', 'regeln', 'hilfe'].includes(seite) ? seite : 'heute');
   document.querySelectorAll('.tab a').forEach(a => {
     const r = a.dataset.r; a.classList.toggle('on', r === an);
     a.classList.toggle('hidden', !S.personen.length ? !['heute', 'hilfe'].includes(r) : B === 'kind' ? ['berichte', 'ermutigen'].includes(r) : r === 'regeln');
@@ -1051,7 +1120,7 @@ function zeige() {
   if (!S.personen.includes(P) && inB(B).length && !['neu', 'einrichten', 'kind'].includes(seite)) bereich(B); // «Weitere Person» abgebrochen
   $('tab').classList.remove('hidden'); tabLeiste();
   clearInterval(codeTimer); window.scrollTo(0, 0);
-  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: () => einrichtenLeer(), fern, fernfertig: fernFertig, fernzurueck: fernZurueck, kind: () => { kindForm = null; kind(arg); }, regeln, kindqr, kindcode, kurs: () => kurs(arg), anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
+  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: () => einrichtenLeer(), fern, fernfertig: fernFertig, fernzurueck: fernZurueck, kind: () => { kindForm = null; kind(arg); }, regeln, kindqr, kindcode, kurs: () => kurs(arg), filme: () => { filmAuf = null; filme(); }, anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
 }
 window.addEventListener('hashchange', () => { eingang(); zeige(); });
 eingang(); zeige();

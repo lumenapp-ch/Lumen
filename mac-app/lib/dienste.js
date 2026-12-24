@@ -165,11 +165,14 @@ function basis(host) {
 const hostVon = url => { try { return new URL(url).hostname.toLowerCase(); } catch { return ''; } };
 const passt = (host, h) => host === h || host.endsWith('.' + h);
 // Nur nach Adresse des Servers: Dienste, die bloss ein Teil einer Seite sind (Prime Video bei Amazon), findet dienstVon
-function finde(host) { host = String(host || '').toLowerCase(); return DIENSTE.find(d => d.hosts.some(h => passt(host, h) && !(d.pfad && AMAZON.includes(h)))) || null; }
+// Hilfeseiten der Film-Dienste zeigen keine Filme: offen, damit die Anleitung «Filme und Serien» des Begleiters dorthin führen kann
+const HILFESEITEN = ['help.netflix.com', 'help.disneyplus.com'];
+function finde(host) { host = String(host || '').toLowerCase(); if (HILFESEITEN.includes(host)) return null; return DIENSTE.find(d => d.hosts.some(h => passt(host, h) && !(d.pfad && AMAZON.includes(h)))) || null; }
 function dienstVon(url) {
   const h = hostVon(url); if (!h) return null;
-  const d = finde(h); if (d) return d;
   let p = '/'; try { p = new URL(url).pathname; } catch {}
+  if (h === 'www.primevideo.com' && p === '/help') return null; // Hilfeseite, siehe HILFESEITEN
+  const d = finde(h); if (d) return d;
   return DIENSTE.find(x => x.pfad && x.pfad.test(p) && x.hosts.some(z => passt(h, z))) || null;
 }
 

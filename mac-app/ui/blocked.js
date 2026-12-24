@@ -250,6 +250,20 @@ function kindSeite(i) {
   };
   $('kfAuf').onclick = auf; $('kfCode').onkeydown = e => { if (e.key === 'Enter') auf(); };
 }
+// Film-Dienste laufen oft am Fernseher oder in der App des Dienstes, wo Lumen nicht hinkommt. Dort hilft die Altersgrenze des Dienstes:
+// Eine fertige Nachricht bittet die Vertrauensperson, sie einzustellen (Anleitung im Begleiter: Hilfe › Filme und Serien).
+function filmBitte(i) {
+  if (kind !== 'dienst' || !i.streaming || !i.canRelease || !['Netflix', 'Disney+', 'Prime Video'].includes(i.dienst)) return;
+  const T = s => (window.t ? window.t(s) : s);
+  const text = T(`Kannst du mir helfen, ${i.dienst} sicherer einzustellen? In deinem Lumen Begleiter steht unter «Hilfe» › «Filme und Serien» Schritt für Schritt, wie es geht. Am besten machen wir es kurz zusammen.`);
+  $('filmTitel').textContent = `Schaust du ${i.dienst} am Fernseher oder Handy?`; $('filmText').textContent = text;
+  $('film').classList.remove('hidden');
+  $('filmBitte').onclick = () => { $('filmBitte').classList.add('hidden'); $('filmNachricht').classList.remove('hidden'); $('filmKopie').focus(); };
+  $('filmKopie').onclick = async () => {
+    try { await navigator.clipboard.writeText(text); $('filmHinweis').textContent = 'Kopiert. Füge die Nachricht dort ein, wo ihr euch schreibt.'; }
+    catch { $('filmHinweis').textContent = 'Das Kopieren ging nicht. Markiere den Text und kopiere ihn von Hand.'; }
+  };
+}
 if (B && kind !== 'ruht') B.info().then(i => {
   if (i && i.kind === true) return kindSeite(i);
   if (i && kind === 'fokus' && i.fokus) { $('title').textContent = 'Fokuszeit: ' + i.fokus.titel; $('lead').textContent = `Bis ${i.fokus.bis} Uhr bist du bei «${i.fokus.titel}». ` + (i.fokus.art === 'nur' ? 'Diese Seite gehört nicht zu deinen gewählten Seiten.' : 'Diese Seite lenkt eher ab.') + ' Du schaffst das.'; }
@@ -267,6 +281,7 @@ if (B && kind !== 'ruht') B.info().then(i => {
   if (!('push' in i)) $('frag').classList.add('hidden'); // iPhone: Anfrage an den Begleiter gibt es dort (noch) nicht, nur Code oder Passwort
   if (i.push) { $('fragPush').classList.remove('hidden'); $('fragKopie').textContent = 'Als Nachricht'; }
   if (i.mail === false) $('fragMail').classList.add('hidden');
+  filmBitte(i);
   sperrfrage(i);
   if (i.why) { $('why').classList.remove('hidden'); $('whyTxt').textContent = i.why; }
   const pl = (i.plaene || []).filter(p => p.wenn && p.dann).slice(0, 3);
