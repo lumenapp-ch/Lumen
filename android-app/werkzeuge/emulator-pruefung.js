@@ -177,7 +177,7 @@ async function browserPruefen() {
 // Seiten für andere Geräte: Filter im WLAN-Router und das iPhone eines Kindes
 async function zuhauseUndKind() {
   oeffnen(); await warte(3000);
-  await js(LEISTE, `window.lumen.ui('openSettings')`); await bis(() => js('settings.html', `!!document.getElementById('unlockPin')`), 20000, 1500);
+  await js(LEISTE, `window.lumen.ui('openSettings')`); await bis(() => js('settings.html', `!!document.querySelector('#lock:not(.hidden) #unlockPin')`), 20000, 1500);
   await js('settings.html', `(()=>{document.getElementById('unlockPin').value='drei blaue Berge';document.getElementById('unlockForm').requestSubmit()})()`);
   await bis(() => js('settings.html', `!document.getElementById('main').classList.contains('hidden')`), 20000, 1500);
   await js('settings.html', `(()=>{document.getElementById('zuhauseSchutz').checked=true;document.getElementById('save').click()})()`); await warte(4000);
