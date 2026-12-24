@@ -24,6 +24,23 @@ CSS = {
     'nur-heute': '.sk.tf-saeule{display:none!important}',
 }
 if v in CSS: neu = {'start.html': start.replace('</style></head>', CSS[v] + '</style></head>', 1).encode()}
+js = z.read(A + 'start.js').decode(); ZEILE = '`url("bilder/${b}.jpg"), url("bilder/${b}-klein.jpg")`'
+assert ZEILE in js
+BILD = {'bild-keins': "'none'", 'bild-klein': '`url("bilder/${b}-klein.jpg")`', 'bild-gross': '`url("bilder/${b}.jpg")`',
+        'bild-anderes': '`url("bilder/kirche-kerze.jpg"), url("bilder/kirche-kerze-klein.jpg")`'}
+def neu_speichern(**k):
+    import io
+    from PIL import Image
+    r = {}
+    for b in ('kunst-heilige-familie', 'kirche-krippe'):
+        i = Image.open(io.BytesIO(z.read(A + 'bilder/' + b + '.jpg'))).convert('RGB')
+        if k.get('klein'): i = i.resize((960, i.height * 960 // i.width))
+        o = io.BytesIO(); i.save(o, 'JPEG', quality=85, subsampling=k.get('sub', 2)); r['bilder/' + b + '.jpg'] = o.getvalue()
+    return r
+if v in BILD: neu = {'start.js': js.replace(ZEILE, BILD[v]).encode()}
+if v == 'bild-444': neu = neu_speichern(sub=0)
+if v == 'bild-960': neu = neu_speichern(klein=1)
+if v == 'bild-einfach': neu = neu_speichern()
 print('Variante', v, {k: len(x) for k, x in neu.items()})
 with zipfile.ZipFile(ziel, 'w') as o:
     for i in z.infolist():
