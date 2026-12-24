@@ -41,6 +41,17 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     await fenster.evaluate(() => lumenHelfer(document.getElementById('sosHelfer'), (cmd, arg) => window.lumen.ui('helfer', { cmd, arg }), () => {})); await w(300);
     await fenster.click('#sosHelfer .h-ruf'); await fenster.waitForSelector('#sosHelfer .h-qr svg', { timeout: 5000 }); await foto('1c-ohne-telefon');
     await fenster.click('#sosHelfer >> text=Zurück');
+    // Ohne eigene Wahl steht «Jemanden anrufen» offen, die anderen Hilfen darunter; ein Tipp wechselt
+    const offen = () => fenster.evaluate(() => [...document.querySelectorAll('#ovSos [data-hilfe]')].filter(x => x.offsetHeight).map(x => x.dataset.hilfe).join());
+    assert.strictEqual(await offen(), 'ruf');
+    await fenster.click('#hzMehr >> text=Drei Minuten ruhig atmen'); assert.strictEqual(await offen(), 'welle');
+    await fenster.click('#waveBtn'); assert.match(await fenster.textContent('#waveText'), /Setz dich hin/); await foto('1d-welle');
+    await fenster.click('#hzMehr >> text=Kurz beten'); assert.strictEqual(await offen(), 'gebet');
+    // Vorher gewählt: Diese Hilfe steht zuoberst und ist offen
+    await app.evaluate(() => { const d = global.__lumenTest.tagebuch(); d.config = { ...d.config, ersteHilfe: 'plan', why: 'Ich will frei sein.', plaene: [{ wenn: 'ich müde bin', dann: 'gehe ich schlafen' }] }; });
+    await ui('sos'); await w(400);
+    assert.strictEqual(await offen(), 'plan'); assert.strictEqual(await fenster.textContent('#hzKopf'), 'Das hast du dir vorgenommen');
+    assert.match(await fenster.textContent('[data-hilfe=plan]'), /gehe ich schlafen[\s\S]*Ich will frei sein/); await foto('1e-plan');
     await ui('sosAnlauf'); await w(1500);
     s = await stand();
     assert.deepStrictEqual([s.overlay, s.inner, s.hilfe], ['sos', 'anlaufstellen', true], 'Anlaufstellen offen, Pause läuft weiter');

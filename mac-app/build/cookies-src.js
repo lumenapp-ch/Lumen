@@ -2,16 +2,15 @@
 // Läuft in der abgeschirmten Welt des Lumen-Preloads; Regeln kommen lokal aus Lumen, nichts geht ins Netz.
 const { ipcRenderer } = require('electron');
 const AutoConsent = require('@duckduckgo/autoconsent').default;
+const hinweisAusblenden = require('./cookies-ausblenden-src.js');
 if (/^https?:/.test(location.href)) {
   ipcRenderer.invoke('lumen-cookies', location.href).then(r => {
     if (!r) return;
-    let consent = null, rest = false;
-    // Kein bekannter Hinweis abgelehnt: Cookie-Hinweis nur ausblenden (Ersatz), einmal je Seite
+    let consent = null, rest = false, gefunden = false;
+    // Kein bekannter Hinweis abgelehnt: Cookie-Hinweis nur ausblenden, nie zustimmen, einmal je Seite
     const ausblenden = () => {
-      if (rest || !document.documentElement) return; rest = true;
-      const ids = new Set(), classes = new Set();
-      for (const el of document.querySelectorAll('[id],[class]')) { if (el.id) ids.add(el.id); for (const c of el.classList) classes.add(c); if (ids.size + classes.size > 8000) break; }
-      ipcRenderer.invoke('lumen-cookies-rest', location.href, { ids: [...ids], classes: [...classes] }).catch(() => {});
+      if (rest) return; rest = true;
+      hinweisAusblenden(f => ipcRenderer.invoke('lumen-cookies-rest', location.href, f)).catch(() => {});
     };
     const send = async msg => {
       if (!msg) return;
@@ -20,8 +19,10 @@ if (/^https?:/.test(location.href)) {
         const result = await ipcRenderer.invoke('lumen-cookies-eval', msg.snippetId).catch(() => false);
         if (consent) consent.receiveMessageCallback({ type: 'evalResp', id: msg.id, result });
       } else if (msg.type === 'autoconsentDone') ipcRenderer.send('lumen-cookies-fertig');
+      else if (msg.type === 'cmpDetected') gefunden = true;
       else if (msg.type === 'report' && msg.state && ['nothingDetected', 'optOutFailed'].includes(msg.state.lifecycle)) ausblenden();
     };
     consent = new AutoConsent(send);
+    setTimeout(() => { if (!gefunden) ausblenden(); }, 6000); // Autoconsent meldet «nichts gefunden» auf ruhigen Seiten erst sehr spät
   }).catch(() => {});
 }

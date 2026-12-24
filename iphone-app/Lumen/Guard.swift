@@ -82,7 +82,7 @@ final class Guard: ObservableObject {
 
     // MARK: Notfall
 
-    func startSos(showBrowser: Bool = true, vonSelbst: Bool = false) {
+    func startSos(vonSelbst: Bool = false) {
         if AppStore.shared.settings.modus == "glaube" { return }   // wie Mac: im Glaubens-Modus kein Notfall
         Versuche.leeren()
         Diary.shared.startSos(vonSelbst: vonSelbst)
@@ -90,7 +90,7 @@ final class Guard: ObservableObject {
         Risk.scheduleWarnings()
         if mode == "focus" { focusKind = nil; mode = nil }
         open("sos")
-        if showBrowser { Navigation.shared.browserZeigen() }
+        Navigation.shared.browserZeigen()
     }
 
     // MARK: Nachrichten aus der Notfall- und Fokus-Seite
@@ -155,6 +155,7 @@ final class Guard: ObservableObject {
             case "begleiter": Navigation.shared.openSeite("settings")
             case "status": Navigation.shared.openSeite("status")
             case "verstehen": Navigation.shared.openSeite("verstehen")
+            case "haus": Navigation.shared.openSeite("haus")
             case let k where ["webapp-neu", "werkzeuge"].contains(k): Navigation.shared.openSeite(k)
             case let k where ["patron", "tagebuch"].contains(k): Navigation.shared.openSeite(k)
             default: break
@@ -204,6 +205,7 @@ final class Guard: ObservableObject {
     private func tick() {
         Risk.tick()
         Report.tick()
+        Meldung.tick()
         let s = AppStore.shared.settings
         let b = BrowserModel.shared
         countUsage(s, b)

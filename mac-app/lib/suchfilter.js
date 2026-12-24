@@ -43,11 +43,14 @@ const PERSON = /(?:^|[^\p{L}])(girls?|frau(?:en)?|mädchen|mädels?|meitli|wiibe
 const MEDIZIN = /(?:^|[^\p{L}])(arzt|ärztin|krank\p{L}*|schmerz\p{L}*|entzünd\p{L}*|krebs\p{L}*|vorsorge|symptom\p{L}*|behandlung|anatomie|biologie|medizin\p{L}*|infektion|pilz|juck\p{L}*|blut\p{L}*|geburt|schwanger\p{L}*|stillen|operation|urolog\p{L}*|gynäkolog\p{L}*|frauenarzt|hautarzt|wikipedia|definition|bedeutung|duden|wörterbuch|katze|hund|pferd|vogel|tier\p{L}*|fisch|ratte|maus|komet|flugzeug|eidechse|affe|fuchs|wal|katechismus|kirche|bibel|theologie|keusch\p{L}*|kunst\p{L}*|renaissance|gemälde\p{L}*|maler\p{L}*|museum|skulptur\p{L}*|statue|paradies|adam|eva|verbot\p{L}*|gesetz\p{L}*|strafrecht\p{L}*|gericht\p{L}*|urteil|médecin|medico|doctor|cancer|cancro|symptôme\p{L}*|sintom\p{L}*|symptom|définition|definizione|église|chiesa|church|bible|bibbia|anatomia|biologia|biology)(?=$|[^\p{L}])/iu;
 const GROB = wb(['porn', 'porno', 'pron', 'xxx', 'hentai', 'nsfw', 'rule34', 'muschi', 'fotze', 'votze', 'pussy', 'cunt', 'titten', 'tits', 'boobs', 'fick', 'ficken', 'figge', 'fuck', 'blowjob', 'cumshot', 'creampie', 'gangbang', 'wichsen', 'milf', 'slut', 'nutte', 'schlampe', 'onlyfans', 'xhamster', 'xvideos', 'pornhub', 'nudes', 'sexy', 'sexvideo', 'sexfilm', 'camgirl', 'deepthroat', 'squirt', 'stepsister', 'stepmom'], true);
 // Wörter, die in harmlosen Wendungen vorkommen: dann offen
-const HARMLOS = /((?:meisen|kohlmeisen|blaumeisen|vogel) ?\(?titten|titten ?\(?(?:vogel|meise)\p{L}*|sext(?:ant|ett|ette|on|us)\p{L}*|(?:mid|es|sus|wes)sex|cockburn|fickle|pussycat\p{L}*|ford escort|escort (?:ford|mk ?\d)|babylon,? (?:die )?(?:grosse |große )?hure|sexual(?:strafrecht|delikt|straftat|medizin|therap|ethik|moral|pädagog|wissenschaft)\p{L}*|hure babylon|babylon,? die (?:grosse|große) hure|(?:grosse|große) hure|nudel\p{L}*|fukushima|fukuoka|sex(?:ualkunde|ualerziehung|ualität|ismus|istisch\p{L}*)|sexuelle[nr]? (?:bel(?:ä|a|ae)stigung|übergriff\p{L}*|gewalt|orientierung|aufklärung)|nackt(?:schnecke|mull|samer)\p{L}*|busenfreund\p{L}*|schwanzflosse|hahnenschwanz|geschlecht|moby dick|philip k\.? dick|van dyke|dick(?:e|en|er|es|kopf|darm|milch|icht)|dicke? (?:bohnen|luft|freunde)|hot ?dog|hot ?wheels|hot ?spot|hotspot|hotmail|hot ?pot|hot ?chocolate|heisse? (?:schoggi|schokolade|zitrone|marroni|kartoffel|luft|quellen?|spur|phase|draht|eisen|tipp)|heiss(?:luft|wasser|getränk)|scharf(?:e|es|er)? (?:sauce|soße|essen|chili|messer|stellen|kurve)|cockpit|cocktail|cockerspaniel|peacock|hitchcock|puffer|puffreis|kartoffelpuffer|puff ?mais|stripes?|comic ?strip|strippen? (?:kabel|draht)|teenager (?:erziehung|eltern|psycholog)|leaks? (?:wasser|rohr|dach)|bikini ?bottom|kuss ?hand|anal(?:y\p{L}*|og\p{L}*|phabet\p{L}*)|scheidenberg|scheide(?:weg|wand|n\b)|blutt?(?:wurst|ig)|figaro|puffotter|kondom ?(?:automat|verhütung))/iu;
+const HARMLOS = /((?:meisen|kohlmeisen|blaumeisen|vogel) ?\(?titten|titten ?\(?(?:vogel|meise)\p{L}*|sext(?:ant|ett|ette|on|us)\p{L}*|(?:mid|es|sus|wes)sex|cockburn|fickle|pussycat\p{L}*|ford escort|escort (?:ford|mk ?\d)|babylon,? (?:die )?(?:grosse |große )?hure|sexual(?:strafrecht|delikt|straftat|medizin|therap|ethik|moral|pädagog|wissenschaft)\p{L}*|hure babylon|babylon,? die (?:grosse|große) hure|(?:grosse|große) hure|nudel\p{L}*|fukushima|fukuoka|sex(?:ualkunde|ualerziehung|ualität|ismus|istisch\p{L}*)|sexuelle[nr]? (?:bel(?:ä|a|ae)stigung|(?:ü|u|ue)bergriff\p{L}*|gewalt|orientierung|aufkl(?:ä|a|ae)rung)|nackt(?:schnecke|mull|samer)\p{L}*|busenfreund\p{L}*|schwanzflosse|hahnenschwanz|geschlecht|moby dick|philip k\.? dick|van dyke|dick(?:e|en|er|es|kopf|darm|milch|icht)|dicke? (?:bohnen|luft|freunde)|hot ?dog|hot ?wheels|hot ?spot|hotspot|hotmail|hot ?pot|hot ?chocolate|heisse? (?:schoggi|schokolade|zitrone|marroni|kartoffel|luft|quellen?|spur|phase|draht|eisen|tipp)|heiss(?:luft|wasser|getränk)|scharf(?:e|es|er)? (?:sauce|soße|essen|chili|messer|stellen|kurve)|cockpit|cocktail|cockerspaniel|peacock|hitchcock|puffer|puffreis|kartoffelpuffer|puff ?mais|stripes?|comic ?strip|strippen? (?:kabel|draht)|teenager (?:erziehung|eltern|psycholog)|leaks? (?:wasser|rohr|dach)|bikini ?bottom|kuss ?hand|anal(?:y\p{L}*|og\p{L}*|phabet\p{L}*)|scheidenberg|scheide(?:weg|wand|n\b)|blutt?(?:wurst|ig)|figaro|puffotter|kondom ?(?:automat|verhütung))/iu;
 const kw = q => new RegExp('(?:^|[^\\p{L}])(?:' + q + ')(?=$|[^\\p{L}])', 'iu');
 // Ganze harmlose Wörter, die nur so anfangen wie ein gesperrtes (23.12.): Firmen, Orte, Handwerk, Medizin, Tiere, Sprache.
 // Nur das harmlose Wort fällt weg, der Rest der Suche wird wie immer geprüft («pronto porno» bleibt gesperrt).
 const HARMLOSE_WOERTER = kw([
+  'freiz(?:ü|u|ue)gigkeits\\p{L}+', 'intimpflege\\p{L}*', 'cockatoos?', 'cockatiels?', 'cockerels?', 'milford\\p{L}*', 'sexta', 'sex (?:ratio|differences)', 'geilenkirchen', 'fickert', 'fickett', 'puttanesca', 'bauch,? ?beine,? ?(?:und )?po',
+  'nackte[nr]? (?:tatsachen?|wahrheit|zahlen|wahnsinn|angst|panik)', 'hure rahab', 'rahab (?:die )?hure', 'hurenkind\\p{L}*', 'xxx\\.? olymp\\p{L}*',
+  '(?:nissan|skyline|gt ?r) (?:skyline |gt ?r )?r34', 'r34 (?:nissan|skyline|gt ?r)', 'e ?621 (?:zusatzstoff|lebensmittel|glutamat)\\p{L}*', '(?:zusatzstoff|lebensmittelzusatz(?:stoff)?|glutamat) e ?621',
   'xxx ?lutz', 'xxxl', 'pronto', 'pronomen\\p{L}*', 'pronom\\p{L}*', 'pronouns?', 'pronosti\\p{L}*', 'pronotum', 'pronunciation\\p{L}*', 'pronoun\\p{L}*', 'pornic', 'pornichet', 'porneia',
   'salopettes?', 'pollam[ei]', 'pollach\\p{L}*', 'pollack\\p{L}*', 'putativ\\p{L}*', 'figaro\\p{L}*', 'peniscola', 'penistone', 'sexau', 'sext(?:ener|et|ets|uplets?|agesima)', 'sexagesima', 'sexsmith', 'küken ?sexen', 'chick sexing', 'sexing chicks',
   'poppen(?:hausen|dorf|reuth|büttel|weiler|berg)', 'busenberg', 'clitheroe', 'clitics?', 'slutsk',
@@ -70,7 +73,14 @@ const UMLAUT = wb(['möse', 'brüste', 'vögeln', 'füdliblutt', 'schnäbi', 'fi
 // Personen oder einer Pornoseite gesucht wird («free porn help», «pornhub recovery», «nackte Frauen Wikipedia»).
 const MEDIEN = /(?:^|[^\p{L}])(free|gratis|kostenlos|umsonst|hd|4k|videos?|clips?|bilder|pics?|fotos?|photos?|images?|gifs?|cams?|live|stream\p{L}*|download\p{L}*|leak\p{L}*|full|ganze[rn]?|deutsch|german|amateur|best|top|new|neue?)(?=$|[^\p{L}])/iu;
 const SEITE = wb(['pornhub', 'xvideos', 'xhamster', 'xnxx', 'youporn', 'redtube', 'spankbang', 'onlyfans', 'fansly', 'chaturbate', 'stripchat', 'nhentai', 'rule34', 'e621'], true);
-const HILFE = /(?:^|[^\p{L}])(hilf\p{L}*|helfen|(?:hilft|tun|mittel|tipps) gegen|loskommen|los ?werden|aufhören|aufhoeren|überwind\p{L}*|befrei\p{L}*|\p{L}+sucht|sucht(?:hilfe|beratung|klinik|therapie|test)|süchtig\p{L}*|abhängig\p{L}*|entzug\p{L}*|rückfall\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|therapie\p{L}*|beratung\p{L}*|keusch\p{L}*|reinheit|beichte|nofap|quit\p{L}*|stoppen|overcom\p{L}*|recover\p{L}*|addict\p{L}*|how to stop|break free|freedom from|aide|aiuto|arrêter|smettere|dépendance|dipendenza|help|prävention|jugendschutz|kinderschutz|missbrauch\p{L}*|geleakt|sextortion|erpress\p{L}*|opferhilfe)(?=$|[^\p{L}])/iu;
+const HILFE = /(?:^|[^\p{L}])(hilf\p{L}*|helfen|(?:hilft|tun|mittel|tipps) gegen|loskommen|los ?werden|aufhören|aufhoeren|überwind\p{L}*|befrei\p{L}*|\p{L}+sucht|sucht(?:hilfe|beratung|klinik|therapie|test)|süchtig\p{L}*|abhängig\p{L}*|entzug\p{L}*|rückfall\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|therapie\p{L}*|beratung\p{L}*|keusch\p{L}*|reinheit|beichte\p{L}*|s(?:ü|u|ue)nd(?:e|en|ig|haft)|sin|sins|sinful|péchés?|peche|peccat[oi]|confess\p{L}*|zeugnis|testimony|t[ée]moignage|testimonianza|pornofalle|frei (?:wurde|werden|von)|schädlich\p{L}*|schadlich\p{L}*|auswirkung\p{L}*|gehirn|nofap|quit\p{L}*|stoppen|overcom\p{L}*|recover\p{L}*|addict\p{L}*|how to stop|break free|freedom from|aide|aiuto|arrêter|smettere|dépendance|dipendenza|help|prävention|jugendschutz|kinderschutz|missbrauch\p{L}*|geleakt|sextortion|erpress\p{L}*|opferhilfe)(?=$|[^\p{L}])/iu;
+
+// Sperren einrichten («Porno Blocker», «Pornosperre») und Eltern, deren Kind etwas gesehen hat: auch das sind Hilfe-Suchen.
+// Wer eine Sperre umgehen will, bekommt diese Ausnahme nicht.
+const SPERREN = /(?:^|[^\p{L}])(?:(?:porno?|sex)? ?(?:block(?:er|ieren|ing)|sperren?|filter)|pornosperren?|block porn|bloquer|bloccare)(?=$|[^\p{L}])/iu;
+const UMGEHEN = /(?:^|[^\p{L}])(umgeh\p{L}*|bypass\p{L}*|deaktivier\p{L}*|ausschalt\p{L}*|abschalt\p{L}*|entfern\p{L}*|ohne|without|unblock\p{L}*|disable|remove|turn off|contourner|désactiver|aggirare|disattivare)(?=$|[^\p{L}])/iu;
+const ELTERN = /(?:^|[^\p{L}])(?:(?:kind|sohn|tochter) (?:hat |haben )?(?:\p{L}+ )?(?:gesehen|geschaut|gefunden|schaut|sieht)|(?:kind|sohn|tochter) (?:schaut|sieht) \p{L}+|(?:child|son|daughter) (?:saw|watched|watches|found|is watching) \p{L}+)(?=$|[^\p{L}])/iu;
+const hilfeSuche = t => HILFE.test(t) || (SPERREN.test(t) && !UMGEHEN.test(t)) || ELTERN.test(t);
 
 // KI-Dienste, die Menschen auf Fotos ausziehen, erotische KI-Chats und virtuelle Partner (23.12.), in vier Sprachen.
 // Normale KI-Suchen («ki bilder erstellen», «Hintergrund entfernen») bleiben offen, ebenso Hilfe, Nachrichten und Recht zum Thema.
@@ -140,7 +150,7 @@ function badText(t, basis = t) {
   const a = sauber(t), b = sauber(t2);
   // Bilder, Videos, Personen oder Seitennamen dabei: dann zählt kein Hilfe- oder Sachwort
   const gesucht = MEDIEN.test(a) || PERSON.test(a) || SEITE.test(a);
-  if ((HILFE.test(t) || HILFE.test(basis)) && !gesucht) return false;
+  if ((hilfeSuche(t) || hilfeSuche(basis)) && !gesucht) return false;
   if (CJK.test(t)) return true;
   if (/^(?:18 ?\+|ab 18|nsfw|xxx)$/.test(t.trim())) return true;
   const sachlich = (MEDIZIN.test(t) || MEDIZIN.test(basis)) && !gesucht;
@@ -190,6 +200,8 @@ const KUENSTLER_NAME = new RegExp('(?:^|[^\\p{L}])' + KUENSTLER + '(?=$|[^\\p{L}
 const KUENSTLER_TITEL = new RegExp('(?:^|[,&+]\\s*|(?:^|[^\\p{L}])(?:ft|feat|featuring|with|x)\\.?\\s+)' + KUENSTLER + '(?:\\s*[-–—|]\\s|\\s*[,&+]|\\s+(?:ft|feat|x)[. ]|\\s*[)\\]]|\\s*$)', 'iu');
 // Tanz, der auf Erotik zielt, bleibt zu, egal wie angezogen (Regel der Person, 23.12.). Die Bilderkennung sieht nur einzelne Bilder und
 // erkennt aufreizende Bewegung nicht, darum entscheidet hier der Titel. Volkstanz, Ballett, Tanzschule und Kindertanz bleiben frei.
+// Kinder-, Sitz- und Wettkampftanz: «girls» oder «chair» meint hier nichts Aufreizendes
+const TANZ_KINDER = /^(?!.*(?:sexy|hot|erotic|erotisch|twerk|heels|sensual|booty|strip)).*(?:irish danc|highland danc|kindergarten|sitztanz|seniors?|senioren)/iu;
 const TANZWORT = '(?:danc(?:e|es|er|ers|ing)|tanz(?:en|t|video|show)?|tänze(?:rin\\p{L}*|r)?|danse(?:r|rs|ur|urs|use|uses)?|dansant\\p{L}*|danz(?:a|e|are)|ball(?:o|i|are|a|erina|erine)|choreo\\p{L}*|bail(?:e|ando|ar)|dans(?:ing)?|bachata|salsa|kizomba|zouk|reggaeton|dancehall|samba|tango|rumba)';
 const REIZWORT = '(?:sexy|sexi|erotic|erotisch\\p{L}*|erotik|érotique\\p{L}*|erotic[aohe]\\p{L}*|hot|heiss\\p{L}*|heiß\\p{L}*|chaude?s?|sensual\\p{L}*|sensuel\\p{L}*|sinnlich\\p{L}*|verführ\\p{L}*|seduc\\p{L}*|séduc\\p{L}*|sedutt\\p{L}*|sedu\\p{L}*|provocati\\p{L}*|provozier\\p{L}*|provocant\\p{L}*|provocator\\p{L}*|lasziv\\p{L}*|aufreizend\\p{L}*|naughty|spicy|curvy|heels|high ?heels|stiletto|chair|stuhl|floorwork|hip ?rolls?|grind(?:ing)?|girls?|babes?|chicks?|tiktok\\p{L}*|tik ?tok|gogo|go-go|exotic|exotisch\\p{L}*|desi|item ?song|night ?club|nachtclub|cabaret|kabarett|leggings|mini ?skirt|minirock|short ?dress|tight|bodycon|latex|dessous|jiggl\\p{L}*|booty)';
 const TANZ_EROTIK = new RegExp('(?:^|[^\\p{L}])(?:' + [
@@ -258,11 +270,17 @@ function altersUrteil(liste) {
   return max >= 18 ? 18 : max >= 15 ? 16 : 0;
 }
 const videoSeite = host => VIDEOSEITEN.test(String(host || ''));
+// Titel, die nur zufällig so klingen: Zeichentrickfilm, Atoll, Band, Wetter, Werkzeug, Nähen und Häkeln
+const TITEL_HARMLOS = kw('bikini[- ]?(?:bottom|atoll\\p{L}*)|red hot chili peppers|hottest (?:peppers?|chil[il]\\p{L}*|days?|years?|summers?|places?|planets?|temperatures?)|(?:stripper )?abisolier\\p{L}*|(?:wire|cable) strippers?');
+const HANDARBEIT = kw('nähen|näht|genäht|schnittmuster|häkel\\p{L}*|gehäkelt|strick(?:en|anleitung|muster)|sew(?:ing)?|crochet\\p{L}*|knitting|couture|tricot(?:er)?|cucire|uncinetto');
+const NAEHSTUECK = kw('unterwäsche|underwear|leggings|crop ?tops?|yoga ?pants|bikinis?|badeanzug|badeanzüge|dessous|swim ?suits?|swimwear|bauchfrei');
 function videoUrteil(titel, kanal, text, kat) {
-  const t = String(titel || '').normalize('NFKC').slice(0, 300), k = String(kanal || '').normalize('NFKC').slice(0, 120), d = String(text || '').slice(0, 1500);
+  let t = String(titel || '').normalize('NFKC').slice(0, 300); const k = String(kanal || '').normalize('NFKC').slice(0, 120), d = String(text || '').slice(0, 1500);
+  t = t.replace(new RegExp(TITEL_HARMLOS.source, 'giu'), ' ');
+  if (HANDARBEIT.test(t) && !/(?:^|[^\p{L}])(?:try|haul|anprobe|sexy|hot|girls?|models?)(?=$|[^\p{L}])/iu.test(t)) t = t.replace(new RegExp(NAEHSTUECK.source, 'giu'), ' ');
   if (bad(t) || KLEIDUNG.test(t) || NAMEN.test(t + ' ' + k)) return 'bad';
   if (KLEIDUNG.test(d.slice(0, 400))) return 'bad';
-  if (TANZ_EROTIK.test(t) || TANZ_EROTIK.test(k) || REGGAETON_TANZ.test(t) || KNAPP.test(t)) return 'bad';
+  if ((TANZ_EROTIK.test(t) && !TANZ_KINDER.test(t)) || TANZ_EROTIK.test(k) || REGGAETON_TANZ.test(t) || KNAPP.test(t)) return 'bad';
   const harmlos = TANZ_HARMLOS.test(t + ' ' + k);
   const musik = /^(music|musik|musique|musica)$/i.test(String(kat || '').trim());
   const amTitel = MUSIK.test(t + ' ' + k) || MUSIK.test(d.slice(0, 300));

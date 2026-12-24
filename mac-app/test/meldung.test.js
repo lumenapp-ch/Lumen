@@ -113,9 +113,9 @@ test('Ohne Netz: Warteschlange, später nachgeschickt; 410 entfernt Abo', async 
   const u = umgebung();
   u.m.auftrag({ cmd: 'meldung-abo', id: id(), blob: abo(u.key).blob }, u.ant, () => 'ok'); await warte();
   u.setStatus(0); u.m.melden('hilfe'); await warte();
-  assert.strictEqual(u.m.zustand.schlange.length, 1);
+  assert.strictEqual(u.m.zustand.schlange.length, 1); assert.ok(!u.m.zustand.hilfe); // «weiss Bescheid» erst nach der Annahme
   u.setStatus(201); await u.m.abschicken();
-  assert.strictEqual(u.m.zustand.schlange.length, 0);
+  assert.strictEqual(u.m.zustand.schlange.length, 0); assert.ok(u.m.zustand.hilfe);
   u.setStatus(410); u.m.melden('test'); await warte();
   assert.strictEqual(u.m.zustand.abos.length, 0);
 });

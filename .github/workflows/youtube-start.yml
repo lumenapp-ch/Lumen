@@ -4,7 +4,7 @@ name: YouTube startet sofort
 on:
   push:
     branches: ['claude/**']
-    paths: ['chrome-erweiterung/src/**', 'mac-app/main.js', 'mac-app/lib/**', 'mac-app/build/yt-src.js', 'mac-app/build/content-preload-src.js', 'mac-app/package-lock.json', 'mac-app/test/youtube-start-test.js', 'mac-app/test/video-regeln-test.js', 'mac-app/test/tanzvideo-test.js', 'mac-app/test/vollbild-test.js', 'mac-app/ui/browser.*', 'mac-app/ui/ui-preload.js', '.github/workflows/youtube-start.yml']
+    paths: ['chrome-erweiterung/src/**', 'mac-app/main.js', 'mac-app/lib/**', 'mac-app/build/yt-src.js', 'mac-app/build/content-preload-src.js', 'mac-app/package-lock.json', 'mac-app/test/youtube-start-test.js', 'mac-app/test/video-regeln-test.js', 'mac-app/test/tanzvideo-test.js', 'mac-app/test/vollbild-test.js', 'mac-app/test/vollbild-tasten-test.js', 'mac-app/ui/browser.*', 'mac-app/ui/ui-preload.js', '.github/workflows/youtube-start.yml']
   workflow_call:
   workflow_dispatch:
 permissions:
@@ -36,6 +36,9 @@ jobs:
       - name: Video im Vollbild bleibt ruhig
         working-directory: mac-app
         run: xvfb-run -a node test/vollbild-test.js
+      - name: Tasten kommen im Vollbild beim Video an
+        working-directory: mac-app
+        run: xvfb-run -a node test/vollbild-tasten-test.js
       - name: Regeln für Videos und Filme auf allen Websites
         working-directory: mac-app
         run: |

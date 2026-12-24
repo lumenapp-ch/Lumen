@@ -4,7 +4,7 @@
 //   node mac-app/build/neuigkeiten.js --appstore   «Neue Funktionen» fürs iPhone, in vier Sprachen
 'use strict';
 const fs = require('fs'), path = require('path');
-const N = require('../lib/neuigkeiten.js');
+const N = require('../lib/neuigkeiten.js'), { WUENSCHE } = require('../ui/zwischenfrage.js');
 const MAX = 170; // Zeichen pro Punkt
 const FACHWORT = /\b(API|Bugs?|Cache|Commit|Pull Request|PR ?\d+|Workflow|Manifest|Regression|Refactoring|Backend|Frontend|IPC|Electron|Hash|Build|Release|Patch)\b/i;
 const BEISPIEL = '{ "version": "…", "schutz": false, "punkte": [ { "geraete": ["mac", "win"], "de": "…", "en": "…", "fr": "…", "it": "…" } ] }';
@@ -22,6 +22,7 @@ function pruefen(liste, pkg) {
     if (e.punkte.length > 8) f.push(`${wo}: höchstens 8 Punkte, sonst liest es niemand`);
     for (const [i, p] of e.punkte.entries()) {
       for (const g of p.geraete || []) if (!N.GERAETE.includes(g)) f.push(`${wo}, Punkt ${i + 1}: unbekanntes Gerät «${g}»`);
+      if (p.wunsch !== undefined && !WUENSCHE.includes(p.wunsch)) f.push(`${wo}, Punkt ${i + 1}: unbekannter Wunsch «${p.wunsch}» (möglich: ${WUENSCHE.join(', ')})`);
       for (const l of N.SPRACHEN) {
         const t = p[l];
         if (typeof t !== 'string' || !t.trim()) { f.push(`${wo}, Punkt ${i + 1}: Text fehlt auf ${l}`); continue; }
