@@ -1238,7 +1238,8 @@ var require_yt_angaben = __commonJS({
   window.__lumenYtAngaben = true;
   let alt = '', zuletzt = '';
   const lesen = () => { try {
-    const p = document.getElementById('movie_player') || document.querySelector('.html5-video-player');
+    // Bei Shorts bleibt der Player des vorher ge\xF6ffneten Videos in der Seite: dort z\xE4hlt der eigene
+    const p = (/^\\/shorts\\//.test(location.pathname) && document.querySelector('#shorts-player, ytd-shorts .html5-video-player')) || document.getElementById('movie_player') || document.querySelector('.html5-video-player');
     const r = p && p.getPlayerResponse && p.getPlayerResponse(), d = r && r.videoDetails;
     if (!d || !d.videoId || d.videoId === alt) return;
     const m = r.microformat && r.microformat.playerMicroformatRenderer;
@@ -1261,14 +1262,18 @@ var require_yt_src = __commonJS({
 ytd-browse[page-subtype="home"] #primary, ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
 #secondary #related, ytd-watch-next-secondary-results-renderer, #related.ytd-watch-flexy,
 .ytp-endscreen-content, .ytp-ce-element, .ytp-autonav-endscreen, .ytp-pause-overlay, .ytp-suggestion-set,
-ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
-ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
-ytd-guide-entry-renderer:has(a[title="Shorts"]), ytd-mini-guide-entry-renderer[aria-label="Shorts"],
-yt-tab-shape[tab-title="Shorts"], ytd-video-renderer:has(a[href^="/shorts/"]),
 ytd-guide-section-renderer:has(a[href^="/feed/explore"]), ytd-guide-entry-renderer:has(a[href^="/feed/trending"]),
 ytd-comments#comments, #comments, ytd-merch-shelf-renderer, ytd-ad-slot-renderer, #masthead-ad,
 .ytp-autonav-toggle-button-container { display: none !important; }
 ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important; padding: 0 !important; }
+`;
+    var SHORTS = `
+ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+yt-tab-shape[tab-title="Shorts"], ytd-video-renderer:has(a[href^="/shorts/"]) { display: none !important; }
+`;
+    var SHORTS_EINGANG = `
+ytd-guide-entry-renderer:has(a[title="Shorts"]), ytd-mini-guide-entry-renderer[aria-label="Shorts"], ytm-pivot-bar-item-renderer:has(.pivot-shorts) { display: none !important; }
 `;
     function homeNote() {
       if (location.pathname !== "/" || document.getElementById("lumen-yt-home")) return;
@@ -1321,7 +1326,7 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
     if (/(^|\.)youtube\.com$/.test(location.hostname)) {
       ipcRenderer2.invoke("kf", { type: "getPageConfig", host: location.hostname }).then((c) => {
         if (!c || !c.yt) return;
-        webFrame2.insertCSS(CSS);
+        webFrame2.insertCSS(CSS + (c.shorts === "frei" ? "" : SHORTS) + (c.shorts === "frei" || c.shorts === "eingang" ? "" : SHORTS_EINGANG));
         const halt = nichtsVonSelbst();
         document.addEventListener("playing", halt, true);
         const tick = () => {
@@ -1514,15 +1519,16 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
         globalThis.__lumenYtStreng = false;
         globalThis.__lumenMusik = musikSeite;
         globalThis.__lumenKirche = false;
-        globalThis.__lumenVideoArt = "";
+        globalThis.__lumenVideoArt = /^\/shorts\//.test(location.pathname) ? "ab16" : "";
         listen();
         const v = videoId();
         if (!v || rahmenZu) return;
         const a = angaben(), passt = a && a.v === v ? a : null;
-        const titel = passt && passt.titel || txt("ytd-watch-metadata h1") || document.title.replace(/ - YouTube( Music)?$/, "");
+        const kurz = /^\/shorts\//.test(location.pathname), feld = (sel) => kurz ? "" : txt(sel);
+        const titel = passt && passt.titel || feld("ytd-watch-metadata h1") || document.title.replace(/ - YouTube( Music)?$/, "");
         if (!titel || /^\(?\d*\)?\s*YouTube( Music)?$/.test(titel)) return;
-        const kanal = passt && passt.kanal || txt("ytd-watch-metadata ytd-channel-name a") || txt("#owner #channel-name") || txt("ytm-slim-owner-renderer");
-        const text = passt && passt.text || txt("ytd-watch-metadata #description-inline-expander") || txt("#description");
+        const kanal = passt && passt.kanal || feld("ytd-watch-metadata ytd-channel-name a") || feld("#owner #channel-name") || feld("ytm-slim-owner-renderer");
+        const text = passt && passt.text || feld("ytd-watch-metadata #description-inline-expander") || feld("#description");
         const kat = passt && passt.kat || (musikSeite ? "music" : "");
         const u = ipcRenderer2.sendSync("videopruefung", { titel, kanal, text, kat });
         if (u === "bad" || passt && passt.ab18) {
@@ -1532,7 +1538,7 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
         globalThis.__lumenKirche = u === "kirche" && (!a || !!passt);
         globalThis.__lumenYtStreng = u === "streng" || u !== "kirche" && ipcRenderer2.sendSync("ytfrei-ist") === true;
         globalThis.__lumenMusik = u === "musik";
-        globalThis.__lumenVideoArt = u === "trailer" ? "trailer" : alterVonOben >= 16 ? "ab16" : u === "ruhig" && (!a || !!passt) ? "ruhig" : "";
+        globalThis.__lumenVideoArt = u === "trailer" ? "trailer" : kurz || alterVonOben >= 16 ? "ab16" : u === "ruhig" && (!a || !!passt) ? "ruhig" : "";
         if ((u === "ok" || u === "kirche" || u === "ruhig") && oben) sperrHinweis(v, titel, kanal, text, kat);
       };
       const versucht = /* @__PURE__ */ new Set();
@@ -1584,7 +1590,8 @@ ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important
         const namen = [...eigene.length === 1 ? [eigene[0].name] : [], ...[...document.querySelectorAll("video[title],video[aria-label]")].slice(0, 3).map((v) => v.title || v.getAttribute("aria-label"))].filter((x) => typeof x === "string" && x);
         const eigenes = namen.map((t) => ipcRenderer2.sendSync("videopruefung", { titel: t, kanal: "", text: "", kat: "" }));
         globalThis.__lumenVideoZu = ab >= 18 ? "alter" : eigenes.includes("bad") ? "titel" : "";
-        globalThis.__lumenVideoArt = ab >= 16 ? "ab16" : ["kirche", "nachrichten", "bildung", "sport"].includes(seitenArt) ? "ruhig" : "";
+        const reels = /(^|\.)(instagram|facebook)\.com$/.test(location.hostname) && /^\/(?:[^/]+\/)?reels?(\/|$)/.test(location.pathname);
+        globalThis.__lumenVideoArt = ab >= 16 || reels ? "ab16" : ["kirche", "nachrichten", "bildung", "sport"].includes(seitenArt) ? "ruhig" : "";
         const laeuft = [...document.querySelectorAll("video")].some((v) => !v.paused && v.offsetWidth >= 240 && v.offsetHeight >= 130 && !v.srcObject);
         if (!laeuft) return;
         if (videoSeite === null) videoSeite = ipcRenderer2.sendSync("videoseite", location.hostname) === true;

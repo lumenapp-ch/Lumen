@@ -1,4 +1,4 @@
-// «YouTube in Ruhe»: keine Empfehlungen, kein Autoplay, keine Kommentare. (Shorts sperrt lib/dienste.js, auch ohne diese Einstellung.)
+// «YouTube in Ruhe»: keine Empfehlungen, kein Autoplay, keine Kommentare. (Shorts regelt lib/dienste.js, auch ohne diese Einstellung.)
 // Suche, Abos und das Video selbst bleiben. Der Bild- und Videofilter läuft wie überall weiter.
 const { ipcRenderer, webFrame } = require('electron');
 const lt = require('./lt.js');
@@ -6,14 +6,19 @@ const CSS = `
 ytd-browse[page-subtype="home"] #primary, ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
 #secondary #related, ytd-watch-next-secondary-results-renderer, #related.ytd-watch-flexy,
 .ytp-endscreen-content, .ytp-ce-element, .ytp-autonav-endscreen, .ytp-pause-overlay, .ytp-suggestion-set,
-ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
-ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
-ytd-guide-entry-renderer:has(a[title="Shorts"]), ytd-mini-guide-entry-renderer[aria-label="Shorts"],
-yt-tab-shape[tab-title="Shorts"], ytd-video-renderer:has(a[href^="/shorts/"]),
 ytd-guide-section-renderer:has(a[href^="/feed/explore"]), ytd-guide-entry-renderer:has(a[href^="/feed/trending"]),
 ytd-comments#comments, #comments, ytd-merch-shelf-renderer, ytd-ad-slot-renderer, #masthead-ad,
 .ytp-autonav-toggle-button-container { display: none !important; }
 ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important; padding: 0 !important; }
+`;
+// Shorts: Vorschauen nur, solange sie offen sind, der Menüpunkt führt sonst zur Freigabe (kurzSicht in lib/dienste.js)
+const SHORTS = `
+ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+yt-tab-shape[tab-title="Shorts"], ytd-video-renderer:has(a[href^="/shorts/"]) { display: none !important; }
+`;
+const SHORTS_EINGANG = `
+ytd-guide-entry-renderer:has(a[title="Shorts"]), ytd-mini-guide-entry-renderer[aria-label="Shorts"], ytm-pivot-bar-item-renderer:has(.pivot-shorts) { display: none !important; }
 `;
 function homeNote() {
   if (location.pathname !== '/' || document.getElementById('lumen-yt-home')) return;
@@ -47,7 +52,7 @@ function nichtsVonSelbst() {
 if (/(^|\.)youtube\.com$/.test(location.hostname)) {
   ipcRenderer.invoke('kf', { type: 'getPageConfig', host: location.hostname }).then(c => {
     if (!c || !c.yt) return;
-    webFrame.insertCSS(CSS);
+    webFrame.insertCSS(CSS + (c.shorts === 'frei' ? '' : SHORTS) + (c.shorts === 'frei' || c.shorts === 'eingang' ? '' : SHORTS_EINGANG));
     const halt = nichtsVonSelbst(); document.addEventListener('playing', halt, true);
     const tick = () => { homeNote(); noAutoplay(); halt(); const n = document.getElementById('lumen-yt-home'); if (n && location.pathname !== '/') n.remove(); };
     document.addEventListener('yt-navigate-finish', tick);
@@ -171,15 +176,18 @@ if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
     });
   };
   const pruefen = () => {
-    globalThis.__lumenYtStreng = false; globalThis.__lumenMusik = musikSeite; globalThis.__lumenKirche = false; globalThis.__lumenVideoArt = '';
+    globalThis.__lumenYtStreng = false; globalThis.__lumenMusik = musikSeite; globalThis.__lumenKirche = false;
+    globalThis.__lumenVideoArt = /^\/shorts\//.test(location.pathname) ? 'ab16' : ''; // Shorts gelten wie TikTok als heikel: schon die zweite Szene hält an
     listen();
     const v = videoId();
     if (!v || rahmenZu) return;
     const a = angaben(), passt = a && a.v === v ? a : null; // nach einem Wechsel noch die Angaben zum alten Video: nicht verwenden
-    const titel = (passt && passt.titel) || txt('ytd-watch-metadata h1') || document.title.replace(/ - YouTube( Music)?$/, '');
+    // Shorts: Die Angaben unter dem Player gehören dort zu einem früher geöffneten Video
+    const kurz = /^\/shorts\//.test(location.pathname), feld = sel => kurz ? '' : txt(sel);
+    const titel = (passt && passt.titel) || feld('ytd-watch-metadata h1') || document.title.replace(/ - YouTube( Music)?$/, '');
     if (!titel || /^\(?\d*\)?\s*YouTube( Music)?$/.test(titel)) return;
-    const kanal = (passt && passt.kanal) || txt('ytd-watch-metadata ytd-channel-name a') || txt('#owner #channel-name') || txt('ytm-slim-owner-renderer');
-    const text = (passt && passt.text) || txt('ytd-watch-metadata #description-inline-expander') || txt('#description');
+    const kanal = (passt && passt.kanal) || feld('ytd-watch-metadata ytd-channel-name a') || feld('#owner #channel-name') || feld('ytm-slim-owner-renderer');
+    const text = (passt && passt.text) || feld('ytd-watch-metadata #description-inline-expander') || feld('#description');
     const kat = (passt && passt.kat) || (musikSeite ? 'music' : '');
     const u = ipcRenderer.sendSync('videopruefung', { titel, kanal, text, kat });
     // Nur für Erwachsene (YouTubes eigene Angabe) oder eindeutiger Titel: startet gar nicht
@@ -189,7 +197,7 @@ if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
     globalThis.__lumenKirche = u === 'kirche' && (!a || !!passt);
     globalThis.__lumenYtStreng = u === 'streng' || (u !== 'kirche' && ipcRenderer.sendSync('ytfrei-ist') === true);
     globalThis.__lumenMusik = u === 'musik';
-    globalThis.__lumenVideoArt = u === 'trailer' ? 'trailer' : alterVonOben >= 16 ? 'ab16' : u === 'ruhig' && (!a || !!passt) ? 'ruhig' : '';
+    globalThis.__lumenVideoArt = u === 'trailer' ? 'trailer' : kurz || alterVonOben >= 16 ? 'ab16' : u === 'ruhig' && (!a || !!passt) ? 'ruhig' : '';
     if ((u === 'ok' || u === 'kirche' || u === 'ruhig') && oben) sperrHinweis(v, titel, kanal, text, kat);
   };
   // «Video nicht verfügbar» wegen YouTube-Sperrmodus: Ist der Titel unauffällig und es kein Musikvideo, lädt Lumen das Video von selbst
@@ -228,7 +236,9 @@ else if (/^https?:$/.test(location.protocol) && !/(^|\.)(twitch\.tv|kick\.com)$/
     const namen = [...(eigene.length === 1 ? [eigene[0].name] : []), ...[...document.querySelectorAll('video[title],video[aria-label]')].slice(0, 3).map(v => v.title || v.getAttribute('aria-label'))].filter(x => typeof x === 'string' && x);
     const eigenes = namen.map(t => ipcRenderer.sendSync('videopruefung', { titel: t, kanal: '', text: '', kat: '' }));
     globalThis.__lumenVideoZu = ab >= 18 ? 'alter' : eigenes.includes('bad') ? 'titel' : '';
-    globalThis.__lumenVideoArt = ab >= 16 ? 'ab16' : ['kirche', 'nachrichten', 'bildung', 'sport'].includes(seitenArt) ? 'ruhig' : '';
+    // Reels gelten wie TikTok als heikel: schon die zweite Szene hält an
+    const reels = /(^|\.)(instagram|facebook)\.com$/.test(location.hostname) && /^\/(?:[^/]+\/)?reels?(\/|$)/.test(location.pathname);
+    globalThis.__lumenVideoArt = ab >= 16 || reels ? 'ab16' : ['kirche', 'nachrichten', 'bildung', 'sport'].includes(seitenArt) ? 'ruhig' : '';
     const laeuft = [...document.querySelectorAll('video')].some(v => !v.paused && v.offsetWidth >= 240 && v.offsetHeight >= 130 && !v.srcObject);
     if (!laeuft) return;
     if (videoSeite === null) videoSeite = ipcRenderer.sendSync('videoseite', location.hostname) === true;

@@ -682,15 +682,36 @@ function pinFehler(r) {
 }
 // ---- Schutzregeln für schwierige Dienste (lib/dienste.js), im Browser wie als Web-App ----
 const dienstFrei = new Map(); // Regel-Schlüssel -> freigegeben bis
+const istDienstFrei = k => (dienstFrei.get(k) || 0) > Date.now();
+// Reels und Shorts: Zeit des Tages, gezählt wird nur, solange wirklich ein Video läuft (überlebt einen Neustart)
+const KURZ_DATEI = () => path.join(app.getPath('userData'), 'kurzvideos.json');
+let kurzTag = null;
+const kurzLesen = () => { if (!kurzTag) { try { kurzTag = JSON.parse(fs.readFileSync(KURZ_DATEI(), 'utf8')); } catch {} } return kurzTag = dienste.kurzStand(kurzTag, todayStr()); };
+const dienstS = () => ({ ...s, kurzUm: dienste.kurzVorbei(kurzLesen(), todayStr(), s) }); // Einstellungen samt «Zeit ist um»
+async function kurzTick(sek = 5) {
+  if (!ses || !s.enabled) return;
+  const ds = dienstS(), schon = new Set(); // zwei Seiten desselben Dienstes zugleich zählen nur einmal
+  for (const wc of webContents.getAllWebContents()) {
+    try {
+      if (wc.isDestroyed() || wc.session !== ses) continue;
+      const id = dienste.kurzZaehlt(wc.getURL(), ds); if (!id || schon.has(id)) continue;
+      if (!await wc.executeJavaScript('[...document.querySelectorAll("video")].some(v => !v.paused && !v.ended)').catch(() => false)) continue;
+      schon.add(id); kurzLesen().sek[id] += sek; try { sicher.schreibenJson(KURZ_DATEI(), kurzTag); } catch {}
+      if (dienstS().kurzUm.includes(id)) dienstSchliessen();
+    } catch {}
+  }
+}
+setInterval(kurzTick, 5000);
 const verzichtet = url => dienste.verzichtet(url, (diaryLoad().config || {}).verzicht, Date.now());
 function dienstZiel(wc, url) {
   const st = dienste.stufe(url, s);
   const sperre = art => { if (wc) { lastBlocked.set(wc.id, url); setImmediate(() => { if (!wc.isDestroyed()) wc.loadURL(BLOCKED + '#' + art); }); } return { cancel: true }; };
   if (st === 'zu') return sperre('dienstzu');
   if (verzichtet(url)) return sperre('dienstverzicht');
-  if (st === 'offen') return null;
-  if (st === 'freigabe') return (dienstFrei.get(dienste.schluessel(url)) || 0) > Date.now() ? null : sperre('dienst');
   if (dienste.teilZu(url, s)) return sperre('dienstteil');
+  const k = dienste.freigabeFuer(url, dienstS()); // ganzer Dienst (TikTok) oder nur Reels und Shorts
+  if (k) return istDienstFrei(k) ? null : sperre('dienst');
+  if (st === 'offen') return null;
   const z = dienste.startZiel(url, s);
   return z ? { redirect: z } : null;
 }
@@ -706,23 +727,27 @@ function dienstHaken(wc) {
     if (wc.isDestroyed() || !s.enabled) return;
     const url = wc.getURL(); if (!/^https?:/.test(url) || dienste.stufe(url, s) !== 'schutz') return;
     let d = null; try { d = dienste.finde(new URL(url).hostname); } catch {}
-    if (d && d.css) wc.insertCSS(d.css).catch(() => {});
+    const css = dienste.stil(url, dienstS(), istDienstFrei);
+    if (css) wc.insertCSS(css).catch(() => {});
     if (d && d.js) wc.executeJavaScript(d.js).catch(() => {});
   });
 }
 // Abgelaufene Freigaben schliessen (auch wenn die Seite noch offen ist)
-setInterval(() => {
+function dienstSchliessen() {
   if (!ses || !s.enabled) return;
+  const ds = dienstS();
   for (const wc of webContents.getAllWebContents()) {
     try {
       if (wc.isDestroyed() || wc.session !== ses) continue;
       const u = wc.getURL(); if (!/^https?:/.test(u)) continue;
-      const st = dienste.stufe(u, s);
+      const st = dienste.stufe(u, ds);
       if (st !== 'zu' && verzichtet(u)) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + '#dienstverzicht'); continue; }
-      if (st === 'zu' || (st === 'freigabe' && (dienstFrei.get(dienste.schluessel(u)) || 0) <= Date.now())) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + (st === 'zu' ? '#dienstzu' : '#dienst')); }
+      const k = dienste.freigabeFuer(u, ds), art = st === 'zu' ? 'dienstzu' : dienste.teilZu(u, ds) ? 'dienstteil' : k && !istDienstFrei(k) ? 'dienst' : '';
+      if (art) { lastBlocked.set(wc.id, u); wc.loadURL(BLOCKED + '#' + art); }
     } catch {}
   }
-}, 20000);
+}
+setInterval(dienstSchliessen, 20000);
 async function releaseBlocked(wc, arg) {
   const url = lastBlocked.get(wc.id);
   if (!url) return { ok: false, error: 'Keine gesperrte Seite gefunden.' };
@@ -741,10 +766,11 @@ async function releaseBlocked(wc, arg) {
 // Gesperrte Adresse freigeben (Passwort, Code oder Freigabe-Link sind schon geprüft)
 async function freigabeAnwenden(url, mode) {
   let host = ''; try { host = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return { ok: false }; }
-  if (dienste.stufe(url, s) === 'freigabe') { // TikTok & Co.: Freigabe gilt 30 Minuten (Streaming 3 Stunden), der Filter bleibt dabei an
-    dienstFrei.set(dienste.schluessel(url), Date.now() + dienste.minuten(url) * 60000);
+  const ds = dienstS(), dk = dienste.freigabeFuer(url, ds);
+  if (dk) { // TikTok, Reels, Shorts & Co.: Freigabe gilt 30 Minuten (Streaming 3 Stunden), der Filter bleibt dabei an
+    dienstFrei.set(dk, Date.now() + dienste.minuten(url, ds) * 60000);
     countDay('freigaben');
-    return { ok: true, minuten: dienste.minuten(url) };
+    return { ok: true, minuten: dienste.minuten(url, ds) };
   }
   const kanal = tgKanal(url);
   if (kanal) { // Telegram-Kanal oder -Gruppe einzeln freigeben
@@ -772,6 +798,7 @@ ipcMain.handle('kf', async (e, msg) => {
       const allowed = own || vertraut || hostAllowed(msg.host);
       const on = s.enabled && !allowed;
       return { active: on && s.imageFilter, video: on && s.videoFilter, text: on && s.textFilter, strictness: s.strictness, messenger: messengerOffen(e.sender.getURL(), (e.senderFrame && e.senderFrame.url) || ''), shop: s.shopMode !== false && !riskNow(0) && !inEvening(), yt: s.enabled && s.youtubeRuhig !== false,
+        shorts: dienste.stufe(e.sender.getURL(), s) === 'schutz' ? dienste.kurzSicht(e.sender.getURL(), dienstS(), istDienstFrei) : 'zu',
         streaming: dienste.streaming(e.sender.getURL()) }; // offen ist ein Streaming-Dienst nur mit Freigabe
     }
     case 'classify': {
@@ -2518,7 +2545,7 @@ function vorschlagOk(u) {
   if (!s.enabled) return true;
   try { if (filter.check(u, effS(), DATA) === 'block') return false; } catch { return false; }
   try { if (suchfilter.badUrl(u)) return false; } catch {}
-  try { const st = dienste.stufe(u, s); if (st === 'zu' || st === 'freigabe') return false; } catch {}
+  try { if (dienste.stufe(u, s) === 'zu' || dienste.teilZu(u, s) || dienste.freigabeFuer(u, dienstS())) return false; } catch {}
   return true;
 }
 function adressVorschlaege(text) {
@@ -3258,7 +3285,7 @@ function openOverlay(mode, extra = {}) {
 }
 function closeOverlay() { overlay = null; sosHilfe = false; focusKind = null; layout(); if (win && !win.isDestroyed()) win.webContents.send('overlay', { mode: null }); }
 if (process.env.LUMEN_TEST) global.__lumenTest = { focus: () => focus, focusTick: () => focusTick(), videoFrage: () => videoFrage(), overlayArt: () => overlay, risiko: () => riskNow(0), bildschirm: (id, sc) => { bpTestScores = sc || null; const t = tabs.find(x => x.id === id); return bildschirmPruefen(t.view.webContents).finally(() => { bpTestScores = null; }); }, openOverlay, setKind: k => { focusKind = k; } };
-if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
+if (process.env.LUMEN_TEST) setImmediate(() => Object.assign(global.__lumenTest, { kurzTick, kurzSek: () => kurzLesen().sek, updQuelle, updateInfoSenden, updateWahlLib, seite: k => { openPage(k); } }));
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { adresseFokus: () => adresseFokus(), teilung: () => teilung && { ...teilung, activeId, vorne: vorneTabs().map(t => t.id), masse: teilungMasse(...win.getContentSize()) }, teilen: (l, r) => teilen(l, r), teilungEnde: () => teilungEnde(), teilungTauschen: () => teilungTauschen(), teilungUmschalten: () => teilungUmschalten(), bildschirmGesehen: () => tabs.filter(t => bpSig.has(t.view.webContents)).map(t => t.id), zeitSeiten: () => zeitSeiten(), tabsAnsicht: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), sichtbar: t.view.getVisible(), b: t.view.getBounds() })), webAppNeu, webAppsLaden, webAppWeg, closeOverlay: () => closeOverlay(), openPage: n => openPage(n), seiteOeffnen: a => seiteOeffnen(a), inner: () => inner && { name: inner.name, url: inner.view.webContents.getURL() }, stufe: u => dienste.stufe(u, s), classify: m => classify(m), checkDownload: (f, n) => checkDownload(f, n), filterCheck: u => filter.check(u, effS(), DATA), classifierJob: (p, t) => classifierJob(p, t), werbe, setS: p => { s = { ...s, ...p }; }, newTab: u => newTab(u).id, tabsSchlafen: n => tabsSchlafen(n), tabStand: id => { const t = tabs.find(x => x.id === id), wc = t.view.webContents; return { schlaeft: !!t.schlaeft, weg: wc.isCrashed(), url: wc.getURL(), titel: wc.getTitle(), zurueck: wc.navigationHistory.canGoBack() }; }, activate: id => activate(id), bildschirmLive: async id => bildschirmPruefen(null, tabs.find(t => t.id === id)), bpVorgabe: sc => { bpTestScores = sc; }, tabsInfo: () => tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL(), aktiv: t.id === activeId })), tabJs: (id, js) => tabs.find(t => t.id === id).view.webContents.executeJavaScript(js), ui: (c, a) => win.webContents.executeJavaScript(`window.lumen.ui(${JSON.stringify(c)}, ${JSON.stringify(a)})`), barTabs: () => win.webContents.executeJavaScript(`[...document.querySelectorAll('#tabs .tab')].map(e => e.className + ':' + e.textContent)`) });
 if (process.env.LUMEN_TEST) Object.assign(global.__lumenTest, { tagebuch: () => diaryLoad(), mailErsatz: (konto, teil) => { mailLoad().konten = [{ ...konto, pass: safeStorage.encryptString('x').toString('base64') }]; mailLib = { ...require('./lib/mail-bundle.js'), ...teil }; return mailLib; }, atem: () => atemLesen().besuche, atemAlt: () => { for (const b of Object.values(atemLesen().besuche)) b.z -= 11 * 60000; }, versuche: () => versucheZ().punkte(), notfall: () => ({ overlay, inner: inner ? inner.name : null, hilfe: hilfeOffen() && inner.view.getVisible(), rest: sosUntil() - Date.now(), tabs: tabs.length, tabSichtbar: tabs.some(t => t.view.getVisible()) }), notfallEnde: () => { diaryLoad().sosUntil = Date.now() - 1; } });
 // Offene Webseiten für Fokus-Wächter und Browserzeit; eine ablenkende Seite zählt auch dann, wenn man daneben etwas anderes offen hat
@@ -3403,10 +3430,10 @@ ipcMain.handle('blockedPage', (e, cmd) => {
   const c = diaryLoad().config || {};
   let host = ''; try { host = new URL(lastBlocked.get(e.sender.id)).hostname.replace(/^www\./, ''); } catch {}
   const z = fzActive();
-  const bu = lastBlocked.get(e.sender.id) || '';
+  const bu = lastBlocked.get(e.sender.id) || '', ds = dienstS();
   let zurueck = ''; try { zurueck = new URL(bu).origin + '/'; } catch {}
   return { melden: /^https?:/.test(bu) ? { url: bu, key: RUECKMELDUNG_SCHLUESSEL, technik: geraetText() } : null,
-    dienst: bu ? dienste.name(bu) : '', dienstText: bu ? dienste.regelText(bu, s) : '', zurueck, minuten: bu ? dienste.minuten(bu) : dienste.FREIGABE_MIN,
+    dienst: bu ? dienste.name(bu) : '', kurz: bu ? (dienste.kurzVon(bu) || {}).kurzName || '' : '', dienstText: bu ? dienste.regelText(bu, ds) : '', kurzUm: !!bu && ds.kurzUm.includes((dienste.kurzVon(bu) || {}).id), zurueck, minuten: bu ? dienste.minuten(bu, ds) : dienste.FREIGABE_MIN,
     warnung: versucheAn() && versucheZ().stufe() === 'warnung',
     why: c.why || '', plaene: c.plaene || [], contact: c.contact || '', host, canRelease: !!s.pinHash, push: pushBereit(), mail: !!s.reportEmail, fokus: z ? { titel: z.titel, bis: z.bis, art: z.art } : null };
 });
@@ -7309,6 +7336,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if ('reportDay' in p) next.reportDay = Math.max(0, Math.min(6, Math.round(+p.reportDay || 0)));
       if (Array.isArray(p.messenger)) { next.messenger = [...new Set(p.messenger.filter(m => MESSENGER.includes(m)))]; for (const m of next.messenger) if (!messengerAn().includes(m)) wzNeuDazu(m); setTimeout(() => messengerSymboleHolen().catch(() => {}), 3000); }
       if ('telegramNurKontakte' in p) next.telegramNurKontakte = !!p.telegramNurKontakte;
+      for (const [id, [k]] of Object.entries(dienste.KURZ_JE)) if (k in p) next[k] = dienste.kurzMinuten(p, id);
       if (p.dienstRegeln && typeof p.dienstRegeln === 'object') next.dienstRegeln = dienste.regelnSaeubern(p.dienstRegeln);
       if (p.modus === 'glaube' || p.modus === 'kampf') next.modus = p.modus;
       if (p.setupDone) { if (!s.setupDone && !Array.isArray(wzLaden().start)) { wzCache = WZ_STANDARD.slice(); wzSpeichern(); } next.setupDone = true; }
@@ -7516,7 +7544,7 @@ function noteSettingsChange(a, b) {
   const looser = ['messengerPruefen', 'zuhauseSchutz', 'vpnSperren', 'fremdeBrowserSperren', 'bildschirmPruefung', 'enabled', 'imageFilter', 'textFilter', 'videoFilter', 'safeSearch', 'blockDomains', 'focusGuard', 'riskLearning', 'youtubeRuhig', 'versuchePause'].some(k => a[k] && !b[k]) || (a.shopMode === false && b.shopMode !== false) ||
     (b.allowlist || []).length > (a.allowlist || []).length || (b.appAusnahmen || []).length > (a.appAusnahmen || []).length || (b.blockedApps || []).length < (a.blockedApps || []).length ||
     (a.browserMinutes > 0 && (!b.browserMinutes || b.browserMinutes > a.browserMinutes)) || (a.strictness === 'strict' && b.strictness !== 'strict') ||
-    (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });
+    (a.telegramNurKontakte !== false && b.telegramNurKontakte === false) || dienste.lockerer(a, b) || dienste.kurzLaenger(a, b) || (a.modus !== 'glaube' && b.modus === 'glaube') || (b.appLimits || []).some(l => { const o = (a.appLimits || []).find(x => x.app === l.app); return o && l.minutes > o.minutes; });
   countDay('aenderungen'); if (looser) countDay('gelockert');
 }
 // Ist die Festplatte verschlüsselt (FileVault bzw. BitLocker)? true, false oder null (unbekannt). Das Tagebuch ist zusätzlich
