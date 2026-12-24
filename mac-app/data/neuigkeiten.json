@@ -1,5 +1,36 @@
 [
   {
+    "version": "2.47.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Neu: «Meine Routinen». Kleine, feste Schritte für den Morgen, das Heimkommen und den Abend.",
+        "en": "New: “My routines”. Small, steady steps for the morning, coming home and the evening.",
+        "fr": "Nouveau : « Mes routines ». De petits pas réguliers pour le matin, le retour à la maison et le soir.",
+        "it": "Novità: «Le mie routine». Piccoli passi fissi per il mattino, il ritorno a casa e la sera." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Du bestimmst jetzt nach Themen, welche Mitteilungen dich erreichen.",
+        "en": "You now choose by topic which notifications reach you.",
+        "fr": "Tu choisis maintenant par thème les notifications qui te parviennent.",
+        "it": "Ora scegli per tema quali notifiche ti raggiungono." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Neu im Wochenplan: Bettzeit und Aufstehen stellst du für jeden Tag nur einmal ein.",
+        "en": "New weekly plan: set your bedtime and getting-up time for each day just once.",
+        "fr": "Nouveau plan de la semaine : règle une seule fois le coucher et le lever de chaque jour.",
+        "it": "Nuovo piano settimanale: imposti una sola volta l’ora di dormire e la sveglia di ogni giorno." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Die Symbole gibt es jetzt auch dunkel. Wähle unter «Darstellung», was dir gefällt.",
+        "en": "The icons now come in dark too. Choose what you like under “Appearance”.",
+        "fr": "Les icônes existent maintenant aussi en version sombre. Choisis ce qui te plaît sous « Affichage ».",
+        "it": "Ora le icone ci sono anche scure. Scegli quello che ti piace in «Aspetto»." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Neu im Begleiter: So sichert ihr gemeinsam Netflix, Disney+, Spotify, YouTube und eure Geräte ab.",
+        "en": "New in the Companion: how to secure Netflix, Disney+, Spotify, YouTube and your devices together.",
+        "fr": "Nouveau dans le Compagnon : comment sécuriser ensemble Netflix, Disney+, Spotify, YouTube et vos appareils.",
+        "it": "Novità nel Compagno: come proteggere insieme Netflix, Disney+, Spotify, YouTube e i vostri dispositivi." }
+    ]
+  },
+  {
     "version": "2.46.0",
     "schutz": false,
     "punkte": [
