@@ -678,9 +678,13 @@ html{scroll-padding-top:76px}
 .h.da .s:nth-child(3){transition-delay:.55s}
 .h.da .s:nth-child(4){transition-delay:.65s}
 .eh{padding:150px 0 0}
-.eh .w{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.eh .dr{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:56px;align-items:start;margin-top:48px}
+.eh h3{font:600 28px/1.2 Titel;margin:0 0 16px;text-wrap:balance}
+.eh ul{margin:0 0 20px;padding:0;list-style:none}
+.eh li{position:relative;padding-left:24px;margin:0 0 14px;font-size:20px}
+.eh li:before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:#d99a4e}
 .eh h2.g{font-size:clamp(40px,4.4vw,62px)}
-.eh p{font-size:21px;margin:0 0 18px;max-width:32em}
+.eh p{font-size:20px;margin:0 0 18px;max-width:32em}
 .eh a{font-weight:700;border-bottom:2px solid #d99a4e;text-decoration:none}
 #schutz .bild{background-image:url(img/foto/stadt-mont-saint-michel.jpg);background-position:46% 60%}
 #verzicht .bild{background-image:url(img/foto/meer-nebelsteg.jpg);background-position:50% 62%}
@@ -715,8 +719,8 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){
 .h{grid-template-rows:570px 168px}
 .eh{padding-top:96px}
-.eh .w{grid-template-columns:1fr;gap:24px}
-.eh p{font-size:19px}
+.eh .dr{grid-template-columns:1fr;gap:36px;margin-top:32px}
+.eh p,.eh li{font-size:19px}
 .s[data-k=glaube]{background-position:84% 40%}
 .s[data-k=glaube]>span{left:18px;writing-mode:horizontal-tb;font-size:46px}
 .s[data-k=glaube]>span i{display:block;font-size:18px;margin-top:8px}
