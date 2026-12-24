@@ -35,6 +35,10 @@ assert.deepStrictEqual(P.pruefen(e([p({ wunsch: 'tempo' })]), { version: '9.9.9'
 const m = Z.nachricht(0, 62, Z.HILFT[0], ' Newsseiten ', 'Lumen 2.44.0 · Mac · fr');
 assert.strictEqual(m, 'Frage: Wie gut hilft dir Lumen?\nAntwort: Gut (62 von 100)\nAuswahl: Weniger sperren\nNachfrage: Wo sperrt Lumen zu viel?\n\nNewsseiten\n\n---\nLumen 2.44.0 · Mac · fr');
 assert.ok(!/Antwort:/.test(Z.nachricht(1, 12, Z.KURSE[0], '', 'x')));
+// Auf die Website nur mit Häkchen, nur mit eigenen Worten und nur zu Lumen selbst; die Zufriedenheit zählt nicht (kein Filtern)
+const web = (r, v, t, an) => Z.nachricht(r, v, r % 2 ? Z.KURSE[0] : Z.HILFT[0], t, 'x', an).includes('Auf der Website zeigen: ja, ohne Namen');
+assert.ok(web(0, 95, 'Danke euch', true) && web(0, 5, 'Hilft mir nicht', true));
+assert.ok(!web(0, 95, 'Danke euch', false) && !web(0, 95, 'Danke euch') && !web(0, 95, '', true) && !web(1, 95, 'Danke euch', true));
 // Bilder und iPhone-Gegenstück sind da
 const R = path.join(__dirname, '..', '..'), lies = f => fs.readFileSync(path.join(R, f), 'utf8');
 for (const b of ['frage-berge-nacht', 'frage-berge-daemmerung', 'frage-berge-gold', 'frage-berge-tag', ...Z.KURSE.filter(k => k[4]).map(k => k[4] + '-klein')]) assert.ok(fs.existsSync(path.join(R, 'mac-app/ui/bilder', b + '.jpg')), b);
