@@ -105,5 +105,24 @@ const ab1 = (ordner, g) => ab.bereichAbgleichen({ ordner, name: 'passwoerter', A
     for (let i = 0; i < 4; i++) { await ab1(ordner, a); await ab1(ordner, b); }
     b.db.items[0] = { ...b.db.items[0], pw: 'dort neu', u: 9e12 }; for (let i = 0; i < 3; i++) { await ab1(ordner, b); await ab1(ordner, a); }
     assert.strictEqual(a.db.items[0].pw, 'dort neu'); assert.deepStrictEqual([...alle(a.db.items)].sort(), ['alt', 'dort neu', 'neu']); }
+  { // Zwei Fassungen mit derselben Dateizeit: die Änderung des anderen Geräts kommt trotzdem an
+    const ordner = tmp(), l = [e('a.ch', 'l', 'alt', 1000)], a = geraet(kopie(l), mac), b = geraet(kopie(l), mac), echt = fs.statSync;
+    fs.statSync = (...x) => { const r = echt(...x); r.mtimeMs = 5; return r; };
+    try {
+      await ab1(ordner, a); await ab1(ordner, b);
+      a.db.items[0] = PD.mitPasswort(a.db.items[0], 'auf A', 2000); b.db.items[0] = PD.mitPasswort(b.db.items[0], 'auf B', 3000);
+      for (let i = 0; i < 2; i++) { await ab1(ordner, a); await ab1(ordner, b); }
+    } finally { fs.statSync = echt; }
+    for (const g of [a, b]) { assert.strictEqual(g.db.items[0].pw, 'auf B', 'gleiche Dateizeit'); assert.ok(alle(g.db.items).has('auf A')); } }
+  for (const [za, zb] of [[mac, iphone], [iphone, mac]]) for (const spaeter of ['A', 'B']) { // Gleichzeitig geändert, die Cloud behält nur die Fassung von A
+    const oa = tmp(), ob = tmp(), l = [e('a.ch', 'l', 'alt', 1000)], a = geraet(kopie(l), za), b = geraet(kopie(l), zb);
+    const bringen = (von, nach) => fs.copyFileSync(path.join(von, 'passwoerter.lumen'), path.join(nach, 'passwoerter.lumen'));
+    await ab1(oa, a); bringen(oa, ob); await ab1(ob, b);
+    a.db.items[0] = PD.mitPasswort(a.db.items[0], 'auf A', spaeter === 'A' ? 3000 : 2000); b.db.items[0] = PD.mitPasswort(b.db.items[0], 'auf B', spaeter === 'B' ? 3000 : 2000);
+    await ab1(oa, a); await ab1(ob, b); bringen(oa, ob); await ab1(ob, b); bringen(ob, oa); await ab1(oa, a);
+    for (const g of [a, b]) { assert.strictEqual(g.db.items[0].pw, 'auf ' + spaeter, 'das neuere gilt'); assert.deepStrictEqual([...alle(g.db.items)].sort(), ['alt', 'auf A', 'auf B']); }
+    // Danach dort bewusst geändert, mit nachgehender Uhr: gilt trotzdem, weil die Fassung das bisherige Passwort kennt
+    a.db.items[0] = PD.mitPasswort(a.db.items[0], 'danach', 2500); await ab1(oa, a); bringen(oa, ob); await ab1(ob, b);
+    assert.strictEqual(b.db.items[0].pw, 'danach'); }
   console.log('passwort-doppelt-test: ok');
 })().catch(err => { console.error(err); process.exit(1); });

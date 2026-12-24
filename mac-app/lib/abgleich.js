@@ -262,16 +262,28 @@ function zusammenHaushalt(key, l, f, b, fernZuerst) {
 }
 
 // Einen Bereich abgleichen. A = { lesen(), zusammen(key, lokal, fern, basis, fernZuerst) -> { obj, basis }, pruefen?(m, lokal), schreiben(m, lokal) }
+// Ob sich die Datei in der Cloud geändert hat, sagt ihre Zeit. Zwei Fassungen kurz nacheinander können aber dieselbe Zeit
+// tragen, dann bliebe die Änderung des anderen Geräts unbemerkt liegen. Darum zählt nach jedem Abgleich zuerst der Inhalt
+// (Prüfwert der Datei), bis er bei einer Datei, die schon RUHE_MS alt ist, einmal bestätigt ist («fest»). Danach genügt die Zeit.
 // st = { tresor, basis: {}, stand: {} } (wird angepasst). Gibt true zurück, wenn sich hier etwas geändert hat.
+const RUHE_MS = 5000;
+const inhaltswert = text => crypto.createHash('sha256').update(text).digest('base64').slice(0, 22);
 function mtime(f) { try { return fs.statSync(f).mtimeMs; } catch { return 0; } }
 async function bereichAbgleichen({ ordner, name, A, key, st, erzwingen, herunterladen }) {
   const d = dateienVon(ordner, name), ziel = path.join(ordner, name + ENDUNG);
   if (d.platzhalter && !d.haupt) { if (herunterladen) herunterladen(name); return false; }
   const lokal = A.lesen(), hLokal = pruefwert(key, lokal), stand = st.stand[name] || {};
-  if (!erzwingen && d.haupt && !d.kopien.length && stand.lokal === hLokal && stand.fern === mtime(d.haupt)) return false;
-  let m = lokal, basis = st.basis[name] || {}, fernHaupt = null;
+  if (!erzwingen && d.haupt && !d.kopien.length && stand.lokal === hLokal && stand.fern === mtime(d.haupt)) {
+    if (stand.fest) return false;
+    if (stand.inhalt === inhaltswert(fs.readFileSync(d.haupt, 'utf8'))) {
+      if (Date.now() - stand.fern > RUHE_MS) stand.fest = true;
+      return false;
+    }
+  }
+  let m = lokal, basis = st.basis[name] || {}, fernHaupt = null, text = '';
   if (d.haupt) {
-    fernHaupt = entschluesseln(key, st.tresor, name, fs.readFileSync(d.haupt, 'utf8'));
+    text = fs.readFileSync(d.haupt, 'utf8');
+    fernHaupt = entschluesseln(key, st.tresor, name, text);
     const r = A.zusammen(key, m, fernHaupt, basis, stand.lokal === hLokal); m = r.obj; basis = r.basis;
   }
   for (const k of d.kopien) { // iCloud-Konfliktkopie: ohne Löschungen dazunehmen
@@ -283,10 +295,10 @@ async function bereichAbgleichen({ ordner, name, A, key, st, erzwingen, herunter
     await A.schreiben(m, lokal); geaendert = true;
   }
   const jetzt = A.lesen();
-  if (!fernHaupt || !gleich(jetzt, fernHaupt)) schreibenSicher(ziel, verschluesseln(key, st.tresor, name, jetzt));
+  if (!fernHaupt || !gleich(jetzt, fernHaupt)) schreibenSicher(ziel, text = verschluesseln(key, st.tresor, name, jetzt));
   for (const k of d.kopien) { try { fs.unlinkSync(k); } catch {} }
   st.basis[name] = A.zusammen(key, jetzt, jetzt, {}).basis; // gleicher Stand hier und in der Cloud
-  st.stand[name] = { lokal: pruefwert(key, jetzt), fern: mtime(ziel) };
+  st.stand[name] = { lokal: pruefwert(key, jetzt), fern: mtime(ziel), inhalt: inhaltswert(text) };
   return geaendert;
 }
 
