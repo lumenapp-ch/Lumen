@@ -12,9 +12,6 @@ on:
       android:
         description: 'Android-Versionen als API-Nummern (JSON-Liste): 29 = Android 10, 33 = 13, 34 = 14, 35 = 15, 36 = 16'
         default: '["34"]'
-      diagnose:
-        description: 'Vorübergehend: Lauf-Nummer, deren Test-APK in Varianten geprüft wird'
-        default: ''
   workflow_call:
     outputs:
       signiert:
@@ -22,49 +19,13 @@ on:
         value: ${{ jobs.bauen.outputs.signiert }}
 permissions:
   contents: write
-  actions: read
 concurrency:
-  group: android-${{ github.event_name }}-${{ github.ref }}${{ inputs.diagnose && '-diagnose' }}
+  group: android-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  diagnose:
-    if: inputs.diagnose
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        variante: [original]
-        gpu: [swangle_indirect, swangle, lavapipe]
-        api: ['34']
-        n: [1, 2, 3]
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: { fetch-depth: 0 }
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with: { name: lumen-test-apk, path: test-apk, run-id: '${{ inputs.diagnose }}', github-token: '${{ github.token }}' }
-      - name: KVM und Variante
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          pip install --break-system-packages -q pillow
-          python3 android-app/werkzeuge/diagnose.py ${{ matrix.variante }} test-apk/lumen-test.apk roh.apk
-          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $B/zipalign -p 4 roh.apk variante.apk
-          keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -dname CN=Test -keyalg RSA -validity 30
-          $B/apksigner sign --ks k.jks --ks-pass pass:android variante.apk
-      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
-        with:
-          api-level: ${{ matrix.api }}
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
-          script: bash android-app/werkzeuge/diagnose.sh
   bauen:
     # auf Arbeitszweigen nur mit Repo-Variable LUMEN_ANDROID = an; von Hand oder aus dem Release immer
-    if: (github.event_name != 'push' || vars.LUMEN_ANDROID == 'an') && !inputs.diagnose
+    if: github.event_name != 'push' || vars.LUMEN_ANDROID == 'an'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -155,8 +116,9 @@ jobs:
           profile: pixel_6
           avd-name: webansicht
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android-app/werkzeuge/webansicht-holen.sh
+      # swangle_indirect statt swiftshader_indirect: Dessen GLES-Teil stürzt seit 2.45.0 samt Emulator ab (Android 13 bis 15, 24.12.)
       - name: Im Emulator starten
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
@@ -165,7 +127,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android-app/werkzeuge/emulator-test.sh ${{ matrix.sprache }}
       - name: Protokoll zeigen
         if: always()
