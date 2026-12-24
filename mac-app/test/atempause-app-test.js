@@ -15,7 +15,15 @@ const w = ms => new Promise(r => setTimeout(r, ms));
   const foto = async (p, name) => { if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, name + '.png') }); };
   try {
     await w(5000); await app.evaluate(() => { global.__lumenTest.setS({ setupDone: true, modus: 'kampf' }); });
-    const auf = async u => { await ui('navigate', u); await w(900); };
+    // Warten, bis der Tab wirklich dort (oder bei der Atempause) ist: Lädt eine Seite langsam, steht er noch auf der vorherigen,
+    // und die nächste Adresse gälte als Wechsel innerhalb derselben Seite, zählte also nicht
+    const auf = async u => {
+      const host = new URL(u).hostname.replace(/^www\./, ''); await ui('navigate', u); await w(900);
+      for (let i = 0; i < 60; i++) {
+        const da = await app.evaluate(({ webContents }, h) => webContents.getAllWebContents().some(c => { const x = c.getURL(); try { return x.includes('#atem') || ('.' + new URL(x).hostname).endsWith('.' + h); } catch { return false; } }), host);
+        if (da) return; await w(250);
+      }
+    };
     await auf('https://www.youtube.com/'); assert.strictEqual((await n())['youtube.com'].n, 1);
     await auf('https://de.wikipedia.org/'); await auf('https://www.youtube.com/watch?v=abc'); assert.strictEqual((await n())['youtube.com'].n, 1, 'Rückkehr innert 10 Minuten zählt nicht');
     for (let i = 0; i < 2; i++) { await auf('https://de.wikipedia.org/'); await app.evaluate(() => global.__lumenTest.atemAlt()); await auf('https://www.youtube.com/watch?v=abc'); }
