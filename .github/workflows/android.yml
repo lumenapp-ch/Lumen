@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variante: [bild-keins, bild-klein, bild-gross, bild-anderes, bild-444, bild-960, bild-einfach]
+        variante: [scroll-keins, scroll-html, scroll-aus-gross, heute-ohne-text, links-unsichtbar, nur-saeule, rest-weg]
         api: ['34']
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

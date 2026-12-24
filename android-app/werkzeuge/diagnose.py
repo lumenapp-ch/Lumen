@@ -21,6 +21,10 @@ CSS = {
     'ohne-isolation': K + '{isolation:auto!important}' + B + '{z-index:0!important;opacity:.5}',
     'ohne-bild': K + '{background-image:none!important}',
     'ohne-overflow': K + '{overflow:visible!important}' + B + '{border-radius:16px}',
+    'heute-ohne-text': '.links *{visibility:hidden!important}',
+    'links-unsichtbar': '.links{visibility:hidden!important}',
+    'nur-saeule': '#heuteCard{display:none!important}',
+    'rest-weg': '.main .today,.icons,.band{display:none!important}',
     'nur-heute': '.sk.tf-saeule{display:none!important}',
 }
 if v in CSS: neu = {'start.html': start.replace('</style></head>', CSS[v] + '</style></head>', 1).encode()}
@@ -37,6 +41,12 @@ def neu_speichern(**k):
         if k.get('klein'): i = i.resize((960, i.height * 960 // i.width))
         o = io.BytesIO(); i.save(o, 'JPEG', quality=85, subsampling=k.get('sub', 2)); r['bilder/' + b + '.jpg'] = o.getvalue()
     return r
+SCROLL = "document.documentElement.style.overflowY = document.body.style.overflowY = scrollt ? 'auto' : '';"
+ANDROID = " || document.documentElement.classList.contains('android')"
+assert SCROLL in start and ANDROID in start
+if v == 'scroll-keins': neu = {'start.html': start.replace(ANDROID, '').encode()}
+if v == 'scroll-html': neu = {'start.html': start.replace(SCROLL, "document.documentElement.style.overflowY = scrollt ? 'auto' : ''; document.body.style.overflowY = scrollt ? 'visible' : '';").encode()}
+if v == 'scroll-aus-gross': neu = {'start.html': start.replace(SCROLL, '').encode()}
 if v in BILD: neu = {'start.js': js.replace(ZEILE, BILD[v]).encode()}
 if v == 'bild-444': neu = neu_speichern(sub=0)
 if v == 'bild-960': neu = neu_speichern(klein=1)
