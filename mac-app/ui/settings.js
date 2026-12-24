@@ -156,6 +156,7 @@ function pvNeuesPasswort() {
   if (a !== b) { say($('pvMsg'), 'Die beiden Eingaben sind verschieden.', true); return null; }
   return a;
 }
+const KURZ = [['kurzInstagram', 'Instagram', 30], ['kurzFacebook', 'Facebook', 15], ['kurzYoutube', 'YouTube', 15]]; // Reels und Shorts: Zeit je Dienst
 async function pvSetzen(cmd, extra) {
   const pin = pvNeuesPasswort(); if (!pin) return;
   say($('pvMsg'), 'Prüfe …');
@@ -186,7 +187,7 @@ $('save').onclick = async () => {
   patch.messenger = [['mWhatsapp', 'whatsapp'], ['mTelegram', 'telegram'], ['mThreema', 'threema'], ['mZoom', 'zoom']].filter(([id]) => $(id).checked).map(([, m]) => m);
   patch.telegramNurKontakte = $('telegramNurKontakte').checked;
   patch.dienstRegeln = {}; for (const sel of document.querySelectorAll('#waDienste select[data-k]')) patch.dienstRegeln[sel.dataset.k] = sel.value;
-  if ($('kurzMinuten')) patch.kurzMinuten = +$('kurzMinuten').value;
+  for (const [k] of KURZ) if ($(k)) patch[k] = +$(k).value;
   const waAn = [...document.querySelectorAll('#waDienste input[data-k]')].filter(x => x.checked && !x.dataset.da).map(x => x.dataset.k), waWeg = [...document.querySelectorAll('#waDienste input[data-id]')].filter(x => !x.checked && x.dataset.da).map(x => x.dataset.id);
   if (waAn.length || waWeg.length) { say($('saveMsg'), 'Web-Apps werden eingerichtet …'); const w = await k.settings('webapps', { an: waAn, weg: waWeg }); if (w && w.fehler) say($('saveMsg'), w.fehler, true); }
   patch.modus = $('modusGlaube').checked ? 'glaube' : 'kampf';
@@ -460,7 +461,8 @@ function webappsRender(s) {
   for (const z of zeilen) { const l = B.filter(b => b.key === z.k && !b.gruppe); if (l.length > 1 && l.every(b => b.name.split(' ')[0] === l[0].name.split(' ')[0])) { z.name = l[0].name.split(' ')[0]; z.text = l.map(b => b.host).join(', '); } }
   zeilen.sort((a, b) => !!a.lang - !!b.lang); // Filme und Serien zuunterst, unter eigenem Titel
   const film = zeilen.findIndex(z => z.lang);
-  const OPT = [['offen', 'Offen, mit Lumen-Filter'], ['schutz', 'Schutzregeln'], ['freigabe', 'Nur mit Freigabe (je 30 Min.)'], ['zu', 'Gesperrt']];
+  const OPT = [['zeit', 'Offen, mit Zeitlimit'], ['offen', 'Offen, mit Lumen-Filter'], ['schutz', 'Schutzregeln'], ['freigabe', 'Nur mit Freigabe (je 30 Min.)'], ['zu', 'Gesperrt']];
+  const zeitArt = v => ({ zeit: 'Zeit pro Tag', freigabe: 'Zeit pro Freigabe' })[v];
   const da = new Set(W.map(w => w.id));
   // Alle Web-Apps eines Dienstes: gängige (an- und abwählbar) und selbst hinzugefügte (nur entfernbar)
   const apps = [...B.map(b => ({ key: b.key, id: 'w_' + b.k, k: b.k, name: b.name, an: da.has('w_' + b.k) })),
@@ -469,13 +471,13 @@ function webappsRender(s) {
   $('waDienste').innerHTML = '<div class="dz kopf"><span>Dienst</span><span>Regel</span><span>Leiste</span></div>' + zeilen.map((z, i) => {
     const v = R[z.k] || z.std, l = apps.filter(a => a.key === z.k);
     return (i === film ? '<h3 class="dz-titel">Filme und Serien (Streaming)</h3>' : '') + `<div class="dz"><div><b>${esc(z.name)}</b><small>${esc(z.text)}</small></div><select data-k="${esc(z.k)}" aria-label="${esc(tx(z.name))}: ${esc(tx('Regel'))}">` +
-      OPT.filter(([o]) => o !== 'schutz' || z.schutz).map(([o, n]) => `<option value="${o}"${o === v ? ' selected' : ''}>${o === 'freigabe' && z.lang ? 'Nur mit Freigabe (je 3 Std.)' : o === 'freigabe' && z.warum ? 'Nur mit Freigabe' : n}${o === z.std ? ' (Standard)' : ''}</option>`).join('') + '</select>' +
+      OPT.filter(([o]) => o === 'schutz' ? z.schutz : o !== 'zeit' || z.warum).map(([o, n]) => `<option value="${o}"${o === v ? ' selected' : ''}>${o === 'freigabe' && z.lang ? 'Nur mit Freigabe (je 3 Std.)' : o === 'freigabe' && z.warum ? 'Nur mit Freigabe' : o === 'offen' && z.warum ? 'Offen, ohne Zeitlimit' : n}${o === z.std ? ' (Standard)' : ''}</option>`).join('') + '</select>' +
       (l.length === 1 ? schalter(l[0]) : '<span></span>') +
-      (z.warum ? `<div class="warum"><p>${esc(z.warum)}</p><label id="kurzZeit"${v === 'freigabe' ? '' : ' hidden'}><span>Zeit pro Freigabe</span><select id="kurzMinuten">${[5, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}"${m === (s.kurzMinuten || 15) ? ' selected' : ''}>${m} Minuten</option>`).join('')}</select></label><p id="kurzTipp"${v === 'freigabe' ? '' : ' hidden'}>${esc(z.tipp)}</p></div>` : '') +
+      (z.warum ? `<div class="warum"><p>${esc(z.warum)}</p><div id="kurzZeit"${zeitArt(v) ? '' : ' hidden'}><strong>${zeitArt(v) || 'Zeit pro Tag'}</strong>${KURZ.map(([k, n, std]) => `<label><span>${n}</span><select id="${k}">${[5, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}"${m === (s[k] || std) ? ' selected' : ''}>${m} Minuten</option>`).join('')}</select></label>`).join('')}</div><p id="kurzTipp"${zeitArt(v) ? '' : ' hidden'}>${esc(z.tipp)}</p></div>` : '') +
       (l.length > 1 ? `<details><summary>Einzelne Apps in der Leiste: ${l.filter(a => a.an).length} von ${l.length}</summary>${l.map(a => `<label><span>${esc(a.name)}</span>${schalter(a)}</label>`).join('')}</details>` : '') + '</div>';
   }).join('');
   $('waDienste').onchange = e => {
-    if (e.target.dataset.k === 'kurzvideos') $('kurzZeit').hidden = $('kurzTipp').hidden = e.target.value !== 'freigabe';
+    if (e.target.dataset.k === 'kurzvideos') { const n = zeitArt(e.target.value); $('kurzZeit').hidden = $('kurzTipp').hidden = !n; if (n) $('kurzZeit').firstChild.textContent = tx(n); }
     geaendert('wa-' + (e.target.dataset.id || e.target.dataset.k || e.target.id));
   };
 }

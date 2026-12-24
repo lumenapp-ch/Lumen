@@ -11,7 +11,7 @@ ytd-comments#comments, #comments, ytd-merch-shelf-renderer, ytd-ad-slot-renderer
 .ytp-autonav-toggle-button-container { display: none !important; }
 ytd-watch-flexy[flexy] #secondary { min-width: 0 !important; width: 0 !important; padding: 0 !important; }
 `;
-// Shorts: Vorschauen erst mit Freigabe, der Menüpunkt führt zur Freigabe (kurzSicht in lib/dienste.js)
+// Shorts: Vorschauen nur, solange sie offen sind, der Menüpunkt führt sonst zur Freigabe (kurzSicht in lib/dienste.js)
 const SHORTS = `
 ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
 ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, grid-shelf-view-model:has(ytm-shorts-lockup-view-model),

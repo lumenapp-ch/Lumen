@@ -27,7 +27,22 @@ if (typeof URL === 'undefined') {
   URL.prototype.toString = function () { return this.href; };
 }
 """#
-    private static func settingsJS() -> [String: Any] { ["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln).merging(kurzImmerZu ? ["kurzvideos": "zu"] : [:]) { $1 }, "allowlist": AppStore.shared.settings.allowlist, "kurzMinuten": AppStore.shared.settings.kurzMinuten] }
+    private static func settingsJS() -> [String: Any] { (["dienstRegeln": Kinder.shared.dienstRegeln(AppStore.shared.settings.dienstRegeln).merging(kurzImmerZu ? ["kurzvideos": "zu"] : [:]) { $1 }, "allowlist": AppStore.shared.settings.allowlist, "kurzUm": kurzUm] as [String: Any]).merging(kurzZeiten) { $1 } }
+    private static var kurzZeiten: [String: Any] { let s = AppStore.shared.settings; return ["kurzInstagram": s.kurzInstagram, "kurzFacebook": s.kurzFacebook, "kurzYoutube": s.kurzYoutube] }
+    /// Reels und Shorts: Zeit des Tages (wie kurzTick in main.js), gezählt nur, solange ein Video läuft
+    private static var kurzStand: [String: Any] { ["tag": UserDefaults.standard.string(forKey: "kurzTag") ?? "", "sek": UserDefaults.standard.dictionary(forKey: "kurzSek") ?? [:]] }
+    private static var kurzRegeln: [String: Any] { (["dienstRegeln": AppStore.shared.settings.dienstRegeln] as [String: Any]).merging(kurzZeiten) { $1 } }
+    static var kurzUm: [String] { call("kurzVorbei", [kurzStand, Diary.todayKey(), kurzRegeln])?.toArray() as? [String] ?? [] }
+    static func kurzIstUm(_ url: String) -> Bool { call("kurzVon", [url]).flatMap { $0.isObject ? $0.objectForKeyedSubscript("id")?.toString() : nil }.map { kurzUm.contains($0) } ?? false }
+    /// Kennung des Dienstes, dessen Zeit auf dieser Seite läuft
+    static func kurzZaehlt(_ url: String) -> String? { call("kurzZaehlt", [url, settingsJS()]).flatMap { $0.isString ? $0.toString() : nil } }
+    static func kurzDazu(_ id: String, _ sek: Int) {
+        guard let v = call("kurzStand", [kurzStand, Diary.todayKey()]), v.isObject else { return }
+        var z = v.objectForKeyedSubscript("sek")?.toDictionary() as? [String: Any] ?? [:]
+        z[id] = ((z[id] as? NSNumber)?.intValue ?? 0) + sek
+        UserDefaults.standard.set(v.objectForKeyedSubscript("tag")?.toString() ?? "", forKey: "kurzTag")
+        UserDefaults.standard.set(z, forKey: "kurzSek")
+    }
     private static func call(_ fn: String, _ args: [Any]) -> JSValue? {
         ctx?.objectForKeyedSubscript("D")?.objectForKeyedSubscript(fn)?.call(withArguments: args)
     }

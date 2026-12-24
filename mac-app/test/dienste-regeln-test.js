@@ -11,11 +11,12 @@ assert.equal(D.schluessel('https://www.pinterest.ch/'), 'pinterest');
 assert.equal(D.stufe('https://bsky.app/', { dienstRegeln: { bluesky: 'zu' } }), 'zu');
 assert(!D.teilZu('https://bsky.app/search', { dienstRegeln: { bluesky: 'offen' } }), 'Vertrauensperson kann öffnen');
 for (const k of ['pinterest', 'bluesky', 'discord', 'gchat']) assert(D.BELIEBT.some(x => x.k === k), k);
-// Reels und Shorts (Wahl der Person, 24.12.): wie TikTok nur mit Freigabe, je Dienst, für eine wählbare Zeit
+// Reels und Shorts (Wahl der Person, 24.12.): offen, je Dienst eine feste Zeit am Tag, danach nur mit Freigabe
 const kurz = { instagram: ['https://www.instagram.com/reels/', 'https://www.instagram.com/reel/x/', 'https://www.instagram.com/jemand/reel/x/', 'https://www.instagram.com/jemand/reels/'], facebook: ['https://www.facebook.com/reel/1', 'https://www.facebook.com/reel/?s=tab', 'https://m.facebook.com/reels/'], 'youtube.com': ['https://www.youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/shorts/', 'https://www.youtube.com/feed/shorts'] };
-const regel = r => ({ dienstRegeln: { kurzvideos: r } });
+const regel = r => ({ dienstRegeln: { kurzvideos: r } }), um = (...l) => ({ kurzUm: l });
 for (const [id, l] of Object.entries(kurz)) for (const u of l) {
-  assert.equal(D.freigabeFuer(u, {}), 'kurzvideos:' + id, u); assert(!D.teilZu(u, {}), u); // eine Freigabe öffnet nur die Kurzvideos dieses Dienstes
+  assert(!D.freigabeFuer(u, {}) && !D.teilZu(u, {}), 'offen, solange Zeit da ist: ' + u); assert.equal(D.kurzZaehlt(u, {}), id); assert.equal(D.kurzZaehlt(u, um(id)), null); assert.equal(D.kurzZaehlt(u, regel('offen')), null);
+  assert.equal(D.freigabeFuer(u, um(id)), 'kurzvideos:' + id, u); assert(!D.freigabeFuer(u, um('anderer')), u); assert(/für heute um/.test(D.regelText(u, um(id)))); assert.equal(D.freigabeFuer(u, regel('freigabe')), 'kurzvideos:' + id); // eine Freigabe öffnet nur die Kurzvideos dieses Dienstes
   assert(D.teilZu(u, regel('zu')) && !D.freigabeFuer(u, regel('zu')), 'gesperrt: ' + u);
   assert(!D.teilZu(u, regel('offen')) && !D.freigabeFuer(u, regel('offen')), 'offen: ' + u);
   assert(D.teilZu(u, { dienstRegeln: { [id]: 'offen', kurzvideos: 'zu' } }), 'gesperrt gilt auch, wenn der Dienst offen ist: ' + u);
@@ -24,11 +25,18 @@ for (const [id, l] of Object.entries(kurz)) for (const u of l) {
 for (const u of ['https://www.instagram.com/explore/', 'https://www.facebook.com/watch/', 'https://www.facebook.com/gaming/']) assert(D.teilZu(u, regel('offen')) && !D.freigabeFuer(u, {}), 'bleibt zu: ' + u);
 for (const u of ['https://www.instagram.com/', 'https://www.instagram.com/p/x/', 'https://www.youtube.com/watch?v=abcdefghijk', 'https://www.facebook.com/groups/1']) assert(!D.freigabeFuer(u, {}) && !D.teilZu(u, regel('zu')), 'nicht betroffen: ' + u);
 const kv = kurz['youtube.com'][0];
-assert.equal(D.minuten(kv, {}), 15); assert.equal(D.minuten(kv, { kurzMinuten: 45 }), 45); assert.equal(D.minuten(kv, { kurzMinuten: 999 }), 15); assert.equal(D.minuten('https://www.tiktok.com/', { kurzMinuten: 45 }), 30);
-assert.equal(D.kurzSicht(kv, {}, []), 'eingang'); assert.equal(D.kurzSicht(kv, {}, ['kurzvideos:youtube.com']), 'frei'); assert.equal(D.kurzSicht(kv, {}, ['kurzvideos:instagram']), 'eingang'); assert.equal(D.kurzSicht(kv, regel('zu'), ['kurzvideos:youtube.com']), 'zu');
-const reelsMenue = 'a[href^="/reels"]'; // ohne Freigabe sieht man nur den Menüpunkt, der zur Freigabe führt
-assert(!D.stil(kurz.instagram[0], {}, []).includes(reelsMenue + '{') && D.stil(kurz.instagram[0], {}, []).includes('/reel/') && D.stil(kurz.instagram[0], regel('zu'), []).includes(reelsMenue + '{') && !D.stil(kurz.instagram[0], regel('offen'), []).includes('/reel/'));
-assert.deepEqual(D.regelnSaeubern({ kurzvideos: 'schutz' }), {}); assert.deepEqual(D.regelnSaeubern({ kurzvideos: 'freigabe' }), {}); assert.deepEqual(D.regelnSaeubern({ kurzvideos: 'offen' }), { kurzvideos: 'offen' });
+const kf = z => ({ ...regel('freigabe'), ...z });
+assert.equal(D.minuten(kv, kf()), 15); assert.equal(D.minuten(kv, kf({ kurzYoutube: 45, kurzInstagram: 5 })), 45); assert.equal(D.minuten(kv, kf({ kurzYoutube: 999 })), 15); assert.equal(D.minuten(kurz.instagram[0], um('instagram')), 30); assert.equal(D.minuten('https://www.tiktok.com/', { kurzYoutube: 45 }), 30);
+assert.equal(D.kurzSicht(kv, {}, []), 'frei'); assert.equal(D.kurzSicht(kv, um('youtube.com'), []), 'eingang'); assert.equal(D.kurzSicht(kv, um('youtube.com'), ['kurzvideos:youtube.com']), 'frei'); assert.equal(D.kurzSicht(kv, um('youtube.com'), ['kurzvideos:instagram']), 'eingang'); assert.equal(D.kurzSicht(kv, regel('zu'), ['kurzvideos:youtube.com']), 'zu');
+// Zeit des Tages: jeder Dienst für sich, am neuen Tag von vorn, eine zurückgestellte Uhr hilft nicht
+const sek = { instagram: 900, 'youtube.com': 900 };
+assert.deepEqual(D.kurzVorbei({ tag: '2026-12-24', sek }, '2026-12-24', {}), ['youtube.com']); assert.deepEqual(D.kurzVorbei({ tag: '2026-12-24', sek }, '2026-12-24', { kurzInstagram: 15, kurzYoutube: 20 }), ['instagram']);
+assert.deepEqual(D.kurzVorbei({ tag: '2026-12-24', sek }, '2026-12-25', {}), []); assert.deepEqual(D.kurzVorbei({ tag: '2026-12-24', sek }, '2026-12-23', {}), ['youtube.com']); assert.deepEqual(D.kurzVorbei({ tag: '2026-12-24', sek }, '2026-12-24', regel('offen')), []);
+for (const kaputt of [null, {}, { tag: 5 }, { tag: '2026-12-24', sek: 'x' }]) assert.deepEqual(D.kurzVorbei(kaputt, '2026-12-24', {}), []);
+assert(D.kurzLaenger({}, { kurzFacebook: 20 }) && !D.kurzLaenger({}, { kurzInstagram: 15 }));
+const reelsMenue = 'a[href^="/reels"]'; // ist die Zeit um, sieht man nur den Menüpunkt, der zur Freigabe führt
+assert(!D.stil(kurz.instagram[0], um('instagram'), []).includes(reelsMenue + '{') && D.stil(kurz.instagram[0], um('instagram'), []).includes('/reel/') && D.stil(kurz.instagram[0], regel('zu'), []).includes(reelsMenue + '{') && !D.stil(kurz.instagram[0], regel('offen'), []).includes('/reel/'));
+assert.deepEqual(D.regelnSaeubern({ kurzvideos: 'schutz' }), {}); assert.deepEqual(D.regelnSaeubern({ kurzvideos: 'zeit' }), {}); assert.deepEqual(D.regelnSaeubern({ tiktok: 'zeit' }), {}); assert.deepEqual(D.regelnSaeubern({ kurzvideos: 'freigabe' }), { kurzvideos: 'freigabe' }); assert.deepEqual(D.regelnSaeubern({ kurzvideos: 'offen' }), { kurzvideos: 'offen' });
 assert(D.lockerer({}, regel('offen')) && D.lockerer(regel('zu'), {}) && !D.lockerer({}, regel('zu')));
 for (const d of D.DIENSTE) if (d.js) new Function(d.js);
 console.log('Schutzregeln: ' + (zu.length + offen.length) + ' Adressen in Ordnung');

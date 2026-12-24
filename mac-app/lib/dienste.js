@@ -4,7 +4,7 @@
 // Die Vertrauensperson kann die Stufe je Dienst oder Web-App in den Einstellungen ändern (settings.dienstRegeln).
 
 const STUFEN = ['offen', 'schutz', 'freigabe', 'zu'];
-const RANG = { offen: 0, schutz: 1, freigabe: 2, zu: 3 };
+const RANG = { offen: 0, zeit: 1, schutz: 1, freigabe: 2, zu: 3 };
 const FREIGABE_MIN = 30;
 const FILM_MIN = 180; // Streaming: eine Freigabe reicht für einen ganzen Film
 
@@ -58,17 +58,21 @@ const STREAMING = [
   ['rakutentv', 'Rakuten TV', ['rakuten.tv']]
 ];
 
-// Kurzvideos (Wahl der Person, 24.12.): Reels und Shorts gehen wie TikTok nur mit Freigabe auf, je Dienst für eine wählbare Zeit, der Filter läuft mit.
+// Kurzvideos (Wahl der Person, 24.12.): Reels und Shorts sind offen, je Dienst eine eigene feste Zeit am Tag, der Filter läuft mit.
+// Ist die Zeit um (s.kurzUm: Liste der Dienste, gezählt in main.js und Guard.swift), gehen sie bis Mitternacht nur noch mit Freigabe auf, je Dienst.
 // Eine Regel für alle drei Dienste, einstellbar durch die Vertrauensperson (dienstRegeln.kurzvideos). Je Dienst:
-//   kurz: Adressen der Kurzvideos, kurzName, kurzCss: Vorschauen und Links, sichtbar erst mit Freigabe,
+//   kurz: Adressen der Kurzvideos, kurzName, kurzCss: Vorschauen und Links, sichtbar solange sie offen sind,
 //   kurzEingang: der Menüpunkt, der zur Freigabe führt (nur bei «Gesperrt» ausgeblendet)
 const KURZ = 'kurzvideos';
-const KURZ_MIN = 15, KURZ_ZEITEN = [5, 10, 15, 20, 30, 45, 60]; // Minuten je Freigabe, wählbar (settings.kurzMinuten)
+const KURZ_ZEITEN = [5, 10, 15, 20, 30, 45, 60]; // Minuten am Tag und je Freigabe, wählbar
+// Je Dienst: wo die Zeit in den Einstellungen steht und was voreingestellt ist
+const KURZ_JE = { instagram: ['kurzInstagram', 30], facebook: ['kurzFacebook', 15], 'youtube.com': ['kurzYoutube', 15] };
+const KURZ_STUFEN = ['zeit', 'offen', 'freigabe', 'zu']; // zeit: offen, bis die Zeit des Tages um ist
 
 const DIENSTE = [
-  { id: KURZ, name: 'Reels und Shorts', hosts: [], stufe: 'freigabe', text: 'Die Kurzvideos auf Instagram, Facebook und YouTube.',
+  { id: KURZ, name: 'Reels und Shorts', hosts: [], stufe: 'zeit', text: 'Die Kurzvideos auf Instagram, Facebook und YouTube.',
     warum: 'Am besten begrenzt lassen: Der Filter arbeitet nicht zu 100 Prozent, einzelne heikle Videos können durchrutschen.',
-    tipp: 'Tipp: 15 Minuten pro Mal. Bei Kurzvideos kommt immer gleich das nächste, so vergeht schnell mehr Zeit, als man wollte.' },
+    tipp: 'Tipp: Lieber kurz halten, zum Beispiel 15 Minuten. Bei Kurzvideos kommt immer gleich das nächste, so vergeht schnell mehr Zeit, als man wollte.' },
   { id: 'instagram', name: 'Instagram', hosts: ['instagram.com'], stufe: 'schutz',
     text: 'Nur Nachrichten und Leute, denen du folgst. Entdecken und Suche bleiben zu. Für Reels gilt eine eigene Regel.',
     zu: [/^\/explore(\/|$)/], start: '/?variant=following',
@@ -183,10 +187,21 @@ function stufe(url, s) {
 const pfadVon = url => { try { return new URL(url).pathname; } catch { return '/'; } };
 // Reels oder Shorts? Gibt den Dienst zurück
 function kurzVon(url) { const d = finde(hostVon(url)); return d && d.kurz && d.kurz.some(re => re.test(pfadVon(url))) ? d : null; }
-const kurzRegel = s => { const r = s && s.dienstRegeln && s.dienstRegeln[KURZ]; return ['offen', 'freigabe', 'zu'].includes(r) ? r : 'freigabe'; };
+const kurzWahl = s => { const r = s && s.dienstRegeln && s.dienstRegeln[KURZ]; return KURZ_STUFEN.includes(r) ? r : 'zeit'; };
+// Was gerade gilt: «auf Zeit» heisst offen, bis die Zeit um ist, danach nur mit Freigabe
+const kurzRegel = (s, id) => { const r = kurzWahl(s); return r !== 'zeit' ? r : istUm(s, id) ? 'freigabe' : 'offen'; };
+const istUm = (s, id) => ((s && s.kurzUm) || []).includes(id);
+// Läuft auf dieser Seite gerade die Zeit des Tages?
+const kurzZaehlt = (url, s) => { const d = kurzWahl(s) === 'zeit' && stufe(url, s) === 'schutz' && kurzVon(url); return d && !istUm(s, d.id) ? d.id : null; }; // Kennung des Dienstes
+// Stand des Tages { tag, sek: { instagram: 60, … } }: neuer Tag, neue Zeit. Eine zurückgestellte Uhr gibt keine neue.
+function kurzStand(stand, tag) {
+  const da = !!stand && /^\d{4}-\d\d-\d\d$/.test(stand.tag) && stand.tag >= tag, alt = (da && stand.sek) || {};
+  return { tag: da ? stand.tag : tag, sek: Object.fromEntries(Object.keys(KURZ_JE).map(id => [id, Math.max(0, +alt[id] || 0)])) };
+}
+const kurzVorbei = (stand, tag, s) => { const { sek } = kurzStand(stand, tag); return kurzWahl(s) === 'zeit' ? Object.keys(KURZ_JE).filter(id => sek[id] >= kurzMinuten(s, id) * 60) : []; };
 // Gesperrter Teil eines Dienstes mit Schutzregeln (z. B. Instagram «Entdecken»)? Gesperrte Kurzvideos sind es auch, wenn der Dienst selbst offen ist.
 function teilZu(url, s) {
-  if (kurzRegel(s) === 'zu' && kurzVon(url)) return true;
+  if (kurzWahl(s) === 'zu' && kurzVon(url)) return true;
   if (stufe(url, s) !== 'schutz') return false;
   const d = finde(hostVon(url)); if (!d || !d.zu) return false;
   return d.zu.some(re => re.test(pfadVon(url)));
@@ -196,15 +211,15 @@ function teilZu(url, s) {
 function freigabeFuer(url, s) {
   const st = stufe(url, s);
   if (st === 'freigabe') return schluessel(url);
-  const d = st === 'schutz' && kurzRegel(s) === 'freigabe' && kurzVon(url);
-  return d ? KURZ + ':' + d.id : null;
+  const d = st === 'schutz' && kurzVon(url);
+  return d && kurzRegel(s, d.id) === 'freigabe' ? KURZ + ':' + d.id : null;
 }
 // frei: Funktion (Schlüssel → gilt gerade eine Freigabe?) oder Liste der geltenden Schlüssel (iPhone)
 const gilt = (frei, k) => typeof frei === 'function' ? frei(k) : (frei || []).includes(k);
 // Was sieht man von den Kurzvideos eines Dienstes? 'zu' (nichts), 'eingang' (nur den Menüpunkt) oder 'frei'
 function kurzSicht(url, s, frei) {
   const d = finde(hostVon(url)); if (!d || !d.kurz) return 'zu';
-  const r = kurzRegel(s); if (r !== 'freigabe') return r === 'zu' ? 'zu' : 'frei';
+  const r = kurzRegel(s, d.id); if (r !== 'freigabe') return r === 'zu' ? 'zu' : 'frei';
   return gilt(frei, KURZ + ':' + d.id) ? 'frei' : 'eingang';
 }
 // Seitenstil des Dienstes, solange die Schutzregeln gelten
@@ -224,7 +239,8 @@ function startZiel(url, s) {
 function name(url) { const h = hostVon(url); const d = dienstVon(url); if (d) return d.name; const b = basis(h).split('.')[0]; return b ? b[0].toUpperCase() + b.slice(1) : ''; }
 function regelText(url, s) {
   if (kurzVon(url)) { // Sperrseite für Reels und Shorts
-    if (kurzRegel(s) === 'zu') return 'Reels und Shorts sind in Lumen gesperrt. Das kann nur deine Vertrauensperson ändern.';
+    if (kurzWahl(s) === 'zu') return 'Reels und Shorts sind in Lumen gesperrt. Das kann nur deine Vertrauensperson ändern.';
+    if (kurzWahl(s) === 'zeit' && istUm(s, kurzVon(url).id)) return 'Deine Zeit hier ist für heute um. Morgen geht es wieder. Mehr Zeit gibt es heute nur mit Freigabe deiner Vertrauensperson.';
     if (freigabeFuer(url, s)) return 'Hier kommen endlos neue Videos, die du nicht ausgesucht hast. Lumen prüft sie, erkennt aber nicht jedes heikle Video. Darum öffnen sie sich nur mit Freigabe deiner Vertrauensperson und nur für kurze Zeit.';
   }
   const st = stufe(url, s), d = dienstVon(url), n = name(url);
@@ -234,8 +250,9 @@ function regelText(url, s) {
   return 'Läuft durch den Lumen-Filter wie im Browser.';
 }
 // So lange gilt eine Freigabe
-const kurzMinuten = s => { const n = +(s && s.kurzMinuten); return KURZ_ZEITEN.includes(n) ? n : KURZ_MIN; };
-const minuten = (url, s) => { if (String(freigabeFuer(url, s)).startsWith(KURZ)) return kurzMinuten(s); const d = dienstVon(url); return (d && d.minuten) || FREIGABE_MIN; };
+const kurzMinuten = (s, id) => { const [k, std] = KURZ_JE[id], n = +(s && s[k]); return KURZ_ZEITEN.includes(n) ? n : std; };
+const kurzLaenger = (a, b) => Object.keys(KURZ_JE).some(id => kurzMinuten(b, id) > kurzMinuten(a, id));
+const minuten = (url, s) => { if (String(freigabeFuer(url, s)).startsWith(KURZ)) return kurzMinuten(s, kurzVon(url).id); const d = dienstVon(url); return (d && d.minuten) || FREIGABE_MIN; };
 // Film-Dienst mit Kopierschutz? Ist er freigegeben, darf ein geschütztes Video laufen, obwohl Lumen es nicht prüfen kann.
 const streaming = url => { const d = dienstVon(url); return !!(d && d.streaming); };
 // Liste für die Einstellungen der Vertrauensperson
@@ -248,9 +265,8 @@ function lockerer(a, b) { // wurde irgendeine Regel gelockert? (für den Wochenb
 function regelnSaeubern(r) {
   const out = {};
   for (const [k, v] of Object.entries(r || {})) {
-    if (!/^[a-z0-9.-]{2,80}$/.test(k) || !STUFEN.includes(v)) continue;
+    if (!/^[a-z0-9.-]{2,80}$/.test(k) || !(k === KURZ ? KURZ_STUFEN : STUFEN).includes(v)) continue;
     const d = DIENSTE.find(x => x.id === k);
-    if (k === KURZ && v === 'schutz') continue; // gibt es dort nicht
     if (d ? v !== d.stufe : v !== 'offen') out[k] = v; // nur Abweichungen speichern
   }
   return out;
@@ -275,4 +291,4 @@ function verzichtTage(v, id, tage, jetzt) {
   if (!x || (x.bis && x.bis < m.getTime())) out[id] = { seit: x ? x.seit : jetzt, bis: m.getTime() };
   return out;
 }
-module.exports = { KURZ, KURZ_MIN, KURZ_ZEITEN, kurzMinuten, VERZICHT, verzichtet, verzichtSetzen, verzichtTage, BELIEBT, DIENSTE, STUFEN, FREIGABE_MIN, minuten, streaming, basis, finde, schluessel, stufe, teilZu, freigabeFuer, kurzVon, kurzSicht, stil, startZiel, name, regelText, liste, lockerer, regelnSaeubern, passt };
+module.exports = { KURZ, KURZ_JE, KURZ_ZEITEN, kurzLaenger, kurzWahl, kurzZaehlt, kurzStand, kurzVorbei, kurzMinuten, VERZICHT, verzichtet, verzichtSetzen, verzichtTage, BELIEBT, DIENSTE, STUFEN, FREIGABE_MIN, minuten, streaming, basis, finde, schluessel, stufe, teilZu, freigabeFuer, kurzVon, kurzSicht, stil, startZiel, name, regelText, liste, lockerer, regelnSaeubern, passt };

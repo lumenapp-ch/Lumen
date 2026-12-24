@@ -7995,24 +7995,24 @@
         }
       }
     },
-    "Keine Empfehlungen auf der Startseite und neben dem Video, keine Shorts ohne Freigabe, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.": {
+    "Keine Empfehlungen auf der Startseite und neben dem Video, Shorts nur nach ihrer eigenen Regel, kein automatisches nächstes Video, keine Kommentare. Suche, Abos und das Video selbst bleiben.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de recommandations sur l’accueil ni à côté de la vidéo, pas de Shorts sans autorisation, pas de vidéo suivante automatique, pas de commentaires. La recherche, les abonnements et la vidéo restent."
+            "value": "Pas de recommandations sur l’accueil ni à côté de la vidéo, les Shorts seulement selon leur propre règle, pas de vidéo suivante automatique, pas de commentaires. La recherche, les abonnements et la vidéo restent."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niente consigli in home e accanto al video, niente Shorts senza autorizzazione, nessun video successivo automatico, niente commenti. Restano ricerca, iscrizioni e il video stesso."
+            "value": "Niente consigli in home e accanto al video, Shorts solo secondo la loro regola, nessun video successivo automatico, niente commenti. Restano ricerca, iscrizioni e il video stesso."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No recommendations on the home page or next to the video, no Shorts without approval, no autoplay, no comments. Search, subscriptions and the video itself remain."
+            "value": "No recommendations on the home page or next to the video, Shorts only under their own rule, no autoplay, no comments. Search, subscriptions and the video itself remain."
           }
         }
       }
@@ -10891,6 +10891,50 @@
         }
       }
     },
+    "Offen, mit Zeitlimit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvert, avec limite de temps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperto, con limite di tempo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open, with a time limit"
+          }
+        }
+      }
+    },
+    "Offen, ohne Zeitlimit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvert, sans limite de temps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperto, senza limite di tempo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open, no time limit"
+          }
+        }
+      }
+    },
     "Offene Seiten": {
       "localizations": {
         "fr": {
@@ -13089,24 +13133,24 @@
         }
       }
     },
-    "Tipp: 15 Minuten pro Mal. Bei Kurzvideos kommt immer gleich das nächste, so vergeht schnell mehr Zeit, als man wollte.": {
+    "Tipp: Lieber kurz halten, zum Beispiel 15 Minuten. Bei Kurzvideos kommt immer gleich das nächste, so vergeht schnell mehr Zeit, als man wollte.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conseil : 15 minutes à la fois. Avec les vidéos courtes, la suivante arrive aussitôt, et on y passe vite plus de temps que prévu."
+            "value": "Conseil : mieux vaut rester bref, par exemple 15 minutes. Avec les vidéos courtes, la suivante arrive aussitôt, et on y passe vite plus de temps que prévu."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Consiglio: 15 minuti alla volta. Con i video brevi arriva subito il successivo, e passa in fretta più tempo di quanto volevi."
+            "value": "Consiglio: meglio poco tempo, per esempio 15 minuti. Con i video brevi arriva subito il successivo, e passa in fretta più tempo di quanto volevi."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tip: 15 minutes at a time. With short videos the next one always follows straight away, so more time goes by than you meant to spend."
+            "value": "Tip: best keep it short, 15 minutes for example. With short videos the next one always follows straight away, so more time goes by than you meant to spend."
           }
         }
       }
@@ -14733,6 +14777,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time per approval"
+          }
+        }
+      }
+    },
+    "Zeit pro Tag": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée par jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo al giorno"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time per day"
           }
         }
       }

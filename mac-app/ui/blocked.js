@@ -256,7 +256,7 @@ if (B && kind !== 'ruht') B.info().then(i => {
   if (i && /^dienst/.test(kind) && i.dienst) {
     if (kind === 'dienst') { $('title').textContent = i.dienst + ' braucht eine Freigabe'; $('lead').textContent = i.dienstText; }
     if (kind === 'dienstteil') { $('title').textContent = 'Dieser Teil von ' + i.dienst + ' ist geschlossen'; $('lead').textContent = i.dienstText; }
-    if (i.kurz && kind === 'dienst') $('title').textContent = i.kurz === 'Shorts' ? 'Shorts brauchen eine Freigabe' : 'Reels brauchen eine Freigabe';
+    if (i.kurz && kind === 'dienst') $('title').textContent = i.kurzUm ? 'Genug für heute' : i.kurz === 'Shorts' ? 'Shorts brauchen eine Freigabe' : 'Reels brauchen eine Freigabe';
     if (i.kurz && kind === 'dienstteil') $('title').textContent = i.kurz === 'Shorts' ? 'Shorts sind gesperrt' : 'Reels sind gesperrt';
     if (kind === 'dienstzu') { $('title').textContent = i.dienst + ' ist gesperrt'; $('lead').textContent = i.dienstText; }
     if ((kind === 'dienstteil' || (kind === 'dienst' && i.kurz)) && /^https:/.test(i.zurueck || '')) { const z = zeile('Zurück zu ' + i.dienst, 'zurueck'); z.onclick = () => location.replace(i.zurueck); $('home').before(z); }
