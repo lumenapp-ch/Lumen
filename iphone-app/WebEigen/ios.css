@@ -657,7 +657,7 @@ body:has(#tour) .punkte li[data-reiter]{padding:3px 8px}
 html:not(.tf-n){--ruhe-feld:rgba(118,118,128,.13);--ruhe-linie:rgba(128,128,128,.22);--ruhe-gold:rgba(168,120,31,.13);--rot-blau:#26304f}
 html.th-dunkel:not(.tf-n){--ruhe-feld:rgba(118,118,128,.26);--ruhe-gold:rgba(214,168,82,.2);--rot-blau:#e9e4da;--rot-aufblau:#1c1c1e}
 html:not(.tf-n) body *{text-transform:none!important}
-html:not(.tf-n) :is(.lab,.label,.eyebrow,.lb,.dl,.bu,.day,.zt,.k>small,.liste>h4,.gruppen>h4,.gruppen~h4,h4.gt):not(.x):not(svg *){font-size:15px!important;font-weight:600!important;letter-spacing:0!important;color:var(--mut)!important}
+html:not(.tf-n) :is(.lab,.label,.eyebrow,.lb,.dl,.bu,.day,.zt,.k:not(section)>small,.liste>h4,.gruppen>h4,.gruppen~h4,h4.gt):not(.x):not(svg *){font-size:15px!important;font-weight:600!important;letter-spacing:0!important;color:var(--mut)!important}
 html:not(.tf-n) div>h4{letter-spacing:0!important}
 html:not(.tf-n) .held .lab{color:rgba(255,255,255,.85)!important}
 
@@ -907,3 +907,5 @@ html.ios-nativ:not(.tf-n):not(.x) #list .search{background:#f2f2f7!important}htm
 /* Beschriftung auf dem Titelbild, auch in iPad-Breite hell */
 html:not(.tf-n):not(.x):not(.y) :is(.held,.hero) .lab:not(.z){color:rgba(255,255,255,.88)!important}
 .wbrest>summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;list-style-position:inside}
+/* «Meine Routinen»: Name der Tageszeit bündig mit den Schritten darunter */
+html body .ro>header{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
