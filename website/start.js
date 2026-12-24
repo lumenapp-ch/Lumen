@@ -4,7 +4,10 @@
   const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
   const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches, handy = matchMedia('(max-width:700px)').matches;
   const X = JSON.parse($('#texte').textContent);
-  if (handy) $$('.alles details').forEach(d => { d.open = false; });
+  const mehr = $$('.alles details');
+  mehr.forEach(d => { d.open = false; });
+  // Am Computer stehen die vier Listen nebeneinander und gehen darum zusammen auf und zu
+  if (!handy) mehr.forEach(d => { d.querySelector('summary').addEventListener('click', () => { const auf = !d.open; mehr.forEach(x => { if (x !== d) x.open = auf; }); }); });
 
   const v = $('.film video'), f = $('.film button');
   f.onclick = () => { f.hidden = true; v.controls = true; v.play(); v.focus(); };

@@ -687,6 +687,13 @@ button.btn{font-family:Text;cursor:pointer}
 :focus-visible{outline:3px solid #a8781f;outline-offset:3px}
 .kreis:lang(fr) b,.kreis:lang(it) b{font-size:clamp(15px,5.2cqw,22px)}
 .bald>*{min-width:0}
+.bald:not(.ganz) li:nth-child(n+3){display:none!important}
+.bald~.mehrk{display:block}
+.bald.ganz~.mehrk{display:none}
+.alles summary{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.alles summary::-webkit-details-marker{display:none}
+.alles summary::after{content:"+";font:400 30px/1 Text;color:#8a6414}
+.alles [open] summary::after{content:"–"}
 @media(max-width:700px){
 .s[data-k=gemeinschaft]{background-position:50% 50%}
 .top h1:lang(it){font-size:56px}
