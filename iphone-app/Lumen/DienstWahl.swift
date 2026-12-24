@@ -14,15 +14,15 @@ final class DienstWahl: ObservableObject {
         Dienst(id: "telegram", name: "Telegram", url: "https://web.telegram.org/k/", farbe: 0x3a82d6, chat: true),
         Dienst(id: "discord", name: "Discord", url: "https://discord.com/", farbe: 0x5865c9, chat: true),
         Dienst(id: "gchat", name: "Google Chat", url: "https://chat.google.com/", farbe: 0x4f8a5b, chat: true),
-        Dienst(id: "instagram", name: "Instagram", url: "https://www.instagram.com/", farbe: 0xc4703f, chat: false, regel: "Reels und Entdecken bleiben zu"),
-        Dienst(id: "facebook", name: "Facebook", url: "https://www.facebook.com/", farbe: 0x3a6fc4, chat: false, regel: "Reels bleiben zu. Chats gehen hier vielleicht nicht."),
+        Dienst(id: "instagram", name: "Instagram", url: "https://www.instagram.com/", farbe: 0xc4703f, chat: false, regel: "Entdecken bleibt zu. Für Reels gilt eine eigene Regel."),
+        Dienst(id: "facebook", name: "Facebook", url: "https://www.facebook.com/", farbe: 0x3a6fc4, chat: false, regel: "Für Reels gilt eine eigene Regel. Chats gehen hier vielleicht nicht."),
         Dienst(id: "x", name: "X", url: "https://x.com/", farbe: 0x26304f, chat: false, regel: "Entdecken bleibt zu"),
         Dienst(id: "threads", name: "Threads", url: "https://www.threads.net/", farbe: 0x3c3a37, chat: false, regel: "Die Suche bleibt zu"),
         Dienst(id: "reddit", name: "Reddit", url: "https://www.reddit.com/", farbe: 0xd0584a, chat: false, regel: "«Beliebt» und «Alle» bleiben zu"),
         Dienst(id: "linkedin", name: "LinkedIn", url: "https://www.linkedin.com/", farbe: 0x2f6a9c, chat: false),
         Dienst(id: "pinterest", name: "Pinterest", url: "https://www.pinterest.com/", farbe: 0xb23a3a, chat: false, regel: "Entdecken bleibt zu"),
         Dienst(id: "bluesky", name: "Bluesky", url: "https://bsky.app/", farbe: 0x3a92d6, chat: false, regel: "Entdecken bleibt zu"),
-        Dienst(id: "youtube", name: "YouTube", url: "https://www.youtube.com/", farbe: 0xc8372d, chat: false, regel: "Shorts bleiben zu"),
+        Dienst(id: "youtube", name: "YouTube", url: "https://www.youtube.com/", farbe: 0xc8372d, chat: false, regel: "Für Shorts gilt eine eigene Regel"),
         Dienst(id: "tiktok", name: "TikTok", url: "https://www.tiktok.com/", farbe: 0x4a4458, chat: false)]
 
     /// Nur, was die gemeinsame Liste (dienste.js) kennt
@@ -52,10 +52,9 @@ final class DienstWahl: ObservableObject {
         if v { an.insert(k) } else { an.remove(k) }
         fehler = ""
         if k == "telegram" {
-            AppStore.shared.updateSettings { s in
-                s.messenger.removeAll { $0 == k }
-                if v { s.messenger.append(k) }
-            }
+            if v, let f = WebApps.messengerFehler(k) { an.remove(k); fehler = f; return }
+            AppStore.shared.messengerSetzen(k, v)
+            if v { WebApps.zuletztDazu(k) }
             WebApps.neuAnzeigen()
             if v { Task { await WebApps.messengerSymboleHolen(); objectWillChange.send() } }
         } else if !laeuft {

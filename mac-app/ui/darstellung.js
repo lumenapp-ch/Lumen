@@ -11,7 +11,27 @@ function render() {
   $('anim').checked = look.anim !== false; $('sekunden').checked = !!look.sekunden; $('wischen').checked = look.wischen !== false;
   if (document.activeElement !== $('name')) $('name').value = look.anzeigeName || '';
   $('bildCard').classList.toggle('hidden', !Object.keys(BILDER).length);
-  bilderZeigen(); bildArtZeigen();
+  bilderZeigen(); bildArtZeigen(); kachelnZeigen();
+}
+// Welche zwei Kacheln die Startseite zeigt (24.12.), mit Live-Vorschau. Wer nimmt, was schon in der anderen Kachel steht, tauscht die beiden.
+const KACHEL = () => { const ar = look.ausrichtung || 'katholisch'; return { saeule: 'Säule des Tages', heute: { katholisch: 'Tagesheiliger', christlich: 'Bibellese', ohne: 'Gedanke' }[ar], kurs: 'Mein Kurs' }; };
+const kachelJetzt = () => (look.kacheln || 'saeule-heute').split('-');
+const kachelMit = (i, k) => { const w = kachelJetzt(); if (w[1 - i] === k) w[1 - i] = w[i]; w[i] = k; return w; };
+function kachelVorschau(w) {
+  const ar = look.ausrichtung || 'katholisch', s = window.lumenSaeulen.fuerTag(new Date(), { ausrichtung: ar }, {}), N = KACHEL();
+  const bild = { saeule: s.bild, heute: { katholisch: 'kunst-bunte-kirchenfenster', christlich: 'kirche-bibel-kreuz', ohne: 'himmel-weite' }[ar], kurs: window.lumenSaeulen.kursBild({}) };
+  w.forEach((k, i) => { const d = $('kv').children[i]; d.textContent = N[k]; d.style.setProperty('background-image', `linear-gradient(rgba(16,24,48,.1),rgba(16,24,48,.8)),url("bilder/${bild[k]}-klein.jpg")`, 'important'); });
+}
+function kachelnZeigen() {
+  const w = kachelJetzt(), N = KACHEL();
+  ['kGross', 'kKlein'].forEach((id, i) => {
+    const box = $(id), stand = JSON.stringify(N); if (box.dataset.stand !== stand) { box.dataset.stand = stand; box.replaceChildren(...Object.entries(N).map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.textContent = n; return b; })); }
+    for (const b of box.children) {
+      const an = w[i] === b.dataset.v; b.classList.toggle('on', an); b.setAttribute('aria-pressed', String(an));
+      b.onclick = () => set({ kacheln: kachelMit(i, b.dataset.v).join('-') }); b.onmouseenter = b.onfocus = () => kachelVorschau(kachelMit(i, b.dataset.v)); b.onmouseleave = b.onblur = () => kachelVorschau(kachelJetzt());
+    }
+  });
+  kachelVorschau(w);
 }
 $('abendAb').onchange = () => set({ abendAb: $('abendAb').value });
 $('anim').onchange = () => set({ anim: $('anim').checked });

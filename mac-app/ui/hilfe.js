@@ -39,7 +39,7 @@ const S = (k, ton) => `<span class="t-${ton || 'gold'}">${window.lumenSvg ? wind
 const fenster = (adr, inhalt) => `<div class="fen"><div class="leiste"><i data-win="aus"></i><i data-win="aus"></i><i data-win="aus"></i><div class="adr">${svg('schloss', 2.2)}${adr}</div></div><div class="inhalt">${inhalt}</div></div>`;
 
 // ---------- Kapitel ----------
-const KAP = () => [
+const KAP_MAC = () => [
   { kurz: 'Willkommen', h: 'Willkommen bei Lumen', lead: 'Lumen ist dein Browser mit eingebautem Schutz und ein Begleiter für jeden Tag. In zwei Minuten zeigen wir dir das Wichtigste.',
     punkte: [['schild', 'Unpassendes wird gesperrt oder verwischt. Kein Filter erkennt alles.'], ['herz', 'Die Prüfung läuft nur auf deinem Gerät.'], ['hand', 'Am Schluss machst du deine ersten Schritte gleich selbst.']],
     szene: () => `<div class="logo-g"><img src="icon-gross.png" alt=""></div><div class="satz">Der Browser, <span class="g">der auf deiner Seite steht.</span></div>`, weiter: 'Rundgang starten' },
@@ -72,6 +72,8 @@ const KAP = () => [
     szene: () => `<div class="handy"><div class="hsch"><small>Lumen Begleiter</small><div class="code">482 913</div><div style="font-size:11px;color:#7d7462">Freigabe-Code</div><div class="zeit"><i></i></div><div class="knopf">Anfrage: Seite freigeben</div><div class="knopf">Wochenbericht lesen</div></div></div>`,
     probe: ['Status ansehen', 'status'], weiter: 'Erste Schritte' }
 ];
+// Am iPhone zeigt jedes Kapitel einen Ort der App (iphone-app/WebEigen/hilfe-ios.js)
+const KAP = () => window.lumenKapitelIOS ? window.lumenKapitelIOS(KAP_MAC()) : KAP_MAC();
 
 // ---------- Erste Schritte ----------
 const SCHRITTE = () => [
@@ -100,9 +102,10 @@ let i = 0, kap = KAP();
 function zeige() {
   const st = kap[i];
   $('kap').innerHTML = kap.map((x, n) => `<button class="${n === i ? 'on' : n < i || (zustand.gesehen || 0) >= n ? 'gesehen' : ''}" data-n="${n}">${x.kurz}</button>`).join('');
-  $('nr').textContent = i === 0 ? 'Einführung' : `${i} von ${kap.length - 1}`;
+  $('tour').dataset.art = st.art || '';
+  $('nr').textContent = st.nr ? st.nr : i === 0 ? 'Einführung' : `${i} von ${kap.length - 1}`;
   $('h').textContent = st.h; $('lead').textContent = st.lead;
-  $('punkte').innerHTML = st.punkte.map(([ic, t]) => `<li><span class="pi">${svg(ic, 1.9)}</span><span>${t}</span></li>`).join('');
+  $('punkte').innerHTML = st.punkte.map(([ic, t]) => (window.lumenPunktIOS && window.lumenPunktIOS(ic, t)) || `<li><span class="pi">${svg(ic, 1.9)}</span><span>${t}</span></li>`).join('');
   const sz = $('szene'); sz.innerHTML = st.szene(); sz.style.animation = 'none'; void sz.offsetWidth; sz.style.animation = '';
   $('prev').style.visibility = i === 0 ? 'hidden' : 'visible';
   $('next').textContent = st.weiter || 'Weiter';

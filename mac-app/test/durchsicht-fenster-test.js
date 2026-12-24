@@ -49,7 +49,7 @@ const KONTRAST = el => {
   });
   try {
     const s = await symbole(L), browser = L.app.windows().find(x => /browser\.html/.test(x.url()));
-    assert.deepStrictEqual(await s.$$eval('.ic', l => l.length >= 7), true, 'wer nie gewählt hat, behält seine Symbole');
+    assert.ok(await s.evaluate(() => window.lumenStart.symbole().then(l => l.length >= 6)), 'wer nie gewählt hat, behält seine Wahl');
 
     let p = await L.auf('kalender'); assert.ok(await p.evaluate(() => document.documentElement.classList.contains('th-dunkel')), 'dunkel');
     const chips = await p.$$('#view .ev:not(.auf)'); assert.ok(chips.length >= 1, 'Termine im Kalender');

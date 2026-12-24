@@ -187,7 +187,10 @@
     const ohne = ausrichtung === 'ohne', b = BILD[w[0] === 'haus' || w[0] === 'glaube' ? (ohne ? 'warum' : 'glaube') : w[0]];
     return { woche, name: w[0] === 'haus' ? 'Das ganze Haus' : NAME[w[0] === 'glaube' && ohne ? 'warum' : w[0]], schritt: ohne && w[2] || w[1], bild: b[0], ort: b[1] };
   }
-  const lib = { weg, NAME, BILD, WOCHE, GRUPPE, SCHRITTE, saeuleFuer, auswahl, schritte, fuerTag };
+  // Bild je Kurs, für die Kurskarten (programm.js) und die Kachel «Mein Kurs» auf der Startseite
+  const KURSBILD = { erstehilfe: 'himmel-baum-am-weg-bei-sonnenaufgang', frauen: 'blumen-kirschbluete', reinheit: 'berge-schneeberge-bei-sonnenaufgang' };
+  const kursBild = p => KURSBILD[p.id] || (p.saison ? 'kirche-adventskranz' : 'himmel-sonnenaufgang');
+  const lib = { kursBild, weg, NAME, BILD, WOCHE, GRUPPE, SCHRITTE, saeuleFuer, auswahl, schritte, fuerTag };
   if (typeof window !== 'undefined') window.lumenSaeulen = lib;
   if (typeof module !== 'undefined') module.exports = lib;
 })();

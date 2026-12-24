@@ -160,6 +160,7 @@ final class Guard: ObservableObject {
             case let k where ["patron", "tagebuch"].contains(k): Navigation.shared.openSeite(k)
             default: break
             }
+            if arg as? String != "suche" { Navigation.shared.hinterEinfuehrung() }   // «Zurück» führt wieder zur Einführung, wie am Mac
         case "closePage", "closeToBrowser":
             Navigation.shared.closePages()
         case "focusDone":
@@ -202,6 +203,19 @@ final class Guard: ObservableObject {
         Diary.shared.addUsage(surf: 15, distract: !church && Self.hostIn(host, Self.distractSites + s.focusSites) ? 15 : 0)
     }
 
+    /// Reels und Shorts: Zeit des Tages zählen, solange dort ein Video läuft, und danach schliessen
+    private func kurzZeit(_ b: BrowserModel) {
+        guard AppStore.shared.settings.enabled, UIApplication.shared.applicationState == .active, b.blocked == nil,
+              let u = b.url?.absoluteString, let id = Dienste.kurzZaehlt(u) else { return }
+        b.webView.evaluateJavaScript("[...document.querySelectorAll('video')].some(v => !v.paused && !v.ended)") { r, _ in
+            guard r as? Bool == true else { return }
+            Task { @MainActor in
+                Dienste.kurzDazu(id, 15)
+                if Dienste.kurzUm.contains(id) { BrowserModel.shared.dienstPruefen(BrowserModel.shared.url) }
+            }
+        }
+    }
+
     private func tick() {
         Risk.tick()
         Report.tick()
@@ -213,6 +227,7 @@ final class Guard: ObservableObject {
         Sync.tick()
         Abgleich.tick()
         TimerTool.tick()
+        kurzZeit(b)
         b.dienstPruefen(b.url)   // abgelaufene Freigaben (TikTok & Co.) schliessen
         guard s.enabled, s.focusGuard, mode == nil, AppStore.shared.setupDone else { return }
         let url = b.url

@@ -64,13 +64,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
 // ---------- Symbole ----------
 {
   const b = $('bilder');
-  zeile(b, 'Symbole der Werkzeuge', 'Viele weisse Zeichen stammen aus Phosphor Icons, © Phosphor Icons. Farben und übrige Symbole: Lumen.', ['MIT']);
-  const d = el('details'), s = el('summary'); s.append(el('span', 'n', 'Lizenztext der Symbole (MIT)')); d.append(s);
-  d.addEventListener('toggle', async () => {
-    if (!d.open || d.querySelector('pre')) return;
-    try { const t = await (await fetch('fonts/MIT-phosphor.txt')).text(); d.append(el('pre', 'notranslate', t)); } catch {}
-  });
-  b.append(d);
+  zeile(b, 'Symbole der Werkzeuge', 'Eigens für Lumen gezeichnet.', []);
 }
 
 // ---------- Schriften ----------

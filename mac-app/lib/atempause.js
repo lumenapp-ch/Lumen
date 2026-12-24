@@ -39,7 +39,7 @@ function oeffnen(stand, k, jetzt, ab, zaehlt) {
 }
 // Kurzvideos am laufenden Band: eigene Seiten dafür, sonst zählt die Länge des Videos (VIDEO_STAND)
 const KURZ_MIN = 15;
-function kurzSeite(url) { return /^https?:\/\/([a-z0-9-]+\.)*(youtube\.com\/shorts\/|tiktok\.com\/|instagram\.com\/reels?\/|facebook\.com\/reel)/i.test(String(url || '')); }
+function kurzSeite(url) { return /^https?:\/\/([a-z0-9-]+\.)*(youtube\.com\/shorts\/|tiktok\.com\/|(?:instagram|facebook)\.com\/(?:[^/?#]+\/)?reels?(?:[/?#]|$))/i.test(String(url || '')); }
 // Läuft in der Seite: 'lang' = ausgesuchtes Video über 90 Sekunden, auch wenn man es kurz anhält (Werbung davor gehört dazu),
 // 'kurz' = ein Kurzvideo läuft. Stumme kleine Vorschauen auf Newsseiten zählen nicht.
 const VIDEO_STAND = `(() => { let r = '';

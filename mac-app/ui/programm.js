@@ -7,11 +7,11 @@ function show(id) { for (const x of ['wahl', 'aktiv', 'fertig', 'bereich']) $(x)
 
 // Karten der Kurse: Bild, Dauer, Versprechen, was man bekommt, für wen (Werbung im besten Sinn)
 const KINFO = {
-  erstehilfe: { bild: 'himmel-baum-am-weg-bei-sonnenaufgang', badge: '7 Tage · etwa 10 Minuten am Tag', lab: 'Für den Anfang', vers: 'Neu anfangen oder nach einem Fall wieder Boden finden.',
+  erstehilfe: { bild: window.lumenSaeulen.kursBild({ id: 'erstehilfe' }), badge: '7 Tage · etwa 10 Minuten am Tag', lab: 'Für den Anfang', vers: 'Neu anfangen oder nach einem Fall wieder Boden finden.',
     punkte: ['Jeden Tag nur ein Schritt', 'Eine Hürde, ein Mensch, ein Plan', 'Danach geht es weiter, wenn du willst'], fuer: 'du jetzt Hilfe brauchst und noch nicht an 90 Tage denken magst.' },
-  frauen: { bild: 'blumen-kirschbluete', badge: '28 Tage · etwa 10 Minuten am Tag', lab: 'Für Frauen', vers: 'Du bist nicht die Einzige.',
+  frauen: { bild: window.lumenSaeulen.kursBild({ id: 'frauen' }), badge: '28 Tage · etwa 10 Minuten am Tag', lab: 'Für Frauen', vers: 'Du bist nicht die Einzige.',
     punkte: ['Über Geschichten, Chats und Fantasien, nicht nur über Bilder', 'Trost, Einsamkeit, Vergleich und alte Wunden', 'Dein eigener Plan für schwere Momente'], fuer: 'du als Frau damit kämpfst und kaum jemandem davon erzählen kannst.' },
-  reinheit: { bild: 'berge-schneeberge-bei-sonnenaufgang', badge: '90 Tage · etwa 10 Minuten am Tag', lab: 'Für dich allein', vers: 'Ein Weg zu einem freien Herzen, Tag für Tag.',
+  reinheit: { bild: window.lumenSaeulen.kursBild({ id: 'reinheit' }), badge: '90 Tage · etwa 10 Minuten am Tag', lab: 'Für dich allein', vers: 'Ein Weg zu einem freien Herzen, Tag für Tag.',
     punkte: ['Jeden Tag ein Wort, ein Impuls, ein Vorsatz und eine Übung', 'Dein eigener Plan für schwere Momente wächst mit', 'Wenn du fällst: neu anfangen statt aufgeben'], fuer: 'du ernsthaft von einer Gewohnheit loskommen willst.' }
 };
 const KURS_KARTE = { bild: 'meer-goldene-stunde', badge: '12 Wochen · 1 Gespräch pro Woche', lab: 'Mit deiner Vertrauensperson', titel: 'Gemeinsam unterwegs', vers: 'Zu zweit ist der Weg leichter.',
@@ -32,7 +32,7 @@ async function liste() {
   for (const p of L) {
     // Advent und Fastenzeit: in Vorbereitung, nur wer schon unterwegs ist, sieht seinen Weg
     if (p.saison && !p.laeuft) continue;
-    const info = KINFO[p.id] || { bild: p.saison ? 'kirche-adventskranz' : 'himmel-sonnenaufgang', lab: p.untertitel, vers: p.text };
+    const info = KINFO[p.id] || { bild: window.lumenSaeulen.kursBild(p), lab: p.untertitel, vers: p.text };
     const [c, inn] = karte(info, p.titel); c.dataset.kurs = p.id;
     const k = mk('div', 'knopfe');
     if (p.laeuft) {

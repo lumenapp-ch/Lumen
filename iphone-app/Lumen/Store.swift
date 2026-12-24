@@ -34,6 +34,9 @@ struct FilterSettings: Codable, Equatable {
     var riskLearning = true        // schwierige Zeiten lernen und dann strenger sein
     var reportEmail = ""           // Wochenbericht an die Vertrauensperson
     var reportDay = 1              // 0 = Sonntag, 1 = Montag …
+    var kurzInstagram = 30         // Reels und Shorts: Minuten am Tag und je Freigabe, je Dienst
+    var kurzFacebook = 15
+    var kurzYoutube = 15
     var dienstRegeln: [String: String] = [:]   // Schutzregeln je Dienst (offen, schutz, freigabe, zu), nur Abweichungen
     var messenger: [String] = []               // gewählte Messenger (am iPhone: nur Telegram im Browser)
     var modus = "kampf"            // «kampf» oder «glaube» (Sicher surfen und im Glauben wachsen, wie Mac 1.51)
@@ -74,6 +77,9 @@ struct FilterSettings: Codable, Equatable {
         reportEmail = try c.decodeIfPresent(String.self, forKey: .reportEmail) ?? d.reportEmail
         reportDay = try c.decodeIfPresent(Int.self, forKey: .reportDay) ?? d.reportDay
         modus = try c.decodeIfPresent(String.self, forKey: .modus) ?? d.modus
+        kurzInstagram = try c.decodeIfPresent(Int.self, forKey: .kurzInstagram) ?? d.kurzInstagram
+        kurzFacebook = try c.decodeIfPresent(Int.self, forKey: .kurzFacebook) ?? d.kurzFacebook
+        kurzYoutube = try c.decodeIfPresent(Int.self, forKey: .kurzYoutube) ?? d.kurzYoutube
         dienstRegeln = try c.decodeIfPresent([String: String].self, forKey: .dienstRegeln) ?? d.dienstRegeln
         messenger = try c.decodeIfPresent([String].self, forKey: .messenger) ?? d.messenger
     }
@@ -300,7 +306,7 @@ final class AppStore: ObservableObject {
             || (a.strict && !b.strict)
             || (!a.shopMode && b.shopMode)
             || (a.modus != "glaube" && b.modus == "glaube")
-            || Dienste.lockerer(a.dienstRegeln, b.dienstRegeln)
+            || b.kurzInstagram > a.kurzInstagram || b.kurzFacebook > a.kurzFacebook || b.kurzYoutube > a.kurzYoutube || Dienste.lockerer(a.dienstRegeln, b.dienstRegeln)
         Report.count("aenderungen")
         if looser { Report.count("gelockert") }
     }
@@ -354,6 +360,17 @@ final class AppStore: ObservableObject {
         s.reportDay = max(0, min(6, s.reportDay))
         settings = s
         Abgleich.bald()   // Schutz-Abgleich: Änderung bald an die anderen Geräte
+    }
+
+    /// Messenger auf der Browser-Startseite ein oder aus. Kein Schutz, darum wie die Web-Apps auch bei gesperrten Einstellungen
+    /// (24.12.: `updateSettings` lehnte Telegram dort stumm ab) und im Wochenbericht keine Änderung.
+    func messengerSetzen(_ k: String, _ an: Bool) {
+        func setzen(_ s: inout FilterSettings) {
+            s.messenger.removeAll { $0 == k }
+            if an { s.messenger.append(k) }
+        }
+        if var b = changeBase { setzen(&b); changeBase = b }
+        updateSettings(force: true) { setzen(&$0) }
     }
 
     nonisolated static func normalizeDomain(_ input: String) -> String {

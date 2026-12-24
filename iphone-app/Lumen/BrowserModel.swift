@@ -143,6 +143,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         ucc.addUserScript(WKUserScript(source: Web.text("yt-angaben.js"), injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: .page))
         // Cookie-Hinweise ablehnen (Werbeblocker.swift)
         ucc.addUserScript(WKUserScript(source: Web.text("cookies.js"), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: world))
+        // Langer Druck auf einen Link: «In neuer Seite öffnen»
+        ucc.addUserScript(WKUserScript(source: Web.text("link-halten.js"), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: world))
         // «Passwort sichern?» und Ausfüllen nach Face ID: gleiches Skript wie am Mac (build/pw-src.js → WebEigen/passwort.js)
         ucc.addUserScript(WKUserScript(source: Passwoerter.skript(), injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
 
@@ -157,6 +159,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
         return config
     }()
+
+    private var linkMenuOffen = false
 
     private func makeWebView(_ seite: BrowserSeite) -> WKWebView {
         let wv = LumenWebView(frame: .zero, configuration: config)
@@ -579,8 +583,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             guard await store.unlock(pin) else { return ["ok": false, "error": "Passwort oder Code stimmt nicht."] }
         }
         let clean = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
-        if Dienste.stufe(url.absoluteString) == "freigabe", let k = Dienste.schluessel(url.absoluteString) {
-            // TikTok & Co.: Freigabe gilt 30 Minuten, Streaming 3 Stunden, der Filter bleibt dabei an
+        if let k = Dienste.freigabeFuer(url.absoluteString) {
+            // TikTok, Reels, Shorts & Co.: Freigabe gilt auf Zeit (Dienste.minuten), der Filter bleibt dabei an
             let minuten = Dienste.minuten(url.absoluteString)
             Dienste.frei[k] = Date().addingTimeInterval(Double(minuten) * 60)
             if !wasUnlocked { store.forgetChanges(); store.lockNow() }
@@ -623,9 +627,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let u = url.absoluteString, st = Dienste.stufe(u)
         if st == "zu" { return .block("dienstzu") }
         if Dienste.verzichtet(u) { return .block("dienstverzicht") }
-        if st == "offen" { return nil }
-        if st == "freigabe" { return Dienste.istFrei(u) || Kinder.shared.geoeffnet(url.host ?? "") ? nil : .block("dienst") }
         if Dienste.teilZu(u) { return .block("dienstteil") }
+        // ganzer Dienst (TikTok) oder nur Reels und Shorts
+        if let k = Dienste.freigabeFuer(u) { return Dienste.istFrei(k) || Kinder.shared.geoeffnet(url.host ?? "") ? nil : .block("dienst") }
+        if st == "offen" { return nil }
         if let z = Dienste.startZiel(u), let zu = URL(string: z), zu != url { return .redirect(zu) }
         return nil
     }
@@ -815,6 +820,28 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         !store.settings.messengerPruefen && !Kinder.shared.aktiv && !Alter.unter18 && Self.messengerSeite(url)
     }
 
+    // MARK: Langer Druck auf einen Link (WebEigen/link-halten.js)
+
+    /// Die neue Seite lädt über open(url:) und wird darum geprüft wie jede andere.
+    func linkMenu(_ url: URL) {
+        guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""), Guard.shared.mode == nil, blocked == nil, popup == nil,
+              Navigation.shared.tab == .browser, !linkMenuOffen else { return }
+        linkMenuOffen = true
+        let blatt = UIAlertController(title: nil, message: String(url.absoluteString.prefix(120)), preferredStyle: .actionSheet)
+        let punkt = { (titel: String, tun: @escaping (BrowserModel) -> Void) in
+            blatt.addAction(UIAlertAction(title: I18n.t(titel), style: .default) { [weak self] _ in
+                guard let self else { return }
+                self.linkMenuOffen = false
+                tun(self)
+            })
+        }
+        punkt("In neuer Seite öffnen") { if Guard.shared.mode == nil { $0.neueSeite(url) } }
+        punkt("Link kopieren") { _ in UIPasteboard.general.url = url }
+        punkt("Link teilen") { _ in Reading.present(UIActivityViewController(activityItems: [url], applicationActivities: nil)) }
+        blatt.addAction(UIAlertAction(title: I18n.t("Abbrechen"), style: .cancel) { [weak self] _ in self?.linkMenuOffen = false })
+        Reading.present(blatt)
+    }
+
     // MARK: Nachrichten aus der Seite
 
     func handle(_ message: WKScriptMessage) async -> Any? {
@@ -830,6 +857,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                     "strictness": (s.strict || Risk.now(leadMinutes: 0) != nil) ? "strict" : "normal",
                     "messenger": messengerOffen(message.webView === popup ? webView.url : message.webView?.url) && Self.messengerSeite(message.frameInfo.request.url),
                     "yt": s.enabled && s.youtubeRuhig,
+                    "shorts": Dienste.shortsSicht((message.webView ?? webView).url?.absoluteString ?? ""),
                     "streaming": Dienste.streaming((message.webView ?? webView).url?.absoluteString ?? ""),   // offen ist ein Streaming-Dienst nur mit Freigabe
                     "shop": s.shopMode && Risk.now(leadMinutes: 0) == nil && !Evening.active(s)] as [String: Any]
         case "classify":
@@ -851,6 +879,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             return await Passwoerter.seite(m, frame: WKFrameInfoLite(isMainFrame: message.frameInfo.isMainFrame && message.webView === webView, scheme: o.protocol, host: o.host))
         case "cookies", "cookiesRest", "cookiesEval":
             return await Werbeblocker.shared.cookies(type, m, message)
+        case "linkHalten":
+            if message.webView === webView, let t = m["url"] as? String, let u = URL(string: t) { linkMenu(u) }
+            return true
         case "blockPage":
             if let h = imHintergrund(message.webView) { if message.frameInfo.isMainFrame { zuruecklegen(h, message.webView?.url) }; return true }
             if message.frameInfo.isMainFrame { showBlocked(.text, host: webView.url?.host ?? "", url: webView.url) }

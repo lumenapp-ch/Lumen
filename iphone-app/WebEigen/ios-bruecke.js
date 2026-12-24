@@ -143,6 +143,11 @@
       };
       const zeilen = () => liste.replaceChildren(zeile('tagebuch', 'Tagebuch', () => L.openDiary()), ...(window.lumenAusrichtung === 'ohne' ? [] : [zeile('bibel', 'Bibel', () => L.seite('bibel'))]));
       zeilen(); document.addEventListener('lumen-ausrichtung', zeilen); document.addEventListener('lumen-symstil', zeilen);
+      // «Dein Tag» zuerst kurz: der Punkt, der dran ist, und der Tag als Reihe von Punkten; Antippen zeigt alles mit Namen
+      const pfad = $('pfad'), mehr = neu('button'); mehr.type = 'button'; mehr.id = 'pfadMehr'; pfad.after(mehr); mehr.setAttribute('aria-controls', 'pfad');
+      const kurz = zu => { pfad.classList.toggle('zu', zu); mehr.textContent = T(zu ? 'Alles zeigen' : 'Weniger zeigen'); mehr.setAttribute('aria-expanded', String(!zu)); };
+      kurz(true); mehr.onclick = () => kurz(!pfad.classList.contains('zu'));
+      pfad.addEventListener('click', e => { if (pfad.classList.contains('zu') && !e.target.closest('.tf-dran')) { e.preventDefault(); e.stopPropagation(); kurz(false); } }, true);
       if (typeof refresh === 'function') refresh(); // start.js hat schon einmal nachgeführt, bevor es diese Seite gab
     };
     const ruhig = () => {
