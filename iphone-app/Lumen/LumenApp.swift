@@ -530,6 +530,16 @@ enum Vorschau {
             case "notfall": nav.tab = .browser; nav.openSOS()
             case "seiten", "seiten-offen", "seiten-lesezeichen", "seiten-spaeter": await seiten(v, nav)
             case "einfuehrung": nav.showHelp = true
+            case "link-menue":   // Menü beim langen Druck auf einen Link
+                nav.openInBrowser("https://de.wikipedia.org/wiki/Bibel")
+                try? await Task.sleep(nanoseconds: 9_000_000_000)
+                BrowserModel.shared.linkMenu(URL(string: "https://de.wikipedia.org/wiki/Matterhorn")!)
+            case "kurzvideos": nav.openSeite("settings")   // SettingsView zeigt dann «Reels und Shorts» zuoberst
+            // Telegram muss auch bei gesperrten Einstellungen auf die Browser-Startseite kommen. Danach bleibt ein Passwort: als letztes Bild nehmen.
+            case "telegram-gesperrt":
+                _ = await store.setPin("pruefung-2026"); store.lockNow()
+                DienstWahl.shared.setzen("telegram", true)
+                nav.tab = .browser
             // Bauprüfung: Sprung aus einem Widget, z. B. «ziel-suche», «ziel-evangelium», «ziel-bibel»
             case let z where z.hasPrefix("ziel-"):
                 let weg = z == "ziel-bibel" ? "bibel/Ps%2022,1" : z == "ziel-evangelium" ? "evangelium/Lk%201,46" : String(z.dropFirst(5))

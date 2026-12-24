@@ -823,7 +823,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     // MARK: Langer Druck auf einen Link (WebEigen/link-halten.js)
 
     /// Die neue Seite lädt über open(url:) und wird darum geprüft wie jede andere.
-    private func linkMenu(_ url: URL) {
+    func linkMenu(_ url: URL) {
         guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""), Guard.shared.mode == nil, blocked == nil, popup == nil,
               Navigation.shared.tab == .browser, !linkMenuOffen else { return }
         linkMenuOffen = true

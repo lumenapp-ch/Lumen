@@ -375,6 +375,9 @@ struct SettingsForm: View {
     }
 
     @ViewBuilder private var form: some View {
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "LumenVorschau") == "kurzvideos" { KurzvideosSection() }
+            #endif
             section0
             ModusSection()
             section1
