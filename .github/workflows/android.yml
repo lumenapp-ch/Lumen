@@ -34,9 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variante: [original, start-alt, browser-alt, wizard-alt, start-leer, ohne-schatten, ohne-saeule, ohne-pfad]
+        variante: [ohne-radius, ohne-verlauf, ohne-ebene, ohne-isolation, ohne-bild, ohne-overflow, nur-heute]
         api: ['34']
-        include: [{ variante: original, api: '36' }]
+        include: [{ variante: original, api: '29' }, { variante: original, api: '33' }, { variante: original, api: '35' }]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
