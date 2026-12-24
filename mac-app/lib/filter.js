@@ -6,8 +6,19 @@ const KEYWORDS = /(porn|hentai|xxx|nsfw|xvideo|xhamster|redtube|youporn|camgirl|
 
 // Adressen von Hilfeangeboten enthalten oft «porn», meinen aber das Gegenteil (pornofrei.ch, stoppornography.org, freivonporn.de).
 // Bekannte Pornoseiten bleiben trotzdem gesperrt, weil die Sperrlisten danach noch geprüft werden.
-const HILFE_ADRESSE = /^(porno?-?frei|freivonporn|frei-von-porn|i?stop-?porn(?:ography)?|quit-?porn|nofap|pornosucht(?:-?hilfe)?|pornografiesucht|sexsucht(?:-?hilfe)?|porn-?addiction-?help|pornrecovery)$/i;
+const HILFE_ADRESSE = /^(porno?-?frei|freivonporn|frei-von-porn|i?stop-?porn(?:ography)?|quit-?porn|nofap|pornosucht(?:-?hilfe)?|pornografiesucht|sexsucht(?:-?hilfe)?|porn-?addiction-?help|pornrecovery|gegen-?porno|porno?-?ausstieg|ohne-?porno|porn-?blocker)$/i;
 const hilfeAdresse = host => HILFE_ADRESSE.test(host.split('.').slice(-2)[0] || '');
+// Hilfe gegen Pornografie, ein Möbelhaus, zwei Ferienorte: Der Name enthält nur zufällig ein Stichwort
+const HARMLOSE_HOSTS = ['yourbrainonporn.com', 'thepornconversation.org', 'antipornography.org', 'strongerthanporn.com', 'theporneffect.com', 'xxxlutz.ch', 'xxxlutz.de', 'xxxlutz.at', 'xxxlgroup.com',
+  'pornic.fr', 'ville-pornic.fr', 'pornic-tourisme.com', 'pornichet.fr', 'mairie-pornichet.fr'];
+const stichwort = host => KEYWORDS.test(host.replace(/escort(?:ed|ing)/g, '')) && !hilfeAdresse(host) && !inList(host, HARMLOSE_HOSTS);
+// Einheitliche Schreibweise des Namens: klein, ohne «www.» und ohne Punkt am Schluss
+const sauberHost = h => String(h || '').toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
+// Adresse in einheitlicher Schreibweise, oder null, wenn sie es schon ist
+function einheitlich(urlStr) {
+  const m = /^(https?:\/\/(?:[^@\/?#]*@)?)([^:\/?#]*[^:\/?#.])\.+((?::\d+)?(?:[\/?#].*)?)$/is.exec(String(urlStr || ''));
+  return m ? m[1] + m[2] + m[3] : null;
+}
 
 // KI-Dienste, die Menschen ausziehen, und erotische KI-Chats (23.12.): Fast täglich kommen neue Adressen dazu, die Namen gleichen sich.
 // Darum zählt zusätzlich zur Sperrliste das Muster im Namen. Hilfe dagegen (stop-nudify …) bleibt offen.
@@ -22,7 +33,7 @@ const KI_PLATTFORM = [[/^(?:t\.me|telegram\.me)$/, /^\/(?:s\/)?([^/]+)/], [/^(?:
   [/^(?:chatgpt\.com|chat\.openai\.com)$/, /^\/g\/([^/]+)/], [/^poe\.com$/, /^\/([^/]+)/], [/^(?:github\.com|huggingface\.co)$/, /^\/((?:spaces\/)?[^/]+(?:\/[^/]+)?)/], [/^discord\.(?:gg|com)$/, /^\/(?:invite\/)?([^/]+)/]];
 function kiAdresse(url) {
   let u = url; if (typeof url === 'string') try { u = new URL(url); } catch { return false; }
-  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  const host = sauberHost(u.hostname);
   if (inList(host, KI_PARTNER) || kiName(host.split('.').slice(0, -1).join('.'))) return true;
   if (host === 'play.google.com') return kiName(String(u.searchParams.get('id') || '').replace(/_/g, '-'));
   for (const [h, re] of KI_PLATTFORM) if (h.test(host)) {
@@ -56,7 +67,9 @@ const PROXY_HOSTS = ['croxyproxy.com', 'croxyproxy.rocks', 'croxyproxy.net', 'cr
   'youtubeunblocked.live', 'whoer.net', 'anonymouse.org', 'hidemy.name', 'hide-my-ip.com', 'proxyscrape.com', 'ninjaweb.xyz', 'steganos.com', 'browserling.com', 'rebrowser.net'];
 // Nur der Hauptname der Adresse zählt (z. B. «proxysite» in proxysite.com), nicht Unterdomains wie proxy.duckduckgo.com
 const PROXY_WORT = /(proxy|proxies|unblock|bypass)/i;
-function proxyHost(host) { const l = host.split('.'); return inList(host, PROXY_HOSTS) || PROXY_WORT.test(l.length >= 2 ? l[l.length - 2] : ''); }
+// Stimmrecht, Umfahrungsstrassen und Herzmedizin
+const PROXY_HARMLOS = /proxy-?(?:voting|vote|statement|click)|bypass-?(?:luzern|emmen)|(?:herz|koronar|coronary|cardiac|gastric|magen|heart)-?bypass/ig;
+function proxyHost(host) { const l = host.split('.'); return inList(host, PROXY_HOSTS) || PROXY_WORT.test((l.length >= 2 ? l[l.length - 2] : '').replace(PROXY_HARMLOS, '')); }
 
 // Seiten, die eine andere Adresse eingebettet zeigen (Archive, Übersetzer, Cache): die eingebettete Adresse wird mitgeprüft
 const ARCHIV_TODAY = /^archive\.(ph|today|is|li|md|vn|fo)$/;
@@ -102,11 +115,11 @@ function check(urlStr, s, dataDir, tiefe = 0) {
   let u;
   try { u = new URL(urlStr); } catch { return 'allow'; }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'allow';
-  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  const host = sauberHost(u.hostname);
   if (!s.enabled) return 'allow';
   if (inList(host, s.allowlist)) return 'allow';
   if (inList(host, s.blocklist)) return 'block';
-  if (s.blockKeywords && KEYWORDS.test(host) && !hilfeAdresse(host)) return 'block';
+  if (s.blockKeywords && stichwort(host)) return 'block';
   if (s.blockKeywords && kiAdresse(u)) return 'block';
   if (s.blockDomains && oeffentlicheIp(host)) return 'block';
   if (s.blockDomains && lists(dataDir, s.blockExtended).some(set => inSet(host, set))) return 'block';
@@ -151,12 +164,12 @@ function ohneJugendschutz(u, host) {
 
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtubei\.googleapis\.com|youtube\.googleapis\.com)$/;
 function needsYouTubeRestrict(urlStr) {
-  try { return YT.test(new URL(urlStr).hostname); } catch { return false; }
+  try { return YT.test(sauberHost(new URL(urlStr).hostname)); } catch { return false; }
 }
 
 // Für das iPhone (JavaScriptCore, DomainFilter.swift): gleiche Regeln mit Text statt URL-Objekt
-const hostOhneWww = u => u.hostname.toLowerCase().replace(/^www\./, '');
+const hostOhneWww = u => sauberHost(u.hostname);
 function sucheSicher(urlStr) { let u; try { u = new URL(urlStr); } catch { return null; } const h = hostOhneWww(u); return ohneJugendschutz(u, h) ? 'block' : safeSearch(u, h); }
 function eingebetteteAdresse(urlStr) { let u; try { u = new URL(urlStr); } catch { return ''; } return eingebettet(u, hostOhneWww(u)); }
 
-module.exports = { check, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp, kiAdresse };
+module.exports = { check, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp, kiAdresse, stichwort, einheitlich };

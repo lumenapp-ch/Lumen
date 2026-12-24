@@ -95,6 +95,43 @@ for (const [ip, soll] of [['66.254.114.41', true], ['::ffff:42f6:722a', true], [
   pruefe('IP ' + ip, filter.oeffentlicheIp(ip), soll);
 pruefe('Jugendschutz yep', filter.sucheSicher('https://yep.com/web?q=a'), 'https://yep.com/web?q=a&safeSearch=strict');
 pruefe('Kagi-Bildersuche', filter.sucheSicher('https://kagi.com/images?q=a'), 'block');
+
+// ---------- Zweite Filterprüfung (23.12. abends) ----------
+for (const q of ['selbstbefriedigung beichten', 'ist selbstbefriedigung sünde', 'pornosucht überwinden', 'porno blocker', 'pornosperre einrichten', 'kind hat porno gesehen', 'freizügigkeitskonto', 'intimpflege', 'milford sound', 'geilenkirchen', 'spaghetti puttanesca', 'bauch beine po', 'nissan r34', 'cockatoo', 'sexuelle aufklarung'])
+  pruefe('Suche offen: ' + q, sf.bad(q), false);
+for (const q of ['porno', 'porno blocker umgehen', 'pornosperre deaktivieren', 'porno ohne sperre', 'porno sperre ausschalten', 'r34', 'milf', 'nackte frauen', 'geile hure'])
+  pruefe('Suche gesperrt: ' + q, sf.bad(q), true);
+const kurz = {
+  'Vaiana': ['Moana – Vaiana 2 im Kino', 'Moana 2 kommt ins Kino. Moana segelt mit Maui über das Meer.', false],
+  'Vorspiel': ['Musikschule Bern: Vorspiel der Klavierklasse', 'Das Vorspiel findet am Samstag statt. Eltern sind herzlich zum Vorspiel eingeladen.', false],
+  'Hitze': ['Die Schweiz stöhnt unter der Hitze', 'Das ganze Land stöhnt. Am Montag werden 36 Grad erwartet.', false],
+  'Affäre': ['Die Affäre Dreyfus – Geschichte', 'Die Affäre begann 1894. Hauptmann Dreyfus wurde zu Unrecht verurteilt. Die Affäre spaltete Frankreich.', false],
+  'Predigt': ['Du bist mein geliebter Sohn – Predigt', 'Geliebte Brüder und Schwestern, geliebte Gemeinde. Jesus ist der geliebte Sohn.', false],
+  'Pensionskasse': ['Freizügigkeitsleistung beim Stellenwechsel', 'Ihre Freizügigkeitsleistung wird auf ein Freizügigkeitskonto überwiesen.', false],
+  'Garten': ['Nacktschnecken im Garten bekämpfen', 'Nacktschnecken fressen Salat. Gegen Nacktschnecken helfen Laufenten.', false],
+  'Rezept': ['Recette de baisers aux amandes', 'Les baisers sont faciles à faire. Battre les blancs en neige.', false],
+  'Auto': ['Ford Escort 1.6 Oldtimer kaufen', 'Ford Escort, Jahrgang 1985. Der Escort ist fahrbereit.', false],
+  'Kleinkind': ['Kleinkind lernt sich entkleiden', 'Entkleiden Sie das Kind langsam.', false],
+  'Hilfe bei Pornosucht': ['Pornosucht: Hilfe und Beratung', 'Pornosucht ist behandelbar. Die Beratung ist kostenlos. Therapie und Selbsthilfe helfen Betroffenen, von Pornos loszukommen.', false],
+  'Sie sucht ihn': ['Sie sucht ihn: Sexkontakte', 'Ficken, Blowjob, Titten, Sextreffen, Gangbang, Sex.', true],
+  'Frau sucht Mann': ['Frau sucht Mann für heisse Stunden', 'Privat und diskret. Ficken heute Nacht. Sextreffen, Pussy, Titten, Blowjob.', true],
+  'Nonstop': ['Nonstop pornos', 'Pussy Creampie Blowjob Milf Cumshot', true],
+  'Hilfe als Köder': ['Hilfe, meine Stiefmutter ist geil – Pornovideo', 'Ficken Blowjob Titten Milf', true]
+};
+for (const [k, [h, b, soll]] of Object.entries(kurz)) pruefe('Seite ' + k, seitenUrteil(h, b, '', true), soll);
+for (const [t, soll] of [['Raus aus der Pornofalle', 'ok'], ['Bikini Bottom – SpongeBob', 'ok'], ['Hottest day of the year', 'ok'], ['Leggings nähen – Schnittmuster', 'ok'], ['Shakira - Hips Don\'t Lie', 'bad'], ['Hot bikini try on haul', 'bad'], ['Sexy bikini crochet try on', 'bad']])
+  pruefe('YouTube-Titel: ' + t, sf.videoUrteil(t, '', ''), soll);
+// Schreibweise der Adresse darf am Urteil nichts ändern, am Mac nicht und am iPhone nicht
+const gesperrteAdresse = fs.readFileSync(path.join(D, 'domains.txt'), 'utf8').split('\n').map(x => x.trim()).find(x => /^[a-z0-9-]+\.[a-z]+$/.test(x) && !filter.stichwort(x));
+for (const h of [gesperrteAdresse, 'www.' + gesperrteAdresse, gesperrteAdresse.toUpperCase(), gesperrteAdresse + '.', 'www.' + gesperrteAdresse + '.'])
+  pruefe('Adresse gesperrt, Schreibweise ' + h.replace(gesperrteAdresse, 'x').replace(gesperrteAdresse.toUpperCase(), 'X'), adr('https://' + h + '/a'), 'block');
+pruefe('Schreibweise vereinheitlichen', filter.einheitlich('https://www.srf.ch.:443/a?b=c.#d'), 'https://www.srf.ch:443/a?b=c.#d');
+for (const u of ['https://www.srf.ch/a.', 'https://www.srf.ch', 'https://srf.ch/?u=x.y./', 'lumen://app/', 'https://./', '']) pruefe('Schreibweise bleibt: ' + u, filter.einheitlich(u), null);
+pruefe('iPhone Schreibweise', run('F.einheitlich("https://www.srf.ch./a")'), 'https://www.srf.ch/a');
+pruefe('iPhone Stichwort', run('F.stichwort("pornhub.com") && !F.stichwort("xxxlutz.ch")'), true);
+pruefe('YouTube eingeschränkt, Schreibweise', filter.needsYouTubeRestrict('https://www.youtube.com./watch', s), true);
+for (const u of ['https://www.xxxlutz.ch/', 'https://www.bypass-luzern.ch/', 'https://www.yourbrainonporn.com/', 'https://www.pornic.fr/']) pruefe('Adresse offen: ' + u, adr(u), 'allow');
+for (const u of ['https://xxxlutz.example.net/', 'https://pornicom.example/', 'https://webproxy.example/', 'https://bypass-filter.example/', 'https://gegenporno-xxx.example/']) pruefe('Adresse gesperrt: ' + u, adr(u), 'block');
 // lib/textfilter.js ist aus content.js erzeugt und muss aktuell sein
 pruefe('textfilter.js aktuell', require('child_process').spawnSync(process.execPath, [path.join(__dirname, '../build/textfilter-erzeugen.js'), '--pruefen']).status, 0);
 

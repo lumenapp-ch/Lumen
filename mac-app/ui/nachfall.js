@@ -16,14 +16,23 @@
   const APPS = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['snapchat', 'Snapchat']];
   const auswahl = ausrichtung => Object.keys(FALL).filter(k => k !== (ausrichtung === 'ohne' ? 'fern' : 'warum'));
   // Eigener Grund: nur Wörter vergleichen, auf dem Gerät. Wer vom Sterben schreibt, bekommt sofort die Anlaufstellen.
-  const NOT = /nicht mehr leben|umbringen|umzubringen|suizid|selbstmord|etwas antun|(will|möchte|wollte) sterben|kill myself|suicid|want to die|end my life|hurt myself|harm myself|me tuer|mourir|en finir avec la vie|me faire du mal|uccider|ammazzar|morire|farla finita|farmi del male/i;
+  const NOT = [
+    // Deutsch
+    /nicht (mehr|länger) (weiter)?leben|nicht mehr (da|hier) sein|nicht mehr aufwachen|umbringen|umzubringen|umgebracht|bringe? mich( \S+)? um|suizid|selbstmord|selbst ?tötung|(mir|mich) (\S+ )?(etwas|was) an(tun|getan|zutun)|leben (zu )?(nehmen|genommen|beenden)|(will|möchte|wollte|würde)( \S+){0,3} sterben|(wäre|bin|sei)( \S+){0,3} tot\b|tot (zu )?(sein|wäre)|mich( selbst)? (zu )?(töten|verletz|geritzt|ritzen|schneiden)|selbst ?verletz/i,
+    // Englisch
+    /kill(ing)? myself|suicid|want(ed)? to die|wanna die|end(ing)? (my life|it all)|(hurt|harm|cut)(ing|ting)? myself|self[- ]?harm|(don'?t|not|no longer) want to (live|be alive|be here|wake up)|better off dead|wish i (was|were) dead/i,
+    // Französisch
+    /me tuer|mourir|en finir|me faire (du|de) mal|me suicid|plus (envie de )?vivre|m'ôter la vie|être mort|me couper|me scarifier/i,
+    // Italienisch
+    /uccider|ammazzar|morire|farla finita|farmi (del )?male|non (voglio|vorrei|ho voglia di)( \S+)? vivere|togli\S* la vita|essere mort|tagliarmi/i
+  ];
   const WORT = {
     de: { allein: /allein|einsam|niemand|streit|gestritten|verlassen|heimweh|freund/i, offen: /insta|tiktok|snap|youtube|scroll|serie|film|werbung|social|video|bild/i, spaet: /spät|nacht|bett|handy|laptop|\bbad\b|schlafzimmer/i, leer: /müde|leer|langweil|stress|druck|arbeit|chef|schule|prüfung|ärger|wut|wütend|traurig|angst|frust|krank/i, tief: /gott|gebet|beten|messe|beicht|sinnlos|egal/i },
     en: { allein: /alone|lonely|nobody|argu|fight|homesick|friend/i, offen: /insta|tiktok|snap|youtube|scroll|series|film|movie|advert|social|video|picture/i, spaet: /late|night|\bbed|phone|laptop|bathroom/i, leer: /tired|empty|bored|stress|pressure|work|boss|school|exam|angry|anger|\bsad\b|afraid|anxi|frustrat|\bill\b|sick/i, tief: /\bgod\b|pray|\bmass\b|confess|pointless|meaningless/i },
     fr: { allein: /\bseule?\b|solitude|personne|disput|abandonn|\bami/i, offen: /insta|tiktok|snap|youtube|scroll|défil|série|film|pub\b|réseau|vidéo|image/i, spaet: /tard|nuit|\blit\b|téléphone|portable|salle de bains?|chambre/i, leer: /fatigu|vide|ennu|stress|pression|travail|chef|école|examen|colère|énerv|triste|peur|angoiss|frustr|malade/i, tief: /dieu|pri[eè]r|\bprié|messe|confess|absurde|aucun sens/i },
     it: { allein: /\bsol[oa]\b|solitudine|nessuno|litig|abbandon|\bamic/i, offen: /insta|tiktok|snap|youtube|scroll|scorr|serie|film|pubblicità|social|video|immagin/i, spaet: /tardi|notte|letto|telefono|cellulare|portatile|bagno|camera/i, leer: /stanc|vuot|noia|annoi|stress|pressione|lavoro|capo|scuola|esame|rabbia|arrabbi|triste|paura|ansia|frustr|malat/i, tief: /\bdio\b|preg|messa|confess|inutile|senza senso/i }
   };
-  const inNot = txt => NOT.test(txt);
+  const inNot = txt => { const x = String(txt).replace(/[\u2018\u2019]/g, "'"); return NOT.some(r => r.test(x)); };
   function erraten(txt, sprache, ausrichtung) { const w = WORT[sprache] || WORT.de, k = Object.keys(w).find(x => w[x].test(txt)); return k === 'tief' ? (ausrichtung === 'ohne' ? 'warum' : 'fern') : k || ''; }
   // Reine Tage unter den letzten 30: nur, was im Tagebuch steht. Unter zehn wäre die Zahl kein Trost, dann null.
   function reineTage(days, letzte30) { const n = letzte30.filter(k => days[k] && days[k].rein === true).length; return n >= 10 ? n : null; }
@@ -34,6 +43,8 @@
   // Bild des Hauses neben dem Text, am Handy darüber; gibt den Platz für den Text zurück
   const mitBild = box => { const w = el('div', 'nf-mitbild'), b = el('div', 'nf-bild'), x = el('div'); b.setAttribute('aria-hidden', 'true'); b.style.backgroundImage = `url("bilder/haus-${window.lumenAusrichtung === 'ohne' ? 'ohne-' : ''}${window.LUMEN_LANG || 'de'}.jpg")`; w.append(b, x); box.append(w); return x; };
   const zeile = (gross, klein, fn, cls) => { const b = knopf('', 'nf-wahl' + (cls ? ' ' + cls : ''), fn); b.append(el('b', '', gross)); if (klein) b.append(el('span', '', klein)); return b; };
+  // Eine Wortliste findet nie alles: Wo jemand selbst schreibt, steht der Weg zu den Anlaufstellen immer da
+  const reden = () => zeile('Geht es dir sehr schlecht?', 'Hier findest du jemanden zum Reden.', () => window.lumen.ui('seite', 'anlaufstellen'));
   const helferCmd = (cmd, arg) => window.lumen.diary('helfer', { cmd, arg });
   const schreibKnopf = (name, saetze) => { // Nachricht vorbereiten, abschicken muss man sie selbst
     const w = el('div', 'nf-schreiben'), b = knopf(name ? t('{0} schreiben').replace('{0}', name) : 'Jemandem schreiben', 'sec', () => window.lumenHelferSchreiben(w, helferCmd, saetze.map(t)));
@@ -69,14 +80,14 @@
       grund = '';
       const f = el('form', 'nf-eigen'), i = el('input'), w = knopf('Weiter', 'sec'); w.type = 'submit'; i.maxLength = 200; i.placeholder = 'Anderer Grund'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Anderer Grund');
       f.append(i, w); f.onsubmit = e => { e.preventDefault(); grund = i.value.trim(); if (grund) eigener(); };
-      seite(el('h3', '', 'Welche Säule möchtest du stärken?'), el('p', '', 'Tippe an, was gestern am ehesten gestimmt hat.'), ...wahl.map(k => zeile(FALL[k].satz, NAME[FALL[k].s], () => hilfe(k))), f,
+      seite(el('h3', '', 'Welche Säule möchtest du stärken?'), el('p', '', 'Tippe an, was gestern am ehesten gestimmt hat.'), ...wahl.map(k => zeile(FALL[k].satz, NAME[FALL[k].s], () => hilfe(k))), f, reden(),
         reihe(knopf('Ich weiss es nicht', 'sec', async () => { await o.sende({ vor: 'egal' }); schluss('Das ist in Ordnung.', 'Du musst es nicht wissen. Steh auf und mach heute den nächsten kleinen Schritt.'); }), knopf('Später', 'sec', spaeter)));
     }
     function eigener() {
       if (inNot(grund)) return seite(el('h3', '', 'Bitte bleib damit nicht allein.'), el('p', '', 'Sprich jetzt mit einem Menschen. Bei den Anlaufstellen findest du Nummern, die Tag und Nacht da sind.'), reihe(knopf('Anlaufstellen öffnen', 'nf-haupt', () => window.lumen.ui('seite', 'anlaufstellen')), knopf('Zurück', 'sec', frage)));
       const v = erraten(grund, window.LUMEN_LANG || 'de', art), zitat = el('p', 'nf-plan', '«' + grund + '»'); zitat.translate = false;
       seite(el('h3', '', 'Danke für deine Ehrlichkeit.'), zitat, el('p', '', 'Was soll dir beim nächsten Mal helfen?'),
-        ...wahl.slice().sort((a, b) => (b === v) - (a === v)).map(k => zeile(FALL[k].knopf, t(NAME[FALL[k].s]) + (k === v ? ', ' + t('unser Vorschlag') : ''), () => hilfe(k), k === v ? 'vor' : '')), reihe(knopf('Zurück', 'sec', frage)));
+        ...wahl.slice().sort((a, b) => (b === v) - (a === v)).map(k => zeile(FALL[k].knopf, t(NAME[FALL[k].s]) + (k === v ? ', ' + t('unser Vorschlag') : ''), () => hilfe(k), k === v ? 'vor' : '')), reden(), reihe(knopf('Zurück', 'sec', frage)));
     }
     // Die Hilfe zeigen und auf Wunsch gleich einrichten
     function hilfe(k) {

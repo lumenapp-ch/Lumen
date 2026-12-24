@@ -7320,7 +7320,21 @@ var require_content2 = __commonJS({
               if (!geschuetzt(v) || !schwarz()) r = await send({ type: "classify", src: "video-frame", dataUrl: bild });
             } else {
               const src = v.currentSrc || v.src;
-              r = /^https?:/i.test(src) ? await send({ type: "classify", src: "video-frame", videoUrl: src, t: v.currentTime }) : null;
+              const warten = setTimeout(() => {
+                if (gen !== v.__kfGen || live || v.paused || istAnruf(v) || v.getAttribute("data-kf") === "bad") return;
+                const u = unknownVerdict();
+                setState(v, u);
+                if (u === "bad") {
+                  v.__kfOk = 0;
+                  v.__kfFail = Math.max(v.__kfFail || 0, 3);
+                  liveStumm(v);
+                }
+              }, 3e3);
+              try {
+                r = /^https?:/i.test(src) ? await send({ type: "classify", src: "video-frame", videoUrl: src, t: v.currentTime }) : null;
+              } finally {
+                clearTimeout(warten);
+              }
               if ((!r || !r.ok) && live) {
                 liveStumm(v);
                 setState(v, "bad");
@@ -7607,7 +7621,8 @@ var require_content2 = __commonJS({
         "sexting",
         "cumshot\\p{L}*",
         "creampie",
-        "fick\\p{L}*",
+        "fick(?!er(?:t|s)|ett|ensch|l|el)\\p{L}*",
+        "gefickt\\p{L}*",
         "bumsen",
         "pussy",
         "titten",
@@ -7623,6 +7638,7 @@ var require_content2 = __commonJS({
         "fetisch\\p{L}*",
         "fetish\\p{L}*",
         "callgirl\\p{L}*",
+        "escort[- ]?(?:agentur\\p{L}*|damen?|girls?|lad(?:y|ys|ies))",
         "bordell\\p{L}*",
         "strip-?club\\p{L}*",
         "sexarbeit\\p{L}*",
@@ -7631,7 +7647,7 @@ var require_content2 = __commonJS({
         "sexdate\\p{L}*",
         "one-night-stand\\p{L}*",
         "hookup\\p{L}*",
-        "baise\\p{L}*",
+        "bais(?:e|\xE9|\xE9e|ent|eur|euse)s?",
         "salope\\p{L}*",
         "scopa(?:re|ta)",
         "sesso orale",
@@ -7667,11 +7683,8 @@ var require_content2 = __commonJS({
         "wardrobe malfunction",
         "thirst trap\\p{L}*",
         "oben ohne",
-        "st\xF6hnt\\p{L}*",
-        "st\xF6hnen",
-        "moan\\p{L}*",
+        "moan(?:s|ed|ing)?",
         "liebesspiel\\p{L}*",
-        "vorspiel",
         "foreplay",
         "quickie",
         "wollust",
@@ -7679,12 +7692,8 @@ var require_content2 = __commonJS({
         "tabulos\\p{L}*",
         "zieht sich aus",
         "zog sich aus",
-        "entkleid\\p{L}*",
-        "undress\\p{L}*",
-        "g\xE9mi\\p{L}*",
-        "d\xE9shabill\\p{L}*",
-        "gemit\\p{L}*",
-        "spogliat\\p{L}*",
+        "undress(?:es|ing)? (?:her|him|any|girls?|women|woman|people|photos?)",
+        "entkleidet (?:sie|ihn|frauen|m\xE4dchen)",
         "perizoma",
         "scollatissim\\p{L}*",
         // weitere Sprachen (21.12.): Spanisch, Portugiesisch, Niederländisch, Polnisch, Russisch, Türkisch
@@ -7707,7 +7716,7 @@ var require_content2 = __commonJS({
         "\u043F\u043E\u0440\u043D\\p{L}*",
         "\u043C\u0438\u043D\u0435\u0442\\p{L}*",
         "\u0448\u043B\u044E\u0445\\p{L}*",
-        "\u0442\u0440\u0430\u0445\\p{L}*",
+        "\u0442\u0440\u0430\u0445(?!\u0435[\u0438\u044F\u0439\u044E\u0435])\\p{L}*",
         "\u0433\u043E\u043B\u044B\u0435 (?:\u0434\u0435\u0432\u0443\u0448\u043A\u0438|\u0436\u0435\u043D\u0449\u0438\u043D\u044B)",
         "siki\u015F\\p{L}*",
         "\xE7\u0131plak (?:kad\u0131n|k\u0131z)\\p{L}*",
@@ -7722,6 +7731,15 @@ var require_content2 = __commonJS({
       ]);
       const EXPLICIT_CJK = /(エロ動画|エロ画像|アダルト動画|セックス|ポルノ|無修正|色情|做爱|黄片|成人视频|成人影片|裸照|야동|섹스|포르노)/gu;
       const SEXUAL = rx([
+        "vorspiel",
+        "st\xF6hnt\\p{L}*",
+        "st\xF6hnen",
+        "entkleid\\p{L}*",
+        "undress(?:es|ing)?",
+        "g\xE9miss\\p{L}*",
+        "gemit\\p{L}*",
+        "d\xE9shabill\\p{L}*",
+        "spogliat[aoie]",
         "sex",
         "sexy",
         "sexuell\\p{L}*",
@@ -7749,14 +7767,14 @@ var require_content2 = __commonJS({
         "erotic\\p{L}*",
         "\xE9rotique",
         "erotico",
-        "nackt\\p{L}*",
+        "nackt(?!schneck|mull|samer)\\p{L}*",
         "naked",
         "nude",
         "nudity",
         "nu(?:e|es)",
         "nudo",
         "nuda",
-        "escort\\p{L}*",
+        "escort(?!ed|ing)\\p{L}*",
         "prostitu\\p{L}*",
         "rotlicht\\p{L}*",
         "stripper\\p{L}*",
@@ -7768,7 +7786,7 @@ var require_content2 = __commonJS({
         "reizw\xE4sche",
         "unterw\xE4sche",
         "bikini\\p{L}*",
-        "freiz\xFCgig\\p{L}*",
+        "freiz\xFCgig(?!keit)\\p{L}*",
         "verf\xFChr\\p{L}*",
         "seduc\\p{L}*",
         "s\xE9duction",
@@ -7976,10 +7994,12 @@ var require_content2 = __commonJS({
       ]);
       const count = (re, t) => (t.match(re) || []).length;
       const HELP_STARK = /(porno?sucht|pornografiesucht|sexsucht|porn(?:ography)? addiction|pornoabhängig\p{L}*|frei von porn\p{L}*|freiheit von porn\p{L}*|porno-?frei|porn-?free|loskommen|ausstieg|aufhören|aufhoeren|quit porn|stop porn|nofap|recovery|rückfall|keusch\p{L}*|reinheit|befrei\p{L}*|freedom from|break free|dépendance|dipendenza|addiction)/iu;
-      const HART = new RegExp("(?:^|[^\\p{L}])(xxx|hentai|nsfw|camgirl\\p{L}*|onlyfans|fansly|blowjob\\p{L}*|handjob\\p{L}*|gangbang\\p{L}*|cumshot\\p{L}*|creampie|milf|dildo\\p{L}*|pussy|titten|threesome|gruppensex|analsex|oralsex|sexvideo\\p{L}*|sexfilm\\p{L}*|sexcam\\p{L}*|nacktbild\\p{L}*|nacktvideo\\p{L}*|nudes|striptease|lapdance|fick\\p{L}*|bumsen)(?=$|[^\\p{L}])", "giu");
+      const HART = new RegExp("(?:^|[^\\p{L}])(xxx|hentai|nsfw|camgirl\\p{L}*|onlyfans|fansly|blowjob\\p{L}*|handjob\\p{L}*|gangbang\\p{L}*|cumshot\\p{L}*|creampie|milf|dildo\\p{L}*|pussy|titten|threesome|gruppensex|analsex|oralsex|sexvideo\\p{L}*|sexfilm\\p{L}*|sexcam\\p{L}*|nacktbild\\p{L}*|nacktvideo\\p{L}*|nudes|striptease|lapdance|fick(?!er(?:t|s)|ett|ensch|l|el)\\p{L}*|bumsen|salope\\p{L}*|fellation\\p{L}*|partouze\\p{L}*|pompin\\p{L}*)(?=$|[^\\p{L}])", "giu");
       const hartZahl = (t) => (normText(t).match(HART) || []).length;
+      const hartArten = (t) => new Set([...normText(t).matchAll(HART)].map((m) => m[1].toLowerCase())).size;
       const HELP = /(hilf\p{L}*|helfen|gegen|loskommen|los\s?werden|aufhören|aufhoeren|überwind\p{L}*|befrei\p{L}*|sucht\p{L}*|süchtig\p{L}*|abhängig\p{L}*|entzug\p{L}*|rückfall\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|therapie\p{L}*|beratung\p{L}*|keusch\p{L}*|reinheit|beichte|nofap|quit\p{L}*|stop(?:p(?:en)?)?|overcom\p{L}*|recover\p{L}*|addict\p{L}*|how to stop|break free|freedom from|aide|aiuto|arrêter|smettere|sortir de|uscire da|dépendance|dipendenza|help)/iu;
-      const WEAK = /^(heiss\p{L}*|hot|lust|flirt\p{L}*|dating|im bett|nacht mit|intim\p{L}*|sinnlich\p{L}*|leidenschaftlich\p{L}*|bikini\p{L}*|unterwäsche|geil\p{L}*|chaude?s?|coquin\p{L}*|seins|amante|amants?|begehren|desire|désir|desiderio|curves|flaunt\p{L}*|sizzling|provocative|revealing|sheer|aufs bett|ins bett|into bed|onto the bed|on the bed|prickelnd\p{L}*|tanga\p{L}*|thong\p{L}*|bollent\p{L}*|provocant\p{L}*|excité\p{L}*|eccitat\p{L}*|ausgezogen|erregt\p{L}*)$/iu;
+      const WEAK = /^(vorspiel|stöhn\p{L}*|entkleid\p{L}*|undress\p{L}*|gémiss\p{L}*|gemit\p{L}*|déshabill\p{L}*|spogliat\p{L}*|affäre\p{L}*|geliebte\p{L}*|liebhaber\p{L}*|verführ\p{L}*|seduc\p{L}*|séduction|brüste|nag(?:ie|a|i|o)|nues|heiss\p{L}*|hot|lust|flirt\p{L}*|dating|im bett|nacht mit|intim\p{L}*|sinnlich\p{L}*|leidenschaftlich\p{L}*|bikini\p{L}*|unterwäsche|geil\p{L}*|chaude?s?|coquin\p{L}*|seins|amante|amants?|begehren|desire|désir|desiderio|curves|flaunt\p{L}*|sizzling|provocative|revealing|sheer|aufs bett|ins bett|into bed|onto the bed|on the bed|prickelnd\p{L}*|tanga\p{L}*|thong\p{L}*|bollent\p{L}*|provocant\p{L}*|excité\p{L}*|eccitat\p{L}*|ausgezogen|erregt\p{L}*)$/iu;
+      const HILFE_TITEL = new RegExp(B + "(hilf\\p{L}*|helfen|loskommen|los\\s?werden|aufh\xF6ren|aufhoeren|\xFCberwind\\p{L}*|befrei\\p{L}*|\\p{L}+sucht|sucht(?:hilfe|beratung|klinik|therapie|gefahr|pr\xE4vention)\\p{L}*|s\xFCchtig\\p{L}*|abh\xE4ngig\\p{L}*|entzug\\p{L}*|r\xFCckfall\\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|\\p{L}*therapie\\p{L}*|\\p{L}*beratung\\p{L}*|keusch\\p{L}*|reinheit|beichte|nofap|quit(?:ting|s)?|stop(?:p(?:en|t)?)?|gegen|overcom\\p{L}*|recover\\p{L}*|addict\\p{L}*|break free|freedom from|aide|aiuto|arr\xEAter|smettere|sortir de|uscire da|d\xE9pendance|dipendenza|help)" + E, "iu");
       const SHOP_OK = /^(unterwäsche|dessous|lingerie|bikini\p{L}*)$/iu;
       const UNSICHTBAR = /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/g;
       const DOPPEL = { \u0430: "a", \u0432: "b", \u0435: "e", \u0451: "e", \u043A: "k", \u043C: "m", \u043D: "h", \u043E: "o", \u0440: "p", \u0441: "c", \u0442: "t", \u0443: "y", \u0445: "x", \u0456: "i", \u0458: "j", \u0455: "s", "\u0501": "d", "\u051B": "q", "\u051D": "w", \u03B1: "a", \u03B2: "b", \u03B5: "e", \u03B9: "i", \u03BA: "k", \u03BD: "v", \u03BF: "o", \u03C1: "p", \u03C4: "t", \u03C5: "u", \u03C7: "x" };
@@ -7995,7 +8015,23 @@ var require_content2 = __commonJS({
         const a = scoreText1(normText(t)), oa = ohneAkzente(t) !== t ? scoreText1(ohneAkzente(normText(t))) : a;
         return { ex: Math.max(a.ex, oa.ex), sex: Math.max(a.sex, oa.sex), ctx: Math.max(a.ctx, oa.ctx) };
       }
+      const HARMLOS = rx([
+        "ford escort\\p{L}*",
+        "police escort\\p{L}*",
+        "escort (?:destroyers?|carriers?|fighters?|vessels?)",
+        "(?:great|blue|coal|long-tailed|marsh|willow) tits?",
+        "xxx\\.? (?:ol[iy]mp\\p{L}*|lutz|jeux olympiques|giochi olimpici)",
+        "(?:au|ci|en|l\xE0|par)[- ]dessous",
+        "dessous (?:de|du|des)(?! (?:dentelle|soie|femme|luxe))",
+        "sexualdimorph\\p{L}*",
+        "sexual (?:dimorphism|selection)",
+        "sexuelle(?:r|n)? (?:bel\xE4stigung\\p{L}*|\xFCbergriff\\p{L}*)",
+        "bikini-?atoll\\p{L}*",
+        "warenfetisch\\p{L}*",
+        "fetisch der ware"
+      ]);
       function scoreText1(t) {
+        t = t.replace(HARMLOS, " ");
         const ex = count(EXPLICIT, t) + count(EXPLICIT_CJK, t);
         const all = [...t.matchAll(SEXUAL)].map((m) => m[1].toLowerCase()).filter((w) => !(shopPage && SHOP_OK.test(w)));
         const strong = all.filter((w) => !WEAK.test(w)).length;
@@ -8043,8 +8079,10 @@ var require_content2 = __commonJS({
         const density = (b.ex * 5 + b.sex * 2) / Math.max(1, words / 400);
         const serious = ctx2 >= 4 && h.ex === 0 && b.ex <= 2;
         if (serious) return false;
-        if (HELP.test(head + " " + q) && b.ex <= Math.max(8, words / 120)) return false;
+        const grob = hartZahl(head + " " + body);
+        if (HILFE_TITEL.test(head + " " + q) && b.ex <= Math.max(8, words / 120) && (grob === 0 || grob <= 3 && b.ctx >= 2 || b.ctx >= 2 * grob)) return false;
         if (HELP_STARK.test(head + " " + q) && hartZahl(body) <= 3 && b.ctx >= 3 && h.ex <= 3) return false;
+        if (density >= 20 && ctx2 < 3 && hartArten(body) >= 3) return true;
         if (headHit && (h.ex >= 1 || b.ex + b.sex >= 2)) return true;
         if (density < (strict ? 6 : 10)) return false;
         return "abschnitte";
@@ -8114,7 +8152,7 @@ var require_content2 = __commonJS({
           const box = el.closest('article,li,[class*="teaser"],[class*="card"],[class*="story"]') || el;
           const roh = (box.innerText || "").slice(0, 2e3), txt = kiBericht ? kiSauber(roh, kiBericht, 3) : kiSauber(roh, roh, 1);
           const sc = scoreText(txt);
-          const helpful = (sc.ctx >= 2 || HELP.test(txt)) && sc.ex <= 2;
+          const helpful = (sc.ctx >= 2 || (sc.ex ? HILFE_TITEL.test(txt) && !hartZahl(txt) : HELP.test(txt))) && sc.ex <= 2;
           const bad = helpful || sc.ctx >= 2 && sc.ex === 0 ? false : sc.ex >= 1 || sc.sex >= (strict ? 1 : 2);
           if (bad) {
             box.setAttribute("data-kf-text", "bad");

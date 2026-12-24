@@ -529,6 +529,6 @@ body.heuteneu.mitfrage #zf{order:-1;margin:0 0 14px}
    sonst fehlen dem Haus die äusseren Säulen. Gleiche Grenze wie «Dein Haus» (saeule.css) */
 html.ipad .ov-page #ovSos.tf-nacht .hz-bild{height:calc(100vh + env(safe-area-inset-bottom))}
 @media (max-width:760px){html.ipad .ov-page #ovSos.tf-nacht .hz-bild{height:50vw;background-position:50% 85%}}
-@media (min-width:761px) and (max-width:1000px) and (max-aspect-ratio:5/4){html.ipad .ov-page #ovSos.tf-nacht{display:block}
+@media (min-width:761px) and (max-width:1040px) and (max-aspect-ratio:5/4){html.ipad .ov-page #ovSos.tf-nacht{display:block}
   html.ipad .ov-page #ovSos.tf-nacht .hz-bild{position:relative;height:52vw;background-position:50% 85%}
   html.ipad .ov-page #ovSos.tf-nacht .hz-text{max-width:700px;margin:0 auto}}

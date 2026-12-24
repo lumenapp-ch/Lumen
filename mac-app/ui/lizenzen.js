@@ -107,6 +107,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
   } else {
     zeile(b, 'Werbeblocker und Cookie-Hinweise', 'EasyList, EasyPrivacy, EasyList Germany und EasyList Cookie List (The EasyList authors, CC BY-SA 3.0), für das iPhone in das Format von WebKit umgewandelt; die umgewandelten Listen stehen unter derselben Lizenz. Regeln von DuckDuckGo Autoconsent (MPL-2.0).', ['CC BY-SA 3.0', 'MPL-2.0'], ['easylist.to', 'https://easylist.to']);
   }
+  zeile(b, 'DuckDuckGo Autoconsent', 'Regeln, mit denen Lumen Cookie-Hinweise ablehnt. Der Quellcode ist öffentlich.', ['MPL-2.0'], ['github.com/duckduckgo/autoconsent', 'https://github.com/duckduckgo/autoconsent']);
 }
 
 // ---------- Erkennung auf dem Gerät ----------
