@@ -678,14 +678,6 @@ html{scroll-padding-top:76px}
 .h.da .s:nth-child(3){transition-delay:.55s}
 .h.da .s:nth-child(4){transition-delay:.65s}
 .eh{padding:150px 0 0}
-.eh .dr{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:56px;align-items:start;margin-top:48px}
-.eh h3{font:600 28px/1.2 Titel;margin:0 0 16px;text-wrap:balance}
-.eh ul{margin:0 0 20px;padding:0;list-style:none}
-.eh li{position:relative;padding-left:24px;margin:0 0 14px;font-size:20px}
-.eh li:before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:#d99a4e}
-.eh h2.g{font-size:clamp(40px,4.4vw,62px)}
-.eh p{font-size:20px;margin:0 0 18px;max-width:32em}
-.eh a{font-weight:700;border-bottom:2px solid #d99a4e;text-decoration:none}
 #schutz .bild{background-image:url(img/foto/stadt-mont-saint-michel.jpg);background-position:46% 60%}
 #verzicht .bild{background-image:url(img/foto/meer-nebelsteg.jpg);background-position:50% 62%}
 #gewohnheiten .bild{background-image:url(img/foto/himmel-kornfeld.jpg);background-position:50% 70%}
@@ -700,19 +692,25 @@ html{scroll-padding-top:76px}
 .neunzig .lead,.ab .lead{margin-top:18px}
 .ab .lead{font-weight:700;font-size:clamp(21px,2vw,25px);line-height:1.35;max-width:26em}
 .kopfu.frag{padding-bottom:64px}
-.fragen .stm{display:block;border:0;margin:0 0 58px;padding:28px 28px 56px;border-radius:32px;background:#f6e9cf;scroll-margin-top:110px}
+.stm{padding:28px;border-radius:32px;background:#f6e9cf}
+.fragen .stm{display:block;border:0;margin:0 0 58px;padding:56px 64px;scroll-margin-top:110px}
+.fragen .stm .lead{margin-bottom:36px}
+.fragen .stm .wo{padding:0}
+.fragen .stm .mz{margin:32px 0 0}
+.stm .mz{margin:30px 36px 14px;font-size:20px}
+.stm .mz a{font-weight:700;border-bottom:2px solid #d99a4e;text-decoration:none}
+#ehrlich{scroll-margin-top:0}
 .fragen .stm[hidden]{display:none}
 .kopf3{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center}
 .kopf3>div:first-child{padding:28px 0 28px 36px}
-.kopf3 .foto{align-self:stretch;min-height:380px;border-radius:22px;background:url(img/foto/himmel-kornfeld.jpg) 40% 40%/cover}
-.stm h2{font-size:clamp(40px,4.4vw,62px)}
+.kopf3 .foto{align-self:stretch;min-height:380px;border-radius:22px;background:url(img/foto/wasser-segelboot-im-abendlicht.jpg) 38% 50%/cover}
+.stm h2{font-size:clamp(40px,4.4vw,62px);line-height:1.08}
 .stm .lead{font-size:21px;line-height:1.5;margin:20px 0 0}
 .stm ol{list-style:none;margin:28px 0 0;padding:0;counter-reset:s;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .stm li{counter-increment:s;position:relative;padding:30px 32px 30px 96px;border-radius:22px;background:#fffaf0}
 .stm li:before{content:counter(s);position:absolute;left:28px;top:28px;width:46px;height:46px;border-radius:50%;background:#d99a4e;color:#26304f;font:600 25px/46px Titel;text-align:center}
 .stm h3{font:600 25px/1.25 Titel;margin:0 0 8px;text-wrap:balance}
 .stm li p{font-size:19px;line-height:1.5}
-.stm .gw{font:600 30px/1.2 Titel;margin:52px 36px 22px}
 .stm .wo{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:40px;padding:0 36px;font-size:18px;line-height:1.5}
 .stm .wo h3{font:700 19px/1.3 Text;margin-bottom:6px}
 button.btn{font-family:Text;cursor:pointer}
@@ -734,7 +732,9 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){
 .h{grid-template-rows:570px 168px}
 .eh{padding-top:96px}
-.fragen .stm{margin:0 -10px 44px;padding:12px 12px 34px;border-radius:26px}
+.stm{margin:0 -10px;padding:12px;border-radius:26px}
+.fragen .stm{margin:0 -10px 44px;padding:32px 24px}
+.stm .mz{margin:24px 12px 16px;font-size:19px}
 .kopf3{grid-template-columns:1fr;gap:0}
 .kopf3 .foto{order:-1;min-height:210px}
 .kopf3>div:first-child{padding:26px 12px 6px}
@@ -743,10 +743,7 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 .stm li{padding:22px 20px 22px 76px}
 .stm li:before{left:18px;top:20px;width:42px;height:42px;line-height:42px}
 .stm h3{font-size:22px}
-.stm .gw{margin:36px 12px 16px}
 .stm .wo{grid-template-columns:1fr;gap:22px;padding:0 12px}
-.eh .dr{grid-template-columns:1fr;gap:36px;margin-top:32px}
-.eh p,.eh li{font-size:19px}
 .s[data-k=glaube]{background-position:84% 40%}
 .s[data-k=glaube]>span{left:18px;writing-mode:horizontal-tb;font-size:46px}
 .s[data-k=glaube]>span i{display:block;font-size:18px;margin-top:8px}
