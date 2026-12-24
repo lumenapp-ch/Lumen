@@ -226,4 +226,3 @@ Handys mit mobilen Daten nutzen das WLAN nicht. Dafür hilft die Lumen-App oder 
 Andere Handys || Autres téléphones || Altri telefoni || Other phones
 Fernseher mit Google TV (z. B. Sony, Philips) || Téléviseurs avec Google TV (p. ex. Sony, Philips) || Televisori con Google TV (ad es. Sony, Philips) || TVs with Google TV (e.g. Sony, Philips)
 Weniger zeigen || Afficher moins || Mostra meno || Show less
-Ganzen Tag zeigen || Afficher toute la journée || Mostra tutta la giornata || Show the whole day
