@@ -896,3 +896,24 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 .ende h2{font-size:46px}
 h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 }
+.sti{padding:120px 0 130px}
+.sti .lead{font-size:21px;margin-top:22px;max-width:34em}
+.sti .gross{display:grid;grid-template-columns:1.05fr 1fr;margin-top:56px;border-radius:28px;overflow:hidden;background:#26304f;color:#fff}
+.sti .gross i{display:block;min-height:500px;background:url(img/foto/wasser-segelboot-im-abendlicht.jpg) 50% 50%/cover}
+.sti figure{margin:0;display:flex;flex-direction:column}
+.sti .gross figure{padding:56px;justify-content:center}
+.sti blockquote{margin:0;font:500 25px/1.36 Titel;text-wrap:pretty;overflow-wrap:break-word}
+.sti .gross blockquote{font-size:clamp(28px,2.8vw,40px);line-height:1.24}
+.sti figcaption{font-size:18px;margin-top:auto;padding-top:26px}
+.sti .gross figcaption{margin-top:0}
+.sti figcaption b{display:block}
+.sti .weitere{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:20px}
+.sti .weitere figure{background:#f6e9cf;border-radius:24px;padding:30px 32px}
+.sti .auch{font-size:18px;margin-top:34px}.sti .auch a{text-decoration:underline}
+@media(max-width:700px){
+.sti{padding:76px 0 84px}.sti .lead{font-size:19px}
+.sti .gross{grid-template-columns:1fr;margin-top:36px;border-radius:24px}
+.sti .gross i{min-height:230px}.sti .gross figure{padding:30px 26px 32px}
+.sti .weitere{grid-template-columns:1fr;gap:12px;margin-top:12px}.sti .weitere figure{padding:26px 24px}
+.sti blockquote{font-size:23px}
+}

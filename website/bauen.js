@@ -90,15 +90,47 @@ function weitersagen(l) {
 </section>`;
 }
 // Platzhalter in src/*.html: {{ja}} und {{pfeil}} sind Zeichen, {{balken}} die 90 Balken des Wegs, {{senden}} die Mail an den eigenen
-// Computer (am Handy, wo es Lumen noch nicht zu laden gibt), {{weitersagen}} der Abschnitt oben.
+// Computer (am Handy, wo es Lumen noch nicht zu laden gibt), {{weitersagen}} der Abschnitt oben, {{stimmen}} der Abschnitt mit den Rückmeldungen anderer.
 const BALKEN = Array.from({ length: 90 }, (_, i) => `<i style="height:${(26 + 74 * Math.pow((i + 1) / 90, 1.25)).toFixed(1)}%"></i>`).join('');
 const platzhalter = (html, l) => html.replace(/{{(\w+)}}/g, (m, k) => ({
   ja: () => `<svg class="ja" viewBox="0 0 24 24" role="img" aria-label="${UI[l].ja}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
   pfeil: () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   balken: () => BALKEN,
   senden: () => mail(TEILEN[l].am[0], TEILEN[l].am[1] + '\n\n' + url(l, 'index.html')),
-  weitersagen: () => weitersagen(l)
+  weitersagen: () => weitersagen(l),
+  stimmen: () => stimmen(l)
 })[k]());
+// Stimmen auf der Startseite ({{stimmen}}, vor «Fang heute an»). Der Abschnitt erscheint erst, wenn in stimmen.json etwas steht, die erste
+// Stimme gross mit Bild. Nur echte Worte mit Einverständnis, höchstens gekürzt, nie bezahlt und nie erfunden. Ein Eintrag:
+//   { "einverstanden": "2027-01-31", "original": "de", "vorname": "", "geraet": "mac", "text": { "de": "…", "en": "…", "fr": "…", "it": "…" } }
+// einverstanden = Tag, an dem die Person der Website zugestimmt hat. vorname leer = ohne Namen. geraet = mac, windows, iphone, begleiter oder leer.
+// Nie Mail-Adresse, Nachname oder IP eintragen: Die Datei ist öffentlich. Will jemand die Worte weghaben, den Eintrag löschen.
+const STIMMEN = JSON.parse(fs.readFileSync(process.env.LUMEN_STIMMEN || path.join(W, 'stimmen.json'), 'utf8'));
+for (const s of STIMMEN) if (!/^\d{4}-\d\d-\d\d$/.test(s.einverstanden || '') || SPRACHEN.some(l => !(s.text || {})[l]) || !SPRACHEN.includes(s.original)) throw new Error('stimmen.json: Einverständnis, Originalsprache oder ein Text fehlt');
+const STIMMEN_TEXT = {
+  de: { titel: 'Was andere mit Lumen erleben.', lead: 'Echte Worte von Menschen, die Lumen nutzen. Jede Stimme steht mit Einverständnis hier, und niemand wurde dafür bezahlt.', ohne: 'Ohne Namen', uebersetzt: 'übersetzt',
+    geraet: { mac: 'nutzt Lumen am Mac', windows: 'nutzt Lumen unter Windows', iphone: 'nutzt Lumen am iPhone', begleiter: 'Vertrauensperson' }, auch: 'Möchtest du auch etwas schreiben?', link: 'Schick uns deine Worte', zitat: ['«', '»'] },
+  en: { titel: 'What others experience with Lumen.', lead: 'Real words from people who use Lumen. Every one is here with their consent, and nobody was paid for it.', ohne: 'Name withheld', uebersetzt: 'translated',
+    geraet: { mac: 'uses Lumen on a Mac', windows: 'uses Lumen on Windows', iphone: 'uses Lumen on an iPhone', begleiter: 'trusted person' }, auch: 'Would you like to write something too?', link: 'Send us your words', zitat: ['“', '”'] },
+  fr: { titel: 'Ce que d’autres vivent avec Lumen.', lead: 'De vraies paroles de personnes qui utilisent Lumen. Chacune figure ici avec leur accord, et personne n’a été payé pour cela.', ohne: 'Sans nom', uebersetzt: 'traduit',
+    geraet: { mac: 'utilise Lumen sur Mac', windows: 'utilise Lumen sous Windows', iphone: 'utilise Lumen sur iPhone', begleiter: 'personne de confiance' }, auch: 'Tu veux écrire quelque chose, toi aussi ?', link: 'Envoie-nous tes mots', zitat: ['« ', ' »'] },
+  it: { titel: 'Che cosa vivono gli altri con Lumen.', lead: 'Parole vere di persone che usano Lumen. Ognuna è qui con il loro consenso, e nessuno è stato pagato per questo.', ohne: 'Senza nome', uebersetzt: 'tradotto',
+    geraet: { mac: 'usa Lumen sul Mac', windows: 'usa Lumen su Windows', iphone: 'usa Lumen sull’iPhone', begleiter: 'persona di fiducia' }, auch: 'Vuoi scrivere qualcosa anche tu?', link: 'Mandaci le tue parole', zitat: ['«', '»'] }
+};
+function stimmen(l) {
+  if (!STIMMEN.length) return '';
+  const t = STIMMEN_TEXT[l], eine = s => `<figure><blockquote lang="${l}">${t.zitat[0]}${esc(s.text[l])}${t.zitat[1]}</blockquote><figcaption><b>${esc(s.vorname || t.ohne)}</b>${[t.geraet[s.geraet], s.original !== l && t.uebersetzt].filter(Boolean).join(', ')}</figcaption></figure>`;
+  return `<section class="sti" id="stimmen">
+  <div class="w">
+    <h2 class="g">${t.titel}</h2>
+    <p class="lead">${t.lead}</p>
+    <div class="gross"><i></i>${eine(STIMMEN[0])}</div>
+    ${STIMMEN.length > 1 ? `<div class="weitere">${STIMMEN.slice(1).map(eine).join('')}</div>` : ''}
+    <p class="auch">${t.auch} <a href="rueckmeldung.html#lob">${t.link}</a>.</p>
+  </div>
+</section>
+`;
+}
 // Volle Adresse einer Seite (index.html ohne Dateinamen, wie Google sie am liebsten hat)
 const url = (sp, f) => BASIS + (sp === 'de' ? '' : sp + '/') + (f === 'index.html' ? '' : f);
 // Strukturierte Daten für die Startseite (schema.org): die App und die Website. Keine Bewertungen erfinden.

@@ -112,7 +112,12 @@ ul.check li{padding:16px 0;border-top:1px solid var(--line)}
 .rmart label:has(input:checked) .ri{background:var(--acc);color:#fff}
 .rmart b{display:block}.rmart small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
 .rm .feld{display:block;font-weight:800;margin:16px 0 6px}.rm .feld small{display:block;font-weight:400;color:var(--mut);font-size:14px}
-.rm textarea,.rm input[type=email],.rm select{width:100%;font:inherit;font-size:16px;color:var(--fg);background:#fff;border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px}
+.rm textarea,.rm input[type=email],.rm input[type=text],.rm select{width:100%;font:inherit;font-size:16px;color:var(--fg);background:#fff;border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px}
+.rm .zeig{margin:16px 0 0}.rm [hidden]{display:none}
+.rm .zeig label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-top:8px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);cursor:pointer}
+.rm .zeig label:has(input:checked){border-color:var(--acc)}
+.rm .zeig input[type=radio]{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--acc)}
+.rm .zeig input[type=text]{margin-top:8px}.rm .hin{font-size:14px;color:var(--mut);margin:12px 0 0}
 .rm textarea{min-height:160px;resize:vertical}
 .rm .zwei{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .rm .honig{position:absolute;left:-9999px}
