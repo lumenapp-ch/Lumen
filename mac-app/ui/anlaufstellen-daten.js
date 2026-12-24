@@ -94,7 +94,7 @@ window.LUMEN_ANLAUF = {
       web: { de: 'https://www.reden-kann-retten.ch/', fr: 'https://www.parler-peut-sauver.ch/', it: 'https://www.parlare-puo-salvare.ch/' },
       tags: ['gratis'], sprachen: 'DE · FR · IT', quelle: 'reden-kann-retten.ch' },
     { id: 'seel-net', land: 'ch', gruppe: 'seelsorge', name: 'Seelsorge.net',
-      text: 'Schriftliche Seelsorge der reformierten und katholischen Kirchen. Du schreibst dein Anliegen, eine Seelsorgerin oder ein Seelsorger antwortet dir persönlich und bleibt deine Ansprechperson.',
+      text: 'Schriftliche Seelsorge der reformierten und katholischen Kirchen. Du schreibst dein Anliegen, jemand aus der Seelsorge antwortet dir persönlich und bleibt deine Ansprechperson.',
       mail: { de: 'https://www.seelsorge.net/neue-seelsorgeanfrage' }, mailText: 'Anliegen schreiben',
       web: { de: 'https://www.seelsorge.net/' }, tags: ['gratis', 'anonym', 'christlich'], sprachen: 'DE', quelle: 'seelsorge.net' },
     { id: 'seel-livenet', land: 'ch', gruppe: 'seelsorge', name: 'Livenet-Beratung',
