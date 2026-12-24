@@ -34,8 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variante: [scroll-keins, scroll-html, scroll-aus-gross, heute-ohne-text, links-unsichtbar, nur-saeule, rest-weg]
+        variante: [original, start-alt, ohne-saeule, start-leer]
         api: ['34']
+        n: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
