@@ -146,6 +146,7 @@ function seite({ titel, beschreibung, seite: id, kopf }, inhalt, l = 'de', datei
   const NAV = BALD ? [['anleitung.html', u.links[0], 'anleitung'], ['hilfe.html', u.nav[2], 'hilfe']]
     : [['saeulen.html', u.nav[0], 'saeulen'], ['routinen.html', u.nav[3], 'routinen'], ['eltern.html', u.nav[1], 'eltern'], ['anleitung.html', u.links[0], 'anleitung'], ['hilfe.html', u.nav[2], 'hilfe']];
   const nav = NAV.map(([h, t, s]) => `<a href="${h}"${s === id ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const flaggen = SPRACHEN.map(sp => `<a href="${zu(sp, datei)}" hreflang="${sp}" lang="${sp}" title="${UI[sp].name}"${sp === l ? ' aria-current="true"' : ''}><img src="${pre}img/flagge-${sp}.svg" alt="" width="27" height="18"><span>${UI[sp].name}</span></a>`).join('');
   const wahl = SPRACHEN.map(sp => `<a href="${zu(sp, datei)}" hreflang="${sp}" lang="${sp}"${sp === l ? ' aria-current="true"' : ''}>${UI[sp].name}</a>`).join('');
   const skripte = { start: ['start.js', 'kerze.js'], saeulen: ['seiten.js'], routinen: ['seiten.js', 'kerze.js'], eltern: ['seiten.js'], hilfe: ['seiten.js'] }[id] || [];
   const alt = SPRACHEN.map(sp => `<link rel="alternate" hreflang="${sp}" href="${url(sp, datei)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${url('de', datei)}">`;
@@ -185,7 +186,7 @@ if (/^#([kabexmfivw]=|heute$|berichte$|ermutigen$|hilfe$|einrichten$)/.test(loca
 <nav class="n${kopf === 'hell' ? ' hell' : ''}" id="nav" aria-label="${u.hauptmenu}">
   <a class="lg" href="index.html" aria-label="${u.start}"><img src="${pre}img/schriftzug.svg" alt="Lumen" width="127" height="36"></a>
   ${nav}${BALD ? '' : `<a class="lad" href="${id === 'start' ? '' : 'index.html'}#ende">${u.download}</a>`}
-  <details class="spr"><summary aria-label="${u.sprache}: ${u.name}">${l.toUpperCase()}</summary><div>${wahl}</div></details>
+  <div class="spr" role="group" aria-label="${u.sprache}">${flaggen}</div>
   <button class="mt" type="button" aria-expanded="false" aria-controls="nav" data-zu="${u.zu}">${u.menu}</button>
 </nav>
 ${NEU.includes(id) ? `<main id="inhalt">\n${inhalt}</main>` : inhalt}

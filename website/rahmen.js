@@ -1,8 +1,8 @@
-// Kopfleiste jeder Seite: bleibt beim Scrollen oben stehen, Menü am Handy, Sprachwahl. Ohne dieses Skript führen die Links im Fuss überallhin.
+// Kopfleiste jeder Seite: bleibt beim Scrollen oben stehen, Menü am Handy. Ohne dieses Skript führen die Links im Fuss überallhin.
 (() => {
-  const nav = document.getElementById('nav'), knopf = nav.querySelector('.mt'), sprache = nav.querySelector('.spr'), menue = knopf.textContent;
+  const nav = document.getElementById('nav'), knopf = nav.querySelector('.mt'), menue = knopf.textContent;
   const offen = o => {
-    nav.classList.toggle('offen', o); sprache.open = o;
+    nav.classList.toggle('offen', o);
     knopf.setAttribute('aria-expanded', o); knopf.textContent = o ? knopf.dataset.zu : menue;
   };
   knopf.onclick = () => offen(!nav.classList.contains('offen'));
@@ -10,7 +10,7 @@
   addEventListener('scroll', leiste, { passive: true }); leiste();
   addEventListener('click', e => {
     if (e.target.closest('#nav a')) offen(false);
-    else if (!nav.contains(e.target)) { if (nav.classList.contains('offen')) offen(false); else sprache.open = false; }
+    else if (!nav.contains(e.target) && nav.classList.contains('offen')) offen(false);
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') offen(false); });
   // Das Logo führt auf der Startseite ganz nach oben, statt sie neu zu laden
