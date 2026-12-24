@@ -52,10 +52,9 @@ final class DienstWahl: ObservableObject {
         if v { an.insert(k) } else { an.remove(k) }
         fehler = ""
         if k == "telegram" {
-            AppStore.shared.updateSettings { s in
-                s.messenger.removeAll { $0 == k }
-                if v { s.messenger.append(k) }
-            }
+            if v, let f = WebApps.messengerFehler(k) { an.remove(k); fehler = f; return }
+            AppStore.shared.messengerSetzen(k, v)
+            if v { WebApps.zuletztDazu(k) }
             WebApps.neuAnzeigen()
             if v { Task { await WebApps.messengerSymboleHolen(); objectWillChange.send() } }
         } else if !laeuft {
