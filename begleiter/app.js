@@ -32,7 +32,7 @@ const hostSperre = H ? !!(await H.gesichert().catch(() => false)) : false;
 const nurBegleiten = H && H.nurBegleiten ? !!(await H.nurBegleiten().catch(() => false)) : false;
 // Mehrere begleitete Personen: jede mit eigenem Schlüssel, eigenen Berichten, Anfragen und Ermutigungen.
 // P ist die gerade gewählte Person. Eine neue Person kommt erst in die Liste, wenn sie einen Schlüssel hat.
-function personNeu(o = {}) { return { id: o.id || bytesToB64u(crypto.getRandomValues(new Uint8Array(6))), key: o.key || '', name: o.name || '', berichte: o.berichte || [], anfragen: o.anfragen || [], erm: o.erm || [], ...(o.kind ? { kind: o.kind } : {}), ...(o.filme ? { filme: o.filme } : {}), ...(o.pw ? { pw: o.pw } : {}), ...(o.fern ? { fern: o.fern } : {}) }; }
+function personNeu(o = {}) { return { id: o.id || bytesToB64u(crypto.getRandomValues(new Uint8Array(6))), key: o.key || '', name: o.name || '', berichte: o.berichte || [], anfragen: o.anfragen || [], erm: o.erm || [], ...(o.kind ? { kind: o.kind } : {}), ...(o.filme ? { filme: o.filme } : {}), ...(o.geraete ? { geraete: o.geraete } : {}), ...(o.pw ? { pw: o.pw } : {}), ...(o.fern ? { fern: o.fern } : {}) }; }
 if (!Array.isArray(S.personen)) { // ältere Version mit nur einer Person übernehmen
   S.personen = S.key ? [personNeu(S)] : []; S.aktiv = S.personen[0] && S.personen[0].id;
   for (const k of ['key', 'name', 'berichte', 'anfragen', 'erm']) delete S[k];
@@ -172,6 +172,7 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-teilen]'); if (s) navigator.share({ text: s.dataset.teilen }).catch(() => {});
 });
 const SVG = {
+  musik: '<svg viewBox="0 0 24 24"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V7l10-2v10.5"/></svg>',
   film: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l5-2.8z"/></svg>',
   schild: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   uhr: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
@@ -1004,6 +1005,13 @@ function filmSchritte(dienst, alter, n, kind) {
     { t: tr('PIN fürs Konto setzen'), w: tr('Die PIN gilt auf allen Geräten.'), s: [tr('Das Profil der Person öffnen, der das Konto gehört.'), tr('Dort in den Profil-Einstellungen eine Konto-PIN erstellen.'), tr('Ein Fire TV hat eine eigene Kindersicherung. Bitte dort separat einstellen.')], h: FILM_HILFE.primePin },
     { ...hand, w: tr('Das Passwort öffnet auch den Einkauf bei Amazon. Braucht {a} das Konto dafür, ist Prime Video für euch vielleicht nicht der richtige Dienst.', n), s: [passwort] }, probe];
 }
+// Karte mit Schritten zum Abhaken (Filme und Serien, Musik und Geräte). Je Schritt: k Kennung, t Titel, w Warum, s Handgriffe,
+// dazu nach Wunsch m Marke (fest oder Erinnerung), x Hinweis, h Hilfeseite und von (wessen Hilfeseite)
+function schritteKarte(L, ok, auf) {
+  const fertig = L.filter(x => ok[x.k]).length;
+  return `<div class="card"><div class="lbl">${tr('{a} von {b} Schritten erledigt', fertig, L.length)}</div><div class="bar"><i style="width:${fertig / L.length * 100}%"></i></div>
+      <div class="schritte">${L.map((x, i) => `<div class="st${ok[x.k] ? ' ok' : ''}"><button class="k" data-fi="${x.k}" aria-expanded="${auf === x.k}"><span class="n">${ok[x.k] ? `<svg viewBox="0 0 24 24" role="img" aria-label="erledigt"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : i + 1}</span><span>${x.t}</span></button>${auf === x.k ? `<div class="in">${x.m || ''}<p>${x.w}</p><ol>${x.s.map(y => `<li>${y}</li>`).join('')}</ol>${x.x ? `<p class="small">${x.x}</p>` : ''}${x.h ? `<p><a href="${x.h}" target="_blank" rel="noopener" data-extern>${tr('Hilfe von {a} dazu', x.von)}</a></p>` : ''}<button class="btn${ok[x.k] ? '' : ' pri'}" data-fok="${x.k}">${ok[x.k] ? 'Doch noch nicht erledigt' : 'Erledigt'}</button></div>` : ''}</div>`).join('')}</div></div>`;
+}
 let filmAuf = null; // offener Schritt (null = der erste, der noch fehlt)
 function filme() {
   if (!S.personen.includes(P)) { location.hash = 'hilfe'; return; }
@@ -1021,8 +1029,7 @@ function filme() {
       <div class="lbl" style="margin-top:10px">Filme bis zu welchem Alter?</div><div>${FILM_ALTER.map(a => `<button class="chip${a === z.alter ? ' on' : ''}" aria-pressed="${a === z.alter}" data-fa="${a}">${tr('bis {a}', a)}</button>`).join('')}</div><p class="small" style="margin:2px 0 0">${rat[z.alter]}</p></div>
      ${fertig === L.length ? `<div class="card" id="filmFertig" tabindex="-1"><h2>${tr('{a} ist eingestellt', dienst)}</h2><p>${tr('Auch bei Filmen bis {a} kann eine heikle Szene vorkommen. Sperrt solche Titel einzeln oder sprecht kurz darüber.', z.alter)}</p>
       <div class="tip" style="margin:0 0 4px">${esc(nachricht)}</div><button class="btn pri" data-kopie="${esc(nachricht)}">${tr('Nachricht für {a} kopieren', n)}</button><button class="btn" id="filmNeu">Nochmals durchgehen</button></div>` : ''}
-     <div class="card"><div class="lbl">${tr('{a} von {b} Schritten erledigt', fertig, L.length)}</div><div class="bar"><i style="width:${fertig / L.length * 100}%"></i></div>
-      <div class="schritte">${L.map((x, i) => `<div class="st${ok[i] ? ' ok' : ''}"><button class="k" data-fi="${i}" aria-expanded="${filmAuf === i}"><span class="n">${ok[i] ? `<svg viewBox="0 0 24 24" role="img" aria-label="erledigt"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : i + 1}</span><span>${x.t}</span></button>${filmAuf === i ? `<div class="in"><p>${x.w}</p><ol>${x.s.map(y => `<li>${y}</li>`).join('')}</ol>${x.h ? `<p><a href="${x.h}" target="_blank" rel="noopener" data-extern>${tr('Hilfe von {a} dazu', dienst)}</a></p>` : ''}<button class="btn${ok[i] ? '' : ' pri'}" data-fok="${i}">${ok[i] ? 'Doch noch nicht erledigt' : 'Erledigt'}</button></div>` : ''}</div>`).join('')}</div></div>
+     ${schritteKarte(L.map((x, i) => ({ ...x, k: i, von: dienst })), ok, filmAuf)}
      <div class="tip">Andere Dienste: Gibt es dort keine Altersgrenze mit PIN, bleibt der Dienst besser gesperrt.</div>
      <p class="small" style="margin:14px 4px 0">Lumen kann nicht prüfen, ob die Grenze noch gilt. Schau ab und zu nach. Deine Häkchen bleiben auf diesem Gerät.</p>`;
   const neu = (fokus) => { save(); filme(); const f = app.querySelector(fokus); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); } };
@@ -1034,7 +1041,99 @@ function filme() {
   je('fok', i => { ok[i] = !ok[i]; if (ok[i]) filmAuf = naechster(); neu(filmAuf < 0 ? '#filmFertig' : `[data-fi="${filmAuf}"]`); });
   if ($('filmNeu')) $('filmNeu').onclick = () => { z.ok[z.d] = []; filmAuf = 0; neu('[data-fi="0"]'); };
 }
-const FILM_LINK = `<div class="card"><a class="li" href="#filme" style="text-decoration:none;color:inherit">${SVG.film}<div>Filme und Serien<em>Netflix, Disney+ und Prime Video absichern</em></div>${SVG.pfeil}</a></div>`;
+
+// ---------- Musik und Geräte: was iPhone, Mac, Windows, Android, Apple TV und die Musikdienste selbst mitbringen ----------
+// Gemerkt werden nur Gerät, Dienste und Häkchen, bei der begleiteten Person auf diesem Gerät (P.geraete). Kennungen (k) nie umbenennen.
+const APPLE_HILFE = 'https://support.apple.com/' + ({ de: 'de-de', fr: 'fr-fr', it: 'it-it' }[SPRACHE] || 'en-gb');
+const GERAET_HILFE = {
+  code: APPLE_HILFE + '/126533', kind: APPLE_HILFE + '/105121', nackt: APPLE_HILFE + '/105071',
+  iphone: APPLE_HILFE + '/guide/iphone/iph3ff83f3b1/ios', mac: APPLE_HILFE + '/guide/mac-help/mchl8490d51e/mac', tv: APPLE_HILFE + '/guide/tv/atvbbaf126df/tvos',
+  musikWin: APPLE_HILFE + '/guide/music-windows/mus84ee80ad/windows', spotify: `https://support.spotify.com/${{ de: 'de', fr: 'fr', it: 'it' }[SPRACHE] || 'uk'}/article/explicit-content/`,
+  youtube: 'https://support.google.com/youtube/answer/174084?hl=' + SPRACHE, play: 'https://support.google.com/googleplay/answer/1075738?hl=' + SPRACHE, android: 'https://support.google.com/android/answer/16766047?hl=' + SPRACHE
+};
+const GERAETE = { iphone: 'iPhone, iPad', mac: 'Mac', win: 'Windows', android: 'Android', tv: 'Apple TV' };
+const MUSIK = { apple: 'Apple Music', spotify: 'Spotify', youtube: 'YouTube' };
+const FEST = '<span class="marke">Fest</span>', WEICH = '<span class="marke w">Nur eine Erinnerung</span>';
+// Fest = lässt sich nur mit dem Code oder Konto der Vertrauensperson zurückstellen, sonst ist es nur eine Erinnerung
+function geraetSchritte(d, dienste, n, kind) {
+  const hat = k => dienste.includes(k), apple = 'Apple', L = [], pc = d === 'mac' || d === 'win';
+  const alter = kind ? tr('Bei Filmen und Serien eine Altersgrenze wählen, die zum Alter passt.') : tr('Bei Filmen und Serien eine Altersgrenze wählen. Wir empfehlen 12.');
+  const anstoessig = tr('Bei Musik anstössige Inhalte ausschalten.');
+  const inhalt = (s1, h) => ({ k: 'inhalt', m: FEST, t: tr('Musik, Filme und Bücher einschränken'), w: hat('apple') ? tr('Das gilt für alles von Apple, auch für Apple Music.') : tr('Das gilt für alles, was von Apple kommt.'),
+    s: [s1, tr('«Inhaltsbeschränkungen» öffnen.'), anstoessig, alter], h, von: apple });
+  const nackt = s1 => ({ k: 'nackt', m: WEICH, t: tr('Warnung vor Nacktbildern einschalten'), w: tr('Nacktbilder in Nachrichten und AirDrop erscheinen dann zuerst verschwommen. Geprüft wird nur auf dem Gerät.'), s: [s1, tr('Ganz unten «Warnung vor sensiblen Inhalten» einschalten.')], h: GERAET_HILFE.nackt, von: apple });
+  const konto = (t, s2) => ({ k: 'konto', m: FEST, t, w: tr('Am Computer hält Lumen selbst am meisten ab. Dafür braucht es für {a} ein Konto ohne Administratorrechte.', n), s: [tr('Du bekommst ein eigenes Administratorkonto mit deinem Passwort.'), s2], x: tr('Habt ihr das beim Einrichten von Lumen schon gemacht, ist der Schritt erledigt.') });
+  if (d === 'iphone') {
+    L.push({ k: 'code', m: FEST, t: tr('Einen Code setzen, den nur du kennst'), w: tr('Ohne Code lässt sich alles mit wenigen Fingertipps zurückstellen.'),
+      s: [kind ? tr('Auf deinem iPhone: Einstellungen › Familie, dann {a} antippen.', n) : tr('Auf dem iPhone, das ihr absichert: Einstellungen › Bildschirmzeit.'), tr('Ganz unten «Code & Verwaltung», dann «Bildschirmzeit-Einstellungen sperren».'), tr('Einen vierstelligen Code eingeben und bestätigen.'),
+        ...(kind ? [] : [tr('Bei der Wiederherstellung deinen eigenen Apple Account angeben. Sonst lässt sich dein Code zurücksetzen.')])],
+      x: tr('Gilt ab iOS 27. Auf älteren iPhones heissen die Menüs etwas anders.'), h: GERAET_HILFE.code, von: apple });
+    L.push(kind ? inhalt(tr('Einstellungen › Familie, {a} antippen, dann «Inhalts- und Datenschutzbeschränkungen».', n), GERAET_HILFE.kind) : inhalt(tr('Einstellungen › Bildschirmzeit › «Inhalts- und Datenschutzbeschränkungen».'), GERAET_HILFE.iphone));
+    if (!kind) L.push(nackt(tr('Einstellungen › «Datenschutz & Sicherheit».')));
+  }
+  if (d === 'mac') L.push(konto(tr('Lumen auf dem Mac schützen'), tr('Das Konto für {a} wird zum Standardkonto.', n)),
+    { ...inhalt(tr('Systemeinstellungen › Bildschirmzeit › «Inhalts- und Datenschutzbeschränkungen».'), GERAET_HILFE.mac), x: tr('Setze in der Bildschirmzeit auch hier einen Code, den nur du kennst.') }, nackt(tr('Systemeinstellungen › «Datenschutz & Sicherheit».')));
+  if (d === 'win') {
+    L.push(konto(tr('Lumen auf dem PC schützen'), tr('Das Konto für {a} wird zum Standardbenutzer.', n)));
+    if (hat('apple')) L.push({ k: 'apple', m: WEICH, t: tr('Apple Music: anstössige Lieder ausschalten'), w: tr('Lieder und Musikvideos mit anstössigem Inhalt werden gesperrt.'),
+      s: [tr('In Apple Music oben links «Seitenleistenaktionen», dann «Einstellungen».'), tr('«Einschränkungen» wählen und «Inhaltsbeschränkungen» aufklappen.'), tr('«Anstössige Musik erlauben» und «Musikvideos erlauben» ausschalten.'), tr('Auf «Sperren» klicken.')],
+      x: tr('Fester geht es im Browser: Auf music.apple.com gibt es unter Profil › Einstellungen › «Kindersicherung» einen vierstelligen Code.'), h: GERAET_HILFE.musikWin, von: apple });
+  }
+  // Android nur in der Web-App und am Computer: mac-seiten-uebernehmen.py nimmt den Teil fürs iPhone heraus (App-Store-Regel 2.3.10)
+  // <nicht-iphone>
+  if (d === 'android') {
+    L.push({ k: 'play', m: WEICH, t: tr('Play Store mit PIN einschränken'), w: tr('Neue Apps, Spiele und Filme über der Altersgrenze lassen sich nicht mehr laden. Was schon auf dem Handy ist, bleibt.'),
+      s: [tr('Play Store öffnen, oben auf das Profilbild, dann «Einstellungen».'), tr('«Familie» › «Inhaltsbeschränkungen», dann «Zu den Jugendschutzeinstellungen».'), tr('«PIN für Jugendschutzeinstellungen einrichten». Die PIN kennst nur du.'), tr('Bei Apps und Filmen das Alter wählen.')],
+      x: kind ? tr('Verwaltest du das Konto mit Family Link? Dann stellst du es dort ein, unter «Einstellungen» › «Google Play».') : tr('Trotz PIN ist diese Sperre nicht ganz dicht. Darum gilt sie hier nur als Erinnerung.'), h: GERAET_HILFE.play, von: 'Google' },
+    { k: 'a17', m: FEST, t: tr('Ab Android 17: Websites filtern'), w: tr('Ist das Handy älter oder fehlt der Punkt, hak den Schritt einfach ab.'),
+      s: [tr('Einstellungen › «Jugendschutzeinstellungen».'), tr('«PIN für Jugendschutzeinstellungen einrichten». Die PIN kennst nur du.'), tr('Als Wiederherstellungskonto deines angeben.'), tr('Unter «Filter für Webinhalte» anstössige Websites und Suchergebnisse sperren.')],
+      x: tr('Der Filter wirkt in Chrome und in der Google-App, nicht in anderen Browsern.'), h: GERAET_HILFE.android, von: 'Google' });
+    if (hat('apple')) L.push({ k: 'apple', m: WEICH, t: tr('Apple Music: anstössige Lieder ausschalten'), w: tr('Auch in der App für Android lassen sich anstössige Inhalte ausschalten.'),
+      s: [tr('In Apple Music die «Einstellungen» öffnen.'), tr('Die Inhaltsbeschränkungen suchen und einen Code setzen, den nur du kennst.'), anstoessig], x: tr('Die Menüs können je nach Version anders heissen.') });
+  }
+  // </nicht-iphone>
+  if (d === 'tv') L.push({ k: 'code', m: FEST, t: tr('Einschränkungen mit Code einschalten'), w: tr('Der Code gilt für alle, die diesen Fernseher nutzen.'),
+    s: [tr('Einstellungen › Allgemein › Einschränkungen.'), tr('Einschalten und einen vierstelligen Code setzen, den nur du kennst.'), anstoessig, alter], x: tr('Apps von anderen Anbietern halten sich nicht unbedingt daran.'), h: GERAET_HILFE.tv, von: apple });
+  if (hat('spotify') && d !== 'tv') L.push({ k: 'spotify', m: WEICH, t: tr('Spotify: anstössige Lieder ausschalten'), w: tr('Lieder mit dem Zeichen «E» werden grau und übersprungen.'),
+    s: pc ? [tr('In Spotify oben auf das Profilbild, dann «Einstellungen».'), tr('Unter «Unangemessene Inhalte» die Wiedergabe ausschalten.')] : [tr('In Spotify oben auf das Profilbild, dann «Einstellungen und Datenschutz».'), tr('«Inhalte und Darstellung» öffnen.'), tr('«Explizite Inhalte erlauben» ausschalten.')],
+    x: tr('Habt ihr Premium Family? Dann lässt es sich auf der Family-Seite für jedes Mitglied ausschalten.'), h: GERAET_HILFE.spotify, von: 'Spotify' });
+  if (hat('youtube')) L.push(pc ? { k: 'youtube', m: FEST, t: tr('YouTube nur in Lumen anschauen'), w: tr('In Lumen ist der eingeschränkte Modus immer an, und Lumen prüft die Videos zusätzlich.'), s: [tr('Schaut kurz, dass YouTube nur in Lumen geöffnet wird.')] } :
+    { k: 'youtube', m: WEICH, t: tr('YouTube: eingeschränkten Modus einschalten'), w: tr('Viele heikle Videos verschwinden aus der Suche und den Vorschlägen, aber nicht alle.'),
+      s: d === 'tv' ? [tr('In YouTube links die Einstellungen öffnen.'), tr('«Eingeschränkter Modus» einschalten.')] : [tr('In YouTube oben rechts auf das Profilbild.'), tr('Einstellungen › Allgemein.'), tr('«Eingeschränkter Modus» einschalten.')],
+      x: d === 'tv' ? '' : tr('In Lumen selbst ist dieser Modus immer an.'), h: GERAET_HILFE.youtube, von: 'YouTube' });
+  L.push({ k: 'probe', t: tr('Kurz ausprobieren'), w: tr('So seht ihr gleich, ob es stimmt.'), s: [d === 'tv' ? tr('Sucht einen Film über der Altersgrenze. Er sollte sich nicht abspielen lassen.') : hat('apple') || hat('spotify') ? tr('Sucht ein Lied mit dem Zeichen «E». Es sollte fehlen oder sich nicht abspielen lassen.') : tr('Öffnet die Einstellungen nochmals und schaut, ob alles so geblieben ist.'),
+    d === 'win' ? tr('Schau in ein paar Wochen nochmals nach.') : tr('Versucht, die Einstellungen zu ändern. Wo ein Code gesetzt ist, sollte das Gerät danach fragen.')] });
+  return L;
+}
+let geraetAuf = null; // offener Schritt (null = der erste, der noch fehlt, '' = keiner)
+function geraete() {
+  if (!S.personen.includes(P)) { location.hash = 'hilfe'; return; }
+  const kind = B === 'kind', n = esc(name()), z = P.geraete = { d: 'iphone', m: ['apple'], ok: {}, ...P.geraete };
+  const wahl = Object.keys(GERAETE).filter(k => !kind || !['mac', 'win'].includes(k)); // Lumen für Kinder gibt es nur am iPhone
+  if (!wahl.includes(z.d)) z.d = 'iphone';
+  const ok = z.ok[z.d] = z.ok[z.d] || {}, musik = Object.keys(MUSIK).filter(k => z.d !== 'tv' || k === 'youtube');
+  const L = geraetSchritte(z.d, z.m, n, kind), offen = () => (L.find(x => !ok[x.k]) || { k: '' }).k;
+  if (geraetAuf === null || (geraetAuf && !L.some(x => x.k === geraetAuf))) geraetAuf = offen();
+  const nachricht = tr('Wir haben heute einiges eingestellt, damit dir weniger Unpassendes begegnet. Stört dich trotzdem etwas, sag es mir. Du bist nicht allein damit.');
+  const chip = (attr, k, x, an) => `<button class="chip${an ? ' on' : ''}" aria-pressed="${an}" data-${attr}="${k}" translate="no">${x}</button>`;
+  app.innerHTML = `<a class="back" href="#hilfe">‹ Hilfe</a>` + kopf('Musik und Geräte', tr('für {a}', name())) +
+    `<div class="card"><p>Lumen schützt beim Surfen. Musik, Filme und Apps daneben haben oft eigene Schalter, die kaum jemand kennt.</p><p style="margin:0">Nehmt euch zehn Minuten Zeit und das Gerät dazu.</p></div>
+     <div class="card"><div class="lbl">Welches Gerät?</div><div>${wahl.map(k => chip('gd', k, GERAETE[k], k === z.d)).join('')}</div>
+      <div class="lbl" style="margin-top:10px">Was wird dort genutzt?</div><div>${musik.map(k => chip('gm', k, MUSIK[k], z.m.includes(k))).join('')}</div></div>
+     ${offen() ? '' : `<div class="card" id="filmFertig" tabindex="-1"><h2>${tr('{a}: alles eingestellt', GERAETE[z.d])}</h2><p>Gesperrt wird nur, was die Anbieter als anstössig markieren. Ein anzügliches Lied kann trotzdem durchrutschen.</p>
+      ${L.some(x => x.m === WEICH) ? '<p>Was nur eine Erinnerung ist, lässt sich jederzeit zurückstellen. Sprecht ab und zu darüber.</p>' : ''}<div class="tip" style="margin:0 0 4px">${esc(nachricht)}</div><button class="btn pri" data-kopie="${esc(nachricht)}">${tr('Nachricht für {a} kopieren', n)}</button><button class="btn" id="filmNeu">Nochmals durchgehen</button></div>`}
+     ${schritteKarte(L, ok, geraetAuf)}
+     <div class="tip"><b>Fest</b> <span>heisst: Zurückstellen geht nur mit deinem Code oder Konto. Eine Erinnerung hilft auch, weil weniger von selbst erscheint.</span></div>
+     <p class="small" style="margin:14px 4px 0">Lumen stellt hier nichts selbst ein und kann nicht prüfen, ob es noch gilt. Deine Häkchen bleiben auf diesem Gerät.</p>`;
+  const neu = (fokus) => { save(); geraete(); const f = app.querySelector(fokus); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); } };
+  const je = (attr, fn) => app.querySelectorAll(`[data-${attr}]`).forEach(b => { b.onclick = () => fn(b.getAttribute('data-' + attr)); });
+  je('gd', d => { z.d = d; geraetAuf = null; neu(`[data-gd="${d}"]`); });
+  je('gm', k => { z.m = z.m.includes(k) ? z.m.filter(x => x !== k) : [...z.m, k]; if (!geraetAuf) geraetAuf = null; neu(`[data-gm="${k}"]`); });
+  je('fi', k => { geraetAuf = geraetAuf === k ? '' : k; neu(`[data-fi="${k}"]`); });
+  je('fok', k => { ok[k] = !ok[k]; if (ok[k]) geraetAuf = offen(); neu(geraetAuf ? `[data-fi="${geraetAuf}"]` : '#filmFertig'); });
+  if ($('filmNeu')) $('filmNeu').onclick = () => { z.ok[z.d] = {}; geraetAuf = null; neu('[data-fi]'); };
+}
+const FILM_LINK = `<div class="card"><a class="li" href="#filme" style="text-decoration:none;color:inherit">${SVG.film}<div>Filme und Serien<em>Netflix, Disney+ und Prime Video absichern</em></div>${SVG.pfeil}</a><a class="li" href="#geraete" style="text-decoration:none;color:inherit">${SVG.musik}<div>Musik und Geräte<em>Apple Music, Spotify, YouTube und das Handy selbst</em></div>${SVG.pfeil}</a></div>`;
 
 function hilfe(scrollZu) {
   const ios = /iPhone|iPad/.test(navigator.userAgent);
@@ -1106,7 +1205,7 @@ const NUR_IN = { berichte: 'person', bericht: 'person', ermutigen: 'person', mel
 // Untere Leiste: Vertrauensperson mit Berichten und Ermutigen, Eltern mit Regeln
 function tabLeiste() {
   const seite = (location.hash.slice(1) || 'heute').split('/')[0];
-  const an = { bericht: 'berichte', kurs: 'hilfe', filme: 'hilfe', kind: B === 'kind' && P.kind ? 'regeln' : 'heute', kindqr: 'regeln' }[seite] || (['berichte', 'ermutigen', 'regeln', 'hilfe'].includes(seite) ? seite : 'heute');
+  const an = { bericht: 'berichte', kurs: 'hilfe', filme: 'hilfe', geraete: 'hilfe', kind: B === 'kind' && P.kind ? 'regeln' : 'heute', kindqr: 'regeln' }[seite] || (['berichte', 'ermutigen', 'regeln', 'hilfe'].includes(seite) ? seite : 'heute');
   document.querySelectorAll('.tab a').forEach(a => {
     const r = a.dataset.r; a.classList.toggle('on', r === an);
     a.classList.toggle('hidden', !S.personen.length ? !['heute', 'hilfe'].includes(r) : B === 'kind' ? ['berichte', 'ermutigen'].includes(r) : r === 'regeln');
@@ -1120,7 +1219,7 @@ function zeige() {
   if (!S.personen.includes(P) && inB(B).length && !['neu', 'einrichten', 'kind'].includes(seite)) bereich(B); // «Weitere Person» abgebrochen
   $('tab').classList.remove('hidden'); tabLeiste();
   clearInterval(codeTimer); window.scrollTo(0, 0);
-  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: () => einrichtenLeer(), fern, fernfertig: fernFertig, fernzurueck: fernZurueck, kind: () => { kindForm = null; kind(arg); }, regeln, kindqr, kindcode, kurs: () => kurs(arg), filme: () => { filmAuf = null; filme(); }, anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
+  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: () => einrichtenLeer(), fern, fernfertig: fernFertig, fernzurueck: fernZurueck, kind: () => { kindForm = null; kind(arg); }, regeln, kindqr, kindcode, kurs: () => kurs(arg), filme: () => { filmAuf = null; filme(); }, geraete: () => { geraetAuf = null; geraete(); }, anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
 }
 window.addEventListener('hashchange', () => { eingang(); zeige(); });
 eingang(); zeige();

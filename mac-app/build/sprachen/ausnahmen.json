@@ -43,6 +43,10 @@
  ],
  "datei": {
   "begleiter/app.js": [
+   "Android",
+   "Spotify",
+   "Apple",
+   "Google",
    "{2} möchte {3}:"
   ],
   "iphone-app/Lumen/AllesFinden.swift": [

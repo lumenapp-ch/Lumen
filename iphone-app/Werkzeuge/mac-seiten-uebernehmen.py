@@ -342,6 +342,23 @@ def ohne_ruhende_teile():
     p.write_text(s, encoding='utf-8')
 ohne_ruhende_teile()
 
+# «Ich begleite» › «Musik und Geräte»: in der iPhone-App keine Schritte für Android (App-Store-Regel 2.3.10), auch nicht im Wörterbuch
+def begleiter_ohne_android():
+    p, w = dst / 'begleiten-app.js', dst / 'begleiten-sprachen.js'
+    s = p.read_text(encoding='utf-8')
+    raus = re.search(r"[^\n]*\n  // <nicht-iphone>\n(.*?)  // </nicht-iphone>\n", s, flags=re.S)
+    if not raus or s.count(", android: 'Android'") != 1:
+        print('Hinweis: Teil für Android in begleiten-app.js nicht gefunden')
+        return
+    s = s.replace(raus.group(0), '').replace(", android: 'Android'", '')
+    s, n = re.subn(r", play: 'https://support[^\n]*", '', s)
+    if n != 1: print('Hinweis: Hilfeseiten für Android in begleiten-app.js nicht gefunden')
+    p.write_text(s, encoding='utf-8')
+    weg = tuple(_vj.dumps(x, ensure_ascii=False) + ':' for x in re.findall(r"tr\('([^']+)'", raus.group(1)) if "'" + x + "'" not in s)
+    t = w.read_text(encoding='utf-8')
+    w.write_text(''.join(z for z in t.splitlines(True) if not z.lstrip().startswith(weg)), encoding='utf-8')
+begleiter_ohne_android()
+
 # Notfall- und Fokus-Fenster aus dem Mac-Browser (browser.html / browser.js)
 bh = (src / 'browser.html').read_text(encoding='utf-8')
 ov = re.search(r'<div id="ov"[\s\S]*?</div>\n(?=<script)', bh).group(0)
