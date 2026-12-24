@@ -1,8 +1,8 @@
 name: Bildschirmtest wiederholen
 # GitHub hat oft keinen Mac mit Xcode 27 frei und bricht nach 15 Minuten ab. Dieser Lauf schaut alle zwei Minuten nach und
-# startet den Bau sofort neu, bis er einen Rechner bekam. Ein echter Baufehler wird nicht wiederholt.
-# Grenzen von GitHub: höchstens 50 Wiederholungen pro Lauf, ein Job endet spätestens nach sechs Stunden (rund 22 Versuche).
-# Darum zwei Schichten hintereinander, danach braucht es einen neuen Lauf.
+# startet den Bau nach 15 Minuten Pause neu, bis er einen Rechner bekam. Ein echter Baufehler wird nicht wiederholt.
+# Grenzen von GitHub: höchstens 50 Wiederholungen pro Lauf, ein Job endet spätestens nach sechs Stunden.
+# Darum die Pause und vier Schichten hintereinander (rund ein Tag), danach braucht es einen neuen Lauf.
 on:
   push:
     branches: ['claude/**']
@@ -31,7 +31,8 @@ jobs:
             if [ "$S" = completed ]; then
               N=$(gh api "$R/runs/$ID/jobs" --jq '[.jobs[].steps|length]|add // 0' || echo unklar)
               if [ "$N" = 0 ]; then
-                echo "$(date) kein Mac frei, neu starten"
+                echo "$(date) kein Mac frei, neu starten nach Pause"
+                sleep 900
                 gh api -X POST "$R/runs/$ID/rerun" || true
               elif [ "$N" != unklar ]; then echo "Bau hat stattgefunden"; exit 0; fi
             fi
@@ -56,7 +57,60 @@ jobs:
             if [ "$S" = completed ]; then
               N=$(gh api "$R/runs/$ID/jobs" --jq '[.jobs[].steps|length]|add // 0' || echo unklar)
               if [ "$N" = 0 ]; then
-                echo "$(date) kein Mac frei, neu starten"
+                echo "$(date) kein Mac frei, neu starten nach Pause"
+                sleep 900
+                gh api -X POST "$R/runs/$ID/rerun" || true
+              elif [ "$N" != unklar ]; then echo "Bau hat stattgefunden"; exit 0; fi
+            fi
+            sleep 120
+          done
+  schicht3:
+    needs: schicht2
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: repos/${{ github.repository }}/actions
+      SHA: ${{ github.sha }}
+    steps:
+      - run: |
+          sleep 30
+          ID=$(gh api "$R/workflows/bildschirmtest.yml/runs?head_sha=$SHA" --jq '.workflow_runs[0].id')
+          echo "Lauf $ID"
+          ENDE=$((SECONDS + 340 * 60))
+          while [ $SECONDS -lt $ENDE ]; do
+            S=$(gh api "$R/runs/$ID" --jq .status || echo unklar)
+            if [ "$S" = completed ]; then
+              N=$(gh api "$R/runs/$ID/jobs" --jq '[.jobs[].steps|length]|add // 0' || echo unklar)
+              if [ "$N" = 0 ]; then
+                echo "$(date) kein Mac frei, neu starten nach Pause"
+                sleep 900
+                gh api -X POST "$R/runs/$ID/rerun" || true
+              elif [ "$N" != unklar ]; then echo "Bau hat stattgefunden"; exit 0; fi
+            fi
+            sleep 120
+          done
+  schicht4:
+    needs: schicht3
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: repos/${{ github.repository }}/actions
+      SHA: ${{ github.sha }}
+    steps:
+      - run: |
+          sleep 30
+          ID=$(gh api "$R/workflows/bildschirmtest.yml/runs?head_sha=$SHA" --jq '.workflow_runs[0].id')
+          echo "Lauf $ID"
+          ENDE=$((SECONDS + 340 * 60))
+          while [ $SECONDS -lt $ENDE ]; do
+            S=$(gh api "$R/runs/$ID" --jq .status || echo unklar)
+            if [ "$S" = completed ]; then
+              N=$(gh api "$R/runs/$ID/jobs" --jq '[.jobs[].steps|length]|add // 0' || echo unklar)
+              if [ "$N" = 0 ]; then
+                echo "$(date) kein Mac frei, neu starten nach Pause"
+                sleep 900
                 gh api -X POST "$R/runs/$ID/rerun" || true
               elif [ "$N" != unklar ]; then echo "Bau hat stattgefunden"; exit 0; fi
             fi
