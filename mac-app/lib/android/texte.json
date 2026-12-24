@@ -517,5 +517,11 @@
   "en": "Applies in the Lumen browser. If you change it later, the site opens again the next morning.",
   "fr": "Valable dans le navigateur Lumen. Si tu changes d’avis plus tard, le site se rouvre le lendemain matin.",
   "it": "Vale nel browser Lumen. Se cambi idea più tardi, il sito si riapre la mattina dopo."
+ },
+ "Weniger zeigen": {
+  "de": "Weniger zeigen",
+  "en": "Show less",
+  "fr": "Afficher moins",
+  "it": "Mostra meno"
  }
 }

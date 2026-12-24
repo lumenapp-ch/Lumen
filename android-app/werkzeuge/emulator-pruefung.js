@@ -162,6 +162,9 @@ async function browserPruefen() {
   await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(5000); foto('einstellungen');
   await js(LEISTE, `window.lumen.ui('seite','lesezeichen')`);
   pruefe('Lesezeichen öffnen sich', await bis(async () => (await seiten()).some(p => /lesezeichen\.html/.test(p.url)), 20000, 1500)); await warte(2500); foto('lesezeichen');
+  await js(LEISTE, `window.lumen.ui('home')`); // «Dein Tag» kurz und in Handy-Breite, «Alles zeigen» klappt die Namen auf
+  pruefe('Startseite passt aufs Handy', await bis(() => js('/start.html', `(()=>{const p=document.getElementById('pfad'),m=document.getElementById('pfadMehr');if(!m||!p.querySelector('.pt'))return false;return document.body.classList.contains('heuteneu')&&p.classList.contains('zu')&&document.documentElement.scrollWidth<=innerWidth+1})()`), 20000, 1500)); foto('startseite');
+  pruefe('«Alles zeigen» auf der Startseite', await js('/start.html', `(()=>{const p=document.getElementById('pfad');document.getElementById('pfadMehr').click();const b=[...p.querySelectorAll('.pt b')];const ok=!p.classList.contains('zu')&&b.length>1&&b.every(x=>x.getBoundingClientRect().width>40);document.getElementById('pfadMehr').click();return ok})()`));
   sh(`am start -a android.intent.action.VIEW -d https://example.com ${PKG}`);
   pruefe('Webseite öffnet sich in Lumen', await bis(async () => (await seiten()).some(p => /example\.com/.test(p.url) && /Example/.test(p.title)), 45000, 2000)); foto('webseite');
   pruefe('Bildschirmprüfung sieht die Seite', await bis(() => /aufnahme \d+ [1-9]\d+x[1-9]\d+/.test(sh('logcat -d -s LumenWc | grep aufnahme | tail -3')), 20000, 2000));
