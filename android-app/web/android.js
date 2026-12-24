@@ -1,8 +1,9 @@
 // Lumen für Android: Handy-Bedienung für die Seiten der Mac-App (Leiste unten, Menü «⋯», Zurück-Taste)
 (function () {
-  const L = window.lumen; if (!L) return;
   // Texte in der gewählten Sprache (Wörterbuch aus sprache.js, Android-Fassung aus lib/android/texte.json)
   const T = s => (window.LUMEN_T && window.LUMEN_T[s]) || s;
+  startseite(); // dort gibt es window.lumen nicht
+  const L = window.lumen; if (!L) return;
   const $ = id => document.getElementById(id);
   const seite = location.pathname.split('/').pop() || 'start.html';
   const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -219,6 +220,19 @@
       if (t.closest('#side .it')) setTimeout(() => zeige('list'), 0);
       else if (t.closest('#list .n') || t.closest('#list .neu') || t.closest('.nichts button')) setTimeout(() => zeige('ed'), 0);
     }, true);
+  }
+
+  // Startseite wie am iPhone (handy.css, body.heuteneu): zwei Bilder nebeneinander, «Dein Tag» zuerst kurz.
+  // Notfall und Tagebuch stehen am Android-Handy schon in den Leisten oben und unten, darum hier nicht nochmals.
+  function startseite() {
+    const e = id => document.getElementById(id), pfad = e('pfad');
+    if (!pfad || !e('heuteCard') || e('pfadMehr')) return;
+    document.body.classList.add('heuteneu');
+    const mehr = document.createElement('button'); mehr.type = 'button'; mehr.id = 'pfadMehr'; mehr.setAttribute('aria-controls', 'pfad'); pfad.after(mehr);
+    const kurz = zu => { pfad.classList.toggle('zu', zu); mehr.textContent = zu ? T('Alles zeigen') : T('Weniger zeigen'); mehr.setAttribute('aria-expanded', String(!zu)); };
+    kurz(true); mehr.onclick = () => kurz(!pfad.classList.contains('zu'));
+    // Zugeklappt sind die Namen nicht zu sehen: Antippen zeigt sie zuerst, statt gleich etwas abzuhaken
+    pfad.addEventListener('click', ev => { if (pfad.classList.contains('zu') && !ev.target.closest('.tf-dran')) { ev.preventDefault(); ev.stopPropagation(); kurz(false); } }, true);
   }
 
   // «Mehr» (Alle Werkzeuge): Einstellungen gleich oben

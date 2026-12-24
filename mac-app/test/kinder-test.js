@@ -64,6 +64,11 @@ assert.ok(K.istNoch(K.aendern(im, { seiten: ['example.ch'] }), 'https://neu.ch/'
 const ig = K.oeffnen(p, K.ziel('m.instagram.com'), false, false, j);
 assert.strictEqual(D.stufe('https://www.instagram.com/', { ...e, dienstRegeln: K.dienstRegeln(ig, e.dienstRegeln, j) }), 'schutz', 'geöffnet, aber mit Schutz');
 assert.strictEqual(D.stufe('https://www.instagram.com/', { ...e, dienstRegeln: K.dienstRegeln(ig, e.dienstRegeln, j + 3601000) }), 'zu');
+// Reels und Shorts bleiben bei Kindern zu, auch wenn die Eltern den Dienst geöffnet haben (am iPhone Dienste.kurzImmerZu)
+for (const u of ['https://www.instagram.com/reels/', 'https://m.youtube.com/shorts/abc']) {
+  const k = { ...e, dienstRegeln: K.dienstRegeln(ig, { ...e.dienstRegeln, 'youtube.com': 'schutz', kurzvideos: 'offen' }, j) };
+  assert.strictEqual(D.teilZu(u, k), true, u); assert.strictEqual(D.kurzSicht(u, k, []), 'zu', u); assert.strictEqual(D.freigabeFuer(u, k), null, u);
+}
 // Anfrage: keine Suchwörter, kein Schlüssel
 const an = K.anfrage(p, { a: 'ab'.repeat(8), ziel: 'neu.ch', at: j }, 'https://nutzer:geheim@neu.ch/seite?q=suchwort#x', 'noch', 'Für die Schule');
 assert.ok(!/suchwort|geheim/.test(JSON.stringify(an)) && !JSON.stringify(an).includes(hex) && an.u === 'https://neu.ch/seite' && an.kd === 1);

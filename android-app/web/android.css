@@ -68,6 +68,7 @@ html.android body:has(#books) main{padding:18px 16px 60px;overflow:visible}
 html.android body:has(#streakCard) .wrap,html.android body:has(#heuteCard) .wrap{padding:16px 14px 40px}
 html.android body:has(#heuteCard) #symbole,html.android body:has(#heuteCard) #anpassen,html.android body:has(#heuteCard) .icons{display:none!important}
 html.android body:has(#heuteCard) .top h1{font-size:24px}
+html.android body.heuteneu .page .band{padding-top:16px!important} /* am iPhone stehen dazwischen Tagebuch und Bibel */
 /* Verlauf */
 html.android header:has(#clear){flex-wrap:wrap;padding:14px 14px 10px}
 html.android header:has(#clear) #q{width:100%;order:3}

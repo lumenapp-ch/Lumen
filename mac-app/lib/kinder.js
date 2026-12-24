@@ -72,9 +72,9 @@ const SOZIAL = ['instagram', 'facebook', 'x', 'threads', 'reddit', 'tiktok', 'sn
 const SOZIAL_APPS = ['com.instagram.android', 'com.instagram.lite', 'com.instagram.barcelona', 'com.facebook.katana', 'com.facebook.lite', 'com.twitter.android', 'com.twitter.android.lite',
   'com.reddit.frontpage', 'com.zhiliaoapp.musically', 'com.zhiliaoapp.musically.go', 'com.ss.android.ugc.trill', 'com.snapchat.android'];
 const YOUTUBE_APPS = ['com.google.android.youtube', 'com.google.android.youtube.tv'];
-/** Von den Eltern geöffnete Dienste laufen mit Schutz statt gesperrt */
+/** Von den Eltern geöffnete Dienste laufen mit Schutz statt gesperrt. Reels und Shorts bleiben bei Kindern immer zu, wie am iPhone (Dienste.kurzImmerZu). */
 function dienstRegeln(p, regeln, jetzt) {
-  const r = { ...(regeln || {}) };
+  const r = { ...(regeln || {}), [dienste.KURZ]: 'zu' };
   for (const h of offeneHosts(p, jetzt)) {
     if (passt(h, YOUTUBE)) { for (const y of YOUTUBE) delete r[y]; continue; }
     const d = dienste.finde(h); if (d && SOZIAL.includes(d.id)) r[d.id] = 'schutz';

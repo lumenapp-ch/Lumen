@@ -19,8 +19,8 @@ pruefe(st('https://www.netflix.com/', { allowlist: ['netflix.com'] }) === 'offen
 pruefe(st('https://www.netflix.com/', { dienstRegeln: { netflix: 'offen' } }) === 'offen', 'Vertrauensperson öffnet Netflix dauerhaft');
 pruefe(D.minuten('https://www.netflix.com/') === 180 && D.minuten('https://www.tiktok.com/') === 30, 'Freigabe: Film 3 Stunden, TikTok 30 Minuten');
 pruefe(D.schluessel('https://m.youtube.com/') === 'youtube.com' && st('https://www.youtube.com/', { dienstRegeln: { 'youtube.com': 'zu' } }) === 'zu', 'frühere YouTube-Regel (Kinder) gilt weiter');
-for (const u of ['https://www.youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/shorts/', 'https://www.instagram.com/reel/x/', 'https://www.instagram.com/jemand/reel/x/', 'https://www.instagram.com/jemand/reels/', 'https://www.facebook.com/reel/1']) pruefe(D.teilZu(u, {}), 'Kurzvideo zu: ' + u);
-for (const u of ['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.youtube.com/@kanal/videos', 'https://www.instagram.com/p/x/', 'https://www.instagram.com/jemand/']) pruefe(!D.teilZu(u, {}), 'bleibt offen: ' + u);
+for (const u of ['https://www.youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/shorts/', 'https://www.instagram.com/reel/x/', 'https://www.instagram.com/jemand/reel/x/', 'https://www.instagram.com/jemand/reels/', 'https://www.facebook.com/reel/1']) pruefe(!!D.kurzZaehlt(u, {}) && /^kurzvideos:/.test(D.freigabeFuer(u, { kurzUm: [D.kurzZaehlt(u, {})] })), 'Kurzvideo auf Zeit, danach nur mit Freigabe: ' + u);
+for (const u of ['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.youtube.com/@kanal/videos', 'https://www.instagram.com/p/x/', 'https://www.instagram.com/jemand/']) pruefe(!D.teilZu(u, {}) && !D.freigabeFuer(u, {}), 'bleibt offen: ' + u);
 for (const [a, soll] of [['FSK 18', 18], ['FSK-16', 16], ['FSK ab 16 freigegeben', 16], ['FSK 12', 0], ['FSK 0', 0], ['ab 18 Jahren', 18], ['TV-MA', 18], ['R', 16], ['NC-17', 18], ['PG-13', 0], ['PG', 0], ['TV-14', 0], ['18+', 18], ['16+', 16], ['15', 16], ['VM18', 18], ['VM14', 0], ['interdit aux moins de 16 ans', 16], ['-18', 18], ['2018', 0], ['', 0], ['Not Rated', 0], ['adults only', 18]])
   pruefe(S.altersUrteil([a]) === soll, `Altersangabe «${a}» → ${soll}`, S.altersUrteil([a]));
 for (const [h, soll] of [['www.srf.ch', 'nachrichten'], ['www.nau.ch', 'nachrichten'], ['de.wikipedia.org', 'bildung'], ['www.uefa.com', 'sport'], ['www.vaticannews.va', 'kirche'], ['player.vimeo.com', 'bekannt'], ['rumble.com', ''], ['www.bitchute.com', ''], ['irgendeine-seite.example', ''], ['notsrf.ch', '']]) pruefe(S.seitenArt(h) === soll, `Seitenart ${h} → ${soll || 'unbekannt'}`, S.seitenArt(h));
@@ -69,13 +69,13 @@ else {
   const T = (name, ...a) => app.evaluate((e, [n, a]) => global.__lumenTest[n](...a), [name, a]);
   try {
     await w(5000);
-    await app.evaluate(({ session, ipcMain }, { SEITE, VIDEO, DRM }) => {
+    await app.evaluate(({ session, ipcMain }, { SEITE, VIDEO, HOCH, DRM }) => {
       const cors = {}; 
       session.fromPartition('persist:lumen').protocol.handle('https', q => {
         const u = new URL(q.url);
-        if (u.pathname === '/daten.webm' || u.pathname === '/geschuetzt.mp4') {
+        if (['/daten.webm', '/hoch.webm', '/geschuetzt.mp4'].includes(u.pathname)) {
           if (u.hostname === 'kaputt.example') return new Response('', { status: 404 });
-          const buf = Buffer.from(u.pathname === '/daten.webm' ? VIDEO : DRM, 'base64'), typ = u.pathname === '/daten.webm' ? 'video/webm' : 'video/mp4';
+          const buf = Buffer.from(u.pathname === '/daten.webm' ? VIDEO : u.pathname === '/hoch.webm' ? HOCH : DRM, 'base64'), typ = u.pathname.endsWith('.webm') ? 'video/webm' : 'video/mp4';
           const m = /bytes=(\d+)-(\d*)/.exec(q.headers.get('range') || '');
           if (!m) return new Response(buf, { headers: { 'content-type': typ, 'accept-ranges': 'bytes', 'content-length': String(buf.length) } });
           const a = +m[1], z = m[2] ? +m[2] : buf.length - 1;
@@ -93,11 +93,12 @@ else {
         await new Promise(r => setTimeout(r, 60));
         if (global.__ausfall) return { ok: false, error: 'x' };
         const t = await e.senderFrame.executeJavaScript('(document.querySelector("video") || {}).currentTime || 0').catch(() => 0);
-        const x = global.__plan(t); return { ok: true, scores: x === 4 ? { ...halb, figur: -5 } : x === 3 ? { ...halb, figur: 8 } : x === 2 ? klar : x === 1 ? matt : gut };
+        const x = global.__plan(t); return { ok: true, scores: x === 6 ? { ...matt, figur: 8, reiz: -4 } : x === 5 ? { ...halb, figur: -5, reiz: 1 } : x === 4 ? { ...halb, figur: -5 } : x === 3 ? { ...halb, figur: 8 } : x === 2 ? klar : x === 1 ? matt : gut };
       });
-    }, { SEITE, VIDEO: fs.readFileSync(path.join(DATEN, 'video.webm')).toString('base64'), DRM: fs.readFileSync(path.join(DATEN, 'geschuetzt.mp4')).toString('base64') });
+    }, { SEITE, VIDEO: fs.readFileSync(path.join(DATEN, 'video.webm')).toString('base64'), HOCH: fs.readFileSync(path.join(DATEN, 'hochkant.webm')).toString('base64'), DRM: fs.readFileSync(path.join(DATEN, 'geschuetzt.mp4')).toString('base64') });
     await T('setS', { bildschirmPruefung: false });
-    // Plan: Szenen als [von, bis] in Videosekunden; 2 = deutlich, 1 = nur auffällig, 3 = jedes Bild halb auffällig in ganzer Figur (Tanz), 4 = dasselbe als Gesicht
+    // Plan: Szenen als [von, bis] in Videosekunden; 2 = deutlich, 1 = nur auffällig, 3 = jedes Bild halb auffällig in ganzer Figur (Tanz), 4 = dasselbe als Gesicht,
+    // 5 = für Kurzvideos aufreizend, 6 = einzeln auffällig, aber der Verlauf spricht dagegen
     const plan = (szenen, art = 2) => app.evaluate((e, [z, a]) => { global.__ausfall = false; global.__plan = t => z.some(([v, b]) => t >= v && t < b) ? a : 0; }, [szenen, art]);
     const stand = id => T('tabJs', id, `(() => { const v = document.querySelector('video'), h = document.querySelector('.lumen-video-hinweis'); return v ? { zeit: +v.currentTime.toFixed(1), steht: v.paused, stumm: v.muted, pausen: window.pausen, tonAus: window.tonAus, lief: window.lief, kf: v.getAttribute('data-kf'), filter: getComputedStyle(v).filter, hinweis: h ? h.textContent : '', fehler: window.fehler } : { weg: location.href }; })()`);
     const auf = (host, q = {}) => T('newTab', `https://${host}/seite?` + new URLSearchParams(q));
@@ -128,6 +129,19 @@ else {
     await plan([[0, 99]], 4);
     id = await auf('www.arte.tv', { t: 'Bericht' }); l = await spur(id, 7000);
     pruefe(l.every(y => y.kf !== 'bad') && !l.at(-1).steht, '2b. Interview mit denselben Werten läuft frei', l.at(-1));
+
+    // 2c. Kurzvideos im Hochformat: Es entscheidet der Verlauf über mehrere Bilder, nicht das einzelne Bild
+    await plan([[0, 99]], 5);
+    id = await auf('www.arte.tv', { t: 'Bericht', src: '/hoch.webm' }); l = await spur(id, 6000); const kurzAb = l.find(y => y.kf === 'bad');
+    pruefe(!!kurzAb && kurzAb.zeit <= 4 && l.at(-1).kf === 'bad' && l.at(-1).stumm, '2c. aufreizendes Kurzvideo: nach wenigen Stichproben verdeckt und stumm', kurzAb || l.at(-1));
+    id = await auf('www.arte.tv', { t: 'Bericht' }); l = await spur(id, 5000);
+    pruefe(l.every(y => y.kf !== 'bad'), '2c. im Querformat zählt die Stufe für Kurzvideos nicht', l.at(-1));
+    await plan([[1, 99]], 6);
+    id = await auf('www.arte.tv', { t: 'Bericht', src: '/hoch.webm' }); l = await spur(id, 6000);
+    pruefe(l.every(y => y.kf !== 'bad') && !l.at(-1).steht, '2c. Kurzvideo: Auffälliges, dem der Verlauf widerspricht, bleibt frei', l.at(-1));
+    await plan([[1, 99]], 2);
+    id = await auf('www.arte.tv', { t: 'Bericht', src: '/hoch.webm' }); l = await spur(id, 4000);
+    pruefe(l.some(y => y.kf === 'bad'), '2c. Eindeutiges wird im Kurzvideo sofort verdeckt', l.at(-1));
 
     await plan([[2, 5]], 1); // Trikots und Schattenbilder fallen auf, sind aber nicht deutlich
     id = await auf('www.arte.tv', { t: 'Schwanensee, Ballett' }); l = await spur(id, 6000);
@@ -173,8 +187,9 @@ else {
     await T('setS', { dienstRegeln: {} });
 
     // 7. Kurzvideos
-    id = await T('newTab', 'https://www.youtube.com/shorts/abcdefghijk'); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienstteil', '7. YouTube Shorts sind zu', x);
-    id = await T('newTab', 'https://www.youtube.com/watch?v=abcdefghijk&t=Predigt'); await w(1500); await T('tabJs', id, "history.pushState({}, '', '/shorts/abcdefghijk'); 1"); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienstteil', '7. Shorts auch beim Wechsel innerhalb von YouTube zu', x);
+    await T('setS', { dienstRegeln: { kurzvideos: 'freigabe' } });
+    id = await T('newTab', 'https://www.youtube.com/shorts/abcdefghijk'); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienst', '7. Regel «Nur mit Freigabe»: YouTube Shorts nur mit Freigabe', x);
+    id = await T('newTab', 'https://www.youtube.com/watch?v=abcdefghijk&t=Predigt'); await w(1500); await T('tabJs', id, "history.pushState({}, '', '/shorts/abcdefghijk'); 1"); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienst', '7. Shorts auch beim Wechsel innerhalb von YouTube nur mit Freigabe', x); await T('setS', { dienstRegeln: {} });
     id = await T('newTab', 'https://www.tiktok.com/@x/video/1'); await w(1500); x = await stand(id); pruefe(zu(x) === 'dienst', '7. TikTok nur mit Freigabe', x);
 
     // 8. Livestreams

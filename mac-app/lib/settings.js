@@ -44,6 +44,7 @@ const DEFAULTS = {
   messengerPruefen: false,  // true = Bilder in Chats erst nach der Prüfung zeigen, volle Strenge (lib/messenger-seiten.js, 22.12.)
   modus: 'kampf', // 'glaube' = ohne Reinheits-Teile (Zähler, Notfall, Plan «Freiheit», Frühwarnung); in der Einrichtung gewählt
   telegramNurKontakte: true, // Telegram-Gruppen und -Kanäle sperren, bis die Vertrauensperson sie einzeln freigibt
+  kurzInstagram: 30, kurzFacebook: 15, kurzYoutube: 15, // Reels und Shorts: Minuten am Tag und je Freigabe (KURZ_JE in lib/dienste.js)
   dienstRegeln: {},        // Schutzregeln je Dienst/Web-App, nur Abweichungen (lib/dienste.js)
   telegramFrei: [],         // freigegebene Telegram-Kanäle/Gruppen (Kennungen)            // [{ app: 'YouTube', minutes: 30 }]
   browserMinutes: 0,        // Tageslimit für den Lumen-Browser, 0 = unbegrenzt
