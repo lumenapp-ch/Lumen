@@ -162,7 +162,7 @@ async function browserPruefen() {
   await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(5000); foto('einstellungen');
   await js(LEISTE, `window.lumen.ui('seite','lesezeichen')`);
   pruefe('Lesezeichen öffnen sich', await bis(async () => (await seiten()).some(p => /lesezeichen\.html/.test(p.url)), 20000, 1500)); await warte(2500); foto('lesezeichen');
-  await js(LEISTE, `window.lumen.ui('home')`); // «Dein Tag» kurz und in Handy-Breite, «Alles zeigen» klappt die Namen auf
+  await js(LEISTE, `window.lumen.ui('home')`); await warte(5000); // lädt die Seite neu, vorher steht noch die alte da. «Dein Tag» kurz und in Handy-Breite, «Alles zeigen» klappt die Namen auf
   pruefe('Startseite passt aufs Handy', await bis(() => js('/start.html', `(()=>{const p=document.getElementById('pfad'),m=document.getElementById('pfadMehr');if(!m||!p.querySelector('.pt'))return false;return document.body.classList.contains('heuteneu')&&p.classList.contains('zu')&&document.documentElement.scrollWidth<=innerWidth+1})()`), 20000, 1500)); foto('startseite');
   pruefe('«Alles zeigen» auf der Startseite', await js('/start.html', `(()=>{const p=document.getElementById('pfad');document.getElementById('pfadMehr').click();const b=[...p.querySelectorAll('.pt b')];const ok=!p.classList.contains('zu')&&b.length>1&&b.every(x=>x.getBoundingClientRect().width>40);document.getElementById('pfadMehr').click();return ok})()`));
   sh(`am start -a android.intent.action.VIEW -d https://example.com ${PKG}`);
@@ -172,8 +172,8 @@ async function browserPruefen() {
   pruefe('Auch eine Seite ohne https öffnet sich', await ohneHttps(30000) || await ohneHttps(45000)); // zweiter Versuch, falls der fremde Server die Verbindung abbricht
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`);
   pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); await warte(2500); foto('gesperrt');
-  sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`);
-  pruefe('Download landet geprüft im Ordner «Downloads»', await bis(() => /basicapi/.test(sh('ls /sdcard/Download')), 150000, 3000), sh('ls /sdcard/Download')); foto('download');
+  const laden = frist => { sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`); return bis(() => /basicapi/.test(sh('ls /sdcard/Download')), frist, 3000); };
+  pruefe('Download landet geprüft im Ordner «Downloads»', await laden(90000) || await laden(120000), sh('ls /sdcard/Download')); foto('download'); // zweiter Versuch, falls die Verbindung abbricht
   sh('input keyevent 4');
   pruefe('Zurück-Taste schliesst «Downloads»', await bis(async () => { const l = await seiten(); return l.length > 0 && !l.some(p => /downloads\.html/.test(p.url)); }, 15000, 1000));
 }
