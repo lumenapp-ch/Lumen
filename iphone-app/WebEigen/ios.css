@@ -904,3 +904,6 @@ html.ios-nativ:not(.tf-n):not(.x) .art>button[aria-checked=true] :is(b,small,.e)
 }
 html:not(.tf-n):not(.x):not(.y):not(.z) body:has(#verbinden) :is(button,summary,a) :is(b,.lab,.label,.lb):not(.x),html:not(.tf-n):not(.x):not(.y) body:has(#verbinden) :is(summary,.zeile,.lb){color:var(--fg)!important}
 html.ios-nativ:not(.tf-n):not(.x) #list .search{background:#f2f2f7!important}html.ios-nativ.th-dunkel:not(.tf-n):not(.x) #list .search{background:#000!important}
+/* Beschriftung auf dem Titelbild, auch in iPad-Breite hell */
+html:not(.tf-n):not(.x):not(.y) :is(.held,.hero) .lab:not(.z){color:rgba(255,255,255,.88)!important}
+.wbrest>summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;list-style-position:inside}
