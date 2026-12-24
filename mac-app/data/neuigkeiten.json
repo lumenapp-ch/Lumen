@@ -1,5 +1,41 @@
 [
   {
+    "version": "2.46.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Reels und Shorts sind jetzt offen, mit einer festen Zeit am Tag. Danach ist zu, ausser deine Vertrauensperson macht eine Ausnahme.",
+        "en": "Reels and Shorts are now open for a fixed time each day. After that they close, unless your trusted person makes an exception.",
+        "fr": "Les Reels et les Shorts sont désormais ouverts pour une durée fixe par jour. Ensuite, ils se ferment, sauf si ta personne de confiance fait une exception.",
+        "it": "Reels e Shorts ora sono aperti per un tempo fisso al giorno. Poi si chiudono, a meno che la tua persona di fiducia faccia un’eccezione." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Die Startseite ist ruhiger: Du siehst auf einen Blick, was gerade dran ist.",
+        "en": "The start page is calmer: you see at a glance what comes next.",
+        "fr": "La page d’accueil est plus calme : tu vois d’un coup d’œil ce qui vient maintenant.",
+        "it": "La pagina iniziale è più tranquilla: vedi subito che cosa viene adesso." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Du wählst selbst, welche zwei Kacheln auf der Startseite oben stehen, zum Beispiel dein Kurs.",
+        "en": "You choose which two tiles appear at the top of the start page, for example your course.",
+        "fr": "Tu choisis toi-même les deux tuiles en haut de la page d’accueil, par exemple ton cours.",
+        "it": "Scegli tu i due riquadri in alto nella pagina iniziale, per esempio il tuo corso." },
+      { "geraete": ["iphone"],
+        "de": "Die Einführung zeigt dir jetzt Schritt für Schritt, wo du was findest. Du öffnest sie jederzeit unter «Mehr».",
+        "en": "The introduction now shows you step by step where to find everything. You can open it any time under “More”.",
+        "fr": "L’introduction te montre maintenant pas à pas où tout se trouve. Tu peux l’ouvrir à tout moment sous « Plus ».",
+        "it": "L’introduzione ora ti mostra passo dopo passo dove trovi tutto. Puoi aprirla in ogni momento in «Altro»." },
+      { "geraete": ["iphone"],
+        "de": "Halte einen Link gedrückt, um ihn in einer neuen Seite zu öffnen.",
+        "en": "Press and hold a link to open it in a new page.",
+        "fr": "Garde le doigt sur un lien pour l’ouvrir dans une nouvelle page.",
+        "it": "Tieni premuto un link per aprirlo in una nuova pagina." },
+      { "geraete": ["iphone"],
+        "de": "Telegram lässt sich wieder auf die Startseite legen, und was du hinzufügst, siehst du dort sofort.",
+        "en": "You can add Telegram to the start page again, and whatever you add shows up there straight away.",
+        "fr": "Tu peux de nouveau ajouter Telegram à la page d’accueil, et ce que tu ajoutes y apparaît tout de suite.",
+        "it": "Puoi di nuovo aggiungere Telegram alla pagina iniziale, e ciò che aggiungi appare subito." }
+    ]
+  },
+  {
     "version": "2.45.0",
     "schutz": false,
     "punkte": [
