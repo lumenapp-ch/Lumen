@@ -31,7 +31,7 @@
   addEventListener('resize', mal); mal();
 
   // Suche zum Ausprobieren
-  const feld = $('.feld'), bilder = $$('.gitter figure'), halt = $('.halt'), sagt = $('.sagt'), knoepfe = $$('.wahl button');
+  const feld = $('.feld'), bilder = $$('.gitter figure'), halt = $('.halt'), sagt = $('.sagt'), knoepfe = $$('.wahl [data-p]');
   let lauf = 0;
   const leer = () => { bilder.forEach(b => { b.className = ''; }); halt.hidden = true; };
   const suche = async k => {

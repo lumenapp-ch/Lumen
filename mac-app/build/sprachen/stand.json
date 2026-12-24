@@ -84,10 +84,16 @@
   "it": "7ca5957ea1b26dbf"
  },
  "website/src/index.html": {
-  "de": "e120e0220ffe8a9d",
-  "en": "9f6b81742f14b2b5",
-  "fr": "63960d62d49d02d5",
-  "it": "9e95aedd70b9c440"
+  "de": "fe663cc35b4daf4d",
+  "en": "0efeba147e1b59ab",
+  "fr": "614fc50989a024b7",
+  "it": "3d980569dd2a026c"
+ },
+ "website/src/routinen.html": {
+  "de": "742a2d73d9cd13ec",
+  "en": "05de13d40365f26b",
+  "fr": "e4f7febc0c9de109",
+  "it": "0fc19fe479e058c9"
  },
  "website/src/rueckmeldung.html": {
   "de": "213c38a1ea5f2f52",
@@ -96,9 +102,9 @@
   "it": "c92f1eb378a95b74"
  },
  "website/src/saeulen.html": {
-  "de": "3a965007f564d32f",
-  "en": "2860dea74a306a34",
-  "fr": "1fe232b6aba0508f",
-  "it": "da32472139081069"
+  "de": "05468cb4495ba2f3",
+  "en": "e957bcb7ba14d0b7",
+  "fr": "ff617e2c9f2f7dbf",
+  "it": "c96a881b64f47792"
  }
 }

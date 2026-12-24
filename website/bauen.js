@@ -136,7 +136,7 @@ const DE_MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
 const datum = (t, l) => l === 'de' ? t : t.replace(/(\d+)\.\s*([A-Za-zä]+)\s+(\d{4})/, (m, d, mo, y) => { const i = DE_MONATE.indexOf(mo); if (i < 0) return m; return l === 'en' ? `${d} ${MONATE.en[i]} ${y}` : `${d} ${MONATE[l][i]} ${y}`; });
 
 // Neu gestaltete Seiten nehmen neu.css, alle übrigen (Anleitung, Rückmeldung, Rechtliches) site.css. rahmen.css (Kopf und Fuss) haben beide.
-const NEU = ['start', 'saeulen', 'eltern', 'hilfe'];
+const NEU = ['start', 'saeulen', 'routinen', 'eltern', 'hilfe'];
 function seite({ titel, beschreibung, seite: id, kopf }, inhalt, l = 'de', datei = 'index.html') {
   const u = UI[l], pre = l === 'de' ? '' : '../';
   const zu = (sp, f) => `${pre}${sp === 'de' ? '' : sp + '/'}${f}`;
@@ -147,7 +147,7 @@ function seite({ titel, beschreibung, seite: id, kopf }, inhalt, l = 'de', datei
     : [['saeulen.html', u.nav[0], 'saeulen'], ['eltern.html', u.nav[1], 'eltern'], ['hilfe.html', u.nav[2], 'hilfe']];
   const nav = NAV.map(([h, t, s]) => `<a href="${h}"${s === id ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const wahl = SPRACHEN.map(sp => `<a href="${zu(sp, datei)}" hreflang="${sp}" lang="${sp}"${sp === l ? ' aria-current="true"' : ''}>${UI[sp].name}</a>`).join('');
-  const skript = { start: 'start.js', saeulen: 'seiten.js', eltern: 'seiten.js', hilfe: 'seiten.js' }[id];
+  const skripte = { start: ['start.js', 'kerze.js'], saeulen: ['seiten.js'], routinen: ['seiten.js', 'kerze.js'], eltern: ['seiten.js'], hilfe: ['seiten.js'] }[id] || [];
   const alt = SPRACHEN.map(sp => `<link rel="alternate" hreflang="${sp}" href="${url(sp, datei)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${url('de', datei)}">`;
   return `<!DOCTYPE html>
 <html lang="${l}">
@@ -199,7 +199,7 @@ ${NEU.includes(id) ? `<main id="inhalt">\n${inhalt}</main>` : inhalt}
   <nav aria-label="${u.fuss}"><a href="anleitung.html">${u.links[0]}</a><a href="hilfe.html">${u.links[1]}</a><a href="rueckmeldung.html">${u.links[7]}</a><a href="${pre}begleiter/">${u.links[2]}</a><a href="datenschutz.html">${u.links[3]}</a><a href="nutzungsbedingungen.html">${u.links[6]}</a><a href="impressum.html">${u.links[4]}</a><a href="mailto:kontakt.lumen@icloud.com">${u.links[5]}</a></nav>
   <div class="sprf" role="group" aria-label="${u.sprache}">${wahl}</div>
 </div></footer>
-<script src="${pre}rahmen.js"></script>${skript ? `\n<script src="${pre}${skript}"></script>` : ''}
+<script src="${pre}rahmen.js"></script>${skripte.map(f => `\n<script src="${pre}${f}"></script>`).join('')}
 </body>
 </html>
 `;
@@ -323,7 +323,7 @@ for (const l of SPRACHEN) {
   const von = l === 'de' ? path.join(W, 'src') : path.join(W, 'src', l), nach = l === 'de' ? ZIEL : path.join(ZIEL, l);
   fs.mkdirSync(nach, { recursive: true });
   for (const f of fs.readdirSync(von).filter(f => f.endsWith('.html'))) {
-    if (BALD && ['index.html', 'saeulen.html', 'eltern.html'].includes(f)) { schreibe(path.join(nach, f), bald(l)); continue; }
+    if (BALD && ['index.html', 'saeulen.html', 'routinen.html', 'eltern.html'].includes(f)) { schreibe(path.join(nach, f), bald(l)); continue; }
     const [d, inhalt] = kopfdaten(fs.readFileSync(path.join(von, f), 'utf8'));
     schreibe(path.join(nach, f), seite(d, inhalt, l, f));
   }
@@ -334,7 +334,7 @@ for (const l of SPRACHEN) {
   schreibe(path.join(nach, 'nutzungsbedingungen.html'), nutzungsbedingungen(l));
   schreibe(path.join(nach, 'impressum.html'), impressum(l));
 }
-for (const f of ['site.css', 'neu.css', 'rahmen.css', 'rahmen.js', 'start.js', 'seiten.js', 'rueckmeldung.js']) fs.copyFileSync(path.join(W, f), path.join(ZIEL, f));
+for (const f of ['site.css', 'neu.css', 'rahmen.css', 'rahmen.js', 'start.js', 'seiten.js', 'kerze.js', 'rueckmeldung.js']) fs.copyFileSync(path.join(W, f), path.join(ZIEL, f));
 kopie(path.join(W, 'img'), path.join(ZIEL, 'img'));
 // Solange die Website nicht öffentlich ist, bleibt der Film draussen.
 if (BALD) for (const f of fs.readdirSync(path.join(ZIEL, 'img')).filter(f => f.startsWith('lumen-film'))) fs.rmSync(path.join(ZIEL, 'img', f), { force: true });
@@ -358,7 +358,7 @@ fs.writeFileSync(path.join(ZIEL, '.nojekyll'), '');
 if (BALD) fs.writeFileSync(path.join(ZIEL, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 else {
   fs.writeFileSync(path.join(ZIEL, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASIS}sitemap.xml\n`);
-  const SEITEN = ['index.html', 'saeulen.html', 'eltern.html', 'anleitung.html', 'hilfe.html', 'rueckmeldung.html', 'datenschutz.html', 'nutzungsbedingungen.html', 'impressum.html'];
+  const SEITEN = ['index.html', 'saeulen.html', 'routinen.html', 'eltern.html', 'anleitung.html', 'hilfe.html', 'rueckmeldung.html', 'datenschutz.html', 'nutzungsbedingungen.html', 'impressum.html'];
   const eintraege = SEITEN.flatMap(f => SPRACHEN.filter(l => fs.existsSync(path.join(ZIEL, l === 'de' ? '' : l, f))).map(l => `  <url>
     <loc>${url(l, f)}</loc>
 ${SPRACHEN.map(sp => `    <xhtml:link rel="alternate" hreflang="${sp}" href="${url(sp, f)}"/>`).join('\n')}

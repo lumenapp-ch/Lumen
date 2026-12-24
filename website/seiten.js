@@ -1,4 +1,4 @@
-// Säulen, Eltern und Fragen: Wahl mit Antwort, Fragen durchsuchen. Ohne dieses Skript bleibt alles lesbar.
+// Säulen, Routinen, Eltern und Fragen: Wahl mit Antwort, Fragen durchsuchen. Ohne dieses Skript bleibt alles lesbar.
 (() => {
   const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
   const wahl = (knopf, teil, a, b) => $$(knopf).forEach(k => { k.onclick = () => {
@@ -7,6 +7,7 @@
   }; });
   wahl('[data-rat]', '[data-r]', 'rat', 'r');
   wahl('[data-alter]', '[data-a]', 'alter', 'a');
+  wahl('[data-kr]', '[data-krp]', 'kr', 'krp');
   const s = $('.such');
   if (s) {
     const alle = $$('.fragen details, .fragen [data-frage]').map(d => [d, d.textContent.toLowerCase()]), leer = $('.leerf');

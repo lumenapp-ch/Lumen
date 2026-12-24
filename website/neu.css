@@ -678,6 +678,66 @@ html{scroll-padding-top:76px}
 .h.da .s:nth-child(3){transition-delay:.55s}
 .h.da .s:nth-child(4){transition-delay:.65s}
 .eh{padding:150px 0 0}
+.rou{position:relative;isolation:isolate;overflow:clip;margin-top:130px;background:#000;color:#fff}
+main>.rou:first-child{margin-top:0}
+.rou .fw{position:absolute;inset:0;z-index:-1}
+.rou .fo{position:sticky;top:0;height:min(100vh,900px);background:linear-gradient(90deg,#000 34%,#0009 54%,#0000 68%),linear-gradient(#0000 80%,#000),url(img/foto/kirche-kerze.jpg) calc(50% + 37.5vw - 220px) 100%/auto 100% no-repeat;transition:opacity 1.1s}
+.rou .w{padding-top:120px;padding-bottom:110px}
+.rou h1,.rou h2{font-size:clamp(46px,6vw,86px);line-height:1.02;max-width:9.6em}
+main>.rou:first-child .w{padding-top:190px}
+.rou .lead{font-size:21px;margin:26px 0 44px;max-width:29em}
+.rou ol{list-style:none;margin:70px 0 0;padding:0;max-width:640px}
+.rou li{display:grid;grid-template-columns:150px 1fr;gap:4px 24px;padding:34px 0 58px;border-top:1px solid #ffffff38;transition:opacity .5s}
+.rou li>b{font:300 46px/1 Text;font-variant-numeric:tabular-nums;letter-spacing:-.02em;transition:color .5s}
+.rou li h3{font-size:32px;line-height:1.15;margin:4px 0 8px}
+.rou li p{font-size:19.5px;color:#f6ddb2}
+.rou .lauf li{opacity:.68}
+.rou .lauf .an{opacity:1}
+.rou .an>b{color:#ffc06a}
+.rw{padding:130px 0 0}
+.rw h2.g{font-size:clamp(40px,4.8vw,68px);line-height:1.04;max-width:12em}
+.rw .lead{font-size:21px;margin-top:22px;max-width:34em}
+.rw .drei{margin-top:0}
+.fos{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:64px}
+.fos>div{border-top:2px solid #26304f;padding-top:22px}
+.fos b{display:block;font:500 clamp(32px,3.2vw,44px)/1.05 Titel;white-space:nowrap}
+.fos h3{font-size:25px;line-height:1.2;margin:16px 0 10px}
+.fos p{font-size:18.5px;margin:0 0 14px}
+.ql{font-size:16px;color:#5b6179;text-decoration:underline;text-underline-offset:3px}
+.rw .sl{font:500 clamp(26px,3vw,38px)/1.25 Titel;max-width:24em;margin:64px 0 28px}
+.rw .wahl{padding:36px 0 22px}
+.kr ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kr li{position:relative;background:#f3e6cc;border-radius:18px;padding:26px 28px 32px;font:500 clamp(23px,2.3vw,31px)/1.25 Titel}
+.kr li small{display:block;font:600 17px/1.3 Text;color:#7d580d;margin-bottom:10px}
+.kr li:not(:last-child):after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;margin-top:-8px;background:inherit;transform:rotate(45deg);z-index:1}
+.kr.gut li{background:#26304f;color:#fff}
+.kr.gut small{color:#f3cd74}
+.kr>p{font-size:21px;margin-top:24px;max-width:34em}
+.tz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
+.tz img{display:block;width:100%;height:auto;border-radius:18px}
+.tz h3{font-size:32px;line-height:1.12;margin:22px 0 10px}
+.tz p{font-size:19px}
+.tz .so{margin-top:14px;padding-top:14px;border-top:1.5px solid #dccbad}
+.tz .so b{display:block}
+.rw .fg{font-size:32px;line-height:1.15;margin:64px 0 0}
+.wd{list-style:none;margin:40px 0 0;padding:0}
+.fg+.wd{margin-top:22px}
+.wd li{display:grid;grid-template-columns:300px 1fr;gap:6px 40px;padding:24px 0;border-top:2px solid #26304f}
+.wd li>b{font:500 28px/1.2 Titel}
+.wd p{font-size:20px;max-width:36em}
+.rw .q{font-size:16.5px;color:#5b6179;margin-top:14px;max-width:46em}
+.rw .q a{text-decoration:underline}
+.rs{margin-top:130px}
+.rs h2{max-width:19em;margin:0 auto}
+@media(max-width:1100px){
+.rou .fw{position:sticky;top:0;inset:auto;top:0;z-index:1;height:270px;pointer-events:none;background:linear-gradient(#000 75%,#0000)}
+.rou .fo{position:absolute;inset:0;height:auto;background:linear-gradient(#0000 55%,#000 92%),url(img/foto/kirche-kerze.jpg) 74% 12%/auto max(330px,64vw) no-repeat;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}
+.rou .w,main>.rou:first-child .w{padding-top:30px;padding-bottom:80px}
+}
+@media(max-width:900px){
+.fos,.tz{grid-template-columns:1fr;gap:40px;margin-top:40px}
+.fos b{font-size:44px}
+}
 .mh{padding:130px 0 0}
 .mh header{max-width:900px}
 .mh h2.g{font-size:clamp(40px,4.4vw,62px);line-height:1.08}
@@ -750,6 +810,25 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){
 .h{grid-template-rows:570px 168px}
 .eh{padding-top:96px}
+.rou{margin-top:80px}
+.rou .w,main>.rou:first-child .w{padding-top:14px;padding-bottom:60px}
+.rou h1,.rou h2{font-size:44px}
+.rou .lead{font-size:18.5px;margin:18px 0 0}
+.rou ol{margin-top:40px}
+.rou li{grid-template-columns:1fr;padding:22px 0 34px}
+.rou li>b{font-size:38px}
+.rou li h3{font-size:26px}
+.rou li p{font-size:18px}
+.rw{padding-top:84px}
+.rw .lead,.kr>p{font-size:18.5px}
+.rw .sl{margin-top:48px}
+.kr ol{grid-template-columns:1fr}
+.kr li{padding:20px 22px 24px}
+.kr li:not(:last-child):after{right:auto;left:28px;top:auto;bottom:-8px;margin:0}
+.wd li{grid-template-columns:1fr;padding:18px 0}
+.wd li>b{font-size:25px}
+.wd p{font-size:18.5px}
+.rs{margin-top:84px}
 .mh{padding-top:84px}
 .mh .lead{font-size:19px}
 .mh .wahl{padding:26px 0 18px}
