@@ -148,26 +148,13 @@ enum Kontakte {
     }
     static func erinnerungenPlanen() {
         guard da else { return }
-        let liste = (werk("geplant") as? [[String: Any]] ?? []).map { x -> [String: Any] in
-            var y = x // in der Sprache von Lumen
-            for k in ["title", "body"] { if let s = x[k] as? String { y[k] = I18n.satz(s) } }
-            return y
+        var neu: [UNNotificationRequest] = []
+        for x in werk("geplant") as? [[String: Any]] ?? [] {
+            guard let id = x["id"] as? String, let ms = (x["zeit"] as? NSNumber)?.doubleValue else { continue }
+            let c = Mitteilungsplan.inhalt("geburtstage", I18n.satz(x["title"] as? String ?? ""), I18n.satz(x["body"] as? String ?? ""), info: ["kontakt": x["kontakt"] as? String ?? ""])
+            neu += Mitteilungsplan.einmal("geburtstage", id: "lumen.geb." + id, c, wann: Date(timeIntervalSince1970: ms / 1000))
         }
-        let center = UNUserNotificationCenter.current()
-        center.getPendingNotificationRequests { reqs in
-            center.removePendingNotificationRequests(withIdentifiers: reqs.map(\.identifier).filter { $0.hasPrefix("lumen.geb.") })
-            for x in liste {
-                guard let id = x["id"] as? String, let ms = (x["zeit"] as? NSNumber)?.doubleValue else { continue }
-                let s = ms / 1000 - Date().timeIntervalSince1970
-                guard s > 1 else { continue }
-                let c = UNMutableNotificationContent()
-                c.title = x["title"] as? String ?? ""
-                c.body = x["body"] as? String ?? ""
-                c.sound = .default
-                c.userInfo = ["kontakt": x["kontakt"] as? String ?? ""]
-                center.add(UNNotificationRequest(identifier: "lumen.geb." + id, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: s, repeats: false)))
-            }
-        }
+        Mitteilungsplan.ersetzen(["lumen.geb."], neu)
     }
 
     // MARK: iPhone-Kontakte

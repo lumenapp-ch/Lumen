@@ -523,5 +523,17 @@
   "en": "Show less",
   "fr": "Afficher moins",
   "it": "Mostra meno"
+ },
+ "Alle Gebete": {
+  "de": "Alle Gebete",
+  "en": "All prayers",
+  "fr": "Toutes les prières",
+  "it": "Tutte le preghiere"
+ },
+ "Eigener Timer": {
+  "de": "Eigener Timer",
+  "en": "Your own timer",
+  "fr": "Minuteur personnel",
+  "it": "Timer personale"
  }
 }

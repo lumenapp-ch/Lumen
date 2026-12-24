@@ -342,6 +342,23 @@ def ohne_ruhende_teile():
     p.write_text(s, encoding='utf-8')
 ohne_ruhende_teile()
 
+# «Ich begleite» › «Musik und Geräte»: in der iPhone-App keine Schritte für Android (App-Store-Regel 2.3.10), auch nicht im Wörterbuch
+def begleiter_ohne_android():
+    p, w = dst / 'begleiten-app.js', dst / 'begleiten-sprachen.js'
+    s = p.read_text(encoding='utf-8')
+    raus = re.search(r"[^\n]*\n  // <nicht-iphone>\n(.*?)  // </nicht-iphone>\n", s, flags=re.S)
+    if not raus or s.count(", android: 'Android'") != 1:
+        print('Hinweis: Teil für Android in begleiten-app.js nicht gefunden')
+        return
+    s = s.replace(raus.group(0), '').replace(", android: 'Android'", '')
+    s, n = re.subn(r", play: 'https://support[^\n]*", '', s)
+    if n != 1: print('Hinweis: Hilfeseiten für Android in begleiten-app.js nicht gefunden')
+    p.write_text(s, encoding='utf-8')
+    weg = tuple(_vj.dumps(x, ensure_ascii=False) + ':' for x in re.findall(r"tr\('([^']+)'", raus.group(1)) if "'" + x + "'" not in s)
+    t = w.read_text(encoding='utf-8')
+    w.write_text(''.join(z for z in t.splitlines(True) if not z.lstrip().startswith(weg)), encoding='utf-8')
+begleiter_ohne_android()
+
 # Notfall- und Fokus-Fenster aus dem Mac-Browser (browser.html / browser.js)
 bh = (src / 'browser.html').read_text(encoding='utf-8')
 ov = re.search(r'<div id="ov"[\s\S]*?</div>\n(?=<script)', bh).group(0)
@@ -436,6 +453,24 @@ def tagesablauf_lib():
         '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
         'var TA = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
 tagesablauf_lib()
+# Meine Routinen: gleiche Regeln wie am Mac (Routinen.swift)
+def routinen_lib():
+    lib = (src.parent / 'lib' / 'routinen.js').read_text(encoding='utf-8')
+    assert 'require(' not in lib, 'lib/routinen.js: unbekannter Aufbau'
+    (dst / 'routinen-lib.js').write_text(
+        '// Meine Routinen am iPhone: gleiche Regeln wie am Mac (lib/routinen.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var RR = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
+routinen_lib()
+# Mitteilungen und Wochenplan: gleiche Regeln wie am Mac (Mitteilungsplan.swift)
+def mitteilungen_lib():
+    lib = (src.parent / 'lib' / 'mitteilungen.js').read_text(encoding='utf-8')
+    assert 'require(' not in lib, 'lib/mitteilungen.js: unbekannter Aufbau'
+    (dst / 'mitteilungen-lib.js').write_text(
+        '// Mitteilungen und Zeiten am iPhone: gleiche Regeln wie am Mac (lib/mitteilungen.js).\n'
+        '// Erzeugt von Werkzeuge/mac-seiten-uebernehmen.py, nicht von Hand ändern.\n'
+        'var MT = (function () { var module = { exports: {} };\n' + lib + '\nreturn module.exports; })();\n', encoding='utf-8')
+mitteilungen_lib()
 # Passwörter: gleiche Hauptadressen und gleiches Zusammenführen von Doppelten wie am Mac (Passwoerter.swift, abgleich-werk.js)
 def passwort_lib():
     lib = src.parent / 'lib'

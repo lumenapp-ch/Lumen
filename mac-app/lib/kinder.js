@@ -100,7 +100,7 @@ function einstellungen(p) {
 }
 /** Bereiche, die beim Kind nicht erscheinen: Kurse und Hilfen für Erwachsene, Begleiten, Abgleich, Mail */
 function versteckt(p) {
-  const v = ['programm', 'kurs', 'wochenbericht', 'warum', 'verstehen', 'saeule', 'haus', 'fern', 'begleiten', 'haushalt', 'mail', 'abgleich', 'rueckmeldung', 'statistik', 'hilfe', 'whatsapp', 'telegram', 'threema', 'zoom', 'zuhause', 'sicherung'];
+  const v = ['programm', 'kurs', 'wochenbericht', 'warum', 'verstehen', 'saeule', 'haus', 'routinen', 'fern', 'begleiten', 'haushalt', 'mail', 'abgleich', 'rueckmeldung', 'statistik', 'hilfe', 'whatsapp', 'telegram', 'threema', 'zoom', 'zuhause', 'sicherung'];
   if (p.alter < 16) v.push('beichte');
   if (p.nur) v.push('nachschlagen', 'nachrichten'); // Lexikon und Nachrichten kämen sonst an der Liste vorbei
   return v;

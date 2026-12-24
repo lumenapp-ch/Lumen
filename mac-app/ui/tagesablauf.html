@@ -22,6 +22,7 @@ summary .z svg.pf{color:#b9a988;transition:transform .2s;flex:none}details[open]
 .ez-lead{font-size:14.5px;line-height:1.5;margin:0 0 12px;max-width:640px}#ezGesagt{color:var(--acc);min-height:20px;margin:0 0 6px}#ez+.ch{margin-bottom:6px}
 .fl.schlaf{background:#e2d2fe;color:#6c4f8e}.fl.fokus{background:#cfe2fb;color:#2f5f9e}
 .in input[type=text]{width:100%;max-width:320px;box-sizing:border-box}.in textarea{width:100%;box-sizing:border-box;min-height:64px;font-size:14px;margin:0 0 12px}.in .hin{font-size:13px;color:var(--mut);margin:0 0 12px;line-height:1.45}.in .warn{color:#a2412f}
+.pfeil{display:block;width:100%;text-align:left;background:none;border:0;border-radius:18px;padding:0;color:var(--fg);font-weight:400}.pfeil svg.pf{color:#b9a988;flex:none}
 .in label.r{cursor:pointer}.del{color:#93352a;background:none;border:0;padding:4px 0;font-weight:700}
 .weg{font-weight:700;color:var(--acc);background:none;border:0;padding:4px 0}
 .wahl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
@@ -47,9 +48,10 @@ summary .z svg.pf{color:#b9a988;transition:transform .2s;flex:none}details[open]
 <div id="ausnahme"></div>
 <div class="band" id="band"></div><div class="std" id="std"></div>
 <div class="li teile" id="teile"></div>
-<h2 id="eigene">Fokus- und Schlafenszeit</h2>
+<h2 id="eigene">Fokuszeit</h2>
 <p class="ez-lead">Eigene feste Zeiten. Hier ist Lumen strenger: Es bleibt nur offen, was du dafür erlaubst. Zu Beginn erinnert es dich.</p>
-<div class="li" id="ez"></div>
+<div class="li" id="ezNacht"></div>
+<div class="li" id="ez" hidden></div>
 <div class="ch" id="ezNeu"></div>
 <p class="ez-lead" id="ezGesagt" role="status"></p>
 <p class="ez-lead">Bibel, Tagebuch und kirchliche Seiten bleiben immer offen. Vorzeitig beenden geht auf der Sperrseite nach 30 Sekunden Innehalten und wird im Tagebuch vermerkt.</p>

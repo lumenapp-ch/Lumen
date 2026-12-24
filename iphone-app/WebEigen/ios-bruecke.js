@@ -7,8 +7,8 @@
   window.addEventListener('error', e => { try { post('log', 'fehler', String(location.pathname.split('/').pop()) + ': ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); } catch (_) {} });
   window.addEventListener('unhandledrejection', e => { try { post('log', 'fehler', String(location.pathname.split('/').pop()) + ': ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason).slice(0, 300)); } catch (_) {} });
   // Alle Bereiche wie im Mac-Vorladeskript (ui-preload.js); unbekannte Befehle beantwortet die App mit null
-  const NS = ['ui', 'calendar', 'history', 'diary', 'look', 'fokus', 'tagesablauf', 'wetter', 'mail', 'karte', 'timer', 'aufgaben', 'notizen', 'side', 'uebersetzer',
-    'werkzeuge', 'nachschlagen', 'dokumente', 'programm', 'schnellsuche', 'profil', 'umzug', 'haushalt', 'rechner', 'qr', 'abgleich', 'privat', 'anlauf', 'kurs', 'saeule', 'haus', 'rueckmeldung', 'kontakte', 'dateitresor', 'privatWahl', 'meldung', 'ocr', 'begleiten', 'leiste', 'wochenbericht', 'zuhause'];
+  const NS = ['ui', 'calendar', 'history', 'diary', 'look', 'fokus', 'tagesablauf', 'mitteilungen', 'wetter', 'mail', 'karte', 'timer', 'aufgaben', 'notizen', 'side', 'uebersetzer',
+    'werkzeuge', 'nachschlagen', 'dokumente', 'programm', 'schnellsuche', 'profil', 'umzug', 'haushalt', 'rechner', 'qr', 'abgleich', 'privat', 'anlauf', 'kurs', 'saeule', 'haus', 'routinen', 'rueckmeldung', 'kontakte', 'dateitresor', 'privatWahl', 'meldung', 'ocr', 'begleiten', 'leiste', 'wochenbericht', 'zuhause'];
   window.lumen = {
     settings: (cmd, arg) => post('settings', cmd, arg),
     status: () => post('status', 'get'),
@@ -19,7 +19,7 @@
   for (const n of NS) window.lumen[n] = (cmd, arg) => post(n, cmd, arg);
   // iPhone-Stil (schlicht wie Apples Apps) oder Lumen-Stil: Wechsel in der Darstellung gilt sofort
   // Diese Seiten öffnen als ganze Seite mit Titel in der iPhone-Kopfleiste (ZielSeite): der gleiche Titel steht nicht noch einmal darunter
-  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|gebete|haushalt|kalender|karte|kontakte|lizenzen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter|wochenbericht|zuhause)\.html$/.test(location.pathname))
+  if (/\/(abgleich|aufgaben|bibel|darstellung|dateitresor|datenschutz|dokumente|gebete|haushalt|kalender|karte|kontakte|lizenzen|mitteilungen|nachschlagen|passwoerter|patron|qr|rechner|rueckmeldung|statistik|status|tagebuch|tagesablauf|timer|uebersetzer|verlauf|warum|werkzeuge|wetter|wochenbericht|zuhause)\.html$/.test(location.pathname))
     document.documentElement.classList.add('ohne-titel');
   window.lumen.on('look-changed', l => { if (l) document.documentElement.classList.toggle('ios-nativ', l.iphoneStil === 'nativ'); });
   // Dokumente: PDF-Daten holt die Seite selbst über lumen://app/__dok/…
@@ -200,6 +200,43 @@
     };
     const alles = () => ruhig();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alles); else alles();
+  }
+  {
+    // Eine ruhige Gestaltung für alle Seiten (24.12., ios.css): was sich nicht allein mit CSS lösen lässt
+    const seite = (location.pathname.split('/').pop() || '').replace('.html', ''), T = x => window.t ? window.t(x) : x;
+    const $ = id => document.getElementById(id), schmal = () => innerWidth <= 700;
+    // Leere Seite: das Symbol des Werkzeugs statt einer Zeichnung
+    const LEER = { passwoerter: '#list>.leer:not(.schlicht)', dateitresor: '.main .leer', wetter: '#leer' };
+    const leerZeigen = () => {
+      const w = LEER[seite]; if (!w) return;
+      const setze = () => {
+        const bild = window.lumenSvg(seite, 64).replace(/currentColor/g, '#a8781f'), mitNs = bild.includes('xmlns=') ? bild : bild.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+        document.documentElement.style.setProperty('--seitensym', 'url("data:image/svg+xml,' + encodeURIComponent(mitNs) + '")');
+        const los = () => document.querySelectorAll(w).forEach(e => { if (!e.classList.contains('seitenleer')) e.classList.add('seitenleer'); });
+        los(); new MutationObserver(los).observe(document.body, { childList: true, subtree: true });
+      };
+      if (window.lumenSvg) setze(); else { const s = document.createElement('script'); s.src = 'symbole.js'; s.onload = setze; document.head.append(s); }
+    };
+    // Kalender: «Neuer Termin» als Plus neben dem Monat (am iPad bleibt er in der Spalte)
+    const kalender = () => { const n = $('neu'), o = $('heute'); if (!n || !o || !schmal()) return; n.setAttribute('aria-label', n.textContent.trim()); o.after(n); };
+    // Gebete: zuerst die Liste, dann das Gebet für sich, mit einem Weg zurück
+    const gebete = () => {
+      const l = $('liste'), g = $('seiteGebete'); if (!l || !g || !schmal()) return;
+      const k = document.body.classList, b = document.createElement('button'); let y = 0;
+      b.type = 'button'; b.className = 'gebetzurueck'; b.textContent = '‹ ' + T('Alle Gebete');
+      const zeige = auf => { if (auf) y = scrollY; k.toggle('gebetoffen', auf); k.toggle('gebetliste', !auf); scrollTo(0, auf ? 0 : y); };
+      b.onclick = () => zeige(false); g.prepend(b); zeige(false);
+      l.addEventListener('click', e => { if (e.target.closest('button[data-id]')) zeige(true); });
+      for (const id of ['gVor', 'gNach']) $(id).addEventListener('click', () => scrollTo(0, 0));
+    };
+    // Timer: Felder für einen eigenen Timer erst nach dem Antippen
+    const timer = () => {
+      const e = document.querySelector('.eigen'); if (!e || !schmal()) return;
+      const d = document.createElement('details'), s = document.createElement('summary'); d.className = 'eigenauf'; s.textContent = T('Eigener Timer');
+      d.append(s); e.before(d); d.append(e, $('eHinweis'));
+    };
+    const los = () => { leerZeigen(); if (seite === 'timer') timer(); if (seite === 'kalender') kalender(); if (seite === 'gebete') gebete(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
   }
   // Setzt die Seite selbst den Fokus in ein Feld, rollt iOS es nicht immer über die Tastatur (Tagebuch › Eigene Punkte und Notizen)
   document.addEventListener('focusin', e => {

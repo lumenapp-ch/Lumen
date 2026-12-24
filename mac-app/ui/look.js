@@ -226,7 +226,13 @@ input:focus,#q:focus{border-color:${a}!important}`;
       addEventListener('load', themaBald);
     }
   }
-  dunkelMq.addEventListener('change', () => { if (look && look.thema === 'system') applyThema(); });
+  // Symbole: farbig (hell oder dunkel, «Automatisch» wie Lumen selbst) oder Linien. window.lumenSymStil: 'app' = hell, 'dunkel', 'linie'
+  function applySymbole() {
+    const w = look.symbole, sy = w === 'linie' ? 'linie' : w === 'dunkel' || w !== 'hell' && grundfarbe(look) === 'dunkel' ? 'dunkel' : 'app';
+    const neu = sy !== (window.lumenSymStil || 'app'); window.lumenSymStil = sy;
+    if (neu) document.dispatchEvent(new CustomEvent('lumen-symstil', { detail: sy }));
+  }
+  dunkelMq.addEventListener('change', () => { if (look && look.thema === 'system') { applyThema(); applySymbole(); } });
   function apply() {
     if (!look) return;
     const h = document.documentElement;
@@ -240,9 +246,7 @@ input:focus,#q:focus{border-color:${a}!important}`;
     for (const k of ['katholisch', 'christlich', 'ohne']) h.classList.toggle('ar-' + k, k === ar);
     window.lumenAusrichtung = ar;
     if (ar !== arVorher) document.dispatchEvent(new CustomEvent('lumen-ausrichtung', { detail: ar }));
-    // Symbole: farbige App-Symbole (Standard, 21.12.) oder die bisherigen Linien
-    const sy = look.symbole === 'linie' ? 'linie' : 'app';
-    if (sy !== (window.lumenSymStil || 'app')) { window.lumenSymStil = sy; document.dispatchEvent(new CustomEvent('lumen-symstil', { detail: sy })); } else window.lumenSymStil = sy;
+    applySymbole();
     if (page !== 'browser.html' && page !== 'seitenleiste.html') applyTheme();
     h.classList.toggle('abend', evening(look));
     h.classList.toggle('anim', look.anim !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches);

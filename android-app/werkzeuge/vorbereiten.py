@@ -127,6 +127,15 @@ def handy_css():
     assert s.count('{') == s.count('}'), 'ios.css liess sich nicht übernehmen'
     with open(os.path.join(ASSETS, 'android', 'handy.css'), 'w', encoding='utf-8') as f: f.write(s + '\n')
 
+def handy_js():
+    """Was zu diesen Anpassungen kein CSS ist (Gebete als Liste, eigener Timer zum Aufklappen …), steht in einem Block der iPhone-Brücke.
+    Derselbe Block läuft auf Android am Ende von android.js."""
+    with open(os.path.join(REPO, 'iphone-app', 'WebEigen', 'ios-bruecke.js'), encoding='utf-8') as f: s = f.read()
+    treffer = re.findall(r'^  \{\n    // Eine ruhige Gestaltung für alle Seiten.*?^  \}\n', s, flags=re.S | re.M)
+    assert len(treffer) == 1, 'Gestaltungs-Block in ios-bruecke.js nicht gefunden'
+    assert 'webkit' not in treffer[0], 'Der Gestaltungs-Block braucht etwas, das es nur am iPhone gibt'
+    with open(os.path.join(ASSETS, 'android', 'android.js'), 'a', encoding='utf-8') as f: f.write('\n// Aus iphone-app/WebEigen/ios-bruecke.js (vorbereiten.py)\n(() => {\n' + treffer[0] + '})();\n')
+
 def libnode(paket):
     q = os.path.join(paket, 'android', 'libnode')
     if not os.path.isdir(q): q = os.path.join(paket, 'package', 'android', 'libnode')
@@ -158,6 +167,7 @@ if __name__ == '__main__':
     for d in os.listdir(os.path.join(ANDROID, 'web')):
         shutil.copyfile(os.path.join(ANDROID, 'web', d), os.path.join(ASSETS, 'android', d))
     handy_css()
+    handy_js()
     web, sync = kanaele()
     if len(sys.argv) > 2: shutil.copytree(sys.argv[2], os.path.join(ASSETS, 'node', 'node_modules'))
     n = node_projekt()

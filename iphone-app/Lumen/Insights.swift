@@ -137,36 +137,24 @@ enum Risk {
             title = I18n.t("Tag {0}: eine kritische Phase für dich", "\(cache.pat["day"] ?? "")")
             body = I18n.t("Bisher wurde es meist nach etwa {0} Tagen schwer. Lumen ist heute strenger.", "\(cache.pat["median"] ?? "")") + (why.isEmpty ? "" : " " + I18n.t("Dein Warum: {0}", why))
         }
-        let c = UNMutableNotificationContent()
-        c.title = title
-        c.body = body
+        guard Mitteilungsplan.darf("schwer") else { return }
+        let c = Mitteilungsplan.inhalt("schwer", title, body, ton: false)   // nennt auf dem Bildschirm nichts beim Namen
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "lumen.risk.now", content: c, trigger: nil))
     }
 
     /// Auch wenn Lumen nicht offen ist: jede Woche 20 Minuten vor einer schwierigen Zeit erinnern.
     static func scheduleWarnings() {
         cache = (Date(), profile(), pattern())
-        let center = UNUserNotificationCenter.current()
-        center.getPendingNotificationRequests { reqs in
-            let old = reqs.map(\.identifier).filter { $0.hasPrefix("lumen.risk.w") }
-            center.removePendingNotificationRequests(withIdentifiers: old)
-        }
+        var neu: [UNNotificationRequest] = []
+        defer { Mitteilungsplan.ersetzen(["lumen.risk.w"], neu) }
         guard AppStore.shared.settings.riskLearning, AppStore.shared.settings.modus != "glaube" else { return }
-        let (title, body) = warningText(active: false)
+        let (title, body) = warningText(active: false), c = Mitteilungsplan.inhalt("schwer", title, body, ton: false)
         for x in cache.p.slots {
             for wd in x.days {
-                var dc = DateComponents()
                 // 20 Minuten vor Beginn
                 let startMin = x.from * 60 - 20
                 let dayShift = startMin < 0 ? -1 : 0
-                dc.weekday = ((wd + dayShift + 7) % 7) + 1
-                dc.hour = ((startMin + 1440) % 1440) / 60
-                dc.minute = ((startMin + 1440) % 1440) % 60
-                let c = UNMutableNotificationContent()
-                c.title = title
-                c.body = body
-                center.add(UNNotificationRequest(identifier: "lumen.risk.w\(wd).\(x.from)", content: c,
-                                                 trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
+                neu += Mitteilungsplan.jedeWoche("schwer", id: "lumen.risk.w\(wd).\(x.from)", c, tag: (wd + dayShift + 7) % 7, minuten: (startMin + 1440) % 1440)
             }
         }
     }

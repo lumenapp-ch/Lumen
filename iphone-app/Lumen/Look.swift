@@ -152,7 +152,7 @@ enum Look {
         pick("schrift", ["normal", "gross", "sehrgross"])
         pick("uhr", ["digital", "analog", "aus"])
         pick("kacheln", ["saeule-heute", "saeule-kurs", "heute-saeule", "heute-kurs", "kurs-saeule", "kurs-heute"]) // die zwei Kacheln auf «Heute», zuerst die grosse
-        pick("symbole", ["app", "linie"]) // App- oder Linien-Symbole (Mac 2.29, 21.12.)
+        pick("symbole", ["auto", "hell", "dunkel", "linie", "app"]) // «auto» wie Lumen selbst; «app» ist die frühere Wahl und gilt als «auto»
         if let v = a["name"] as? String { l["name"] = String(v.replacingOccurrences(of: "[<>\\n\\r]", with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces).prefix(30)) }
         for k in ["anim", "wischen", "illu", "kopfbild", "startklang", "sekunden", "kontrast"] where a[k] != nil { l[k] = (a[k] as? Bool) ?? ((a[k] as? NSNumber)?.boolValue ?? false) }
         if let v = a["bild"] as? String, v.isEmpty || bilder.contains(v) { l["bild"] = v }
