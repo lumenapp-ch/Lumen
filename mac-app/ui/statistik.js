@@ -38,6 +38,56 @@ function schwer(days) {
   if (!l.length) { const p = document.createElement('p'); p.className = 'small'; p.style.margin = '0'; p.textContent = 'Wenn du im Notfall antippst, was es ausgelöst hat, steht es hier.'; a.append(p); }
   for (const [t, q] of l) { const d = document.createElement('div'); d.className = 'au'; d.innerHTML = '<div><span></span><b></b></div><i><u></u></i>'; d.querySelector('span').textContent = t; d.querySelector('b').textContent = q; d.querySelector('u').style.width = 100 * q / l[0][1] + '%'; a.append(d); }
 }
+// Was am Morgen nach einem Fall gestimmt hat (nachfall.js), dazu die letzten eigenen Gründe
+const VORHER = { spaet: 'Es war spät, und das Handy lag neben mir', offen: 'Ich bin beim Scrollen hängen geblieben', leer: 'Ich war müde, leer oder gelangweilt', allein: 'Ich war allein damit', fern: 'Ich habe nicht mehr gebetet', warum: 'Ich wusste nicht mehr, wofür' };
+function vorher(days) {
+  const box = $('nach'), l = days.map(([, x]) => x.nach).filter(n => n && VORHER[n.vor]), z = {}; box.textContent = '';
+  if (!l.length) return;
+  for (const n of l) if (!n.grund) z[n.vor] = (z[n.vor] || 0) + 1;
+  const h = document.createElement('h3'); h.textContent = 'Was vorher war'; box.append(h);
+  const zeile = (t, q, eigen) => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'); d.className = 'vh'; s.textContent = t; b.textContent = q; if (eigen) s.translate = false; d.append(s, b); box.append(d); };
+  for (const [k, q] of Object.entries(z).sort((a, b) => b[1] - a[1])) zeile(VORHER[k], q + '×');
+  for (const n of l.filter(x => x.grund).slice(-3).reverse()) zeile('«' + n.grund + '»', '', true);
+}
+// «Was dich trägt»: das Haus mit Licht in jeder Säule, aus den Antworten am Abend (tagebuch.js, getragen). Höchstens ein Hinweis, keine Punkte.
+const SAEULEN = [['schutz', 'Schutz'], ['verzicht', 'Verzicht'], ['gewohnheiten', 'Gewohnheiten'], ['gemeinschaft', 'Gemeinschaft']];
+const WENIG = {
+  schutz: 'Schutz kam bisher selten vor. Überleg für diese Woche: Wann wird es eng, und was hilft dir dann?',
+  verzicht: 'Verzicht kam bisher selten vor. Lass diese Woche eine Kleinigkeit weg, die dich nicht frei macht.',
+  gewohnheiten: 'Gewohnheiten kamen bisher selten vor. Such dir eine kleine aus und mach sie jeden Tag zur gleichen Zeit.',
+  gemeinschaft: 'Gemeinschaft kam bisher selten vor. Ruf diese Woche jemanden an, dem du vertraust.'
+};
+// Umrisse im Hausbild: vier Säulen, dann das Fundament
+const saeule = (o1, o2, s1, s2, u1, u2, f1, f2) => `M${o1} 513H${o2}L${s2} 545L${u2} 875H${f2}V907H${f1}V875H${u1}L${s1} 545Z`;
+const UMRISS = [saeule(490, 598, 505, 581, 494, 582, 484, 588), saeule(662, 770, 677, 754, 666, 762, 650, 770), saeule(832, 942, 847, 925, 838, 936, 830, 949), saeule(1003, 1111, 1019, 1097, 1014, 1107, 1012, 1118), 'M396 907V893H1204V921H1192V998H1230V1028H369V998H408V921H396Z'];
+function traegt(days) {
+  const T = window.t || (s => s), fund = window.lumenAusrichtung === 'ohne' ? 'Mein Warum' : 'Glaube';
+  const mit = days.map(([, x]) => x.getragen).filter(g => g && Object.values(g).some(Boolean)), alle = mit.length;
+  const n = [...SAEULEN.map(([k]) => mit.filter(g => g[k]).length), mit.filter(g => g.glaube || g.warum).length];
+  $('trText').textContent = alle ? 'Aus deinen Antworten am Abend. Je heller eine Säule leuchtet, desto öfter hat sie dich getragen.' : 'Tippe am Abend im Tagebuch an, was dich getragen hat. Hier siehst du dann, welche Säule dich hält.';
+  const namen = [...SAEULEN.map(x => x[1]), fund];
+  // Dasselbe Hausbild wie überall; darüber dieselbe Aufnahme heller, nur in den Umrissen der Säulen und des Fundaments (Masse im Bild 1600 × 1083)
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  const e = (art, attr, in_ = svg) => { const x = document.createElementNS(NS, art); for (const [k, v] of Object.entries(attr)) x.setAttribute(k, v); in_.append(x); return x; };
+  const bild = `bilder/haus-${window.lumenAusrichtung === 'ohne' ? 'ohne-' : ''}${window.LUMEN_LANG || 'de'}.jpg`, ganz = { href: bild, width: 1600, height: 1083 };
+  svg.setAttribute('viewBox', '330 190 940 870'); svg.setAttribute('role', 'img'); svg.setAttribute('class', 'tf-haus');
+  svg.setAttribute('aria-label', T('Was dich trägt') + ': ' + namen.map((x, i) => T(x) + ' ' + n[i]).join(', '));
+  e('image', { ...ganz, class: 'nacht' });
+  const defs = e('defs', {});
+  UMRISS.forEach((d, i) => {
+    if (!n[i]) return;
+    e('path', { d }, e('clipPath', { id: 'trS' + i }, defs));
+    const g = e('g', { 'clip-path': `url(#trS${i})`, opacity: (.3 + .7 * n[i] / alle).toFixed(2) });
+    e('image', { ...ganz, class: 'licht' }, g);
+  });
+  $('trHaus').replaceChildren(svg);
+  // Die Zahlen daneben: wie oft jede Säule getragen hat, nie wie oft sie fehlte
+  const l = $('trListe'); l.textContent = ''; l.classList.toggle('hidden', !alle);
+  if (alle) namen.forEach((x, i) => { const z = document.createElement('div'), t = document.createElement('span'), b = document.createElement('b'), i_ = document.createElement('i'), u = document.createElement('u'); t.textContent = x; b.textContent = n[i] ? n[i] + '×' : ''; u.style.width = 100 * n[i] / alle + '%'; i_.append(u); z.append(t, b, i_); l.append(z); });
+  // Ein Hinweis erst nach zehn Abenden und nur zur Säule, die klar am seltensten vorkam
+  const reihe = SAEULEN.map(([k], i) => [k, n[i]]).sort((a, b) => a[1] - b[1]), w = alle >= 10 && reihe[0][1] <= alle / 4 && reihe[0][1] < reihe[1][1] ? reihe[0][0] : null;
+  $('trRat').classList.toggle('hidden', !w); $('trRat').textContent = w ? WENIG[w] : '';
+}
 function render() {
   const days = [], now = new Date();
   for (let i = span - 1; i >= 0; i--) { const d = new Date(now); d.setDate(now.getDate() - i); days.push([key(d), data.days[key(d)] || {}]); }
@@ -57,12 +107,12 @@ function render() {
   const R = $('tRein'), W = $('tGew'), Z = $('tZeit'); R.innerHTML = W.innerHTML = Z.innerHTML = '';
   tile(R, rein, rein === 1 ? 'reiner Tag' : 'reine Tage'); tile(R, best, 'Tage längste Serie'); tile(R, fall, fall === 1 ? 'Tag gefallen' : 'Tage gefallen');
   tile(R, nf ? `${sieg} von ${nf}` : '0', nf ? 'Mal widerstanden mit Notfall-Hilfe' : 'Mal Notfall-Hilfe');
-  if (routine.length) tile(W, proz(rFull, rDays), 'ganze Morgenroutine');
+  if (routine.length) tile(W, proz(rFull, rDays), 'alle Gewohnheiten');
   tile(W, ave, 'Tage mit allen drei Ave'); tile(W, dank, 'Tage Dankbarkeit'); tile(W, bew, 'Mal Bewegung');
   tile(Z, zeit(surfDays ? Math.round(surf / surfDays / 60) : 0), 'im Schnitt'); tile(Z, proz(abl, surf), 'davon Ablenkung'); tile(Z, fok, 'Fokus-Unterbrechungen');
   const st = $('strip'); st.innerHTML = ''; st.classList.toggle('kurz', span <= 30);
   for (const [k, x] of days) { const i = document.createElement('i'); if (x.rein === true) i.className = 'r'; else if (x.rein === false) i.className = 'f'; if (k === key(now)) i.classList.add('h'); i.title = k; st.append(i); }
-  schwer(days);
+  traegt(days); schwer(days); vorher(days);
   const ch = $('chart'); ch.innerHTML = '';
   const last = days.slice(-Math.min(span, 60)); const max = Math.max(60, ...last.map(([, x]) => (x.zeit && x.zeit.surf) || 0));
   for (const [k, x] of last) { const d = document.createElement('div'); const v = (x.zeit && x.zeit.surf) || 0; d.style.height = (100 * v / max) + '%'; if (x.zeit && x.zeit.ablenkung > v / 2) d.className = 'ab'; d.title = `${k}: ${Math.round(v / 60)} Min.`; ch.append(d); }
@@ -75,4 +125,5 @@ function render() {
 for (const b of document.querySelectorAll('#seg button')) b.onclick = () => { span = +b.dataset.v; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); render(); };
 window.lumen.diary('get').then(d => { data = d || { days: {} }; render(); });
 window.lumenModus = () => { if (data) render(); };
+document.addEventListener('lumen-ausrichtung', () => { if (data) render(); });
 lumenNeuerTag();

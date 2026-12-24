@@ -1,6 +1,6 @@
 # Lumen
 
-Lumen ist ein lokaler Inhaltsfilter für Mac, Windows, iPhone und Android: ein eigener Browser mit Filter, Tagebuch, Bibel (Allioli 1914, gemeinfrei), Notfall-Hilfe, Fokus-Wächter sowie App-Sperren und Zeitlimits über einen Wächterdienst. Filter und Tagebuch laufen auf dem Gerät: Lumen hat keinen eigenen Server, kein Konto und keine Statistik. Welche Werkzeuge fremde Dienste anfragen (z. B. Wetter, Karte, Übersetzen), steht in der [Datenschutzerklärung](DATENSCHUTZ.md). Herausgeber: siehe [Impressum](IMPRESSUM.md).
+Lumen ist ein lokaler Inhaltsfilter für Mac, Windows, iPhone, iPad und Android: ein eigener Browser mit Filter, Tagebuch, Bibel (Allioli 1914, gemeinfrei), Notfall-Hilfe, Fokus-Wächter sowie App-Sperren und Zeitlimits über einen Wächterdienst. Filter und Tagebuch laufen auf dem Gerät: Lumen hat keinen eigenen Server, kein Konto und keine Statistik. Welche Werkzeuge fremde Dienste anfragen (z. B. Wetter, Karte, Übersetzen), steht in der [Datenschutzerklärung](DATENSCHUTZ.md). Herausgeber: siehe [Impressum](IMPRESSUM.md).
 
 - `mac-app/` – die App (Electron) für Mac und Windows; Windows-Teile in `mac-app/lib/win/` und `mac-app/build/windows/`
 - `iphone-app/` – die iPhone-App (SwiftUI + WKWebView). Die Lumen-Seiten kommen aus `mac-app/ui`: `python3 iphone-app/Werkzeuge/mac-seiten-uebernehmen.py` baut `iphone-app/Web/` (dazu die iPhone-eigenen Dateien aus `WebEigen/`) und setzt die Versionsnummer

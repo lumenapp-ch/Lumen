@@ -72,6 +72,7 @@ class Nachbau {
       if (m.op === 'sprache') this.sprache = m.sprache;
       if (m.op === 'einstellungen') { this.geraet.geschuetzt = !!m.s.geschuetzt; this.einst = m.s; }
       if (m.op === 'apps') return [{ pkg: 'com.whatsapp', label: 'WhatsApp', icon: '' }, { pkg: 'com.google.android.youtube', label: 'YouTube', icon: '' }];
+      if (m.op === 'wlan') return this.o.wlan || null;
       if (m.op === 'wege') return ['tel', 'sms', 'whatsapp'];
       if (m.op === 'status') return { ...this.geraet };
       return null;

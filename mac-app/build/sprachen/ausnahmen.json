@@ -48,7 +48,7 @@
    "alles-finden-lib.js"
   ],
   "iphone-app/Lumen/Geraet.swift": [
-   "<strong>|Mac|macOS|Windows|Android|Handy|«iPhone|anderen iPhone|iPhone verbinden|iPhone und (iPad|Android)|es Kindes|WhatsApp, Threema|fürs iPhone|TestFlight|Lumen auf dem iPhone|^iPhone:|^iPhone$|Vision"
+   "<strong>|Mac|macOS|Windows|Android|Handy|«iPhone|anderen iPhone|iPhone verbinden|iPad|iPhone und Android|es Kindes|WhatsApp, Threema|fürs iPhone|TestFlight|Lumen auf dem iPhone|^iPhone:|^iPhone$|Vision"
   ],
   "iphone-app/Lumen/Kinder.swift": [
    "Unpassende Seite"
@@ -176,6 +176,9 @@
    "Evangelium nach {0}",
    "Hoheslied",
    "Klagelieder"
+  ],
+  "mac-app/ui/blocked.js": [
+   "Zu Unrecht gesperrt (Text der Seite): {0} --- {1}"
   ],
   "mac-app/ui/browser.js": [
    "Lumen · {0} · wird geladen …",
@@ -345,7 +348,10 @@
   "mac-app/lib/versuche.js",
   "mac-app/lib/atempause.js",
   "iphone-app/WebEigen/classifier.js",
-  "mac-app/ui/beichte-daten.js"
+  "iphone-app/WebEigen/cookies.js",
+  "iphone-app/WebEigen/werbeblocker-kern.js",
+  "mac-app/ui/beichte-daten.js",
+  "mac-app/ui/beichte-namen.js"
  ],
  "mitEszett": [
   "mac-app/ui/gedanken.js",
@@ -354,6 +360,7 @@
   "mac-app/ui/verses.js",
   "mac-app/ui/tagebuch.js",
   "mac-app/ui/beichte-daten.js",
+  "mac-app/ui/beichte-namen.js",
   "mac-app/ui/dokumente.js",
   "mac-app/ui/schnellsuche.js",
   "mac-app/main.js",

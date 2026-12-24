@@ -51,6 +51,7 @@ class Waechter : AccessibilityService() {
         Schutz.luecke(this) // war der Wächter aus, während das Handy lief?
         Schutz.puls(this)
         verbunden = true
+        Pflege.gut(this)
         main.removeCallbacks(takt); main.postDelayed(takt, 15000)
     }
 

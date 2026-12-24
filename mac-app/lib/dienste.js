@@ -208,4 +208,23 @@ function regelnSaeubern(r) {
   return out;
 }
 
-module.exports = { BELIEBT, DIENSTE, STUFEN, FREIGABE_MIN, minuten, streaming, basis, finde, schluessel, stufe, teilZu, startZiel, name, regelText, liste, lockerer, regelnSaeubern, passt };
+// Säule Verzicht: Was jemand für sich selbst weglässt («Dein Haus»), steht im Tagebuch, nicht bei den Regeln der Vertrauensperson.
+// Wieder öffnen gilt erst am nächsten Morgen, damit nicht der schwache Moment entscheidet. In den ersten zehn Minuten geht es sofort.
+const VERZICHT = ['instagram', 'tiktok', 'snapchat'];
+function verzichtet(url, v, jetzt) { const d = dienstVon(url), x = d && (v || {})[d.id]; return !!x && !(x.bis && jetzt >= x.bis); }
+function verzichtSetzen(v, id, an, jetzt) {
+  const out = {}; for (const k of VERZICHT) { const x = (v || {})[k]; if (x && typeof x === 'object' && !(x.bis && jetzt >= x.bis)) out[k] = { seit: +x.seit || jetzt, ...(x.bis ? { bis: +x.bis } : {}) }; }
+  if (!VERZICHT.includes(id)) return out;
+  if (an) out[id] = { seit: out[id] ? out[id].seit : jetzt };
+  else if (out[id]) { const m = new Date(jetzt); m.setDate(m.getDate() + 1); m.setHours(5, 0, 0, 0); if (jetzt - out[id].seit < 600000) delete out[id]; else if (!out[id].bis || out[id].bis > m.getTime()) out[id].bis = m.getTime(); }
+  return out;
+}
+
+// Nach einem Fall: eine App für eine feste Zeit weglassen. Wer sie schon ohne Ende oder länger weglässt, bei dem bleibt es so.
+function verzichtTage(v, id, tage, jetzt) {
+  const out = verzichtSetzen(v, '', false, jetzt); if (!VERZICHT.includes(id)) return out;
+  const m = new Date(jetzt); m.setDate(m.getDate() + tage); m.setHours(5, 0, 0, 0); const x = out[id];
+  if (!x || (x.bis && x.bis < m.getTime())) out[id] = { seit: x ? x.seit : jetzt, bis: m.getTime() };
+  return out;
+}
+module.exports = { VERZICHT, verzichtet, verzichtSetzen, verzichtTage, BELIEBT, DIENSTE, STUFEN, FREIGABE_MIN, minuten, streaming, basis, finde, schluessel, stufe, teilZu, startZiel, name, regelText, liste, lockerer, regelnSaeubern, passt };

@@ -22,6 +22,8 @@ function fuerGeraet(liste, geraet) {
   return liste.map(e => ({ version: e.version, build: buildVon(e), schutz: !!e.schutz,
     punkte: (e.punkte || []).filter(p => !p.geraete || p.geraete.includes(geraet)).map(p => Object.fromEntries(SPRACHEN.map(l => [l, p[l]]))) }));
 }
+// «Du hast es dir gewünscht» (ui/zwischenfrage.js): Punkte, die ein Thema aus der Zwischenfrage wirklich umsetzen, tragen "wunsch"
+const wuensche = (geraet, liste = alle()) => liste.map(e => ({ build: buildVon(e), punkte: (e.punkte || []).filter(p => p.wunsch && (!p.geraete || p.geraete.includes(geraet))).map(p => ({ wunsch: p.wunsch, ...Object.fromEntries(SPRACHEN.map(l => [l, p[l]])) })) })).filter(e => e.punkte.length);
 // Fürs Manifest. Signiert wird der genaue Text, darum steht er als Zeichenkette darin.
 const fuerManifest = (geraet, liste = alle()) => JSON.stringify(fuerGeraet(liste, geraet).slice(0, IM_MANIFEST));
 const signedText3 = (geraet, m) => ['lumen-neu-3', geraet, m.version, m.build || '', crypto.createHash('sha256').update(String(m.neu || '')).digest('hex')].join('\n');
@@ -48,4 +50,4 @@ function istSchutz(liste, installiert, bis) {
 // Für die Anzeige: Sätze in der gewählten Sprache
 const inSprache = (liste, l) => (liste || []).map(e => ({ version: e.version, schutz: !!e.schutz, punkte: e.punkte.map(p => p[SPRACHEN.includes(l) ? l : 'de'] || p.de).filter(Boolean) }));
 
-module.exports = { SPRACHEN, GERAETE, IM_MANIFEST, alle, buildVon, buildAusVersion, fuerGeraet, fuerManifest, signedText3, ausManifest, seit, istSchutz, inSprache };
+module.exports = { wuensche, SPRACHEN, GERAETE, IM_MANIFEST, alle, buildVon, buildAusVersion, fuerGeraet, fuerManifest, signedText3, ausManifest, seit, istSchutz, inSprache };

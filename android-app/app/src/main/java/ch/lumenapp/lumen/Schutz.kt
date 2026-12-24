@@ -8,6 +8,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.VpnService
 import android.os.Build
@@ -15,6 +17,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -107,6 +110,7 @@ object Schutz {
             "apps" -> thread { val l = appListe(a); a.runOnUiThread { antwort(l) } }
             // Womit sich die Vertrauensperson im Notfall erreichen lässt (helferCmd in main.js)
             "wege" -> antwort(JSONArray(listOf("tel:117", "sms:117", "whatsapp://send").filter { Intent(Intent.ACTION_VIEW, Uri.parse(it)).resolveActivity(a.packageManager) != null }.map { it.substringBefore(':') }))
+            "wlan" -> antwort(wlan(a))
             "status" -> antwort(status(a))
             // «Eltern fragen»: Das Kind wählt selbst, womit es die Nachricht schickt
             "teilen" -> antwort(try {
@@ -114,6 +118,27 @@ object Schutz {
             } catch (e: Exception) { false })
             else -> antwort(null)
         }
+    }
+
+    /** Router und Namensserver des verbundenen WLANs (oder Netzwerkkabels) für «Zuhause schützen»; ohne WLAN leer. */
+    private fun wlan(ctx: Context): JSONObject {
+        val o = JSONObject()
+        try {
+            val cm = ctx.getSystemService(ConnectivityManager::class.java)
+            @Suppress("DEPRECATION")
+            for (n in cm.allNetworks) {
+                val c = cm.getNetworkCapabilities(n) ?: continue
+                if (c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
+                if (!c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) continue
+                val l = cm.getLinkProperties(n) ?: continue
+                val gw = l.routes.firstOrNull { it.isDefaultRoute && it.gateway is java.net.Inet4Address }?.gateway?.hostAddress ?: continue
+                o.put("gw", gw).put("dns", JSONArray(l.dnsServers.mapNotNull { it.hostAddress }))
+                // Vom Router verteilt (gilt für alle Geräte) oder nur in diesem Handy eingetragen? Das verrät Android erst ab Version 11.
+                o.put("dhcp", Build.VERSION.SDK_INT >= 30 && l.dhcpServerAddress != null)
+                break
+            }
+        } catch (e: Exception) { Log.w("Lumen", "WLAN", e) }
+        return o
     }
 
     /** Alle Apps mit Symbol (für die Liste «Apps sperren» in den Einstellungen). */

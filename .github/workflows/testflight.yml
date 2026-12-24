@@ -4,6 +4,7 @@
 # Cloud-Signatur), APPLE_TEAM_ID. Repo-Variable LUMEN_FAMILY_CONTROLS = ja erst, wenn Apple Family Controls erlaubt hat.
 # Altersabfrage (USA) und Widgets mit eigenen Inhalten: immer dabei, ausser die Repo-Variable LUMEN_ALTERSABFRAGE bzw.
 # LUMEN_WIDGETS_EIGENE steht auf «nein».
+# iPhone und iPad (Entscheid der Person vom 23.12.2026), ausser LUMEN_IPAD steht auf «nein». Nach der Veröffentlichung geht das nicht mehr.
 # Repo-Variable LUMEN_STANDARDBROWSER = ja erst, wenn Apple Lumen als Standardbrowser erlaubt hat (com.apple.developer.web-browser).
 name: iPhone an TestFlight senden
 on:
@@ -51,6 +52,7 @@ jobs:
       TEAM: ${{ secrets.APPLE_TEAM_ID }}
       LUMEN_ALTERSABFRAGE: ${{ vars.LUMEN_ALTERSABFRAGE || 'ja' }}
       LUMEN_WIDGETS_EIGENE: ${{ vars.LUMEN_WIDGETS_EIGENE || 'ja' }}
+      LUMEN_IPAD: ${{ vars.LUMEN_IPAD || 'ja' }}
       LUMEN_FAMILY_CONTROLS: ${{ vars.LUMEN_FAMILY_CONTROLS }}
       LUMEN_STANDARDBROWSER: ${{ inputs.standardbrowser || vars.LUMEN_STANDARDBROWSER }}
     steps:

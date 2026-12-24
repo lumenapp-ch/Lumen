@@ -117,11 +117,12 @@ jobs:
           profile: pixel_6
           avd-name: webansicht
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android-app/werkzeuge/webansicht-holen.sh
       - name: Ältere Version holen (prüft, ob der Wächter ein Update übersteht)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: mkdir -p alt && (gh release download android-test -R "$GITHUB_REPOSITORY" -p Lumen-2.39.0.apk -D alt || echo "::warning::keine ältere Version gefunden")
+      # swangle_indirect statt swiftshader_indirect: Dessen GLES-Teil stürzt seit 2.45.0 samt Emulator ab (Android 13 bis 15, 24.12.)
       - name: Im Emulator starten
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
@@ -130,7 +131,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android-app/werkzeuge/emulator-test.sh ${{ matrix.sprache }}
       - name: Protokoll zeigen
         if: always()

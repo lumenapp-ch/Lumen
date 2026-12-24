@@ -1,9 +1,9 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Neuer Tab</title><link rel="stylesheet" href="style.css">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Neuer Tab</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="zwischenfrage.css"><link rel="stylesheet" href="gruss.css">
 <style>
 html,body{min-height:100%;margin:0;overflow:hidden}
 body{background:#faf6ee}
 .page{min-height:100vh;display:flex;flex-direction:column}
-.wrap{flex:1;display:flex;flex-direction:column;width:100%;max-width:1040px;margin:0 auto;padding:36px 28px 0;box-sizing:border-box}
+.wrap{flex:1;display:flex;flex-direction:column;width:100%;max-width:1040px;margin:0 auto;padding:28px 28px 0;box-sizing:border-box}
 /* Kopf: Gruss, Uhr, Wetter und Suche; auf Wunsch über dem Bergfoto wie auf der Website. «tf-» = behält seine Farben auch im Dunkelmodus */
 .kopf{width:100%;padding:44px 0 0}.kopf .innen{max-width:1040px;margin:0 auto;padding:0 28px;box-sizing:border-box}
 body.kopfbild .kopf{padding:92px 0 34px}
@@ -22,9 +22,8 @@ form{margin:0}
 .erm{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #dfd3bd;padding:0 0 16px;margin:0 0 24px}.erm svg{flex:none;color:var(--acc);margin-top:2px}.erm div{flex:1;min-width:0}.erm b{font-size:12.5px;color:var(--mut);font-weight:700}.erm p{margin:2px 0 0;font-family:var(--schrift-titel);font-size:16px;line-height:1.4;white-space:pre-wrap}#ermX{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:0 4px}.erma{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px}.erma button{border:1px solid #dfd0b0;background:#fffdf9;color:var(--fg);font:600 13.5px var(--schrift-text);border-radius:18px;padding:7px 15px;cursor:pointer}.erma button:hover{background:#f6ead2}.erma button[aria-expanded=true]{background:#f6ead2;border-color:var(--acc)}.erma button:disabled{cursor:default;opacity:1;background:none;border-color:transparent;color:var(--mut);padding-left:4px}.erma small{flex-basis:100%;font-size:13px;color:var(--mut)}
 #q{width:100%;box-sizing:border-box;font-size:16px;height:52px;border-radius:10px;padding:0 18px;background:#fffefb;border:1px solid #d9ccb3;outline-offset:2px}
 #q:focus{border-color:var(--acc)}
-.main{display:grid;grid-template-columns:1.45fr 1fr}
 .c{background:#fffdf9;border:1px solid #eadfcd;border-radius:14px;padding:22px 24px;box-shadow:0 6px 20px rgba(120,90,40,.07)} /* nur noch die kleinen Fenster («Mein Weg») */
-.main .c{background:none!important;border:0!important;border-radius:0;box-shadow:none;padding:0}.main .heute{padding-right:44px}.main .today{border-left:1px solid #dfd3bd!important;padding-left:44px;min-width:0}
+.main .c{background:none!important;border:0!important;border-radius:0;box-shadow:none;padding:0}.main .today{min-width:0}
 .heute{display:flex;flex-direction:column;cursor:pointer;text-decoration:none;color:var(--fg);position:relative;min-width:0}
 .heute .kj{font-size:14.5px;line-height:1.4;color:var(--mut)}.heute .kj i{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 .heute h2{font:600 36px/1.15 var(--schrift-titel);letter-spacing:-.01em;margin:8px 0 12px;color:var(--fg);overflow-wrap:anywhere}
@@ -33,9 +32,6 @@ form{margin:0}
 .heute .mehr span{text-decoration:underline;text-decoration-color:#cdbd9b;text-underline-offset:4px;color:var(--fg)}
 .heute .mehr b{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--fg)}.heute:hover .mehr b{color:var(--acc)}
 .today h3{font:600 22px/1.2 var(--schrift-titel);margin:0 0 8px}
-.z{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:100%;box-sizing:border-box;padding:11px 0;border:0;border-bottom:1px solid #e8dec9;border-radius:0;background:none;color:var(--fg);font-size:15.5px;text-align:left}
-.z span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.z b{flex:none;font-weight:500;color:var(--mut)}
-button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-underline-offset:4px}.z.aktiv span{font-weight:700}
 .dotp{position:absolute;top:2px;right:22px;width:10px;height:10px;border-radius:50%;background:#a8781f;border:2px solid #fff;display:none}
 .frage{margin:14px 0 0;font-size:14px;color:var(--mut);line-height:1.45}.frage:empty{display:none}
 .big{display:inline-flex;align-items:center;justify-content:center;margin-top:20px;padding:12px 20px;border-radius:10px;border:0;font-size:15px;font-weight:600;color:#fff;cursor:pointer;background:#26304f}
@@ -43,7 +39,7 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
 .uhr{margin-right:12px;display:flex;align-items:center;flex-shrink:0}.uhr .dig{white-space:nowrap;display:inline-flex;align-items:baseline;font:500 30px/1.15 var(--schrift-titel);color:var(--fg);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .uhr .dig i{display:inline-block;width:.62em;text-align:center;font-style:normal}.uhr .dig b{display:inline-block;width:.3em;text-align:center;font-weight:inherit}
 .uhr svg{width:50px;height:50px;filter:drop-shadow(0 3px 8px rgba(120,90,40,.12))}
-.icons{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;margin:34px 0 30px -13px;position:relative}
+.icons{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;margin:26px 0 22px -13px;position:relative}
 .ic{display:flex;flex-direction:column;align-items:center;gap:7px;width:76px;padding:6px 0;text-decoration:none;color:var(--fg);font-size:12px;cursor:pointer;background:none;border:0;font-family:inherit;position:relative}
 .ic div{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:var(--acc);background:#fffdf9;border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(120,90,40,.10);transition:transform .15s}
 .ic div.weiss{background:#fff;box-shadow:inset 0 0 0 1px #eadfcd;overflow:hidden}.ic div.gold{background:#f7ead0;color:#a8781f}.ic div.sonne{background:#fbecc4;color:#b7811a}.ic div.rot{background:#f6e1db;color:#a9503f}.ic div.salbei{background:#e3eedf;color:#4f7a4a}.ic div.blau{background:#e0eaf3;color:#3f6690}.ic div.lila{background:#ebe3f2;color:#6c4f8e}.ic div.navy{background:#e3e6ef;color:#26304f}
@@ -69,8 +65,7 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
 .band blockquote{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;font:italic 21px/1.45 var(--schrift-titel);color:var(--fg)}.band blockquote>span{flex:1 1 420px}
 .band cite{font:normal 14px var(--schrift-text);color:var(--mut)}
 .band cite a{color:var(--acc);text-decoration:none}
-@media (max-width:820px){.main{grid-template-columns:1fr;gap:28px}.main .heute{padding-right:0}.main .today{border-left:0!important;border-top:1px solid #dfd3bd!important;padding:24px 0 0}.top{flex-wrap:wrap}.kopf{padding-top:26px}body.kopfbild .kopf{padding:44px 0 24px}}
-.heute:has(.kranz) h2{min-height:58px}.heute .kranz{position:absolute;top:-6px;right:44px;pointer-events:none}
+@media (max-width:820px){.top{flex-wrap:wrap}.kopf{padding-top:26px}body.kopfbild .kopf{padding:44px 0 24px}}
 @keyframes lkFl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.08) translateY(-.4px)}}html.anim .lkFl{transform-origin:center bottom;transform-box:fill-box;animation:lkFl 2.6s ease-in-out 3} /* dreimal flackern, dann ruhig: endlos zeichnete der Mac die ganze Seite dauernd neu (Akku, 22.12.) */
 .today.ta>:not(#ta){display:none!important}
 .tabalken{display:flex;gap:5px;margin-bottom:16px}.tabalken i{flex:1;height:4px;border-radius:3px;background:#efe4cf}.tabalken i.on{background:#b8862b!important}
@@ -90,31 +85,52 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
 #ganz .big{width:auto;padding:13px 32px;margin-top:22px}#ganz .gz{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:14px}#ganz .gz button{color:#fff;background:none;border:0;font:700 14px var(--schrift-text);padding:6px 0;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:4px}
 #ganz .sos{position:absolute;top:22px;right:26px}#ganz form{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 48px));margin:0}#ganz form input{width:100%;box-sizing:border-box;height:50px;border-radius:25px;border:0;padding:0 24px;font-size:16px;background:#fffdf9;color:#26304f;outline-offset:3px}
 @media (max-height:560px){#ganz{justify-content:flex-start}#ganz form{position:relative;bottom:auto;left:auto;transform:none;margin-top:22px}}
+/* Säule des Tages (saeulen.js) und daneben Tagesheiliger, Bibellese oder Gedanke: zwei Bilder, die jeden Tag wechseln */
+.main{display:block}
+.links{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;min-width:0}.links:has(>.sk.hidden){grid-template-columns:1fr}
+.sk.tf-saeule,.main .heute.tf-heute{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;width:100%;min-height:216px;box-sizing:border-box;padding:22px 26px!important;border:0;border-radius:16px;overflow:hidden;isolation:isolate;text-align:left;cursor:pointer;color:#fff;background:#26304f center/cover!important;text-shadow:0 1px 10px rgba(15,22,45,.8);font:400 15px var(--schrift-text)}
+.sk.tf-saeule.hidden{display:none}
+.sk.tf-saeule::before,.heute.tf-heute::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(16,24,48,.85) 10%,rgba(16,24,48,0) 78%)}.heute.tf-heute::before{background:linear-gradient(rgba(16,24,48,.1),rgba(16,24,48,.86) 85%)}
+.sk.tf-saeule b{font:600 38px/1.1 var(--schrift-titel);letter-spacing:-.01em;margin:1px 0 0}.sk.tf-saeule .t{font-size:19px;line-height:1.35;margin-top:7px;max-width:23em;text-wrap:balance;overflow-wrap:anywhere}
+.sk.tf-saeule .auf{margin-top:14px;padding:10px 20px;border-radius:10px;background:#f3cf7a;color:#26304f;font-weight:600;text-shadow:none}.sk.tf-saeule:hover .auf{filter:brightness(1.05)}
+.sk.tf-saeule .ja{display:flex;align-items:center;gap:8px;margin-top:14px;font-weight:600}.sk.tf-saeule .ja svg{color:#f3cf7a}
+.sk.tf-saeule:focus-visible,.heute.tf-heute:focus-visible,.pt:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.heute.tf-heute .kj{color:#fff;font-size:15px}.heute.tf-heute h2{color:#fff;font-size:26px;line-height:1.18;margin:1px 0 4px;min-height:0!important}.heute.tf-heute p,.heute.tf-heute .mehr span{display:none}.heute.tf-heute .mehr{padding:0}.heute.tf-heute .mehr b,.heute.tf-heute:hover .mehr b{margin:0;color:#f8dc9a;font-size:15px}
+.heute.tf-heute #patronFest{color:#f8dc9a!important}
+/* Dein Tag: ein Weg vom Morgen zum Abend. Gemachtes leuchtet, Offenes wird weder rot noch gezählt */
+.main .today:not(.ta){border:0!important;padding:26px 0 0;display:grid;position:relative;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:0 14px}.today .kranz{width:auto;height:54px;margin:-14px 6px -6px 0;pointer-events:none}.today:not(.ta) .big{grid-column:4}.main .today.ta{border-left:0!important;padding:26px 0 0;max-width:620px}
+.today h3{margin:0;font-size:25px}.today:not(.ta) .frage{margin:4px 0 0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.today:not(.ta) .big{margin:0}
+.pfad{grid-column:1/-1;position:relative;display:flex;margin-top:14px}
+.pfad.tf-pfad::before{content:'';position:absolute;inset:0 0 auto;height:64px;border-radius:32px;background:linear-gradient(90deg,#ffd69a,#fdeec4 38%,#c9c3dc 72%,#3b4676)}
+.pt{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:13px;padding:7px 4px 0;border:0;background:none;color:var(--fg);text-align:center;font:400 14px/1.3 var(--schrift-text);cursor:pointer}
+.pt .tf-pt{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#fffdf9;color:#26304f;box-shadow:0 2px 8px rgba(38,48,79,.22);transition:transform .15s}.pt:hover .tf-pt{transform:translateY(-2px)}
+.pt[aria-current] .tf-pt{box-shadow:0 0 0 3px #26304f,0 2px 8px rgba(38,48,79,.22)}.pt.on .tf-pt{background:#f0b429;box-shadow:0 0 0 5px rgba(255,246,216,.7),0 0 22px #f0a500}
+.pt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:15px;overflow-wrap:anywhere}.pt small{display:block;color:var(--mut);font-size:13.5px}
+@media (max-width:820px){.links{grid-template-columns:1fr}}
 </style></head><body><section id="ganz" class="hidden tf-bild" aria-label="Mein Tagesablauf"></section><div class="page"><div class="kopf tf-kopf"><div class="innen">
 <div class="top"><div class="gr"><h1 id="greet">Willkommen</h1><div class="date" id="date"></div></div><div class="sp"></div><div class="uhr" id="uhr" aria-hidden="true"></div><button class="wx" id="wx" title="Wetter und Karte"><b id="wxT"></b><span id="wxOrt">Wetter</span></button></div>
 <form id="suche"><input id="q" placeholder="Im Web suchen" autofocus></form>
 </div></div><div class="wrap">
 <div class="erm hidden" id="vpf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 20c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><path d="M13.6 15.5c.9-.4 1.8-.5 2.9-.5 2.7 0 4.9 1.7 5.5 5"/></svg><div><b>Wer könnte mit dir gehen?</b><p>Mit einem Menschen an deiner Seite hält der Schutz viel besser. Vielleicht eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger?</p><div class="erma"><button type="button" id="vpfJa">Vertrauensperson verbinden</button><button type="button" id="vpfNein">Später</button></div></div></div>
 <div class="erm hidden" id="erm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.7-7 10-7 10z"/></svg><div><b id="ermV">Von deiner Vertrauensperson</b><p id="ermT" translate="no"></p><div class="erma" id="ermA"></div><div class="erma hidden" id="ermW" role="group" aria-label="Wie möchtest du es schicken?"></div></div><button id="ermX" title="Ausblenden">×</button></div>
+<div class="hidden" id="zf"></div>
 
 <div class="main">
-  <a class="c heute" id="heuteCard" href="#">
+  <div class="links" id="links">
+  <button type="button" class="sk tf-saeule hidden" id="sk"></button>
+  <a class="c heute tf-heute" id="heuteCard" href="#">
     <div class="kj" id="kj"></div>
     <h2 id="hName">Heute</h2>
     <p id="hText"></p>
     <div class="mehr" id="mehr"><b>Heute lesen <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b></div>
   </a>
+  </div>
   <div class="c today" id="today">
     <div id="ta" class="hidden"></div>
     <h3>Dein Tag</h3>
-    <div class="z"><span>Morgenroutine</span><b id="tR"></b></div>
-    <div class="z"><span>Aufgaben</span><b id="tT"></b></div>
-    <div class="z"><span id="aveL">Ave Maria</span><b id="tA"></b></div>
-    <button class="z hidden" id="fz"><span></span><b></b></button>
-    <button class="z hidden" id="prg"><span></span><b></b></button>
-    <div class="z hidden" id="wzRow"><span id="wzT">Wochenziel</span><b id="tW"></b></div>
     <div class="frage" id="frage"></div>
     <button class="big" id="openDiary"><span id="diaryLabel">Tagebuch öffnen</span></button>
+    <div class="pfad tf-pfad" id="pfad"></div>
   </div>
 </div>
 
@@ -132,7 +148,7 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
 <footer class="band" aria-label="Wort für heute"><blockquote id="verse"></blockquote></footer>
 </div>
 </div>
-<script src="verses.js"></script><script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="jahreszeit.js"></script><script src="patrone.js"></script><script src="symbole.js"></script><script src="webapps.js"></script><script src="sichern.js"></script><script src="start.js"></script>
+<script src="verses.js"></script><script src="kirchenjahr.js"></script><script src="heilige.js"></script><script src="lesungen.js"></script><script src="gedanken.js"></script><script src="jahreszeit.js"></script><script src="patrone.js"></script><script src="symbole.js"></script><script src="webapps.js"></script><script src="sichern.js"></script><script src="saeulen.js"></script><script src="start.js"></script><script src="gruss.js"></script><script src="zwischenfrage.js"></script>
 <script src="bilder.js"></script><script src="hintergrund.js"></script><script src="look.js"></script>
 <script>
 // Startseite passt immer ohne Scrollen auf den Bildschirm (Wunsch 17.12.): bei wenig Platz wird alles gleichmässig verkleinert
@@ -143,9 +159,10 @@ button.z{cursor:pointer}button.z:hover span{text-decoration:underline;text-under
     if (busy) return; busy = true;
     p.style.zoom = ''; p.style.minHeight = '';
     // Grosse Schrift (Darstellung) soll gross bleiben: dann scrollt die Seite, statt wieder kleiner zu werden oder unten abzuschneiden
-    const gross = parseFloat(document.documentElement.style.zoom) || 1;
-    document.documentElement.style.overflowY = document.body.style.overflowY = gross > 1 ? 'auto' : '';
-    const h = p.scrollHeight, z = gross > 1 ? 1 : Math.max(0.5, Math.min(1, innerHeight / h));
+    // Auf dem Handy (Android) ebenso: Verkleinert wäre die Schrift dort nicht mehr lesbar
+    const scrollt = (parseFloat(document.documentElement.style.zoom) || 1) > 1 || document.documentElement.classList.contains('android');
+    document.documentElement.style.overflowY = document.body.style.overflowY = scrollt ? 'auto' : '';
+    const h = p.scrollHeight, z = scrollt ? 1 : Math.max(0.5, Math.min(1, innerHeight / h));
     if (z < 1) { p.style.zoom = z; p.style.minHeight = (innerHeight / z) + 'px'; }
     busy = false;
   }

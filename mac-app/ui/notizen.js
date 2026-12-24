@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id);
 const N = (c, a) => window.lumen.notizen(c, a);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const eigen = (e, ja = true) => { if (ja) e.translate = false; return e; }; // eigene Worte nie übersetzen
+const eigenerOrdner = o => ({ persoenlich: 'Persönlich', ideen: 'Ideen' })[o.id] !== o.name; // die zwei Ordner vom Anfang heissen in jeder Sprache anders
 const SVG = { alle: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>', pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>', zuletzt: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', papier: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', ohne: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 10h16"/>' };
 const svg = k => `<svg viewBox="0 0 24 24">${SVG[k]}</svg>`;
 let D = { ordner: [], notizen: [], farben: [] }, ansicht = 'alle', aktiv = null, suche = '', saveT = null, offen = null, linkRange = null;
@@ -30,17 +32,17 @@ function toast(t) { const x = $('toast'); x.textContent = t; x.classList.add('an
 function zeichneSeite() {
   const s = $('side'); s.innerHTML = ''; s.append(el('h1', '', 'Notizen'));
   const l = lebend(), woche = Date.now() - 7 * 864e5;
-  const eintrag = (key, name, ico, zahl, dot) => {
+  const eintrag = (key, name, ico, zahl, dot, selbst) => {
     const r = el('div', 'it' + (ansicht === key ? ' on' : ''));
     if (dot) { const d = el('span', 'dot'); d.style.background = dot; r.append(d); } else r.insertAdjacentHTML('beforeend', svg(ico));
-    r.append(el('span', 'nm', name)); const b = el('b', 'zahl', zahl ? String(zahl) : ''); r.append(b);
+    r.append(eigen(el('span', 'nm', name), !!selbst)); const b = el('b', 'zahl', zahl ? String(zahl) : ''); r.append(b);
     r.onclick = () => { ansicht = key; suche = ''; const erste = gefiltert()[0]; waehle(erste ? erste.id : null); };
     return r;
   };
   s.append(eintrag('alle', 'Alle Notizen', 'alle', l.length), eintrag('pin', 'Angeheftet', 'pin', l.filter(n => n.pin).length), eintrag('zuletzt', 'Zuletzt', 'zuletzt', l.filter(n => (n.geaendert || 0) > woche).length));
   s.append(el('div', 'lab', 'Ordner'));
   for (const o of D.ordner) {
-    const r = eintrag('o:' + o.id, o.name, null, l.filter(n => n.ordner === o.id).length, o.farbe);
+    const r = eintrag('o:' + o.id, o.name, null, l.filter(n => n.ordner === o.id).length, o.farbe, eigenerOrdner(o));
     const m = el('span', 'mehr', '⋯'); m.title = 'Ordner bearbeiten'; m.onclick = ev => { ev.stopPropagation(); ordnerMenue(o, r); }; r.append(m);
     r.ondragover = ev => { ev.preventDefault(); r.classList.add('drop'); }; r.ondragleave = () => r.classList.remove('drop');
     r.ondrop = async ev => { ev.preventDefault(); r.classList.remove('drop'); const id = ev.dataTransfer.getData('text/lumen-notiz'); if (id) { await speichereFeld(id, { ordner: o.id }); toast('In «' + o.name + '» verschoben.'); } };
@@ -108,8 +110,8 @@ function karte(n) {
   const c = el('div', 'n' + (n.id === aktiv ? ' on' : '')), o = ordnerVon(n.ordner);
   if (o) { const b = el('span', 'bar'); b.style.background = o.farbe; c.append(b); }
   const t = el('div', 't'); if (n.pin) t.insertAdjacentHTML('beforeend', '<svg class="pin" viewBox="0 0 24 24">' + SVG.pin + '</svg>');
-  t.append(document.createTextNode(n.titel || 'Ohne Titel')); c.append(t);
-  c.append(el('div', 'p', vorschau(n) || ' '));
+  t.append(eigen(el('span', '', n.titel || 'Ohne Titel'), !!n.titel)); c.append(t);
+  c.append(eigen(el('div', 'p', vorschau(n) || ' ')));
   const z = checkZahl(n); c.append(el('div', 'm', [wann(n.geaendert), z ? z[0] + ' von ' + z[1] + ' erledigt' : '', ansicht !== 'alle' || !o ? '' : ''].filter(Boolean).join(' · ')));
   c.onclick = () => waehle(n.id);
   if (!n.geloescht) { c.draggable = true; c.ondragstart = ev => ev.dataTransfer.setData('text/lumen-notiz', n.id); }
@@ -132,7 +134,7 @@ function zeigeEditor() {
 }
 function meta() {
   const n = notiz(); if (!n) return; const o = ordnerVon(n.ordner), c = $('chip');
-  c.textContent = o ? o.name : 'Ohne Ordner'; c.style.background = o ? o.farbe + '26' : ''; c.style.color = o ? o.farbe : '';
+  c.translate = !o || !eigenerOrdner(o); c.textContent = o ? o.name : 'Ohne Ordner'; c.style.background = o ? o.farbe + '26' : ''; c.style.color = o ? o.farbe : '';
   $('datum').textContent = n.geaendert ? 'Geändert ' + wann(n.geaendert, true).replace(/^Heute/, 'heute').replace(/^Gestern/, 'gestern') : '';
 }
 async function waehle(id) {
@@ -250,7 +252,7 @@ $('tool').addEventListener('click', ev => {
   ], 'rechts');
   werkzeugZustand();
 });
-$('chip').onclick = () => { const n = notiz(); if (!n || n.geloescht) return; menue($('chip'), [['Ohne Ordner', () => speichereFeld(n.id, { ordner: '' })], ...D.ordner.map(o => [`<span class="dot" style="background:${o.farbe}"></span>` + o.name.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;'), () => speichereFeld(n.id, { ordner: o.id }), '', true])]); };
+$('chip').onclick = () => { const n = notiz(); if (!n || n.geloescht) return; menue($('chip'), [['Ohne Ordner', () => speichereFeld(n.id, { ordner: '' })], ...D.ordner.map(o => [`<span class="dot" style="background:${o.farbe}"></span><span translate="${eigenerOrdner(o) ? 'no' : 'yes'}">` + o.name.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;') + '</span>', () => speichereFeld(n.id, { ordner: o.id }), '', true])]); };
 $('zurueck').onclick = async () => { const n = notiz(); await speichereFeld(n.id, { geloescht: false }); ansicht = 'alle'; alles(); toast('Wiederhergestellt.'); };
 $('weg').onclick = async () => { const n = notiz(); await N('endgueltig', n.id); D.notizen = D.notizen.filter(x => x !== n); const erste = gefiltert()[0]; aktiv = erste ? erste.id : null; alles(); toast('Endgültig gelöscht.'); };
 async function sichern(art) { await jetztSpeichern(); const ok = await N('export', { id: aktiv, art }); if (ok) toast(art === 'pdf' ? 'Als PDF gesichert.' : 'Als Text gesichert.'); }

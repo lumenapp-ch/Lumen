@@ -457,5 +457,65 @@
   "en": "No folder",
   "fr": "Sans dossier",
   "it": "Senza cartella"
+ },
+ "Auf diesem Computer schützt Lumen weiterhin wie bisher, mit oder ohne Filter im Router.": {
+  "de": "Auf diesem Handy schützt Lumen weiterhin wie bisher, mit oder ohne Filter im Router.",
+  "en": "On this phone Lumen keeps protecting as before, with or without a filter in the router.",
+  "fr": "Sur ce téléphone, Lumen continue de protéger comme avant, avec ou sans filtre dans le routeur.",
+  "it": "Su questo telefono Lumen continua a proteggere come prima, con o senza filtro nel router."
+ },
+ "Datenschutz: Der gewählte Filterdienst erfährt, welche Adressen die Geräte in eurem WLAN aufrufen. Lumen selbst schickt dorthin nichts ausser den Prüfanfragen und speichert das Ergebnis nur auf diesem Computer.": {
+  "de": "Datenschutz: Der gewählte Filterdienst erfährt, welche Adressen die Geräte in eurem WLAN aufrufen. Lumen selbst schickt dorthin nichts ausser den Prüfanfragen und speichert das Ergebnis nur auf diesem Handy.",
+  "en": "Privacy: the chosen filter service learns which addresses the devices on your Wi-Fi visit. Lumen itself sends it nothing but the check requests and stores the result only on this phone.",
+  "fr": "Confidentialité : le service de filtrage choisi apprend quelles adresses consultent les appareils de votre Wi-Fi. Lumen lui-même n’y envoie rien d’autre que les requêtes de vérification et n’enregistre le résultat que sur ce téléphone.",
+  "it": "Privacy: il servizio di filtro scelto viene a sapere quali indirizzi visitano i dispositivi della vostra rete Wi-Fi. Lumen stesso non vi invia nulla oltre alle richieste di verifica e salva il risultato solo su questo telefono."
+ },
+ "Den Filter im Router schaltest du aus, indem du die DNS-Einstellung dort wieder auf «automatisch» oder «vom Anbieter» stellst. In Lumen schaltet die Vertrauensperson diese Seite und die regelmässige Prüfung unter": {
+  "de": "Den Filter im Router schaltest du aus, indem du die DNS-Einstellung dort wieder auf «automatisch» oder «vom Anbieter» stellst. In Lumen schaltet die Vertrauensperson diese Seite unter",
+  "en": "You turn off the filter in the router by setting DNS back to “automatic” or “from provider”. In Lumen, the trusted person turns off this page under",
+  "fr": "Tu désactives le filtre dans le routeur en remettant le réglage DNS sur « automatique » ou « du fournisseur ». Dans Lumen, la personne de confiance désactive cette page sous",
+  "it": "Il filtro nel router si disattiva rimettendo l’impostazione DNS su «automatico» o «dal provider». In Lumen la persona di fiducia disattiva questa pagina in"
+ },
+ "Drück danach oben auf «Jetzt prüfen». Lumen fragt dafür den Router nach zwei bekannten Erwachsenen-Seiten und einer harmlosen Seite. Wirkt der Filter, findet der Router die Erwachsenen-Seiten nicht mehr. Solange der Schutz eingeschaltet ist, prüft Lumen das alle drei Stunden und meldet sich, wenn der Filter zu Hause nicht mehr wirkt.": {
+  "de": "Drück danach oben auf «Jetzt prüfen». Lumen fragt dafür den Router nach zwei bekannten Erwachsenen-Seiten und einer harmlosen Seite. Wirkt der Filter, findet der Router die Erwachsenen-Seiten nicht mehr. Unterwegs ist das Handy in anderen WLANs. Darum prüft Lumen hier nur, wenn du auf den Knopf drückst.",
+  "en": "Then press “Check now” at the top. Lumen asks the router for two well-known adult sites and one harmless site. If the filter works, the router no longer finds the adult sites. When you’re out, your phone uses other Wi-Fi networks. That’s why Lumen only checks here when you press the button.",
+  "fr": "Appuie ensuite en haut sur « Vérifier maintenant ». Lumen demande au routeur deux sites pour adultes connus et un site inoffensif. Si le filtre fonctionne, le routeur ne trouve plus les sites pour adultes. En déplacement, le téléphone utilise d’autres réseaux Wi-Fi. C’est pourquoi Lumen ne vérifie ici que lorsque tu appuies sur le bouton.",
+  "it": "Poi premi in alto «Verifica ora». Lumen chiede al router due noti siti per adulti e un sito innocuo. Se il filtro funziona, il router non trova più i siti per adulti. Fuori casa il telefono usa altre reti Wi-Fi. Per questo Lumen qui verifica solo quando premi il pulsante."
+ },
+ "Zeigt die Seite «Zuhause schützen»: Anleitung für einen Familienfilter im WLAN-Router, damit auch Fernseher, Spielkonsolen und Geräte von Gästen geschützt sind. Lumen prüft dann regelmässig, ob der Filter noch wirkt.": {
+  "de": "Zeigt die Seite «Zuhause schützen»: Anleitung für einen Familienfilter im WLAN-Router, damit auch Fernseher, Spielkonsolen und Geräte von Gästen geschützt sind. Dort prüfst du auch, ob der Filter wirkt.",
+  "en": "Shows the “Protect your home” page: instructions for a family filter in the Wi-Fi router so that TVs, game consoles and guests’ devices are protected too. You can also check there whether the filter works.",
+  "fr": "Affiche la page « Protéger la maison » : instructions pour un filtre familial dans le routeur Wi-Fi, afin que les téléviseurs, consoles de jeux et appareils des invités soient aussi protégés. Tu peux aussi y vérifier si le filtre fonctionne.",
+  "it": "Mostra la pagina «Proteggi la casa»: istruzioni per un filtro famiglia nel router Wi-Fi, così anche televisori, console e dispositivi degli ospiti sono protetti. Lì puoi anche verificare se il filtro funziona."
+ },
+ "Nur dieser Computer ist eingestellt": {
+  "de": "Dieses Handy nutzt den Filter",
+  "en": "This phone uses the filter",
+  "fr": "Ce téléphone utilise le filtre",
+  "it": "Questo telefono usa il filtro"
+ },
+ "nur dieser Computer": {
+  "de": "sicher nur auf diesem Handy",
+  "en": "only certain on this phone",
+  "fr": "certain seulement sur ce téléphone",
+  "it": "certo solo su questo telefono"
+ },
+ "Die Filter-Adressen stehen in diesem Computer, nicht im Router. Fernseher, Konsolen und Gäste sind noch nicht geschützt.": {
+  "de": "Ob auch Fernseher, Konsolen und Gäste geschützt sind, kann Lumen von hier aus nicht feststellen. Schau nach, ob die Filter-Adressen im Router stehen und nicht nur in diesem Handy.",
+  "en": "Lumen can’t tell from here whether TVs, consoles and guests are protected too. Check that the filter addresses are in the router and not just in this phone.",
+  "fr": "D’ici, Lumen ne peut pas savoir si les téléviseurs, les consoles et les invités sont aussi protégés. Vérifie que les adresses du filtre sont dans le routeur et pas seulement dans ce téléphone.",
+  "it": "Da qui Lumen non può sapere se anche televisori, console e ospiti sono protetti. Controlla che gli indirizzi del filtro siano nel router e non solo in questo telefono."
+ },
+ "Einstellungen › Netzwerk und Internet › Privates DNS › Hostname des privaten DNS-Anbieters:": {
+  "de": "Auf einem Handy mit Lumen ist das nicht nötig. Sonst: Einstellungen › Netzwerk und Internet › Privates DNS › Hostname des privaten DNS-Anbieters:",
+  "en": "Not needed on a phone with Lumen. Otherwise: Settings › Network & Internet › Private DNS › Private DNS provider hostname:",
+  "fr": "Inutile sur un téléphone avec Lumen. Sinon : Paramètres › Réseau et Internet › DNS privé › Nom d’hôte du fournisseur DNS privé :",
+  "it": "Su un telefono con Lumen non serve. Altrimenti: Impostazioni › Rete e Internet › DNS privato › Nome host del provider DNS privato:"
+ },
+ "Gilt im Lumen-Browser auf all deinen Geräten mit Abgleich. Änderst du es später, öffnet sich die Seite am nächsten Morgen wieder.": {
+  "de": "Gilt im Lumen-Browser. Änderst du es später, öffnet sich die Seite am nächsten Morgen wieder.",
+  "en": "Applies in the Lumen browser. If you change it later, the site opens again the next morning.",
+  "fr": "Valable dans le navigateur Lumen. Si tu changes d’avis plus tard, le site se rouvre le lendemain matin.",
+  "it": "Vale nel browser Lumen. Se cambi idea più tardi, il sito si riapre la mattina dopo."
  }
 }

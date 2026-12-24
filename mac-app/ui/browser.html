@@ -1,5 +1,5 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="browser.css"><link rel="stylesheet" href="helfer.css"></head>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="browser.css"><link rel="stylesheet" href="helfer.css"><link rel="stylesheet" href="erste-hilfe.css"></head>
 <body>
 <header>
   <div id="tabsRow"><div id="tabs" role="tablist" aria-label="Tabs"></div><button id="newTab" class="icon" title="Neuer Tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span id="tabsLuecke"></span><button id="tabListe" class="icon" title="Offene Tabs durchsuchen (⇧⌘A)" aria-label="Offene Tabs durchsuchen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
@@ -35,50 +35,64 @@
 </header>
 <div id="lock" class="hidden"><div class="card"><div style="color:#a8781f"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></div><h1 id="lockTitle"></h1><p id="lockText"></p></div></div>
 <div id="ov" class="hidden">
-  <div class="ovcard" id="ovSos">
-    <div class="ovhead"><span class="ovicon">✝︎</span><div><h2 id="sosTitel">Jetzt nicht. Du schaffst das.</h2><p>Der Drang wird schwächer, wenn du ihm nicht nachgibst. Meistens dauert er nur ein paar Minuten.</p></div></div>
-    <div class="timer"><b id="tmr">12:00</b><span id="tmrTxt">Der Browser bleibt jetzt 12 Minuten gesperrt. Nutze die Zeit für die Schritte unten.</span></div>
-    <div id="sosDanach" class="hidden"><p>Du hast Abstand gewonnen. Wie geht es weiter?</p><button id="sosGenug">Für heute genug</button><button class="sec" id="sosWeiter">Weiter mit Lumen</button></div>
-    <div id="sosHelfer"></div>
-    <div class="sosmelden hidden" id="sosMeldenBox"><button class="sec" id="sosMelden">Vertrauensperson jetzt um Hilfe bitten</button> <span class="hint" id="sosGemeldet" role="status"></span></div>
-    <div class="plans hidden"><div class="plans-h">Deine Wenn-Dann-Pläne</div><div id="sosPlans"></div></div>
-    <div class="wavebox">
-      <button class="sec" id="waveBtn">〰 Drang-Welle begleiten (3 Minuten)</button>
-      <div id="wave" class="hidden">
-        <div class="wave-c" id="waveCircle">einatmen</div>
-        <p id="waveText"></p><span class="hint" id="waveTime"></span>
-        <div class="drang" id="waveAfter"></div>
-      </div>
-      <p class="waveRes" id="waveResult"></p>
+  <div class="tf-nacht" id="ovSos">
+    <div class="hz-bild" id="hzBild"></div>
+    <div class="hz-text">
+      <h2 id="sosTitel">Jetzt nicht. Du schaffst das.</h2>
+      <p class="hz-lead">Der Drang wird schwächer, wenn du ihm nicht nachgibst. Meistens dauert er nur ein paar Minuten.</p>
+      <div class="timer"><b id="tmr">12:00</b><span id="tmrTxt">Der Browser bleibt gesperrt, bis die Zeit um ist.</span></div>
+      <div id="sosDanach" class="hidden"><p>Du hast Abstand gewonnen. Wie geht es weiter?</p><button id="sosGenug">Für heute genug</button><button class="sec" id="sosWeiter">Weiter mit Lumen</button></div>
+      <h3 id="hzKopf" tabindex="-1"></h3>
+      <section data-hilfe="ruf">
+        <div id="sosHelfer"></div>
+        <div class="sosmelden hidden" id="sosMeldenBox"><button class="sec" id="sosMelden">Vertrauensperson jetzt um Hilfe bitten</button> <span class="hint" id="sosGemeldet" role="status"></span></div>
+      </section>
+      <section data-hilfe="raus" hidden>
+        <p>Geh in einen Raum mit anderen Menschen oder nach draussen. Zehn Minuten genügen.</p>
+        <label class="q">Oder steh auf und mach eins davon:</label>
+        <div id="sosMove"></div>
+        <label class="q">Danach etwas Gutes:</label>
+        <div class="chips alts" id="sosAlt"></div>
+      </section>
+      <section data-hilfe="plan" hidden>
+        <div class="plans"><div class="plans-h">Deine Wenn-Dann-Pläne</div><div id="sosPlans"></div></div>
+        <p id="hzOhnePlan">Du hast noch keinen Plan aufgeschrieben. Mach das in einer ruhigen Stunde, im Tagebuch unter ⚙︎.</p>
+        <label class="q">Dein Warum</label>
+        <p class="hz-warum" id="sosWhy"></p>
+      </section>
+      <section data-hilfe="welle" hidden>
+        <p>Vier Sekunden ein, sechs Sekunden aus. Der Drang steigt wie eine Welle und geht wieder zurück.</p>
+        <button id="waveBtn">Drang-Welle begleiten (3 Minuten)</button>
+        <div id="wave" class="hidden">
+          <div class="wave-c" id="waveCircle">einatmen</div>
+          <p id="waveText"></p><span class="hint" id="waveTime"></span>
+          <div class="drang" id="waveAfter"></div>
+        </div>
+        <p class="waveRes" id="waveResult"></p>
+        <div class="wissenbox" id="sosWissen"></div>
+      </section>
+      <section data-hilfe="gebet" hidden>
+        <p>Sag es mit eigenen Worten. Ein Satz genügt.</p>
+        <p class="prayer gross">«Jesus, ich vertraue auf dich.»</p>
+        <p class="prayer nur-kath">Heiliger Erzengel Michael, verteidige uns im Kampfe! Gegen die Bosheit und die Nachstellungen des Teufels sei unser Schutz. «Gott gebiete ihm!», so bitten wir flehentlich. Du aber, Fürst der himmlischen Heerscharen, stosse den Satan und die anderen bösen Geister, die zum Verderben der Seelen die Welt durchziehen, mit der Kraft Gottes in die Hölle. Amen.</p>
+        <p class="prayer nur-kath">O Maria, ohne Sünde empfangen, bitte für uns, die wir zu dir unsere Zuflucht nehmen.</p>
+      </section>
+      <h3>Oder das</h3>
+      <div id="hzMehr"></div>
+      <details class="note">
+        <summary>Notiz fürs Tagebuch</summary>
+        <label class="q">Wie fühle ich mich gerade?</label>
+        <div class="chips feel" id="sosFeel"></div>
+        <label class="q">Was hat es ausgelöst?</label>
+        <div class="chips trig" id="sosTrig"></div>
+        <label class="q">Wie stark ist der Drang? <b id="sosDrangV" class="drangv">–</b></label>
+        <div class="drang" id="sosDrang"></div>
+        <label class="q" for="sosNote">Meine Gedanken</label>
+        <textarea id="sosNote" rows="3" placeholder="Was geht in mir vor? Was ist passiert, bevor der Drang kam? Wird automatisch im Tagebuch gespeichert."></textarea>
+        <span class="hint" id="sosSaved"></span>
+      </details>
+      <div class="ovbtns"><button class="sec" data-ui="openDiary">Ins Tagebuch</button><button id="sosWon" disabled>Ich habe widerstanden ✓</button></div>
     </div>
-    <div class="movebox">
-      <label class="q">Bewegung statt Bildschirm: steh auf und mach eins davon</label>
-      <div id="sosMove"></div>
-    </div>
-    <div class="alt">
-      <label class="q">Tu jetzt stattdessen etwas Gutes:</label>
-      <div class="chips alts" id="sosAlt"></div>
-    </div>
-    <div class="note">
-      <label class="q" style="margin-top:0">Wie fühle ich mich gerade?</label>
-      <div class="chips feel" id="sosFeel"></div>
-      <label class="q">Was hat es ausgelöst?</label>
-      <div class="chips trig" id="sosTrig"></div>
-      <label class="q">Wie stark ist der Drang? <b id="sosDrangV" class="drangv">–</b></label>
-      <div class="drang" id="sosDrang"></div>
-      <label class="q">Meine Gedanken</label>
-      <textarea id="sosNote" rows="3" placeholder="Was geht in mir vor? Was ist passiert, bevor der Drang kam? Wird automatisch im Tagebuch gespeichert."></textarea>
-      <span class="hint" id="sosSaved"></span>
-    </div>
-    <div class="wissenbox" id="sosWissen"></div>
-    <ol class="steps">
-      <li><b>Aufstehen und den Ort wechseln.</b> Geh in einen Raum mit anderen Menschen oder nach draussen.</li>
-      <li><b>Bewegen.</b> 20 Liegestützen, kaltes Wasser ins Gesicht, ein kurzer Spaziergang.</li>
-      <li><b>Beten.</b><span class="prayer">Heiliger Erzengel Michael, verteidige uns im Kampfe! Gegen die Bosheit und die Nachstellungen des Teufels sei unser Schutz. «Gott gebiete ihm!», so bitten wir flehentlich. Du aber, Fürst der himmlischen Heerscharen, stosse den Satan und die anderen bösen Geister, die zum Verderben der Seelen die Welt durchziehen, mit der Kraft Gottes in die Hölle. Amen.</span>
-        <span class="prayer">O Maria, ohne Sünde empfangen, bitte für uns, die wir zu dir unsere Zuflucht nehmen.</span></li>
-      <li><b>Denk an dein Warum.</b> <span id="sosWhy"></span></li>
-    </ol>
-    <div class="ovbtns"><button class="sec" data-ui="openDiary">Ins Tagebuch</button><span style="flex:1"></span><button id="sosWon" disabled>Ich habe widerstanden ✓</button></div>
   </div>
 
   <div class="ovcard hidden" id="ovFocus">
@@ -87,6 +101,6 @@
     <div class="ovbtns"><button class="sec" id="fCont">Noch etwas Bestimmtes</button><span style="flex:1"></span><button id="fBack">Genug für heute</button></div>
   </div>
 </div>
-<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>
+<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="erste-hilfe.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>
 <script src="klaenge.js"></script><script src="sichern.js"></script><script src="browser.js"></script>
 <script src="look.js"></script></body></html>

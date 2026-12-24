@@ -96,6 +96,10 @@
   };
   app.whenReady().then(() => { bioFragen(); setInterval(bioFragen, 5 * 60000); });
 
+  // «Zuhause schützen»: Router und Namensserver des WLANs. Lumen selbst läuft nicht durch den eigenen Filter (Systemfilter.kt),
+  // die Fragen gehen also wirklich an den Router. Ohne WLAN bleibt das Ergebnis «nicht prüfbar».
+  zuhause.netz.holen = () => ab.request({ t: 'android', op: 'wlan' }, 10000).catch(() => null);
+
   // Telefon, SMS und WhatsApp: nur anbieten, was es auf diesem Handy gibt
   let wege = [];
   const wegeFragen = () => ab.request({ t: 'android', op: 'wege' }, 10000).then(l => { if (Array.isArray(l)) wege = l; }).catch(() => {});

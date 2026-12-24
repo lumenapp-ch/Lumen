@@ -147,6 +147,14 @@ const bruecke = new Promise(fertig => {
   for (const k of klassen) pruefe('Kennzeichen «' + k + '» gehört nur Android', css.filter(([, t]) => new RegExp('(^|[\\s,}>])\\.' + k + '(?![\\w-])', 'm').test(t)).map(x => x[0]), []);
 }
 
+{ // Schutzregeln der Lumen-Seiten: Nur dieselben Seiten wie am Mac dürfen an den Formular-Dienst senden (lumenCsp in main.js und Fenster.kt)
+  const lies = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
+  const zeile = t => t.split('\n').find(z => z.includes("https://api.web3forms.com") && /seite/.test(z)) || '';
+  const seiten = z => (z.match(/[a-z]+\.html/g) || []).sort();
+  pruefe('Senden an den Formular-Dienst wie am Mac', seiten(zeile(lies('..', 'android-app/app/src/main/java/ch/lumenapp/lumen/Fenster.kt'))), seiten(zeile(lies('main.js'))));
+  pruefe('Lumen meldet den Wächter nie selbst ab (Android schaltet ihn sonst ganz aus)', /setComponentEnabledSetting/.test(lies('..', 'android-app/app/src/main/java/ch/lumenapp/lumen/Pflege.kt')), false);
+}
+
 Promise.all([zipFertig, bruecke]).then(() => {
 console.log(schlecht ? `${schlecht} Fehler, ${gut} gut` : `Android: alle ${gut} Prüfungen gut`);
 process.exit(schlecht ? 1 : 0);

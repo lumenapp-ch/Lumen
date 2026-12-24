@@ -94,6 +94,10 @@ if (typeof URL === 'undefined') {
     static func versucheListe() -> [[String: Any]] { call("VE", "liste", [])?.toArray() as? [[String: Any]] ?? [] }
     /// Web-Proxy oder «Seite entsperren»-Dienst
     static func proxyHost(_ host: String) -> Bool { call("F", "proxyHost", [host])?.toBool() ?? false }
+    /// Stichwort im Namen der Adresse (gleiche Regel und Ausnahmen wie am Mac)
+    static func stichwort(_ host: String) -> Bool { call("F", "stichwort", [host])?.toBool() ?? true }
+    /// Adresse in einheitlicher Schreibweise, nil wenn sie es schon ist
+    static func einheitlich(_ url: URL) -> URL? { str(call("F", "einheitlich", [url.absoluteString])).flatMap { URL(string: $0) } }
     /// KI-Dienst, der Menschen auszieht, erotischer KI-Chat oder virtueller Partner (am Namen der Adresse erkannt)
     static func kiAdresse(_ url: URL) -> Bool { call("F", "kiAdresse", [url.absoluteString])?.toBool() ?? false }
     /// Öffentliche IP-Nummer als Adresse (umgeht jede Sperrliste); Heimnetz und Router bleiben offen (wie mac-app/lib/filter.js)

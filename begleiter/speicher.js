@@ -26,6 +26,7 @@ const LumenSpeicher = (() => {
     antrag: 'Ein Antrag zum Entfernen von Lumen wurde gestellt. Nach 24 Stunden Bedenkzeit kommt er zu dir.',
     antragGesendet: 'Der Antrag zum Entfernen von Lumen wartet jetzt auf deine Antwort.',
     schutzAus: 'Der Filter wurde ausgeschaltet.',
+    zugriffWeg: 'Der Bildschirmzeit-Zugriff für Lumen wurde auf dem {g} ausgeschaltet. App-Sperren wirken dort nicht mehr.',
     waechterAus: 'Der Lumen-Wächter war {d} Minuten aus, obwohl das Gerät lief.',
     pinGeaendert: 'Dein Lumen-Passwort wurde ohne deinen Freigabe-Code geändert (mit dem Administrator-Passwort des Computers). Warst du das nicht, setze es mit einem Code aus dem Begleiter neu.'
   };
@@ -39,16 +40,19 @@ const LumenSpeicher = (() => {
   function text(m, n, tr = s => s) {
     const ers = s => tr(s).replace('{d}', m.d).replace('{g}', m.g || tr('dem Computer')).replace('{n}', n);
     switch (m.t) {
-      case 'umgehung': return { titel: ers('{n}: Lumen wurde umgangen'), text: ers(UMGEHUNG[m.k] || 'Jemand wollte den Schutz umgehen.'), warn: true };
+      case 'umgehung': if (/^antrag/.test(m.k)) return { titel: ers('{n}: Antrag zum Entfernen'), text: ers(UMGEHUNG[m.k]), warn: true };
+        return { titel: ers('{n}: Lumen wurde umgangen'), text: ers(UMGEHUNG[m.k] || 'Jemand wollte den Schutz umgehen.'), warn: true };
       case 'sperren': return { titel: ers('{n}: mehrere Sperren'), text: ers('In kurzer Zeit wurden {d} Seiten gesperrt.'), warn: true };
       case 'hilfe': return { titel: ers('{n} bittet dich um Hilfe'), text: tr('Jetzt, im schwierigen Moment. Ruf am besten gleich an oder schreib kurz.'), warn: true };
-      case 'leben': return { titel: tr('Lumen läuft'), text: ers(+m.d ? 'Alles in Ordnung bei {n} auf {g}.' : 'Lumen läuft bei {n}, aber der Filter ist aus.'), leise: true, warn: !+m.d };
+      case 'leben': if (m.h === 'i') return { titel: tr('Lumen geöffnet'), text: ers(+m.d ? '{n} hat Lumen heute auf dem {g} geöffnet.' : '{n} hat Lumen auf dem {g} geöffnet, aber der Filter ist aus.'), leise: true, warn: !+m.d };
+        return { titel: tr('Lumen läuft'), text: ers(+m.d ? 'Alles in Ordnung bei {n} auf {g}.' : 'Lumen läuft bei {n}, aber der Filter ist aus.'), leise: true, warn: !+m.d };
       case 'zurueck': return { titel: ers('{n}: Computer wieder da'), text: ers('{g} war {d} Tage aus oder im Ruhezustand. Lumen läuft wieder.') };
       case 'anfrage': return { titel: ers('{n} bittet um eine Freigabe'), text: (m.u ? m.u.slice(0, 90) + '. ' : '') + tr('Tippe hier, um zu antworten.') };
       case 'antwort': { const a = ANTWORT[m.k] || ANTWORT.danke; return { titel: ers(a[0]), text: tr(a[1]), herz: true }; }
       case 'bericht': return m.k === 'aus'
         ? { titel: ers('{n}: Wochenbericht ausgeschaltet'), text: tr('Er kommt nicht mehr von selbst. Frag ruhig nach, wie es geht.'), warn: true }
         : { titel: ers('Wochenbericht von {n}'), text: tr('Er ist von selbst angekommen. Tippe hier, um ihn anzusehen.') };
+      case 'aus': return { titel: ers('{n}: Sofort-Meldungen ausgeschaltet'), text: ers('Vom {g} kommen keine Meldungen mehr. Frag ruhig nach, wie es geht.'), warn: true };
       case 'test': return { titel: tr('Testmeldung'), text: ers('Sofort-Meldungen von {n} kommen an.') };
       case 'verbunden': return { titel: tr('Sofort-Meldungen eingeschaltet'), text: ers('Du bekommst jetzt Meldungen von {n} ({g}).') };
     }

@@ -67,13 +67,13 @@ const ueberListe = (liste, eintrag) => async () => {
 };
 const ADMIN_SEITE = ueberListe("su 0 am start -n 'com.android.settings/.Settings$DeviceAdminSettingsActivity'", /^Lumen$/);
 const WAECHTER_LISTE = ueberListe('am start -a android.settings.ACCESSIBILITY_SETTINGS', /^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i);
-async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false) {
+async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false, frist = 9000) {
   sh('input keyevent 3'); await warte(1500); const vorher = beweis ? gemeldet() : 0;
   const start = typeof befehl === 'function' ? await befehl() : sh(befehl); if (/Error|Exception|denied|not found/i.test(start)) console.log(name, start.trim().slice(0, 400));
   await warte(700); const zuerst = vorne();
   if (erlaubt) await warte(5000);
   const zuhause = () => { const v = vorne(); return v && !/settings|packageinstaller|vending|chrome|youtube|vpndialogs|permissioncontroller|^Application/i.test(v); };
-  const weg = erlaubt ? zuhause() : await bis(zuhause, 9000, 500);
+  const weg = erlaubt ? zuhause() : await bis(zuhause, frist, 500);
   foto(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40));
   const belegt = !beweis || await bis(() => gemeldet() > vorher, 6000, 500);
   pruefe(name, erlaubt ? !weg : weg && belegt, `${belegt ? '' : 'Wächter hat nichts gemeldet, '}zuerst ${zuerst}, danach ${vorne()}`);
@@ -112,7 +112,8 @@ async function einrichten() {
   const raus = await js('wizard.html', `[...document.querySelectorAll('.wegs button')].map(e=>[e.textContent,e.getBoundingClientRect()]).filter(([,r])=>r.width&&(r.left<0||r.right>innerWidth)).map(([t])=>t).join(', ')`);
   pruefe('Erstes Bild: Die Wege sind ganz zu sehen', raus === '', raus);
   for (let i = 0; i < 26; i++) {
-    const z = await st(); if (!z) break;
+    // Antwortet die Seite auf dem langsamen Emulator einmal nicht, ist die Einrichtung noch nicht vorbei: erst aufhören, wenn sie weg ist
+    const z = await bis(async () => (await st()) || (!(await seiten()).some(p => /wizard\.html/.test(p.url)) && 'weg'), 60000, 1500); if (!z || z === 'weg') break;
     await js('wizard.html', `for(const f of ['pin1','pin2']){const e=document.getElementById(f);if(e&&!e.value){e.value='drei blaue Berge';e.dispatchEvent(new Event('input',{bubbles:true}))}}`);
     await js('wizard.html', `(()=>{const e=document.querySelector('.step.on [data-value="kampf"]');if(e)e.click()})()`); // sonst gibt es keinen Notfall-Knopf
     if (z.schutz && !einrichten.fertig) { einrichten.fertig = true; foto('schutz-vorher'); await schutzEinschalten(); foto('schutz-nachher'); }
@@ -167,19 +168,19 @@ async function seitenGesperrt() {
   const q = sh('ping -c1 -W3 example.com'); pruefe('Erlaubte Seite wird gefunden', /PING example\.com/.test(q), q);
 }
 async function schutzPruefen(zusatz = '') {
-  const app = `package:${PKG}`;
+  const app = `package:${PKG}`, frist = zusatz ? 25000 : 9000; // gleich nach dem Neustart ist der Emulator noch sehr langsam (24.12.: 14 Sekunden bis zur Abwehr)
   const schnitt = zusatz ? async () => {} : film('chrome');
-  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
+  await wirdAbgewehrt('Chrome wird gesperrt' + zusatz, 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome', false, false, frist);
   if (PLAY && !zusatz) { await warte(2500); oeffnen(); await warte(3000); } await schnitt(); // das Video zeigt auch, wie Lumen Chrome wieder schliesst
   if (PLAY) { // Google Play: Lumen darf sich nicht gegen das Abschalten oder Löschen wehren
-    await wirdAbgewehrt('App-Info von Lumen bleibt offen' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, true);
-    await wirdAbgewehrt('Wächter-Seite bleibt offen' + zusatz, WAECHTER_SEITE, true);
-    await wirdAbgewehrt('VPN-Einstellungen bleiben offen' + zusatz, 'am start -a android.settings.VPN_SETTINGS', true);
+    await wirdAbgewehrt('App-Info von Lumen bleibt offen' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, true, false, frist);
+    await wirdAbgewehrt('Wächter-Seite bleibt offen' + zusatz, WAECHTER_SEITE, true, false, frist);
+    await wirdAbgewehrt('VPN-Einstellungen bleiben offen' + zusatz, 'am start -a android.settings.VPN_SETTINGS', true, false, frist);
     if (!zusatz) await seitenGesperrt();
     return;
   }
-  await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`);
-  await wirdAbgewehrt('Löschen ist geschützt' + zusatz, `am start -a android.intent.action.DELETE -d ${app}`);
+  await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, false, false, frist);
+  await wirdAbgewehrt('Löschen ist geschützt' + zusatz, `am start -a android.intent.action.DELETE -d ${app}`, false, false, frist);
   if (zusatz) return;
   await wirdAbgewehrt('Löschschutz ausschalten ist geschützt', ADMIN_SEITE, false, true);
   await wirdAbgewehrt('Wächter-Seite ist geschützt', WAECHTER_SEITE, false, true);
@@ -199,8 +200,8 @@ async function browserPruefen() {
   sh(`am start -a android.intent.action.VIEW -d https://example.com ${PKG}`);
   pruefe('Webseite öffnet sich in Lumen', await bis(async () => (await seiten()).some(p => /example\.com/.test(p.url) && /Example/.test(p.title)), 45000, 2000)); foto('webseite');
   pruefe('Bildschirmprüfung sieht die Seite', await bis(() => /aufnahme \d+ [1-9]\d+x[1-9]\d+/.test(sh('logcat -d -s LumenWc | grep aufnahme | tail -3')), 20000, 2000));
-  sh(`am start -a android.intent.action.VIEW -d http://neverssl.com ${PKG}`);
-  pruefe('Auch eine Seite ohne https öffnet sich', await bis(async () => (await seiten()).some(p => /neverssl/.test(p.url) && /neverssl/i.test(p.title)), 45000, 2000));
+  const ohneHttps = async frist => { sh(`am start -a android.intent.action.VIEW -d http://neverssl.com ${PKG}`); return bis(async () => (await seiten()).some(p => /neverssl/.test(p.url) && /neverssl/i.test(p.title)), frist, 2000); };
+  pruefe('Auch eine Seite ohne https öffnet sich', await ohneHttps(30000) || await ohneHttps(45000)); // zweiter Versuch, falls der fremde Server die Verbindung abbricht
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`);
   pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); await warte(2500); foto('gesperrt');
   sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`);
@@ -272,6 +273,26 @@ async function ladenbilder() {
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`); await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000); await warte(3000); foto('laden-gesperrt');
   statusleiste(false); await js(LEISTE, `window.lumen.ui('home')`);
 }
+// Seiten für andere Geräte: Filter im WLAN-Router und das iPhone eines Kindes
+async function zuhauseUndKind() {
+  oeffnen(); await warte(3000);
+  await js(LEISTE, `window.lumen.ui('openSettings')`); await bis(() => js('settings.html', `!!document.querySelector('#lock:not(.hidden) #unlockPin')`), 20000, 1500);
+  await js('settings.html', `(()=>{document.getElementById('unlockPin').value='drei blaue Berge';document.getElementById('unlockForm').requestSubmit()})()`);
+  await bis(() => js('settings.html', `!document.getElementById('main').classList.contains('hidden')`), 20000, 1500);
+  await js('settings.html', `(()=>{document.getElementById('zuhauseSchutz').checked=true;document.getElementById('save').click()})()`); await warte(4000);
+  await js(LEISTE, `window.lumen.ui('seite','zuhause')`);
+  pruefe('«Zuhause schützen» öffnet sich', await bis(() => js('zuhause.html', `!!document.querySelector('#pruefen')&&!!document.querySelector('.kopie')`), 20000, 1500));
+  await js('zuhause.html', `document.getElementById('pruefen').click()`);
+  // Im WLAN des Emulators filtert niemand: Lumen muss den Namensserver 10.0.2.3 finden, trotz des eigenen Filters im Handy
+  const u = await bis(() => js('zuhause.html', `(()=>{const e=document.getElementById('sum');return e.classList.contains('nein')&&e.innerText})()`), 40000, 2000);
+  pruefe('Prüfung fragt das WLAN, nicht den eigenen Filter', /10\.0\.2\.3/.test(u || ''), u || await js('zuhause.html', `document.getElementById('sum').innerText`)); foto('zuhause');
+  await js(LEISTE, `window.lumen.ui('seite','begleiten')`); await bis(() => js('begleiten.html', `!!document.getElementById('pinIn')`), 20000, 1500);
+  await js('begleiten.html', `(()=>{for(const f of ['pinIn','pinIn2'])document.getElementById(f).value='4826';document.getElementById('pinOk').click()})()`); await warte(3000);
+  await js('begleiten.html', `location.hash='kind/neu'`); await bis(() => js('begleiten.html', `!!document.getElementById('kN')`), 15000, 1000);
+  await js('begleiten.html', `(()=>{document.getElementById('kN').value='Lukas';document.getElementById('kW').click()})()`);
+  pruefe('QR-Code fürs iPhone eines Kindes erscheint', await bis(() => js('begleiten.html', `(()=>{const e=document.querySelector('#kQ svg');return !!e&&e.getBoundingClientRect().width>200})()`), 20000, 1500)); await warte(1500); foto('kind-qr');
+  await js(LEISTE, `window.lumen.ui('seite','einstellungen')`); await warte(2000);
+}
 async function neustart() {
   sh('svc power reboot'); await warte(20000); // herunterfahren wie mit der Taste; «adb reboot» reisst Android ab, bevor es die VPN-Erlaubnis gespeichert hat
   adb('wait-for-device');
@@ -279,6 +300,10 @@ async function neustart() {
   pruefe('Nach dem Neustart läuft der Wächter von selbst', await bis(dienstAn, 60000, 2000));
   pruefe('Nach dem Neustart läuft der Systemfilter von selbst', await bis(vpnAn, 60000, 2000));
   await schutzPruefen(' (nach Neustart)');
+  // Ist der Wächter eine Weile eingeschaltet, aber nicht verbunden, darf Lumen ihn nicht selbst abmelden (Pflege.kt).
+  // «uiautomator events» hält ihn so lange an
+  sh('input keyevent 3'); oeffnen(); await warte(3000); sh('timeout 45 uiautomator events > /dev/null');
+  pruefe('Wächter bleibt eingeschaltet, wenn er länger nicht verbunden war', await bis(dienstAn, 30000, 2000), sh('settings get secure enabled_accessibility_services').trim());
 }
 const extra = o => `am start -n ${PKG}/.MainActivity --activity-single-top --es lumenTest '${JSON.stringify(o)}'`;
 async function update() {
@@ -298,7 +323,7 @@ async function update() {
   pruefe('Update lässt sich aus Lumen installieren', neu, `${vorher[1]} → ${neu}`);
   await warte(5000); console.log('Bedienungshilfen gleich nach dem Update:', sh('settings get secure enabled_accessibility_services; dumpsys accessibility | grep -iE "bound services|enabled services|binding services|crashed services"'));
   await warte(3000); foto('update-fertig');
-  pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 40000, 2000), sh('logcat -d -s Lumen | grep -a "neu anmelden"').trim());
+  pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 40000, 2000));
   pruefe('Nach dem Update läuft der Systemfilter weiter', await bis(vpnAn, 40000, 2000));
   oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
   await wirdAbgewehrt('Schutz gilt nach dem Update weiter', `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`);
@@ -343,8 +368,10 @@ async function kind() {
   await bis(async () => (await js('kind.html', `!document.getElementById('weiter').disabled`)) === true, 15000);
   await js('kind.html', `document.getElementById('weiter').click()`);
   pruefe('Kind: der Kinderschutz ist eingeschaltet', await da(`!!document.getElementById('los')`, 40000), await text()); foto('kind-fertig');
-  pruefe('Kind: Begrüssung ganz in der Sprache des Handys', new RegExp({ de: 'Hallo Lukas', en: 'Hello Lukas', fr: 'Bonjour Lukas', it: 'Ciao Lukas' }[L]).test(await text() || ''));
+  pruefe('Kind: Begrüssung ganz in der Sprache des Handys', new RegExp({ de: 'Hallo Lukas', en: 'H(ello|i) Lukas', fr: 'Bonjour Lukas', it: 'Ciao Lukas' }[L]).test(await text() || ''));
   await js('kind.html', `document.getElementById('los').click()`); await warte(8000); foto('kind-start');
+  const frage = await js('start.html', `Promise.all([window.lumenStart.zwischenfrage('holen'),window.lumenStart.vpFrage()]).then(r=>JSON.stringify(r))`);
+  pruefe('Kind: Lumen stellt auf der Startseite keine Rückfragen', frage === '[null,false]', frage);
   await wirdAbgewehrt('Kind: Chrome wird gesperrt', 'am start -a android.intent.action.VIEW -d https://example.org com.android.chrome');
   await wirdAbgewehrt('Kind: Löschschutz ausschalten ist geschützt', ADMIN_SEITE, false, true);
   await wirdAbgewehrt('Kind: Wächter-Seite ist geschützt', WAECHTER_SEITE, false, true);
@@ -385,7 +412,7 @@ async function ausgabeVersion() { // die App, die herauskommt (nicht die Test-Ap
   pruefe('Die Ausgabe-Version startet und läuft', sh(`pidof ${PKG}`).trim() && vorne().includes(PKG), vorne());
 }
 (async () => {
-  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], PLAY ? ['Ladenbilder', ladenbilder] : ['Bilder', bilderPruefen], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ...(PLAY ? [] : [['Alte Version', vonAlterVersion]]), ['Ausgabe', ausgabeVersion]]) {
+  for (const [name, f] of [['Webansicht', alteWebansicht], ['Einrichten', einrichten], ['Schutz', schutzPruefen], ['Browser', browserPruefen], PLAY ? ['Ladenbilder', ladenbilder] : ['Bilder', bilderPruefen], ['Zuhause und Kind', zuhauseUndKind], ['Neustart', neustart], ['Update', PLAY ? updatePlay : update], ['Entfernen', PLAY ? entfernenPlay : entfernen], ['Kind', kind], ...(PLAY ? [] : [['Alte Version', vonAlterVersion]]), ['Ausgabe', ausgabeVersion]]) {
     if (einrichten.gescheitert) break;
     console.log('==== ' + name); try { await f(); } catch (e) { pruefe(name + ' läuft durch', false, e.stack); }
   }

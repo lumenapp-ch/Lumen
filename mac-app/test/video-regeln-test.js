@@ -140,7 +140,9 @@ else {
     const drei = [[2, 4], [7, 9], [12, 14]];
     await plan(drei);
     id = await auf('www.arte.tv', { t: 'Spielfilm' }); await w(11500); x = await stand(id); pruefe(!x.steht && !x.weg, '3. nach zwei Szenen läuft ein Film noch', x);
-    await w(4500); x = await stand(id); pruefe(x.steht && x.kf === 'bad' && /heikle Szenen/.test(x.hinweis), '3. dritte Szene: Film angehalten, mit Hinweis', x);
+    await T('tabJs', id, `document.querySelector('video').requestFullscreen().then(() => 1, e => String(e))`);
+    await w(500); const imVollbild = await T('tabJs', id, '!!document.fullscreenElement'); await w(4000); x = await stand(id); pruefe(x.steht && x.kf === 'bad' && /heikle Szenen/.test(x.hinweis), '3. dritte Szene: Film angehalten, mit Hinweis', x);
+    pruefe(imVollbild && !(await T('tabJs', id, '!!document.fullscreenElement')), '3. im Vollbild: Es endet, damit der Hinweis zu sehen ist');
     await T('tabJs', id, 'v.play().then(() => 1, () => 0)'); await w(700); x = await stand(id); pruefe(x.steht && x.kf === 'bad', '3. lässt sich nicht einfach weiterspielen', x);
     id = await auf('player.vimeo.com', { t: 'Kurzfilm' }); await w(16500); x = await stand(id); pruefe(zu(x) === 'video', '3. auf einer Video-Seite kommt die Sperrseite', x);
     id = await auf('player.vimeo.com', { t: 'Dune – Official Trailer' }); await w(5000); x = await stand(id); pruefe(zu(x) === 'video', '3. Trailer: schon die erste Szene beendet ihn', x);

@@ -135,7 +135,7 @@ jobs:
           profile: pixel_6
           ram-size: 4096M # sonst beendet Android Lumen wegen zu wenig Speicher
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android-app/werkzeuge/emulator-test.sh ${{ matrix.sprache }}
       - name: Protokoll zeigen
         if: always()

@@ -1,15 +1,20 @@
 /* Nach einem Fall (nachfall.js): ruhig, ohne Rot */
 .nachfall{margin-top:12px;text-align:left}
-.nachfall .nf-zahl{text-align:center;padding:14px 12px;border-radius:14px;background:#fffaf0;border:1px solid #f1e3c6;margin:0 0 12px}
-.nachfall .nf-zahl b{display:block;font:600 46px/1.1 LumenTitel,Georgia,serif;color:#8f6410}.nachfall .nf-zahl .nf-wort{font-size:26px;margin-bottom:4px}
-.nachfall .nf-zahl span{display:block;font-size:15.5px;color:var(--fg)}.nachfall .nf-zahl small{display:block;font-size:13.5px;color:#6f6455;margin-top:2px}
-.nachfall .nf-teil{padding:0 0 12px}.nachfall h4{margin:0 0 6px;font:700 15.5px inherit;font-family:inherit;font-size:15.5px;color:var(--fg)}
-.nachfall p{margin:0;font-size:14.5px;line-height:1.5;color:#6f6455}.nachfall .nf-plan{color:var(--fg);font-size:15.5px}.nachfall .nf-plan+.nf-plan{margin-top:8px}
-.nachfall .nf-haken{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:9px 2px;background:none!important;border:0;border-bottom:1px solid #efe3cc;border-radius:0;color:var(--fg)!important;font-size:15.5px;font-weight:400;text-align:left;box-shadow:none}
-.nachfall .nf-haken i{flex:none;width:22px;height:22px;border:2px solid #b98a2f;border-radius:6px;display:grid;place-items:center}
-.nachfall .nf-haken.on i{background:#8f6410;border-color:#8f6410}.nachfall .nf-haken.on i::after{content:'';width:10px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.nachfall .nf-bild{height:320px;margin:0 0 16px;border-radius:14px;background:#0d1d42 50% 62%/cover no-repeat}
+@media (min-width:640px){.nachfall .nf-mitbild{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:center}.nachfall .nf-mitbild .nf-bild{height:auto;min-height:300px;margin:0;align-self:stretch}}
+.nachfall h3{margin:0 0 8px;text-transform:none;letter-spacing:0;font:600 25px/1.2 LumenTitel,Georgia,serif;color:var(--fg);outline:none}
+.nachfall h4{margin:16px 0 4px;font-family:inherit;font-size:15.5px;font-weight:700;color:var(--fg)}
+.nachfall p{margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--fg)}
+.nachfall .nf-plan,.nachfall .nf-gebet{font:italic 500 19px/1.4 LumenTitel,Georgia,serif}
+.nachfall .nf-tage b{font:600 24px/1 LumenTitel,Georgia,serif;color:#8f6410}
+.nachfall .nf-wahl{display:block;width:100%;min-height:56px;margin:0 0 8px;padding:10px 14px;border:1px solid #e6d8bd;border-radius:12px;background:var(--card,#fff)!important;color:var(--fg)!important;text-align:left;font-weight:400;box-shadow:none}
+.nachfall .nf-wahl b{display:block;font-size:16px;font-weight:650;line-height:1.35}.nachfall .nf-wahl span{display:block;margin-top:2px;font-size:14.5px;color:#7d580d}
+.nachfall .nf-wahl.vor,.nachfall .nf-wahl:hover{border-color:#b98a2f}
+.nachfall .nf-eigen{display:flex;gap:8px;margin:0 0 8px}.nachfall .nf-eigen input{flex:1;min-width:0;min-height:48px;font-size:16px}.nachfall .nf-eigen button{min-height:48px}
+.nachfall textarea{width:100%;font-size:16px;margin:0 0 12px}
 .nachfall .nf-schreiben:not(:empty){margin-top:10px}
-.nachfall .nf-haupt{width:100%;min-height:46px;font-size:15.5px;font-weight:700}
-.nachfall .nf-reihe{display:flex;gap:10px;flex-wrap:wrap}.nachfall .nf-reihe button{flex:1 1 180px;min-height:46px;font-size:15.5px}
-.nachfall .nf-gut{text-align:center;padding:10px 0;font-size:15.5px}.nachfall .hidden{display:none}
+.nachfall .nf-haupt{font-weight:700}
+.nachfall .nf-reihe{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.nachfall .nf-reihe button{flex:1 1 180px;min-height:48px;font-size:16px}
+.nachfall>button.sec{min-height:48px;font-size:16px}
+.nachfall .nf-gut{text-align:center;padding:10px 0}
 #nfMorgen{margin:0 0 16px}

@@ -40,8 +40,9 @@ enum SchutzAblage {
     }
 
     /// Misslingt das Schreiben, wird der alte Eintrag entfernt: Sonst käme beim nächsten Start ein veralteter Stand zurück.
+    /// behalten: der alte Eintrag ist besser als keiner (Sofort-Meldungen: sonst wäre das Handy still abgehängt).
     @discardableResult
-    static func schreiben(_ d: Data, _ name: String) -> Bool {
+    static func schreiben(_ d: Data, _ name: String, behalten: Bool = false) -> Bool {
         var s = SecItemUpdate(suche(name) as CFDictionary, [kSecValueData as String: d] as CFDictionary)
         if s == errSecItemNotFound {
             var q = suche(name)
@@ -49,7 +50,7 @@ enum SchutzAblage {
             q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             s = SecItemAdd(q as CFDictionary, nil)
         }
-        if s != errSecSuccess { loeschen(name) }
+        if s != errSecSuccess && !behalten { loeschen(name) }
         return s == errSecSuccess
     }
 

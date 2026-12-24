@@ -41,9 +41,12 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(await wert(), 'sr|f.ch|', 'Taste aus der Liste');
 
     // Enter öffnet die Ergänzung
-    await bar.keyboard.press('Enter'); await w(1500);
-    const url = await app.evaluate(() => global.__lumenTest.tabsInfo().find(t => t.aktiv).url);
-    assert.ok(decodeURIComponent(url).includes('https://www.srf.ch/'), 'Enter öffnet srf.ch: ' + url);
+    // Die Adresse des Tabs wechselt erst, wenn der fremde Server antwortet oder das Laden scheitert: darauf warten statt eine feste Zeit
+    await bar.keyboard.press('Enter');
+    const url = () => app.evaluate(() => global.__lumenTest.tabsInfo().find(t => t.aktiv).url);
+    const da = async () => decodeURIComponent(await url()).includes('https://www.srf.ch/');
+    for (const bis = Date.now() + 30000; Date.now() < bis && !await da();) await w(200);
+    assert.ok(await da(), 'Enter öffnet srf.ch: ' + await url());
     console.log('Adressleiste: alles in Ordnung');
   } finally { await app.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
