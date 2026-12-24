@@ -10,7 +10,7 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.small{font-size:13px;c
 .a{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 14px;margin-bottom:6px}
 .a input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:#a8781f;flex:none}
 .a .t{flex:1;min-width:0;cursor:pointer}.a .t div{font-size:15px;overflow-wrap:anywhere}.a .t small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
-.a.done .t div{text-decoration:line-through;color:var(--mut)}.a .t small b.rot{color:var(--bad)}
+.a.done .t div{text-decoration:line-through;color:var(--mut)}.a .t small b.alt{color:var(--acc)}.a .t small button{background:none;border:1px solid var(--bd);border-radius:14px;color:var(--fg);font-size:12.5px;font-weight:600;padding:3px 11px;margin:6px 0 0;display:block}
 .a .tt{width:100%;box-sizing:border-box;font-size:15px;padding:6px 10px;border-radius:10px;margin:-3px 0 0 -11px}
 .schnell{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.schnell button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:20px;padding:5px 13px;font-size:13px;font-weight:600}.schnell button.on{background:#26304f;color:#fff;border-color:#26304f}
 .opt:empty,.opt:not(:has(>:not(.hidden))){display:none}
@@ -25,7 +25,7 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.small{font-size:13px;c
 <div class="neu"><input id="t" placeholder="Neue Aufgabe, z. B. Mama anrufen" autocomplete="off"><button id="add">Hinzufügen</button></div>
 <div class="schnell" id="schnell" role="group" aria-label="Wann?"><button type="button" data-d="heute">Heute</button><button type="button" data-d="morgen">Morgen</button><button type="button" data-d="we">Am Wochenende</button><button type="button" data-d="woche">Nächste Woche</button><button type="button" data-d="datum">Anderes Datum …</button><button type="button" data-f="z">Uhrzeit</button><button type="button" data-f="w">Wiederholen</button></div>
 <div class="opt"><input type="date" id="d" class="hidden" aria-label="Datum"><input type="time" id="z" class="hidden" aria-label="Uhrzeit"><select id="w" class="hidden" aria-label="Wiederholen"><option value="">einmal</option><option value="taeglich">täglich</option><option value="woechentlich">jede Woche</option><option value="monatlich">jeden Monat</option></select></div>
-<div class="lab"><span>Heute und überfällig</span></div><div id="heute"></div>
+<div class="lab"><span>Heute</span></div><div id="heute"></div>
 <div class="lab"><span>Geplant</span></div><div id="spaeter"></div>
 <div class="lab"><span>Ohne Datum</span></div><div id="offen"></div>
 <div class="lab"><span>Erledigt</span><a id="clean">Erledigte löschen</a></div><div id="erledigt"></div>

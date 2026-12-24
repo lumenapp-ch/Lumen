@@ -349,7 +349,8 @@
   "iphone-app/WebEigen/classifier.js",
   "iphone-app/WebEigen/cookies.js",
   "iphone-app/WebEigen/werbeblocker-kern.js",
-  "mac-app/ui/beichte-daten.js"
+  "mac-app/ui/beichte-daten.js",
+  "mac-app/ui/beichte-namen.js"
  ],
  "mitEszett": [
   "mac-app/ui/gedanken.js",
@@ -358,6 +359,7 @@
   "mac-app/ui/verses.js",
   "mac-app/ui/tagebuch.js",
   "mac-app/ui/beichte-daten.js",
+  "mac-app/ui/beichte-namen.js",
   "mac-app/ui/dokumente.js",
   "mac-app/ui/schnellsuche.js",
   "mac-app/main.js",

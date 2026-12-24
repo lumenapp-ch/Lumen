@@ -1469,11 +1469,12 @@ function createSide() {
 }
 // Symbole auf der Startseite (bis 10, selbst gewählt); alles Übrige steht in der Seitenleiste (werkzeuge.json)
 const WZ_ALLE = ['tagebuch', 'programm', 'begleiten', 'anlaufstellen', 'beichte', 'heute', 'gebete', 'patron', 'bibel', 'statistik', 'kalender', 'kontakte', 'mail', 'whatsapp', 'telegram', 'threema', 'zoom', 'aufgaben', 'notizen', 'haushalt', 'karte', 'wetter', 'dokumente', 'dateitresor', 'uebersetzer', 'timer', 'rechner', 'qr', 'tagesablauf', 'passwoerter', 'profil', 'sicherung', 'zuhause', 'darstellung'];
-const WZ_STANDARD = ['tagebuch', 'heute', 'bibel', 'programm', 'kalender', 'mail', 'karte'];
+// Vorschlag für neue Nutzer (24.12.): unten nur, was links in der Seitenleiste fehlt. Wer Lumen schon hatte und nie gewählt hat, behält die bisherigen.
+const WZ_STANDARD = ['heute', 'bibel', 'karte'], WZ_BISHER = ['tagebuch', 'heute', 'bibel', 'programm', 'kalender', 'mail', 'karte'];
 let wzCache = null;
 function wzStart() {
   if (!wzCache) wzCache = wzLaden().start;
-  if (!Array.isArray(wzCache)) wzCache = WZ_STANDARD.slice();
+  if (!Array.isArray(wzCache)) wzCache = (s.setupDone ? WZ_BISHER : WZ_STANDARD).slice();
   return wzCache.filter(k => (WZ_ALLE.includes(k) || istWebApp(k)) && (!MESSENGER.includes(k) || messengerAn().includes(k)) && (k !== 'zuhause' || s.zuhauseSchutz)).slice(0, 10);
 }
 // Nach dem Update auf die aufgeräumte Leiste: einmal fragen, was in die Seitenleiste soll (wer sie schon gewählt hat, wird nicht gefragt)
@@ -7309,7 +7310,7 @@ ipcMain.handle('settings', async (e, cmd, arg) => {
       if ('telegramNurKontakte' in p) next.telegramNurKontakte = !!p.telegramNurKontakte;
       if (p.dienstRegeln && typeof p.dienstRegeln === 'object') next.dienstRegeln = dienste.regelnSaeubern(p.dienstRegeln);
       if (p.modus === 'glaube' || p.modus === 'kampf') next.modus = p.modus;
-      if (p.setupDone) next.setupDone = true;
+      if (p.setupDone) { if (!s.setupDone && !Array.isArray(wzLaden().start)) { wzCache = WZ_STANDARD.slice(); wzSpeichern(); } next.setupDone = true; }
       let final = next;
       const fv = arg.fern === true ? fernLesen() : null; // Einrichtung: Passwort aus der Verbindung aus der Ferne
       if (fv && fv.key) final = settings.withPin(next, fv.pw);
