@@ -225,3 +225,4 @@ Beim Router selbst konnte Lumen ihn nicht bestätigen. Prüf in Schritt 2, ob di
 Handys mit mobilen Daten nutzen das WLAN nicht. Dafür hilft die Lumen-App oder «Privates DNS» in den Einstellungen des Handys. || Les téléphones en données mobiles n’utilisent pas le Wi-Fi. Pour eux, l’app Lumen ou « DNS privé » dans les réglages du téléphone aide. || I telefoni con dati mobili non usano il Wi-Fi. Per loro aiuta l’app Lumen o «DNS privato» nelle impostazioni del telefono. || Phones on mobile data don’t use the Wi-Fi. The Lumen app or “Private DNS” in the phone’s settings helps there.
 Andere Handys || Autres téléphones || Altri telefoni || Other phones
 Fernseher mit Google TV (z. B. Sony, Philips) || Téléviseurs avec Google TV (p. ex. Sony, Philips) || Televisori con Google TV (ad es. Sony, Philips) || TVs with Google TV (e.g. Sony, Philips)
+Weniger zeigen || Afficher moins || Mostra meno || Show less
