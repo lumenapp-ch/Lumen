@@ -142,6 +142,11 @@ final class Navigation: ObservableObject {
     func closePages() {
         pfade = [:]
     }
+    /// Schritt aus der Einführung geöffnet: Sie bleibt darunter liegen. Manche Seiten kommen erst nach einem Moment dazu, darum zuerst sie allein.
+    func hinterEinfuehrung() {
+        let offen = (pfade[tab] ?? []).filter { $0 != "hilfe" }
+        pfade[tab] = ["hilfe"] + offen
+    }
     /// Einführung einmal nach der Einrichtung zeigen (wie am Mac).
     func introOnce() {
         if Kinder.shared.aktiv { return }   // die Einführung ist für Erwachsene

@@ -160,6 +160,7 @@ final class Guard: ObservableObject {
             case let k where ["patron", "tagebuch"].contains(k): Navigation.shared.openSeite(k)
             default: break
             }
+            if arg as? String != "suche" { Navigation.shared.hinterEinfuehrung() }   // «Zurück» führt wieder zur Einführung, wie am Mac
         case "closePage", "closeToBrowser":
             Navigation.shared.closePages()
         case "focusDone":
