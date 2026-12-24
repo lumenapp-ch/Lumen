@@ -126,6 +126,12 @@
     e.preventDefault(); navigator.share({ title: 'Lumen', url: document.querySelector('link[rel=canonical]').href }).catch(() => {});
   }; });
 
+  // Hilfen am Gerät: gewähltes Gerät zeigen
+  const gk = $$('[data-geraet]'), gt = $$('[data-g]');
+  const geraet = g => { gk.forEach(b => b.setAttribute('aria-pressed', b.dataset.geraet === g)); gt.forEach(a => { a.hidden = a.dataset.g !== g; }); };
+  gk.forEach(b => { b.onclick = () => geraet(b.dataset.geraet); });
+  geraet(/android/i.test(navigator.userAgent) ? 'android' : /windows/i.test(navigator.userAgent) ? 'windows' : /macintosh/i.test(navigator.userAgent) && !navigator.maxTouchPoints ? 'mac' : 'iphone');
+
   // Weitersagen: Link kopieren
   const k = $('#kopieren'), ks = $('span', k), kt0 = ks.textContent; let kz;
   k.onclick = async () => {

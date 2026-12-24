@@ -678,6 +678,24 @@ html{scroll-padding-top:76px}
 .h.da .s:nth-child(3){transition-delay:.55s}
 .h.da .s:nth-child(4){transition-delay:.65s}
 .eh{padding:150px 0 0}
+.mh{padding:130px 0 0}
+.mh header{max-width:900px}
+.mh h2.g{font-size:clamp(40px,4.4vw,62px);line-height:1.08}
+.mh .lead{font-size:21px;line-height:1.5;margin-top:20px;max-width:36em}
+.mh .wahl{padding:36px 0 24px}
+.mh .wahl button{min-height:48px}
+.mh article{display:grid;grid-template-columns:1fr 1.5fr;gap:56px;padding:44px 48px;border-radius:28px;background:#fffaf0;border:1px solid #ead9b8;margin-bottom:20px;min-height:372px}
+.mh article[hidden]{display:none}
+.mh h3{font:600 34px/1.15 Titel;margin:0 0 12px}
+.mh article p{font-size:19px;line-height:1.5}
+.mh .code{margin-top:22px;padding:14px 18px;border-radius:14px;font-weight:600;font-size:17px!important;background:#dfe9dc}
+.mh .code.eri{background:#f6e9cf}
+.mh ol{list-style:none;margin:0;padding:0;counter-reset:m}
+.mh li{counter-increment:m;position:relative;padding:0 0 18px 54px;font-size:19px;line-height:1.5}
+.mh li:before{content:counter(m);position:absolute;left:0;top:-2px;width:34px;height:34px;border-radius:50%;background:#d99a4e;font:600 19px/34px Titel;text-align:center}
+.mh li a{font-weight:700;border-bottom:2px solid #d99a4e;text-decoration:none}
+.mh .gr2{margin-top:4px;padding-top:18px;border-top:1px solid #ead9b8}
+.mh .mhf{font-size:17px;line-height:1.5;max-width:48em;margin-top:22px}
 #schutz .bild{background-image:url(img/foto/stadt-mont-saint-michel.jpg);background-position:46% 60%}
 #verzicht .bild{background-image:url(img/foto/meer-nebelsteg.jpg);background-position:50% 62%}
 #gewohnheiten .bild{background-image:url(img/foto/himmel-kornfeld.jpg);background-position:50% 70%}
@@ -732,6 +750,10 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){
 .h{grid-template-rows:570px 168px}
 .eh{padding-top:96px}
+.mh{padding-top:84px}
+.mh .lead{font-size:19px}
+.mh .wahl{padding:26px 0 18px}
+.mh article{grid-template-columns:1fr;gap:28px;padding:28px 20px;margin:0 -10px 16px;border-radius:24px;min-height:0}
 .stm{margin:0 -10px;padding:12px;border-radius:26px}
 .fragen .stm{margin:0 -10px 44px;padding:32px 24px}
 .stm .mz{margin:24px 12px 16px;font-size:19px}
