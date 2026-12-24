@@ -7555,6 +7555,28 @@
         }
       }
     },
+    "In neuer Seite öffnen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans une nouvelle page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri in una nuova pagina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in new page"
+          }
+        }
+      }
+    },
     "Inhalte": {
       "localizations": {
         "fr": {
@@ -8281,6 +8303,28 @@
         }
       }
     },
+    "Link kopieren": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le lien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia link"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy link"
+          }
+        }
+      }
+    },
     "Link schicken": {
       "localizations": {
         "fr": {
@@ -8299,6 +8343,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Send link"
+          }
+        }
+      }
+    },
+    "Link teilen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager le lien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi link"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share link"
           }
         }
       }

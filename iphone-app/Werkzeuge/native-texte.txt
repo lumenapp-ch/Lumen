@@ -613,3 +613,6 @@ Zeigt unter «Mehr» die Seite «Zuhause schützen»: So richtet ihr einen Filte
 Zuhause schützen|Protéger la maison|Proteggi la casa|Protect your home
 Zuhause schützen öffnen|Ouvrir « Protéger la maison »|Apri «Proteggi la casa»|Open “Protect your home”
 Die Säule von heute|Le pilier du jour|Il pilastro di oggi|Today’s pillar
+In neuer Seite öffnen|Ouvrir dans une nouvelle page|Apri in una nuova pagina|Open in new page
+Link kopieren|Copier le lien|Copia link|Copy link
+Link teilen|Partager le lien|Condividi link|Share link
