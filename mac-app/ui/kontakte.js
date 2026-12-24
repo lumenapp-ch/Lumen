@@ -98,7 +98,7 @@ function zeile(k) {
   const b = el('button', 'p' + (k.id === gewaehlt && !bearbeiten ? ' on' : '')); b.setAttribute('role', 'listitem');
   const n = el('div', 'n'); n.append(eigen(el('b', '', name(k))), eigen(el('small', '', [k.rel, k.gruppe ? tr(k.gruppe) : k.firma].filter(Boolean).join(' · ') || (k.tel[0] || k.mail[0] || {}).w || '')));
   b.append(avatar(k), n);
-  const x = naechster(k); if (x && x.tage <= 14) b.append(el('span', 'k', x.tage <= 1 ? tageText(x.tage) : x.tage <= 7 ? 'in ' + x.tage + ' Tagen' : x.datum.toLocaleDateString(LOC(), { day: 'numeric', month: 'numeric' }) + '.'));
+  const x = naechster(k); if (x && x.tage <= 14) b.append(el('span', 'k', x.tage <= 1 ? tageText(x.tage) : x.tage <= 7 ? 'in ' + x.tage + ' Tagen' : x.datum.toLocaleDateString(LOC(), { day: 'numeric', month: 'numeric' })));
   b.onclick = () => person(k.id);
   return b;
 }
@@ -106,7 +106,7 @@ function liste() {
   const w = $('liste'), st = w.scrollTop; w.textContent = '';
   const l = gefiltert();
   if (!l.length) { w.append(el('div', 'hinweis', D().kontakte.length ? 'Keine Kontakte gefunden.' : 'Noch keine Kontakte.')); return; }
-  const fav = !such && !gruppe ? l.filter(k => k.fav) : [];
+  const fav = !such && !gruppe && l.length > 8 ? l.filter(k => k.fav) : []; // Kurze Liste: niemand steht doppelt da
   if (fav.length) { w.append(el('div', 'bu', 'Favoriten')); for (const k of fav) w.append(zeile(k)); }
   let bu = null;
   for (const k of l) {

@@ -201,6 +201,43 @@
     const alles = () => ruhig();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alles); else alles();
   }
+  {
+    // Eine ruhige Gestaltung für alle Seiten (24.12., ios.css): was sich nicht allein mit CSS lösen lässt
+    const seite = (location.pathname.split('/').pop() || '').replace('.html', ''), T = x => window.t ? window.t(x) : x;
+    const $ = id => document.getElementById(id), schmal = () => innerWidth <= 700;
+    // Leere Seite: das Symbol des Werkzeugs statt einer Zeichnung
+    const LEER = { passwoerter: '#list>.leer:not(.schlicht)', dateitresor: '.main .leer', wetter: '#leer' };
+    const leerZeigen = () => {
+      const w = LEER[seite]; if (!w) return;
+      const setze = () => {
+        const bild = window.lumenSvg(seite, 64).replace(/currentColor/g, '#a8781f'), mitNs = bild.includes('xmlns=') ? bild : bild.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+        document.documentElement.style.setProperty('--seitensym', 'url("data:image/svg+xml,' + encodeURIComponent(mitNs) + '")');
+        const los = () => document.querySelectorAll(w).forEach(e => { if (!e.classList.contains('seitenleer')) e.classList.add('seitenleer'); });
+        los(); new MutationObserver(los).observe(document.body, { childList: true, subtree: true });
+      };
+      if (window.lumenSvg) setze(); else { const s = document.createElement('script'); s.src = 'symbole.js'; s.onload = setze; document.head.append(s); }
+    };
+    // Kalender: «Neuer Termin» als Plus neben dem Monat (am iPad bleibt er in der Spalte)
+    const kalender = () => { const n = $('neu'), o = $('heute'); if (!n || !o || !schmal()) return; n.setAttribute('aria-label', n.textContent.trim()); o.after(n); };
+    // Gebete: zuerst die Liste, dann das Gebet für sich, mit einem Weg zurück
+    const gebete = () => {
+      const l = $('liste'), g = $('seiteGebete'); if (!l || !g || !schmal()) return;
+      const k = document.body.classList, b = document.createElement('button'); let y = 0;
+      b.type = 'button'; b.className = 'gebetzurueck'; b.textContent = '‹ ' + T('Alle Gebete');
+      const zeige = auf => { if (auf) y = scrollY; k.toggle('gebetoffen', auf); k.toggle('gebetliste', !auf); scrollTo(0, auf ? 0 : y); };
+      b.onclick = () => zeige(false); g.prepend(b); zeige(false);
+      l.addEventListener('click', e => { if (e.target.closest('button[data-id]')) zeige(true); });
+      for (const id of ['gVor', 'gNach']) $(id).addEventListener('click', () => scrollTo(0, 0));
+    };
+    // Timer: Felder für einen eigenen Timer erst nach dem Antippen
+    const timer = () => {
+      const e = document.querySelector('.eigen'); if (!e || !schmal()) return;
+      const d = document.createElement('details'), s = document.createElement('summary'); d.className = 'eigenauf'; s.textContent = T('Eigener Timer');
+      d.append(s); e.before(d); d.append(e, $('eHinweis'));
+    };
+    const los = () => { leerZeigen(); if (seite === 'timer') timer(); if (seite === 'kalender') kalender(); if (seite === 'gebete') gebete(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
+  }
   // Setzt die Seite selbst den Fokus in ein Feld, rollt iOS es nicht immer über die Tastatur (Tagebuch › Eigene Punkte und Notizen)
   document.addEventListener('focusin', e => {
     const f = e.target; if (!f.matches || !f.matches('textarea,input,[contenteditable]')) return;

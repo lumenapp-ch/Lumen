@@ -343,7 +343,7 @@ function renderTasks() {
       const n = document.createElement('span'); n.className = 'n'; n.textContent = ti + 1;
       const b = document.createElement('span'); b.className = 'box'; b.textContent = '✓';
       b.onclick = () => { if (!tk.t) return; tk.d = !tk.d; r.classList.toggle('on', tk.d); countTasks(); save(); };
-      const inp = document.createElement('input'); inp.type = 'text'; inp.value = tk.t; inp.placeholder = ti === 0 ? 'Was ist heute wichtig?' : '';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.value = tk.t; inp.placeholder = ti === 0 ? 'Was ist heute wichtig?' : ' '; // Leerzeichen: iPhone erkennt leere Zeilen (ios.css)
       inp.oninput = () => { tk.t = inp.value; if (!d.areaNames) d.areaNames = areas().slice(); countTasks(); save(); };
       r.append(n, b, inp); c.append(r);
     });
