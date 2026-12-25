@@ -45,6 +45,16 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     const [zoom, hoehe] = await s.evaluate(() => [document.querySelector('.page').style.zoom, innerHeight]);
     if (hoehe >= 750) assert.strictEqual(zoom, '', 'verkleinert auf ' + zoom);
     if (process.env.BILDER) await s.screenshot({ path: path.join(process.env.BILDER, 'startseite.png') });
+    // Tagesheiliger: Das Fest steht nie zweimal in der Kachel, und auch der längste Name läuft nicht über (ganzes Jahr)
+    const heilige = await s.evaluate(async () => {
+      const k = document.getElementById('heuteCard'), kj = document.getElementById('kj'), n = document.getElementById('hName'), alt = now.getTime(), l = [];
+      for (let i = 0; i < 365; i++) {
+        now.setTime(new Date(2026, 11, 1 + i, 10).getTime()); await heuteKarte();
+        if (kj.textContent.includes(n.textContent) && n.textContent !== lumenJahr(now, 'katholisch').zeit || kj.getBoundingClientRect().top < k.getBoundingClientRect().top || k.scrollHeight > k.clientHeight + 1) l.push(kj.textContent + ' | ' + n.textContent);
+      }
+      now.setTime(alt); await heuteKarte(); return l;
+    });
+    assert.deepStrictEqual(heilige, [], 'Tagesheiliger doppelt oder zu lang');
     // Die zwei grossen Kacheln wählen (Darstellung): zuerst die grosse, dann die kleine; was oben steht, steht sonst nirgends
     const kacheln = () => s.$$eval('#links > *', l => l.filter(e => e.getClientRects().length).map(e => e.id));
     assert.deepStrictEqual(await kacheln(), ['sk', 'heuteCard'], 'Voreinstellung');
