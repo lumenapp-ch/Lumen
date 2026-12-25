@@ -383,7 +383,7 @@ struct ZielSeite: View {
 
     static let titel: [String: String] = [
         "tagebuch": "Tagebuch", "bibel": "Bibel",
-        "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Timer und Wecker", "settings": "Einstellungen",
+        "hilfe": "Hilfe", "kalender": "Kalender", "karte": "Karte", "aufgaben": "Aufgaben", "timer": "Wecker", "settings": "Einstellungen",
         "statistik": "Meine Statistik", "wochenbericht": "Dein Wochenbericht", "wetter": "Wetter", "tagesablauf": "Mein Tagesablauf", "mitteilungen": "Mitteilungen und Zeiten", "heute": "Heute", "warum": "Warum es sich lohnt", "verstehen": "Zuerst verstehen", "saeule": "Die Säule von heute", "haus": "Dein Haus", "routinen": "Meine Routinen",
         "darstellung": "Darstellung", "status": "Status", "verlauf": "Verlauf", "mail": "Mail", "abgleich": "Abgleich",
         "anlaufstellen": "Anlaufstellen", "beichte": "Beichte", "gebete": "Gebete", "kurs": "Gemeinsam unterwegs", "begleiten": "Ich begleite",

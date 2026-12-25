@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Timer und Wecker</title><link rel="stylesheet" href="style.css">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Wecker</title><link rel="stylesheet" href="style.css">
 <style>
 body{padding:26px 18px 70px}.wrap{max-width:860px;margin:0 auto}
 h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.small{font-size:13px;color:var(--mut)}
@@ -27,8 +27,8 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.small{font-size:13px;c
 .wk .sw{width:20px;height:20px;accent-color:#a8781f}
 .warte{font-size:13px;color:var(--mut);margin-top:8px}
 </style></head><body><div class="wrap">
-<h1>Timer und Wecker</h1>
-<p class="small">Der Timer läuft weiter, auch wenn du diese Seite schliesst. Du bekommst eine Mitteilung mit Ton.</p>
+<h1>Wecker</h1>
+<p class="small">Der Wecker läuft weiter, auch wenn du diese Seite schliesst. Du bekommst eine Mitteilung mit Ton.</p>
 
 <div class="card lauf hidden" id="lauf">
   <div class="uhr">
@@ -39,10 +39,10 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.small{font-size:13px;c
 </div>
 
 <div class="card" id="neu">
-  <div class="lab">Timer starten</div>
+  <div class="lab">Wecker auf Zeit</div>
   <div class="vorl" id="vorl"></div>
   <div class="eigen">
-    <label>Titel<input type="text" id="eT" value="Eigener Timer"></label>
+    <label>Titel<input type="text" id="eT" value="Eigener Wecker"></label>
     <label>Minuten<input type="number" id="eA" value="30" min="1" max="600"></label>
     <label>Pause<input type="number" id="eP" value="0" min="0" max="120"></label>
     <label>Runden<input type="number" id="eR" value="1" min="1" max="12"></label>
@@ -54,7 +54,7 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}.small{font-size:13px;c
 </div>
 
 <div class="card">
-  <div class="lab">Wecker</div>
+  <div class="lab">Feste Uhrzeit</div>
   <div id="wecker"></div>
   <div class="kn" style="margin-top:12px"><button class="sec" id="wNeu">+ Wecker hinzufügen</button></div>
   <p class="small" style="margin-top:10px">Ohne gewählte Tage klingelt ein Wecker einmal. Jeder Wecker kann seinen eigenen Ton haben. Lumen muss dafür offen sein.</p>
