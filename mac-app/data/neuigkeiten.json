@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.50.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Die Verbindung mit der Vertrauensperson ist einfacher: eine Einladung, eine Antwort. Der QR-Code steht zuoberst.",
+        "en": "Connecting with your trusted person is simpler: one invitation, one reply. The QR code is right at the top.",
+        "fr": "Le lien avec ta personne de confiance est plus simple : une invitation, une réponse. Le code QR se trouve tout en haut.",
+        "it": "Il collegamento con la persona di fiducia è più semplice: un invito, una risposta. Il codice QR è in cima." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Lumen verwischt reine Textseiten ohne Bilder nicht mehr aus Versehen.",
+        "en": "Lumen no longer blurs text-only pages by mistake.",
+        "fr": "Lumen ne floute plus par erreur les pages qui ne contiennent que du texte.",
+        "it": "Lumen non sfoca più per errore le pagine di solo testo." },
+      { "geraete": ["iphone"],
+        "de": "Die Einführung zeigt dir, wofür der Bildschirmzeit-Code gut ist und wie du Lumen als Widget hinzufügst.",
+        "en": "The introduction shows you what the Screen Time passcode is for and how to add Lumen as a widget.",
+        "fr": "L’introduction te montre à quoi sert le code Temps d’écran et comment ajouter Lumen comme widget.",
+        "it": "L’introduzione ti mostra a cosa serve il codice di Tempo di utilizzo e come aggiungere Lumen come widget." },
+      { "geraete": ["iphone"],
+        "de": "Verliert Lumen den Zugriff auf die Bildschirmzeit, siehst du es sofort und kannst ihn mit einem Tipp zurückgeben.",
+        "en": "If Lumen loses access to Screen Time, you see it straight away and can restore it with one tap.",
+        "fr": "Si Lumen perd l’accès à Temps d’écran, tu le vois tout de suite et tu peux le lui rendre d’un toucher.",
+        "it": "Se Lumen perde l’accesso a Tempo di utilizzo, lo vedi subito e puoi ridarglielo con un tocco." }
+    ]
+  },
+  {
     "version": "2.49.0",
     "schutz": false,
     "punkte": [
