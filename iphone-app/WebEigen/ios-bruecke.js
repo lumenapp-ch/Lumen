@@ -338,6 +338,23 @@
           ['Guter Vorsatz', 'Nimm dir fest vor, die Sünde zu lassen und die nächste Gelegenheit dazu zu meiden.'],
           ['Bekenntnis', 'Bekenne dem Priester alle schweren Sünden, nach Art und Zahl. Auch lässliche Sünden zu beichten ist gut.'],
           ['Genugtuung', 'Verrichte die Busse, die der Priester dir aufgibt, möglichst bald und danke Gott.']]));
+        const gz = neuEl('button', 'bgzeile', T('Gewissenserforschung')); v.append(gz);
+        const gew = neuEl('div', 'bgew'), an = new Set(), huelle = document.querySelector('.wrap.nur-glaube'); huelle.after(gew);
+        const gzu = () => { an.clear(); gew.replaceChildren(); document.body.classList.remove('gewissen'); scrollTo(0, 0); };
+        const gschritt = i => {
+          const G = window.LUMEN_GEWISSEN, n = G.length, kopf = neuEl('div', 'skopf'), zur = neuEl('button', 'szur', '‹ ' + T(i < 0 ? 'Beichte' : 'Zurück')), bal = neuEl('div', 'sbal'), los = neuEl('button', 'sweiter');
+          zur.onclick = () => i >= 0 ? gschritt(i - 1) : gzu(); kopf.append(zur, neuEl('span', 'swo', i >= 0 && i < n ? `${i + 1} / ${n}` : '')); bal.append(...G.map((_, j) => neuEl('i', j <= i ? 'an' : '')));
+          const frage = (t, k, um) => { const b = neuEl('button', 'bfrage', T(t)); b.setAttribute('aria-pressed', String(an.has(k))); b.onclick = () => { an.has(k) ? an.delete(k) : an.add(k); um ? um() : b.setAttribute('aria-pressed', String(an.has(k))); }; return b; };
+          const teil = [];
+          if (i < 0) teil.push(neuEl('h2', '', T('Gewissenserforschung')), neuEl('p', 'bgsatz', T('Werde still und bitte den Heiligen Geist um Licht. Dann gehst du die Gebote durch, eines nach dem anderen.')), neuEl('p', 'bgsatz', T('Tippe an, was du beichten möchtest. Am Schluss siehst du es zusammen. Lumen speichert nichts davon: Schliesst du die Seite, ist alles weg.')));
+          else if (i < n) { const l = neuEl('div', 'bfragen'); G[i][2].forEach((t, j) => l.append(frage(t, i + '.' + j))); teil.push(neuEl('h2', '', T(G[i][0])), neuEl('p', 'bgsatz', T(G[i][1])), l); }
+          else { teil.push(neuEl('h2', '', T('Für deine Beichte')));
+            if (!an.size) teil.push(neuEl('p', 'bgsatz', T('Du hast nichts angetippt. Sag dem Priester einfach, was dir auf dem Herzen liegt.')));
+            else { const l = neuEl('div', 'bfragen'); G.forEach((g, a) => g[2].forEach((t, j) => { if (an.has(a + '.' + j)) l.append(frage(t, a + '.' + j, () => gschritt(n))); })); teil.push(neuEl('p', 'bgsatz', T('Bei schweren Sünden nenne auch, wie oft es ungefähr war. Bereue sie jetzt vor Gott und nimm dir vor, sie zu lassen.')), l); } }
+          los.textContent = T(i < 0 ? 'Beginnen' : i < n ? 'Weiter' : 'Schliessen und alles vergessen'); los.onclick = () => i < n ? gschritt(i + 1) : gzu();
+          gew.replaceChildren(kopf, bal, ...teil, los); document.body.classList.add('gewissen'); scrollTo(0, 0);
+        };
+        gz.onclick = () => { if (window.LUMEN_GEWISSEN) return gschritt(-1); const s = document.createElement('script'); s.src = 'gewissen.js'; s.onload = () => gschritt(-1); document.head.append(s); };
         klapp('Im Beichtstuhl', punkte([
           ['Beginn', 'Knie dich hin, mach das Kreuzzeichen und sag: «Segne mich, Vater, denn ich habe gesündigt. Meine letzte Beichte war vor …»'],
           ['Bekenntnis', 'Sag deine Sünden klar und einfach, ohne Entschuldigung. Weisst du nicht weiter, bitte den Priester um Hilfe.'],
