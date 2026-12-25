@@ -11,7 +11,6 @@ import android.graphics.Canvas
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
-import android.net.VpnService
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
@@ -170,7 +169,7 @@ object Schutz {
         return ctx.packageManager.queryIntentActivities(i, PackageManager.MATCH_ALL).map { it.activityInfo.packageName }.toSet() - ctx.packageName
     }
 
-    /** Alle Apps, die ein VPN aufbauen können (ausser Lumen): sie würden den Systemfilter ersetzen. */
+    /** Alle Apps, die ein VPN aufbauen können (ausser Lumen): sie würden den Systemfilter ersetzen oder den Schutz im WLAN umgehen. */
     fun vpnApps(ctx: Context): Set<String> = try {
         ctx.packageManager.queryIntentServices(Intent("android.net.VpnService"), PackageManager.MATCH_ALL).map { it.serviceInfo.packageName }.toSet() - ctx.packageName
     } catch (e: Exception) { emptySet() }
@@ -214,7 +213,7 @@ object Schutz {
 
     fun status(ctx: Context): JSONObject = JSONObject()
         .put("waechter", waechterAn(ctx)).put("play", BuildConfig.PLAY && !Loeschschutz.erlaubt(ctx)).put("kind", kind(ctx)).put("admin", Loeschschutz.an(ctx)).put("filter", Systemfilter.laeuft)
-        .put("filterBereit", VpnService.prepare(ctx) == null).put("akku", akkuOk(ctx))
+        .put("filterGeht", Systemfilter.GEHT).put("akku", akkuOk(ctx))
         .put("geschuetzt", cfg(ctx).geschuetzt).put("privatesDns", Systemfilter.privatesDnsFest(ctx))
         .put("standard", standardBrowser(ctx)).put("eingeschraenkt", !waechterAn(ctx) && eingeschraenkt(ctx))
         .put("bilderGeht", Bildwaechter.geht).put("bilder", JSONArray(cfg(ctx).bilder.filter { Bildwaechter.geht && installiert(ctx, it) }.map { name(ctx, it) }.sorted()))

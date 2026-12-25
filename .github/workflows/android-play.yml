@@ -74,9 +74,10 @@ jobs:
           muss() { grep -E "$1" "$2" || { echo "::error::$3"; schlecht=1; }; }
           "$B/aapt2" dump badging "$A" | grep -E "^package|targetSdk|uses-permission" | tee rechte.txt
           muss "targetSdkVersion:'36'" rechte.txt "Ziel ist nicht Android 16"
-          darfNicht "REQUEST_INSTALL_PACKAGES|REQUEST_DELETE_PACKAGES|QUERY_ALL_PACKAGES|REQUEST_IGNORE_BATTERY" rechte.txt "Recht, das Google Play nicht erlaubt"
+          darfNicht "REQUEST_INSTALL_PACKAGES|REQUEST_DELETE_PACKAGES|QUERY_ALL_PACKAGES|REQUEST_IGNORE_BATTERY|FOREGROUND_SERVICE" rechte.txt "Recht, das Google Play nicht erlaubt"
           "$B/aapt2" dump xmltree --file AndroidManifest.xml "$A" > manifest.txt
           darfNicht "InstallAntwort" manifest.txt "Eigenes Update im Manifest"
+          darfNicht "BIND_VPN_SERVICE|Systemfilter" manifest.txt "Filter mit VpnService: Google Play verlangt dafür das Konto einer Organisation"
           darfNicht "EmojiCompatInitializer" manifest.txt "Emoji-Schrift von den Google-Play-Diensten"
           # in der Test-App heissen die Dateien noch wie im Projekt
           "$B/aapt2" dump xmltree --file res/xml/waechter.xml test-apk/lumen-test.apk > waechter.txt; cat waechter.txt

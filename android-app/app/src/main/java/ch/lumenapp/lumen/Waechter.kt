@@ -7,7 +7,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.VpnService
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -97,8 +96,8 @@ class Waechter : AccessibilityService() {
 
     /** Hat Android den Systemfilter beendet, startet ihn der Wächter wieder; fehlt die Erlaubnis, erinnert er daran. */
     private fun filterHalten(c: Schutz.Cfg) {
-        if (!c.enabled || !c.systemWide || Systemfilter.laeuft || !Schutz.prefs(this).getBoolean("filterGewollt", false)) return
-        if (VpnService.prepare(this) == null) { try { Systemfilter.starten(this) } catch (e: Exception) { }; return }
+        if (!Systemfilter.GEHT || !c.enabled || !c.systemWide || Systemfilter.laeuft || !Schutz.prefs(this).getBoolean("filterGewollt", false)) return
+        if (Systemfilter.bereit(this)) { try { Systemfilter.starten(this) } catch (e: Exception) { }; return }
         val jetzt = System.currentTimeMillis()
         if (!c.geschuetzt || jetzt - filterGemeldet < 3600_000) return
         filterGemeldet = jetzt

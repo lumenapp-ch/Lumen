@@ -1,7 +1,7 @@
 // Prüft Lumen im Android-Emulator wie eine Person: einrichten, Schutz, Neustart, Update, Entfernen.
 // Bedient die Lumen-Seiten über die WebView-Schnittstelle der Test-App und die Android-Seiten über uiautomator.
 // Aufruf (aus emulator-test.sh): node emulator-pruefung.js <sprache, z. B. de-CH> <ausgabe-ordner>
-// Mit LUMEN_FASSUNG=play für die Fassung aus Google Play: mit Zustimmungs-Hinweisen, ohne eigene Updates, Löschschutz nur auf dem Handy eines Kindes.
+// Mit LUMEN_FASSUNG=play für die Fassung aus Google Play: mit Zustimmungs-Hinweis, ohne eigene Updates, ohne Filter für das ganze Handy (VPN), Löschschutz nur auf dem Handy eines Kindes.
 // «uiautomator dump» schaltet Bedienungshilfen kurz ab, auch den Lumen-Wächter. Darum nie benutzen, während der Schutz geprüft wird.
 'use strict';
 const { execFileSync, spawn } = require('child_process');
@@ -13,7 +13,7 @@ const adb = (...a) => { try { return execFileSync('adb', a, { timeout: 60000, ma
 const sh = c => adb('shell', c);
 let nr = 0;
 const foto = n => { try { fs.writeFileSync(`${aus}/${L}-${String(++nr).padStart(2, '0')}-${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 60000, maxBuffer: 5e7 })); } catch (e) { console.log('Foto', n, e.message); } };
-// Kurze Videos für die Angaben bei Google Play (Bedienungshilfe und VPN). Gibt eine Funktion zum Beenden zurück
+// Kurze Videos für die Angaben bei Google Play (Bedienungshilfe). Gibt eine Funktion zum Beenden zurück
 const film = n => {
   if (!PLAY) return async () => {};
   const p = spawn('adb', ['shell', 'screenrecord', '--time-limit', '170', '--bit-rate', '6000000', `/sdcard/${n}.mp4`], { stdio: 'ignore' }); p.on('error', () => {});
@@ -132,15 +132,15 @@ async function einrichten() {
 async function schutzEinschalten(seite = 'wizard.html', box = '#handyTeile', kind = false) {
   const ohneAdmin = PLAY && !kind;
   const klick = a => js(seite, `document.querySelector('${box} button[data-a="${a}"]').click()`);
-  // Google Play verlangt vor Bedienungshilfe und VPN einen Hinweis. «Nicht jetzt» darf nichts öffnen
+  // Google Play verlangt vor der Bedienungshilfe einen Hinweis. «Nicht jetzt» darf nichts öffnen
   const zustimmen = async (was, wort) => {
     await klick(was); await warte(2500); foto(was + '-hinweis');
     pruefe(`Hinweis vor «${was}» erscheint`, knoten(baum()).some(k => k.t.includes(wort)));
-    await tippe(k => /button2$/.test(k.id)); await warte(2000); pruefe(`«Nicht jetzt» bei «${was}» lässt alles aus`, vorne().includes(PKG) && !(was === 'filter' ? vpnAn() : dienstAn()), vorne());
+    await tippe(k => /button2$/.test(k.id)); await warte(2000); pruefe(`«Nicht jetzt» bei «${was}» lässt alles aus`, vorne().includes(PKG) && !dienstAn(), vorne());
     await klick(was); await warte(2500); await tippe(k => /button1$/.test(k.id)); await warte(3000);
   };
   // 1. Wächter: Liste der Bedienungshilfen → Lumen-Wächter → Schalter → Zulassen
-  let schnitt = kind ? async () => {} : film('waechter');
+  const schnitt = kind ? async () => {} : film('waechter');
   if (PLAY) await zustimmen('waechter', 'AccessibilityService'); else { await klick('waechter'); await warte(3000); }
   await tippe(/^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i); await warte(1500);
   await tippe(k => /Switch/.test(k.c) || /switch_widget|main_switch/.test(k.id)); await warte(1500); foto('waechter-frage');
@@ -149,7 +149,7 @@ async function schutzEinschalten(seite = 'wizard.html', box = '#handyTeile', kin
   await schnitt();
   if (!kind) { // Bei wenig Speicher beendet Android Lumen, während man in den Einstellungen ist: Die Einrichtung muss danach beim Schutz weitergehen
     sh(`run-as ${PKG} kill -9 $(pidof ${PKG})`); await warte(4000); oeffnen();
-    pruefe('Einrichtung geht nach einem Abbruch beim Schutz weiter', await bis(async () => (await js(seite, `!!document.querySelector('[data-step=protect].on ${box} button[data-a="filter"]')`)) === true, 120000, 2000)); foto('einrichtung-weiter');
+    pruefe('Einrichtung geht nach einem Abbruch beim Schutz weiter', await bis(async () => (await js(seite, `!!document.querySelector('[data-step=protect].on ${box} button[data-a="${PLAY ? 'akku' : 'filter'}"]')`)) === true, 120000, 2000)); foto('einrichtung-weiter');
     pruefe('Der Wächter läuft danach weiter', await bis(dienstAn, 30000));
   }
   oeffnen(); await warte(3000);
@@ -160,15 +160,17 @@ async function schutzEinschalten(seite = 'wizard.html', box = '#handyTeile', kin
   pruefe('Löschschutz lässt sich einschalten', await bis(() => /ch\.lumenapp\.lumen/.test(sh('dumpsys device_policy | grep -i lumen')), 10000));
   oeffnen(); await warte(3000);
   }
-  // 3. Filter für das ganze Handy
-  schnitt = kind ? async () => {} : film('vpn');
-  if (PLAY) await zustimmen('filter', 'VpnService'); else { await klick('filter'); await warte(3000); }
-  foto('filter-frage');
-  await tippe(k => /button1$/.test(k.id)); await warte(3000);
-  pruefe('Systemfilter lässt sich einschalten', await bis(vpnAn, 15000));
-  await warte(2500); await schnitt();
+  // 3. Filter für das ganze Handy: nur in der Fassung von der Website, Google Play nimmt VPN-Apps nur von Organisationen an
+  if (PLAY) {
+    pruefe('Kein Filter für das ganze Handy in der Play-Fassung', !(await js(seite, `!!document.querySelector('${box} button[data-a="filter"]')`)) && !/\.Systemfilter/.test(sh(`dumpsys package ${PKG}`)));
+    foto('teile');
+  } else {
+    await klick('filter'); await warte(3000); foto('filter-frage');
+    await tippe(k => /button1$/.test(k.id)); await warte(3000);
+    pruefe('Systemfilter lässt sich einschalten', await bis(vpnAn, 15000)); await warte(2500);
+  }
   const s = await js(seite, `window.lumenAndroid('status')`);
-  pruefe('Die Einrichtung sieht alle drei Teile', s && s.waechter && (ohneAdmin ? s.play && !s.admin : s.admin) && s.filter, JSON.stringify(s || null));
+  pruefe('Die Einrichtung sieht alle Teile', s && s.waechter && (ohneAdmin ? s.play && !s.admin : s.admin) && (PLAY ? !s.filterGeht && !s.filter : s.filter), JSON.stringify(s || null));
 }
 async function seitenGesperrt() {
   const p = sh('ping -c1 -W3 pornhub.com'); pruefe('Gesperrte Seite ist im ganzen Handy gesperrt', /unknown host/i.test(p), p);
@@ -183,7 +185,6 @@ async function schutzPruefen(zusatz = '') {
     await wirdAbgewehrt('App-Info von Lumen bleibt offen' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, true, false, frist);
     await wirdAbgewehrt('Wächter-Seite bleibt offen' + zusatz, WAECHTER_SEITE, true, false, frist);
     await wirdAbgewehrt('VPN-Einstellungen bleiben offen' + zusatz, 'am start -a android.settings.VPN_SETTINGS', true, false, frist);
-    if (!zusatz) await seitenGesperrt();
     return;
   }
   await wirdAbgewehrt('App-Info von Lumen ist geschützt' + zusatz, `am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d ${app}`, false, false, frist);
@@ -308,7 +309,7 @@ async function neustart() {
   adb('wait-for-device');
   await bis(() => /1/.test(sh('getprop sys.boot_completed')), 240000, 3000); await warte(25000); sh('input keyevent 82');
   pruefe('Nach dem Neustart läuft der Wächter von selbst', await bis(dienstAn, 60000, 2000));
-  pruefe('Nach dem Neustart läuft der Systemfilter von selbst', await bis(vpnAn, 60000, 2000));
+  if (!PLAY) pruefe('Nach dem Neustart läuft der Systemfilter von selbst', await bis(vpnAn, 60000, 2000));
   await schutzPruefen(' (nach Neustart)');
   // Ist der Wächter eine Weile eingeschaltet, aber nicht verbunden, darf Lumen ihn nicht selbst abmelden (Pflege.kt).
   // «uiautomator events» hält ihn so lange an
@@ -351,7 +352,6 @@ async function entfernen() {
 async function updatePlay() {
   pruefe('Update lässt sich darüber installieren', /Success/.test(adb('install', '-r', 'test-apk/lumen-neuer.apk')));
   pruefe('Nach dem Update läuft der Wächter weiter', await bis(dienstAn, 60000, 2000));
-  pruefe('Nach dem Update läuft der Systemfilter weiter', await bis(vpnAn, 60000, 2000));
   oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
 }
 async function entfernenPlay() {

@@ -18,10 +18,10 @@
   "it": "Attivare la protezione"
  },
  "Lumen lässt sich nicht einfach löschen oder beenden": {
-  "de": "Gesperrte Seiten sind auch in anderen Apps gesperrt",
-  "en": "Blocked pages are blocked in other apps too",
-  "fr": "Les pages bloquées le sont aussi dans les autres apps",
-  "it": "Le pagine bloccate lo sono anche nelle altre app"
+  "de": "Andere Browser bleiben zu, du surfst geschützt in Lumen",
+  "en": "Other browsers stay closed, and you browse safely in Lumen",
+  "fr": "Les autres navigateurs restent fermés, tu navigues protégé dans Lumen",
+  "it": "Gli altri browser restano chiusi e tu navighi protetto in Lumen"
  },
  "Entfernen nur mit Zustimmung der Vertrauensperson": {
   "de": "Schutz-Einstellungen ändern nur mit dem Passwort der Vertrauensperson",
@@ -82,5 +82,11 @@
   "en": "When you ask for help in an emergency or for something to be allowed, your trusted person gets it on their phone straight away. Lumen only sends something when you tap it yourself, never on its own. The message is encrypted and goes through the phone’s notification service (Apple or Google), without a server of our own, and only the Lumen Companion can read it.",
   "fr": "Quand tu demandes de l’aide en urgence ou une autorisation, ta personne de confiance le reçoit aussitôt sur son téléphone. Lumen n’envoie quelque chose que lorsque tu appuies toi-même, jamais tout seul. Le message passe, chiffré, par le service de notifications du téléphone (Apple ou Google), sans serveur à nous, et seul le Lumen Compagnon peut le lire.",
   "it": "Quando chiedi aiuto in un’emergenza o chiedi uno sblocco, la tua persona di fiducia lo riceve subito sul telefono. Lumen invia qualcosa solo quando tocchi tu, mai da solo. Il messaggio passa, cifrato, dal servizio di notifiche del telefono (Apple o Google), senza un nostro server, e solo il Lumen Compagno può leggerlo."
+ },
+ "VPN und Proxy sperren<small>VPN-Apps werden beendet, VPN-Verbindungen getrennt und eingetragene Proxys ausgeschaltet. Sonst könnten sie die Sperrliste für andere Apps umgehen.</small>": {
+  "de": "VPN-Apps sperren<small>Der Lumen-Wächter schliesst VPN-Apps. Sonst könnten sie einen Schutz umgehen, der in deinem WLAN gilt.</small>",
+  "en": "Block VPN apps<small>The Lumen guard closes VPN apps. Otherwise they could get around protection that applies on your Wi-Fi.</small>",
+  "fr": "Bloquer les apps VPN<small>Le Gardien Lumen ferme les apps VPN. Sinon, elles pourraient contourner une protection active sur ton Wi-Fi.</small>",
+  "it": "Blocca le app VPN<small>Il Guardiano Lumen chiude le app VPN. Altrimenti potrebbero aggirare una protezione attiva sulla tua rete Wi-Fi.</small>"
  }
 }

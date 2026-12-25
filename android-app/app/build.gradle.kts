@@ -71,9 +71,9 @@ android {
             java.srcDir(if (play) "src/play/java" else "src/apk/java")
             if (!play) assets.srcDir("src/apk/assets") // Bilderkennung (modell/umwandeln.py)
         }
-        if (play) for (t in listOf("debug", "release")) getByName(t) {
-            manifest.srcFile("src/play/AndroidManifest.xml")
-            res.srcDir("src/play/res")
+        for (t in listOf("debug", "release")) getByName(t) {
+            manifest.srcFile(if (play) "src/play/AndroidManifest.xml" else "src/apk/AndroidManifest.xml")
+            if (play) res.srcDir("src/play/res")
         }
     }
 

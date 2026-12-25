@@ -173,8 +173,8 @@ html.android .kopf #ort{flex:1 0 100%}
 /* Pfeil oben in eigenen Fenstern (Downloads) */
 html.android #zurueckPfeil{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-6px 0 8px -8px;padding:6px 12px 6px 6px;border:0;background:none;color:inherit;font:600 15px LumenText,sans-serif}
 html.android #zurueckPfeil svg{width:22px;height:22px}
-/* Fassung aus Google Play: Lumen ist dort wie jede App löschbar, und Updates bringt der Play Store */
-html.aus-play #rmCard,html.aus-play #rmHome,html.aus-play #rmSlot,html.aus-play .upd:has(#updSuchen){display:none!important}
+/* Fassung aus Google Play: Lumen ist dort wie jede App löschbar, und Updates bringt der Play Store. Den Filter für das ganze Handy gibt es dort nicht */
+html.aus-play .row:has(#systemWide),html.aus-play #rmCard,html.aus-play #rmHome,html.aus-play #rmSlot,html.aus-play .upd:has(#updSuchen){display:none!important}
 
 /* Alle Werkzeuge: keine Seitenleiste, also keine Nadel; Einstellungen und Lesezeichen im eigenen Kasten */
 .android .anp .pin{display:none}

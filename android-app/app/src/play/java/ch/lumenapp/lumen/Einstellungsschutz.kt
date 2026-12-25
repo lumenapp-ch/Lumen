@@ -26,7 +26,6 @@ class Einstellungsschutz(private val w: Waechter) {
         if (!c.kind || !c.geschuetzt || e.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val titel = e.text.joinToString(" ").lowercase()
         val abwehren = when {
-            pkg == Waechter.VPN_DIALOG -> Systemfilter.laeuft && titel.contains("lumen") // Dialog zum Trennen des Filters
             e.className?.contains("DeviceAdminAdd") == true -> Loeschschutz.an(w)        // Löschschutz ausschalten oder Lumen löschen
             else -> namen.any { titel.contains(it) }                                     // Seite des Wächters in den Bedienungshilfen
         }

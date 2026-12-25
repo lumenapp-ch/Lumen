@@ -208,9 +208,9 @@ class MainActivity : AppCompatActivity() {
         getSystemService(android.app.NotificationManager::class.java).cancel(10) // «Lumen ist aktualisiert» ist erledigt
     }
 
-    fun systemfilterStarten(cb: (Boolean) -> Unit) = Zustimmung.fragen(this, "filter") { if (it) filterFragen(cb) else cb(false) }
-    private fun filterFragen(cb: (Boolean) -> Unit) {
-        val i = android.net.VpnService.prepare(this)
+    fun systemfilterStarten(cb: (Boolean) -> Unit) {
+        if (!Systemfilter.GEHT) { cb(false); return }
+        val i = Systemfilter.frage(this)
         if (i == null) { Schutz.prefs(this).edit().putBoolean("filterGewollt", true).apply(); Systemfilter.starten(this); cb(true); return }
         vpnCb = cb; vpnFrage.launch(i)
     }

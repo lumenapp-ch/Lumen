@@ -126,7 +126,8 @@
       const st = (await A('status')) || {};
       if (melden) melden(st);
       // Google Play erlaubt den Löschschutz nur auf dem Handy eines Kindes (Loeschschutz.erlaubt in Admin.kt)
-      const teile = TEILE.filter(x => !(st.play && x[0] === 'admin')).map(x => (st.kind && KIND[x[0]] ? [x[0], x[1], KIND[x[0]], x[3], x[4]] : x));
+      // und einen Filter für das ganze Handy nur Organisationen (Systemfilter.kt)
+      const teile = TEILE.filter(x => !(st.play && x[0] === 'admin') && (x[0] !== 'filter' || st.filterGeht)).map(x => (st.kind && KIND[x[0]] ? [x[0], x[1], KIND[x[0]], x[3], x[4]] : x));
       const jetzt = JSON.stringify([...teile.map(x => !!st[x[0]]), !!st.eingeschraenkt, !!st.privatesDns, st.bilder]);
       if (jetzt === stand) return; // nichts geändert: Knöpfe nicht unter dem Finger austauschen
       stand = jetzt;
