@@ -11,43 +11,58 @@ window.lumenFern = (box, o = {}) => {
   async function pruefen(text) {
     const r = await frage('pruefen', { text });
     if (!r || !r.ok) return sage((r && r.error) || 'Das hat nicht geklappt.');
+    if (r.frage) return zeigen(r);
+    return weiter(r);
+  }
+  async function weiter(r) {
     if (o.einrichtung) return o.fertig(r);
     const a = await frage('anwenden');
     if (!a || !a.ok) { zeigen(r); return sage((a && a.error) || 'Das hat nicht geklappt.'); }
-    if (a.stand === 'keiner') fertig(); else zeigen(a);
+    if (a.stand === 'keiner') fertig(a); else zeigen(a);
   }
   function zeigen(r) {
     if (r.stand === 'wartet') {
-      leer('Schick deiner Vertrauensperson diesen Link', 'Sie öffnet ihn und schickt dir eine Bestätigung zurück.');
+      // Wunsch 25.12.: der QR-Code zuerst und offen, darunter der Link für den, der nicht da ist
+      leer('Lade deine Vertrauensperson ein', 'Ist sie bei dir? Dann scannt sie den Code mit der Kamera ihres Handys.');
+      const c = el('canvas', 'fernqr'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'QR-Code'); window.lumenQR(c, r.link);
+      const nicht = el('p', 'fernnicht'); nicht.append(el('b', '', 'Ist sie nicht da?'), ' ', el('span', '', 'Dann schick ihr den Link.'));
       const reihe = el('div', 'fernreihe');
       reihe.append(knopf('Link kopieren', 'go', async b => { await navigator.clipboard.writeText(r.link); b.textContent = 'Kopiert'; setTimeout(() => { b.textContent = 'Link kopieren'; }, 2000); }),
         knopf('Per E-Mail', 'fernzweit', () => frage('mail')));
-      const qr = el('details', 'fernmehr'); qr.append(el('summary', '', 'Als QR-Code zeigen'));
-      const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'QR-Code'); qr.append(c); window.lumenQR(c, r.link);
-      const lab = el('label', 'fernlabel', 'Bestätigung bekommen? Hier einfügen'), ein = el('input', 'feld'); ein.type = 'text'; ein.placeholder = 'https://…'; ein.spellcheck = false; ein.autocomplete = 'off'; lab.append(ein);
+      const lab = el('label', 'fernlabel', 'Antwort bekommen? Tippe sie in Lumen an oder füge sie hier ein'), ein = el('input', 'feld'); ein.type = 'text'; ein.placeholder = 'https://…'; ein.spellcheck = false; ein.autocomplete = 'off'; lab.append(ein);
       const los = () => { if (/#(?:[^\s#]*&)?w=[A-Za-z0-9_-]{80,}/.test(ein.value)) pruefen(ein.value); };
       ein.addEventListener('input', () => { sage(''); los(); });
       ein.addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); pruefen(ein.value); } });
-      box.append(reihe, qr, lab, msg);
+      box.append(c, nicht, reihe, lab, msg);
+    } else if (r.stand === 'bestaetigt' && r.frage) {
+      // Zuerst sagen, was hinausgeht: Ohne Tipp geht nichts hinaus
+      leer(r.vp ? r.vp + ' begleitet dich' : 'Deine Vertrauensperson begleitet dich', 'Das erfährt deine Vertrauensperson ab jetzt von Lumen, verschlüsselt:');
+      const l = el('ul', 'fernliste');
+      for (const x of ['wenn du sie um Hilfe bittest', 'wenn kurz nacheinander mehrere Seiten gesperrt werden', 'wenn mehrmals ein falsches Passwort eingegeben wird', 'wenn jemand Lumen umgehen will', 'einmal am Tag, dass Lumen läuft']) l.append(el('li', '', x));
+      const nie = el('p', 'fernklein'); nie.append(el('b', '', 'Nie eine Adresse oder ein Bild.'), ' ', el('span', '', 'Ausschalten geht später in den Einstellungen mit ihrem Passwort.'));
+      const reihe = el('div', 'fernreihe'), los = an => async () => { const n = await frage('meldungen', { an }); if (!n || !n.ok) return sage((n && n.error) || 'Das hat nicht geklappt.'); await weiter(n); };
+      reihe.append(knopf('Verbinden', 'go', los(true)), knopf('Ohne Meldungen verbinden', 'fernzweit', los(false)));
+      box.append(l, nie, reihe, msg);
     } else if (r.stand === 'bestaetigt') {
       if (o.einrichtung) return o.fertig(r);
-      leer('Verbunden', r.geht ? 'Jetzt noch den Schutz einschalten.' : 'Deine Vertrauensperson begleitet dich ab jetzt.');
+      leer('Verbunden', r.geht ? 'Jetzt noch den Schutz einschalten.' : 'Deine Vertrauensperson ist ab jetzt an deiner Seite.');
       if (r.geht) box.append(knopf('Schutz einschalten', 'go', async () => {
         sage('Dein Mac fragt gleich nach seinem Passwort.');
         const x = r.schuetzen ? await window.lumen.settings('protect') : await frage('anwenden');
         if (!x || !x.ok) return sage((x && x.error) || 'Das hat nicht geklappt.');
         const n = await frage('stand');
-        if (n.stand === 'keiner') return fertig();
+        if (n.stand === 'keiner') return fertig(n);
         zeigen(n); sage('Fast fertig. Bitte klicke noch einmal.');
       }));
       box.append(msg);
     } else {
-      leer('Deine Vertrauensperson ist nicht hier?', 'Schick ihr einfach einen Link.');
-      box.append(knopf('Link erstellen', 'go', async () => { const n = await frage('neu'); if (n && n.ok) zeigen(n); else sage((n && n.error) || 'Das hat nicht geklappt.'); }), msg);
+      leer('Deine Vertrauensperson ist nicht hier?', 'Verbinde ihr Handy mit einem Link.');
+      box.append(knopf('Vertrauensperson einladen', 'go', async () => { const n = await frage('neu'); if (n && n.ok) zeigen(n); else sage((n && n.error) || 'Das hat nicht geklappt.'); }), msg);
     }
   }
-  function fertig() {
-    leer('Alles bereit', 'Deine Vertrauensperson begleitet dich ab jetzt.');
+  function fertig(r) {
+    leer('Ihr seid verbunden', 'Deine Vertrauensperson ist ab jetzt an deiner Seite.');
+    if (r && r.gemeldet) box.append(el('p', 'fernklein', r.gemeldet === 'ja' ? 'Eine erste Mitteilung ist zu ihr unterwegs.' : 'Die Sofort-Meldungen liessen sich nicht einschalten. Sie kann sie im Begleiter unter «Hilfe» nochmals einrichten.'));
     box.append(el('p', 'fernklein', 'Beim nächsten Treffen setzt sie auch das Administrator-Passwort neu. Dann ist Lumen noch besser geschützt.'));
   }
   return frage('stand').then(async r => {

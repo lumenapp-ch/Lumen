@@ -3609,22 +3609,27 @@ function kursStand(dd) {
   return { aktiv: true, heute, start: k.start, tempo: k.tempo || 'woche', lektionen: kursLib.lektionen(k, heute), fertig: Object.keys(k.done || {}).length >= kursLib.N, vp: !!s.reportEmail, ar: arJetzt(), ls };
 }
 // ---------- Vertrauensperson aus der Ferne verbinden (lib/fern.js) ----------
-// Offener Link in fern.json (verschlüsselt, nur auf diesem Gerät): { i, d, p, link } und nach der Bestätigung { key, pw, vp, pwDa }.
+// Offener Link in fern.json (verschlüsselt, nur auf diesem Gerät): { i, d, p, link } und nach der Antwort { key, pw, vp, pwDa },
+// dazu abo, wenn sie ihr Handy für Sofort-Meldungen mitschickt; aboJa erst, wenn der Benutzer zugestimmt hat.
 // Die Datei verschwindet, sobald das Passwort gilt und der Freigabe-Schlüssel beim Wächter liegt.
 const fern = require('./lib/fern');
 const fernFile = () => path.join(app.getPath('userData'), 'fern.json');
 function fernLesen() { const r = tagebuchDatei.lesen(fernFile(), safeStorage); return r.daten && r.daten.i ? r.daten : null; }
 function fernSchreiben(d) { if (d) tagebuchDatei.schreiben(fernFile(), d, safeStorage, tagebuchDatei.lesen(fernFile(), safeStorage).verschluesselt); else try { fs.unlinkSync(fernFile()); } catch {} }
+let fernGemeldet = '';   // 'ja': erste Sofort-Meldung unterwegs, 'nein': liess sich nicht einschalten
 function fernStand() {
   const f = fernLesen();
-  return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ };
+  return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', frage: !!(f && f.key && f.abo && !f.aboJa), gemeldet: fernGemeldet, schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ };
 }
-// Nach der Bestätigung: Passwort setzen, im geschützten Modus auch den Freigabe-Schlüssel ablegen
+// Nach der Antwort: Passwort setzen, im geschützten Modus auch den Freigabe-Schlüssel ablegen
 async function fernAnwenden() {
   let f = fernLesen(); if (!f || !f.key) return;
   if (!f.pwDa) { await settings.save(settings.withPin({ ...s }, f.pw)); s = settings.load(); f = { ...f, pwDa: true }; fernSchreiben(f); broadcast('settings-changed', publicSettings()); }
   if (!settings.isProtected() || !settings.daemonInstalled()) return;
   await settings.saveRemoteKey(f.key); bgKennungMerken(Buffer.from(f.key, 'hex')); fernSchreiben(null);
+  if (!f.abo || !f.aboJa) return;
+  for (let n = 0; n < 20 && !meldungBereit(); n++) await new Promise(r => setTimeout(r, 500));   // der Wächter ist vielleicht eben erst eingerichtet
+  fernGemeldet = (await meldungKoppeln(f.abo)).ok ? 'ja' : 'nein';
 }
 function fernSeite(hash, frei) {
   const w = innerPage('fern', hash);
@@ -3638,15 +3643,17 @@ async function fernBefehl(wc, arg) {
   if (cmd === 'mail' && f && f.link) { shell.openExternal(`mailto:?subject=${encodeURIComponent(i18n.t('Begleitest du mich mit Lumen?'))}&body=${encodeURIComponent(i18n.t('Willst du meine Vertrauensperson in Lumen sein? Öffne diesen Link auf deinem Handy:') + '\n\n' + f.link)}`); return { ok: true }; }
   // Fertig verbinden macht den Schutz nur strenger: geht auch, wenn die Einstellungen schon zu sind
   if (cmd === 'anwenden' && f && f.key) { try { await fernAnwenden(); } catch (err) { return { ok: false, error: /abgebrochen/.test(err.message) ? 'Abgebrochen.' : 'Nicht gespeichert: ' + err.message }; } return fernStand(); }
+  // Zustimmung zu den Sofort-Meldungen, bevor etwas hinausgeht
+  if (cmd === 'meldungen' && f && f.key) { const { abo, aboJa, ...rest } = f; fernSchreiben(arg.an === true && abo ? { ...rest, abo, aboJa: true } : rest); return fernStand(); }
   if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
-  if (cmd === 'neu') { if (!f) fernSchreiben(fern.neu(begleiterName())); return fernStand(); }
+  if (cmd === 'neu') { if (!f) { fernGemeldet = ''; fernSchreiben(fern.neu(begleiterName())); } return fernStand(); }
   if (cmd === 'weg') { fernSchreiben(null); return fernStand(); }
   if (cmd === 'pruefen') {
     if (!f) return { ok: false, error: 'Bitte schick zuerst einen Link.' };
     if (!f.key) {
       const a = fern.pruefen(f, arg.text);
-      if (a.fehler) return { ok: false, error: a.fehler === 'andere' ? 'Diese Bestätigung gehört zu einem anderen Link.' : 'Das ist keine Bestätigung aus Lumen.' };
-      fernSchreiben({ i: f.i, key: a.key, pw: a.pw, vp: a.vp });
+      if (a.fehler) return { ok: false, error: a.fehler === 'andere' ? 'Diese Antwort gehört zu einer anderen Einladung.' : 'Das ist keine Antwort aus Lumen.' };
+      fernSchreiben({ i: f.i, key: a.key, pw: a.pw, vp: a.vp, ...(a.abo && plattform.SCHUTZ ? { abo: a.abo } : {}) });
     }
     return fernStand();
   }
@@ -3680,7 +3687,7 @@ function begleitenLinkPruefen(url, wc) {
   if (!u.startsWith(begleiter.BASE)) return;
   const i = u.indexOf('#'); if (i < 0) return;
   const frag = u.slice(i), m = /^#(?:.*&)?([kabxvw])=/.exec(frag); if (!m) return;
-  // Bestätigung der Vertrauensperson: gehört zum eigenen Schutz, nicht zu «Ich begleite»
+  // Antwort der Vertrauensperson: gehört zum eigenen Schutz, nicht zu «Ich begleite»
   if (m[1] === 'w') { if (!fernLesen()) return; fernSeite(frag); }
   else if (!['k', 'v'].includes(m[1]) && !fs.existsSync(bgFile())) return; // wer den Bereich nicht nutzt, bekommt wie bisher die Web-App
   else innerPage('begleiten', frag);
