@@ -1,8 +1,8 @@
 /* Startseite, Säulen, Eltern und Fragen. Kopf und Fuss stehen in rahmen.css, Schriften ebenfalls. */
-:root{--haus:url(img/haus.jpg)}
-:root:lang(en){--haus:url(img/haus-en.jpg)}
-:root:lang(fr){--haus:url(img/haus-fr.jpg)}
-:root:lang(it){--haus:url(img/haus-it.jpg)}
+:root{--haus:url(img/haus.webp)}
+:root:lang(en){--haus:url(img/haus-en.webp)}
+:root:lang(fr){--haus:url(img/haus-fr.webp)}
+:root:lang(it){--haus:url(img/haus-it.webp)}
 img,video{max-width:100%;height:auto}
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.55 Text;color:#26304f;background:#fbf4e8}
@@ -73,7 +73,7 @@ details{border-top:1px solid #dccbad;padding:24px 0}
 details:last-child{border-bottom:1px solid #dccbad}
 summary{font:500 25px/1.3 Titel;cursor:pointer;list-style:none}
 details p{margin-top:12px;font-size:19px;max-width:34em}
-.ende{position:relative;height:820px;background:url(img/foto/wald-nebliges-tal-am-morgen.jpg) 50% 60%/cover;text-align:center;padding-top:130px}
+.ende{position:relative;height:820px;background:url(img/foto/wald-nebliges-tal-am-morgen.webp) 50% 60%/cover;text-align:center;padding-top:130px}
 .ende h2{font-size:clamp(56px,8.4vw,120px);line-height:1;letter-spacing:-.03em}
 .ende p{font-size:22px;margin:24px 0 32px}
 .nh{display:none}
@@ -282,15 +282,15 @@ html{scroll-padding-top:76px}
 .s{cursor:default}
 @keyframes runter{from{transform:translateY(-100%)}}
 .top{overflow:hidden;background:none;isolation:isolate}
-.top:after{content:"";position:absolute;z-index:-2;inset:0;background:url(img/foto/berge-nebelmeer.jpg) 50% 100%/cover;transform-origin:50% 70%;animation:nebel 26s ease-in-out infinite alternate}
+.top:after{content:"";position:absolute;z-index:-2;inset:0;background:url(img/foto/berge-nebelmeer.webp) 50% 100%/cover;transform-origin:50% 70%;animation:nebel 26s ease-in-out infinite alternate}
 .top:before{z-index:-1}
 @keyframes nebel{to{transform:scale(1.09)}}
 .film button{transition:transform .25s}
 
 /* Uhr in der Nacht */
-.nt{height:420vh;margin-top:130px;background:#0b1030}
+.nt{height:340vh;margin-top:130px;background:#0b1030}
 .nt .fest{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.himmel{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,12,34,.55),rgba(9,12,34,.25)),url(img/foto/weltall-sternenhimmel-ueber-dem-land.jpg) 70% 100%/cover}
+.himmel{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,12,34,.55),rgba(9,12,34,.25)),url(img/foto/weltall-sternenhimmel-ueber-dem-land.webp) 70% 100%/cover}
 .daemmer{position:absolute;inset:0;background:linear-gradient(180deg,#f3c9a0 0,#f8dfbd 42%,#fbf4e8 100%);opacity:var(--d,0)}
 .uhr{position:relative;font:300 clamp(112px,25vw,380px)/.9 Text;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:color-mix(in srgb,#26304f calc(var(--d,0)*100%),#fff)}
 .zl{position:relative;width:100%;height:3.2em;margin-top:44px;font:500 clamp(29px,4.4vw,60px)/1.15 Titel}
@@ -318,7 +318,7 @@ html{scroll-padding-top:76px}
 .halt{position:absolute;inset:24px 28px 0;display:grid;grid-template-columns:1fr 1.4fr;background:#fbf4e8;border-radius:12px;overflow:hidden;animation:rein .45s}
 .halt[hidden]{display:none}
 @keyframes rein{from{opacity:0;transform:scale(.98)}}
-.hbild{background:linear-gradient(0deg,rgba(23,19,28,.6),transparent 60%),url(img/foto/himmel-graeser.jpg) 50%/cover;color:#fff;display:flex;align-items:flex-end;padding:24px;font:italic 500 22px/1.3 Titel}
+.hbild{background:linear-gradient(0deg,rgba(23,19,28,.6),transparent 60%),url(img/foto/himmel-graeser.webp) 50%/cover;color:#fff;display:flex;align-items:flex-end;padding:24px;font:italic 500 22px/1.3 Titel}
 .htx{padding:28px 40px;align-self:center}
 .htx small{font-size:16px;font-weight:700;color:#8a6414}
 .htx h3{font-size:36px;line-height:1.1;margin:10px 0 12px}
@@ -537,7 +537,7 @@ html{scroll-padding-top:76px}
 .sb .heute{background:#f3e6cb;border-radius:20px;padding:26px 28px;margin-top:-26px;align-self:start}
 .sb .neben{font-size:17px;color:#5b6179;margin-top:16px}
 .sb .neben a{text-decoration:underline}
-.frei{margin-top:130px;background:linear-gradient(#17131c26,#17131c66),url(img/foto/himmel-sonnenaufgang.jpg) 50% 60%/cover;color:#fff;text-align:center;padding:150px 22px 160px}
+.frei{margin-top:130px;background:linear-gradient(#17131c26,#17131c66),url(img/foto/himmel-sonnenaufgang.webp) 50% 60%/cover;color:#fff;text-align:center;padding:150px 22px 160px}
 .frei h2{font-size:clamp(52px,8vw,120px);line-height:1}
 .frei p{font-size:23px;line-height:1.5;max-width:31em;margin:28px auto 34px}
 
@@ -647,9 +647,9 @@ html{scroll-padding-top:76px}
 }
 
 /* Bilder der Säulen */
-.s[data-k=schutz]{background-image:url(img/foto/stadt-mont-saint-michel.jpg);background-position:41% 50%}
-.s[data-k=verzicht]{background-image:url(img/foto/meer-nebelsteg.jpg);background-position:44% 50%}
-.s[data-k=gewohnheiten]{background-image:url(img/foto/himmel-kornfeld.jpg);background-position:62% 50%}
+.s[data-k=schutz]{background-image:url(img/foto/stadt-mont-saint-michel.webp);background-position:41% 50%}
+.s[data-k=verzicht]{background-image:url(img/foto/meer-nebelsteg.webp);background-position:44% 50%}
+.s[data-k=gewohnheiten]{background-image:url(img/foto/himmel-kornfeld.webp);background-position:62% 50%}
 .s[data-k=gemeinschaft]{background-image:url(img/freunde.webp);background-position:57% 50%}
 .s[data-k=glaube]{background-image:url(img/fundament-glaube.webp);background-position:80% 40%}
 /* Vier Säulen stehen auf dem Glauben: Fundament quer über die ganze Breite */
@@ -670,9 +670,9 @@ main>.rou:first-child{margin-top:0}
 .rou .fo{position:sticky;top:0;height:min(100vh,900px)}
 .rou .fo i{position:absolute;inset:0;opacity:0;transition:opacity 1.1s}
 .rou .fo i:first-child{opacity:1}
-.rou .fo .fm,.rou .fo .fh{left:42%;background:linear-gradient(90deg,#000,#0000 48%),linear-gradient(#0000 80%,#000),url(img/foto/wald-morgenlicht.jpg) 55% 50%/cover}
-.rou .fo .fh{background-image:linear-gradient(90deg,#000,#0000 45%),linear-gradient(#0000 80%,#000),url(img/foto/himmel-huette-im-abendrot.jpg);background-position:0 0,0 0,85% 50%}
-.rou .fk{background:linear-gradient(90deg,#000 34%,#0009 54%,#0000 68%),linear-gradient(#0000 80%,#000),url(img/foto/kirche-kerze.jpg) calc(50% + 37.5vw - 220px) 100%/auto 100% no-repeat}
+.rou .fo .fm,.rou .fo .fh{left:42%;background:linear-gradient(90deg,#000,#0000 48%),linear-gradient(#0000 80%,#000),url(img/foto/wald-morgenlicht.webp) 55% 50%/cover}
+.rou .fo .fh{background-image:linear-gradient(90deg,#000,#0000 45%),linear-gradient(#0000 80%,#000),url(img/foto/himmel-huette-im-abendrot.webp);background-position:0 0,0 0,85% 50%}
+.rou .fk{background:linear-gradient(90deg,#000 34%,#0009 54%,#0000 68%),linear-gradient(#0000 80%,#000),url(img/foto/kirche-kerze.webp) calc(50% + 37.5vw - 220px) 100%/auto 100% no-repeat}
 .rou .w{padding-top:120px;padding-bottom:110px}
 .rou h1,.rou h2{font-size:clamp(46px,6vw,86px);line-height:1.02;max-width:9.6em}
 main>.rou:first-child .w{padding-top:190px}
@@ -722,9 +722,9 @@ main>.rou:first-child .w{padding-top:190px}
 .rs h2{max-width:19em;margin:0 auto}
 @media(max-width:1100px){
 .rou .fw{position:sticky;top:0;inset:auto;top:0;z-index:1;height:270px;pointer-events:none;background:linear-gradient(#000 75%,#0000)}
-.rou .fo .fm,.rou .fo .fh{left:0;background:linear-gradient(#0000 55%,#000 92%),url(img/foto/wald-morgenlicht.jpg) 50% 50%/cover}
-.rou .fo .fh{background-image:linear-gradient(#0000 55%,#000 92%),url(img/foto/himmel-huette-im-abendrot.jpg);background-position:0 0,50% 75%}
-.rou .fk{background:linear-gradient(#0000 55%,#000 92%),url(img/foto/kirche-kerze.jpg) 74% 12%/auto max(330px,64vw) no-repeat}
+.rou .fo .fm,.rou .fo .fh{left:0;background:linear-gradient(#0000 55%,#000 92%),url(img/foto/wald-morgenlicht.webp) 50% 50%/cover}
+.rou .fo .fh{background-image:linear-gradient(#0000 55%,#000 92%),url(img/foto/himmel-huette-im-abendrot.webp);background-position:0 0,50% 75%}
+.rou .fk{background:linear-gradient(#0000 55%,#000 92%),url(img/foto/kirche-kerze.webp) 74% 12%/auto max(330px,64vw) no-repeat}
 .rou .fo{position:absolute;inset:0;height:auto;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}
 .rou .w,main>.rou:first-child .w{padding-top:30px;padding-bottom:80px}
 }
@@ -750,11 +750,11 @@ main>.rou:first-child .w{padding-top:190px}
 .mh li a{font-weight:700;border-bottom:2px solid #d99a4e;text-decoration:none}
 .mh .gr2{margin-top:4px;padding-top:18px;border-top:1px solid #ead9b8}
 .mh .mhf{font-size:17px;line-height:1.5;max-width:48em;margin-top:22px}
-#schutz .bild{background-image:url(img/foto/stadt-mont-saint-michel.jpg);background-position:46% 60%}
-#verzicht .bild{background-image:url(img/foto/meer-nebelsteg.jpg);background-position:50% 62%}
-#gewohnheiten .bild{background-image:url(img/foto/himmel-kornfeld.jpg);background-position:50% 70%}
+#schutz .bild{background-image:url(img/foto/stadt-mont-saint-michel.webp);background-position:46% 60%}
+#verzicht .bild{background-image:url(img/foto/meer-nebelsteg.webp);background-position:50% 62%}
+#gewohnheiten .bild{background-image:url(img/foto/himmel-kornfeld.webp);background-position:50% 70%}
 #gemeinschaft .bild{background-image:url(img/freunde.webp);background-position:50% 38%}
-#glaube .bild{background-image:url(img/foto/berge-gipfelkreuz-im-abendlicht.jpg);background-position:50% 58%}
+#glaube .bild{background-image:url(img/foto/berge-gipfelkreuz-im-abendlicht.webp);background-position:50% 58%}
 
 /* Einzelnes */
 .ger{display:block;margin:-14px auto 26px;padding:0 22px;font-size:18px;line-height:1.4;font-weight:700;color:#1d2644;text-wrap:balance}
@@ -775,7 +775,7 @@ main>.rou:first-child .w{padding-top:190px}
 .fragen .stm[hidden]{display:none}
 .kopf3{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center}
 .kopf3>div:first-child{padding:28px 0 28px 36px}
-.kopf3 .foto{align-self:stretch;min-height:380px;border-radius:22px;background:url(img/foto/wasser-segelboot-im-abendlicht.jpg) 38% 50%/cover}
+.kopf3 .foto{align-self:stretch;min-height:380px;border-radius:22px;background:url(img/foto/wasser-segelboot-im-abendlicht.webp) 38% 50%/cover}
 .stm h2{font-size:clamp(40px,4.4vw,62px);line-height:1.08}
 .stm .lead{font-size:21px;line-height:1.5;margin:20px 0 0}
 .stm ol{list-style:none;margin:28px 0 0;padding:0;counter-reset:s;display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -886,7 +886,7 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .sti{padding:120px 0 130px}
 .sti .lead{font-size:21px;margin-top:22px;max-width:34em}
 .sti .gross{display:grid;grid-template-columns:1.05fr 1fr;margin-top:56px;border-radius:28px;overflow:hidden;background:#26304f;color:#fff}
-.sti .gross i{display:block;min-height:500px;background:url(img/foto/berge-pferde-vor-den-bergen.jpg) 62% 100%/cover}
+.sti .gross i{display:block;min-height:500px;background:url(img/foto/berge-pferde-vor-den-bergen.webp) 62% 100%/cover}
 .sti figure{margin:0;display:flex;flex-direction:column}
 .sti .gross figure{padding:56px;justify-content:center}
 .sti blockquote{margin:0;font:500 25px/1.36 Titel;text-wrap:pretty;overflow-wrap:break-word}
@@ -963,3 +963,51 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .ldn .btn{margin:12px 0}
 .nl{padding-top:88px}.nlz{grid-template-columns:1fr;gap:14px;margin-top:30px}.nlz>div{padding:28px 24px;border-radius:22px}
 }
+
+/* Grosse Hintergrundbilder laden erst in der Nähe (rahmen.js nimmt .spaet weg), ohne Skript sofort */
+@media(scripting:enabled){.spaet{background-image:none!important}}
+
+/* Startseite: kurze Hinweise auf die Unterseiten */
+.rw .wege{display:flex;flex-wrap:wrap;align-items:center;gap:18px 34px;margin:38px 0 0}
+.mehr{font-weight:700;font-size:19px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:#d99a4e}
+.mk{padding:110px 0 0}
+.mk .w{display:grid;grid-template-columns:1fr 1.15fr;gap:40px 80px;align-items:center}
+.mk h2.g{font-size:clamp(40px,4.4vw,62px);line-height:1.08}
+.mk p{font-size:21px;line-height:1.5;margin-bottom:26px}
+.kopfu+.mh{padding-top:0;margin-top:-40px;padding-bottom:130px}
+
+/* Warum es Lumen gibt */
+.ek.wg{min-height:min(88vh,820px);background:linear-gradient(#17131c4d,#17131c00 30%,#17131c00 55%,#17131c80),url(img/foto/berge-im-abendgold.webp) 50% 45%/cover #1f1a1c}
+.ek.wg .l{font-size:clamp(22px,2.2vw,29px)}
+.mh .mhf a{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.wm{padding:140px 0 0}
+.wm .w{display:grid;grid-template-columns:1fr 1fr;gap:56px 90px}
+.wm h2.g{font-size:clamp(40px,4.8vw,68px);line-height:1.05;max-width:11em}
+.wm p{font-size:22px;line-height:1.55}
+.wm div>p+p{margin-top:22px}
+.wm .gross{grid-column:1/-1;font:500 clamp(30px,3.7vw,52px)/1.2 Titel;letter-spacing:-.01em;text-wrap:balance;max-width:21em;margin-top:34px;padding-top:52px;border-top:1px solid #dccbad}
+.wi .w{display:block}
+.wi ul{list-style:none;margin:52px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.wi li{background:#fffaf0;border-radius:28px;padding:46px 48px 48px}
+.wi li:first-child{background:#26304f;color:#fff}
+.wi h3{font-size:34px;line-height:1.15;margin-bottom:16px}
+.wi li p{font-size:20px}
+.wi li a{display:inline-block;margin-top:20px;font-weight:700;font-size:19px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:#d99a4e}
+.frei .btn.gold{background:#f0c874;color:#26304f}
+@media(max-width:700px){
+.nt{height:270vh}
+.rw .wege{margin-top:28px}
+.mk{padding-top:80px}.mk .w{grid-template-columns:1fr;gap:18px}
+.mk p{font-size:18.5px;margin-bottom:22px}
+.kopfu+.mh{margin-top:-24px;padding-bottom:84px}
+.ek.wg{min-height:640px;background-position:0 0,56% 50%}
+.wm{padding-top:84px}.wm .w{grid-template-columns:1fr;gap:26px}
+.wm p{font-size:19px}.wm .gross{margin-top:14px;padding-top:34px}
+.wi ul{grid-template-columns:1fr;gap:14px;margin-top:32px}
+.wi li{padding:32px 26px 34px;border-radius:24px}
+.wi h3{font-size:28px}.wi li p{font-size:18.5px}
+}
+
+/* «Fang heute an»: Morgenlicht hinter der Schrift, damit sie auf jedem Gerät gut lesbar ist */
+.ende{background:linear-gradient(#fff3dbd9,#fff0d1c7 330px,#ffeccb00 560px),url(img/foto/wald-nebliges-tal-am-morgen.webp) 50% 38%/cover}
+.ende p{font-weight:600}

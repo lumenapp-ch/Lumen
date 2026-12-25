@@ -126,12 +126,6 @@
     e.preventDefault(); navigator.share({ title: 'Lumen', url: document.querySelector('link[rel=canonical]').href }).catch(() => {});
   }; });
 
-  // Hilfen am Gerät: gewähltes Gerät zeigen
-  const gk = $$('[data-geraet]'), gt = $$('[data-g]');
-  const geraet = g => { gk.forEach(b => b.setAttribute('aria-pressed', b.dataset.geraet === g)); gt.forEach(a => { a.hidden = a.dataset.g !== g; }); };
-  gk.forEach(b => { b.onclick = () => geraet(b.dataset.geraet); });
-  geraet(/android/i.test(navigator.userAgent) ? 'android' : /windows/i.test(navigator.userAgent) ? 'windows' : /macintosh/i.test(navigator.userAgent) && !navigator.maxTouchPoints ? 'mac' : 'iphone');
-
   // Laden: der Knopf für den eigenen Computer steht im Vordergrund
   const pc = /windows/i.test(navigator.userAgent) ? 'windows' : /macintosh/i.test(navigator.userAgent) && !navigator.maxTouchPoints ? 'mac' : '';
   if (pc) $$('[data-fuer]').forEach(a => a.classList.toggle('zwo', a.dataset.fuer !== pc));

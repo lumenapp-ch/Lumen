@@ -9,6 +9,11 @@
   wahl('[data-alter]', '[data-a]', 'alter', 'a');
   wahl('[data-kr]', '[data-krp]', 'kr', 'krp');
   wahl('[data-tw]', '[data-twp]', 'tw', 'twp');
+  // Hilfen am Gerät: gewähltes Gerät zeigen
+  const gk = $$('[data-geraet]'), gt = $$('[data-g]');
+  const geraet = g => { gk.forEach(b => b.setAttribute('aria-pressed', b.dataset.geraet === g)); gt.forEach(a => { a.hidden = a.dataset.g !== g; }); };
+  gk.forEach(b => { b.onclick = () => geraet(b.dataset.geraet); });
+  if (gk.length) geraet(/android/i.test(navigator.userAgent) ? 'android' : /windows/i.test(navigator.userAgent) ? 'windows' : /macintosh/i.test(navigator.userAgent) && !navigator.maxTouchPoints ? 'mac' : 'iphone');
   const s = $('.such');
   if (s) {
     const alle = $$('.fragen details, .fragen [data-frage]').map(d => [d, d.textContent.toLowerCase()]), leer = $('.leerf');

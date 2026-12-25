@@ -41,8 +41,9 @@
 .sf a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fffaf0}
 .sf svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-@media(max-width:1200px){.n{gap:22px;padding-inline:32px}}
-@media(max-width:1060px){
+.n>a{white-space:nowrap}
+@media(max-width:1400px){.n{gap:22px;padding-inline:32px;font-size:17px}}
+@media(max-width:1180px){
 .n{padding:18px 22px}
 .n>a:not(.lg),.n .spr{display:none}
 .n .lg img{height:30px}

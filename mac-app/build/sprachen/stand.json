@@ -89,6 +89,12 @@
   "fr": "0b434d3f939c78fc",
   "it": "33ceec5fde49a4c0"
  },
+ "website/src/geraete.html": {
+  "de": "a85a2875966ca409",
+  "en": "36681cfc43bd8e7a",
+  "fr": "e81f56296f040ab4",
+  "it": "5285bdc2c5d7fffc"
+ },
  "website/src/hilfe.html": {
   "de": "5866619dd60eb02b",
   "en": "2a9381adca401256",
@@ -96,16 +102,16 @@
   "it": "c80fcd0590019f75"
  },
  "website/src/index.html": {
-  "de": "28b55e1a2d48d827",
-  "en": "1b9f08cfa2a0d08f",
-  "fr": "01194154cf06c319",
-  "it": "b52298279b8dfcba"
+  "de": "96c8535437a11277",
+  "en": "eaeb100e7c95d6ae",
+  "fr": "0a8568e2b68a0ada",
+  "it": "642c3715074e6af5"
  },
  "website/src/routinen.html": {
-  "de": "f87df72177aed416",
-  "en": "5dac155d7a67a861",
-  "fr": "08a61dac1f1b849a",
-  "it": "8ea53ed946e54011"
+  "de": "af1442769bd2f007",
+  "en": "bb80d78ecdb9d4ea",
+  "fr": "42c5d4cc371a377b",
+  "it": "36c838045e716aea"
  },
  "website/src/rueckmeldung.html": {
   "de": "0f22b90c7585bc93",
@@ -114,9 +120,15 @@
   "it": "36b3539934c493e6"
  },
  "website/src/saeulen.html": {
-  "de": "8047a64807cca50e",
-  "en": "239fcaca756308bb",
-  "fr": "877d4d4dbe755a4e",
-  "it": "86e3fa54010786b5"
+  "de": "ff3238c7b6c8fa8c",
+  "en": "65cc7dd1eb939346",
+  "fr": "329b03cc7332cae6",
+  "it": "79e2898bd3113f6b"
+ },
+ "website/src/warum.html": {
+  "de": "f357c77d444bbe6b",
+  "en": "cd966e77e7374f8d",
+  "fr": "448b00865cdcae54",
+  "it": "513c3ec86e5cb1c9"
  }
 }
