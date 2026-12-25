@@ -17,7 +17,7 @@ Gleicher Stand wie Lumen 2.7.1 am Mac, angepasst ans iPhone.
 - **Mail** wie am Mac: mehrere Adressen (iCloud, Gmail, Bluewin, GMX …), Text und Bilder durch den Lumen-Filter, Zählpixel werden nie geladen. Für iCloud brauchst du ein App-Passwort (Anleitung in Lumen).
 - **Abgleich mit dem Mac:** Tagebuch und Mein Plan, Notizen, Aufgaben, Kalender, Kontakte, Lesezeichen, Web-Apps, auf Wunsch auch Haushaltsbuch, Profil, Darstellung und Dateitresor. Ende-zu-Ende verschlüsselt mit deinem Abgleich-Satz (Mehr › Abgleich mit dem Mac).
 - **Beim Einrichten** wählst du, welche Bereiche Face ID schützt.
-- **16 Wecktöne** für Timer und Wecker, die auch klingeln, wenn Lumen zu ist.
+- **16 Wecktöne** für Wecker, die auch klingeln, wenn Lumen zu ist.
 - **Rückmeldung geben** (Mehr › Lumen): Fehler, Ideen oder Dank, auf Wunsch ohne Namen.
 - **Neue Sperrseite** wie am Mac.
 - **Ganze App in vier Sprachen:** jetzt auch die Knöpfe, die Einrichtung und die Einstellungen (Darstellung › Sprache; die Knöpfe wechseln beim nächsten Öffnen der App ganz).

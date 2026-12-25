@@ -1,0 +1,1610 @@
+{
+ "look": {
+  "ausrichtung": "katholisch",
+  "thema": "weiss",
+  "stil": "warm",
+  "farbe": "gold",
+  "dichte": "normal",
+  "illu": true,
+  "uhr": "digital",
+  "abend": "aus",
+  "abendAb": "20:00",
+  "schrift": "normal",
+  "kontrast": false,
+  "anim": false,
+  "bild": "",
+  "bildArt": "fest",
+  "sprache": "de",
+  "wischen": true,
+  "name": "Lukas",
+  "eigenesFoto": "",
+  "eigenesMass": null,
+  "modus": "kampf",
+  "anzeigeName": "Lukas",
+  "symbole": "app",
+  "iphoneStil": "nativ"
+ },
+ "mehr": {
+  "werkzeuge|messenger|null": null,
+  "werkzeuge|amIPhone|null": null,
+  "werkzeuge|kind|null": null,
+  "werkzeuge|wochenberichtDa|null": null,
+  "werkzeuge|standardbrowser|null": null,
+  "werkzeuge|meldungenDa|null": null,
+  "werkzeuge|durchatmenDa|null": null,
+  "werkzeuge|start|null": [
+   "kalender",
+   "tagebuch",
+   "notizen",
+   "bibel"
+  ],
+  "profil|kopf|null": null,
+  "timer|stand|null": null
+ },
+ "start": {
+  "start|symbole|null": [
+   "tagebuch",
+   "heute",
+   "bibel",
+   "programm",
+   "kalender",
+   "mail",
+   "karte"
+  ],
+  "start|nachrichten|null": {
+   "mail": 0,
+   "whatsapp": 0,
+   "telegram": 0,
+   "threema": 0
+  },
+  "start|meinWort|null": null,
+  "start|ermutigung|null": null,
+  "start|vpFrage|null": false,
+  "start|today|null": {
+   "streak": 16,
+   "tage30": 28,
+   "day": 17,
+   "critical": false,
+   "median": 23,
+   "goal": 30,
+   "routine": [
+    1,
+    2
+   ],
+   "gewohnheiten": [
+    [
+     "Bett machen",
+     true
+    ],
+    [
+     "10 Minuten lesen",
+     false
+    ]
+   ],
+   "ave": {},
+   "tasks": [
+    1,
+    3
+   ],
+   "open": [
+    "Rechnung bezahlen (17:00)",
+    "Geschenk einpacken"
+   ],
+   "leitsatz": "",
+   "warum": "",
+   "rein": null,
+   "saeule": null,
+   "zurueck": false,
+   "abend": false,
+   "fokus": null,
+   "wochenziel": null,
+   "programme": [
+    {
+     "id": "reinheit",
+     "titel": "90 Tage Freiheit",
+     "tag": "Ans Licht bringen",
+     "erledigt": false,
+     "n": 17,
+     "len": 90
+    },
+    {
+     "id": "advent-2026",
+     "saison": true,
+     "titel": "Advent-Weg",
+     "tag": "Heute ist euch der Retter geboren",
+     "erledigt": false,
+     "n": 26,
+     "len": 26
+    }
+   ],
+   "programm": {
+    "id": "reinheit",
+    "titel": "90 Tage Freiheit",
+    "tag": "Ans Licht bringen",
+    "erledigt": false,
+    "n": 17,
+    "len": 90
+   },
+   "tag": {
+    "an": false,
+    "teil": null,
+    "ruht": []
+   }
+  },
+  "wetter|kurz|null": null
+ },
+ "tagebuch": {
+  "diary|get|null": {
+   "plaene": {
+    "reinheit": {
+     "start": "2026-12-08",
+     "done": {
+      "1": true,
+      "2": true,
+      "3": true,
+      "4": true,
+      "5": true,
+      "6": true,
+      "7": true,
+      "8": true,
+      "9": true,
+      "10": true,
+      "11": true,
+      "12": true,
+      "13": true,
+      "14": true,
+      "15": true,
+      "16": true
+     }
+    }
+   },
+   "days": {
+    "2026-12-05": {
+     "rein": true,
+     "stimmung": 5,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-06": {
+     "rein": true,
+     "stimmung": 4,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": false
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-07": {
+     "rein": false,
+     "stimmung": 3,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-08": {
+     "rein": true,
+     "stimmung": 2,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-09": {
+     "rein": true,
+     "stimmung": 1,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": false
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-10": {
+     "rein": true,
+     "stimmung": 5,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-11": {
+     "rein": true,
+     "stimmung": 4,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-12": {
+     "rein": true,
+     "stimmung": 3,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": false
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-13": {
+     "rein": true,
+     "stimmung": 2,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-14": {
+     "rein": true,
+     "stimmung": 1,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-15": {
+     "rein": true,
+     "stimmung": 5,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": false
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden",
+     "notfall": [
+      {
+       "zeit": "23:10",
+       "gedanken": "",
+       "ausloeser": [
+        "Langeweile"
+       ],
+       "gefuehle": [],
+       "drang": 6,
+       "widerstanden": true
+      }
+     ]
+    },
+    "2026-12-16": {
+     "rein": true,
+     "stimmung": 4,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-17": {
+     "rein": true,
+     "stimmung": 3,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-18": {
+     "rein": true,
+     "stimmung": 2,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": false
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-19": {
+     "rein": true,
+     "stimmung": 1,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-20": {
+     "rein": true,
+     "stimmung": 5,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-21": {
+     "rein": true,
+     "stimmung": 4,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": false
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-22": {
+     "rein": true,
+     "stimmung": 3,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden",
+     "notfall": [
+      {
+       "zeit": "22:40",
+       "gedanken": "",
+       "ausloeser": [
+        "Allein am Abend"
+       ],
+       "gefuehle": [],
+       "drang": 5,
+       "widerstanden": true
+      }
+     ]
+    },
+    "2026-12-23": {
+     "rein": true,
+     "stimmung": 2,
+     "routine": {
+      "Bett machen": true,
+      "10 Minuten lesen": true
+     },
+     "dank": [
+      "Gespräch mit Beat",
+      "Sonne am Morgen"
+     ],
+     "plus": "Ruhig geblieben.",
+     "gefuehle": "Zufrieden"
+    },
+    "2026-12-24": {
+     "routine": {
+      "Bett machen": true
+     }
+    }
+   },
+   "config": {
+    "v19": true,
+    "routineV2": true,
+    "routine": [
+     "Bett machen",
+     "10 Minuten lesen"
+    ],
+    "why": "Für meine Familie da sein und frei leben.",
+    "goal": 30
+   },
+   "milestones": [
+    1,
+    3,
+    7,
+    14
+   ]
+  },
+  "diary|pattern|null": {
+   "falls": 1,
+   "lens": [
+    23
+   ],
+   "median": 23,
+   "min": 23,
+   "max": 23,
+   "day": 17,
+   "streak": 16,
+   "critical": false
+  },
+  "diary|risk|null": {
+   "events": 2,
+   "slots": [
+    "Di 22–00 Uhr"
+   ],
+   "learning": true
+  }
+ },
+ "programm": {
+  "programm|plaene|null": [
+   {
+    "id": "reinheit",
+    "titel": "90 Tage Freiheit",
+    "tag": "Ans Licht bringen",
+    "erledigt": false,
+    "n": 17,
+    "len": 90
+   },
+   {
+    "id": "advent-2026",
+    "saison": true,
+    "titel": "Advent-Weg",
+    "n": 26,
+    "len": 26,
+    "erledigt": false
+   }
+  ],
+  "programm|stand|\"reinheit\"": {
+   "aktiv": true,
+   "id": "reinheit",
+   "titel": "90 Tage Freiheit",
+   "untertitel": "Mit Christus zu einem reinen Herzen",
+   "start": "2026-12-08",
+   "len": 90,
+   "n": 17,
+   "abschnitt": "Fundament",
+   "woche": "Ehrlich werden",
+   "heute": {
+    "t": "Ans Licht bringen",
+    "v": [
+     "Bekennt einander eure Sünden und betet füreinander, damit ihr geheilt werdet!",
+     "Jak 5,16"
+    ],
+    "i": "Was im Verborgenen bleibt, behält seine Macht. Wer seinen Kampf mit einem vertrauten Menschen teilt, nimmt ihm viel davon. Deine Vertrauensperson ist kein Aufpasser, sondern ein Weggefährte. Ehrlichkeit braucht keine Details, sie braucht Wahrheit.",
+    "vor": "Wenn ich heute zögere, ehrlich zu sein, dann erinnere ich mich: Das Versteck hilft nur der Gewohnheit.",
+    "a": "Vereinbare mit deiner Vertrauensperson ein Gespräch in den nächsten Tagen. Schreib dir einen ersten Satz auf, zum Beispiel «Ich will ehrlich sein, wie es mir wirklich geht.»",
+    "f": "Was fällt mir am schwersten, offen zu sagen?",
+    "g": "Herr, schenk mir Mut zur Ehrlichkeit und Menschen, die mit mir gehen. Amen.",
+    "ls": {
+     "verheiratet": {
+      "zusatz": "Wähle in der Ehe nie deinen Ehepartner als Vertrauensperson. Das kann eurer Ehe schaden. Ob und wie du ihm oder ihr von deinem Kampf erzählst, besprich zuerst mit deiner Vertrauensperson oder einem Seelsorger."
+     },
+     "beziehung": {
+      "zusatz": "Wähle nie deinen festen Freund oder deine feste Freundin als Vertrauensperson. Das kann eurer Beziehung schaden. Ob und wie du ihm oder ihr von deinem Kampf erzählst, besprich zuerst mit deiner Vertrauensperson oder einem Seelsorger."
+     }
+    }
+   },
+   "aufgabe": false,
+   "tage": [
+    {
+     "n": 1,
+     "titel": "Der erste Schritt",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 2,
+     "titel": "Geliebt, bevor du etwas leistest",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 3,
+     "titel": "Schuld ja, Scham nein",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 4,
+     "titel": "Dein Umfeld schützen",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 5,
+     "titel": "Die Welle",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 6,
+     "titel": "Mein Notfall-Plan",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 7,
+     "titel": "Eine Woche, Treue im Kleinen",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 8,
+     "titel": "Nach einem Fall",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 9,
+     "titel": "Barmherzigkeit",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 10,
+     "titel": "Sich vergeben lassen",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 11,
+     "titel": "Aus dem Fall lernen",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 12,
+     "titel": "Ausrutscher oder Rückfall",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 13,
+     "titel": "Die Beichte als Neuanfang",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 14,
+     "titel": "Zwei Wochen",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 15,
+     "titel": "Die Augen hüten",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 16,
+     "titel": "Gedanken sind wie Vögel",
+     "done": true,
+     "vorbei": true,
+     "ausgelassen": false
+    },
+    {
+     "n": 17,
+     "titel": "Ans Licht bringen",
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 18,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 19,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 20,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 21,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 22,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 23,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 24,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 25,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 26,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 27,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 28,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 29,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 30,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 31,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 32,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 33,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 34,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 35,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 36,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 37,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 38,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 39,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 40,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 41,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 42,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 43,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 44,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 45,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 46,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 47,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 48,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 49,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 50,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 51,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 52,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 53,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 54,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 55,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 56,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 57,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 58,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 59,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 60,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 61,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 62,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 63,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 64,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 65,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 66,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 67,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 68,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 69,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 70,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 71,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 72,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 73,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 74,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 75,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 76,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 77,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 78,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 79,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 80,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 81,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 82,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 83,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 84,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 85,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 86,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 87,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 88,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 89,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    },
+    {
+     "n": 90,
+     "titel": null,
+     "done": false,
+     "vorbei": false,
+     "ausgelassen": false
+    }
+   ],
+   "fertig": false,
+   "erledigt": 16,
+   "profil": null,
+   "fragen": true,
+   "plan": true,
+   "gefallen": false,
+   "ar": "katholisch",
+   "bewegung": {
+    "stufen": {
+     "sanft": "Sanft",
+     "mittel": "Mittel",
+     "sportlich": "Sportlich"
+    },
+    "notfall": "20 Kniebeugen, 10 Liegestütze, kaltes Wasser ins Gesicht, dann für ein paar Minuten an die frische Luft.",
+    "wochen": [
+     {
+      "sanft": "10 Minuten zügig gehen.",
+      "mittel": "15 Minuten zügig gehen, joggen oder Velo fahren.",
+      "sportlich": "20 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 1 Runde: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.",
+      "h": "Fang klein an. Jeden Tag ein wenig ist wichtiger als einmal viel. Hast du gesundheitliche Beschwerden, klär zuerst mit deiner Ärztin oder deinem Arzt ab, was gut für dich ist."
+     },
+     {
+      "sanft": "10 Minuten zügig gehen.",
+      "mittel": "15 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 1 Runde: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "25 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 2 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.",
+      "h": "Nach einem Fall: Geh am nächsten Morgen zuerst hinaus und beweg dich, statt im Bett zu grübeln. Bewegung ist ein Neuanfang, den du spürst."
+     },
+     {
+      "sanft": "12 Minuten zügig gehen.",
+      "mittel": "20 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 1 Runde: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "25 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 2 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.",
+      "h": "Hak ehrlich ab, was du gemacht hast. Auch fünf Minuten zählen, und ein ausgelassener Tag ist kein Grund aufzugeben."
+     },
+     {
+      "sanft": "15 Minuten zügig gehen.",
+      "mittel": "20 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "30 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 2 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.",
+      "h": "Leg die Bewegung in deine schwierige Tageszeit, zum Beispiel an den frühen Abend. Dann ist sie gleichzeitig ein Schutz."
+     },
+     {
+      "sanft": "15 Minuten zügig gehen. An zwei Tagen dazu 1 Runde: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "25 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "30 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.",
+      "h": "Bewegung ist ein guter Ausstieg früh in der Kette. Sobald du die ersten Zeichen merkst: aufstehen, rausgehen."
+     },
+     {
+      "sanft": "20 Minuten zügig gehen. An zwei Tagen dazu 1 Runde: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "25 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "35 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.",
+      "h": "Diese Woche einmal zusammen mit jemandem: ein Spaziergang, ein Training, ein Spiel. Gemeinsam bewegen hilft auch gegen Einsamkeit."
+     },
+     {
+      "sanft": "20 Minuten zügig gehen. An zwei Tagen dazu 1 Runde: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "30 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "35 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz.",
+      "h": "Achte nach der Bewegung darauf, wie sich deine Gedanken verändert haben. Vieles, was vorher dringend schien, ist leiser geworden."
+     },
+     {
+      "sanft": "20 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "30 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 2 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "40 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.",
+      "h": "Übe diese Woche deine 2-Minuten-Notfall-Bewegung einmal, während alles ruhig ist. Dann sitzt sie, wenn die Welle kommt."
+     },
+     {
+      "sanft": "25 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "30 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "40 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 3 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.",
+      "h": "Wähle ein Ziel für Tag 90, zum Beispiel 5 Kilometer, eine Wanderung oder eine Bergtour, und schreib es in deinen Plan.",
+      "plan": "sportziel"
+     },
+     {
+      "sanft": "25 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "30 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "45 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 4 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.",
+      "h": "Dein Körper ist kein Objekt zum Vergleichen. Meide Fitness-Videos und -Konten mit freizügigen Bildern, sie machen aus dem Sport eine Versuchung."
+     },
+     {
+      "sanft": "30 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "35 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "45 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 4 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.",
+      "h": "Probier etwas Neues aus: Schwimmen, Klettern, eine Mannschaft oder einen Verein. Ein Ziel, das dich zieht, füllt die Leere."
+     },
+     {
+      "sanft": "30 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "35 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "45 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 4 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.",
+      "h": "Plane, wie die Bewegung nach den 90 Tagen weitergeht: feste Tage, feste Zeiten, vielleicht mit jemandem zusammen.",
+      "plan": "danach"
+     },
+     {
+      "sanft": "30 Minuten zügig gehen. An zwei Tagen dazu 2 Runden: 10 Kniebeugen am Stuhl, 10 Liegestütze an der Wand, auf einem Bein stehen (20 Sekunden je Seite).",
+      "mittel": "35 Minuten zügig gehen, joggen oder Velo fahren. An zwei Tagen dazu 3 Runden: 10 Kniebeugen, 8 Liegestütze, 30 Sekunden Unterarmstütz.",
+      "sportlich": "45 Minuten laufen, Velo fahren oder schwimmen. An zwei Tagen dazu 4 Runden: 15 Kniebeugen, 12 Liegestütze, 20 Ausfallschritte, 45 Sekunden Unterarmstütz. Einmal pro Woche statt Dauerlauf Intervalle: 6-mal 1 Minute schnell, 2 Minuten locker.",
+      "h": "Diese Woche ist dein Ziel dran. Lade deine Vertrauensperson dazu ein und feiert danach, was in 90 Tagen gewachsen ist."
+     }
+    ]
+   },
+   "bew": {
+    "stufe": null,
+    "tage": {}
+   }
+  },
+  "programm|stand|\"advent-2026\"": {
+   "aktiv": true,
+   "saison": true,
+   "id": "advent-2026",
+   "titel": "Advent-Weg",
+   "untertitel": "Jeden Tag ein Schritt auf Weihnachten zu",
+   "start": "2026-11-29",
+   "len": 26,
+   "n": 26,
+   "abschnitt": "",
+   "heute": {
+    "t": "Heute ist euch der Retter geboren",
+    "v": [
+     "dass euch heute der Heiland geboren worden, in der Stadt Davids, welcher Christus, der Herr, ist.",
+     "Lk 2,11"
+    ],
+    "i": "Das Warten hat ein Ende. Heute Nacht wird Gott Mensch, klein und verletzlich, in einem Stall. Er kommt auch zu dir, so wie du bist.",
+    "a": "Geh heute in die Christmette oder lies die Weihnachtsgeschichte (Lk 2,1-20) in Ruhe.",
+    "f": "Was möchte ich dem Christkind heute Nacht schenken?",
+    "g": "Jesus, du bist geboren. Komm in mein Herz. Amen."
+   },
+   "aufgabe": false,
+   "tage": [
+    {
+     "n": 1,
+     "titel": "Wachet",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 2,
+     "titel": "Ein Licht in der Dunkelheit",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 3,
+     "titel": "Bereitet den Weg",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 4,
+     "titel": "Das Reis aus Jesse",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 5,
+     "titel": "Tröstet mein Volk",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 6,
+     "titel": "Der heilige Nikolaus",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 7,
+     "titel": "Ein Wort, das bleibt",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 8,
+     "titel": "Maria, ohne Erbsünde empfangen",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 9,
+     "titel": "Kommt zu mir",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 10,
+     "titel": "Gott ist nahe",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 11,
+     "titel": "Umkehr",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 12,
+     "titel": "Unsere Liebe Frau von Guadalupe",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 13,
+     "titel": "Gaudete: Freut euch",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 14,
+     "titel": "Die Wüste wird blühen",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 15,
+     "titel": "Was sollen wir tun?",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 16,
+     "titel": "Bist du es?",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 17,
+     "titel": "Ein Stern geht auf",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 18,
+     "titel": "Josef, der Gerechte",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 19,
+     "titel": "O Weisheit",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 20,
+     "titel": "O Adonai",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 21,
+     "titel": "O Wurzel Jesse",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 22,
+     "titel": "O Schlüssel Davids",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 23,
+     "titel": "O Morgenstern",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 24,
+     "titel": "O König der Völker",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 25,
+     "titel": "O Immanuel",
+     "done": false,
+     "vorbei": true
+    },
+    {
+     "n": 26,
+     "titel": "Heute ist euch der Retter geboren",
+     "done": false,
+     "vorbei": false
+    }
+   ],
+   "fertig": false,
+   "erledigt": 0
+  },
+  "programm|liste|null": [
+   {
+    "id": "advent-2026",
+    "saison": true,
+    "titel": "Advent-Weg",
+    "untertitel": "Jeden Tag ein Schritt auf Weihnachten zu",
+    "text": "Ein Weg durch diese Zeit des Kirchenjahres: jeden Tag ein Bibelwort, ein Impuls, eine kleine Aufgabe und ein Gebet. Er läuft neben deinen anderen Plänen.",
+    "tage": 26,
+    "laeuft": true
+   },
+   {
+    "id": "erstehilfe",
+    "titel": "Erste Hilfe in 7 Tagen",
+    "untertitel": "Neu anfangen oder nach einem Fall wieder Boden finden",
+    "text": "Sieben kurze Tage für den Anfang: ein klares Warum, eine erste Hürde, ein Mensch, der es weiss, ein Weg durch den Drang und ein Plan für danach. Zehn Minuten am Tag genügen.",
+    "tage": 7,
+    "laeuft": false,
+    "abschnitte": [],
+    "wochen": []
+   },
+   {
+    "id": "reinheit",
+    "titel": "90 Tage Freiheit",
+    "untertitel": "Mit Christus zu einem reinen Herzen",
+    "text": "Jeden Tag ein Bibelwort, ein Impuls, ein Vorsatz, eine Übung, zwei Minuten Rückblick am Abend und ein Gebet. Dazu wächst dein persönlicher Plan für schwere Momente. Jeder Tag öffnet sich an seinem Tag. Am Ende wartet eine Urkunde.",
+    "tage": 90,
+    "laeuft": true,
+    "abschnitte": [
+     [
+      1,
+      "Fundament"
+     ],
+     [
+      29,
+      "Verstehen"
+     ],
+     [
+      50,
+      "Werkzeuge und Kraft"
+     ],
+     [
+      64,
+      "Neues Leben"
+     ]
+    ],
+    "wochen": [
+     [
+      1,
+      "Mein Warum, ein sicherer Anfang"
+     ],
+     [
+      8,
+      "Wenn ich falle"
+     ],
+     [
+      15,
+      "Ehrlich werden"
+     ],
+     [
+      22,
+      "Schutz im Alltag"
+     ],
+     [
+      29,
+      "Meine Kette"
+     ],
+     [
+      36,
+      "Was darunter liegt"
+     ],
+     [
+      43,
+      "Gedanken, die lügen"
+     ],
+     [
+      50,
+      "Die Welle reiten"
+     ],
+     [
+      57,
+      "Kraftquellen"
+     ],
+     [
+      64,
+      "Würde und Liebe"
+     ],
+     [
+      71,
+      "Die Leere füllen"
+     ],
+     [
+      78,
+      "Wachsam bleiben"
+     ],
+     [
+      85,
+      "Gesendet"
+     ]
+    ]
+   }
+  ]
+ },
+ "wochenbericht": {
+  "wochenbericht|info|null": {
+   "ok": true,
+   "bereit": false,
+   "selbst": "",
+   "gesendet": 0,
+   "naechster": 1798444800000,
+   "mail": false,
+   "daten": {
+    "v": 1,
+    "n": "Lukas",
+    "von": "2026-12-18",
+    "bis": "2026-12-24",
+    "md": "k",
+    "tg": "ggggggo",
+    "r": 6,
+    "f": 0,
+    "o": 1,
+    "st": 16,
+    "nf": 1,
+    "nw": 1,
+    "fo": 0,
+    "be": 0,
+    "p": 0,
+    "i": 0,
+    "min": 0,
+    "fr": 0,
+    "ae": 0,
+    "gl": 0,
+    "wa": 0,
+    "vg": 0,
+    "ve": 0,
+    "g": 0,
+    "an": 0,
+    "ao": 0,
+    "gs": 0,
+    "w": [
+     6,
+     7,
+     7,
+     6,
+     7
+    ]
+   }
+  }
+ }
+}

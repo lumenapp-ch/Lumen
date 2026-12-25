@@ -15,7 +15,7 @@ enum Web {
 final class LumenSchemeHandler: NSObject, WKURLSchemeHandler {
     static let types: [String: String] = [
         "html": "text/html", "js": "text/javascript", "css": "text/css", "json": "application/json",
-        "png": "image/png", "svg": "image/svg+xml", "txt": "text/plain", "woff2": "font/woff2", "jpg": "image/jpeg", "jpeg": "image/jpeg", "mjs": "text/javascript"
+        "png": "image/png", "svg": "image/svg+xml", "txt": "text/plain", "woff2": "font/woff2", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "mjs": "text/javascript"
     ]
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {

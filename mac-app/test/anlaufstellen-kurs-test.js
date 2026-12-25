@@ -20,6 +20,12 @@ for (const l of ['ch', 'de', 'at', 'fr', 'it', 'gb', 'ie', 'us', 'ca']) {
   assert(A.stellen.some(x => x.land === l), 'Stellen für ' + l);
 }
 assert(/^\d{4}-\d\d-\d\d$/.test(A.geprueft));
+// Auswahl vom 25.12.2026: Stellen, die Pornografie «in Massen» in Ordnung finden, kommen nicht wieder herein
+const raus = /(^|\.)(147\.ch|filsantejeunes\.com|childline\.(org\.uk|ie)|kidshelpphone\.ca|rataufdraht\.at|safezone\.ch|suchtberatung\.digital|selbsthilfeschweiz\.ch|pukzh\.ch|seelsorge\.net)$|^(www\.)?caritas\.de$/;
+for (const x of A.stellen) for (const u of [x.web, x.chat, x.mail].flatMap(v => v && typeof v === 'object' ? Object.values(v) : [v]).filter(Boolean)) assert(!raus.test(new URL(u).hostname), x.id + ' gestrichene Stelle: ' + u);
+for (const l of Object.keys(A.notfall)) assert(!A.notfall[l].some(n => ['147', '0800 1111', '1800 66 66 66', '1 800 668 6868'].includes(n.tel)), 'gestrichene Nummer ' + l);
+// Favoriten: in jedem Land mindestens zwei
+for (const l of laender) assert(A.stellen.filter(x => x.favorit && (x.land === l || (x.auch || []).includes(l) || x.ueberall)).length >= 2, 'Favoriten ' + l);
 // Land aus den Geräteeinstellungen, Krisentelefon und Notruf je Land
 for (const [c, l] of [['CH', 'ch'], ['LI', 'ch'], ['US', 'us'], ['GB', 'gb'], ['AU', 'online'], ['', 'online'], [undefined, 'online']]) assert.strictEqual(A.landFuer(c), l, 'Land ' + c);
 for (const l of laender) if (l !== 'online') {

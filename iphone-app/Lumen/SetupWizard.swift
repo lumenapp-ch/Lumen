@@ -73,9 +73,9 @@ struct SetupWizard: View {
             if v.hasSuffix("b") { stil = "lumen"; store.updateSettings { $0.modus = "kampf" } }
             // Chats: einrichtung2k vor der Wahl, 2l mit Telegram
             if v.hasSuffix("k") || v.hasSuffix("l") { Messenger.vorschau = true; store.updateSettings { $0.messenger = v.hasSuffix("l") ? ["telegram"] : [] } }
-            // Vertrauensperson aus der Ferne: einrichtung3 Frage, 3d noch niemanden, 3e Link, 3f verbunden
+            // Vertrauensperson aus der Ferne: einrichtung3 Frage, 3d noch niemanden, 3e Einladung, 3g Antwort da, 3f verbunden, 3h Code setzen, 3i beim nächsten Treffen
             if v.hasSuffix("d") { vpWahl = "niemand"; vpWeiter = true }
-            if v.hasSuffix("e") || v.hasSuffix("f") { vpWahl = "fern"; vpWeiter = true; Fern.shared.vorschau(fertig: v.hasSuffix("f")) }
+            if let art = ["e": "link", "f": "verbunden", "g": "zusage", "h": "code", "i": "spaeter"][String(v.suffix(1))] { vpWahl = "fern"; vpWeiter = true; Fern.shared.vorschau(art) }
             if v.hasSuffix("c") { stil = "lumen"; thema = "dunkel"; farbe = "salbei" }
         }
         #endif
@@ -282,7 +282,7 @@ struct SetupWizard: View {
     }
 
     private var password: some View {
-        if fern.verbunden || (vpWeiter && vpWahl == "fern") { return AnyView(vpAusDerFerne) }
+        if fern.verbunden || fern.zusage != nil || (vpWeiter && vpWahl == "fern") { return AnyView(vpAusDerFerne) }
         if !vpWeiter { return AnyView(vertrauensperson) }
         return vpWahl == "niemand" ? AnyView(nochNiemand) : AnyView(passwortFeld)
     }
@@ -294,7 +294,7 @@ struct SetupWizard: View {
             Text("Ein Filter allein hält nicht lange. Darum hütet ein Mensch, dem du vertraust, das Passwort und gibt Seiten frei. Dein Tagebuch sieht er nie.")
                 .foregroundStyle(Theme.muted)
             vpKarte("hier", "Meine Vertrauensperson ist gerade hier", "Sie wählt gleich das Passwort.")
-            vpKarte("fern", "Ich schicke ihr einen Link", "Sie bestätigt auf ihrem Handy, wo immer sie ist.")
+            vpKarte("fern", "Wir verbinden ihr Handy", "Sie scannt einen Code oder bekommt einen Link, wo immer sie ist.")
             vpKarte("niemand", "Ich habe noch niemanden", "Lumen filtert trotzdem ab heute. Wir helfen dir, jemanden zu finden.")
             // Feste Regel: Ehepartner oder Freund/Freundin nie als Vertrauensperson
             Label("**Wer eignet sich?** Eine Freundin oder ein Freund des gleichen Geschlechts, ein Mentor oder ein Seelsorger. **Nicht dein Ehepartner und nicht dein fester Freund oder deine feste Freundin:** Freigaben und Berichte machen aus Liebe Kontrolle.", systemImage: "person.2")
@@ -354,7 +354,7 @@ struct SetupWizard: View {
             FernInhalt(knopf: "Weiter") { fertig() }
             if !fern.verbunden {
                 Button("Später, weiter einrichten") { fertig() }.font(.callout.weight(.semibold)).tint(Theme.accent).frame(maxWidth: .infinity)
-                Button("Zurück") { fern.verwerfen(); vpWeiter = false }.font(.callout).tint(Theme.accent).frame(maxWidth: .infinity)
+                if fern.zusage == nil { Button("Zurück") { fern.verwerfen(); vpWeiter = false }.font(.callout).tint(Theme.accent).frame(maxWidth: .infinity) }
             }
         }
     }
@@ -429,12 +429,13 @@ struct SetupWizard: View {
         VStack(alignment: .leading, spacing: 16) {
             if store.hasPin {
                 Text("Fast fertig").font(.title.weight(.semibold))
-                Text("Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson jetzt noch die Bildschirmzeit des iPhones ein:")
+                Text("Lumen ist eingerichtet. Damit es nicht gelöscht oder mit Safari umgangen werden kann, richtet deine Vertrauensperson noch die Bildschirmzeit des iPhones ein:")
                     .foregroundStyle(Theme.muted)
                 VStack(alignment: .leading, spacing: 12) {
-                    GuideStep(n: 1, text: "**Einstellungen › Bildschirmzeit** mit eigenem Code der Vertrauensperson.")
-                    GuideStep(n: 2, text: "*Apps löschen* und *Apps installieren*: **Nicht erlauben**.")
-                    GuideStep(n: 3, text: "**Erlaubte Apps**: Safari ausschalten.")
+                    let code = fern.schritt == .gesetzt   // gerade eben gesetzt
+                    if !code { GuideStep(n: 1, text: "**Einstellungen › Bildschirmzeit** mit eigenem Code der Vertrauensperson. Fragt das iPhone nach einem Apple Account, gibt sie ihren eigenen an.") }
+                    GuideStep(n: code ? 1 : 2, text: "*Apps löschen* und *Apps installieren*: **Nicht erlauben**.")
+                    GuideStep(n: code ? 2 : 3, text: "**Erlaubte Apps**: Safari ausschalten.")
                 }
                 .card()
                 Text("Die ausführliche Anleitung steht in Lumen unter Einstellungen › Ganzes iPhone schützen.")

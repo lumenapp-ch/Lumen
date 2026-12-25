@@ -1,20 +1,23 @@
 # Ausrichtung «ohne Konfession»: liegt auf der christlichen Fassung. Das Gebet ersetzt Lumen durch einen Moment der Stille.
 1:
-  i: 'Heute beginnst du einen Weg von 90 Tagen. Er ist kein Test, den man besteht oder verliert: Wenn du fällst, stehst du auf und gehst weiter, und kein Tag geht verloren. Freiheit ist zuerst kein Verbot, sondern ein Ja zu einem freien Herzen, zu echter Nähe und zu dem Menschen, der du sein willst. Du gehst diesen Weg nicht allein.'
+  i: 'Heute beginnst du einen Weg von 90 Tagen. Reden wir offen: Pornografie macht aus Menschen eine Ware, und sie macht dich klein. Sie nimmt dir Zeit, Ehrlichkeit und den freien Blick auf andere. Ob jeder Mensch auf diesen Bildern freiwillig dort ist, kannst du nicht wissen. Du bist mehr wert als diese Gewohnheit, und die anderen sind es auch. Dieser Weg wird dich etwas kosten. Wenn du fällst, stehst du auf, stehst dazu und gehst weiter. Du gehst ihn nicht allein.'
 2:
-  i: 'Hinter vielen Versuchungen steckt eine gute Sehnsucht: gesehen, angenommen, berührt zu werden. Diese Sehnsucht ist nicht dein Feind, sie gehört zum Menschsein. Der Bildschirm verspricht, sie zu stillen, und lässt dich leerer zurück. Deinen Wert musst du dir nicht verdienen, auch nicht mit 90 guten Tagen.'
+  i: 'Hinter vielen Versuchungen steckt eine gute Sehnsucht: gesehen, angenommen, berührt zu werden. Diese Sehnsucht ist nicht dein Feind, sie gehört zum Menschsein. Der Bildschirm verspricht, sie zu stillen, und lässt dich leerer zurück. Deinen Wert musst du dir nicht verdienen, auch nicht mit 90 guten Tagen. Aber dass du wertvoll bist, heisst nicht, dass du alles so lassen sollst, wie es ist. Gerade weil du es wert bist, verlang etwas von dir.'
   a: 'Drei Minuten Stille. Sag dir langsam: «Ich bin wertvoll, so wie ich bin.» Achte darauf, was das in dir auslöst, auch wenn es Widerstand ist.'
 3:
   v:
   - 'Das seltsame Paradox ist: Wenn ich mich so annehme, wie ich bin, dann kann ich mich ändern.'
   - Carl Rogers
-  i: 'Schuld sagt: «Ich habe etwas Falsches getan.» Scham sagt: «Ich bin falsch.» Schuld führt zur Veränderung, Scham ins Versteck, und im Versteck wächst die Gewohnheit. Was geheim bleibt, behält seine Macht. Wer es ans Licht bringt, nimmt sie ihm.'
+  i: 'Schuld sagt: «Ich habe etwas Falsches getan.» Das ist unangenehm und nützlich, denn es lässt sich ändern. Scham sagt: «Ich bin falsch, mir ist nicht zu helfen.» Das ist gelogen, und es treibt dich ins Versteck. Red dir die Schuld nicht aus, und glaub der Scham kein Wort. Was geheim bleibt, behält seine Macht. Wer es ans Licht bringt, nimmt sie ihm.'
   a: Schreib den Satz auf, den die Scham dir am häufigsten sagt. Schreib daneben, was ein guter Freund dir dazu sagen würde.
+  vor: 'Wenn heute der Gedanke kommt «Ich bin hoffnungslos», dann antworte ich: «Ich habe Fehler gemacht, und ich kann es ändern.»'
 5:
   v:
   - Du kannst die Wellen nicht aufhalten, aber du kannst lernen zu surfen.
   - Jon Kabat-Zinn
-  a: 'Lern die Notfall-Abfolge: Stopp, atmen, aufstehen, einen ruhigen Satz sagen, weggehen. Übe sie einmal, während alles ruhig ist. Der Notfall-Knopf in Lumen zeigt sie dir.'
+  a: 'Lern die Notfall-Abfolge: Stopp, aufstehen, weggehen, atmen, einen ruhigen Satz sagen. Übe sie einmal, während alles ruhig ist. Der Notfall-Knopf in Lumen zeigt sie dir.'
+  i: 'Der Drang fühlt sich an, als würde er immer stärker, bis man nachgibt. Das stimmt nicht. Er steigt wie eine Welle, erreicht eine Spitze und fällt wieder, wenn du ihn nicht fütterst. Von selbst geht es trotzdem nicht: Du musst handeln, und zwar sofort. Steh auf und geh weg. Wer sitzen bleibt und verhandelt, hat meistens schon verloren. Für den Drang kannst du nichts. Für das, was du danach tust, schon.'
+  vor: Wenn der Drang kommt, dann sage ich «Nein, jetzt nicht», stehe auf und verlasse den Raum.
 6:
   v:
   - Die Pläne des Fleissigen bringen sicher Gewinn.
@@ -24,44 +27,53 @@
   v:
   - Fall siebenmal hin, steh achtmal auf.
   - Japanisches Sprichwort
-  i: 'Nach einem Fall meldet sich die Scham: «Gib auf, du schaffst es sowieso nicht.» Genau dann zählt der nächste Schritt am meisten. Wer schnell wieder aufsteht, verliert wenig. Das Wichtigste nach einem Fall ist: nicht liegen bleiben.'
-  vor: Wenn ich falle, dann stehe ich sofort wieder auf, nicht erst, wenn ich mich wieder gut fühle.
-  a: Schreib einen Satz auf, den du dir nach einem Fall sagen willst, so freundlich, wie du es einem Freund sagen würdest.
+  i: 'Nach einem Fall meldet sich die Scham: «Gib auf, du schaffst es sowieso nicht.» Glaub ihr nicht. Mach es aber auch nicht klein und gib niemandem die Schuld. Sag dir, was wahr ist: Das war ich, und das will ich nicht mehr. Dann steh auf, und zwar jetzt. Wer schnell wieder aufsteht, verliert wenig. Wer liegen bleibt, fällt am selben Abend oft ein zweites Mal.'
+  vor: Wenn ich falle, dann stehe ich sofort auf und erzähle es noch am selben Tag meiner Vertrauensperson.
+  a: 'Schreib einen Satz auf, den du dir nach einem Fall sagen willst: ehrlich und ohne Beschimpfung, so wie ein guter Freund, der dich ernst nimmt.'
+  f: 'Wie gehe ich mit meinen Fehlern um: verstecke ich sie, oder stehe ich dazu?'
 9:
-  i: 'Barmherzigkeit mit sich selbst ist keine Schwäche. Studien zeigen: Wer nach einem Fehler freundlich mit sich umgeht, hat mehr Kraft, es besser zu machen, als wer sich verurteilt. Ein Fall ist ein Moment, kein Urteil über dein ganzes Leben.'
-  vor: 'Wenn ich heute an meine Fehler denke, dann lege ich eine Hand aufs Herz und sage: «Das ist schwer, und ich bin nicht allein damit.»'
-  a: 'Übe heute dreimal die kurze Selbstmitgefühls-Pause: wahrnehmen, dass es schwer ist; wissen, dass andere Ähnliches erleben; dir selbst etwas Gutes sagen.'
+  i: 'Freundlich mit sich zu sein ist keine Schwäche. Wer sich nach einem Fehler nur beschimpft, landet oft beim nächsten. Freundlich heisst aber nicht nachsichtig. Ein guter Trainer schreit dich nicht an, und er lässt dich auch nicht auf der Bank sitzen. Er sagt: Das war nicht gut, und du kannst es besser. Rede so mit dir. Ein Fall ist ein Moment und kein Urteil über dein Leben.'
+  vor: 'Wenn ich heute an meine Fehler denke, dann sage ich: «Das war falsch. Ich mache es jetzt besser.»'
+  a: 'Übe heute dreimal drei Schritte: sagen, was war, ohne es zu beschönigen; aufhören, dich zu beschimpfen; den nächsten guten Schritt sofort tun.'
+  f: Bin ich zu nachsichtig mit mir oder zu grausam?
 10:
   v:
   - Vergebung ändert nicht die Vergangenheit, aber sie weitet die Zukunft.
   - Paul Boese
-  i: Manche können anderen leicht vergeben, aber sich selbst nicht. Sie strafen sich weiter, oft mit genau den Gefühlen, die zum nächsten Fall führen. Sich selbst zu vergeben heisst nicht, alles gut zu finden. Es heisst, die Last abzulegen, um weitergehen zu können.
-  vor: 'Wenn ich mich heute verurteile, dann sage ich: «Ich darf neu anfangen.»'
-  a: Schreib einen kurzen Brief an dich selbst, so wie ein weiser, liebevoller Freund ihn dir schreiben würde.
+  i: 'Sich selbst zu vergeben heisst nicht, alles gut zu finden. Zuerst kommt die Verantwortung: Was habe ich getan, und wem hat es geschadet? Dann kommt das Gutmachen, soweit es geht. Und dann darfst du die Last ablegen. Wer den ersten Schritt auslässt, macht es sich zu leicht. Wer den letzten auslässt, straft sich weiter, oft mit genau den Gefühlen, die zum nächsten Fall führen.'
+  vor: 'Wenn mich heute etwas Altes plagt, dann frage ich: «Kann ich es noch gutmachen?» Wenn ja, tue ich es. Wenn nein, lasse ich es los.'
+  a: 'Schreib auf, was dich noch belastet. Mach zwei Spalten: «erledigt» und «noch gutzumachen». Die erste streichst du durch. Aus der zweiten nimmst du dir diese Woche einen Punkt vor.'
+  f: Wofür habe ich noch keine Verantwortung übernommen?
+11:
+  i: 'Ein Fall ist ernst. Mach ihn nicht klein und mach auch kein Drama daraus. Steh zuerst dazu. Dann nimm dir etwas vor, und zwar genau, denn «Ich passe besser auf» ändert nichts. Vier Fragen helfen: Was kam davor? Wo hätte ich gehen müssen? Was hat mir gefehlt? Was ändere ich ab heute? So stehst du nicht nur auf, sondern stehst klüger auf.'
+  vor: Wenn ich falle, dann stehe ich zuerst dazu, und am nächsten Tag beantworte ich ehrlich die vier Fragen.
 12:
   v:
-  - Lasst uns mit Ausdauer in dem Wettkampf laufen, der vor uns liegt.
+  - Lasset uns mit Ausdauer den uns obliegenden Wettkampf laufen.
   - Hebr 12,1
-  a: 'Leg fest, was du nach einem Fall innerhalb von 24 Stunden tust: Vertrauensperson informieren, die vier Fragen beantworten, Plan anpassen. Es kommt in deinen Plan. Unter «Anlaufstellen» findest du Fachleute, falls du mehr Unterstützung brauchst.'
-  i: Ein Ausrutscher ist ein einzelner Schritt. Ein Rückfall heisst, aufzugeben und in alte Muster zurückzukehren. Eine tief eingewurzelte Gewohnheit ist nicht in einem Tag überwunden. Das ist kein Freibrief, aber ein Grund zur Geduld mit dir. Wenn du mehrmals kurz nacheinander fällst, ist das ein Zeichen, mehr Hilfe zu holen, nicht ein Beweis, dass du versagst.
+  a: 'Leg fest, was du nach einem Fall innerhalb von 24 Stunden tust: dazu stehen, der Vertrauensperson schreiben, die vier Fragen beantworten, den Plan anpassen. Es kommt in deinen Plan. Unter «Anlaufstellen» findest du Fachleute, falls du mehr Unterstützung brauchst.'
+  i: Ein Ausrutscher ist ein einzelner Schritt. Ein Rückfall heisst, aufzugeben und in alte Muster zurückzukehren. Eine tief eingewurzelte Gewohnheit ist nicht an einem Tag überwunden. Das erklärt, warum es schwer ist, aber es ist keine Ausrede. Du bist nicht schuld an jedem Gefühl, aber du bist verantwortlich dafür, ob du die Mittel brauchst, die du hast. Wenn du mehrmals kurz nacheinander fällst, hol mehr Hilfe.
 13:
-  t: Aussprechen als Neuanfang
+  t: Aussprechen, was war
   v:
-  - Wer seine Vergehen verheimlicht, hat kein Glück; wer sie bekennt und lässt, findet Erbarmen.
+  - Wer seine Vergehungen verheimlicht, wird kein Gelingen haben; wer sie aber bekennt und aufgibt, wird Barmherzigkeit erlangen.
   - Spr 28,13
-  i: Was man ausspricht, verliert seine Macht im Verborgenen. Viele erleben, dass ein ehrliches Gespräch nach einem Fall der Moment ist, in dem sie wirklich wieder aufstehen. Es braucht keine Details, nur die Wahrheit, und einen Menschen, der zuhört, ohne zu verurteilen.
-  vor: Wenn ich falle, dann sage ich es bald einem vertrauten Menschen und warte nicht, bis ich mich besser fühle.
-  a: Überleg, wem du nach einem Fall davon erzählen würdest, und sprich mit dieser Person ab, dass du dich dann melden darfst.
-  f: Was hält mich davon ab, ehrlich zu sein?
+  i: 'Was man ausspricht, verliert seine Macht im Verborgenen. Aber sprich es richtig aus. «Es lief nicht so gut» ist noch nicht die Wahrheit. Sag, was es war und ungefähr wie oft, ohne Ausrede und ohne Einzelheiten. Das kostet Überwindung, und genau darum wirkt es. Und lass es nicht beim Reden: Zum Aussprechen gehört, dass du etwas änderst.'
+  vor: Wenn ich falle, dann sage ich es noch am selben Tag einem vertrauten Menschen und warte nicht, bis ich mich besser fühle.
+  a: Überleg, was du bisher verschwiegen hast, und schreib es in zwei, drei Sätzen auf. Sprich mit deiner Vertrauensperson einen Termin in den nächsten Tagen ab und sag es ihr.
+  f: Was habe ich bisher verschwiegen oder verharmlost?
+  hilfe: Kreisen deine Gedanken ständig um dieselbe Schuld, auch wenn du längst darüber gesprochen hast? Dann ist das ein Grund, mit einer Fachperson zu reden. Unter «Anlaufstellen» findest du Hilfe.
 14:
-  i: 'Das Wort von Tag 1 kommt zurück: Neu anfangen geht nicht nur am Anfang, sondern nach jedem Fall. Nach zwei Wochen hast du einen Plan für den Moment danach, und das nimmt dem Fall viel von seinem Schrecken. Manche spüren jetzt Unruhe oder Gereiztheit, andere kaum etwas. Beides sagt nichts darüber, ob du es schaffst.'
+  i: 'Das Wort von Tag 1 kommt zurück: Neu anfangen geht nicht nur am Anfang, sondern nach jedem Fall. Nach zwei Wochen weisst du, was dann zu tun ist: dazu stehen, es aussprechen, aufstehen, weitergehen. Das Ziel bleibt, nicht mehr zu fallen. Manche spüren jetzt Unruhe oder Gereiztheit, andere kaum etwas. Beides sagt nichts darüber, ob du es schaffst.'
 15:
   vor: Wenn etwas Unpassendes erscheint, dann schaue ich sofort weg und denke an etwas, das mir wichtig ist.
 16:
-  i: 'Ein alter Rat sagt: Du kannst nicht verhindern, dass Vögel über deinen Kopf fliegen, aber dass sie Nester bauen. Ein Gedanke, der kommt, ist noch keine Tat. Wer gegen ihn ankämpft, hält ihn oft fest. Besser ist: bemerken, benennen, weitergehen.'
+  i: 'Ein alter Rat sagt: Du kannst nicht verhindern, dass Vögel über deinen Kopf fliegen, aber dass sie Nester bauen. Für einen Gedanken, der kommt, kannst du nichts. Für den, den du behältst und ausmalst, schon. Was du im Kopf übst, tust du irgendwann. Darum: sofort abwenden und etwas anderes tun. Nicht prüfen, nicht verhandeln. Und wenn er zehnmal kommt und du ihn zehnmal abweist, hast du zehnmal gewonnen.'
+  vor: Wenn so ein Gedanke kommt, dann sage ich sofort «Nein» und wende mich dem zu, was ich gerade tue.
+  a: Übe heute das schnelle Abwenden, auch bei anderen Gedanken, etwa bei Groll oder Neid. Es ist dieselbe Fähigkeit.
 17:
   v:
-  - Ein Freund liebt zu jeder Zeit, und als Bruder für die Not ist er geboren.
+  - Unwandelbar liebt, wer ein Freund ist, und ein Bruder wird in der Not bewährt.
   - Spr 17,17
   ls:
     verheiratet:
@@ -72,16 +84,17 @@
   v:
   - Ein ungeprüftes Leben ist nicht lebenswert.
   - Sokrates
-  i: 'Seit Tag 1 machst du jeden Abend einen kurzen Rückblick. Heute lernst du eine ausführlichere Form: danken, ehrlich hinschauen, was gut und was schwer war, dir selbst verzeihen, was misslungen ist, und dir für morgen einen Schritt vornehmen. Fünf Minuten, die den Tag ehrlich machen.'
-  f: Was hat mir heute Sinn gegeben?
+  i: 'Seit Tag 1 machst du jeden Abend einen kurzen Rückblick. Heute lernst du eine ausführlichere Form: danken, ehrlich hinschauen, was gut war und was falsch, dazu stehen, und dir für morgen einen Schritt vornehmen. Beim zweiten Punkt geh nicht zu schnell weiter. Wer am Abend ehrlich ist, muss am Morgen nichts verdrängen. Fünf Minuten genügen.'
+  f: Was habe ich heute gut gemacht, und was nicht?
 19:
   t: Menschen, die stärken
   v:
   - Wenn du schnell gehen willst, geh allein. Wenn du weit gehen willst, geh mit anderen.
   - Afrikanisches Sprichwort
-  i: Du kämpfst nicht nur mit Werkzeugen. Menschen, die dich mögen und deine Werte teilen, geben Kraft, die kein Werkzeug ersetzt. Wer allein kämpft, wird schneller müde.
+  i: Du kämpfst nicht nur mit Werkzeugen. Menschen, die dich mögen und deine Werte teilen, geben Kraft, die kein Werkzeug ersetzt. Aber sie müssen auch wissen dürfen, wie es dir geht. Wer sich zurückzieht, sobald es schwer wird, wählt den Ort, an dem die Gewohnheit am stärksten ist. Geh hin, gerade wenn du keine Lust hast.
   vor: Wenn ich mich diese Woche zurückziehen will, dann treffe ich mich trotzdem mit jemandem.
   a: Plan für diese Woche ein Treffen mit einem Menschen, der dir guttut, oder besuche eine Gruppe, die dich interessiert.
+  f: Wer würde merken, wenn ich mich zurückziehe?
 20:
   v:
   - Erkenne dich selbst.
@@ -99,7 +112,7 @@
   i: 'Gute Hüter reden wenig und handeln. Sie schützen, was ihnen anvertraut ist, bevor Gefahr entsteht. Auch du darfst schützen, was dir anvertraut ist: dein Herz, deine Zeit, die Menschen um dich.'
 23:
   v:
-  - Süss ist der Schlaf des Arbeiters.
+  - Süss ist der Schlaf dem Arbeitsamen.
   - Koh 5,11
 24:
   v:
@@ -123,16 +136,21 @@
   i: 'Manche App dient dir wirklich. Andere sind nur da, weil sie schon immer da waren, und sie kosten dich jeden Tag Zeit, Ruhe und manchmal mehr. Heute gehst du sie einzeln durch und fragst: Brauche ich dich, oder habe ich mich nur an dich gewöhnt?
 
 
-    Verzichten tut weh. Du wirst etwas verpassen, und die Hand greift noch eine Weile ins Leere. Das heisst nicht, dass du es falsch machst. Freiheit hat einen Preis, und du darfst ihn spüren. Was du loslässt, macht Platz für das, was du wirklich liebst.'
+    Verzichten tut weh. Du wirst etwas verpassen, und die Hand greift noch eine Weile ins Leere. Das gehört dazu. Wer nie auf etwas verzichtet, ist nicht frei, sondern wird von jedem Wunsch herumgeschickt. Zahl den Preis bewusst, für das, was du wirklich liebst.'
 28:
   v:
   - Nicht weil es schwer ist, wagen wir es nicht, sondern weil wir es nicht wagen, ist es schwer.
   - Seneca
+30:
+  v:
+  - Wer die Gefahr kennt, ist schon halb gerettet.
+  - Sprichwort
+  i: 'Manche Auslöser liegen ausserhalb von dir: allein zu Hause, spät in der Nacht, ein bestimmtes Gerät, ein Hotelzimmer, Ferien ohne Struktur. Dass es sie gibt, ist nicht deine Schuld. Wer sie aber kennt und ohne Not aufsucht, hat sich schon halb entschieden. Sei hier streng mit dir. Der leichteste Zeitpunkt, Nein zu sagen, ist der, bevor du dort bist.'
 31:
-  i: 'Wer hungrig, ärgerlich, allein oder müde ist, ist verletzlich. Das gilt für jeden Menschen. Oft ist die Versuchung nur die falsche Antwort auf ein echtes Bedürfnis: nach Essen, Ruhe, Nähe oder Schlaf.'
+  i: 'Wer hungrig, ärgerlich, allein oder müde ist, ist verletzlich. Das gilt für jeden Menschen. Es entschuldigt nichts, aber es zeigt dir, wo du angreifbar bist. Oft ist die Versuchung nur die falsche Antwort auf ein echtes Bedürfnis: nach Essen, Ruhe, Nähe oder Schlaf. Sorge zuerst dafür. Das ist deine Aufgabe, niemand sonst kann sie dir abnehmen.'
 33:
   v:
-  - Seid nüchtern und wachsam!
+  - Seid nüchtern und wachet!
   - 1 Petr 5,8
   i: 'Jeder hat eigene Frühwarnzeichen: sich zurückziehen, gereizt sein, gute Gewohnheiten ausfallen lassen, länger aufbleiben, Menschen ausweichen. Eine Ampel hilft: Grün ist alles gut, Gelb heisst aufpassen, Rot heisst sofort handeln. Lumen kennt auch deine schwierigen Zeiten und erinnert dich daran.'
 34:
@@ -166,6 +184,8 @@
   - Die Wahrheit ist dem Menschen zumutbar.
   - Ingeborg Bachmann
   i: Wer mit einer Ausrede diskutiert, verliert oft. Besser ist ein kurzer, wahrer Satz, den du vorbereitet hast. Zu jeder Ausrede gibt es einen Gegen-Satz, der dich an das erinnert, was du wirklich willst.
+46:
+  a: Hinter diesen Bildern stehen Menschen, die ausgenutzt werden. Lösch heute endgültig alles, was du noch gespeichert hast, und schau nie wieder weg, wenn jemand sie zur Ware macht. Schreib dann auf, was echte Liebe für dich bedeutet.
 47:
   i: «Ich bin halt so.» «Ich schaffe es nie.» «Wenn die anderen wüssten, wer ich wirklich bin.» Solche Sätze fühlen sich wie Wahrheit an, sind aber Urteile. Du bist nicht dein Muster und nicht deine schlechteste Tat.
   vor: 'Wenn ich heute schlecht über mich denke, dann sage ich: «Ich bin mehr als meine Fehler.»'
@@ -174,10 +194,25 @@
   v:
   - Du bist der Himmel. Alles andere ist nur das Wetter.
   - Pema Chödrön
+  i: 'Mit einer Ausrede verhandelt man nicht. Sie hat mehr Übung als du und findet immer noch ein Argument. Stell sie vor die Tür: «Das ist nur ein Gedanke, und ich will ihn nicht.» Dann tu das Nächste, das zu tun ist. Du bist der, der den Gedanken bemerkt, nicht der, der ihm gehorchen muss.'
+  vor: 'Wenn heute ein Ausreden-Gedanke kommt, dann sage ich: «Das ist nur ein Gedanke, und ich will ihn nicht.»'
+  a: 'Übe das den ganzen Tag, auch bei Sorgen und Ärger: erkennen, abweisen, weitermachen.'
+50:
+  t: Weggehen, dann aushalten
+  v:
+  - Fliehe vor der Sünde wie vor einer Schlange; denn wenn du ihr zu nahe kommst, so ergreift sie dich.
+  - Sir 21,2
+  i: 'In Woche 1 hast du die Welle kennengelernt. Jetzt wirst du geübter. Die Reihenfolge ist immer dieselbe: zuerst weggehen, dann aushalten. Bleib nicht sitzen, um den Drang zu studieren. Steh auf und geh hinaus. Erst wenn du weg bist, hältst du aus, was noch in dir tobt: Atme ruhig, vier Sekunden ein, sechs Sekunden aus. Der Drang ist kein Befehl. Er wird schwächer, weil du nicht gehorchst.'
+  vor: Wenn der Drang kommt, dann gehe ich zuerst weg, und erst danach atme ich ruhig weiter, bis es vorbei ist.
+  a: 'Lauf deinen Fluchtweg heute einmal wirklich ab: Gerät hinlegen, aufstehen, Tür auf, hinaus. Übe draussen zwei Minuten den ruhigen Atem. Beides kommt in deinen Notfall-Plan.'
 51:
   v:
-  - Gefühle kommen und gehen wie Wolken am Himmel. Der bewusste Atem ist mein Anker.
-  - Thich Nhat Hanh
+  - Gehe deinen Begierden nicht nach und wende dich von deinem eigenen Willen ab.
+  - Sir 18,30
+  t: Verzichten üben
+  i: Wer gelernt hat, zu einem Stück Kuchen Nein zu sagen, kann es auch, wenn mehr auf dem Spiel steht. Verzicht ist Übung für den Ernstfall. Fast alle Kulturen kennen feste Tage des Verzichts, und Sportler wissen, dass man vor dem Wettkampf trainiert und nicht erst mittendrin. Ein Wunsch ist kein Befehl. Fang klein an, bleib dabei und mach kein Aufheben davon.
+  vor: Wenn ich heute etwas gern hätte, das ich nicht brauche, dann lasse ich es einmal bewusst weg.
+  a: 'Wähle einen festen Tag in der Woche, an dem du auf etwas verzichtest: Süsses, Alkohol, Musik unterwegs oder Unterhaltung am Bildschirm. Für heute genügt eines. Halte Mass: Verzicht soll dich frei machen, nicht krank und nicht stolz.'
 52:
   i: 'Eine Nachricht mitten in der Welle wirkt oft stärker als jedes andere Werkzeug. Sie holt dich aus dem Versteck und bricht den Bann. Es braucht keine langen Worte: «Schwerer Moment, denk an mich» reicht.'
 53:
@@ -199,9 +234,9 @@
   a: Übe heute zweimal die 5-4-3-2-1-Übung, einmal in Ruhe und einmal, wenn du unruhig bist. Kaltes Wasser über die Hände hilft zusätzlich.
   f: Wie hat es sich angefühlt, ganz im Moment zu sein?
 56:
-  i: 'Dein Notfall-Plan ist jetzt vollständig: beobachten, atmen, ein Satz, Ersatz. Der Notfall-Knopf in Lumen zeigt ihn dir, wann immer du ihn brauchst.'
+  i: 'Dein Notfall-Plan ist jetzt vollständig: weggehen, ruhig atmen, dein Satz, jemanden rufen, etwas Gutes tun. Und du hast etwas, das schon vorher wirkt: den festen Verzicht in jeder Woche. Der Notfall-Knopf in Lumen zeigt dir den Plan, wann immer du ihn brauchst.'
 57:
-  i: 'Du hast jetzt viele Werkzeuge: Hürden, Wenn-Dann-Sätze, die Welle, Gegen-Sätze. Doch Werkzeuge allein ermüden. Diese Woche geht es um die Quellen, aus denen deine Kraft kommt: Stille, Werte, Dankbarkeit, Menschen. Wer jeden Tag aus einer Quelle schöpft, kämpft nicht mehr aus Pflicht, sondern aus Überzeugung.'
+  i: 'Du hast jetzt viele Werkzeuge: Hürden, Wenn-Dann-Sätze, den Fluchtweg, Gegen-Sätze. Doch Werkzeuge allein ermüden. Diese Woche geht es um die Quellen, aus denen deine Kraft kommt: Stille, Werte, Dankbarkeit, Menschen. Halte deine stille Zeit auch dann, wenn du nichts dabei spürst. Kraft kommt aus Treue, nicht aus Stimmung.'
   vor: Wenn meine stille Zeit kommt, dann lasse ich alles andere zehn Minuten liegen.
   a: Leg eine feste tägliche Zeit von zehn Minuten für Stille, Lesen oder Nachdenken fest und trag sie in den Kalender ein. Schreib in deinen Plan, was dir Kraft gibt.
 58:
@@ -216,9 +251,9 @@
 59:
   t: Worte, die tragen
   v:
-  - Dein Wort ist meinem Fuss eine Leuchte, ein Licht für meine Pfade.
+  - Dein Wort ist meinen Füssen eine Leuchte auf meinen Wegen.
   - Ps 119,105
-  i: Gute Worte tragen durch schwere Tage. Wer jeden Tag ein paar Zeilen liest, die ihn stärken, ob Weisheiten, ein gutes Buch oder alte Texte, hat in schwierigen Momenten Worte zur Hand.
+  i: Gute Worte tragen durch schwere Tage. Wer jeden Tag ein paar Zeilen liest, die ihn stärken, ob Weisheiten, ein gutes Buch oder alte Texte, hat im schwierigen Moment etwas zur Hand. Lies nicht nur, was dir recht gibt. Gerade der Satz, der dich stört, ist oft für dich.
   vor: Wenn ich heute einen freien Moment habe, dann lese ich zuerst etwas, das mich stärkt.
   a: Lies den Gedanken des Tages in Lumen oder ein paar Seiten aus einem guten Buch. Schreib einen Satz auf, den du durch den Tag mitnimmst.
 60:
@@ -235,7 +270,7 @@
   v:
   - Was hinter uns liegt und was vor uns liegt, ist nichts im Vergleich zu dem, was in uns liegt.
   - Ralph Waldo Emerson zugeschrieben
-  i: 'Werte sind wie ein Kompass: Sie zeigen die Richtung, auch wenn der Weg schwer ist. Wer weiss, was ihm wirklich wichtig ist, etwa Treue, Ehrlichkeit, Liebe, Freiheit, entscheidet in schweren Momenten klarer.'
+  i: 'Werte sind wie ein Kompass: Sie zeigen die Richtung, auch wenn der Weg schwer ist. Aber ein Wert, der dich nie etwas kostet, ist nur eine Meinung. Treue zeigt sich, wenn Untreue leicht wäre, und Ehrlichkeit, wenn eine Lüge bequemer wäre. Frag dich darum nicht nur, was dir wichtig ist, sondern auch, woran man es sieht.'
   vor: 'Wenn ich heute vor einer Entscheidung stehe, dann frage ich: Was passt zu meinen Werten?'
   a: Schreib deine fünf wichtigsten Werte auf und zu jedem, wie dein Weg ihn schützt. Sie kommen in deinen Plan.
   plan: kraft
@@ -255,34 +290,37 @@
   - Mahatma Gandhi
 64:
   v:
-  - Und siehe, es war sehr gut.
+  - Und Gott sah alles, was er gemacht hatte, und es war sehr gut.
   - Gen 1,31
-  i: 'Die letzte Etappe beginnt mit einer guten Botschaft: Deine Sexualität ist gut. Sie ist kein Feind. Freiheit heisst nicht, sie zu verachten, sondern sie in die Liebe einzufügen, als Ausdruck von Nähe, Treue und Hingabe.'
-  vor: 'Wenn ich heute verkrampft oder ängstlich über Sexualität denke, dann erinnere ich mich: Sie ist gut.'
+  i: 'Die letzte Etappe beginnt mit einer guten Botschaft: Deine Sexualität ist gut. Sie ist kein Feind. Gerade darum ist sie zu schade für den Bildschirm und zu schade für jemanden, der dir nichts bedeutet. Sie gehört in eine Liebe, die treu ist und Verantwortung übernimmt. Freiheit heisst nicht, sie zu verachten. Sie heisst, so hoch von ihr zu denken, dass man sie nicht verschleudert.'
+  vor: 'Wenn ich heute schlecht oder leichtfertig über Sexualität denke, dann erinnere ich mich: Sie ist gut, und sie gehört zur Liebe.'
+  a: 'Schreib auf, wie du über Sexualität denkst: mit Angst, mit Leichtsinn oder mit Achtung? Was möchtest du daran ändern?'
 65:
   v:
   - Man sieht nur mit dem Herzen gut. Das Wesentliche ist für die Augen unsichtbar.
   - Antoine de Saint-Exupéry
 66:
-  i: 'Der Philosoph Karol Wojtyła schrieb, das Gegenteil von Liebe sei nicht Hass, sondern einen Menschen zu benutzen. Liebe fragt: Was ist gut für dich? Benutzen fragt: Was habe ich davon? Jeder Tag in Freiheit ist eine Übung in dieser Liebe.'
+  i: 'Schon Aristoteles unterschied zwei Arten zu lieben. Einem Freund willst du Gutes, und zwar um seinetwillen. Auch vom Wein sagt man, man liebe ihn, aber dabei willst du nicht sein Wohl, du willst ihn haben. Pornografie macht aus Menschen Wein: Man geniesst sie, und dann stellt man sie weg. Wer liebt, fragt nicht zuerst, was er davon hat. Jeder Tag in Freiheit ist eine Übung darin.'
 67:
   v:
   - Der Körper ist der Übersetzer der Seele ins Sichtbare.
   - Christian Morgenstern
-  i: 'Der Leib sagt etwas aus. In einer treuen Liebe sagt er «Ich schenke mich dir ganz». Pornografie lässt den Leib lügen: Sie zeigt Hingabe, wo keine ist. Wer das versteht, sucht nicht weniger Liebe, sondern echte.'
+  i: 'Ein Körper gehört immer zu einem Menschen, mit einem Namen und einer Geschichte. In einer treuen Liebe sagt er: Ich meine dich, ganz und nicht nur heute. Pornografie zeigt eine Hingabe, wo keine ist. Wer zuschaut, gewöhnt sich daran, den Menschen zu übersehen. Das kannst du dir wieder abgewöhnen, aber nur, wenn du aufhörst.'
   a: Schreib auf, was Nähe und Zärtlichkeit für dich in einer echten Beziehung bedeuten.
+  t: Was der Körper sagt
+  f: Habe ich heute in jedem, den ich sah, den Menschen gesehen?
 68:
-  i: Treue beginnt nicht erst in einer festen Beziehung. Sie beginnt mit kleinen Entscheidungen, wenn niemand zusieht. Jeder Tag, an dem du deinem Weg treu bleibst, ist ein Geschenk an die Menschen, die du liebst.
+  i: Treue beginnt nicht erst in einer festen Beziehung. Sie beginnt mit kleinen Entscheidungen, wenn niemand zusieht. Wer du bist, zeigt sich genau dann. Jeder Tag, an dem du deinem Weg treu bleibst, ist ein Geschenk an die Menschen, die du liebst.
   ls:
     single:
       i: Treue beginnt nicht erst in einer festen Beziehung. Sie beginnt mit kleinen Entscheidungen, wenn niemand zusieht. Was du heute für dein Herz tust, ist ein Geschenk an die Liebe deines Lebens.
     getrennt:
-      i: 'Treue gilt auch in einer neuen Lebenslage: Treue zu dir selbst und zu deinen Werten. Nach einer Trennung oder einem Verlust ist man verletzlich. Gerade jetzt verdient dein Herz Schutz und Geduld.'
+      i: Nach einer Trennung oder einem Verlust ist man verletzlich, und der Wunsch nach Trost ist gross. Such keinen schnellen Ersatz, weder am Bildschirm noch bei einem Menschen. Beide haben Besseres verdient, du und der andere. Bleib dir und deinen Werten treu, und nimm dir die Zeit, die dein Herz braucht. Trauern ist Arbeit, und du musst sie nicht allein tun.
     beziehung:
-      i: Treue wächst schon in einer jungen Beziehung, in kleinen Entscheidungen und klaren Grenzen. Paare, die offen über ihre Grenzen sprechen, schützen ihre Liebe. Ehrlichkeit über deinen Kampf braucht den richtigen Moment und oft Begleitung, aber Geheimnisse belasten auf Dauer.
-      a: Überlege, welche Grenzen ihr als Paar braucht, und wie und wann du ehrlich über deinen Weg sprechen könntest. Deine Vertrauensperson oder eine Fachperson kann dabei helfen.
+      i: Treue wächst schon in einer jungen Beziehung, in kleinen Entscheidungen und klaren Grenzen. Wer liebt, kann warten, und wer drängt, denkt an sich. Sprecht offen darüber, was ihr einander versprochen habt und was nicht. Ein Geheimnis wie dieses belastet eine Beziehung auf Dauer. Ehrlichkeit braucht den richtigen Moment und oft Begleitung, aber sie braucht einen Tag und kein «Irgendwann».
+      a: Überlege, welche Grenzen ihr als Paar braucht. Sprich mit deiner Vertrauensperson oder einer Fachperson darüber, wie und wann du ehrlich über deinen Weg reden willst, und legt einen Zeitpunkt fest.
     verheiratet:
-      i: 'In der Ehe ist Treue mehr als nicht fremdzugehen. Sie zeigt sich im Blick, in den Gedanken, in der Zeit, die man schenkt. Pornografie verletzt diese Treue, auch wenn der Ehepartner nichts davon weiss. Wenn Vertrauen verletzt ist, kann es wieder wachsen: mit Ehrlichkeit, Geduld und oft mit Begleitung.'
+      i: 'In der Ehe ist Treue mehr als nicht fremdzugehen. Sie zeigt sich im Blick, in den Gedanken, in der Zeit, die man schenkt. Pornografie ist eine Form der Untreue, auch wenn dein Ehepartner nichts davon weiss. Das zu hören tut weh. Aber du hast ein Versprechen gegeben, und es gilt auch heute Abend. Verletztes Vertrauen kann wieder wachsen: mit Ehrlichkeit, Geduld und oft mit Begleitung.'
       a: Überlege, wie du deinem Ehepartner heute Treue zeigen kannst. Wenn Ehrlichkeit über deinen Kampf ansteht, sprich zuerst mit einer Fachperson oder deiner Vertrauensperson darüber, wie und wann.
 69:
   a: Schreib einen Brief an den Menschen, den du liebst oder einmal lieben wirst, über deinen Weg. Du musst ihn niemandem zeigen.
@@ -295,9 +333,10 @@
       a: Schreib einen Brief an deinen zukünftigen Mann. Du musst ihn niemandem zeigen.
     getrennt:
       a: 'Schreib einen Brief an dich selbst über deine Zukunft: was du loslassen und was du hoffen willst. Du musst ihn niemandem zeigen.'
+  i: Ein Brief an einen Menschen, den man liebt, macht klar, wofür man kämpft. Er muss nie abgeschickt werden. Aber er erinnert dich an schweren Tagen daran, dass deine Regeln die Liebe schützen und ihr nicht im Weg stehen.
 70:
   v:
-  - Die Liebe hört niemals auf.
+  - Die Liebe hört nie auf.
   - 1 Kor 13,8
 71:
   v:
@@ -318,7 +357,7 @@
   v:
   - Man muss dem Geist Ruhe gönnen; ausgeruht erhebt er sich besser und schärfer.
   - Seneca
-  i: 'Ein fester Ruhetag in der Woche ist ein Geschenk: Zeit zum Ausruhen, für Menschen und die Natur. Wer ihn nicht gestaltet, verliert ihn leicht an den Bildschirm. Ein guter Ruhetag schenkt Kraft für die ganze Woche.'
+  i: 'Ein fester Ruhetag in der Woche ist keine Belohnung, die du dir verdienen musst, und auch kein Tag, an dem alles egal ist. Er braucht einen Plan: Ruhe, Menschen, Natur. Wer ihn nicht gestaltet, verliert ihn leicht an den Bildschirm. Steh auch an diesem Tag auf und lass das Handy die ersten Stunden liegen. Du merkst am Montag, ob du dich ausgeruht oder nur betäubt hast.'
   vor: Wenn mein Ruhetag kommt, dann plane ich ihn bewusst und nicht nur mit dem Bildschirm.
   a: 'Plane deinen nächsten Ruhetag: etwas mit Menschen, etwas in der Natur, echte Ruhe.'
   f: Wie sieht ein Ruhetag aus, der mir guttut?
@@ -328,20 +367,27 @@
   - Sprichwort
 78:
   v:
-  - Wer zu stehen meint, der gebe Acht, dass er nicht fällt.
+  - Wer demnach zu stehen vermeint, sehe zu, dass er nicht falle.
   - 1 Kor 10,12
+79:
+  i: 'Viele fallen nicht im Alltag, sondern wenn der Alltag fehlt: in den Ferien, im Hotel, allein zu Hause, an Feiertagen oder nach einem grossen Erfolg. Wer diese Zeiten kennt, kann sie vorbereiten.
+
+
+    Denk dabei auch weiter. Dein Leben ist begrenzt, und niemand weiss, wie lang es dauert. Worauf möchtest du am Ende zurückschauen? Kaum jemand wird sich dann mehr Stunden am Bildschirm wünschen. Lebe so, dass du jeden Abend dazu stehen kannst.'
+  a: 'Schreib deine Risikozeiten auf und zu jeder, was du vorher tust: Geräte schützen, Menschen informieren, Tage planen.'
+  f: Kann ich heute Abend zu meinem Tag stehen?
 80:
   v:
   - Auch aus Steinen, die einem in den Weg gelegt werden, kann man Schönes bauen.
   - Johann Wolfgang von Goethe zugeschrieben
 81:
   v:
-  - Kommt Übermut, kommt auch Schande; doch bei den Bescheidenen ist die Weisheit.
+  - Wo Hochmut ist, da wird auch Schande sein; wo aber Demut ist, da auch Weisheit.
   - Spr 11,2
   i: 'Was du in diesen Wochen erreicht hast, verdankst du auch anderen: Menschen, die dich begleitet haben, und guten Umständen. Wer das weiss, bleibt bescheiden und dankbar. Dankbarkeit schützt doppelt: Sie macht froh, und sie hält wach.'
   vor: Wenn ich heute stolz auf mich werde, dann denke ich an die, die mir geholfen haben.
 82:
-  i: 'Der Weg endet nicht an Tag 90. Wer begleitet bleibt, bleibt frei. Überlege, wie es weitergeht: regelmässige Gespräche mit deiner Vertrauensperson, eine Gruppe, vielleicht eine Fachperson.'
+  i: 'Der Weg endet nicht an Tag 90. Wer begleitet bleibt, hält eher stand. Lege heute drei Dinge fest: regelmässige Gespräche mit deiner Vertrauensperson, eine Gruppe oder einen Menschen, der dich fragen darf, wie es wirklich steht, und den Tag, an dem du dir Hilfe bei einer Fachperson holst, falls es wieder schlimmer wird.'
 83:
   v:
   - Ein Ziel ohne Plan ist nur ein Wunsch.
@@ -355,7 +401,7 @@
   v:
   - Wenn ich weiter gesehen habe, so deshalb, weil ich auf den Schultern von Riesen stand.
   - Isaac Newton
-  i: Vorbilder sind keine fehlerlosen Menschen. Viele grosse Menschen haben gekämpft, sind gefallen und wieder aufgestanden. Ein Vorbild, dessen Geschichte du kennst, begleitet dich ein Leben lang.
+  i: Vorbilder sind keine fehlerlosen Menschen. Viele haben gekämpft, sind gefallen und wieder aufgestanden. Such dir keines, das bequem ist. Such einen Menschen, der seine Fehler zugegeben und sich wirklich geändert hat. Seine Geschichte lässt dir keine Ausrede, und genau darum hilft sie.
   vor: Wenn es schwer wird, dann denke ich an mein Vorbild.
   a: Wähle einen Menschen als Vorbild, aus deinem Umfeld oder aus der Geschichte, und lies etwas über ihn.
   f: Welches Vorbild spricht mich an, und warum?
@@ -372,10 +418,11 @@
   v:
   - Wir sind, was wir wiederholt tun.
   - nach Aristoteles
-  i: Ein Lebensplan hält die guten Gewohnheiten fest, damit sie nicht im Alltag verschwinden. Fünf feste Punkte genügen, etwa Stille, Schlaf, Bewegung, Gemeinschaft und Gespräche mit der Vertrauensperson. Er ist kein Gesetz, sondern ein Geländer.
+  i: 'Ein Lebensplan hält fest, was du dir vorgenommen hast, damit es nicht im Alltag verschwindet. Fünf feste Punkte genügen: Stille, ein Verzicht in der Woche, Gespräche mit der Vertrauensperson, genug Schlaf, Bewegung. Nimm dir nicht zu viel vor. Aber was du dir vornimmst, das halte, auch an Tagen ohne Lust. Gerade an ihnen entscheidet es sich.'
   ls:
     verheiratet:
-      i: Ein Lebensplan hält die guten Gewohnheiten fest, damit sie nicht im Alltag verschwinden. Fünf feste Punkte genügen, etwa Stille, Schlaf, Bewegung, Gespräche mit der Vertrauensperson und Zeit zu zweit. Er ist kein Gesetz, sondern ein Geländer für dich und eure Ehe.
+      i: 'Ein Lebensplan hält fest, was du dir vorgenommen hast, damit es nicht im Alltag verschwindet. Fünf feste Punkte genügen: Stille, ein Verzicht in der Woche, Gespräche mit der Vertrauensperson, genug Schlaf und feste Zeit zu zweit. Nimm dir nicht zu viel vor. Aber was du dir vornimmst, das halte. Dein Ehepartner und eure Kinder leben davon, dass man sich auf dich verlassen kann.'
+  a: Schreib deinen Lebensplan mit fünf festen Punkten für die Zeit nach dem Weg. Zeig ihn deiner Vertrauensperson. Er kommt in deinen Plan.
 88:
   v:
   - Es ist besser, ein Licht anzuzünden, als über die Dunkelheit zu klagen.
@@ -389,9 +436,6 @@
   v:
   - Wenn sich eine Tür schliesst, öffnet sich eine andere.
   - Alexander Graham Bell
-  i: '90 Tage! Du bist nicht am Ende, sondern an einer offenen Tür. Du bist nicht «geheilt», aber gefestigt: mit einem Plan und mit Menschen an deiner Seite. Freiheit ist kein Ziel, das man einmal erreicht, sondern ein Weg, den man jeden Tag neu wählt. Heute darfst du feiern.'
+  i: '90 Tage! Du bist nicht am Ende, sondern an einer offenen Tür. Du bist gefestigt: mit einem Plan und mit Menschen an deiner Seite. Der Kampf ist damit nicht vorbei, du nimmst ihn jeden Tag neu auf. Aber du kämpfst nicht mehr allein und nicht mehr ohne Mittel. Freiheit ist kein Ziel, das man einmal erreicht, sondern eine Entscheidung, die man jeden Morgen trifft. Heute darfst du feiern.'
   a: Feiere heute! Erzähl deiner Vertrauensperson davon und gönn dir etwas Schönes. Morgen wartet deine Urkunde.
-30:
-  v:
-  - Wer die Gefahr kennt, ist schon halb gerettet.
-  - Sprichwort
+  vor: Wenn ich morgen aufwache, dann wähle ich wieder die Freiheit.

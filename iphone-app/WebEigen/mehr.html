@@ -51,6 +51,15 @@ body.ordnen #l,body.ordnen #q,body.ordnen #timer,body.ordnen #funde{display:none
 #timer{display:none;margin:14px 16px 0;background:#26304f;color:#fff;border-radius:14px;padding:11px 16px;justify-content:space-between;align-items:center;font-size:15px;cursor:pointer}
 #timer.an{display:flex}
 .fav.ordnen .f{touch-action:none;cursor:grab;animation:wackeln .35s ease-in-out infinite alternate}.fav.ordnen .f.zieht{opacity:.45;animation:none}@keyframes wackeln{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@media (prefers-reduced-motion:reduce){.fav.ordnen .f{animation:none}}
+/* Übersicht (25.12.: «wie viel auf einer Seite gezeigt wird»): Favoriten, sechs Themen, Einstellungen. Alles Weitere liegt eine Ebene tiefer */
+.themen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 16px 0}
+.themen .th{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:16px;min-height:104px;box-sizing:border-box;padding:14px 16px;border:1px solid #eadfcd;border-radius:20px;background:#fffdf9;color:inherit;font:600 17px LumenText,-apple-system,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.themen .th:active{opacity:.6}.themen .th .t{width:40px;height:40px;border-radius:11px}
+#zurueck{display:none;border:0;background:none;padding:0 20px;min-height:44px;margin-top:4px;color:var(--acc,#a8781f);font:400 17px LumenText,-apple-system,sans-serif;cursor:pointer}
+body.thema #zurueck{display:block}body.thema .kopf{margin-top:0}body.thema #av,body.thema #q,body.thema #favTeil{display:none}
+body.thema .grp:first-child{margin-top:6px}
+.fav.frei{background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0 14px}.fav.frei .t{width:58px;height:58px;border-radius:15px}
+body.thema .fav.frei{margin-top:14px;gap:22px 4px}.fav .plus .t{border-color:var(--ruhe-linie,#ddd)!important}
 /* Alles finden: Treffer aus den eigenen Sachen */
 .row mark{background:none;color:var(--acc,#a8781f);font-weight:700}
 #funde .row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -60,10 +69,11 @@ body.ordnen #l,body.ordnen #q,body.ordnen #timer,body.ordnen #funde{display:none
 #funde .alle{justify-content:center;color:var(--acc,#a8781f);font-weight:600;font-size:15px}
 #funde .fuss{margin:14px 36px 0;color:var(--mut,#857a6a);font-size:12.5px;text-align:center}
 </style><link rel="stylesheet" href="ios.css"></head><body>
-<div class="kopf"><h1>Mehr</h1><button class="av" id="av" aria-label="Mein Profil"></button></div>
+<button type="button" id="zurueck">‹ Mehr</button>
+<div class="kopf"><h1 id="titel">Mehr</h1><button class="av" id="av" aria-label="Mein Profil"></button></div>
 <input id="q" type="search" placeholder="Alles finden" autocomplete="off" autocorrect="off">
-<div id="favTeil"><div class="grp">Deine Favoriten <a id="anpassen" role="button">Bearbeiten</a></div><div class="fav" id="fav"></div><p id="favTipp" hidden></p><div id="favMehr" hidden></div></div>
-<div id="timer"><span id="tTitel">Timer</span><b id="tRest"></b></div>
+<div id="favTeil"><div class="grp">Favoriten <a id="anpassen" role="button">Bearbeiten</a></div><div class="fav frei" id="fav"></div><p id="favTipp" hidden></p><div id="favMehr" hidden></div></div>
+<div id="timer"><span id="tTitel">Wecker</span><b id="tRest"></b></div>
 <div id="l"></div>
 <div id="funde"></div>
 <script src="symbole.js"></script><script src="webapps.js"></script><script src="alles-finden.js"></script>
@@ -72,11 +82,15 @@ body.ordnen #l,body.ordnen #q,body.ordnen #timer,body.ordnen #funde{display:none
 const L = window.lumen, $ = id => document.getElementById(id), T = s => (window.t ? window.t(s) : s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const TABS = ['programm', 'home']; // liegen unten in der Leiste
-let alleAn = false;
+// Sechs Themen statt einer langen Liste: Titel, Symbol, Gruppen aus symbole.js
+const THEMEN = [['Mein Weg', 'weg', ['Mein Weg']], ['Glaube', 'gebete', ['Glaube']], ['Planen', 'aufgaben', ['Planen und Kontakt']], ['Web-Apps', 'werkzeuge', ['Web-Apps']], ['Werkzeuge', 'dokumente', ['Dokumente und Wissen', 'Praktisches']], ['Hilfe', 'anlaufstellen', ['Hilfe und Begleitung']]];
+const EINST = [['Schutz', ['kindinfo', 'settings', 'touchid', 'status', 'bilderwarnung', 'durchatmen', 'meldungen', 'wochenbericht']], ['Für dich', ['profil', 'passwoerter', 'darstellung', 'mitteilungen', 'tagesablauf', 'standardbrowser']], ['Daten und Hilfe', ['abgleich', 'sicherung', 'zuhause', 'hilfe', 'rueckmeldung', 'datenschutz']]];
+let thema = null, oben = 0; // offenes Thema, Scrollstand der Übersicht
 let kind = false; // iPhone eines Kindes (Kinder.swift)
 let standard = false, tipp = false, melden = false, bericht = false, messenger = [], fehlt = [], gruppen = [], fav = [], ordnen = false;
 const sym = (k, n) => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w && w.icon ? `<img src="${w.icon}" alt="">` : window.lumenSvg(k, n || 20); };
 const name = k => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w ? w.name : (window.LUMEN_NAMEN[k] || k); };
+const zname = (k, t) => k === 'settings' ? 'Schutz und Freigaben' : t; // innerhalb von «Einstellungen»
 const row = (k, titel, sub) => `<div class="row" data-k="${esc(k)}" role="button"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k)}</div><div class="x"><b>${esc(titel)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><span class="ch" aria-hidden="true">›</span></div>`;
 function bauen() {
   gruppen = window.lumenGruppen(messenger).filter(([g]) => g !== 'Meine Web-Apps' && g !== 'Microsoft 365').map(([g, l]) => [g, l.filter(([k]) => !fehlt.includes(k) && !TABS.includes(k)).map(([k, s]) => [k, name(k), s])]);
@@ -95,7 +109,7 @@ const favListe = () => fav.filter(k => !TABS.includes(k) && !fehlt.includes(k));
 function favZeigen() {
   const l = favListe();
   $('fav').innerHTML = l.map(k => `<div class="f" data-k="${esc(k)}" role="button"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k, 24)}</div>${esc(T(name(k)))}${ordnen ? `<button class="weg" data-weg="${esc(k)}" aria-label="${esc(T('Entfernen'))}: ${esc(T(name(k)))}"><i></i></button>` : ''}</div>`).join('')
-    + (ordnen ? '' : `<div class="f plus" id="favPlus" role="button"><div class="t">+</div>${esc(T('Hinzufügen'))}</div>`);
+    + (ordnen || l.length ? '' : `<div class="f plus" id="favPlus" role="button"><div class="t">+</div>${esc(T('Hinzufügen'))}</div>`);
   $('fav').hidden = ordnen && !l.length;
   $('fav').classList.toggle('ordnen', ordnen); document.body.classList.toggle('ordnen', ordnen);
   $('anpassen').textContent = T(ordnen ? 'Fertig' : 'Bearbeiten'); $('anpassen').hidden = !ordnen && !l.length;
@@ -116,19 +130,25 @@ async function favSetzen(l) {
 function bearbeiten(an) { ordnen = an; if (an) $('q').blur(); favZeigen(); scrollTo(0, 0); }
 function zeigen() {
   const q = $('q').value.trim().toLowerCase();
-  $('favTeil').hidden = !!q;
-  // Ruhig (echtes iPhone 21.12.: «alles viel zu voll»): zuerst nur das Wichtigste ohne Untertitel, der Rest unter «Alle Werkzeuge»
-  const da = new Map(gruppen.flatMap(([, l]) => l).map(x => [x[0], x]));
-  const kurz = (titel, ks, mehr) => { const li = ks.filter(k => da.has(k)); return li.length || mehr ? `${titel ? `<div class="grp">${esc(T(titel))}</div>` : ''}<div class="box">${li.map(k => row(k, da.get(k)[1], '')).join('')}${mehr || ''}</div>` : ''; };
-  const alleZeile = `<div class="row" id="alleAuf" role="button" aria-expanded="${alleAn}"><div class="t navy">${window.lumenSvg('werkzeuge', 20)}</div><div class="x"><b>${esc(T('Alle Werkzeuge'))}</b></div><span class="ch auf" aria-hidden="true">›</span></div>`;
-  let h = q ? '' : kurz('Glaube und Weg', ['tagebuch', 'bibel', 'heute', 'gebete', 'beichte', 'anlaufstellen']) + kurz('Werkzeuge', ['tagesablauf', 'kalender', 'aufgaben', 'notizen', 'dokumente'], alleZeile);
+  $('favTeil').hidden = !!q; document.body.classList.toggle('thema', !!thema && !q); $('titel').textContent = T(thema && !q ? thema : 'Mehr'); $('zurueck').textContent = '‹ ' + T('Mehr');
+  const da = new Map(gruppen.flatMap(([, l]) => l).map(x => [x[0], x])), themen = THEMEN.map(([t, k, gs]) => [t, k, gruppen.filter(([g]) => gs.includes(g))]).filter(([, , l]) => l.length);
+  const kasten = (l, sub) => `<div class="box">${l.map(([k, t, u]) => row(k, T(zname(k, t)), sub ? T(u || '') : '')).join('')}</div>`;
+  let h = '';
+  if (!q && !thema) h = `<div class="themen">${themen.map(([t, k]) => `<button type="button" class="th" data-thema="${esc(t)}"><span class="t ${window.LUMEN_TON[k] || 'gold'}">${sym(k, 24)}</span>${esc(T(t))}</button>`).join('')}</div><div class="box ende"><div class="row" data-thema="Einstellungen" role="button"><div class="t">${sym('settings')}</div><div class="x"><b>${esc(T('Einstellungen'))}</b></div><span class="ch" aria-hidden="true">›</span></div></div>`;
+  else if (!q && thema === 'Einstellungen') {
+    const weg = new Set(EINST.flatMap(([, l]) => l)), rest = gruppen.filter(([g]) => g === 'Persönlich' || g === 'Lumen').flatMap(([, l]) => l).filter(([k]) => !weg.has(k)); // was neu dazukommt, geht nie verloren
+    h = EINST.map(([t, ks], i) => [t, [...ks.filter(k => da.has(k)).map(k => da.get(k)), ...(i === 2 ? rest : [])]]).filter(([, l]) => l.length).map(([t, l]) => `<div class="grp">${esc(T(t))}</div>` + kasten(l)).join('');
+  } else if (!q) {
+    const gs = (themen.find(([t]) => t === thema) || [, , []])[2];
+    h = thema === 'Web-Apps' ? `<div class="fav frei">${gs[0][1].map(([k, t]) => `<div class="f${k === 'werkzeuge' ? ' plus' : ''}" data-k="${esc(k)}" role="button"><div class="t ${window.LUMEN_TON[k] || 'gold'}">${k === 'werkzeuge' ? '+' : sym(k, 30)}</div>${esc(T(k === 'werkzeuge' ? 'Hinzufügen' : t))}</div>`).join('')}</div>`
+      : gs.map(([g, l]) => (gs.length > 1 ? `<div class="grp">${esc(T(g))}</div>` : '') + kasten(l, true)).join('');
+  }
   // Beim Suchen auch, was kein eigenes Symbol mehr hat (Nachschlagen, Gemeinsam unterwegs, Fokuszeiten)
   const dazu = q && !kind ? window.LUMEN_SUCHE_DAZU.map(([g, l]) => [T(g), l.filter(([k]) => k !== 'mitteilungen').map(([k, s]) => [k, name(k), s])]) : [];
-  if (q || alleAn) for (const [g, l] of [...gruppen, ...dazu]) {
+  if (q) for (const [g, l] of [...gruppen, ...dazu]) {
     const li = l.filter(([k, t, s]) => !q || (t + ' ' + (s || '') + ' ' + T(t) + ' ' + T(s || '')).toLowerCase().includes(q));
     if (li.length) h += `<div class="grp">${esc(g)}</div><div class="box">${li.map(([k, t, s]) => row(k, t, s)).join('')}</div>`;
   }
-  if (!q && !alleAn) h += kurz('', ['kindinfo', 'mitteilungen', 'darstellung', 'standardbrowser', 'wochenbericht', 'meldungen', 'durchatmen', 'settings', 'hilfe']).replace('class="box"', 'class="box ende"');
   leer = !h; $('l').innerHTML = h; fundeZeigen();
 }
 // ---------- Alles finden: Dokumente, Notizen, Kalender, Aufgaben, Mail, Tagebuch, Kontakte (AllesFinden.swift) ----------
@@ -164,7 +184,9 @@ $('funde').addEventListener('click', e => {
   else if (f) { $('q').blur(); L.schnellsuche('fund', { b: f.dataset.b, id: f.dataset.id }); }
   else if (e.target.closest('#schloss')) { $('q').blur(); L.schnellsuche('entsperren'); }
 });
-$('l').addEventListener('click', e => { if (e.target.closest('#alleAuf')) { alleAn = !alleAn; zeigen(); } });
+const themaZeigen = t => { if (t) oben = scrollY; thema = t; zeigen(); scrollTo(0, t ? 0 : oben); if (t) $('zurueck').focus({ preventScroll: true }); };
+$('l').addEventListener('click', e => { const t = e.target.closest('[data-thema]'); if (t) themaZeigen(t.dataset.thema); });
+$('zurueck').addEventListener('click', () => themaZeigen(null));
 const oeffnen = e => { const r = e.target.closest('[data-k]'); if (r && !ordnen) L.ui('seite', r.dataset.k); };
 $('l').addEventListener('click', oeffnen);
 let langGedrueckt = false; // der Tipp nach dem langen Drücken öffnet nichts
@@ -217,7 +239,7 @@ function timerZeigen(s) {
   if (!tStand) { $('timer').classList.remove('an'); return; }
   const male = () => {
     const rest = Math.max(0, Math.round((tStand.ende - Date.now()) / 1000));
-    $('tTitel').textContent = '⏱ ' + (tStand.titel || T('Timer')) + (tStand.phase === 'pause' ? ' · ' + T('Pause') : '');
+    $('tTitel').textContent = '⏱ ' + (tStand.titel || T('Wecker')) + (tStand.phase === 'pause' ? ' · ' + T('Pause') : '');
     $('tRest').textContent = Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0');
     $('timer').classList.toggle('an', rest > 0);
   };

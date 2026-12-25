@@ -2,6 +2,8 @@
 // Wann sie kommt, entscheiden die Regeln oben (ohne Seite prüfbar: test/zwischenfrage-test.js). Den Stand legt die App nur auf diesem
 // Gerät ab und sagt dazu, ob es gerade passt («ruhig»: heute und gestern kein Notfall, keine Sperre, kein Fall; nie bei Kindern).
 // Gesendet wird erst mit «Einverstanden und senden», ohne Namen, über den Formular-Dienst der Rückmeldung.
+// Wer bei «Wie gut hilft dir Lumen?» etwas schreibt, kann erlauben, dass die Worte auf der Website stehen. Das Häkchen ist nie vorgewählt
+// und erscheint bei jeder Antwort, egal wie zufrieden jemand ist. Kein Wort vom App Store und keine Sterne (Apple 5.6.1).
 (function () {
   'use strict';
   const TAG = 86400000, ERSTE = 14 * TAG, SPAETER = 14 * TAG, NAECHSTE = 91 * TAG;
@@ -38,12 +40,15 @@
   const FRAGEN = ['Wie gut hilft dir Lumen?', 'Welchen Kurs sollen wir zuerst schreiben?'];
   const ERFUELLT = { sperren: 'Lumen sperrt weniger Harmloses', strenger: 'Lumen prüft genauer', einfach: 'Lumen ist einfacher geworden', tempo: 'Lumen ist schneller geworden',
     'kurs-bildschirm': 'Dein gewünschter Kurs ist da', 'kurs-koerper': 'Dein gewünschter Kurs ist da', 'kurs-einsamkeit': 'Dein gewünschter Kurs ist da' };
+  // Nur eigene Worte über Lumen selbst (nicht zur Frage nach dem nächsten Kurs) kommen für die Website in Frage
+  const worteDa = (runde, text) => runde % 2 === 0 && String(text || '').trim().length >= 3;
   // Die Mail an Lumen ist immer deutsch, egal in welcher Sprache die Karte steht
-  function nachricht(runde, v, wahl, text, technik) {
-    return [`Frage: ${FRAGEN[runde % 2]}`, ...(runde % 2 ? [] : [`Antwort: ${wort(v)} (${Math.round(v)} von 100)`]), `Auswahl: ${wahl[1]}`, `Nachfrage: ${wahl[2]}`, '', String(text || '').trim().slice(0, 2000) || '(nichts dazu geschrieben)', '', '---', technik].join('\n');
+  function nachricht(runde, v, wahl, text, technik, website) {
+    const worte = String(text || '').trim().slice(0, 2000);
+    return [`Frage: ${FRAGEN[runde % 2]}`, ...(runde % 2 ? [] : [`Antwort: ${wort(v)} (${Math.round(v)} von 100)`]), `Auswahl: ${wahl[1]}`, `Nachfrage: ${wahl[2]}`, '', worte || '(nichts dazu geschrieben)', '', '---', technik, ...(website && worteDa(runde, worte) ? ['Auf der Website zeigen: ja, ohne Namen'] : [])].join('\n');
   }
 
-  const Regeln = { TAG, ERSTE, SPAETER, NAECHSTE, stand, faellig, beantwortet, spaeter, nieMehr, gesehen, unbeachtet, erfuellt, wunschWeg, wort, nachricht, HILFT, KURSE, ERFUELLT, WUENSCHE: Object.keys(ERFUELLT) };
+  const Regeln = { TAG, ERSTE, SPAETER, NAECHSTE, stand, faellig, beantwortet, spaeter, nieMehr, gesehen, unbeachtet, erfuellt, wunschWeg, wort, worteDa, nachricht, HILFT, KURSE, ERFUELLT, WUENSCHE: Object.keys(ERFUELLT) };
   if (typeof module !== 'undefined' && module.exports) { module.exports = Regeln; return; }
 
   // ---------- Karte ----------
@@ -74,7 +79,7 @@
 
   function fragen() {
     const { f, i, x, licht, berge, gehen, seite, fokus } = karte(), kurs = S.runde % 2 === 1;
-    let v = 12, bewegt = false, text = '';
+    let v = 12, bewegt = false, text = '', website = false;
     const nie = () => knopf('zft', 'Nicht mehr fragen', () => { merken(nieMehr(S)); gehen(); });
     x.onclick = () => { merken(spaeter(S, Date.now())); gehen(); };
 
@@ -106,15 +111,18 @@
       g.append(el('span', 'zfl', w[1]), knopf('zft', 'Ändern', () => { text = ta.value; (kurs ? kurse : zwei)(); fokus(); }));
       ta.id = 'zfText'; l.htmlFor = 'zfText'; h.append(l); ta.maxLength = 2000; ta.value = text;
       ta.placeholder = T(w[3] ? 'Beschreib es kurz in deinen Worten' : 'Ein Satz genügt (freiwillig)');
+      // Erst wenn etwas dasteht, fragt die Karte, ob es auf die Website darf
+      const z = el('label', 'zfz'), zk = el('input'), zt = el('span'); zk.type = 'checkbox'; zk.checked = website; zk.onchange = () => { website = zk.checked; };
+      zt.append(el('b', '', 'Lumen darf meine Worte ohne Namen auf der Website zeigen'), el('small', '', 'Freiwillig und ab 18. Wir kürzen höchstens und übersetzen für die anderen Sprachen. Eine Mail an kontakt.lumen@icloud.com genügt, und wir nehmen deine Worte wieder weg.')); z.append(zk, zt);
       const s = knopf('zfh zfs', 'Einverstanden und senden', async () => {
         s.disabled = true; s.textContent = T('Wird gesendet …'); w3.hidden = true; text = ta.value;
-        const ok = await senden(nachricht(S.runde, v, w, text, info.technik)).catch(() => false);
+        const ok = await senden(nachricht(S.runde, v, w, text, info.technik, website)).catch(() => false);
         if (ok) { merken(beantwortet(S, Date.now(), w[0], info.build)); return danke(w); }
         s.textContent = T('Einverstanden und senden'); s.disabled = false; w3.textContent = T('Das Senden hat nicht geklappt. Prüf deine Internetverbindung und versuch es nochmals.'); w3.hidden = false;
       });
       // «Etwas anderes» sagt ohne Worte nichts aus: erst senden, wenn etwas dasteht
-      const pruef = () => { s.disabled = !!w[3] && ta.value.trim().length < 3; }; ta.oninput = pruef; pruef();
-      seite('klein', FRAGEN[S.runde % 2], g, h, ta, el('small', '', 'Geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude von Anthropic hilft beim Sortieren. Dazu kommen Lumen-Version, Gerät und Sprache, aber nichts aus Tagebuch oder Verlauf.'), w3, s);
+      const pruef = () => { s.disabled = !!w[3] && ta.value.trim().length < 3; z.hidden = !worteDa(S.runde, ta.value); }; ta.oninput = pruef; pruef();
+      seite('klein', FRAGEN[S.runde % 2], g, h, ta, z, el('small', '', 'Geht ohne deinen Namen an Lumen, über den Formular-Dienst Web3Forms, der deine IP-Adresse sieht und mitschickt, und über Gmail. Die KI Claude von Anthropic hilft beim Sortieren. Dazu kommen Lumen-Version, Gerät und Sprache, aber nichts aus Tagebuch oder Verlauf.'), w3, s);
     };
     const danke = w => {
       const d = el('div'); d.setAttribute('role', 'status');

@@ -1,0 +1,22 @@
+{
+  "name": "Lumen Begleiter",
+  "short_name": "Begleiter",
+  "description": "Für Vertrauenspersonen: Freigaben, Wochenbericht und Ermutigungen für Lumen. Ohne Server.",
+  "lang": "de",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf4e8",
+  "theme_color": "#fbf4e8",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

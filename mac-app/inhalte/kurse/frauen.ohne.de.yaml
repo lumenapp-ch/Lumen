@@ -7,8 +7,14 @@
   i: >-
     Eine alte Geschichte erzählt von Hagar, einer jungen Frau, schwanger und auf der Flucht. Niemand sucht sie. In der Wüste erlebt sie dann, dass sie trotzdem gesehen wird, und das gibt ihr die Kraft, weiterzugehen. Scham flüstert, dass du dich verstecken musst, sobald jemand hinschaut. Aber es gibt einen Blick, der nicht ertappt, sondern aufrichtet.
   vor: Wenn ich mich heute verstecken möchte, dann bleibe ich einen Atemzug lang stehen und sage «Ich darf da sein».
+3:
+  i: 'Bei manchen sind es Bilder und Videos. Bei anderen sind es Geschichten, Hörbücher, Serien, Chats oder eine Fantasiewelt, in die sie jeden Abend zurückkehren. «Das ist doch nur ein Roman», sagt man sich dann, oder «Ich schaue ja nichts an». Mach es dir nicht so leicht. Entscheidend ist nicht, wie es heisst, sondern was es mit dir macht: Kannst du es lassen? Verheimlichst du es? Wenn die ehrliche Antwort weh tut, hast du es gefunden. Das ist keine Härte gegen dich. Ändern kannst du nur, was du beim Namen nennst.'
 5:
-  v: ['Lass deine Augen gerade vor sich hinschauen und deine Augenlider deinen Schritten vorausgehen.', 'Spr 4,25']
+  v:
+  - Lass deine Augen gerade vor sich hinschauen und deine Augenlider deinen Schritten vorausgehen.
+  - Spr 4,25
+  i: Ein Drang wächst nicht endlos. Er steigt, wird am höchsten und geht wieder, wenn du ihm nicht nachgibst. Bleib nicht sitzen und ring nicht mit ihm. Steh auf und geh weg. Das ist kein Davonlaufen, sondern das Klügste, was du tun kannst. Du brauchst dafür keine Kraft für den ganzen Abend, nur für die nächsten Minuten. Die hast du.
+  vor: Wenn der Drang kommt, dann sage ich «Nein», gehe in einen anderen Raum und tippe in Lumen auf den Notfall-Knopf.
 6:
   v: ['Fällt der eine, so unterstützt ihn der andere; wehe dem, der allein ist!', 'Koh 4,10']
   i: >-
@@ -24,8 +30,8 @@
   i: >-
     Oft greifen wir nicht aus Lust zum Handy, sondern weil wir Trost suchen. Der Tag war zu viel, niemand hat gefragt, wie es geht, und endlich gibt es etwas, das nur mir gehört. Dieser Wunsch nach Trost ist gut. Nur gibt der Bildschirm keinen Trost. Er gibt eine Pause vom Fühlen, und danach ist alles wieder da.
 9:
-  a: >-
-    Überlege dir jetzt drei gute Bilder, zu denen du wechseln kannst: ein Ort, an dem du glücklich warst, ein Mensch, dem du Gutes wünschst, etwas, das du gern bauen, kochen oder lernen möchtest.
+  a: 'Überlege dir jetzt drei gute Bilder, zu denen du wechseln kannst: ein Ort, an dem du glücklich warst, ein Mensch, dem du Gutes wünschst, etwas, das du gern bauen, kochen oder lernen möchtest.'
+  i: Fantasie ist eine schöne Gabe. Mit ihr planst du, tröstest du, erfindest du Geschichten für Kinder. Sie kann aber auch ein Versteck werden, ein Ort, an dem ein erfundener Mensch immer das Richtige sagt und nie müde ist. Dass ein solches Bild auftaucht, dafür kannst du nichts. Ob du bei ihm bleibst, entscheidest du. Je länger du bleibst, desto blasser wird das wirkliche Leben, und kein wirklicher Mensch kommt gegen einen erfundenen an. Schliess die Tür früh, und führ deine Fantasie an einen besseren Ort.
 10:
   v: ['Besser ist ein Freund in der Nähe als ein Bruder in der Ferne.', 'Spr 27,10']
   i: >-
@@ -54,15 +60,21 @@
   a: >-
     Zeichne einen Krug. Schreib hinein, womit du deinen Durst bisher gelöscht hast, und daneben, was ihn wirklich stillen würde: Ruhe, Nähe, Anerkennung, Sinn.
 19:
-  t: Mir selbst vergeben
-  i: >-
-    Manche können allen vergeben, nur sich selbst nicht. Sie strafen sich weiter und landen genau in den Gefühlen, die zum nächsten Fall führen. Sich zu vergeben heisst nicht, alles gutzuheissen. Es heisst: Ich stehe zu dem, was war, und ich höre auf, mich dafür zu verurteilen. Danach ist der Weg frei für etwas Neues.
+  t: Dazu stehen und loslassen
+  i: 'Manche reden alles schön, andere strafen sich jahrelang. Beides hält dich fest. Sich zu vergeben heisst nicht, alles gutzuheissen. Es heisst: Ich stehe zu dem, was war. Ich mache gut, was ich kann. Ich lasse es künftig. Und dann höre ich auf, mich dafür zu verurteilen. Alle vier Sätze gehören zusammen, keinen darfst du auslassen.'
   vor: Wenn die Anklage in meinem Kopf wieder anfängt, dann lege ich eine Hand aufs Herz und sage «Ich darf neu anfangen».
-  a: >-
-    Schreib auf, was du dir vorwirfst, in einem Satz. Schreib darunter, was du daraus gelernt hast. Zerreiss danach das Blatt.
-  f: Glaube ich, dass ich neu anfangen darf, oder strafe ich mich weiter?
+  a: Schreib in einem Satz auf, was du dir vorwirfst, ohne es zu beschönigen. Schreib darunter, was du gutmachen kannst und was du ab heute lässt. Zerreiss danach das Blatt und tu das Erste davon noch diese Woche.
+  f: Stehe ich zu dem, was war? Und bin ich bereit, es wirklich zu lassen?
+  v:
+  - Wer seine Vergehungen verheimlicht, wird kein Gelingen haben; wer sie aber bekennt und aufgibt, wird Barmherzigkeit erlangen.
+  - Spr 28,13
+  hilfe: Was dir jemand angetan hat, ist nicht deine Schuld. Dafür gibt es nichts zu vergeben, was dich betrifft. Unter «Anlaufstellen» findest du Menschen, die dir zuhören.
 20:
-  v: ['Siebenmal fällt der Gerechte und steht wieder auf.', 'Spr 24,16']
+  v:
+  - Siebenmal fällt der Gerechte und steht wieder auf.
+  - Spr 24,16
+  i: 'Ein Fall ist ernst, aber er löscht nicht aus, was gewachsen ist. Gefährlich sind die Stunden danach, wenn du dich beschimpfst und dir einredest, dass es nun auch egal ist. Tu das Gegenteil: Steh dazu, steh auf und sag es der Frau, die davon weiss. Rede mit dir, wie du mit deiner besten Freundin reden würdest: ehrlich, aber nicht grausam.'
+  vor: Wenn ich falle, dann stehe ich in derselben Stunde auf, gehe hinaus und schreibe der Frau, die es weiss.
 21:
   v: ['Besser ist das Ende einer Sache als ihr Beginn.', 'Koh 7,8']
   i: >-
@@ -70,21 +82,21 @@
   a: >-
     Wochenrückblick: Was hat mir geholfen? Was war schwer? Was nehme ich mit? Hat das Gespräch mit der Frau, der du vertraust, schon stattgefunden? Wenn nicht, ist diese Woche ein guter Zeitpunkt.
 22:
-  v: ['Der Pfad der Gerechten ist wie die Helle des Morgenlichtes, welche immer glänzender wird.', 'Spr 4,18']
-  i: >-
-    Frauen wurde oft gesagt, ihre Würde sei etwas, das man verlieren kann. Das stimmt nicht. Würde ist kein Zustand von früher, sie gehört zu dir. Was du ändern kannst, ist die Richtung: Ich bin kostbar, und ich gehe mit mir so um, und mit anderen auch. Diese Richtung kannst du heute einschlagen, egal, was war.
+  v:
+  - Der Pfad der Gerechten ist wie die Helle des Morgenlichtes, welche immer glänzender wird.
+  - Spr 4,18
+  i: Frauen wurde oft gesagt, ihre Würde sei etwas, das man verlieren kann. Das stimmt nicht. Würde gehört zu dir, auch nach allem, was war. Aber man kann gegen die eigene Würde leben. Darum ist es nicht egal, was du mit deinem Körper tust und was du ihm antun lässt, in Bildern, in Chats, in einer Beziehung. Du bist kostbar. Verlang, dass man dich so behandelt, und fang selbst damit an.
 23:
-  i: >-
-    Pornografie und viele Romane erzählen von Nähe ohne Risiko: Niemand kann dich enttäuschen, niemand kennt dich. Echte Nähe ist langsamer. Sie braucht Zeit, Geduld und den Mut, sich zu zeigen, wie man ist. Sie lässt sich nicht drängen. Dafür trägt sie auch an Tagen, an denen du nichts zu bieten hast.
+  i: 'Pornografie und viele Romane erzählen von Nähe ohne Risiko: Niemand kann dich enttäuschen, niemand kennt dich. Echte Nähe ist langsamer. Sie braucht Zeit, Geduld und den Mut, sich zu zeigen, wie man ist. Sie lässt sich nicht drängen. Wer dich liebt, kann warten. Wer nicht warten will, liebt noch nicht genug. Gib dich nicht her für jemanden, der dir nichts versprechen will.'
 25:
   v: ['Ein fröhliches Herz erheitert das Angesicht.', 'Spr 15,13']
 26:
   t: Frauen, die neu anfingen
-  v: ['Ich schaffe Neues, und jetzt wird es aufspriessen.', 'Jes 43,19']
-  i: >-
-    Josephine Bakhita wurde als Kind verschleppt und als Sklavin verkauft. Vor Gericht in Venedig bekam sie später ihre Freiheit zugesprochen und wählte selbst, wie sie leben wollte. Was andere ihr antaten, bestimmte am Ende nicht, wer sie war. Neu anfangen ist nichts für Frauen ohne Vergangenheit. Es ist etwas für Frauen, die sich von ihr nicht festhalten lassen.
-  a: >-
-    Denk an eine Frau, deren Weg dir Mut macht, aus deiner Familie, aus der Geschichte oder aus einem Buch. Schreib auf, was du von ihr lernen möchtest.
+  v:
+  - Ich schaffe Neues, und jetzt wird es aufspriessen.
+  - Jes 43,19
+  i: Josephine Bakhita wurde als Kind verschleppt und als Sklavin verkauft. Vor Gericht in Venedig bekam sie später ihre Freiheit zugesprochen und wählte selbst, wie sie leben wollte. Was andere ihr antaten, war nicht ihre Schuld, und es bestimmte am Ende nicht, wer sie war. Neu anfangen ist nichts für Frauen ohne Vergangenheit. Es ist etwas für Frauen, die sich nicht länger hinter ihr verstecken.
+  a: Denk an eine Frau, deren Weg dir Mut macht, aus deiner Familie, aus der Geschichte oder aus einem Buch. Schreib auf, was du von ihr lernen möchtest.
   f: Was könnte aus meiner Geschichte noch werden?
 28:
   t: Weitergeben

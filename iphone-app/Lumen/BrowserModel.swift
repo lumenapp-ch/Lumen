@@ -278,7 +278,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             } else if blocked != nil {
                 // Gesperrte Seite verlassen: zurück zur Seite davor, sonst schliesst sie sich
                 let l = v.backForwardList
-                let davor = [l.currentItem?.url, l.backItem?.url].compactMap { $0 }.first { ($0.scheme == "https" || $0.scheme == "http") && $0 != lastBlocked }
+                let kandidaten: [URL] = [l.currentItem?.url, l.backItem?.url].compactMap { $0 }
+                let gesperrt = lastBlocked
+                let davor: URL? = kandidaten.first { (u: URL) -> Bool in
+                    guard let art = u.scheme, art == "https" || art == "http" else { return false }
+                    return u != gesperrt
+                }
                 if let davor { alt.url = davor; alt.wartend = davor; alt.titel = alt.host; alt.bild = nil } else { weg = true }
                 alt.ansichtWeg()
             } else {

@@ -1,20 +1,23 @@
 # Fassung «ohne» (fr), wie ohne.de.yaml.
 1:
-  i: 'Aujourd’hui, tu commences un chemin de 90 jours. Ce n’est pas un examen qu’on réussit ou qu’on rate : si tu tombes, tu te relèves et tu continues, et aucun jour n’est perdu. La liberté n’est pas d’abord une interdiction, mais un oui à un cœur libre, à une vraie proximité et à la personne que tu veux être. Tu ne fais pas ce chemin seul.'
+  i: 'Aujourd’hui, tu commences un chemin de 90 jours. Parlons franchement : la pornographie fait des personnes une marchandise, et elle te rabaisse. Elle te prend du temps, de l’honnêteté et la liberté de ton regard sur les autres. Tu ne peux pas savoir si chaque personne sur ces images est là de son plein gré. Tu vaux plus que cette habitude, et les autres aussi. Ce chemin te coûtera quelque chose. Si tu tombes, tu te relèves, tu l’assumes et tu continues. Tu ne le fais pas seul.'
 2:
-  i: 'Derrière beaucoup de tentations se cache un bon désir : être vu, accepté, touché. Ce désir n’est pas ton ennemi, il fait partie de l’être humain. L’écran promet de le combler et te laisse plus vide. Ta valeur, tu n’as pas à la mériter, pas même avec 90 bons jours.'
+  i: 'Derrière beaucoup de tentations se cache un bon désir : être vu, accepté, touché. Ce désir n’est pas ton ennemi, il fait partie de l’être humain. L’écran promet de le combler et te laisse plus vide qu’avant. Ta valeur, tu n’as pas à la mériter, pas même par 90 bons jours. Mais avoir de la valeur ne veut pas dire tout laisser en l’état. Justement parce que tu en vaux la peine, exige quelque chose de toi.'
   a: 'Trois minutes de silence. Dis-toi lentement : « J’ai de la valeur, tel que je suis. » Observe ce que cela provoque en toi, même si c’est de la résistance.'
 3:
   v:
   - Le curieux paradoxe, c’est que lorsque je m’accepte tel que je suis, je peux changer.
   - Carl Rogers
-  i: 'La culpabilité dit : « J’ai fait quelque chose de mal. » La honte dit : « Je suis mauvais. » La culpabilité mène au changement, la honte à la cachette, et dans la cachette l’habitude grandit. Ce qui reste secret garde son pouvoir. Celui qui le met en lumière le lui enlève.'
+  i: 'La culpabilité dit : « J’ai fait quelque chose de mal. » C’est désagréable et utile, car cela peut changer. La honte dit : « Je suis mauvais, on ne peut rien pour moi. » C’est un mensonge, et il te pousse à te cacher. Ne nie pas ta faute, et ne crois pas un mot de la honte. Ce qui reste secret garde son pouvoir. Qui le met en lumière le lui enlève.'
   a: Écris la phrase que la honte te dit le plus souvent. Écris à côté ce qu’un bon ami t’en dirait.
+  vor: 'Si aujourd’hui me vient la pensée « Je suis un cas désespéré », alors je réponds : « J’ai fait des erreurs, et je peux changer cela. »'
 5:
   v:
   - Tu ne peux pas arrêter les vagues, mais tu peux apprendre à surfer.
   - Jon Kabat-Zinn
-  a: 'Apprends la séquence d’urgence : stop, respirer, se lever, dire une phrase calme, s’éloigner. Exerce-la une fois quand tout est calme. Le bouton d’urgence de Lumen te la montre.'
+  a: 'Apprends la séquence d’urgence : stop, se lever, s’éloigner, respirer, dire une phrase calme. Exerce-la une fois quand tout est calme. Le bouton d’urgence de Lumen te la montre.'
+  i: 'L’envie donne l’impression de grandir sans cesse jusqu’à ce qu’on cède. Ce n’est pas vrai. Elle monte comme une vague, atteint un sommet et redescend si tu ne la nourris pas. Mais cela ne se fait pas tout seul : tu dois agir, et tout de suite. Lève-toi et va-t’en. Qui reste assis et négocie a en général déjà perdu. Tu n’es pas responsable de l’envie. De ce que tu fais ensuite, si.'
+  vor: Si l’envie vient, alors je dis « Non, pas maintenant », je me lève et je quitte la pièce.
 6:
   v:
   - Les projets de l’homme diligent mènent à l’abondance.
@@ -24,44 +27,53 @@
   v:
   - Tombe sept fois, relève-toi huit.
   - Proverbe japonais
-  i: 'Après une chute, la honte se fait entendre : « Abandonne, tu n’y arriveras de toute façon pas. » C’est justement là que le pas suivant compte le plus. Celui qui se relève vite perd peu. Le plus important après une chute : ne pas rester à terre.'
-  vor: Si je tombe, alors je me relève tout de suite, et pas seulement quand je me sens à nouveau bien.
-  a: Écris une phrase que tu veux te dire après une chute, aussi aimable que tu le dirais à un ami.
+  i: 'Après une chute, la honte se fait entendre : « Abandonne, de toute façon tu n’y arriveras pas. » Ne la crois pas. Mais ne minimise rien non plus et n’accuse personne d’autre. Dis-toi ce qui est vrai : c’était moi, et je ne veux plus cela. Puis relève-toi, et maintenant. Qui se relève vite perd peu. Qui reste à terre tombe souvent une deuxième fois le même soir.'
+  vor: Si je tombe, alors je me relève aussitôt et je le raconte le jour même à ma personne de confiance.
+  a: 'Écris une phrase que tu veux te dire après une chute : honnête et sans insulte, comme un bon ami qui te prend au sérieux.'
+  f: 'Que fais-je de mes erreurs : est-ce que je les cache, ou est-ce que je les assume ?'
 9:
-  i: La bienveillance envers soi-même n’est pas une faiblesse. Les études montrent que celui qui se traite avec douceur après une erreur a plus de force pour faire mieux que celui qui se condamne. Une chute est un moment, pas un jugement sur toute ta vie.
-  vor: 'Quand je pense aujourd’hui à mes fautes, alors je pose une main sur mon cœur et je dis : « C’est difficile, et je ne suis pas seul avec ça. »'
-  a: 'Exerce trois fois aujourd’hui la courte pause d’autocompassion : remarquer que c’est difficile ; savoir que d’autres vivent la même chose ; te dire quelque chose de bon.'
+  i: 'Être bienveillant avec soi-même n’est pas une faiblesse. Qui ne fait que s’insulter après une erreur commet souvent la suivante. Mais bienveillant ne veut pas dire complaisant. Un bon entraîneur ne te crie pas dessus, et il ne te laisse pas non plus sur le banc. Il dit : ce n’était pas bon, et tu peux faire mieux. Parle-toi ainsi. Une chute est un moment et non un verdict sur ta vie.'
+  vor: 'Si je pense aujourd’hui à mes erreurs, alors je dis : « C’était mal. Maintenant, je fais mieux. »'
+  a: 'Exerce aujourd’hui trois fois ces trois pas : dire ce qui s’est passé sans l’embellir ; cesser de t’insulter ; faire tout de suite le prochain bon pas.'
+  f: Suis-je trop complaisant avec moi-même, ou trop cruel ?
 10:
   v:
   - Le pardon ne change pas le passé, mais il élargit l’avenir.
   - Paul Boese
-  i: Certains pardonnent facilement aux autres, mais pas à eux-mêmes. Ils continuent à se punir, souvent avec exactement les sentiments qui mènent à la chute suivante. Se pardonner ne veut pas dire tout trouver bien. Cela veut dire déposer le fardeau pour pouvoir avancer.
-  vor: 'Si je me condamne aujourd’hui, alors je dis : « J’ai le droit de recommencer. »'
-  a: Écris une courte lettre à toi-même, telle qu’un ami sage et aimant te l’écrirait.
+  i: 'Se pardonner à soi-même ne veut pas dire tout trouver bien. D’abord vient la responsabilité : qu’ai-je fait, et à qui cela a-t-il nui ? Puis vient la réparation, autant que possible. Et ensuite, tu peux déposer le fardeau. Qui saute le premier pas se rend la chose trop facile. Qui saute le dernier continue de se punir, souvent avec les sentiments mêmes qui mènent à la prochaine chute.'
+  vor: 'Si quelque chose d’ancien me tourmente aujourd’hui, alors je me demande : « Puis-je encore le réparer ? » Si oui, je le fais. Si non, je le laisse aller.'
+  a: 'Écris ce qui te pèse encore. Fais deux colonnes : « réglé » et « encore à réparer ». Barre la première. Dans la seconde, choisis un point pour cette semaine.'
+  f: De quoi n’ai-je pas encore pris la responsabilité ?
+11:
+  i: 'Une chute est grave. Ne la minimise pas et n’en fais pas non plus un drame. Assume-la d’abord. Prends ensuite une résolution précise, car « Je ferai plus attention » ne change rien. Quatre questions aident : Qu’est-ce qui s’est passé avant ? Où aurais-je dû partir ? Qu’est-ce qui m’a manqué ? Qu’est-ce que je change dès aujourd’hui ? Ainsi, tu ne fais pas que te relever, tu te relèves plus sage.'
+  vor: Si je tombe, alors je l’assume d’abord, et le lendemain je réponds honnêtement aux quatre questions.
 12:
   v:
-  - Courons avec endurance l’épreuve qui nous est proposée.
+  - Courons avec persévérance dans la carrière qui nous est ouverte.
   - Hebr 12,1
-  a: 'Fixe ce que tu fais dans les 24 heures après une chute : informer ta personne de confiance, répondre aux quatre questions, adapter ton plan. Cela va dans ton plan. Sous « Services d’aide », tu trouves des professionnels si tu as besoin de plus de soutien.'
-  i: Un faux pas est un pas isolé. Une rechute, c’est abandonner et revenir aux anciens schémas. Une habitude profondément enracinée ne se surmonte pas en un jour. Ce n’est pas un permis, mais une raison d’être patient avec toi. Si tu tombes plusieurs fois coup sur coup, c’est le signe qu’il faut chercher plus d’aide, pas la preuve que tu échoues.
+  a: 'Fixe ce que tu fais dans les 24 heures après une chute : l’assumer, écrire à ta personne de confiance, répondre aux quatre questions, adapter ton plan. Cela va dans ton plan. Sous « Services d’aide », tu trouves des professionnels si tu as besoin de plus de soutien.'
+  i: Un faux pas est un pas isolé. Une rechute, c’est abandonner et revenir aux anciens schémas. Une habitude profondément enracinée ne se surmonte pas en un jour. Cela explique pourquoi c’est difficile, mais ce n’est pas une excuse. Tu n’es pas coupable de chaque sentiment, mais tu es responsable d’employer ou non les moyens que tu as. Si tu tombes plusieurs fois coup sur coup, cherche plus d’aide.
 13:
-  t: En parler, un nouveau départ
+  t: Dire ce qui s’est passé
   v:
-  - Qui cache ses fautes ne prospère pas ; qui les avoue et y renonce obtient miséricorde.
+  - Celui qui cache ses fautes ne prospérera point, mais celui qui les avoue et les quitte obtiendra miséricorde.
   - Spr 28,13
-  i: Ce qu’on exprime perd son pouvoir dans l’ombre. Beaucoup vivent une conversation honnête après une chute comme le moment où ils se relèvent vraiment. Pas besoin de détails, seulement la vérité, et une personne qui écoute sans juger.
-  vor: Si je tombe, alors je le dis bientôt à une personne de confiance, sans attendre de me sentir mieux.
-  a: Réfléchis à qui tu en parlerais après une chute, et convenez avec cette personne que tu peux alors la contacter.
-  f: Qu’est-ce qui m’empêche d’être honnête ?
+  i: 'Ce que l’on dit perd le pouvoir qu’il avait en secret. Mais dis-le vraiment. « Ça ne s’est pas si bien passé » n’est pas encore la vérité. Dis ce que c’était et environ combien de fois, sans excuse et sans détails. Cela demande un effort, et c’est justement pour cela que ça agit. Et n’en reste pas aux paroles : le dire, c’est aussi changer quelque chose.'
+  vor: Si je tombe, alors je le dis le jour même à une personne de confiance et je n’attends pas de me sentir mieux.
+  a: Réfléchis à ce que tu as caché jusqu’ici, et écris-le en deux ou trois phrases. Fixe avec ta personne de confiance un rendez-vous dans les prochains jours et dis-le-lui.
+  f: Qu’ai-je caché ou minimisé jusqu’ici ?
+  hilfe: Tes pensées tournent-elles sans cesse autour de la même faute, même si tu en as parlé depuis longtemps ? Alors c’est une raison d’en parler à un professionnel. Sous « Services d’aide », tu trouves de l’aide.
 14:
-  i: 'La parole du jour 1 revient : recommencer n’est pas possible seulement au début, mais après chaque chute. Après deux semaines, tu as un plan pour le moment d’après, et cela enlève à la chute une grande part de son effroi. Certains ressentent maintenant de l’agitation ou de l’irritabilité, d’autres presque rien. Ni l’un ni l’autre ne dit si tu vas y arriver.'
+  i: 'La parole du jour 1 revient : on peut recommencer non seulement au début, mais après chaque chute. Après deux semaines, tu sais ce qu’il faut faire alors : l’assumer, le dire, se relever, continuer. Le but reste de ne plus tomber. Certains ressentent maintenant de l’agitation ou de l’irritation, d’autres presque rien. Ni l’un ni l’autre ne dit si tu y arriveras.'
 15:
   vor: Si quelque chose d’inapproprié apparaît, alors je détourne aussitôt le regard et je pense à quelque chose qui compte pour moi.
 16:
-  i: 'Un vieux conseil dit : tu ne peux pas empêcher les oiseaux de voler au-dessus de ta tête, mais tu peux les empêcher d’y faire leur nid. Une pensée qui vient n’est pas encore un acte. Celui qui lutte contre elle la retient souvent. Mieux vaut : remarquer, nommer, continuer.'
+  i: 'Un vieux conseil dit : tu ne peux pas empêcher les oiseaux de voler au-dessus de ta tête, mais tu peux les empêcher d’y faire leur nid. D’une pensée qui vient, tu n’es pas responsable. De celle que tu gardes et que tu développes, si. Ce que tu exerces dans ta tête, tu finis un jour par le faire. Donc : détourne-toi aussitôt et fais autre chose. N’examine pas, ne négocie pas. Et si elle vient dix fois et que tu la repousses dix fois, tu as gagné dix fois.'
+  vor: Si une telle pensée vient, alors je dis aussitôt « Non » et je me tourne vers ce que je suis en train de faire.
+  a: Exerce-toi aujourd’hui à te détourner vite, aussi pour d’autres pensées, comme la rancune ou l’envie. C’est la même capacité.
 17:
   v:
-  - L’ami aime en tout temps, et dans le malheur il se montre un frère.
+  - L’ami aime en tout temps ; dans le malheur il devient un frère.
   - Spr 17,17
   ls:
     verheiratet:
@@ -72,16 +84,17 @@
   v:
   - Une vie sans examen ne vaut pas la peine d’être vécue.
   - Socrate
-  i: 'Depuis le jour 1, tu fais chaque soir une courte relecture. Aujourd’hui, tu apprends une forme plus complète : remercier, regarder honnêtement ce qui était bon et ce qui était difficile, te pardonner ce qui a raté, et te fixer un pas pour demain. Cinq minutes qui rendent la journée honnête.'
-  f: Qu’est-ce qui a donné du sens à ma journée ?
+  i: 'Depuis le jour 1, tu fais chaque soir un bref retour sur ta journée. Aujourd’hui, tu apprends une forme plus complète : remercier, regarder honnêtement ce qui était bien et ce qui était mal, l’assumer, et te proposer un pas pour demain. Au deuxième point, ne passe pas trop vite. Qui est honnête le soir n’a rien à refouler le matin. Cinq minutes suffisent.'
+  f: Qu’ai-je bien fait aujourd’hui, et quoi non ?
 19:
   t: Des personnes qui fortifient
   v:
   - Si tu veux aller vite, marche seul. Si tu veux aller loin, marche avec d’autres.
   - Proverbe africain
-  i: Tu ne luttes pas seulement avec des outils. Des personnes qui t’apprécient et partagent tes valeurs donnent une force qu’aucun outil ne remplace. Celui qui lutte seul se fatigue plus vite.
+  i: Tu ne combats pas seulement avec des outils. Des personnes qui t’apprécient et partagent tes valeurs donnent une force qu’aucun outil ne remplace. Mais elles doivent aussi pouvoir savoir comment tu vas. Qui se retire dès que cela devient difficile choisit l’endroit où l’habitude est la plus forte. Vas-y, surtout quand tu n’en as pas envie.
   vor: Si je veux me replier cette semaine, alors je rencontre quand même quelqu’un.
   a: Prévois pour cette semaine une rencontre avec une personne qui te fait du bien, ou rends-toi dans un groupe qui t’intéresse.
+  f: Qui remarquerait que je me retire ?
 20:
   v:
   - Connais-toi toi-même.
@@ -99,7 +112,7 @@
   i: 'Les bons gardiens parlent peu et agissent. Ils protègent ce qui leur est confié avant que le danger n’apparaisse. Toi aussi, tu peux protéger ce qui t’est confié : ton cœur, ton temps, les personnes autour de toi.'
 23:
   v:
-  - Doux est le sommeil du travailleur.
+  - Le sommeil du travailleur est doux.
   - Koh 5,11
 24:
   v:
@@ -123,16 +136,21 @@
   i: 'Certaines apps te rendent vraiment service. D’autres sont là seulement parce qu’elles l’ont toujours été, et elles te coûtent chaque jour du temps, du calme et parfois davantage. Aujourd’hui, tu les passes en revue une par une et tu te demandes : ai-je besoin de toi, ou me suis-je seulement habitué à toi ?
 
 
-    Renoncer fait mal. Tu vas manquer quelque chose, et ta main cherchera encore un moment dans le vide. Cela ne veut pas dire que tu t’y prends mal. La liberté a un prix, et tu as le droit de le sentir. Ce que tu lâches fait de la place pour ce que tu aimes vraiment.'
+    Renoncer fait mal. Tu vas manquer quelque chose, et ta main cherchera encore un moment dans le vide. Cela en fait partie. Qui ne renonce jamais à rien n’est pas libre, chaque désir l’envoie à droite et à gauche. Paie le prix consciemment, pour ce que tu aimes vraiment.'
 28:
   v:
   - Ce n’est pas parce que les choses sont difficiles que nous n’osons pas, c’est parce que nous n’osons pas qu’elles sont difficiles.
   - Sénèque
+30:
+  v:
+  - Un danger connu est à moitié évité.
+  - Proverbe
+  i: 'Certains déclencheurs sont en dehors de toi : seul à la maison, tard dans la nuit, un appareil précis, une chambre d’hôtel, des vacances sans structure. Qu’ils existent n’est pas ta faute. Mais qui les connaît et les recherche sans nécessité s’est déjà à moitié décidé. Sois strict avec toi sur ce point. Le moment le plus facile pour dire non, c’est avant d’y être.'
 31:
-  i: 'Celui qui a faim, est en colère, seul ou fatigué est vulnérable. C’est vrai pour tout être humain. Souvent, la tentation n’est que la mauvaise réponse à un vrai besoin : de nourriture, de repos, de proximité ou de sommeil.'
+  i: 'Qui a faim, est en colère, seul ou fatigué est vulnérable. Cela vaut pour chacun. Cela n’excuse rien, mais cela te montre où tu es attaquable. Souvent, la tentation n’est que la mauvaise réponse à un vrai besoin : manger, se reposer, être proche de quelqu’un ou dormir. Occupe-toi d’abord de cela. C’est ta tâche, personne d’autre ne peut la faire à ta place.'
 33:
   v:
-  - Soyez sobres, veillez.
+  - Soyez sobres, veillez !
   - 1 Petr 5,8
   i: 'Chacun a ses propres signaux d’alerte : se replier, être irritable, laisser tomber les bonnes habitudes, veiller plus tard, éviter les gens. Un feu tricolore aide : vert, tout va bien ; orange, attention ; rouge, agir tout de suite. Lumen connaît aussi tes moments difficiles et te les rappelle.'
 34:
@@ -166,6 +184,8 @@
   - La vérité est supportable pour l’être humain.
   - Ingeborg Bachmann
   i: Celui qui discute avec une excuse perd souvent. Mieux vaut une phrase courte et vraie que tu as préparée. Pour chaque excuse, il y a une contre-phrase qui te rappelle ce que tu veux vraiment.
+46:
+  a: Derrière ces images, il y a des personnes exploitées. Efface aujourd’hui définitivement tout ce que tu as encore enregistré, et ne détourne plus jamais les yeux quand quelqu’un en fait une marchandise. Écris ensuite ce que l’amour véritable signifie pour toi.
 47:
   i: « Je suis comme ça. » « Je n’y arriverai jamais. » « Si les autres savaient qui je suis vraiment. » Ces phrases ont l’air vraies, mais ce sont des jugements. Tu n’es pas ton schéma ni ton pire acte.
   vor: 'Si je pense du mal de moi aujourd’hui, alors je dis : « Je suis plus que mes erreurs. »'
@@ -174,10 +194,25 @@
   v:
   - Tu es le ciel. Tout le reste n’est que la météo.
   - Pema Chödrön
+  i: 'On ne négocie pas avec une excuse. Elle a plus d’entraînement que toi et trouve toujours un argument de plus. Mets-la à la porte : « Ce n’est qu’une pensée, et je n’en veux pas. » Puis fais la prochaine chose à faire. Tu es celui qui remarque la pensée, pas celui qui doit lui obéir.'
+  vor: 'Si une excuse me vient à l’esprit aujourd’hui, alors je dis : « Ce n’est qu’une pensée, et je n’en veux pas. »'
+  a: 'Exerce cela toute la journée, aussi dans les soucis et la colère : reconnaître, repousser, continuer.'
+50:
+  t: S’éloigner, puis tenir
+  v:
+  - Fuis devant le péché comme devant un serpent ; car, si tu en approches, il te mordra.
+  - Sir 21,2
+  i: 'La semaine 1, tu as découvert la vague. Maintenant, tu gagnes en expérience. L’ordre est toujours le même : d’abord s’éloigner, puis tenir. Ne reste pas assis à étudier l’envie. Lève-toi et sors. Une fois parti seulement, tu supportes ce qui s’agite encore en toi : respire calmement, quatre secondes à l’inspiration, six à l’expiration. L’envie n’est pas un ordre. Elle faiblit parce que tu n’obéis pas.'
+  vor: Si l’envie vient, alors je pars d’abord, et seulement ensuite je continue à respirer calmement jusqu’à ce que ce soit passé.
+  a: 'Parcours vraiment une fois aujourd’hui ton chemin de fuite : poser l’appareil, te lever, ouvrir la porte, sortir. Dehors, exerce pendant deux minutes la respiration calme. Les deux vont dans ton plan d’urgence.'
 51:
   v:
-  - Les sentiments vont et viennent comme des nuages dans le ciel. La respiration consciente est mon ancre.
-  - Thich Nhat Hanh
+  - Ne te laisse pas aller à tes convoitises, et garde-toi de tes désirs.
+  - Sir 18,30
+  t: S’exercer à renoncer
+  i: Qui a appris à dire non à une part de gâteau peut aussi le faire quand l’enjeu est plus grand. Le renoncement est un entraînement pour le moment décisif. Presque toutes les cultures connaissent des jours fixes de renoncement, et les sportifs savent qu’on s’entraîne avant la compétition et non au milieu. Un désir n’est pas un ordre. Commence petit, persévère et n’en fais pas toute une histoire.
+  vor: Si j’ai envie aujourd’hui de quelque chose dont je n’ai pas besoin, alors j’y renonce une fois exprès.
+  a: 'Choisis un jour fixe de la semaine où tu renonces à quelque chose : sucreries, alcool, musique en route ou divertissement à l’écran. Pour aujourd’hui, une seule chose suffit. Garde la mesure : le renoncement doit te rendre libre, ni malade ni orgueilleux.'
 52:
   i: 'Un message au milieu de la vague agit souvent plus fort que tout autre outil. Il te fait sortir de ta cachette et rompt le charme. Pas besoin de longs mots : « Moment difficile, pense à moi » suffit.'
 53:
@@ -199,9 +234,9 @@
   a: Exerce deux fois aujourd’hui l’exercice 5-4-3-2-1, une fois au calme et une fois quand tu es agité. De l’eau froide sur les mains aide en plus.
   f: Comment était-ce d’être tout entier dans le moment présent ?
 56:
-  i: 'Ton plan d’urgence est maintenant complet : observer, respirer, une phrase, remplacer. Le bouton d’urgence de Lumen te le montre chaque fois que tu en as besoin.'
+  i: 'Ton plan d’urgence est maintenant complet : s’éloigner, respirer calmement, ta phrase, appeler quelqu’un, faire quelque chose de bien. Et tu as quelque chose qui agit déjà avant : le renoncement fixe de chaque semaine. Le bouton d’urgence de Lumen te montre le plan chaque fois que tu en as besoin.'
 57:
-  i: 'Tu as maintenant beaucoup d’outils : obstacles, phrases Si-Alors, la vague, contre-phrases. Mais les outils seuls fatiguent. Cette semaine, il s’agit des sources d’où vient ta force : silence, valeurs, gratitude, personnes. Celui qui puise chaque jour à une source ne lutte plus par devoir, mais par conviction.'
+  i: 'Tu as maintenant beaucoup d’outils : obstacles, phrases Si-Alors, chemin de fuite, contre-phrases. Mais les outils seuls fatiguent. Cette semaine, il s’agit des sources d’où vient ta force : le silence, les valeurs, la gratitude, les personnes. Garde ton temps de silence même quand tu n’y ressens rien. La force vient de la fidélité, pas de l’humeur.'
   vor: Quand mon temps de silence arrive, alors je laisse tout le reste pendant dix minutes.
   a: Fixe un temps quotidien de dix minutes pour le silence, la lecture ou la réflexion, et inscris-le dans ton agenda. Écris dans ton plan ce qui te donne de la force.
 58:
@@ -216,9 +251,9 @@
 59:
   t: Des paroles qui portent
   v:
-  - Ta parole est la lumière de mes pas, la lampe de ma route.
+  - Ta parole est un flambeau devant mes pas, une lumière sur mon sentier.
   - Ps 119,105
-  i: De bonnes paroles portent à travers les jours difficiles. Celui qui lit chaque jour quelques lignes qui le fortifient, que ce soient des sagesses, un bon livre ou des textes anciens, a des mots sous la main dans les moments difficiles.
+  i: De bonnes paroles portent à travers les jours difficiles. Qui lit chaque jour quelques lignes qui le fortifient, que ce soient des paroles de sagesse, un bon livre ou des textes anciens, a quelque chose sous la main au moment difficile. Ne lis pas seulement ce qui te donne raison. C’est souvent la phrase qui te dérange qui est pour toi.
   vor: Si j’ai un moment libre aujourd’hui, alors je lis d’abord quelque chose qui me fortifie.
   a: Lis la pensée du jour dans Lumen ou quelques pages d’un bon livre. Écris une phrase que tu emportes dans ta journée.
 60:
@@ -235,7 +270,7 @@
   v:
   - Ce qui est derrière nous et ce qui est devant nous n’est rien comparé à ce qui est en nous.
   - attribué à Ralph Waldo Emerson
-  i: 'Les valeurs sont comme une boussole : elles montrent la direction, même quand le chemin est difficile. Celui qui sait ce qui compte vraiment pour lui, comme la fidélité, l’honnêteté, l’amour, la liberté, décide plus clairement dans les moments difficiles.'
+  i: 'Les valeurs sont comme une boussole : elles montrent la direction, même quand le chemin est difficile. Mais une valeur qui ne te coûte jamais rien n’est qu’une opinion. La fidélité se montre quand l’infidélité serait facile, et l’honnêteté quand un mensonge serait plus commode. Ne te demande donc pas seulement ce qui est important pour toi, mais aussi à quoi cela se voit.'
   vor: 'Si je dois prendre une décision aujourd’hui, alors je me demande : qu’est-ce qui correspond à mes valeurs ?'
   a: Écris tes cinq valeurs les plus importantes et, pour chacune, comment ton chemin la protège. Elles vont dans ton plan.
   plan: kraft
@@ -255,34 +290,37 @@
   - Mahatma Gandhi
 64:
   v:
-  - 'Et voici : cela était très bon.'
+  - Et Dieu vit tout ce qu’il avait fait, et voici cela était très bon.
   - Gen 1,31
-  i: 'La dernière étape commence par une bonne nouvelle : ta sexualité est bonne. Elle n’est pas une ennemie. La liberté ne veut pas dire la mépriser, mais l’intégrer dans l’amour, comme expression de proximité, de fidélité et de don.'
-  vor: 'Si aujourd’hui je pense à la sexualité de manière crispée ou anxieuse, alors je me rappelle : elle est bonne.'
+  i: 'La dernière étape commence par un bon message : ta sexualité est bonne. Elle n’est pas une ennemie. C’est justement pour cela qu’elle est trop précieuse pour l’écran et trop précieuse pour quelqu’un qui ne signifie rien pour toi. Sa place est dans un amour fidèle et responsable. La liberté ne veut pas dire la mépriser. Elle veut dire l’estimer si haut qu’on ne la gaspille pas.'
+  vor: 'Si aujourd’hui je pense à la sexualité avec mépris ou légèreté, alors je me rappelle : elle est bonne, et sa place est dans l’amour.'
+  a: 'Écris comment tu penses à la sexualité : avec peur, avec légèreté ou avec estime ? Qu’aimerais-tu y changer ?'
 65:
   v:
   - On ne voit bien qu’avec le cœur. L’essentiel est invisible pour les yeux.
   - Antoine de Saint-Exupéry
 66:
-  i: 'Le philosophe Karol Wojtyła a écrit que le contraire de l’amour n’est pas la haine, mais l’utilisation d’une personne. L’amour demande : qu’est-ce qui est bon pour toi ? L’utilisation demande : qu’est-ce que j’y gagne ? Chaque jour en liberté est un exercice de cet amour.'
+  i: 'Aristote distinguait déjà deux manières d’aimer. À un ami, tu veux du bien, et cela pour lui-même. On dit aussi qu’on aime le vin, mais là tu ne veux pas son bien, tu veux l’avoir. La pornographie fait des personnes du vin : on en jouit, puis on les met de côté. Qui aime ne demande pas d’abord ce qu’il y gagne. Chaque jour de liberté est un exercice en ce sens.'
 67:
   v:
   - Le corps est le traducteur de l’âme dans le visible.
   - Christian Morgenstern
-  i: 'Le corps dit quelque chose. Dans un amour fidèle, il dit « Je me donne à toi tout entier ». La pornographie fait mentir le corps : elle montre un don là où il n’y en a pas. Celui qui le comprend ne cherche pas moins d’amour, mais un amour vrai.'
+  i: 'Un corps appartient toujours à une personne, avec un nom et une histoire. Dans un amour fidèle, il dit : c’est toi que je veux, tout entier et pas seulement aujourd’hui. La pornographie montre un don de soi là où il n’y en a pas. Qui regarde s’habitue à ne plus voir la personne. Tu peux t’en déshabituer, mais seulement si tu arrêtes.'
   a: Écris ce que la proximité et la tendresse signifient pour toi dans une vraie relation.
+  t: Ce que dit le corps
+  f: Ai-je vu aujourd’hui la personne en chacun de ceux que j’ai croisés ?
 68:
-  i: La fidélité ne commence pas seulement dans une relation stable. Elle commence par de petites décisions, quand personne ne regarde. Chaque jour où tu restes fidèle à ton chemin est un cadeau pour les personnes que tu aimes.
+  i: La fidélité ne commence pas seulement dans une relation stable. Elle commence par de petites décisions, quand personne ne regarde. C’est justement là que se montre qui tu es. Chaque jour où tu restes fidèle à ton chemin est un cadeau pour les personnes que tu aimes.
   ls:
     single:
       i: La fidélité ne commence pas seulement dans une relation stable. Elle commence par de petites décisions, quand personne ne regarde. Ce que tu fais aujourd’hui pour ton cœur est un cadeau pour l’amour de ta vie.
     getrennt:
-      i: 'La fidélité vaut aussi dans une nouvelle situation de vie : fidélité à toi-même et à tes valeurs. Après une séparation ou une perte, on est vulnérable. C’est justement maintenant que ton cœur mérite protection et patience.'
+      i: Après une séparation ou une perte, on est vulnérable, et le désir de consolation est grand. Ne cherche pas de remplacement rapide, ni à l’écran ni auprès d’une personne. Vous méritez mieux tous les deux, toi et l’autre. Reste fidèle à toi-même et à tes valeurs, et prends le temps dont ton cœur a besoin. Le deuil est un travail, et tu n’as pas à le faire seul.
     beziehung:
-      i: La fidélité grandit déjà dans une jeune relation, dans de petites décisions et des limites claires. Les couples qui parlent ouvertement de leurs limites protègent leur amour. L’honnêteté sur ton combat demande le bon moment et souvent un accompagnement, mais les secrets pèsent à la longue.
-      a: Réfléchis aux limites dont vous avez besoin comme couple, et à comment et quand tu pourrais parler honnêtement de ton chemin. Ta personne de confiance ou un professionnel peut t’y aider.
+      i: La fidélité grandit déjà dans une jeune relation, dans de petites décisions et des limites claires. Qui aime peut attendre, et qui insiste pense à soi. Parlez ouvertement de ce que vous vous êtes promis et de ce que vous ne vous êtes pas promis. Un secret comme celui-ci pèse à la longue sur une relation. L’honnêteté demande le bon moment et souvent un accompagnement, mais elle demande un jour et non un « un de ces jours ».
+      a: Réfléchis aux limites dont vous avez besoin comme couple. Parle avec ta personne de confiance ou un professionnel de la manière et du moment où tu veux parler honnêtement de ton chemin, et fixez une date.
     verheiratet:
-      i: 'Dans le mariage, la fidélité est plus que de ne pas tromper. Elle se montre dans le regard, dans les pensées, dans le temps qu’on donne. La pornographie blesse cette fidélité, même si le conjoint n’en sait rien. Quand la confiance est blessée, elle peut grandir à nouveau : avec honnêteté, patience et souvent un accompagnement.'
+      i: 'Dans le mariage, la fidélité est plus que de ne pas tromper. Elle se montre dans le regard, dans les pensées, dans le temps qu’on donne. La pornographie est une forme d’infidélité, même si ton conjoint n’en sait rien. C’est douloureux à entendre. Mais tu as fait une promesse, et elle vaut aussi ce soir. Une confiance blessée peut grandir à nouveau : avec de l’honnêteté, de la patience et souvent un accompagnement.'
       a: Réfléchis à la manière de montrer ta fidélité à ton conjoint aujourd’hui. Si l’honnêteté sur ton combat est à l’ordre du jour, parle d’abord avec un professionnel ou ta personne de confiance de la manière et du moment.
 69:
   a: Écris une lettre à la personne que tu aimes ou que tu aimeras un jour, sur ton chemin. Tu n’as à la montrer à personne.
@@ -295,9 +333,10 @@
       a: Écris une lettre à ton futur mari. Tu n’as à la montrer à personne.
     getrennt:
       a: 'Écris une lettre à toi-même sur ton avenir : ce que tu veux lâcher et ce que tu veux espérer. Tu n’as à la montrer à personne.'
+  i: Une lettre à une personne qu’on aime montre clairement pour quoi l’on combat. Elle n’a jamais besoin d’être envoyée. Mais dans les jours difficiles, elle te rappelle que tes règles protègent l’amour et ne lui barrent pas la route.
 70:
   v:
-  - L’amour ne passera jamais.
+  - La charité ne passera jamais.
   - 1 Kor 13,8
 71:
   v:
@@ -318,7 +357,7 @@
   v:
   - Il faut donner du repos à l’esprit ; reposé, il se relève meilleur et plus vif.
   - Sénèque
-  i: 'Un jour de repos fixe dans la semaine est un cadeau : du temps pour se reposer, pour les personnes et la nature. Celui qui ne l’organise pas le perd facilement au profit de l’écran. Un bon jour de repos donne de la force pour toute la semaine.'
+  i: 'Un jour de repos fixe dans la semaine n’est pas une récompense à mériter, ni un jour où tout est égal. Il lui faut un plan : du repos, des personnes, la nature. Qui ne l’organise pas le perd facilement devant l’écran. Lève-toi aussi ce jour-là et laisse le téléphone de côté les premières heures. Le lundi, tu remarques si tu t’es reposé ou seulement étourdi.'
   vor: Quand mon jour de repos arrive, alors je le planifie consciemment, et pas seulement avec l’écran.
   a: 'Planifie ton prochain jour de repos : quelque chose avec des personnes, quelque chose dans la nature, un vrai repos.'
   f: À quoi ressemble un jour de repos qui me fait du bien ?
@@ -328,20 +367,27 @@
   - Proverbe
 78:
   v:
-  - Celui qui pense être debout, qu’il prenne garde à ne pas tomber.
+  - Ainsi donc que celui qui croit être debout prenne garde de tomber.
   - 1 Kor 10,12
+79:
+  i: 'Beaucoup ne tombent pas dans le quotidien, mais quand le quotidien manque : en vacances, à l’hôtel, seuls à la maison, les jours de fête ou après un grand succès. Qui connaît ces moments peut les préparer.
+
+
+    Pense aussi plus loin. Ta vie est limitée, et personne ne sait combien de temps elle dure. Sur quoi aimerais-tu te retourner à la fin ? Presque personne ne souhaitera alors plus d’heures devant l’écran. Vis de manière à pouvoir l’assumer chaque soir.'
+  a: 'Écris tes moments à risque et pour chacun ce que tu fais avant : protéger les appareils, informer des personnes, planifier les journées.'
+  f: Puis-je assumer ma journée ce soir ?
 80:
   v:
   - Même avec les pierres qu’on trouve sur son chemin, on peut bâtir quelque chose de beau.
   - attribué à Johann Wolfgang von Goethe
 81:
   v:
-  - Vienne l’orgueil, viendra le mépris ; mais la sagesse est avec les humbles.
+  - Si l’orgueil vient, viendra aussi l’ignominie ; mais la sagesse est avec les humbles.
   - Spr 11,2
   i: 'Ce que tu as accompli pendant ces semaines, tu le dois aussi aux autres : aux personnes qui t’ont accompagné et à de bonnes circonstances. Celui qui le sait reste modeste et reconnaissant. La gratitude protège doublement : elle rend joyeux et elle garde éveillé.'
   vor: Si je deviens fier de moi aujourd’hui, alors je pense à ceux qui m’ont aidé.
 82:
-  i: 'Le chemin ne s’arrête pas au jour 90. Celui qui reste accompagné reste libre. Réfléchis à la suite : des conversations régulières avec ta personne de confiance, un groupe, peut-être un professionnel.'
+  i: 'Le chemin ne s’arrête pas au jour 90. Qui reste accompagné tient mieux bon. Fixe trois choses aujourd’hui : des conversations régulières avec ta personne de confiance, un groupe ou une personne qui a le droit de te demander où tu en es vraiment, et le jour où tu iras chercher l’aide d’un professionnel si cela empire de nouveau.'
 83:
   v:
   - Un objectif sans plan n’est qu’un souhait.
@@ -355,7 +401,7 @@
   v:
   - Si j’ai vu plus loin, c’est en montant sur les épaules de géants.
   - Isaac Newton
-  i: Les modèles ne sont pas des personnes sans défaut. Beaucoup de grandes personnes ont lutté, sont tombées et se sont relevées. Un modèle dont tu connais l’histoire t’accompagne toute la vie.
+  i: Les modèles ne sont pas des personnes sans défaut. Beaucoup ont lutté, sont tombés et se sont relevés. N’en cherche pas un qui soit confortable. Cherche une personne qui a reconnu ses erreurs et a vraiment changé. Son histoire ne te laisse aucune excuse, et c’est justement pour cela qu’elle aide.
   vor: Quand c’est difficile, alors je pense à mon modèle.
   a: Choisis une personne comme modèle, dans ton entourage ou dans l’histoire, et lis quelque chose sur elle.
   f: Quel modèle me parle, et pourquoi ?
@@ -372,10 +418,11 @@
   v:
   - Nous sommes ce que nous faisons de manière répétée.
   - d’après Aristote
-  i: Un plan de vie fixe les bonnes habitudes pour qu’elles ne disparaissent pas dans le quotidien. Cinq points fixes suffisent, par exemple silence, sommeil, mouvement, communauté et conversations avec ta personne de confiance. Ce n’est pas une loi, mais une rampe.
+  i: 'Un plan de vie fixe ce que tu as décidé, pour que cela ne disparaisse pas dans le quotidien. Cinq points fixes suffisent : le silence, un renoncement par semaine, des conversations avec ta personne de confiance, assez de sommeil, du mouvement. Ne te propose pas trop de choses. Mais ce que tu te proposes, tiens-le, même les jours sans envie. C’est justement ces jours-là que tout se décide.'
   ls:
     verheiratet:
-      i: Un plan de vie fixe les bonnes habitudes pour qu’elles ne disparaissent pas dans le quotidien. Cinq points fixes suffisent, par exemple silence, sommeil, mouvement, conversations avec ta personne de confiance et temps à deux. Ce n’est pas une loi, mais une rampe pour toi et votre mariage.
+      i: 'Un plan de vie fixe ce que tu as décidé, pour que cela ne disparaisse pas dans le quotidien. Cinq points fixes suffisent : le silence, un renoncement par semaine, des conversations avec ta personne de confiance, assez de sommeil et du temps fixe à deux. Ne te propose pas trop de choses. Mais ce que tu te proposes, tiens-le. Ton conjoint et vos enfants vivent du fait qu’on peut compter sur toi.'
+  a: Écris ton plan de vie en cinq points fixes pour le temps après ce chemin. Montre-le à ta personne de confiance. Il va dans ton plan.
 88:
   v:
   - Il vaut mieux allumer une bougie que maudire l’obscurité.
@@ -389,9 +436,6 @@
   v:
   - Quand une porte se ferme, une autre s’ouvre.
   - Alexander Graham Bell
-  i: '90 jours ! Tu n’es pas à la fin, mais devant une porte ouverte. Tu n’es pas « guéri », mais affermi : avec un plan et avec des personnes à tes côtés. La liberté n’est pas un but qu’on atteint une fois, mais un chemin qu’on choisit chaque jour à nouveau. Aujourd’hui, tu peux fêter.'
+  i: '90 jours ! Tu n’es pas à la fin, mais devant une porte ouverte. Tu es affermi : avec un plan et avec des personnes à tes côtés. Le combat n’est pas fini pour autant, tu le reprends chaque jour. Mais tu ne combats plus seul ni sans moyens. La liberté n’est pas un but qu’on atteint une fois, mais une décision qu’on prend chaque matin. Aujourd’hui, tu peux fêter.'
   a: Fais la fête aujourd’hui ! Raconte-le à ta personne de confiance et offre-toi quelque chose de beau. Demain, ton diplôme t’attend.
-30:
-  v:
-  - Un danger connu est à moitié évité.
-  - Proverbe
+  vor: Si je me réveille demain, alors je choisis de nouveau la liberté.

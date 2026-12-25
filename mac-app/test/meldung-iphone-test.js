@@ -37,7 +37,12 @@ assert.strictEqual(S.text({ t: 'leben', d: 1, g: 'Mac' }, 'Lukas').titel, 'Lumen
   assert(!/reason|host|url/i.test(app.slice(app.indexOf('private static func inhalt'), app.indexOf('// MARK: Verbinden'))), 'nie eine Adresse in der Meldung');
   // Angeschlossen: Notfall-Seite, Sperren, falsches Passwort, Link aus Nachrichten und aus dem Browser
   // Zustimmung zuerst (Regel 5.1.2) und Ausschalten ohne Passwort mit letzter Meldung (5.1.1): Verbunden wird nur aus der Frage heraus
-  assert.strictEqual((app.match(/\bverbinden\(neu\)/g) || []).length, 1); assert(/title: I18n\.t\("Verbinden"\), style: \.default\) \{ _ in verbinden\(neu\)/.test(app));
+  // Zweiter Weg (Antwort auf die Einladung, Fern.swift): nur nach dem Tipp auf «Verbinden», nie beim Prüfen der Antwort
+  const fernSw = lies('iphone-app/Lumen/Fern.swift'), pruefen = fernSw.slice(fernSw.indexOf('func annehmen('), fernSw.indexOf('func zustimmen('));
+  assert(/if z\.abo != nil \{ zusage = z \} else \{ await abschliessen\(z, meldungen: false\) \}/.test(pruefen) && !/meldungen: true/.test(pruefen));
+  assert.strictEqual((fernSw.match(/Meldung\.ausAntwort/g) || []).length, 1); assert(/if meldungen, let abo = z\.abo \{ Meldung\.ausAntwort\(abo\)/.test(fernSw));
+  assert.strictEqual((fernSw.match(/meldungen: true/g) || []).length, 1); assert(/"Verbinden"\) \{ Task \{ await fern\.zustimmen\(meldungen: true\)/.test(fernSw));
+  assert.strictEqual((app.match(/\bverbinden\(neu\)/g) || []).length, 2); assert(/static func ausAntwort\(_ neu: Abo\) \{ verbinden\(neu\) \}/.test(app)); assert(/title: I18n\.t\("Verbinden"\), style: \.default\) \{ _ in verbinden\(neu\)/.test(app));
   assert(/static func ausschalten\(\) \{[\s\S]{0,120}melden\("aus"\)/.test(app));
   assert(/case "hilfe"/.test(app)); assert(/Report\.count\("pages"\)\s*\n\s*Meldung\.sperre\(\)/.test(lies('iphone-app/Lumen/BrowserModel.swift')));
   assert.strictEqual((lies('iphone-app/Lumen/Store.swift').match(/Meldung\.falschesPasswort/g) || []).length, 2);

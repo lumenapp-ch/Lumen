@@ -1,17 +1,16 @@
 # «Erste Hilfe in 7 Tagen», Hauptfassung (katholisch). Felder wie in ../90-tage/kath.de.yaml.
 - n: 1
   t: Heute zählt nur heute
-  v: ['Seine Erbarmungen bleiben nicht aus. Neu sind sie an jedem Morgen, gross ist deine Treue.', 'Klgl 3,22–23']
-  i: >-
-    Vielleicht bist du gerade gefallen. Vielleicht willst du zum ersten Mal ernsthaft aufhören. Beides ist ein guter Moment für diesen Kurs. Du musst heute nicht dein ganzes Leben ändern und auch nicht versprechen, dass es nie mehr vorkommt. Für heute reicht ein Tag. Morgen ist wieder einer. Gott fängt mit dir an, wo du stehst, nicht dort, wo du sein möchtest.
+  v:
+  - Seine Erbarmungen bleiben nicht aus. Neu sind sie an jedem Morgen, gross ist deine Treue.
+  - Klgl 3,22–23
+  i: Vielleicht bist du gerade gefallen. Vielleicht willst du zum ersten Mal ernsthaft aufhören. Beides ist ein guter Moment für diesen Kurs. Was geschehen ist, war Sünde, und du musst es nicht schönreden. Gott hat dich trotzdem nicht aufgegeben. Er ruft dich. Nimm dir heute fest vor, nicht mehr zu sündigen, und bitte ihn um die Kraft dazu. Dann denk nicht an die nächsten Jahre. Für heute reicht ein Tag. Morgen ist wieder einer.
   vor: Wenn ich heute an morgen oder an gestern denke, dann sage ich «Heute reicht».
-  a: >-
-    Schreib einen einzigen Satz auf: Warum will ich frei werden? Er muss nicht schön klingen, nur ehrlich sein. Lumen zeigt ihn dir, wenn es eng wird.
+  a: 'Schreib einen einzigen Satz auf: Warum will ich frei werden? Er muss nicht schön klingen, nur ehrlich sein. Lumen zeigt ihn dir, wenn es eng wird.'
   plan: warum
   f: Was war heute ein guter Moment, auch wenn er klein war?
-  g: Herr, ich fange heute neu an. Mehr als diesen Tag habe ich nicht in der Hand. Trag du mich hindurch. Amen.
-  hilfe: >-
-    Geht es dir so schlecht, dass du nicht mehr leben möchtest? Dann warte nicht auf morgen. Unter «Anlaufstellen» findest du Menschen, die jetzt zuhören, auch in der Nacht.
+  g: Herr, es tut mir leid. Ich will umkehren und fange heute neu an. Mehr als diesen Tag habe ich nicht in der Hand. Trag du mich hindurch. Amen.
+  hilfe: Geht es dir so schlecht, dass du nicht mehr leben möchtest? Dann warte nicht auf morgen. Unter «Anlaufstellen» findest du Menschen, die jetzt zuhören, auch in der Nacht.
 - n: 2
   t: Mach es dir schwer
   v: ['Wahre dein Herz mit aller Wachsamkeit, denn von ihm geht das Leben aus.', 'Spr 4,23']
@@ -36,12 +35,12 @@
   g: Herr, gib mir Mut für diesen einen Satz. Zeig mir den Menschen, dem ich trauen kann. Amen.
 - n: 4
   t: Die Welle geht vorbei
-  v: ['Da er anfing zu sinken, rief er: Herr! rette mich. Alsbald streckte Jesus die Hand aus und ergriff ihn.', 'Mt 14,30–31']
-  i: >-
-    Ein Drang fühlt sich an, als würde er immer stärker, bis du nachgibst. So ist es aber nicht. Er steigt, wird am höchsten und fällt wieder, wie eine Welle. Meistens dauert das nur Minuten. Du musst sie nicht besiegen. Du musst nur stehen bleiben, bis sie vorbei ist. Petrus hat auf dem See nicht lange nachgedacht. Er hat gerufen.
-  vor: Wenn heute der Drang kommt, dann stehe ich auf, verlasse den Raum und atme zwölfmal langsam aus.
-  a: >-
-    Übe es jetzt, solange alles ruhig ist: aufstehen, in einen anderen Raum gehen, langsam ausatmen, einen Satz sagen. Schau dir dann in Lumen an, wo der Notfall-Knopf ist. Er sperrt den Browser für 12 Minuten und hilft dir durch die Welle.
+  v:
+  - 'Da er anfing zu sinken, rief er: Herr! rette mich. Alsbald streckte Jesus die Hand aus und ergriff ihn.'
+  - Mt 14,30–31
+  i: 'Ein Drang fühlt sich an, als würde er immer stärker, bis du nachgibst. So ist es aber nicht. Er steigt, wird am höchsten und fällt wieder, wie eine Welle. Meistens dauert das nur Minuten. In diesen Minuten zählt eines: weg vom Bildschirm und hin zu Gott. Diskutiere nicht. Wer flieht, ist kein Feigling, sondern hat verstanden, wie dieser Kampf gewonnen wird. Petrus hat auf dem See nicht lange nachgedacht. Er hat gerufen.'
+  vor: Wenn heute der Drang kommt, dann sage ich «Herr, rette mich», stehe auf und verlasse den Raum.
+  a: 'Übe es jetzt, solange alles ruhig ist: aufstehen, in einen anderen Raum gehen, langsam ausatmen, einen Satz sagen. Schau dir dann in Lumen an, wo der Notfall-Knopf ist. Er sperrt den Browser für 12 Minuten und hilft dir durch die Welle.'
   f: Wann kam heute eine Welle, und was hat mir geholfen?
   g: Herr, rette mich, wenn ich sinke. Streck deine Hand aus, ich will sie nehmen. Amen.
 - n: 5
@@ -57,21 +56,21 @@
   g: Herr, du kennst meine Müdigkeit und meine Leere. Ich bringe sie zu dir, statt vor ihr davonzulaufen. Amen.
 - n: 6
   t: Wenn ich falle
-  v: ['Siebenmal fällt der Gerechte und steht wieder auf.', 'Spr 24,16']
-  i: >-
-    Nach einem Fall kommt oft der gefährlichste Gedanke: «Jetzt ist es auch egal.» Er ist falsch. Was du in den Wochen davor geübt hast, ist nicht weg. Entscheidend ist die nächste Stunde: Bleibst du liegen, oder stehst du auf? Für Katholiken gehört dazu die Beichte. Dort hörst du von einem anderen Menschen, was du dir selbst kaum glauben kannst: Dir ist vergeben.
+  v:
+  - Siebenmal fällt der Gerechte und steht wieder auf.
+  - Spr 24,16
+  i: 'Nach einem Fall kommt oft der gefährlichste Gedanke: «Jetzt ist es auch egal.» Er ist falsch, denn jede weitere Sünde wiegt neu. Entscheidend ist die nächste Stunde: Bleibst du liegen, oder stehst du auf? Knie dich hin und sag Gott, dass es dir leid tut. Dann geh so bald wie möglich beichten, und empfange die Kommunion erst danach wieder. Im Beichtstuhl hörst du, was du dir selbst nicht sagen kannst: «Ich spreche dich los.» Dann ist es wirklich vergeben.'
   vor: Wenn ich falle, dann stehe ich noch in derselben Stunde auf, wasche mir das Gesicht und schreibe einem Menschen.
-  a: >-
-    Leg jetzt drei Schritte fest, die du nach einem Fall tust, und zwar am selben Tag. Zum Beispiel: beten, der Vertrauensperson schreiben, den nächsten Beichttermin suchen. Eine Kirche in deiner Nähe findest du in Lumen unter «Beichte».
+  a: 'Leg jetzt drei Schritte fest, die du nach einem Fall noch am selben Tag tust: bereuen und beten, den nächsten Beichttermin suchen, der Vertrauensperson schreiben. Eine Kirche in deiner Nähe findest du in Lumen unter «Beichte».'
   plan: neustart
-  f: Rede ich mit mir selbst so, wie ich mit einem guten Freund reden würde?
-  g: Vater, du wartest nicht, bis ich es verdient habe. Hilf mir, schnell aufzustehen und zu dir zu kommen. Amen.
+  f: Beschönige ich meine Schuld, oder verzweifle ich an ihr? Was wäre der ehrliche Weg?
+  g: Vater, ich habe gesündigt. Du wartest nicht, bis ich es verdient habe. Hilf mir, schnell aufzustehen und zu dir zu kommen. Amen.
 - n: 7
   t: Und jetzt?
-  v: ['Das, was hinter mir liegt, vergessend, strecke ich mich aus nach dem, was vor mir ist.', 'Phil 3,13']
-  i: >-
-    Sieben Tage liegen hinter dir. Vielleicht waren alle gut, vielleicht nicht. Du hast jetzt einen Satz, der dir sagt, warum, eine Hürde, einen Menschen, einen Weg durch die Welle und einen Plan für den Fall danach. Das ist mehr, als die meisten je hatten. Eine Gewohnheit, die über Jahre gewachsen ist, braucht aber mehr als eine Woche. Geh darum gleich weiter, solange du in Bewegung bist.
-  a: >-
-    Lies in Ruhe durch, was du in deinen Plan für schwere Momente geschrieben hast, und ergänze, was fehlt. Entscheide dann, wie es weitergeht: jeden Tag ein Schritt mit «90 Tage Freiheit» oder jede Woche ein Gespräch mit «Gemeinsam unterwegs». Beides zusammen trägt am besten.
+  v:
+  - Das, was hinter mir liegt, vergessend, strecke ich mich aus nach dem, was vor mir ist.
+  - Phil 3,13
+  i: Sieben Tage liegen hinter dir. Vielleicht waren alle gut, vielleicht nicht. Du hast jetzt einen Satz, der dir sagt, warum, eine Hürde, einen Menschen, einen Weg durch die Welle und einen Plan für den Fall danach. Das ist mehr, als die meisten je hatten. Eine Gewohnheit, die über Jahre gewachsen ist, braucht aber mehr als eine Woche. Geh darum gleich weiter, solange du in Bewegung bist.
+  a: 'Lies in Ruhe durch, was du in deinen Plan für schwere Momente geschrieben hast, und ergänze, was fehlt. Warst du diese Woche schon beichten? Wenn nicht, trag jetzt einen Tag ein. Entscheide dann, wie es weitergeht: jeden Tag ein Schritt mit «90 Tage Freiheit» oder jede Woche ein Gespräch mit «Gemeinsam unterwegs». Beides zusammen trägt am besten.'
   f: Wofür bin ich nach dieser Woche dankbar?
   g: Danke, Herr, für diese sieben Tage, für die guten und für die schweren. Geh mit mir weiter. Amen.

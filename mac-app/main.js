@@ -1189,7 +1189,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', mitteilungen: 'Mitteilungen und Zeiten', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', routinen: 'Meine Routinen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', mitteilungen: 'Mitteilungen und Zeiten', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', routinen: 'Meine Routinen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -2952,21 +2952,21 @@ async function asAusfuehren(b) {
     }
     case 'timer': {
       const t = tmLoad();
-      if (t.laeuft && t.laeuft.sperre && t.laeuft.phase === 'arbeit') return { art: 'info', titel: asT('Gerade läuft eine Lernzeit'), text: asT('Sie lässt sich nur auf der Timer-Seite beenden.'), knoepfe: [{ t: asT('Timer öffnen'), a: 'oeffnen:timer' }] };
-      const l = { titel: b.titel || asT('Timer'), arbeit: b.min, pause: 0, runden: 1, runde: 1, phase: 'arbeit', sperre: false };
+      if (t.laeuft && t.laeuft.sperre && t.laeuft.phase === 'arbeit') return { art: 'info', titel: asT('Gerade läuft eine Lernzeit'), text: asT('Sie lässt sich nur auf der Wecker-Seite beenden.'), knoepfe: [{ t: asT('Wecker öffnen'), a: 'oeffnen:timer' }] };
+      const l = { titel: b.titel || asT('Wecker'), arbeit: b.min, pause: 0, runden: 1, runde: 1, phase: 'arbeit', sperre: false };
       t.laeuft = l; tmPhase(l); tmSave(); tmSend(); asLetzt = { art: 'timer', start: l.start };
       const d = K.dauerText(b.min, i18n.sprache());
-      return { titel: asT('Timer läuft: {0}', d), text: (b.titel ? b.titel + ' · ' : '') + asT('fertig um {0} Uhr. Lumen meldet sich mit einem Ton.', asUhr(l.ende)), knoepfe: [{ t: asT('Abbrechen'), a: 'rueck' }, { t: asT('Timer öffnen'), a: 'oeffnen:timer' }], sprich: asT('Timer für {0} läuft.', d) };
+      return { titel: asT('Wecker läuft: {0}', d), text: (b.titel ? b.titel + ' · ' : '') + asT('fertig um {0} Uhr. Lumen meldet sich mit einem Ton.', asUhr(l.ende)), knoepfe: [{ t: asT('Abbrechen'), a: 'rueck' }, { t: asT('Wecker öffnen'), a: 'oeffnen:timer' }], sprich: asT('Wecker für {0} läuft.', d) };
     }
     case 'timerStopp': {
       const t = tmLoad(), l = t.laeuft;
-      if (!l) return { art: 'info', titel: asT('Es läuft gerade kein Timer'), schnellZu: false };
-      if (l.sperre && l.phase === 'arbeit') return { art: 'info', titel: asT('Gerade läuft eine Lernzeit'), text: asT('Sie lässt sich nur auf der Timer-Seite beenden.'), knoepfe: [{ t: asT('Timer öffnen'), a: 'oeffnen:timer' }] };
+      if (!l) return { art: 'info', titel: asT('Es läuft gerade kein Wecker'), schnellZu: false };
+      if (l.sperre && l.phase === 'arbeit') return { art: 'info', titel: asT('Gerade läuft eine Lernzeit'), text: asT('Sie lässt sich nur auf der Wecker-Seite beenden.'), knoepfe: [{ t: asT('Wecker öffnen'), a: 'oeffnen:timer' }] };
       t.laeuft = null; timerFokus = null; clearTimeout(tmT); tmSave(); tmSend();
-      return { titel: asT('Timer beendet'), text: l.titel, sprich: asT('Timer beendet.') };
+      return { titel: asT('Wecker beendet'), text: l.titel, sprich: asT('Wecker beendet.') };
     }
     case 'timerStand': {
-      const l = tmLoad().laeuft; if (!l) return { art: 'info', titel: asT('Es läuft gerade kein Timer') };
+      const l = tmLoad().laeuft; if (!l) return { art: 'info', titel: asT('Es läuft gerade kein Wecker') };
       const rest = Math.max(0, l.ende - Date.now()) / 60000, d = K.dauerText(rest >= 2 ? Math.round(rest) : Math.round(rest * 60) / 60, i18n.sprache());
       return { art: 'info', titel: asT('Noch {0}', d), text: l.titel + ' · ' + asT('fertig um {0} Uhr', asUhr(l.ende)), sprich: asT('Noch {0}.', d) };
     }
@@ -3015,7 +3015,7 @@ function asKnopf(a) {
     if (l.art === 'termin') { termine().loeschen(l.id); asNeuLaden('kalender'); return { art: 'info', titel: asT('Termin entfernt') }; }
     if (l.art === 'notiz') { const z = nzLoad(); z.notizen = z.notizen.filter(x => x.id !== l.id); nzSave(true); asNeuLaden('notizen'); return { art: 'info', titel: asT('Notiz entfernt') }; }
     if (l.art === 'wecker') { const t = tmLoad(); t.wecker = t.wecker.filter(x => x.id !== l.id); tmSave(); tmSend(); return { art: 'info', titel: asT('Wecker entfernt') }; }
-    if (l.art === 'timer') { const t = tmLoad(); if (t.laeuft && t.laeuft.start === l.start && !t.laeuft.sperre) { t.laeuft = null; clearTimeout(tmT); tmSave(); tmSend(); } return { art: 'info', titel: asT('Timer abgebrochen') }; }
+    if (l.art === 'timer') { const t = tmLoad(); if (t.laeuft && t.laeuft.start === l.start && !t.laeuft.sperre) { t.laeuft = null; clearTimeout(tmT); tmSave(); tmSend(); } return { art: 'info', titel: asT('Wecker abgebrochen') }; }
     return null;
   }
   const m = /^(oeffnen|rechner):(.{1,300})$/.exec(a); if (!m) return null;
@@ -3565,7 +3565,8 @@ function kirchenweg(d = new Date()) {
   if (A && t >= adv1 && t <= new Date(y, 11, 24)) {
     const i = d.getMonth() === 11 && d.getDate() >= 17 ? 20 + d.getDate() - 17 : Math.min(19, Math.round((t - adv1) / 864e5));
     const n = Math.round((t - adv1) / 864e5) + 1, len = Math.round((new Date(y, 11, 24) - adv1) / 864e5) + 1;
-    return { id: 'advent-' + y, titel: A.titel, untertitel: A.untertitel, n, len, tag: A.tage[i] };
+    const fest = A.fest && A.fest[(d.getMonth() + 1) + '-' + d.getDate()]; // Nikolaus, 8. und 12. Dezember (nur katholisch)
+    return { id: 'advent-' + y, titel: A.titel, untertitel: A.untertitel, n, len, tag: fest || A.tage[i] };
   }
   const F = KW.fasten;
   if (F) { // Aschermittwoch bis Karsamstag (46 Tage)
@@ -3608,22 +3609,27 @@ function kursStand(dd) {
   return { aktiv: true, heute, start: k.start, tempo: k.tempo || 'woche', lektionen: kursLib.lektionen(k, heute), fertig: Object.keys(k.done || {}).length >= kursLib.N, vp: !!s.reportEmail, ar: arJetzt(), ls };
 }
 // ---------- Vertrauensperson aus der Ferne verbinden (lib/fern.js) ----------
-// Offener Link in fern.json (verschlüsselt, nur auf diesem Gerät): { i, d, p, link } und nach der Bestätigung { key, pw, vp, pwDa }.
+// Offener Link in fern.json (verschlüsselt, nur auf diesem Gerät): { i, d, p, link } und nach der Antwort { key, pw, vp, pwDa },
+// dazu abo, wenn sie ihr Handy für Sofort-Meldungen mitschickt; aboJa erst, wenn der Benutzer zugestimmt hat.
 // Die Datei verschwindet, sobald das Passwort gilt und der Freigabe-Schlüssel beim Wächter liegt.
 const fern = require('./lib/fern');
 const fernFile = () => path.join(app.getPath('userData'), 'fern.json');
 function fernLesen() { const r = tagebuchDatei.lesen(fernFile(), safeStorage); return r.daten && r.daten.i ? r.daten : null; }
 function fernSchreiben(d) { if (d) tagebuchDatei.schreiben(fernFile(), d, safeStorage, tagebuchDatei.lesen(fernFile(), safeStorage).verschluesselt); else try { fs.unlinkSync(fernFile()); } catch {} }
+let fernGemeldet = '';   // 'ja': erste Sofort-Meldung unterwegs, 'nein': liess sich nicht einschalten
 function fernStand() {
   const f = fernLesen();
-  return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ };
+  return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', frage: !!(f && f.key && f.abo && !f.aboJa), gemeldet: fernGemeldet, schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ };
 }
-// Nach der Bestätigung: Passwort setzen, im geschützten Modus auch den Freigabe-Schlüssel ablegen
+// Nach der Antwort: Passwort setzen, im geschützten Modus auch den Freigabe-Schlüssel ablegen
 async function fernAnwenden() {
   let f = fernLesen(); if (!f || !f.key) return;
   if (!f.pwDa) { await settings.save(settings.withPin({ ...s }, f.pw)); s = settings.load(); f = { ...f, pwDa: true }; fernSchreiben(f); broadcast('settings-changed', publicSettings()); }
   if (!settings.isProtected() || !settings.daemonInstalled()) return;
   await settings.saveRemoteKey(f.key); bgKennungMerken(Buffer.from(f.key, 'hex')); fernSchreiben(null);
+  if (!f.abo || !f.aboJa) return;
+  for (let n = 0; n < 20 && !meldungBereit(); n++) await new Promise(r => setTimeout(r, 500));   // der Wächter ist vielleicht eben erst eingerichtet
+  fernGemeldet = (await meldungKoppeln(f.abo)).ok ? 'ja' : 'nein';
 }
 function fernSeite(hash, frei) {
   const w = innerPage('fern', hash);
@@ -3637,15 +3643,17 @@ async function fernBefehl(wc, arg) {
   if (cmd === 'mail' && f && f.link) { shell.openExternal(`mailto:?subject=${encodeURIComponent(i18n.t('Begleitest du mich mit Lumen?'))}&body=${encodeURIComponent(i18n.t('Willst du meine Vertrauensperson in Lumen sein? Öffne diesen Link auf deinem Handy:') + '\n\n' + f.link)}`); return { ok: true }; }
   // Fertig verbinden macht den Schutz nur strenger: geht auch, wenn die Einstellungen schon zu sind
   if (cmd === 'anwenden' && f && f.key) { try { await fernAnwenden(); } catch (err) { return { ok: false, error: /abgebrochen/.test(err.message) ? 'Abgebrochen.' : 'Nicht gespeichert: ' + err.message }; } return fernStand(); }
+  // Zustimmung zu den Sofort-Meldungen, bevor etwas hinausgeht
+  if (cmd === 'meldungen' && f && f.key) { const { abo, aboJa, ...rest } = f; fernSchreiben(arg.an === true && abo ? { ...rest, abo, aboJa: true } : rest); return fernStand(); }
   if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
-  if (cmd === 'neu') { if (!f) fernSchreiben(fern.neu(begleiterName())); return fernStand(); }
+  if (cmd === 'neu') { if (!f) { fernGemeldet = ''; fernSchreiben(fern.neu(begleiterName())); } return fernStand(); }
   if (cmd === 'weg') { fernSchreiben(null); return fernStand(); }
   if (cmd === 'pruefen') {
     if (!f) return { ok: false, error: 'Bitte schick zuerst einen Link.' };
     if (!f.key) {
       const a = fern.pruefen(f, arg.text);
-      if (a.fehler) return { ok: false, error: a.fehler === 'andere' ? 'Diese Bestätigung gehört zu einem anderen Link.' : 'Das ist keine Bestätigung aus Lumen.' };
-      fernSchreiben({ i: f.i, key: a.key, pw: a.pw, vp: a.vp });
+      if (a.fehler) return { ok: false, error: a.fehler === 'andere' ? 'Diese Antwort gehört zu einer anderen Einladung.' : 'Das ist keine Antwort aus Lumen.' };
+      fernSchreiben({ i: f.i, key: a.key, pw: a.pw, vp: a.vp, ...(a.abo && plattform.SCHUTZ ? { abo: a.abo } : {}) });
     }
     return fernStand();
   }
@@ -3679,7 +3687,7 @@ function begleitenLinkPruefen(url, wc) {
   if (!u.startsWith(begleiter.BASE)) return;
   const i = u.indexOf('#'); if (i < 0) return;
   const frag = u.slice(i), m = /^#(?:.*&)?([kabxvw])=/.exec(frag); if (!m) return;
-  // Bestätigung der Vertrauensperson: gehört zum eigenen Schutz, nicht zu «Ich begleite»
+  // Antwort der Vertrauensperson: gehört zum eigenen Schutz, nicht zu «Ich begleite»
   if (m[1] === 'w') { if (!fernLesen()) return; fernSeite(frag); }
   else if (!['k', 'v'].includes(m[1]) && !fs.existsSync(bgFile())) return; // wer den Bereich nicht nutzt, bekommt wie bisher die Web-App
   else innerPage('begleiten', frag);
@@ -6013,7 +6021,7 @@ ipcMain.handle('karte', async (e, cmd, arg) => {
   }
   return null;
 });
-// ---------- Timer und Wecker (läuft im Hintergrund weiter; Lernzeit kann Ablenkungen sperren) ----------
+// ---------- Wecker (läuft im Hintergrund weiter; Lernzeit kann Ablenkungen sperren) ----------
 let tmFile = null, tm = null, timerFokus = null, tmT = null;
 const tmLoad = () => { if (tm) return tm; tmFile = path.join(app.getPath('userData'), 'timer.json'); try { tm = sicher.lesenStreng(tmFile); } catch { tm = {}; } tm.wecker ||= []; return tm; };
 const tmSave = () => { try { sicher.schreiben(tmFile, JSON.stringify(tm)); } catch {} };
@@ -6067,14 +6075,14 @@ let weckerZuletzt = '';
 function weckerTick() {
   const t = tmLoad(), now = new Date(), hm = now.toTimeString().slice(0, 5), key = now.toDateString() + hm;
   if (weckerZuletzt === key) return;
-  for (const w of t.wecker) if (w.an && w.zeit === hm && (!w.tage.length || w.tage.includes(now.getDay()))) { weckerZuletzt = key; tmKlang('wecker', w.ton); tmNote('⏰ ' + (w.titel || 'Wecker'), `Es ist ${hm} Uhr.`); if (!w.tage.length) { w.an = false; tmSave(); tmSend(); } }
+  for (const w of t.wecker) if (w.an && w.zeit === hm && (!w.tage.length || w.tage.includes(now.getDay()))) { weckerZuletzt = key; tmKlang('wecker', w.ton); tmNote('⏰ ' + (w.titel || asT('Dein Wecker')), `Es ist ${hm} Uhr.`); if (!w.tage.length) { w.an = false; tmSave(); tmSend(); } }
 }
 ipcMain.handle('timer', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/timer')) return null;
   const t = tmLoad();
   if (cmd === 'stand') return tmStand();
   if (cmd === 'start' && arg && +arg.arbeit > 0) {
-    const l = { titel: String(arg.titel || 'Timer').slice(0, 60), arbeit: Math.min(600, +arg.arbeit), pause: Math.min(120, Math.max(0, +arg.pause || 0)), runden: Math.min(12, Math.max(1, +arg.runden || 1)), runde: 1, phase: 'arbeit', sperre: !!arg.sperre };
+    const l = { titel: String(arg.titel || asT('Wecker')).slice(0, 60), arbeit: Math.min(600, +arg.arbeit), pause: Math.min(120, Math.max(0, +arg.pause || 0)), runden: Math.min(12, Math.max(1, +arg.runden || 1)), runde: 1, phase: 'arbeit', sperre: !!arg.sperre };
     t.laeuft = l; tmPhase(l); tmSave(); tmSend(); return tmStand();
   }
   if (cmd === 'stopp') { // eine Lernzeit mit Sperre lässt sich erst nach einer Bedenkzeit beenden (wie bei Fokuszeiten): die Seite wartet 30 s
@@ -8233,7 +8241,7 @@ app.whenReady().then(() => {
       if (e.defaultPrevented || darfBeenden || updateQuitAt || !plattform.MAC || !win || win.isDestroyed()) return;
       const l = tmLoad().laeuft, w = naechsterWecker();
       if (!l && !w) return;
-      const was = l ? `Der Timer «${l.titel}» läuft noch bis ${new Date(l.ende).toTimeString().slice(0, 5)} Uhr.` : w.w.titel ? `Der Wecker «${w.w.titel}» ist um ${w.w.zeit} Uhr gestellt.` : `Der Wecker ist um ${w.w.zeit} Uhr gestellt.`;
+      const was = l ? `Der Wecker «${l.titel}» läuft noch bis ${new Date(l.ende).toTimeString().slice(0, 5)} Uhr.` : w.w.titel ? `Der Wecker «${w.w.titel}» ist um ${w.w.zeit} Uhr gestellt.` : `Der Wecker ist um ${w.w.zeit} Uhr gestellt.`;
       e.preventDefault();
       const r = dialog.showMessageBoxSync(win, { type: 'question', buttons: ['Im Hintergrund weiterlaufen', 'Trotzdem beenden'], defaultId: 0, cancelId: 0, message: was, detail: 'Wenn du Lumen ganz beendest, klingelt es nicht. Läuft Lumen im Hintergrund weiter, öffnet es sich zur richtigen Zeit und klingelt.' });
       if (r === 1) { darfBeenden = true; setImmediate(() => app.quit()); }

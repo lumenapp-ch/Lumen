@@ -64,7 +64,7 @@
   function hoert(m) {
     stillsein(); clearTimeout(zuT); document.body.classList.remove('lesen'); offen(); zustandSetzen('hoert'); klang(true);
     $('gesagt').innerHTML = '<b>Hey Lumen</b>'; $('satz').className = 'satz leise'; $('satz').textContent = 'Ich höre zu …'; $('ergebnis').textContent = '';
-    const h = $('hint'); h.textContent = ''; const bsp = DE ? ['«Timer 10 Minuten»', '«Öffne den Kalender»', ar === 'katholisch' ? '«Lies mir das Evangelium vor»' : '«Lies mir den Tagesvers vor»', '«Wie viel sind 15 % von 80?»'] : [1, 0, 8, 7].map(i => K.beispiele(LANG)[i][1]);
+    const h = $('hint'); h.textContent = ''; const bsp = DE ? ['«Wecker 10 Minuten»', '«Öffne den Kalender»', ar === 'katholisch' ? '«Lies mir das Evangelium vor»' : '«Lies mir den Tagesvers vor»', '«Wie viel sind 15 % von 80?»'] : [1, 0, 8, 7].map(i => K.beispiele(LANG)[i][1]);
     for (const b of bsp) h.append(el('span', '', b));
     if (m && m.taste) $('gesagt').innerHTML = '<b>Sprachassistent</b>';
   }
@@ -93,24 +93,23 @@
   }
 
   // ---------- Vorlesen: Tagesvers, Evangelium, Lesung, Psalm, Heiliger, Gedanke ----------
-  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   async function bibelText(lab) {
-    const Ls = (window.LUMEN_LESUNGEN || {})[iso(new Date())]; if (!Ls) return null;
+    const Ls = lumenLesungen(new Date(), ar); if (!Ls) return null;
     const r = Ls.r.find(x => x[0] === lab) || (lab === 'lesung' ? Ls.r.find(x => x[0] === 'l1') : null); if (!r) return null;
     const [, cit, b, ranges] = r; if (!b || !ranges) return { quelle: cit, text: '' };
     const data = await (await fetch(`bibel/${b}.json`)).json(), chap = new Map(data.map(([c, vs]) => [c, vs])), teile = [], seen = new Set();
     for (const [c1, v1, c2, v2] of ranges) for (let c = c1; c <= c2; c++) for (const [v, txt] of (chap.get(c) || [])) {
       if ((c === c1 && v < v1) || (c === c2 && v > v2) || seen.has(c + ':' + v)) continue; seen.add(c + ':' + v); teile.push(txt);
     }
-    return { quelle: cit, text: teile.join(' ') };
+    return { quelle: cit, text: teile.join(' '), name: lumenLesungsname(r) };
   }
   async function vorlesen(gesagt, was) {
     const d = new Date(), kj = window.lumenJahr ? lumenJahr(d, ar) : null, tag = d.toLocaleDateString(LOC, { weekday: 'long' }) + (kj ? ' · ' + tr(kj.zeit) : '');
     let lab = '', text = '', quelle = '', titel = 'Ich lese vor …', einleitung = '';
     if (was === 'vers') { const w = window.lumenWord ? lumenWord(d) : null; if (w) { lab = { katholisch: 'Wort für heute', christlich: 'Bibelwort für heute', ohne: 'Weisheit für heute' }[ar]; text = w.text; quelle = w.ref; } }
     else if (was === 'heiliger') {
-      const h = (window.LUMEN_HEILIGE || {})[(d.getMonth() + 1) + '-' + d.getDate()];
-      if (h && ar === 'katholisch') { lab = 'Heilige des Tages'; text = h[1]; quelle = h[0]; einleitung = tf('Heute feiern wir: {0}.', h[0]) + ' '; }
+      const h = ar === 'katholisch' ? lumenHeiliger(d) : null;
+      if (h && ar === 'katholisch') { lab = 'Heilige des Tages'; text = h[1] || h[0]; quelle = h[0]; einleitung = tf('Heute feiern wir: {0}.', h[0]) + ' '; }
       else return zeige(gesagt, { art: 'info', titel: ar === 'katholisch' ? 'Für heute ist kein Heiliger eingetragen' : 'Heilige des Tages zeigt Lumen in der Ausrichtung «Katholisch»', text: 'Du findest Tagesinhalte auf der Seite «Heute».', knoepfe: [{ t: 'Heute öffnen', a: 'oeffnen:heute' }] });
     } else if (was === 'impuls' || (ar === 'ohne' && was !== 'kirchenjahr')) {
       const g = window.lumenGedanke ? lumenGedanke(d) : null; if (g) { lab = tf('Gedanke für heute · {0}', g.titel); text = g.zitat + ' ' + g.text + (g.frage ? ' ' + tf('Frage für heute: {0}', g.frage) : ''); quelle = g.ref; }
@@ -120,7 +119,9 @@
       return zeige(gesagt, { art: 'info', titel: tr(kj.fest && kj.fest !== 'Sonntag' ? kj.fest : kj.zeit), text: t, sprich: t + '.' });
     } else {
       const lab2 = was === 'evangelium' ? 'ev' : was === 'psalm' ? 'ps' : 'l1';
-      try { const b = await bibelText(lab2); if (b && b.text) { lab = ({ ev: 'Evangelium', ps: ar === 'katholisch' ? 'Antwortpsalm' : 'Psalm', l1: ar === 'katholisch' ? 'Erste Lesung' : 'Lesung' })[lab2] + ' · ' + tag; text = b.text; quelle = b.quelle; einleitung = DE ? (lab2 === 'ev' ? 'Aus dem Evangelium, ' : '') + quelle.replace(/(\d+),(\d+)/, '$1, Vers $2').replace(/-/g, ' bis ') + '. ' : (window.lumenStelle ? lumenStelle(quelle) : quelle) + '. '; } } catch {}
+      const alt = lumenMesse(ar) === '1962';
+      if (alt && lab2 === 'ps') return zeige(gesagt, { art: 'info', titel: 'Die überlieferte Messe hat keinen Antwortpsalm', text: 'Auf der Seite «Heute» findest du die Lesung und das Evangelium.', knoepfe: [{ t: 'Heute öffnen', a: 'oeffnen:heute' }] });
+      try { const b = await bibelText(lab2); if (b && b.text) { lab = ({ ev: 'Evangelium', ps: ar === 'katholisch' ? 'Antwortpsalm' : 'Psalm', l1: alt ? b.name : ar === 'katholisch' ? 'Erste Lesung' : 'Lesung' })[lab2] + ' · ' + tag; text = b.text; quelle = b.quelle; einleitung = DE ? (lab2 === 'ev' ? 'Aus dem Evangelium, ' : '') + quelle.replace(/(\d+),(\d+)/, '$1, Vers $2').replace(/-/g, ' bis ') + '. ' : (window.lumenStelle ? lumenStelle(quelle) : quelle) + '. '; } } catch {}
       if (!text) return zeige(gesagt, { art: 'info', titel: 'Für heute ist dieser Text nicht eingebaut', text: 'Ein Update von Lumen bringt neue Jahre mit. Die Seite «Heute» zeigt, was es gibt.', knoepfe: [{ t: 'Heute öffnen', a: 'oeffnen:heute' }] });
     }
     if (!text) return zeige(gesagt, { art: 'info', titel: 'Dazu habe ich heute nichts gefunden' });
@@ -163,7 +164,7 @@
     }
     if (b.art === 'vorlesen') return vorlesen(gesagt, b.was);
     if (b.art === 'hilfe') return zeige(gesagt, { art: 'info', titel: 'Das kannst du sagen', text: 'Immer zuerst «Hey Lumen», dann zum Beispiel:', liste: K.beispiele(LANG), knoepfe: [{ t: 'Alle Einstellungen', a: 'oeffnen:sprachassistent' }] });
-    if (b.art === 'unbekannt') return zeige(gesagt, { art: 'info', titel: 'Das habe ich nicht verstanden', text: 'Ich kenne feste Befehle wie «Timer 10 Minuten» oder «Öffne den Kalender». Sag «Was kannst du?» für alle.', knoepfe: [{ t: 'Nochmals sprechen', a: 'nochmal', p: true }, { t: 'Was kannst du?', a: 'hilfe' }] });
+    if (b.art === 'unbekannt') return zeige(gesagt, { art: 'info', titel: 'Das habe ich nicht verstanden', text: 'Ich kenne feste Befehle wie «Wecker 10 Minuten» oder «Öffne den Kalender». Sag «Was kannst du?» für alle.', knoepfe: [{ t: 'Nochmals sprechen', a: 'nochmal', p: true }, { t: 'Was kannst du?', a: 'hilfe' }] });
     zu();
   }
 

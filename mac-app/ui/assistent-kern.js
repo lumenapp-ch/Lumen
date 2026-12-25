@@ -114,7 +114,7 @@
     ['whatsapp', /^whats ?app/], ['telegram', /^telegram/], ['threema', /^threema/], ['zoom', /^zoom/],
     ['startseite', /^(die )?(startseite|start|home)/], ['neuerTab', /^(einen )?neuen tab/], ['verlauf', /^(den )?verlauf/], ['downloads', /^(die )?downloads/]
   ];
-  const NAMEN = { kalender: 'Kalender', notizen: 'Notizen', aufgaben: 'Aufgaben', tagebuch: 'Tagebuch', mail: 'Mail', karte: 'Karte', wetter: 'Wetter', rechner: 'Rechner', timer: 'Timer und Wecker', bibel: 'Bibel', heute: 'Heute',
+  const NAMEN = { kalender: 'Kalender', notizen: 'Notizen', aufgaben: 'Aufgaben', tagebuch: 'Tagebuch', mail: 'Mail', karte: 'Karte', wetter: 'Wetter', rechner: 'Rechner', timer: 'Wecker', bibel: 'Bibel', heute: 'Heute',
     einstellungen: 'Einstellungen', darstellung: 'Darstellung', passwoerter: 'Passwörter', profil: 'Mein Profil', programm: 'Kurse', statistik: 'Statistik', fokuszeiten: 'Fokuszeiten', uebersetzer: 'Übersetzer', dokumente: 'Dokumente',
     nachschlagen: 'Nachschlagen', qr: 'QR-Codes', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', kurs: 'Gemeinsam unterwegs', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte', patron: 'Mein Patron', gebete: 'Gebete', status: 'Status', werkzeuge: 'Werkzeuge', sprachassistent: 'Sprachassistent', whatsapp: 'WhatsApp', telegram: 'Telegram', threema: 'Threema', zoom: 'Zoom',
     startseite: 'Startseite', neuerTab: 'Neuer Tab', verlauf: 'Verlauf', downloads: 'Downloads' };
@@ -157,13 +157,13 @@
     if (/wie spät|wie viel uhr|wieviel uhr|^uhrzeit|welche uhrzeit|^(die )?zeit$/.test(t)) return { art: 'uhrzeit' };
     if (/welcher tag|welches datum|der wievielte|den wievielten|was für ein tag|^datum|welchen tag haben|welche kalenderwoche|^kalenderwoche/.test(t)) return { art: 'datum' };
     // Timer
-    if (/\b(timer|countdown|stoppuhr)\b/.test(t) && /\b(stopp|stoppe|stoppen|stop|beende|beenden|abbrechen|brich|aus|lösche|löschen|weg|ab)\b/.test(t)) return { art: 'timerStopp' };
-    if (/(wie lange|wie viel zeit|wieviel zeit).*(noch|timer|übrig)|timer.*(noch|übrig|stand)/.test(t)) return { art: 'timerStand' };
-    if ((m = /^(?:stell(?:e)?|setz(?:e)?|starte?|mach(?:e)?)?\s*(?:einen |den |ein |eine )?(?:timer|countdown|eieruhr|kurzzeitwecker)\b(.*)$/.exec(t)) || (m = /^(?:erinnere|weck(?:e)?)\s+mich\s+in\s+(.*)$/.exec(t)) || (m = /^(\d+|[a-zäöü]+) (minuten?|stunden?|sekunden?) timer\b(.*)$/.exec(t))) {
+    if (/\b(timer|countdown|stoppuhr|wecker)\b/.test(t) && /\b(stopp|stoppe|stoppen|stop|beende|beenden|abbrechen|brich|aus|lösche|löschen|weg|ab)\b/.test(t)) return { art: 'timerStopp' };
+    if (/(wie lange|wie viel zeit|wieviel zeit).*(noch|timer|übrig)|(timer|wecker).*(noch|übrig|stand)/.test(t)) return { art: 'timerStand' };
+    if ((m = /^(?:stell(?:e)?|setz(?:e)?|starte?|mach(?:e)?)?\s*(?:einen |den |ein |eine )?(?:timer|countdown|eieruhr|kurzzeitwecker)\b(.*)$/.exec(t)) || (dauer(t) && (m = /^(?:stell(?:e)?|setz(?:e)?|starte?|mach(?:e)?)?\s*(?:mir )?(?:einen |den |ein )?wecker\b(?!.*\buhr\b)(.*)$/.exec(t))) || (m = /^(?:erinnere|weck(?:e)?)\s+mich\s+in\s+(.*)$/.exec(t)) || (m = /^(\d+|[a-zäöü]+) (minuten?|stunden?|sekunden?) timer\b(.*)$/.exec(t))) {
       const ganz = m[0], min = dauer(ganz);
       if (min) {
-        let titel = ohneDauer(ganz).replace(/^(?:stell(?:e)?|setz(?:e)?|starte?|mach(?:e)?)?\s*(?:einen |den |ein |eine |1 )?(?:timer|countdown|eieruhr|kurzzeitwecker)\b/, '').replace(/^(?:erinnere|weck(?:e)?)\s+mich\s+in\b/, '')
-          .replace(/^\s*(auf|für|von|über|mit)\b/, '').replace(/\b(timer|stellen|starten|setzen)\b/g, '').replace(/^\s*(an|für|zum|zur|um)\s+(den |die |das |dem )?/, '').replace(/\s+/g, ' ').trim();
+        let titel = ohneDauer(ganz).replace(/^(?:stell(?:e)?|setz(?:e)?|starte?|mach(?:e)?)?\s*(?:einen |den |ein |eine |1 )?(?:timer|countdown|eieruhr|kurzzeitwecker|wecker)\b/, '').replace(/^(?:erinnere|weck(?:e)?)\s+mich\s+in\b/, '')
+          .replace(/^\s*(auf|für|von|über|mit|in)\b/, '').replace(/\b(timer|stellen|starten|setzen)\b/g, '').replace(/^\s*(an|für|zum|zur|um)\s+(den |die |das |dem )?/, '').replace(/\s+/g, ' ').trim();
         titel = titel.replace(/^(an|für|zum|zur|um|auf)\b\s*/, '').replace(/^(daran|dass)\s+/, '').replace(/^(den|die|das|dem|der|meine?n?)\s+/, '').trim();
         return { art: 'timer', min, titel: gross(titel).slice(0, 60) };
       }
@@ -257,7 +257,7 @@
     return teile.join(' und ');
   }
   const BEISPIELE = [
-    ['Öffnen', '«Öffne den Kalender»'], ['Timer', '«Timer 10 Minuten»'], ['Aufgabe', '«Neue Aufgabe: Milch kaufen»'], ['Erinnerung', '«Erinnere mich morgen um 9 an den Arzt»'],
+    ['Öffnen', '«Öffne den Kalender»'], ['Kurzzeitwecker', '«Wecker 10 Minuten»'], ['Aufgabe', '«Neue Aufgabe: Milch kaufen»'], ['Erinnerung', '«Erinnere mich morgen um 9 an den Arzt»'],
     ['Notiz', '«Notiere: Pfarrei anrufen»'], ['Termin', '«Termin Freitag 10 Uhr Zahnarzt»'], ['Wecker', '«Wecker um 6 Uhr 30»'], ['Rechnen', '«Wie viel sind 15 Prozent von 80?»'],
     ['Vorlesen', '«Lies mir den Tagesvers vor»'], ['Heute', '«Welcher Heilige ist heute?»'], ['Uhr', '«Wie spät ist es?»'], ['Wetter', '«Wie wird das Wetter morgen?»'],
     ['Suchen', '«Suche nach Rezept Zopf»'], ['Nachschlagen', '«Was ist ein Kolibri?»'], ['Übersetzen', '«Übersetze guten Morgen auf Englisch»'], ['Tagebuch', '«Öffne das Tagebuch»'],
@@ -284,7 +284,7 @@
   const beispiele = sprache => BEISPIELE_SPRACHEN[sprache] || BEISPIELE;
   // Hinweis-Satz für Whisper je Sprache (damit «Hey Lumen» als solches erkannt wird) und Whisper-Sprachname
   const HINWEISE = {
-    de: ['german', 'Hey Lumen, öffne den Kalender. Hey Lumen, Timer fünf Minuten.'],
+    de: ['german', 'Hey Lumen, öffne den Kalender. Hey Lumen, Wecker fünf Minuten.'],
     fr: ['french', 'Hey Lumen, ouvre le calendrier. Hey Lumen, minuteur cinq minutes.'],
     it: ['italian', 'Hey Lumen, apri il calendario. Hey Lumen, timer cinque minuti.'],
     en: ['english', 'Hey Lumen, open the calendar. Hey Lumen, timer five minutes.']

@@ -29,8 +29,8 @@ NUR_MAC = ('assistent', 'assistent-hoerer', 'assistent-kern', 'assistent-sprache
            'sicherung', 'einstellungen', 'settings', 'browser', 'downloads', 'http-anmelden', 'leiste', 'schnellsuche',
            'seitenleiste', 'splash', 'neuigkeiten', 'touchid', 'vorschlaege', 'websprache', 'fehler',
            'wizard', 'wizard-vorschau', 'fern', 'fern-ui', 'leiste-wahl', 'privat', 'linkziel', 'teiler',
-           'lesezeichen', 'tabliste', 'betrug')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
-SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'}  # browser.css braucht ueberlagerung.html
+           'lesezeichen', 'tabliste', 'betrug', 'einfuehrung-mac')  # Einrichtung und Sperre am iPhone sind nativ (SetupWizard.swift, Privat.swift)
+SKIP |= {n + e for n in NUR_MAC for e in ('.html', '.js', '.css')} - {'browser.css'} | {'einf-mac'}  # einf-mac: Bilder der Mac-Einführung; browser.css braucht ueberlagerung.html
 for f in src.iterdir():
     if f.name in SKIP or f.name.startswith('.'):
         continue
@@ -177,18 +177,13 @@ IPHONE_TEXTE = {
         ('iCloud Drive ist auf diesem Mac nicht eingeschaltet. Schalte es unter Systemeinstellungen → Apple-Account → iCloud → iCloud Drive ein.', 'iCloud Drive ist auf diesem iPhone nicht eingeschaltet. Schalte es unter Einstellungen → Apple-Account → iCloud → iCloud Drive ein.'),
     ],
     'hilfe.js': [
-        ('Lumen ist schnell zu bedienen, mit Tastatur, Maus oder Trackpad.', 'Lumen ist mit wenigen Fingertipps bedient.'),
-        ("['suche', 'Mit <kbd>⌘</kbd> <kbd>K</kbd> findest du jede Funktion, jede Seite und jede Einstellung.']", "['suche', 'Unter «Mehr» findest du jede Funktion. Oben kannst du suchen.']"),
-        ("['leiste', 'Die Seitenleiste links zeigt, was du selbst wählst. Alles andere findest du unter «Alle Werkzeuge».']", "['leiste', 'Die Leiste unten bringt dich zu Browser, Heute, Kurse und Mehr.']"),
-        ("['maus', 'Rechtsklick für Kopieren, Einsetzen, Nachschlagen und Übersetzen.']", "['maus', 'Text markieren: Lumen bietet Nachschlagen und Übersetzen an.']"),
-        ("['hand', 'Mit zwei Fingern wischen: zurück und vor, auf den Tabs zum nächsten Tab.']", "['hand', 'Vom linken Rand wischen: eine Seite zurück. Im Browser vom rechten Rand: wieder vor.']"),
         ("  { k: 'mail', i: 'mail', b: 'Mail einrichten', s: 'Deine Adressen in Lumen lesen' },\n", ''),
         ("b: 'Startseite und Seitenleiste ordnen'", "b: 'Alle Werkzeuge ansehen'"),
         ("s: 'Drück ⌘ K und tipp «Wetter»'", "s: 'Unter «Mehr» oben «Wetter» tippen'"),
         ('Diese Seite findest du jederzeit unter Hilfe oder mit ⌘ K.', 'Diese Seite findest du jederzeit unter Mehr → Einführung.'),
     ],
     'hilfe.html': [
-        ('<script src="hilfe.js"></script>', '<script src="hilfe-ios.js"></script><script src="hilfe.js"></script>'),
+        ('<script src="einf-mac/stellen.js"></script><script src="einfuehrung-mac.js"></script>', '<script src="einf-ios/stellen.js"></script><script src="einfuehrung-ios.js"></script>'),
         ('Drück <kbd>⌘</kbd> <kbd>K</kbd> und tipp ein paar Buchstaben, zum Beispiel «Mail» oder «Patron». Mit der Eingabetaste öffnet sich die Seite.',
          'Tippe unten auf «Mehr» und oben ins Suchfeld, zum Beispiel «Patron». Ein Tipp auf den Eintrag öffnet die Seite.'),
         ('Klicke mit rechts auf einen Tab: Du kannst ihn anheften oder mit anderen in eine Gruppe legen. Der kleine Pfeil bei den Tabs zeigt alle offenen und kürzlich geschlossenen Seiten, mit Suche. Was du in Ruhe lesen willst, legst du mit «Später lesen» beiseite.',
@@ -339,6 +334,8 @@ def ohne_ruhende_teile():
         s, a = re.subn(r",? ?\['" + k + r"', '[^']*'\]", '', s)
         s, b = re.subn(r"(?<=[ {])" + k + r": '[^']*',? ?", '', s)
         assert a == 1 and b == 1, 'symbole.js: Eintrag ' + k + ' nicht gefunden'
+    s += (dst / 'symbole-schatten.js').read_text(encoding='utf-8')   # Schatten ohne SVG-Filter
+    (dst / 'symbole-schatten.js').unlink()
     p.write_text(s, encoding='utf-8')
 ohne_ruhende_teile()
 

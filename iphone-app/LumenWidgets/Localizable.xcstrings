@@ -705,24 +705,24 @@
         }
       }
     },
-    "Timer und Wecker": {
+    "Wecker": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuteur et réveil"
+            "value": "Minuteur"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Timer e sveglia"
+            "value": "Timer"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Timer and alarm"
+            "value": "Timer"
           }
         }
       }
