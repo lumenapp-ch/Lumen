@@ -28,7 +28,8 @@ const dienstAn = () => /ch\.lumenapp\.lumen/.test(sh('dumpsys accessibility | gr
 const vpnAn = () => /tun\d/.test(sh('ip addr show | grep "10.111.222"') + sh('ip -o link | grep tun'));
 
 // ---- Android-Seiten: Text suchen und antippen ----
-function baum() { sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1'); return sh('cat /sdcard/u.xml'); }
+function baum() { sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml >/dev/null 2>&1'); // ohne die alte Datei sähe man nach einem Fehler die vorige Seite
+  return sh('cat /sdcard/u.xml'); }
 function knoten(x) { return [...x.matchAll(/<node [^>]*>/g)].map(m => { const g = k => (new RegExp(' ' + k + '="([^"]*)"').exec(m[0]) || [])[1] || ''; const b = g('bounds').match(/\d+/g).map(Number); return { t: g('text').replace(/&amp;/g, '&'), d: g('content-desc'), id: g('resource-id'), c: g('class'), an: g('checked') === 'true', x: (b[0] + b[2]) >> 1, y: (b[1] + b[3]) >> 1, h: b[3] - b[1] }; }); }
 async function tippe(such, ms = 20000) {
   const n = await bis(async () => { const l = knoten(baum()).filter(k => k.h > 0); return such instanceof RegExp ? l.find(k => such.test(k.t) || such.test(k.d)) : l.find(such); }, ms, 700);
@@ -51,6 +52,14 @@ async function js(name, code) {
     ws.onmessage = m => { const o = JSON.parse(m.data); if (o.id !== 1) return; clearTimeout(t); ws.close(); if (o.result && o.result.exceptionDetails) console.log('js', name, JSON.stringify(o.result.exceptionDetails).slice(0, 300)); res(o.result && o.result.result ? o.result.result.value : undefined); };
     ws.onerror = () => { clearTimeout(t); res(undefined); };
   });
+}
+// Lässt die Lumen-Seiten abstürzen, wie wenn Android bei wenig Speicher ihren Prozess beendet (eine Antwort kommt darum nie)
+async function abstuerzen(name) {
+  const p = (await seiten()).find(x => x.url.includes(name)); if (!p) return false;
+  const ws = new WebSocket(p.webSocketDebuggerUrl);
+  await new Promise(r => { ws.onopen = () => { ws.send(JSON.stringify({ id: 1, method: 'Page.crash' })); setTimeout(r, 1500); }; ws.onerror = r; });
+  try { ws.close(); } catch {} await warte(4000);
+  return /WebView abgestürzt/.test(sh('logcat -d -s Lumen'));
 }
 const oeffnen = () => sh(`am start -n ${PKG}/.MainActivity`);
 const LEISTE = 'https://app.lumen.internal/browser.html';
@@ -147,7 +156,11 @@ async function schutzEinschalten(seite = 'wizard.html', box = '#handyTeile', kin
   await tippe(k => /permission_enable_allow_button|button1$/.test(k.id)); await warte(2500);
   pruefe('Lumen-Wächter lässt sich einschalten', await bis(dienstAn, 15000));
   await schnitt();
-  if (!kind) { // Bei wenig Speicher beendet Android Lumen, während man in den Einstellungen ist: Die Einrichtung muss danach beim Schutz weitergehen
+  if (!kind) { // Bei wenig Speicher beendet Android manchmal nur die Seiten von Lumen: Lumen darf sich nicht vor die Einstellungen drängen
+    const vorher = vorne(), weg = await abstuerzen(seite);
+    pruefe('Lumen drängt sich nach einem Absturz im Hintergrund nicht vor', weg && /settings/.test(vorher) && /settings/.test(vorne()) && dienstAn(), `${weg} ${vorher} → ${vorne()}`);
+    oeffnen(); pruefe('Beim Zurückkommen geht die Einrichtung weiter', await bis(async () => (await js(seite, `!!document.querySelector('[data-step=protect].on')`)) === true, 120000, 2000));
+    // Oder es beendet ganz Lumen, während man in den Einstellungen ist: Die Einrichtung muss danach beim Schutz weitergehen
     sh(`run-as ${PKG} kill -9 $(pidof ${PKG})`); await warte(4000); oeffnen();
     pruefe('Einrichtung geht nach einem Abbruch beim Schutz weiter', await bis(async () => (await js(seite, `!!document.querySelector('[data-step=protect].on ${box} button[data-a="${PLAY ? 'akku' : 'filter'}"]')`)) === true, 120000, 2000)); foto('einrichtung-weiter');
     pruefe('Der Wächter läuft danach weiter', await bis(dienstAn, 30000));

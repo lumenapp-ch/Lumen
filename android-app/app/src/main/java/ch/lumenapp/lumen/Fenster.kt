@@ -296,6 +296,7 @@ class Fenster(val activity: MainActivity, val root: FrameLayout) {
 
     fun absturz(wc: Wc) {
         Log.w("Lumen", "WebView abgestürzt: ${wc.id} ${wc.url}")
+        if (activity.spaeterNeuStarten()) return
         bridge.send(JSONObject().put("t", "wcEvent").put("wc", wc.id).put("name", "render-process-gone").put("args", JSONArray().put(JSONObject().put("reason", "crashed"))))
         activity.neuStarten()
     }
