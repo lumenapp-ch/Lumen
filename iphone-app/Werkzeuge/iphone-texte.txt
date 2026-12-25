@@ -207,6 +207,8 @@ Sofort-Meldungen verbunden || Alertes instantanées connectées || Avvisi immedi
 Wochenbericht ansehen || Voir le rapport hebdomadaire || Vedi il resoconto settimanale || View weekly report
 Verbundenes Handy || Téléphone connecté || Telefono collegato || Connected phone
 Hilfe mit einem Tipp || Aide en un geste || Aiuto con un tocco || Help in one tap
+Apps sperren || Bloquer des apps || Bloccare app || Block apps
+Andere Apps auf dem iPhone sperren || Bloquer d’autres apps sur l’iPhone || Bloccare altre app sull’iPhone || Block other apps on your iPhone
 «Durchatmen» auf dem Sperrbildschirm || « Respirer » sur l’écran verrouillé || «Respira» sulla schermata di blocco || “Take a breath” on the lock screen
 Warnung vor heiklen Bildern || Avertissement pour les images sensibles || Avviso per le immagini delicate || Warning for sensitive pictures
 Für Nachrichten und AirDrop || Pour Messages et AirDrop || Per Messaggi e AirDrop || For Messages and AirDrop

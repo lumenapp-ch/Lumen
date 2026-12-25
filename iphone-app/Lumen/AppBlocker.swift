@@ -128,6 +128,19 @@ final class AppBlocker: ObservableObject {
     }
 }
 
+/// «Mehr» › «Einstellungen» › «Apps sperren»: direkt dorthin, hinter demselben Passwort wie die Einstellungen
+struct AppsSeite: View {
+    @EnvironmentObject var store: AppStore
+    @State private var now = Date()
+    private let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        Group { if store.isUnlocked { AppsView() } else { PinGate() } }
+            .onReceive(timer) { now = $0 }   // sperrt nach 5 Minuten von selbst wieder
+            .id(store.isUnlocked)
+    }
+}
+
 struct AppsView: View {
     @ObservedObject var blocker = AppBlocker.shared
     @State private var picking = false

@@ -206,6 +206,9 @@ final class Navigation: ObservableObject {
         case "hilfe": showHelp = true
         case "status": showStatus = true
         case "meldungen": if Meldung.bereit { zeige(name) }
+        #if FAMILY_CONTROLS || DEBUG
+        case "appsperre": zeige(name)
+        #endif
         case "durchatmen": if !Kinder.shared.aktiv { zeige(name) }
         case "bilderwarnung": if !Kinder.shared.aktiv { zeige(name) }
         case "home": tab = .start
@@ -391,7 +394,7 @@ struct ZielSeite: View {
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
         "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "dienste": "Dienste in Lumen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser",
-        "meldungen": "Sofort-Meldungen", "durchatmen": "Hilfe mit einem Tipp", "bilderwarnung": "Warnung vor heiklen Bildern",
+        "appsperre": "Apps sperren", "meldungen": "Sofort-Meldungen", "durchatmen": "Hilfe mit einem Tipp", "bilderwarnung": "Warnung vor heiklen Bildern",
         "zuhause": "Zuhause schützen"]
 
     var body: some View {
@@ -409,6 +412,9 @@ struct ZielSeite: View {
         case "kindinfo": KindInfoSeite()
         case "dienste": DiensteSeite()
         case "meldungen": MeldungSeite()
+        #if FAMILY_CONTROLS || DEBUG
+        case "appsperre": AppsSeite().environmentObject(AppStore.shared)
+        #endif
         case "durchatmen": DurchatmenGuide()
         case "bilderwarnung": BilderWarnungGuide()
         #if STANDARDBROWSER || DEBUG

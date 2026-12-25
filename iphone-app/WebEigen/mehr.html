@@ -84,10 +84,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const TABS = ['programm', 'home']; // liegen unten in der Leiste
 // Sechs Themen statt einer langen Liste: Titel, Symbol, Gruppen aus symbole.js
 const THEMEN = [['Mein Weg', 'weg', ['Mein Weg']], ['Glaube', 'gebete', ['Glaube']], ['Planen', 'aufgaben', ['Planen und Kontakt']], ['Web-Apps', 'werkzeuge', ['Web-Apps']], ['Werkzeuge', 'dokumente', ['Dokumente und Wissen', 'Praktisches']], ['Hilfe', 'anlaufstellen', ['Hilfe und Begleitung']]];
-const EINST = [['Schutz', ['kindinfo', 'settings', 'touchid', 'status', 'bilderwarnung', 'durchatmen', 'meldungen', 'wochenbericht']], ['Für dich', ['profil', 'passwoerter', 'darstellung', 'mitteilungen', 'tagesablauf', 'standardbrowser']], ['Daten und Hilfe', ['abgleich', 'sicherung', 'zuhause', 'hilfe', 'rueckmeldung', 'datenschutz']]];
+const EINST = [['Schutz', ['kindinfo', 'settings', 'appsperre', 'touchid', 'status', 'bilderwarnung', 'durchatmen', 'meldungen', 'wochenbericht']], ['Für dich', ['profil', 'passwoerter', 'darstellung', 'mitteilungen', 'tagesablauf', 'standardbrowser']], ['Daten und Hilfe', ['abgleich', 'sicherung', 'zuhause', 'hilfe', 'rueckmeldung', 'datenschutz']]];
 let thema = null, oben = 0; // offenes Thema, Scrollstand der Übersicht
 let kind = false; // iPhone eines Kindes (Kinder.swift)
-let standard = false, tipp = false, melden = false, bericht = false, messenger = [], fehlt = [], gruppen = [], fav = [], ordnen = false;
+let standard = false, tipp = false, melden = false, sperren = false, bericht = false, messenger = [], fehlt = [], gruppen = [], fav = [], ordnen = false;
 const sym = (k, n) => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w && w.icon ? `<img src="${w.icon}" alt="">` : window.lumenSvg(k, n || 20); };
 const name = k => { const w = (window.LUMEN_WEBAPPS || []).find(x => x.id === k); return w ? w.name : (window.LUMEN_NAMEN[k] || k); };
 const zname = (k, t) => k === 'settings' ? 'Schutz und Freigaben' : t; // innerhalb von «Einstellungen»
@@ -99,7 +99,7 @@ function bauen() {
   // Telegram und Co. sind auch Web-Apps (Wunsch 21.12.)
   const wa = [...['whatsapp', 'telegram', 'threema', 'zoom'].filter(k => messenger.includes(k) && !fehlt.includes(k)).map(k => [k, name(k), '']), ...(window.LUMEN_WEBAPPS || []).map(w => [w.id, w.name, w.host])];
   gruppen.splice(gruppen.findIndex(([g]) => g === 'Planen und Kontakt') + 1, 0, ['Web-Apps', [...wa, ['werkzeuge', 'Web-App hinzufügen', 'Zum Beispiel Notion oder Outlook']]]);
-  gruppen.push(['Lumen', [['mitteilungen', name('mitteilungen'), 'Was dich erreicht, Bettzeit je Wochentag'], ['hilfe', 'Einführung', 'Lumen kennenlernen'], ...(kind || !tipp ? [] : [['durchatmen', 'Hilfe mit einem Tipp', '«Durchatmen» auf dem Sperrbildschirm']]), ...(kind ? [] : [['bilderwarnung', 'Warnung vor heiklen Bildern', 'Für Nachrichten und AirDrop']]), ['status', 'Status', 'Läuft alles?'], ['datenschutz', 'Datenschutz', 'Datenschutz, Bedingungen, Impressum'], ['abgleich', 'Abgleich mit dem Mac', 'Tagebuch, Notizen und mehr auf allen Geräten'], ['rueckmeldung', 'Rückmeldung geben', 'Fehler, Ideen, Dank'], ['settings', 'Einstellungen', 'Schutz, Vertrauensperson, Freigaben'], ...(bericht ? [['wochenbericht', 'Dein Wochenbericht', 'Was deine Vertrauensperson sieht']] : []), ...(melden ? [['meldungen', 'Sofort-Meldungen', 'Was hinausgeht, und ausschalten']] : []), ...(standard ? [['standardbrowser', 'Standardbrowser', 'Links aus anderen Apps in Lumen öffnen']] : [])]]);
+  gruppen.push(['Lumen', [['mitteilungen', name('mitteilungen'), 'Was dich erreicht, Bettzeit je Wochentag'], ['hilfe', 'Einführung', 'Lumen kennenlernen'], ...(kind || !tipp ? [] : [['durchatmen', 'Hilfe mit einem Tipp', '«Durchatmen» auf dem Sperrbildschirm']]), ...(kind ? [] : [['bilderwarnung', 'Warnung vor heiklen Bildern', 'Für Nachrichten und AirDrop']]), ['status', 'Status', 'Läuft alles?'], ['datenschutz', 'Datenschutz', 'Datenschutz, Bedingungen, Impressum'], ['abgleich', 'Abgleich mit dem Mac', 'Tagebuch, Notizen und mehr auf allen Geräten'], ['rueckmeldung', 'Rückmeldung geben', 'Fehler, Ideen, Dank'], ['settings', 'Einstellungen', 'Schutz, Vertrauensperson, Freigaben'], ...(sperren ? [['appsperre', 'Apps sperren', 'Andere Apps auf dem iPhone sperren']] : []), ...(bericht ? [['wochenbericht', 'Dein Wochenbericht', 'Was deine Vertrauensperson sieht']] : []), ...(melden ? [['meldungen', 'Sofort-Meldungen', 'Was hinausgeht, und ausschalten']] : []), ...(standard ? [['standardbrowser', 'Standardbrowser', 'Links aus anderen Apps in Lumen öffnen']] : [])]]);
   // iPhone eines Kindes: nichts für Erwachsene, dafür «Lumen und deine Eltern»
   if (kind) { gruppen = gruppen.map(([g, l]) => [g, l.filter(([k]) => !fehlt.includes(k))]); gruppen[gruppen.length - 1][1].unshift(['kindinfo', 'Lumen und deine Eltern', 'Was sie sehen und was nicht']); }
   zeigen();
@@ -251,14 +251,15 @@ async function neu() {
   messenger = (await L.werkzeuge('messenger')) || []; fehlt = (await L.werkzeuge('amIPhone')) || []; kind = (await L.werkzeuge('kind')) === true; bericht = (await L.werkzeuge('wochenberichtDa')) === true;
   standard = (await L.werkzeuge('standardbrowser')) === true;   // nur mit Apples Erlaubnis
   melden = (await L.werkzeuge('meldungenDa')) === true;
+  sperren = (await L.werkzeuge('appsperreDa')) === true;   // nur mit Apples Erlaubnis (Family Controls)
   tipp = (await L.werkzeuge('durchatmenDa')) === true;
   if (!ordnen) fav = (await L.werkzeuge('start')) || [];
   bauen(); favZeigen(); profil();
   try { timerZeigen(await L.timer('stand')); } catch {}
 }
 // Symbole für die Lumen-eigenen Einträge
-Object.assign(window.LUMEN_TON, { hilfe: 'sonne', status: 'salbei', datenschutz: 'navy', touchid: 'gold', rueckmeldung: 'terra', abgleich: 'blau', standardbrowser: 'blau', kindinfo: 'salbei', durchatmen: 'rot', bilderwarnung: 'navy', meldungen: 'terra' });
-const _svg = window.lumenSvg, ALIAS = { hilfe: 'einfuehrung', status: 'fokuszeiten', datenschutz: 'passwoerter', werkzeuge: 'alle', touchid: 'passwoerter', rueckmeldung: 'mail', abgleich: 'sicherung', kindinfo: 'kontakte', durchatmen: 'gebete', bilderwarnung: 'passwoerter', meldungen: 'kontakte' };
+Object.assign(window.LUMEN_TON, { hilfe: 'sonne', status: 'salbei', datenschutz: 'navy', touchid: 'gold', rueckmeldung: 'terra', abgleich: 'blau', standardbrowser: 'blau', kindinfo: 'salbei', durchatmen: 'rot', bilderwarnung: 'navy', meldungen: 'terra', appsperre: 'rot' });
+const _svg = window.lumenSvg, ALIAS = { hilfe: 'einfuehrung', status: 'fokuszeiten', datenschutz: 'passwoerter', werkzeuge: 'alle', touchid: 'passwoerter', rueckmeldung: 'mail', abgleich: 'sicherung', kindinfo: 'kontakte', durchatmen: 'gebete', bilderwarnung: 'passwoerter', meldungen: 'kontakte', appsperre: 'passwoerter' };
 // Globus für «Standardbrowser», gleicher Strich wie die übrigen Symbole
 const GLOBUS = n => `<svg width="${n || 20}" height="${n || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>`;
 window.lumenSvg = (k, n) => k === 'standardbrowser' ? GLOBUS(n) : _svg(ALIAS[k] || k, n);
