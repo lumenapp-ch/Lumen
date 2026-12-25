@@ -62,6 +62,12 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     assert.strictEqual(await js(F, holen.replace('RP', "'fremd.example'")), 'NotAllowedError'); assert.strictEqual((await app.evaluate(() => global.__dialoge)).length, vorher, 'nach Absage keine Fragen-Flut');
     await app.evaluate(() => { global.__bioOk = false; }); await klick(N2); await w(200);
     assert.strictEqual(await js(N2, holen.replace('RP', "'shop.example'")), 'NotAllowedError', 'ohne Finger keine Anmeldung');
+    // Seite bricht ihre Anfrage ab und fragt sofort neu (zweiter Klick): Die neue wartet auf das alte Fenster von Touch ID, statt still abgelehnt zu werden
+    await app.evaluate(() => { global.__bioOk = true; global.__lumenBio.pruefen = async t => { global.__dialoge.push('bio: ' + t); await new Promise(r => setTimeout(r, 1200)); return global.__bioOk; }; }); await klick(N2); await w(200);
+    const zweimal = "(async()=>{const c=new AbortController(),q={challenge:new Uint8Array([4,5,6]),rpId:'shop.example'};const a=navigator.credentials.get({signal:c.signal,publicKey:q}).then(()=>'ok',e=>e.name);await new Promise(r=>setTimeout(r,300));c.abort();return [await a,await navigator.credentials.get({publicKey:q}).then(()=>'ok',e=>e.name)]})()";
+    assert.deepStrictEqual(await js(N2, zweimal), ['AbortError', 'ok'], 'nach Abbruch gleich nochmals');
+    await app.evaluate(() => { global.__bioOk = false; }); await klick(N2); await w(200);
+    assert.deepStrictEqual(await js(N2, zweimal), ['AbortError', 'NotAllowedError'], 'Nein beim alten Fenster gilt auch für die neue Anfrage');
     console.log('pruefung-passkeys-electron-test: ok');
   } finally { await app.close().catch(() => {}); srv.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
