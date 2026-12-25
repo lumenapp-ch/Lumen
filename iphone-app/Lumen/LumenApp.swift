@@ -316,7 +316,7 @@ struct RootView: View {
             if url.scheme == "lumenapp" {
                 startbild = false   // wer vom Widget kommt, will gleich ans Ziel
                 if url.host == "begleiten" { Begleiten.oeffnen(url) }   // «In Lumen öffnen» auf der Begleiter-Seite
-                else if url.host == "verbinden" { Fern.shared.oeffnen(url) }   // Bestätigung der Vertrauensperson
+                else if url.host == "verbinden" { Fern.shared.oeffnen(url) }   // Antwort der Vertrauensperson
                 else if url.host == "meldung" { Meldung.oeffnen(url) }   // Handy der Vertrauensperson für Sofort-Meldungen
                 else if store.setupDone, url.host == "ermutigung" { Begleiter.oeffnen(url) }
                 else if store.setupDone { WidgetZiel.oeffnen(url, nav: nav) }
@@ -339,7 +339,7 @@ struct RootView: View {
             #endif
             Task { await kinder.wiederherstellen() }
             if store.setupDone { nav.introOnce() }
-            // Link verschickt, Bestätigung fehlt noch: beim Start daran erinnern
+            // Link verschickt, Antwort fehlt noch: beim Start daran erinnern
             if store.setupDone, fern.offen != nil {
                 Task { try? await Task.sleep(nanoseconds: 4_000_000_000); if fern.offen != nil, !nav.showHelp, Guard.shared.mode == nil { fern.zeigen = true } }
             }
