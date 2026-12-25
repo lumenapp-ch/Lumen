@@ -57,6 +57,26 @@ body{padding:22px 22px 40px}.wrap{max-width:1180px;margin:0 auto}
 .ich{width:16px;height:16px;border-radius:50%;background:#2f7fd8;border:3px solid #fff;box-shadow:0 0 0 7px rgba(47,127,216,.22)}
 .leaflet-popup-content-wrapper{border-radius:14px}.leaflet-popup-content{margin:10px 14px;font-size:13px;color:#26304f}
 .hinweis{font-size:12.5px;color:var(--mut);margin:12px 2px 0;line-height:1.5}
+/* Beichthilfe (beichthilfe.js): breit vier Knöpfe nebeneinander, das Gewählte darunter; schmal eine Liste zum Aufklappen */
+.bvor{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.bvor .bgzeile{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 18px;border:0;border-radius:0;background:none;color:var(--fg);font:700 15px/1.3 LumenText,sans-serif;text-align:left;cursor:pointer}
+.bvor .bgzeile+.bgzeile,.bvor .binhalt+.bgzeile{border-left:1px solid var(--bd)}.bvor .bgzeile:hover,.bvor .bgzeile[aria-expanded=true]{color:var(--acc)}
+.bgzeile::after{content:'›';font-size:20px;opacity:.45;transition:transform .2s}.bgzeile[aria-expanded=true]::after{transform:rotate(90deg)}
+.bvor .binhalt{order:1;grid-column:1/-1;border-top:1px solid var(--bd)}.bvor .binhalt[hidden]{display:none}
+.bvor ol{list-style:none;counter-reset:b;margin:0;padding:20px 20px 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}.bvor li{counter-increment:b;position:relative;padding:2px 0 16px 40px}
+.bvor li::before{content:counter(b);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--ruhe-feld,rgba(168,120,31,.14));display:grid;place-items:center;font-size:14px;font-weight:600}
+.bvor li b,.bvor li span{display:block}.bvor li span{font-size:14.5px;color:var(--mut);line-height:1.5;margin-top:2px}
+.bgebet{padding:20px}.bgebet p{margin:0;max-width:720px;font:italic 18px/1.55 LumenTitel,Georgia,serif;color:var(--fg)}.bgebet span{display:block;margin-top:8px;font-size:14px;color:var(--mut)}
+.bgew{display:none}.gewissen .bgew{display:block;max-width:620px;margin:0 auto;padding:14px 0 40px}.gewissen .wrap{display:none!important}
+.bgew .skopf{display:flex;align-items:center;justify-content:space-between;min-height:44px}.bgew .swo{color:var(--mut);font-size:15px}.bgew .szur{border:0;background:none;color:var(--acc);font-weight:700;padding:8px 0}
+.bgew .sbal{display:flex;gap:6px;margin:2px 0 26px}.bgew .sbal i{flex:1;height:4px;border-radius:2px;background:var(--ruhe-feld,rgba(128,128,128,.22))}.bgew .sbal i.an{background:var(--acc)}
+.bgew h2{font:600 28px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;color:var(--fg);outline:none}.bgsatz{margin:0 0 16px;font-size:17px;line-height:1.5;color:var(--mut)}
+.bfragen{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;margin-top:20px}
+.bfrage{position:relative;display:block;width:100%;min-height:54px;padding:15px 52px 15px 18px;border:0;border-radius:0;background:none;color:var(--fg);font:400 16px/1.45 LumenText,sans-serif;text-align:left;white-space:normal}
+.bfrage+.bfrage{border-top:1px solid var(--bd)}.bfrage::after{content:'';position:absolute;right:16px;top:50%;width:24px;height:24px;margin-top:-12px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ruhe-linie,var(--bd))}
+.bfrage[aria-pressed=true]::after{content:'✓';border:0;background:var(--acc);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
+.bgzettel{margin:14px 4px 0;font-size:15px;line-height:1.45;color:var(--mut);text-align:center}.bgew .sweiter{display:block;width:100%;min-height:52px;margin-top:26px;border:0;border-radius:16px;font-weight:700;font-size:16px}
+@media (max-width:860px){.bvor{grid-template-columns:1fr}.bvor .bgzeile.bgzeile{border-left:0}.bvor .bgzeile~.bgzeile{border-top:1px solid var(--bd)}.bvor .binhalt{order:0;border-top:0}.bvor .binhalt.binhalt ol,ol.binhalt{padding-top:4px}.bgebet{padding-top:2px}}
 @media (max-width:860px){.teil{flex-direction:column;height:auto}.liste{width:auto;max-height:none}#karte{height:420px;flex:none}}
 .nur-ohne{display:none}.ar-ohne .nur-ohne{display:block}.ar-ohne .nur-glaube{display:none!important}
 .hinweisglaube{margin:0 0 14px;padding:16px 18px;border-radius:18px;border:1px solid #e3d3ec;background:#f8f3fb;color:#3d2f47;line-height:1.5}.hinweisglaube b{display:block;margin-bottom:4px}.hinweisglaube button{margin-top:10px;border:0;border-radius:999px;padding:8px 16px;background:#6b4a85;color:#fff;font:inherit;font-weight:700;cursor:pointer}
@@ -91,4 +111,4 @@ body{padding:22px 22px 40px}.wrap{max-width:1180px;margin:0 auto}
   </div>
   <p class="hinweis">Vor und nach der heiligen Messe gibt es meist Gelegenheit zur Beichte. Ein Gespräch oder einen Beichttermin kannst du jederzeit vereinbaren: Ruf am besten vorher an. Dein Standort und deine Suche bleiben auf diesem Mac, nur der eingegebene Ort geht zur Ortssuche von OpenStreetMap. <span id="stand"></span></p>
 </div>
-<script src="karte/leaflet.js"></script><script src="beichte-daten.js"></script><script src="beichte-namen.js"></script><script src="beichte.js"></script><script src="look.js"></script></body></html>
+<script src="karte/leaflet.js"></script><script src="beichte-daten.js"></script><script src="beichte-namen.js"></script><script src="beichte.js"></script><script src="gewissen.js"></script><script src="beichthilfe.js"></script><script src="look.js"></script></body></html>

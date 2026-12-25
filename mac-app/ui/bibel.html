@@ -4,64 +4,102 @@ html,body{height:100%}
 body{overflow:hidden}
 .ansicht{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
 [hidden]{display:none!important}
-.eyebrow{font:700 11px LumenText,-apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
-.serif{font-family:LumenTitel,Georgia,"Times New Roman",serif}
 
 /* ---------- Übersicht ---------- */
-#home .innen{max-width:1080px;margin:0 auto;padding:30px 48px 60px}
-#home h1{font:600 30px/1.2 LumenTitel,Georgia,serif;margin:0}
+.innen{max-width:1000px;margin:0 auto;padding:30px 48px 60px}
+.innen h1{font:600 32px/1.2 LumenTitel,Georgia,serif;margin:0}
 .suche{position:relative;margin:18px 0 22px}
-.suche input{font-size:15px;padding:12px 14px 12px 40px;border-radius:12px;background:var(--card)}
-.suche svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:2}
-.oben2{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin-bottom:26px}
-.oben2.eins{grid-template-columns:1fr}
-.karte{display:flex;flex-direction:column;justify-content:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;box-shadow:0 4px 16px rgba(120,90,40,.06);cursor:pointer;text-align:left;color:var(--fg);font:inherit;width:100%;transition:transform .15s,box-shadow .15s}
-.karte:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(120,90,40,.1)}
-.karte h3{font:600 21px/1.25 LumenTitel,Georgia,serif;margin:6px 0}
-.karte p{font:15px/1.55 LumenTitel,Georgia,serif;margin:0;color:var(--fg)}
-.karte .klein{font:12px LumenText,sans-serif;color:var(--mut);margin-top:8px}
-.karte.ev{background:linear-gradient(135deg,#fbf0dc,#fffdf9)}
-.balken{height:5px;background:#efe4d0;border-radius:3px;margin-top:14px;overflow:hidden}.balken b{display:block;height:100%;background:var(--acc);border-radius:3px}
-.weitere{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.pille{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}
-.pille:hover{border-color:var(--acc);color:var(--acc)}
-h4{font:700 12px LumenText,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
-.gruppen{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
-.gruppe{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 15px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;transition:border-color .15s}
-.gruppe:hover,.gruppe.offen{border-color:var(--acc)}
-.gruppe i{display:block;width:26px;height:4px;border-radius:2px;margin-bottom:9px}
-.gruppe b{display:block;font:600 16px/1.25 LumenTitel,Georgia,serif}
-.gruppe span{font-size:12px;color:var(--mut)}.gruppe .knapp{display:none}
-.buecher{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;padding:4px 2px 6px}
-.buch{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:7px 12px;font-size:13.5px;cursor:pointer}
-.buch:hover{border-color:var(--acc);color:var(--acc)}
-.quelle{font-size:12px;color:var(--mut);margin-top:26px}
+.suche input{font-size:16px;padding:12px 14px 12px 42px;border-radius:12px;background:var(--card)}
+.suche svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--mut);fill:none;stroke-width:2}
+/* Bild mit Schrift darauf: Evangelium des Tages, Buchgruppen */
+.bildkarte{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;border:0;border-radius:18px;overflow:hidden;padding:18px 20px;text-align:left;color:#fff;font:inherit;cursor:pointer;background:#3a3228!important;isolation:isolate}
+.bildkarte .bild{position:absolute;inset:0;z-index:-2;background:50% 35%/cover no-repeat}
+.bildkarte::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(20,14,8,.86),rgba(20,14,8,.5) 55%,rgba(20,14,8,.05))}
+html.th-dunkel .bildkarte::before{background:linear-gradient(to top,rgba(20,14,8,.86),rgba(20,14,8,.5) 55%,rgba(20,14,8,.05))}html.th-dunkel .bildkarte{background:#1b1712!important;color:#fff}
+.bildkarte:focus-visible,.zeile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.heute{min-height:250px;margin-bottom:12px}
+.heute .wann{font:600 14px LumenText,sans-serif;opacity:.92}
+.heute b{font:600 27px/1.2 LumenTitel,Georgia,serif;margin:3px 0 6px}
+.heute .satz{font:17px/1.5 LumenTitel,Georgia,serif;max-width:620px}
+.zeile{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;padding:11px 16px;cursor:pointer}
+.zeile>span{flex:1;min-width:0}
+.zeile b{display:block;font:600 18px/1.3 LumenTitel,Georgia,serif}
+.zeile small{display:block;font:14px/1.4 LumenText,sans-serif;color:var(--mut)}
+.zeile svg{flex:none;width:17px;height:17px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.zeile:hover b{color:var(--acc)}
+.liste{background:var(--card);border-radius:16px;overflow:hidden}
+.liste .zeile{border-radius:0!important}
+.liste .zeile+.zeile{border-top:1px solid var(--bd)}
+#gemerkt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pille{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--card);color:var(--fg);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}
+.pille svg{color:var(--acc)}.pille:hover{color:var(--acc)}
+h4{font:600 15px LumenText,sans-serif;color:var(--mut);margin:0 0 10px}
+.testament{display:none}
+.gruppen{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+#gruppenAT{margin-top:30px}
+.gruppe{min-height:150px;padding:14px 16px}
+.gruppe b{font:600 18px/1.2 LumenTitel,Georgia,serif;hyphens:auto;-webkit-hyphens:auto}
+.gruppe span{font:14px/1.35 LumenText,sans-serif;opacity:.92;margin-top:2px}
+.quelle{font-size:13px;color:var(--mut);margin-top:26px}
+/* Bücher einer Gruppe */
+/* Bild läuft nach unten in den Seitengrund aus, egal welche Farbe er hat */
+.buehne{background:center/cover no-repeat;position:relative;-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent);mask-image:linear-gradient(to bottom,#000 45%,transparent)}
+#gruppe .buehne{height:240px}
+#gruppe .innen{max-width:760px;padding:0 24px 60px;margin-top:-54px;position:relative}
+#gruppe h1{font-size:36px;margin-bottom:18px}
+#gruppe .leiste{position:absolute;left:0;right:0;background:none!important}
+#gruppe .liste .zeile em{font:14px LumenText,sans-serif;color:var(--mut);flex:none}
 
 /* ---------- Lesen ---------- */
-.leiste{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
+.leiste{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:9px 18px;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .leiste.schatten{border-bottom-color:var(--bd)}
-.leiste .links,.leiste .rechts{position:absolute;top:12px;display:flex;gap:8px}.leiste .links{left:18px}.leiste .rechts{right:18px}
-.knopf{font:600 13px LumenText,sans-serif;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 13px;cursor:pointer;line-height:1.2}
-.knopf:hover{border-color:var(--acc)}
-.knopf svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.knopf.wahl{font:600 15px LumenTitel,Georgia,serif;padding:7px 16px}
-.knopf.an{color:var(--acc);border-color:var(--acc)}
+.leiste .links,.leiste .rechts{position:absolute;top:9px;display:flex;gap:4px}.leiste .links{left:14px}.leiste .rechts{right:14px}
+.knopf{font:600 15px LumenText,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--fg);border-radius:12px;min-width:40px;min-height:40px;padding:8px 11px;cursor:pointer;line-height:1.2}
+.knopf:hover{color:var(--acc)}
+.knopf svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.knopf.wahl{font:600 17px LumenTitel,Georgia,serif}
+.knopf.wahl svg{width:13px;height:13px;opacity:.6}
+.knopf.an{color:var(--acc)}
 .knopf.an svg{fill:currentColor}
 .knopf.zurueck{color:var(--acc)}
+.knopf.hell{background:rgba(20,14,8,.5);color:#fff}
 #kurzwahl{display:none}
-.kopf{text-align:center;margin:26px 0 4px}
-.kopf h1{font:500 40px/1.15 LumenTitel,Georgia,serif;margin:4px 0 0}
-.zier{text-align:center;color:var(--acc);letter-spacing:10px;margin:8px 0 0;font-size:13px}
-#txt{max-width:640px;margin:24px auto 0;padding:0 24px;font-family:LumenTitel,Georgia,"Times New Roman",serif;font-size:var(--gr,19px);line-height:1.85;color:var(--fg)}
-#txt.sans{font-family:LumenText,-apple-system,sans-serif;line-height:1.75}
-#txt p{margin:0 0 .85em;color:var(--fg)}
-#txt.vers p{margin:0 0 .35em;padding-left:.8em;text-indent:-.8em}
-#txt sup{color:var(--acc);font:700 .55em LumenText,-apple-system,sans-serif;margin:0 .25em 0 .3em;opacity:.85;vertical-align:.55em}
+.buehne.kapitel{height:min(46vh,400px);margin-bottom:-74px}
+.kopf{text-align:center;position:relative;max-width:640px;margin:34px auto 0;padding:0 24px}
+.kopf .buchzeile{font:italic 500 19px/1.3 LumenTitel,Georgia,serif;color:var(--mut)}
+.kopf h1{font:500 76px/1 LumenTitel,Georgia,serif;margin:2px 0 0;color:var(--fg);font-variant-numeric:lining-nums}
+.kopf.wort h1{font-size:46px;line-height:1.12}
+.kopf .worum{font:18px/1.6 LumenTitel,Georgia,serif;color:var(--fg);margin:16px 0 0}
+.kopf .fakten{font:14px/1.4 LumenText,sans-serif;color:var(--mut);margin:12px 0 0}
+#txt{max-width:640px;margin:30px auto 0;padding:0 24px;font-size:var(--gr,19px);line-height:1.72;color:var(--fg);hyphens:auto;-webkit-hyphens:auto}
+#txt,#txt :is(p,span){font-family:LumenTitel,Georgia,"Times New Roman",serif!important}
+#txt.sans,#txt.sans :is(p,span){font-family:LumenText,-apple-system,sans-serif!important}
+#txt p{margin:0 0 .8em;color:var(--fg);text-wrap:pretty}
+#txt h2{font:600 1.16em/1.3 LumenTitel,Georgia,serif;color:var(--acc);margin:1.75em 0 .55em;text-wrap:balance;hyphens:manual;-webkit-hyphens:manual}
+#txt h2:first-child{margin-top:0}
+#txt sup{color:var(--mut);font:600 .58em LumenText,-apple-system,sans-serif;margin:0 .3em 0 .15em;vertical-align:.5em;line-height:0}
 #txt p sup:first-child{margin-left:0}
+#txt.ohnezahl sup{display:none}
+/* Grosser Anfangsbuchstabe ersetzt die Zahl 1 */
+#txt p.anfang sup:first-child{display:none}
+#txt p.anfang::first-letter{float:left;font-size:3.5em;line-height:.8;padding:.07em .035em 0 0;color:var(--acc);font-weight:500}
+/* Psalmen: Zeile für Zeile, Zahl am Rand */
+#txt.vers{max-width:600px}
+#txt.vers p{position:relative;margin:0 0 .8em;padding-left:1.7em;hyphens:manual;-webkit-hyphens:manual}
+#txt.vers sup{position:absolute;left:0;top:.95em;margin:0;vertical-align:0}
+#txt.vers.ohnezahl p{padding-left:0}
+#txt.vers .z{display:block;padding-left:1em;text-indent:-1em}
+#txt.vers p.aufschrift{font-style:italic!important;padding-left:0;font-style:italic;color:var(--mut);font-size:.9em;margin-bottom:1.5em;text-align:center}
 #txt .hl{background:#f8ebc8;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.blaettern{max-width:640px;margin:34px auto 0;padding:0 24px;display:flex;justify-content:space-between;gap:12px}
-.blaettern .knopf{padding:10px 16px}
-.notiz{max-width:640px;margin:30px auto 0;padding:0 24px 70px;font-size:12px;color:var(--mut)}
+html.th-dunkel #txt .hl{background:#4a3d1e}
+.blaettern{max-width:640px;margin:44px auto 0;padding:0 24px}
+.blaettern .liste .zeile{min-height:72px}
+.blaettern .liste small{font-size:14px}.blaettern .liste b{font-size:20px}
+#prev{margin:8px auto 0;display:flex;color:var(--mut)}
+#prev:disabled,#next:disabled{display:none}
+.notiz{max-width:640px;margin:22px auto 0;padding:0 24px 70px;font-size:13px;color:var(--mut);text-align:center}
+.schalter{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;min-height:40px;margin-bottom:10px;cursor:pointer}
+.schalter input{width:20px;height:20px;margin:0}
 
 /* ---------- Auswahl ---------- */
 .dunkel{position:fixed;inset:0;background:rgba(40,30,15,.28);z-index:20}
@@ -70,11 +108,11 @@ h4{font:700 12px LumenText,sans-serif;letter-spacing:.08em;text-transform:upperc
 .fenster .suche input{background:var(--bg)}
 .spalten{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.chips button{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;background:var(--bg);border:1px solid transparent;color:var(--fg);cursor:pointer}
+.chips button{font:inherit;font-size:14px;padding:6px 11px;border-radius:8px;background:var(--bg);border:1px solid transparent;color:var(--fg);cursor:pointer}
 .chips button:hover{border-color:var(--acc)}
 .chips button.on{background:var(--acc);color:#fff;font-weight:700}
 .kap{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.kap button{font:inherit;font-size:13px;padding:8px 0;border-radius:9px;background:var(--bg);border:1px solid transparent;color:var(--fg);cursor:pointer}
+.kap button{font:inherit;font-size:15px;padding:9px 0;border-radius:9px;background:var(--bg);border:1px solid transparent;color:var(--fg);cursor:pointer}
 .kap button:hover{border-color:var(--acc)}
 .kap button.on{background:var(--acc);color:#fff;font-weight:700}
 .treffer{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--bd);padding:10px 4px;cursor:pointer;color:var(--fg)}
@@ -94,63 +132,90 @@ h4{font:700 12px LumenText,sans-serif;letter-spacing:.08em;text-transform:upperc
 .wahl2 button{flex:1;font:inherit;font-size:13px;border:0;background:none;color:var(--mut);border-radius:8px;padding:6px;cursor:pointer}
 .wahl2 button.on{background:var(--card);color:var(--fg);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .probe{border:1px dashed var(--bd);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--fg);font-family:LumenTitel,Georgia,serif;line-height:1.7}
+.probe.ohnezahl sup{display:none}
 .probe.sans{font-family:LumenText,-apple-system,sans-serif}
 .probe sup{color:var(--acc);font:700 .55em LumenText,sans-serif;margin-right:.25em;vertical-align:.55em}
 
 /* ---------- Handy ---------- */
 @media (max-width:700px){
-  #home .innen{padding:18px 18px 40px}
-  #home h1{font-size:26px}
-  .suche{margin:12px 0 16px}
-  .oben2{grid-template-columns:1fr;gap:12px;margin-bottom:20px}
-  .karte{padding:14px 16px}.karte h3{font-size:18px}.karte p{font-size:14px}
-  .gruppen{grid-template-columns:1fr 1fr;gap:9px}
-  .gruppe{padding:11px 12px}.gruppe .lang{display:none}.gruppe .knapp{display:block}.gruppe b{font-size:14.5px}
-  .leiste{padding:10px 12px;justify-content:space-between}
-  .leiste .links,.leiste .rechts{position:static}
-  #wahlBuch,#wahlKap,.rechts .merk-text{display:none}
+  .innen{padding:18px 16px 40px}
+  .innen h1{font-size:28px}
+  .suche{margin:12px 0 14px}
+  .heute{min-height:212px;padding:16px 18px;margin-bottom:10px}.heute b{font-size:24px}.heute .satz{font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  /* Ein Testament aufs Mal, damit die Seite ruhig bleibt */
+  .testament{display:flex;background:color-mix(in srgb,var(--fg) 8%,transparent);border-radius:11px;padding:3px;margin:20px 0 12px}
+  .testament button{flex:1;border:0;background:none;color:var(--mut);font:600 15px LumenText,sans-serif;border-radius:9px;min-height:38px;padding:4px}
+  .testament button.on{background:var(--card);color:var(--fg)}
+  #gruppenAT,#gruppenNT{margin:0}#gruppenAT h4,#gruppenNT h4{display:none}
+  #home[data-t=nt] #gruppenAT,#home[data-t=at] #gruppenNT{display:none}
+  .gruppen{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .gruppe{min-height:116px;padding:12px 14px;border-radius:15px}.gruppe b{font-size:17px}.gruppe .lang{display:none}
+  .quelle{margin-top:14px}
+  #gruppe .buehne{height:200px}#gruppe .innen{padding:0 16px 40px}#gruppe h1{font-size:30px;padding-left:4px}
+  .leiste{padding:7px 8px;min-height:54px}
+  .leiste .links{left:6px;top:7px}.leiste .rechts{right:6px;top:7px;gap:0}
+  #wahlBuch,#wahlKap,#sucheKnopf,.rechts .merk-text,.knopf.zurueck .zt{display:none}
   #kurzwahl{display:inline-flex}
-  .knopf.zurueck .zt{display:none}
-  .kopf{margin-top:14px}.kopf h1{font-size:32px}
-  #txt{margin-top:14px;padding:0 22px}
-  .blaettern{position:sticky;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));margin-top:20px;background:linear-gradient(transparent,var(--bg) 45%)}
-  .blaettern .knopf{width:44px;height:44px;padding:0;justify-content:center}
-  .blaettern .knopf .bt{display:none}
+  .buehne.kapitel{height:40vh;margin-bottom:-64px}
+  .kopf{margin-top:18px;padding:0 22px}.kopf .buchzeile{font-size:18px}.kopf h1{font-size:64px}.kopf.wort h1{font-size:38px}
+  .kopf .worum{font-size:17px}
+  #txt{margin-top:24px;padding:0 22px}
+  .blaettern{padding:0 16px}
   .fenster{left:0;top:0;transform:none;width:100vw;max-height:none;height:100vh;border-radius:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
   .spalten{grid-template-columns:1fr;gap:6px}
   .kapspalte{order:-1;margin-bottom:12px}
-  .kap{grid-template-columns:repeat(5,1fr)}
+  .kap{grid-template-columns:repeat(5,1fr)}.kap button{min-height:44px}
+  .chips button{min-height:38px}
   .schrift{left:12px;right:12px;width:auto}
 }
-html.th-dunkel .leiste{background:#16181d}
-@media (max-width:700px){html.th-dunkel .blaettern{background:linear-gradient(transparent,#16181d 45%)}}
-@media (prefers-reduced-motion:reduce){.karte{transition:none}}
+html.th-dunkel #leiste{background:#16181d}
+/* Am iPhone im Apple-Aussehen (ios.css): Der Bibeltext und seine Titel behalten die Buchschrift, die Leiste bleibt ruhig */
+html.ios-nativ:not(.th-dunkel) #leiste{background:#f2f2f7}html.ios-nativ.th-dunkel #leiste{background:#000}
+html.ios-nativ #leiste#leiste .knopf,html.ios-nativ #prev#prev{background:none!important}
+/* Das iPhone nimmt sonst die erste Überschrift jeder Seite weg; hier sagt nur sie, welche Bücher das sind */
+html.ohne-titel #gruppe#gruppe #gruppeName,.ohne-titel #gruppe#gruppe #gruppeName{display:block!important}
+html #gruppeZu#gruppeZu,html.th-dunkel #gruppeZu#gruppeZu{background:rgba(20,14,8,.55)!important;color:#fff!important}
+#kopf :is(h1,.buchzeile,.worum),#txt h2{font-family:LumenTitel,Georgia,serif!important;letter-spacing:0!important}
+#kopf h1{font-size:76px!important;font-weight:500!important}#kopf.wort h1{font-size:46px!important}
+#probe{font-family:LumenTitel,Georgia,serif!important}#probe.sans{font-family:LumenText,-apple-system,sans-serif!important}
+@media (max-width:700px){#kopf h1{font-size:64px!important}#kopf.wort h1{font-size:40px!important}}
 </style></head><body>
 
 <section id="home" class="ansicht" hidden><div class="innen">
   <h1>Die Heilige Schrift</h1>
   <div class="suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="text" placeholder="Stelle oder Wort suchen, z. B. «Joh 3,16» oder «Licht»" aria-label="Stelle oder Wort suchen" autocomplete="off"></div>
-  <div class="oben2" id="oben2">
-    <button class="karte" id="weiter" type="button" hidden><span class="eyebrow">Weiterlesen</span><h3 id="weiterTitel"></h3><p id="weiterText" style="color:var(--mut)"></p><div class="balken"><b id="weiterBalken"></b></div><div class="klein" id="weiterKlein"></div><div class="weitere" id="gemerkt"></div></button>
-    <button class="karte" id="anfang" type="button" hidden><span class="eyebrow">Zum Anfangen</span><h3 id="anfangTitel"></h3><p id="anfangText"></p><div class="klein">Ein guter Einstieg: das Evangelium nach Johannes</div></button>
-    <button class="karte ev" id="evangelium" type="button" hidden><span class="eyebrow" id="evLabel">Evangelium heute</span><h3 id="evStelle"></h3><p id="evText"></p></button>
+  <button class="bildkarte heute" id="evangelium" type="button" hidden><span class="bild" id="evBild"></span><span class="wann" id="evLabel">Evangelium heute</span><b id="evStelle"></b><span class="satz" id="evText"></span></button>
+  <div class="liste">
+    <button class="zeile" id="weiter" type="button" hidden><span><b id="weiterTitel"></b><small id="weiterKlein"></small></span><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button class="zeile" id="anfang" type="button" hidden><span><b id="anfangTitel"></b><small>Ein guter Anfang, wenn du neu beginnst</small></span><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
+  <div id="gemerkt"></div>
+  <div class="testament" id="testament" role="group" aria-label="Testament"><button type="button" data-t="nt">Neues Testament</button><button type="button" data-t="at">Altes Testament</button></div>
   <div id="gruppenAT"><h4>Altes Testament</h4><div class="gruppen" data-t="at"></div></div>
   <div id="gruppenNT"><h4>Neues Testament</h4><div class="gruppen" data-t="nt"></div></div>
   <p class="quelle" id="quelle">Übersetzung aus der Vulgata von Joseph Franz von Allioli, Ausgabe Arndt 1914 (gemeinfrei). Psalmen nach Vulgata-Zählung. Läuft ohne Internet.</p>
 </div></section>
 
+<section id="gruppe" class="ansicht" hidden>
+  <div class="leiste"><div class="links"><button class="knopf hell" id="gruppeZu" type="button" aria-label="Übersicht"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button></div></div>
+  <div class="buehne" id="gruppeBild"></div>
+  <div class="innen"><h1 id="gruppeName"></h1><div class="liste" id="gruppeListe"></div></div>
+</section>
+
 <section id="lesen" class="ansicht" hidden>
   <div class="leiste" id="leiste">
     <div class="links"><button class="knopf zurueck" id="zurHome" type="button" aria-label="Übersicht"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="zt">Übersicht</span></button><button class="knopf" id="sucheKnopf" type="button" aria-label="Suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
-    <button class="knopf wahl" id="wahlBuch" type="button"><span id="wahlBuchT"></span> ▾</button>
-    <button class="knopf wahl" id="wahlKap" type="button"><span id="wahlKapT"></span> ▾</button>
-    <button class="knopf wahl" id="kurzwahl" type="button"><span id="kurzwahlT"></span> ▾</button>
+    <button class="knopf wahl" id="wahlBuch" type="button"><span id="wahlBuchT"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="knopf wahl" id="wahlKap" type="button"><span id="wahlKapT"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="knopf wahl" id="kurzwahl" type="button"><span id="kurzwahlT"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="rechts"><button class="knopf" id="aa" type="button" aria-label="Schrift">Aa</button><button class="knopf" id="merken" type="button" aria-label="Merken"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="merk-text">Merken</span></button></div>
   </div>
-  <div class="kopf"><div class="eyebrow" id="buchName"></div><h1 id="titel"></h1></div><div class="zier" aria-hidden="true">· ✦ ·</div>
-  <div id="txt"></div>
-  <div class="blaettern"><button class="knopf" id="prev" type="button" aria-label="Voriges Kapitel"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="bt">Voriges Kapitel</span></button><button class="knopf" id="next" type="button" aria-label="Nächstes Kapitel"><span class="bt">Nächstes Kapitel</span><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+  <div class="buehne kapitel" id="kapBild" hidden></div>
+  <div class="kopf" id="kopf"><div class="buchzeile" id="buchName"></div><h1 id="titel"></h1><p class="worum" id="worum" hidden></p><p class="fakten" id="fakten" hidden></p></div>
+  <div id="txt" lang="de"></div>
+  <div class="blaettern"><div class="liste"><button class="zeile" id="next" type="button"><span><small>Weiterlesen</small><b id="nextTitel"></b><small id="nextWas"></small></span><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+  <button class="knopf" id="prev" type="button"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span id="prevTitel"></span></button></div>
+  <p class="notiz" id="titelNotiz" hidden>Die Zwischentitel und Einführungen stammen von Lumen und gehören nicht zum Bibeltext.</p>
   <p class="notiz" id="notiz">Übersetzung aus der Vulgata von Joseph Franz von Allioli, Ausgabe Arndt 1914 (gemeinfrei). Psalmen nach Vulgata-Zählung. Läuft ohne Internet.</p>
 </section>
 
@@ -169,8 +234,9 @@ html.th-dunkel .leiste{background:#16181d}
   <div class="reihe"><small style="font-size:12px">A</small><input type="range" id="gr" min="15" max="27" step="1" aria-label="Schriftgrösse"><small style="font-size:18px">A</small></div>
   <h4>Schriftart</h4>
   <div class="wahl2"><button type="button" data-art="serif">Buchschrift</button><button type="button" data-art="sans">Schlicht</button></div>
+  <label class="schalter">Versnummern zeigen<input type="checkbox" id="zahlen"></label>
   <div class="probe" id="probe"><sup>1</sup>Im Anfange war das Wort, und das Wort war bei Gott.</div>
 </div>
 
-<script src="kirchenjahr.js"></script><script src="lesungen.js"></script>
-<script src="bibel.js"></script><script src="look.js"></script></body></html>
+<script src="kirchenjahr.js"></script><script src="messe-1962.js"></script><script src="lesungen.js"></script>
+<script src="bibel-inhalte.js"></script><script src="bibel.js"></script><script src="look.js"></script></body></html>

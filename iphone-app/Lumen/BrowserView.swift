@@ -29,7 +29,7 @@ struct BrowserView: View {
     @FocusState private var mitte: Bool
     @State private var eingabe = ""
     @StateObject private var grund = BrowserHintergrund()
-    @State private var zeichenUnten: CGFloat = 340
+    @State private var grussOben: CGFloat = 340
     /// Bild auf der ganzen Seite: helle Schrift darüber
     private var aufBild: Bool { grund.ganz && grund.bild != nil }
     private var ruhig: Bool { !model.hasPage && model.blocked == nil }
@@ -362,28 +362,27 @@ struct BrowserView: View {
         } }
     }
 
+    private var lesezeichenDa: Bool { mitte && vor.isEmpty && eingabe.isEmpty }
+
     private var gruss: String {
         let h = Calendar.current.component(.hour, from: Date())
         return h < 11 ? String(localized: "Guten Morgen") : h < 18 ? String(localized: "Guten Tag") : String(localized: "Guten Abend")
     }
 
-    /// Entspannte Startseite nach dem Bild der Person (21.12.): Zeichen, Gruss, ein Suchfeld, darunter nur die eigenen Lesezeichen und Web-Apps
+    /// Eine Hauptsache (25.12.): Gruss und Suchfeld, darunter nur die Web-Apps. Lesezeichen erscheinen beim Tippen ins Suchfeld
     private var emptyPage: some View {
         GeometryReader { g in
             ScrollView {
                 VStack(spacing: 0) {
-                    Zeichen().frame(width: 84, height: 84)   // das App-Symbol
+                    Text(gruss).font(.system(size: 34, weight: .bold, design: .serif)).foregroundStyle(aufBild ? Color.white : Theme.titel)
+                        .shadow(color: .black.opacity(aufBild ? 0.45 : 0), radius: 6, y: 1)
                         .background(GeometryReader { z in
                             Color.clear
-                                .onAppear { zeichenUnten = z.frame(in: .global).maxY }
-                                .onChange(of: z.frame(in: .global).maxY) { _, y in zeichenUnten = y }
+                                .onAppear { grussOben = z.frame(in: .global).minY }
+                                .onChange(of: z.frame(in: .global).minY) { _, y in grussOben = y }
                         })
-                        .shadow(color: Color(hex: 0xb8862b).opacity(0.2), radius: 14, y: 7)
-                        .accessibilityHidden(true)
-                    Text(gruss).font(.system(size: 30, weight: .bold, design: .serif)).foregroundStyle(aufBild ? Color.white : Theme.titel)
-                        .shadow(color: .black.opacity(aufBild ? 0.45 : 0), radius: 6, y: 1)
-                        .padding(.top, 24).accessibilityAddTraits(.isHeader)
-                    suchfeldMitte.padding(.top, 26).zIndex(1)
+                        .accessibilityAddTraits(.isHeader)
+                    suchfeldMitte.padding(.top, 24).zIndex(1)
                     if !store.bookmarks.isEmpty {
                         // so viele, wie ganz in eine Zeile passen (keine abgeschnittenen Namen)
                         ViewThatFits(in: .horizontal) {
@@ -392,12 +391,13 @@ struct BrowserView: View {
                             lesezeichenZeile(1, ganz: false)
                         }
                         .padding(.top, 16)
-                        .opacity(mitte && !vor.isEmpty ? 0 : 1)   // dort stehen dann die Vorschläge
+                        // Erst beim Tippen ins Suchfeld, bis dort die Vorschläge stehen; der Platz bleibt frei, damit nichts springt
+                        .opacity(lesezeichenDa ? 1 : 0).allowsHitTesting(lesezeichenDa).accessibilityHidden(!lesezeichenDa)
                     }
                     // Beim Tippen ausgeblendet, sonst schneidet die Tastatur die Kacheln an
                     WebAppKacheln(aufBild: aufBild).padding(.top, 38)
                         .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
-                    TagesKarte()   // «Mein Tagesablauf»: eine Sache, die jetzt dran ist
+                    TagesRuhe()   // «Mein Tagesablauf»: nur, wenn gerade etwas ruht; was jetzt dran ist, steht unter «Heute»
                         .opacity(mitte ? 0 : 1).allowsHitTesting(!mitte).accessibilityHidden(mitte)
                 }
                 .frame(maxWidth: 560)   // iPad: Suchfeld und Kacheln nicht über die ganze Breite
@@ -408,7 +408,7 @@ struct BrowserView: View {
                 .animation(.easeInOut(duration: 0.2), value: mitte)
             }
         }
-        .background(BrowserHintergrundFlaeche(grund: grund, bis: zeichenUnten))
+        .background(BrowserHintergrundFlaeche(grund: grund, bis: grussOben))
         .onAppear { grund.neu() }
         .onReceive(NotificationCenter.default.publisher(for: Look.geaendertNotiz)) { _ in grund.neu() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in grund.neu() }   // «Wechselt von selbst»
@@ -452,15 +452,14 @@ struct BrowserView: View {
             }
         }
         .font(.body)
-        .padding(.horizontal, 18).frame(height: 54)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(Theme.accent.opacity(mitte ? 0.9 : 0.45), lineWidth: mitte ? 1.5 : 1))
+        .padding(.horizontal, 22).frame(height: 58)
+        .background(Capsule().fill(Theme.card).shadow(color: Color(hex: 0x26304f).opacity(0.14), radius: 12, y: 6))
+        .overlay(Capsule().stroke(Theme.accent.opacity(mitte ? 0.9 : 0), lineWidth: 1.5))
         .contentShape(Rectangle())
         .onTapGesture { mitte = true }   // auch Lupe und Rand öffnen die Tastatur
         .overlay(alignment: .top) {
             // höchstens drei, damit alle über der Tastatur stehen
-            if mitte && !vor.isEmpty { vorschlaege(Array(vor.prefix(3))).padding(.horizontal, -12).offset(y: 62) }
+            if mitte && !vor.isEmpty { vorschlaege(Array(vor.prefix(3))).padding(.horizontal, -12).offset(y: 66) }
         }
         .onChange(of: eingabe) { _, neu in
             let r = AdressVorschlaege.suchen(neu)

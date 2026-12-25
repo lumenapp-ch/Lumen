@@ -1,4 +1,4 @@
-// «Zuerst verstehen» in der echten App: Angebot nach der Einrichtung, Kapitel, Tagesschritte im Plan für schwere Momente, nur bei katholischer Ausrichtung.
+// «Zuerst verstehen» in der echten App: Einstieg über «Kurse», Kapitel, Tagesschritte im Plan für schwere Momente, nur bei katholischer Ausrichtung.
 // Läuft mit Electron und Playwright, unter Linux mit Bildschirm: xvfb-run -a node test/verstehen-test.js  (BILDER=<Ordner> speichert Bildschirmfotos)
 const assert = require('assert');
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -16,11 +16,9 @@ const SPR = process.env.SPRACHE || 'de';
     await w(6000);
     await app.evaluate(() => { global.__lumenTest.setS({ setupDone: true }); });
     const haupt = async s => app.evaluate((_, s2) => global.__lumenTest.seite(s2), s);
-    // 1. Angebot unter «Deine ersten Schritte», einmalig
-    await haupt('hilfe'); let p = await seite('hilfe');
-    await p.evaluate(() => document.getElementById('ueber').click()); await w(500);
-    assert(await p.isVisible('#angebot'), 'Angebot nach dem Rundgang sichtbar'); await foto('start');
-    await p.evaluate(() => document.getElementById('angebotJa').click()).catch(() => {}); /* die Seite wird dabei ersetzt */ p = await seite('verstehen');
+    // 1. Einstieg unter «Kurse»
+    await haupt('programm'); let k = await seite('programm');
+    await k.evaluate(() => [...document.querySelectorAll('[data-verst]')].find(b => b.offsetParent).click()).catch(() => {}); /* die Seite wird dabei ersetzt */ let p = await seite('verstehen');
     assert.strictEqual(await p.locator('.karte').count(), 8, 'acht Kapitel'); await foto('uebersicht');
     // 2. Alle Kapitel durchlesen
     await p.click('.kopfbild .haupt');
@@ -31,7 +29,7 @@ const SPR = process.env.SPRACHE || 'de';
     assert(await p.isDisabled('[data-schritt="4"]'), 'nicht mehr als drei'); await foto('tag');
     await p.click('#sichern'); await w(400);
     assert.strictEqual(await p.evaluate(() => document.getElementById('meldung').textContent), await p.evaluate(() => V.tag.gespeichert));
-    await haupt('programm'); let k = await seite('programm');
+    await haupt('programm'); k = await seite('programm');
     const plan = await k.evaluate(() => window.lumen.programm('schwer'));
     assert.strictEqual(plan.t.tagesschritte.split('\n').length, 3);
     await k.evaluate(() => window.lumen.programm('schwerSetzen', { key: 'tagesschritte', text: 'Eigener Satz' }));
@@ -48,8 +46,6 @@ const SPR = process.env.SPRACHE || 'de';
     assert((await k.evaluate(() => window.lumen.programm('schwer'))).t.tagesschritte.endsWith('\nEigener Satz'), 'eigene Zeile bleibt');
     // 4. Andere Ausrichtung und Modus ohne das Thema: keine Karte
     for (const kl of ['ar-ohne', 'ar-christlich', 'modus-glaube']) assert.strictEqual(await k.evaluate(c => { const h = document.documentElement; h.classList.add(c); const n = [...document.querySelectorAll('[data-verst]')].filter(b => b.offsetParent).length; h.classList.remove(c); return n; }, kl), 0, kl);
-    await haupt('hilfe'); p = await seite('hilfe'); await w(500);
-    assert(!(await p.isVisible('#angebot')), 'Angebot kommt nur einmal');
     console.log('Zuerst verstehen ok (' + SPR + ')');
   } finally { await app.close().catch(() => {}); fs.rmSync(home, { recursive: true, force: true }); }
 })().catch(e => { console.error(e); process.exit(1); });
