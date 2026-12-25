@@ -483,6 +483,17 @@ struct MoreView: View {
 /// Nur für die Bauprüfung auf GitHub: «-LumenVorschau mehr» öffnet direkt eine Seite für ein Bildschirmfoto.
 @MainActor
 enum Vorschau {
+    /// App-Store-Bilder zeigen einen gewöhnlichen Abend (17. November 2026, 19:41), nie einen Feiertag, gleich wann sie entstehen.
+    /// Notfall und Begleiten rechnen mit Zeiten aus Swift und behalten die echte Uhr.
+    static let abend: Date? = {
+        guard let v = UserDefaults.standard.string(forKey: "LumenVorschau"),
+              ["store-start", "store-bibel", "store-tagebuch", "store-mehr", "store-plan", "store-kalender"].contains(v) else { return nil }
+        return Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 19, minute: 41))
+    }()
+    static var uhrSkript: String? {
+        abend.map { "(() => { const D = Date, o = \(Int($0.timeIntervalSince1970 * 1000)) - D.now(); window.Date = new Proxy(D, { construct: (t, a) => new t(...(a.length ? a : [t.now() + o])), apply: () => new D(D.now() + o).toString(), get: (t, k) => k === 'now' ? () => t.now() + o : t[k] }); })()" }
+    }
+
     static func anwenden(store: AppStore, nav: Navigation) {
         guard var v = UserDefaults.standard.string(forKey: "LumenVorschau"), !v.isEmpty else { return }
         // «store-tagebuch»: dieselbe Seite mit Beispieleinträgen, für die Bilder im App Store
@@ -581,9 +592,11 @@ enum Vorschau {
         func tag(_ n: Int) -> String { Day.key(kal.date(byAdding: .day, value: n, to: jetzt)!) }
         var tage: [String: Any] = [:]
         for n in 1...22 { tage[tag(-n)] = ["rein": true, "moodA": 3] as [String: Any] }
+        if let a = abend { for n in 1...22 { tage[Day.key(kal.date(byAdding: .day, value: -n, to: a)!)] = ["rein": true, "moodA": 3] as [String: Any] } }
         let routine = t["routine"] as? [String] ?? []
         tage[tag(0)] = ["rein": true, "moodM": 3, "moodA": 4, "ave": ["m": 3, "t": 3, "a": 3], "routine": Dictionary(uniqueKeysWithValues: routine.map { ($0, true) }),
                         "dank": t["dank"] ?? [String](), "gefuehle": t["gefuehle"] ?? "", "plus": t["plus"] ?? "", "minus": t["minus"] ?? ""] as [String: Any]
+        if let a = abend { tage[Day.key(a)] = tage[tag(0)] }
         Diary.shared.vorschau(tage: tage, config: ["why": t["warum"] ?? "", "ziel": 30, "routine": routine, "routineV2": true, "alternativen": t["statt"] ?? [String](),
                                                    "helfer": [["n": "Thomas", "t": "+41 79 000 00 00"]], "contact": "Thomas"], meilensteine: [1, 3, 7, 14, 17, 21])
         // Schlüssel aus dem Beispiel der Norm RFC 4648, gehört niemandem

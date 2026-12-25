@@ -892,6 +892,9 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
     func stilSkript() {
         let ucc = webView.configuration.userContentController
         ucc.removeAllUserScripts()
+        #if DEBUG
+        if let u = Vorschau.uhrSkript { ucc.addUserScript(WKUserScript(source: u, injectionTime: .atDocumentStart, forMainFrameOnly: false)) }
+        #endif
         ucc.addUserScript(WKUserScript(source: "document.documentElement.classList.toggle('ios-nativ', \(Look.nativ));document.documentElement.classList.toggle('kind', \(Kinder.shared.aktiv));" + Self.textJS,
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }

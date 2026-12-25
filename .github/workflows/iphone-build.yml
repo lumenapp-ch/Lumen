@@ -135,7 +135,9 @@ jobs:
           sleep 20
           [ -n '${{ inputs.schrift }}' ] && xcrun simctl ui "$DEV" content_size '${{ inputs.schrift }}' || true
           [ '${{ inputs.thema }}' = 'dunkel' ] && xcrun simctl ui "$DEV" appearance dark || true
-          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          UHR=9:41; case '${{ inputs.bilder }}' in *store-*) UHR=2026-11-17T19:41:00+00:00;; esac   # Bilder für den App Store: gewöhnlicher Abend, auch das Datum am iPad (Vorschau.abend)
+          xcrun simctl status_bar "$DEV" override --time "$UHR" || xcrun simctl status_bar "$DEV" override --time 9:41 || true
+          xcrun simctl status_bar "$DEV" override --batteryState charged --batteryLevel 100 --cellularBars 4 || true
           xcrun simctl install "$DEV" "$APP"
           # Erster Start dauert länger (WebKit, Filterregeln): einmal vorwärmen
           xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau start -LumenThema '${{ inputs.thema }}'; sleep 40

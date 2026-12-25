@@ -67,7 +67,12 @@ final class Privat: ObservableObject {
 
     /// «Ich begleite» (Schlüssel anderer Menschen) ist immer geschützt, solange das iPhone eine Sperre kennt; sonst verlangt die Seite selbst eine PIN
     func geschuetzt(_ k: String) -> Bool { k == "begleiten" || k == "passwoerter" ? Begleiten.sperreMoeglich : k == "__einst" ? an : an && (aktiv[k] ?? false) }
-    func gesperrt(_ k: String) -> Bool { geschuetzt(k) && !offen }
+    func gesperrt(_ k: String) -> Bool {
+        #if DEBUG
+        if k == "begleiten" && Begleiten.vorschau { return false }   // Bilder für den App Store
+        #endif
+        return geschuetzt(k) && !offen
+    }
 
     /// "faceid", "touchid" oder "" (kein biometrisches Entsperren eingerichtet)
     var biometrie: String {
