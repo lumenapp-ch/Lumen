@@ -332,7 +332,7 @@ Der Browser,|Le navigateur|Il browser|The browser
 der auf deiner Seite steht.|qui est de ton côté.|che sta dalla tua parte.|that is on your side.
 Warum es sich lohnt|Pourquoi cela en vaut la peine|Perché ne vale la pena|Why it’s worth it
 Zuerst verstehen|D’abord comprendre|Prima capire|Understand first
-Timer und Wecker|Minuteur et réveil|Timer e sveglia|Timer and alarm
+Wecker|Minuteur|Timer|Timer
 Abgleich|Synchronisation|Sincronizzazione|Sync
 Suchfeld nach unten|Champ de recherche en bas|Campo di ricerca in basso|Search bar at the bottom
 Suchfeld nach oben|Champ de recherche en haut|Campo di ricerca in alto|Search bar at the top

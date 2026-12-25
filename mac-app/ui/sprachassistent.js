@@ -40,7 +40,7 @@
     if (!st.modell) { b = 'Die Spracherkennung fehlt in dieser Version'; t = 'Ein Update von Lumen bringt sie mit.'; s.classList.add('warn'); }
     else if (st.mikrofon === 'denied' || st.mikrofon === 'restricted') { b = 'Lumen darf das Mikrofon nicht benutzen'; t = 'Erlaube es in den Systemeinstellungen › Datenschutz & Sicherheit › Mikrofon › Lumen.'; s.classList.add('warn'); if (st.mac) { k.style.display = ''; k.textContent = 'Systemeinstellungen öffnen'; k.onclick = () => L.assistent('mikrofonFreigabe'); } }
     else if (st.an && st.pausiert) { b = 'Pause'; t = 'Gerade ist Schlafenszeit, Fokus- oder Lernzeit. Danach hört Lumen wieder zu.'; }
-    else if (st.an && st.hoert) { b = 'Lumen hört auf «Hey Lumen»'; t = 'Sag zum Beispiel: «Hey Lumen, Timer 10 Minuten».'; s.classList.add('an'); }
+    else if (st.an && st.hoert) { b = 'Lumen hört auf «Hey Lumen»'; t = 'Sag zum Beispiel: «Hey Lumen, Wecker 10 Minuten».'; s.classList.add('an'); }
     else if (st.an) { b = 'Spracherkennung wird vorbereitet …'; t = 'Das dauert beim Start ein paar Sekunden.'; s.classList.add('laedt'); }
     if (b === 'Bereit per Tastendruck' && st.modell) s.classList.add('an');
     $('stB').textContent = b; $('stS').textContent = t;

@@ -1189,7 +1189,7 @@ function sendTabs() {
 }
 // ---------- Lumen-Seiten (Tagebuch, Einstellungen, Kalender …) im selben Fenster statt in neuen Fenstern ----------
 let inner = null; // { name, view, shim }
-const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', mitteilungen: 'Mitteilungen und Zeiten', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Timer und Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', routinen: 'Meine Routinen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
+const INNER_TITLES = { wochenbericht: 'Dein Wochenbericht', lesezeichen: 'Lesezeichen und Später lesen', fern: 'Vertrauensperson verbinden', neuigkeiten: 'Neuigkeiten', lizenzen: 'Lizenzen und Quellen', gebete: 'Gebete', anlaufstellen: 'Anlaufstellen', beichte: 'Beichte und Begleitung', kurs: 'Gemeinsam unterwegs', begleiten: 'Ich begleite', zuhause: 'Zuhause schützen', einstellungen: 'Einstellungen', touchid: 'Touch ID und Code', tagebuch: 'Tagebuch', settings: 'Schutz und Filter', verlauf: 'Verlauf', kalender: 'Kalender', dateitresor: 'Dateitresor', sprachassistent: 'Sprachassistent', status: 'Status', hilfe: 'Einführung', darstellung: 'Darstellung', fokuszeiten: 'Fokuszeiten', tagesablauf: 'Mein Tagesablauf', mitteilungen: 'Mitteilungen und Zeiten', passwoerter: 'Passwörter', wetter: 'Wetter und Karte', mail: 'Mail', statistik: 'Meine Statistik', programm: 'Kurse', karte: 'Karte', timer: 'Wecker', rechner: 'Rechner', qr: 'QR-Codes', nachschlagen: 'Nachschlagen', dokumente: 'Dokumente', uebersetzer: 'Übersetzer', aufgaben: 'Aufgaben', notizen: 'Notizen', haushalt: 'Haushaltsbuch', kontakte: 'Kontakte', warum: 'Warum es sich lohnt', verstehen: 'Zuerst verstehen', saeule: 'Die Säule von heute', haus: 'Dein Haus', routinen: 'Meine Routinen', heute: 'Tagesheiliger', werkzeuge: 'Alle Werkzeuge', leiste: 'Deine Seitenleiste', patron: 'Mein Patron', profil: 'Mein Profil', sicherung: 'Umzug und Sicherung', abgleich: 'Abgleich zwischen Geräten' };
 function innerPage(name, hash) {
   if (!win || win.isDestroyed()) return null;
   const zu = pv().gesperrt(name); // privater Bereich: zuerst Touch ID oder eigener Code
@@ -2952,21 +2952,21 @@ async function asAusfuehren(b) {
     }
     case 'timer': {
       const t = tmLoad();
-      if (t.laeuft && t.laeuft.sperre && t.laeuft.phase === 'arbeit') return { art: 'info', titel: asT('Gerade läuft eine Lernzeit'), text: asT('Sie lässt sich nur auf der Timer-Seite beenden.'), knoepfe: [{ t: asT('Timer öffnen'), a: 'oeffnen:timer' }] };
-      const l = { titel: b.titel || asT('Timer'), arbeit: b.min, pause: 0, runden: 1, runde: 1, phase: 'arbeit', sperre: false };
+      if (t.laeuft && t.laeuft.sperre && t.laeuft.phase === 'arbeit') return { art: 'info', titel: asT('Gerade läuft eine Lernzeit'), text: asT('Sie lässt sich nur auf der Wecker-Seite beenden.'), knoepfe: [{ t: asT('Wecker öffnen'), a: 'oeffnen:timer' }] };
+      const l = { titel: b.titel || asT('Wecker'), arbeit: b.min, pause: 0, runden: 1, runde: 1, phase: 'arbeit', sperre: false };
       t.laeuft = l; tmPhase(l); tmSave(); tmSend(); asLetzt = { art: 'timer', start: l.start };
       const d = K.dauerText(b.min, i18n.sprache());
-      return { titel: asT('Timer läuft: {0}', d), text: (b.titel ? b.titel + ' · ' : '') + asT('fertig um {0} Uhr. Lumen meldet sich mit einem Ton.', asUhr(l.ende)), knoepfe: [{ t: asT('Abbrechen'), a: 'rueck' }, { t: asT('Timer öffnen'), a: 'oeffnen:timer' }], sprich: asT('Timer für {0} läuft.', d) };
+      return { titel: asT('Wecker läuft: {0}', d), text: (b.titel ? b.titel + ' · ' : '') + asT('fertig um {0} Uhr. Lumen meldet sich mit einem Ton.', asUhr(l.ende)), knoepfe: [{ t: asT('Abbrechen'), a: 'rueck' }, { t: asT('Wecker öffnen'), a: 'oeffnen:timer' }], sprich: asT('Wecker für {0} läuft.', d) };
     }
     case 'timerStopp': {
       const t = tmLoad(), l = t.laeuft;
-      if (!l) return { art: 'info', titel: asT('Es läuft gerade kein Timer'), schnellZu: false };
-      if (l.sperre && l.phase === 'arbeit') return { art: 'info', titel: asT('Gerade läuft eine Lernzeit'), text: asT('Sie lässt sich nur auf der Timer-Seite beenden.'), knoepfe: [{ t: asT('Timer öffnen'), a: 'oeffnen:timer' }] };
+      if (!l) return { art: 'info', titel: asT('Es läuft gerade kein Wecker'), schnellZu: false };
+      if (l.sperre && l.phase === 'arbeit') return { art: 'info', titel: asT('Gerade läuft eine Lernzeit'), text: asT('Sie lässt sich nur auf der Wecker-Seite beenden.'), knoepfe: [{ t: asT('Wecker öffnen'), a: 'oeffnen:timer' }] };
       t.laeuft = null; timerFokus = null; clearTimeout(tmT); tmSave(); tmSend();
-      return { titel: asT('Timer beendet'), text: l.titel, sprich: asT('Timer beendet.') };
+      return { titel: asT('Wecker beendet'), text: l.titel, sprich: asT('Wecker beendet.') };
     }
     case 'timerStand': {
-      const l = tmLoad().laeuft; if (!l) return { art: 'info', titel: asT('Es läuft gerade kein Timer') };
+      const l = tmLoad().laeuft; if (!l) return { art: 'info', titel: asT('Es läuft gerade kein Wecker') };
       const rest = Math.max(0, l.ende - Date.now()) / 60000, d = K.dauerText(rest >= 2 ? Math.round(rest) : Math.round(rest * 60) / 60, i18n.sprache());
       return { art: 'info', titel: asT('Noch {0}', d), text: l.titel + ' · ' + asT('fertig um {0} Uhr', asUhr(l.ende)), sprich: asT('Noch {0}.', d) };
     }
@@ -3015,7 +3015,7 @@ function asKnopf(a) {
     if (l.art === 'termin') { termine().loeschen(l.id); asNeuLaden('kalender'); return { art: 'info', titel: asT('Termin entfernt') }; }
     if (l.art === 'notiz') { const z = nzLoad(); z.notizen = z.notizen.filter(x => x.id !== l.id); nzSave(true); asNeuLaden('notizen'); return { art: 'info', titel: asT('Notiz entfernt') }; }
     if (l.art === 'wecker') { const t = tmLoad(); t.wecker = t.wecker.filter(x => x.id !== l.id); tmSave(); tmSend(); return { art: 'info', titel: asT('Wecker entfernt') }; }
-    if (l.art === 'timer') { const t = tmLoad(); if (t.laeuft && t.laeuft.start === l.start && !t.laeuft.sperre) { t.laeuft = null; clearTimeout(tmT); tmSave(); tmSend(); } return { art: 'info', titel: asT('Timer abgebrochen') }; }
+    if (l.art === 'timer') { const t = tmLoad(); if (t.laeuft && t.laeuft.start === l.start && !t.laeuft.sperre) { t.laeuft = null; clearTimeout(tmT); tmSave(); tmSend(); } return { art: 'info', titel: asT('Wecker abgebrochen') }; }
     return null;
   }
   const m = /^(oeffnen|rechner):(.{1,300})$/.exec(a); if (!m) return null;
@@ -6013,7 +6013,7 @@ ipcMain.handle('karte', async (e, cmd, arg) => {
   }
   return null;
 });
-// ---------- Timer und Wecker (läuft im Hintergrund weiter; Lernzeit kann Ablenkungen sperren) ----------
+// ---------- Wecker (läuft im Hintergrund weiter; Lernzeit kann Ablenkungen sperren) ----------
 let tmFile = null, tm = null, timerFokus = null, tmT = null;
 const tmLoad = () => { if (tm) return tm; tmFile = path.join(app.getPath('userData'), 'timer.json'); try { tm = sicher.lesenStreng(tmFile); } catch { tm = {}; } tm.wecker ||= []; return tm; };
 const tmSave = () => { try { sicher.schreiben(tmFile, JSON.stringify(tm)); } catch {} };
@@ -6067,14 +6067,14 @@ let weckerZuletzt = '';
 function weckerTick() {
   const t = tmLoad(), now = new Date(), hm = now.toTimeString().slice(0, 5), key = now.toDateString() + hm;
   if (weckerZuletzt === key) return;
-  for (const w of t.wecker) if (w.an && w.zeit === hm && (!w.tage.length || w.tage.includes(now.getDay()))) { weckerZuletzt = key; tmKlang('wecker', w.ton); tmNote('⏰ ' + (w.titel || 'Wecker'), `Es ist ${hm} Uhr.`); if (!w.tage.length) { w.an = false; tmSave(); tmSend(); } }
+  for (const w of t.wecker) if (w.an && w.zeit === hm && (!w.tage.length || w.tage.includes(now.getDay()))) { weckerZuletzt = key; tmKlang('wecker', w.ton); tmNote('⏰ ' + (w.titel || asT('Dein Wecker')), `Es ist ${hm} Uhr.`); if (!w.tage.length) { w.an = false; tmSave(); tmSend(); } }
 }
 ipcMain.handle('timer', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/timer')) return null;
   const t = tmLoad();
   if (cmd === 'stand') return tmStand();
   if (cmd === 'start' && arg && +arg.arbeit > 0) {
-    const l = { titel: String(arg.titel || 'Timer').slice(0, 60), arbeit: Math.min(600, +arg.arbeit), pause: Math.min(120, Math.max(0, +arg.pause || 0)), runden: Math.min(12, Math.max(1, +arg.runden || 1)), runde: 1, phase: 'arbeit', sperre: !!arg.sperre };
+    const l = { titel: String(arg.titel || asT('Wecker')).slice(0, 60), arbeit: Math.min(600, +arg.arbeit), pause: Math.min(120, Math.max(0, +arg.pause || 0)), runden: Math.min(12, Math.max(1, +arg.runden || 1)), runde: 1, phase: 'arbeit', sperre: !!arg.sperre };
     t.laeuft = l; tmPhase(l); tmSave(); tmSend(); return tmStand();
   }
   if (cmd === 'stopp') { // eine Lernzeit mit Sperre lässt sich erst nach einer Bedenkzeit beenden (wie bei Fokuszeiten): die Seite wartet 30 s
@@ -8233,7 +8233,7 @@ app.whenReady().then(() => {
       if (e.defaultPrevented || darfBeenden || updateQuitAt || !plattform.MAC || !win || win.isDestroyed()) return;
       const l = tmLoad().laeuft, w = naechsterWecker();
       if (!l && !w) return;
-      const was = l ? `Der Timer «${l.titel}» läuft noch bis ${new Date(l.ende).toTimeString().slice(0, 5)} Uhr.` : w.w.titel ? `Der Wecker «${w.w.titel}» ist um ${w.w.zeit} Uhr gestellt.` : `Der Wecker ist um ${w.w.zeit} Uhr gestellt.`;
+      const was = l ? `Der Wecker «${l.titel}» läuft noch bis ${new Date(l.ende).toTimeString().slice(0, 5)} Uhr.` : w.w.titel ? `Der Wecker «${w.w.titel}» ist um ${w.w.zeit} Uhr gestellt.` : `Der Wecker ist um ${w.w.zeit} Uhr gestellt.`;
       e.preventDefault();
       const r = dialog.showMessageBoxSync(win, { type: 'question', buttons: ['Im Hintergrund weiterlaufen', 'Trotzdem beenden'], defaultId: 0, cancelId: 0, message: was, detail: 'Wenn du Lumen ganz beendest, klingelt es nicht. Läuft Lumen im Hintergrund weiter, öffnet es sich zur richtigen Zeit und klingelt.' });
       if (r === 1) { darfBeenden = true; setImmediate(() => app.quit()); }

@@ -27,6 +27,9 @@
 .zfg{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 2px}
 .zfi textarea{display:block;box-sizing:border-box;width:100%;min-height:76px;resize:none;border:1px solid #dfd3bc;border-radius:12px;background:#fff;color:#26304f;font:16px/1.4 var(--schrift-text);padding:11px 13px;margin:12px 0}
 .zfi small{display:block;font-size:13.5px;line-height:1.42;color:#645a4b;margin:0 0 14px}
+.zfz{display:flex;gap:12px;align-items:flex-start;min-height:44px;margin:0 0 14px;cursor:pointer}
+.zfi .zfz input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#a8781f}
+.zfz b{display:block;font:600 15.5px/1.35 var(--schrift-text);color:#26304f}.zfi .zfz small{margin:3px 0 0;overflow-wrap:anywhere}
 .zfi .zfw{color:#93352a;font-size:14.5px;margin:0 0 12px}
 .zfi .zfs{width:100%}
 /* «tf-»: Die Fotos behalten auch im Dunkeln ihre Farben */

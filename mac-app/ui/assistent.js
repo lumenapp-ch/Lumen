@@ -64,7 +64,7 @@
   function hoert(m) {
     stillsein(); clearTimeout(zuT); document.body.classList.remove('lesen'); offen(); zustandSetzen('hoert'); klang(true);
     $('gesagt').innerHTML = '<b>Hey Lumen</b>'; $('satz').className = 'satz leise'; $('satz').textContent = 'Ich höre zu …'; $('ergebnis').textContent = '';
-    const h = $('hint'); h.textContent = ''; const bsp = DE ? ['«Timer 10 Minuten»', '«Öffne den Kalender»', ar === 'katholisch' ? '«Lies mir das Evangelium vor»' : '«Lies mir den Tagesvers vor»', '«Wie viel sind 15 % von 80?»'] : [1, 0, 8, 7].map(i => K.beispiele(LANG)[i][1]);
+    const h = $('hint'); h.textContent = ''; const bsp = DE ? ['«Wecker 10 Minuten»', '«Öffne den Kalender»', ar === 'katholisch' ? '«Lies mir das Evangelium vor»' : '«Lies mir den Tagesvers vor»', '«Wie viel sind 15 % von 80?»'] : [1, 0, 8, 7].map(i => K.beispiele(LANG)[i][1]);
     for (const b of bsp) h.append(el('span', '', b));
     if (m && m.taste) $('gesagt').innerHTML = '<b>Sprachassistent</b>';
   }
@@ -163,7 +163,7 @@
     }
     if (b.art === 'vorlesen') return vorlesen(gesagt, b.was);
     if (b.art === 'hilfe') return zeige(gesagt, { art: 'info', titel: 'Das kannst du sagen', text: 'Immer zuerst «Hey Lumen», dann zum Beispiel:', liste: K.beispiele(LANG), knoepfe: [{ t: 'Alle Einstellungen', a: 'oeffnen:sprachassistent' }] });
-    if (b.art === 'unbekannt') return zeige(gesagt, { art: 'info', titel: 'Das habe ich nicht verstanden', text: 'Ich kenne feste Befehle wie «Timer 10 Minuten» oder «Öffne den Kalender». Sag «Was kannst du?» für alle.', knoepfe: [{ t: 'Nochmals sprechen', a: 'nochmal', p: true }, { t: 'Was kannst du?', a: 'hilfe' }] });
+    if (b.art === 'unbekannt') return zeige(gesagt, { art: 'info', titel: 'Das habe ich nicht verstanden', text: 'Ich kenne feste Befehle wie «Wecker 10 Minuten» oder «Öffne den Kalender». Sag «Was kannst du?» für alle.', knoepfe: [{ t: 'Nochmals sprechen', a: 'nochmal', p: true }, { t: 'Was kannst du?', a: 'hilfe' }] });
     zu();
   }
 

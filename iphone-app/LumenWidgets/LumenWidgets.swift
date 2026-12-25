@@ -41,7 +41,7 @@ enum Knopf: String, AppEnum, CaseIterable {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Knopf"
     static let caseDisplayRepresentations: [Knopf: DisplayRepresentation] = [
         .whatsapp: "WhatsApp", .youtube: "YouTube", .bibel: "Bibel", .kalender: "Kalender", .notizen: "Notizen", .aufgaben: "Aufgaben",
-        .gebete: "Gebete", .heute: "Tagesheiliger", .mail: "Mail", .karte: "Karte", .wetter: "Wetter", .timer: "Timer und Wecker"]
+        .gebete: "Gebete", .heute: "Tagesheiliger", .mail: "Mail", .karte: "Karte", .wetter: "Wetter", .timer: "Wecker"]
     var name: String { String(localized: Self.caseDisplayRepresentations[self]?.title ?? "") }
 }
 
