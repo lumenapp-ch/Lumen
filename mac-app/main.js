@@ -3565,7 +3565,8 @@ function kirchenweg(d = new Date()) {
   if (A && t >= adv1 && t <= new Date(y, 11, 24)) {
     const i = d.getMonth() === 11 && d.getDate() >= 17 ? 20 + d.getDate() - 17 : Math.min(19, Math.round((t - adv1) / 864e5));
     const n = Math.round((t - adv1) / 864e5) + 1, len = Math.round((new Date(y, 11, 24) - adv1) / 864e5) + 1;
-    return { id: 'advent-' + y, titel: A.titel, untertitel: A.untertitel, n, len, tag: A.tage[i] };
+    const fest = A.fest && A.fest[(d.getMonth() + 1) + '-' + d.getDate()]; // Nikolaus, 8. und 12. Dezember (nur katholisch)
+    return { id: 'advent-' + y, titel: A.titel, untertitel: A.untertitel, n, len, tag: fest || A.tage[i] };
   }
   const F = KW.fasten;
   if (F) { // Aschermittwoch bis Karsamstag (46 Tage)

@@ -9,8 +9,8 @@
 "Sehet zu, wachet und betet; denn ihr wisset nicht, wann es Zeit ist!",
 "Mk 13,33"
 ],
-"i": "Der Advent beginnt mit einem Weckruf. Wachsam sein heisst nicht ängstlich sein, sondern aufmerksam: für Gott, für die Menschen neben dir und für das, was in deinem Herzen geschieht.",
-"a": "Nimm dir heute fünf Minuten Stille, ohne Handy, und frag dich: Wofür will ich in diesem Advent wach sein?",
+"i": "Der Advent beginnt mit einem Weckruf. Die Kirche trägt Violett, denn der Advent ist auch eine Zeit der Busse. Der Herr kommt an Weihnachten als Kind, und er wird wiederkommen als Richter. Wachsam sein heisst, so zu leben, dass man sich auf beides freuen kann.",
+"a": "Nimm dir heute fünf Minuten Stille, ohne Handy. Wähle dann einen Verzicht, den du bis Weihnachten durchhältst.",
 "f": "Was schläfert mich im Alltag am meisten ein?",
 "g": "Herr Jesus, du kommst. Weck mich auf, damit ich dich nicht verpasse. Amen."
 },
@@ -31,8 +31,8 @@
 "Stimme eines Rufenden in der Wüste: Bereitet den Weg des Herrn, machet eben in der Öde die Pfade unseres Gottes!",
 "Jes 40,3"
 ],
-"i": "Johannes ruft: Macht den Weg frei! Im Advent räumen wir weg, was zwischen uns und Gott steht. Das ist keine Strafe, sondern Platz schaffen für Freude.",
-"a": "Räume heute einen Ort auf, der dich stört: eine Schublade, deinen Schreibtisch oder deinen Startbildschirm.",
+"i": "Johannes ruft: Macht den Weg frei! Zwischen uns und Gott steht vor allem eines, unsere Sünde. Sie wegzuräumen ist harte Arbeit, wie Strassenbau. Aber am Ende dieser Strasse kommt der König.",
+"a": "Räume heute einen Ort auf, der dich stört, und lösche eine Sache auf deinem Handy, die dich von Gott wegzieht.",
 "f": "Was versperrt Gott in meinem Leben den Weg?",
 "g": "Herr, ebne die Wege in meinem Herzen. Was krumm ist, mach gerade. Amen."
 },
@@ -59,15 +59,15 @@
 "g": "Gott allen Trostes, sprich zu meinem Herzen. Amen."
 },
 {
-"t": "Der heilige Nikolaus",
+"t": "Leg ab, was dunkel ist",
 "v": [
-"Wer sich des Armen erbarmt, gibt dem Herrn ein Darlehen auf Wucher; er wird es ihm wieder vergelten.",
-"Spr 19,17"
+"Die Nacht ist vorgerückt, der Tag aber hat sich genaht; lasset uns also die Werke der Finsternis ablegen und die Waffen des Lichtes anziehen!",
+"Röm 13,12"
 ],
-"i": "Nikolaus half im Verborgenen, ohne Dank zu erwarten. Echte Güte braucht kein Publikum.",
-"a": "Tu heute jemandem heimlich etwas Gutes.",
-"f": "Wem könnte ich eine Freude machen, ohne dass er weiss, von wem sie kommt?",
-"g": "Heiliger Nikolaus, lehre mich, im Stillen gut zu sein. Amen."
+"i": "Seit alter Zeit wird dieses Wort im Advent gelesen. Es verlangt zwei Dinge: ablegen und anziehen. Wer nur Licht anzündet und das Dunkle behält, hat Dekoration, aber noch keinen Advent.",
+"a": "Leg heute eine Sache weg, die dich ins Dunkle zieht, und lass sie bis Weihnachten weg.",
+"f": "Woran halte ich fest, obwohl es mir schadet?",
+"g": "Herr, ich lege ab, was dir nicht gefällt. Zieh mir die Waffen des Lichtes an. Amen."
 },
 {
 "t": "Ein Wort, das bleibt",
@@ -81,15 +81,15 @@
 "g": "Herr, dein Wort ist meinem Fusse eine Leuchte. Amen."
 },
 {
-"t": "Maria, ohne Erbsünde empfangen",
+"t": "Er muss wachsen",
 "v": [
-"Und der Engel trat zu ihr hinein, und sprach: Gegrüßt seist du, voll der Gnaden, der Herr ist mit dir, du bist gebenedeiet unter den Weibern!",
-"Lk 1,28"
+"Er muss wachsen, ich aber muss abnehmen.",
+"Joh 3,30"
 ],
-"i": "Gott hat Maria von Anfang an rein bewahrt, um in ihr zu wohnen. Sie zeigt, wozu auch wir berufen sind: ein reines, offenes Herz für Gott.",
-"a": "Bete heute langsam ein Gegrüsset seist du, Maria, und denk an jedes Wort.",
-"f": "Was würde es für mich heissen, ein ganz offenes Herz zu haben?",
-"g": "Maria, ohne Sünde empfangen, bitte für uns, die wir zu dir unsere Zuflucht nehmen. Amen."
+"i": "Johannes der Täufer hatte viele Zuhörer und trat zurück, als Christus kam. Das ist Demut: nicht klein von sich reden, sondern Christus den ersten Platz geben, auch im Tagesplan.",
+"a": "Stell heute einmal deinen eigenen Wunsch zurück, ohne es jemandem zu sagen.",
+"f": "Wo wollte ich heute im Mittelpunkt stehen?",
+"g": "Herr Jesus, werde du gross in mir. Amen."
 },
 {
 "t": "Kommt zu mir",
@@ -97,7 +97,7 @@
 "Kommet zu mir alle, die ihr mühselig und beladen seid, und ich werde euch erquicken!",
 "Mt 11,28"
 ],
-"i": "Jesus lädt alle ein, die müde sind. Der Advent ist keine Leistungsprüfung, sondern eine Einladung zum Ausruhen bei ihm.",
+"i": "Jesus lädt alle ein, die müde sind. Er sagt im nächsten Satz aber auch: Nehmt mein Joch auf euch. Seine Ruhe ist kein Nichtstun. Ausruhen kann, wer bei ihm ist und seinen Willen tut.",
 "a": "Leg dich heute Abend zehn Minuten früher schlafen und übergib Gott deinen Tag.",
 "f": "Was macht mich gerade müde?",
 "g": "Jesus, ich komme zu dir mit allem, was mich belastet. Schenk mir Ruhe. Amen."
@@ -119,32 +119,32 @@
 "und sprach: Tut Buße! denn das Himmelreich hat sich genahet.",
 "Mt 3,2"
 ],
-"i": "Johannes ruft zur Umkehr. Umkehren heisst: sich wieder Gott zuwenden. Das geht jeden Tag, auch nach einem Fall.",
-"a": "Überleg, ob du vor Weihnachten zur Beichte gehen möchtest, und such dir einen Termin.",
-"f": "Wovon möchte ich mich abwenden, und wem möchte ich mich zuwenden?",
-"g": "Herr, ich will umkehren. Nimm mich wieder an. Amen."
+"i": "Johannes redet nicht um die Sache herum: Tut Busse! Busse heisst, die Sünde zu bereuen, sie zu beichten, sie zu lassen und gutzumachen. Wer Weihnachten mit einer schweren Sünde auf der Seele feiert, feiert an der Krippe vorbei. Das muss niemand, denn der Weg zurück steht offen.",
+"a": "Such dir heute einen Termin für die Beichte vor Weihnachten und trag ihn ein. Mach dazu eine Gewissenserforschung nach den Zehn Geboten.",
+"f": "Welche Sünde will ich nicht mit nach Weihnachten nehmen?",
+"g": "Herr, ich will umkehren. Gib mir echte Reue und einen festen Vorsatz. Amen."
 },
 {
-"t": "Unsere Liebe Frau von Guadalupe",
+"t": "Geduldig warten",
 "v": [
-"Wie wenn eine Mutter liebkost, so will ich euch trösten und in Jerusalem werdet ihr getröstet werden.",
-"Jes 66,13"
+"So geduldet auch ihr euch und festiget eure Herzen, denn die Ankunft des Herrn ist nahe.",
+"Jak 5,8"
 ],
-"i": "Maria erschien Juan Diego als Mutter, die sagt: Bin ich nicht hier, ich, deine Mutter? Wer zu Maria kommt, ist nie allein.",
-"a": "Vertrau heute eine konkrete Not Maria an.",
-"f": "Was möchte ich heute meiner Mutter im Himmel sagen?",
-"g": "Maria, Mutter, nimm mich unter deinen Schutz. Amen."
+"i": "Der Bauer kann das Korn nicht aus der Erde ziehen. Er arbeitet, und dann wartet er. Auch dein Herz wächst nicht von heute auf morgen. Geduld heisst nicht, nichts zu tun. Sie heisst, treu weiterzumachen.",
+"a": "Warte heute einmal bewusst, ohne zum Handy zu greifen, und bete in dieser Zeit.",
+"f": "Wo verliere ich zu schnell die Geduld?",
+"g": "Herr, festige mein Herz und lass mich treu auf dich warten. Amen."
 },
 {
-"t": "Gaudete: Freut euch",
+"t": "Was sollen wir tun?",
 "v": [
-"Freuet euch im Herrn allezeit; abermals sage ich, freuet euch!",
-"Phil 4,4"
+"Und das Volk fragte ihn, und sprach: Was sollen wir also tun?",
+"Lk 3,10"
 ],
-"i": "Der dritte Advent heisst Gaudete, freut euch. Die rosa Kerze erinnert: Mitten im Warten darf schon Freude sein, weil Gott treu ist.",
-"a": "Zähle heute fünf Dinge auf, über die du dich freust, und danke Gott dafür.",
-"f": "Was hat mir in letzter Zeit echte Freude geschenkt?",
-"g": "Gott, du bist meine Freude. Lass sie in mir wachsen. Amen."
+"i": "Die Menschen fragen Johannes, was sie tun sollen. Seine Antworten sind einfach: teilen, ehrlich sein, niemandem schaden. Heiligkeit beginnt im Alltag.",
+"a": "Teile heute etwas: Zeit, Geld oder Aufmerksamkeit.",
+"f": "Was ist mein nächster einfacher Schritt?",
+"g": "Herr, zeig mir, was ich heute tun soll. Amen."
 },
 {
 "t": "Die Wüste wird blühen",
@@ -158,15 +158,15 @@
 "g": "Herr, lass meine Wüste blühen. Amen."
 },
 {
-"t": "Was sollen wir tun?",
+"t": "Gaudete: Freut euch",
 "v": [
-"Und das Volk fragte ihn, und sprach: Was sollen wir also tun?",
-"Lk 3,10"
+"Freuet euch im Herrn allezeit; abermals sage ich, freuet euch!",
+"Phil 4,4"
 ],
-"i": "Die Menschen fragen Johannes, was sie tun sollen. Seine Antworten sind einfach: teilen, ehrlich sein, niemandem schaden. Heiligkeit beginnt im Alltag.",
-"a": "Teile heute etwas: Zeit, Geld oder Aufmerksamkeit.",
-"f": "Was ist mein nächster einfacher Schritt?",
-"g": "Herr, zeig mir, was ich heute tun soll. Amen."
+"i": "Der dritte Advent heisst Gaudete, freut euch. Die rosa Kerze erinnert: Mitten im Warten darf schon Freude sein, weil Gott treu ist.",
+"a": "Zähle heute fünf Dinge auf, über die du dich freust, und danke Gott dafür.",
+"f": "Was hat mir in letzter Zeit echte Freude geschenkt?",
+"g": "Gott, du bist meine Freude. Lass sie in mir wachsen. Amen."
 },
 {
 "t": "Bist du es?",
@@ -240,7 +240,7 @@
 "Da antwortete Gott Moses: Ich bin, der ich bin. Und er sprach: So sollst du zu den Söhnen Israels sagen: Der da ist, hat mich zu euch gesendet.",
 "Ex 3,14"
 ],
-"i": "Gott offenbarte sich Mose im brennenden Dornbusch und gab sein Gesetz. Seine Gebote sind kein Käfig, sondern ein Weg in die Freiheit.",
+"i": "Gott offenbarte sich Mose im brennenden Dornbusch und gab später sein Gesetz. Mose zog die Schuhe aus und verhüllte sein Gesicht. Ehrfurcht vor Gott ist keine Angst, sondern der Anfang der Weisheit. Seine Gebote sind kein Käfig, sondern ein Weg in die Freiheit, und sie gelten.",
 "a": "Lies die Zehn Gebote (Ex 20) und frag dich, welches dir gerade am meisten sagt.",
 "f": "Wovon möchte ich befreit werden?",
 "g": "O Adonai, Herr des Hauses Israel, komm und befreie uns mit starkem Arm. Amen."
@@ -306,12 +306,47 @@
 "dass euch heute der Heiland geboren worden, in der Stadt Davids, welcher Christus, der Herr, ist.",
 "Lk 2,11"
 ],
-"i": "Das Warten hat ein Ende. Heute Nacht wird Gott Mensch, klein und verletzlich, in einem Stall. Er kommt auch zu dir, so wie du bist.",
+"i": "Das Warten hat ein Ende. Heute Nacht wird Gott Mensch, klein und verletzlich, in einem Stall. Er kommt zu dir, wie du bist, und er kommt, um dich zu erlösen und zu verwandeln. Knie dich vor ihm hin.",
 "a": "Geh heute in die Christmette oder lies die Weihnachtsgeschichte (Lk 2,1-20) in Ruhe.",
 "f": "Was möchte ich dem Christkind heute Nacht schenken?",
 "g": "Jesus, du bist geboren. Komm in mein Herz. Amen."
 }
-]
+],
+"fest": {
+"12-6": {
+"t": "Der heilige Nikolaus",
+"v": [
+"Wer sich des Armen erbarmt, gibt dem Herrn ein Darlehen auf Wucher; er wird es ihm wieder vergelten.",
+"Spr 19,17"
+],
+"i": "Nikolaus half im Verborgenen, ohne Dank zu erwarten. Echte Güte braucht kein Publikum.",
+"a": "Tu heute jemandem heimlich etwas Gutes.",
+"f": "Wem könnte ich eine Freude machen, ohne dass er weiss, von wem sie kommt?",
+"g": "Heiliger Nikolaus, lehre mich, im Stillen gut zu sein. Amen."
+},
+"12-8": {
+"t": "Maria, ohne Erbsünde empfangen",
+"v": [
+"Und der Engel trat zu ihr hinein, und sprach: Gegrüßt seist du, voll der Gnaden, der Herr ist mit dir, du bist gebenedeiet unter den Weibern!",
+"Lk 1,28"
+],
+"i": "Gott hat Maria von Anfang an rein bewahrt, um in ihr zu wohnen. Sie zeigt, wozu auch wir berufen sind: ein reines, offenes Herz für Gott.",
+"a": "Bete heute langsam ein Gegrüsset seist du, Maria, und denk an jedes Wort.",
+"f": "Was würde es für mich heissen, ein ganz offenes Herz zu haben?",
+"g": "Maria, ohne Sünde empfangen, bitte für uns, die wir zu dir unsere Zuflucht nehmen. Amen."
+},
+"12-12": {
+"t": "Unsere Liebe Frau von Guadalupe",
+"v": [
+"Wie wenn eine Mutter liebkost, so will ich euch trösten und in Jerusalem werdet ihr getröstet werden.",
+"Jes 66,13"
+],
+"i": "Maria erschien Juan Diego als Mutter, die sagt: Bin ich nicht hier, ich, deine Mutter? Wer zu Maria kommt, ist nie allein.",
+"a": "Vertrau heute eine konkrete Not Maria an.",
+"f": "Was möchte ich heute meiner Mutter im Himmel sagen?",
+"g": "Maria, Mutter, nimm mich unter deinen Schutz. Amen."
+}
+}
 },
 "fasten": {
 "titel": "Fastenzeit-Weg",
@@ -323,10 +358,11 @@
 "Im Schweiße deines Angesichtes sollst du dein Brot essen, bis du zur Erde wiederkehrest, von der du genommen bist; denn du bist Staub und sollst zum Staube zurückkehren.",
 "Gen 3,19"
 ],
-"i": "Mit dem Aschenkreuz beginnt die Fastenzeit. Es erinnert daran, dass wir vergänglich sind, aber auch daran, dass Gott uns aus Staub geformt hat und liebt.",
-"a": "Lass dir heute das Aschenkreuz auflegen oder bete still: Herr, ich kehre zu dir um.",
+"i": "Mit dem Aschenkreuz beginnt die Fastenzeit. «Bedenke, Mensch, dass du Staub bist»: Du wirst sterben. Was dann zählt, ist, wie du vor Gott stehst. Darum beginnt heute die Zeit der Busse mit Gebet, Fasten und Almosen. Heute ist ein gebotener Fast- und Abstinenztag.",
+"a": "Hol dir das Aschenkreuz, wenn es dir möglich ist. Halte heute das Fasten: kein Fleisch, nur eine volle Mahlzeit. Schreib dann drei Vorsätze bis Ostern auf: ein Gebet, einen Verzicht, ein Almosen.",
 "f": "Was will ich in diesen 40 Tagen loslassen?",
-"g": "Herr, ich beginne diesen Weg mit dir. Schenk mir ein neues Herz. Amen."
+"g": "Herr, ich beginne diesen Weg mit dir. Schenk mir ein neues Herz. Amen.",
+"hilfe": "Bist du krank, schwanger oder noch jung, oder hattest du je eine Essstörung? Dann faste nicht am Essen, sondern verzichte auf etwas anderes. Im Zweifel frag deinen Arzt."
 },
 {
 "t": "Wähle das Leben",
@@ -335,7 +371,7 @@
 "Dtn 30,19"
 ],
 "i": "Gott stellt uns vor eine Wahl: Leben oder Tod, Segen oder Fluch. Jede kleine Entscheidung heute ist ein Schritt in eine Richtung.",
-"a": "Triff heute bewusst eine kleine Entscheidung für das Gute, die dich etwas kostet.",
+"a": "Triff heute eine Entscheidung für das Gute, die dich etwas kostet. Prüf dabei deine drei Vorsätze: Sind sie genau genug, dass du am Abend weisst, ob du sie gehalten hast?",
 "f": "Welche Wahl fällt mir gerade schwer?",
 "g": "Herr, hilf mir, das Leben zu wählen. Amen."
 },
@@ -345,10 +381,11 @@
 "Brich dem Hungrigen dein Brot, führe Arme und Herberglose in dein Haus; wenn du einen Nackten siehst, bekleide ihn und verachte dein Fleisch nicht!",
 "Jes 58,7"
 ],
-"i": "Fasten ist mehr als auf Essen verzichten. Gott wünscht sich ein Herz, das teilt und hilft.",
-"a": "Verzichte heute auf etwas und gib das Ersparte jemandem, der es braucht.",
+"i": "Gott will ein Herz, das teilt. Aber er will auch das wirkliche Fasten. Jesus sagt nicht «falls», sondern «wenn du fastest» (Mt 6,17). Der Hunger lehrt uns, dass wir nicht vom Brot allein leben, und er macht den Willen frei. Was du sparst, gehört den Armen. So werden aus einem Verzicht zwei gute Werke.",
+"a": "Lass heute eine Zwischenmahlzeit oder eine Annehmlichkeit weg und gib das Ersparte jemandem, der es braucht. Sprich nicht darüber.",
 "f": "Wofür faste ich eigentlich?",
-"g": "Herr, lass mein Fasten zur Liebe werden. Amen."
+"g": "Herr, lass mein Fasten zur Liebe werden. Amen.",
+"hilfe": "Bist du krank, schwanger oder noch jung, oder hattest du je eine Essstörung? Dann faste nicht am Essen, sondern verzichte auf etwas anderes. Im Zweifel frag deinen Arzt."
 },
 {
 "t": "Ich bin gekommen, Sünder zu rufen",
@@ -356,9 +393,9 @@
 "Ich bin nicht gekommen die Gerechten zu berufen, sondern Sünder zur Buße.",
 "Lk 5,32"
 ],
-"i": "Jesus sucht nicht die Perfekten, sondern die, die wissen, dass sie ihn brauchen. Du darfst so zu ihm kommen, wie du bist.",
+"i": "Jesus sucht nicht die Perfekten, sondern Sünder. Aber hör genau hin, wozu er sie ruft: zur Busse. Ein Arzt kommt zum Kranken, um ihn gesund zu machen. Komm also, wie du bist, und bleib nicht, wie du bist.",
 "a": "Sag Jesus heute ehrlich, wo du ihn brauchst.",
-"f": "Wo fühle ich mich unwürdig?",
+"f": "Welche Krankheit meiner Seele zeige ich dem Arzt nur ungern?",
 "g": "Jesus, Arzt meiner Seele, ich komme zu dir. Amen."
 },
 {
@@ -422,7 +459,7 @@
 "Da sah Gott auf ihr Tun, dass sie sich bekehrten von ihrem bösen Wandel, und Gott erbarmte sich und wandte das Übel ab, das er ihnen angedroht hatte, und ließ es nicht hereinbrechen.",
 "Jona 3,10"
 ],
-"i": "Eine ganze Stadt kehrt um, und Gott vergibt. Es ist nie zu spät, neu anzufangen.",
+"i": "Eine ganze Stadt glaubt dem Propheten, fastet und kehrt um, vom König bis zum Knecht. Gott sieht ihr Tun und erbarmt sich. Es ist nie zu spät, solange du lebst. Aber schieb es nicht auf. Jona gab der Stadt vierzig Tage.",
 "a": "Denk an etwas, das du schon lange ändern willst, und mach heute den ersten Schritt.",
 "f": "Wo sage ich mir: Es ist zu spät?",
 "g": "Gott der Barmherzigkeit, ich kehre um. Nimm mich an. Amen."
@@ -433,7 +470,7 @@
 "Bittet, und es wird euch gegeben werden; suchet, und ihr werdet finden; klopfet an, und es wird euch aufgetan werden.",
 "Mt 7,7"
 ],
-"i": "Jesus lädt ein, beharrlich zu bitten. Gott ist kein strenger Richter, sondern ein Vater, der gute Gaben schenkt.",
+"i": "Jesus lädt ein, beharrlich zu bitten. Gott ist ein gerechter Richter, und er ist ein Vater, der gute Gaben schenkt. Beides ist wahr. Wer ihn um ein reines Herz bittet, bittet um etwas, das er sicher geben will. Hör darum nicht auf, wenn es dauert.",
 "a": "Bitte Gott heute ganz konkret um etwas, das du brauchst.",
 "f": "Worum habe ich aufgehört zu bitten?",
 "g": "Vater, ich bitte dich mit Vertrauen. Amen."
@@ -719,9 +756,9 @@
 "Als sie nun auf ihre Frage an ihn bestanden, richtete er sich auf, und sprach zu ihnen: Wer ohne Sünde ist unter euch, werfe zuerst den Stein auf sie!",
 "Joh 8,7"
 ],
-"i": "Jesus rettet eine Frau vor der Steinigung. Er verurteilt sie nicht und sagt: Geh und sündige nicht mehr. Barmherzigkeit und Neuanfang gehören zusammen.",
-"a": "Wenn möglich, geh diese Woche zur Beichte.",
-"f": "Wo verurteile ich mich selbst härter als Gott?",
+"i": "Jesus rettet eine Frau vor der Steinigung. Er verurteilt sie nicht, und er nennt die Sünde doch Sünde: «Gehe hin, und sündige fortan nicht mehr!» Wer nur den ersten Teil hört, bleibt, wo er ist. Wer nur den zweiten hört, verzweifelt.",
+"a": "Geh in dieser oder der nächsten Woche zur Osterbeichte. Bereite dich mit den Zehn Geboten vor und bekenne alles, was schwer ist.",
+"f": "Was muss ich lassen, damit ich nicht mehr sündige?",
 "g": "Herr, du verurteilst mich nicht. Hilf mir, nicht mehr zu sündigen. Amen."
 },
 {
@@ -774,9 +811,9 @@
 "Als Jesus dieses gesagt hatte, wurde er im Geiste bewegt, und bezeugte und sprach: Wahrlich, wahrlich, ich sage euch: Einer von euch wird mich verraten!",
 "Joh 13,21"
 ],
-"i": "Jesus weiss um Verrat und Verleugnung und liebt seine Jünger trotzdem bis zum Ende. Auch Petrus fällt und darf wieder aufstehen.",
-"a": "Denk heute an einen eigenen Fall und übergib ihn Jesus, ohne dich zu verurteilen.",
-"f": "Glaube ich, dass Jesus mich trotz meiner Fehler liebt?",
+"i": "Jesus weiss um den Verrat und reicht Judas trotzdem noch den Bissen. Judas geht hinaus in die Nacht. Auch Petrus fällt, aber er weint bitterlich und kehrt um. Beide haben gesündigt. Der Unterschied ist die Reue, die auf Vergebung hofft.",
+"a": "Denk heute an einen eigenen Fall. Bereue ihn wie Petrus und überlass ihn Jesus. Ist er noch nicht gebeichtet, tu es vor Ostern.",
+"f": "Gehe ich nach einer Sünde in die Nacht hinaus oder zurück zu Jesus?",
 "g": "Herr, du kennst mein Versagen und liebst mich. Danke. Amen."
 },
 {
@@ -797,7 +834,7 @@
 "Joh 13,1"
 ],
 "i": "Jesus wäscht seinen Jüngern die Füsse und schenkt die Eucharistie. Am Abend vor seinem Tod gibt er sich ganz.",
-"a": "Geh heute zur Abendmahlsmesse oder bleib eine Weile in Stille bei Jesus.",
+"a": "Geh heute zur Abendmahlsmesse, und bleib danach eine Stunde bei Jesus am Ölberg: «Wachet und betet.» Ist dir die Kirche zu weit, wache zu Hause.",
 "f": "Wem kann ich heute dienen wie Jesus?",
 "g": "Jesus, du hast dich ganz gegeben. Bleibe bei mir. Amen."
 },
@@ -807,10 +844,11 @@
 "Da nun Jesus den Essig genommen hatte, sprach er: Es ist vollbracht! Und das Haupt neigend, übergab er seinen Geist.",
 "Joh 19,30"
 ],
-"i": "Jesus stirbt am Kreuz. Er trägt alles Leid und alle Schuld. Am Kreuz zeigt sich, wie sehr Gott liebt.",
-"a": "Halte heute um 15 Uhr einen Moment inne und bete vor einem Kreuz.",
-"f": "Was lege ich heute unter das Kreuz?",
-"g": "Wir beten dich an, Herr Jesus Christus, und preisen dich, denn durch dein heiliges Kreuz hast du die Welt erlöst. Amen."
+"i": "Jesus stirbt am Kreuz. Er stirbt für die Sünden der Welt, auch für meine. An seinen Wunden sieht man, wie schwer die Sünde wiegt, und noch mehr, wie sehr er liebt. Heute ist der strengste Fast- und Abstinenztag des Jahres.",
+"a": "Faste heute: kein Fleisch, nur eine volle Mahlzeit, keine Unterhaltung. Geh um 15 Uhr zur Karfreitagsliturgie oder bete den Kreuzweg.",
+"f": "Welche Sünde lege ich heute für immer unter das Kreuz?",
+"g": "Wir beten dich an, Herr Jesus Christus, und preisen dich, denn durch dein heiliges Kreuz hast du die Welt erlöst. Amen.",
+"hilfe": "Bist du krank, schwanger oder noch jung, oder hattest du je eine Essstörung? Dann faste nicht am Essen, sondern verzichte auf etwas anderes. Im Zweifel frag deinen Arzt."
 },
 {
 "t": "Karsamstag: Die grosse Stille",

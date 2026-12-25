@@ -7,6 +7,7 @@
 //   ut Titel der Übung, u Übung, f Fragen (ich), fv Fragen zum Vertiefen (ich), vp / vpv dieselben Fragen (du),
 //   z (optional) zweite Übung zu zweit: t Titel, p Absätze, f / vp Fragen (ich / du), an Hinweis nur für die Vertrauensperson,
 //   hilft / nicht / sens (Zum Verstehen) / tip: Leitfaden nur für die Vertrauensperson (im Begleiter, nicht in der eigenen Lektion),
+//   lsc / lso (optional) ersetzen einzelne Zusätze aus ls für «christlich» und «ohne Glauben»,
 //   ls (optional) Zusatz je Lebensstand aus «90 Tage Freiheit» (nur wenn erlaubt), gs (optional) je Geschlecht.
 window.LUMEN_KURS = {
   titel: 'Gemeinsam unterwegs',
@@ -23,9 +24,9 @@ window.LUMEN_KURS = {
     p: [
       'Jemand hat dich gebeten, ihn oder sie auf einem schweren Weg zu begleiten. Das ist ein grosser Vertrauensbeweis. Du musst dafür keine Fachperson sein. Was zählt, ist, dass du da bist, ehrlich zuhörst und dranbleibst.',
       'Was dein Gegenüber durchmacht: Dieser Kampf ist für die meisten mit tiefer Scham verbunden. Viele haben jahrelang allein gekämpft, sich selbst verachtet und niemandem etwas gesagt. Dass er oder sie dich ins Vertrauen zieht, kostet enorm viel Mut.',
-      'Es geht selten nur um Bilder. Oft stecken Einsamkeit, Stress, innere Leere oder alte Verletzungen dahinter. Darum hilft Verständnis mehr als Druck. Ein Rückfall ist kein Verrat an dir, sondern ein Teil des Weges.',
+      'Es geht selten nur um Bilder. Oft stecken Einsamkeit, Stress, innere Leere oder alte Verletzungen dahinter. Das erklärt vieles, aber es macht die Sache nicht harmlos. Dein Gegenüber weiss das meist besser als du und braucht von dir keinen Vorwurf. Ein Rückfall ist kein Verrat an dir. Hilf ihm oder ihr, schnell wieder aufzustehen.',
       'Deine Reaktion entscheidet viel. Bleibst du ruhig und freundlich, wächst die Ehrlichkeit. Reagierst du schockiert, enttäuscht oder mit Vorwürfen, zieht sich der Mensch zurück, oft genau zurück in die Gewohnheit.',
-      'Du bist Begleiter, nicht Richter, nicht Polizist und nicht Therapeut. Du musst nichts lösen und niemanden kontrollieren. Deine Aufgabe ist, zuzuhören, nachzufragen und an das Ziel zu erinnern.',
+      'Du bist Begleiter, nicht Richter, nicht Polizist und nicht Therapeut. Du musst nichts lösen und niemanden kontrollieren. Aber du darfst ehrlich sein: Rede nichts schön, frag nach, was abgemacht war, und erinnere an das Ziel. Wer liebt, sagt die Wahrheit, und er sagt sie freundlich.',
       'Jede Woche gibt es eine Lektion. Ihr beginnt mit einem kurzen Check-in, sprecht über drei Fragen und endet mit einem kleinen Schritt für die nächste Woche. Etwa 30 Minuten reichen, im Treffen oder am Telefon.',
       'Was ihr besprecht, bleibt unter euch. Ausnahme ist eine Gefahr für Leben: Wenn du von Suizidgedanken hörst, hol sofort Hilfe (in der Schweiz 143 oder 144). Auch wenn du auf Inhalte mit Kindern oder andere Straftaten stösst, oder wenn Traurigkeit und Kontrollverlust über Wochen bleiben, gehört das zu einer Fachstelle. Die Anlaufstellen in Lumen helfen weiter.',
       'Achte auch auf dich. Du darfst sagen, wenn es dir zu viel wird, und dir selbst Rat holen. Eine Begleitung, die dich überfordert, hilft niemandem.'
@@ -45,8 +46,8 @@ window.LUMEN_KURS = {
         'Und dein Warum: Wofür willst du frei sein, nicht nur wovon? Für wen, für welches Leben? Wer ein eigenes Ziel vor Augen hat, hält länger durch als jemand, der nur etwas loswerden will.',
         'Ein Grundsatz für den ganzen Weg: Mit einer Versuchung verhandelt man nicht, man geht. Weggehen ist kein Zeichen von Schwäche, sondern von Klugheit. Wer flieht, solange es noch leicht ist, muss später nicht mit letzter Kraft kämpfen.'
       ],
-      gl: 'Jesus sandte seine Jünger zu zweit aus (Lk 10,1). Niemand muss den Weg allein gehen. Der Katechismus sagt: «Die Tugend der Keuschheit entfaltet sich in der Freundschaft» (KKK 2347). Und als Josef in Ägypten bedrängt wurde, liess er seinen Mantel zurück und floh (Gen 39,12). Paulus sagt es kurz: «Fliehet die Unzucht!» (1 Kor 6,18).',
-      glc: 'Jesus sandte seine Jünger zu zweit aus (Lk 10,1). Niemand muss den Weg allein gehen. Und als Josef in Ägypten bedrängt wurde, liess er seinen Mantel zurück und floh (Gen 39,12). Paulus sagt es kurz: «Fliehet die Unzucht!» (1 Kor 6,18).',
+      gl: 'Jesus sandte seine Jünger zu zweit aus (Lk 10,1). Niemand muss den Weg allein gehen. Worum es geht, sagt Paulus kurz: «Fliehet die Unzucht!» (1 Kor 6,18). Er meint es ernst, denn Pornografie ist eine schwere Sünde. Josef liess in Ägypten seinen Mantel zurück und floh (Gen 39,12). Betet darum bei jedem Treffen ein Vaterunser und ein Ave Maria füreinander. Kein Mensch kann den anderen retten. Christus kann es.',
+      glc: 'Jesus sandte seine Jünger zu zweit aus (Lk 10,1). Niemand muss den Weg allein gehen. Worum es geht, sagt Paulus kurz: «Fliehet die Unzucht!» (1 Kor 6,18). Er meint es ernst, denn Pornografie ist Sünde. Josef liess in Ägypten seinen Mantel zurück und floh (Gen 39,12). Betet darum bei jedem Treffen füreinander. Kein Mensch kann den anderen retten. Christus kann es.',
       v: ['Fällt der eine, so unterstützt ihn der andere; wehe dem, der allein ist!', 'Koh 4,10'],
       g: 'Wer nicht allein kämpft, hält länger durch. Und klug ist, wer geht, bevor er kämpfen muss.',
       ut: 'Unsere Vereinbarung',
@@ -62,19 +63,19 @@ window.LUMEN_KURS = {
     },
     {
       t: 'Wenn ich falle',
-      kurz: 'Ein Ausrutscher ist kein Absturz. Entscheidend ist, wie schnell man wieder aufsteht.',
+      kurz: 'Ein Fall ist ernst, aber nicht das Ende. Entscheidend ist, wie schnell man wieder aufsteht.',
       et: 0, bild: 'wasser-steg-am-see',
       p: [
-        'Rückschläge gehören zu fast jedem Weg. Gefährlich ist weniger der Fall selbst als der Gedanke danach: «Jetzt ist eh alles verloren.» Die Forschung nennt das den Abstinenz-Verletzungs-Effekt. Er macht aus einem Ausrutscher eine lange Phase.',
+        'Rückschläge kommen auf fast jedem Weg vor. Gefährlich ist nicht nur der Fall selbst, sondern auch der Gedanke danach: «Jetzt ist eh alles verloren.» Die Forschung nennt das den Abstinenz-Verletzungs-Effekt. Er macht aus einem Ausrutscher eine lange Phase.',
         'Ein Ausrutscher ist ein einzelnes Mal. Ein Rückfall ist das Zurückgleiten ins alte Muster. Das Erste muss nicht zum Zweiten werden.',
         'Hilfreich ist ein fester Plan für die ersten 24 Stunden: das Gerät weglegen und den Ort wechseln, der Vertrauensperson innerhalb eines Tages kurz Bescheid geben (ohne Einzelheiten), im Tagebuch festhalten, was davor los war, und am selben Tag neu beginnen.',
-        'Vergebung annehmen heisst nicht, etwas kleinzureden. Es heisst: Ich nehme es ernst, ich bereue es, und ich darf weitergehen. Sich selbst zu bestrafen hilft nicht. Es nährt nur die Scham, und Scham führt oft zum nächsten Fall.',
+        'Vergebung annehmen heisst nicht, etwas kleinzureden. Es heisst: Ich nehme es ernst, ich bereue es, ich ändere etwas, und dann gehe ich weiter. Sich selbst zu verachten hilft nicht. Es nährt nur die Scham, und Scham führt oft zum nächsten Fall.',
         'Wenn es trotz allem immer wieder passiert oder sich steigert, ist das kein Versagen, sondern ein Zeichen, Fachhilfe dazuzunehmen. Unter «Anlaufstellen» findest du Menschen, die helfen.'
       ],
-      gl: 'Gottes Barmherzigkeit ist grösser als jeder Fall. Beim verlorenen Sohn läuft der Vater ihm entgegen, bevor er seine Rede halten kann (Lk 15,20). Die Beichte ist der Ort, an dem man wirklich neu beginnt: Du hörst mit eigenen Ohren, dass dir vergeben ist.',
-      glc: 'Gottes Barmherzigkeit ist grösser als jeder Fall. Beim verlorenen Sohn läuft der Vater ihm entgegen, bevor er seine Rede halten kann (Lk 15,20). Wer zu ihm zurückkehrt, wird nicht abgewiesen.',
+      gl: 'Gottes Barmherzigkeit ist grösser als jeder Fall, und sie will dich zurückhaben. Der verlorene Sohn steht auf und bekennt: «Vater! ich habe mich versündiget» (Lk 15,18), und der Vater läuft ihm entgegen. So geht es auch für dich: sofort bereuen, so bald wie möglich beichten, alle schweren Sünden nach Art und Zahl, und die Kommunion erst danach empfangen. Das Gespräch mit deiner Vertrauensperson ersetzt die Beichte nicht. Die Busse, die der Priester dir aufgibt, ist keine Strafe aus Selbsthass, sondern Liebe, die etwas gutmacht.',
+      glc: 'Gottes Barmherzigkeit ist grösser als jeder Fall, und sie will dich zurückhaben. Der verlorene Sohn steht auf und bekennt: «Vater! ich habe mich versündiget» (Lk 15,18), und der Vater läuft ihm entgegen. So geht es auch für dich: sofort bereuen, die Sünde vor Gott beim Namen nennen, sie lassen. Sag es noch am selben Tag deiner Vertrauensperson. Und mach gut, was du gutmachen kannst.',
       v: ['Denn siebenmal fällt der Gerechte und steht wieder auf.', 'Spr 24,16'],
-      g: 'Hinfallen gehört dazu. Aufstehen macht den Unterschied.',
+      g: 'Niemand muss fallen. Wer fällt, muss aufstehen.',
       ut: 'Mein Plan für danach',
       u: 'Schreib deinen Plan für die ersten 24 Stunden auf: Wem sage ich es, mit welchen Worten, was tue ich in der ersten Stunde, wie beginne ich neu? Vereinbart dazu ein kurzes Stichwort, das reicht, zum Beispiel: «Ich bin gefallen, ich melde mich heute Abend.» Lumen legt den Plan unter «Wenn ich falle» in deinen Plan für schwere Momente.',
       f: ['Was ging mir nach dem letzten Fall durch den Kopf?', 'Was hilft mir, schnell wieder aufzustehen?', 'Wie möchte ich, dass du reagierst, wenn ich dir davon erzähle?'],
@@ -97,8 +98,8 @@ window.LUMEN_KURS = {
         'Ehrlichkeit beginnt im Kleinen: der schnell gelöschte Verlauf, das «ich schaue nur kurz», das Schönreden. Diese kleinen Unehrlichkeiten sind oft die ersten Glieder der Kette.',
         'Ob jemand wieder ehrlich ist, hängt stark davon ab, wie beim letzten Mal reagiert wurde. Darum ist die Reaktion der Vertrauensperson so wichtig, und darum darf auch sie üben.'
       ],
-      gl: 'Der heilige Ignatius schreibt, der Feind wolle wie ein falscher Liebhaber, dass alles geheim bleibt. Wer ans Licht bringt, nimmt ihm die Macht. Die Beichte ist darum keine Blossstellung, sondern eine Befreiung.',
-      glc: 'Was ans Licht kommt, verliert seine Macht. Gott sieht dich nicht durch die Brille deiner Fehler, sondern als sein geliebtes Kind.',
+      gl: 'Der heilige Ignatius schreibt, der Feind wolle wie ein falscher Liebhaber, dass alles geheim bleibt. Wer ans Licht bringt, nimmt ihm die Macht. Im Buch der Sprichwörter steht: «Wer seine Vergehungen verheimlicht, wird kein Gelingen haben; wer sie aber bekennt und aufgibt, wird Barmherzigkeit erlangen» (Spr 28,13). Beides gehört zusammen, bekennen und aufgeben. Verschweig in der Beichte keine schwere Sünde aus Scham. Der Priester ist an das Beichtgeheimnis gebunden.',
+      glc: 'Das Böse will, dass alles geheim bleibt. Wer ans Licht bringt, nimmt ihm die Macht. Im Buch der Sprichwörter steht: «Wer seine Vergehungen verheimlicht, wird kein Gelingen haben; wer sie aber bekennt und aufgibt, wird Barmherzigkeit erlangen» (Spr 28,13). Beides gehört zusammen, bekennen und aufgeben. Wer nur redet und nichts ändert, hat die Hälfte ausgelassen.',
       v: ['Bekennet denn einander eure Sünden, und betet füreinander, damit ihr das Heil erlanget.', 'Jak 5,16'],
       g: 'Was ausgesprochen ist, verliert seine Macht.',
       ut: 'Ehrlich in drei Sätzen',
@@ -124,8 +125,8 @@ window.LUMEN_KURS = {
         'Schlaf und Bewegung sind stille Verbündete. Wer ausgeschlafen ist und sich am Tag bewegt, hat im schweren Moment mehr Kraft.',
         'Schutz kostet auch etwas. Wer eine App löscht, verpasst Dinge, und manchmal tut das weh. Darüber zu reden hilft mehr, als es kleinzureden.'
       ],
-      gl: 'Der heilige Josef, der Beschützer der Heiligen Familie, redete wenig und handelte. Als Gefahr drohte, brach er mitten in der Nacht auf. Auch du darfst schützen, was dir anvertraut ist: dein Herz, deine Zeit, die Menschen um dich. Der Katechismus sagt es nüchtern: Der Weg geht über das Kreuz, und ohne Verzicht wächst niemand (Nr. 2015).',
-      glc: 'Josef, der Mann Marias, redete wenig und handelte. Als Gefahr drohte, brach er mitten in der Nacht auf. Auch du darfst schützen, was dir anvertraut ist: dein Herz, deine Zeit, die Menschen um dich. Jesus hat nie versprochen, dass der Weg mit ihm nichts kostet. Aber er geht ihn mit.',
+      gl: 'Der heilige Josef, der Beschützer der Heiligen Familie, redete wenig und handelte. Als Gefahr drohte, brach er mitten in der Nacht auf. Auch du sollst schützen, was dir anvertraut ist. Zu jeder Beichte gehört der Vorsatz, die nächste Gelegenheit zur Sünde zu meiden. Ein ungeschütztes Gerät im Schlafzimmer ist für viele genau das. Jesus sagt es so scharf wie möglich: «Wenn dein rechtes Auge dich ärgert, so reisse es aus» (Mt 5,29). Du sollst dir nicht wehtun. Du sollst dich ohne Zögern von dem trennen, was dich zu Fall bringt.',
+      glc: 'Josef, der Mann Marias, redete wenig und handelte. Als Gefahr drohte, brach er mitten in der Nacht auf. Auch du sollst schützen, was dir anvertraut ist. Wer um ein reines Herz betet und das Handy neben dem Bett liegen lässt, meint es noch nicht ernst. Jesus verschweigt nicht, was die Nachfolge kostet: «verleugne er sich selbst, nehme täglich sein Kreuz auf sich, und folge mir» (Lk 9,23).',
       v: ['Wahre dein Herz mit aller Wachsamkeit, denn von ihm geht das Leben aus.', 'Spr 4,23'],
       g: 'Ein ausgeruhter Kopf trifft bessere Entscheidungen.',
       ut: 'Schutz-Runde zu zweit',
@@ -234,8 +235,8 @@ window.LUMEN_KURS = {
         'Die Notfall-Abfolge zum Merken: Stopp, atmen, aufstehen, ein Gebet oder dein Satz, weggehen, jemanden anrufen. Der Notfall-Knopf in Lumen begleitet dich Schritt für Schritt.',
         'Jedes Mal, wenn du eine Welle durchstehst, lernt dein Gehirn: Es geht vorbei. Mit der Zeit werden die Wellen seltener und flacher.'
       ],
-      gl: 'Als der Sturm die Jünger erschreckte, stand Jesus auf und sprach zum Meer: «Schweig, verstumme!» (Mk 4,39). Ein kurzes Gebet wie «Jesus, ich vertraue auf dich» kann der Anker sein, der dich hält. Auch dein Schutzengel ist bei dir.',
-      glc: 'Als der Sturm die Jünger erschreckte, stand Jesus auf und sprach zum Meer: «Schweig, verstumme!» (Mk 4,39). Ein kurzes Gebet kann der Anker sein, der dich hält.',
+      gl: 'Als der Sturm die Jünger erschreckte, riefen sie Jesus, und er sprach zum Meer: «Schweig, verstumme!» (Mk 4,39). Ruf auch du sofort: «Jesus, hilf mir», «Maria, Mutter Gottes, bitte für mich». Der heilige Philipp Neri riet, in der Versuchung gleich zu Gott zu fliehen. Und bereite dich vor, solange es ruhig ist. Jesus nennt für hartnäckige Kämpfe zwei Mittel: «Gebet und Fasten» (Mk 9,28). Ein kleines Opfer am Freitag, das ihr beide bringt, stärkt den Willen mehr als jede Technik.',
+      glc: 'Als der Sturm die Jünger erschreckte, riefen sie Jesus, und er sprach zum Meer: «Schweig, verstumme!» (Mk 4,39). Ruf auch du sofort: «Jesus, hilf mir». Und bereite dich vor, solange es ruhig ist. Jesus nennt für hartnäckige Kämpfe zwei Mittel: «Gebet und Fasten» (Mk 9,28). Ein kleiner, fester Verzicht in jeder Woche, den ihr beide bringt, stärkt den Willen mehr als jede Technik.',
       v: ['Gott aber ist getreu; er wird euch nicht über eure Kräfte versuchen lassen.', '1 Kor 10,13'],
       g: 'Jede Welle läuft aus. Du bist stärker als dieser Moment.',
       ut: 'Der Wellen-Anruf',
@@ -260,8 +261,8 @@ window.LUMEN_KURS = {
         'Freude und Sinn: Dinge, die dich lebendig machen, zum Beispiel Musik, Handwerk, Sport oder etwas Neues lernen.',
         'Die innere Quelle: Stille, Gebet oder Besinnung, und Dankbarkeit. Wer am Abend drei gute Dinge des Tages aufschreibt, ist nach einigen Wochen nachweislich zufriedener.'
       ],
-      gl: 'Du kämpfst nicht nur mit Werkzeugen, sondern aus einer Quelle. Die Heiligen nannten die Eucharistie das Brot der Starken. Auch die Beichte, der Rosenkranz, zehn Minuten stille Anbetung und die Freundschaft mit den Heiligen schenken Kraft für den Weg.',
-      glc: 'Du kämpfst nicht nur mit Werkzeugen, sondern aus einer Quelle. Gebet, das Wort Gottes, der Gottesdienst und die Gemeinschaft mit anderen Christen schenken Kraft für den Weg.',
+      gl: 'Du kämpfst nicht nur mit Werkzeugen, sondern aus der Gnade. Sie kommt durch die Sakramente und das Gebet. Der feste Boden ist: Morgen- und Abendgebet jeden Tag, die heilige Messe jeden Sonntag, denn das ist Pflicht, und die Beichte regelmässig, am besten jeden Monat. Dazu empfehlen die Heiligen den täglichen Rosenkranz und stille Zeit vor dem Tabernakel. Die Kommunion ist das Brot der Starken. Empfange sie im Stand der Gnade und mit Ehrfurcht.',
+      glc: 'Du kämpfst nicht nur mit Werkzeugen, sondern aus der Gnade. Der feste Boden ist: Gebet am Morgen und am Abend, jeden Tag ein Stück Bibel, jeden Sonntag der Gottesdienst. Das gilt auch an Tagen, an denen du nichts spürst. Wer nur betet, wenn ihm danach ist, betet bald nicht mehr. Und such dir Christen, die dich ermutigen und dir auch widersprechen.',
       v: ['Die aber auf den Herrn hoffen, erneuern ihre Kraft, heben ihre Schwingen gleich Adlern, laufen und werden nicht müde.', 'Jes 40,31'],
       g: 'Was du nährst, wächst.',
       ut: 'Meine Kraftquellen',
@@ -286,8 +287,8 @@ window.LUMEN_KURS = {
         'Wer in einer Beziehung oder Ehe lebt: Dein Kampf betrifft auch den anderen Menschen. Wenn er oder sie davon erfährt, kann das tief verletzen und Vertrauen erschüttern. Ob und wie du davon erzählst, entscheide nicht allein. Bereite es mit deiner Vertrauensperson, einem Seelsorger oder einer Paarberatung vor. Ehrlich, ohne Einzelheiten. Vertrauen wächst langsam wieder, und auch dein Partner oder deine Partnerin braucht eigene Unterstützung.',
         'Wer allein lebt: Selbstbeherrschung ist kein Verzicht auf das Leben, sondern eine Vorbereitung auf die Liebe. Pflege Freundschaften. Sie sind eine echte Form von Nähe.'
       ],
-      gl: 'Jeder Mensch ist nach dem Bild Gottes geschaffen. Darin liegt seine Würde, und auch deine. Der Katechismus nennt die Keuschheit die gelungene Eingliederung der Geschlechtlichkeit in die Person (KKK 2337): keine Unterdrückung, sondern innere Einheit. Der heilige Johannes Paul II. zeigte in der Theologie des Leibes, dass der Leib selbst dazu geschaffen ist, Liebe sichtbar zu machen.',
-      glc: 'Jeder Mensch ist nach dem Bild Gottes geschaffen. Darin liegt seine Würde, und auch deine. Die Bibel feiert die Liebe zwischen Mann und Frau: «Stark wie der Tod ist die Liebe» (Hld 8,6). Gott will dir nichts wegnehmen, sondern dich zu dieser Liebe befähigen.',
+      gl: 'Jeder Mensch ist nach dem Bild Gottes geschaffen. Darin liegt seine Würde, und auch deine. Gott hat der Sexualität einen Ort gegeben, die Ehe zwischen Mann und Frau, treu, unauflöslich und offen für Kinder. Wer nicht verheiratet ist, lebt enthaltsam, auch wer verlobt ist. Das ist heute eine Zumutung, und es ist ein Weg zur Freiheit. Der heilige Thomas von Aquin vergleicht das Begehren mit einem Kind: Es braucht Erziehung, damit es nicht das Haus regiert. Genau das tut die Keuschheit. Und den Eheleuten schrieb Papst Pius XI., sie sollen einander Tag für Tag helfen, innerlich zu wachsen.',
+      glc: 'Jeder Mensch ist nach dem Bild Gottes geschaffen. Darin liegt seine Würde, und auch deine. Gott hat der Sexualität einen Ort gegeben, die Ehe zwischen Mann und Frau, treu und für immer. Wer nicht verheiratet ist, wartet, auch wer verlobt ist. Das ist heute eine Zumutung, und es ist ein Weg zur Freiheit. Die Bibel denkt gross von dieser Liebe: «Stark wie der Tod ist die Liebe» (Hld 8,6). Darum ist sie zu schade für den Bildschirm.',
       v: ['Und Gott schuf den Menschen nach seinem Bilde; nach dem Bilde Gottes schuf er ihn.', 'Gen 1,27'],
       g: 'Jeder Mensch ist ein Jemand, nie ein Etwas.',
       ut: 'Der zweite Blick',
@@ -300,11 +301,13 @@ window.LUMEN_KURS = {
       nicht: ['Sexualität als etwas Schmutziges darstellen.', 'Schuldgefühle verstärken.', 'Sich zwischen die Partner stellen oder Ehe-Ratschläge aufdrängen.'],
       sens: 'Dieses Thema berührt das Intimste. Viele fürchten, als ganzer Mensch verurteilt zu werden. Sprich mit Respekt und zieh keine Vergleiche mit dir selbst oder anderen.',
       tip: 'Dieses Thema kann persönlich werden. Du musst keine Antworten haben, nur ein offenes Ohr.',
+      lsc: { getrennt: 'Weil du verwitwet, getrennt oder geschieden bist: Trauer, Einsamkeit und Kränkung sind starke Auslöser. Nimm dir Hilfe, um sie zu tragen, statt sie zu betäuben. Jesus nimmt die Ehe sehr ernst. Was das für dich bedeutet, besprich in Ruhe mit einem Seelsorger.' },
+      lso: { beziehung: 'Weil du in einer Beziehung lebst: Wer liebt, kann warten, und wer drängt, denkt an sich. Sprecht offen über eure Grenzen und haltet sie ein. Ehrlichkeit über deinen Kampf gehört dazu, aber mit gutem Zeitpunkt und guter Vorbereitung.', verheiratet: 'Weil du verheiratet bist: Pornografie verletzt die Treue, die du versprochen hast. Dein Ehepartner ist nicht dein Gegner, sondern der Mensch, für den du frei werden willst. Wenn er oder sie schon davon weiss, braucht auch er oder sie Unterstützung, zum Beispiel von einer Fachstelle.', getrennt: 'Weil du verwitwet, getrennt oder geschieden bist: Trauer, Einsamkeit und Kränkung sind starke Auslöser. Nimm dir Hilfe, um sie zu tragen, statt sie zu betäuben. Such keinen schnellen Ersatz. Eine neue Liebe verdient einen Menschen, der frei ist.' },
       ls: {
-        verheiratet: 'Weil du verheiratet bist: Dein Ehepartner ist nicht dein Gegner, sondern der Mensch, für den du frei werden willst. Wenn er oder sie schon davon weiss, braucht auch er oder sie Unterstützung, zum Beispiel von einer Fachstelle oder einem Seelsorger.',
-        beziehung: 'Weil du in einer Beziehung lebst: Überlegt in Ruhe, was eure Beziehung jetzt braucht. Ehrlichkeit gehört dazu, aber mit gutem Zeitpunkt und guter Vorbereitung.',
+        verheiratet: 'Weil du verheiratet bist: Pornografie verletzt die Treue, die du versprochen hast. Dein Ehepartner ist nicht dein Gegner, sondern der Mensch, für den du frei werden willst. Wenn er oder sie schon davon weiss, braucht auch er oder sie Unterstützung, zum Beispiel von einer Fachstelle oder einem Seelsorger.',
+        beziehung: 'Weil du in einer Beziehung lebst: Was der Ehe gehört, bleibt der Ehe vorbehalten. Sprecht offen darüber und macht klare Abmachungen. Ehrlichkeit über deinen Kampf gehört dazu, aber mit gutem Zeitpunkt und guter Vorbereitung.',
         single: 'Weil du allein lebst: Freundschaften sind keine zweite Wahl. Sie sind ein Ort echter Nähe, den du jetzt pflegen kannst.',
-        getrennt: 'Weil eine Beziehung zu Ende gegangen ist: Trauer, Einsamkeit und Kränkung sind starke Auslöser. Nimm dir Hilfe, um sie zu tragen, statt sie zu betäuben.',
+        getrennt: 'Weil du verwitwet, getrennt oder geschieden bist: Trauer, Einsamkeit und Kränkung sind starke Auslöser. Nimm dir Hilfe, um sie zu tragen, statt sie zu betäuben. Lebt dein Ehepartner noch, dann bleibt euer Eheband vor Gott bestehen. Was das für dich bedeutet, besprich in Ruhe mit einem Priester.',
         geweiht: 'Weil du im geweihten Leben stehst: Deine Hingabe ist eine Form der Liebe. Ein geistlicher Begleiter, dem du vertraust, gehört gerade bei diesem Thema an deine Seite.'
       }
     },
@@ -319,8 +322,8 @@ window.LUMEN_KURS = {
         'Wer gebraucht wird, erlebt Sinn, und Sinn macht stark. Menschen, die sich für andere einsetzen, sind im Durchschnitt zufriedener und seelisch stabiler.',
         'Das kann klein beginnen: jemanden anrufen, der allein ist, einem Nachbarn etwas abnehmen, im Verein oder in der Pfarrei mithelfen.'
       ],
-      gl: 'Gott will dir nichts wegnehmen, sondern ein volleres Leben schenken. Freiheit ist nicht nur Freiheit von etwas, sondern Freiheit für die Liebe. Die Werke der Barmherzigkeit zeigen, wie konkret das sein kann: Hungrige speisen, Kranke besuchen, Trauernde trösten.',
-      glc: 'Gott will dir nichts wegnehmen, sondern ein volleres Leben schenken. Freiheit ist nicht nur Freiheit von etwas, sondern Freiheit für die Liebe: «Dienet einander durch die Liebe» (Gal 5,13).',
+      gl: 'Gott will dir nichts wegnehmen, sondern ein volleres Leben schenken. Freiheit ist nicht nur Freiheit von etwas, sondern Freiheit für die Liebe. Die Werke der Barmherzigkeit zeigen, wie konkret das ist: Hungrige speisen, Kranke besuchen, Trauernde trösten. Gebet, Fasten und Almosen gehören seit jeher zusammen (Tob 12,8). Wer gibt, macht auch etwas gut von dem, was er durch die Sünde genommen hat.',
+      glc: 'Gott will dir nichts wegnehmen, sondern ein volleres Leben schenken. Freiheit ist nicht nur Freiheit von etwas, sondern Freiheit für die Liebe: «Dienet einander durch die Liebe» (Gal 5,13). Das ist ein Auftrag und kein Gefühl. Wer dient, wenn es ungelegen kommt, hört auf, sich nur um sich selbst zu drehen.',
       v: ['Ich bin gekommen, damit sie das Leben haben, und überreichlich haben.', 'Joh 10,10'],
       g: 'Was du nährst, wächst. Und wer anderen hilft, findet oft selbst Halt.',
       ut: 'Füllen und schenken',
@@ -345,7 +348,8 @@ window.LUMEN_KURS = {
         'Ein Vorbeuge-Plan in Ampelfarben hilft: Grün heisst, so geht es mir, wenn es gut läuft, und das behalte ich bei. Gelb heisst, an diesen Zeichen merke ich, dass es kippt, und das tue ich dann. Rot heisst, so sieht es kurz vor einem Fall aus, und diese Person rufe ich sofort an.',
         'Und dann: gesendet. Wer Freiheit erfahren hat, kann anderen Mut machen, ohne sich zu überschätzen. Vielleicht wirst du eines Tages selbst für jemanden die Vertrauensperson.'
       ],
-      gl: 'Der dich bis hierher geführt hat, geht auch weiter mit. Jesus sagt nicht: «Ihr sollt einmal Licht werden», sondern: «Ihr seid das Licht der Welt.» Petrus mahnt zugleich: «Seid nüchtern und wachet» (1 Petr 5,8).',
+      gl: 'Der dich bis hierher geführt hat, geht auch weiter mit. Jesus sagt: «Ihr seid das Licht der Welt.» Petrus mahnt zugleich: «Seid nüchtern und wachet» (1 Petr 5,8). Der Kampf endet nicht nach zwölf Wochen, er dauert ein Leben lang. Halte darum fest, was trägt: tägliches Gebet, Sonntagsmesse, monatliche Beichte, ein Opfer am Freitag. Und bete um die Gnade, bis ans Ende treu zu bleiben.',
+      glc: 'Der dich bis hierher geführt hat, geht auch weiter mit. Jesus sagt: «Ihr seid das Licht der Welt.» Petrus mahnt zugleich: «Seid nüchtern und wachet» (1 Petr 5,8). Der Kampf endet nicht nach zwölf Wochen, er dauert ein Leben lang. Halte darum fest, was trägt: tägliches Gebet, Bibel, Gottesdienst, ein Verzicht in der Woche. Und bitte Gott, dass du bis ans Ende treu bleibst.',
       v: ['Ihr seid das Licht der Welt. Eine Stadt, die auf einem Berge liegt, kann nicht verborgen bleiben.', 'Mt 5,14'],
       g: 'Jeder Tag in Freiheit ist ein Geschenk, auch der nächste.',
       ut: 'Unsere Ampel und wie es weitergeht',
