@@ -18,7 +18,15 @@ const GRUPPEN = [
   { t: 'nt', name: 'Briefe', bild: 'wasser-segelboot-im-abendlicht', b: [52, 72] },
   { t: 'nt', name: 'Offenbarung', bild: 'himmel-wolkenlicht', b: [73, 73], text: 'Die Apokalypse' },
 ];
-const INHALT = DE && window.LUMEN_BIBEL_INHALT || {};
+const INHALT = window.LUMEN_BIBEL_INHALT || {}; // bibel-inhalte.js, je Sprache eine eigene Datei
+// Kernvers für «Evangelium heute», wenn er zur Lesung gehört
+const KERN = { '47/5': 8, '47/6': 21, '49/1': 38, '49/2': 11, '49/15': 24, '50/1': 14, '50/3': 16, '50/6': 35, '50/8': 12, '50/10': 11, '50/11': 25, '50/13': 34, '50/14': 6, '50/15': 5, '50/20': 21 };
+// Bild über einem Kapitel (aus bilder/); sonst zeigt nur das erste Kapitel eines Buches das Bild seiner Gruppe
+const KAPITELBILD = {
+  '1/1': ['himmel-sonnenaufgang', '50% 60%'], '21/1': ['wasser-bergbach', '50% 60%'], '37/1': ['moench-meer', '50% 70%'],
+  '47/3': ['kunst-taufe-jesu', '50% 40%'], '49/1': ['verkuendigung', '50% 78%'], '49/2': ['kunst-heilige-familie', '50% 35%'], '49/15': ['verlorener-sohn', '30% 34%'],
+  '50/1': ['kirche-kerze', '60% 55%'], '50/19': ['berge-gipfelkreuz-im-abendlicht', '50% 40%'], '50/20': ['fest-ostern', '50% 45%'], '51/2': ['fest-pfingsten', '50% 48%'], '52/1': ['wasser-segelboot-im-abendlicht', '50% 70%'], '73/1': ['himmel-wolkenlicht', '50% 50%'],
+};
 const gruppeVon = b => GRUPPEN.find(g => gruppenBuecher(g).includes(b));
 const bildUrl = n => `url(bilder/${n}.jpg)`;
 const gruppenBuecher = g => { const a = []; for (let i = g.b[0]; i <= g.b[1]; i++) a.push(i); return a.concat(g.extra || []); };
@@ -79,11 +87,11 @@ function hashFuer(b, c, v, v2) {
 // Kopf: beim ersten Kapitel Buchname, Bild und Einführung, sonst Buch und grosse Kapitelzahl
 function baueKopf(info, c, ch, data) {
   const b = info[0], psalm = b === 21, start = c === 1 && !psalm, kopf = $('kopf');
-  const eigen = (INHALT.bild || {})[b + '/' + c], g = gruppeVon(b), bild = eigen || (c === 1 && g ? [g.bild, '50% 50%'] : null);
+  const eigen = KAPITELBILD[b + '/' + c], g = gruppeVon(b), bild = eigen || (c === 1 && g ? [g.bild, '50% 50%'] : null);
   $('kapBild').hidden = !bild;
   if (bild) { $('kapBild').style.backgroundImage = bildUrl(bild[0]); $('kapBild').style.backgroundPosition = bild[1]; }
   kopf.classList.toggle('wort', start);
-  $('buchName').textContent = start ? tr(/evangelium$/.test(info[1]) ? 'Das Evangelium nach' : g ? g.name : '') : psalm ? tr('Psalm') : kurz(info[1]);
+  $('buchName').textContent = start ? tr(b >= 47 && b <= 50 ? 'Das Evangelium nach' : g ? g.name : '') : psalm ? tr('Psalm') : kurz(info[1]);
   $('titel').textContent = start ? kurz(info[1]) : String(c);
   $('titel').setAttribute('aria-label', start ? langName(info) : langName(info) + ', ' + kapTitel(info, c));
   const worum = c === 1 && (INHALT.worum || {})[b];
@@ -91,7 +99,7 @@ function baueKopf(info, c, ch, data) {
   let fakten = '';
   if (c === 1) {
     const worte = data.reduce((n, k) => n + k[1].reduce((m, x) => m + x[1].split(' ').length, 0), 0), min = worte / 190;
-    fakten = tr(`${info[3]} ${psalm ? 'Psalmen' : info[3] === 1 ? 'Kapitel ' : 'Kapitel'}`).trim() + ' · ' + tr(min < 90 ? `etwa ${Math.max(5, Math.round(min / 5) * 5)} Minuten` : `etwa ${Math.round(min / 60)} Stunden`);
+    fakten = tr(`${info[3]} ${psalm ? 'Psalmen' : 'Kapitel'}`) + ' · ' + tr(min < 90 ? `etwa ${Math.max(5, Math.round(min / 5) * 5)} Minuten` : `etwa ${Math.round(min / 60)} Stunden`);
   } else if (psalm && andereZahl(c)) fakten = tr(`In vielen heutigen Bibeln: Psalm ${andereZahl(c)}`);
   $('fakten').hidden = !fakten; $('fakten').textContent = fakten;
 }
@@ -117,7 +125,19 @@ function sinnzeilen(s) {
   return aus;
 }
 // «Ein Psalm Davids.», «Zum Ende, …», «Stufengesang.» steht als Aufschrift über dem Psalm
-const AUFSCHRIFT = /^((?:Zum Ende|(?:Ein )?(?:Lobp|P)salm|Ein Lobgesang|Lobgesang|Loblied|Ein Lied|Stufengesang|Eine Unterweisung|Unterweisung|Ein Gebet|Gebet|Von David|Von den Söhnen|Aufschrift|Am ersten Tage der Woche)[^.!?]*(?:[.]|,$))\s*/;
+const AUFSCHRIFT = {
+  de: /^((?:Zum Ende, (?:vertilge|verdirb) nicht! [^.]*|(?:Zum Ende|(?:Ein )?(?:Lobp|P)salm|Ein Lobgesang|Lobgesang|Loblied|Ein Lied|Stufengesang|Eine Unterweisung|Unterweisung|Ein Gebet|Gebet|Von David|Von den Söhnen|Aufschrift|Am ersten Tage der Woche)[^.!?]*)(?:[.]|,$))\s*/,
+  en: /^((?:(?:Un)?to the end|(?:A|The) (?:psalm|prayer|canticle|gradual canticle)|The (?:inscription|praise of)|For (?:David|the same David|the sons)|To David himself|(?:Of )?understanding|On the first day|Of the sons|Praise, for David|Alleluia, of)\b[^.!?]*(?:[.]|,$))\s*/i,
+  fr: /^((?:[AD]u maître|Chant d|Psaume|Dithyrambe|Hymne|Prière d|De David|De Salomon|D’Asaph|Des fils|Cantiques?\b|Sur l|À l’|À chanter|Avec instr|Pour faire souvenir|Lorsqu|— Pieuse|« ?Ne détruis|Ne détruis|Idithun)[^.!?…]*(?:[.!…]+(?: »\.?)?|$))\s*/,
+  it: /^((?:In finem|Psalmus|Per la fine|Per (?:quelli|colei|Idithun|la gente)|Salmo|Cantico|Lauda|Orazione|Istruzione|(?:Dello|Allo) stesso|Di Salomone|Consagrazione|Sopra|Sul Maeleth|A['i]? (?:Idithun|figliuoli)|Ai figli|De' figliuoli|Non mandare in perdizione|Iscrizione)[^.!?]*(?:[.:]|,$))\s*/,
+}[window.LUMEN_LANG || 'de'];
+// Wörter, mit denen die Erzählung neu ansetzt
+const NEUANSATZ = {
+  de: /^(Und es (geschah|begab)|Es (geschah|war|begab)|Als |Da |Nach |Nachdem|Darnach|Hierauf|Am |Wahrlich)/,
+  en: /^(And it came to pass|Now |Then |When |And when |After |At that time|Amen|In those days)/,
+  fr: /^(Or |Alors |Quand |Lorsque |Après |En ce temps|Le lendemain|En vérité|Puis |Ensuite )/,
+  it: /^(E avvenne|Or |Allora |Quando |Dopo |In quel tempo|In verità|Indi |Poi )/,
+}[window.LUMEN_LANG || 'de'];
 
 function baueText(b, c, verse, v, v2) {
   const t = $('txt'), psalm = b === 21, titel = ((INHALT.titel || {})[b] || {})[c] || {}, bis = v2 && v2 > v ? v2 : v;
@@ -128,9 +148,10 @@ function baueText(b, c, verse, v, v2) {
   verse.forEach(([n, roh], i) => {
     let text = roh;
     if (titel[n]) { zu(); const h = document.createElement('h2'); h.textContent = titel[n]; t.append(h); }
-    if (psalm && DE && i === 0) {
-      const m = AUFSCHRIFT.exec(text);
-      if (m) { const a = document.createElement('p'); a.className = 'aufschrift'; a.textContent = m[1].replace(/,$/, ''); t.append(a); text = text.slice(m[0].length); if (!text) return; }
+    if (psalm && i === 0) {
+      let auf = '';
+      for (let m, k = 0; k < 6 && (m = AUFSCHRIFT.exec(text)); k++) { auf += m[0]; text = text.slice(m[0].length); }
+      if (auf) { const a = document.createElement('p'); a.className = 'aufschrift'; a.textContent = auf.trim().replace(/[,:]$/, ''); t.append(a); if (!text) return; }
     }
     const sup = document.createElement('sup'); sup.textContent = n;
     const sp = document.createElement('span'); sp.dataset.v = n;
@@ -140,7 +161,7 @@ function baueText(b, c, verse, v, v2) {
     if (!psalm && i === 0) p.className = 'anfang';
     p.append(sup, sp); seit++;
     // Absätze enden an einem Satzende, am liebsten dort, wo die Erzählung neu ansetzt
-    const naechster = (verse[i + 1] || [0, ''])[1], neu = /^(Und es (geschah|begab)|Es (geschah|war|begab)|Als |Da |Nach |Nachdem|Darnach|Hierauf|Am |Wahrlich)/.test(naechster);
+    const naechster = (verse[i + 1] || [0, ''])[1], neu = NEUANSATZ.test(naechster);
     if (psalm || (/[.!?][»“”")]?\s*$/.test(text) && (seit >= 5 || (seit >= 3 && neu))) || seit >= 8) zu();
   });
   zu();
@@ -236,7 +257,7 @@ async function baueHome() {
       const d = await book(b), ch = d.find(x => x[0] === c1);
       const vers = ch ? ch[1].filter(([n]) => n >= v1 && (c1 !== c2 || n <= v2)) : [];
       // ein Satz mit wörtlicher Rede, sonst der erste Vers
-      const kern = (INHALT.kern || {})[b + '/' + c1];
+      const kern = KERN[b + '/' + c1];
       const gut = vers.find(([n]) => n === kern) || vers.find(([, s]) => /[:«„"]/.test(s) && s.length < 220) || vers[0];
       if (gut) { let x = gut[1].trim().replace(/[,;:]$/, ''); if (x.length > 200) x = x.slice(0, 190).replace(/\s\S*$/, '') + ' …'; $('evText').textContent = window.zitat(x); }
     } catch {}

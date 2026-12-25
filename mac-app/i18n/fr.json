@@ -5584,7 +5584,7 @@
 "# Kapitel": "# chapitres",
 "# Psalmen": "# psaumes",
 "# Bücher": "# livres",
-"Bibel (zuletzt gelesenes Kapitel, gemerkte Kapitel, Schriftgrösse)": "Bible (dernier chapitre lu, chapitres marqués, taille du texte)",
+"Bibel (zuletzt gelesenes Kapitel, gemerkte Kapitel, Schrift und Ansicht)": "Bible (dernier chapitre lu, chapitres marqués, texte et affichage)",
 "lokal. Der Bibeltext ist fest in Lumen eingebaut; auch die Suche nach Stellen und Wörtern läuft ohne Internet": "local. Le texte de la Bible est intégré à Lumen ; la recherche de passages et de mots fonctionne aussi sans Internet",
 "Hallo, Lumen hat {0} gesperrt, die ich gerne öffnen möchte.": "Bonjour, Lumen a bloqué {0} que j’aimerais ouvrir.",
 "Hallo, Lumen hält einen Download zurück, den ich gerne öffnen möchte: {0}": "Bonjour, Lumen retient un téléchargement que j’aimerais ouvrir : {0}",
@@ -8743,5 +8743,16 @@
 "Nimm dir ein paar Minuten für deinen Abend.": "Prends quelques minutes pour ta soirée.",
 "Heute Nacht {0} bis {1} Uhr": "Cette nuit, de {0} à {1}",
 "Mitteilungen und Zeiten (welche Themen dich erreichen, «Heute alles still», «Diskret anzeigen», Bettzeit und Aufstehen je Wochentag)": "Notifications et horaires (les thèmes qui te parviennent, « Silence pour aujourd’hui », « Affichage discret », coucher et lever pour chaque jour de la semaine)",
-"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "uniquement sur cet appareil. Lumen calcule sur l’appareil, à partir du journal, quel rappel est encore utile aujourd’hui, par exemple si la routine du matin est déjà faite. Avec « Affichage discret », les notifications ne contiennent ni nom ni contenu"
+"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "uniquement sur cet appareil. Lumen calcule sur l’appareil, à partir du journal, quel rappel est encore utile aujourd’hui, par exemple si la routine du matin est déjà faite. Avec « Affichage discret », les notifications ne contiennent ni nom ni contenu",
+"Ein guter Anfang, wenn du neu beginnst": "Un bon début si tu commences",
+"Hier hast du zuletzt gelesen": "C’est ici que tu t’es arrêté",
+"Das Evangelium nach": "L’Évangile selon",
+"Versnummern zeigen": "Afficher les numéros des versets",
+"Die Zwischentitel und Einführungen stammen von Lumen und gehören nicht zum Bibeltext.": "Les intertitres et les introductions sont de Lumen et ne font pas partie du texte biblique.",
+"In vielen heutigen Bibeln: Psalm #": "Dans beaucoup de Bibles actuelles : psaume #",
+"In vielen heutigen Bibeln: Psalm #–#": "Dans beaucoup de Bibles actuelles : psaumes #–#",
+"etwa # Minuten": "environ # minutes",
+"etwa # Stunden": "environ # heures",
+"1 Kapitel": "1 chapitre",
+"Testament": "Testament"
 }

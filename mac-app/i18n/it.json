@@ -5568,7 +5568,7 @@
 "# Kapitel": "# capitoli",
 "# Psalmen": "# salmi",
 "# Bücher": "# libri",
-"Bibel (zuletzt gelesenes Kapitel, gemerkte Kapitel, Schriftgrösse)": "Bibbia (ultimo capitolo letto, capitoli segnati, dimensione del testo)",
+"Bibel (zuletzt gelesenes Kapitel, gemerkte Kapitel, Schrift und Ansicht)": "Bibbia (ultimo capitolo letto, capitoli segnati, testo e visualizzazione)",
 "lokal. Der Bibeltext ist fest in Lumen eingebaut; auch die Suche nach Stellen und Wörtern läuft ohne Internet": "locale. Il testo della Bibbia è integrato in Lumen; anche la ricerca di passi e parole funziona senza Internet",
 "Hallo, Lumen hat {0} gesperrt, die ich gerne öffnen möchte.": "Ciao, Lumen ha bloccato {0} che vorrei aprire.",
 "Hallo, Lumen hält einen Download zurück, den ich gerne öffnen möchte: {0}": "Ciao, Lumen trattiene un download che vorrei aprire: {0}",
@@ -8727,5 +8727,16 @@
 "Nimm dir ein paar Minuten für deinen Abend.": "Prenditi qualche minuto per la tua serata.",
 "Heute Nacht {0} bis {1} Uhr": "Stanotte dalle {0} alle {1}",
 "Mitteilungen und Zeiten (welche Themen dich erreichen, «Heute alles still», «Diskret anzeigen», Bettzeit und Aufstehen je Wochentag)": "Notifiche e orari (quali temi ti raggiungono, «Oggi tutto in silenzio», «Mostra con discrezione», ora di dormire e sveglia per ogni giorno della settimana)",
-"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "solo su questo dispositivo. Lumen calcola sul dispositivo, a partire dal diario, quale promemoria serve ancora oggi, per esempio se la routine del mattino è già fatta. Con «Mostra con discrezione» le notifiche non contengono né nomi né contenuti"
+"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "solo su questo dispositivo. Lumen calcola sul dispositivo, a partire dal diario, quale promemoria serve ancora oggi, per esempio se la routine del mattino è già fatta. Con «Mostra con discrezione» le notifiche non contengono né nomi né contenuti",
+"Ein guter Anfang, wenn du neu beginnst": "Un buon inizio se cominci ora",
+"Hier hast du zuletzt gelesen": "Qui hai letto l’ultima volta",
+"Das Evangelium nach": "Il Vangelo secondo",
+"Versnummern zeigen": "Mostra i numeri dei versetti",
+"Die Zwischentitel und Einführungen stammen von Lumen und gehören nicht zum Bibeltext.": "I titoletti e le introduzioni sono di Lumen e non fanno parte del testo biblico.",
+"In vielen heutigen Bibeln: Psalm #": "In molte Bibbie di oggi: salmo #",
+"In vielen heutigen Bibeln: Psalm #–#": "In molte Bibbie di oggi: salmi #–#",
+"etwa # Minuten": "circa # minuti",
+"etwa # Stunden": "circa # ore",
+"1 Kapitel": "1 capitolo",
+"Testament": "Testamento"
 }

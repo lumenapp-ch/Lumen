@@ -5532,7 +5532,7 @@
 "# Kapitel": "# chapters",
 "# Psalmen": "# psalms",
 "# Bücher": "# books",
-"Bibel (zuletzt gelesenes Kapitel, gemerkte Kapitel, Schriftgrösse)": "Bible (last chapter read, bookmarked chapters, font size)",
+"Bibel (zuletzt gelesenes Kapitel, gemerkte Kapitel, Schrift und Ansicht)": "Bible (last chapter read, bookmarked chapters, text and display settings)",
 "lokal. Der Bibeltext ist fest in Lumen eingebaut; auch die Suche nach Stellen und Wörtern läuft ohne Internet": "local. The Bible text is built into Lumen; searching for passages and words also works without internet",
 "Hallo, Lumen hat {0} gesperrt, die ich gerne öffnen möchte.": "Hi, Lumen blocked {0} that I’d like to open.",
 "Hallo, Lumen hält einen Download zurück, den ich gerne öffnen möchte: {0}": "Hi, Lumen is holding back a download I’d like to open: {0}",
@@ -8697,5 +8697,16 @@
 "Nimm dir ein paar Minuten für deinen Abend.": "Take a few minutes for your evening.",
 "Heute Nacht {0} bis {1} Uhr": "Tonight {0} to {1}",
 "Mitteilungen und Zeiten (welche Themen dich erreichen, «Heute alles still», «Diskret anzeigen», Bettzeit und Aufstehen je Wochentag)": "Notifications and times (which topics reach you, “All quiet today”, “Show discreetly”, bedtime and getting up for each day of the week)",
-"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "on this device only. Lumen works out on the device, from the journal, which reminder is still needed today, for example whether the morning routine is already done. With “Show discreetly”, notifications contain neither names nor content"
+"nur auf diesem Gerät. Welche Erinnerung heute noch nötig ist, rechnet Lumen auf dem Gerät aus dem Tagebuch aus, zum Beispiel ob die Morgenroutine schon gemacht ist. Mit «Diskret anzeigen» stehen in den Mitteilungen weder Namen noch Inhalt": "on this device only. Lumen works out on the device, from the journal, which reminder is still needed today, for example whether the morning routine is already done. With “Show discreetly”, notifications contain neither names nor content",
+"Ein guter Anfang, wenn du neu beginnst": "A good place to start",
+"Hier hast du zuletzt gelesen": "This is where you left off",
+"Das Evangelium nach": "The Gospel according to",
+"Versnummern zeigen": "Show verse numbers",
+"Die Zwischentitel und Einführungen stammen von Lumen und gehören nicht zum Bibeltext.": "The section headings and introductions were written for Lumen and are not part of the Bible text.",
+"In vielen heutigen Bibeln: Psalm #": "In many modern Bibles: Psalm #",
+"In vielen heutigen Bibeln: Psalm #–#": "In many modern Bibles: Psalms #–#",
+"etwa # Minuten": "about # minutes",
+"etwa # Stunden": "about # hours",
+"1 Kapitel": "1 chapter",
+"Testament": "Testament"
 }

@@ -172,6 +172,8 @@ html.th-dunkel #leiste{background:#16181d}
 /* Am iPhone im Apple-Aussehen (ios.css): Der Bibeltext und seine Titel behalten die Buchschrift, die Leiste bleibt ruhig */
 html.ios-nativ:not(.th-dunkel) #leiste{background:#f2f2f7}html.ios-nativ.th-dunkel #leiste{background:#000}
 html.ios-nativ #leiste#leiste .knopf,html.ios-nativ #prev#prev{background:none!important}
+/* Das iPhone nimmt sonst die erste Überschrift jeder Seite weg; hier sagt nur sie, welche Bücher das sind */
+html.ohne-titel #gruppe#gruppe #gruppeName,.ohne-titel #gruppe#gruppe #gruppeName{display:block!important}
 html #gruppeZu#gruppeZu,html.th-dunkel #gruppeZu#gruppeZu{background:rgba(20,14,8,.55)!important;color:#fff!important}
 #kopf :is(h1,.buchzeile,.worum),#txt h2{font-family:LumenTitel,Georgia,serif!important;letter-spacing:0!important}
 #kopf h1{font-size:76px!important;font-weight:500!important}#kopf.wort h1{font-size:46px!important}
