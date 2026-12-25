@@ -334,6 +334,8 @@ def ohne_ruhende_teile():
         s, a = re.subn(r",? ?\['" + k + r"', '[^']*'\]", '', s)
         s, b = re.subn(r"(?<=[ {])" + k + r": '[^']*',? ?", '', s)
         assert a == 1 and b == 1, 'symbole.js: Eintrag ' + k + ' nicht gefunden'
+    s += (dst / 'symbole-schatten.js').read_text(encoding='utf-8')   # Schatten ohne SVG-Filter
+    (dst / 'symbole-schatten.js').unlink()
     p.write_text(s, encoding='utf-8')
 ohne_ruhende_teile()
 
