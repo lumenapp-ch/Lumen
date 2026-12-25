@@ -896,6 +896,7 @@ section details p a{text-decoration:underline;text-underline-offset:3px}
 .ende h2{font-size:46px}
 h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 }
+.apps{align-items:start}
 .sti{padding:120px 0 130px}
 .sti .lead{font-size:21px;margin-top:22px;max-width:34em}
 .sti .gross{display:grid;grid-template-columns:1.05fr 1fr;margin-top:56px;border-radius:28px;overflow:hidden;background:#26304f;color:#fff}
