@@ -46,7 +46,7 @@ window.LUMEN_EINF = {
       { t: 'Warum', s: 'In einem schwachen Moment ist Lumen schnell gelöscht. Dieser Code verhindert das.', o: 'codew' },
       { t: 'Nur sie', s: 'Gib ihr dein iPhone und schau weg. Sie legt den Code fest und behält ihn für sich.', o: 'codet' },
       { t: 'Ihr Account', s: 'Fragt das iPhone nach einem Apple Account, nimmt sie ihren eigenen. Sonst liesse sich der Code zurücksetzen.', o: 'codea' },
-      { t: 'Anleitung', s: 'Jeder Schritt steht unter «Mehr» › «Apps sperren» › «Lumen fest machen».', o: 'codes' }] },
+      { t: 'Anleitung', s: 'Jeder Schritt steht unter «Mehr» › «Einstellungen» › «Apps sperren», ganz oben.', o: 'codes' }] },
     { licht: 'gold', h: 'Lumen als Widget', lead: ausr === 'ohne' ? 'Suche, Aufgaben und Wetter siehst du, ohne Lumen zu öffnen.' : 'Suche, Bibelwort und Wetter siehst du, ohne Lumen zu öffnen.', o: 'heim', pt: [
       { t: 'Halten', s: 'Halte eine leere Stelle auf dem Home-Bildschirm gedrückt, bis die Symbole wackeln.', o: 'halten' },
       { t: 'Menü', s: 'Tippe oben links auf den Knopf zum Bearbeiten, dann auf «Widget hinzufügen».', o: 'zufuegen' },

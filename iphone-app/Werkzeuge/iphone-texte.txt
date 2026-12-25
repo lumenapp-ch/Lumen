@@ -327,7 +327,7 @@ Gib ihr dein iPhone und schau weg. Sie legt den Code fest und behält ihn für s
 Ihr Account || Son compte || Il suo account || Their account
 Fragt das iPhone nach einem Apple Account, nimmt sie ihren eigenen. Sonst liesse sich der Code zurücksetzen. || Si l’iPhone demande un compte Apple, elle indique le sien. Sinon, le code pourrait être réinitialisé. || Se l’iPhone chiede un Apple Account, lei usa il suo. Altrimenti il codice si potrebbe reimpostare. || If the iPhone asks for an Apple Account, they use their own. Otherwise the passcode could be reset.
 Anleitung || Étapes || Istruzioni || Steps
-Jeder Schritt steht unter «Mehr» › «Apps sperren» › «Lumen fest machen». || Chaque étape est sous « Plus » › « Bloquer des apps » › « Rendre Lumen permanent ». || Ogni passo è in «Altro» › «Bloccare app» › «Rendere Lumen permanente». || Every step is under “More” › “Block apps” › “Make Lumen permanent”.
+Jeder Schritt steht unter «Mehr» › «Einstellungen» › «Apps sperren», ganz oben. || Chaque étape est sous « Plus » › « Réglages » › « Bloquer des apps », tout en haut. || Ogni passo è in «Altro» › «Impostazioni» › «Bloccare app», in alto. || Every step is under “More” › “Settings” › “Block apps”, right at the top.
 Bildschirmzeit-Code || Code Temps d’écran || Codice Tempo di utilizzo || Screen Time passcode
 Dein eigener Account || Ton propre compte || Il tuo account || Your own account
 Lumen fest machen (Bildschirmzeit-Code) || Rendre Lumen permanent (code Temps d’écran) || Rendere Lumen permanente (codice Tempo di utilizzo) || Make Lumen permanent (Screen Time passcode)
