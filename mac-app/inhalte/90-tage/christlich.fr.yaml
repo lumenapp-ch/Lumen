@@ -1,60 +1,99 @@
 # Fassung «christlich» (fr), wie christlich.de.yaml.
+1:
+  i: 'Aujourd’hui, tu commences un chemin de 90 jours. Dieu t’aime, et c’est justement pour cela qu’il te parle clairement : la pornographie et la masturbation sont des péchés. Elles te séparent de lui et font des personnes une marchandise. Il veut t’en libérer. À la femme surprise en adultère, Jésus dit les deux choses : « Je ne vous condamne pas non plus. Allez, et ne péchez plus » (Jn 8,11). Ce chemin te coûtera quelque chose. Si tu tombes, tu te relèves, tu l’avoues à Dieu et tu continues. Tu ne marches pas seul, le Christ marche avec toi.'
 3:
-  i: 'La culpabilité dit : « J’ai fait quelque chose de mal. » La honte dit : « Je suis mauvais. » La culpabilité mène à la conversion, la honte à la cachette, et dans la cachette l’habitude grandit. Les anciens maîtres spirituels le savaient déjà : le mal veut que tout reste secret. Celui qui met en lumière lui enlève son pouvoir.'
+  i: 'La culpabilité dit : « J’ai fait le mal. » C’est vrai, et il est bon de le dire. Le repentir fait mal, mais il ramène à la maison. La fausse honte dit : « Je suis perdu, on ne peut rien pour moi. » C’est un mensonge, et il te pousse à te cacher. Le mal veut que tout reste secret. Qui met son péché en lumière lui enlève son pouvoir.'
+5:
+  i: 'L’envie donne l’impression de grandir sans cesse jusqu’à ce qu’on cède. Ce n’est pas vrai. Elle monte comme une vague, atteint un sommet et redescend si tu ne la nourris pas. Il te faut pourtant combattre, et tout de suite : invoque Dieu et va-t’en. Dans ce combat, Paul ne conseille pas de résister sur place, mais de fuir : « Fuyez l’impudicité » (1 Co 6,18). Ressentir une envie n’est pas un péché. Ce qui compte, c’est ce que ta volonté en fait.'
+8:
+  vor: Si je tombe, alors je me mets aussitôt à genoux, je dis « Père, j’ai péché » et je le raconte le jour même à ma personne de confiance.
 9:
-  i: 'La miséricorde de Dieu est plus grande que toute chute. Ce n’est pas une récompense pour les bons jours, mais un cadeau précisément pour les jours difficiles. La Bible est pleine de personnes qui sont tombées et que Dieu a rencontrées à nouveau : David, Pierre, Paul.'
-  a: Lis lentement le psaume 51 et prie cinq fois « Jésus, j’ai confiance en toi ».
-  f: Où ai-je du mal à accueillir la miséricorde ?
+  i: 'Aucun péché n’est plus grand que la miséricorde de Dieu. David, Pierre et Paul sont tombés bien bas, et Dieu leur a pardonné. Mais la miséricorde ne veut pas dire que le péché est sans importance. Il a coûté la vie au Christ. Qui pèche en comptant sur le pardon se moque de lui. À qui se repent, tout est pardonné, même le pire. Aie donc les deux : la crainte respectueuse de Dieu et une confiance sans limites.'
+  a: Lis lentement le psaume 51. David n’y embellit rien. Prie ensuite cinq fois lentement « Seigneur Jésus, aie pitié de moi ».
+  f: Est-ce que je prends la miséricorde trop à la légère, ou est-ce que je lui fais trop peu confiance ?
+  vor: 'Si je pense aujourd’hui à mes fautes, alors je dis : « Seigneur Jésus, aie pitié de moi. »'
+  g: Seigneur Jésus, tu m’as aimé jusqu’à la mort, et je t’ai répondu par le péché. Pardonne-moi. Ne me laisse jamais abuser de ton amour ni jamais en douter. Amen.
+10:
+  i: Certains croient que Dieu pardonne et continuent pourtant de traîner leurs anciens péchés. Si tu t’es repenti et si tu as avoué ta faute devant Dieu, il ne te la reproche plus, et tu ne dois pas le faire non plus. Ce qui reste, c’est la tâche de réparer ce que tu peux et de remercier Dieu par ta vie. Et si tu n’as encore rien avoué ? Alors l’inquiétude en toi n’est pas une ennemie. Elle t’appelle.
+  vor: Si un péché avoué me tourmente aujourd’hui, alors je dis « Il est pardonné » et j’en remercie Dieu. S’il n’est pas encore avoué, alors je l’avoue maintenant.
+  a: 'Écris ce qui te pèse encore. Fais deux colonnes : « déjà avoué » et « encore à avouer ». Barre la première. Garde la seconde pour le jour 13.'
 12:
-  i: Un faux pas est un pas isolé. Une rechute, c’est abandonner et revenir aux anciens schémas. Une habitude profondément enracinée ne se surmonte pas en un jour, et Dieu le sait. Ce n’est pas un permis, mais une raison d’espérer. Si tu tombes plusieurs fois coup sur coup, c’est le signe qu’il faut chercher plus d’aide, pas la preuve que tu échoues.
-  a: 'Fixe ce que tu fais dans les 24 heures après une chute : te confesser devant Dieu, informer ta personne de confiance, adapter ton plan. Cela va dans ton plan. Sous « Services d’aide », tu trouves des professionnels si tu as besoin de plus de soutien.'
+  i: 'Un faux pas est un pas isolé. Une rechute, c’est abandonner et revenir aux anciens schémas. Deux choses sont vraies. La première : l’acte est et reste un péché, même la centième fois. La seconde : une habitude profondément enracinée ne se surmonte pas en un jour, et Dieu connaît ton cœur. Ce n’est pas un permis. Tu es tenu d’employer les moyens que tu as. Si tu tombes plusieurs fois coup sur coup, cherche plus d’aide.'
+  a: 'Fixe ce que tu fais dans les 24 heures après une chute : te repentir, avouer devant Dieu, écrire à ta personne de confiance, adapter ton plan. Cela va dans ton plan. Sous « Services d’aide », tu trouves des professionnels si tu as besoin de plus de soutien.'
 13:
-  t: Confesser, un nouveau départ
+  t: Avouer honnêtement
   v:
-  - Si nous confessons nos péchés, lui qui est fidèle et juste va jusqu’à pardonner nos péchés et nous purifier de toute injustice.
-  - 1 Joh 1,9
-  i: Ce que tu dis devant Dieu perd son pouvoir dans l’ombre. Il n’est pas un juge qui t’attend pour te condamner, mais un Père qui pardonne. Beaucoup deviennent encore plus libres quand ils le disent aussi à un pasteur ou à un chrétien mûr.
-  vor: Si je tombe, alors je l’apporte honnêtement devant Dieu le jour même.
-  a: Apporte aujourd’hui devant Dieu, dans une prière honnête, ce qui te pèse. Réfléchis à quel pasteur ou chrétien mûr tu pourrais en parler.
-  f: Qu’est-ce qui m’empêche de confesser honnêtement ?
-  g: Seigneur Jésus, tu pardonnes. Donne-moi le courage d’être honnête devant toi et devant les autres. Amen.
+  - Confessez donc vos fautes l’un à l’autre, et priez les uns pour les autres, afin que vous soyez guéris.
+  - Jak 5,16
+  i: 'Qui dit seulement « Je suis un pécheur, voilà tout » n’a encore rien avoué. Avouer, c’est appeler le péché par son nom, sans excuse et sans accuser les autres. D’abord devant Dieu : se repentir, avouer, prendre la ferme résolution de ne plus le faire. Jacques va plus loin et dit : « l’un à l’autre ». Dire devant une personne ce qui s’est passé coûte beaucoup, et c’est justement ce qui libère. Les détails ne sont pas nécessaires, la vérité oui.'
+  vor: Si je tombe, alors je l’avoue le jour même devant Dieu et je n’attends pas de me sentir mieux.
+  a: Prends 15 minutes. Demande la lumière à Dieu, parcours les dix commandements et écris ce que tu trouves. Dis-le ensuite à haute voix devant lui. Réfléchis après cela à quel pasteur ou à quel chrétien mûr tu le diras dans les prochains jours, et prends rendez-vous.
+  f: Y a-t-il un péché que j’ai jusqu’ici caché ou minimisé ?
+  g: Ô mon Dieu, je regrette de tout mon cœur de t’avoir offensé, car tu es bon et tu m’aimes. Je ne veux plus pécher et je veux en éviter l’occasion. Aie pitié de moi. Amen.
+  hilfe: Es-tu sans cesse tourmenté par le doute d’être vraiment pardonné ? Alors n’avoue pas toujours la même chose en recommençant du début. Parles-en avec un pasteur et tiens-toi à ce qu’il te dit.
+14:
+  i: 'La parole du jour 1 revient : Dieu fait toutes choses nouvelles, pas seulement au début, mais chaque fois que tu te convertis. Après deux semaines, tu sais ce qu’il faut faire après une chute : se repentir, avouer, se relever, continuer. Le but reste de ne plus tomber. Certains ressentent maintenant de l’agitation ou de l’irritation, d’autres presque rien. Ni l’un ni l’autre ne dit si tu y arriveras.'
+16:
+  vor: Si une pensée impure vient, alors je dis aussitôt « Seigneur Jésus » et je me tourne vers ce que je suis en train de faire.
 18:
-  i: 'Depuis le jour 1, tu fais chaque soir une courte relecture. Aujourd’hui, tu apprends une forme plus complète, que les chrétiens pratiquent depuis des siècles : remercier, demander la lumière, regarder la journée, demander pardon, confier le lendemain à Dieu. Cinq minutes qui rendent la journée honnête.'
+  i: 'Depuis le jour 1, tu fais chaque soir un bref retour sur ta journée. Aujourd’hui, tu apprends une forme plus complète, que les chrétiens pratiquent depuis des siècles : remercier, demander la lumière, regarder la journée, demander pardon, prendre une résolution pour demain. Au quatrième pas, ne passe pas trop vite. Le repentir est plus qu’un regret : tu as de la peine parce que tu as blessé Dieu. Cinq minutes qui rendent la journée honnête.'
 19:
   t: Une communauté qui fortifie
   v:
-  - Ne délaissons pas nos assemblées, mais encourageons-nous mutuellement.
-  - Hebr 10,25
-  i: Tu ne luttes pas seulement avec des outils, mais à partir d’une source. Dans le culte, à la sainte cène et dans la communauté des croyants, tu es fortifié. Celui qui croit seul se fatigue plus vite.
-  vor: Si je suis fatigué cette semaine, alors je vais quand même au culte.
+  - Ayons l’œil ouvert les uns sur les autres pour nous exciter à la charité et aux bonnes œuvres.
+  - Hebr 10,24
+  i: 'Personne ne croit longtemps tout seul. La lettre aux Hébreux reproche ouvertement à certains d’avoir pris l’habitude de ne plus venir à l’assemblée. Au culte, tu entends la parole de Dieu même quand elle ne te convient pas, et des gens remarquent quand tu manques. Tu as besoin des deux dans ce combat. Ne va pas non plus distraitement à la sainte Cène : « Que chacun donc s’éprouve soi-même », écrit Paul (1 Co 11,28). Mets d’abord en ordre ce qui se trouve entre toi et Dieu.'
+  vor: Si je n’ai pas envie le dimanche, alors je vais quand même au culte.
   a: Prévois fermement pour cette semaine un culte ou une rencontre avec d’autres chrétiens.
   g: Seigneur, merci pour la communauté des croyants. Fortifie-moi par elle. Amen.
+  f: Qui remarquerait que ma foi se fatigue ?
 21:
   v:
-  - Soyez forts et courageux ! Ne craignez pas, car le Seigneur ton Dieu marche avec toi.
+  - Soyez forts et remplis de courage ; car c’est le Seigneur, ton Dieu, qui marche avec toi.
   - Dtn 31,6
   g: Merci, Seigneur, pour ces trois semaines. Tu marches avec moi. Amen.
 22:
   t: Être un gardien
   v:
-  - Garde ton cœur plus que toute autre chose, car de lui jaillissent les sources de la vie.
+  - Garde ton cœur avant toute chose, car de lui jaillissent les sources de la vie.
   - Spr 4,23
   i: 'Dans la Bible, Joseph est un homme qui parlait peu et agissait. Il protégeait ce qui lui était confié et partit au milieu de la nuit quand le danger menaçait. Toi aussi, tu peux protéger ce qui t’est confié : ton cœur, ton temps, les personnes autour de toi.'
   g: Seigneur, fais de moi un gardien fidèle de tout ce que tu m’as confié. Amen.
+26:
+  i: 'Le mouvement fait partie des meilleurs outils contre l’envie. Pour d’autres dépendances, par exemple le tabac, c’est bien établi : dix à quinze minutes de mouvement soutenu suffisent à diminuer nettement une forte envie pendant un moment. Qui bouge régulièrement dort mieux, est moins irritable et se sent moins souvent vide. Le mouvement ne remplace ni une conversation ni la prière, mais il te donne un sol ferme. C’est pourquoi chaque jour de ce chemin comporte un petit objectif de mouvement.'
+27:
+  i: 'Certaines apps te rendent vraiment service. D’autres sont là seulement parce qu’elles l’ont toujours été, et elles te coûtent chaque jour du temps, du calme et parfois davantage. Aujourd’hui, tu les passes en revue une par une et tu te demandes : ai-je besoin de toi, ou me suis-je seulement habitué à toi ?
+
+
+    Renoncer fait mal. Jésus le dit ouvertement : « Si quelqu’un veut venir après moi, qu’il se renonce lui-même, qu’il porte sa croix chaque jour, et me suive » (Lc 9,23). Il n’y a pas moyen de le suivre sans renoncement. Ce que tu lâches fait de la place pour lui.'
+  g: Seigneur, tu sais à quoi je suis attaché. Je te le donne, même si cela fait mal. Tu as plus de valeur pour moi. Amen.
+30:
+  i: 'Certains déclencheurs sont en dehors de toi : seul à la maison, tard dans la nuit, un appareil précis, une chambre d’hôtel, des vacances sans structure. Qui les connaît et les recherche sans nécessité joue avec le feu et en est déjà responsable. Jésus dit qu’il vaut mieux s’arracher l’œil que de se laisser entraîner par lui au péché (Mt 5,29). C’est une image, mais il parle sérieusement : sépare-toi de ce qui te fait tomber.'
+31:
+  i: Le prophète Élie était à bout et voulait mourir. Dieu ne lui a pas fait de sermon, il lui a d’abord donné du pain, de l’eau et du sommeil. La faim, la colère, la solitude et la fatigue rendent chacun vulnérable. Elles n’excusent pas le péché, mais elles te montrent où tu es attaquable. Une ville renforce son rempart là où il est le plus faible. Fais de même.
+33:
+  g: Seigneur, sois ma protection et ma force dans le combat. Amen.
 41:
   i: 'Derrière l’ennui, la solitude, la pression et la blessure se cache souvent un désir plus profond : de proximité, de repos, de reconnaissance ou de vie. Le Père de l’Église Augustin écrivait : « Notre cœur est sans repos tant qu’il ne repose pas en toi. » Le désir est bon. Il s’agit de le combler là où il est vraiment rassasié.'
+48:
+  i: 'On ne parle pas avec la tentation. Ève a répondu au serpent, et c’est ainsi que tout a commencé. Jésus n’a opposé au diable que la parole de Dieu et l’a renvoyé. Si une excuse te vient à l’esprit, mets-la à la porte : « C’est une pensée, et je n’en veux pas. » Prie ensuite brièvement et fais la prochaine chose à faire. Qui fait face à la tentation avec courage lui enlève sa force. Qui négocie avec elle lui en donne.'
+51:
+  vor: Si j’ai envie aujourd’hui de quelque chose dont je n’ai pas besoin, alors j’y renonce une fois exprès et je prie brièvement à la place.
+  a: 'Choisis un jour fixe de la semaine où tu renonces à quelque chose, par exemple un repas, des sucreries, l’alcool ou le divertissement à l’écran. Utilise le temps gagné pour la prière. Pour aujourd’hui, une seule chose suffit. Garde la mesure : le jeûne doit te rendre libre, ni malade ni orgueilleux.'
 53:
   i: Les premiers chrétiens priaient déjà ce verset de psaume dans chaque détresse, jour et nuit. Une courte prière ne demande pas de concentration et convient à chaque moment. Elle te rappelle que tu n’es pas seul dans la vague.
 54:
   t: Sous les ailes de Dieu
   v:
-  - Il te couvre de ses ailes, tu as sous son pennage un refuge.
+  - Il te couvrira de ses ailes, et sous ses plumes tu trouveras un refuge.
   - Ps 91,4
   i: Le psaume 91 est un psaume de protection que l’on prie depuis des millénaires dans le danger. Il décrit Dieu comme un oiseau qui abrite ses petits sous ses ailes. Celui qui le connaît par cœur a une prière forte dans la tentation.
   vor: Si je suis tenté aujourd’hui, alors je prie le début du psaume 91.
   a: Apprends par cœur le psaume 91,1–4 et prie-le aujourd’hui dans chaque situation difficile.
   f: Où est-ce que je cherche refuge quand c’est difficile ?
   g: Seigneur, tu es mon refuge et ma forteresse, mon Dieu en qui je me confie. Amen.
+56:
+  i: 'Ton plan d’urgence est maintenant complet : fuir, prier, respirer calmement, appeler quelqu’un, faire quelque chose de bien. Et tu as une arme qui agit déjà avant : le renoncement fixe de chaque semaine. Le bouton d’urgence de Lumen te montre le plan chaque fois que tu en as besoin.'
 58:
   t: Silence devant Dieu
   i: Dans le silence devant Dieu, tu n’as rien à accomplir. Tu es simplement là et tu te laisses regarder. Beaucoup de ceux qui luttent contre une habitude vivent les temps de silence avec Dieu comme le lieu où le cœur trouve le repos.
@@ -66,7 +105,7 @@
 60:
   t: Remercier et louer
   v:
-  - Mon âme exalte le Seigneur, exulte mon esprit en Dieu, mon Sauveur.
+  - Mon âme glorifie le Seigneur. Et mon esprit tressaille de joie en Dieu, mon Sauveur.
   - Lk 1,46–47
   i: 'Dans son cantique, Marie a loué Dieu au milieu d’une situation incertaine. La louange change le regard : loin de ce qui manque, vers ce que Dieu fait. Celui qui loue a moins de place pour le vide.'
   vor: Si je deviens agité aujourd’hui, alors je dis à Dieu une phrase de louange.
@@ -74,27 +113,41 @@
   f: Pour quoi puis-je louer Dieu aujourd’hui ?
   g: Seigneur, mon âme exalte ta grandeur. Merci pour tout ce que tu fais pour moi. Amen.
 61:
-  i: Tu n’as pas à tout réussir par tes propres forces. L’Esprit Saint habite en toi et prie en toi, même quand les mots te manquent. Il ne donne pas seulement la force contre le mal, mais la joie du bien.
+  i: Tu n’as pas à tout réussir par tes propres forces. Le Saint-Esprit veut habiter en toi, et ton corps est son temple. Mais Paul avertit aussi de ne pas l’attrister (Ep 4,30). Qui reste sciemment dans le péché devient sourd à sa voix. Qui se convertit l’entend de nouveau. Il ne te donne pas seulement la force contre le mal, mais la joie du bien.
 62:
   i: 'Paul décrit le combat spirituel avec l’image d’une armure : la vérité, la justice, la foi, la Parole de Dieu. Le combat pour un cœur pur n’est pas seulement de la psychologie. Mais tu n’y es pas seul.'
   vor: Quand la tentation est forte, alors je prie avec Éphésiens 6.
   a: Lis Éphésiens 6,10–18 et prie avec ce texte demain matin, pièce par pièce de l’armure.
   g: 'Seigneur, je revêts ton armure : la vérité, la justice, la foi et ta parole. Sois ma protection. Amen.'
 64:
-  i: 'La dernière étape commence par une bonne nouvelle : ta sexualité est bonne. Dieu l’a créée, elle n’est pas une ennemie. La pureté ne veut pas dire la mépriser, mais l’intégrer dans l’amour, avec le corps et l’âme.'
+  i: 'La dernière étape commence par une bonne nouvelle : ta sexualité est bonne. Dieu l’a créée, et il lui a donné un lieu, le mariage entre l’homme et la femme, fidèle et pour toujours. Là, elle est sainte. En dehors, elle promet ce qu’elle ne peut pas tenir et devient péché. La pureté ne veut pas dire la mépriser. Elle veut dire l’estimer si haut qu’on ne la gaspille pas.'
 66:
-  i: 'Le philosophe et futur pape Jean-Paul II a écrit que le contraire de l’amour n’est pas la haine, mais l’utilisation d’une personne. L’amour demande : qu’est-ce qui est bon pour toi ? L’utilisation demande : qu’est-ce que j’y gagne ? Chaque jour en liberté est un exercice de cet amour.'
+  i: 'Il y a deux manières d’aimer. Un ami, tu l’aimes en lui voulant du bien. On dit aussi qu’on aime le vin, mais là tu ne veux pas son bien, tu veux l’avoir. La pornographie fait des personnes du vin : on en jouit, puis on les met de côté. Le Christ a aimé à l’inverse. Il ne voulait rien avoir, il a donné sa vie. Chaque jour pur est un exercice de cet amour.'
 67:
-  i: 'Le corps dit quelque chose. Dans le mariage, il dit « Je me donne à toi tout entier et pour toujours ». La pornographie fait mentir le corps : elle montre un don là où il n’y en a pas. Celui qui le comprend ne cherche pas moins d’amour, mais un amour vrai.'
-  a: Lis lentement 1 Corinthiens 6,12–20 et écris une pensée qui te touche.
+  i: Paul écrit aux Corinthiens sans détour, et Corinthe était une ville pleine de tentations. Ton corps n’est pas ton jouet. Il est un temple du Saint-Esprit, et Dieu le ressuscitera. Dans le mariage, l’homme et la femme se donnent l’un à l’autre tout entiers et pour toujours, aussi avec leur corps. La pornographie montre un don de soi là où il n’y en a pas. Elle ment avec ce que Dieu a fait de bon.
+  a: Lis deux fois lentement 1 Co 6,12–20. Recopie la phrase qui te touche le plus et pose-la là où se trouve ton appareil le soir.
+68:
+  ls:
+    beziehung:
+      i: 'La fidélité commence avant le mariage, et elle se montre dans l’attente. Ce qui appartient au mariage reste réservé au mariage. C’est difficile aujourd’hui et cela fait souvent sourire. C’est pourtant une grande preuve d’amour : je te veux tout entier, et c’est pourquoi je ne prends pas d’avance ce que je ne t’ai pas encore promis. Si vous avez déjà franchi cette limite, avouez-le devant Dieu et recommencez aujourd’hui, avec des règles claires entre vous.'
+    verheiratet:
+      i: 'Dans le mariage, la fidélité est plus que de ne pas tromper. Jésus parle de l’adultère dans le cœur (Mt 5,28). La pornographie est une forme d’infidélité, même si ton conjoint n’en sait rien. C’est douloureux à entendre. Mais tu as dit oui devant Dieu, et il te donne la force de le tenir. Une confiance blessée peut grandir à nouveau : avec du repentir, de l’honnêteté, de la patience et souvent un accompagnement.'
+    getrennt:
+      i: 'Si tu es veuf ou veuve, ton amour reste vrai, et tu peux pleurer la personne que tu as perdue. Si tu es séparé ou divorcé, écoute combien Jésus prend le mariage au sérieux : « Que l’homme ne sépare donc pas ce que Dieu a uni » (Mt 19,6). Il ne le dit pas pour te condamner. Ne cherche pas de remplacement rapide, ni à l’écran ni auprès d’une personne. Ce qui est juste pour toi maintenant, éclaircis-le dans la prière et avec un pasteur qui prend la Bible au sérieux.'
+73:
+  i: 'Une vraie amitié est l’un des moyens les plus forts contre le vide. Des amis qui partagent tes valeurs te rendent plus fort. Beaucoup trouvent un appui dans un groupe : un groupe de prière, un cercle d’hommes ou de femmes, un groupe de maison dans leur communauté.'
 76:
-  i: 'Le dimanche est un cadeau : un jour pour se reposer, pour le culte, pour les personnes et la création. Celui qui ne l’organise pas le perd facilement au profit de l’écran. Un bon dimanche donne de la force pour toute la semaine.'
+  i: Le dimanche est le jour du Seigneur. « Souviens-toi du jour du sabbat pour le sanctifier » est un commandement et non une recommandation. Le culte en fait partie, même si tu es fatigué ou que tu n’as pas envie. Dieu ne le demande pas parce qu’il en a besoin, mais parce que toi, tu en as besoin. Ensuite, il y a du temps pour le repos, pour les autres et pour la création. Qui ne donne pas le dimanche à Dieu le perd facilement devant l’écran.
   a: 'Planifie ton prochain dimanche : culte, quelque chose avec des personnes, quelque chose dans la nature, un vrai repos.'
+  vor: Si le dimanche vient, alors le culte est fixé, et tout le reste s’organise autour de lui.
+79:
+  a: 'Écris tes moments à risque et pour chacun ce que tu fais avant : protéger les appareils, informer des personnes, chercher un culte sur ton lieu de vacances, planifier les journées.'
+  g: Seigneur, fais que je veille. Accorde-moi une bonne vie et un jour une bonne mort, dans ta grâce. Amen.
 82:
-  i: 'Le chemin ne s’arrête pas au jour 90. Celui qui reste accompagné reste libre. Réfléchis à la suite : des conversations régulières avec ta personne de confiance, un groupe dans ta communauté, peut-être un pasteur.'
+  i: 'Le chemin ne s’arrête pas au jour 90. Qui reste accompagné tient mieux bon. Fixe trois choses aujourd’hui : des conversations régulières avec ta personne de confiance, une place fixe dans une communauté et un pasteur ou un chrétien mûr qui a le droit de te demander où tu en es vraiment.'
 85:
   t: Des modèles dans la foi
-  i: 'La Bible parle de personnes qui n’étaient pas sans défaut : David est tombé bas et est revenu, Pierre a renié Jésus et est devenu le roc de la communauté. Plus tard aussi, il y a eu des chrétiens dont la vie donne du courage. Un modèle dans la foi t’accompagne toute la vie.'
+  i: 'La Bible ne cache pas combien ses grandes figures sont tombées bas. David a commis l’adultère et fait tuer un homme. Pierre a renié Jésus trois fois. Ce qui a compté, c’est ce qui est venu après : David a avoué sans excuse, Pierre a pleuré amèrement et a plus tard donné sa vie pour le Christ. Ne cherche pas un modèle confortable. Cherches-en un qui s’est converti.'
   vor: Quand c’est difficile, alors je pense à mon modèle.
   a: Choisis une personne de la Bible ou de l’histoire de la foi comme modèle et lis quelque chose sur elle.
   f: Quel modèle me parle, et pourquoi ?
@@ -102,15 +155,15 @@
 86:
   a: Prie aujourd’hui pour tous ceux qui luttent contre la même tentation, avec tes propres mots ou avec le Notre Père.
 87:
-  i: Un plan de vie fixe les bonnes habitudes pour qu’elles ne disparaissent pas dans le quotidien. Cinq points fixes suffisent, par exemple prière, Bible, sommeil, mouvement et communauté. Ce n’est pas une loi, mais une rampe.
+  i: 'Un plan de vie fixe ce que tu as décidé, pour que cela ne disparaisse pas dans le quotidien. Cinq points fixes suffisent : la prière quotidienne, la Bible, le culte du dimanche, un renoncement par semaine, et assez de sommeil et de mouvement. Ne te propose pas trop de choses. Mais ce que tu te proposes, tiens-le, même les jours sans envie. La prière et le culte, eux, ne sont pas au choix.'
   ls:
     verheiratet:
-      i: Un plan de vie fixe les bonnes habitudes pour qu’elles ne disparaissent pas dans le quotidien. Cinq points fixes suffisent, par exemple prière, Bible, sommeil, mouvement et temps à deux. Ce n’est pas une loi, mais une rampe pour toi et votre mariage.
+      i: 'Un plan de vie fixe ce que tu as décidé, pour que cela ne disparaisse pas dans le quotidien. Cinq points fixes suffisent : la prière quotidienne, si possible aussi ensemble, la Bible, le culte du dimanche, un renoncement par semaine et du temps fixe à deux. Ne te propose pas trop de choses. Mais ce que tu te proposes, tiens-le. Tu portes une responsabilité devant Dieu, aussi pour ton conjoint et vos enfants.'
+    geweiht:
+      i: 'Un plan de vie fixe ce que tu as promis, pour que cela ne disparaisse pas dans le ministère. Cinq points fixes suffisent : la prière quotidienne, la Bible pour toi-même et pas seulement pour les autres, l’accompagnement spirituel, le renoncement et le repos, la communauté. Ce que tu te proposes, tiens-le. Les personnes qui te sont confiées en vivent aussi.'
+  a: Écris ton plan de vie en cinq points fixes pour le temps après ce chemin. Montre-le, si possible, à un pasteur ou à ta personne de confiance. Il va dans ton plan.
 89:
   a: 'Lis ta phrase du jour 1. Écris une courte relecture : qu’est-ce qui a changé ? Prépare pour demain quelque chose de beau : un culte, une rencontre, une fête.'
 90:
-  a: Fais la fête aujourd’hui ! Raconte-le à ta personne de confiance et remercie Dieu au culte ou dans la prière. Demain, ton diplôme t’attend.
-26:
-  i: 'Le mouvement fait partie des meilleurs outils contre l’envie. Pour d’autres dépendances, par exemple le tabac, c’est bien établi : dix à quinze minutes de mouvement soutenu suffisent à diminuer nettement une forte envie pendant un moment. Qui bouge régulièrement dort mieux, est moins irritable et se sent moins souvent vide. Le mouvement ne remplace ni une conversation ni la prière, mais il te donne un sol ferme. C’est pourquoi chaque jour de ce chemin comporte un petit objectif de mouvement.'
-33:
-  g: Seigneur, sois ma protection et ma force dans le combat. Amen.
+  a: Fais la fête aujourd’hui ! Remercie Dieu au culte ou dans la prière, et raconte-le à ta personne de confiance. Demain, ton diplôme t’attend.
+  vor: Si je me réveille demain, alors je remercie Dieu et je recommence.
