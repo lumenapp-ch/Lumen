@@ -166,7 +166,7 @@ struct FernInhalt: View {
                     .font(.footnote).foregroundStyle(Theme.muted)
             } else if let link = fern.link {
                 Text("Schick deiner Vertrauensperson diesen Link").font(.title.weight(.semibold))
-                Text("Sie öffnet ihn und schickt dir eine Bestätigung zurück.").foregroundStyle(Theme.muted)
+                Text("Sie öffnet ihn und schickt dir eine Bestätigung zurück. Die kommt als Nachricht, zum Beispiel im Chat.").foregroundStyle(Theme.muted)
                 ShareLink(item: link, message: Text("Magst du mich mit Lumen begleiten? Öffne einfach diesen Link:")) {
                     Label("Link schicken", systemImage: "square.and.arrow.up")
                 }
@@ -181,7 +181,7 @@ struct FernInhalt: View {
                 }
                 .tint(Theme.accent)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Bestätigung bekommen? Tippe sie an oder füge sie hier ein.").font(.callout)
+                    Text("Bestätigung bekommen? Tippe sie im Chat an oder füge sie hier ein.").font(.callout)
                     Button(fern.laeuft ? "Verbinde …" : "Bestätigung einfügen") {
                         let t = UIPasteboard.general.string ?? ""
                         Task { await fern.annehmen(t) }

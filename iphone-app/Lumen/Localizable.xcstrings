@@ -1879,24 +1879,24 @@
         }
       }
     },
-    "Bestätigung bekommen? Tippe sie an oder füge sie hier ein.": {
+    "Bestätigung bekommen? Tippe sie im Chat an oder füge sie hier ein.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirmation reçue ? Touche-la ou colle-la ici."
+            "value": "Confirmation reçue ? Touche-la dans le chat ou colle-la ici."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai ricevuto la conferma? Toccala o incollala qui."
+            "value": "Hai ricevuto la conferma? Toccala nella chat o incollala qui."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Got the confirmation? Tap it or paste it here."
+            "value": "Got the confirmation? Tap it in the chat or paste it here."
           }
         }
       }
@@ -12417,24 +12417,24 @@
         }
       }
     },
-    "Sie öffnet ihn und schickt dir eine Bestätigung zurück.": {
+    "Sie öffnet ihn und schickt dir eine Bestätigung zurück. Die kommt als Nachricht, zum Beispiel im Chat.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elle l’ouvre et te renvoie une confirmation."
+            "value": "Elle l’ouvre et te renvoie une confirmation. Tu la reçois en message, par exemple dans le chat."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo apre e ti rimanda una conferma."
+            "value": "Lo apre e ti rimanda una conferma. Ti arriva come messaggio, per esempio in chat."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "They open it and send you a confirmation back."
+            "value": "They open it and send you a confirmation back. It arrives as a message, for example in your chat."
           }
         }
       }

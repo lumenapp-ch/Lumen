@@ -18,7 +18,7 @@ window.lumenFern = (box, o = {}) => {
   }
   function zeigen(r) {
     if (r.stand === 'wartet') {
-      leer('Schick deiner Vertrauensperson diesen Link', 'Sie öffnet ihn und schickt dir eine Bestätigung zurück.');
+      leer('Schick deiner Vertrauensperson diesen Link', 'Sie öffnet ihn und schickt dir eine Bestätigung zurück. Die kommt als Nachricht, zum Beispiel im Chat.');
       const reihe = el('div', 'fernreihe');
       reihe.append(knopf('Link kopieren', 'go', async b => { await navigator.clipboard.writeText(r.link); b.textContent = 'Kopiert'; setTimeout(() => { b.textContent = 'Link kopieren'; }, 2000); }),
         knopf('Per E-Mail', 'fernzweit', () => frage('mail')));

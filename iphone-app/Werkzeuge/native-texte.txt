@@ -437,7 +437,7 @@ Die Dateien werden endgültig von diesem iPhone gelöscht.|Les fichiers seront d
 Das Löschen hat nicht geklappt.|La suppression a échoué.|L’eliminazione non è riuscita.|Deleting didn’t work.
 # Vertrauensperson aus der Ferne verbinden (Fern.swift)
 Schick deiner Vertrauensperson diesen Link|Envoie ce lien à ta personne de confiance|Invia questo link alla tua persona di fiducia|Send this link to your trusted person
-Sie öffnet ihn und schickt dir eine Bestätigung zurück.|Elle l’ouvre et te renvoie une confirmation.|Lo apre e ti rimanda una conferma.|They open it and send you a confirmation back.
+Sie öffnet ihn und schickt dir eine Bestätigung zurück. Die kommt als Nachricht, zum Beispiel im Chat.|Elle l’ouvre et te renvoie une confirmation. Tu la reçois en message, par exemple dans le chat.|Lo apre e ti rimanda una conferma. Ti arriva come messaggio, per esempio in chat.|They open it and send you a confirmation back. It arrives as a message, for example in your chat.
 Als QR-Code zeigen|Afficher en code QR|Mostra come codice QR|Show as QR code
 Deine Vertrauensperson begleitet dich ab jetzt.|Ta personne de confiance t’accompagne dès maintenant.|Da adesso la tua persona di fiducia ti accompagna.|Your trusted person is now with you.
 Frag sie, bevor du weitermachst.|Demande-lui avant de continuer.|Chiediglielo prima di continuare.|Ask them before you carry on.
@@ -449,7 +449,7 @@ Alles bereit|Tout est prêt|Tutto pronto|All set
 Beim nächsten Treffen richtet sie auch die Bildschirmzeit ein. Dann ist Lumen noch besser geschützt.|Lors de votre prochaine rencontre, elle réglera aussi le temps d’écran. Lumen sera alors encore mieux protégé.|Al prossimo incontro imposterà anche Tempo di utilizzo. Così Lumen sarà protetto ancora meglio.|Next time you meet, they’ll also set up Screen Time. Then Lumen is even better protected.
 Magst du mich mit Lumen begleiten? Öffne einfach diesen Link:|Tu veux bien m’accompagner avec Lumen ? Ouvre simplement ce lien :|Ti va di accompagnarmi con Lumen? Apri semplicemente questo link:|Will you support me with Lumen? Just open this link:
 Link schicken|Envoyer le lien|Invia il link|Send link
-Bestätigung bekommen? Tippe sie an oder füge sie hier ein.|Confirmation reçue ? Touche-la ou colle-la ici.|Hai ricevuto la conferma? Toccala o incollala qui.|Got the confirmation? Tap it or paste it here.
+Bestätigung bekommen? Tippe sie im Chat an oder füge sie hier ein.|Confirmation reçue ? Touche-la dans le chat ou colle-la ici.|Hai ricevuto la conferma? Toccala nella chat o incollala qui.|Got the confirmation? Tap it in the chat or paste it here.
 Bestätigung einfügen|Coller la confirmation|Incolla la conferma|Paste confirmation
 Später|Plus tard|Più tardi|Later
 Per Link verbinden|Connecter par lien|Collega con un link|Connect by link
