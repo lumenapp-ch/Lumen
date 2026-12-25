@@ -997,6 +997,12 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .wi ol{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
 .wi ol li{background:none;border-radius:0;padding:26px 0 0;border-top:3px solid #d99a4e}
 .wi .gross{margin-top:90px}
+.wm .erst{font:500 clamp(28px,2.6vw,38px)/1.25 Titel}
+.brief{margin-top:130px;padding:120px 0 126px;background:#26304f;color:#fff}
+.brief .w{display:grid;grid-template-columns:1fr 1fr;gap:48px 90px}
+.brief h2.g{grid-column:1/-1;color:inherit;font-size:clamp(42px,5.4vw,78px);line-height:1.04}
+.brief p{font-size:22px;line-height:1.55}
+.brief p+p{margin-top:22px}
 .wunsch{margin-top:130px;min-height:min(86vh,760px);display:flex;align-items:flex-end;padding:120px 0 84px;color:#fff;background:linear-gradient(#17131c00 25%,#17131cc7) #26331f}
 .wunsch .w{width:100%}
 .wunsch .vor{font-weight:700;font-size:22px}
@@ -1015,6 +1021,7 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .wi ul{grid-template-columns:1fr;gap:14px;margin-top:32px}
 .wi ol{grid-template-columns:1fr;gap:36px;margin-top:32px}.wi ol li{padding:22px 0 0;border-radius:0}
 .wi .gross{margin-top:52px}
+.brief{margin-top:84px;padding:76px 0 80px}.brief .w{grid-template-columns:1fr;gap:20px}.brief p{font-size:19px}
 .wunsch{margin-top:84px;min-height:560px;padding:90px 0 56px}.wunsch h2+p{font-size:20px}
 .wi li{padding:32px 26px 34px;border-radius:24px}
 .wi h3{font-size:28px}.wi li p{font-size:18.5px}
