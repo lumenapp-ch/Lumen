@@ -132,6 +132,10 @@
   gk.forEach(b => { b.onclick = () => geraet(b.dataset.geraet); });
   geraet(/android/i.test(navigator.userAgent) ? 'android' : /windows/i.test(navigator.userAgent) ? 'windows' : /macintosh/i.test(navigator.userAgent) && !navigator.maxTouchPoints ? 'mac' : 'iphone');
 
+  // Laden: der Knopf für den eigenen Computer steht im Vordergrund
+  const pc = /windows/i.test(navigator.userAgent) ? 'windows' : /macintosh/i.test(navigator.userAgent) && !navigator.maxTouchPoints ? 'mac' : '';
+  if (pc) $$('[data-fuer]').forEach(a => a.classList.toggle('zwo', a.dataset.fuer !== pc));
+
   // Weitersagen: Link kopieren
   const k = $('#kopieren'), ks = $('span', k), kt0 = ks.textContent; let kz;
   k.onclick = async () => {

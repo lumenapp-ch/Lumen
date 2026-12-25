@@ -662,37 +662,44 @@
   <a class="btn nh nu" href="{{senden}}" data-senden>Envoyer le lien à mon ordinateur</a>
 </section>
 
-<div class="dlk" id="download">
-  <div class="in">
-    <div class="dlz">
-      <h3>Mac</h3>
-      <p>Dès macOS 13. Puce Apple : M1 ou plus récent.</p>
-      <div><a class="btn nu" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-AppleSilicon.zip">Pour puce Apple</a><a class="btn ra" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-Intel.zip">Pour Intel</a></div>
-    </div>
-    <div class="dlz">
-      <h3>Windows</h3>
-      <p>Pour Windows 10 et 11 (64 bits).</p>
-      <div><a class="btn nu" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-Windows-Setup.exe">Pour Windows</a></div>
-    </div>
-    <div class="dlz"><h3>iPhone</h3><p>Presque prêt. Dès iOS 17.</p><b>Bientôt</b></div>
-    <div class="dlz"><h3>Android</h3><p>En préparation.</p><b>Bientôt</b></div>
-  </div>
+<div class="ldn" id="download">
+<ul>
+  <li class="g-mac">
+    <div class="gb" aria-hidden="true"><div class="gm"><div><img src="img/laden/mac-fr.webp" alt="" width="1000" height="625" loading="lazy"><i></i></div></div></div>
+    <h3>Mac</h3>
+    <a class="btn nu" data-fuer="mac" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-AppleSilicon.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Télécharger pour Mac</a>
+    <p>Avec puce Apple (M1 ou plus récent).<br>Dès macOS 13.</p>
+    <p><a href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-Intel.zip">Ancien Mac avec puce Intel</a></p>
+  </li>
+  <li class="g-win">
+    <div class="gb" aria-hidden="true"><div class="gw"><div><i></i><img src="img/laden/windows-fr.webp" alt="" width="1000" height="625" loading="lazy"></div></div></div>
+    <h3>Windows</h3>
+    <a class="btn nu" data-fuer="windows" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-Windows-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Télécharger pour Windows</a>
+    <p>Windows 10 ou 11, 64 bits.</p>
+  </li>
+  <li class="g-iph">
+    <div class="gb" aria-hidden="true"><div class="gi"><div><img src="img/laden/iphone-fr.webp" alt="" width="415" height="900" loading="lazy"></div></div></div>
+    <h3>iPhone</h3>
+    <b class="bd">Bientôt</b>
+    <p>Presque prêt. Dès iOS 17.</p>
+  </li>
+  <li class="g-and">
+    <div class="gb" aria-hidden="true"><div class="gi ga"><div><img src="img/laden/android-fr.webp" alt="" width="460" height="826" loading="lazy"></div></div></div>
+    <h3>Android</h3>
+    <b class="bd">Bientôt</b>
+    <p>En préparation.</p>
+  </li>
+</ul>
 </div>
 
-<section class="dlh">
+<section class="nl">
   <div class="w">
-    <div class="zwei">
-      <div>
-        <h3>Windows affiche un avertissement ? C’est normal.</h3>
-        <p>Lumen est gratuit et n’a pas de signature payante. C’est pourquoi Windows ne connaît pas encore le fichier. Télécharge Lumen uniquement depuis cette page, et tu peux continuer.</p>
-      </div>
-      <ol>
-        <li>Clique sur <b>« Informations complémentaires »</b>.</li>
-        <li>Clique sur <b>« Exécuter quand même »</b>.</li>
-        <li>Confirme avec <b>« Oui »</b> que Lumen peut être installé.</li>
-      </ol>
+    <h2 class="g">Après le téléchargement</h2>
+    <p class="lead">À la première ouverture, ton ordinateur te demande confirmation. C’est normal : Lumen est gratuit et n’a pas encore de signature payante. Télécharge-le uniquement depuis cette page, et tu peux continuer.</p>
+    <div class="nlz">
+      <div><h3>Sur Mac</h3><ol><li><span>Ouvre le fichier zip et fais glisser Lumen dans le dossier <b>« Applications »</b>.</span></li><li><span>Ouvre Lumen et clique sur <b>« Terminé »</b>.</span></li><li><span>Va dans Réglages Système › Confidentialité et sécurité et clique tout en bas sur <b>« Ouvrir quand même »</b>.</span></li></ol><a href="anleitung.html#installieren">Le guide avec toutes les étapes</a></div>
+      <div><h3>Sous Windows</h3><ol><li><span>Ouvre le fichier téléchargé et clique sur <b>« Informations complémentaires »</b>.</span></li><li><span>Clique sur <b>« Exécuter quand même »</b>.</span></li><li><span>Confirme avec <b>« Oui »</b> que Lumen peut être installé.</span></li></ol><a href="anleitung.html#windows">Le guide avec toutes les étapes</a></div>
     </div>
-    <p class="klein">Sur Mac aussi, un avertissement apparaît à la première ouverture, car Lumen n’est pas encore certifié par Apple. Le guide montre comment ouvrir Lumen quand même.</p>
   </div>
 </section>
 {{weitersagen}}
