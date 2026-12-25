@@ -124,6 +124,14 @@ final class Diary {
         }
     }
 
+    #if DEBUG
+    /// Beispieleinträge für die Bilder im App Store (Vorschau in LumenApp.swift), ohne laufenden Notfall vom vorigen Bild
+    func vorschau(tage: [String: Any], config: [String: Any], meilensteine: [Int]) {
+        data = ["days": tage, "config": config.merging(["v19": true]) { $1 }, "milestones": meilensteine]
+        save(sync: false)
+    }
+    #endif
+
     var config: [String: Any] { data["config"] as? [String: Any] ?? [:] }
     var days: [String: Any] {
         get { data["days"] as? [String: Any] ?? [:] }
