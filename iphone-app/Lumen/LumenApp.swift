@@ -352,7 +352,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, p in Privat.shared.phase(p)
             if p == .active { Mitteilungsplan.zurueck() }   // neuer Tag, neuer Plan
             #if FAMILY_CONTROLS || DEBUG
-            if p == .active { AppBlocker.shared.pruefeZugriff() }
+            if p == .active { AppBlocker.shared.pruefeZugriff() } else if p == .background { AppBlocker.shared.imHintergrund() }
             #endif
             #if WIDGETS_EIGENE || DEBUG
             if p == .active { WidgetDaten.uebernehmen() } else if p == .inactive { Task { await WidgetDaten.schreiben() } }

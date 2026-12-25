@@ -23,6 +23,13 @@ final class AppBlocker: ObservableObject {
         didSet { UserDefaults.standard.set(adultContent, forKey: "lumen.adult"); apply() }
     }
     private let managed = ManagedSettingsStore()
+    /// Auswahl gespeichert, aber nicht lesbar: dann die laufenden App-Sperren nicht mit einer leeren Auswahl überschreiben
+    private var auswahlUnlesbar = false
+    /// Läuft gerade eine Nachfrage bei iOS?
+    private var fragt = false
+    /// iOS nennt in diesem Programmlauf noch das alte «erlaubt», obwohl der Zugriff weg ist
+    private var statusAlt = false
+    private var hinweisGezeigt = false
 
     private let file: URL = {
         let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -34,7 +41,7 @@ final class AppBlocker: ObservableObject {
     private init() {
         if let d = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: d) {
             selection = s
-        }
+        } else { auswahlUnlesbar = FileManager.default.fileExists(atPath: file.path) }
         pruefeZugriff()
     }
 
@@ -46,28 +53,94 @@ final class AppBlocker: ObservableObject {
 
     /// Beim Start und bei jeder Rückkehr in die App: Wurde der Zugriff entzogen, sind die App-Sperren und der
     /// Löschschutz weg. Das hält Lumen fest (Wochenbericht) und zeigt es deutlich an.
+    /// Ist er (wieder) da, setzt Lumen beides neu: iOS hebt beim Ausschalten alles auf und stellt beim Einschalten nichts wieder her.
     func pruefeZugriff() {
-        authorized = Self.erlaubt
-        let warErlaubt = UserDefaults.standard.bool(forKey: "lumen.fcErlaubt")
-        if authorized {
-            UserDefaults.standard.set(true, forKey: "lumen.fcErlaubt")
-            if entzogen { entzogen = false; UserDefaults.standard.set(false, forKey: "lumen.fcEntzogen") }
-        } else if warErlaubt && !entzogen {
+        let d = UserDefaults.standard
+        authorized = Self.erlaubt && !statusAlt
+        guard !d.bool(forKey: "lumen.fcBeendet") else { return }
+        if entzogen {
+            if authorized { wiederDa() } else { hinweis() }
+        } else if !d.bool(forKey: "lumen.fcErlaubt") {
+            if authorized { d.set(true, forKey: "lumen.fcErlaubt"); apply() }
+        } else if AuthorizationCenter.shared.authorizationStatus == .denied {
+            weg()
+        } else {
+            apply()
+            // Kind: Es kann den Zugriff nicht selbst ausschalten, und die Frage ginge an die Eltern
+            if !Kinder.shared.aktiv { Task { await nachfragen() } }
+        }
+    }
+
+    /// Der Status allein genügt nicht: Solange Lumen läuft, nennt iOS auch nach dem Ausschalten «erlaubt», nach einem Neustart
+    /// von Lumen «noch nicht gefragt» (Apple-Forum 747915). Darum fragt Lumen nach. Ist der Zugriff da, geschieht nichts Sichtbares;
+    /// ist er weg, erscheint Apples Frage, und damit steht fest, dass er weg war.
+    private func nachfragen() async {
+        guard !fragt else { return }
+        fragt = true; defer { fragt = false }
+        try? await Task.sleep(nanoseconds: 400_000_000)   // bei der Rückkehr ist Lumen erst einen Moment später wirklich vorne
+        guard UIApplication.shared.applicationState == .active else { return }
+        let uhr = Task {
+            try await Task.sleep(nanoseconds: 3_000_000_000)
+            if UIApplication.shared.applicationState == .inactive { weg(hinweisen: false) }   // Apples Frage liegt über Lumen
+        }
+        defer { uhr.cancel() }
+        do {
+            try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+            statusAlt = false; authorized = true
+            if entzogen { wiederDa() } else { apply() }
+        } catch {
+            // Kein Internet, gesperrte Einstellung usw. sagen nichts darüber, ob der Zugriff weg ist
+            if (error as? FamilyControlsError) == .authorizationCanceled { weg() } else if entzogen { hinweis() }
+        }
+    }
+
+    private func weg(hinweisen: Bool = true) {
+        statusAlt = Self.erlaubt
+        authorized = false
+        if !entzogen {
             entzogen = true
             UserDefaults.standard.set(true, forKey: "lumen.fcEntzogen")
             Report.count("aenderungen"); Report.count("gelockert") // im Wochenbericht: «Schutz gelockert»
             Meldung.melden("umgehung", "zugriffWeg")
         }
+        if hinweisen { hinweis() }
     }
+
+    private func wiederDa() {
+        entzogen = false
+        UserDefaults.standard.set(false, forKey: "lumen.fcEntzogen")
+        UserDefaults.standard.set(true, forKey: "lumen.fcErlaubt")
+        if !auswahlUnlesbar { managed.clearAllSettings() }   // zuerst leeren, damit iOS wirklich alles neu setzt
+        apply()
+    }
+
+    /// Einmal bei jedem Öffnen, solange der Zugriff fehlt
+    private func hinweis() {
+        guard !hinweisGezeigt else { return }
+        hinweisGezeigt = true
+        Task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard entzogen, UIApplication.shared.applicationState == .active, let oben = lumenOben(), !(oben is UIAlertController) else { hinweisGezeigt = false; return }
+            let a = UIAlertController(title: I18n.t("Der Schutz ist unterbrochen"),
+                                      message: I18n.t("Der Bildschirmzeit-Zugriff für Lumen wurde ausgeschaltet. App-Sperren und Löschschutz wirken nicht mehr."), preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: I18n.t("Später"), style: .cancel))
+            let ja = UIAlertAction(title: I18n.t("Zugriff wieder erlauben"), style: .default) { _ in Task { await self.authorize() } }
+            a.addAction(ja); a.preferredAction = ja
+            oben.present(a, animated: true)
+        }
+    }
+    func imHintergrund() { hinweisGezeigt = false }
 
     func authorize() async {
         do {
             // iPhone eines Kindes: Apple fragt nach dem Apple Account der Eltern statt nach Face ID. Danach kann das Kind Lumen ohne sie
             // nicht löschen und den Zugriff nicht ausschalten.
             try await AuthorizationCenter.shared.requestAuthorization(for: Kinder.shared.aktiv ? .child : .individual)
-            pruefeZugriff()
+            UserDefaults.standard.set(false, forKey: "lumen.fcBeendet")
+            UserDefaults.standard.set(true, forKey: "lumen.fcErlaubt")
+            statusAlt = false; authorized = true
             message = ""
-            apply()
+            if entzogen { wiederDa() } else { apply() }
         } catch {
             authorized = false
             message = Kinder.shared.aktiv && (error as? FamilyControlsError) == .invalidAccountType
@@ -79,9 +152,12 @@ final class AppBlocker: ObservableObject {
     /// Gesperrte Apps zeigen beim Öffnen einen Lumen-Hinweis; Lumen selbst lässt sich nicht löschen.
     func apply() {
         guard authorized else { return }
-        managed.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
-        managed.shield.applicationCategories = selection.categoryTokens.isEmpty ? nil : .specific(selection.categoryTokens)
-        managed.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
+        if selection != FamilyActivitySelection() { auswahlUnlesbar = false }   // neu ausgewählt
+        if !auswahlUnlesbar {
+            managed.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
+            managed.shield.applicationCategories = selection.categoryTokens.isEmpty ? nil : .specific(selection.categoryTokens)
+            managed.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
+        }
         managed.application.denyAppRemoval = true
         // Inhalte ab 18 in Apple-Apps (Bücher, Apple TV, Musik, Podcasts, App Store, Safari)
         if adultContent {
@@ -101,17 +177,19 @@ final class AppBlocker: ObservableObject {
             managed.appStore.maximumRating = nil
             managed.webContent.blockedByFilter = nil
         }
-        if let d = try? JSONEncoder().encode(selection) { try? d.write(to: file, options: .atomic) }
+        if !auswahlUnlesbar, let d = try? JSONEncoder().encode(selection) { try? d.write(to: file, options: .atomic) }
     }
 
     /// «Kinderschutz beenden»: alle Sperren aufheben und den Zugriff zurückgeben, sonst liesse sich Lumen danach nicht löschen
     func beenden() {
+        UserDefaults.standard.set(true, forKey: "lumen.fcBeendet")   // danach nicht von selbst wieder sperren
         managed.clearAllSettings()
         selection = FamilyActivitySelection()
+        auswahlUnlesbar = false
         try? FileManager.default.removeItem(at: file)
         UserDefaults.standard.set(false, forKey: "lumen.fcErlaubt")   // selbst zurückgegeben, nicht entzogen
         UserDefaults.standard.set(false, forKey: "lumen.fcEntzogen")
-        entzogen = false
+        entzogen = false; statusAlt = false
         guard authorized else { return }
         authorized = false
         AuthorizationCenter.shared.revokeAuthorization { _ in }

@@ -302,3 +302,5 @@ Im Browser oben rechts. Unter «Heute» heisst er «Hilfe im Moment der Versuchu
 Du gehst nicht allein || Tu ne marches pas seul || Non cammini da solo || You are not walking alone
 Einmal pro Woche sieht sie Zahlen. Nie dein Tagebuch, nie deine Suchen. || Une fois par semaine, elle voit des chiffres. Jamais ton journal, jamais tes recherches. || Una volta alla settimana vede dei numeri. Mai il tuo diario, mai le tue ricerche. || Once a week they see numbers. Never your journal, never your searches.
 Alle Anlaufstellen ansehen || Voir tous les centres d’aide || Vedi tutti i centri di aiuto || See all help services
+Der Schutz ist unterbrochen || La protection est interrompue || La protezione è interrotta || Protection is interrupted
+Zugriff wieder erlauben || Autoriser à nouveau l’accès || Consenti di nuovo l’accesso || Allow access again
