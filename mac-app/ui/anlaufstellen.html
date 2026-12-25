@@ -1,94 +1,89 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><script src="sprache.js"></script><script src="i18n.js"></script><title>Lumen – Anlaufstellen</title><link rel="stylesheet" href="style.css">
 <style>
-body{padding:26px 22px 60px}.wrap{max-width:960px;margin:0 auto}
+body{padding:22px 22px 60px}.wrap{max-width:980px;margin:0 auto}
 .ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hidden{display:none!important}
-/* Kopf mit Bild: ermutigend, warm */
-.held{position:relative;border-radius:26px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end;background:#3a3020 right center/cover no-repeat;box-shadow:0 18px 40px rgba(90,60,20,.18)}
-.held::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(28,22,14,.78) 0%,rgba(28,22,14,.55) 45%,rgba(28,22,14,.05) 85%)}
-.held .in{position:relative;z-index:1;padding:34px 36px 30px;max-width:610px;color:#fff}
-.held .lab{font:800 12px LumenText,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f3d79a}
-.held h1{font:600 38px/1.12 LumenTitel,Georgia,serif;margin:8px 0 10px;color:#fff;letter-spacing:-.01em}
-.held p{color:rgba(255,255,255,.88);font-size:15.5px;line-height:1.55;margin:0 0 14px}
-.held blockquote{margin:0;padding:12px 16px;border-left:3px solid #f3d79a;background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border-radius:0 14px 14px 0;font:italic 500 16px/1.45 LumenTitel,Georgia,serif;color:#fff}
-.held blockquote cite{display:block;font:700 12px LumenText,sans-serif;font-style:normal;color:#f3d79a;margin-top:5px}
-.mut{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
-.mut span{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;color:var(--fg)}
-.mut span i{width:8px;height:8px;border-radius:50%;background:#7aa36f;display:inline-block}
-.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
-.zeile h2{font:600 21px LumenTitel,Georgia,serif;margin:0;color:var(--fg)}
-.zeile .unter{font-size:13.5px;color:var(--mut);margin:2px 0 0}
-.land{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.land select{width:auto;border-radius:12px;padding:8px 12px;background:var(--card);color:var(--fg);font-weight:700;border:1px solid var(--bd)}
-/* Wenn es eilt */
-.eilt{background:linear-gradient(135deg,#fff6f1,#fdeee6);border:1px solid #f1d3c6;border-radius:22px;padding:16px 18px 18px;margin-bottom:30px}
-.eilt .kt{display:flex;align-items:center;gap:8px;font-weight:800;color:#a33b2b;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px}
-.sofort{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
-.sos{text-align:left;border-radius:16px;padding:12px 14px;background:#fffdfb;border:1px solid #f0d9cf;cursor:pointer;color:var(--fg);font:inherit;display:flex;align-items:center;gap:12px}
-.sos:hover{border-color:#d9876f;box-shadow:0 6px 16px rgba(163,59,43,.1)}.sos:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.sos .rund{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#f6e3d9;color:#a33b2b;flex:none}.sos.rot .rund{background:#a33b2b;color:#fff}
-.sos .rund .ico{width:18px;height:18px}
-.sos .nr{font:600 22px/1.05 LumenTitel,Georgia,serif;white-space:nowrap}.sos.rot .nr{color:#a33b2b}.sos .nr.lang{font-size:16px}
-.sos .t{font-weight:800;font-size:13px;margin-top:2px}.sos .s{font-size:12px;color:var(--mut)}
-.hinweis{font-size:12.5px;color:#9a6a5a;margin:10px 2px 0}
-/* Themen als Kacheln */
-.themen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 8px}
-.thema{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:13px 14px;color:var(--fg);font:inherit;cursor:pointer}
-.thema:hover{border-color:var(--acc)}.thema .k{width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
-.thema b{font-size:13.5px;line-height:1.25}.thema small{font-size:11.5px;color:var(--mut)}
-.thema.an{background:#26304f;border-color:#26304f;color:#fff}.thema.an small{color:rgba(255,255,255,.7)}.thema.an .k{background:rgba(255,255,255,.14)!important;color:#fff!important}
-.such{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:0 14px;color:var(--mut);margin:12px 0 6px}
-.such input{border:0;background:none;padding:12px 0;font-size:14px;width:100%;outline:none;color:var(--fg)}
-/* Farben je Thema */
-.f-krise{background:#fbe9e2;color:#a8553f}.f-seelsorge{background:#f6ecd7;color:#a8781f}.f-porno{background:#e6efe1;color:#4f7a4a}.f-sucht{background:#e3edf3;color:#3f6f8f}
-.f-gruppen{background:#efe6f3;color:#7a5a8f}.f-psyche{background:#e4f0ee;color:#3f7f74}.f-jung{background:#fdf0d6;color:#a5731c}.f-familie{background:#f8e6ea;color:#a3566b}.f-gewalt{background:#ece8e2;color:#6d6350}
-/* Abschnitte und Karten */
-.grp{margin-top:30px}
-.grp .gk{display:flex;align-items:center;gap:12px;margin-bottom:4px}
-.grp .gk .k{width:40px;height:40px;border-radius:13px;display:grid;place-items:center}.grp .gk .k .ico{width:20px;height:20px}
-.grp h2{font:600 22px LumenTitel,Georgia,serif;margin:0;color:var(--fg)}
-.zubeichte{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 14px;padding:14px 18px;border-radius:18px;border:1px solid #e3d3ec;background:linear-gradient(135deg,#f6f0fa,#efe6f5);color:var(--fg);font:inherit;cursor:pointer}
-.zubeichte:hover{border-color:#b89ad0;box-shadow:0 6px 16px rgba(108,79,142,.12)}.zubeichte:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.zb-i{width:42px;height:42px;border-radius:13px;background:#6c4f8e;color:#fff;display:grid;place-items:center;flex:none}.zb-i .ico{width:20px;height:20px}
-.zb-t{flex:1;display:flex;flex-direction:column;gap:2px}.zb-t b{font-size:16px}.zb-t span{font-size:13.5px;color:var(--mut)}.zb-p{font-size:26px;color:#6c4f8e;font-weight:300}
-.grp .mutsatz{margin:6px 0 14px 52px;font:italic 15px/1.5 LumenTitel,Georgia,serif;color:#8a6a35}
-.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.st{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 14px rgba(120,90,40,.05);transition:box-shadow .2s,transform .2s}
-.st:hover{box-shadow:0 10px 26px rgba(120,90,40,.1)}
-.st h3{margin:0;font:700 16.5px LumenText,sans-serif;color:var(--fg)}
-.st p{margin:0;font-size:13.5px;line-height:1.5;flex:1}
-.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.pill{display:inline-flex;align-items:center;font:700 11px LumenText,sans-serif;border-radius:20px;padding:3px 9px;background:#f3ecdf;color:#6d6350}
-.pill.g{background:#e8f0e3;color:#4f7a4a}.pill.c{background:#fbefd6;color:#8a6418}
-.kn{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
-.kn button{display:inline-flex;align-items:center;gap:6px;justify-content:center;border-radius:12px;font-weight:700;font-size:13px;white-space:nowrap;padding:8px 13px}
-.quelle{font-size:11px;color:#b0a590;margin-top:6px}
-.leer{text-align:center;color:var(--mut);padding:30px}
-.schluss{margin-top:34px;border-radius:22px;padding:22px 24px;background:linear-gradient(135deg,#fbf0dc,#f6e6c8);display:flex;gap:16px;align-items:center}
-.schluss .k{width:46px;height:46px;border-radius:50%;background:#fff8ea;display:grid;place-items:center;color:var(--acc);flex:none}.schluss .k .ico{width:22px;height:22px}
-.schluss b{display:block;font:600 18px LumenTitel,Georgia,serif;color:var(--fg);margin-bottom:3px}.schluss p{margin:0;font-size:13.5px}
-.fuss{margin-top:14px;font-size:12px;color:var(--mut);line-height:1.55;text-align:center}
-html.dunkel .held::after{background:linear-gradient(100deg,rgba(10,10,12,.85),rgba(10,10,12,.55) 50%,rgba(10,10,12,.1))}
-@media (max-width:640px){.held h1{font-size:30px}.held .in{padding:24px}.grp .mutsatz{margin-left:0}}
+h2{font:600 26px/1.2 LumenTitel,Georgia,serif;margin:0;color:var(--fg);letter-spacing:-.005em}
+.satz{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--mut);max-width:620px}
+/* Kopf mit Bild */
+.held{position:relative;border-radius:28px;overflow:hidden;min-height:320px;display:flex;align-items:flex-end;background:#3a3020 center/cover no-repeat}
+.held::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(24,18,10,.82) 0%,rgba(24,18,10,.42) 55%,rgba(24,18,10,.05) 100%)}
+.held .in{position:relative;z-index:1;padding:40px 40px 34px;max-width:680px;color:#fff}
+.held h1{font:600 42px/1.1 LumenTitel,Georgia,serif;margin:0 0 12px;color:#fff;letter-spacing:-.015em;text-wrap:balance}
+.held p{color:rgba(255,255,255,.92);font-size:16.5px;line-height:1.5;margin:0}
+.held .vers{margin-top:14px;font:italic 500 15.5px/1.45 LumenTitel,Georgia,serif;color:#f6dfab}.held .vers cite{font:700 12.5px LumenText,sans-serif;margin-left:6px;white-space:nowrap}
+/* Notfall: eine ruhige Reihe, die Nummer zählt */
+.eilt{margin:22px 0 0}
+.eilt .kt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.eilt .kt b{font-weight:800;font-size:14.5px;color:#a33b2b}
+.land{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut)}.land select{width:auto;border-radius:12px;padding:8px 12px;background:var(--card);color:var(--fg);font-weight:700;border:1px solid var(--bd)}
+.sofort{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sos{text-align:left;border-radius:18px;padding:12px 16px;min-height:64px;background:var(--card);border:1px solid var(--bd);cursor:pointer;color:var(--fg);font:inherit;display:flex;align-items:center;gap:14px}
+.sos:hover{border-color:#d9876f}.sos:focus-visible,.fk:focus-visible,.kn button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sos .nr{font:600 25px/1 LumenTitel,Georgia,serif;white-space:nowrap}.sos.rot .nr{color:#a33b2b}.sos .nr.lang{font-size:18px}
+.sos .t{font-weight:700;font-size:14px;line-height:1.25}.sos .s{font-size:12.5px;color:var(--mut);line-height:1.3;margin-top:1px}
+.hinweis{font-size:12.5px;margin:10px 2px 0}
+/* Suche und Themen in einer Zeile */
+.finden{margin:38px 0 0}
+.leiste{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.such{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:999px;background:var(--card);padding:0 16px;color:var(--mut);margin:14px 0 0;max-width:440px}
+.such input{border:0;background:none;padding:12px 0;font-size:15px;width:100%;outline:none;color:var(--fg)}.such:focus-within{border-color:var(--acc)}
+.thema{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:9px 16px;color:var(--fg);font:700 14px LumenText,sans-serif;cursor:pointer;white-space:nowrap}
+.thema:hover{border-color:var(--acc)}.thema.an{background:#26304f;border-color:#26304f;color:#fff}
+/* Favoriten: Karten mit Bild */
+.grp{margin-top:40px}
+.favs{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:18px}
+.fk{grid-column:span 2;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:22px;overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s}
+.fk:hover{box-shadow:0 14px 34px rgba(90,60,20,.14);transform:translateY(-2px)}
+.fk.gross{grid-column:span 3}
+.favs.zwei .fk{grid-column:span 3}.favs.eins .fk{grid-column:span 6}
+.fk .bild{aspect-ratio:16/8.6;background:#d9cdb8 center/cover no-repeat;flex:none}.fk.gross .bild{aspect-ratio:16/8}.favs.eins .bild{aspect-ratio:16/5}
+.fk .tx{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.fk h3{margin:0;font:600 20px/1.22 LumenTitel,Georgia,serif;color:var(--fg)}.fk.gross h3{font-size:25px}
+.fk p{margin:7px 0 0;font-size:14.5px;line-height:1.5;flex:1}
+.merk{margin-top:9px;font-size:12.5px;color:var(--mut)}
+.kn{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.kn button{display:inline-flex;align-items:center;gap:7px;justify-content:center;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;padding:9px 16px;min-height:40px}
+.kn button.sec{background:none;border-color:var(--bd);color:var(--fg)}.kn button.sec:hover{border-color:var(--acc)}
+/* Alle anderen: ruhige Liste */
+.tafel{background:var(--card);border:1px solid var(--bd);border-radius:22px;margin-top:16px;overflow:hidden}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 26px;align-items:center;padding:18px 22px}
+.st+.st{border-top:1px solid var(--bd)}
+.st h3{margin:0;font:700 17px LumenText,sans-serif;color:var(--fg)}
+.st p{margin:4px 0 0;font-size:14.5px;line-height:1.5}.st .merk{margin-top:6px}
+.st .kn{margin:0;justify-content:flex-end;max-width:300px}
+.zubeichte{display:flex;align-items:center;gap:16px;width:100%;text-align:left;margin:16px 0 0;padding:0;border-radius:22px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;cursor:pointer;overflow:hidden}
+.zubeichte:hover{border-color:var(--acc)}.zubeichte:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.zb-i{width:150px;align-self:stretch;min-height:92px;background:url("bilder/kirche-dorfkirche-klein.jpg") center/cover;flex:none}
+.zb-t{flex:1;display:flex;flex-direction:column;gap:3px;padding:14px 0}.zb-t b{font:600 19px LumenTitel,Georgia,serif}.zb-t span{font-size:14px;color:var(--mut);line-height:1.45}.zb-p{font-size:26px;color:var(--acc);font-weight:300;padding-right:20px}
+.leer{text-align:center;color:var(--mut);padding:40px 20px}
+.schluss{margin-top:46px;text-align:center}.schluss b{display:block;font:600 24px LumenTitel,Georgia,serif;color:var(--fg);margin-bottom:6px}.schluss p{margin:0 auto;font-size:15px;line-height:1.55;max-width:560px}
+.fuss{margin:26px auto 0;font-size:12.5px;color:var(--mut);line-height:1.6;text-align:center;max-width:680px}
+html.th-dunkel .held::after{background:linear-gradient(0deg,rgba(8,8,10,.86),rgba(8,8,10,.5) 55%,rgba(8,8,10,.12))}html.th-dunkel .fk .bild,html.th-dunkel .zb-i{filter:brightness(.86)}
+@media (max-width:760px){.favs{grid-template-columns:1fr 1fr}.fk,.fk.gross,.favs.zwei .fk{grid-column:span 1}.favs .fk.gross,.favs.eins .fk{grid-column:1/-1}}
+@media (max-width:640px){body{padding:14px 14px 50px}.held{min-height:290px;border-radius:24px}.held .in{padding:26px 22px 24px}.held h1{font-size:31px}.held p{font-size:15.5px}h2{font-size:24px}
+.sofort{grid-template-columns:1fr}.sos{padding:10px 16px;min-height:58px}.sos .nr{min-width:52px}
+.leiste{flex-wrap:nowrap;overflow-x:auto;margin-left:-14px;margin-right:-14px;padding:0 14px 4px;scrollbar-width:none}.leiste::-webkit-scrollbar{display:none}.such{max-width:none}
+.favs{grid-template-columns:1fr;gap:12px}.fk,.fk.gross,.favs.zwei .fk{grid-column:1/-1}
+.fk:not(.gross){flex-direction:row}.fk:not(.gross) .bild{width:104px;aspect-ratio:auto}.favs.eins .fk .bild,.favs.zwei .fk .bild{aspect-ratio:auto}.fk:not(.gross) .tx{padding:14px 16px;min-width:0}.fk:not(.gross) h3{font-size:18px}.fk:not(.gross) p{font-size:14px}
+.st{grid-template-columns:1fr;padding:16px 18px;gap:12px}.st .kn{justify-content:flex-start;max-width:none}
+.zb-i{width:92px}.zubeichte{gap:14px}.zb-p{padding-right:14px}}
 .nur-ohne{display:none}.ar-ohne .nur-ohne{display:block}.ar-ohne .nur-glaube{display:none!important}
-.hinweisglaube{margin:0 0 14px;padding:16px 18px;border-radius:18px;border:1px solid #e3d3ec;background:#f8f3fb;color:#3d2f47;line-height:1.5}.hinweisglaube b{display:block;margin-bottom:4px}.hinweisglaube button{margin-top:10px;border:0;border-radius:999px;padding:8px 16px;background:#6b4a85;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.tf-dunkel .hinweisglaube,.dunkel .hinweisglaube{background:#2a2231;border-color:#4a3a57;color:#eadff2}
+.hinweisglaube{margin:16px 0 0;padding:18px 22px;border-radius:22px;border:1px solid var(--bd);background:var(--card);color:var(--fg);line-height:1.5;font-size:14.5px}.hinweisglaube b{display:block;margin-bottom:4px}.hinweisglaube button{margin-top:12px;border-radius:999px;padding:9px 16px;font-weight:700}
 </style></head><body><div class="wrap">
 <section class="held" id="held"><div class="in">
-<div class="lab">Anlaufstellen</div>
 <h1>Du musst das nicht allein tragen.</h1>
-<p>Hilfe zu holen ist ein Zeichen von Stärke. Hier findest du Menschen, die zuhören, ohne zu urteilen, und Wege, die schon vielen in die Freiheit geholfen haben.</p>
-<blockquote class="nur-glaube"><span id="vers">«Kommet zu mir alle, die ihr mühselig und beladen seid, und ich werde euch erquicken!»</span><cite id="stelle">Mt 11,28</cite></blockquote>
-<blockquote class="nur-ohne">Jeder Weg beginnt mit einem ersten Schritt. Heute darf er klein sein.</blockquote>
+<p>Hier findest du Menschen, die zuhören, und Wege, die schon vielen in die Freiheit geholfen haben.</p>
+<div class="vers nur-glaube"><span id="vers">«Kommet zu mir alle, die ihr mühselig und beladen seid, und ich werde euch erquicken!»</span><cite id="stelle">Mt 11,28</cite></div>
+<div class="vers nur-ohne">Jeder Weg beginnt mit einem ersten Schritt. Heute darf er klein sein.</div>
 </div></section>
-<div class="mut"><span><i></i>Die meisten Stellen sind gratis</span><span><i></i>Viele sind anonym</span><span><i></i>Ein Tipp genügt, um anzurufen</span></div>
-<div class="zeile"><div><h2>Wenn es eilt</h2></div><div class="land"><label for="land">Land</label><select id="land"></select></div></div>
-<div class="eilt"><div class="kt"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><span>Notfall: sofort anrufen</span></div>
-<div class="sofort" id="sofort" role="list" aria-label="Notfall"></div><p class="hinweis" id="hinweis"></p></div>
-<div class="zeile"><div><h2>Was brauchst du gerade?</h2><p class="unter">Wähle ein Thema. Du kannst jederzeit wechseln.</p></div></div>
-<div class="themen" id="chips" role="group" aria-label="Themen"></div>
-<div class="such"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input id="such" type="search" placeholder="Suchen, zum Beispiel Sucht oder Seelsorge" aria-label="Anlaufstellen suchen"></div>
+<section class="eilt"><div class="kt"><b>Notfall: sofort anrufen</b><div class="land"><label for="land">Land</label><select id="land"></select></div></div>
+<div class="sofort" id="sofort" role="list" aria-label="Notfall"></div><p class="hinweis" id="hinweis"></p></section>
+<section class="finden"><h2>Was brauchst du gerade?</h2>
+<div class="leiste" id="chips" role="group" aria-label="Themen"></div>
+<div class="such"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input id="such" type="search" placeholder="Suchen, zum Beispiel Sucht oder Seelsorge" aria-label="Anlaufstellen suchen"></div></section>
 <div id="liste"></div>
-<div class="schluss"><div class="k"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><div><b>Ein Anruf, eine Mail, ein erster Schritt.</b><p>Du musst nicht alles auf einmal lösen. Sag einfach, wie es dir geht. Deine Vertrauensperson darf davon wissen, wenn du willst.</p></div></div>
+<div class="schluss"><b>Ein Anruf, eine Mail, ein erster Schritt.</b><p>Du musst nicht alles auf einmal lösen. Sag einfach, wie es dir geht. Deine Vertrauensperson darf davon wissen, wenn du willst.</p></div>
 <div class="fuss" id="fuss"></div>
 </div>
 <script src="anlaufstellen-daten.js"></script><script src="anlaufstellen.js"></script><script src="look.js"></script></body></html>
