@@ -42,6 +42,16 @@ window.LUMEN_EINF = {
       { t: 'Verbinden', s: 'Du schickst deiner Vertrauensperson einen Link. Sie sagt Ja, und ihr seid verbunden.', o: 'link' },
       { t: 'Freigeben', s: 'Brauchst du eine gesperrte Seite, gibt sie sie auf ihrem Handy frei.', o: 'beg' },
       { t: 'Bericht', s: 'Einmal pro Woche sieht sie Zahlen. Nie dein Tagebuch, nie deine Suchen.', o: 'bericht', z: 'bericht' }] },
+    !kind && { licht: 'tag', h: 'Der Code, den nur sie kennt', lead: 'Der Bildschirmzeit-Code macht deinen Schutz fest. Deine Vertrauensperson legt ihn an.', o: 'codet', pt: [
+      { t: 'Warum', s: 'In einem schwachen Moment ist Lumen schnell gelöscht. Dieser Code verhindert das.', o: 'codew' },
+      { t: 'Nur sie', s: 'Gib ihr dein iPhone und schau weg. Sie legt den Code fest und behält ihn für sich.', o: 'codet' },
+      { t: 'Ihr Account', s: 'Fragt das iPhone nach einem Apple Account, nimmt sie ihren eigenen. Sonst liesse sich der Code zurücksetzen.', o: 'codea' },
+      { t: 'Anleitung', s: 'Jeder Schritt steht unter «Mehr» › «Apps sperren» › «Lumen fest machen».', o: 'codes' }] },
+    { licht: 'gold', h: 'Lumen als Widget', lead: ausr === 'ohne' ? 'Suche, Aufgaben und Wetter siehst du, ohne Lumen zu öffnen.' : 'Suche, Bibelwort und Wetter siehst du, ohne Lumen zu öffnen.', o: 'heim', pt: [
+      { t: 'Halten', s: 'Halte eine leere Stelle auf dem Home-Bildschirm gedrückt, bis die Symbole wackeln.', o: 'halten' },
+      { t: 'Menü', s: 'Tippe oben links auf den Knopf zum Bearbeiten, dann auf «Widget hinzufügen».', o: 'zufuegen' },
+      { t: 'Wählen', s: 'Suche nach «Lumen» und wische zum Widget, das dir gefällt. Tippe dann auf den blauen Knopf.', o: 'waehlen' },
+      { t: 'Sperrbildschirm', s: 'Halte den Sperrbildschirm gedrückt und tippe auf «Anpassen». Widgets kommen unter die Uhr.', o: 'sperrb', dom: '.sw' }] },
     { art: 'ende', licht: 'tag', h: 'Womit fängst du an?', s: 'Drei Dinge, die sich am Anfang lohnen.', weiter: 'Lumen öffnen' }
   ]
 };
