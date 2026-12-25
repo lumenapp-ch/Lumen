@@ -1052,7 +1052,8 @@ html body .ro>header{padding-left:0!important;padding-right:0!important;margin-l
   /* Beichte: Vorbereitung, dann die drei nächsten Orte */
   .bvor{margin:24px 0 8px;background:var(--ios-karte,var(--card));border-radius:16px;padding:0 18px}
   .bvor summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:54px;font-size:18px;font-weight:600;cursor:pointer}.bvor summary::-webkit-details-marker{display:none}
-  .bvor summary::after{content:'›';font-size:22px;opacity:.45;transition:transform .2s}.bvor[open] summary::after{transform:rotate(90deg)}
+  .bvor summary::after{content:'›';font-size:22px;opacity:.45;transition:transform .2s}.bvor details[open] summary::after{transform:rotate(90deg)}
+  .bvor details+details{border-top:1px solid var(--ruhe-linie)}.bgebet{padding:0 0 18px}.bgebet p{margin:0;font:italic 18px/1.55 LumenTitel,Georgia,serif}.bgebet span{display:block;margin-top:8px;font-size:14px;color:var(--mut)}
   .bvor ol{list-style:none;counter-reset:b;margin:0;padding:0 0 8px}.bvor li{counter-increment:b;position:relative;padding:2px 0 16px 40px}
   .bvor li::before{content:counter(b);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--ruhe-feld);display:grid;place-items:center;font-size:14px;font-weight:600}
   .bvor li b,.bvor li span{display:block}.bvor li b{font-size:16px}.bvor li span{font-size:15px;color:var(--mut);line-height:1.45;margin-top:2px}

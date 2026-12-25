@@ -328,12 +328,27 @@
         const l = $('liste'); if (!l || !schmal()) return; document.body.classList.add('beichteruhig');
         l.addEventListener('click', e => { const o = e.target.closest('.k'); if (o && !e.target.closest('button,a')) o.classList.toggle('offen'); });
         const b = document.createElement('button'); b.type = 'button'; b.className = 'mehrzeigen'; b.textContent = T('Alle Orte ansehen'); b.onclick = () => document.body.classList.add('alleorte');
-        // Vor der Suche hilft eine kurze Vorbereitung, danach stehen zuerst die drei nächsten Orte
-        const v = neuEl('details', 'bvor'), ol = neuEl('ol'); v.open = !!l.querySelector('.wo'); v.append(neuEl('summary', '', T('So bereitest du dich vor')), ol);
-        for (const [h, t] of [['Werde still', 'Schau in Ruhe zurück: Was war gut, was hat dich von Gott und den Menschen entfernt?'], ['Bereue', 'Sag Gott, dass es dir leidtut und dass du neu anfangen willst.'], ['Sag es dem Priester', 'Beginn damit, wie lange deine letzte Beichte her ist. Weisst du nicht weiter, hilft er dir.'], ['Geh frei nach Hause', 'Er spricht dich im Namen Gottes los und gibt dir eine kleine Busse auf.']]) { const li = neuEl('li'); li.append(neuEl('b', '', T(h)), neuEl('span', '', T(t))); ol.append(li); }
+        // Vor der Suche hilft die Vorbereitung nach der überlieferten Ordnung (fünf Stücke der Beichte), danach stehen zuerst die drei nächsten Orte
+        const v = neuEl('div', 'bvor'), teile = [];
+        const klapp = (titel, inhalt) => { const d = neuEl('details'); d.append(neuEl('summary', '', T(titel)), inhalt); d.addEventListener('toggle', () => { if (d.open) teile.forEach(x => { if (x !== d) x.open = false; }); }); teile.push(d); v.append(d); };
+        const punkte = p => { const ol = neuEl('ol'); for (const [h, t] of p) { const li = neuEl('li'); li.append(neuEl('b', '', T(h)), neuEl('span', '', T(t))); ol.append(li); } return ol; };
+        klapp('So bereitest du dich vor', punkte([
+          ['Gewissenserforschung', 'Bitte den Heiligen Geist um Licht. Geh die Zehn Gebote und die Gebote der Kirche durch: Was war seit deiner letzten Beichte?'],
+          ['Reue', 'Bereue, dass du Gott beleidigt hast. Reue ist eine Sache des Willens, nicht des Gefühls.'],
+          ['Guter Vorsatz', 'Nimm dir fest vor, die Sünde zu lassen und die nächste Gelegenheit dazu zu meiden.'],
+          ['Bekenntnis', 'Bekenne dem Priester alle schweren Sünden, nach Art und Zahl. Auch lässliche Sünden zu beichten ist gut.'],
+          ['Genugtuung', 'Verrichte die Busse, die der Priester dir aufgibt, möglichst bald und danke Gott.']]));
+        klapp('Im Beichtstuhl', punkte([
+          ['Beginn', 'Knie dich hin, mach das Kreuzzeichen und sag: «Segne mich, Vater, denn ich habe gesündigt. Meine letzte Beichte war vor …»'],
+          ['Bekenntnis', 'Sag deine Sünden klar und einfach, ohne Entschuldigung. Weisst du nicht weiter, bitte den Priester um Hilfe.'],
+          ['Schluss', '«Diese und alle Sünden meines Lebens tun mir von Herzen leid.»'],
+          ['Rat und Busse', 'Hör zu, was der Priester dir rät und welche Busse er dir aufgibt.'],
+          ['Lossprechung', 'Während er dich losspricht, bete still das Gebet der Reue.']]));
+        const ps = neuEl('div', 'bgebet'); ps.translate = false; ps.append(neuEl('p', '', '«Erbarme dich meiner, o Gott! nach deiner großen Barmherzigkeit und nach der Menge deiner Erbarmungen tilge meine Missetat. Gänzlich wasche mich von meiner Verschuldung und von meiner Sünde mache mich rein! Denn ich erkenne meine Missetat und meine Sünde steht mir allezeit vor Augen.»'), neuEl('span', '', 'Ps 50,3–5 (Allioli)'));
+        klapp('Gebet der Reue', ps); teile[0].open = !!l.querySelector('.wo');
         const teil = document.querySelector('.teil'), w = neuEl('button', 'szur bweitere', T('Weitere Orte und Karte')); w.onclick = () => document.body.classList.add('alleorte');
         teil.before(v, b); teil.after(w);
-        let mitOrt = !l.querySelector('.wo'); new MutationObserver(() => { const da = !l.querySelector('.wo'); if (da !== mitOrt) { mitOrt = da; v.open = !da; document.body.classList.remove('alleorte'); if (da) teil.after(w, v); else teil.before(v, b); } }).observe(l, { childList: true }); if (mitOrt) w.after(v);
+        let mitOrt = !l.querySelector('.wo'); new MutationObserver(() => { const da = !l.querySelector('.wo'); if (da !== mitOrt) { mitOrt = da; teile.forEach((x, i) => { x.open = !da && !i; }); document.body.classList.remove('alleorte'); if (da) teil.after(w, v); else teil.before(v, b); } }).observe(l, { childList: true }); if (mitOrt) w.after(v);
       },
       patron: () => { const g = $('grid'); if (g && schmal()) mehrKnopf(g, 7, 'Alle anzeigen'); },
       darstellung: () => { // jede Einstellung eine Zeile; geöffnet steht die Vorschau wie immer daneben
