@@ -41,7 +41,9 @@ const person = (id, name) => { const key = crypto.randomBytes(20); return { p: p
   const handy = async (personen, mehr = {}) => {
     const c = await br.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, locale: 'de-CH' }), p = await c.newPage(); p.fehler = []; p.on('pageerror', e => p.fehler.push(e.message));
     // tel:, sms: und WhatsApp nicht wirklich öffnen, nur merken
-    await p.addInitScript(() => { window.auf = []; document.addEventListener('click', e => { const a = e.target.closest('a[data-getan]'); if (a) { e.preventDefault(); window.auf.push(a.getAttribute('href')); } }, true); });
+    await p.addInitScript(() => { window.auf = []; document.addEventListener('click', e => { const a = e.target.closest('a[data-getan]'); if (a) { e.preventDefault(); window.auf.push(a.getAttribute('href')); } }, true);
+      // «Speichern und anrufen» geht über location.href: Im vollen Chrome (GitHub) fragt sonst ein Dialog nach der Telefon-App und schluckt den nächsten Klick
+      navigation.addEventListener('navigate', e => { if (/^tel:/.test(e.destination.url)) { e.preventDefault(); window.auf.push(e.destination.url); } }); });
     await p.goto(U + '/b/index.html'); await p.evaluate(([S, l]) => { localStorage.setItem('lbSprache', l); localStorage.setItem('lumenBegleiter', JSON.stringify(S)); }, [{ personen: personen.map(x => x.s), aktiv: personen[0].s.id, ...mehr }, SPRACHE]);
     p.auf = async h => { await p.goto('about:blank'); await p.goto(U + '/b/index.html' + h); await p.waitForSelector('#app h1'); await p.waitForTimeout(250); };
     p.ein = r => p.evaluate(r => LumenSpeicher.schreiben('hilferufEingang', [r]), r);
@@ -76,7 +78,7 @@ const person = (id, name) => { const key = crypto.randomBytes(20); return { p: p
   p = await handy([lukas]); await p.auf('#heute'); await p.ein({ p: lukas.p, z: Date.now(), an: 0 }); await p.auf('#hilferuf/' + lukas.p); await p.waitForSelector('#hrNr'); await bild(p, '6-ohne-nummer');
   assert.match(await p.getAttribute('.rufsatz a', 'href'), /^https:\/\/wa\.me\/\?text=/);
   await p.click('#hrSpeichern'); assert.ok(await p.innerText('#hrF')); await p.fill('#hrNr', '+49 151 2345678'); await p.click('#hrSpeichern'); await p.waitForSelector('#hrOk');
-  assert.strictEqual((await p.stand()).personen[0].nr, '+49 151 2345678'); await p.click('#hrNoch'); assert.strictEqual(await p.getAttribute('.ruf', 'href'), 'tel:+491512345678');
+  assert.strictEqual((await p.stand()).personen[0].nr, '+49 151 2345678'); assert.deepStrictEqual(await p.evaluate(() => window.auf), ['tel:+491512345678']); await p.click('#hrNoch'); assert.strictEqual(await p.getAttribute('.ruf', 'href'), 'tel:+491512345678');
   await p.click('#hrAendern'); await p.waitForSelector('#hrNr'); assert.deepStrictEqual(p.fehler, []);
   // Kein Hilferuf: normale Seite
   p = await handy([lukas]); await p.auf('#hilferuf'); await p.waitForSelector('#c'); assert.strictEqual(await p.locator('.ruf').count(), 0);
