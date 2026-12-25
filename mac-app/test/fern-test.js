@@ -1,7 +1,7 @@
 // Vertrauensperson aus der Ferne: Gerät (lib/fern.js) und Begleiter (WebCrypto wie in begleiter/app.js) kommen auf dasselbe,
 // in den Links steht nichts Geheimes, und das iPhone rechnet nach denselben Regeln. node test/fern-test.js
 const assert = require('assert'), fs = require('fs'), path = require('path'), crypto = require('crypto');
-const fern = require('../lib/fern'), begleiter = require('../lib/begleiter'), totp = require('../lib/totp');
+const fern = require('../lib/fern'), begleiter = require('../lib/begleiter'), totp = require('../lib/totp'), meldung = require('../lib/meldung');
 const R = path.join(__dirname, '..', '..'), lies = f => fs.readFileSync(path.join(R, f), 'utf8').replace(/\r\n/g, '\n');
 const app = lies('begleiter/app.js'), sw = lies('iphone-app/Lumen/Fern.swift');
 (async () => {
@@ -26,6 +26,14 @@ const app = lies('begleiter/app.js'), sw = lies('iphone-app/Lumen/Fern.swift');
   assert.strictEqual(fern.pruefen(offen, antwort({ p: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString('base64url') })).fehler, 'keine');
   assert.strictEqual(fern.pruefen(fern.neu('Lukas'), antwort()).fehler, 'andere');
   assert.strictEqual(fern.pruefen(null, antwort()).fehler, 'andere');
+  // Dieselbe Antwort bringt ihr Handy für Sofort-Meldungen mit (&s=). Unlesbares wird übergangen, verbunden wird trotzdem
+  const b64 = n => crypto.randomBytes(n).toString('base64url'), abo = { e: 'https://web.push.apple.com/abc', p: b64(65), a: b64(16), vp: b64(65), vd: b64(32), g: 'iPhone' };
+  const blob = meldung.linkVerschluesseln(abo, key);
+  assert.strictEqual(a.abo, '');
+  assert.strictEqual(fern.pruefen(offen, antwort() + '&s=' + blob + ' Text danach').abo, blob);
+  const fremd = fern.pruefen(offen, antwort() + '&s=' + meldung.linkVerschluesseln(abo, crypto.randomBytes(20)));
+  assert.ok(fremd.key && fremd.abo === '', 'Handy mit fremdem Schlüssel übergangen');
+  for (const [n, q] of [['Begleiter', app], ['iPhone', sw]]) assert.ok(/['"]?&s=/.test(q), n + ': &s=');
   // Alle drei Fassungen nutzen dieselben festen Texte
   for (const t of ['lumen-fern-v1', 'lumen-fern|']) for (const [n, q] of [['Begleiter', app], ['iPhone', sw]]) assert.ok(q.includes(t), n + ': ' + t);
   // Website leitet die neuen Links an den Begleiter weiter

@@ -195,6 +195,9 @@ enum Meldung {
         melden("verbunden")
     }
 
+    /// Handy aus der Antwort auf die Einladung (Fern.swift). Dort ist schon gefragt worden, und der Freigabe-Schlüssel liegt ab.
+    static func ausAntwort(_ neu: Abo) { verbinden(neu) }
+
     /// Zuerst sagen, was hinausgeht, und fragen. Ohne «Verbinden» geht nichts hinaus (Regel 5.1.2).
     /// fertig: leerer Text = verbunden, nil = nicht jetzt, sonst der Grund
     static func anfragen(_ text: String, fertig: @escaping (String?) -> Void) {
