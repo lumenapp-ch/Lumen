@@ -364,6 +364,9 @@ body:has(> .app #karte) .liste > .hinweis{display:none}
 .such > input:not(#q):not(.such){background:none!important;border:0!important}
 /* Darstellung und Rechner: volle Breite, Eingabe ohne Balken */
 .ios-nativ .grp:has(> .card){margin:14px 0 0!important;padding:0!important}
+/* Anlaufstellen: Dort sind .grp ganze Abschnitte, keine Überschriften von Listen */
+html.ios-nativ:not(.tf-n):not(.x) section.grp{margin:32px 0 0;font-size:inherit;color:var(--fg)!important}
+html.ios-nativ:not(.tf-n):not(.x):not(.y) :is(.fk,.tafel,.zubeichte,.finden .such,.leiste .thema:not(.an)){background:var(--ios-karte,var(--card))!important;border-color:transparent!important}
 .ios-nativ .anz > input:not(#q):not(.such):not(.x){background:none!important;border-radius:0!important;padding:0!important;min-height:0!important}
 /* Mein Profil: Titel steht in der Kopfleiste, leere Zustands-Kapseln nie zeigen */
 body:has(#ava) .gruss{display:none}
@@ -967,16 +970,9 @@ html body .ro>header{padding-left:0!important;padding-right:0!important;margin-l
   html:not(.tf-n):not(.x):not(.y):not(.z) .beichteruhig #liste>.k+.k{border-top:1px solid var(--ruhe-linie)!important}
   .beichteruhig #liste>.k:not(.offen) :is(.kn,.art,.tag,.pill){display:none!important}
 
-  /* Anlaufstellen: Notruf, dann Themen; die Stellen erst nach der Wahl */
-  .hilfeheim :is(#liste,.such,.szur),.hilfethema :is(#held,.mut,.eilt,#chips,.zeile){display:none!important}
-  .hilfeheim .mut,.hilfeheim #hinweis,.hilfeheim #held p{display:none!important}
-  html:not(.tf-n) .hilfeheim .sofort{display:grid!important;grid-template-columns:1fr 1fr}
-  html:not(.tf-n):not(.x) .hilfeheim .sofort .sos .s{display:none}
-  .hilfeheim #chips{display:block;background:var(--ios-karte,var(--card));border-radius:14px;overflow:hidden}
-  html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema{display:flex;flex-direction:row;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 16px;border:0!important;border-radius:0;background:none!important;color:var(--fg)!important}
-  html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema+.thema{border-top:1px solid var(--ruhe-linie)!important}
-  .hilfeheim #chips .thema small{display:none}.hilfeheim #chips .thema b{font-size:17px;font-weight:400;flex:1}.hilfeheim #chips .thema::after{content:'›';font-size:22px;opacity:.35}
-  .hilfeheim #chips .thema:first-child{order:9}
+  /* Anlaufstellen: in der Übersicht zuerst nur die Favoriten */
+  .hilferuhig #liste:has(>.favoriten)>:not(.favoriten){display:none!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) body:not(.hilferuhig) #liste+.mehrzeigen,html:not(.tf-n):not(.x):not(.y):not(.z) #liste:not(:has(>.favoriten))+.mehrzeigen{display:none!important}
 
   /* Darstellung */
   html:not(.tf-n):not(.x):not(.y) .dzeile{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0!important;border:0!important;background:none!important;color:var(--fg)!important;font:400 17px LumenText,-apple-system,sans-serif!important;text-align:left;box-shadow:none!important}
@@ -998,22 +994,16 @@ html body .ro>header{padding-left:0!important;padding-right:0!important;margin-l
   html:not(.ios-nativ):not(.tf-n):not(.x):not(.y) .themen .th{border:1px solid var(--bd)!important}
   html.ios-nativ:not(.tf-n):not(.x):not(.y) :is(.mehrzeigen,.szur,.sweiter,.themen .th,#zurueck){font-family:-apple-system,system-ui,sans-serif!important}
   .nurueb+*{margin-top:22px}.sweiter.nurueb{margin:18px 0 24px!important}
-  html:not(.tf-n):not(.x):not(.y) body.hilfeheim .sofort{display:grid!important;grid-template-columns:1fr 1fr!important}
-  html:not(.tf-n):not(.x):not(.y) body.hilfeheim .sofort .sos{border:0!important;padding:10px 12px!important;gap:10px}
-  .hilfeheim #chips{display:flex!important;flex-direction:column;gap:0}.hilfeheim .zeile{margin-top:22px}.hilfeheim .zeile p{display:none}
 }
 @media (max-width:700px){
   html.ios-nativ:not(.tf-n):not(.x):not(.y):not(.z):not(.w):not(.v) body.heuteneu .page .main #today.c.today{background:none!important;box-shadow:none!important}
   .grp>.card:has(>label>#illu),.grp>.card:has(#illu){display:none!important}
   html:not(.tf-n):not(.x):not(.y):not(.z) .kurse.kurstag #heute .vers{background:none!important}
-  .hilfeheim #held .in{min-height:0;padding:70px 20px 18px!important}.hilfeheim #held{min-height:0!important}
-  html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema:first-child{border-top:1px solid var(--ruhe-linie)!important}html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema:nth-child(2){border-top:0!important}
   #kheim .kheute{min-height:270px!important}
   html:not(.tf-n):not(.x):not(.y):not(.z) .fav .plus .t{background:none!important;border:1.5px dashed var(--ruhe-linie)!important;color:var(--mut)!important}
 }
 @media (max-width:700px){
   .themen .th{min-height:96px;gap:12px}.themen{margin-top:20px}
-  html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema .k{color:var(--mut)}html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema.an .k{background:var(--ruhe-feld)!important;color:var(--mut)!important}
 }
 @media (max-width:700px){
   /* Sparziele: Betrag in eigener Zeile, die drei Knöpfe passen nebeneinander */

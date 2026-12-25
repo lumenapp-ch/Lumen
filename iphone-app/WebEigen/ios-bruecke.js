@@ -318,11 +318,9 @@
       timer: () => { const n = $('neu'), w = $('wecker'), k = w && w.closest('.card'); if (n && k && k !== n) { reiter(n, [['Auf Zeit', n], ['Feste Uhrzeit', k]]); const l = $('lauf'), p = () => document.body.classList.toggle('weckerlaeuft', !l.classList.contains('hidden')); if (l) { new MutationObserver(p).observe(l, { attributes: true }); p(); } } },
       statistik: () => { const a = $('traegt'), b = [...document.querySelectorAll('section.b')]; if (a) reiter(a, [['Säulen', a], ['Reine Tage', b.filter(e => e !== a && e.classList.contains('nur-kampf'))], ['Alltag', b.filter(e => e !== a && !e.classList.contains('nur-kampf'))]]); },
       tagesablauf: () => { const e = $('eigene'), w = document.querySelector('.wrap'), h = [...w.querySelectorAll(':scope > h2')].find(x => x !== e && x.compareDocumentPosition(e) & 2), l = w.querySelector('.lead'), st = [...w.querySelectorAll(':scope > .still')]; if (e && h && l) reiter(l, [['Tag', bis(l, e)], ['Fokuszeit', bis(e, h)], ['Aussehen', bis(h, null)]]); void st; },
-      anlaufstellen: () => {
-        const k = document.body.classList, c = $('chips'); if (!c || !schmal()) return;
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'szur'; b.textContent = '‹ ' + T('Alle Themen'); $('held').before(b);
-        const zeige = an => { k.toggle('hilfethema', an); k.toggle('hilfeheim', !an); scrollTo(0, 0); }; zeige(false);
-        b.onclick = () => zeige(false); c.addEventListener('click', e => { if (e.target.closest('.thema')) setTimeout(() => zeige(true), 0); });
+      anlaufstellen: () => { // Übersicht: Notruf, Themen und die Favoriten; alle anderen Stellen nach der Themenwahl, mit der Suche oder auf Knopfdruck
+        const l = $('liste'); if (!l || !schmal()) return; document.body.classList.add('hilferuhig');
+        const b = neuEl('button', 'mehrzeigen', T('Alle Anlaufstellen ansehen')); b.onclick = () => document.body.classList.remove('hilferuhig'); l.after(b);
       },
       beichte: () => {
         const l = $('liste'); if (!l || !schmal()) return; document.body.classList.add('beichteruhig');

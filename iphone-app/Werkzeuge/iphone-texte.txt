@@ -274,7 +274,6 @@ Alle Gebete || Toutes les prières || Tutte le preghiere || All prayers
 Eigener Wecker || Minuteur personnel || Timer personale || Your own timer
 2. Lesung || 2e lecture || 2ª lettura || 2nd reading
 Alle Orte ansehen || Voir tous les lieux || Vedi tutti i luoghi || See all places
-Alle Themen || Tous les thèmes || Tutti i temi || All topics
 Alle anzeigen || Tout afficher || Mostra tutto || Show all
 An mein Leben anpassen || Adapter à ma vie || Adatta alla mia vita || Adapt to my life
 Auf Zeit || Minuteur || Timer || Timer
@@ -306,3 +305,4 @@ Weitere Vorschläge || Autres suggestions || Altri suggerimenti || More suggesti
 Zeit für ein Gebet || Un moment de prière || Un momento di preghiera || Time for a prayer
 {0} kurze Schritte, einer nach dem anderen. || {0} petites étapes, l’une après l’autre. || {0} brevi passi, uno dopo l’altro. || {0} short steps, one after another.
 Üben || S’exercer || Esercizio || Practise
+Alle Anlaufstellen ansehen || Voir tous les centres d’aide || Vedi tutti i centri di aiuto || See all help services
