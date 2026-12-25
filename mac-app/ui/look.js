@@ -19,7 +19,7 @@
   const KJ = { v: 'violett', w: 'gold', g: 'salbei', r: 'weinrot', ro: 'rosa', s: 'violett' };
   function farbe(l) {
     if (l.farbe !== 'kirchenjahr') return PAL[l.farbe] ? l.farbe : 'gold';
-    if (!window.lumenKirchenjahr) { if (!document.getElementById('lumenKj')) { const sc = document.createElement('script'); sc.id = 'lumenKj'; sc.src = 'kirchenjahr.js'; sc.onload = () => { let alt = false; try { alt = localStorage.getItem('lumen-messe') === '1962'; } catch {} if (!alt) return apply(); const m = document.createElement('script'); m.src = 'messe-1962.js'; m.onload = m.onerror = apply; document.head.append(m); }; document.head.append(sc); } return 'gold'; }
+    if (!window.lumenKirchenjahr) { if (!document.getElementById('lumenKj')) { const sc = document.createElement('script'); sc.id = 'lumenKj'; sc.src = 'kirchenjahr.js'; sc.onload = () => { let alt = true; try { alt = localStorage.getItem('lumen-messe') !== 'neu'; } catch {} if (!alt) return apply(); const m = document.createElement('script'); m.src = 'messe-1962.js'; m.onload = m.onerror = apply; document.head.append(m); }; document.head.append(sc); } return 'gold'; }
     try { return KJ[window.lumenKirchenjahr(new Date()).farbCode] || 'gold'; } catch { return 'gold'; }
   }
   function themeCss(l) {

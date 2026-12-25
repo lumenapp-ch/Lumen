@@ -1,5 +1,5 @@
 // Überlieferte Messe (1962): Kalender für viele Jahre, jede Schriftstelle steht in allen vier Bibeln, jeder Name ist übersetzt,
-// und ohne die Wahl bleibt alles bei der neuen Ordnung.
+// sie ist voreingestellt, und wer die neue Messe wählt, bekommt sie überall.
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
 const UI = path.join(__dirname, '..', 'ui'), lies = f => fs.readFileSync(path.join(UI, f), 'utf8'), BIBELN = ['', 'en/', 'fr/', 'it/'];
 let wahl = '1962';
@@ -35,10 +35,11 @@ for (const d = T(2024, 1, 1); d.getFullYear() < 2064; d.setDate(d.getDate() + 1)
 const gleich = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'sprachen', 'ausnahmen.json'), 'utf8')).gleich;
 for (const l of ['en', 'fr', 'it']) { const D = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', l + '.json'), 'utf8')); for (const n of namen) assert(D[n] || (gleich[l] || []).includes(n), `${l}: «${n}» ist nicht übersetzt`); }
 
-// Neue Ordnung und andere Ausrichtungen bleiben unberührt
 // Wer erst nach 1962 heiliggesprochen wurde, steht dort nicht als Tagesheiliger
 assert.strictEqual(w.lumenHeiliger(T(2027, 10, 22)), null); assert.strictEqual(w.lumenHeiliger(T(2027, 6, 13))[0], 'Hl. Antonius von Padua');
+// Neue Ordnung und andere Ausrichtungen bleiben unberührt
 const alt = w.lumenJahr(T(2027, 2, 24), 'christlich').zeit; assert.strictEqual(alt, 'Passionszeit'); assert.strictEqual(w.lumenMesse('christlich'), 'neu');
+wahl = null; assert.strictEqual(w.lumenMesse(), '1962', 'Voreinstellung');
 wahl = 'neu'; const d = T(2027, 1, 24);
 assert.strictEqual(kj(d).fest, 'Sonntag'); assert.strictEqual(w.lumenLesungen(d), w.LUMEN_LESUNGEN['2027-01-24']); assert.strictEqual(w.lumenHeiliger(d)[0], w.LUMEN_HEILIGE['1-24'][0]);
 console.log(`Überlieferte Messe: ${geprueft.size} Schriftstellen in vier Bibeln, ${namen.size} Namen, 40 Jahre ohne Fehler`);

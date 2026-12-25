@@ -38,7 +38,8 @@ struct Texte {
 
     func heiliger(_ tag: Date) -> String? {
         let c = Self.kalender.dateComponents([.month, .day], from: tag)
-        return (d["heilige"] as? [String: String])?["\(c.month ?? 0)-\(c.day ?? 0)"]
+        // Hat der Tag keinen Heiligen, steht dort die Zeit im Kirchenjahr
+        return (d["heilige"] as? [String: String])?["\(c.month ?? 0)-\(c.day ?? 0)"] ?? evangelium(tag)?.zeit
     }
 
     struct Wort { let text, stelle, bibel: String }

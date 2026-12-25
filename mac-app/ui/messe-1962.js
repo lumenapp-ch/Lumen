@@ -4,7 +4,7 @@
 // lumenMesse() -> 'neu' | '1962' (Wahl auf der Seite «Heute», bleibt auf dem Gerät)
 // lumenLesungen(date) -> { r: [[art, stelle, buch, bereiche, messe?], …] }, lumenHeiliger(date) -> [name, text]
 (function () {
-  const STANDARD = 'neu', SP = 'lumen-messe';
+  const STANDARD = '1962', SP = 'lumen-messe';
   const D = (y, m, d) => new Date(y, m - 1, d, 12);
   const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const tage = (a, b) => Math.round((a - b) / 864e5);
@@ -464,18 +464,18 @@
   };
   window.lumenMesseWaehlen = w => { try { localStorage.setItem(SP, w); } catch {} };
   window.lumenKirchenjahrNeu = neues;
-  window.lumenKirchenjahr = date => lumenMesse() === '1962' ? kirchenjahr1962(date) : neues(date);
-  window.lumenLesungen = (date, ar) => lumenMesse(ar) === '1962' ? lesungen1962(date) : (window.LUMEN_LESUNGEN || {})[iso(date)];
+  window.lumenKirchenjahr = date => window.lumenMesse() === '1962' ? kirchenjahr1962(date) : neues(date);
+  window.lumenLesungen = (date, ar) => window.lumenMesse(ar) === '1962' ? lesungen1962(date) : (window.LUMEN_LESUNGEN || {})[iso(date)];
   // Überschrift einer Lesung, z. B. «Epistel»: Briefe heissen in der überlieferten Messe Epistel, alles andere Lesung
   window.lumenLesungsname = r => {
-    if (lumenMesse() !== '1962') return { l1: 'Erste Lesung', ps: 'Antwortpsalm', l2: 'Zweite Lesung', ev: 'Evangelium' }[r[0]] || 'Lesung';
+    if (window.lumenMesse() !== '1962') return { l1: 'Erste Lesung', ps: 'Antwortpsalm', l2: 'Zweite Lesung', ev: 'Evangelium' }[r[0]] || 'Lesung';
     return r[0] === 'ev' ? 'Evangelium' : r[2] >= 52 && r[2] <= 72 ? 'Epistel' : 'Lesung';
   };
   // Heilige des neuen Kalenders, die 1962 an einem anderen Tag stehen oder erst später heiliggesprochen wurden
   const NICHT_1962 = ['1-2', '1-3', '1-4', '1-7', '2-17', '2-20', '2-21', '3-2', '4-7', '4-10', '4-15', '6-3', '6-27', '7-9', '7-13', '9-13', '10-12', '10-22', '12-1', '12-9', '12-14', '12-30'];
   window.lumenHeiliger = date => {
     const H = window.LUMEN_HEILIGE || {}, h = H[schluessel(date)] || null;
-    if (lumenMesse() !== '1962') return h;
+    if (window.lumenMesse() !== '1962') return h;
     const { sieger, neben } = tag(date), s = sieger.text !== undefined ? sieger : neben;
     if (!s) return NICHT_1962.includes(schluessel(date)) ? null : h;
     return s.text && H[s.text] ? [s.n, H[s.text][1]] : [s.n, ''];
