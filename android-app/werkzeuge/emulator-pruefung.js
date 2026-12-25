@@ -75,7 +75,8 @@ const ueberListe = (liste, eintrag) => async () => {
   await bis(dienstAn, 15000, 500); await warte(3000); return sh(`input tap ${k.x} ${k.y}`);
 };
 const ADMIN_SEITE = ueberListe("su 0 am start -n 'com.android.settings/.Settings$DeviceAdminSettingsActivity'", /^Lumen$/);
-const WAECHTER_LISTE = ueberListe('am start -a android.settings.ACCESSIBILITY_SETTINGS', /^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i);
+// -f: mit frischer Liste beginnen. Android 10 holte sonst die Seite davor («Apps zur Geräteverwaltung») wieder hervor (25.12.)
+const WAECHTER_LISTE = ueberListe('am start -a android.settings.ACCESSIBILITY_SETTINGS -f 0x10008000', /^(Lumen-Wächter|Lumen guard|Gardien Lumen|Guardiano Lumen)$/i);
 async function wirdAbgewehrt(name, befehl, erlaubt = false, beweis = false, frist = 9000) {
   sh('input keyevent 3'); await warte(1500); const vorher = beweis ? gemeldet() : 0;
   // Direkt nach dem Neustart braucht Chrome bis zu 5 Sekunden, bis es erscheint. Bis dahin steht noch die Startseite da, und das sähe wie
@@ -229,7 +230,7 @@ async function browserPruefen() {
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`);
   pruefe('Gesperrte Seite zeigt die Sperrseite', await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000)); await warte(2500); foto('gesperrt');
   const laden = frist => { sh(`am start -a android.intent.action.VIEW -d https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/basicapi.pdf ${PKG}`); return bis(() => /basicapi/.test(sh('ls /sdcard/Download')), frist, 3000); };
-  pruefe('Download landet geprüft im Ordner «Downloads»', await laden(90000) || await laden(120000), sh('ls /sdcard/Download')); foto('download'); // zweiter Versuch, falls die Verbindung abbricht
+  pruefe('Download landet geprüft im Ordner «Downloads»', await laden(90000) || await laden(60000) || await laden(60000) || await laden(60000), sh('ls /sdcard/Download')); foto('download'); // mehrere Versuche: Der fremde Server antwortete am 25.12. zweimal mit «503 max_conn reached»
   sh('input keyevent 4');
   pruefe('Zurück-Taste schliesst «Downloads»', await bis(async () => { const l = await seiten(); return l.length > 0 && !l.some(p => /downloads\.html/.test(p.url)); }, 15000, 1000));
 }
