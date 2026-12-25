@@ -1073,6 +1073,7 @@ html body .ro>header{padding-left:0!important;padding-right:0!important;margin-l
   .bgzeile::after{content:'›';font-size:22px;opacity:.45}.bvor .bgzeile+details{border-top:1px solid var(--ruhe-linie)}
   html .bgew h2{font:700 28px/1.2 LumenTitel,Georgia,serif;margin:0 0 8px;color:var(--fg)}html.ios-nativ .bgew h2{font-family:-apple-system,system-ui,sans-serif}
   .bgsatz{margin:0 0 16px;font-size:17px;line-height:1.5;color:var(--mut)}
+  .bgzettel{margin:14px 4px 0;font-size:15px;line-height:1.45;color:var(--mut);text-align:center}
   .bfragen{background:var(--ios-karte,var(--card));border-radius:16px;overflow:hidden;margin-top:20px}html:not(.ios-nativ) .bfragen{border:1px solid var(--bd)}
   html:not(.tf-n):not(.x):not(.y):not(.z) .bfrage{position:relative;display:block;width:100%;min-height:54px;padding:15px 52px 15px 18px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--fg)!important;font:400 17px/1.4 LumenText,-apple-system,sans-serif!important;text-align:left;white-space:normal;box-shadow:none!important}
   html:not(.tf-n):not(.x):not(.y):not(.z) .bfrage+.bfrage{border-top:1px solid var(--ruhe-linie)!important}
