@@ -7117,6 +7117,82 @@
         }
       }
     },
+    "Hinweis: Bis auf Schritt 8 macht man das in den iPhone-Einstellungen, nicht in Lumen.": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Remarque : à part l’étape 8, tout se fait dans les Réglages de l’iPad, pas dans Lumen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Remarque : à part l’étape 8, tout se fait dans les Réglages de l’iPhone, pas dans Lumen."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nota: tranne il passaggio 8, tutto si fa nelle Impostazioni dell’iPad, non in Lumen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nota: tranne il passaggio 8, tutto si fa nelle Impostazioni dell’iPhone, non in Lumen."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Note: apart from step 8, all of this is done in the iPad Settings, not in Lumen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Note: apart from step 8, all of this is done in the iPhone Settings, not in Lumen."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Hinweis: Bis auf Schritt 8 macht man das in den iPad-Einstellungen, nicht in Lumen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Hinweis: Bis auf Schritt 8 macht man das in den iPhone-Einstellungen, nicht in Lumen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Hinweis: Diese Schritte macht man in den iPhone-Einstellungen, nicht in Lumen. Apple lässt App-Sperren und den Löschschutz nur so zu.": {
       "localizations": {
         "fr": {

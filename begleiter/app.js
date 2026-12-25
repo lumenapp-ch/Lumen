@@ -577,7 +577,7 @@ function regeln() {
 const GUT_ZU_WISSEN = `<div class="card"><div class="lbl">Gut zu wissen</div>
       <details><summary>Was du siehst und was nicht</summary><p>Du siehst nur, welche Seite dein Kind anfragt und was es dazu schreibt. Tagebuch, Nachrichten, Suchen und besuchte Seiten siehst du nicht. Dein Kind sieht dieselbe Liste auf seinem iPhone.</p></details>
       <details><summary>Zweiter Elternteil</summary><p>Er legt das Kind in seinem eigenen Lumen genauso an. Dann öffnest du auf dem iPhone deines Kindes die Einstellungen in Lumen und tippst auf «Weitere Begleitperson». So könnt ihr beide freigeben, auch wenn ein Handy verloren geht.</p></details>
-      <details><summary>Damit Lumen nicht gelöscht wird</summary><p>Lumen kann sich nicht selbst vor dem Löschen schützen und keine anderen Apps sperren. Das stellst du in Apples Bildschirmzeit ein. Lumen zeigt die Schritte auf dem iPhone deines Kindes unter Einstellungen › Ganzes iPhone schützen.</p></details></div>`;
+      <details><summary>Damit Lumen nicht gelöscht wird</summary><p>Bestätige Lumen auf dem iPhone deines Kindes mit deinem Apple Account, danach fragt Lumen beim Einrichten. Dann kann dein Kind Lumen nicht löschen, und du kannst dort auch andere Apps sperren. Stelle zusätzlich Apples Bildschirmzeit ein. Lumen zeigt die Schritte unter Einstellungen › Ganzes iPhone schützen.</p></details></div>`;
 
 // ---------- Mehrere Personen ----------
 function personenLeiste() {

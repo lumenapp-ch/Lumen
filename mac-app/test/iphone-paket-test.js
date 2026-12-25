@@ -109,6 +109,16 @@ try {
     assert.deepStrictEqual(funde, []);
     assert(!code.some(([, s]) => /\bimport (CryptoSwift|Sodium|OpenSSL)\b|func scrypt|func salsa20/i.test(s)), 'eigene Verschlüsselung in Swift');
   });
+  pruefe('Symbole: keine SVG-Filter (WebKit liess am iPad Teile davon weg), sonst alles da', () => {
+    const laden = q => { const w = {}; new Function('window', 'document', q)(w, { getElementById: () => ({}), addEventListener: () => {} }); return w.LUMEN_APPSYM; };
+    const da = laden(seiten.find(([f]) => path.basename(f) === 'symbole.js')[1]), mac = laden(lies(path.join(REPO, 'mac-app/ui/symbole.js')));
+    assert(Object.keys(da).length > 35);
+    for (const [k, x] of Object.entries(da)) {
+      assert(!/filter/i.test(x), k + ' benutzt noch einen Filter');
+      assert.strictEqual((x.match(/<g[ >]/g) || []).length, (x.match(/<\/g>/g) || []).length, k + ': Gruppen gehen nicht auf');
+      for (const t of (mac[k].match(/ d="[^"]+"/g) || [])) assert(x.includes(t), k + ': Teil fehlt');
+    }
+  });
 } finally { paket.weg(); }
 if (fehler.length) { console.error('Nicht bestanden: ' + fehler.join(' · ')); process.exit(1); }
 console.log('iPhone-Paket: ok');
