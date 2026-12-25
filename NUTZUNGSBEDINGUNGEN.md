@@ -1,6 +1,6 @@
 # Nutzungsbedingungen für Lumen
 
-Stand: 23. Dezember 2026
+Stand: 25. Dezember 2026
 
 Diese Bedingungen gelten für die App **Lumen** für Mac, Windows, iPhone, iPad und Android, die Web-App **Lumen Begleiter** und die **Website von Lumen**.
 
@@ -52,7 +52,7 @@ Haushaltsbuch und Rechner sind Hilfen für den Alltag und keine Finanz- oder Ste
 
 ## 9. Updates und Weiterführung
 
-Lumen sucht selbst nach Updates. Wichtige Schutz-Updates installieren sich nach einer kurzen Frist auch ohne deine Zustimmung. Es gibt keinen Anspruch auf bestimmte Funktionen, auf Updates oder darauf, dass Lumen weitergeführt wird. Der Anbieter kann Funktionen ändern oder Lumen einstellen.
+Am Computer sucht Lumen selbst nach Updates, und wichtige Schutz-Updates installieren sich nach einer kurzen Frist auch ohne deine Zustimmung. Am iPhone und iPad kommen Updates nur über den App Store. Es gibt keinen Anspruch auf bestimmte Funktionen, auf Updates oder darauf, dass Lumen weitergeführt wird. Der Anbieter kann Funktionen ändern oder Lumen einstellen.
 
 ## 10. Haftung
 
