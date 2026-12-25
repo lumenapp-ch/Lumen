@@ -11,11 +11,14 @@ enum Helfer {
         case "info":
             let c = Diary.shared.data["config"] as? [String: Any] ?? [:]
             let wege: [String: Any] = ["anrufen": true, "nachrichten": true, "whatsapp": Messenger.whatsappDa, "kontakte": "system"]
-            return ["helfer": sauber(c["helfer"]), "contact": c["contact"] as? String ?? "", "land": Locale.current.region?.identifier ?? "", "wege": wege] as [String: Any]
+            return ["helfer": sauber(c["helfer"]), "meine": Diary.shared.meineNummer, "contact": c["contact"] as? String ?? "", "land": Locale.current.region?.identifier ?? "", "wege": wege] as [String: Any]
         case "speichern":
             let l = sauber(a["arg"])
             Diary.shared.helferSetzen(l)
             return ["helfer": l]
+        case "meineNummer":
+            Diary.shared.meineNummerSetzen(a["arg"] as? String ?? "")
+            return ["meine": Diary.shared.meineNummer]
         case "kontakte":
             guard let w = await KontaktWahl.zeigen() else { return nil }
             return ["n": w.name, "t": w.nummer]

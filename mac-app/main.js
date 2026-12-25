@@ -3201,15 +3201,20 @@ function nachFall(arg) {
 // Notfall: Vertrauensperson anrufen oder ihr schreiben (ui/helfer.js). Name und Nummer liegen im Tagebuch, Lumen sendet nie von selbst.
 const helferSauber = l => (Array.isArray(l) ? l : []).map(h => ({ n: String((h && h.n) || '').replace(/\s+/g, ' ').trim().slice(0, 60), t: String((h && h.t) || '').replace(/[^\d+ ()\/.-]/g, '').trim().slice(0, 30) })).filter(h => h.n && h.t.replace(/\D/g, '').length >= 3).slice(0, 2);
 const appFuer = p => { try { return !!app.getApplicationNameForProtocol(p); } catch { return false; } };
+// Eigene Handynummer: geht nur mit, wenn man die Vertrauensperson um Hilfe bittet (lib/meldung.js), und nur sie kann sie lesen
+const eigeneNummer = t => { const n = String(t || '').replace(/[^\d+ ()\/.-]/g, '').trim().slice(0, 30); return n.replace(/\D/g, '').length >= 6 ? n : ''; };
+const meineNummer = () => eigeneNummer((diaryLoad().config || {}).meineNummer);
+function meineNummerSetzen(t) { const dd = diaryLoad(); dd.config = { ...(dd.config || {}), meineNummer: eigeneNummer(t), _t: Date.now() }; diarySave(); broadcastDiary(); return meineNummer(); }
 async function helferCmd(a) {
   const cmd = a && a.cmd, arg = a && a.arg, dd = diaryLoad();
-  if (cmd === 'info') return { helfer: helferSauber((dd.config || {}).helfer), contact: (dd.config || {}).contact || '', land: i18n.land ? i18n.land() : '',
+  if (cmd === 'info') return { helfer: helferSauber((dd.config || {}).helfer), meine: meineNummer(), contact: (dd.config || {}).contact || '', land: i18n.land ? i18n.land() : '',
     wege: { anrufen: appFuer('tel://'), nachrichten: appFuer('sms://'), whatsapp: appFuer('whatsapp://'), kontakte: !pv().gesperrt('kontakte') && fs.existsSync(path.join(app.getPath('userData'), 'kontakte.json')) } };
   if (cmd === 'speichern') {
     const l = helferSauber(arg); dd.config = { ...(dd.config || {}), helfer: l, _t: Date.now() };
     if (l[0]) dd.config.contact = l[0].n;
     diarySave(); broadcastDiary(); return { helfer: l };
   }
+  if (cmd === 'meineNummer') return { meine: meineNummerSetzen(arg) };
   if (cmd === 'kontakte') {
     const q = String(arg || '').trim().toLowerCase(); if (q.length < 2 || pv().gesperrt('kontakte')) return [];
     return ktLoad().kontakte.filter(k => (k.tel || []).length && (k.vn + ' ' + k.nn).toLowerCase().includes(q)).slice(0, 5).map(k => ({ n: (k.vn + ' ' + k.nn).trim(), t: (k.tel.find(t => t.a === 'mobil') || k.tel[0]).w }));
@@ -3636,7 +3641,7 @@ function fernSchreiben(d) { if (d) tagebuchDatei.schreiben(fernFile(), d, safeSt
 let fernGemeldet = '';   // 'ja': erste Sofort-Meldung unterwegs, 'nein': liess sich nicht einschalten
 function fernStand() {
   const f = fernLesen();
-  return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', frage: !!(f && f.key && f.abo && !f.aboJa), gemeldet: fernGemeldet, schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ };
+  return { ok: true, stand: !f ? 'keiner' : f.key ? 'bestaetigt' : 'wartet', link: f && !f.key ? f.link : '', vp: (f && f.vp) || '', frage: !!(f && f.key && f.abo && !f.aboJa), gemeldet: fernGemeldet, schuetzen: !settings.isProtected(), geht: plattform.SCHUTZ, nummer: !!meineNummer() };
 }
 // Nach der Antwort: Passwort setzen, im geschützten Modus auch den Freigabe-Schlüssel ablegen
 async function fernAnwenden() {
@@ -3661,7 +3666,7 @@ async function fernBefehl(wc, arg) {
   // Fertig verbinden macht den Schutz nur strenger: geht auch, wenn die Einstellungen schon zu sind
   if (cmd === 'anwenden' && f && f.key) { try { await fernAnwenden(); } catch (err) { return { ok: false, error: /abgebrochen/.test(err.message) ? 'Abgebrochen.' : 'Nicht gespeichert: ' + err.message }; } return fernStand(); }
   // Zustimmung zu den Sofort-Meldungen, bevor etwas hinausgeht
-  if (cmd === 'meldungen' && f && f.key) { const { abo, aboJa, ...rest } = f; fernSchreiben(arg.an === true && abo ? { ...rest, abo, aboJa: true } : rest); return fernStand(); }
+  if (cmd === 'meldungen' && f && f.key) { if (arg.an === true && eigeneNummer(arg.nr)) meineNummerSetzen(arg.nr); const { abo, aboJa, ...rest } = f; fernSchreiben(arg.an === true && abo ? { ...rest, abo, aboJa: true } : rest); return fernStand(); }
   if (!isUnlocked(wc)) return { ok: false, error: 'Gesperrt' };
   if (cmd === 'neu') { if (!f) { fernGemeldet = ''; fernSchreiben(fern.neu(begleiterName())); } return fernStand(); }
   if (cmd === 'weg') { fernSchreiben(null); return fernStand(); }
@@ -4054,7 +4059,7 @@ ipcMain.handle('diary', (e, cmd, arg) => {
   if (cmd === 'skipPrior') { d.config = { ...(d.config || {}), vorher: { n: 0, am: todayStr() }, _t: Date.now() }; diarySave(); return { ok: true }; }
   if (cmd === 'helfer') return helferCmd(arg);
   if (cmd === 'nachFall') return nachFall(arg);
-  if (cmd === 'saveConfig' && arg) { const { helfer, contact, routinen } = d.config || {}; d.config = { ...arg, ...(helfer ? { helfer, contact } : {}), routinen, _t: Date.now() }; // die Nummern ändert nur helferCmd, die Routinen nur routinen.html
+  if (cmd === 'saveConfig' && arg) { const { helfer, contact, meineNummer: meine, routinen } = d.config || {}; d.config = { ...arg, ...(helfer ? { helfer, contact } : {}), meineNummer: meine, routinen, _t: Date.now() }; // die Nummern ändert nur helferCmd, die Routinen nur routinen.html
     diarySave(); return true; }
   if (cmd === 'sos') { startSos(); broadcastDiary(); const e = sosEntry() || {}; return { until: sosUntil(), gedanken: e.gedanken || '', ausloeser: e.ausloeser || [], gefuehle: e.gefuehle || [], drang: e.drang || 0, alternative: e.alternative || '' }; }
   if (cmd === 'sosNote') return sosNote(arg);
@@ -7645,14 +7650,14 @@ ipcMain.handle('meldung', async (e, cmd, arg) => {
     case 'get': return meldungInfo();
     case 'hilfe': { // Hilfe-Knopf: darf die Person selbst drücken
       if (!meldungBereit()) return { ok: false, error: 'Sofort-Meldungen sind auf diesem Mac nicht eingerichtet.' };
-      const seit = Date.now(), a = await settings.waechterFrage({ cmd: 'hilfe' });
+      const seit = Date.now(), nr = meineNummer(), a = await settings.waechterFrage({ cmd: 'hilfe', ...(nr ? { nr, l: i18n.land ? i18n.land() : '' } : {}) });
       if (a.ergebnis === 'ok' || a.ergebnis === 'gerade') {
         // «Weiss Bescheid» erst, wenn der Mitteilungsdienst sie angenommen hat (höchstens 8 Sekunden warten).
         // «gerade»: Die Bitte ist höchstens zwei Minuten alt (PAUSE in lib/meldung.js)
         const schon = a.ergebnis === 'gerade', ab = schon ? seit - 2 * 60000 : seit;
         for (let n = 0; n < 16; n++) {
           const st = meldungStatus() || {};
-          if (st.hilfe >= ab) return { ok: true, schon };
+          if (st.hilfe >= ab) return { ok: true, schon, nummer: !!nr };
           if (!schon && st.at >= seit && !st.schlange) return { ok: false, error: 'Das hat nicht geklappt. Ruf sie direkt an.' };
           await new Promise(r => setTimeout(r, 500));
         }

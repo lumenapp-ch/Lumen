@@ -1,7 +1,7 @@
 // Offline: die wenigen Dateien des Begleiters zwischenspeichern; neue Version lädt im Hintergrund nach.
 // Dazu Sofort-Meldungen: Lumen schickt sie verschlüsselt über den Mitteilungsdienst des Handys hierher.
 importScripts('speicher.js', 'sprachen.js');
-const V = 'begleiter-21';
+const V = 'begleiter-22';
 const DATEIEN = ['./', 'index.html', 'app.js', 'qr.js', 'speicher.js', 'sprachen.js', 'i18n.js', 'kurs-daten.js', 'kurs-sprachen.js', 'style.css', 'manifest.webmanifest', 'einladung.webmanifest', 'manifest-wahl.js', 'icon-192.png', 'icon-64.png', 'apple-touch-icon.png', 'lumen-schrift-normal.woff2', 'lumen-schrift-kursiv.woff2', 'source-sans-3-latin-wght-normal.woff2', 'source-sans-3-latin-wght-kursiv.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -33,6 +33,12 @@ self.addEventListener('push', e => {
       const ein = await LumenSpeicher.lesen('berichteEingang', []);
       ein.push({ p: m.p, x: { p: roh.p, s: roh.s } }); await LumenSpeicher.schreiben('berichteEingang', ein.slice(-30));
     }
+    // Bitte um Hilfe: Zeit und, wenn sie mitkam, die Nummer. Die App holt beides beim nächsten Öffnen ab (dort hinter der PIN)
+    const ruf = m.t === 'hilfe' ? { p: m.p, z: m.z, an: m.an, ...LumenSpeicher.nummer(roh) } : null;
+    if (ruf) {
+      const ein = await LumenSpeicher.lesen('hilferufEingang', []);
+      ein.push(ruf); await LumenSpeicher.schreiben('hilferufEingang', ein.slice(-10));
+    }
     const personen = await LumenSpeicher.lesen('personen', {});
     const sp = await LumenSpeicher.lesen('sprache', 'de'), wb = (self.LUMEN_BEGLEITER_T || {})[sp] || {};
     const n = (personen[m.p] && personen[m.p].name) || Object.values(personen)[0]?.name || wb['Deine Person'] || 'Deine Person';
@@ -40,9 +46,9 @@ self.addEventListener('push', e => {
     liste.unshift(m); await LumenSpeicher.schreiben('meldungen', liste.slice(0, 200));
     const leben = await LumenSpeicher.lesen('leben', {});
     leben[m.p + '|' + m.g] = { p: m.p, g: m.g, z: m.z, ...(m.h ? { h: m.h } : {}) }; await LumenSpeicher.schreiben('leben', leben);
-    const tx = LumenSpeicher.text(m, n, s => wb[s] ?? s);
+    const tx = LumenSpeicher.text(ruf ? { ...m, tipp: ruf.nr || personen[m.p]?.nr ? 'ruf' : 'schreiben' } : m, n, s => wb[s] ?? s);
     const zeit = new Date(m.z).toLocaleTimeString(({ de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB' })[sp] || 'de-CH', { hour: '2-digit', minute: '2-digit' });
-    await self.registration.showNotification(tx.titel, { body: `${tx.text} (${zeit})`, icon: 'icon-192.png', badge: 'icon-64.png', tag: m.t === 'leben' ? 'leben-' + m.p : x ? 'anfrage-' + x.a : undefined, silent: !!tx.leise, requireInteraction: !!x, data: { ziel: x ? './#anfrage/' + x.a : wb1 ? './#berichte' : m.k === 'antragGesendet' ? './#entfernen' : './#meldungen' } });
+    await self.registration.showNotification(tx.titel, { body: `${tx.text} (${zeit})`, icon: 'icon-192.png', badge: 'icon-64.png', tag: m.t === 'leben' ? 'leben-' + m.p : x ? 'anfrage-' + x.a : undefined, silent: !!tx.leise, requireInteraction: !!(x || ruf), data: { ziel: x ? './#anfrage/' + x.a : ruf ? './#hilferuf/' + encodeURIComponent(m.p) : wb1 ? './#berichte' : m.k === 'antragGesendet' ? './#entfernen' : './#meldungen' } });
     for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ meldung: true });
   })());
 });

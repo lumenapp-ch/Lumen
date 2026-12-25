@@ -2,7 +2,7 @@
 // Lumen ruft und schreibt nie von selbst: Es öffnet das Telefon oder die Nachricht, abschicken muss man sie selbst.
 // ruf(cmd, arg) geht an main.js (helferCmd) oder an Helfer.swift:
 //   'info' → { helfer: [{ n, t }], contact, land, wege: { anrufen, nachrichten, whatsapp, kontakte } }
-//   'speichern' [{ n, t }] · 'oeffnen' { weg, nr, text } · 'kopieren' text · 'kontakte' suchtext → [{ n, t }]
+//   'meineNummer' text → { meine } · 'speichern' [{ n, t }] · 'oeffnen' { weg, nr, text } · 'kopieren' text · 'kontakte' suchtext → [{ n, t }]
 (function () {
   const VORWAHL = { CH: '41', LI: '423', DE: '49', AT: '43', FR: '33', IT: '39', LU: '352', BE: '32', NL: '31', GB: '44', IE: '353', US: '1', CA: '1', ES: '34', PT: '351', PL: '48', AU: '61', NZ: '64' };
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -133,6 +133,31 @@
     const zu = () => { box.textContent = ''; box.classList.remove('helfer'); };
     if (info.helfer.length) return schreiben(box, info.helfer[0], info, ruf, null, eigene);
     formular(box, info, ruf, l => { if (l.length) schreiben(box, l[0], info, ruf, null, eigene); else zu(); }, zu);
+  };
+  // Eigene Nummer: geht mit, wenn man die Vertrauensperson um Hilfe bittet. Eine Zeile, freiwillig
+  window.lumenMeineNummer = async function (box, ruf) {
+    const info = await ruf('info').catch(() => null); box.textContent = ''; if (!info) return;
+    box.classList.add('helfer', 'h-meine');
+    const zeig = () => {
+      box.textContent = '';
+      const z = el('div', 'h-meinzeile');
+      if (info.meine) z.append(el('span', '', 'Deine Nummer geht mit:'), el('b', 'notranslate', info.meine), knopf('Ändern', 'h-link', aendern));
+      else z.append(el('span', '', 'Mit deiner Nummer kann sie dich mit einem Tipp anrufen.'), knopf('Nummer eintragen', 'h-link', aendern));
+      box.append(z);
+    };
+    const speichern = async t => { const r = await ruf('meineNummer', t); info.meine = (r && r.meine) || ''; zeig(); };
+    const aendern = () => {
+      box.textContent = '';
+      const t = el('input'), err = el('p', 'h-err'), z = el('div', 'h-zeile'), r = el('div', 'h-knoepfe');
+      t.type = 'tel'; t.maxLength = 30; t.value = info.meine || ''; t.placeholder = '079 …'; t.autocomplete = 'tel'; t.setAttribute('aria-label', 'Deine Handynummer'); err.setAttribute('role', 'alert');
+      const los = () => { if (nrSauber(t.value).replace('+', '').length < 6) { err.textContent = 'Bitte gib eine Telefonnummer ein.'; return; } return speichern(t.value); };
+      t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); los(); } };
+      z.append(t); r.append(knopf('Abbrechen', 'sec', zeig), knopf('Speichern', '', los));
+      box.append(el('b', 'h-titel', 'Deine Handynummer'), el('p', 'h-klein', 'Sie geht nur mit, wenn du um Hilfe bittest, und nur deine Vertrauensperson kann sie lesen.'), z, err, r);
+      if (info.meine) box.append(knopf('Nummer entfernen', 'h-link', () => speichern('')));
+      t.focus();
+    };
+    zeig();
   };
   window.lumenHelferNummer = { nrSauber, international, gueltig };
   if (typeof module !== 'undefined') module.exports = window.lumenHelferNummer;

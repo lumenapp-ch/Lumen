@@ -663,3 +663,11 @@ Zeit pro Tag|Durée par jour|Tempo al giorno|Time per day
 Offen, mit Zeitlimit|Ouvert, avec limite de temps|Aperto, con limite di tempo|Open, with a time limit
 Offen, ohne Zeitlimit|Ouvert, sans limite de temps|Aperto, senza limite di tempo|Open, no time limit
 Meine Routinen|Mes routines|Le mie routine|My routines
+Wie kann sie dich erreichen?|Comment peut-elle te joindre ?|Come può raggiungerti?|How can they reach you?
+Bittest du um Hilfe, kann dich deine Vertrauensperson mit einem Tipp anrufen.|Si tu demandes de l’aide, ta personne de confiance peut t’appeler d’un geste.|Se chiedi aiuto, la tua persona di fiducia può chiamarti con un tocco.|If you ask for help, your trusted person can call you with one tap.
+Deine Handynummer|Ton numéro de portable|Il tuo numero di cellulare|Your mobile number
+Sie geht nur mit, wenn du um Hilfe bittest, und nur deine Vertrauensperson kann sie lesen.|Il n’est envoyé que si tu demandes de l’aide, et seule ta personne de confiance peut le lire.|Viene inviato solo se chiedi aiuto, e solo la tua persona di fiducia può leggerlo.|It’s only sent when you ask for help, and only your trusted person can read it.
+Lieber nicht|Plutôt pas|Preferisco di no|I’d rather not
+Nummer entfernen|Supprimer le numéro|Rimuovi il numero|Remove number
+Wie kann %@ dich erreichen?|Comment peut te joindre %@ ?|Come può raggiungerti %@?|How can %@ reach you?
+Freiwillig: Bittest du um Hilfe, kann dich deine Vertrauensperson mit einem Tipp anrufen. Die Nummer geht nur dann mit, und nur sie kann sie lesen.|Facultatif : si tu demandes de l’aide, ta personne de confiance peut t’appeler d’un geste. Le numéro n’est envoyé qu’à ce moment-là, et elle seule peut le lire.|Facoltativo: se chiedi aiuto, la tua persona di fiducia può chiamarti con un tocco. Il numero viene inviato solo in quel caso, e solo lei può leggerlo.|Optional: if you ask for help, your trusted person can call you with one tap. The number is only sent then, and only they can read it.
