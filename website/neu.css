@@ -593,7 +593,7 @@ html{scroll-padding-top:76px}
 .schl h2{line-height:1.08;font-size:clamp(36px,4.4vw,58px)}
 .schl p{font-size:20px;margin:16px auto 26px;max-width:32em}
 @media(max-width:700px){
-.kopfu{padding:128px 22px 56px}
+.kopfu{padding:164px 22px 56px}
 .kopfu h1{font-size:54px}
 .kopfu .l{font-size:20px;margin-top:22px}
 .ww{grid-template-columns:1fr;padding:40px 22px;border-radius:0;gap:34px}
@@ -788,7 +788,7 @@ main>.rou:first-child .w{padding-top:190px}
 button.btn{font-family:Text;cursor:pointer}
 #kopieren{background:none;color:inherit}
 .n.hell::before{content:'';position:absolute;z-index:-1;inset:0 0 -60px;background:linear-gradient(rgba(18,22,40,.55),transparent);pointer-events:none}
-.n.hell.fest::before,.n.hell.offen::before{display:none}
+.n.hell.fest::before{display:none}
 :focus-visible{outline:3px solid #a8781f;outline-offset:3px}
 .kreis:lang(fr) b,.kreis:lang(it) b{font-size:clamp(15px,5.2cqw,22px)}
 .bald>*{min-width:0}
@@ -989,10 +989,19 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .wi .w{display:block}
 .wi ul{list-style:none;margin:52px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .wi li{background:#fffaf0;border-radius:28px;padding:46px 48px 48px}
-.wi li:first-child{background:#26304f;color:#fff}
+.wi ul li:first-child{background:#26304f;color:#fff}
 .wi h3{font-size:34px;line-height:1.15;margin-bottom:16px}
 .wi li p{font-size:20px}
 .wi li a{display:inline-block;margin-top:20px;font-weight:700;font-size:19px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:#d99a4e}
+.wi .dazu{max-width:32em;margin-top:26px}
+.wi ol{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.wi ol li{background:none;border-radius:0;padding:26px 0 0;border-top:3px solid #d99a4e}
+.wi .gross{margin-top:90px}
+.wunsch{margin-top:130px;min-height:min(86vh,760px);display:flex;align-items:flex-end;padding:120px 0 84px;color:#fff;background:linear-gradient(#17131c00 25%,#17131cc7) #26331f}
+.wunsch .w{width:100%}
+.wunsch .vor{font-weight:700;font-size:22px}
+.wunsch h2{font-size:clamp(46px,7vw,104px);line-height:1.02;margin:12px 0 24px;max-width:12em}
+.wunsch h2+p{font-size:24px;line-height:1.5;max-width:30em}
 .frei .btn.gold{background:#f0c874;color:#26304f}
 @media(max-width:700px){
 .nt{height:270vh}
@@ -1004,6 +1013,9 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .wm{padding-top:84px}.wm .w{grid-template-columns:1fr;gap:26px}
 .wm p{font-size:19px}.wm .gross{margin-top:14px;padding-top:34px}
 .wi ul{grid-template-columns:1fr;gap:14px;margin-top:32px}
+.wi ol{grid-template-columns:1fr;gap:36px;margin-top:32px}.wi ol li{padding:22px 0 0;border-radius:0}
+.wi .gross{margin-top:52px}
+.wunsch{margin-top:84px;min-height:560px;padding:90px 0 56px}.wunsch h2+p{font-size:20px}
 .wi li{padding:32px 26px 34px;border-radius:24px}
 .wi h3{font-size:28px}.wi li p{font-size:18.5px}
 }

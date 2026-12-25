@@ -20,10 +20,9 @@
 .spr a:hover img{transform:translateY(-2px)}
 .spr a[aria-current] img{box-shadow:0 0 0 2px #fffaf0,0 0 0 4px #e3a93f}
 .spr span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.mt{display:none}
 .n.fest{position:fixed;padding-top:14px;padding-bottom:14px;color:#26304f;background:rgba(251,244,232,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 #e4d6bc;animation:runter .35s}
-.n.fest .lg img,.n.offen .lg img{filter:none}
-.n.fest .lad,.n.offen .lad{background:#26304f;color:#fff}
+.n.fest .lg img{filter:none}
+.n.fest .lad{background:#26304f;color:#fff}
 @keyframes runter{from{transform:translateY(-100%)}}
 
 .fu{background:#f2e6cf;color:#26304f;border:0;padding:64px 0;font:18px/1.55 Text,-apple-system,sans-serif}
@@ -41,29 +40,40 @@
 .sf a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fffaf0}
 .sf svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-.n>a{white-space:nowrap}
-@media(max-width:1400px){.n{gap:22px;padding-inline:32px;font-size:17px}}
+.n a{white-space:nowrap}
+.li{display:flex;gap:34px}
+@media(max-width:1400px){.n{gap:22px;padding-inline:32px;font-size:17px}.li{gap:22px}}
+/* Schmaler: Die Seiten bekommen eine eigene Zeile und bleiben immer sichtbar, ohne Menü-Knopf */
 @media(max-width:1180px){
-.n{padding:18px 22px}
-.n>a:not(.lg),.n .spr{display:none}
-.n .lg img{height:30px}
-.mt{display:block;border:0;background:none;font:700 18px Text,sans-serif;color:inherit;padding:10px 0 10px 20px;cursor:pointer}
-.n.fest{padding:8px 22px}
-.n.offen{flex-wrap:wrap;gap:0;padding-bottom:26px;color:#26304f;background:#fffaf0;box-shadow:0 24px 60px rgba(38,48,79,.25)}
-.n.offen .lg{order:-2}
-.n.offen .mt{order:-1}
-.n.offen>a:not(.lg){display:block;width:100%;padding:18px 0;border-top:1px solid #e4d6bc;font-size:21px}
-.n.offen>a.lad{width:auto;order:3;padding:13px 24px;border:0;font-size:19px}
-.n.offen .spr{display:grid;grid-template-columns:repeat(4,minmax(0,110px));width:100%;order:2;border-top:1px solid #e4d6bc;padding:14px 0 18px;margin:0}
-.n.offen .spr a{padding:8px 0;line-height:1.4;font-size:17px}
-.n.offen .spr img{display:block;width:36px;height:24px;margin-bottom:8px}
-.n.offen .spr span{position:static;width:auto;height:auto;clip-path:none}
+html{scroll-padding-top:124px}
+.n{flex-wrap:wrap;gap:6px 22px;padding:18px 32px}
+.n.fest{padding-block:8px}
+.li{order:1;width:100%;gap:4px 32px;border-top:1px solid rgba(38,48,79,.2);padding-top:6px}
+.n.hell:not(.fest) .li{border-color:rgba(255,255,255,.4)}
+.li a{padding:8px 0}
 }
+@media(max-width:700px){
+.n{padding:12px 22px;gap:6px 12px;font-size:16px}
+.n .lg img{height:30px}
+.n .lad{display:none;padding:7px 16px}
+.li{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 10px;padding-top:4px}
+.li a{padding:8px 0}
+.top h1{padding-top:148px}
+.page{padding-top:164px}
+/* Gekürzt am Handy: Der Knopf zum Laden steht ohnehin im ersten Bild und kommt beim Zurückscrollen in die Leiste */
+/* Beim Lesen nach unten macht die Leiste Platz, beim Zurückscrollen ist sie wieder da */
+.n.fest{transition:transform .25s}
+.n.fest .spr{display:none}
+.n.fest .lad{display:block}
+.n.fest.weg:not(:focus-within){transform:translateY(-100%);animation:none}
+}
+@media(max-width:1000px){.fu .w{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:44px 40px}.fu nav{columns:2}}
 @media(max-width:700px){
 .fu .w{grid-template-columns:minmax(0,1fr);gap:34px;padding:0 22px}
 .fu nav{columns:2;column-gap:14px;font-size:17px}
 }
-@media(prefers-reduced-motion:reduce){.n.fest{animation:none}.spr img{transition:none}}
+@media(prefers-reduced-motion:reduce){.n.fest{animation:none;transition:none}.spr img{transition:none}}
 @media(max-width:350px){
+.n{padding-inline:16px;font-size:14.5px}
 footer a{overflow-wrap:anywhere;hyphens:auto}
 }
