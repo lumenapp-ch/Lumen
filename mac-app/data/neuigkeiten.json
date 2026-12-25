@@ -1,5 +1,21 @@
 [
   {
+    "version": "2.48.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Alle Symbole sind neu gezeichnet, hell und dunkel. Der Timer heisst jetzt «Wecker».",
+        "en": "All icons have been redrawn, in light and dark.",
+        "fr": "Toutes les icônes ont été redessinées, en clair et en sombre.",
+        "it": "Tutte le icone sono state ridisegnate, chiare e scure." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Fragt Lumen dich ab und zu, wie gut es dir hilft, kannst du jetzt erlauben, dass deine Worte ohne Namen auf der Website stehen.",
+        "en": "When Lumen occasionally asks how well it helps you, you can now allow your words to appear on the website without your name.",
+        "fr": "Quand Lumen te demande de temps en temps s’il t’aide bien, tu peux maintenant autoriser que tes mots figurent sur le site, sans ton nom.",
+        "it": "Quando Lumen ogni tanto ti chiede quanto ti aiuta, ora puoi permettere che le tue parole compaiano sul sito, senza il tuo nome." }
+    ]
+  },
+  {
     "version": "2.47.0",
     "schutz": false,
     "punkte": [
