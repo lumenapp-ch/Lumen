@@ -40,6 +40,7 @@ function zeile(box, titel, text, lizenzen, quelle) {
   zeile(b, 'Bibel (Deutsch)', 'Übersetzung aus der Vulgata von Joseph Franz von Allioli, Ausgabe von Augustin Arndt (1914).', ['gemeinfrei']);
   zeile(b, 'Bibel (Französisch, Italienisch, Englisch)', 'Crampon (Ausgabe 1923), Martini (1781), Douay-Rheims (Ausgabe Challoner, 1752).', ['gemeinfrei'], ['Textquelle: latinprayer.org', 'https://latinprayer.org']);
   zeile(b, 'Tageslesungen', 'Leseordnung (nur die Bibelstellen) nach dem Werkzeug catholic-readings-api; der Text kommt aus der eingebauten Bibel.', ['MIT']);
+  zeile(b, 'Überlieferte Messe (1962)', 'Kalender und Schriftstellen nach frei lizenzierten Daten von Divinum Officium und Missale Meum, von Hand berichtigt und ergänzt; der Text kommt aus der eingebauten Bibel.', ['MIT']);
   zeile(b, 'Gebete', 'Überlieferte kirchliche Gebete in den üblichen Fassungen; Morgen-, Abend- und Tischgebet überliefert oder für Lumen geschrieben.', []);
   zeile(b, 'Heilige, Patrone, Kurs, Wege und Impulse', 'Für Lumen geschrieben. Bibelworte aus der Allioli-Bibel, kurze überlieferte Worte der Heiligen mit Angabe.', ['© Lumen App']);
   zeile(b, 'Anlaufstellen und Beichte-Verzeichnis', 'Angaben von den Websites der Stellen, Gemeinschaften und Bistümer (mit Prüfdatum). Ortskoordinaten teils aus OpenStreetMap.', ['ODbL'], ['© OpenStreetMap-Mitwirkende', 'https://www.openstreetmap.org/copyright']);
