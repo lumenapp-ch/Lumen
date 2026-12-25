@@ -309,7 +309,17 @@
       b.onclick = () => { liste.classList.remove('kurzliste'); pr(); }; new MutationObserver(pr).observe(liste, { childList: true }); pr();
     };
     const SEITEN = {
-      heute: () => sobald('#lesungen .les', () => setTimeout(() => { const l = [...document.querySelectorAll('#lesungen .les')]; reiter($('hText'), [['Heute', $('hText')], ...l.map(e => [({ ps: 'Psalm', ev: 'Evangelium' })[['ps', 'ev'].find(x => e.classList.contains(x))] || (e.classList.contains('l2') ? '2. Lesung' : 'Lesung'), e])]); document.body.classList.add('tagruhig'); }, 250)),
+      heute: () => sobald('#lesungen .les', () => setTimeout(() => {
+        const l = [...document.querySelectorAll('#lesungen .les')], messen = [...document.querySelectorAll('#lesungen .messname')];
+        const name = e => (e.classList.contains('ps') ? 'Psalm' : e.classList.contains('ev') ? 'Evangelium' : e.classList.contains('l2') ? '2. Lesung' : 'Lesung');
+        // Mehrere Messen an einem Tag (Weihnachten, Allerseelen): ein Reiter je Messe. Viele Lesungen (Quatembertage, Osternacht): zusammen in einem Reiter
+        const teile = messen.length ? messen.map((m, i) => [m.textContent, bis(m, messen[i + 1])])
+          : new Set(l.map(name)).size < l.length ? [['Lesungen', l.filter(e => name(e) !== 'Evangelium')], ['Evangelium', l.filter(e => name(e) === 'Evangelium')]] : l.map(e => [name(e), e]);
+        const z = reiter($('hText'), [['Heute', $('hText')], ...teile]); document.body.classList.add('tagruhig');
+        // Vom Evangelium-Widget (heute.html#ev): gleich den Reiter mit dem Evangelium zeigen
+        const zumEv = () => { const ev = document.querySelector('.les.ev'); if (!z || location.hash !== '#ev' || !ev) return; z([...document.querySelectorAll('.rt>button')].length - teile.length + teile.findIndex(([, x]) => [x].flat().includes(ev))); ev.scrollIntoView(); };
+        zumEv(); addEventListener('hashchange', zumEv);
+      }, 250)),
       haushalt: () => {
         const c = document.querySelectorAll('.grid .c'), g = c[0] && c[0].parentElement; if (c.length < 4) return;
         const z = reiter(document.querySelector('.kpi'), [['Übersicht', [document.querySelector('.kpi'), $('tipps'), c[1]]], ['Buchungen', c[0]], ['Planen', [...c].slice(2).concat(document.querySelector('.werk'), $('sicherhinweis'))]]);

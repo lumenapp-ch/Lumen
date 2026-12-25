@@ -136,7 +136,7 @@ html.ios-nativ.th-dunkel:not(.tf-n) :is(input[type=text],input[type=search],inpu
 html.ios-nativ:not(.tf-n) .kopf h1{font-size:34px!important;letter-spacing:-.03em}
 html.ios-nativ:not(.tf-n) #q{height:36px;border:0!important;border-radius:10px!important;font-size:17px}
 html.ios-nativ:not(.tf-n) .grp{font-size:13px;font-weight:400;letter-spacing:0;margin:22px 32px 7px}
-html.ios-nativ:not(.tf-n) :is(.box,.fav){border:0!important;border-radius:12px!important}
+html.ios-nativ:not(.tf-n) :is(.box,.fav:not(.frei)){border:0!important;border-radius:12px!important}
 html.ios-nativ:not(.tf-n) .box .row{border-top:0!important;position:relative;padding:7px 16px;min-height:46px}
 html.ios-nativ:not(.tf-n) .box .row+.row::before{content:'';position:absolute;top:0;left:59px;right:0;border-top:.5px solid #c6c6c8}
 html.ios-nativ:not(.tf-n) .box .row b{font-weight:400;font-size:17px}
@@ -153,11 +153,11 @@ html.ios-nativ:not(.tf-n) .t.lila{background:#8e66b8!important;color:#fff!import
 html.ios-nativ:not(.tf-n) .t.navy{background:#44506f!important;color:#fff!important}
 html.ios-nativ:not(.tf-n) .t.terra{background:#d27136!important;color:#fff!important}
 html.ios-nativ:not(.tf-n) .av{background:#c7c7cc!important}
-html.ios-nativ:not(.th-dunkel):not(.tf-n) :is(.box,.fav){background:#fff!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) :is(.box,.fav:not(.frei)){background:#fff!important}
 html.ios-nativ:not(.th-dunkel):not(.tf-n) #q{background:#e3e3e8!important}
 html.ios-nativ:not(.th-dunkel):not(.tf-n) .grp{color:#6d6d72!important}
 html.ios-nativ:not(.th-dunkel):not(.tf-n) .box .row:active{background:#e5e5ea!important}
-html.ios-nativ.th-dunkel:not(.tf-n) :is(.box,.fav){background:#1c1c1e!important}
+html.ios-nativ.th-dunkel:not(.tf-n) :is(.box,.fav:not(.frei)){background:#1c1c1e!important}
 html.ios-nativ.th-dunkel:not(.tf-n) #q{background:#1c1c1e!important}
 html.ios-nativ.th-dunkel:not(.tf-n) .grp{color:#8e8e93!important}
 html.ios-nativ.th-dunkel:not(.tf-n) .box .row+.row::before{border-top-color:#38383a}
@@ -839,8 +839,8 @@ html body .ro>header{padding-left:0!important;padding-right:0!important;margin-l
    Jede Seite zeigt eine Hauptsache. Volle Seiten haben oben Reiter, Kurse gehen Schritt für Schritt, Listen beginnen kurz. */
 .rtweg,.sweg{display:none!important}
 @media (max-width:700px){
-  .rt{display:flex;gap:2px;margin:6px 0 20px;padding:2px;border-radius:10px;background:var(--ruhe-feld)}
-  html:not(.tf-n):not(.x):not(.y) .rt>button{flex:1 1 auto;min-width:0;min-height:36px;padding:0 6px!important;border:0!important;border-radius:8px!important;background:none!important;color:var(--fg)!important;font:500 14.5px LumenText,-apple-system,sans-serif!important;white-space:nowrap;box-shadow:none!important}
+  .rt{display:flex;gap:2px;margin:6px 0 20px;padding:2px;border-radius:10px;background:var(--ruhe-feld);overflow-x:auto;scrollbar-width:none}
+  html:not(.tf-n):not(.x):not(.y) .rt>button{flex:1 0 auto;min-width:0;min-height:36px;padding:0 6px!important;border:0!important;border-radius:8px!important;background:none!important;color:var(--fg)!important;font:500 14.5px LumenText,-apple-system,sans-serif!important;white-space:nowrap;box-shadow:none!important}
   html.ios-nativ:not(.tf-n):not(.x):not(.y) .rt>button{font-family:-apple-system,system-ui,sans-serif!important}
   html:not(.tf-n):not(.x):not(.y) .rt>button[aria-selected=true]{background:var(--ios-karte,var(--card,#fff))!important;font-weight:600!important;box-shadow:0 1px 4px rgba(0,0,0,.14)!important}
   html.th-dunkel:not(.tf-n):not(.x):not(.y) .rt>button[aria-selected=true]{background:#636366!important}
