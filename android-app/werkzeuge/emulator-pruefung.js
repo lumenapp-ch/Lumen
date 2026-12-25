@@ -355,7 +355,8 @@ async function updatePlay() {
   oeffnen(); pruefe('Nach dem Update sind Einrichtung und Daten noch da', await bis(async () => { const s = await seiten(); return s.some(p => /start\.html/.test(p.url)) && !s.some(p => /wizard/.test(p.url)); }, 90000, 3000));
 }
 async function entfernenPlay() {
-  sh('input keyevent 3'); sh(`am start -a android.intent.action.DELETE -d package:${PKG}`); await warte(3000); foto('entfernen-frage');
+  sh('input keyevent 3'); await warte(2500); // sonst kommt der Startbildschirm manchmal erst nach der Frage und verdeckt sie
+  sh(`am start -a android.intent.action.DELETE -d package:${PKG}`); await warte(3000); foto('entfernen-frage');
   await tippe(k => /button1$/.test(k.id)); await warte(4000);
   pruefe('Lumen lässt sich normal löschen', await bis(() => !sh(`pm list packages ${PKG}`).includes(PKG), 30000));
 }
