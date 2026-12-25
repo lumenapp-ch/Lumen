@@ -135,20 +135,53 @@
     const heuteBauen = $ => {
       document.body.classList.add('heuteneu');
       const neu = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-      const liste = neu('div'); liste.id = 'hliste'; $('today').after(liste); $('links').after($('sos')); if ($('zf')) $('today').parentElement.prepend($('zf')); // Notfall gleich unter den Bildern: ohne Scrollen sichtbar
+      const schmal = innerWidth <= 700, liste = neu('div'); liste.id = 'hliste'; $('today').after(liste); $('links').after($('sos')); if ($('zf')) $('today').parentElement.prepend($('zf')); // Notfall gleich unter den Bildern: ohne Scrollen sichtbar
       const L = window.lumenStart;
       const zeile = (sym, titel, tun) => {
         const b = neu('button', 'hz halb'); b.type = 'button'; const i = neu('i'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = window.lumenSvg(sym, 24);
         const x = neu('span'); x.append(neu('b', '', titel)); b.append(i, x); b.onclick = tun; return b;
       };
       const zeilen = () => liste.replaceChildren(zeile('tagebuch', 'Tagebuch', () => L.openDiary()), ...(window.lumenAusrichtung === 'ohne' ? [] : [zeile('bibel', 'Bibel', () => L.seite('bibel'))]));
-      zeilen(); document.addEventListener('lumen-ausrichtung', zeilen); document.addEventListener('lumen-symstil', zeilen);
+      if (!schmal) { zeilen(); document.addEventListener('lumen-ausrichtung', zeilen); document.addEventListener('lumen-symstil', zeilen); }
       // «Dein Tag» zuerst kurz: der Punkt, der dran ist, und der Tag als Reihe von Punkten; Antippen zeigt alles mit Namen
       const pfad = $('pfad'), mehr = neu('button'); mehr.type = 'button'; mehr.id = 'pfadMehr'; pfad.after(mehr); mehr.setAttribute('aria-controls', 'pfad');
       const kurz = zu => { pfad.classList.toggle('zu', zu); mehr.textContent = T(zu ? 'Alles zeigen' : 'Weniger zeigen'); mehr.setAttribute('aria-expanded', String(!zu)); };
       kurz(true); mehr.onclick = () => kurz(!pfad.classList.contains('zu'));
       pfad.addEventListener('click', e => { if (pfad.classList.contains('zu') && !e.target.closest('.tf-dran')) { e.preventDefault(); e.stopPropagation(); kurz(false); } }, true);
       if (typeof refresh === 'function') refresh(); // start.js hat schon einmal nachgeführt, bevor es diese Seite gab
+    };
+    // Kurse am iPhone (25.12.): zuerst nur der heutige Tag als ein Bild. Antippen führt Schritt für Schritt hindurch, immer eine Sache pro Seite.
+    const kursHeim = ($, T, liste, wegTeil) => {
+      const neu = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+      const aktiv = $('aktiv'), k = document.body.classList, heim = neu('div'); heim.id = 'kheim'; aktiv.prepend(heim);
+      const fr = $('fragen'); if (fr) { const d = neu('details', 'klappblock kfragen'); d.append(neu('summary', '', T('An mein Leben anpassen'))); const z = neu('section', 'block'); z.append(d); liste.append(z); d.append(fr); }
+      if (wegTeil && $('beenden')) wegTeil.append($('beenden').closest('.ende'));
+      const kopf = neu('div', 'skopf'), zur = neu('button', 'szur', '‹ ' + T('Kurse')), wo = neu('span', 'swo'), bal = neu('div', 'sbal'), weiter = neu('button', 'sweiter', T('Weiter'));
+      zur.type = weiter.type = 'button'; kopf.append(zur, wo); $('heute').before(kopf, bal); $('heute').append(weiter);
+      const box = id => { const e = $(id); return e && (e.closest('#heute > .box') || e); };
+      const TEILE = [['Lesen', ['hBand', 'hAbschnitt', 'hTitel', 'hVers', 'hImp', 'hZusatz']], ['Üben', ['hSaeule', 'hVorBox', 'hAufCb', 'hApps', 'hHilfeBox']], ['Bewegung', ['hBew']], ['Am Abend', ['hTb', 'hGebet', 'hFertig', 'hGut']]];
+      const elem = l => [...new Set(l.map(id => { const e = $(id); return !e ? null : id === 'hVers' ? e.closest('.vers') : id === 'hFertig' ? e.closest('.ab') : box(id); }).filter(Boolean))];
+      let schritt = 0;
+      const teile = () => TEILE.map(([n, l]) => [n, elem(l)]).filter(([, l]) => l.some(e => !e.classList.contains('hidden')));
+      const zeige = n => {
+        const t = teile(); schritt = Math.max(0, Math.min(n, t.length - 1));
+        for (const [, l] of TEILE) for (const e of elem(l)) e.classList.add('sweg');
+        for (const e of t[schritt][1]) e.classList.remove('sweg');
+        wo.textContent = T(t[schritt][0]); bal.replaceChildren(...t.map((x, i) => neu('i', i <= schritt ? 'an' : ''))); weiter.hidden = schritt === t.length - 1; scrollTo(0, 0);
+      };
+      const auf = an => { k.toggle('kurstag', an); k.toggle('kursheim', !an); if (an) zeige(0); else scrollTo(0, 0); };
+      zur.onclick = () => schritt ? zeige(schritt - 1) : auf(false); weiter.onclick = () => zeige(schritt + 1);
+      const malen = () => {
+        const da = !$('heute').classList.contains('hidden'), bild = $('hSaeule').classList.contains('hidden') ? 'url("bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg")' : $('hSBild').style.backgroundImage.replace('-klein.jpg', '.jpg');
+        const fertig = !$('hGut').classList.contains('hidden'), b = neu('button', 'kheute'), x = neu('span', 'kt1', $('aTag').textContent), titel = neu('b', '', da ? $('hTitel').textContent : T('Dein Weg beginnt morgen'));
+        b.type = 'button'; b.style.setProperty('background-image', bild, 'important'); b.disabled = !da; b.append(x, titel, neu('i', '', T(fertig ? 'Für heute geschafft' : 'Heute öffnen'))); if (!da) b.lastChild.remove(); b.onclick = () => auf(true);
+        const name = neu('h2', 'kname', $('aLab').textContent.split(' · ')[0]), stand = neu('div', 'kbar'); const i = neu('i'); i.style.width = $('aBar').style.width; stand.append(i);
+        const andere = [...document.querySelectorAll('#tabs button:not(.an):not(.neu)')].map(t => { const z = neu('button', 'kandere'), [n, ...r] = t.textContent.split(' · '); z.type = 'button'; z.append(neu('b', '', n), neu('small', '', r.join(' · '))); z.onclick = () => t.click(); return z; });
+        heim.replaceChildren(neu('h1', '', T('Kurse')), name, b, stand, ...andere);
+      };
+      let warten = 0; const spaeter = () => { clearTimeout(warten); warten = setTimeout(() => { malen(); if (k.contains('kurstag')) { const s = schritt, y = scrollY; zeige(s); scrollTo(0, y); } }, 30); };
+      new MutationObserver(spaeter).observe($('tabs'), { childList: true }); new MutationObserver(spaeter).observe($('hGut'), { attributes: true, attributeFilter: ['class'] });
+      auf(false); malen();
     };
     const ruhig = () => {
       const $ = id => document.getElementById(id);
@@ -183,8 +216,8 @@
           einklappen('Warum ein Kurs hilft', [ks[0], ks[0].nextElementSibling, k.querySelector('.vier'), k.querySelector('.zahlen'), k.querySelector('.kvers')]);
         }
         // Laufender Kurs: nur der heutige Tag steht gross, Bewegung und Abend zum Aufklappen, Übersicht und Nebensachen darunter als Liste
-        const bew = $('hBew'), bewLab = $('hBewLab'); if (bew && bewLab) klappe(bewLab, bew, false);
-        const abend = document.querySelector('#heute .box.abend'), abLab = abend && abend.querySelector(':scope > .lab'); if (abLab) klappe(abLab, abend, new Date().getHours() >= 17);
+        const klein = innerWidth <= 700, bew = $('hBew'), bewLab = $('hBewLab'); if (bew && bewLab && !klein) klappe(bewLab, bew, false);
+        const abend = document.querySelector('#heute .box.abend'), abLab = abend && abend.querySelector(':scope > .lab'); if (abLab && !klein) klappe(abLab, abend, new Date().getHours() >= 17);
         const weg = $('weg'), wk = weg && weg.closest('.card'); if (wk) {
           const li = document.createElement('div'); li.className = 'klappliste'; wk.before(li);
           const sek = document.createElement('section'); sek.className = 'block'; li.append(sek); sek.append(wk);
@@ -195,6 +228,7 @@
           const ae = $('fAend'); if (ae && ae.firstChild && ae.firstChild.nodeType === 3) ae.firstChild.remove(); // «· » davor
           const neu = document.createElement('a'); neu.textContent = T('Alle Kurse'); neu.setAttribute('role', 'button');
           neu.onclick = () => { const n = document.querySelector('#tabs .neu'); if (n) { n.click(); scrollTo(0, 0); } }; zeile(neu);
+          if (klein) kursHeim($, T, li, d);
         }
       }
     };
@@ -229,13 +263,114 @@
       l.addEventListener('click', e => { if (e.target.closest('button[data-id]')) zeige(true); });
       for (const id of ['gVor', 'gNach']) $(id).addEventListener('click', () => scrollTo(0, 0));
     };
-    // Timer: Felder für einen eigenen Timer erst nach dem Antippen
+    const neuEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; if (text != null) e.textContent = text; return e; };
+    // Wecker (25.12.): eine grosse Zeit mit «Starten», darunter drei Vorschläge; alles Weitere hinter «Anpassen»
     const timer = () => {
-      const e = document.querySelector('.eigen'); if (!e || !schmal()) return;
-      const d = document.createElement('details'), s = document.createElement('summary'); d.className = 'eigenauf'; s.textContent = T('Eigener Wecker');
-      d.append(s); e.before(d); d.append(e, $('eHinweis'));
+      const e = document.querySelector('.eigen'), n = $('neu'); if (!e || !n || !schmal() || typeof VORL === 'undefined') return;
+      const lab = n.querySelector('.lab'), min = $('eA'), los = $('eGo'), alt = $('vorl'); if (lab) lab.remove(); alt.remove(); n.classList.add('weckerruhig');
+      const titel = neuEl('div', 'wtitel'), info = neuEl('div', 'winfo'), z = neuEl('div', 'wzahl'), weniger = neuEl('button', '', '−'), mehr = neuEl('button', '', '+');
+      weniger.setAttribute('aria-label', T('Weniger Minuten')); mehr.setAttribute('aria-label', T('Mehr Minuten')); min.setAttribute('aria-label', T('Minuten')); min.inputMode = 'numeric';
+      const feld = min.closest('label'); z.append(weniger, min, mehr); if (feld) feld.remove();
+      const zeige = () => { titel.textContent = $('eT').value.trim() || T('Eigener Wecker'); const r = +$('eR').value || 1, p = +$('eP').value || 0; info.textContent = r > 1 ? (p ? T('Minuten, {0} Runden mit {1} Minuten Pause').replace('{0}', r).replace('{1}', p) : T('Minuten, {0} Runden').replace('{0}', r)) : T('Minuten'); };
+      const setze = v => { min.value = Math.min(600, Math.max(1, v)); min.dispatchEvent(new Event('input')); };
+      weniger.onclick = () => { const v = +min.value || 0; setze(v > 5 ? Math.ceil(v / 5) * 5 - 5 : v - 1); }; mehr.onclick = () => { const v = +min.value || 0; setze(v < 5 ? v + 1 : Math.floor(v / 5) * 5 + 5); };
+      for (const i of ['eT', 'eP', 'eR']) $(i).addEventListener('input', () => { zeige(); wahl(null); });
+      const chips = neuEl('div', 'wchips'); let alle = false;
+      const wahl = b => { for (const x of chips.children) x.classList.toggle('an', x === b); };
+      const nimm = (v, b) => { $('eT').value = T(v.titel); $('eP').value = v.pause || 0; $('eR').value = v.runden || 1; setze(v.arbeit); zeige(); wahl(b); };
+      const malen = () => {
+        const ar = window.lumenAusrichtung || 'katholisch'; chips.textContent = '';
+        const l = VORL.filter(v => v.titel !== 'Rosenkranz' || ar === 'katholisch').map(v => v.titel === 'Gebet' && ar === 'ohne' ? { ...v, titel: 'Stille' } : v);
+        const zuerst = [l[0], l.find(v => /^(Gebet|Stille)$/.test(v.titel)), l.find(v => v.titel === 'Pause')], rest = l.filter(v => !zuerst.includes(v));
+        for (const v of alle ? [...zuerst, ...rest] : zuerst) { const b = neuEl('button', '', T(v.titel)); b.onclick = () => nimm(v, b); chips.append(b); }
+        if (!alle) { const m = neuEl('button', 'wmehr', '···'); m.setAttribute('aria-label', T('Weitere Vorschläge')); m.onclick = () => { alle = true; const t = $('eT').value; malen(); for (const x of chips.children) x.classList.toggle('an', x.textContent === t); }; chips.append(m); }
+      };
+      malen(); nimm(VORL[0], chips.children[0]); document.addEventListener('lumen-ausrichtung', malen);
+      const d = neuEl('details', 'eigenauf'); d.append(neuEl('summary', '', T('Anpassen')), e, n.querySelector('.chk'), $('zuFokus'), $('timerTon'));
+      const satz = document.querySelector('.wrap > p.small'); if (satz) d.append(satz);
+      n.prepend(titel, z, info, los, $('eHinweis'), chips, d);
     };
-    const los = () => { leerZeigen(); if (seite === 'timer') timer(); if (seite === 'kalender') kalender(); if (seite === 'gebete') gebete(); };
+    // Volle Seiten in Reiter teilen (25.12.): immer nur ein Teil auf einmal. teile = [[Name, Auswahl oder Elemente], …]
+    const reiter = (vor, teile) => {
+      if (!vor || !schmal()) return;
+      const el = x => typeof x === 'string' ? [...document.querySelectorAll(x)] : [x].flat().filter(Boolean);
+      teile = teile.filter(([, x]) => el(x).some(e => e.getClientRects().length)); if (teile.length < 2) return;
+      const n = document.createElement('div'); n.className = 'rt'; n.setAttribute('role', 'tablist');
+      const zeige = i => { teile.forEach(([, x], j) => { if (j !== i) el(x).forEach(e => e.classList.add('rtweg')); }); el(teile[i][1]).forEach(e => e.classList.remove('rtweg')); [...n.children].forEach((b, j) => b.setAttribute('aria-selected', String(j === i))); };
+      teile.forEach(([t], i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = T(t); b.onclick = () => { zeige(i); scrollTo(0, 0); dispatchEvent(new Event('resize')); }; n.append(b); });
+      vor.before(n); zeige(0); return zeige;
+    };
+    const bis = (von, ende) => { const l = []; for (let e = von; e && e !== ende; e = e.nextElementSibling) l.push(e); return l; };
+    // Erst wenn die Seite ihren Inhalt gezeichnet hat
+    const sobald = (sel, tun) => { const p = () => { if (!document.querySelector(sel)) return false; tun(); return true; }; if (!p()) { const o = new MutationObserver(() => { if (p()) o.disconnect(); }); o.observe(document.body, { childList: true, subtree: true }); } };
+    const mehrKnopf = (liste, n, text) => { // nur die ersten n Einträge, der Rest auf Wunsch
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mehrzeigen'; b.textContent = T(text); liste.after(b); liste.classList.add('kurzliste'); liste.style.setProperty('--n', n);
+      const pr = () => { const k = [...liste.children]; k.forEach((e, i) => e.classList.toggle('rtweg', liste.classList.contains('kurzliste') && i >= n)); b.hidden = !liste.classList.contains('kurzliste') || k.length <= n; };
+      b.onclick = () => { liste.classList.remove('kurzliste'); pr(); }; new MutationObserver(pr).observe(liste, { childList: true }); pr();
+    };
+    const SEITEN = {
+      heute: () => sobald('#lesungen .les', () => setTimeout(() => { const l = [...document.querySelectorAll('#lesungen .les')]; reiter($('hText'), [['Heute', $('hText')], ...l.map(e => [({ ps: 'Psalm', ev: 'Evangelium' })[['ps', 'ev'].find(x => e.classList.contains(x))] || (e.classList.contains('l2') ? '2. Lesung' : 'Lesung'), e])]); document.body.classList.add('tagruhig'); }, 250)),
+      haushalt: () => {
+        const c = document.querySelectorAll('.grid .c'), g = c[0] && c[0].parentElement; if (c.length < 4) return;
+        const z = reiter(document.querySelector('.kpi'), [['Übersicht', [document.querySelector('.kpi'), $('tipps'), c[1]]], ['Buchungen', c[0]], ['Planen', [...c].slice(2).concat(document.querySelector('.werk'), $('sicherhinweis'))]]);
+        if (z) { const b = document.createElement('button'); b.type = 'button'; b.className = 'sweiter'; b.textContent = T('Buchung eintragen'); b.onclick = () => z(1); $('tipps').after(b); b.classList.add('nurueb'); }
+      },
+      timer: () => { const n = $('neu'), w = $('wecker'), k = w && w.closest('.card'); if (n && k && k !== n) { reiter(n, [['Auf Zeit', n], ['Feste Uhrzeit', k]]); const l = $('lauf'), p = () => document.body.classList.toggle('weckerlaeuft', !l.classList.contains('hidden')); if (l) { new MutationObserver(p).observe(l, { attributes: true }); p(); } } },
+      statistik: () => { const a = $('traegt'), b = [...document.querySelectorAll('section.b')]; if (a) reiter(a, [['Säulen', a], ['Reine Tage', b.filter(e => e !== a && e.classList.contains('nur-kampf'))], ['Alltag', b.filter(e => e !== a && !e.classList.contains('nur-kampf'))]]); },
+      tagesablauf: () => { const e = $('eigene'), w = document.querySelector('.wrap'), h = [...w.querySelectorAll(':scope > h2')].find(x => x !== e && x.compareDocumentPosition(e) & 2), l = w.querySelector('.lead'), st = [...w.querySelectorAll(':scope > .still')]; if (e && h && l) reiter(l, [['Tag', bis(l, e)], ['Fokuszeit', bis(e, h)], ['Aussehen', bis(h, null)]]); void st; },
+      anlaufstellen: () => {
+        const k = document.body.classList, c = $('chips'); if (!c || !schmal()) return;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'szur'; b.textContent = '‹ ' + T('Alle Themen'); $('held').before(b);
+        const zeige = an => { k.toggle('hilfethema', an); k.toggle('hilfeheim', !an); scrollTo(0, 0); }; zeige(false);
+        b.onclick = () => zeige(false); c.addEventListener('click', e => { if (e.target.closest('.thema')) setTimeout(() => zeige(true), 0); });
+      },
+      beichte: () => {
+        const l = $('liste'); if (!l || !schmal()) return; document.body.classList.add('beichteruhig');
+        l.addEventListener('click', e => { const o = e.target.closest('.k'); if (o && !e.target.closest('button,a')) o.classList.toggle('offen'); });
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'mehrzeigen'; b.textContent = T('Alle Orte ansehen'); b.onclick = () => document.body.classList.add('alleorte');
+        // Vor der Suche hilft eine kurze Vorbereitung, danach stehen zuerst die drei nächsten Orte
+        const v = neuEl('details', 'bvor'), ol = neuEl('ol'); v.open = !!l.querySelector('.wo'); v.append(neuEl('summary', '', T('So bereitest du dich vor')), ol);
+        for (const [h, t] of [['Werde still', 'Schau in Ruhe zurück: Was war gut, was hat dich von Gott und den Menschen entfernt?'], ['Bereue', 'Sag Gott, dass es dir leidtut und dass du neu anfangen willst.'], ['Sag es dem Priester', 'Beginn damit, wie lange deine letzte Beichte her ist. Weisst du nicht weiter, hilft er dir.'], ['Geh frei nach Hause', 'Er spricht dich im Namen Gottes los und gibt dir eine kleine Busse auf.']]) { const li = neuEl('li'); li.append(neuEl('b', '', T(h)), neuEl('span', '', T(t))); ol.append(li); }
+        const teil = document.querySelector('.teil'), w = neuEl('button', 'szur bweitere', T('Weitere Orte und Karte')); w.onclick = () => document.body.classList.add('alleorte');
+        teil.before(v, b); teil.after(w);
+        let mitOrt = !l.querySelector('.wo'); new MutationObserver(() => { const da = !l.querySelector('.wo'); if (da !== mitOrt) { mitOrt = da; v.open = !da; document.body.classList.remove('alleorte'); if (da) teil.after(w, v); else teil.before(v, b); } }).observe(l, { childList: true }); if (mitOrt) w.after(v);
+      },
+      patron: () => { const g = $('grid'); if (g && schmal()) mehrKnopf(g, 7, 'Alle anzeigen'); },
+      darstellung: () => { // jede Einstellung eine Zeile; geöffnet steht die Vorschau wie immer daneben
+        if (!schmal()) return;
+        for (const g of document.querySelectorAll('.grp')) { const c = [...g.querySelectorAll(':scope > .card')].filter(x => x.querySelector('h2') && !x.querySelector('#illu')); if (c.length < 3) continue;
+          for (const x of c) { const h = x.querySelector('h2'), z = document.createElement('button'); z.type = 'button'; z.className = 'dzeile'; z.textContent = h.textContent; z.setAttribute('aria-expanded', 'false'); x.classList.add('dzu'); x.prepend(z);
+            z.onclick = () => { const zu = x.classList.toggle('dzu'); z.setAttribute('aria-expanded', String(!zu)); if (!zu) for (const y of c) if (y !== x && !y.classList.contains('dzu')) { y.classList.add('dzu'); y.firstChild.setAttribute('aria-expanded', 'false'); } dispatchEvent(new Event('resize')); }; } }
+      },
+      routinen: () => sobald('.gruende', () => { const u = document.querySelector('.gruende'), h = u.previousElementSibling; if (!h || !schmal()) return; const d = document.createElement('details'), s = document.createElement('summary'); d.className = 'eigenauf'; s.textContent = h.textContent; h.replaceWith(d); d.append(s, u); }),
+      tagebuch: () => {
+        const w = document.querySelector('.card.word'), li = document.querySelector('.klappliste'), main = document.querySelector('main'); if (!w || !li || !schmal()) return;
+        const d = document.createElement('details'), s = document.createElement('summary'), z = document.createElement('section'); d.className = 'klappblock'; z.className = 'block'; s.textContent = T('Wort für heute'); d.append(s, w); z.append(d); li.prepend(z);
+        // Eine Frage nach der anderen (25.12.): Der Abschnitt, der jetzt dran ist, führt Schritt für Schritt; einzeln bleibt alles in der Liste darunter
+        const auf = [...main.querySelectorAll(':scope > section.klappbar')].find(x => x.querySelector('#routinePct,#taskPct,#pureYes'));
+        const jetzt = !auf ? 'abend' : auf.querySelector('#routinePct') ? 'morgen' : auf.querySelector('#taskPct') ? 'tag' : 'abend';
+        if (auf) { auf.classList.add('klappzu'); auf.querySelector('.klappkopf').setAttribute('aria-expanded', 'false'); li.prepend(auf); }
+        const karte = id => { const e = $(id); return e && e.closest('.card'); };
+        const TEILE = {
+          morgen: [['Impuls', () => $('impuls')], ['Dein Weg', () => $('weg')], ['Gewohnheiten', () => karte('routine')], ['Leitsatz', () => karte('leitsatz')]],
+          tag: [['Verantwortung', () => $('tasks'), 'Was ist heute wichtig?'], ['Gebet', () => karte('ave'), 'Zeit für ein Gebet']],
+          abend: [['Was dich trug', () => $('tragCard')], ['Rückblick', () => karte('gewH')], ['Woche', () => $('woche')], ['Dank', () => karte('dank0')], ['Gefühle', () => karte('gefuehle')], ['Dein Tag', () => karte('pureYes')]]
+        }[jetzt];
+        const TITEL = { morgen: 'Gut in den Tag', tag: 'Halt kurz inne', abend: 'Schau auf deinen Tag zurück' }[jetzt];
+        const st = neuEl('div', 'card tbstart'), t = neuEl('h2', '', T(TITEL)), u = neuEl('p'), go = neuEl('button', 'sweiter', T('Beginnen')); st.append(t, u, go); document.querySelector('.hero').after(st);
+        const kopf = neuEl('div', 'tbkopf'), zeile = neuEl('div', 'skopf'), zur = neuEl('button', 'szur', '‹ ' + T('Tagebuch')), wo = neuEl('span', 'swo'), bal = neuEl('div', 'sbal'), frage = neuEl('h2', 'tbfrage'), fuss = neuEl('button', 'sweiter tbkopf'); zeile.append(zur, wo); kopf.append(zeile, bal, frage); main.prepend(kopf); main.append(fuss);
+        const weg = () => main.querySelectorAll('.tbpfad,.tbda').forEach(e => e.classList.remove('tbpfad', 'tbda'));
+        const hin = e => { weg(); if (!e) return false; e.classList.add('tbda'); for (let p = e.parentElement; p && p !== main; p = p.parentElement) p.classList.add('tbpfad'); return e.getClientRects().length > 0; };
+        const da = () => { const an = document.body.classList.contains('tbweg'); document.body.classList.add('tbweg'); const l = TEILE.filter(([, f]) => hin(f())); weg(); document.body.classList.toggle('tbweg', an); return l; };
+        const wieViel = () => { u.textContent = T('{0} kurze Schritte, einer nach dem anderen.').replace('{0}', da().length); };
+        const ende = () => { weg(); document.body.classList.remove('tbweg'); scrollTo(0, 0); };
+        let liste = [];
+        const zeige = i => { document.body.classList.add('tbweg'); hin(liste[i][1]()); wo.textContent = T(liste[i][0]); frage.textContent = liste[i][2] ? T(liste[i][2]) : ''; bal.replaceChildren(...liste.map((_, j) => neuEl('i', j <= i ? 'an' : ''))); fuss.textContent = T(i < liste.length - 1 ? 'Weiter' : 'Fertig'); scrollTo(0, 0);
+          zur.onclick = () => i ? zeige(i - 1) : ende(); fuss.onclick = () => { if (i < liste.length - 1) return zeige(i + 1); ende(); t.textContent = T('Für jetzt geschafft'); u.textContent = T('Du kannst jederzeit etwas ergänzen.'); go.textContent = T('Nochmals ansehen'); }; };
+        go.onclick = () => { liste = da(); if (liste.length) zeige(0); }; setTimeout(wieViel, 400);
+      }
+    };
+    const los = () => { leerZeigen(); if (seite === 'timer') timer(); if (seite === 'kalender') kalender(); if (seite === 'gebete') gebete(); if (SEITEN[seite]) setTimeout(SEITEN[seite], 0); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
   }
   // Setzt die Seite selbst den Fokus in ein Feld, rollt iOS es nicht immer über die Tastatur (Tagebuch › Eigene Punkte und Notizen)

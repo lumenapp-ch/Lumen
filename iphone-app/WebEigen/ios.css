@@ -909,3 +909,162 @@ html:not(.tf-n):not(.x):not(.y) :is(.held,.hero) .lab:not(.z){color:rgba(255,255
 .wbrest>summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;list-style-position:inside}
 /* «Meine Routinen»: Name der Tageszeit bündig mit den Schritten darunter */
 html body .ro>header{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+
+/* ---------- Weniger auf einmal (25.12., Wunsch: «wie viel auf einer Seite gezeigt wird … schön aufgeräumt und übersichtlich») ----------
+   Jede Seite zeigt eine Hauptsache. Volle Seiten haben oben Reiter, Kurse gehen Schritt für Schritt, Listen beginnen kurz. */
+.rtweg,.sweg{display:none!important}
+@media (max-width:700px){
+  .rt{display:flex;gap:2px;margin:6px 0 20px;padding:2px;border-radius:10px;background:var(--ruhe-feld)}
+  html:not(.tf-n):not(.x):not(.y) .rt>button{flex:1 1 auto;min-width:0;min-height:36px;padding:0 6px!important;border:0!important;border-radius:8px!important;background:none!important;color:var(--fg)!important;font:500 14.5px LumenText,-apple-system,sans-serif!important;white-space:nowrap;box-shadow:none!important}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y) .rt>button{font-family:-apple-system,system-ui,sans-serif!important}
+  html:not(.tf-n):not(.x):not(.y) .rt>button[aria-selected=true]{background:var(--ios-karte,var(--card,#fff))!important;font-weight:600!important;box-shadow:0 1px 4px rgba(0,0,0,.14)!important}
+  html.th-dunkel:not(.tf-n):not(.x):not(.y) .rt>button[aria-selected=true]{background:#636366!important}
+  html:not(.tf-n):not(.x):not(.y) :is(.mehrzeigen,.szur){display:block;border:0!important;background:none!important;color:var(--acc)!important;font:600 17px LumenText,-apple-system,sans-serif!important;min-height:48px;padding:0!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y) .mehrzeigen{margin:10px auto;width:100%;text-align:center}.mehrzeigen[hidden]{display:none!important}
+  html:not(.tf-n):not(.x):not(.y) .sweiter{display:block;width:100%;min-height:52px;margin:26px 0 0;border:0!important;border-radius:16px!important;background:var(--acc,#a8781f)!important;color:#fff!important;font:600 17px LumenText,-apple-system,sans-serif!important}.sweiter[hidden]{display:none!important}
+
+  /* Heute: Gruss, zwei Bilder, der nächste Schritt */
+  body.heuteneu .pfad.zu:has(.tf-dran) .pt:not(.tf-dran),body.heuteneu .pfad.tf-pfad.zu:has(.tf-dran)::before{display:none!important}
+  body.heuteneu .page .main .today:not(.ta){padding-top:20px!important}
+  body.heuteneu .page .links>.tf-saeule,body.heuteneu .page .links>.heute.tf-heute{min-height:176px!important;border-radius:20px!important}
+  body.heuteneu .page .wrap{padding-top:16px!important}body.heuteneu #hliste:empty{display:none}
+  body.heuteneu .page #sos{margin-top:18px}
+  body.heuteneu .page .band{padding:26px 0 20px!important}
+
+  /* Kurse */
+  .kurse:is(.kursheim,.kurstag):has(#aktiv:not(.hidden)) #tabs{display:none}
+  .kursheim #aktiv>:not(#kheim,.klappliste,#neu,#schwer),.kurstag #aktiv>:not(.skopf,.sbal,#heute,#neu){display:none!important}
+  .kursheim #neu{margin-top:18px}
+  #kheim h1{font:600 34px/1.15 LumenTitel,Georgia,serif;margin:10px 0 22px}.ios-nativ #kheim h1{font-family:-apple-system,system-ui,sans-serif;font-weight:700}
+  #kheim .kname{font-size:20px!important;margin:0 0 10px}
+  html:not(.tf-n):not(.x):not(.y) #kheim .kheute{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;width:100%;min-height:300px;padding:22px!important;border:0!important;border-radius:24px!important;background-color:#26304f;background-position:center;background-size:cover;color:#fff!important;text-align:left;position:relative;overflow:hidden;isolation:isolate}
+  #kheim .kheute::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(14,20,42,.05) 25%,rgba(14,20,42,.82))}
+  #kheim .kheute .kt1{font-size:16px;font-weight:500;color:#fff}#kheim .kheute b{font:600 30px/1.15 LumenTitel,Georgia,serif;margin:4px 0 18px;color:#fff}
+  #kheim .kheute i{--rot-w:#fff;--rot-d:#26304f;font:600 16px LumenText,-apple-system,sans-serif;background:var(--rot-w);color:var(--rot-d);border-radius:22px;padding:12px 22px}
+  #kheim .kbar{height:4px;border-radius:2px;background:var(--ruhe-feld);margin:16px 4px 0;overflow:hidden}#kheim .kbar i{display:block;height:100%;background:var(--acc);border-radius:2px}
+  html:not(.tf-n):not(.x):not(.y) #kheim .kandere{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin-top:24px;padding:0 16px!important;border:0!important;border-radius:14px!important;background:var(--ios-karte,var(--card))!important;color:var(--fg)!important;font-size:17px;text-align:left}
+  html:not(.ios-nativ):not(.tf-n):not(.x):not(.y) #kheim .kandere{border:1px solid var(--bd)!important}
+  #kheim .kandere b{flex:1;font-weight:600}#kheim .kandere small{color:var(--mut);font-size:15px}#kheim .kandere::after{content:'›';font-size:22px;opacity:.35}#kheim .kandere+.kandere{margin-top:10px}
+  .kfragen:has(>#fragen.hidden),.block:has(>.kfragen>#fragen.hidden){display:none}.kfragen #fragen{padding:0 0 16px!important}
+  .skopf{display:flex;align-items:center;justify-content:space-between}.skopf .swo{color:var(--mut);font-size:15px}
+  .sbal{display:flex;gap:6px;margin:2px 0 26px}.sbal i{flex:1;height:4px;border-radius:2px;background:var(--ruhe-feld)}.sbal i.an{background:var(--acc)}
+  .kurstag #heute h2#hTitel{font-size:30px;margin-top:0}.kurstag #heute .vers{background:none!important;padding:0!important;margin:14px 0 20px!important;box-shadow:none}
+  .kurstag #heute .imp{font-size:18px;line-height:1.6}.kurstag #hAbschnitt{display:none}
+  .kurstag #heute .box{margin:0 0 14px;padding:18px!important}.kurstag #heute .box .t{font-size:17px;line-height:1.5}
+
+  /* Tagesheiliger */
+  .tagruhig #sprung{display:none!important}.tagruhig #lesungen{margin:0}.tagruhig #note{margin-top:20px}
+  /* Haushalt */
+  .rt~.kpi.rtweg~.nurueb{display:none!important}
+  body:has(#add.add) .grid:not(:has(.c:not(.rtweg))){display:none}
+  /* Beichte: zuerst fragen, wo; die Orte als kurze Zeilen */
+  .beichteruhig #held p{display:none}.beichteruhig .hinweis{font-size:14px}
+  .beichteruhig:has(#liste .wo):not(.alleorte) :is(.teil,#filter,#von,.hinweis){display:none!important}
+  .beichteruhig:not(:has(#liste .wo)) .mehrzeigen:not(#liste *),.beichteruhig.alleorte .teil~.mehrzeigen,.beichteruhig.alleorte .mehrzeigen:has(+.teil){display:none!important}
+  .beichteruhig #liste .wo{display:none}
+  .beichteruhig #liste.liste{display:block;background:var(--ios-karte,var(--card));border-radius:14px;overflow:hidden}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .beichteruhig #liste>.k{margin:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none;padding:12px 16px!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .beichteruhig #liste>.k+.k{border-top:1px solid var(--ruhe-linie)!important}
+  .beichteruhig #liste>.k:not(.offen) :is(.kn,.art,.tag,.pill){display:none!important}
+
+  /* Anlaufstellen: Notruf, dann Themen; die Stellen erst nach der Wahl */
+  .hilfeheim :is(#liste,.such,.szur),.hilfethema :is(#held,.mut,.eilt,#chips,.zeile){display:none!important}
+  .hilfeheim .mut,.hilfeheim #hinweis,.hilfeheim #held p{display:none!important}
+  html:not(.tf-n) .hilfeheim .sofort{display:grid!important;grid-template-columns:1fr 1fr}
+  html:not(.tf-n):not(.x) .hilfeheim .sofort .sos .s{display:none}
+  .hilfeheim #chips{display:block;background:var(--ios-karte,var(--card));border-radius:14px;overflow:hidden}
+  html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema{display:flex;flex-direction:row;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 16px;border:0!important;border-radius:0;background:none!important;color:var(--fg)!important}
+  html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema+.thema{border-top:1px solid var(--ruhe-linie)!important}
+  .hilfeheim #chips .thema small{display:none}.hilfeheim #chips .thema b{font-size:17px;font-weight:400;flex:1}.hilfeheim #chips .thema::after{content:'›';font-size:22px;opacity:.35}
+  .hilfeheim #chips .thema:first-child{order:9}
+
+  /* Darstellung */
+  html:not(.tf-n):not(.x):not(.y) .dzeile{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0!important;border:0!important;background:none!important;color:var(--fg)!important;font:400 17px LumenText,-apple-system,sans-serif!important;text-align:left;box-shadow:none!important}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y) .dzeile{font-family:-apple-system,system-ui,sans-serif!important}
+  .dzeile::after{content:'›';font-size:22px;opacity:.35}.dzeile[aria-expanded=true]::after{transform:rotate(90deg)}
+  .card.dzu>:not(.dzeile){display:none!important}.card:has(>.dzeile) h2{display:none!important}
+  html:not(.tf-n):not(.x):not(.y) .grp>.card:has(>.dzeile){display:block;margin:0!important;border-radius:0;padding:0 16px!important;border:0!important;box-shadow:none}
+  html:not(.tf-n):not(.x):not(.y) .grp>.card:has(>.dzeile):not(.dzu){padding-bottom:18px!important}
+  html:not(.tf-n):not(.x):not(.y) .grp>.card:has(>.dzeile)+.card:has(>.dzeile){border-top:1px solid var(--ruhe-linie)!important}
+  .grp:has(>.card>.dzeile){border-radius:14px;overflow:hidden;background:var(--ios-karte,var(--card))}
+
+  /* Tagebuch */
+  .klappliste .card.word{padding:0!important;margin-bottom:14px;background:none!important;box-shadow:none}.klappliste .card.word .label:first-child{display:none}
+}
+@media (max-width:700px){
+  html:not(.tf-n):not(.x):not(.y):not(.z):not(.w) body.heuteneu .main .today{background:none!important}
+  html:not(.tf-n):not(.x):not(.y) .fav.frei{background:none!important;border:0!important;border-radius:0;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y) .themen .th{border:0!important;background:var(--ios-karte,var(--card))!important;color:var(--fg)!important}
+  html:not(.ios-nativ):not(.tf-n):not(.x):not(.y) .themen .th{border:1px solid var(--bd)!important}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y) :is(.mehrzeigen,.szur,.sweiter,.themen .th,#zurueck){font-family:-apple-system,system-ui,sans-serif!important}
+  .nurueb+*{margin-top:22px}.sweiter.nurueb{margin:18px 0 24px!important}
+  html:not(.tf-n):not(.x):not(.y) body.hilfeheim .sofort{display:grid!important;grid-template-columns:1fr 1fr!important}
+  html:not(.tf-n):not(.x):not(.y) body.hilfeheim .sofort .sos{border:0!important;padding:10px 12px!important;gap:10px}
+  .hilfeheim #chips{display:flex!important;flex-direction:column;gap:0}.hilfeheim .zeile{margin-top:22px}.hilfeheim .zeile p{display:none}
+}
+@media (max-width:700px){
+  html.ios-nativ:not(.tf-n):not(.x):not(.y):not(.z):not(.w):not(.v) body.heuteneu .page .main #today.c.today{background:none!important;box-shadow:none!important}
+  .grp>.card:has(>label>#illu),.grp>.card:has(#illu){display:none!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .kurse.kurstag #heute .vers{background:none!important}
+  .hilfeheim #held .in{min-height:0;padding:70px 20px 18px!important}.hilfeheim #held{min-height:0!important}
+  html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema:first-child{border-top:1px solid var(--ruhe-linie)!important}html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema:nth-child(2){border-top:0!important}
+  #kheim .kheute{min-height:270px!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .fav .plus .t{background:none!important;border:1.5px dashed var(--ruhe-linie)!important;color:var(--mut)!important}
+}
+@media (max-width:700px){
+  .themen .th{min-height:96px;gap:12px}.themen{margin-top:20px}
+  html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema .k{color:var(--mut)}html:not(.tf-n):not(.x):not(.y) .hilfeheim #chips .thema.an .k{background:var(--ruhe-feld)!important;color:var(--mut)!important}
+}
+@media (max-width:700px){
+  /* Sparziele: Betrag in eigener Zeile, die drei Knöpfe passen nebeneinander */
+  body .ziel .akt{flex-wrap:wrap}
+  body .ziel .akt input{flex:1 1 100%;width:auto;min-width:0}
+  body .ziel .akt button{flex:1 1 auto;white-space:nowrap}
+}
+@media (max-width:700px){
+  /* Wecker: eine grosse Zeit (25.12.) */
+  .weckerlaeuft .weckerruhig{display:none!important}
+  .weckerruhig{text-align:center;padding:26px 18px 6px!important}
+  .wtitel{font-size:17px;color:var(--mut)}.winfo{font-size:15px;color:var(--mut)}
+  .wzahl{display:flex;align-items:center;justify-content:center;gap:10px}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .wzahl input{flex:0 1 168px;width:168px;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0;height:112px;text-align:center;font:300 96px/1.1 LumenText,-apple-system,sans-serif!important;letter-spacing:-.03em;color:var(--fg)!important;appearance:textfield;-webkit-appearance:none}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y):not(.z) .wzahl input{font-family:-apple-system,system-ui,sans-serif!important}
+  .wzahl input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .wzahl button{flex:none;width:48px;height:48px;min-height:0;padding:0!important;border:0!important;border-radius:50%!important;background:var(--ruhe-feld)!important;color:var(--fg)!important;font:400 26px/1 LumenText,-apple-system,sans-serif!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y) .weckerruhig #eGo{display:block;width:100%;min-height:54px;margin:26px 0 18px;border:0!important;border-radius:16px!important;background:var(--acc,#a8781f)!important;color:#fff!important;font:600 18px LumenText,-apple-system,sans-serif!important}
+  .wchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .wchips button{min-height:44px;padding:0 16px!important;border:0!important;border-radius:22px!important;background:var(--ruhe-feld)!important;color:var(--fg)!important;font:500 15px LumenText,-apple-system,sans-serif!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .wchips button.an{box-shadow:inset 0 0 0 2px var(--acc)!important}
+  .weckerruhig .eigenauf{text-align:left}.weckerruhig .eigenauf>*:not(summary){margin-bottom:16px}.weckerruhig .eigenauf #zuFokus{display:block;font-size:15px!important}
+  /* Tagebuch: eine Frage nach der anderen */
+  .tbkopf{display:none}.tbweg .tbkopf{display:block}
+  .tbweg header,.tbweg main>:not(.tbpfad):not(.tbda):not(.tbkopf),.tbweg .tbpfad>:not(.tbpfad):not(.tbda){display:none!important}
+  .tbweg main.tbx,.tbweg main .tbpfad,.tbweg main :is(.klappbar.klappzu,.klappblock)>:is(.tbpfad,.tbda):not(.hidden),.tbweg main .tbda:not(.hidden){display:block!important}
+  html:not(.tf-n):not(.x) .tbweg .tbpfad{border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y) .tbweg .card.tbda{background:var(--ios-karte,var(--card))!important;border-radius:16px!important;padding:22px 18px!important}
+  body:not(.tbweg) .sweiter.tbkopf.tbkopf.tbkopf.tbkopf.tbkopf{display:none!important}
+  html .tbweg.meintag .tbfrage.tbfrage{font:700 28px/1.2 LumenTitel,Georgia,serif!important;margin:0 0 18px!important}.tbfrage:empty{display:none}
+  html.ios-nativ .tbweg.meintag .tbfrage.tbfrage{font-family:-apple-system,system-ui,sans-serif!important}
+  .tbweg .skopf .szur{width:auto}
+  html .meintag .card.tbstart.tbstart h2{margin:0!important;font-size:22px!important;color:var(--fg)!important}.tbstart p{margin:6px 0 0;color:var(--mut)}.tbstart .sweiter{margin-top:18px!important}
+  html:not(.tf-n):not(.x):not(.y) .meintag .card.tbstart{padding:20px 18px!important}
+  main.readonly .tbstart{display:none!important}
+  /* Beichte: Vorbereitung, dann die drei nächsten Orte */
+  .bvor{margin:24px 0 8px;background:var(--ios-karte,var(--card));border-radius:16px;padding:0 18px}
+  .bvor summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:54px;font-size:18px;font-weight:600;cursor:pointer}.bvor summary::-webkit-details-marker{display:none}
+  .bvor summary::after{content:'›';font-size:22px;opacity:.45;transition:transform .2s}.bvor[open] summary::after{transform:rotate(90deg)}
+  .bvor ol{list-style:none;counter-reset:b;margin:0;padding:0 0 8px}.bvor li{counter-increment:b;position:relative;padding:2px 0 16px 40px}
+  .bvor li::before{content:counter(b);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--ruhe-feld);display:grid;place-items:center;font-size:14px;font-weight:600}
+  .bvor li b,.bvor li span{display:block}.bvor li b{font-size:16px}.bvor li span{font-size:15px;color:var(--mut);line-height:1.45;margin-top:2px}
+  .beichteruhig:not(.alleorte):not(:has(#liste .wo)) :is(#filter,#karte,.hinweis,#liste>.k:nth-child(n+4),#liste>.mehr){display:none!important}
+  html .beichteruhig .bweitere.bweitere.bweitere{display:none!important}
+  html .beichteruhig:not(.alleorte):not(:has(#liste .wo)) .bweitere.bweitere.bweitere.bweitere{display:block!important}
+  .beichteruhig .teil{min-height:0!important;height:auto!important}.beichteruhig #liste.liste{max-height:none!important}
+  html .beichteruhig .bweitere{width:100%;text-align:center}
+  .beichteruhig #von{display:block!important;line-height:1.5}
+  /* Läuft er, steht die Uhr gross in der Mitte */
+  #lauf .uhr{display:block!important;text-align:center;padding:14px 0}#lauf .ring{margin:0 auto 18px}#lauf .kn{justify-content:center}
+  html:not(.ios-nativ) :is(.bvor,.beichteruhig #liste.liste){border:1px solid var(--bd)}.beichteruhig #held h1{text-wrap:balance}
+  /* Haushaltsbuch: Namen der Kategorien ganz ausgeschrieben, unter dem Ring */
+  .donut{flex-direction:column;align-items:stretch;gap:12px}.donut svg{align-self:center;width:180px;height:180px}.donut .leg{font-size:16px}.donut .leg div{display:flex!important;min-height:38px;width:100%;box-sizing:border-box}.donut .leg span{flex:1 1 auto!important;white-space:normal!important}.donut .leg div>:last-child{flex:none!important;margin-left:auto;text-align:right}
+}
