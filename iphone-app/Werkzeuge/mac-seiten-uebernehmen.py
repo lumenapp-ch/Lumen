@@ -297,7 +297,8 @@ IPHONE_TEXTE = {
     'darstellung.html#2': [(' Webseiten vergrösserst du mit ⌘+ und ⌘−.', '')],
     'hilfe.html#2': [
         (r'<details><summary>Wie kommen Updates\?</summary>.*?</details>',
-         '<details><summary>Wie kommen Updates?</summary><p>Neue Versionen kommen über den App Store, meist von selbst. Unter Einstellungen → Status siehst du, welche Version läuft.</p></details>'),
+         '<details><summary>Wie kommen Updates?</summary><p>Neue Versionen kommen über den App Store, meist von selbst. Unter Einstellungen → Status siehst du, welche Version läuft.</p></details>\n    '
+         '<details><summary>Warum finde ich die Widgets von Lumen nicht?</summary><p>Meist verlangt dein iPhone Face ID für Lumen, dann blendet iOS die Widgets aus. Halte das Lumen-Symbol gedrückt und tippe auf «Face ID nicht erforderlich», starte das iPhone neu und öffne Lumen einmal. Private Bereiche wie dein Tagebuch schützt du in Lumen selbst, unter «Mehr» › «Face ID und Code».</p></details>'),
         (r'<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen\?</summary>.*?</details>',
          '<details><summary>Warum öffnen Links aus anderen Apps nicht in Lumen?</summary><p>Auf dem iPhone öffnen sie in Safari. Für Safari gibt es die Lumen-Sperrliste (Einstellungen → Mehr Schutz) und die Bildschirmzeit von Apple.</p></details>'),
         (r'<details><summary>Was bedeutet «Wächter antwortet nicht»\?</summary>.*?</details>\n?', ''),

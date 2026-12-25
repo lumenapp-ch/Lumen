@@ -24,6 +24,10 @@ enum Begleiten {
         return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &e)
     }
 
+    #if DEBUG
+    static var vorschau = false
+    #endif
+
     /// Anfrage (#a=) oder Einladung zum Begleiten (#v=) aus einer Nachricht (lumenapp://begleiten#…), die Seite holt sie nach dem Entsperren ab
     private static var link: String?
     static func oeffnen(_ url: URL) {
@@ -56,6 +60,9 @@ enum Begleiten {
                 return true
             } catch { return false }
         case "gesichert":
+            #if DEBUG
+            if vorschau { return true }   // Bilder für den App Store: Der Simulator hat keinen Code
+            #endif
             return Privat.shared.geschuetzt("begleiten")
         case "kennungen":
             return [RemoteCode.kennung(), Fern.shared.offen?.i].compactMap { $0 }   // dazu der eigene offene Link: nicht selbst annehmen

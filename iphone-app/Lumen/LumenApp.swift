@@ -206,6 +206,9 @@ final class Navigation: ObservableObject {
         case "hilfe": showHelp = true
         case "status": showStatus = true
         case "meldungen": if Meldung.bereit { zeige(name) }
+        #if FAMILY_CONTROLS || DEBUG
+        case "appsperre": zeige(name)
+        #endif
         case "durchatmen": if !Kinder.shared.aktiv { zeige(name) }
         case "bilderwarnung": if !Kinder.shared.aktiv { zeige(name) }
         case "home": tab = .start
@@ -349,7 +352,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, p in Privat.shared.phase(p)
             if p == .active { Mitteilungsplan.zurueck() }   // neuer Tag, neuer Plan
             #if FAMILY_CONTROLS || DEBUG
-            if p == .active { AppBlocker.shared.pruefeZugriff() }
+            if p == .active { AppBlocker.shared.pruefeZugriff() } else if p == .background { AppBlocker.shared.imHintergrund() }
             #endif
             #if WIDGETS_EIGENE || DEBUG
             if p == .active { WidgetDaten.uebernehmen() } else if p == .inactive { Task { await WidgetDaten.schreiben() } }
@@ -391,7 +394,7 @@ struct ZielSeite: View {
         "profil": "Mein Profil", "haushalt": "Haushaltsbuch", "rechner": "Rechner", "qr": "QR-Codes", "notizen": "Notizen", "dokumente": "Dokumente",
         "uebersetzer": "Übersetzer", "nachschlagen": "Nachschlagen", "werkzeuge": "Alle Werkzeuge", "datenschutz": "Datenschutz und Impressum",
         "lizenzen": "Lizenzen", "kindinfo": "Lumen und deine Eltern", "dienste": "Dienste in Lumen", "touchid": "Face ID und Code", "standardbrowser": "Standardbrowser",
-        "meldungen": "Sofort-Meldungen", "durchatmen": "Hilfe mit einem Tipp", "bilderwarnung": "Warnung vor heiklen Bildern",
+        "appsperre": "Apps sperren", "meldungen": "Sofort-Meldungen", "durchatmen": "Hilfe mit einem Tipp", "bilderwarnung": "Warnung vor heiklen Bildern",
         "zuhause": "Zuhause schützen"]
 
     var body: some View {
@@ -409,6 +412,9 @@ struct ZielSeite: View {
         case "kindinfo": KindInfoSeite()
         case "dienste": DiensteSeite()
         case "meldungen": MeldungSeite()
+        #if FAMILY_CONTROLS || DEBUG
+        case "appsperre": AppsSeite().environmentObject(AppStore.shared)
+        #endif
         case "durchatmen": DurchatmenGuide()
         case "bilderwarnung": BilderWarnungGuide()
         #if STANDARDBROWSER || DEBUG
@@ -477,8 +483,22 @@ struct MoreView: View {
 /// Nur für die Bauprüfung auf GitHub: «-LumenVorschau mehr» öffnet direkt eine Seite für ein Bildschirmfoto.
 @MainActor
 enum Vorschau {
+    /// App-Store-Bilder zeigen einen gewöhnlichen Abend (17. November 2026, 19:41), nie einen Feiertag, gleich wann sie entstehen.
+    /// Notfall und Begleiten rechnen mit Zeiten aus Swift und behalten die echte Uhr.
+    static let abend: Date? = {
+        guard let v = UserDefaults.standard.string(forKey: "LumenVorschau"),
+              ["store-start", "store-bibel", "store-tagebuch", "store-mehr", "store-plan", "store-kalender"].contains(v) else { return nil }
+        return Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 19, minute: 41))
+    }()
+    static var uhrSkript: String? {
+        abend.map { "(() => { const D = Date, o = \(Int($0.timeIntervalSince1970 * 1000)) - D.now(); window.Date = new Proxy(D, { construct: (t, a) => new t(...(a.length ? a : [t.now() + o])), apply: () => new D(D.now() + o).toString(), get: (t, k) => k === 'now' ? () => t.now() + o : t[k] }); })()" }
+    }
+
     static func anwenden(store: AppStore, nav: Navigation) {
-        guard let v = UserDefaults.standard.string(forKey: "LumenVorschau"), !v.isEmpty else { return }
+        guard var v = UserDefaults.standard.string(forKey: "LumenVorschau"), !v.isEmpty else { return }
+        // «store-tagebuch»: dieselbe Seite mit Beispieleinträgen, für die Bilder im App Store
+        let laden = v.hasPrefix("store-")
+        if laden { v = String(v.dropFirst(6)) }
         if v == "einrichtung" { return }
         if v.hasPrefix("einrichtung") { store.setupDone = false; return }   // «einrichtung2c»: Schritt 2 der Einrichtung (SetupWizard liest den Rest)
         store.setupDone = true
@@ -494,6 +514,7 @@ enum Vorschau {
             _ = Look.handle("set", ["thema": t.replacingOccurrences(of: "lumen-", with: ""), "iphone": t.hasPrefix("lumen-") ? "lumen" : "nativ"], page: "darstellung.html")
         }
         Privat.shared.wahl([])
+        if laden { beispiele(sprache) }
         if v.hasPrefix("kind") { Kinder.shared.vorschau() }
         Task { @MainActor in
             await iPadQuer()
@@ -507,7 +528,9 @@ enum Vorschau {
             case "kind-noch": nav.openInBrowser("https://de.wikipedia.org/wiki/Igel")
             case "kind-dienst": nav.openInBrowser("https://www.youtube.com/")
             case "start": nav.tab = .start
-            case "mehr": nav.tab = .more
+            case "mehr":
+                nav.tab = .more
+                if laden { nav.mehrPage.run("location.reload()") }   // die Favoriten kamen erst nach dem ersten Laden dazu
             // «Alles finden»: Treffer, mit gesperrten Notizen, Entsperrblatt, geöffneter Treffer
             case "suche", "suche-zu", "suche-entsperren", "suche-notiz", "suche-aufgabe": await suche(v, nav)
             case "mehr-standard":   // ganz nach unten, dort steht «Standardbrowser»
@@ -518,6 +541,12 @@ enum Vorschau {
             case "extern": LinksVonAussen.shared.oeffnen(URL(string: "https://de.wikipedia.org/wiki/Bibel")!)
             case "extern-http": LinksVonAussen.shared.oeffnen(URL(string: "http://neverssl.com/")!)
             case "extern-gesperrt": LinksVonAussen.shared.oeffnen(URL(string: "https://xxx.example.com/")!)
+            case "tagebuch" where laden:   // der Abend mit den Beispieleinträgen, gleich zu welcher Uhrzeit das Bild entsteht
+                nav.openJournal()
+                for _ in 0..<20 {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    nav.journal.run(abendZeigen)
+                }
             case "tagebuch": nav.openJournal()
             case "plan": nav.tab = .plan
             case "browser", "browser-ganz", "suchen", "suchen-text", "whatsapp-hinweis":
@@ -553,6 +582,55 @@ enum Vorschau {
             }
         }
     }
+    private static let abendZeigen = "(() => { const d = document.querySelector('.card.dank'), zu = d && d.closest('.klappzu'); if (!d) return; if (zu) zu.classList.remove('klappzu'); d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -8); })()"
+
+    /// Erfundene Einträge für die Bilder im App Store: drei Wochen Tagebuch, eine begleitete Person, eine Nummer für den Notfall und Favoriten
+    private static func beispiele(_ sprache: String) {
+        guard let alle = try? JSONSerialization.jsonObject(with: Data(beispielTexte.utf8)) as? [String: [String: Any]],
+              let t = alle[sprache] ?? alle["de"] else { return }
+        let jetzt = Date(), ms = jetzt.timeIntervalSince1970 * 1000, kal = Calendar.current
+        func tag(_ n: Int) -> String { Day.key(kal.date(byAdding: .day, value: n, to: jetzt)!) }
+        var tage: [String: Any] = [:]
+        for n in 1...22 { tage[tag(-n)] = ["rein": true, "moodA": 3] as [String: Any] }
+        if let a = abend { for n in 1...22 { tage[Day.key(kal.date(byAdding: .day, value: -n, to: a)!)] = ["rein": true, "moodA": 3] as [String: Any] } }
+        let routine = t["routine"] as? [String] ?? []
+        tage[tag(0)] = ["rein": true, "moodM": 3, "moodA": 4, "ave": ["m": 3, "t": 3, "a": 3], "routine": Dictionary(uniqueKeysWithValues: routine.map { ($0, true) }),
+                        "dank": t["dank"] ?? [String](), "gefuehle": t["gefuehle"] ?? "", "plus": t["plus"] ?? "", "minus": t["minus"] ?? ""] as [String: Any]
+        if let a = abend { tage[Day.key(a)] = tage[tag(0)] }
+        Diary.shared.vorschau(tage: tage, config: ["why": t["warum"] ?? "", "ziel": 30, "routine": routine, "routineV2": true, "alternativen": t["statt"] ?? [String](),
+                                                   "helfer": [["n": "Thomas", "t": "+41 79 000 00 00"]], "contact": "Thomas"], meilensteine: [1, 3, 7, 14, 17, 21])
+        // Schlüssel aus dem Beispiel der Norm RFC 4648, gehört niemandem
+        let person: [String: Any] = ["id": "a", "key": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", "name": "Lukas",
+            "berichte": [["p": "", "s": "", "at": ms, "d": ["von": tag(-11), "bis": tag(-5), "n": "Lukas", "gs": 1, "h": "x"] as [String: Any]] as [String: Any]],
+            "anfragen": [["a": "0123456789abcdef", "z": t["seite"] ?? "", "u": "", "k": "", "g": "", "n": "Lukas", "t": ms - 600_000, "at": ms - 600_000] as [String: Any]],
+            "erm": [["at": ms - 86_400_000, "t": t["mut"] ?? ""] as [String: Any]]]
+        let ordner = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Lumen", isDirectory: true)
+        try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+        if let d = try? JSONSerialization.data(withJSONObject: ["personen": [person], "aktiv": "a", "zuletzt": ["person": "a"]] as [String: Any]) {
+            try? d.write(to: ordner.appendingPathComponent("begleiten.json"), options: .atomic)
+        }
+        Begleiten.vorschau = true
+        Task { _ = await Werkzeuge.handle("setzen", ["kalender", "mail", "notizen", "aufgaben", "karte", "wetter", "haushalt", "passwoerter"], page: "werkzeuge.html") }
+    }
+    private static let beispielTexte = #"""
+    {"de": {"warum": "Ich will frei sein und mit reinem Herzen lieben.", "routine": ["Morgengebet", "Bett machen", "Spaziergang"], "statt": ["Laufen gehen", "Jemanden anrufen", "Kalt duschen"],
+      "dank": ["Das Essen mit der Familie", "Der Spaziergang im Schnee", "Ein ruhiger Abend"],
+      "gefuehle": "Am Nachmittag war ich unruhig. Statt am Handy zu bleiben, bin ich nach draussen gegangen. Danach war es wieder ruhig in mir. Ich merke, dass es leichter wird.",
+      "plus": "Ehrlich mit einem Freund geredet.", "minus": "Am Morgen zu lange liegen geblieben.", "seite": "rezepte-aus-aller-welt.example", "mut": "Ich bin stolz auf dich."},
+     "en": {"warum": "I want to be free and love with a pure heart.", "routine": ["Morning prayer", "Make the bed", "Go for a walk"], "statt": ["Go for a run", "Call someone", "Take a cold shower"],
+      "dank": ["The meal with my family", "The walk in the snow", "A quiet evening"],
+      "gefuehle": "I felt restless this afternoon. Instead of staying on my phone, I went outside. Afterwards I was calm again. I can tell it’s getting easier.",
+      "plus": "Had an honest talk with a friend.", "minus": "Stayed in bed too long this morning.", "seite": "recipes-from-around-the-world.example", "mut": "I’m proud of you."},
+     "fr": {"warum": "Je veux être libre et aimer avec un cœur pur.", "routine": ["Prière du matin", "Faire le lit", "Promenade"], "statt": ["Aller courir", "Appeler quelqu’un", "Prendre une douche froide"],
+      "dank": ["Le repas en famille", "La promenade dans la neige", "Une soirée tranquille"],
+      "gefuehle": "Cet après-midi, j’étais agité. Au lieu de rester sur mon téléphone, je suis sorti. Ensuite, le calme est revenu. Je sens que ça devient plus facile.",
+      "plus": "J’ai parlé franchement avec un ami.", "minus": "Je suis resté trop longtemps au lit ce matin.", "seite": "recettes-du-monde.example", "mut": "Je suis fier de toi."},
+     "it": {"warum": "Voglio essere libero e amare con cuore puro.", "routine": ["Preghiera del mattino", "Rifare il letto", "Passeggiata"], "statt": ["Andare a correre", "Chiamare qualcuno", "Fare una doccia fredda"],
+      "dank": ["Il pranzo in famiglia", "La passeggiata nella neve", "Una serata tranquilla"],
+      "gefuehle": "Oggi pomeriggio ero inquieto. Invece di restare al telefono, sono uscito. Poi è tornata la calma. Sento che diventa più facile.",
+      "plus": "Ho parlato sinceramente con un amico.", "minus": "Stamattina sono rimasto troppo a letto.", "seite": "ricette-dal-mondo.example", "mut": "Sono fiero di te."}}
+    """#
+
     /// Offene Seiten, Lesezeichen mit Ordnern und «Später lesen» mit Beispielen; «seiten» wechselt zurück zur ersten Seite
     private static func seiten(_ v: String, _ nav: Navigation) async {
         let b = BrowserModel.shared, wiki = "https://de.wikipedia.org/wiki/"
