@@ -47,7 +47,7 @@ const imSchatten = (p, sel, was) => p.evaluate(([s, w]) => { const e = document.
     r.setHeader('content-type', (MIME[path.extname(f)] || 'application/octet-stream') + ';charset=utf-8'); r.end(fs.readFileSync(f));
   });
   await new Promise(o => srv.listen(0, '127.0.0.1', o));
-  const b = await chromium.launch(), fehler = new Set(), arbeit = [];
+  const b = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' })), fehler = new Set(), arbeit = []; // GitHub hat nur Chrome
   for (const l of SPR ? SPR.split(',') : ['de', 'en', 'fr', 'it']) for (const g of GERAETE) if (!NUR || NUR.split(',').includes(g[0])) {
     arbeit.push([l, g, 'katholisch', 'kampf']); // jede Ausrichtung und den Modus ohne Kampf einmal je Sprache und Geräteart
     if (g[0] === 'iphone' || g[0] === 'mac') for (const [a, m] of [['christlich', 'kampf'], ['ohne', 'kampf'], ['katholisch', 'glaube'], ['ohne', 'glaube']]) arbeit.push([l, g, a, m]);
