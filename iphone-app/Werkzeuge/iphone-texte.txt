@@ -2,7 +2,6 @@
 # Werkzeuge/mac-seiten-uebernehmen.py fügt sie den Wörterbüchern Web/i18n/{fr,it,en}.json hinzu.
 Fehler, Ideen, Dank || Erreurs, idées, remerciements || Errori, idee, ringraziamenti || Bugs, ideas, thanks
 Face ID und Code || Face ID et code || Face ID e codice || Face ID and code
-Deine Favoriten || Tes favoris || I tuoi preferiti || Your favourites
 Lumen kennenlernen || Découvrir Lumen || Scoprire Lumen || Get to know Lumen
 Läuft alles? || Tout fonctionne ? || Funziona tutto? || Is everything running?
 Was Lumen speichert || Ce que Lumen enregistre || Cosa salva Lumen || What Lumen stores
@@ -229,47 +228,10 @@ Weniger zeigen || Afficher moins || Mostra meno || Show less
 Browser || Navigateur || Browser || Browser
 Bibelwort || Parole biblique || Parola biblica || Bible verse
 90 Tage Freiheit || 90 jours de liberté || 90 giorni di libertà || 90 days of freedom
-Links in der Leiste || Dans la barre à gauche || Nella barra a sinistra || In the bar on the left
-Unten, erster Knopf || En bas, premier bouton || In basso, primo pulsante || At the bottom, first button
-Unten, zweiter Knopf || En bas, deuxième bouton || In basso, secondo pulsante || At the bottom, second button
-Unten, dritter Knopf || En bas, troisième bouton || In basso, terzo pulsante || At the bottom, third button
-Unten, letzter Knopf || En bas, dernier bouton || In basso, ultimo pulsante || At the bottom, last button
-Lumen ist dein Browser mit eingebautem Schutz und ein Begleiter für jeden Tag. In einer Minute zeigen wir dir, wo was ist. || Lumen est ton navigateur avec protection intégrée et un compagnon de chaque jour. En une minute, nous te montrons où tout se trouve. || Lumen è il tuo browser con protezione integrata e un compagno per ogni giorno. In un minuto ti mostriamo dove si trova tutto. || Lumen is your browser with built-in protection and a companion for every day. In one minute, we’ll show you where everything is.
-Wo ist was? || Où se trouve quoi ? || Dove si trova cosa? || What’s where?
-Tippe die Leiste links einmal durch. || Touche un à un les boutons de la barre de gauche. || Tocca uno dopo l’altro i pulsanti della barra a sinistra. || Tap through the bar on the left.
-Tippe die Leiste einmal durch. || Touche un à un les boutons de la barre. || Tocca uno dopo l’altro i pulsanti della barra. || Tap through the bar.
-Suchen und surfen, mit Schutz. || Chercher et naviguer, protégé. || Cercare e navigare, con protezione. || Search and browse, with protection.
-Dein Schritt und dein Tagebuch. || Ton pas du jour et ton journal. || Il tuo passo e il tuo diario. || Your step and your journal.
 Geführte Wege, jeden Tag ein Stück. || Des chemins guidés, au quotidien. || Percorsi guidati, un po’ ogni giorno. || Guided paths, a little each day.
-Alle Werkzeuge und die Einstellungen. || Tous les outils et les réglages. || Tutti gli strumenti e le impostazioni. || All tools and the settings.
-Du surfst wie gewohnt. Lumen verwischt anstössige Bilder und sperrt unpassende Seiten. || Tu navigues comme d’habitude. Lumen floute les images choquantes et bloque les pages inappropriées. || Navighi come sempre. Lumen sfoca le immagini sconvenienti e blocca le pagine inadatte. || You browse as usual. Lumen blurs indecent images and blocks unsuitable pages.
-Hier suchst du im Internet. || Ici, tu cherches sur Internet. || Qui cerchi su Internet. || Search the internet here.
-Deine Web-Apps. Mit dem Plus fügst du weitere hinzu, zum Beispiel Telegram. || Tes applis web. Avec le plus, tu en ajoutes d’autres, par exemple Telegram. || Le tue web app. Con il più ne aggiungi altre, per esempio Telegram. || Your web apps. Use the plus to add more, such as Telegram.
-Hinter den drei Punkten liegen Lesezeichen, Verlauf und Downloads. || Derrière les trois points : signets, historique et téléchargements. || Dietro i tre puntini trovi segnalibri, cronologia e download. || Behind the three dots are bookmarks, history and downloads.
 Hier beginnt dein Tag. || Ta journée commence ici. || Qui comincia la tua giornata. || Your day starts here.
-Dein Schritt und ein Gedanke für heute. Du kannst die Kacheln selbst wählen. || Ton pas et une pensée pour aujourd’hui. Tu peux choisir toi-même les tuiles. || Il tuo passo e un pensiero per oggi. Puoi scegliere tu i riquadri. || Your step and a thought for today. You can choose the tiles yourself.
-Dein Schritt für heute und der Tagesheilige. Du kannst die Kacheln selbst wählen. || Ton pas pour aujourd’hui et le saint du jour. Tu peux choisir toi-même les tuiles. || Il tuo passo per oggi e il santo del giorno. Puoi scegliere tu i riquadri. || Your step for today and the saint of the day. You can choose the tiles yourself.
-Dein Schritt und ein Bibelwort für heute. Du kannst die Kacheln selbst wählen. || Ton pas et une parole biblique pour aujourd’hui. Tu peux choisir toi-même les tuiles. || Il tuo passo e una parola biblica per oggi. Puoi scegliere tu i riquadri. || Your step and a Bible verse for today. You can choose the tiles yourself.
-«Dein Tag» zeigt, was jetzt dran ist, vom Morgen bis zum Abend. || « Ta journée » montre ce qui vient maintenant, du matin au soir. || «La tua giornata» mostra che cosa tocca adesso, dal mattino alla sera. || “Your day” shows what’s next, from morning to evening.
-Dein Tagebuch kannst nur du lesen. || Toi seul peux lire ton journal. || Solo tu puoi leggere il tuo diario. || Only you can read your journal.
-Tagebuch und Bibel. Dein Tagebuch kannst nur du lesen. || Journal et Bible. Toi seul peux lire ton journal. || Diario e Bibbia. Solo tu puoi leggere il tuo diario. || Journal and Bible. Only you can read your journal.
-Geführte Wege, die dich Schritt für Schritt begleiten. || Des chemins guidés qui t’accompagnent pas à pas. || Percorsi guidati che ti accompagnano passo dopo passo. || Guided paths that go with you step by step.
-Dein laufender Kurs steht oben. Jeder Tag öffnet sich an seinem Tag. || Ton cours actuel est en haut. Chaque jour s’ouvre à son tour. || Il tuo corso attuale è in alto. Ogni giorno si apre al momento giusto. || Your current course is at the top. Each day opens when its day comes.
-Darunter wählst du, was du stärken möchtest, und findest den passenden Kurs. || Plus bas, tu choisis ce que tu veux renforcer et tu trouves le cours qui convient. || Più sotto scegli che cosa vuoi rafforzare e trovi il corso adatto. || Below, choose what you want to strengthen and find the right course.
-Was du nicht gleich siehst, ist hier. || Ce que tu ne vois pas tout de suite est ici. || Quello che non vedi subito è qui. || Whatever you can’t see straight away is here.
-Hier findest du alles, zum Beispiel «Wetter». || Ici, tu trouves tout, par exemple « Météo ». || Qui trovi tutto, per esempio «Meteo». || Find everything here, such as “Weather”.
-Deine Favoriten: was du oft brauchst. || Tes favoris : ce que tu utilises souvent. || I tuoi preferiti: ciò che usi spesso. || Your favourites: what you use often.
-Mail, Karte, Notizen und alles andere. || Mail, carte, notes et tout le reste. || Mail, mappa, note e tutto il resto. || Mail, map, notes and everything else.
-Schutz und Vertrauensperson. Darunter liegt auch diese Einführung. || Protection et personne de confiance. Cette introduction se trouve aussi juste en dessous. || Protezione e persona di fiducia. Qui sotto trovi anche questa introduzione. || Protection and trusted person. This introduction is just below, too.
 Wenn es schwer wird || Quand ça devient difficile || Quando diventa difficile || When it gets hard
-Der Notfall-Knopf ist nie weit weg. Er sperrt den Browser für 12 Minuten und begleitet dich durch den schweren Moment. || Le bouton d’urgence n’est jamais loin. Il bloque le navigateur pendant 12 minutes et t’accompagne dans le moment difficile. || Il pulsante di emergenza non è mai lontano. Blocca il browser per 12 minuti e ti accompagna nel momento difficile. || The emergency button is never far away. It locks the browser for 12 minutes and helps you through the hard moment.
-Im Browser steht er links in der Leiste. || Dans le navigateur, il est dans la barre à gauche. || Nel browser è nella barra a sinistra. || In the browser, it’s in the bar on the left.
-Im Browser steht er oben rechts, auf einer offenen Seite neben der Adresse. || Dans le navigateur, il est en haut à droite ; sur une page ouverte, à côté de l’adresse. || Nel browser è in alto a destra; su una pagina aperta, accanto all’indirizzo. || In the browser, it’s at the top right; on an open page, next to the address.
 Unter «Heute» heisst er «Hilfe im Moment der Versuchung». || Sous « Aujourd’hui », il s’appelle « De l’aide au moment de la tentation ». || In «Oggi» si chiama «Aiuto nel momento della tentazione». || Under “Today”, it’s called “Help in the moment of temptation”.
-Deine Vertrauensperson hält die Schlüssel. Dein Tagebuch sieht sie nie. || Ta personne de confiance garde les clés. Elle ne voit jamais ton journal. || La tua persona di fiducia tiene le chiavi. Non vede mai il tuo diario. || Your trusted person holds the keys. They never see your journal.
-Verbinden kannst du sie gleich bei den ersten Schritten. || Tu peux la connecter tout de suite, dans les premiers pas. || Puoi collegarla subito, nei primi passi. || You can connect them right away in the first steps.
-Der Wochenbericht zeigt ihr Zahlen, nie deine Texte. || Le rapport hebdomadaire lui montre des chiffres, jamais tes textes. || Il rapporto settimanale le mostra numeri, mai i tuoi testi. || The weekly report shows them numbers, never what you wrote.
-Mit dem «Lumen Begleiter» auf ihrem Handy gibt sie Seiten frei. || Avec « Lumen Compagnon » sur son téléphone, elle débloque des pages. || Con «Lumen Compagno» sul suo telefono sblocca pagine. || With “Lumen Companion” on their phone, they unblock pages.
 Alle Gebete || Toutes les prières || Tutte le preghiere || All prayers
 Eigener Wecker || Minuteur personnel || Timer personale || Your own timer
 2. Lesung || 2e lecture || 2ª lettura || 2nd reading
@@ -306,3 +268,35 @@ Weitere Vorschläge || Autres suggestions || Altri suggerimenti || More suggesti
 Zeit für ein Gebet || Un moment de prière || Un momento di preghiera || Time for a prayer
 {0} kurze Schritte, einer nach dem anderen. || {0} petites étapes, l’une après l’autre. || {0} brevi passi, uno dopo l’altro. || {0} short steps, one after another.
 Üben || S’exercer || Esercizio || Practise
+Surf wie gewohnt || Navigue comme d’habitude || Naviga come sempre || Browse as you always do
+Lumen prüft Bilder auf deinem iPhone. Anstössiges bleibt verdeckt. Kein Filter erkennt alles. || Lumen vérifie les images sur ton iPhone. Ce qui est indécent reste masqué. Aucun filtre ne repère tout. || Lumen controlla le immagini sul tuo iPhone. Ciò che è indecente resta coperto. Nessun filtro riconosce tutto. || Lumen checks pictures on your iPhone. Anything indecent stays covered. No filter catches everything.
+Links der erste Knopf. Von hier gehst du ins Internet. || Le premier bouton à gauche. C’est d’ici que tu vas sur Internet. || Il primo pulsante a sinistra. Da qui vai su internet. || The first button on the left. This is your way onto the internet.
+Unten der erste Knopf. Von hier gehst du ins Internet. || Le premier bouton en bas. C’est d’ici que tu vas sur Internet. || Il primo pulsante in basso. Da qui vai su internet. || The first button at the bottom. This is your way onto the internet.
+Hier suchst du im Web oder gibst eine Adresse ein. || Ici, tu cherches sur le web ou tu saisis une adresse. || Qui cerchi sul web o inserisci un indirizzo. || Search the web here or type an address.
+Was du oft öffnest, liegt als Symbol bereit. || Ce que tu ouvres souvent est là, sous forme d’icône. || Ciò che apri spesso è pronto come icona. || What you open often is ready as an icon.
+Menü || Menu || Menu || Menu
+Lesezeichen, Verlauf, Downloads und der Werbeblocker. || Signets, historique, téléchargements et bloqueur de publicité. || Segnalibri, cronologia, download e blocco pubblicità. || Bookmarks, history, downloads and the ad blocker.
+Links der zweite Knopf. Hier beginnt dein Tag. || Le deuxième bouton à gauche. Ta journée commence ici. || Il secondo pulsante a sinistra. La tua giornata inizia qui. || The second button on the left. Your day starts here.
+Unten der zweite Knopf. Hier beginnt dein Tag. || Le deuxième bouton en bas. Ta journée commence ici. || Il secondo pulsante in basso. La tua giornata inizia qui. || The second button at the bottom. Your day starts here.
+Der Heilige oder das Fest des Tages, mit Lesung und Evangelium. || Le saint ou la fête du jour, avec la lecture et l’Évangile. || Il santo o la festa del giorno, con la lettura e il Vangelo. || The saint or feast of the day, with the reading and the Gospel.
+Unter «Heute» und bei den Favoriten. Es gehört nur dir. || Sous « Aujourd’hui » et dans les favoris. Il n’appartient qu’à toi. || In «Oggi» e tra i preferiti. È solo tuo. || Under “Today” and in your favourites. It is yours alone.
+Fragen || Questions || Domande || Questions
+Deine Vertrauensperson sieht es nie. Wenn du willst, schützt es Face ID. || Ta personne de confiance ne le voit jamais. Si tu veux, Face ID le protège. || La tua persona di fiducia non lo vede mai. Se vuoi, lo protegge Face ID. || Your trusted person never sees it. If you like, Face ID protects it.
+Links der dritte Knopf. Geführte Wege, jeden Tag ein Stück. || Le troisième bouton à gauche. Des chemins guidés, un bout chaque jour. || Il terzo pulsante a sinistra. Percorsi guidati, un pezzo ogni giorno. || The third button on the left. Guided paths, a little every day.
+Unten der dritte Knopf. Geführte Wege, jeden Tag ein Stück. || Le troisième bouton en bas. Des chemins guidés, un bout chaque jour. || Il terzo pulsante in basso. Percorsi guidati, un pezzo ogni giorno. || The third button at the bottom. Guided paths, a little every day.
+Dein laufender Kurs steht oben. Ein Tipp öffnet den Tag von heute. || Ton cours actuel est en haut. Un geste ouvre la journée d’aujourd’hui. || Il corso in svolgimento è in alto. Un tocco apre la giornata di oggi. || Your current course is at the top. One tap opens today’s lesson.
+Zur Zeit || De saison || Del tempo || In season
+Dein Plan für schwere Momente und alle weiteren Kurse. || Ton plan pour les moments difficiles et tous les autres cours. || Il tuo piano per i momenti difficili e tutti gli altri corsi. || Your plan for hard moments and all the other courses.
+Links der letzte Knopf. Hier liegt alles Übrige. || Le dernier bouton à gauche. Tout le reste est ici. || L’ultimo pulsante a sinistra. Qui c’è tutto il resto. || The last button on the left. Everything else is here.
+Unten der letzte Knopf. Hier liegt alles Übrige. || Le dernier bouton en bas. Tout le reste est ici. || L’ultimo pulsante in basso. Qui c’è tutto il resto. || The last button at the bottom. Everything else is here.
+Findet Werkzeuge, Notizen, Termine und Einstellungen. || Trouve les outils, les notes, les rendez-vous et les réglages. || Trova strumenti, note, appuntamenti e impostazioni. || Finds tools, notes, appointments and settings.
+Was du oft brauchst, steht oben. Du wählst es selbst. || Ce qui te sert souvent est en haut. C’est toi qui choisis. || Ciò che usi spesso è in alto. Lo scegli tu. || What you use often is at the top. You choose it yourself.
+Sechs Kacheln, sauber geordnet: vom Kalender bis zu den Web-Apps. || Six tuiles bien rangées : du calendrier aux apps web. || Sei riquadri ben ordinati: dal calendario alle web app. || Six tiles, neatly sorted: from the calendar to your web apps.
+Sechs Kacheln, sauber geordnet: vom Kalender bis zur Bibel. || Six tuiles bien rangées : du calendrier à la Bible. || Sei riquadri ben ordinati: dal calendario alla Bibbia. || Six tiles, neatly sorted: from the calendar to the Bible.
+Optionen || Options || Opzioni || Options
+Schutz, Aussehen und Vertrauensperson. Auch diese Einführung liegt hier. || Protection, apparence et personne de confiance. Cette introduction s’y trouve aussi. || Protezione, aspetto e persona di fiducia. Qui trovi anche questa introduzione. || Protection, appearance and trusted person. This introduction is here too.
+Hilfe ist immer einen Tipp entfernt. || L’aide n’est jamais qu’à un geste. || L’aiuto è sempre a un tocco. || Help is always one tap away.
+Im Browser links in der Leiste. Unter «Heute» heisst er «Hilfe im Moment der Versuchung». || Dans le navigateur, à gauche dans la barre. Sous « Aujourd’hui » : « De l’aide au moment de la tentation ». || Nel browser, a sinistra nella barra. In «Oggi» si chiama «Aiuto nel momento della tentazione». || In the browser’s sidebar, on the left. Under “Today” it is called “Help in the moment of temptation”.
+Im Browser oben rechts. Unter «Heute» heisst er «Hilfe im Moment der Versuchung». || Dans le navigateur, en haut à droite. Sous « Aujourd’hui » : « De l’aide au moment de la tentation ». || Nel browser, in alto a destra. In «Oggi» si chiama «Aiuto nel momento della tentazione». || In the browser, at the top right. Under “Today” it is called “Help in the moment of temptation”.
+Du gehst nicht allein || Tu ne marches pas seul || Non cammini da solo || You are not walking alone
+Einmal pro Woche sieht sie Zahlen. Nie dein Tagebuch, nie deine Suchen. || Une fois par semaine, elle voit des chiffres. Jamais ton journal, jamais tes recherches. || Una volta alla settimana vede dei numeri. Mai il tuo diario, mai le tue ricerche. || Once a week they see numbers. Never your journal, never your searches.

@@ -42,6 +42,10 @@
   "oeffnen:heute"
  ],
  "datei": {
+  "mac-app/ui/einfuehrung.js": [
+   "Strg",
+   "Ctrl"
+  ],
   "iphone-app/WebEigen/ios-bruecke.js": [
    "url(bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg)"
   ],
