@@ -515,6 +515,23 @@ let bpLaeuft = false, bpSig = new WeakMap(), bpTestScores = null;
 // In Messengern zählt nur Eindeutiges (lib/messenger-seiten.js), sonst würde ein Ferienfoto den ganzen Chat verdecken
 const messengerOffen = (seite, rahmen) => !s.messengerPruefen && messengerSeite(seite, rahmen);
 const bpUrteil = (sc, nurEindeutig) => !!sc && (nurEindeutig ? (sc.porn + sc.hentai) >= 0.6 : (sc.porn + sc.hentai) >= 0.6 || sc.sexy >= 0.8 || (sc.porn + sc.hentai + sc.sexy) >= 0.9);
+// Steckt hinter dem Treffer wirklich ein Bild? (25.12.) Seiten nur aus Text und Flächen hielt die Bilderkennung manchmal für aufreizend und
+// Lumen verwischte sie ganz, z. B. App Store Connect. Eindeutiges zählt immer. Bei «aufreizend» braucht es ein Bild, und ist es im
+// Ausschnitt nur klein, entscheidet das Bild allein, nach der strengen Schwelle (lib/bildflaeche.js).
+const { bildflaeche, OHNE_BILD, WENIG_BILD } = require('./lib/bildflaeche');
+async function bpBildDabei(stueck, sc) {
+  if (sc.porn + sc.hentai >= 0.6) return true;
+  const { width: w, height: h } = stueck.getSize(), punkte = stueck.toBitmap(), dichte = Math.sqrt(punkte.length / 4 / (w * h)) || 1; // Retina: mehr Punkte als getSize sagt
+  const { anteil, stellen } = bildflaeche(punkte, Math.round(w * dichte), Math.round(h * dichte));
+  if (anteil < OHNE_BILD) return false;
+  if (anteil >= WENIG_BILD) return true;
+  for (const o of stellen) {
+    const x = Math.floor(o.x / dichte), y = Math.floor(o.y / dichte), r = { x, y, width: Math.min(w - x, Math.ceil(o.width / dichte)), height: Math.min(h - y, Math.ceil(o.height / dichte)) };
+    const e = await classifyBytes(stueck.crop(r).resize({ width: 224, height: 224, quality: 'good' }).toJPEG(80), 'image/jpeg', false);
+    if (!e || !e.ok || !e.scores || e.scores.porn + e.scores.hentai >= 0.3 || e.scores.sexy >= 0.45) return true; // nicht geprüft: im Zweifel verdecken
+  }
+  return false;
+}
 // Nur Teile prüfen, die sich seit dem letzten Urteil geändert haben (22.12., Akku). Ändert sich ein Viertel, wird auch das ganze Bild
 // nochmals geprüft. Gemerkt wird nur, was wirklich geprüft und unauffällig war; nach einem Fehler kommt der Teil wieder dran.
 const bpFinger = b => require('crypto').createHash('sha1').update(b.resize({ width: 48 }).toBitmap()).digest('hex');
@@ -531,7 +548,7 @@ async function bpKachelnPruefen(bild, sauber = [], nurEindeutig = false) {
     sauber[i] = null;
     const jpg = stuecke[i].resize({ width: 224, height: 224, quality: 'good' }).toJPEG(80);
     const e = bpTestScores ? { ok: true, scores: bpTestScores } : await classifyBytes(jpg, 'image/jpeg', false);
-    if (e && e.ok && bpUrteil(e.scores, nurEindeutig)) return true;
+    if (e && e.ok && bpUrteil(e.scores, nurEindeutig) && await bpBildDabei(stuecke[i], e.scores)) return true;
     if (e && e.ok) sauber[i] = finger[i];
   }
   return false;
