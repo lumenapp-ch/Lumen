@@ -172,7 +172,7 @@
       const auf = an => { k.toggle('kurstag', an); k.toggle('kursheim', !an); if (an) zeige(0); else scrollTo(0, 0); };
       zur.onclick = () => schritt ? zeige(schritt - 1) : auf(false); weiter.onclick = () => zeige(schritt + 1);
       const malen = () => {
-        const da = !$('heute').classList.contains('hidden'), bild = $('hSaeule').classList.contains('hidden') ? 'url("bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg")' : $('hSBild').style.backgroundImage.replace('-klein.jpg', '.jpg');
+        const da = !$('heute').classList.contains('hidden'), bild = $('hSaeule').classList.contains('hidden') ? 'url(bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg)' : $('hSBild').style.backgroundImage.replace('-klein.jpg', '.jpg');
         const fertig = !$('hGut').classList.contains('hidden'), b = neu('button', 'kheute'), x = neu('span', 'kt1', $('aTag').textContent), titel = neu('b', '', da ? $('hTitel').textContent : T('Dein Weg beginnt morgen'));
         b.type = 'button'; b.style.setProperty('background-image', bild, 'important'); b.disabled = !da; b.append(x, titel, neu('i', '', T(fertig ? 'Für heute geschafft' : 'Heute öffnen'))); if (!da) b.lastChild.remove(); b.onclick = () => auf(true);
         const name = neu('h2', 'kname', $('aLab').textContent.split(' · ')[0]), stand = neu('div', 'kbar'); const i = neu('i'); i.style.width = $('aBar').style.width; stand.append(i);
@@ -328,44 +328,11 @@
         const l = $('liste'); if (!l || !schmal()) return; document.body.classList.add('beichteruhig');
         l.addEventListener('click', e => { const o = e.target.closest('.k'); if (o && !e.target.closest('button,a')) o.classList.toggle('offen'); });
         const b = document.createElement('button'); b.type = 'button'; b.className = 'mehrzeigen'; b.textContent = T('Alle Orte ansehen'); b.onclick = () => document.body.classList.add('alleorte');
-        // Vor der Suche hilft die Vorbereitung nach der überlieferten Ordnung (fünf Stücke der Beichte), danach stehen zuerst die drei nächsten Orte
-        const v = neuEl('div', 'bvor'), teile = [];
-        const klapp = (titel, inhalt) => { const d = neuEl('details'); d.append(neuEl('summary', '', T(titel)), inhalt); d.addEventListener('toggle', () => { if (d.open) teile.forEach(x => { if (x !== d) x.open = false; }); }); teile.push(d); v.append(d); };
-        const punkte = p => { const ol = neuEl('ol'); for (const [h, t] of p) { const li = neuEl('li'); li.append(neuEl('b', '', T(h)), neuEl('span', '', T(t))); ol.append(li); } return ol; };
-        klapp('So bereitest du dich vor', punkte([
-          ['Gewissenserforschung', 'Bitte den Heiligen Geist um Licht. Geh die Zehn Gebote und die Gebote der Kirche durch: Was war seit deiner letzten Beichte?'],
-          ['Reue', 'Bereue, dass du Gott beleidigt hast. Reue ist eine Sache des Willens, nicht des Gefühls.'],
-          ['Guter Vorsatz', 'Nimm dir fest vor, die Sünde zu lassen und die nächste Gelegenheit dazu zu meiden.'],
-          ['Bekenntnis', 'Bekenne dem Priester alle schweren Sünden, nach Art und Zahl. Auch lässliche Sünden zu beichten ist gut.'],
-          ['Genugtuung', 'Verrichte die Busse, die der Priester dir aufgibt, möglichst bald und danke Gott.']]));
-        const gz = neuEl('button', 'bgzeile', T('Gewissenserforschung')); v.append(gz);
-        const gew = neuEl('div', 'bgew'), an = new Set(), huelle = document.querySelector('.wrap.nur-glaube'); huelle.after(gew);
-        const gzu = () => { an.clear(); gew.replaceChildren(); document.body.classList.remove('gewissen'); scrollTo(0, 0); };
-        const gschritt = i => {
-          const G = window.LUMEN_GEWISSEN, n = G.length, kopf = neuEl('div', 'skopf'), zur = neuEl('button', 'szur', '‹ ' + T(i < 0 ? 'Beichte' : 'Zurück')), bal = neuEl('div', 'sbal'), los = neuEl('button', 'sweiter');
-          zur.onclick = () => i >= 0 ? gschritt(i - 1) : gzu(); kopf.append(zur, neuEl('span', 'swo', i >= 0 && i < n ? `${i + 1} / ${n}` : '')); bal.append(...G.map((_, j) => neuEl('i', j <= i ? 'an' : '')));
-          const frage = (t, k, um) => { const b = neuEl('button', 'bfrage', T(t)); b.setAttribute('aria-pressed', String(an.has(k))); b.onclick = () => { an.has(k) ? an.delete(k) : an.add(k); um ? um() : b.setAttribute('aria-pressed', String(an.has(k))); }; return b; };
-          const teil = [];
-          if (i < 0) teil.push(neuEl('h2', '', T('Gewissenserforschung')), neuEl('p', 'bgsatz', T('Werde still und bitte den Heiligen Geist um Licht. Dann gehst du die Gebote durch, eines nach dem anderen.')), neuEl('p', 'bgsatz', T('Schreib auf einen Zettel, was du beichten möchtest. Du kannst es auch hier antippen: Lumen speichert nichts davon, und beim Schliessen ist alles weg.')));
-          else if (i < n) { const l = neuEl('div', 'bfragen'); G[i][2].forEach((t, j) => l.append(frage(t, i + '.' + j))); teil.push(neuEl('h2', '', T(G[i][0])), neuEl('p', 'bgsatz', T(G[i][1])), l, neuEl('p', 'bgzettel', T('Du musst nichts antippen. Ein Zettel genügt.'))); }
-          else { teil.push(neuEl('h2', '', T('Für deine Beichte')));
-            if (!an.size) teil.push(neuEl('p', 'bgsatz', T('Nimm deinen Zettel mit in den Beichtstuhl und vernichte ihn danach. Bei schweren Sünden nenne auch, wie oft es ungefähr war.')));
-            else { const l = neuEl('div', 'bfragen'); G.forEach((g, a) => g[2].forEach((t, j) => { if (an.has(a + '.' + j)) l.append(frage(t, a + '.' + j, () => gschritt(n))); })); teil.push(neuEl('p', 'bgsatz', T('Bei schweren Sünden nenne auch, wie oft es ungefähr war. Bereue sie jetzt vor Gott und nimm dir vor, sie zu lassen.')), l, neuEl('p', 'bgzettel', T('Schreib es dir auf einen Zettel, dann bleibt das Handy draussen. Vernichte ihn nach der Beichte.'))); } }
-          los.textContent = T(i < 0 ? 'Beginnen' : i < n ? 'Weiter' : an.size ? 'Schliessen und alles vergessen' : 'Schliessen'); los.onclick = () => i < n ? gschritt(i + 1) : gzu();
-          gew.replaceChildren(kopf, bal, ...teil, los); document.body.classList.add('gewissen'); scrollTo(0, 0);
-        };
-        gz.onclick = () => { if (window.LUMEN_GEWISSEN) return gschritt(-1); const s = document.createElement('script'); s.src = 'gewissen.js'; s.onload = () => gschritt(-1); document.head.append(s); };
-        klapp('Im Beichtstuhl', punkte([
-          ['Beginn', 'Knie dich hin, mach das Kreuzzeichen und sag: «Segne mich, Vater, denn ich habe gesündigt. Meine letzte Beichte war vor …»'],
-          ['Bekenntnis', 'Sag deine Sünden klar und einfach, ohne Entschuldigung. Weisst du nicht weiter, bitte den Priester um Hilfe.'],
-          ['Schluss', '«Diese und alle Sünden meines Lebens tun mir von Herzen leid.»'],
-          ['Rat und Busse', 'Hör zu, was der Priester dir rät und welche Busse er dir aufgibt.'],
-          ['Lossprechung', 'Während er dich losspricht, bete still das Gebet der Reue.']]));
-        const ps = neuEl('div', 'bgebet'); ps.translate = false; ps.append(neuEl('p', '', '«Erbarme dich meiner, o Gott! nach deiner großen Barmherzigkeit und nach der Menge deiner Erbarmungen tilge meine Missetat. Gänzlich wasche mich von meiner Verschuldung und von meiner Sünde mache mich rein! Denn ich erkenne meine Missetat und meine Sünde steht mir allezeit vor Augen.»'), neuEl('span', '', 'Ps 50,3–5 (Allioli)'));
-        klapp('Gebet der Reue', ps); teile[0].open = !!l.querySelector('.wo');
+        // Vor der Suche hilft die Vorbereitung (beichthilfe.js), danach stehen zuerst die drei nächsten Orte
+        const { kasten: v, zeige } = window.LUMEN_BEICHTHILFE; if (l.querySelector('.wo')) zeige(0);
         const teil = document.querySelector('.teil'), w = neuEl('button', 'szur bweitere', T('Weitere Orte und Karte')); w.onclick = () => document.body.classList.add('alleorte');
         teil.before(v, b); teil.after(w);
-        let mitOrt = !l.querySelector('.wo'); new MutationObserver(() => { const da = !l.querySelector('.wo'); if (da !== mitOrt) { mitOrt = da; teile.forEach((x, i) => { x.open = !da && !i; }); document.body.classList.remove('alleorte'); if (da) teil.after(w, v); else teil.before(v, b); } }).observe(l, { childList: true }); if (mitOrt) w.after(v);
+        let mitOrt = !l.querySelector('.wo'); new MutationObserver(() => { const da = !l.querySelector('.wo'); if (da !== mitOrt) { mitOrt = da; zeige(da ? -1 : 0); document.body.classList.remove('alleorte'); if (da) teil.after(w, v); else teil.before(v, b); } }).observe(l, { childList: true }); if (mitOrt) w.after(v);
       },
       patron: () => { const g = $('grid'); if (g && schmal()) mehrKnopf(g, 7, 'Alle anzeigen'); },
       darstellung: () => { // jede Einstellung eine Zeile; geöffnet steht die Vorschau wie immer daneben

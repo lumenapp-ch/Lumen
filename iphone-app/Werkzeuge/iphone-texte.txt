@@ -272,3 +272,37 @@ Der Wochenbericht zeigt ihr Zahlen, nie deine Texte. || Le rapport hebdomadaire 
 Mit dem «Lumen Begleiter» auf ihrem Handy gibt sie Seiten frei. || Avec « Lumen Compagnon » sur son téléphone, elle débloque des pages. || Con «Lumen Compagno» sul suo telefono sblocca pagine. || With “Lumen Companion” on their phone, they unblock pages.
 Alle Gebete || Toutes les prières || Tutte le preghiere || All prayers
 Eigener Wecker || Minuteur personnel || Timer personale || Your own timer
+2. Lesung || 2e lecture || 2ª lettura || 2nd reading
+Alle Orte ansehen || Voir tous les lieux || Vedi tutti i luoghi || See all places
+Alle Themen || Tous les thèmes || Tutti i temi || All topics
+Alle anzeigen || Tout afficher || Mostra tutto || Show all
+An mein Leben anpassen || Adapter à ma vie || Adatta alla mia vita || Adapt to my life
+Auf Zeit || Minuteur || Timer || Timer
+Buchung eintragen || Ajouter une opération || Aggiungi un movimento || Add an entry
+Dank || Merci || Grazie || Thanks
+Daten und Hilfe || Données et aide || Dati e aiuto || Data and help
+Du kannst jederzeit etwas ergänzen. || Tu peux compléter à tout moment. || Puoi aggiungere qualcosa in qualsiasi momento. || You can add something at any time.
+Für dich || Pour toi || Per te || For you
+Für heute geschafft || C’est fait pour aujourd’hui || Fatto per oggi || Done for today
+Für jetzt geschafft || C’est fait pour l’instant || Per ora è fatta || Done for now
+Gefühle || Émotions || Emozioni || Feelings
+Gut in den Tag || Bien commencer la journée || Inizia bene la giornata || A good start to the day
+Halt kurz inne || Arrête-toi un instant || Fermati un momento || Pause for a moment
+Impuls || Pensée || Spunto || Thought
+Leitsatz || Devise || Motto || Motto
+Mehr Minuten || Plus de minutes || Più minuti || More minutes
+Weniger Minuten || Moins de minutes || Meno minuti || Fewer minutes
+Minuten, {0} Runden || minutes, {0} tours || minuti, {0} giri || minutes, {0} rounds
+Minuten, {0} Runden mit {1} Minuten Pause || minutes, {0} tours avec {1} minutes de pause || minuti, {0} giri con {1} minuti di pausa || minutes, {0} rounds with {1}-minute breaks
+Nochmals ansehen || Revoir || Rivedi || Look again
+Planen || Organisation || Organizzazione || Planning
+Schau auf deinen Tag zurück || Reviens sur ta journée || Ripensa alla tua giornata || Look back on your day
+Schutz und Freigaben || Protection et autorisations || Protezione e autorizzazioni || Protection and approvals
+Säulen || Piliers || Pilastri || Pillars
+Verantwortung || Responsabilité || Responsabilità || Responsibility
+Was dich trug || Ce qui t’a porté || Che cosa ti ha sostenuto || What carried you
+Weitere Orte und Karte || Autres lieux et carte || Altri luoghi e mappa || More places and map
+Weitere Vorschläge || Autres suggestions || Altri suggerimenti || More suggestions
+Zeit für ein Gebet || Un moment de prière || Un momento di preghiera || Time for a prayer
+{0} kurze Schritte, einer nach dem anderen. || {0} petites étapes, l’une après l’autre. || {0} brevi passi, uno dopo l’altro. || {0} short steps, one after another.
+Üben || S’exercer || Esercizio || Practise

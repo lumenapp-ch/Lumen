@@ -25,7 +25,7 @@ final class BrowserHintergrund: ObservableObject {
 /// Fläche hinter der Browser-Startseite
 struct BrowserHintergrundFlaeche: View {
     @ObservedObject var grund: BrowserHintergrund
-    /// Unterkante des Zeichens: dort ist das Bild oben ausgelaufen, der Gruss darunter steht immer auf ruhigem Grund
+    /// Oberkante des Grusses: dort ist das Bild oben ausgelaufen, der Gruss steht immer auf ruhigem Grund
     let bis: CGFloat
     @Environment(\.colorScheme) private var schema
 

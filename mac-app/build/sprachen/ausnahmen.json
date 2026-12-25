@@ -42,6 +42,9 @@
   "oeffnen:heute"
  ],
  "datei": {
+  "iphone-app/WebEigen/ios-bruecke.js": [
+   "url(bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg)"
+  ],
   "begleiter/app.js": [
    "Android",
    "Spotify",
