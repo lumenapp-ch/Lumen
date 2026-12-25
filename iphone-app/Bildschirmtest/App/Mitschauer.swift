@@ -107,7 +107,8 @@ final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserv
         do {
             let k = SCStreamConfiguration()
             // Kleine Bilder genügen der Bilderkennung und sparen Speicher und Akku
-            let g = UIScreen.main.nativeBounds.size
+            let szene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+            let g = szene?.screen.nativeBounds.size ?? CGSize(width: 1206, height: 2622)
             k.width = 480
             k.height = Int(480 * g.height / g.width / 2) * 2
             k.minimumFrameInterval = CMTime(value: 1, timescale: 2)
