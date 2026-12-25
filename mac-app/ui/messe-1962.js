@@ -122,7 +122,7 @@
     "4-4": ["3w", "DOC", "Hl. Isidor von Sevilla"],
     "4-5": ["3w", "OS", "Hl. Vinzenz Ferrer"],
     "4-11": ["3w", "P", "Hl. Leo der Grosse", "11-10"],
-    "4-13": ["3r", "M1o", "Hl. Hermenegild", 0],
+    "4-13": ["3r", "Weish 5,1-5/Lk 14,26-33", "Hl. Hermenegild", 0],
     "4-14": ["3r", "1 Kor 1,18-25.30/Lk 12,2-8", "Hl. Justin", "6-1"],
     "4-17": ["4r", "", "Hl. Anicetus", 0],
     "4-21": ["3w", "DOC", "Hl. Anselm"],

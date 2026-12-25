@@ -16,7 +16,9 @@ const soll = [
   [T(2027, 10, 31), 'Christkönig', 'Kol 1,12-20 / Joh 18,33-37'], [T(2027, 11, 21), 'Letzter Sonntag nach Pfingsten', 'Kol 1,9-14 / Mt 24,15-35'],
   [T(2024, 12, 8), 'Unbefleckte Empfängnis der Jungfrau Maria', 'Spr 8,22-35 / Lk 1,26-28'], // geht dem 2. Adventssonntag vor
   [T(2025, 11, 3), 'Allerseelen'], [T(2024, 2, 25), '2. Fastensonntag'], [T(2028, 2, 25), 'Hl. Matthias, Apostel'], // Schaltjahr
-  [T(2025, 9, 14), 'Kreuzerhöhung'], [T(2025, 9, 21), '15. Sonntag nach Pfingsten'], [T(2025, 9, 24), 'Quatembermittwoch im September']
+  [T(2025, 9, 14), 'Kreuzerhöhung'], [T(2025, 9, 21), '15. Sonntag nach Pfingsten'], [T(2025, 9, 24), 'Quatembermittwoch im September'],
+  [T(2027, 4, 13), 'Hl. Hermenegild', 'Weish 5,1-5 / Lk 14,26-33'], [T(2027, 4, 29), 'Hl. Petrus von Verona', '2 Tim 2,8-10; 3,10-12 / Joh 15,1-7'], [T(2027, 6, 25), 'Hl. Wilhelm, Abt', 'Sir 45,1-6 / Mt 19,27-29'],
+  [T(2028, 8, 9), 'Vigil des hl. Laurentius', 'Sir 51,1-8.12 / Mt 16,24-27'], [T(2027, 10, 14), 'Hl. Kallistus I.', '1 Petr 5,1-4.10-11 / Mt 16,13-19'], [T(2027, 11, 23), 'Hl. Klemens I.', 'Phil 3,17-21; 4,1-3 / Mt 16,13-19']
 ];
 for (const [d, n, s] of soll) { assert.strictEqual(name(d), n, d.toDateString()); if (s) assert.strictEqual(stellen(d), s, d.toDateString()); }
 
