@@ -406,7 +406,7 @@
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt dein Gerät.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lumen legt ein Bild nur dann in deine Fotos, wenn du es selbst sicherst, zum Beispiel mit «Zu Fotos hinzufügen» nach langem Drücken auf ein Bild.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -447,7 +447,7 @@
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt dein Gerät.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lumen legt ein Bild nur dann in deine Fotos, wenn du es selbst sicherst, zum Beispiel mit «Zu Fotos hinzufügen» nach langem Drücken auf ein Bild.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

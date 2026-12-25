@@ -72,7 +72,7 @@ const darf = (seite, z) => seite === 'datenschutz.html' && (/Firebase/.test(z) |
     // «Heute»: Die Reiter überdecken sich nie, auch nicht an Tagen mit drei Messen oder vielen Lesungen (25.12.); «#ev» zeigt das Evangelium
     await Promise.all(SPRACHEN.flatMap(l => ['2026-12-25', '2026-02-28', '2026-04-04', '2026-12-27'].map(async d => {
       const h = await c.newPage(); await h.goto(basis + l + '/heute.html?d=' + d + '#ev', { waitUntil: 'domcontentloaded' });
-      await h.waitForSelector('.rt', { timeout: 20000 }); await h.waitForTimeout(300);
+      await h.waitForSelector('.rt', { timeout: 20000 }); await h.waitForSelector('.les.ev', { state: 'attached', timeout: 20000 }); await h.waitForTimeout(300); // die Lesungen kommen nach den Reitern
       const { eng, ev } = await h.evaluate(() => ({ eng: [...document.querySelectorAll('.rt>button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent), ev: !!document.querySelector('.les.ev').getClientRects().length }));
       if (eng.length) funde.push(`${l}/heute.html ${d}: Reiter überdecken sich: ` + eng.join(', ')); if (!ev) funde.push(`${l}/heute.html ${d}: #ev zeigt das Evangelium nicht`);
       await h.close();
