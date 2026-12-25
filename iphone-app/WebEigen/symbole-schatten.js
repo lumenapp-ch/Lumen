@@ -23,6 +23,7 @@
   };
   for (const [k, s] of Object.entries(window.LUMEN_APPSYM)) {
     const w = {};
-    window.LUMEN_APPSYM[k] = umbauen(s.replace(FILTER, (m, id, tief, weich, farbe, kraft) => { w[id] = { tief: +tief, weich: +weich, farbe, kraft: +kraft }; return ''; }), w);
+    const gruppen = s.replace(/<(circle|path|rect)([^>]*?) ?filter="(url\(#\w+\))"([^>]*)\/>/g, '<g filter="$3"><$1$2$4/></g>'); // auch einzelne Formen
+    window.LUMEN_APPSYM[k] = umbauen(gruppen.replace(FILTER, (m, id, tief, weich, farbe, kraft) => { w[id] = { tief: +tief, weich: +weich, farbe, kraft: +kraft }; return ''; }), w);
   }
 })();
