@@ -232,7 +232,7 @@
     // Timer: Felder für einen eigenen Timer erst nach dem Antippen
     const timer = () => {
       const e = document.querySelector('.eigen'); if (!e || !schmal()) return;
-      const d = document.createElement('details'), s = document.createElement('summary'); d.className = 'eigenauf'; s.textContent = T('Eigener Timer');
+      const d = document.createElement('details'), s = document.createElement('summary'); d.className = 'eigenauf'; s.textContent = T('Eigener Wecker');
       d.append(s); e.before(d); d.append(e, $('eHinweis'));
     };
     const los = () => { leerZeigen(); if (seite === 'timer') timer(); if (seite === 'kalender') kalender(); if (seite === 'gebete') gebete(); };

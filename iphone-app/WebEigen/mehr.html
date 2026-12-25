@@ -63,7 +63,7 @@ body.ordnen #l,body.ordnen #q,body.ordnen #timer,body.ordnen #funde{display:none
 <div class="kopf"><h1>Mehr</h1><button class="av" id="av" aria-label="Mein Profil"></button></div>
 <input id="q" type="search" placeholder="Alles finden" autocomplete="off" autocorrect="off">
 <div id="favTeil"><div class="grp">Deine Favoriten <a id="anpassen" role="button">Bearbeiten</a></div><div class="fav" id="fav"></div><p id="favTipp" hidden></p><div id="favMehr" hidden></div></div>
-<div id="timer"><span id="tTitel">Timer</span><b id="tRest"></b></div>
+<div id="timer"><span id="tTitel">Wecker</span><b id="tRest"></b></div>
 <div id="l"></div>
 <div id="funde"></div>
 <script src="symbole.js"></script><script src="webapps.js"></script><script src="alles-finden.js"></script>
@@ -217,7 +217,7 @@ function timerZeigen(s) {
   if (!tStand) { $('timer').classList.remove('an'); return; }
   const male = () => {
     const rest = Math.max(0, Math.round((tStand.ende - Date.now()) / 1000));
-    $('tTitel').textContent = '⏱ ' + (tStand.titel || T('Timer')) + (tStand.phase === 'pause' ? ' · ' + T('Pause') : '');
+    $('tTitel').textContent = '⏱ ' + (tStand.titel || T('Wecker')) + (tStand.phase === 'pause' ? ' · ' + T('Pause') : '');
     $('tRest').textContent = Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0');
     $('timer').classList.toggle('an', rest > 0);
   };
