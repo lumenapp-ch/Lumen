@@ -216,7 +216,6 @@ function step(d) {
 }
 
 // ---------- Übersicht ----------
-function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
 async function baueHome() {
   // Weiterlesen oder Einstieg
@@ -243,7 +242,7 @@ async function baueHome() {
   g.hidden = !g.childNodes.length;
 
   // Evangelium (bzw. Bibellese) des Tages
-  const L = (window.LUMEN_LESUNGEN || {})[iso(new Date())];
+  const L = lumenLesungen(new Date(), ar);
   const ev = L && L.r.find(r => r[0] === 'ev' && r[2] && r[3] && r[3].length);
   if (ev && ar !== 'ohne') {
     const [, cit, b, ranges] = ev, [c1, v1, c2, v2] = ranges[0];

@@ -6,7 +6,6 @@
   document.addEventListener('lumen-ausrichtung', e => { if (e.detail !== ar) location.reload(); });
   const p = new URLSearchParams(location.search), d = p.get('d') ? new Date(p.get('d') + 'T12:00') : new Date();
   if (!p.get('d')) lumenNeuerTag();
-  const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   $('datum').textContent = d.toLocaleDateString((window.LUMEN_LOCALE || 'de-CH'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   if (ar === 'ohne') return gedanke(d);
   if (ar === 'christlich') { document.title = 'Lumen – Bibellese'; $('note').textContent = 'Bibeltexte: Allioli-Übersetzung (gemeinfrei), eingebaut und offline. Die Abschnitte folgen einer verbreiteten Leseordnung, so liest du in drei Jahren durch die ganze Bibel.'; }
@@ -21,16 +20,30 @@
     const tr = window.t || (x => x);
     $('kj').append(i, parts.map(x => /^Farbe: /.test(x) ? tr('Farbe:') + ' ' + tr(x.slice(7)) : tr(x)).join(' · '));
   }
-  const h = (window.LUMEN_HEILIGE || {})[(d.getMonth() + 1) + '-' + d.getDate()];
+  const alteMesse = lumenMesse(ar) === '1962';
+  const h = ar === 'katholisch' ? lumenHeiliger(d) : null;
   // Tagesheiliger zuerst (Wahl 23.12.): sein Name ist die Überschrift, die Zeit im Kirchenjahr steht klein darunter.
   // An Hochfesten und Festen bleibt das Fest die Überschrift, der Heilige folgt im Text.
-  if (h && ar === 'katholisch') {
-    if (istFest) { const b = document.createElement('b'); b.textContent = h[0]; $('hText').append(b, document.createElement('br'), h[1]); }
+  // Hat er keinen eigenen Text, bleibt er an einem Fest weg (überlieferte Messe, z. B. am Karsamstag).
+  if (h && (h[1] || !istFest)) {
+    if (istFest && h[0] === $('titel').textContent) $('hText').textContent = h[1];
+    else if (istFest) { const b = document.createElement('b'); b.textContent = h[0]; $('hText').append(b, document.createElement('br'), h[1]); }
     else { $('titel').textContent = h[0]; $('hText').textContent = h[1]; }
   }
 
-  const L = (window.LUMEN_LESUNGEN || {})[iso], box = $('lesungen');
-  const NAMES = ar === 'katholisch' ? { l1: 'Erste Lesung', ps: 'Antwortpsalm', l2: 'Zweite Lesung', ev: 'Evangelium' } : { l1: 'Lesung', ps: 'Psalm', l2: 'Zweite Lesung', ev: 'Evangelium' };
+  // Welche Messe: die neue Ordnung oder die überlieferte (1962). Die Wahl gilt auch für Bibel, Startseite und Kalender.
+  if (ar === 'katholisch') {
+    $('messe').hidden = false;
+    for (const b of $('messe').querySelectorAll('button')) {
+      const an = b.dataset.m === lumenMesse(ar); b.classList.toggle('on', an); b.setAttribute('aria-pressed', an);
+      b.onclick = () => { if (!an) { lumenMesseWaehlen(b.dataset.m); location.reload(); } };
+    }
+  }
+  if (alteMesse) $('note').textContent = 'Bibeltexte: Allioli-Übersetzung (gemeinfrei), eingebaut und offline. Kalender und Lesungen nach dem Messbuch von 1962; Eigenfeste deiner Diözese oder Gemeinschaft können abweichen.';
+
+  const L = lumenLesungen(d, ar), box = $('lesungen');
+  const NAMES = { l1: 'Lesung', ps: 'Psalm', l2: 'Zweite Lesung', ev: 'Evangelium' }, name = r => (ar === 'katholisch' ? lumenLesungsname(r) : NAMES[r[0]]) || 'Lesung';
+  let messe = '';
   if (!L) {
     box.innerHTML = '<div class="les"><div class="label">Lesungen</div><p class="leer">Für diesen Tag sind noch keine Lesungen eingebaut. Ein Update von Lumen bringt neue Jahre mit. Bis dahin: </p></div>';
     if (ar === 'katholisch') { const a = document.createElement('a'); a.href = 'https://www.vaticannews.va/de/tagesevangelium.html'; a.textContent = 'Tagesevangelium online lesen'; box.querySelector('.leer').append(a); }
@@ -40,14 +53,16 @@
   let IDX = []; try { IDX = await (await fetch('bibel/index.json')).json(); } catch {}
   const cache = {};
   const book = async b => cache[b] || (cache[b] = await (await fetch(`bibel/${b}.json`)).json());
-  for (const [lab, cit, b, ranges] of L.r) {
+  for (const r of L.r) {
+    const [lab, cit, b, ranges] = r;
+    if (r[4] && r[4] !== messe) { messe = r[4]; const m = document.createElement('h2'); m.className = 'messname'; m.textContent = messe; box.append(m); }
     const sec = document.createElement('div'); sec.className = 'les ' + lab;
     sec.innerHTML = '<div class="label"></div><h3><span></span></h3><div class="text"></div>';
-    sec.querySelector('.label').textContent = NAMES[lab] || 'Lesung';
+    sec.querySelector('.label').textContent = name(r);
     sec.querySelector('h3 span').textContent = cit;
     const t = sec.querySelector('.text');
     box.append(sec);
-    if (!$('sprung').querySelector(`[data-l="${lab}"]`)) { const a = document.createElement('a'); a.href = '#' + lab; a.dataset.l = lab; a.textContent = NAMES[lab] || 'Lesung'; a.onclick = e => { e.preventDefault(); sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; $('sprung').append(a); }
+    if (lab !== 'l0' && !$('sprung').querySelector(`[data-l="${lab}"]`)) { const a = document.createElement('a'); a.href = '#' + lab; a.dataset.l = lab; a.textContent = name(r); a.onclick = e => { e.preventDefault(); sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; $('sprung').append(a); }
     if (!b || !ranges || !ranges.length) { t.textContent = 'Text bitte in der Bibel nachschlagen.'; t.classList.add('leer'); continue; }
     try {
       const data = await book(b), chap = new Map(data.map(([c, vs]) => [c, vs]));
