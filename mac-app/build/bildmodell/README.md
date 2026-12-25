@@ -58,6 +58,12 @@ Die letzten zwei Zeilen sind der Preis: Mehr harmloser Tanz wird verdeckt als vo
 
 **Vorbehalte:** Die Testhälfte wurde mehrmals angesehen (eine erste Fassung, dann mehrere Schwellen der endgültigen), die Schwelle wurde an der anderen Hälfte gewählt. Eingeordnet hat nur eine Stelle, die aufreizenden Gruppen sind klein (24 und 33), und harmlose Videos, bei denen gar nichts auffiel, wurden nicht einzeln angesehen. Gerechnet wurde am Rechner mit einem Bild pro Sekunde, nicht in der App. Videos im Querformat laufen unverändert nach der Regel oben. Bewegung, Ton und Text im Bild sieht die Stufe nicht.
 
+## Bildschirmprüfung: Seiten ohne Bild (25.12.2026)
+
+Seiten nur aus Text und Flächen kamen beim Anlernen nicht vor. Ein weisses Fenster auf abgedunkelter Seite (App Store Connect, nachgebaut) bekam bei `sexy` meist unter 0,1, je nach Fenstergrösse aber bis 0,94, und die Bildschirmprüfung verwischte die ganze Seite. Darum sucht `lib/bildflaeche.js` (iPhone: `Bildflaeche.swift`) bei einem Treffer zuerst nach Bildern im Ausschnitt: unter 0,5 % Bildfläche zählt nur Eindeutiges, unter 12 % entscheiden die Bilder allein nach der Stufe «Streng», darüber gilt das Urteil wie bisher.
+
+Gemessen mit nachgebauten Seiten: Eine reine Textseite, die vorher verwischt wurde, bleibt frei (eine zweite lag je nach Verkleinerung knapp über oder unter der Schwelle). Von 120 Seiten mit je einem Bild aus der Gruppe «verdecken» (10 bis 45 % der Breite, auch schwarzweiss, aufgehellt, abgedunkelt) erkannte die Prüfung vorher 99 und nachher dieselben 99. Die Schwellen wurden an denselben Bildern gewählt.
+
 ## Aufbau der Datei
 
 4 Byte Länge (uint32, little endian), Beschreibung als JSON (`breite`, `koepfe`, `feld`, `schichten`, `mittel`, `streuung`, `teile`), danach die Gewichte in der Reihenfolge von `teile`: bei `int8` zuerst eine Skala (float32) je Zeile, dann die Werte, sonst float32.
