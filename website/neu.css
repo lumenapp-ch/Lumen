@@ -1025,12 +1025,18 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .offen dl div:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:1001px){#heute ol{grid-template-columns:1fr 1fr;gap:52px 90px}}
 .wm .erst.zum{margin-top:44px}
-.brief .auf{grid-column:1/-1;max-width:33em;font-size:26px;line-height:1.5;margin-bottom:26px}
-.brief h3{font:500 34px/1.2 Titel;margin-bottom:20px}
+.brief.lang .w{display:block}
+.brief.lang .w>*{max-width:760px;margin-left:auto;margin-right:auto}
+.brief.lang h2.g{max-width:none;margin-bottom:64px;text-align:center}
+.brief.lang p{font-size:23px;line-height:1.62}
+.brief.lang .auf{font:500 clamp(28px,2.7vw,38px)/1.3 Titel;margin-bottom:44px}
+.brief.lang p+p{margin-top:26px}
+.brief.lang .ruf{max-width:900px;margin-top:66px;margin-bottom:66px;font:italic 500 clamp(30px,3.3vw,48px)/1.25 Titel;color:#f3cf85;text-align:center;text-wrap:balance}
 .brief .w>.herz{grid-column:1/-1;margin-top:34px}
 .brief .licht{grid-column:1/-1;margin-top:34px;padding-top:56px;border-top:1px solid #ffffff3d}
 .brief .herz{font:500 clamp(28px,3.1vw,46px)/1.28 Titel;max-width:25em}
-.brief .licht p+p{margin-top:28px;max-width:33em}
+.brief .licht{margin-top:76px}
+.brief .licht .herz{font:500 clamp(28px,3.1vw,46px)/1.28 Titel;text-align:center;text-wrap:balance}
 .wunsch{margin-top:130px;min-height:min(86vh,760px);display:flex;align-items:flex-end;padding:120px 0 84px;color:#fff;background:linear-gradient(#17131c00 25%,#17131cc7) #26331f}
 .wunsch .w{width:100%}
 .wunsch .vor{font-weight:700;font-size:22px}
@@ -1049,7 +1055,7 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .wi ul{grid-template-columns:1fr;gap:14px;margin-top:32px}
 .wi ol{grid-template-columns:1fr;gap:36px;margin-top:32px}.wi ol li{padding:22px 0 0;border-radius:0}
 .wi .gross{margin-top:52px}
-.brief{margin-top:84px;padding:76px 0 80px}.brief .w{grid-template-columns:1fr;gap:44px}.brief p{font-size:19px}.brief .auf{font-size:21px;margin-bottom:0}.brief h3{font-size:28px;margin-bottom:14px}.brief .licht{margin-top:0;padding-top:40px}.brief .herz{font-size:27px}
+.brief{margin-top:84px;padding:76px 0 80px}.brief .w{grid-template-columns:1fr;gap:44px}.brief p{font-size:19px}.brief.lang h2.g{text-align:left;margin-bottom:28px}.brief.lang p{font-size:19px}.brief.lang .auf{font-size:25px;margin-bottom:28px}.brief.lang p+p{margin-top:20px}.brief.lang .ruf{margin:42px 0;font-size:28px;text-align:left}.brief .licht{margin-top:48px;padding-top:40px}.brief .herz,.brief .licht .herz{font-size:27px;text-align:left}
 .wunsch{margin-top:84px;min-height:560px;padding:90px 0 56px}.wunsch h2+p{font-size:20px}
 .wi li{padding:32px 26px 34px;border-radius:24px}
 .wi h3{font-size:28px}.wi li p{font-size:18.5px}
