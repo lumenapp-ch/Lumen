@@ -62,7 +62,7 @@
   hwahl.forEach((b, i) => { b.onclick = () => { hwahl.forEach(x => x.setAttribute('aria-pressed', x === b)); hilfen.forEach((p, k) => { p.hidden = k !== i; }); }; });
 
   // Zwölf Minuten im Zeitraffer: Ein Licht läuft über die Welle, und bei jedem Halt hilft ein Teil des Hauses
-  const wl = $('.wl'), echt = $('.echt'), kt = $('b', echt), seiten = $$('img', echt), SEITE = [0, 1, 0, 2, 3, 4], saetze = $$('.zs>div'), punkt = $$('.bahn button'), licht = $('.licht');
+  const wl = $('.wl'), echt = $('.echt'), kt = $('b', echt), blatt = $('div', echt), seiten = $$('img', echt), SEITE = [0, 1, 0, 2, 3, 4], saetze = $$('.zs>div'), punkt = $$('.bahn button'), licht = $('.licht');
   const drang = m => { const x = (m + .6) / 2.6; return 100 - x * Math.exp(1 - x) * 92; }; // gleiche Kurve wie der Pfad im SVG
   const halt12 = punkt.map(b => +b.dataset.min), WEG = 1500, BLEIBT = 6500;
   let wo = 0, minute = 0, bild12 = 0;
@@ -72,7 +72,7 @@
   };
   const gehe = (i, weiter) => {
     cancelAnimationFrame(bild12); wo = i;
-    seiten.forEach((e, k) => e.classList.toggle('da', k === SEITE[i]));
+    seiten.forEach((e, k) => e.classList.toggle('da', k === SEITE[i])); blatt.classList.toggle('tief', i > 0); // wie in Lumen: Die Seite rutscht zur gewählten Hilfe
     saetze.forEach((e, k) => e.classList.toggle('da', k === i));
     punkt.forEach((b, k) => { b.classList.toggle('war', k <= i); b.setAttribute('aria-pressed', k === i); });
     if (ruhig) return setze(halt12[i]);
