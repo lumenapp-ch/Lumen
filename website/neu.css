@@ -1022,7 +1022,7 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 #heute .hervor{margin-top:64px}
 .wm blockquote.hervor p{font:inherit}
 .wm blockquote.hervor cite{display:block;margin-top:14px;font:600 18px Text}
-.offen dd a{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d99a4e}
+.offen dl div:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:1001px){#heute ol{grid-template-columns:1fr 1fr;gap:52px 90px}}
 .wm .erst.zum{margin-top:44px}
 .brief .w>.herz{grid-column:1/-1;margin-top:34px;padding-top:56px;border-top:1px solid #ffffff3d;font:500 clamp(28px,3.1vw,46px)/1.28 Titel;max-width:25em}
