@@ -289,9 +289,6 @@ html{scroll-padding-top:76px}
 .wl .w{display:grid;grid-template-columns:1.15fr 1fr;gap:40px 70px;align-items:center}
 .wl .gr{font-size:clamp(46px,5.6vw,80px);line-height:1.02}
 .wl p{font-size:21px;margin:26px 0 32px;max-width:27em}
-.wl .btn{border:0;font-family:Text;color:#26304f}
-.wl .kl b{color:#fff}
-.wl .kl{font-size:18px;margin:26px 0 0;color:#d5d9e6}
 .kreis{position:relative;container-type:inline-size;width:min(100%,440px);aspect-ratio:1;margin:auto;display:grid;place-items:center}
 .kreis i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#f0c874 0,#e2a95a 60%,#d9904e 100%);transform:scale(.52);transition:transform 1s ease-in-out}
 .kreis i:first-child{opacity:.25;transform:scale(.64)}
@@ -300,7 +297,6 @@ html{scroll-padding-top:76px}
 .kreis.ein i:first-child{transform:scale(1)}
 .kreis.aus i{transform:scale(.52);transition-duration:6s}
 .kreis.aus i:first-child{transform:scale(.64)}
-.wl .wsag{grid-column:1/-1;text-align:center;font:500 28px/1.3 Titel;margin:0 auto;min-height:2.6em;max-width:none}
 .bl{position:relative;margin-top:56px}
 .bl .balken{margin:0}
 .balken i{transition:background .15s}
@@ -345,7 +341,6 @@ html{scroll-padding-top:76px}
 .wl .gr{font-size:44px}
 .wl p{font-size:18.5px;margin:18px 0 24px}
 .kreis{width:290px}
-.wl .wsag{font-size:24px}
 .pb .drei,.vz .drei{gap:26px}
 .zwei{gap:26px}
 .bl{margin-top:30px}
@@ -995,6 +990,34 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 /* «Fang heute an»: Morgenlicht hinter der Schrift, damit sie auf jedem Gerät gut lesbar ist */
 .ende{background:linear-gradient(#fff3dbd9,#fff0d1c7 330px,#ffeccb00 560px),url(img/foto/wald-nebliges-tal-am-morgen.webp) 50% 38%/cover}
 .ende p{font-weight:600}
+
+/* Notfall-Knopf: die Seite zum Ausprobieren im Fenster (.sos), darunter die zwölf Minuten als Welle (.lauf setzt start.js) */
+.buehne2.not .gitter{display:none}.sos{display:grid;grid-template-columns:1fr 1.5fr;border-radius:12px;overflow:hidden;background:#0d1a3f;color:#fbf4e8;animation:rein .45s}.sos[hidden]{display:none}
+.sbild{background:var(--haus) 50% 60%/auto 118% no-repeat}.stx{padding:30px 36px 32px}.stx h3{font-size:34px;line-height:1.1;outline:0}
+.uhr12{display:flex;align-items:center;gap:18px;margin-top:14px;font-size:17px;line-height:1.35}.uhr12 b{font:500 58px/1 Titel;color:#f3cf85;font-variant-numeric:tabular-nums}
+.shilfe{margin:20px 0 16px;min-height:3em}.shilfe p{font:500 21px/1.4 Titel;margin:0;display:flex;align-items:center;gap:14px}.shilfe p[hidden]{display:none}
+.shilfe i{flex:none;width:44px;height:44px;border-radius:50%;background:#f0c874;animation:atme 10s infinite ease-in-out}
+@keyframes atme{0%,100%{transform:scale(.45)}40%{transform:scale(1)}}
+.swahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.swahl button{font:600 17px/1.25 Text;text-align:left;color:inherit;background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:11px 14px;cursor:pointer}
+.swahl button:first-child{grid-column:1/-1}.swahl small{display:block;font-weight:400;font-size:15px;color:#f3cf85;margin-top:2px}.swahl [aria-pressed=true]{background:#fbf4e8;color:#26304f}.swahl [aria-pressed=true] small{color:#8a6414}
+.sos .hb2{font:700 17px Text;border:0;border-radius:99px;padding:12px 22px;margin-top:18px;cursor:pointer;color:inherit;box-shadow:inset 0 0 0 1.5px #ffffff80}
+.wl{position:relative;isolation:isolate}.wl::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 30%,#c9786a);opacity:calc(var(--m,0)*.5)}
+.wl .kl{grid-column:1/-1;text-align:center;font-size:18px;margin:26px auto 0;color:#e6e8f0;max-width:none}
+.zs>div+div{margin-top:26px}.zs small{font:600 18px Text;color:#f3cf85}.zs h3{font-size:clamp(28px,2.9vw,40px);line-height:1.12;margin:6px 0 10px}.wl .zs p{margin:0;font-size:21px;max-width:25em}
+.bahn{display:none}.lauf .bahn{display:block}
+.wl.lauf{padding:92px 0 72px}.lauf .gr{font-size:clamp(42px,4.5vw,66px)}.wl.lauf .wtx p{margin:18px 0 26px}
+.lauf .w{grid-template-areas:"t k" "z k" "b b" "l l";row-gap:0}.lauf .wtx{grid-area:t}.lauf .kreis{grid-area:k;width:min(100%,400px)}.lauf .zs{grid-area:z;display:grid;align-self:start}.lauf .kl{grid-area:l}
+.lauf .zs>div{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .4s,transform .5s,visibility .4s}.lauf .zs>.da{opacity:1;visibility:visible;transform:none;transition-delay:.25s}
+.lauf .kreis::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffffff26 calc(var(--m,0)*100%),#f0c874 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px))}
+.lauf .kreis b{font-size:clamp(20px,11cqw,46px);font-variant-numeric:tabular-nums}.lauf .kreis.ein b,.lauf .kreis.aus b{font-size:clamp(17px,6.4cqw,27px)}.lauf .kreis.ein i{transform:scale(.8)}.lauf .kreis.ein i:first-child{transform:scale(.92)}
+.bahn{grid-area:b;position:relative;height:150px;margin:20px 60px 44px}.bahn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bahn path{fill:none;stroke:#ffffff3d;stroke-width:3px;vector-effect:non-scaling-stroke}.bahn path+path{stroke:#f0c874;clip-path:inset(-10% calc(100% - var(--m,0)*100%) -10% -5%)}
+.bahn button{position:absolute;left:var(--x);top:var(--y);width:48px;height:48px;margin:-24px;padding:0;border:0;background:none;color:#d5d9e6;cursor:pointer;font:600 17px Text}
+.bahn button::before{content:"";position:absolute;inset:16px;border-radius:50%;background:#26304f;box-shadow:0 0 0 2.5px #8d95ad}.bahn .war::before{background:#f0c874;box-shadow:none}
+.bahn button span{position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap}.bahn [aria-pressed=true]{color:#f3cf85}
+.licht{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#fff3d6;box-shadow:0 0 0 6px #f0c87455,0 0 34px 12px #f0b45c99;pointer-events:none;z-index:1}
+@media(max-width:700px){.sos{grid-template-columns:1fr}.sbild{height:120px;background-size:cover;background-position:50% 45%}.stx{padding:20px 16px 20px}.stx h3{font-size:27px}.uhr12 b{font-size:46px}.uhr12{font-size:16px;gap:14px}.shilfe p{font-size:19px}.swahl{grid-template-columns:1fr}.swahl button{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}.swahl small{margin:0}
+.lauf .w{grid-template-areas:"t" "k" "z" "b" "l"}.swahl button:first-child{grid-column:auto}.wl.lauf{padding:76px 0 60px}.lauf .kreis{width:210px;margin:6px auto 20px}.lauf .zs{text-align:center}.wl .zs p{font-size:18.5px}.bahn{height:110px;margin:30px 16px 40px}.bahn button span{opacity:0;transition:opacity .3s}.bahn [aria-pressed=true] span{opacity:1}.bahn button:first-of-type span{left:0;transform:none}.bahn button:last-of-type span{left:auto;right:0;transform:none}.wl .kl{margin-top:16px;font-size:17px}}
 
 /* Startseite: Das Haus entsteht beim Lesen. .an setzt start.js: Bühne bleibt stehen, jeder Schritt erhellt ein Teil */
 .hi{position:relative;color:#fbf4e8;background:linear-gradient(#0a1233,#012653 70%)}

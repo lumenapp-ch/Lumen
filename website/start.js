@@ -1,4 +1,4 @@
-// Startseite: Film, Uhr in der Nacht, Suche zum Ausprobieren, Mitatmen, 90 Tage. Ohne dieses Skript bleibt alles lesbar.
+// Startseite: Film, Uhr in der Nacht, Suche zum Ausprobieren, Notfall-Knopf, 90 Tage. Ohne dieses Skript bleibt alles lesbar.
 // Alle Texte stehen in der Seite selbst (data-… und #texte), damit jede Sprache ihre eigenen hat.
 (() => {
   const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
@@ -33,7 +33,7 @@
   // Suche zum Ausprobieren
   const feld = $('.feld'), bilder = $$('.gitter figure'), halt = $('.halt'), sagt = $('.sagt'), knoepfe = $$('.wahl [data-p]');
   let lauf = 0;
-  const leer = () => { bilder.forEach(b => { b.className = ''; }); halt.hidden = true; };
+  const leer = () => { bilder.forEach(b => { b.className = ''; }); halt.hidden = true; sosZu(); };
   const suche = async k => {
     const n = ++lauf, warte = ms => new Promise(r => setTimeout(r, ruhig ? 0 : ms)), knopf = knoepfe.find(b => b.dataset.p === k), t = knopf.textContent;
     knoepfe.forEach(b => b.setAttribute('aria-pressed', b.dataset.p === k));
@@ -47,26 +47,49 @@
   knoepfe.forEach(b => { b.onclick = () => suche(b.dataset.p); });
   $('[data-zurueck]').onclick = () => suche('berge');
 
-  // Drei Atemzüge
-  const kreis = $('.kreis'), kt = $('b', kreis), wsag = $('.wsag'), start = $('#wstart');
-  const A = X.atem, vorher = kt.innerHTML, anfangen = start.textContent;
-  let atem = null;
-  const ende = fertig => { clearInterval(atem); atem = null; kreis.className = 'kreis'; kt.innerHTML = fertig ? A.gut : vorher; start.textContent = fertig ? A.nochmal : anfangen; wsag.textContent = fertig ? A.ende : ''; };
-  const atmen = () => {
-    if (atem) return ende(false);
-    let t = 0; start.textContent = A.stopp;
-    if (handy) kreis.scrollIntoView({ block: 'center', behavior: ruhig ? 'auto' : 'smooth' });
-    const tick = () => {
-      if (t >= 30) return ende(true);
-      const p = t % 10;
-      if (p === 0) { kreis.className = 'kreis ein'; wsag.textContent = A.zuege[t / 10]; }
-      if (p === 4) kreis.className = 'kreis aus';
-      kt.textContent = p < 4 ? A.ein : A.aus; t++;
-    };
-    tick(); atem = setInterval(tick, 1000);
+  // «Notfall-Hilfe starten»: Im selben Fenster erscheint die Notfall-Seite, wie sie in Lumen aussieht
+  const sos = $('.sos'), rest = $('.uhr12 b'), hilfen = $$('.shilfe p'), hwahl = $$('.swahl button');
+  const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  let sosUhr = 0;
+  function sosZu() { clearInterval(sosUhr); sos.hidden = true; $('.buehne2').classList.remove('not'); }
+  $('[data-sos]').onclick = e => {
+    const bis = Date.now() + 720e3, zeit = () => { rest.textContent = mmss(Math.max(0, Math.round((bis - Date.now()) / 1000))); };
+    lauf++; leer(); sos.hidden = false; $('.buehne2').classList.add('not'); hwahl[0].click();
+    sagt.textContent = e.currentTarget.dataset.sos; zeit(); sosUhr = setInterval(zeit, 1000);
+    $('h3', sos).focus({ preventScroll: true });
+    if (handy) $('.fenster').scrollIntoView({ block: 'start', behavior: ruhig ? 'auto' : 'smooth' });
   };
-  start.onclick = atmen;
-  $('[data-welle]').onclick = () => { $('#welle').scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth' }); if (!atem) setTimeout(atmen, ruhig ? 0 : 900); };
+  hwahl.forEach((b, i) => { b.onclick = () => { hwahl.forEach(x => x.setAttribute('aria-pressed', x === b)); hilfen.forEach((p, k) => { p.hidden = k !== i; }); }; });
+
+  // Zwölf Minuten im Zeitraffer: Ein Licht läuft über die Welle, und bei jedem Halt hilft ein Teil des Hauses
+  const wl = $('.wl'), kreis = $('.kreis'), kt = $('b', kreis), saetze = $$('.zs>div'), punkt = $$('.bahn button'), licht = $('.licht'), A = X.atem;
+  const drang = m => { const x = (m + .6) / 2.6; return 100 - x * Math.exp(1 - x) * 92; }; // gleiche Kurve wie der Pfad im SVG
+  const halt12 = punkt.map(b => +b.dataset.min), WEG = 1500, BLEIBT = 6500, ATEM = 10000;
+  let wo = 0, minute = 0, bild12 = 0;
+  const setze = m => {
+    minute = m; licht.style.left = m / .12 + '%'; licht.style.top = drang(m) + '%';
+    wl.style.setProperty('--m', m / 12); kt.textContent = mmss(Math.round((12 - m) * 60));
+  };
+  const gehe = (i, weiter) => {
+    cancelAnimationFrame(bild12); wo = i; kreis.className = 'kreis';
+    saetze.forEach((e, k) => e.classList.toggle('da', k === i));
+    punkt.forEach((b, k) => { b.classList.toggle('war', k <= i); b.setAttribute('aria-pressed', k === i); });
+    if (ruhig) return setze(halt12[i]);
+    const von = minute, t0 = performance.now(), dauer = i === 1 ? ATEM : BLEIBT;
+    const lauf12 = t => {
+      const p = Math.min(1, Math.max(0, (t - t0) / WEG)), da = t - t0 - WEG;
+      if (p < 1 || da < 50) setze(von + (halt12[i] - von) * p * p * (3 - 2 * p));
+      else if (i === 1) { const ein = da % ATEM < 4000; kreis.className = 'kreis ' + (ein ? 'ein' : 'aus'); kt.textContent = ein ? A.ein : A.aus; }
+      if (weiter && da > dauer) { if (i < 5) gehe(i + 1, true); return; }
+      if (weiter || p < 1 || i === 1) bild12 = requestAnimationFrame(lauf12);
+      else setze(halt12[i]);
+    };
+    bild12 = requestAnimationFrame(lauf12);
+  };
+  wl.classList.add('lauf');
+  punkt.forEach((b, i) => { b.onclick = () => gehe(i, false); });
+  gehe(0, false);
+  if (!ruhig) new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); gehe(0, true); } }, { threshold: .6 }).observe(kreis);
 
   // 90 Tage: drei Tage als Kostprobe, der Regler rastet dort ein
   const D = X.tage, regler = $('#tagr'), st = $$('.balken i'), halte = $$('.halte button'), tag = n => X.tag.replace('#', n);
