@@ -38,6 +38,8 @@ const DEFAULTS = {
   vpnSperren: true,          // VPN-Apps beenden, VPN-Verbindungen trennen, Proxys ausschalten (Wächter)
   fremdeBrowserSperren: true, // unbekannte Browser am Aufbau erkennen und sperren (Wächter)
   appAusnahmen: [],          // Apps oder VPN-Verbindungen, die trotzdem erlaubt sind (Name oder Kennung)
+  appBilderAn: false,       // nur Android (Fassung von der Website): Bilder in gewählten anderen Apps prüfen (Bildwaechter.kt)
+  appBilderApps: [],        // … in diesen Apps (Android-Kennungen)
   messenger: [],            // Web-Messenger in Lumen: 'whatsapp', 'telegram', 'threema'
   messengerPruefen: false,  // true = Bilder in Chats erst nach der Prüfung zeigen, volle Strenge (lib/messenger-seiten.js, 22.12.)
   modus: 'kampf', // 'glaube' = ohne Reinheits-Teile (Zähler, Notfall, Plan «Freiheit», Frühwarnung); in der Einrichtung gewählt
@@ -64,6 +66,7 @@ const DEFAULTS = {
   riskLearning: true,       // schwierige Zeiten lernen und dann strenger sein
   reportEmail: '',          // Wochenbericht an die Vertrauensperson
   reportDay: 1,             // 0 = Sonntag, 1 = Montag …
+  kind: null,               // Handy eines Kindes (lib/kinder.js): Profil, Regeln und Eltern, ohne deren Schlüssel
   setupDone: false
 };
 

@@ -127,7 +127,14 @@ function create(opts = {}) {
     const id = String(job.id || '');
     if (!/^[0-9a-f]{32}$/.test(id)) return;
     if (!fs.existsSync(KEY)) return antworten(id, 'keinSchluessel');
-    antworten(id, codeStimmt(() => anfrageDauer(job) || (validCode(String(job.code || '')) ? 'ok' : '')));
+    // Handy eines Kindes: mehrere offene Anfragen auf einmal prüfen, das zählt als ein Versuch
+    const l = Array.isArray(job.l) ? job.l.slice(0, 30) : [job];
+    let treffer = '';
+    const r = codeStimmt(() => {
+      for (const q of l) { const d = q && anfrageDauer({ a: q.a, z: q.z, code: job.code }); if (d) { treffer = String(q.a); return d; } }
+      return validCode(String(job.code || '')) ? 'ok' : '';
+    });
+    antworten(id, r, { a: treffer });
   }
   const echterHash = h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
   // Ältere Einrichtungen: Prüfwert aus der lesbaren settings.json in pin.json (nur root) verschieben
@@ -196,12 +203,15 @@ function create(opts = {}) {
   }
 
   // ---------- Lumen Begleiter: Antwort-Codes für Anfragen und Siegel für den Wochenbericht ----------
-  const schluessel = () => { try { const hex = fs.readFileSync(KEY, 'utf8').trim(); return /^[0-9a-f]{20,}$/i.test(hex) ? Buffer.from(hex, 'hex') : null; } catch { return null; } };
+  // Eine Zeile je Schlüssel: sonst genau eine, beim Handy eines Kindes eine je Elternteil (lib/kinder.js)
+  const schluesselAlle = () => { try { return fs.readFileSync(KEY, 'utf8').trim().split(/\s+/).filter(h => /^[0-9a-f]{20,}$/i.test(h)).map(h => Buffer.from(h, 'hex')); } catch { return []; } };
+  const schluessel = () => schluesselAlle()[0] || null;
   // Antwort-Code für genau eine Anfrage: 'stunde', 'immer' … oder '' (kein passender Code)
   function anfrageDauer(job) {
-    const key = schluessel(), a = String(job.a || ''), z = String(job.z || '').slice(0, 300), c = String(job.code || '');
-    if (!key || !/^[0-9a-f]{16}$/.test(a) || !/^\d{6}$/.test(c)) return '';
-    return begleiter.DAUERN.find(d => crypto.timingSafeEqual(Buffer.from(begleiter.anfrageCode(key, a, z, d)), Buffer.from(c))) || '';
+    const a = String(job.a || ''), z = String(job.z || '').slice(0, 300), c = String(job.code || '');
+    if (!/^[0-9a-f]{16}$/.test(a) || !/^\d{6}$/.test(c)) return '';
+    for (const key of schluesselAlle()) for (const d of begleiter.DAUERN) if (crypto.timingSafeEqual(Buffer.from(begleiter.anfrageCode(key, a, z, d)), Buffer.from(c))) return d;
+    return '';
   }
   function anfragePruefen(job) {
     const id = String(job.id || '');
@@ -239,11 +249,11 @@ function create(opts = {}) {
   function saveState(st) { if (st) writePublic(STATE, st); else { try { fs.unlinkSync(STATE); } catch {} } }
 
   function validCode(c) {
-    let hex = ''; try { hex = fs.readFileSync(KEY, 'utf8').trim(); } catch { return false; }
     if (!/^\d{6}$/.test(c)) return false;
-    const key = Buffer.from(hex, 'hex'), w = totp.windowNow(now());
-    for (const x of [w - 1, w, w + 1]) {
-      if (!usedWindows.has(x) && crypto.timingSafeEqual(Buffer.from(totp.code(key, x)), Buffer.from(c))) { usedWindows.add(x); return true; }
+    const w = totp.windowNow(now());
+    for (const [i, key] of schluesselAlle().entries()) for (const x of [w - 1, w, w + 1]) {
+      const benutzt = i + ':' + x; // jeder Code gilt nur einmal, je Schlüssel
+      if (!usedWindows.has(benutzt) && crypto.timingSafeEqual(Buffer.from(totp.code(key, x)), Buffer.from(c))) { usedWindows.add(benutzt); return true; }
     }
     return false;
   }

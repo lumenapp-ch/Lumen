@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const HAUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>';
 const TAG = { schutz: '<span class="tag s">Schutzregeln</span>', freigabe: '<span class="tag f">nur mit Freigabe</span>' };
-let start = [], msg = [], wa = [], leiste = [], anpassen = false;
+let start = [], msg = [], wa = [], leiste = [], anpassen = false, versteckt = []; // versteckt: Bereiche für Erwachsene auf dem Handy eines Kindes
 const NADEL = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg>';
 const nrm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const tx = x => (window.t ? window.t(x) : x);
@@ -27,7 +27,7 @@ function zeichnen() {
   $('anph').classList.toggle('hidden', !anpassen); $('kachelnAuf').classList.toggle('hidden', !anpassen || !!window.lumenIOS);
   $('anph').textContent = `Häuschen: auf die Startseite (${start.length} von 10). Nadel: in deine Seitenleiste. Was in der Seitenleiste steht, zeigt die Startseite nicht nochmals.`;
   const q = nrm($('suche').value.trim()), fokus = document.activeElement && (document.activeElement.dataset.f ? '[data-f="' + document.activeElement.dataset.f + '"]' : document.activeElement.dataset.p ? '[data-p="' + document.activeElement.dataset.p + '"]' : '');
-  const gr = new Map(window.lumenThemen(msg));
+  const gr = new Map(window.lumenThemen(msg).map(([g, l]) => [g, l.filter(([k]) => !versteckt.includes(k))]).filter(([, l]) => l.length));
   if (q) {
     const l = [...gr].flatMap(([, x]) => x).filter(([k, d]) => [N[k], tx(N[k]), d, tx(d)].some(x => nrm(x).includes(q)));
     $('g').innerHTML = l.length ? `<div class="ks"><section class="k s12"><div class="r">${l.map(eintrag).join('')}</div></section></div>` : '<p class="anph">Nichts gefunden.</p>';
@@ -107,7 +107,8 @@ $('wOk').onclick = hinzu;
 
 window.lumenSymNeu = () => zeichnen();
 $('suche').oninput = () => zeichnen();
-Promise.all([L.werkzeuge('start'), L.werkzeuge('messenger'), L.werkzeuge('webapps'), L.werkzeuge('beliebt'), L.leiste('get')]).then(([f, m, w, b, ls]) => {
+Promise.all([L.werkzeuge('start'), L.werkzeuge('messenger'), L.werkzeuge('webapps'), L.werkzeuge('beliebt'), L.leiste('get'), L.werkzeuge('versteckt')]).then(([f, m, w, b, ls, vs]) => {
+  versteckt = Array.isArray(vs) ? vs : [];
   anpassen = location.hash === '#leiste'; // «Seitenleiste wählen …» öffnet gleich das Anpassen
   start = f || []; msg = m || []; wa = w || []; leiste = (ls && ls.leiste) || []; zeichnen();
   const bl = (b || []).filter(x => !x.da && !x.gruppe);

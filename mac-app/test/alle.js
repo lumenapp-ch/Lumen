@@ -22,7 +22,8 @@ const liste = alle.filter(f => !AUSGENOMMEN[f]).flatMap(f => art === 'fenster'
 
 const lauf = ([f, args]) => new Promise(fertig => {
   const von = Date.now(), xvfb = art === 'fenster' && process.platform === 'linux';
-  const k = spawn(xvfb ? 'xvfb-run' : process.execPath, [...(xvfb ? ['-a', '-s', '-screen 0 1440x900x24', process.execPath] : []), path.join(__dirname, f), ...args], { cwd: path.join(__dirname, '..'), detached: process.platform !== 'win32', env: UMGEBUNG });
+  // -noreset: Sonst setzt sich der Bildschirm zurück, sobald das letzte Fenster zu ist, und ein Start im selben Moment scheitert («Missing X server»)
+  const k = spawn(xvfb ? 'xvfb-run' : process.execPath, [...(xvfb ? ['-a', '-s', '-screen 0 1440x900x24 -noreset', process.execPath] : []), path.join(__dirname, f), ...args], { cwd: path.join(__dirname, '..'), detached: process.platform !== 'win32', env: UMGEBUNG });
   let text = ''; k.stdout.on('data', d => { text += d; }); k.stderr.on('data', d => { text += d; });
   const uhr = setTimeout(() => { text += '\nZeit abgelaufen (5 Minuten)'; try { process.kill(-k.pid, 'SIGKILL'); } catch { k.kill('SIGKILL'); } }, 300000);
   k.on('close', code => { clearTimeout(uhr); fertig({ ok: code === 0, text, s: Math.round((Date.now() - von) / 1000) }); });

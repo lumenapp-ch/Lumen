@@ -33,8 +33,23 @@ const NAMEN = {
   it: { 'Hl. Pater Pio': 'S. Pio da Pietrelcina', 'Gebet nach dem Hl. Franz von Assisi': 'Preghiera ispirata a S. Francesco d’Assisi', 'Hl. Bruder Klaus': 'S. Nicola di Flüe', 'Hl. Faustyna Kowalska': 'S. Faustina Kowalska', 'Hl. Carlo Acutis': 'S. Carlo Acutis' },
 };
 
-const LESUNGEN = laden(['lesungen.js'], 'window.LUMEN_LESUNGEN');
-const kirchenjahr = laden(['kirchenjahr.js'], 'window.lumenKirchenjahr');
+// Evangelium und Heilige folgen der Messordnung, die Lumen voreinstellt (STANDARD in messe-1962.js).
+// Die Wahl auf der Seite «Heute» kennt das Widget nicht: Es liest nur diese Dateien.
+const messe = heilige => laden(['kirchenjahr.js', 'lesungen.js', heilige, 'messe-1962.js'], 'window');
+const M = messe('heilige.js'), kirchenjahr = M.lumenKirchenjahr;
+const mittag = tag => { const [j, m, d] = tag.split('-').map(Number); return new Date(j, m - 1, d, 12); };
+
+/** Heilige je Kalendertag ohne Jahr: der Name, der in den nächsten Jahren am häufigsten gilt. Tage ohne Heiligen fehlen (Texte.swift). */
+function heiligeJeTag(W, t) {
+  const zahl = {}, aus = {};
+  for (const d = new Date(2026, 0, 1, 12); d.getFullYear() < 2046; d.setDate(d.getDate() + 1)) {
+    const h = W.lumenHeiliger(d); if (!h) continue;
+    const k = (d.getMonth() + 1) + '-' + d.getDate(), z = zahl[k] || (zahl[k] = {});
+    z[h[0]] = (z[h[0]] || 0) + 1;
+  }
+  for (const [k, z] of Object.entries(zahl)) aus[k] = t(Object.keys(z).sort((a, b) => z[b] - z[a])[0]);
+  return aus;
+}
 
 /** Kürzt an einer Stelle, an der man Luft holt: Satzende, sonst Komma, sonst Wortende. */
 function kurz(text, max) {
@@ -62,8 +77,8 @@ for (const l of Object.keys(WORTE)) {
   const buecher = {}, buch = n => buecher[n] || (buecher[n] = new Map(JSON.parse(lies(`${ordner}${n}.json`))));
 
   const evangelium = {};
-  for (const [tag, x] of Object.entries(LESUNGEN)) {
-    const ev = x.r.find(r => r[0] === 'ev');
+  for (const tag of Object.keys(M.LUMEN_LESUNGEN)) {
+    const ev = M.lumenLesungen(mittag(tag)).r.find(r => r[0] === 'ev');
     let text = ''; const da = new Set();
     for (const [c1, v1, c2, v2] of (ev && ev[3]) || []) for (let c = c1; c <= c2; c++) for (const [v, vers] of buch(ev[2]).get(c) || []) {
       if ((c === c1 && v < v1) || (c === c2 && v > v2) || da.has(c + ':' + v)) continue;
@@ -71,10 +86,10 @@ for (const l of Object.keys(WORTE)) {
     }
     text = text.replace(/\s*\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
     if (!text) continue;
-    const [j, m, d] = tag.split('-').map(Number), kj = kirchenjahr(new Date(j, m - 1, d, 12));
+    const kj = kirchenjahr(mittag(tag));
     evangelium[tag] = [stelle(ev[1]), kurz(text, 125), kurz(text, 360), t(kj.zeit), kj.farbCode, ev[1].replace(/^((?:\d )?\S+ \d+,\d+).*$/, '$1')];
   }
-  const heilige = Object.fromEntries(Object.entries(laden([`heilige${ext}.js`], 'window.LUMEN_HEILIGE')).map(([k, h]) => [k, h[0]]));
+  const heilige = heiligeJeTag(messe(`heilige${ext}.js`), t);
   // Gleiche Reihenfolge wie lumenWord() in der App; null = heute lieber ein anderes Wort zeigen
   const worte = laden([`verses${ext}.js`], 'VERSES').map(([text, ref]) => PRIVAT.includes(ref) ? null : [text, stelle(ref), /\d,\d/.test(ref) ? ref : '']);
   const daten = { t: { ...WORTE[l], ...EIGENE[l] }, evangelium, heilige, worte };

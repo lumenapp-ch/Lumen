@@ -19,6 +19,10 @@ val bau: Int = run {
 }
 val code = 3000000 + bau + (findProperty("testPlus")?.toString()?.toInt() ?: 0) // testPlus: neuere Test-App, um das Update zu prüfen
 
+// Fassung für Google Play (gradle bundleRelease -Pplay): ohne eigene Updates und ohne Löschschutz, siehe src/play.
+// Google verlangt dort Android 16 (API 36) als Ziel. Die Fassung von der Website bleibt, wie sie ist.
+val play = hasProperty("play")
+
 val signierung = Properties().apply {
     val f = rootProject.file("signierung.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -26,15 +30,16 @@ val signierung = Properties().apply {
 
 android {
     namespace = "ch.lumenapp.lumen"
-    compileSdk = 35
+    compileSdk = if (play) 36 else 35
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "ch.lumenapp.lumen"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = if (play) 36 else 35
         versionCode = code
         versionName = macVersion
+        buildConfigField("boolean", "PLAY", play.toString())
         ndk { abiFilters += (project.findProperty("abis") as String? ?: "arm64-v8a,x86_64").split(",") }
         externalNativeBuild { cmake { cppFlags += "-std=c++17"; arguments += "-DANDROID_STL=c++_shared" } }
     }
@@ -60,6 +65,18 @@ android {
         }
     }
 
+    // Was die beiden Fassungen unterscheidet. «debug» und «release» sind je nach -Pplay die Test-App und die Ausgabe
+    sourceSets {
+        getByName("main") {
+            java.srcDir(if (play) "src/play/java" else "src/apk/java")
+            if (!play) assets.srcDir("src/apk/assets") // Bilderkennung (modell/umwandeln.py)
+        }
+        for (t in listOf("debug", "release")) getByName(t) {
+            manifest.srcFile(if (play) "src/play/AndroidManifest.xml" else "src/apk/AndroidManifest.xml")
+            if (play) res.srcDir("src/play/res")
+        }
+    }
+
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
 
     packaging {
@@ -67,7 +84,7 @@ android {
     }
     androidResources {
         // Bilder, Schriften und Seiten nicht nochmals packen
-        noCompress += listOf("jpg", "jpeg", "png", "webp", "woff2", "ogg", "mp4", "pdf")
+        noCompress += listOf("jpg", "jpeg", "png", "webp", "woff2", "ogg", "mp4", "pdf", "tflite")
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
     compileOptions {
@@ -85,4 +102,5 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.biometric:biometric:1.1.0")
+    if (!play) implementation("org.tensorflow:tensorflow-lite:2.16.1") // prüft Bilder in anderen Apps (Bildwaechter.kt)
 }

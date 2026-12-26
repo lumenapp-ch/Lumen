@@ -33,4 +33,47 @@ const einr = app.slice(app.indexOf('async function einrichten()'));
 assert.ok(einr.indexOf("bereich('person')") > 0 && einr.indexOf("bereich('person')") < einr.indexOf('P.key = a.key'), 'Schlüssel einer Person landet nie bei einem Kind');
 assert.ok(app.includes("'&kd=' + encJson(x.kind)") && (app.match(/kindAus\(q\.get\('kd'\)\)/g) || []).length === 2);
 for (const h of ['begleiter/index.html', 'mac-app/ui/begleiten.html']) assert.ok(lies(h).includes('data-r="regeln"'), h);
+// 8. Handy eines Kindes (Android, lib/kinder.js): QR-Code des Begleiters, Regeln, Freigaben
+const K = require('../lib/kinder'), B = require('../lib/begleiter'), totp = require('../lib/totp'), crypto = require('crypto');
+const j = Date.UTC(2026, 11, 22, 12), hex = crypto.randomBytes(20).toString('hex');
+const qr = (mehr = {}, r = {}) => B.BASE + 'begleiter/#i=' + B.enc({ v: 1, k: totp.base32(Buffer.from(hex, 'hex')), n: 'Lukas <b>', e: 'Mama', t: j / 1000, a: 12, r: { nur: 1, sm: 1, yt: 1, ab: '20:30', bis: '06:30', s: ['https://www.example.ch/x', 'wikipedia.org', 'kein host'], ...r }, ...mehr });
+const c = K.lesen(qr(), j);
+assert.deepStrictEqual({ ...c, id: 0 }, { key: hex, id: 0, eltern: 'Mama', name: 'Lukas b', alter: 12, nur: true, sm: true, yt: true, ab: '20:30', bis: '06:30', seiten: ['example.ch', 'wikipedia.org'] });
+assert.strictEqual(K.lesen(qr(), j + 601000).fehler, 'abgelaufen');
+for (const x of ['', 'https://böse.example/#i=' + qr().split('#i=')[1], qr({ v: 2 }), qr({ k: 'AAAA' }), qr({ r: null }), B.BASE + 'begleiter/#i=xx']) assert.strictEqual(K.lesen(x, j).fehler, 'falsch', x);
+let p = K.profilAus(c, j);
+assert.ok(!JSON.stringify(p).includes(hex), 'Der Schlüssel der Eltern steht nie in den Einstellungen');
+// jede Einstellung heisst wirklich so, der Schutz ist bei Kindern immer streng
+const DEF = require('../lib/settings').DEFAULTS, e = K.einstellungen(p);
+for (const k of Object.keys(e)) assert.ok(k in DEF, 'unbekannte Einstellung: ' + k);
+assert.ok(e.enabled && e.imageFilter && e.videoFilter && e.textFilter && e.strictness === 'strict' && !e.allowlist.length);
+assert.strictEqual(D.stufe('https://www.instagram.com/x', e), 'zu'); assert.strictEqual(D.stufe('https://youtu.be/x', e), 'zu');
+assert.ok(e.blockedApps.includes('com.google.android.youtube') && e.blockedApps.includes('com.snapchat.android'));
+assert.deepStrictEqual(K.einstellungen(K.aendern(p, { sm: false, yt: false })).blockedApps, []);
+// Bilder in anderen Apps prüfen (Android): von Anfang an aus, nur die Eltern wählen die Apps, neue Regeln vom Elternhandy lassen die Wahl stehen
+{ const b = K.aendern(p, { bilderAn: true, bilder: ['com.instagram.android', 'böse app', 'com.instagram.android'] });
+  assert.ok(e.appBilderAn === false && !e.appBilderApps.length); assert.deepStrictEqual(K.einstellungen(K.erneuern(b, c)).appBilderApps, ['com.instagram.android']); assert.ok(K.einstellungen(b).appBilderAn); }
+// neue Seiten fragt das Kind an, erlaubte nicht; eine Freigabe gilt eine Stunde oder immer
+assert.ok(K.istNoch(p, 'https://neu.ch/', j) && !K.istNoch(p, 'https://de.m.wikipedia.org/wiki/X', j) && !K.istNoch(p, 'lumen://app/start.html', j));
+assert.ok(K.istNoch(p, 'https://example.ch.boese.com/', j) && K.istNoch(p, 'https://meinexample.ch/', j), 'nur die Seite selbst');
+assert.ok(K.rueckmeldeSeite(B.BASE + 'fr/rueckmeldung.html') && !K.rueckmeldeSeite(B.BASE + 'begleiter/') && !K.rueckmeldeSeite('https://neu.ch/rueckmeldung.html'));
+const st = K.oeffnen(p, 'neu.ch', false, false, j);
+assert.ok(!K.istNoch(st, 'https://neu.ch/', j) && K.istNoch(st, 'https://neu.ch/', j + 3601000));
+const im = K.oeffnen(p, 'neu.ch', true, true, j); assert.ok(!K.istNoch(im, 'https://www.neu.ch/', j + 9e9) && K.textFrei(im, 'neu.ch', j) && !K.textFrei(st, 'neu.ch', j));
+assert.ok(K.istNoch(K.aendern(im, { seiten: ['example.ch'] }), 'https://neu.ch/', j), 'Eltern nehmen eine Seite wieder weg');
+const ig = K.oeffnen(p, K.ziel('m.instagram.com'), false, false, j);
+assert.strictEqual(D.stufe('https://www.instagram.com/', { ...e, dienstRegeln: K.dienstRegeln(ig, e.dienstRegeln, j) }), 'schutz', 'geöffnet, aber mit Schutz');
+assert.strictEqual(D.stufe('https://www.instagram.com/', { ...e, dienstRegeln: K.dienstRegeln(ig, e.dienstRegeln, j + 3601000) }), 'zu');
+// Reels und Shorts bleiben bei Kindern zu, auch wenn die Eltern den Dienst geöffnet haben (am iPhone Dienste.kurzImmerZu)
+for (const u of ['https://www.instagram.com/reels/', 'https://m.youtube.com/shorts/abc']) {
+  const k = { ...e, dienstRegeln: K.dienstRegeln(ig, { ...e.dienstRegeln, 'youtube.com': 'schutz', kurzvideos: 'offen' }, j) };
+  assert.strictEqual(D.teilZu(u, k), true, u); assert.strictEqual(D.kurzSicht(u, k, []), 'zu', u); assert.strictEqual(D.freigabeFuer(u, k), null, u);
+}
+// Anfrage: keine Suchwörter, kein Schlüssel
+const an = K.anfrage(p, { a: 'ab'.repeat(8), ziel: 'neu.ch', at: j }, 'https://nutzer:geheim@neu.ch/seite?q=suchwort#x', 'noch', 'Für die Schule');
+assert.ok(!/suchwort|geheim/.test(JSON.stringify(an)) && !JSON.stringify(an).includes(hex) && an.u === 'https://neu.ch/seite' && an.kd === 1);
+for (const w of ['mail', 'verstehen', 'fern', 'begleiten', 'programm', 'nachrichten', 'beichte']) assert.ok(K.versteckt(p).includes(w), w);
+assert.ok(!K.versteckt(p).some(w => ['bibel', 'tagebuch', 'anlaufstellen'].includes(w)));
+// Seite fürs Kind: Sätze mit Namen und Uhrzeit stehen als Muster in den Wörterbüchern
+for (const l of ['fr', 'it', 'en']) { const T = JSON.parse(lies(`mac-app/i18n/${l}.json`)); for (const s of ['Hallo {0}', 'Schutz für {0}', 'Von {0} bis {1} ist Abendruhe.', 'Darf ich {0} öffnen?', 'Der Code hat 6 Ziffern.']) assert.ok(T[s], `${l}: fehlt: ${s}`); }
 console.log('kinder-test: ok');

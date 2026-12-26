@@ -20,6 +20,7 @@ function rauschen(k) {
   if (/^[.#@[\w-][\w\s.#>:,\-()[\]="'*~+^$]*$/.test(t) && !WORT.test(t) && !/^\p{Lu}[\p{Ll}-]+( [\p{L}-]+)*[.!?:…]?$/u.test(t)) return true;
   if (/[;{}]/.test(t) && /[\w-]+:\s*[\w#.-]+/.test(t) && !/[.!?] \p{Lu}/u.test(t)) return true;
   if (/^[\p{Ll}\d_\-./#]+$/u.test(t)) return true; // ein Wort klein geschrieben: Kennung oder Teil eines Satzes
+  if (/^(?:(?:\d )?\p{Lu}\p{Ll}* \d[\d,.;\- ]*\/{0,2})+$/u.test(t)) return true; // nur Schriftstellen («Röm 13,11-14/Lk 21,25-33»), Lumen schreibt sie selbst um
   if (/^(if|try|for|return|const) ?[({]|^\/\/|^# /.test(t)) return true;
   return false;
 }
@@ -102,8 +103,8 @@ class Uebersetzer {
     this.dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', { runScripts: 'outside-only' });
     const w = this.dom.window; this.w = w; this.fehlt = new Set();
     w.LUMEN_LANG = lang; w.LUMEN_T = T;
-    let tiefe = 0;
-    w.__such = (k, f) => { tiefe++; try { const v = f(k); if (tiefe === 1 && (v === undefined || (HALB.test(v) && HALB.test(k) && v !== k && w.LUMEN_T[k] === undefined))) this.fehlt.add(k); return v; } finally { tiefe--; } };
+    let tiefe = 0; this.halb = new Set(); // halb: Ein Muster hat den ganzen Absatz getroffen, auch einen mit <b>, und der Rest bleibt deutsch
+    w.__such = (k, f) => { tiefe++; try { const v = f(k); if (tiefe === 1) { if (v === undefined) this.fehlt.add(k); else if (HALB.test(v) && HALB.test(k) && v !== k && w.LUMEN_T[k] === undefined) this.halb.add(k); } return v; } finally { tiefe--; } };
     const src = I18N.replace('function such(k) {', 'function such(k) { return window.__such(k, such0); }\n  function such0(k) {');
     if (src === I18N) throw new Error('ui/i18n.js ist anders aufgebaut: such(k) nicht gefunden');
     w.eval(src);
@@ -120,7 +121,7 @@ class Uebersetzer {
     return rest;
   }
   roh(s) {
-    this.fehlt.clear();
+    this.fehlt.clear(); this.halb.clear();
     if (/<[a-z!/]|&\w+;/i.test(s)) {
       const d = this.w.document.createElement('div'); d.innerHTML = s;
       d.querySelectorAll('script,style').forEach(x => x.remove());
@@ -129,14 +130,14 @@ class Uebersetzer {
     return this.ergebnis();
   }
   seite(html) {
-    this.fehlt.clear();
+    this.fehlt.clear(); this.halb.clear();
     const d = new this.w.DOMParser().parseFromString(html, 'text/html');
     d.querySelectorAll('script,style,link').forEach(x => x.remove());
     this.w.lumenUebersetzen(d.documentElement);
     return this.ergebnis();
   }
   // Ganze Sätze mit <b> usw., die nicht als Ganzes bekannt sind, übersetzt die App stückweise: nur die Stücke zählen
-  ergebnis() { return [...this.fehlt].map(norm).filter(k => !/<[a-z]/i.test(k)); }
+  ergebnis() { return [...[...this.fehlt].map(norm).filter(k => !/<[a-z]/i.test(k)), ...[...this.halb].map(norm)]; }
 }
 
 module.exports = { L3, norm, rauschen, deutsch, jsTexte, Uebersetzer, fs, path, vm };

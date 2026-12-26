@@ -441,22 +441,27 @@ struct PhoneProtectionGuide: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Damit Lumen nicht gelöscht oder umgangen werden kann, richtet deine Vertrauensperson einmal die Bildschirmzeit ein. Den Code dafür kennt nur sie.")
                     .foregroundStyle(Theme.muted)
-                GuideStep(n: 1, text: "**Einstellungen › Bildschirmzeit** öffnen und einschalten.")
-                GuideStep(n: 2, text: "**Bildschirmzeit-Code verwenden** – die Vertrauensperson wählt den Code.")
-                GuideStep(n: 3, text: "**Beschränkungen › Käufe im iTunes & App Store**: *Apps löschen* und *Apps installieren* auf **Nicht erlauben**.")
-                GuideStep(n: 4, text: "**Beschränkungen › Erlaubte Apps**: **Safari** ausschalten. So ist Lumen der einzige Browser.")
-                GuideStep(n: 5, text: "**Beschränkungen › Inhaltsbeschränkungen › Webinhalt**: *Websites für Erwachsene beschränken*.")
-                GuideStep(n: 6, text: "**Beschränkungen › Inhaltsbeschränkungen**: Filme, TV-Sendungen und Apps nach Wunsch beschränken; *Explizite Sprache* bei Musik ausschalten.")
-                GuideStep(n: 7, text: "**Beschränkungen › Änderungen erlauben**: *Code-Änderungen* und *Accountänderungen* auf **Nicht erlauben**. So lässt sich weder der Code noch die Apple-ID umgehen.")
+                CodeSchritte()
+                GuideStep(n: 5, text: "**Beschränkungen › Käufe im iTunes & App Store**: *Apps löschen* und *Apps installieren* auf **Nicht erlauben**.")
+                GuideStep(n: 6, text: "**Beschränkungen › Erlaubte Apps**: **Safari** ausschalten. So ist Lumen der einzige Browser.")
+                GuideStep(n: 7, text: "**Beschränkungen › Inhaltsbeschränkungen › Webinhalt**: *Websites für Erwachsene beschränken*.")
+                GuideStep(n: 8, text: "**Beschränkungen › Inhaltsbeschränkungen**: Filme, TV-Sendungen und Apps nach Wunsch beschränken; *Explizite Sprache* bei Musik ausschalten.")
+                GuideStep(n: 9, text: "**Beschränkungen › Änderungen erlauben**: *Code-Änderungen* und *Accountänderungen* auf **Nicht erlauben**. So lässt sich weder der Code noch die Apple-ID umgehen.")
                 // «Apps sperren» gibt es nur mit Apples Family-Controls-Erlaubnis; ohne sie darf die Anleitung nicht darauf verweisen (Regel 2.5.19)
                 #if FAMILY_CONTROLS || DEBUG
-                GuideStep(n: 8, text: "In Lumen unter **Apps sperren und Inhalte ab 18** den Bildschirmzeit-Zugriff erlauben.")
-                GuideStep(n: 9, text: "Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.")
+                GuideStep(n: 10, text: "In Lumen unter **Apps sperren und Inhalte ab 18** den Bildschirmzeit-Zugriff erlauben.")
+                GuideStep(n: 11, text: "Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.")
                 #else
-                GuideStep(n: 8, text: "Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.")
+                GuideStep(n: 10, text: "Unter **App-Limits** kannst du Zeitlimits für einzelne Apps setzen.")
                 #endif
+                Text("Vor iOS 27 heissen die Menüs etwas anders.").font(.footnote).foregroundStyle(Theme.muted)
+                #if FAMILY_CONTROLS || DEBUG
+                Text("Hinweis: Bis auf Schritt 10 macht man das in den iPhone-Einstellungen, nicht in Lumen.")
+                    .font(.footnote).foregroundStyle(Theme.muted)
+                #else
                 Text("Hinweis: Diese Schritte macht man in den iPhone-Einstellungen, nicht in Lumen. Apple lässt App-Sperren und den Löschschutz nur so zu.")
                     .font(.footnote).foregroundStyle(Theme.muted)
+                #endif
                 #if FAMILY_CONTROLS || DEBUG
                 Text("Ehrlich: Wer den Bildschirmzeit-Code kennt, kann alles wieder ändern. Darum kennt ihn nur die Vertrauensperson. Wird der Zugriff für Lumen trotzdem ausgeschaltet, zeigt Lumen das deutlich an, zählt es im Wochenbericht und meldet es der Vertrauensperson, wenn sie ihr Handy verbunden hat.")
                     .font(.footnote).foregroundStyle(Theme.muted)

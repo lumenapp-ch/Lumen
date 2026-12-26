@@ -22,4 +22,17 @@ for (const s of ['', '.en', '.fr', '.it']) {
     });
   }
 }
+// Kirchenjahr: Feste stehen unter ihrem Datum, Gaudete auf dem 3. Adventssonntag (Tag 15)
+for (const s of ['', '.en', '.fr', '.it']) {
+  const { advent: A, fasten: F } = lies(`kirchenweg${s}.json`);
+  assert.equal(A.tage.length, 28, s + ' Advent 28 Tage'); assert.equal(F.tage.length, 46, s + ' Fastenzeit 46 Tage');
+  assert.deepEqual(Object.keys(A.fest || {}), ['12-6', '12-8', '12-12'], s + ' Feste im Advent');
+  assert(/Gaudete/.test(A.tage[14].t), s + ' Gaudete an Tag 15');
+  for (const t of [...A.tage, ...F.tage, ...Object.values(A.fest), ...Object.values(F.fest)]) assert(t.t && t.i && t.a && t.f && t.g && t.v.length === 2, s + ' Kirchenjahr: ' + t.t);
+}
+// «Gemeinsam unterwegs»: eigene Zusätze für «christlich» (lsc) und «ohne» (lso) ersetzen nur, was es in ls gibt; «ohne» bleibt ohne Glaubenssprache
+global.window = {}; require('../ui/kurs-daten.js');
+for (const l of window.LUMEN_KURS.lektionen) for (const f of ['lsc', 'lso']) for (const [k, v] of Object.entries(l[f] || {})) {
+  assert(l.ls[k], `${l.t} ${f} ${k}`); if (f === 'lso') assert(!GLAUBE.test(v), `${l.t} ${f} ${k}: Glaube`);
+}
 console.log('Kurse ok');

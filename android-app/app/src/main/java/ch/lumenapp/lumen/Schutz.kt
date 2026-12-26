@@ -1,7 +1,6 @@
 package ch.lumenapp.lumen
 
 import android.app.AppOpsManager
-import android.app.admin.DevicePolicyManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
@@ -12,10 +11,7 @@ import android.graphics.Canvas
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
-import android.net.VpnService
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
@@ -35,7 +31,7 @@ import kotlin.concurrent.thread
 object Schutz {
     data class Cfg(
         val enabled: Boolean, val blocked: Set<String>, val limits: Map<String, Int>, val quietFrom: String, val quietTo: String,
-        val browserSperre: Boolean, val systemWide: Boolean, val geschuetzt: Boolean, val vpnSperren: Boolean, val ausnahmen: Set<String>, val roh: JSONObject, val entfernen: Boolean
+        val browserSperre: Boolean, val systemWide: Boolean, val geschuetzt: Boolean, val vpnSperren: Boolean, val ausnahmen: Set<String>, val roh: JSONObject, val entfernen: Boolean, val kind: Boolean, val bilder: Set<String>
     )
 
     @Volatile private var cache: Cfg? = null
@@ -56,14 +52,19 @@ object Schutz {
         o.optJSONArray("blockedApps")?.let { a -> for (i in 0 until a.length()) blocked.add(a.optString(i).lowercase()) }
         val ausnahmen = HashSet<String>()
         o.optJSONArray("ausnahmen")?.let { a -> for (i in 0 until a.length()) ausnahmen.add(a.optString(i).lowercase()) }
+        val bilder = HashSet<String>() // Apps, in denen Lumen Bilder prüft (Bildwaechter.kt)
+        if (o.optBoolean("bilderAn", false)) o.optJSONArray("bilderApps")?.let { a -> for (i in 0 until a.length()) bilder.add(a.optString(i)) }
         val limits = HashMap<String, Int>()
         o.optJSONArray("appLimits")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { l -> limits[l.optString("app").lowercase()] = l.optInt("minutes") } }
         val c = Cfg(o.optBoolean("enabled", true), blocked, limits, o.optString("quietFrom"), o.optString("quietTo"),
             blocked.any { it in MAC_BROWSER } || o.optBoolean("fremdeBrowser", true), o.optBoolean("systemWide", true), o.optBoolean("geschuetzt", false) && !entfernen,
-            o.optBoolean("vpnSperren", true), ausnahmen, o, entfernen)
+            o.optBoolean("vpnSperren", true), ausnahmen, o, entfernen, o.optBoolean("kind", false), bilder)
         cache = c; cacheStand = stand
         return c
     }
+
+    /** Handy eines Kindes, oder die Eltern richten es gerade ein */
+    fun kind(ctx: Context) = cfg(ctx).kind || System.currentTimeMillis() < prefs(ctx).getLong("kindBis", 0)
 
     fun inSperrzeit(c: Cfg): Boolean {
         fun m(x: String) = Regex("^(\\d{1,2}):(\\d{2})$").find(x)?.groupValues?.let { it[1].toInt() * 60 + it[2].toInt() }
@@ -86,6 +87,8 @@ object Schutz {
             "sprache" -> Texte.setzen(a, m.optString("sprache"))
             "ausGemeldet" -> prefs(a).let { it.edit().putInt("ausMinuten", maxOf(0, it.getInt("ausMinuten", 0) - m.optInt("minuten"))).apply() }
             "entfernen" -> entfernen(a)
+            "kind" -> if (m.optString("was") == "ende") { prefs(a).edit().remove("kindBis").commit(); Loeschschutz.ausschalten(a) }
+                else prefs(a).edit().putLong("kindBis", System.currentTimeMillis() + 60 * 60_000).commit()
             "dateiWeg" -> Dateien.ausDownloads(a, m.optString("path"))
             "ablegen" -> Dateien.inDownloads(a, m.optString("path"))
             "updateBereit" -> Aktualisieren.bereit(a, m.optString("datei"), m.optString("version"))
@@ -97,11 +100,8 @@ object Schutz {
         val p = prefs(a)
         val s = try { JSONObject(p.getString("s", "{}")!!) } catch (e: Exception) { JSONObject() }
         p.edit().putString("s", s.put("geschuetzt", false).toString()).putBoolean("filterGewollt", false).putLong("entfernenBis", System.currentTimeMillis() + 3 * 60_000).putLong("stand", System.currentTimeMillis()).commit()
-        try { (a.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).removeActiveAdmin(ComponentName(a, Admin::class.java)) } catch (e: Exception) { }
         Systemfilter.ausschalten()
-        Handler(Looper.getMainLooper()).postDelayed({
-            try { a.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:" + a.packageName))) } catch (e: Exception) { }
-        }, 1200)
+        Loeschschutz.aufheben(a)
     }
 
     fun anfrage(a: MainActivity, m: JSONObject, antwort: (Any?) -> Unit) {
@@ -111,6 +111,10 @@ object Schutz {
             "wege" -> antwort(JSONArray(listOf("tel:117", "sms:117", "whatsapp://send").filter { Intent(Intent.ACTION_VIEW, Uri.parse(it)).resolveActivity(a.packageManager) != null }.map { it.substringBefore(':') }))
             "wlan" -> antwort(wlan(a))
             "status" -> antwort(status(a))
+            // «Eltern fragen»: Das Kind wählt selbst, womit es die Nachricht schickt
+            "teilen" -> antwort(try {
+                a.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m.optString("text")), null)); true
+            } catch (e: Exception) { false })
             else -> antwort(null)
         }
     }
@@ -144,7 +148,9 @@ object Schutz {
         val out = l.mapNotNull { pkg ->
             try {
                 val ai = pm.getApplicationInfo(pkg, 0)
-                JSONObject().put("pkg", pkg).put("label", pm.getApplicationLabel(ai).toString()).put("icon", symbol(pm.getApplicationIcon(ai)))
+                val name = pm.getApplicationLabel(ai).toString()
+                JSONObject().put("pkg", pkg).put("label", name).put("icon", symbol(pm.getApplicationIcon(ai)))
+                    .put("bilder", if (!Bildwaechter.geht || Bildwaechter.privat(ctx, pkg, name)) "nie" else if (Bildwaechter.vorschlag(pkg)) "vorschlag" else "ja")
             } catch (e: Exception) { null }
         }.sortedBy { it.optString("label").lowercase() }
         return JSONArray(out)
@@ -163,7 +169,7 @@ object Schutz {
         return ctx.packageManager.queryIntentActivities(i, PackageManager.MATCH_ALL).map { it.activityInfo.packageName }.toSet() - ctx.packageName
     }
 
-    /** Alle Apps, die ein VPN aufbauen können (ausser Lumen): sie würden den Systemfilter ersetzen. */
+    /** Alle Apps, die ein VPN aufbauen können (ausser Lumen): sie würden den Systemfilter ersetzen oder den Schutz im WLAN umgehen. */
     fun vpnApps(ctx: Context): Set<String> = try {
         ctx.packageManager.queryIntentServices(Intent("android.net.VpnService"), PackageManager.MATCH_ALL).map { it.serviceInfo.packageName }.toSet() - ctx.packageName
     } catch (e: Exception) { emptySet() }
@@ -197,7 +203,6 @@ object Schutz {
         val l = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
         return l.split(':').any { it.startsWith(ctx.packageName + "/") }
     }
-    fun adminAn(ctx: Context) = (ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).isAdminActive(ComponentName(ctx, Admin::class.java))
     fun akkuOk(ctx: Context) = (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
 
     fun standardBrowser(ctx: Context) = try { ctx.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_BROWSER) } catch (e: Exception) { false }
@@ -207,15 +212,20 @@ object Schutz {
     } catch (e: Exception) { false }
 
     fun status(ctx: Context): JSONObject = JSONObject()
-        .put("waechter", waechterAn(ctx)).put("admin", adminAn(ctx)).put("filter", Systemfilter.laeuft)
-        .put("filterBereit", VpnService.prepare(ctx) == null).put("akku", akkuOk(ctx))
+        .put("waechter", waechterAn(ctx)).put("play", BuildConfig.PLAY && !Loeschschutz.erlaubt(ctx)).put("kind", kind(ctx)).put("admin", Loeschschutz.an(ctx)).put("filter", Systemfilter.laeuft)
+        .put("filterGeht", Systemfilter.GEHT).put("akku", akkuOk(ctx))
         .put("geschuetzt", cfg(ctx).geschuetzt).put("privatesDns", Systemfilter.privatesDnsFest(ctx))
         .put("standard", standardBrowser(ctx)).put("eingeschraenkt", !waechterAn(ctx) && eingeschraenkt(ctx))
+        .put("bilderGeht", Bildwaechter.geht).put("bilder", JSONArray(cfg(ctx).bilder.filter { Bildwaechter.geht && installiert(ctx, it) }.map { name(ctx, it) }.sorted()))
         .put("nutzung", nutzung(ctx)).put("lumenSek", if (prefs(ctx).getString("tag", "") == heute()) prefs(ctx).getLong("z:" + ctx.packageName, 0) else 0)
         .put("ausMinuten", if (Waechter.verbunden) prefs(ctx).getInt("ausMinuten", 0) else luecke(ctx))
 
+    private fun installiert(ctx: Context, pkg: String) = try { ctx.packageManager.getApplicationInfo(pkg, 0); true } catch (e: Exception) { false }
+    private fun name(ctx: Context, pkg: String) = ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString()
+
     /** Android-Liste der Bedienungshilfen; der Lumen-Wächter wird kurz hervorgehoben, wo der Hersteller das vorsieht. */
-    fun waechterSeite(a: MainActivity) {
+    fun waechterSeite(a: MainActivity) = Zustimmung.fragen(a, "waechter") { if (it) waechterOeffnen(a) }
+    private fun waechterOeffnen(a: MainActivity) {
         val name = ComponentName(a, Waechter::class.java).flattenToString()
         a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).putExtra(":settings:fragment_args_key", name)
             .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", name) }))
@@ -226,17 +236,15 @@ object Schutz {
         when (m.optString("a")) {
             "status" -> antwort(status(a))
             "waechter" -> { waechterSeite(a); antwort(true) }
+            "bilderFragen" -> Zustimmung.fragen(a, "bilder") { ok -> antwort(ok) }
             "appInfo" -> { a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.packageName))); antwort(true) }
             "standard" -> a.standardFragen { ok -> antwort(ok) }
-            "admin" -> {
-                a.startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                    .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(a, Admin::class.java))
-                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, Texte.t(a, "adminWarum")))
-                antwort(true)
-            }
+            "admin" -> { Loeschschutz.einschalten(a); antwort(true) }
             "filter" -> a.systemfilterStarten { ok -> antwort(ok) }
             "akku" -> {
-                try { a.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.packageName))) }
+                // Google Play erlaubt die direkte Frage nur wenigen Apps: dort die Android-Liste öffnen
+                if (BuildConfig.PLAY) a.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                else try { a.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.packageName))) }
                 catch (e: Exception) { a.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                 antwort(true)
             }

@@ -3,47 +3,71 @@
   "christlich": {
    "untertitel": "With Christ towards a free heart",
    "tage": {
+    "1": {
+     "i": "Today you begin a path of 90 days. God loves you, and that is exactly why he speaks plainly to you: pornography and masturbation are sin. They separate you from him and turn people into goods. He wants to free you from this. To the woman caught in adultery Jesus says both things: “Neither will I condemn thee. Go, and now sin no more” (John 8:11). This path will cost you something. When you fall, you get up, confess it to God and walk on. You do not walk alone; Christ walks with you."
+    },
     "3": {
-     "i": "Guilt says: “I did something wrong.” Shame says: “I am wrong.” Guilt leads to conversion, shame into hiding, and in hiding the habit grows. The old spiritual teachers already knew: evil wants everything to stay secret. Whoever brings it into the light takes away its power."
+     "i": "Guilt says: “I have done evil.” That is true, and it is good to say so. Contrition hurts, but it leads home. False shame says: “I am lost, there is no help for me.” That is a lie, and it drives you into hiding. Evil wants everything to stay secret. Whoever brings his sin into the light takes away its power."
+    },
+    "5": {
+     "i": "The urge feels as if it will keep getting stronger until you give in. That is not true. It rises like a wave, reaches a peak and falls again if you do not feed it. You still have to fight, and at once: call on God and walk away. In this battle Paul advises not standing your ground but flight: “Fly fornication” (1 Cor 6:18). Feeling an urge is not a sin. What matters is what your will does with it."
+    },
+    "8": {
+     "vor": "If I fall, then I kneel down at once, say “Father, I have sinned” and tell my trusted person the same day."
     },
     "9": {
-     "i": "God’s mercy is greater than any fall. It is not a reward for good days, but a gift especially for the hard ones. The Bible is full of people who fell and whom God met anew: David, Peter, Paul.",
-     "a": "Read Psalm 51 slowly and pray five times “Jesus, I trust in you”.",
-     "f": "Where do I find it hard to accept mercy?"
+     "i": "No sin is greater than God’s mercy. David, Peter and Paul fell deeply, and God forgave them. But mercy does not mean that sin does not matter. It cost Christ his life. Whoever sins while counting on forgiveness makes a mockery of it. Whoever repents is forgiven, even the worst. So have both: reverence before God and boundless trust.",
+     "vor": "If I think of my faults today, then I say: “Lord Jesus, have mercy on me.”",
+     "a": "Read Psalm 51 slowly. In it David glosses over nothing. Then pray five times slowly “Lord Jesus, have mercy on me”.",
+     "f": "Do I take mercy too lightly, or do I trust it too little?",
+     "g": "Lord Jesus, you have loved me unto death, and I have answered you with sin. Forgive me. Never let me take advantage of your love, and never let me doubt it. Amen."
+    },
+    "10": {
+     "i": "Some people believe that God forgives and still go on carrying their old sins around with them. If you have repented and confessed your guilt before God, he no longer holds it against you, and neither should you. What remains is the task of making good what you can and thanking God with your life. And if you have not yet confessed anything? Then the unrest within you is no enemy. It is calling you.",
+     "vor": "If a confessed sin troubles me today, then I say “It is forgiven” and thank God for it. If it has not been confessed, then I confess it now.",
+     "a": "Write down what still weighs on you. Make two columns: “already confessed” and “still to confess”. Cross out the first. Take the second with you to day 13."
     },
     "12": {
-     "i": "A slip is a single step. A relapse means giving up and returning to old patterns. A deeply ingrained habit is not overcome in a day, and God knows that. That is not a licence, but a reason for hope. If you fall several times in quick succession, it is a sign to get more help, not proof that you are failing.",
-     "a": "Decide what you will do within 24 hours after a fall: confess it before God, tell your trusted person, adjust your plan. It goes into your plan. Under “Help services” you will find professionals if you need more support."
+     "i": "A slip is a single step. A relapse means giving up and returning to old patterns. Two things are true. The first: the act is and remains sin, even the hundredth time. The second: a deeply ingrained habit is not overcome in a day, and God knows your heart. That is not a licence. You are bound to use the means you have. If you fall several times in quick succession, get more help.",
+     "a": "Decide what you will do within 24 hours after a fall: repent, confess before God, write to your trusted person, adjust your plan. It goes into your plan. Under “Help services” you will find professionals if you need more support."
     },
     "13": {
-     "t": "Confessing as a new beginning",
+     "t": "Confessing honestly",
      "v": [
-      "If we confess our sins, he is faithful and just, and will forgive our sins and cleanse us from all unrighteousness.",
-      "1 Joh 1,9"
+      "Confess therefore your sins one to another: and pray one for another, that you may be saved.",
+      "Jak 5,16"
      ],
-     "i": "What you speak out before God loses its power in hiding. He is not a judge waiting to condemn you, but a Father who forgives. Many become even freer when they also tell a pastor or a mature Christian.",
-     "vor": "If I fall, then I bring it honestly before God the same day.",
-     "a": "Bring what weighs on you before God today in an honest prayer. Think about which pastor or mature Christian you could talk to about it.",
-     "f": "What keeps me from confessing honestly?",
-     "g": "Lord Jesus, you forgive. Give me courage to be honest before you and before people. Amen."
+     "i": "Whoever merely says “I’m just a sinner” has not yet confessed anything. To confess means to call the sin by its name, without excuses and without blaming others. First before God: repent, confess, firmly resolve not to do it again. James goes even further and says: “one to another”. Saying out loud before another person what happened costs a great deal, and that is exactly what sets you free. Details are not needed; the truth is.",
+     "vor": "If I fall, then I confess it before God the same day and do not wait until I feel better.",
+     "a": "Take 15 minutes. Ask God for light, go through the Ten Commandments and write down what you find. Then say it aloud before him. After that, think about which pastor or mature Christian you will tell in the next few days, and arrange a time.",
+     "f": "Is there a sin that I have so far kept quiet about or played down?",
+     "g": "O God, I am heartily sorry for having offended you, for you are good and you love me. I will sin no more and avoid the occasions of sin. Have mercy on me. Amen.",
+     "hilfe": "Are you constantly plagued by doubts about whether you are really forgiven? Then do not keep confessing the same thing over and over again. Talk to a pastor about it and keep to what he tells you."
+    },
+    "14": {
+     "i": "The word of day 1 returns: God makes things new, not only at the beginning but every time you turn back. After two weeks you know what to do after a fall: repent, confess, get up, walk on. The goal remains not to fall any more. Some people now feel restless or irritable, others hardly notice anything. Neither says anything about whether you will make it."
+    },
+    "16": {
+     "vor": "If an impure thought comes, then I say at once “Lord Jesus” and turn to what I am doing right now."
     },
     "18": {
-     "i": "Since day 1 you have done a short review every evening. Today you learn a fuller form that Christians have practised for centuries: give thanks, ask for light, look at the day, ask for forgiveness, entrust tomorrow to God. Five minutes that make the day honest."
+     "i": "Since day 1 you have been making a short review every evening. Today you learn a fuller form that Christians have practised for centuries: give thanks, ask for light, look at the day, ask for forgiveness, make a resolution for tomorrow. Do not hurry past the fourth step. Contrition is more than regret: you are sorry because you have hurt God. Five minutes that make the day honest."
     },
     "19": {
      "t": "Community that strengthens",
      "v": [
-      "Let us not neglect to meet together, but encourage one another.",
-      "Hebr 10,25"
+      "And let us consider one another, to provoke unto charity and to good works.",
+      "Hebr 10,24"
      ],
-     "i": "You are not fighting only with tools, but from a source. In worship, at the Lord’s Supper and in the community of believers you are strengthened. Whoever believes alone grows tired more quickly.",
-     "vor": "If I grow tired this week, then I still go to church.",
+     "i": "No one keeps believing on his own for long. The Letter to the Hebrews openly rebukes some for making a habit of no longer coming to the assembly. In worship you hear God’s word even when it does not suit you, and people notice when you are missing. You need both in this battle. Do not go to the Lord’s Supper casually either: “Let a man prove himself,” writes Paul (1 Cor 11:28). First put in order what stands between you and God.",
+     "vor": "If I don’t feel like it on Sunday, then I go to church all the same.",
      "a": "Plan a church service or a meeting with other Christians firmly for this week.",
+     "f": "Who would notice if my faith grew tired?",
      "g": "Lord, thank you for the community of believers. Strengthen me through it. Amen."
     },
     "21": {
      "v": [
-      "Be strong and of good courage, do not fear; for it is the Lord your God who goes with you.",
+      "Do manfully and be of good heart: fear not, for the Lord thy God he himself is thy leader.",
       "Dtn 31,6"
      ],
      "g": "Thank you, Lord, for these three weeks. You go with me. Amen."
@@ -51,14 +75,37 @@
     "22": {
      "t": "Being a guardian",
      "v": [
-      "Keep your heart with all vigilance, for from it flow the springs of life.",
+      "With all watchfulness keep thy heart, because life issueth out from it.",
       "Spr 4,23"
      ],
      "i": "In the Bible, Joseph is a man who said little and acted. He protected what was entrusted to him and set out in the middle of the night when danger threatened. You too may protect what is entrusted to you: your heart, your time, the people around you.",
      "g": "Lord, make me a faithful guardian of all you have entrusted to me. Amen."
     },
+    "26": {
+     "i": "Exercise is one of the best tools against the urge. For other addictions, such as smoking, it is well established: just ten to fifteen minutes of brisk movement noticeably reduce a strong craving for a while. People who move regularly sleep better, are less irritable and feel empty less often. Exercise does not replace a conversation or prayer, but it gives you solid ground. That is why every day of this path includes a small movement goal."
+    },
+    "27": {
+     "i": "Some apps really do serve you. Others are only there because they always have been, and every day they cost you time, peace and sometimes more. Today you go through them one by one and ask: do I need you, or have I just got used to you?\n\nGiving things up hurts. Jesus says so openly: “If any man will come after me, let him deny himself and take up his cross daily and follow me” (Luke 9:23). There is no following him without renunciation. What you let go of makes room for him.",
+     "g": "Lord, you know what I am attached to. I give it to you, even if it hurts. You are worth more to me. Amen."
+    },
+    "30": {
+     "i": "Some triggers lie outside you: alone at home, late at night, a particular device, a hotel room, holidays without structure. Whoever knows them and seeks them out without need is playing with fire and is already responsible for that. Jesus says it is better to tear out your eye than to let it lead you into sin (Matt 5:29). That is an image, but he means it seriously: part with whatever brings you down."
+    },
+    "31": {
+     "i": "The prophet Elijah was at the end of his strength and wanted to die. God did not preach him a sermon but first gave him bread, water and sleep. Hunger, anger, loneliness and tiredness make everyone vulnerable. They do not excuse sin, but they show you where you are open to attack. A city strengthens its wall where it is weakest. Do the same."
+    },
+    "33": {
+     "g": "Lord, be my protection and my strength in the battle. Amen."
+    },
     "41": {
      "i": "Behind boredom, loneliness, pressure and hurt there is often a deeper longing: for closeness, rest, recognition or aliveness. The church father Augustine wrote: “Our heart is restless until it rests in you.” The longing is good. The point is to satisfy it where it is truly fulfilled."
+    },
+    "48": {
+     "i": "You do not talk with temptation. Eve answered the serpent, and that is how it began. Jesus met the devil with nothing but the word of God and sent him away. If an excuse comes into your mind, show it the door: “This is a thought, and I do not want it.” Then pray briefly and do the next thing that needs doing. Whoever faces temptation bravely takes away its strength. Whoever negotiates with it lends it more."
+    },
+    "51": {
+     "vor": "If I would like something today that I do not need, then I deliberately go without it once and pray briefly instead.",
+     "a": "Choose a fixed day of the week on which you give something up, for example a meal, sweets, alcohol or screen entertainment. Use the time you gain for prayer. For today, one is enough. Keep a sense of measure: fasting should make you free, not ill and not proud."
     },
     "53": {
      "i": "The first Christians already prayed this psalm verse in every trouble, day and night. A short prayer needs no concentration and fits every moment. It reminds you that you are not alone in the wave."
@@ -66,7 +113,7 @@
     "54": {
      "t": "Under God’s wings",
      "v": [
-      "He will cover you with his pinions, and under his wings you will find refuge.",
+      "He will overshadow thee with his shoulders: and under his wings thou shalt trust.",
       "Ps 91,4"
      ],
      "i": "Psalm 91 is a psalm of protection that people have prayed in danger for thousands of years. It describes God like a bird sheltering its young under its wings. Whoever knows it by heart has a strong prayer in temptation.",
@@ -74,6 +121,9 @@
      "a": "Learn Psalm 91:1–4 by heart and pray it today in every difficult situation.",
      "f": "Where do I seek refuge when things get hard?",
      "g": "Lord, you are my refuge and my fortress, my God, in whom I trust. Amen."
+    },
+    "56": {
+     "i": "Your emergency plan is now complete: flee, pray, breathe calmly, call someone, do something good. And you have a weapon that works beforehand: giving something up on a fixed day every week. The emergency button in Lumen shows you the plan whenever you need it."
     },
     "58": {
      "t": "Silence before God",
@@ -88,7 +138,7 @@
     "60": {
      "t": "Giving thanks and praise",
      "v": [
-      "My soul magnifies the Lord, and my spirit rejoices in God my Saviour.",
+      "My soul doth magnify the Lord. And my spirit hath rejoiced in God my Saviour.",
       "Lk 1,46–47"
      ],
      "i": "In her song Mary praised God in the middle of an uncertain situation. Praise changes the view: away from what is missing, towards what God is doing. Whoever praises has less room for emptiness.",
@@ -98,7 +148,7 @@
      "g": "Lord, my soul praises your greatness. Thank you for all you do for me. Amen."
     },
     "61": {
-     "i": "You do not have to manage everything by your own strength. The Holy Spirit lives in you and prays in you, even when words fail you. He gives not only strength against evil, but joy in what is good."
+     "i": "You do not have to manage everything by your own strength. The Holy Spirit wants to dwell in you, and your body is his temple. But Paul also warns us not to grieve him (Eph 4:30). Whoever knowingly remains in sin grows deaf to his voice. Whoever turns back hears him again. He gives you not only strength against evil but joy in what is good."
     },
     "62": {
      "i": "Paul describes the spiritual battle with the image of armour: truth, righteousness, faith, the word of God. The struggle for a pure heart is not only psychology. But you do not stand in it alone.",
@@ -107,25 +157,46 @@
      "g": "Lord, I put on your armour: truth, righteousness, faith and your word. Be my protection. Amen."
     },
     "64": {
-     "i": "The last stage begins with good news: your sexuality is good. God created it; it is not an enemy. Purity does not mean despising it, but placing it within love, with body and soul."
+     "i": "The final stage begins with good news: your sexuality is good. God created it, and he has given it a place: marriage between man and woman, faithful and for ever. There it is holy. Outside it, it promises what it cannot keep and becomes sin. Purity does not mean despising it. It means thinking so highly of it that you do not squander it."
     },
     "66": {
-     "i": "The philosopher and later Pope John Paul II wrote that the opposite of love is not hatred, but using a person. Love asks: What is good for you? Using asks: What do I get out of it? Every day in freedom is practice in this love."
+     "i": "There are two ways of loving. You love a friend by wanting good for him. People also say they love wine, but there you do not want its good, you want to have it. Pornography turns people into wine: you enjoy them, and then you put them away. Christ loved the other way round. He did not want to have anything; he gave his life. Every pure day is practice in this love."
     },
     "67": {
-     "i": "The body says something. In marriage it says “I give myself to you completely and for ever”. Pornography makes the body lie: it shows self-giving where there is none. Whoever understands this does not seek less love, but real love.",
-     "a": "Read 1 Corinthians 6:12–20 slowly and write down one thought that touches you."
+     "i": "Paul writes to the Corinthians without beating about the bush, and Corinth was a city full of temptations. Your body is not your plaything. It is a temple of the Holy Spirit, and God will raise it up. In marriage man and woman give themselves to each other wholly and for ever, with their bodies too. Pornography shows self-giving where there is none. It lies with what God has made good.",
+     "a": "Read 1 Cor 6:12–20 twice, slowly. Copy out the sentence that strikes you most and put it where your device lies in the evening."
+    },
+    "68": {
+     "ls": {
+      "beziehung": {
+       "i": "Faithfulness begins before marriage, and it shows itself in waiting. What belongs to marriage remains reserved for marriage. That is hard today and is often smiled at. It is a great proof of love all the same: I want you wholly, and so I do not take in advance what I have not yet promised you. If you have already crossed this line, confess it before God and make a new start together today, with clear agreements."
+      },
+      "verheiratet": {
+       "i": "In marriage, faithfulness is more than not cheating. Jesus speaks of adultery in the heart (Matt 5:28). Pornography is a form of infidelity, even if your spouse knows nothing about it. That hurts to hear. But you said yes before God, and he gives you the strength to keep it. Wounded trust can grow again: with contrition, honesty, patience and often with support."
+      },
+      "getrennt": {
+       "i": "If you are widowed, your love remains true, and you may grieve for the person you have lost. If you are separated or divorced, hear how seriously Jesus takes marriage: “What therefore God hath joined together, let no man put asunder” (Matt 19:6). He does not say it to condemn you. Do not look for a quick substitute, neither on the screen nor in another person. Work out what is right for you now in prayer and with a pastor who takes the Bible seriously."
+      }
+     }
+    },
+    "73": {
+     "i": "Real friendship is one of the strongest remedies for emptiness. Friends who share your values make you stronger. Many find support in a group: a prayer group, a men’s or women’s circle, a home group in their church."
     },
     "76": {
-     "i": "Sunday is a gift: a day for rest, for worship, for people and for creation. Whoever does not shape it easily loses it to the screen. A good Sunday gives strength for the whole week.",
+     "i": "Sunday is the Lord’s day. “Remember that thou keep holy the sabbath day” is a commandment and not a recommendation. Worship is part of it, even if you are tired or do not feel like it. God does not ask this because he needs it but because you need it. Afterwards there is time for rest, for people and for creation. Whoever does not give Sunday to God easily loses it to the screen.",
+     "vor": "If Sunday comes, then worship has its fixed place and everything else is arranged around it.",
      "a": "Plan your next Sunday: church, something with people, something in nature, real rest."
     },
+    "79": {
+     "a": "Write down your risky times and, for each, what you will do beforehand: protect devices, tell people, look for a church service where you are staying, plan the days.",
+     "g": "Lord, let me keep watch. Grant me a good life and one day a good death, in your grace. Amen."
+    },
     "82": {
-     "i": "The path does not end on day 90. Whoever stays accompanied stays free. Think about how to continue: regular conversations with your trusted person, a group in your church, perhaps a pastor."
+     "i": "The path does not end on day 90. Whoever stays accompanied stands firm more easily. Settle three things today: regular conversations with your trusted person, a fixed place in a church community, and a pastor or mature Christian who may ask you how things really are."
     },
     "85": {
      "t": "Role models in faith",
-     "i": "The Bible tells of people who were not flawless: David fell deeply and found his way back, Peter denied Jesus and became the rock of the church. Later too there were Christians whose lives give courage. A role model in faith accompanies you for a lifetime.",
+     "i": "The Bible does not hide how deeply its great figures fell. David committed adultery and had a man killed. Peter denied Jesus three times. What mattered was what came next: David confessed without excuses; Peter wept bitterly and later gave his life for Christ. Do not look for a role model who is comfortable. Look for one who turned back.",
      "vor": "When it gets hard, then I think of my role model.",
      "a": "Choose a person from the Bible or from the history of faith as your role model and read something about them.",
      "f": "Which role model speaks to me, and why?",
@@ -135,10 +206,14 @@
      "a": "Pray today for everyone struggling with the same temptation, in your own words or with the Lord’s Prayer."
     },
     "87": {
-     "i": "A plan of life holds on to good habits so they do not disappear in everyday life. Five fixed points are enough, for example prayer, Bible, sleep, exercise and community. It is not a law but a handrail.",
+     "i": "A plan of life holds on to what you have resolved, so that it does not disappear in everyday life. Five fixed points are enough: daily prayer, the Bible, worship on Sunday, going without something once a week, and enough sleep and exercise. Do not take on too much. But what you take on, keep, even on days when you do not feel like it. Prayer and worship are not optional here.",
+     "a": "Write your plan of life with five fixed points for the time after this path. If possible, show it to a pastor or your trusted person. It goes into your plan.",
      "ls": {
       "verheiratet": {
-       "i": "A plan of life holds on to good habits so they do not disappear in everyday life. Five fixed points are enough, for example prayer, Bible, sleep, exercise and time together as a couple. It is not a law but a handrail for you and your marriage."
+       "i": "A plan of life holds on to what you have resolved, so that it does not disappear in everyday life. Five fixed points are enough: daily prayer, together too if possible, the Bible, worship on Sunday, going without something once a week and fixed time for the two of you. Do not take on too much. But what you take on, keep. You bear responsibility before God, for your spouse and your children too."
+      },
+      "geweiht": {
+       "i": "A plan of life holds on to what you have promised, so that it does not disappear in your ministry. Five fixed points are enough: daily prayer, the Bible for yourself and not only for others, spiritual direction, renunciation and rest, community. What you take on, keep. The people entrusted to you live from it too."
       }
      }
     },
@@ -146,13 +221,8 @@
      "a": "Read your sentence from day 1. Write a short review: What has changed? Prepare something lovely for tomorrow: a church service, a meeting, a celebration."
     },
     "90": {
-     "a": "Celebrate today! Tell your trusted person about it and thank God in church or in prayer. Tomorrow your certificate awaits."
-    },
-    "26": {
-     "i": "Exercise is one of the best tools against the urge. For other addictions, such as smoking, it is well established: just ten to fifteen minutes of brisk movement noticeably reduce a strong craving for a while. People who move regularly sleep better, are less irritable and feel empty less often. Exercise does not replace a conversation or prayer, but it gives you solid ground. That is why every day of this path includes a small movement goal."
-    },
-    "33": {
-     "g": "Lord, be my protection and my strength in the battle. Amen."
+     "vor": "If I wake up tomorrow, then I thank God and begin anew.",
+     "a": "Celebrate today! Thank God in worship or in prayer, and tell your trusted person about it. Tomorrow your certificate awaits."
     }
    }
   },
@@ -161,10 +231,10 @@
    "text": "Each day a word to reflect on, a reflection, an intention, an exercise, two minutes of review in the evening and a moment of silence. Along the way your personal plan for hard moments grows. Each day opens on its own day. At the end a certificate awaits you.",
    "tage": {
     "1": {
-     "i": "Today you begin a path of 90 days. It is not a test you pass or fail: if you fall, you get up and keep going, and no day is lost. Freedom is not first of all a prohibition, but a yes to a free heart, to real closeness and to the person you want to be. You are not walking this path alone."
+     "i": "Today you begin a path of 90 days. Let’s be open: pornography turns people into goods, and it makes you small. It takes away your time, your honesty and your free gaze at others. You cannot know whether everyone in those pictures is there of their own free will. You are worth more than this habit, and so are the others. This path will cost you something. When you fall, you get up, own it and walk on. You do not walk it alone."
     },
     "2": {
-     "i": "Behind many temptations lies a good longing: to be seen, accepted, touched. This longing is not your enemy; it is part of being human. The screen promises to satisfy it and leaves you emptier. You do not have to earn your worth, not even with 90 good days.",
+     "i": "Behind many temptations lies a good longing: to be seen, accepted, touched. This longing is not your enemy; it is part of being human. The screen promises to satisfy it and leaves you emptier than before. You do not have to earn your worth, not even with 90 good days. But being valuable does not mean that you should leave everything as it is. Precisely because you are worth it, ask something of yourself.",
      "a": "Three minutes of silence. Say slowly to yourself: “I am valuable, just as I am.” Notice what it stirs in you, even if it is resistance."
     },
     "3": {
@@ -172,7 +242,8 @@
       "The curious paradox is that when I accept myself just as I am, then I can change.",
       "Carl Rogers"
      ],
-     "i": "Guilt says: “I did something wrong.” Shame says: “I am wrong.” Guilt leads to change, shame into hiding, and in hiding the habit grows. What stays secret keeps its power. Whoever brings it into the light takes that power away.",
+     "i": "Guilt says: “I have done something wrong.” That is unpleasant and useful, because it can be changed. Shame says: “I am wrong, there is no help for me.” That is a lie, and it drives you into hiding. Do not talk yourself out of the guilt, and do not believe a word shame says. What stays secret keeps its power. Whoever brings it into the light takes that power away.",
+     "vor": "If the thought comes today “I am hopeless”, then I answer: “I have made mistakes, and I can change that.”",
      "a": "Write down the sentence shame tells you most often. Next to it, write what a good friend would say to you about it."
     },
     "5": {
@@ -180,11 +251,13 @@
       "You can’t stop the waves, but you can learn to surf.",
       "Jon Kabat-Zinn"
      ],
-     "a": "Learn the emergency sequence: stop, breathe, stand up, say a calm sentence, walk away. Practise it once while everything is calm. The emergency button in Lumen shows it to you."
+     "i": "The urge feels as if it will keep getting stronger until you give in. That is not true. It rises like a wave, reaches a peak and falls again if you do not feed it. But it does not work by itself: you have to act, and at once. Stand up and walk away. Whoever stays sitting and negotiates has usually already lost. You cannot help the urge. You can help what you do next.",
+     "vor": "If the urge comes, then I say “No, not now”, stand up and leave the room.",
+     "a": "Learn the emergency sequence: stop, stand up, walk away, breathe, say a calm sentence. Practise it once while everything is calm. The emergency button in Lumen shows it to you."
     },
     "6": {
      "v": [
-      "The plans of the diligent lead surely to abundance.",
+      "The thoughts of the industrious always bring forth abundance.",
       "Spr 21,5"
      ],
      "i": "In the moment of temptation, we think badly. That is why we decide beforehand. Whoever phrases an intention as “If…, then…” carries it out much more often; it is one of the best-supported findings in psychology. Today you write down your way out."
@@ -194,55 +267,65 @@
       "Fall down seven times, stand up eight.",
       "Japanese proverb"
      ],
-     "i": "After a fall, shame speaks up: “Give up, you won’t make it anyway.” That is exactly when the next step counts most. Whoever gets up quickly loses little. The most important thing after a fall: do not stay down.",
-     "vor": "If I fall, then I get up at once, not only when I feel good again.",
-     "a": "Write down a sentence you want to tell yourself after a fall, as kindly as you would say it to a friend."
+     "i": "After a fall, shame speaks up: “Give up, you’ll never manage it anyway.” Do not believe it. But do not play it down either, and do not blame anyone else. Tell yourself what is true: that was me, and I do not want it any more. Then get up, and do it now. Whoever gets up quickly loses little. Whoever stays down often falls a second time the same evening.",
+     "vor": "If I fall, then I get up at once and tell my trusted person the same day.",
+     "a": "Write down a sentence you want to say to yourself after a fall: honest and without insults, like a good friend who takes you seriously.",
+     "f": "How do I deal with my mistakes: do I hide them, or do I own them?"
     },
     "9": {
-     "i": "Being kind to yourself is not weakness. Studies show that people who treat themselves kindly after a mistake have more strength to do better than those who condemn themselves. A fall is a moment, not a verdict on your whole life.",
-     "vor": "When I think about my mistakes today, then I put a hand on my heart and say: “This is hard, and I am not alone in it.”",
-     "a": "Practise the short self-compassion break three times today: notice that it is hard; know that others experience something similar; say something kind to yourself."
+     "i": "Being kind to yourself is not weakness. Whoever only insults himself after a mistake often ends up making the next one. But kind does not mean indulgent. A good coach does not shout at you, and he does not leave you sitting on the bench either. He says: that was not good, and you can do better. Talk to yourself like that. A fall is a moment and not a verdict on your life.",
+     "vor": "If I think of my mistakes today, then I say: “That was wrong. I’ll do better now.”",
+     "a": "Practise three steps three times today: say what happened without glossing over it; stop insulting yourself; take the next good step at once.",
+     "f": "Am I too indulgent with myself, or too cruel?"
     },
     "10": {
      "v": [
       "Forgiveness does not change the past, but it does enlarge the future.",
       "Paul Boese"
      ],
-     "i": "Some can easily forgive others, but not themselves. They keep punishing themselves, often with exactly the feelings that lead to the next fall. Forgiving yourself does not mean approving of everything. It means putting down the burden so you can move on.",
-     "vor": "If I condemn myself today, then I say: “I may begin again.”",
-     "a": "Write a short letter to yourself, the way a wise and loving friend would write it to you."
+     "i": "Forgiving yourself does not mean thinking everything was fine. First comes responsibility: what did I do, and whom did it harm? Then comes making amends, as far as possible. And then you may put the burden down. Whoever leaves out the first step makes it too easy for himself. Whoever leaves out the last goes on punishing himself, often with the very feelings that lead to the next fall.",
+     "vor": "If something from the past troubles me today, then I ask: “Can I still make it good?” If so, I do it. If not, I let it go.",
+     "a": "Write down what still weighs on you. Make two columns: “done” and “still to make good”. Cross out the first. From the second, choose one point to tackle this week.",
+     "f": "What have I not yet taken responsibility for?"
+    },
+    "11": {
+     "i": "A fall is serious. Do not play it down, and do not make a drama of it either. Own it first. Then resolve to do something, and be precise, because “I’ll be more careful” changes nothing. Four questions help: What came before? Where should I have walked away? What was I missing? What will I change from today? That way you do not just get up, you get up wiser.",
+     "vor": "If I fall, then I own it first, and the next day I answer the four questions honestly."
     },
     "12": {
      "v": [
-      "Let us run with perseverance the race that is set before us.",
+      "Let us run by patience to the fight proposed to us.",
       "Hebr 12,1"
      ],
-     "i": "A slip is a single step. A relapse means giving up and returning to old patterns. A deeply ingrained habit is not overcome in a day. That is not a licence, but a reason to be patient with yourself. If you fall several times in quick succession, it is a sign to get more help, not proof that you are failing.",
-     "a": "Decide what you will do within 24 hours after a fall: tell your trusted person, answer the four questions, adjust your plan. It goes into your plan. Under “Help services” you will find professionals if you need more support."
+     "i": "A slip is a single step. A relapse means giving up and returning to old patterns. A deeply ingrained habit is not overcome in a day. That explains why it is hard, but it is no excuse. You are not to blame for every feeling, but you are responsible for whether you use the means you have. If you fall several times in quick succession, get more help.",
+     "a": "Decide what you will do within 24 hours after a fall: own it, write to your trusted person, answer the four questions, adjust your plan. It goes into your plan. Under “Help services” you will find professionals if you need more support."
     },
     "13": {
-     "t": "Speaking out as a new beginning",
+     "t": "Saying what happened",
      "v": [
-      "He who conceals his transgressions will not prosper, but he who confesses and forsakes them will obtain mercy.",
+      "He that hideth his sins, shall not prosper: but he that shall confess, and forsake them, shall obtain mercy.",
       "Spr 28,13"
      ],
-     "i": "What is spoken out loses its power in hiding. Many find that an honest conversation after a fall is the moment they truly get up again. It needs no details, only the truth, and a person who listens without judging.",
-     "vor": "If I fall, then I tell a trusted person soon and do not wait until I feel better.",
-     "a": "Think about whom you would tell after a fall, and agree with that person that you may get in touch then.",
-     "f": "What keeps me from being honest?"
+     "i": "What you say out loud loses its hidden power. But say it properly. “It didn’t go so well” is not yet the truth. Say what it was and roughly how often, without excuses and without details. That takes an effort, and that is exactly why it works. And do not leave it at talking: speaking out also means changing something.",
+     "vor": "If I fall, then I tell someone I trust the same day and do not wait until I feel better.",
+     "a": "Think about what you have kept quiet about so far, and write it down in two or three sentences. Arrange a time with your trusted person in the next few days and tell them.",
+     "f": "What have I kept quiet about or played down so far?",
+     "hilfe": "Do your thoughts keep circling around the same guilt, even though you talked about it long ago? Then that is a reason to talk to a professional. You will find help under “Help services”."
     },
     "14": {
-     "i": "The word from day 1 returns: beginning again is possible not only at the start but after every fall. After two weeks you have a plan for the moment after, and that takes away much of the fall’s terror. Some now feel restlessness or irritability, others hardly anything. Neither says anything about whether you will make it."
+     "i": "The word of day 1 returns: you can start again not only at the beginning but after every fall. After two weeks you know what to do then: own it, say it out loud, get up, walk on. The goal remains not to fall any more. Some people now feel restless or irritable, others hardly notice anything. Neither says anything about whether you will make it."
     },
     "15": {
      "vor": "If something inappropriate appears, then I look away immediately and think of something that matters to me."
     },
     "16": {
-     "i": "An old piece of advice says: you cannot stop birds from flying over your head, but you can stop them from building nests in your hair. A thought that comes is not yet a deed. Whoever fights it often holds on to it. Better: notice, name, move on."
+     "i": "An old piece of advice says: you cannot stop birds from flying over your head, but you can stop them from building nests. You cannot help a thought that comes. You can help one that you keep and paint in detail. What you practise in your head, you will do one day. So turn away at once and do something else. Do not examine it, do not negotiate. And if it comes ten times and you turn it away ten times, you have won ten times.",
+     "vor": "If a thought like that comes, then I say “No” at once and turn to what I am doing right now.",
+     "a": "Practise turning away quickly today, with other thoughts too, such as resentment or envy. It is the same skill."
     },
     "17": {
      "v": [
-      "A friend loves at all times, and a brother is born for adversity.",
+      "He that is a friend loveth at all times: and a brother is proved in distress.",
       "Spr 17,17"
      ],
      "ls": {
@@ -259,8 +342,8 @@
       "The unexamined life is not worth living.",
       "Socrates"
      ],
-     "i": "Since day 1 you have done a short review every evening. Today you learn a fuller form: give thanks, look honestly at what was good and what was hard, forgive yourself for what went wrong, and set yourself one step for tomorrow. Five minutes that make the day honest.",
-     "f": "What gave my day meaning today?"
+     "i": "Since day 1 you have been making a short review every evening. Today you learn a fuller form: give thanks, look honestly at what was good and what was wrong, own it, and choose one step for tomorrow. Do not hurry past the second point. Whoever is honest in the evening has nothing to push aside in the morning. Five minutes are enough.",
+     "f": "What did I do well today, and what not?"
     },
     "19": {
      "t": "People who strengthen",
@@ -268,9 +351,10 @@
       "If you want to go fast, go alone. If you want to go far, go together.",
       "African proverb"
      ],
-     "i": "You are not fighting only with tools. People who like you and share your values give a strength no tool can replace. Whoever fights alone grows tired more quickly.",
+     "i": "You are not fighting with tools alone. People who like you and share your values give a strength that no tool can replace. But they must also be allowed to know how you are. Whoever withdraws as soon as things get hard chooses the very place where the habit is strongest. Go to them, especially when you do not feel like it.",
      "vor": "If I want to withdraw this week, then I meet someone anyway.",
-     "a": "Plan to meet someone this week who does you good, or visit a group that interests you."
+     "a": "Plan to meet someone this week who does you good, or visit a group that interests you.",
+     "f": "Who would notice if I withdrew?"
     },
     "20": {
      "v": [
@@ -295,7 +379,7 @@
     },
     "23": {
      "v": [
-      "Sweet is the sleep of a labourer.",
+      "Sleep is sweet to a labouring man.",
       "Koh 5,11"
      ]
     },
@@ -324,7 +408,7 @@
      "i": "Exercise is one of the best tools against the urge. For other addictions, such as smoking, it is well established: just ten to fifteen minutes of brisk movement noticeably reduce a strong craving for a while. People who move regularly sleep better, are less irritable and feel empty less often. Exercise does not replace a conversation, but it gives you solid ground. That is why every day of this path includes a small movement goal."
     },
     "27": {
-     "i": "Some apps really do serve you. Others are only there because they always have been, and every day they cost you time, peace and sometimes more. Today you go through them one by one and ask: do I need you, or have I just got used to you?\n\nGiving things up hurts. You will miss out on something, and for a while your hand will still reach for what is gone. That does not mean you are doing it wrong. Freedom has a price, and you are allowed to feel it. What you let go of makes room for what you truly love."
+     "i": "Some apps really do serve you. Others are only there because they always have been, and every day they cost you time, peace and sometimes more. Today you go through them one by one and ask: do I need you, or have I just got used to you?\n\nGiving things up hurts. You will miss out on something, and for a while your hand will still reach for what is gone. That is part of it. Whoever never gives anything up is not free but is sent here and there by every wish. Pay the price deliberately, for what you truly love."
     },
     "28": {
      "v": [
@@ -332,12 +416,19 @@
       "Seneca"
      ]
     },
+    "30": {
+     "v": [
+      "Forewarned is forearmed.",
+      "Proverb"
+     ],
+     "i": "Some triggers lie outside you: alone at home, late at night, a particular device, a hotel room, holidays without structure. It is not your fault that they exist. But whoever knows them and seeks them out without need has already half decided. Be strict with yourself here. The easiest moment to say no is before you get there."
+    },
     "31": {
-     "i": "Whoever is hungry, angry, lonely or tired is vulnerable. That is true of every human being. Often temptation is just the wrong answer to a real need: for food, rest, closeness or sleep."
+     "i": "Whoever is hungry, angry, alone or tired is vulnerable. That is true of everyone. It excuses nothing, but it shows you where you are open to attack. Often temptation is only the wrong answer to a real need: for food, rest, closeness or sleep. Take care of that first. That is your job; no one else can do it for you."
     },
     "33": {
      "v": [
-      "Be sober, be watchful.",
+      "Be sober and watch!",
       "1 Petr 5,8"
      ],
      "i": "Everyone has their own early warning signs: withdrawing, being irritable, dropping good habits, staying up later, avoiding people. A traffic light helps: green means all is well, amber means take care, red means act now. Lumen also knows your difficult times and reminds you of them."
@@ -386,6 +477,9 @@
      ],
      "i": "Whoever argues with an excuse often loses. Better a short, true sentence you have prepared. For every excuse there is a counter-sentence that reminds you of what you really want."
     },
+    "46": {
+     "a": "Behind these pictures are people who are being exploited. Today, delete for good everything you still have saved, and never again look away when someone turns them into goods. Then write down what real love means to you."
+    },
     "47": {
      "i": "“That’s just how I am.” “I’ll never make it.” “If others knew who I really am.” Such sentences feel like truth, but they are verdicts. You are not your pattern and not your worst deed.",
      "vor": "If I think badly of myself today, then I say: “I am more than my mistakes.”",
@@ -395,13 +489,30 @@
      "v": [
       "You are the sky. Everything else is just the weather.",
       "Pema Chödrön"
-     ]
+     ],
+     "i": "You do not negotiate with an excuse. It has had more practice than you and always finds another argument. Show it the door: “This is only a thought, and I do not want it.” Then do the next thing that needs doing. You are the one who notices the thought, not the one who has to obey it.",
+     "vor": "If an excuse comes into my mind today, then I say: “This is only a thought, and I do not want it.”",
+     "a": "Practise this all day long, with worries and anger too: recognise, turn away, carry on."
+    },
+    "50": {
+     "t": "Walk away, then hold out",
+     "v": [
+      "Flee from sins as from the face of a serpent: for if thou comest near them, they will take hold of thee.",
+      "Sir 21,2"
+     ],
+     "i": "In week 1 you got to know the wave. Now you become more practised. The order is always the same: first walk away, then hold out. Do not stay sitting there to study the urge. Stand up and go outside. Only once you are away do you endure what is still raging in you: breathe calmly, four seconds in, six seconds out. The urge is not a command. It grows weaker because you do not obey.",
+     "vor": "If the urge comes, then I first walk away, and only then do I go on breathing calmly until it is over.",
+     "a": "Really walk your escape route once today: put the device down, stand up, open the door, go out. Outside, practise breathing calmly for two minutes. Both go into your emergency plan."
     },
     "51": {
+     "t": "Practising going without",
      "v": [
-      "Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.",
-      "Thich Nhat Hanh"
-     ]
+      "Go not after thy lusts, but turn away from thy own will.",
+      "Sir 18,30"
+     ],
+     "i": "Whoever has learned to say no to a piece of cake can also do it when more is at stake. Going without is practice for when it counts. Almost all cultures have fixed days of abstinence, and athletes know that you train before the contest and not in the middle of it. A wish is not a command. Start small, stick with it and make no fuss about it.",
+     "vor": "If I would like something today that I do not need, then I deliberately go without it once.",
+     "a": "Choose a fixed day of the week on which you give something up: sweets, alcohol, music on the move or screen entertainment. For today, one is enough. Keep a sense of measure: going without should make you free, not ill and not proud."
     },
     "52": {
      "i": "A message in the middle of the wave often works more strongly than any other tool. It brings you out of hiding and breaks the spell. It needs no long words: “Hard moment, think of me” is enough."
@@ -429,10 +540,10 @@
      "f": "What did it feel like to be fully in the moment?"
     },
     "56": {
-     "i": "Your emergency plan is now complete: observe, breathe, a sentence, substitute. The emergency button in Lumen shows it to you whenever you need it."
+     "i": "Your emergency plan is now complete: walk away, breathe calmly, your sentence, call someone, do something good. And you have something that works beforehand: going without something on a fixed day every week. The emergency button in Lumen shows you the plan whenever you need it."
     },
     "57": {
-     "i": "You now have many tools: hurdles, If-Then sentences, the wave, counter-sentences. But tools alone wear you out. This week is about the sources your strength comes from: silence, values, gratitude, people. Whoever draws from a source every day no longer fights out of duty, but out of conviction.",
+     "i": "You now have many tools: hurdles, If-Then sentences, the escape route, counter-sentences. But tools alone wear you out. This week is about the sources your strength comes from: silence, values, gratitude, people. Keep your quiet time even when you feel nothing. Strength comes from faithfulness, not from mood.",
      "vor": "When my quiet time comes, then I leave everything else for ten minutes.",
      "a": "Set a fixed daily time of ten minutes for silence, reading or reflection and put it in your calendar. Write in your plan what gives you strength."
     },
@@ -450,10 +561,10 @@
     "59": {
      "t": "Words that carry",
      "v": [
-      "Your word is a lamp to my feet and a light to my path.",
+      "Thy word is a lamp to my feet, and a light to my paths.",
       "Ps 119,105"
      ],
-     "i": "Good words carry us through hard days. Whoever reads a few lines every day that strengthen them, whether sayings, a good book or ancient texts, has words at hand in difficult moments.",
+     "i": "Good words carry you through hard days. Whoever reads a few strengthening lines every day, whether words of wisdom, a good book or old texts, has something to hand in the difficult moment. Do not read only what proves you right. The very sentence that disturbs you is often meant for you.",
      "vor": "If I have a free moment today, then I first read something that strengthens me.",
      "a": "Read the thought of the day in Lumen or a few pages of a good book. Write down one sentence to take with you through the day."
     },
@@ -474,7 +585,7 @@
       "What lies behind us and what lies before us are tiny matters compared to what lies within us.",
       "attributed to Ralph Waldo Emerson"
      ],
-     "i": "Values are like a compass: they show the direction even when the path is hard. Whoever knows what really matters to them, such as faithfulness, honesty, love, freedom, decides more clearly in hard moments.",
+     "i": "Values are like a compass: they show the direction even when the way is hard. But a value that never costs you anything is only an opinion. Faithfulness shows when unfaithfulness would be easy, and honesty when a lie would be more comfortable. So ask yourself not only what matters to you but also how others can tell.",
      "vor": "If I face a decision today, then I ask: what fits my values?",
      "a": "Write down your five most important values and, for each, how your path protects it. They go into your plan.",
      "plan": "kraft",
@@ -499,11 +610,12 @@
     },
     "64": {
      "v": [
-      "And behold, it was very good.",
+      "And God saw all the things that he had made, and they were very good.",
       "Gen 1,31"
      ],
-     "i": "The last stage begins with good news: your sexuality is good. It is not an enemy. Freedom does not mean despising it, but placing it within love, as an expression of closeness, faithfulness and self-giving.",
-     "vor": "If I think about sexuality today in a tense or anxious way, then I remind myself: it is good."
+     "i": "The final stage begins with a good message: your sexuality is good. It is not an enemy. That is exactly why it is too precious for the screen and too precious for someone who means nothing to you. It belongs in a love that is faithful and takes responsibility. Freedom does not mean despising it. It means thinking so highly of it that you do not squander it.",
+     "vor": "If I think badly or carelessly about sexuality today, then I remember: it is good, and it belongs to love.",
+     "a": "Write down how you think about sexuality: with fear, with carelessness or with respect? What would you like to change about that?"
     },
     "65": {
      "v": [
@@ -512,36 +624,39 @@
      ]
     },
     "66": {
-     "i": "The philosopher Karol Wojtyła wrote that the opposite of love is not hatred, but using a person. Love asks: What is good for you? Using asks: What do I get out of it? Every day in freedom is practice in this love."
+     "i": "Aristotle already distinguished two ways of loving. You want good for a friend, and for the friend’s own sake. People also say they love wine, but there you do not want its good, you want to have it. Pornography turns people into wine: you enjoy them, and then you put them away. Whoever loves does not ask first what is in it for him. Every day in freedom is practice in this."
     },
     "67": {
+     "t": "What the body says",
      "v": [
       "The body is the translator of the soul into the visible.",
       "Christian Morgenstern"
      ],
-     "i": "The body says something. In a faithful love it says “I give myself to you completely”. Pornography makes the body lie: it shows self-giving where there is none. Whoever understands this does not seek less love, but real love.",
-     "a": "Write down what closeness and tenderness mean to you in a real relationship."
+     "i": "A body always belongs to a person, with a name and a story. In a faithful love it says: I mean you, wholly and not only today. Pornography shows self-giving where there is none. Whoever watches gets used to overlooking the person. You can unlearn that, but only if you stop.",
+     "a": "Write down what closeness and tenderness mean to you in a real relationship.",
+     "f": "Did I see the person today in everyone I saw?"
     },
     "68": {
-     "i": "Faithfulness does not begin only in a committed relationship. It begins with small decisions when no one is watching. Every day you stay faithful to your path is a gift to the people you love.",
+     "i": "Faithfulness does not begin only in a steady relationship. It begins with small decisions when no one is watching. That is exactly when who you are shows itself. Every day you stay faithful to your path is a gift to the people you love.",
      "ls": {
       "single": {
        "i": "Faithfulness does not begin only in a committed relationship. It begins with small decisions when no one is watching. What you do for your heart today is a gift to the love of your life."
       },
       "getrennt": {
-       "i": "Faithfulness also applies in a new stage of life: faithfulness to yourself and to your values. After a separation or a loss we are vulnerable. Right now your heart deserves protection and patience."
+       "i": "After a separation or a loss we are vulnerable, and the wish for comfort is great. Do not look for a quick substitute, neither on the screen nor in another person. You both deserve better, you and the other person. Stay faithful to yourself and your values, and take the time your heart needs. Grieving is work, and you do not have to do it alone."
       },
       "beziehung": {
-       "i": "Faithfulness grows even in a young relationship, in small decisions and clear boundaries. Couples who talk openly about their boundaries protect their love. Honesty about your struggle needs the right moment and often support, but secrets weigh heavy in the long run.",
-       "a": "Think about which boundaries you need as a couple, and how and when you could talk honestly about your path. Your trusted person or a professional can help with this."
+       "i": "Faithfulness grows even in a young relationship, in small decisions and clear boundaries. Whoever loves can wait, and whoever pushes is thinking of himself. Talk openly about what you have promised each other and what you have not. A secret like this weighs on a relationship in the long run. Honesty needs the right moment and often support, but it needs a day and not a “some time”.",
+       "a": "Think about which boundaries you need as a couple. Talk to your trusted person or a professional about how and when you want to speak honestly about your path, and set a time together."
       },
       "verheiratet": {
-       "i": "In marriage, faithfulness is more than not cheating. It shows in the gaze, in the thoughts, in the time one gives. Pornography wounds this faithfulness, even if the spouse knows nothing about it. When trust is wounded, it can grow again: with honesty, patience and often with support.",
+       "i": "In marriage, faithfulness is more than not cheating. It shows in the gaze, in the thoughts, in the time one gives. Pornography is a form of infidelity, even if your spouse knows nothing about it. That hurts to hear. But you have made a promise, and it holds this evening too. Wounded trust can grow again: with honesty, patience and often with support.",
        "a": "Think about how you can show your spouse faithfulness today. If honesty about your struggle is due, talk first with a professional or your trusted person about how and when."
       }
      }
     },
     "69": {
+     "i": "A letter to someone you love makes clear what you are fighting for. It never has to be sent. But on hard days it reminds you that your rules protect love and do not stand in its way.",
      "a": "Write a letter about your path to the person you love or will one day love. You do not have to show it to anyone.",
      "ls": {
       "single": {
@@ -560,7 +675,7 @@
     },
     "70": {
      "v": [
-      "Love never ends.",
+      "Charity never falleth away.",
       "1 Kor 13,8"
      ]
     },
@@ -591,7 +706,7 @@
       "The mind must be given relaxation; it will rise better and sharper after resting.",
       "Seneca"
      ],
-     "i": "A fixed day of rest each week is a gift: time to rest, for people and for nature. Whoever does not shape it easily loses it to the screen. A good day of rest gives strength for the whole week.",
+     "i": "A fixed day of rest each week is not a reward you have to earn, nor a day when nothing matters. It needs a plan: rest, people, nature. Whoever does not shape it easily loses it to the screen. Get up on this day too, and leave your phone alone for the first few hours. On Monday you will notice whether you rested or merely numbed yourself.",
      "vor": "When my day of rest comes, then I plan it consciously and not just with screens.",
      "a": "Plan your next day of rest: something with people, something in nature, real rest.",
      "f": "What does a day of rest look like that does me good?"
@@ -604,9 +719,14 @@
     },
     "78": {
      "v": [
-      "Let anyone who thinks that he stands take heed lest he fall.",
+      "Wherefore, he that thinketh himself to stand, let him take heed lest he fall.",
       "1 Kor 10,12"
      ]
+    },
+    "79": {
+     "i": "Many people fall not in everyday life but when everyday life is missing: on holiday, in a hotel, alone at home, on public holidays or after a great success. Whoever knows these times can prepare for them.\n\nThink further ahead, too. Your life is limited, and no one knows how long it will last. What would you like to look back on at the end? Hardly anyone will then wish for more hours at the screen. Live so that you can stand by it every evening.",
+     "a": "Write down your risky times and, for each, what you will do beforehand: protect devices, tell people, plan the days.",
+     "f": "Can I stand by my day this evening?"
     },
     "80": {
      "v": [
@@ -616,14 +736,14 @@
     },
     "81": {
      "v": [
-      "When pride comes, then comes disgrace; but with the humble is wisdom.",
+      "Where pride is, there also shall be reproach: but where humility is, there also is wisdom.",
       "Spr 11,2"
      ],
      "i": "What you have achieved in these weeks you also owe to others: people who accompanied you, and good circumstances. Whoever knows this stays modest and grateful. Gratitude protects twice: it brings joy, and it keeps you alert.",
      "vor": "If I become proud of myself today, then I think of those who helped me."
     },
     "82": {
-     "i": "The path does not end on day 90. Whoever stays accompanied stays free. Think about how to continue: regular conversations with your trusted person, a group, perhaps a professional."
+     "i": "The path does not end on day 90. Whoever stays accompanied stands firm more easily. Settle three things today: regular conversations with your trusted person, a group or a person who may ask you how things really are, and the day on which you will get professional help if things get worse again."
     },
     "83": {
      "v": [
@@ -643,7 +763,7 @@
       "If I have seen further, it is by standing on the shoulders of giants.",
       "Isaac Newton"
      ],
-     "i": "Role models are not flawless people. Many great people struggled, fell and got up again. A role model whose story you know accompanies you for a lifetime.",
+     "i": "Role models are not people without faults. Many have struggled, fallen and got up again. Do not look for one who is comfortable. Look for a person who admitted their mistakes and truly changed. Their story leaves you no excuse, and that is exactly why it helps.",
      "vor": "When it gets hard, then I think of my role model.",
      "a": "Choose a person as your role model, from your own life or from history, and read something about them.",
      "f": "Which role model speaks to me, and why?"
@@ -664,10 +784,11 @@
       "We are what we repeatedly do.",
       "after Aristotle"
      ],
-     "i": "A plan of life holds on to good habits so they do not disappear in everyday life. Five fixed points are enough, for example silence, sleep, exercise, community and conversations with your trusted person. It is not a law but a handrail.",
+     "i": "A plan of life holds on to what you have resolved, so that it does not disappear in everyday life. Five fixed points are enough: silence, going without something once a week, conversations with your trusted person, enough sleep, exercise. Do not take on too much. But what you take on, keep, even on days when you do not feel like it. Those are the days that decide it.",
+     "a": "Write your plan of life with five fixed points for the time after this path. Show it to your trusted person. It goes into your plan.",
      "ls": {
       "verheiratet": {
-       "i": "A plan of life holds on to good habits so they do not disappear in everyday life. Five fixed points are enough, for example silence, sleep, exercise, conversations with your trusted person and time together as a couple. It is not a law but a handrail for you and your marriage."
+       "i": "A plan of life holds on to what you have resolved, so that it does not disappear in everyday life. Five fixed points are enough: silence, going without something once a week, conversations with your trusted person, enough sleep and fixed time for the two of you. Do not take on too much. But what you take on, keep. Your spouse and your children live from being able to rely on you."
       }
      }
     },
@@ -689,14 +810,9 @@
       "When one door closes, another opens.",
       "Alexander Graham Bell"
      ],
-     "i": "90 days! You are not at the end, but at an open door. You are not “cured”, but strengthened: with a plan and with people at your side. Freedom is not a goal you reach once, but a path you choose anew every day. Today you may celebrate.",
+     "i": "90 days! You are not at the end, but at an open door. You have grown strong: with a plan and with people at your side. The battle is not over; you take it up anew every day. But you no longer fight alone, and no longer without means. Freedom is not a goal you reach once but a decision you make every morning. Today you may celebrate.",
+     "vor": "If I wake up tomorrow, then I choose freedom again.",
      "a": "Celebrate today! Tell your trusted person about it and treat yourself to something lovely. Tomorrow your certificate awaits."
-    },
-    "30": {
-     "v": [
-      "Forewarned is forearmed.",
-      "Proverb"
-     ]
     }
    }
   }
@@ -704,22 +820,9 @@
  "advent": {
   "christlich": {
    "tage": {
-    "6": {
-     "g": "Lord, teach me like Nicholas to do good quietly. Amen."
-    },
-    "8": {
-     "t": "Mary says yes",
-     "i": "Mary hears God’s call and says yes, though she doesn’t understand everything. She shows what we too are called to: a heart open to God.",
-     "a": "Read Luke 1:26-38 slowly today and notice Mary’s answer.",
-     "g": "Lord, give me an open heart like Mary’s. Amen."
-    },
     "11": {
-     "a": "Think about what you’d like to put right with God or with someone before Christmas."
-    },
-    "12": {
-     "i": "God says through the prophet: As a mother comforts, so will I comfort you. Whoever comes to him is never alone.",
-     "a": "Entrust a specific need to God today.",
-     "g": "Lord, comfort me as a mother comforts. Amen."
+     "a": "Take twenty minutes today and go through the Ten Commandments. Confess before God what you find, and before Christmas put one thing right with another person.",
+     "i": "John does not beat about the bush: Do penance! Penance means being sorry for sin, confessing it before God, giving it up and making amends. Whoever celebrates Christmas and clings to his sin celebrates and misses the manger. No one has to, because the way back stands open."
     },
     "18": {
      "a": "Ask God today for strength for a difficult decision.",
@@ -735,11 +838,23 @@
  "fasten": {
   "christlich": {
    "tage": {
+    "1": {
+     "i": "Today the time before Easter begins. “Remember, man, that thou art dust”: you will die. What counts then is how you stand before God. That is why today begins a time of turning back with prayer, fasting and sharing. Jesus himself fasted forty days before he appeared in public.",
+     "a": "Write down three resolutions until Easter: a prayer, something to give up, a gift for others. If you are healthy, skip a meal today and take the time for prayer."
+    },
     "37": {
-     "a": "Take time this week for an honest review before God and, if it helps, a talk with a pastor."
+     "a": "Take an hour this week or next to make a clean breast of things before Easter. Go through the Ten Commandments, confess before God what is grave, and talk about it with a pastor or mature Christian."
+    },
+    "42": {
+     "a": "Think today of a fall of your own. Be sorry for it like Peter and leave it to Jesus. If you have not yet spoken it out before God, do so now."
     },
     "44": {
-     "i": "Jesus washes his disciples’ feet and celebrates the Last Supper with them. On the evening before his death he gives himself completely."
+     "i": "Jesus washes his disciples’ feet and celebrates the Last Supper with them. On the evening before his death he gives himself completely.",
+     "a": "Go to worship today or read the account of Jesus’ last evening (Matt 26:17–46). Afterwards stay awake for an hour with Jesus on the Mount of Olives: “Watch ye: and pray.”"
+    },
+    "45": {
+     "i": "Jesus dies on the cross. He dies for the sins of the world, and for mine. His wounds show how heavily sin weighs, and even more how much he loves. Today is the most solemn day of the year. Do not let it simply pass by.",
+     "a": "Fast today if you are healthy, and leave out all entertainment. Go to a service in the afternoon or read the Passion (John 18–19) in one go."
     }
    }
   },
@@ -752,25 +867,33 @@
   "christlich": {
    "tage": {
     "6": {
-     "i": "After a fall, the most dangerous thought often follows: “Now it doesn’t matter any more.” It is wrong. What you practised in the weeks before is not gone. What matters is the next hour: do you stay down, or do you get up? Bring it honestly before God. He is faithful and forgives when we confess our guilt. And tell the person who is walking with you.",
-     "a": "Decide now on three steps you will take after a fall, and on the same day. For example: pray, write to your trusted person, strengthen a hurdle."
+     "i": "After a fall the most dangerous thought often comes: “Now it doesn’t matter any more.” It is false, because every further sin weighs anew. What counts is the next hour: do you stay down, or do you get up? Kneel down and tell God what happened and that you are sorry. He is faithful and forgives when we confess our guilt. Then tell the person who is accompanying you, too.",
+     "a": "Decide now on three steps you will take after a fall on the same day: repent and confess before God, write to your trusted person, strengthen a hurdle."
+    },
+    "7": {
+     "a": "Read calmly through what you have written in your plan for hard moments, and add what is missing. Is there still something you have not spoken out before God? Then do it today. After that, decide how to go on: one step every day with “90 days of freedom”, or one conversation every week with “Walking together”. The two together carry you best."
     }
    }
   },
   "ohne": {
    "tage": {
     "1": {
-     "i": "Perhaps you have just fallen. Perhaps you seriously want to stop for the first time. Either is a good moment for this course. You don’t have to change your whole life today, nor promise that it will never happen again. For today, one day is enough. Tomorrow is another one. You begin where you are, not where you would like to be."
+     "i": "Perhaps you have just fallen. Perhaps you seriously want to stop for the first time. Either is a good moment for this course. You don’t have to make what happened sound better than it was, and you don’t have to tear yourself down either. Firmly resolve today to stop. Not “less”, but stop. Then don’t think about the years ahead. For today, one day is enough. Tomorrow is another one."
     },
     "3": {
      "i": "What nobody knows grows stronger in the dark. As soon as one person knows and still stands by you, shame loses much of its power. You don’t have to tell everything. Three sentences are enough. It should be someone who can keep a confidence, who doesn’t judge you and who is the same sex as you: a friend or a counsellor. Not your husband or wife, and not your boyfriend or girlfriend."
     },
     "4": {
-     "i": "An urge feels as if it will keep growing until you give in. But that isn’t how it works. It rises, peaks and falls again, like a wave. Usually that takes only minutes. You don’t have to defeat it. You only have to stay standing until it is over. And you may call for help before you go under."
+     "i": "An urge feels as if it will keep getting stronger until you give in. But that is not how it is. It rises, reaches its peak and falls again, like a wave. Usually that takes only minutes. In those minutes one thing counts: away from the screen. Don’t argue with yourself. Whoever walks away is not a coward but has understood how this battle is won. And call someone before you go under, not afterwards.",
+     "vor": "If the urge comes today, then I say “No” out loud, stand up and leave the room."
     },
     "6": {
-     "i": "After a fall, the most dangerous thought often follows: “Now it doesn’t matter any more.” It is wrong. What you practised in the weeks before is not gone. What matters is the next hour: do you stay down, or do you get up? Don’t tear yourself down, but don’t play it down either. Tell the person who is walking with you, and keep going.",
-     "a": "Decide now on three steps you will take after a fall, and on the same day. For example: go out into the fresh air, write to your trusted person, strengthen a hurdle."
+     "i": "After a fall the most dangerous thought often comes: “Now it doesn’t matter any more.” It is false, because every further time makes the habit stronger. What counts is the next hour: do you stay down, or do you get up? Don’t tear yourself down, but don’t play it down either. Tell the person who is accompanying you today, and walk on.",
+     "a": "Decide now on three steps you will take after a fall on the same day: go out into the fresh air, write to your trusted person, strengthen a hurdle.",
+     "f": "Do I talk the fall down, or do I tear myself apart? What would be the honest way?"
+    },
+    "7": {
+     "a": "Read calmly through what you have written in your plan for hard moments, and add what is missing. Does someone know about it by now? If not, write to them today. After that, decide how to go on: one step every day with “90 days of freedom”, or one conversation every week with “Walking together”. The two together carry you best."
     }
    }
   }

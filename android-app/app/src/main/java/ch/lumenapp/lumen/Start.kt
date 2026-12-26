@@ -3,7 +3,6 @@ package ch.lumenapp.lumen
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.VpnService
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,9 +11,9 @@ import android.app.PendingIntent
 /** Nach dem Neustart des Handys oder einem Update: Systemfilter wieder einschalten und nach dem Wächter sehen. */
 class Start : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) aktualisiert(context)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && !BuildConfig.PLAY) aktualisiert(context)
         val c = Schutz.cfg(context)
-        if (c.enabled && c.systemWide && VpnService.prepare(context) == null && Schutz.prefs(context).getBoolean("filterGewollt", false))
+        if (c.enabled && c.systemWide && Systemfilter.bereit(context) && Schutz.prefs(context).getBoolean("filterGewollt", false))
             try { Systemfilter.starten(context) } catch (e: Exception) { }
         // Lief der Wächter nicht wieder an? Der Prozess soll so lange leben, bis nachgesehen ist
         if (c.geschuetzt) { val r = goAsync(); Pflege.nachsehen(context); android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ r.finish() }, 9500) }

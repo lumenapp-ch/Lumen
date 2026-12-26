@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -68,8 +69,18 @@ class MainActivity : AppCompatActivity() {
             rechte(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS)) {}
     }
 
+    // Bei wenig Speicher beendet Android die Seiten, während eine andere App vorne ist, zum Beispiel die Einstellungen beim
+    // Einschalten des Wächters. Lumen darf sich dann nicht vordrängen: Es startet erst neu, wenn die Person zurückkommt.
+    private var neuBeimZurueckkommen = false
+    private var neuMit: Intent? = null
+    fun spaeterNeuStarten(): Boolean {
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return false
+        neuBeimZurueckkommen = true; return true
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (neuBeimZurueckkommen) { neuMit = intent; return } // ein Link aus einer anderen App geht nach dem Neustart auf
         neuerIntent(intent)
     }
 
@@ -101,8 +112,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun beenden() { finishAndRemoveTask(); exitProcess(0) }
-    fun neuStarten() {
-        val i = packageManager.getLaunchIntentForPackage(packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    fun neuStarten(mit: Intent? = null) {
+        val i = (mit?.let { Intent(it).setClass(this, MainActivity::class.java) } ?: packageManager.getLaunchIntentForPackage(packageName)!!).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         startActivity(i); exitProcess(0)
     }
 
@@ -202,6 +213,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (neuBeimZurueckkommen) { neuStarten(neuMit); return }
         if (!::fenster.isInitialized) { if (Webansicht.aktuell(this)) neuStarten(); return } // Android System WebView ist inzwischen aktualisiert
         Aktualisieren.weiter(this) // zurück aus den Einstellungen: ein erlaubtes Update geht weiter
         Pflege.nachsehen(this)
@@ -209,7 +221,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun systemfilterStarten(cb: (Boolean) -> Unit) {
-        val i = android.net.VpnService.prepare(this)
+        if (!Systemfilter.GEHT) { cb(false); return }
+        val i = Systemfilter.frage(this)
         if (i == null) { Schutz.prefs(this).edit().putBoolean("filterGewollt", true).apply(); Systemfilter.starten(this); cb(true); return }
         vpnCb = cb; vpnFrage.launch(i)
     }

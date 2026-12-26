@@ -76,7 +76,8 @@ jobs:
           V=$(node -p "require('./mac-app/package.json').version")
           mkdir -p apk test-apk && cp android-app/app/build/outputs/apk/release/app-release.apk "apk/Lumen-$V.apk"
           cp android-app/app/build/outputs/apk/debug/app-debug.apk test-apk/lumen-test.apk
-          (cd android-app && gradle assembleDebug -Pabis=arm64-v8a,x86_64 -PtestPlus=1 --no-daemon) && cp android-app/app/build/outputs/apk/debug/app-debug.apk test-apk/lumen-neuer.apk
+          cp android-app/pruefapp/build/outputs/apk/debug/pruefapp-debug.apk test-apk/pruefbild.apk
+          (cd android-app && gradle :app:assembleDebug -Pabis=arm64-v8a,x86_64 -PtestPlus=1 --no-daemon) && cp android-app/app/build/outputs/apk/debug/app-debug.apk test-apk/lumen-neuer.apk
           ls -la apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: lumen-apk, path: apk/, retention-days: 14 }
@@ -118,6 +119,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android-app/werkzeuge/webansicht-holen.sh
+      - name: Ältere Version holen (prüft, ob der Wächter ein Update übersteht)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: mkdir -p alt && (gh release download android-test -R "$GITHUB_REPOSITORY" -p Lumen-2.39.0.apk -D alt || echo "::warning::keine ältere Version gefunden")
       # swangle_indirect statt swiftshader_indirect: Dessen GLES-Teil stürzt seit 2.45.0 samt Emulator ab (Android 13 bis 15, 24.12.)
       - name: Im Emulator starten
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2

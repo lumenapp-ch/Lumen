@@ -17,7 +17,6 @@ const L = window.lumenStart;
 // Heute-Karte je Ausrichtung: katholisch = Kirchenjahr + Heilige des Tages, christlich = Bibellese, ohne = Gedanke für heute
 let kj = null;
 const KJF = { w: '#fff', r: '#c0493a', g: '#5f9b4f', v: '#7b4f9e', ro: '#e7a3b8', s: '#222' };
-const iso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
 const chipsSetzen = l => { const m = $('mehr'); m.querySelectorAll('span').forEach(x => x.remove()); for (const c of l.slice().reverse()) { const sp = document.createElement('span'); sp.textContent = c; m.prepend(sp); } };
 async function heuteKarte() {
   const ar = window.lumenAusrichtung || 'katholisch';
@@ -37,7 +36,7 @@ async function heuteKarte() {
   } else if (ar === 'christlich') {
     $('hName').textContent = kj && kj.fest && kj.fest !== 'Sonntag' ? kj.fest : 'Bibellese für heute';
     chipsSetzen(['Lesung', 'Psalm', 'Evangelium']); weiter.textContent = 'Bibel lesen ';
-    const L = (window.LUMEN_LESUNGEN || {})[iso], ev = L && L.r.find(r => r[0] === 'ev');
+    const L = lumenLesungen(now, ar), ev = L && L.r.find(r => r[0] === 'ev');
     $('hText').textContent = ev ? 'Evangelium: ' + ev[1] : 'Lies heute einen Abschnitt aus der Bibel.';
     if (ev && ev[2] && ev[3] && ev[3].length) try {
       const data = await (await fetch(`bibel/${ev[2]}.json`)).json(), [c1, v1, c2, v2] = ev[3][0], ch = new Map(data);
@@ -45,10 +44,10 @@ async function heuteKarte() {
       if (t) $('hText').textContent = ev[1] + ': «' + t.trim().replace(/[,;:]$/, '') + (t.length >= 260 ? ' …' : '') + '»';
     } catch {}
   } else {
-    const H = (window.LUMEN_HEILIGE || {})[(now.getMonth() + 1) + '-' + now.getDate()];
-    if (H) { $('hName').textContent = H[0]; $('hText').textContent = H[1]; }
+    const H = lumenHeiliger(now), LT = lumenLesungen(now, ar), ev = LT && LT.r.find(r => r[0] === 'ev');
+    if (H) { $('hName').textContent = H[0]; $('hText').textContent = H[1] || (ev ? 'Evangelium: ' + ev[1] : ''); }
     else if (kj) { $('hName').textContent = kj.fest || kj.zeit; $('hText').textContent = ''; }
-    chipsSetzen(['Lesung', 'Psalm', 'Evangelium']); weiter.textContent = 'Heute lesen ';
+    chipsSetzen(lumenMesse(ar) === '1962' ? [lumenLesungsname(LT.r.find(r => r[0] === 'l1')), 'Evangelium'] : ['Lesung', 'Psalm', 'Evangelium']); weiter.textContent = 'Heute lesen ';
   }
   // Bild dazu: Weihnachten zur Krippe, sonst täglich ein anderes
   const w = (now.getMonth() === 11 && now.getDate() > 23) || (now.getMonth() === 0 && now.getDate() < 7);

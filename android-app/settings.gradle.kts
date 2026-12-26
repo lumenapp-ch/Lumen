@@ -8,3 +8,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Lumen"
 include(":app")
+// Kleine App nur für die Prüfung im Emulator: zeigt Bilder, die Lumen erkennen oder in Ruhe lassen muss. Kommt nie heraus.
+if (!providers.gradleProperty("play").isPresent) include(":pruefapp")

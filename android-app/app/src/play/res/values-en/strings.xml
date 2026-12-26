@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="waechter_beschreibung">The Lumen guard blocks the apps you have blocked in Lumen and enforces time limits and blocked times. It only sees which app is in front. It does not read your screen or your messages and sends nothing anywhere. You can turn it off here at any time. Only on a child’s phone set up by the parents does this need their code in Lumen.</string>
+</resources>

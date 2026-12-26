@@ -2,7 +2,7 @@ const k = window.lumen;
 const steps = [...document.querySelectorAll('.step')];
 const $ = id => document.getElementById(id);
 let i = 0, platform = 'darwin', protectedNow = false, remoteDone = false;
-// Vertrauensperson aus der Ferne: 'offen' (Link verschickt, Bestätigung fehlt) oder 'da'. Ohne Bestätigung kein Passwort, also auch noch kein Schutz gegen Entfernen.
+// Vertrauensperson aus der Ferne: 'offen' (Link verschickt, Antwort fehlt) oder 'da'. Ohne Antwort kein Passwort, also auch noch kein Schutz gegen Entfernen.
 let fernStand = '';
 const BROWSERS = ['Safari', 'Google Chrome', 'Firefox', 'Microsoft Edge', 'Opera', 'Brave Browser', 'Vivaldi', 'Arc', 'Tor Browser', 'Orion', 'DuckDuckGo', 'Chromium', 'Zen Browser', 'Min'];
 // Auf dem Handy heissen die Video-Apps anders; Netflix, Disney+ usw. sind gleich
@@ -163,7 +163,7 @@ function handyTeile(name) {
   if (name !== 'protect') { window.lumenHandySchutz(null); $('next').disabled = false; return; }
   window.lumenHandySchutz(box, st => {
     if (steps[i].dataset.step !== 'protect') return;
-    const da = !!(st.waechter && st.admin); $('next').disabled = !da;
+    const da = !!(st.waechter && (st.admin || st.play)); $('next').disabled = !da;
     $('protMsg').style.color = '#857a6a'; $('protMsg').textContent = da ? '' : 'Lumen-Wächter und Löschschutz braucht es für den Schutz. Schalte beide ein, dann geht es weiter.';
   });
 }
@@ -191,7 +191,7 @@ function zusammenfassung() {
     ['Filter', val('strictness') === 'strict' ? 'Streng' : 'Normal'],
     ['Andere Browser', val('blockBrowsers') === 'yes' ? 'Gesperrt' : 'Erlaubt'],
     ['Film- und Video-Apps', val('streaming') === 'block' ? 'Gesperrt' : 'Erlaubt'],
-    ['Vertrauensperson', istNiemand() ? null : istFern() ? (fernStand === 'da' ? 'Verbunden' : 'Bestätigung fehlt noch') : 'Dabei']
+    ['Vertrauensperson', istNiemand() ? null : istFern() ? (fernStand === 'da' ? 'Verbunden' : 'Antwort fehlt noch') : 'Dabei']
   ];
   if (!istNiemand()) rows.push(['Schutz gegen Entfernen', protectedNow ? 'Eingerichtet' : null]);
   $('sum').innerHTML = rows.map(([a, b]) => `<li><span>${a}</span>${b ? `<b>${b}</b>` : `<b class="offen">${a === 'Vertrauensperson' ? 'Noch offen, Lumen hilft dir suchen' : 'Später in den Einstellungen'}</b>`}</li>`).join('');
@@ -331,7 +331,7 @@ $('next').onclick = async () => {
 };
 $('skip').onclick = async () => {
   const name = steps[i].dataset.step;
-  if (name === 'fern') { fernStand = 'offen'; $('doneText').textContent = 'Lumen filtert ab jetzt. Sobald die Bestätigung deiner Vertrauensperson da ist, öffne sie in Lumen.'; if (await speichern()) weiter(); return; }
+  if (name === 'fern') { fernStand = 'offen'; $('doneText').textContent = 'Lumen filtert ab jetzt. Sobald die Antwort deiner Vertrauensperson da ist, öffne sie in Lumen.'; if (await speichern()) weiter(); return; }
   if (name === 'protect') $('doneText').textContent = 'Lumen filtert ab jetzt. Den Schutz gegen Entfernen kannst du später beim Zahnrad oben in der Leiste einrichten.';
   i = steps.findIndex(s => s.dataset.step === 'done'); show(1);
 };
@@ -340,9 +340,10 @@ $('nbLesen').onclick = () => { const f = $('nbFenster'); f.querySelector('iframe
 $('nbZu').onclick = () => $('nbFenster').close();
 // Vertrauensperson ohne eigenen Schutz: direkt zu «Ich begleite» (Einrichten geht später jederzeit über die Einstellungen)
 $('nurBegleiten').onclick = () => k.ui('nurBegleiten');
+$('kindAuf').onclick = () => k.ui('kindEinrichten'); // Eltern richten das Handy ihres Kindes ein (kind.html)
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('next').disabled && !$('next').classList.contains('hidden') && document.activeElement.tagName !== 'BUTTON') $('next').click(); });
 k.settings('get').then(async s => {
-  platform = s.platform;
+  platform = s.platform; $('kindAuf').classList.toggle('hidden', platform !== 'android');
   if (fortsetzen && platform === 'android') {
     const f = await k.settings('fern', { cmd: 'stand' }).catch(() => null);
     if (f && f.stand === 'bestaetigt') { waehle('wo', 'fern'); fernStand = 'da'; } // Vertrauensperson per Link verbunden: kein eigener Freigabe-Code nötig

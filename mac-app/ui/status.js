@@ -35,7 +35,7 @@ async function load() {
     st.push(row($('schutz'), 'Passwort der Vertrauensperson', ...on(s.hasPin, 'festgelegt', 'fehlt')));
     st.push(row($('schutz'), 'Geschützter Modus', ...on(s.protected, 'eingerichtet', 'nicht eingerichtet')));
     st.push(row($('schutz'), 'Lumen-Wächter', ...on(h.waechter, 'läuft', 'aus')));
-    st.push(row($('schutz'), 'Löschschutz', ...on(h.admin, 'aktiv', 'nicht aktiv')));
+    if (!h.play) st.push(row($('schutz'), 'Löschschutz', ...on(h.admin, 'aktiv', 'nicht aktiv')));
     st.push(row($('schutz'), 'Sperre für alle Apps', ...on(h.filter, 'aktiv', 'nicht aktiv')));
     row($('schutz'), 'Lumen ist Standardbrowser', h.standard ? 'g' : 'o', h.standard ? 'ja' : 'nein');
   }

@@ -406,7 +406,7 @@
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt dein Gerät.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lumen legt ein Bild nur dann in deine Fotos, wenn du es selbst sicherst, zum Beispiel mit «Zu Fotos hinzufügen» nach langem Drücken auf ein Bild.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -417,7 +417,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -447,7 +447,7 @@
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lumen zeigt deine Termine im Lumen-Kalender neben dem Kirchenjahr an und findet sie in der Suche. Nichts davon verlässt dein Gerät.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lumen legt ein Bild nur dann in deine Fotos, wenn du es selbst sicherst, zum Beispiel mit «Zu Fotos hinzufügen» nach langem Drücken auf ein Bild.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -458,7 +458,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -483,7 +483,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Sperrliste;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -509,7 +509,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Sperrliste;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -536,7 +536,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -564,7 +564,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

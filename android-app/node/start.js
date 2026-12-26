@@ -1,14 +1,15 @@
 // Start von Lumen auf Android: Node läuft im App-Prozess (nodejs-mobile) und führt die Mac-App aus.
-// Aufruf: node start.js <port> <geheimwort> <daten-ordner> <version> <schlüssel> [sprachen, z. B. de-CH,en-GB]
+// Aufruf: node start.js <port> <geheimwort> <daten-ordner> <version> <schlüssel> [sprachen, z. B. de-CH,en-GB] [play]
 'use strict';
 const path = require('path');
 const Module = require('module');
-const [port, token, userData, version, safeKey, sprachen] = process.argv.slice(2);
+const [port, token, userData, version, safeKey, sprachen, fassung] = process.argv.slice(2);
 process.env.LUMEN_USERDATA = userData;
 process.env.LUMEN_VERSION = version;
 process.env.LUMEN_SAFE_KEY = safeKey || '';
 process.env.LUMEN_MAC = path.join(__dirname, 'mac');
 process.env.LUMEN_ANDROID = '1';
+if (fassung === 'play') process.env.LUMEN_PLAY = '1'; // Fassung aus Google Play: keine eigenen Updates, kein Löschschutz
 process.env.LUMEN_SPRACHEN = sprachen || 'de-CH'; // Sprachen des Handys, die erste zuerst
 process.env.TMPDIR = path.join(userData, '..', '..', 'cache', 'tmp'); // Android hat kein /tmp
 try { require('fs').mkdirSync(process.env.TMPDIR, { recursive: true }); } catch {}

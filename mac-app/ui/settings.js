@@ -34,6 +34,7 @@ async function render() {
   (s.unlocked ? $('rmSlot') : $('rmHome')).append($('rmCard'));
   $('rmCard').classList.toggle('card', !s.unlocked);
   if (!s.unlocked) { summary(s); $('unlockPin').focus(); return; }
+  $('kindBox').classList.toggle('hidden', s.platform !== 'android'); $('kindStart').onclick = () => k.settings('kindStart');
   sauber();
   const prot0 = s.protected && s.daemon;
   $('stProt').textContent = prot0 ? 'Geschützt' : 'Noch nicht geschützt'; $('stProt').className = prot0 ? 'ok' : 'warn';
@@ -192,6 +193,7 @@ $('save').onclick = async () => {
   if (waAn.length || waWeg.length) { say($('saveMsg'), 'Web-Apps werden eingerichtet …'); const w = await k.settings('webapps', { an: waAn, weg: waWeg }); if (w && w.fehler) say($('saveMsg'), w.fehler, true); }
   patch.modus = $('modusGlaube').checked ? 'glaube' : 'kampf';
   patch.appLimits = lines('appLimits').map(l => { const [app, min] = l.split('='); return { app: (app || '').trim(), minutes: +(min || '').trim() || 0 }; }).filter(l => l.app);
+  if (window.lumenPatch) Object.assign(patch, window.lumenPatch()); // was es nur auf Android gibt (android.js)
   const arg = { patch };
   const a = $('newPin').value, b = $('newPin2').value;
   if (a || b) {

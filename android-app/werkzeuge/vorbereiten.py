@@ -54,6 +54,17 @@ def ui_kopieren():
             else:
                 shutil.copyfile(q, z)
 
+def einfuehrung():
+    """Die Einführung zeigt auf Android ein Handy statt eines Laptops: eigene Texte und Bilder, ohne die vom Mac."""
+    ui = os.path.join(ASSETS, 'ui')
+    shutil.rmtree(os.path.join(ui, 'einf-mac')); os.remove(os.path.join(ui, 'einfuehrung-mac.js'))
+    quelle = os.path.join(ANDROID, 'einf-android')
+    if os.path.isdir(quelle): shutil.copytree(quelle, os.path.join(ui, 'einf-android'))
+    alt = '<script src="einf-mac/stellen.js"></script><script src="einfuehrung-mac.js"></script>'
+    with open(os.path.join(ui, 'hilfe.html'), encoding='utf-8') as f: s = f.read()
+    assert s.count(alt) == 1, 'hilfe.html hat sich geändert (Einführung)'
+    with open(os.path.join(ui, 'hilfe.html'), 'w', encoding='utf-8') as f: f.write(s.replace(alt, alt.replace('-mac', '-android')))
+
 def kanaele():
     """Welche Kanäle Webseiten benutzen dürfen: nur die, die das Webseiten-Preload selbst braucht."""
     with open(os.path.join(MAC, 'ui', 'content-preload.js'), encoding='utf-8') as f: s = f.read()
@@ -139,7 +150,18 @@ def handy_js():
 def libnode(paket):
     q = os.path.join(paket, 'android', 'libnode')
     if not os.path.isdir(q): q = os.path.join(paket, 'package', 'android', 'libnode')
+    # LUMEN_LIBNODE: Ordner mit selbst gebauten libnode-<abi>.so für Speicherseiten von 16 KB (Google Play, libnode.yml)
+    eigen = os.environ.get('LUMEN_LIBNODE')
+    if eigen:
+        for d in os.listdir(eigen):
+            m = re.fullmatch(r'libnode-(.+)\.so', d)
+            if not m: continue
+            z = os.path.join(MAIN, 'jniLibs', m.group(1))
+            os.makedirs(z, exist_ok=True)
+            shutil.copyfile(os.path.join(eigen, d), os.path.join(z, 'libnode.so'))
+    # Was nicht selbst gebaut ist (z. B. weil libnode.yml noch läuft), kommt fertig von nodejs-mobile
     for abi in os.listdir(os.path.join(q, 'bin')):
+        if eigen and os.path.exists(os.path.join(eigen, f'libnode-{abi}.so')): continue
         z = os.path.join(MAIN, 'jniLibs', abi)
         os.makedirs(z, exist_ok=True)
         shutil.copyfile(os.path.join(q, 'bin', abi, 'libnode.so'), os.path.join(z, 'libnode.so'))
@@ -153,6 +175,7 @@ if __name__ == '__main__':
     shutil.rmtree(ASSETS, ignore_errors=True)
     os.makedirs(os.path.join(ASSETS, 'android'))
     ui_kopieren()
+    einfuehrung()
     for d in os.listdir(os.path.join(ANDROID, 'web')):
         shutil.copyfile(os.path.join(ANDROID, 'web', d), os.path.join(ASSETS, 'android', d))
     handy_css()

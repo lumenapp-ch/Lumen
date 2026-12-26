@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="waechter_name">Lumen-Wächter</string>
-    <string name="waechter_beschreibung">Der Lumen-Wächter sperrt Apps, die du in Lumen gesperrt hast, setzt Zeitlimits und Sperrzeiten durch und verhindert, dass Lumen ohne Antrag abgeschaltet oder gelöscht wird. Er schaut nur, welche App vorne ist, und auf Einstellungs-Seiten, ob es um Lumen geht. Er liest keine Nachrichten und schickt nichts weg.</string>
+    <string name="waechter_beschreibung">Der Lumen-Wächter sperrt Apps, die du in Lumen gesperrt hast, setzt Zeitlimits und Sperrzeiten durch und verhindert, dass Lumen ohne Antrag abgeschaltet oder gelöscht wird. Er schaut, welche App vorne ist, und auf Einstellungs-Seiten, ob es um Lumen geht. Nur wenn das in Lumen eingeschaltet ist, prüft er in den dort gewählten Apps, ob anzügliche Bilder zu sehen sind; diese Bilder bleiben auf dem Handy und werden gleich verworfen. Er liest keine Nachrichten und schickt nichts weg.</string>
     <string name="filter_zweck">Lokaler Inhaltsfilter für die Namensauflösung</string>
 </resources>

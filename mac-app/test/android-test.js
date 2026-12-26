@@ -63,6 +63,20 @@ pruefe('falsche Baunummer-Signatur gilt nicht', upd.verifyBuild({ ...m, signatur
 const texte = require('../lib/android/texte.json');
 const W = Object.fromEntries(['en', 'fr', 'it'].map(l => [l, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', l + '.json'), 'utf8'))]));
 for (const [k, v] of Object.entries(texte)) for (const l of ['en', 'fr', 'it']) pruefe(`texte.json ${l}: ${k.slice(0, 50)}`, !!v[l]);
+// Fassung aus Google Play: alle Sätze in vier Sprachen, keiner verspricht dort einen Löschschutz oder nennt die Website
+const play = require('../lib/android/texte-play.json');
+for (const [k, v] of Object.entries(play)) {
+  pruefe('texte-play.json: Text gibt es in Lumen: ' + k.slice(0, 50), k in W.en || k in texte);
+  for (const l of ['de', 'en', 'fr', 'it']) pruefe(`texte-play.json ${l}: ${k.slice(0, 50)}`, !!v[l] && !/löschschutz|lösch|entfern|delet|remov|supprim|elimin|rimuov|apk/i.test(v[l]));
+}
+{
+  const M = require('../lib/meldung'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-play-')), raus = [];
+  const m = M.create({ dir, nurSelbst: true, ohneLuecken: true, senden: async () => ({ status: 0 }) });
+  m.zustand.abos.push({ id: 'a' });
+  for (const t of Object.keys(M.PAUSE)) if (m.melden(t)) raus.push(t);
+  pruefe('Google Play: Meldungen nur, wenn die Person sie selbst auslöst', raus.sort(), ['anfrage', 'antwort', 'hilfe', 'test', 'verbunden']);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 const js = fs.readFileSync(path.join(A, 'web', 'android.js'), 'utf8');
 const genannt = new Set([...js.matchAll(/T\('([^']+)'\)/g)].map(x => x[1]));
 for (const x of js.matchAll(/^\s*\['(?:waechter|admin|filter|akku|standard)', (.*)\],?$/gm)) for (const y of x[1].matchAll(/'([^']+)'/g)) genannt.add(y[1]);
@@ -122,6 +136,15 @@ const bruecke = new Promise(fertig => {
   pruefe('Herkunft eingebetteter Rahmen', r.stdout.trim().split('\n').pop() || r.stderr, 'true https://bank.example/ https://werbung.example/ false');
   const { angedeutet } = require('../lib/passwoerter');
   pruefe('Benutzername angedeutet', ['lukas@example.com', 'a@b.ch', 'lukas', ''].map(angedeutet), ['lu…@example.com', 'a…@b.ch', 'lu…', '']);
+}
+
+// Die Kennzeichen auf <html> dürfen in keiner Lumen-Seite schon etwas anderes heissen («play» machte die Gebete-Seite 46 Pixel breit)
+{
+  const kt = fs.readFileSync(path.join(A, 'app/src/main/java/ch/lumenapp/lumen/Fenster.kt'), 'utf8'), ui = path.join(__dirname, '..', 'ui');
+  const klassen = [...new Set([...kt.matchAll(/<html class=\\"([^"\\]+)/g)].flatMap(m => m[1].split(' ')))];
+  const css = fs.readdirSync(ui).filter(f => /\.(html|css)$/.test(f)).map(f => [f, fs.readFileSync(path.join(ui, f), 'utf8')]);
+  pruefe('Kennzeichen auf <html> gefunden', klassen, ['android', 'aus-play']);
+  for (const k of klassen) pruefe('Kennzeichen «' + k + '» gehört nur Android', css.filter(([, t]) => new RegExp('(^|[\\s,}>])\\.' + k + '(?![\\w-])', 'm').test(t)).map(x => x[0]), []);
 }
 
 { // Schutzregeln der Lumen-Seiten: Nur dieselben Seiten wie am Mac dürfen an den Formular-Dienst senden (lumenCsp in main.js und Fenster.kt)

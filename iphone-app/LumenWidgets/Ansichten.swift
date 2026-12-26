@@ -148,12 +148,17 @@ struct SucheAnsicht: View {
     private func symbol(_ id: String) -> some View {
         bild(id).frame(width: 56, height: 56)
             .overlay {
-                // Der Kalender zeigt wie in Lumen das heutige Datum
+                // Der Kalender zeigt wie in Lumen das heutige Datum und den Wochentag
                 if id == "kalender" {
-                    Text("\(Texte.kalender.component(.day, from: tag))").font(.system(size: 25, weight: .bold))
-                        .foregroundStyle(Color(red: 0.15, green: 0.19, blue: 0.31)).offset(y: 5.8)
+                    let dunkel = schema == .dark
+                    Text("\(Texte.kalender.component(.day, from: tag))").font(.system(size: 30, weight: .medium))
+                        .foregroundStyle(dunkel ? Color(red: 0.96, green: 0.97, blue: 0.98) : Color(red: 0.11, green: 0.12, blue: 0.15)).offset(y: 8.4)
+                    Text(wochentag).font(.system(size: 9, weight: .bold)).foregroundStyle(.white).offset(y: -18.9)
                 }
             }
+    }
+    private var wochentag: String {
+        tag.formatted(Date.FormatStyle(locale: Locale(identifier: texte.sprache)).weekday(.abbreviated)).replacingOccurrences(of: ".", with: "").prefix(3).uppercased()
     }
     @ViewBuilder private func bild(_ id: String) -> some View {
         let b = Image("symbol-" + id, bundle: bundle).resizable()

@@ -11,7 +11,8 @@
         enabled: s.enabled !== false, blockedApps: s.blockedApps || [], appLimits: s.appLimits || [], quietFrom: s.quietFrom || '', quietTo: s.quietTo || '',
         systemWide: s.systemWide !== false, blockExtended: !!s.blockExtended, blockKeywords: s.blockKeywords !== false, blockDomains: s.blockDomains !== false,
         safeSearch: s.safeSearch !== false, allowlist: s.allowlist || [], blocklist: s.blocklist || [],
-        fremdeBrowser: s.fremdeBrowserSperren !== false, vpnSperren: s.vpnSperren !== false, ausnahmen: s.appAusnahmen || [], geschuetzt: settings.isProtected()
+        fremdeBrowser: s.fremdeBrowserSperren !== false, vpnSperren: s.vpnSperren !== false, ausnahmen: s.appAusnahmen || [], geschuetzt: settings.isProtected(), kind: !!s.kind,
+        bilderAn: s.appBilderAn === true && !plattform.PLAY, bilderApps: s.appBilderApps || []
       } });
     } catch (e) { console.log('[android] melden', e); }
   };
@@ -34,7 +35,7 @@
     if (!settings.isProtected()) return;
     if (blick) { try { blick.close(); } catch {} blick = null; }
     const log = (...a) => console.log('[schutz]', ...a);
-    const meldung = require('./lib/meldung').create({ log, dir: settings.SYSTEM_DIR, ohneLuecken: true, geraet: () => i18n.t('Handy') });
+    const meldung = require('./lib/meldung').create({ log, dir: settings.SYSTEM_DIR, ohneLuecken: true, nurSelbst: plattform.PLAY, geraet: () => i18n.t('Handy') });
     const schutz = require('./lib/schutz').create({ log, dir: settings.SYSTEM_DIR, root: false, win: false, meldung, onUpdate: () => androidUpdate(true), entfernen: lumenEntfernen });
     schutz.setupInbox();
     wache = { schutz, meldung };
@@ -62,10 +63,17 @@
   setInterval(() => { schutzTakt().catch(e => console.log('[schutz] Takt', e && e.message)); }, 60000).unref();
   setInterval(() => { if (win && !win.isDestroyed() && win.isFocused() && !locked) nutzung.sek += 30; }, 30000).unref();
 
+  // Handy eines Kindes: Den Löschschutz gibt es dort auch in der Fassung aus Google Play, sobald ein Code der Eltern gescannt ist
+  kindMelden = was => ab.post({ t: 'android', op: 'kind', was });
+  kindTeilen = text => ab.request({ t: 'android', op: 'teilen', text }, 10000);
+  kindBereit = async () => {
+    const st = (await ab.request({ t: 'android', op: 'status' }, 10000)) || {};
+    if (!st.waechter || !st.admin) throw new Error('Schalte zuerst den Lumen-Wächter und den Löschschutz ein.');
+  };
   const einrichten = settings.protect, aufheben = settings.unprotect;
   settings.protect = async function (...a) {
     const st = (await ab.request({ t: 'android', op: 'status' }, 10000)) || {};
-    if (!st.waechter || !st.admin) throw new Error('Zuerst oben unter «Schutz auf diesem Handy» den Lumen-Wächter und den Löschschutz einschalten.');
+    if (!st.waechter || !(st.admin || (plattform.PLAY && !s.kind))) throw new Error('Zuerst oben unter «Schutz auf diesem Handy» den Lumen-Wächter und den Löschschutz einschalten.');
     const r = await einrichten(...a); schutzStarten(); setTimeout(melden, 50); return r; };
   settings.unprotect = async function (...a) {
     if (blick) { try { blick.close(); } catch {} blick = null; }
@@ -107,11 +115,11 @@
   // Vorher zeigen, was neu ist, und fragen (lib/update-wahl.js). Am Mac entscheidet das der Wächter, hier Lumen selbst.
   const wahl = updateWahlLib.create({ dir: app.getPath('userData'), geraet: 'android', schluessel: updater.PUBKEY, log: (...a) => console.log('[update]', ...a) });
   updQuelle.geraet = 'android';
-  updQuelle.bereit = () => true;
+  updQuelle.bereit = () => !plattform.PLAY;
   updQuelle.info = () => { const i = wahl.info(); if (i.da) i.da = { ...i.da, laedt: updLaeuft }; return i; }; // geladen, aber in Android «Später» gewählt: der Knopf geht wieder
   updQuelle.wahl = job => { if (wahl.auftrag(job)) androidUpdate(true); };
   async function androidUpdate(vonHand) {
-    if (updLaeuft) return; updLaeuft = true;
+    if (plattform.PLAY || updLaeuft) return; updLaeuft = true;
     try {
       const pk = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
       const url = ((pk.lumenUpdate || {}).manifest || '').replace(/latest\.json$/, 'latest-android.json');
@@ -154,7 +162,7 @@
   listMacApps = async function () {
     const r = (await ab.request({ t: 'android', op: 'apps' }, 30000)) || [];
     const blocked = new Set((s.blockedApps || []).map(a => String(a).toLowerCase()));
-    const list = r.map(a => ({ name: a.pkg, label: a.label, icon: a.icon || '', blocked: blocked.has(a.pkg.toLowerCase()) || blocked.has(String(a.label).toLowerCase()), system: false, locked: false }));
+    const list = r.map(a => ({ name: a.pkg, label: a.label, icon: a.icon || '', blocked: blocked.has(a.pkg.toLowerCase()) || blocked.has(String(a.label).toLowerCase()), system: false, locked: false, bilder: a.bilder || 'nie' }));
     return list;
   };
 })();

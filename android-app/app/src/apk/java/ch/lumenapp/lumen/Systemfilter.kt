@@ -25,10 +25,12 @@ import java.util.concurrent.Executors
 /**
  * Systemfilter: ein «VPN», das nur auf dem Handy läuft und nur die Namensauflösung (DNS) prüft –
  * wie die Sperrliste in /etc/hosts am Mac. So sind gesperrte Seiten auch in anderen Apps gesperrt.
+ * Nur in der Fassung von der Website: Google Play nimmt Apps mit VpnService nur von Organisationen an (src/play hat ein leeres Gegenstück).
  * Es geht nichts an einen Lumen-Server; erlaubte Anfragen gehen an den DNS-Server des Netzes.
  */
 class Systemfilter : VpnService() {
     companion object {
+        const val GEHT = true
         @Volatile var laeuft = false
         private const val DNS_IP = "10.111.222.53"
         private var instanz: Systemfilter? = null
@@ -42,6 +44,11 @@ class Systemfilter : VpnService() {
             if ((!c.enabled || !c.systemWide) && laeuft) instanz?.stoppen()
             if (c.roh.optBoolean("blockExtended") != listeErweitert) liste = LongArray(0)
         }
+
+        /** Hat die Person Android die VPN-Verbindung schon erlaubt? */
+        fun bereit(ctx: Context) = prepare(ctx) == null
+        /** Die Frage von Android nach der Erlaubnis; null, wenn sie schon da ist. */
+        fun frage(ctx: Context): Intent? = prepare(ctx)
 
         fun starten(ctx: Context) {
             val i = Intent(ctx, Systemfilter::class.java)

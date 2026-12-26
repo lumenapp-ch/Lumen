@@ -24,6 +24,8 @@ const MIN = 60000, STD = 60 * MIN, TAG = 24 * STD;
 const PAUSE = { umgehung: 30 * MIN, sperren: 30 * MIN, hilfe: 2 * MIN, anfrage: MIN, antwort: MIN, bericht: MIN, leben: 0, zurueck: 0, test: 0, verbunden: 0, aus: 0 };
 // Antwort auf eine Ermutigung (Knöpfe auf der Startseite): nur die Art, nie freier Text
 const ANTWORTEN = ['danke', 'gebet', 'reden'];
+// Fassung aus Google Play (opts.nurSelbst): nur was die Person selbst auslöst, nie automatisch etwas über sie
+const SELBST = ['hilfe', 'anfrage', 'antwort', 'test', 'verbunden'];
 const SPERREN_ANZAHL = 3, SPERREN_FENSTER = 10 * MIN;
 const LEBEN_AB = 9;               // Lebenszeichen einmal am Tag, sobald der Mac nach 9 Uhr läuft
 const WAECHTER_AUS_AB = 3 * MIN;  // so lange darf der Wächter ohne Neustart des Macs fehlen (Updates dauern Sekunden)
@@ -150,7 +152,7 @@ function create(opts = {}) {
   // nur: Kennungen der Handys, die sie bekommen (sonst alle)
   function melden(t, k = '', d = 0, x = null, nur = null) {
     const an = st.abos.map(a => a.id).filter(i => !nur || nur.includes(i));
-    if (!an.length || !(t in PAUSE)) return false;
+    if (!an.length || !(t in PAUSE) || (opts.nurSelbst && !SELBST.includes(t))) return false;
     const art = t + ':' + k, jetzt = now();
     if (PAUSE[t] && st.zuletzt[art] && jetzt - st.zuletzt[art] < PAUSE[t]) return false;
     st.zuletzt[art] = jetzt;

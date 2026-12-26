@@ -75,6 +75,18 @@ for f in "$APP" "$APP"/PlugIns/*.appex; do
   F=$(plutil -extract UIDeviceFamily json -o - "$f/Info.plist" | tr -d '[] \n')
   [ "$F" = "$GERAETE" ] || fehler "Geräte (1 = iPhone, 2 = iPad) in $(basename "$f"): $F, erwartet $GERAETE"
 done
+# Fehlt hier etwas, zeigt das iPhone die Widgets nicht in der Auswahl, ohne dass Apple beim Hochladen etwas meldet
+W="$APP/PlugIns/LumenWidgets.appex"
+wert() { plutil -extract "$2" raw -o - "$1/Info.plist" 2>/dev/null || true; }
+[ "$(wert "$W" NSExtension.NSExtensionPointIdentifier)" = "com.apple.widgetkit-extension" ] || fehler "LumenWidgets ist nicht als Widget-Erweiterung angemeldet"
+[ "$(wert "$W" CFBundleIdentifier)" = "$(wert "$APP" CFBundleIdentifier).Widgets" ] || fehler "Kennung der Widgets passt nicht zur App: $(wert "$W" CFBundleIdentifier)"
+for k in CFBundleShortVersionString CFBundleVersion MinimumOSVersion; do
+  [ -n "$(wert "$W" $k)" ] && [ "$(wert "$W" $k)" = "$(wert "$APP" $k)" ] || fehler "$k: Widgets «$(wert "$W" $k)», App «$(wert "$APP" $k)»"
+done
+[ -x "$W/$(wert "$W" CFBundleExecutable)" ] || fehler "Das Programm der Widgets fehlt"
+[ -d "$W/Metadata.appintents" ] || fehler "Die Beschreibung der einstellbaren Widgets (Metadata.appintents) fehlt"
+for s in de en fr it; do [ -s "$W/Texte-$s.json" ] || fehler "Texte-$s.json fehlt in den Widgets"; done
+echo "Widgets in Ordnung: $(wert "$W" CFBundleIdentifier), $(wert "$W" CFBundleShortVersionString) ($(wert "$W" CFBundleVersion)), ab iOS $(wert "$W" MinimumOSVersion)"
 if [ "$GERAETE" = "1,2" ]; then
   # Ohne alle vier Richtungen weist Apple eine iPad-App mit Fensterbetrieb beim Hochladen ab (ITMS-90474)
   R=$(plutil -extract 'UISupportedInterfaceOrientations~ipad' json -o - "$APP/Info.plist" | grep -o 'UIInterfaceOrientation[A-Za-z]*' | sort -u | wc -l | tr -d ' ')
