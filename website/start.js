@@ -92,14 +92,45 @@
 
   // Abschnitte kommen beim Scrollen sanft herein
   if (!ruhig && 'IntersectionObserver' in window) {
-    const s = $('.h'); s?.classList.add('warte');
     const o = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       o.unobserve(e.target);
-      if (e.target === s) { s.classList.remove('warte'); s.classList.add('da'); } else e.target.classList.add('auf1');
+      e.target.classList.add('auf1');
     }), { rootMargin: '0px 0px -12% 0px' });
-    if (s) o.observe(s);
     $$('.satz h2,h2.g,.vz .gr,.wl .gr,.ds .gr,.reihe img,.buehne,.fenster,.gem .f,.fam ol,.k3').forEach(e => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('auf0'); o.observe(e); } });
+  }
+
+  // Das Haus: Beim Scrollen fährt die Kamera von Teil zu Teil, und jeder Absatz erhellt sein Stück.
+  // Ohne Bewegung (Systemeinstellung) steht der ganze Text über dem fertigen Haus.
+  const haus = $('.hi');
+  if (haus && !ruhig && CSS.supports('height', '1svh')) {
+    const texte = $$('.hi .tx>div'), teile = $$('.hi .bi i'), kamera = $('.hi .ka'), fenster = $('.hi .bi');
+    // je Schritt: Vergrösserung und der Punkt im Bild, auf den die Kamera schaut
+    const FAHRT = [[1.06, .5, .6], [1.75, .5, .82], [1.36, .4, .66], [1.36, .47, .66], [1.36, .53, .66], [1.36, .6, .66], [1, .5, .5]];
+    const n = FAHRT.length, grenze = (x, von, bis) => Math.max(von, Math.min(bis, x));
+    let schritt = -1, ort = null, bildlauf = 0;
+    haus.classList.add('an');
+    const zeichne = () => {
+      const r = haus.getBoundingClientRect(), ziel = grenze(-r.top / (r.height - innerHeight), 0, 1) * n;
+      ort = ort === null || Math.abs(ziel - ort) > 1.5 ? ziel : ort + (ziel - ort) * .11;
+      const jetzt = Math.min(n - 1, Math.floor(ziel));
+      if (jetzt !== schritt) {
+        schritt = jetzt;
+        texte.forEach((e, i) => { e.classList.toggle('da', i === jetzt); e.classList.toggle('vor', i < jetzt); });
+        // Bild 0 ist das dunkle Haus, 1 das ganze helle, ab 2 die Teile vom Fundament bis zum Dach
+        teile.forEach((e, i) => e.classList.toggle('an1', i > 1 ? i <= jetzt + 1 : i === 1 && jetzt === n - 1));
+      }
+      const u = grenze(ort - .5, 0, n - 1.001), a = Math.floor(u), f = (u - a) ** 2 * (3 - 2 * (u - a));
+      const [gross, px, py] = FAHRT[a].map((v, i) => v + (FAHRT[a + 1][i] - v) * f);
+      const b = kamera.offsetWidth, h = kamera.offsetHeight;
+      const x = b / 2 - px * b * gross, y = grenze(h - fenster.offsetHeight / 2 - py * h * gross, h - h * gross, 0);
+      kamera.style.transform = `translate(${x}px,${y}px) scale(${gross})`;
+      haus.style.setProperty('--g', Math.max(0, Math.min(.55, (ort - .6) * .13) - Math.max(0, ort - 5.6) * .42).toFixed(3));
+      haus.style.setProperty('--d', (grenze((ort - 5.7) / .8, 0, 1) * .36).toFixed(3));
+      bildlauf = Math.abs(ziel - ort) > .002 ? requestAnimationFrame(zeichne) : 0;
+    };
+    const los = () => { if (!bildlauf) bildlauf = requestAnimationFrame(zeichne); };
+    addEventListener('scroll', los, { passive: true }); addEventListener('resize', los); los();
   }
 
   // Laptop: eine App antippen, und sie erscheint auf dem Bildschirm
