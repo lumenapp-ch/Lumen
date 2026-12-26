@@ -1019,6 +1019,7 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .offen dd{margin:14px 0 0;font-size:20px;line-height:1.55}
 .offen .nachsatz{border-top:1px solid #dccbad;padding-top:34px;font-size:20px}
 .offen .nachsatz a{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d99a4e}
+#heute .hervor{margin-top:64px}
 .wm blockquote.hervor p{font:inherit}
 .wm blockquote.hervor cite{display:block;margin-top:14px;font:600 18px Text}
 .offen dd a{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d99a4e}
