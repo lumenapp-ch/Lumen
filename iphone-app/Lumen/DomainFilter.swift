@@ -73,37 +73,45 @@ final class DomainFilter: @unchecked Sendable {
         return h
     }
 
-    func check(_ url: URL, _ s: FilterSettings, tiefe: Int = 0) -> FilterDecision {
+    /// - geprueft: Adressen, die die Nachprüfung bestanden haben (Nachpruefung.swift); sie heben nur einen Verdacht auf, keine sichere Sperre
+    func check(_ url: URL, _ s: FilterSettings, geprueft: Set<String> = [], tiefe: Int = 0) -> FilterDecision {
         guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return .allow }
         guard s.enabled else { return .allow }
         // Einheitliche Schreibweise der Adresse, damit alle Regeln dasselbe vergleichen
         if tiefe < 2, (url.host ?? "").hasSuffix("."), let gleich = Suche.einheitlich(url) {
-            let r = check(gleich, s, tiefe: tiefe + 1)
+            let r = check(gleich, s, geprueft: geprueft, tiefe: tiefe + 1)
             return r == .allow ? .redirect(gleich) : r
         }
         let host = Self.cleanHost(url)
         if Self.hostMatches(host, s.allowlist) { return .allow }
         if Self.hostMatches(host, s.blocklist) { return .block }
-        if s.blockKeywords, Suche.stichwort(host) { return .block }
+        let ok = geprueft.contains(host) && Suche.nurVerdacht(host)
+        if s.blockKeywords, !ok, Suche.stichwort(host) { return .block }
         if s.blockKeywords, Suche.kiAdresse(url) { return .block }
-        if s.blockDomains, Suche.oeffentlicheIp(url.host ?? "") { return .block }
+        if s.blockDomains, !ok, Suche.oeffentlicheIp(url.host ?? "") { return .block }
         if s.blockDomains {
             let sets: [Set<String>] = queue.sync {
                 if base == nil { base = Self.loadBase() }
-                if s.blockExtended && extended == nil { extended = Self.loadExtended() }
-                return s.blockExtended ? [base!, extended!] : [base!]
+                if s.blockExtended && !ok && extended == nil { extended = Self.loadExtended() }
+                return s.blockExtended && !ok ? [base!, extended!] : [base!]
             }
             if sets.contains(where: { Self.inSet(host, $0) }) { return .block }
             // Web-Proxys zeigen beliebige Seiten unter der eigenen Adresse (wie mac-app/lib/filter.js)
-            if Suche.proxyHost(host) { return .block }
+            if !ok, Suche.proxyHost(host) { return .block }
         }
         // Archive, Übersetzer, Cache: die eingebettete Adresse mitprüfen
         if tiefe < 2, let innen = Suche.eingebettet(url) {
             var ohne = s; ohne.safeSearch = false
-            if check(innen, ohne, tiefe: tiefe + 1) == .block { return .block }
+            if check(innen, ohne, geprueft: geprueft, tiefe: tiefe + 1) == .block { return .block }
         }
         if s.safeSearch, let r = Suche.sucheSicher(url) { return r }
         return .allow
     }
 
+    /// Name der Seite, wenn sie nur aus Verdacht gesperrt ist (wie filter.verdacht am Mac), sonst nil
+    func verdacht(_ url: URL, _ s: FilterSettings) -> String? {
+        guard check(url, s) == .block else { return nil }
+        let host = Self.cleanHost(url)
+        return check(url, s, geprueft: [host]) == .block ? nil : host
+    }
 }

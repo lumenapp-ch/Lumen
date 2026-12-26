@@ -9140,5 +9140,8 @@
 "Diesen Code tippt nur sie ein.": "Only they enter this passcode.",
 "Der Account deiner Vertrauensperson": "Your trusted person’s account",
 "Nur sie kann den Code zurücksetzen.": "Only they can reset the passcode.",
-"Dann könntest du es selbst.": "Then you could do it yourself."
+"Dann könntest du es selbst.": "Then you could do it yourself.",
+"Nachprüfung verdächtiger Adressen": "Second look at suspicious addresses",
+"Klingt eine Adresse unpassend, liest Lumen zuerst den Text der Seite und ihrer Startseite, bevor es sie öffnet oder sperrt. Dafür ruft es beide direkt bei dieser Website ab, ohne Cookies und ohne einen fremden Dienst. Die Website sieht dabei dasselbe wie bei einem gewöhnlichen Besuch, zum Beispiel deine IP-Adresse. Das Urteil fällt auf deinem Gerät und liegt höchstens einen Tag im Arbeitsspeicher": "If an address sounds unsuitable, Lumen first reads the text of the page and of the site’s home page before opening or blocking it. To do so it fetches both directly from that website, without cookies and without any outside service. The website sees the same as on an ordinary visit, for example your IP address. The decision is made on your device and is kept in memory for a day at most",
+"Stand: 26. Dezember 2026": "Version: 26 December 2026. Translation; in case of doubt, the German version applies."
 }

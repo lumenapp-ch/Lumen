@@ -92,8 +92,12 @@ if (typeof URL === 'undefined') {
     static func versuch(_ was: String, _ p: Double) -> String? { str(call("VE", "versuch", [was, p])) }
     static func versucheStufe() -> String { str(call("VE", "stufe", [])) ?? "" }
     static func versucheListe() -> [[String: Any]] { call("VE", "liste", [])?.toArray() as? [[String: Any]] ?? [] }
+    /// Hauptteil einer Adresse: «bilder.beispiel.ch» → «beispiel.ch»
+    static func stamm(_ host: String) -> String { str(call("F", "stamm", [host])) ?? host }
     /// Web-Proxy oder «Seite entsperren»-Dienst
     static func proxyHost(_ host: String) -> Bool { call("F", "proxyHost", [host])?.toBool() ?? false }
+    /// Nur ein Verdacht, den der Inhalt der Seite widerlegen kann (Nachpruefung.swift)
+    static func nurVerdacht(_ host: String) -> Bool { call("F", "nurVerdacht", [host])?.toBool() ?? false }
     /// Stichwort im Namen der Adresse (gleiche Regel und Ausnahmen wie am Mac)
     static func stichwort(_ host: String) -> Bool { call("F", "stichwort", [host])?.toBool() ?? true }
     /// Adresse in einheitlicher Schreibweise, nil wenn sie es schon ist

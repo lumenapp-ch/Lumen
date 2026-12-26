@@ -9184,5 +9184,8 @@
 "Diesen Code tippt nur sie ein.": "Elle seule saisit ce code.",
 "Der Account deiner Vertrauensperson": "Le compte de ta personne de confiance",
 "Nur sie kann den Code zurücksetzen.": "Elle seule peut réinitialiser le code.",
-"Dann könntest du es selbst.": "Tu pourrais alors le faire toi-même."
+"Dann könntest du es selbst.": "Tu pourrais alors le faire toi-même.",
+"Nachprüfung verdächtiger Adressen": "Deuxième vérification des adresses suspectes",
+"Klingt eine Adresse unpassend, liest Lumen zuerst den Text der Seite und ihrer Startseite, bevor es sie öffnet oder sperrt. Dafür ruft es beide direkt bei dieser Website ab, ohne Cookies und ohne einen fremden Dienst. Die Website sieht dabei dasselbe wie bei einem gewöhnlichen Besuch, zum Beispiel deine IP-Adresse. Das Urteil fällt auf deinem Gerät und liegt höchstens einen Tag im Arbeitsspeicher": "Si une adresse semble inappropriée, Lumen lit d’abord le texte de la page et de la page d’accueil du site avant de l’ouvrir ou de la bloquer. Pour cela, il les demande directement à ce site, sans cookies et sans service tiers. Le site voit la même chose que lors d’une visite ordinaire, par exemple ton adresse IP. La décision est prise sur ton appareil et reste au plus un jour en mémoire vive",
+"Stand: 26. Dezember 2026": "Version : 26 décembre 2026. Traduction ; en cas de doute, la version allemande fait foi."
 }

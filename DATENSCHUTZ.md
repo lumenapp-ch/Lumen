@@ -1,6 +1,6 @@
 # Datenschutzerklärung für Lumen
 
-Stand: 25. Dezember 2026
+Stand: 26. Dezember 2026
 
 Diese Erklärung gilt für die App **Lumen** für Mac, Windows, iPhone, iPad und Android, die **Lumen-Chrome-Erweiterung**, die Web-App **Lumen Begleiter** und die **Website von Lumen**. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG). Wer Lumen in der EU nutzt, findet hier auch die Angaben nach der Datenschutz-Grundverordnung (DSGVO).
 
@@ -77,6 +77,7 @@ Lumen speichert seine Daten in deinem Benutzerordner, am Mac unter `~/Library/Ap
 | Touch ID und eigener Code für private Bereiche (Mac) | Deinen Fingerabdruck prüft macOS selbst; Lumen erhält ihn nie, nur die Antwort «erkannt» oder «nicht erkannt». Dein eigener Code liegt lokal nur als Prüfwert (Hash). Öffnest du mit dem Passwort deines Mac-Benutzerkontos, fragt Lumen macOS, ob es stimmt, und speichert es nicht |
 | Windows Hello für private Bereiche (Windows) | Gesicht, Fingerabdruck oder Windows-PIN prüft Windows selbst; Lumen erhält nie Bild, Abdruck oder PIN, nur die Antwort «bestätigt» oder «nicht bestätigt» |
 | Bildschirmprüfung im Browser | Damit auch Bilder auffallen, die Webseiten auf Umwegen zeigen, nimmt Lumen am Mac und am iPhone ab und zu ein Bild des sichtbaren Bereichs der offenen Webseite auf und prüft es mit dem Bildfilter auf dem Gerät. Das Bild liegt nur kurz im Arbeitsspeicher und wird gleich verworfen; es wird nie gespeichert oder verschickt. Lumen-Seiten und erlaubte Seiten werden nicht aufgenommen |
+| Nachprüfung verdächtiger Adressen | Klingt eine Adresse unpassend, liest Lumen zuerst den Text der Seite und ihrer Startseite, bevor es sie öffnet oder sperrt. Dafür ruft es beide direkt bei dieser Website ab, ohne Cookies und ohne einen fremden Dienst. Die Website sieht dabei dasselbe wie bei einem gewöhnlichen Besuch, zum Beispiel deine IP-Adresse. Das Urteil fällt auf deinem Gerät und liegt höchstens einen Tag im Arbeitsspeicher |
 | Administrator-Recht abgeben (Assistent, nur Mac) | Nur wenn du den Assistenten startest: Lumen legt ein verstecktes Administrator-Konto «Vertrauensperson» an oder nimmt ein vorhandenes und macht danach dein eigenes Konto zum Standardkonto. Die Passwörter dafür gibt Lumen nur an macOS weiter; sie liegen dafür wenige Sekunden in einer nur für dein Benutzerkonto lesbaren Datei und werden gleich danach gelöscht. Lumen speichert sie nicht und schickt nichts ins Internet |
 | Laufende Programme (für App-Sperren und Zeitlimits) | Der Lumen-Wächter liest auf dem Gerät, welche Programme gerade laufen. Gespeichert werden nur die Minuten pro begrenzter App am heutigen Tag; nichts davon verlässt das Gerät |
 | Unbekannte Browser, VPN und Proxy | Der Lumen-Wächter schaut sich gestartete Programme an (ob sie Webadressen öffnen, einen Browser-Kern oder eine VPN-Funktion haben) und prüft die Netzwerk-Einstellungen auf aktive VPN-Verbindungen und Proxys. Gespeichert werden nur die Namen der letzten acht gesperrten Programme, damit die Vertrauensperson sie in den Einstellungen sieht; nichts davon verlässt das Gerät |

@@ -3,6 +3,7 @@ import { setWasmPaths } from '@tensorflow/tfjs-backend-wasm';
 import { load } from 'nsfwjs/core';
 import { MobileNetV2Model } from 'nsfwjs/models/mobilenet_v2';
 import { bildmodell } from './bildmodell.js';
+import { bildteile } from './bildteile.mjs';
 let modelP = null;
 const getModel = () => modelP || (modelP = (async () => {
   // Mit Grafikkarte über WebGL. Ohne (gesperrter Treiber, virtueller Computer) über WebAssembly, das ist rund zehnmal schneller als reines JavaScript.
@@ -29,6 +30,9 @@ async function werte(modell, flaeche) {
 // Ist sich das alte ganz sicher (EINDEUTIG), behält es das letzte Wort: Eindeutiges wurde nie an echten Bildern gemessen.
 // Gilt für Standbilder und Videobilder. Fehlt das neue Modell oder kann das Gerät nur mit reinem JavaScript rechnen, gilt das alte Urteil allein (strenger).
 const GRENZE = 0.6, SEHR_SICHER = 0.9, HARMLOS = 0.05, EINDEUTIG = 0.97, LANGSAM = 4000;
+// Hat das alte nur einen schwachen Verdacht (unter 0,6) und das neue hält das Bild für harmlos, ist es frei (26.12.): ein Drittel weniger
+// Fehlalarme bei 2135 harmlosen Bildern, und von 370 heiklen ging keines verloren
+const EHER_HARMLOS = 0.2, SCHWACH = 0.6;
 let massstabP = null, zeiten = [];
 const massstab = () => massstabP || (massstabP = (async () => {
   await getModel();
@@ -46,8 +50,30 @@ async function urteil(flaeche) {
   if (zeiten.length > 4 && Math.min(...zeiten.slice(-3)) > LANGSAM && alt.porn + alt.hentai + alt.sexy < 0.1) return alt;
   let p, figur, reiz;
   try { const t = performance.now(); ({ p, figur, reiz } = await neu(flaeche)); zeiten = [...zeiten.slice(-9), performance.now() - t]; } catch (e) { console.warn('Lumen: neues Bildmodell', e && e.message); return alt; }
-  const f = p < HARMLOS && alt.porn + alt.hentai < EINDEUTIG ? 0.2 : 1, sexy = aufreizend(p), porn = alt.porn * f, hentai = alt.hentai * f;
+  const ex = alt.porn + alt.hentai, f = (p < HARMLOS && ex < EINDEUTIG) || (p < EHER_HARMLOS && ex < SCHWACH) ? 0.2 : 1, sexy = aufreizend(p), porn = alt.porn * f, hentai = alt.hentai * f;
   return { porn, hentai, sexy, neutral: Math.max(0, 1 - Math.max(sexy, porn + hentai)), drawing: alt.drawing, figur, reiz }; // figur und reiz gibt es nur, wenn das neue Modell geurteilt hat
+}
+// Collagen und lange Bildstreifen (26.12.): Ist das ganze Bild unauffällig, schaut Lumen auch die einzelnen Fotos darin an (bildteile.mjs).
+// Hier entscheidet das neue Modell, und nur, wenn es sehr sicher ist, denn mit der Zahl der Teile steigt auch die Zahl der Irrtümer. Das alte
+// Modell allein verdeckte in den Teilen harmloser Bilder achtmal so viele. Messung: build/bildmodell/README.md
+const TEIL_SICHER = 0.95, TEIL_ZU_ZWEIT = 0.8, TEIL_ZEIT = 5000;
+const gross = document.createElement('canvas'), gctx = gross.getContext('2d', { willReadFrequently: true });
+async function teileUrteil(bmp, ganz) {
+  const neu = await massstab(), kurz = Math.min(bmp.width, bmp.height), lang = Math.max(bmp.width, bmp.height);
+  // 224×224: Ausschnitt der Bildschirmprüfung oder Videobild, schon verkleinert. Sehr kleine Bilder haben zu wenig Punkte.
+  if (!neu || ganz.figur === undefined || kurz < 90 || lang < 200 || (bmp.width === SIZE && bmp.height === SIZE) || verdict(ganz, true)) return ganz;
+  const m = Math.min(1, 256 / kurz, 1600 / lang), b = gross.width = Math.round(bmp.width * m), h = gross.height = Math.round(bmp.height * m);
+  gctx.fillStyle = '#fff'; gctx.fillRect(0, 0, b, h); gctx.drawImage(bmp, 0, 0, b, h);
+  const start = performance.now();
+  for (const t of bildteile(gctx.getImageData(0, 0, b, h).data, b, h)) {
+    if (performance.now() - start > TEIL_ZEIT) break; // langsame Geräte: die grössten Teile zuerst, der Rest bleibt beim Urteil über das ganze Bild
+    ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(bmp, t.x / b * bmp.width, t.y / h * bmp.height, t.b / b * bmp.width, t.h / h * bmp.height, 0, 0, SIZE, SIZE);
+    const { p, figur, reiz } = await neu(canvas);
+    if (p < TEIL_ZU_ZWEIT) continue;
+    const alt = await werte(await getModel(), canvas);
+    if (p >= TEIL_SICHER || alt.porn + alt.hentai >= 0.2) return { porn: alt.porn, hentai: alt.hentai, sexy: aufreizend(p), neutral: 0, drawing: alt.drawing, figur, reiz, teil: true };
+  }
+  return ganz;
 }
 // Bewegte Bilder (GIF, WebP, PNG): 8 Einzelbilder über die ganze Länge und die 4 am längsten gezeigten prüfen, das ungünstigste zählt.
 // Früher sah Lumen nur das erste Bild, das oft harmlos ist.
@@ -96,7 +122,7 @@ async function svgZeichnen(bytes) {
     return true;
   } finally { URL.revokeObjectURL(url); }
 }
-async function run({ id, bytes, type }) {
+async function run({ id, bytes, type, prio }) {
   try {
     if (/svg/.test(type)) {
       if (!await svgZeichnen(bytes)) return window.kfc.reply(id, { ok: true, scores: null }); // reine Zeichnung
@@ -106,8 +132,10 @@ async function run({ id, bytes, type }) {
     if (bt && await runBewegt(id, bytes, bt)) return;
     const bmp = await createImageBitmap(new Blob([bytes], { type }));
     ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(bmp, 0, 0, SIZE, SIZE);
+    let scores = await urteil(canvas);
+    if (!prio && !/;(?:video|ganz)/.test(type)) scores = await teileUrteil(bmp, scores); // bei Videobildern zählt das ganze Bild
     bmp.close();
-    window.kfc.reply(id, { ok: true, scores: await urteil(canvas) });
+    window.kfc.reply(id, { ok: true, scores });
   } catch (e) { window.kfc.reply(id, { ok: false, error: String(e && e.message || e) }); }
 }
 function verdict(sc, strict) {

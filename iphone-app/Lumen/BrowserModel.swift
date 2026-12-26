@@ -337,7 +337,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if !hilfe, s.enabled, Evening.active(s), !Evening.allowed(url, s) { showBlocked(.evening); return true }
         if !hilfe, FocusTimes.inSchlaf(), !Evening.allowed(url, s) { showBlocked(.schlaf, url: url); return true }
         if s.enabled, sucheGesperrt(url) { showBlocked(.suche("suche"), url: url); return true }
-        if DomainFilter.shared.check(url, effectiveSettings()) == .block, !Kinder.shared.geoeffnet(url.host ?? "") {
+        if DomainFilter.shared.check(url, effectiveSettings(), geprueft: Nachpruefung.shared.offen) == .block, !Kinder.shared.geoeffnet(url.host ?? "") {
             let own = DomainFilter.hostMatches(DomainFilter.cleanHost(url), s.blocklist)
             showBlocked(own ? .own : .address(url.host ?? url.absoluteString), host: url.host ?? "", url: url); return true
         }
@@ -536,7 +536,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let allow = Array(Set(store.settings.allowlist + Anlauf.hosts + tempAllow.filter { $0.value > now }.map(\.key) + Kinder.shared.geoeffneteHosts)).sorted()
         // fester Prüfwert (hashValue ändert sich bei jedem Start)
         let sum = allow.joined(separator: ",").utf8.reduce(UInt32(5381)) { ($0 &<< 5) &+ $0 &+ UInt32($1) }
-        let id = allow.isEmpty ? "lumen-sperrliste-2" : "lumen-sperrliste-2-" + String(sum, radix: 16)
+        let id = allow.isEmpty ? "lumen-sperrliste-3" : "lumen-sperrliste-3-" + String(sum, radix: 16)
         guard id != rulesId else { return }
         rulesId = id
         let rs = WKContentRuleListStore.default()
@@ -645,7 +645,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         guard let url, blocked == nil else { return }
         // iPhone eines Kindes: abgelaufene Stunde
         if Kinder.shared.istNoch(url) { showBlocked(.noch, url: url); return }
-        if Kinder.shared.aktiv, let h = url.host, !Kinder.shared.geoeffnet(h), DomainFilter.shared.check(url, effectiveSettings()) == .block { showBlocked(.address(h), url: url); return }
+        if Kinder.shared.aktiv, let h = url.host, !Kinder.shared.geoeffnet(h), DomainFilter.shared.check(url, effectiveSettings(), geprueft: Nachpruefung.shared.offen) == .block { showBlocked(.address(h), url: url); return }
         guard let r = dienstZiel(url) else { return }
         switch r {
         case .block(let art): showBlocked(.dienst(art), host: url.host ?? "", url: url)
@@ -867,7 +867,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                     "shop": s.shopMode && Risk.now(leadMinutes: 0) == nil && !Evening.active(s)] as [String: Any]
         case "classify":
             if let v = m["videoUrl"] as? String, let u = URL(string: v) { // Video von einem fremden Server
-                if s.enabled, DomainFilter.shared.check(u, effectiveSettings()) == .block { return ["ok": true, "scores": ["porn": 1.0, "hentai": 0.0, "sexy": 0.0]] }
+                if s.enabled, DomainFilter.shared.check(u, effectiveSettings(), geprueft: Nachpruefung.shared.offen) == .block { return ["ok": true, "scores": ["porn": 1.0, "hentai": 0.0, "sexy": 0.0]] }
                 return Self.beiAusfallVerdeckt(await Classifier.shared.classifyVideoFrame(u, at: (m["t"] as? NSNumber)?.doubleValue ?? 0, referer: message.frameInfo.request.url?.absoluteString))
             }
             return Self.beiAusfallVerdeckt(await Classifier.shared.classify(src: m["src"] as? String ?? "", dataUrl: m["dataUrl"] as? String))
@@ -940,14 +940,19 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             showBlocked(.schlaf, url: url)
             return .cancel
         }
+        // Nur verdächtig (Wort im Namen, erweiterte Liste): zuerst nachlesen, was auf der Seite steht
+        if isMain, !sucheGesperrt(url), (navigationAction.request.httpMethod ?? "GET") == "GET", let h = Nachpruefung.shared.noetig(url, effectiveSettings()) {
+            let kennung = try? await webView.evaluateJavaScript("navigator.userAgent") as? String
+            await Nachpruefung.shared.pruefen(h, url, kennung: kennung)
+        }
         // Mehrere eindeutige Versuche: Vorwarnung, dann die Notfall-Pause von selbst
-        let versuch = isMain && !DomainFilter.hostMatches(DomainFilter.cleanHost(url), Anlauf.hosts) ? Versuche.seite(navigationAction, webView) : ""
+        let versuch = isMain && !DomainFilter.hostMatches(DomainFilter.cleanHost(url), Anlauf.hosts) && !Nachpruefung.shared.offen.contains(DomainFilter.cleanHost(url)) ? Versuche.seite(navigationAction, webView) : ""
         // Suchbegriffe (Suchmaschinen und Suchfelder mit ?q= …), bevor Ergebnisse laden
         if isMain, store.settings.enabled, sucheGesperrt(url) {
             showBlocked(.suche("suche"), url: url)
             return .cancel
         }
-        var decision = DomainFilter.shared.check(url, effectiveSettings())
+        var decision = DomainFilter.shared.check(url, effectiveSettings(), geprueft: Nachpruefung.shared.offen)
         // Von den Eltern geöffnet: die Sperre fällt weg, Bilder und Videos werden weiter geprüft
         if decision == .block, Kinder.shared.geoeffnet(url.host ?? "") { decision = .allow }
         if !versuch.isEmpty, decision != .block {   // offene Suche in dieselbe Richtung

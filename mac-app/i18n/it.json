@@ -9168,5 +9168,8 @@
 "Diesen Code tippt nur sie ein.": "Questo codice lo inserisce solo lei.",
 "Der Account deiner Vertrauensperson": "L’account della tua persona di fiducia",
 "Nur sie kann den Code zurücksetzen.": "Solo lei può reimpostare il codice.",
-"Dann könntest du es selbst.": "Allora potresti farlo tu."
+"Dann könntest du es selbst.": "Allora potresti farlo tu.",
+"Nachprüfung verdächtiger Adressen": "Secondo controllo degli indirizzi sospetti",
+"Klingt eine Adresse unpassend, liest Lumen zuerst den Text der Seite und ihrer Startseite, bevor es sie öffnet oder sperrt. Dafür ruft es beide direkt bei dieser Website ab, ohne Cookies und ohne einen fremden Dienst. Die Website sieht dabei dasselbe wie bei einem gewöhnlichen Besuch, zum Beispiel deine IP-Adresse. Das Urteil fällt auf deinem Gerät und liegt höchstens einen Tag im Arbeitsspeicher": "Se un indirizzo sembra inadatto, Lumen legge prima il testo della pagina e della pagina iniziale del sito, poi la apre o la blocca. Per farlo le richiede direttamente a quel sito, senza cookie e senza servizi esterni. Il sito vede le stesse cose di una visita normale, per esempio il tuo indirizzo IP. La decisione avviene sul tuo dispositivo e resta in memoria al massimo un giorno",
+"Stand: 26. Dezember 2026": "Versione: 26 dicembre 2026. Traduzione; in caso di dubbio fa fede la versione tedesca."
 }

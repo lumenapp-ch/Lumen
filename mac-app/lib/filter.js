@@ -2,15 +2,16 @@
 const fs = require('fs');
 const path = require('path');
 
-const KEYWORDS = /(porn|hentai|xxx|nsfw|xvideo|xhamster|redtube|youporn|camgirl|livejasmin|chaturbate|stripchat|bongacams|erotik|erotic|fetish|bdsm|onlyfans|fansly|seitensprung|sexkontakt|sexdate|swinger|escort)/i;
+// Ausnahmen: jeuxvideo.com (Videospiele), mixxx.org (DJ-Programm), sporny.org, bdsmovement.net
+const KEYWORDS = /((?<!s)porn|hentai|(?<!mi)xxx|nsfw|(?<!jeu|matchbo|dropbo|linu|netfli)xvideo|xhamster|redtube|youporn|camgirl|livejasmin|chaturbate|stripchat|bongacams|erotik|erotic|fetish|bdsm(?!ovement)|onlyfans|fansly|seitensprung|sexkontakt|sexdate|swinger|escort)/i;
 
 // Adressen von Hilfeangeboten enthalten oft «porn», meinen aber das Gegenteil (pornofrei.ch, stoppornography.org, freivonporn.de).
 // Bekannte Pornoseiten bleiben trotzdem gesperrt, weil die Sperrlisten danach noch geprüft werden.
 const HILFE_ADRESSE = /^(porno?-?frei|freivonporn|frei-von-porn|i?stop-?porn(?:ography)?|quit-?porn|nofap|pornosucht(?:-?hilfe)?|pornografiesucht|sexsucht(?:-?hilfe)?|porn-?addiction-?help|pornrecovery|gegen-?porno|porno?-?ausstieg|ohne-?porno|porn-?blocker)$/i;
 const hilfeAdresse = host => HILFE_ADRESSE.test(host.split('.').slice(-2)[0] || '');
 // Hilfe gegen Pornografie, ein Möbelhaus, zwei Ferienorte: Der Name enthält nur zufällig ein Stichwort
-const HARMLOSE_HOSTS = ['yourbrainonporn.com', 'thepornconversation.org', 'antipornography.org', 'strongerthanporn.com', 'theporneffect.com', 'xxxlutz.ch', 'xxxlutz.de', 'xxxlutz.at', 'xxxlgroup.com',
-  'pornic.fr', 'ville-pornic.fr', 'pornic-tourisme.com', 'pornichet.fr', 'mairie-pornichet.fr'];
+const HARMLOSE_HOSTS = ['yourbrainonporn.com', 'thepornconversation.org', 'antipornography.org', 'strongerthanporn.com', 'theporneffect.com', 'xxxlutz.ch', 'xxxlutz.de', 'xxxlutz.at', 'xxxlgroup.com', 'xxxlshop.de',
+  'pornic.fr', 'ville-pornic.fr', 'pornic-tourisme.com', 'pornichet.fr', 'mairie-pornichet.fr', 'meldpunt-kinderporno.nl', 'beautynotporn.com', 'nsfwfilter.com', 'revengepornhelpline.org.uk', 'executivedriveescorts.com'];
 const stichwort = host => KEYWORDS.test(host.replace(/escort(?:ed|ing)/g, '')) && !hilfeAdresse(host) && !inList(host, HARMLOSE_HOSTS);
 // Einheitliche Schreibweise des Namens: klein, ohne «www.» und ohne Punkt am Schluss
 const sauberHost = h => String(h || '').toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
@@ -67,8 +68,8 @@ const PROXY_HOSTS = ['croxyproxy.com', 'croxyproxy.rocks', 'croxyproxy.net', 'cr
   'youtubeunblocked.live', 'whoer.net', 'anonymouse.org', 'hidemy.name', 'hide-my-ip.com', 'proxyscrape.com', 'ninjaweb.xyz', 'steganos.com', 'browserling.com', 'rebrowser.net'];
 // Nur der Hauptname der Adresse zählt (z. B. «proxysite» in proxysite.com), nicht Unterdomains wie proxy.duckduckgo.com
 const PROXY_WORT = /(proxy|proxies|unblock|bypass)/i;
-// Stimmrecht, Umfahrungsstrassen und Herzmedizin
-const PROXY_HARMLOS = /proxy-?(?:voting|vote|statement|click)|bypass-?(?:luzern|emmen)|(?:herz|koronar|coronary|cardiac|gastric|magen|heart)-?bypass/ig;
+// Stimmrecht, Umfahrungsstrassen, Herzmedizin, Rugby-Nachrichten (rugbypass.com), Servertechnik (haproxy.org, Firmenzugang von Microsoft)
+const PROXY_HARMLOS = /proxy-?(?:voting|vote|statement|click)|bypass-?(?:luzern|emmen)|(?:herz|koronar|coronary|cardiac|gastric|magen|heart)-?bypass|rugbypass|bleachbypass|^(?:ha|envoy|img|map|geomatch|domainsby|msapp|nginx)proxy(?:manager)?$|^proxysql$|^(?:unblockthecity|funblocks|funblocky\p{L}*)$/igu;
 function proxyHost(host) { const l = host.split('.'); return inList(host, PROXY_HOSTS) || PROXY_WORT.test((l.length >= 2 ? l[l.length - 2] : '').replace(PROXY_HARMLOS, '')); }
 
 // Seiten, die eine andere Adresse eingebettet zeigen (Archive, Übersetzer, Cache): die eingebettete Adresse wird mitgeprüft
@@ -110,6 +111,23 @@ function oeffentlicheIp(host) {
   return false;
 }
 
+// Nur ein Verdacht (26.12.): Ein Wort im Namen («dbdsmumbai.org», «houseporn.ca» für Hausfotos) eine nackte IP-Nummer oder ein Eintrag in der erweiterten Liste,
+// die auch ganze Blog-Anbieter enthält, beweist noch nichts. Lumen schaut dann zuerst auf der Seite selbst nach (lib/nachpruefung.js).
+// Sicher bleiben die Namen bekannter Portale, die Hauptliste, bekannte Web-Proxys und KI-Auszieh-Dienste.
+const SICHERER_NAME = /xvideo|xhamster|redtube|youporn|livejasmin|chaturbate|stripchat|bongacams|onlyfans|fansly|camgirl|hentai|sexkontakt|sexdate|seitensprung/i;
+const nurVerdacht = host => !SICHERER_NAME.test(host) && !/\.(?:xxx|porn|sex|adult|sexy|cam)$/.test(host) && !inList(host, PROXY_HOSTS);
+// Gehören zwei Adressen zur selben Website? (bilder.beispiel.ch und beispiel.ch; bei beispiel.co.uk zählen drei Teile)
+const stamm = h => { const t = h.split('.'), n = t.length > 2 && t[t.length - 2].length <= 3 && t[t.length - 1].length === 2 ? 3 : 2; return t.slice(-n).join('.'); };
+// Geöffnet ist genau die geprüfte Adresse: «name.bloganbieter.fr» öffnet nicht alle Blogs. Ihre Bilder und Stile dürfen von
+// Nachbaradressen derselben Website kommen (s.geprueftTeil), sonst wäre die Seite kaputt; Bilder prüft Lumen wie immer.
+const nachgeprueft = (host, s) => !!s.geprueft && s.geprueft.some(g => g === host || (s.geprueftTeil && stamm(g) === stamm(host))) && nurVerdacht(host);
+// Name der Seite, wenn sie nur aus Verdacht gesperrt ist, sonst ''. s.geprueft = Seiten, die die Nachprüfung bestanden haben
+function verdacht(urlStr, s, dataDir) {
+  if (check(urlStr, s, dataDir) !== 'block') return '';
+  const host = sauberHost(new URL(urlStr).hostname);
+  return check(urlStr, { ...s, geprueft: [...(s.geprueft || []), host] }, dataDir) === 'block' ? '' : host;
+}
+
 // Rückgabe: 'allow' | 'block' | { redirect: url }
 function check(urlStr, s, dataDir, tiefe = 0) {
   let u;
@@ -119,11 +137,12 @@ function check(urlStr, s, dataDir, tiefe = 0) {
   if (!s.enabled) return 'allow';
   if (inList(host, s.allowlist)) return 'allow';
   if (inList(host, s.blocklist)) return 'block';
-  if (s.blockKeywords && stichwort(host)) return 'block';
+  const ok = nachgeprueft(host, s);
+  if (s.blockKeywords && !ok && stichwort(host)) return 'block';
   if (s.blockKeywords && kiAdresse(u)) return 'block';
-  if (s.blockDomains && oeffentlicheIp(host)) return 'block';
-  if (s.blockDomains && lists(dataDir, s.blockExtended).some(set => inSet(host, set))) return 'block';
-  if (s.blockDomains && proxyHost(host)) return 'block';
+  if (s.blockDomains && !ok && oeffentlicheIp(host)) return 'block';
+  if (s.blockDomains && lists(dataDir, s.blockExtended && !ok).some(set => inSet(host, set))) return 'block';
+  if (s.blockDomains && !ok && proxyHost(host)) return 'block';
   if (tiefe < 2) { const innen = eingebettet(u, host); if (innen && check(innen, { ...s, safeSearch: false }, dataDir, tiefe + 1) === 'block') return 'block'; }
   if (s.safeSearch) {
     if (ohneJugendschutz(u, host)) return 'block';
@@ -172,4 +191,4 @@ const hostOhneWww = u => sauberHost(u.hostname);
 function sucheSicher(urlStr) { let u; try { u = new URL(urlStr); } catch { return null; } const h = hostOhneWww(u); return ohneJugendschutz(u, h) ? 'block' : safeSearch(u, h); }
 function eingebetteteAdresse(urlStr) { let u; try { u = new URL(urlStr); } catch { return ''; } return eingebettet(u, hostOhneWww(u)); }
 
-module.exports = { check, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp, kiAdresse, stichwort, einheitlich };
+module.exports = { check, verdacht, nurVerdacht, stamm, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp, kiAdresse, stichwort, einheitlich };
