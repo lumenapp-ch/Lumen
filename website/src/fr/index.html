@@ -1,276 +1,735 @@
-<!-- titel: Lumen – Navigateur avec protection, gratuit et sans compte | beschreibung: Lumen est un navigateur gratuit avec protection, conçu en Suisse : filtre de contenu, journal, foi et une personne de confiance à tes côtés. Pour Mac et Windows, bientôt aussi pour iPhone. Tout reste sur ton appareil. | seite: start -->
-<header class="held">
-  <picture><source media="(max-width:720px)" srcset="img/berge-handy.webp"><img class="held-b" src="img/berge.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture>
-  <div class="wrap">
-    <h1>Le navigateur qui est de ton côté.</h1>
-    <p class="lead">Une protection contre les contenus qui ne te font pas de bien. Avec un journal, la foi et une personne de confiance à tes côtés.</p>
-    <div class="cta">
-      <a class="btn gold" href="#download">Télécharger gratuitement</a>
-      <a class="btn" href="#film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Voir le film</a>
-    </div>
-    <ul class="held-v"><li>Pas de serveur, pas de compte</li><li>Tout reste sur ton appareil</li><li>Gratuit, sans publicité</li></ul>
-  </div>
+<!-- titel: Lumen – Navigateur avec protection, gratuit et sans compte | beschreibung: Lumen est le navigateur gratuit venu de Suisse qui te protège des contenus qui ne te font pas de bien : avec filtre, journal, foi et personne de confiance. Pour Mac et Windows, bientôt pour iPhone. | seite: start -->
+<header class="top">
+  <h1>Tu peux devenir libre.</h1>
+  <p>Lumen est le navigateur gratuit qui te protège des contenus qui ne te font pas de bien et qui fait chaque jour un pas avec toi.</p>
+  <small class="ger">Déjà sur Mac et Windows, bientôt sur iPhone et Android.</small>
+  <a class="btn gold nc" href="#ende">Télécharger gratuitement</a><a class="btn gold nh" href="{{senden}}" data-senden>Envoyer le lien à mon ordinateur</a>
 </header>
 
-<section class="kino" id="film">
-  <div class="wrap">
-    <div class="film"><video controls playsinline preload="none" poster="img/lumen-film-fr.jpg" width="1920" height="1080" aria-label="Le film de Lumen, 4 minutes 18, avec musique"><source src="img/lumen-film-fr.mp4" type="video/mp4"></video></div>
-    <p class="filmhint">Le film de Lumen · 4:18 · Active le son</p>
+<div class="film" id="film">
+  <video playsinline preload="none" poster="img/lumen-film-fr.jpg" src="img/lumen-film-fr.mp4" width="1280" height="720" aria-label="Le film de Lumen, avec musique"></video>
+  <button type="button" aria-label="Lancer le film"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z"/></svg></button>
+</div>
+
+<section class="nt" id="nacht">
+  <div class="fest">
+    <div class="himmel spaet"></div>
+    <div class="daemmer"></div>
+    <div class="uhr" aria-hidden="true">22:47</div>
+    <div class="zl"><p class="an">Juste un coup d’œil au téléphone.</p><p>Encore ces vidéos. Encore en cachette.</p><p>Puis la honte, que personne ne connaît.</p><p>Aujourd’hui, tu peux recommencer.</p></div>
   </div>
 </section>
 
-<section class="ab" id="funktionen">
-  <div class="wrap">
-    <div class="ab-neben">
-      <div class="ab-t"><h2>Un arrêt avant qu’il ne soit trop tard</h2><p>Lumen vérifie les pages et les images sur ton appareil avant que tu les voies, et les vidéos pendant la lecture. Dans les discussions, les images s’affichent tout de suite, et Lumen n’y masque que ce qui est clairement explicite. Aucun filtre ne détecte tout.</p><p><a href="anleitung.html">Voir le guide</a></p></div>
-      <img class="ab-b" src="img/blocked-fr.jpg" alt="Page de blocage de Lumen avec aide d’urgence" loading="lazy" width="1200" height="750">
+<section class="satz"><h2>Un filtre seul ne libère personne.</h2></section>
+
+<section class="hi" id="saeulen">
+  <div class="bu">
+    <div class="tx">
+      <div>
+        <h2>Nous croyons que tu peux devenir libre.</h2>
+        <p>Peut-être as-tu déjà essayé bien des fois, puis douté de toi. Pourtant, ce n’est pas la bonne volonté qui te manque. Elle a seulement besoin de quelque chose qui la porte.</p>
+      </div>
+      <div>
+        <h3>Foi</h3>
+        <p>Beaucoup veulent devenir libres pour pouvoir à nouveau s’accepter. Nous croyons que tout commence dans l’autre sens : Dieu t’aime dès aujourd’hui. Quand on le sait, on ne se bat plus pour sa valeur, mais pour sa liberté.</p>
+      </div>
+      <div>
+        <h3>Protection</h3>
+        <p>C’est rarement difficile quand tu es fort. Ça le devient quand tu es fatigué et seul. Te protéger, ce n’est donc pas te méfier de toi. C’est une bonne décision, prise dans une heure claire pour une heure difficile.</p>
+      </div>
+      <div>
+        <h3>Renoncement</h3>
+        <p>Renoncer, ce n’est pas vivre moins. C’est ne plus avoir besoin de tout. Là où le bruit s’apaise, tu sens de nouveau ce à quoi tu aspires vraiment.</p>
+      </div>
+      <div>
+        <h3>Habitudes</h3>
+        <p>Ce qui reste vide se remplit vite de ce qu’il y avait avant. C’est pourquoi le bien reçoit une place fixe dans ta journée : une prière le matin, du mouvement, un livre le soir. De petits pas qui te transforment avec le temps.</p>
+      </div>
+      <div>
+        <h3>Communauté</h3>
+        <p>Ce qui reste caché garde son pouvoir. Une personne qui sait et qui reste malgré tout enlève à la honte son poids. Tu n’as pas besoin d’en parler à tout le monde. Une seule personne suffit.</p>
+      </div>
+      <div>
+        <h3>Liberté</h3>
+        <p>Être libre, ce n’est pas seulement se défaire de quelque chose. C’est être à nouveau pleinement là : pour ceux que tu aimes et pour ce à quoi tu es destiné. C’est ce que nous croyons, et c’est là-dessus que Lumen est construit.</p>
+      </div>
     </div>
-    <div class="ab-zwei">
+    <div class="bi" role="img" aria-label="Une maison la nuit devant des montagnes, une lumière brûle à l’intérieur. Fondement : Foi. Piliers : Protection, Renoncement, Habitudes, Communauté. Toit : Liberté."><div class="ka"><i class="spaet"></i><i class="spaet"></i><i class="spaet"></i><i class="spaet"></i><i class="spaet"></i><i class="spaet"></i><i class="spaet"></i><i class="spaet"></i><u></u></div></div>
+    <div class="mo"></div>
+  </div>
+</section>
+
+<section class="nach">
+  <p><b>Et si tu ne crois pas en Dieu ?</b> Lumen t’aide quand même. Ton fondement est alors ton propre pourquoi.</p>
+  <p class="mehr2"><a href="saeulen.html">En savoir plus sur les piliers</a></p>
+</section>
+
+<section class="pb" id="probieren">
+  <div class="w">
+    <div class="kopf">
+      <h2 class="g">Un arrêt avant qu’il ne soit trop tard</h2>
+      <p><b>Lumen te protège de la pornographie.</b> Il vérifie les pages et les images sur ton appareil avant que tu les voies, et les vidéos pendant la lecture. Essaie : touche une recherche.</p>
+    </div>
+    <div class="fenster">
+      <div class="leiste"><i></i><i></i><i></i><span class="feld" aria-live="polite">Rechercher sur le web</span></div>
+      <div class="wahl">
+        <button data-p="berge" data-sagt="Tout va bien. Les images sont vérifiées et deviennent nettes." aria-pressed="false">Montagnes suisses</button>
+        <button data-p="news" data-sagt="La page s’ouvre. Une image était délicate, elle reste donc masquée." aria-pressed="false">Actualités du jour</button>
+        <button data-p="heikel" data-sagt="Cette page ne s’ouvre même pas." aria-pressed="false">Quelque chose de risqué</button>
+      </div>
+      <div class="buehne2">
+        <div class="gitter">
+          <figure><img src="img/foto/berge-matterhorn-abendrot-klein.jpg" alt="" loading="lazy" width="480" height="300"><figcaption>Masquée</figcaption></figure>
+          <figure><img src="img/foto/berge-bergsee-im-herbst-klein.jpg" alt="" loading="lazy" width="480" height="300"><figcaption>Masquée</figcaption></figure>
+          <figure><img src="img/foto/berge-schneegipfel-klein.jpg" alt="" loading="lazy" width="480" height="300"><figcaption>Masquée</figcaption></figure>
+          <figure><img src="img/foto/berge-alpengluehen-klein.jpg" alt="" loading="lazy" width="480" height="300"><figcaption>Masquée</figcaption></figure>
+          <figure><img src="img/foto/berge-gruener-grat-klein.jpg" alt="" loading="lazy" width="480" height="300"><figcaption>Masquée</figcaption></figure>
+          <figure><img src="img/foto/berge-felsberg-mit-schnee-klein.jpg" alt="" loading="lazy" width="480" height="300"><figcaption>Masquée</figcaption></figure>
+        </div>
+        <div class="halt" hidden>
+          <div class="hbild spaet"><p>« Jésus, j’ai confiance en toi. »</p></div>
+          <div class="htx">
+            <small>Lumen veille sur toi</small>
+            <h3>Stop. On ne va pas plus loin ici.</h3>
+            <p>Cette page ne t’aurait pas fait de bien. C’est le bon moment pour choisir à nouveau.</p>
+            <button class="hb1" data-sos="Voilà à quoi ressemble le bouton d’urgence dans Lumen. Là, le navigateur reste vraiment fermé.">Lancer l’aide d’urgence</button>
+            <button class="hb2" data-zurueck>Retour</button>
+          </div>
+        </div>
+        <div class="sos" hidden>
+          <div class="sbild spaet"></div>
+          <div class="stx">
+            <h3 tabindex="-1">Pas maintenant. Tu vas y arriver.</h3>
+            <p class="uhr12"><b>12:00</b> Le navigateur reste bloqué jusqu’à la fin du temps.</p>
+            <div class="shilfe" role="status">
+              <p>Tu n’as pas à traverser ça sans aide. Ta personne de confiance est à une touche.</p>
+              <p hidden>Va dans une pièce où il y a du monde, ou dehors. Dix minutes suffisent.</p>
+              <p hidden>Tu retrouves ici ce que tu as décidé dans un moment calme, et ton pourquoi.</p>
+              <p hidden><i></i>Inspire quatre secondes, expire six secondes.</p>
+              <p hidden>Une phrase suffit : « Jésus, j’ai confiance en toi. »</p>
+            </div>
+            <div class="swahl" role="group" aria-label="Qu’est-ce qui t’aide maintenant ?">
+              <button aria-pressed="true">Appeler quelqu’un<small>Communauté</small></button>
+              <button aria-pressed="false">Me lever et sortir<small>Renoncement</small></button>
+              <button aria-pressed="false">Lire mon plan<small>Protection</small></button>
+              <button aria-pressed="false">Respirer calmement trois minutes<small>Habitudes</small></button>
+              <button aria-pressed="false">Prier un instant<small>Foi</small></button>
+            </div>
+            <button class="hb2" data-zurueck>Fermer l’aperçu</button>
+          </div>
+        </div>
+      </div>
+      <p class="sagt" role="status" data-prueft="Lumen vérifie …">Reproduit pour l’essai. Dans Lumen, la vérification se fait sur ton appareil.</p>
+    </div>
+    <div class="drei">
+      <div><h3>Vidéos et films</h3><p>Le titre et les images sont vérifiés en continu. S’il y a plusieurs scènes délicates, Lumen arrête la vidéo.</p></div>
       <div><h3>Fort avant que ce soit dur</h3><p>Lumen apprend quand c’est souvent difficile pour toi, devient alors plus strict et te rappelle ton pourquoi.</p></div>
       <div><h3>De l’aide près de chez toi</h3><p>Bouton d’urgence, services de conseil et lieux de confession sur la carte. Un clic suffit pour appeler.</p></div>
     </div>
+    <p class="klein">Aucun filtre ne reconnaît tout.</p>
   </div>
 </section>
 
-<section class="ab ab-hell" id="videos">
-  <div class="wrap">
-    <div class="ab-kopf"><h2>Vidéos et films sans mauvaise surprise</h2><p>Lumen regarde avec toi, sur YouTube et sur tous les autres sites que tu ouvres dans Lumen. Tu appuies simplement sur lecture.</p></div>
-    <ol class="vf">
-      <li><div class="vf-b"><img src="img/video-laeuft.webp" alt="" loading="lazy" width="960" height="600"><svg class="vf-p" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></div><div class="vf-t"><h3>Ce qui est sain démarre aussitôt</h3><p>Si le titre n’a rien de suspect, la vidéo démarre sans attendre.</p></div></li>
-      <li><div class="vf-b"><img src="img/video-verdeckt.webp" alt="" loading="lazy" width="960" height="600"><span class="vf-m" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Masqué et muet</span></div><div class="vf-t"><h3>Une scène délicate est masquée</h3><p>L’image devient floue et le son se coupe. Ensuite, la vidéo continue.</p></div></li>
-      <li><div class="vf-b vf-aus" aria-hidden="true"><p>Cette vidéo contient des scènes délicates. Lumen l’a donc arrêtée.</p></div><div class="vf-t"><h3>S’il y en a plusieurs, c’est fini</h3><p>Lumen arrête alors toute la vidéo.</p></div></li>
-    </ol>
-    <dl class="vf-r"><div><dt>Reste ouvert</dt><dd>Messes, actualités, vidéos éducatives et sport.</dd></div><div><dt>Reste fermé</dt><dd>Shorts et Reels, vidéos de danse aguicheuses et films signalés comme interdits aux moins de 18 ans.</dd></div></dl>
-    <p class="vf-n">Et Netflix ? La réponse est dans l’<a href="hilfe.html">aide</a>. Une scène peut être visible un court instant avant que Lumen la reconnaisse.</p>
+<section class="wl" id="welle">
+  <div class="w">
+    <div class="wtx">
+      <h2 class="gr">L’envie est une vague. Elle passe.</h2>
+      <p>Et si ça devient quand même dur ? Alors une touche sur le bouton d’urgence suffit. Le navigateur reste fermé douze minutes, et chaque partie de la maison t’aide à passer la vague.</p>
+      <p class="wz"><strong>Et si tu n’appuies pas dessus ?</strong> Lumen est quand même là. À la troisième tentative claire en un quart d’heure, la pause commence d’elle-même.</p>
+      <p class="wz"><strong>Pourquoi douze minutes ?</strong> Une forte envie faiblit le plus souvent en quelques minutes, même si tu n’y cèdes pas. Douze minutes te laissent assez de temps, et un peu plus par sécurité.</p>
+    </div>
+    <div class="echt" style="--y:372"><div><img src="img/notfall-2-fr.webp" width="780" height="2200" loading="lazy" alt="La vraie page d’urgence de Lumen : en haut la maison et l’heure qui tourne, en dessous l’aide du moment" class="da"><img src="img/notfall-1-fr.webp" width="780" height="2200" loading="lazy" alt=""><img src="img/notfall-3-fr.webp" width="780" height="2200" loading="lazy" alt=""><img src="img/notfall-4-fr.webp" width="780" height="2200" loading="lazy" alt=""><img src="img/notfall-5-fr.webp" width="780" height="2200" loading="lazy" alt=""><b aria-hidden="true">12:00</b></div></div>
+    <div class="zs">
+      <div><small>Protection</small><h3>Le navigateur est fermé.</h3><p>D’une touche ou à la troisième tentative : pendant douze minutes, tu n’as plus rien à décider.</p></div>
+      <div><small>Habitudes</small><h3>Tu respires calmement.</h3><p>Inspire quatre secondes, expire six secondes. L’envie monte encore, mais tu tiens bon.</p></div>
+      <div><small>Communauté</small><h3>Tu appelles quelqu’un.</h3><p>Tu n’as rien à expliquer. Il suffit de dire : « C’est dur en ce moment. »</p></div>
+      <div><small>Renoncement</small><h3>Tu te lèves et tu sors.</h3><p>Le téléphone reste là. Quelques pas à l’air frais, et l’esprit s’ouvre à nouveau.</p></div>
+      <div><small>Foi</small><h3>Tu pries une phrase.</h3><p>« Jésus, j’ai confiance en toi. » Il n’en faut pas plus. Il est déjà là.</p></div>
+      <div><small>Liberté</small><h3>Douze minutes plus tard.</h3><p>Tu as pris de la distance et tu as choisi à nouveau. C’est ainsi que grandit la liberté, vague après vague.</p></div>
+    </div>
+    <p class="tippe">Touche un point de la vague.</p>
+    <div class="bahn" role="group" aria-label="Les douze minutes, pas à pas">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 54.2 L2.5 38.8 L5 27.2 L7.5 19 L10 13.4 L12.5 9.9 L15 8.3 L17.5 8.1 L20 9 L22.5 10.8 L25 13.3 L27.5 16.3 L30 19.7 L32.5 23.3 L35 27.1 L37.5 31 L40 34.9 L42.5 38.8 L45 42.6 L47.5 46.3 L50 49.9 L52.5 53.3 L55 56.6 L57.5 59.7 L60 62.6 L62.5 65.4 L65 68.1 L67.5 70.5 L70 72.8 L72.5 75 L75 77 L77.5 78.9 L80 80.6 L82.5 82.2 L85 83.7 L87.5 85.1 L90 86.3 L92.5 87.5 L95 88.6 L97.5 89.6 L100 90.5"/><path d="M0 54.2 L2.5 38.8 L5 27.2 L7.5 19 L10 13.4 L12.5 9.9 L15 8.3 L17.5 8.1 L20 9 L22.5 10.8 L25 13.3 L27.5 16.3 L30 19.7 L32.5 23.3 L35 27.1 L37.5 31 L40 34.9 L42.5 38.8 L45 42.6 L47.5 46.3 L50 49.9 L52.5 53.3 L55 56.6 L57.5 59.7 L60 62.6 L62.5 65.4 L65 68.1 L67.5 70.5 L70 72.8 L72.5 75 L75 77 L77.5 78.9 L80 80.6 L82.5 82.2 L85 83.7 L87.5 85.1 L90 86.3 L92.5 87.5 L95 88.6 L97.5 89.6 L100 90.5"/></svg>
+      <span class="licht" aria-hidden="true"></span>
+      <button data-min="0" style="--x:0.0%;--y:54.2%"><span>Protection</span></button>
+      <button data-min="2" style="--x:16.7%;--y:8.0%"><span>Habitudes</span></button>
+      <button data-min="5" style="--x:41.7%;--y:37.5%"><span>Communauté</span></button>
+      <button data-min="8" style="--x:66.7%;--y:69.7%"><span>Renoncement</span></button>
+      <button data-min="10" style="--x:83.3%;--y:82.7%"><span>Foi</span></button>
+      <button data-min="12" style="--x:100.0%;--y:90.5%"><span>Liberté</span></button>
+    </div>
+    <p class="kl">Tu choisis à l’avance, dans un moment calme, quelle aide vient en premier.</p>
   </div>
 </section>
 
-<section class="vz" id="verzicht">
-  <picture><source media="(max-width:900px)" srcset="img/waldlicht-handy.webp"><img class="vz-b" src="img/waldlicht.webp" alt="" loading="lazy" width="1920" height="1200"></picture>
-  <div class="wrap">
-    <div class="vz-t"><h2>Renoncer en fait partie</h2><p>C’est le côté honnête : aucun filtre ne fait tout à ta place. Il y a des choses que tu laisses derrière toi, et au début, ça fait mal.</p><p class="vz-z">Mais tu ne renonces pas pour rien, et tu ne fais pas ce chemin seul.</p></div>
-    <div class="vz-d">
+<section class="vz">
+  <div class="w">
+    <h2 class="gr">Renoncer en fait partie.</h2>
+    <p class="lead">Aucun filtre ne fait tout à ta place. Il y a des choses que tu laisses partir, et au début cela fait mal. Mais tu ne renonces pas pour rien, et tu ne fais pas ce chemin seul.</p>
+    <div class="drei">
       <div><h3>Naviguer dans Lumen</h3><p>Le navigateur filtré est le plus important. Ce que tu ouvres dans Lumen est vérifié.</p></div>
       <div><h3>Les applis à risque restent fermées</h3><p>Lumen ne peut pas voir à l’intérieur des autres applis. Tu bloques donc celles qui te font tomber encore et encore.</p></div>
       <div><h3>Les discussions sur l’ordinateur</h3><p>Tu utilises WhatsApp, Telegram et Threema dans Lumen, sur ton ordinateur. Ton téléphone peut ainsi devenir plus silencieux.</p></div>
     </div>
-    <p class="vz-f">Photo : Reinhold Möller, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, modifiée</p>
   </div>
 </section>
 
-<section class="ab" id="tag">
-  <div class="wrap">
-    <div class="ab-kopf"><h2>Une journée qui se règle toute seule</h2><p>Un seul interrupteur : le matin, prière et plan ; la journée, travail sans distraction ; le soir, repos. Le dimanche, e-mails, messageries et achats sont au repos. Ce qui est au repos, tu l’ouvres quand tu veux, et ta protection reste la même.</p></div>
-    <div class="ab-gross"><img src="img/k-tag-fr.jpg" alt="Page d’accueil de Lumen avec le saint du jour, ta journée et la recherche" loading="lazy" width="1200" height="750"></div>
-    <div class="ab-zwei">
-      <div><h3>Un temps qui t’appartient</h3><p>Limites de temps, temps de concentration fixes pour étudier ou travailler, et une heure du coucher paisible.</p></div>
-      <div><h3>Tout retrouver aussitôt</h3><p>E-mails, calendrier, notes et documents au même endroit. Un mot suffit, et Lumen le trouve, directement sur ton appareil.</p></div>
+<section class="rou" id="routinen">
+  <div class="fw" aria-hidden="true"><div class="fo"><i class="fm spaet"></i><i class="fh spaet"></i><i class="fk spaet"></i></div></div>
+  <div class="w">
+    <h2>Du matin au soir, ta routine te porte.</h2>
+    <p class="lead">Le matin, elle donne une direction à ta journée. Après le travail, elle te ramène vraiment chez toi. Et le soir, quand tu es fatigué, tu as déjà décidé. Voici à quoi ta journée peut ressembler.</p>
+    <ol>
+      <li><b>07:00</b><div><h3>Un verre d’eau, une courte prière.</h3><p>Ou une minute de silence. Le téléphone attend, et la journée commence avec toi.</p></div></li>
+      <li><b>07:15</b><div><h3>Dix minutes dehors.</h3><p>La lumière et le mouvement réveillent. Ce qui commence bien le matin t’aide souvent toute la journée.</p></div></li>
+      <li><b>18:00</b><div><h3>Le téléphone va à sa place.</h3><p>Tu es chez toi. Te changer, boire quelque chose, cuisiner : ainsi, l’heure vide ne commence même pas.</p></div></li>
+      <li><b>21:00</b><div><h3>Le téléphone charge dans le couloir.</h3><p>Juste après la vaisselle. Ce qui n’est pas à côté de toi ne t’attire pas la nuit.</p></div></li>
+      <li><b>21:15</b><div><h3>Deux phrases dans le journal.</h3><p>Qu’est-ce qui était bien, qu’est-ce qui était dur ? Ensuite, la journée a le droit d’être finie.</p></div></li>
+      <li><b>21:30</b><div><h3>Une courte prière.</h3><p>Ou une minute de silence. Tu confies ce que tu ne peux plus résoudre aujourd’hui.</p></div></li>
+      <li><b>22:00</b><div><h3>On éteint.</h3><p>Qui dort assez a plus de force le lendemain.</p></div></li>
+      <li><b>23:00</b><div><h3>Tu dors déjà.</h3><p>L’heure difficile est là, et tu la manques, tout simplement.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="rw" id="warum-routinen">
+  <div class="w">
+    <h2 class="g">Pourquoi nous croyons aux routines.</h2>
+    <p class="lead">Les routines structurent ta journée. Il reste ainsi moins d’heures vides que tu n’avais pas prévues, et c’est justement là que les vieilles habitudes aiment revenir. Une routine met quelque chose de bon à cette place. La recherche va dans ce sens.</p>
+    <p class="wege"><a class="btn nu" href="routinen.html">En savoir plus sur les routines</a><a class="mehr" href="routinen.html#forschung">Ce que dit la recherche</a></p>
+  </div>
+</section>
+
+<section class="tag" id="tag">
+  <div class="w">
+    <div class="kopf">
+      <h2 class="g">Tout ce qu’il faut à un navigateur.</h2>
+      <p>Utilise Instagram, WhatsApp et YouTube directement ici. Les Reels et les Shorts ne sont ouverts que pour une durée fixe par jour. Avec en plus mail, calendrier, notes et bien d’autres. Touche une appli et regarde.</p>
+    </div>
+    <div class="lap">
+      <div class="deckel">
+        <picture><source media="(max-width:700px)" srcset="img/laptop/home-handy-fr.webp"><img src="img/laptop/home-fr.webp" alt="Accueil dans Lumen sur l’ordinateur portable" data-alt="# dans Lumen sur l’ordinateur portable" width="1800" height="1125" loading="lazy"></picture>
+      </div>
+      <div class="fuss"></div>
+    </div>
+    <p class="lapt" aria-live="polite">Ta journée en un coup d’œil : ton prochain pas, tes habitudes et tes tâches.</p>
+    <div class="apps" role="group" aria-label="Applis dans Lumen">
+      <button data-app="home" data-text="Ta journée en un coup d’œil : ton prochain pas, tes habitudes et tes tâches." aria-pressed="true"><img src="img/laptop/zeichen-home.png" alt="" width="72" height="72" loading="lazy">Accueil</button>
+      <button data-app="instagram" data-klein="Image redessinée et simplifiée" data-text="Seulement les messages et les personnes que tu suis. Explorer et la recherche restent fermés, les Reels sont ouverts pour une durée fixe par jour." aria-pressed="false"><img src="img/laptop/zeichen-instagram.png" alt="" width="72" height="72" loading="lazy">Instagram</button>
+      <button data-app="whatsapp" data-klein="Image redessinée et simplifiée" data-text="Tes discussions sur l’ordinateur. La nudité dans les images est masquée." aria-pressed="false"><img src="img/laptop/zeichen-whatsapp.png" alt="" width="72" height="72" loading="lazy">WhatsApp</button>
+      <button data-app="youtube" data-klein="Image redessinée et simplifiée" data-text="Recherche, abonnements et vidéos entières sont ouverts. Les Shorts le sont pour une durée fixe par jour." aria-pressed="false"><img src="img/laptop/zeichen-youtube.png" alt="" width="72" height="72" loading="lazy">YouTube</button>
+      <button data-app="mail" data-text="Toutes tes boîtes mail au même endroit." aria-pressed="false"><img src="img/laptop/zeichen-mail.png" alt="" width="72" height="72" loading="lazy">Mail</button>
+      <button data-app="kalender" data-text="Rendez-vous, anniversaires et année liturgique réunis." aria-pressed="false"><img src="img/laptop/zeichen-kalender-fr.png" alt="" width="72" height="72" loading="lazy">Calendrier</button>
+      <button data-app="notizen" data-text="Pensées, listes et images, rangées dans des dossiers." aria-pressed="false"><img src="img/laptop/zeichen-notizen.png" alt="" width="72" height="72" loading="lazy">Notes</button>
+      <button data-app="aufgaben" data-text="Ce qui est prévu aujourd’hui, et ce qui peut attendre." aria-pressed="false"><img src="img/laptop/zeichen-aufgaben.png" alt="" width="72" height="72" loading="lazy">Tâches</button>
+      <button data-app="haushalt" data-text="Vois où va ton argent." aria-pressed="false"><img src="img/laptop/zeichen-haushalt.png" alt="" width="72" height="72" loading="lazy">Budget du ménage</button>
+      <button data-app="kontakte" data-text="Adresses et anniversaires de tes proches." aria-pressed="false"><img src="img/laptop/zeichen-kontakte.png" alt="" width="72" height="72" loading="lazy">Contacts</button>
+      <button data-app="passwoerter" data-text="Chiffrés sur ton appareil et protégés par empreinte ou code." aria-pressed="false"><img src="img/laptop/zeichen-passwoerter.png" alt="" width="72" height="72" loading="lazy">Mots de passe</button>
+      <button data-app="uebersetzer" data-text="Textes et pages entières dans ta langue." aria-pressed="false"><img src="img/laptop/zeichen-uebersetzer.png" alt="" width="72" height="72" loading="lazy">Traducteur</button>
+    </div>
+    <p class="marke">Instagram, WhatsApp et YouTube sont des marques de leurs propriétaires. Lumen n’est pas lié à eux.</p>
+    <div class="zwei vierfach">
+      <div><h3>Ce que tu connais déjà</h3><p>Onglets, favoris, historique, téléchargements, mots de passe enregistrés et traduction. Et aussi deux pages côte à côte.</p></div>
+      <div>
+        <h3>Ce qu’il y a encore dedans</h3>
+        <p>D’autres services comme Facebook, Telegram, Threema et Spotify. Et aussi carte, météo, PDF et scanner, calculatrice, minuteur et coffre à documents.</p>
+      </div>
+      <div><h3>Tout retrouver aussitôt</h3><p>Un mot suffit, et Lumen trouve mails, rendez-vous, notes et documents, directement sur ton appareil.</p></div>
+      <div><h3>Un temps qui t’appartient</h3><p>Un bouton règle ta journée : matin, travail, soir. Avec aussi des limites de temps, des plages de concentration fixes et une heure de coucher pour chaque jour de la semaine. Tu choisis les notifications que tu reçois.</p></div>
     </div>
   </div>
 </section>
 
-<section class="ab ab-sand" id="begleitet">
-  <div class="wrap ab-handys">
-    <div class="ab-ph"><img src="img/begleiter-heute-fr.jpg" alt="Lumen Compagnon sur le téléphone de la personne de confiance" loading="lazy" width="540" height="1108"><img src="img/begleiter-ermutigen-fr.jpg" alt="" loading="lazy" width="540" height="1108"></div>
-    <div class="ab-t"><h2>Quelqu’un qui te soutient</h2><p>Ta personne de confiance garde le mot de passe et débloque des pages. Elle ne voit jamais ton journal.</p><p><a href="anleitung.html#vertrauensperson">Voici comment faire</a></p></div>
-  </div>
-</section>
-
-<section class="ab ab-hell" id="weg">
-  <div class="wrap ab-paar">
-    <div><img src="img/tagebuch-fr.jpg" alt="Journal dans Lumen avec compteur de jours, parole du jour et onglets matin, journée et soir" loading="lazy" width="1200" height="750"><h2>Un pas chaque jour</h2><p>Compteur, étapes, notes du matin et du soir. Toi seul peux le lire.</p></div>
-    <div><img src="img/programm-fr.jpg" alt="Jour 23 du chemin de 90 jours avec parole biblique, méditation et tâche" loading="lazy" width="1200" height="750"><h2>90 jours de liberté</h2><p>Chaque jour une parole biblique, une méditation, une tâche et une prière. Un certificat t’attend à la fin.</p></div>
-  </div>
-</section>
-
-<section class="ab" id="glaube">
-  <div class="wrap ab-neben">
-    <div class="ab-t"><h2>Aujourd’hui dans l’année liturgique</h2><p>Saint du jour, lectures et Évangile, et une Bible qui fonctionne même sans Internet.</p></div>
-    <img class="ab-b" src="img/heute-neu-fr.jpg" alt="Page « Aujourd’hui » avec le saint du jour et les lectures" loading="lazy" width="1200" height="750">
-  </div>
-</section>
-
-<section class="ab ab-hell" id="iphone">
-  <div class="wrap ab-neben ab-links">
-    <img class="ab-b" src="img/k-widgets-fr.jpg" alt="Widgets Lumen sur iPhone : recherche avec quatre boutons, Évangile, parole pour aujourd’hui et saint du jour" loading="lazy" width="1600" height="900">
-    <div class="ab-t"><span class="pill">Bientôt sur iPhone</span><h2>Ta journée en un coup d’œil</h2><p>Avec les widgets, l’Évangile, une parole pour aujourd’hui et le saint du jour s’affichent directement sur ton écran d’accueil. Touche la recherche, et tu navigues en étant protégé.</p><h3>Ton Lumen partout</h3><p>Scanne une fois le code QR, et ton Mac et ton iPhone sont identiques. Chiffré via ton iCloud, sans compte ni serveur Lumen.</p></div>
-  </div>
-</section>
-
-<section class="familie" id="familie">
-  <picture class="fam-foto"><source media="(max-width:720px)" srcset="img/familie-handy.webp"><img src="img/familie.webp" alt="Une mère et sa fille marchent main dans la main sur un chemin de campagne" loading="lazy" width="2000" height="1125"></picture>
-  <div class="wrap">
-    <div class="head">
-      <span class="pill">Arrive avec l’iPhone</span>
-      <h2>Protéger l’iPhone de ton enfant</h2>
-      <p class="lead">Tu configures la protection sur ton propre téléphone. Ton enfant scanne un code QR, et Lumen s’adapte aussitôt à son âge.</p>
+<section class="neunzig" id="neunzig">
+  <div class="w">
+    <h2 class="g">90 jours. Un pas chaque jour.</h2>
+    <p class="lead">Trois jours à découvrir. Déplace le curseur de point en point.</p>
+    <div class="bl">
+      <div class="balken">{{balken}}</div>
+      <input type="range" id="tagr" min="1" max="90" value="8" aria-label="Jour du chemin de 90 jours">
+      <div class="halte">
+        <button data-tag="8" style="left:8.33%">Jour 8</button>
+        <button data-tag="41" style="left:45.00%">Jour 41</button>
+        <button data-tag="69" style="left:76.11%">Jour 69</button>
+      </div>
     </div>
-    <ol class="fam">
+    <div class="tagk" aria-live="polite">
+      <div><span id="tnr"></span><b id="tti"></b></div>
+      <p id="ttx"></p>
+      <div class="ueb"><span>Ton exercice</span><p id="tau"></p></div>
+    </div>
+    <p class="rest87">Les 87 autres jours t’attendent dans Lumen. <a href="#download">Télécharger gratuitement</a></p>
+  </div>
+</section>
+
+<section class="reihe">
+  <div class="w">
+    <picture><source media="(max-width:700px)" srcset="img/tagebuch-handy-fr.jpg"><img src="img/tagebuch-oben-fr.jpg" alt="Journal dans Lumen avec compteur de jours et étapes" loading="lazy" width="1200" height="350"></picture>
+    <div class="tx"><h2 class="g">Ton journal</h2><p>Compteur, étapes, notes du matin et du soir. Toi seul peux le lire.</p></div>
+  </div>
+</section>
+
+<section class="gem" id="begleiten">
+  <div class="w">
+    <div class="f">
+      <div class="tx">
+        <h2 class="g">Quelqu’un qui te soutient</h2>
+        <p>Ta personne de confiance garde le mot de passe, débloque des pages et t’encourage. Elle ne voit jamais ton journal.</p>
+        <p>Elle n’a besoin d’aucune appli, seulement du navigateur de son téléphone.</p>
+      </div>
+      <div class="ph"><img src="img/begleiter-heute-fr.jpg" alt="Lumen Compagnon sur le téléphone de la personne de confiance" loading="lazy" width="540" height="1108"><img src="img/begleiter-ermutigen-fr.jpg" alt="" loading="lazy" width="540" height="1108"></div>
+    </div>
+  </div>
+</section>
+
+<section class="reihe li" id="glaube">
+  <div class="w">
+    <img src="img/heute-neu-fr.jpg" alt="Page « Aujourd’hui » avec l’Évangile et le saint du jour" loading="lazy" width="1200" height="750">
+    <div class="tx">
+      <h2 class="g">Aujourd’hui dans l’année liturgique</h2>
+      <p>Saint du jour, lectures et Évangile, et une Bible qui fonctionne même sans Internet.</p>
+      <p>Tu ne crois pas en Dieu ? Lumen existe aussi sans aucun contenu religieux.</p>
+    </div>
+  </div>
+</section>
+
+<section class="kz" id="kurse">
+  <div class="w">
+    <h2 class="g">Des chemins qui t’accompagnent</h2>
+    <p class="lead">Des cours dans Lumen, jour après jour et à ton rythme. Goûte déjà à ce qui arrive bientôt : touche un cours ci-dessous.</p>
+    <div class="k3">
+      <article class="kf gross">
+        <img src="img/kurs-freiheit.webp" alt="" loading="lazy" width="1300" height="1000">
+        <div><h4>90 jours de liberté</h4><p>Un pas chaque jour : parole de la Bible, impulsion, exercice et relecture du soir.</p></div>
+      </article>
+      <article class="kf">
+        <img src="img/kurs-verstehen.webp" alt="" loading="lazy" width="1100" height="700">
+        <div><h4>D’abord comprendre</h4><p>Ce qui se cache derrière, ce qui aide vraiment et pourquoi chacun peut devenir libre.</p><p class="kf-d">8 chapitres · catholique</p></div>
+      </article>
+      <article class="kf">
+        <img src="img/kurs-gemeinsam.webp" alt="" loading="lazy" width="1100" height="900">
+        <div><h4>Ensemble en chemin</h4><p>Une fois par semaine, une conversation sincère avec ta personne de confiance.</p><p class="kf-d">12 semaines</p></div>
+      </article>
+      <article class="kf">
+        <img src="img/kurs-hilfe.webp" alt="" loading="lazy" width="1100" height="700">
+        <div><h4>Premiers secours en 7 jours</h4><p>Recommencer ou retrouver pied après une chute.</p><p class="kf-d">7 jours</p></div>
+      </article>
+    </div>
+    <div class="bald">
+      <div>
+        <h4>Bientôt : pour ta vie</h4>
+        <ul>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-frauen.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Libre et aimée</b><span>Un chemin à elles, pour les femmes qui luttent avec des images, des histoires ou des fantasmes.</span><em>28 jours</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Tu n’es pas la seule. Beaucoup de femmes luttent avec cela, et presque chacune pense être seule.</p>
+            </details>
+          </li>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-bildschirm.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Libre face aux écrans</b><span>Moins de téléphone, de réseaux sociaux et de jeux, plus de vrai calme.</span><em>30 jours</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Aujourd’hui, pendant le repas, laisse ton téléphone dans une autre pièce. Remarque combien de fois ta main le cherche quand même.</p>
+            </details>
+          </li>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-koerper.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Fort dans ton corps</b><span>Des exercices sans matériel. Le mouvement aide contre l’envie.</span><em>8 semaines</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Dix flexions de jambes, tout de suite. L’envie habite aussi le corps, et ton corps peut faire autre chose.</p>
+            </details>
+          </li>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-einsamkeit.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Solitude et vide</b><span>Un vrai lien plutôt qu’un substitut.</span><em>4 semaines</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Écris aujourd’hui à quelqu’un dont tu n’as plus de nouvelles depuis longtemps. Une phrase suffit : « Comment vas-tu ? »</p>
+            </details>
+          </li>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-wuerde.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Guérir la honte, retrouver sa dignité</b><span>Laisser tomber les vieilles phrases sur toi-même.</span><em>6 semaines</em></div>
+              </summary>
+              <p><small>Avant-goût</small>« Je suis comme ça. » Quand as-tu cru cette phrase pour la première fois ?</p>
+            </details>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h4>Bientôt : pour ta foi</h4>
+        <ul>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-beten.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Apprendre à prier</b><span>Ce que signifie prier et comment commencer. Aussi pour ceux qui cherchent encore.</span><em>30 jours</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Assieds-toi, garde le silence une minute, puis dis une seule phrase sincère. Il n’en faut pas plus pour commencer.</p>
+            </details>
+          </li>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-beichte.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Bien se confesser</b><span>Aller à la confession sans peur, avec un examen de conscience.</span><em>7 jours · catholique</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Tu n’as rien à savoir par cœur. Dis simplement au début : « Je ne sais plus comment on fait. » Le prêtre t’aidera.</p>
+            </details>
+          </li>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-advent.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Chemin de l’Avent</b><span>Chaque jour un pas vers Noël.</span><em>Année liturgique</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Allume une bougie ce soir et laisse tout le reste dans l’obscurité pendant cinq minutes.</p>
+            </details>
+          </li>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-fasten.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Chemin du Carême</b><span>40 jours avec le Christ vers Pâques.</span><em>Année liturgique</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Renonce aujourd’hui à quelque chose que tu aimes. Offre à quelqu’un le temps gagné.</p>
+            </details>
+          </li>
+          <li>
+            <details name="kost">
+              <summary>
+                <img src="img/kurs-novenen.webp" alt="" loading="lazy" width="216" height="216">
+                <div><b>Neuvaines</b><span>Neuf jours de prière pour une intention.</span><em>9 jours · catholique</em></div>
+              </summary>
+              <p><small>Avant-goût</small>Neuf jours, une intention. Pour qui aimerais-tu prier ?</p>
+            </details>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <button class="mehrk">Afficher tous les cours prévus</button>
+  </div>
+</section>
+
+<section class="wer">
+  <div class="w">
+    <a href="#saeulen"><b>Pour moi</b><p>Tu veux devenir libre, ou le rester.</p><i>{{pfeil}}</i></a>
+    <a href="#familie"><b>Pour mon enfant</b><p>Tu veux protéger son téléphone. Arrive avec les applis iPhone et Android.</p><i>{{pfeil}}</i></a>
+    <a href="#begleiten"><b>Pour quelqu’un que j’accompagne</b><p>On t’a demandé d’être une personne de confiance.</p><i>{{pfeil}}</i></a>
+  </div>
+</section>
+
+<section class="fam" id="familie">
+  <div class="bild spaet" role="img" aria-label="Une mère et sa fille marchent main dans la main sur un chemin de campagne"></div>
+  <div class="w">
+    <div class="kopf2">
+      <div><span class="bz">Arrive avec iPhone et Android</span><h2 class="g">Protéger le téléphone de ton enfant</h2></div>
+      <p>Tu configures la protection sur ton propre téléphone. Ton enfant scanne un code QR, et Lumen s’adapte aussitôt à son âge.</p>
+    </div>
+    <ol>
       <li>
         <img src="img/kind-1-fr.jpg" alt="Un parent choisit l’âge de son enfant" loading="lazy" width="600" height="1305">
-        <h3><span>1</span>Tu choisis l’âge</h3>
+        <h3>Tu choisis l’âge</h3>
         <p>Lumen propose la protection adaptée. Tu modifies ce que tu veux.</p>
       </li>
       <li>
-        <img src="img/kind-2-fr.jpg" alt="Page bloquée avec le bouton « Demander aux parents »" loading="lazy" width="600" height="1305">
-        <h3><span>2</span>Ton enfant te demande</h3>
-        <p>Si une page est encore fermée, il lui suffit de toucher « Demander aux parents ».</p>
+        <img src="img/kind-2-fr.jpg" alt="Page bloquée avec le bouton « Demander aux parents »" loading="lazy" width="600" height="1305">
+        <h3>Ton enfant te demande</h3>
+        <p>Si une page est encore fermée, il lui suffit de toucher « Demander aux parents ».</p>
       </li>
       <li>
         <img src="img/kind-3-fr.jpg" alt="Réponse du parent avec un code" loading="lazy" width="600" height="1305">
-        <h3><span>3</span>Tu dis oui</h3>
+        <h3>Tu dis oui</h3>
         <p>Tu réponds depuis ton téléphone avec un code, valable pour cette seule page.</p>
       </li>
     </ol>
-    <div class="fam-v"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ton enfant voit toujours ce que tu vois</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Le journal et les messages restent privés</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sans compte et sans serveur Lumen</span></div>
-    <p class="fam-b"><a class="btn pri" href="anleitung.html#familie">Comment le configurer</a></p>
+    <div class="v3"><span>Ton enfant voit toujours ce que tu vois</span><span>Le journal et les messages restent privés</span></div>
   </div>
 </section>
 
-<section class="weiter liste">
-  <div class="wrap">
-    <div class="mehr">
-      <h2 class="mehr-t">Et bien plus encore</h2>
-      <div class="mehr-g">
-        <div class="mg">
-          <h3>Protection</h3>
-          <ul>
-            <li><span><b>Recherche filtrée</b>Des résultats sans ce qui ne te fait pas de bien.</span></li>
-            <li><span><b>Déblocage par lien</b>Ta personne de confiance débloque des pages depuis le Compagnon.</span></li>
-            <li><span><b>Bilan hebdomadaire</b>Seulement des chiffres pour ta personne de confiance, jamais de contenu.</span></li>
-            <li><span><b>De l’aide en un geste</b>Dans le moment difficile, tu appelles tout de suite ta personne de confiance.</span></li>
-            <li><span><b>Pause respiration</b>Dix secondes pour respirer avant d’ouvrir YouTube ou les actualités pour la troisième fois de la journée.</span></li>
-            <li class="mac pc"><span><b>Bloqueur de publicité <i>Mac + PC</i></b>Naviguer sans publicité ni bannières de cookies.</span></li>
-            <li class="mac pc"><span><b>Alerte aux sites frauduleux <i>Mac + PC</i></b>Un arrêt avant les fausses pages de banque ou de poste.</span></li>
-            <li class="mac pc"><span><b>Téléchargements vérifiés <i>Mac + PC</i></b>Images et films sont vérifiés avant l’ouverture.</span></li>
-            <li class="mac pc"><span><b>Protection de la maison <i>Mac + PC</i></b>Aussi pour la télé, la console et les invités sur le Wi-Fi.</span></li>
-          </ul>
-        </div>
-        <div class="mg">
-          <h3>Foi</h3>
-          <ul>
-            <li><span><b>Bible</b>Lire en paix, même sans Internet.</span></li>
-            <li><span><b>Prières et chapelet</b>Les prières familières, grain après grain.</span></li>
-            <li><span><b>Confession</b>Bien préparé pour la confession.</span></li>
-            <li><span><b>Ton patron</b>Saint du jour, fête du prénom, ton propre patron.</span></li>
-            <li><span><b>Année liturgique</b>Avent, Carême et fêtes.</span></li>
-            <li><span><b>Pensée du matin</b>Chaque jour une pensée qui porte.</span></li>
-            <li><span><b>Cours guidé</b>Pas à pas avec ta personne de confiance.</span></li>
-            <li><span><b>Avec ou sans foi</b>Catholique, chrétien ou tout à fait neutre.</span></li>
-          </ul>
-        </div>
-        <div class="mg">
-          <h3>Quotidien</h3>
-          <ul>
-            <li><span><b>Mail, calendrier, contacts</b>Avec anniversaires et tes propres rendez-vous.</span></li>
-            <li><span><b>Notes et tâches</b>Avec dossiers, listes à cocher et images.</span></li>
-            <li><span><b>Budget du ménage</b>Recettes et dépenses en un coup d’œil.</span></li>
-            <li><span><b>Carte et météo</b>Avec itinéraire, sans compte.</span></li>
-            <li><span><b>PDF et scanner</b>Modifier, scanner, reconnaître le texte.</span></li>
-            <li><span><b>Traducteur, calculatrice, minuteur</b>Et aussi réveil, dictionnaire, codes QR.</span></li>
-            <li><span><b>À lire plus tard</b>Mettre de côté les bons articles, sur tous tes appareils.</span></li>
-            <li><span><b>Tes propres apps web</b>WhatsApp et tes services préférés, à portée de main.</span></li>
-            <li class="mac"><span><b>« Hey Lumen » <i>Mac</i></b>Assistant vocal, en local sur l’appareil, avec dictée.</span></li>
-          </ul>
-        </div>
-        <div class="mg">
-          <h3>Simple et sûr</h3>
-          <ul>
-            <li class="mac pc"><span><b>Deux pages côte à côte <i>Mac + PC</i></b>Lire et écrire dans la même fenêtre.</span></li>
-            <li><span><b>De l’ordre dans tes pages</b>Épingler, grouper et chercher les onglets, en cartes sur iPhone.</span></li>
-            <li class="mac pc"><span><b>Reprendre tes signets <i>Mac + PC</i></b>De Safari et de Chrome, avec les dossiers.</span></li>
-            <li><span><b>Mots de passe et profil</b>Se connecter en un geste, sur Mac aussi avec des clés d’accès.</span></li>
-            <li><span><b>Coffre-fort</b>Tes documents importants chiffrés.</span></li>
-            <li class="mac pc"><span><b>Sauvegarde et transfert <i>Mac + PC</i></b>Tout emporter sur un nouvel ordinateur.</span></li>
-            <li><span><b>Lisible pour tous</b>Grand texte, contraste, VoiceOver, clair et sombre.</span></li>
-            <li><span><b>Quatre langues</b>Allemand, français, italien, anglais.</span></li>
-          </ul>
-        </div>
-      </div>
-      <p class="mehr-n">Tout vient aussi sur iPhone, sauf ce qui porte la mention « Mac » ou « Mac + PC ».</p>
+<section class="reihe">
+  <div class="w">
+    <img src="img/k-widgets-fr.jpg" alt="Widgets de Lumen sur l’iPhone" loading="lazy" width="1600" height="900">
+    <div class="tx">
+      <span class="bz">Bientôt sur iPhone</span>
+      <h2 class="g">Ta journée en un coup d’œil</h2>
+      <p>Les widgets amènent l’Évangile, une parole pour aujourd’hui et le saint du jour directement sur l’écran d’accueil.</p>
+      <p>Scanne le code QR une seule fois, et Mac et iPhone sont identiques. Chiffré, via ton iCloud.</p>
     </div>
-    <div class="kurse" id="kurse">
-      <h2 class="mehr-t">Cours</h2>
-      <p class="kurse-s">Des chemins guidés qui t’accompagnent jour après jour.</p>
-      <h3 class="kurse-h">Déjà dans Lumen</h3>
-      <div class="kurse-g">
-        <article class="kf gross"><img src="img/kurs-freiheit.webp" alt="" loading="lazy" width="1300" height="1000"><div><h4>90 jours de liberté</h4><p>Un pas chaque jour : parole de la Bible, impulsion, exercice et relecture du soir.</p></div></article>
-        <article class="kf"><img src="img/kurs-verstehen.webp" alt="" loading="lazy" width="1100" height="700"><div><h4>D’abord comprendre</h4><p>Ce qui se cache derrière, ce qui aide vraiment et pourquoi chacun peut devenir libre.</p><p class="kf-d">8 chapitres · catholique</p></div></article>
-        <article class="kf"><img src="img/kurs-gemeinsam.webp" alt="" loading="lazy" width="1100" height="900"><div><h4>Ensemble en chemin</h4><p>Une fois par semaine, une conversation sincère avec ta personne de confiance.</p><p class="kf-d">12 semaines</p></div></article>
+  </div>
+  <div class="w einz">
+    <div class="zwei">
+      <div>
+        <h3>De l’aide en un geste</h3>
+        <p>Place « Respirer » sur l’écran verrouillé ou dans le centre de contrôle. Un geste, et Lumen t’accompagne dans le moment difficile.</p>
       </div>
-      <h3 class="kurse-h">Bientôt</h3>
-      <div class="kurse-b">
-        <div>
-          <h4>Pour ta vie</h4>
-          <ul>
-            <li><img src="img/kurs-hilfe.webp" alt="" loading="lazy" width="216" height="216"><div><b>Premiers secours en 7 jours</b><span>Recommencer ou retrouver pied après une chute.</span><em>7 jours</em></div></li>
-            <li><img src="img/kurs-bildschirm.webp" alt="" loading="lazy" width="216" height="216"><div><b>Libre face aux écrans</b><span>Moins de téléphone, de réseaux sociaux et de jeux, plus de vrai calme.</span><em>30 jours</em></div></li>
-            <li><img src="img/kurs-koerper.webp" alt="" loading="lazy" width="216" height="216"><div><b>Fort dans ton corps</b><span>Des exercices sans matériel. Le mouvement aide contre l’envie.</span><em>8 semaines</em></div></li>
-            <li><img src="img/kurs-einsamkeit.webp" alt="" loading="lazy" width="216" height="216"><div><b>Solitude et vide</b><span>Un vrai lien plutôt qu’un substitut.</span><em>4 semaines</em></div></li>
-            <li><img src="img/kurs-wuerde.webp" alt="" loading="lazy" width="216" height="216"><div><b>Guérir la honte, retrouver sa dignité</b><span>Laisser tomber les vieilles phrases sur toi-même.</span><em>6 semaines</em></div></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Pour ta foi</h4>
-          <ul>
-            <li><img src="img/kurs-beten.webp" alt="" loading="lazy" width="216" height="216"><div><b>Apprendre à prier</b><span>Ce que signifie prier et comment commencer. Aussi pour ceux qui cherchent encore.</span><em>30 jours</em></div></li>
-            <li><img src="img/kurs-beichte.webp" alt="" loading="lazy" width="216" height="216"><div><b>Bien se confesser</b><span>Aller à la confession sans peur, avec un examen de conscience.</span><em>7 jours · catholique</em></div></li>
-            <li><img src="img/kurs-advent.webp" alt="" loading="lazy" width="216" height="216"><div><b>Chemin de l’Avent</b><span>Chaque jour un pas vers Noël.</span><em>Année liturgique</em></div></li>
-            <li><img src="img/kurs-fasten.webp" alt="" loading="lazy" width="216" height="216"><div><b>Chemin du Carême</b><span>40 jours avec le Christ vers Pâques.</span><em>Année liturgique</em></div></li>
-            <li><img src="img/kurs-novenen.webp" alt="" loading="lazy" width="216" height="216"><div><b>Neuvaines</b><span>Neuf jours de prière pour une intention.</span><em>9 jours · catholique</em></div></li>
-          </ul>
-        </div>
-      </div>
+      <div><h3>Discret vu de l’extérieur</h3><p>Si quelqu’un regarde ton téléphone, il ne voit que ce mot : Respirer.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="gt" id="geraete">
+  <div class="w">
+    <h2 class="g">Ce que Lumen sait faire sur tes appareils</h2>
+    <table>
+      <thead><tr><td></td><th>Mac</th><th>Windows</th><th>iPhone<small>Bientôt</small></th><th>Android<small>Bientôt</small></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Vérifier pages, images et vidéos<span>Tout ce que tu ouvres dans Lumen</span></th><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td></tr>
+        <tr>
+          <th scope="row">Bloquer les autres navigateurs et les applis à risque<span>Sur iPhone avec Temps d’écran d’Apple</span></th>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+        </tr>
+        <tr>
+          <th scope="row">Lumen ne se supprime pas si facilement<span>Sur iPhone avec Temps d’écran d’Apple. Sur Android, pas via Google Play</span></th>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td><small>en partie</small></td>
+        </tr>
+        <tr><th scope="row">Personne de confiance, déblocages, bilan hebdomadaire</th><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td></tr>
+        <tr>
+          <th scope="row">Alerte immédiate à la personne de confiance<span>Si elle l’active. Sur iPhone, tant que Lumen est ouvert. Sur Android, pas via Google Play</span></th>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td><small>en partie</small></td>
+        </tr>
+        <tr><th scope="row">Bouton d’urgence, journal, 90 jours de liberté</th><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td></tr>
+        <tr><th scope="row">Bible, prières et saint du jour</th><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td></tr>
+        <tr>
+          <th scope="row">Synchronisation entre tes appareils<span>Chiffrée, via ton iCloud</span></th>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td><small>pas encore</small></td>
+        </tr>
+        <tr><th scope="row">Bloqueur de publicité</th><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td></tr>
+        <tr><th scope="row">Protéger télés et invités sur le Wi-Fi</th><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td><td>{{ja}}</td></tr>
+        <tr>
+          <th scope="row">Protéger le téléphone de ton enfant<span>Tu le règles sur ton propre appareil</span></th>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+          <td>{{ja}}</td>
+        </tr>
+      </tbody>
+    </table>
+    <button class="mehrk">Afficher tout le tableau</button>
+  </div>
+</section>
+
+<section class="alles" id="alles">
+  <div class="w">
+    <h2 class="g">Et bien plus encore</h2>
+    <div class="vier">
+      <details open>
+        <summary>Protection</summary>
+        <ul>
+          <li><b>Recherche filtrée</b>Des résultats sans ce qui ne te fait pas de bien.</li>
+          <li><b>Déblocage par lien</b>Ta personne de confiance débloque des pages depuis le Compagnon.</li>
+          <li><b>Bilan hebdomadaire</b>Ton prénom, des chiffres et si un jour a été pur. Jamais de textes du journal.</li>
+          <li><b>De l’aide en un geste</b>Dans le moment difficile, tu appelles tout de suite ta personne de confiance.</li>
+          <li><b>Pause respiration</b>Dix secondes pour respirer avant d’ouvrir YouTube ou les actualités pour la troisième fois de la journée.</li>
+          <li><b>Bloqueur de publicité</b>Naviguer sans publicité ni bannières de cookies.</li>
+          <li><b>Alerte aux sites frauduleux <i>Mac + PC</i></b>Un arrêt avant les fausses pages de banque ou de poste.</li>
+          <li><b>Téléchargements vérifiés <i>Mac + PC</i></b>Images et films sont vérifiés avant l’ouverture.</li>
+          <li><b>Protection de la maison</b>Aussi pour la télé, la console et les invités sur le Wi-Fi.</li>
+        </ul>
+      </details>
+      <details open>
+        <summary>Foi</summary>
+        <ul>
+          <li><b>Bible</b>Lire en paix, même sans Internet.</li>
+          <li><b>Prières et chapelet</b>Les prières familières, grain après grain.</li>
+          <li><b>Confession</b>Bien préparé pour la confession.</li>
+          <li><b>Ton patron</b>Saint du jour, fête du prénom, ton propre patron.</li>
+          <li><b>Année liturgique</b>Avent, Carême et fêtes.</li>
+          <li><b>Pensée du matin</b>Chaque jour une pensée qui porte.</li>
+          <li><b>Cours guidé</b>Pas à pas avec ta personne de confiance.</li>
+          <li><b>Avec ou sans foi</b>Catholique, chrétien ou sans foi.</li>
+        </ul>
+      </details>
+      <details open>
+        <summary>Quotidien</summary>
+        <ul>
+          <li><b>Mail, calendrier, contacts</b>Avec anniversaires et tes propres rendez-vous.</li>
+          <li><b>Notes et tâches</b>Avec dossiers, listes à cocher et images.</li>
+          <li><b>Budget du ménage</b>Recettes et dépenses en un coup d’œil.</li>
+          <li><b>Carte et météo</b>Avec itinéraire, sans compte.</li>
+          <li><b>PDF et scanner</b>Modifier, scanner, reconnaître le texte.</li>
+          <li><b>Traducteur, calculatrice, minuteur</b>Et aussi réveil, dictionnaire, codes QR.</li>
+          <li><b>À lire plus tard</b>Mettre de côté les bons articles, sur tous tes appareils.</li>
+          <li><b>Tes propres apps web</b>WhatsApp et tes services préférés, à portée de main.</li>
+          <li><b>« Hey Lumen » <i>Mac</i></b>Assistant vocal, en local sur l’appareil, avec dictée.</li>
+        </ul>
+      </details>
+      <details open>
+        <summary>Simple et sûr</summary>
+        <ul>
+          <li><b>Deux pages côte à côte <i>Mac + PC</i></b>Lire et écrire dans la même fenêtre.</li>
+          <li><b>De l’ordre dans tes pages</b>Épingler, grouper et chercher les onglets, en cartes sur iPhone.</li>
+          <li><b>Reprendre tes signets <i>Mac + PC</i></b>De Safari et de Chrome, avec les dossiers.</li>
+          <li><b>Mots de passe et profil</b>Se connecter en un geste, sur Mac aussi avec des clés d’accès.</li>
+          <li><b>Coffre à documents</b>Tes documents importants chiffrés.</li>
+          <li><b>Sauvegarde et transfert <i>Mac + PC</i></b>Tout emporter sur un nouvel ordinateur.</li>
+          <li><b>Lisible pour tous</b>Grand texte, contraste, VoiceOver, clair et sombre.</li>
+          <li><b>Quatre langues</b>Allemand, français, italien, anglais.</li>
+        </ul>
+      </details>
+    </div>
+    <p class="klein">Tout vient aussi sur iPhone, sauf ce qui porte la mention « Mac » ou « Mac + PC ».</p>
   </div>
 </section>
 
 <section class="ds" id="datenschutz">
-  <div class="wrap">
-    <h2>Ce que tu fais ne regarde personne</h2>
+  <div class="w">
+    <h2 class="gr">Ce que tu fais ne regarde personne.</h2>
     <dl>
       <div><dt>Vérification sur l’appareil</dt><dd>Pas de cloud, pas de serveur Lumen.</dd></div>
       <div><dt>Ton journal reste chez toi</dt><dd>Chiffré sur ton appareil.</dd></div>
-      <div><dt>Toi seul peux entrer</dt><dd>Journal, mots de passe et coffre-fort ne s’ouvrent qu’avec Touch ID, Face ID ou ton code.</dd></div>
+      <div><dt>Toi seul peux entrer</dt><dd>Journal, mots de passe et coffre à documents ne s’ouvrent qu’avec Touch ID, Face ID ou ton code.</dd></div>
       <div><dt>Mises à jour signées</dt><dd>Chaque mise à jour est vérifiée.</dd></div>
-      <div><dt>Code consultable</dt><dd>Chacun peut vérifier.</dd></div>
     </dl>
-    <p>Tout le reste figure dans la <a href="datenschutz.html">politique de confidentialité</a>.</p>
+    <p class="dsn">Tout le reste figure dans la <a href="datenschutz.html">politique de confidentialité</a>.</p>
   </div>
 </section>
 
-<section id="download">
-  <div class="wrap">
-    <div class="head links">
-      <h2>Télécharger Lumen gratuitement</h2>
-      <p class="lead">Lumen te guide en quelques minutes à travers la configuration. Avant chaque mise à jour, tu vois ce qui est nouveau.</p>
+<section class="eh" id="ehrlich">
+  <div class="w">
+    <div class="stm">
+      <div class="kopf3"><div><h2>Lumen aussi a ses limites.</h2><p class="lead">Netflix, Disney+ et Prime Video protègent leurs films contre la copie. C’est pourquoi Lumen ne voit pas ce qu’ils contiennent et ne peut masquer aucune scène délicate. Avec ces quatre étapes, tu passeras quand même une bonne soirée.</p></div><div class="foto spaet" aria-hidden="true"></div></div>
+      <ol>
+        <li><h3>As-tu vraiment besoin de l’abonnement ?</h3><p>Une pause te ferait peut-être du bien. Renoncer est difficile au début, mais tes soirées sont de nouveau à toi.</p></li>
+        <li><h3>Réglez ensemble une limite d’âge.</h3><p>Elle est liée à ton profil. Elle vaut donc partout où tu regardes avec ce compte : sur le téléphone, l’ordinateur et la télé. Elle écarte beaucoup de choses, mais pas tout.</p></li>
+        <li><h3>Mets le mot de passe en de bonnes mains.</h3><p>Ta personne de confiance le garde pour toi et indique dans le compte son e-mail et son numéro. C’est plus facile ainsi quand vient un moment de faiblesse.</p></li>
+        <li><h3>Pensez aux autres profils.</h3><p>Protégez-les par un code PIN que seule ta personne de confiance connaît, y compris le profil principal. Toi, tu en utilises un autre. Sinon, il suffit de passer au profil suivant.</p></li>
+      </ol>
+      <p class="mz">Ta personne de confiance trouve chaque étape à cocher dans le <a href="begleiter/">Lumen Compagnon</a>, sous « Aide » › « Films et séries ».</p>
+      <p class="mz"><a href="hilfe.html#streaming">Ce que Lumen peut faire pour les films</a></p>
     </div>
-    <div class="dl">
-      <div class="dlc">
-        <h3><svg viewBox="0 0 24 24"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5V16H3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 17.5h21l-1 2H2.5z"/></svg>Mac</h3>
-        <p>Dès macOS 13. Puce Apple : M1 ou plus récent.</p>
-        <a class="btn pri" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-AppleSilicon.zip">Pour puce Apple</a>
-        <a class="btn" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-Intel.zip">Pour Intel</a>
-      </div>
-      <div class="dlc">
-        <h3><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8.2" height="8.2" rx="1"/><rect x="12.8" y="3" width="8.2" height="8.2" rx="1"/><rect x="3" y="12.8" width="8.2" height="8.2" rx="1"/><rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1"/></svg>Windows</h3>
-        <p>Pour Windows 10 et 11 (64 bits). <a href="#windows-hinweis">Un avertissement à l’ouverture ?</a></p>
-        <a class="btn pri" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-Windows-Setup.exe">Télécharger</a>
-      </div>
-      <div class="dlc soon">
-        <h3><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.6"/></svg>iPhone <span class="pill">Bientôt</span></h3>
-        <p>Presque prêt. Dès iOS 17.</p>
-        <!-- ZUM START: Kasten ohne "soon", Knopf <a class="btn pri" href="App-Store-/TestFlight-Link">Für iPhone laden</a> -->
-      </div>
-      <div class="dlc soon">
-        <h3><svg viewBox="0 0 24 24"><path d="M7 9.5h10v8a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 17.5z"/><path d="M7.2 8.5a4.8 4.8 0 0 1 9.6 0z"/><path d="M8.5 3.5l1.3 2M15.5 3.5l-1.3 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="4.3" y="10" width="1.8" height="6" rx=".9"/><rect x="17.9" y="10" width="1.8" height="6" rx=".9"/><rect x="9" y="18" width="1.8" height="3.5" rx=".9"/><rect x="13.2" y="18" width="1.8" height="3.5" rx=".9"/></svg>Android <span class="pill">Bientôt</span></h3>
-        <p>En préparation.</p>
-      </div>
-    </div>
-    <div class="winh" id="windows-hinweis">
-      <div><h3>Windows affiche un avertissement ? C’est normal.</h3><p>Lumen est gratuit et n’a pas de signature payante. Windows ne connaît donc pas encore le fichier et indique « Windows a protégé votre ordinateur ». Télécharge Lumen uniquement depuis cette page, puis continue ainsi :</p></div>
-      <div><ol><li>Clique sur <b>« Informations complémentaires »</b>.</li><li>Clique sur <b>« Exécuter quand même »</b>.</li><li>Confirme avec <b>« Oui »</b> que Lumen peut être installé.</li></ol><p class="winh-m">Étape par étape dans le <a href="anleitung.html#windows">guide</a></p></div>
-    </div>
-    <p class="note">La personne de confiance ouvre simplement le <a href="begleiter/">Lumen Compagnon</a> dans le navigateur, sur n’importe quel téléphone. Sur Mac, un avertissement apparaît à la première ouverture, car Lumen n’est pas encore certifié par Apple. Le <a href="anleitung.html">guide</a> montre comment ouvrir Lumen quand même.</p>
   </div>
 </section>
+
+<section class="mk" id="mithelfen">
+  <div class="w">
+    <h2 class="g">Ton appareil peut t’aider aussi.</h2>
+    <div><p>Beaucoup d’appareils et de services ont leurs propres réglages, qui t’aident en plus : iPhone, Mac, Windows, Android, Spotify et YouTube. Nous te montrons pas à pas où les trouver.</p><a class="btn nu" href="geraete.html">Voir les étapes</a></div>
+  </div>
+</section>
+
+<section class="fq" id="fragen">
+  <div class="w">
+    <h2 class="g">Questions fréquentes</h2>
+    <div>
+      <details>
+        <summary>De quoi Lumen me protège-t-il ?</summary>
+        <p>De la pornographie et d’autres contenus sexuels : sur les pages, dans les images, dans les vidéos et dans la recherche. Aucun filtre ne reconnaît tout.</p>
+      </details>
+      <details><summary>Lumen est-il payant ?</summary><p>Non. Lumen est un projet privé et non commercial, gratuit et sans publicité.</p></details>
+      <details>
+        <summary>Qui voit ce que je fais ?</summary>
+        <p>Lumen vérifie sur ton appareil et n’a pas de serveur à lui. Ta personne de confiance ne voit que ce que tu lui envoies : des demandes pour des pages bloquées et, une fois par semaine, un bilan avec des chiffres et l’indication si un jour a été pur. Si tu le souhaites, elle reçoit des alertes immédiates, sans adresse et sans image.</p>
+      </details>
+      <details>
+        <summary>Qui peut être ma personne de confiance ?</summary>
+        <p>Quelqu’un de discret qui ne te juge pas : un ami ou une amie du même sexe, un mentor ou un prêtre. Pas ton conjoint, ni ton petit ami ou ta petite amie.</p>
+      </details>
+      <details>
+        <summary>Ne puis-je pas simplement désactiver la protection ?</summary>
+        <p>C’est ta personne de confiance qui a le mot de passe. Pour supprimer Lumen, tu fais une demande, tu attends 24 heures et il te faut son accord.</p>
+      </details>
+      <details><summary>Dois-je être croyant ?</summary><p>Non. Lors de la configuration, tu choisis : catholique, chrétien ou entièrement sans foi.</p></details>
+      <details>
+        <summary>Lumen remplace-t-il une thérapie ?</summary>
+        <p>Non. Lumen aide au quotidien, mais ne remplace pas un professionnel. Sous « Services d’aide », tu trouves dans Lumen du soutien près de chez toi.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+{{stimmen}}<section class="ende spaet" id="ende">
+  <h2>Commence aujourd’hui.</h2>
+  <p>Lumen te guide dans la configuration en quelques minutes.</p>
+  <a class="btn nh nu" href="{{senden}}" data-senden>Envoyer le lien à mon ordinateur</a>
+</section>
+
+<div class="ldn" id="download">
+<ul>
+  <li class="g-mac">
+    <div class="gb" aria-hidden="true"><div class="gm"><div><img src="img/laden/mac-fr.webp" alt="" width="1000" height="625" loading="lazy"><i></i></div></div></div>
+    <h3>Mac</h3>
+    <a class="btn nu" data-fuer="mac" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-AppleSilicon.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Télécharger pour Mac</a>
+    <p>Avec puce Apple (M1 ou plus récent).<br>Dès macOS 13.</p>
+    <p><a href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-mac-Intel.zip">Ancien Mac avec puce Intel</a></p>
+  </li>
+  <li class="g-win">
+    <div class="gb" aria-hidden="true"><div class="gw"><div><i></i><img src="img/laden/windows-fr.webp" alt="" width="1000" height="625" loading="lazy"></div></div></div>
+    <h3>Windows</h3>
+    <a class="btn nu" data-fuer="windows" href="https://github.com/lumenapp-ch/Lumen/releases/latest/download/Lumen-Windows-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Télécharger pour Windows</a>
+    <p>Windows 10 ou 11, 64 bits.</p>
+  </li>
+  <li class="g-iph">
+    <div class="gb" aria-hidden="true"><div class="gi"><div><img src="img/laden/iphone-fr.webp" alt="" width="415" height="900" loading="lazy"></div></div></div>
+    <h3>iPhone</h3>
+    <b class="bd">Bientôt</b>
+    <p>Presque prêt. Dès iOS 17.</p>
+  </li>
+  <li class="g-and">
+    <div class="gb" aria-hidden="true"><div class="gi ga"><div><img src="img/laden/android-fr.webp" alt="" width="460" height="826" loading="lazy"></div></div></div>
+    <h3>Android</h3>
+    <b class="bd">Bientôt</b>
+    <p>En préparation.</p>
+  </li>
+</ul>
+</div>
+
+<section class="nl">
+  <div class="w">
+    <h2 class="g">Après le téléchargement</h2>
+    <p class="lead">À la première ouverture, ton ordinateur te demande confirmation. C’est normal : Lumen est gratuit et n’a pas encore de signature payante. Télécharge-le uniquement depuis cette page, et tu peux continuer.</p>
+    <div class="nlz">
+      <div><h3>Sur Mac</h3><ol><li><span>Ouvre le fichier zip et fais glisser Lumen dans le dossier <b>« Applications »</b>.</span></li><li><span>Ouvre Lumen et clique sur <b>« Terminé »</b>.</span></li><li><span>Va dans Réglages Système › Confidentialité et sécurité et clique tout en bas sur <b>« Ouvrir quand même »</b>.</span></li></ol><a href="anleitung.html#installieren">Le guide avec toutes les étapes</a></div>
+      <div><h3>Sous Windows</h3><ol><li><span>Ouvre le fichier téléchargé et clique sur <b>« Informations complémentaires »</b>.</span></li><li><span>Clique sur <b>« Exécuter quand même »</b>.</span></li><li><span>Confirme avec <b>« Oui »</b> que Lumen peut être installé.</span></li></ol><a href="anleitung.html#windows">Le guide avec toutes les étapes</a></div>
+    </div>
+  </div>
+</section>
+{{weitersagen}}
+
+<script type="application/json" id="texte">
+{
+ "tage": [
+  [
+   8,
+   "Après une chute",
+   "Le père aperçoit son fils de loin et court à sa rencontre. Il le laisse à peine finir les excuses qu’il avait préparées. C’est ainsi que Dieu t’accueille, toi aussi, surtout aujourd’hui.",
+   "Lis l’histoire et cherche-toi dedans. Qui es-tu ?"
+  ],
+  [
+   41,
+   "Le désir caché derrière",
+   "Peut-être que tu ne cherches pas du tout ce sur quoi tu cliques. Derrière, il y a souvent quelque chose de bon : le désir de proximité, de repos, de quelqu’un qui te voit.",
+   "Découvre ce que tu désires vraiment."
+  ],
+  [
+   69,
+   "Ma lettre",
+   "Il y a une personne pour qui tout cela en vaut la peine. Aujourd’hui, tu lui écris. Tu n’as jamais à envoyer la lettre, mais les jours difficiles, elle te rappelle pour quoi tu te bats.",
+   "Prends du papier et un stylo. La première phrase est la plus difficile."
+  ]
+ ],
+ "tag": "Jour #"
+}
+</script>

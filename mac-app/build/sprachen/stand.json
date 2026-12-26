@@ -78,27 +78,57 @@
   "it": "22d9ccffd6ac1cda"
  },
  "website/src/anleitung.html": {
-  "de": "707f989d07ad9848",
-  "en": "9b1ba0a72e7db415",
-  "fr": "4147806196acf01d",
-  "it": "5c00253c75b50660"
+  "de": "93032deaee1a96f9",
+  "en": "6f034fea26bd86c7",
+  "fr": "ccebbca969bcf01c",
+  "it": "651d5f9c2147e713"
+ },
+ "website/src/eltern.html": {
+  "de": "12a108619154c631",
+  "en": "879f1be8a7c49502",
+  "fr": "4146df4dcde8484c",
+  "it": "16305d7db791e38f"
+ },
+ "website/src/geraete.html": {
+  "de": "a85a2875966ca409",
+  "en": "36681cfc43bd8e7a",
+  "fr": "e81f56296f040ab4",
+  "it": "5285bdc2c5d7fffc"
  },
  "website/src/hilfe.html": {
-  "de": "0223c4bb12b012c9",
-  "en": "e758df6e929f8b31",
-  "fr": "f81a800960ab3750",
-  "it": "563fa48e39eac705"
+  "de": "795f50b505e9ff81",
+  "en": "1e37ea8e9b470aba",
+  "fr": "4be9bf3227697292",
+  "it": "eab182ad08f9c50b"
  },
  "website/src/index.html": {
-  "de": "1fa3620f7f4500a3",
-  "en": "48200d32c0400f54",
-  "fr": "ba280b6c2360a7fc",
-  "it": "185f5c067b170006"
+  "de": "d547121ce60e07cc",
+  "en": "0892edd5f1ed1469",
+  "fr": "06a94c09aa98c8c4",
+  "it": "435f0e7902d9361f"
+ },
+ "website/src/routinen.html": {
+  "de": "af1442769bd2f007",
+  "en": "bb80d78ecdb9d4ea",
+  "fr": "42c5d4cc371a377b",
+  "it": "36c838045e716aea"
  },
  "website/src/rueckmeldung.html": {
-  "de": "52f340dfdefffc25",
-  "en": "3bc3268fd1ca24c3",
-  "fr": "a5ba259d01f434ca",
-  "it": "ec22e6aae119e03a"
+  "de": "0f22b90c7585bc93",
+  "en": "0bbdd04c3360215e",
+  "fr": "8ff31c4c390c3dc1",
+  "it": "36b3539934c493e6"
+ },
+ "website/src/saeulen.html": {
+  "de": "33c55bd6d2306fad",
+  "en": "db0bfcb923f6a6be",
+  "fr": "f910f41c29e21a12",
+  "it": "43cf9ff6e72cc618"
+ },
+ "website/src/warum.html": {
+  "de": "0fa8deaea9db493b",
+  "en": "f3f9959903826b27",
+  "fr": "769aadfb8d067446",
+  "it": "bf412de0ba96a6d2"
  }
 }

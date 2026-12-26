@@ -4,7 +4,7 @@
     <h1>Schreib uns</h1>
     <p class="lead">Hat etwas nicht geklappt, oder hast du eine Idee für Lumen? Jede Rückmeldung wird gelesen.</p>
 
-    <form class="rm" id="rm" novalidate data-ph-fehler="Was ist passiert? Was hast du erwartet?" data-ph-idee="Was wünschst du dir von Lumen?" data-ph-lob="Was gefällt dir an Lumen?" data-sendet="Wird gesendet …" data-kurz="Schreib bitte ein paar Worte." data-ja="Setz zuerst das Häkchen bei «Ich bin einverstanden»." data-mail-falsch="Die Mail-Adresse sieht nicht richtig aus. Lass das Feld leer, wenn du keine Antwort brauchst." data-fehler="Das Senden hat gerade nicht geklappt. Versuch es später nochmals oder schreib an kontakt.lumen@icloud.com.">
+    <form class="rm" id="rm" novalidate data-name-fehlt="Schreib bitte deinen Vornamen dazu oder wähle «Ja, ohne Namen»." data-ph-fehler="Was ist passiert? Was hast du erwartet?" data-ph-idee="Was wünschst du dir von Lumen?" data-ph-lob="Was gefällt dir an Lumen?" data-sendet="Wird gesendet …" data-kurz="Schreib bitte ein paar Worte." data-ja="Setz zuerst das Häkchen bei «Ich bin einverstanden»." data-mail-falsch="Die Mail-Adresse sieht nicht richtig aus. Lass das Feld leer, wenn du keine Antwort brauchst." data-fehler="Das Senden hat gerade nicht geklappt. Versuch es später nochmals oder schreib an kontakt.lumen@icloud.com.">
       <fieldset><legend>Worum geht es?</legend><div class="rmart">
         <label><input type="radio" name="art" value="fehler" checked><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><b>Etwas geht nicht</b><small>Ein Fehler oder etwas Seltsames</small></label>
         <label><input type="radio" name="art" value="idee"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Eine Idee</b><small>Was Lumen besser machen würde</small></label>
@@ -12,9 +12,16 @@
       </div></fieldset>
       <label class="feld" for="rmText">Deine Nachricht</label>
       <textarea id="rmText" name="text" maxlength="6000" required placeholder="Was ist passiert? Was hast du erwartet?"></textarea>
+      <fieldset class="zeig" id="rmZeig" hidden><legend>Dürfen wir das auf der Website zeigen?</legend>
+        <label><input type="radio" name="zeigen" value="nein" checked>Nein, nur für euch</label>
+        <label><input type="radio" name="zeigen" value="ohne">Ja, ohne Namen</label>
+        <label><input type="radio" name="zeigen" value="mit">Ja, mit meinem Vornamen</label>
+        <input type="text" id="rmName" name="vorname" maxlength="30" autocomplete="off" placeholder="Dein Vorname" aria-label="Dein Vorname" hidden>
+        <p class="hin">Ein Ja ist ab 18 Jahren möglich. Wir kürzen höchstens und übersetzen für die anderen Sprachen. Willst du deine Worte später wieder weghaben, genügt eine Mail an kontakt.lumen@icloud.com.</p>
+      </fieldset>
       <div class="zwei">
         <div><label class="feld" for="rmGeraet">Gerät <small>(freiwillig)</small></label>
-        <select id="rmGeraet" name="geraet"><option value="">Keine Angabe</option><option value="Mac">Mac</option><option value="iPhone">iPhone</option><option value="nicht installiert">Noch nicht installiert</option></select></div>
+        <select id="rmGeraet" name="geraet"><option value="">Keine Angabe</option><option value="Mac">Mac</option><option value="Windows">Windows</option><option value="iPhone">iPhone</option><option value="nicht installiert">Noch nicht installiert</option></select></div>
         <div><label class="feld" for="rmMail">Deine Mail-Adresse <small>(freiwillig, nur wenn du eine Antwort möchtest)</small></label>
         <input type="email" id="rmMail" name="email" autocomplete="off" placeholder="leer lassen = ohne Antwort"></div>
       </div>

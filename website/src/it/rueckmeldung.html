@@ -4,7 +4,7 @@
     <h1>Scrivici</h1>
     <p class="lead">Qualcosa non ha funzionato, o hai un’idea per Lumen? Leggiamo ogni messaggio.</p>
 
-    <form class="rm" id="rm" novalidate data-ph-fehler="Cosa è successo? Cosa ti aspettavi?" data-ph-idee="Cosa desideri da Lumen?" data-ph-lob="Cosa ti piace di Lumen?" data-sendet="Invio in corso …" data-kurz="Scrivi qualche parola, per favore." data-ja="Spunta prima «Sono d’accordo»." data-mail-falsch="L’indirizzo e-mail non sembra corretto. Lascia vuoto il campo se non ti serve una risposta." data-fehler="L’invio non è riuscito. Riprova più tardi o scrivi a kontakt.lumen@icloud.com.">
+    <form class="rm" id="rm" novalidate data-name-fehlt="Aggiungi il tuo nome di battesimo o scegli «Sì, senza il mio nome»." data-ph-fehler="Cosa è successo? Cosa ti aspettavi?" data-ph-idee="Cosa desideri da Lumen?" data-ph-lob="Cosa ti piace di Lumen?" data-sendet="Invio in corso …" data-kurz="Scrivi qualche parola, per favore." data-ja="Spunta prima «Sono d’accordo»." data-mail-falsch="L’indirizzo e-mail non sembra corretto. Lascia vuoto il campo se non ti serve una risposta." data-fehler="L’invio non è riuscito. Riprova più tardi o scrivi a kontakt.lumen@icloud.com.">
       <fieldset><legend>Di cosa si tratta?</legend><div class="rmart">
         <label><input type="radio" name="art" value="fehler" checked><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><b>Qualcosa non va</b><small>Un errore o qualcosa di strano</small></label>
         <label><input type="radio" name="art" value="idee"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Un’idea</b><small>Cosa renderebbe Lumen migliore</small></label>
@@ -12,9 +12,16 @@
       </div></fieldset>
       <label class="feld" for="rmText">Il tuo messaggio</label>
       <textarea id="rmText" name="text" maxlength="6000" required placeholder="Cosa è successo? Cosa ti aspettavi?"></textarea>
+      <fieldset class="zeig" id="rmZeig" hidden><legend>Possiamo mostrarlo sul sito?</legend>
+        <label><input type="radio" name="zeigen" value="nein" checked>No, solo per voi</label>
+        <label><input type="radio" name="zeigen" value="ohne">Sì, senza il mio nome</label>
+        <label><input type="radio" name="zeigen" value="mit">Sì, con il mio nome di battesimo</label>
+        <input type="text" id="rmName" name="vorname" maxlength="30" autocomplete="off" placeholder="Il tuo nome di battesimo" aria-label="Il tuo nome di battesimo" hidden>
+        <p class="hin">Puoi dire di sì a partire dai 18 anni. Al massimo accorciamo le tue parole e le traduciamo per le altre lingue. Se più tardi vuoi farle togliere, basta un’e-mail a kontakt.lumen@icloud.com.</p>
+      </fieldset>
       <div class="zwei">
         <div><label class="feld" for="rmGeraet">Dispositivo <small>(facoltativo)</small></label>
-        <select id="rmGeraet" name="geraet"><option value="">Nessuna indicazione</option><option value="Mac">Mac</option><option value="iPhone">iPhone</option><option value="nicht installiert">Non ancora installato</option></select></div>
+        <select id="rmGeraet" name="geraet"><option value="">Nessuna indicazione</option><option value="Mac">Mac</option><option value="Windows">Windows</option><option value="iPhone">iPhone</option><option value="nicht installiert">Non ancora installato</option></select></div>
         <div><label class="feld" for="rmMail">Il tuo indirizzo e-mail <small>(facoltativo, solo se desideri una risposta)</small></label>
         <input type="email" id="rmMail" name="email" autocomplete="off" placeholder="lascia vuoto = nessuna risposta"></div>
       </div>
