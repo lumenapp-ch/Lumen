@@ -24,8 +24,10 @@ async function heuteKarte() {
   const kjEl = $('kj'); kjEl.textContent = '';
   if (kj) {
     if (kj.farbCode) { const i = document.createElement('i'); i.style.background = KJF[kj.farbCode] || '#fff'; kjEl.append(i); }
-    const parts = [kj.zeit]; if (kj.fest && kj.fest !== 'Sonntag' && kj.rang && kj.rang !== 'G') parts.push(kj.fest); if (kj.fasten) parts.push(kj.fasten); if (kj.extra) parts.push(kj.extra);
-    kjEl.append(parts.map(p => window.t ? window.t(p) : p).join(' · '));
+    // Das Fest steht nur hier, wenn der Name darunter ein anderer ist. Auf schmalen Bildschirmen bleibt nur die Zeit im Kirchenjahr, der Rest steht auf der Seite «Heute»
+    const t = p => window.t ? window.t(p) : p, H = ar === 'katholisch' ? lumenHeiliger(now) : null, name = H ? H[0] : kj.fest, mehr = [];
+    if (kj.fest && kj.fest !== 'Sonntag' && kj.rang && kj.rang !== 'G' && kj.fest !== name) mehr.push(kj.fest); if (kj.fasten) mehr.push(kj.fasten); if (kj.extra) mehr.push(kj.extra);
+    kjEl.append(t(kj.zeit)); if (mehr.length) { const z = document.createElement('span'); z.className = 'zus'; z.textContent = ' · ' + mehr.map(t).join(' · '); kjEl.append(z); }
   }
   $('hText').style.webkitLineClamp = '';
   const weiter = $('mehr').querySelector('b').firstChild;
@@ -49,6 +51,7 @@ async function heuteKarte() {
     else if (kj) { $('hName').textContent = kj.fest || kj.zeit; $('hText').textContent = ''; }
     chipsSetzen(lumenMesse(ar) === '1962' ? [lumenLesungsname(LT.r.find(r => r[0] === 'l1')), 'Evangelium'] : ['Lesung', 'Psalm', 'Evangelium']); weiter.textContent = 'Heute lesen ';
   }
+  { const n = $('hName').textContent; $('hName').classList.toggle('lang', (window.t ? window.t(n) : n).length > 22); } // lange Festnamen etwas kleiner, damit das Bild sichtbar bleibt
   // Bild dazu: Weihnachten zur Krippe, sonst täglich ein anderes
   const w = (now.getMonth() === 11 && now.getDate() > 23) || (now.getMonth() === 0 && now.getDate() < 7);
   const l = ar === 'ohne' ? ['himmel-weite', 'himmel-wiese-unter-weitem-himmel', 'meer-ostsee-am-abend'] : ar === 'christlich' ? (w ? ['kirche-krippe'] : ['kirche-bibel-kreuz', 'kirche-kerze'])
