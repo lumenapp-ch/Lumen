@@ -1,0 +1,79 @@
+/* Kopf und Fuss jeder Seite. neu.css (Startseite, Säulen, Eltern, Fragen) und site.css (alle übrigen) regeln den Inhalt dazwischen. */
+@font-face{font-family:Titel;src:url(fonts/lumen-schrift-normal.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Titel;src:url(fonts/lumen-schrift-kursiv.woff2) format('woff2');font-weight:400 900;font-style:italic;font-display:swap}
+@font-face{font-family:Text;src:url(fonts/source-sans-3-latin-wght-normal.woff2) format('woff2');font-weight:200 900;font-display:swap}
+.skip{position:absolute;left:-999px;top:8px;background:#26304f;color:#fff;padding:8px 14px;border-radius:10px;z-index:40}
+.skip:focus{left:12px}
+
+.n{position:absolute;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;gap:34px;padding:26px 56px;font:600 18px/1.55 Text,-apple-system,sans-serif;color:#26304f}
+.n a{color:inherit;text-decoration:none}
+.n .lg{margin-right:auto;line-height:0;padding:10px 0;margin-block:-10px}
+.n .lg img{height:36px;width:auto}
+.n a[aria-current=page]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+.n .lad{padding:11px 20px;border-radius:99px;background:#26304f;color:#fff}
+.n.hell{color:#fff}
+.n.hell .lg img{filter:brightness(0) invert(1)}
+.n.hell .lad{background:#fff;color:#26304f}
+.spr{display:flex;gap:2px;margin-right:-6px}
+.spr a{display:block;padding:10px 6px;line-height:0}
+.spr img{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(38,48,79,.22);transition:transform .2s}
+.spr a:hover img{transform:translateY(-2px)}
+.spr a[aria-current] img{box-shadow:0 0 0 2px #fffaf0,0 0 0 4px #e3a93f}
+.spr span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.n.fest{position:fixed;padding-top:14px;padding-bottom:14px;color:#26304f;background:rgba(251,244,232,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 #e4d6bc;animation:runter .35s}
+.n.fest .lg img{filter:none}
+.n.fest .lad{background:#26304f;color:#fff}
+@keyframes runter{from{transform:translateY(-100%)}}
+
+.fu{background:#f2e6cf;color:#26304f;border:0;padding:64px 0;font:18px/1.55 Text,-apple-system,sans-serif}
+.fu .w{max-width:1240px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:1.3fr 2fr;gap:44px 64px}
+.fu p{margin:0;color:inherit}
+.fu img{height:34px;width:auto;margin-bottom:16px}
+.fu .klein{margin-top:14px;font-size:17px;color:#5b6179}
+.fu nav{display:block;columns:3;column-gap:32px}
+.fu a{color:inherit;text-decoration:none;font-weight:600}
+.fu a:hover{text-decoration:underline;text-underline-offset:4px}
+.fu nav a{display:block;padding:6px 0}
+.sprf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 28px;padding-top:26px;border-top:1px solid #dccbad}
+.sprf a[aria-current]{text-decoration:underline;text-underline-offset:5px}
+.sf{display:flex;gap:10px;margin-top:16px}
+.sf a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fffaf0}
+.sf svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.n a{white-space:nowrap}
+.li{display:flex;gap:34px}
+@media(max-width:1400px){.n{gap:22px;padding-inline:32px;font-size:17px}.li{gap:22px}}
+/* Schmaler: Die Seiten bekommen eine eigene Zeile und bleiben immer sichtbar, ohne Menü-Knopf */
+@media(max-width:1180px){
+html{scroll-padding-top:124px}
+.n{flex-wrap:wrap;gap:6px 22px;padding:18px 32px}
+.n.fest{padding-block:8px}
+.li{order:1;width:100%;gap:4px 32px;border-top:1px solid rgba(38,48,79,.2);padding-top:6px}
+.n.hell:not(.fest) .li{border-color:rgba(255,255,255,.4)}
+.li a{padding:8px 0}
+}
+@media(max-width:700px){
+.n{padding:12px 22px;gap:6px 12px;font-size:16px}
+.n .lg img{height:30px}
+.n .lad{display:none;padding:7px 16px}
+.li{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 10px;padding-top:4px}
+.li a{padding:8px 0}
+.top h1{padding-top:148px}
+.page{padding-top:164px}
+/* Gekürzt am Handy: Der Knopf zum Laden steht ohnehin im ersten Bild und kommt beim Zurückscrollen in die Leiste */
+/* Beim Lesen nach unten macht die Leiste Platz, beim Zurückscrollen ist sie wieder da */
+.n.fest{transition:transform .25s}
+.n.fest .spr{display:none}
+.n.fest .lad{display:block}
+.n.fest.weg:not(:focus-within){transform:translateY(-100%);animation:none}
+}
+@media(max-width:1000px){.fu .w{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:44px 40px}.fu nav{columns:2}}
+@media(max-width:700px){
+.fu .w{grid-template-columns:minmax(0,1fr);gap:34px;padding:0 22px}
+.fu nav{columns:2;column-gap:14px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.n.fest{animation:none;transition:none}.spr img{transition:none}}
+@media(max-width:350px){
+.n{padding-inline:16px;font-size:14.5px}
+footer a{overflow-wrap:anywhere;hyphens:auto}
+}

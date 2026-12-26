@@ -4,7 +4,7 @@
     <h1>Write to us</h1>
     <p class="lead">Did something not work, or do you have an idea for Lumen? Every message is read.</p>
 
-    <form class="rm" id="rm" novalidate data-ph-fehler="What happened? What did you expect?" data-ph-idee="What would you like Lumen to do?" data-ph-lob="What do you like about Lumen?" data-sendet="Sending …" data-kurz="Please write a few words." data-ja="Tick “I agree” first." data-mail-falsch="The email address doesn’t look right. Leave the field empty if you don’t need a reply." data-fehler="Sending didn’t work just now. Try again later or write to kontakt.lumen@icloud.com.">
+    <form class="rm" id="rm" novalidate data-name-fehlt="Please add your first name or choose “Yes, without my name”." data-ph-fehler="What happened? What did you expect?" data-ph-idee="What would you like Lumen to do?" data-ph-lob="What do you like about Lumen?" data-sendet="Sending …" data-kurz="Please write a few words." data-ja="Tick “I agree” first." data-mail-falsch="The email address doesn’t look right. Leave the field empty if you don’t need a reply." data-fehler="Sending didn’t work just now. Try again later or write to kontakt.lumen@icloud.com.">
       <fieldset><legend>What is it about?</legend><div class="rmart">
         <label><input type="radio" name="art" value="fehler" checked><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><b>Something doesn’t work</b><small>A bug or something odd</small></label>
         <label><input type="radio" name="art" value="idee"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>An idea</b><small>What would make Lumen better</small></label>
@@ -12,9 +12,16 @@
       </div></fieldset>
       <label class="feld" for="rmText">Your message</label>
       <textarea id="rmText" name="text" maxlength="6000" required placeholder="What happened? What did you expect?"></textarea>
+      <fieldset class="zeig" id="rmZeig" hidden><legend>May we show this on the website?</legend>
+        <label><input type="radio" name="zeigen" value="nein" checked>No, just for you</label>
+        <label><input type="radio" name="zeigen" value="ohne">Yes, without my name</label>
+        <label><input type="radio" name="zeigen" value="mit">Yes, with my first name</label>
+        <input type="text" id="rmName" name="vorname" maxlength="30" autocomplete="off" placeholder="Your first name" aria-label="Your first name" hidden>
+        <p class="hin">You can say yes if you are 18 or older. We only ever shorten your words and translate them for the other languages. If you’d like them taken down later, just email kontakt.lumen@icloud.com.</p>
+      </fieldset>
       <div class="zwei">
         <div><label class="feld" for="rmGeraet">Device <small>(optional)</small></label>
-        <select id="rmGeraet" name="geraet"><option value="">Not specified</option><option value="Mac">Mac</option><option value="iPhone">iPhone</option><option value="nicht installiert">Not installed yet</option></select></div>
+        <select id="rmGeraet" name="geraet"><option value="">Not specified</option><option value="Mac">Mac</option><option value="Windows">Windows</option><option value="iPhone">iPhone</option><option value="nicht installiert">Not installed yet</option></select></div>
         <div><label class="feld" for="rmMail">Your email address <small>(optional, only if you would like a reply)</small></label>
         <input type="email" id="rmMail" name="email" autocomplete="off" placeholder="leave empty = no reply"></div>
       </div>
