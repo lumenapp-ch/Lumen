@@ -994,22 +994,27 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .wl{position:relative;isolation:isolate}.wl::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 30%,#c9786a);opacity:calc(var(--m,0)*.5)}
 .wl .kl{grid-column:1/-1;text-align:center;font-size:18px;margin:26px auto 0;color:#e6e8f0;max-width:none}
 .zs>div+div{margin-top:26px}.zs small{font:600 18px Text;color:#f3cf85}.zs h3{font-size:clamp(28px,2.9vw,40px);line-height:1.12;margin:6px 0 10px}.wl .zs p{margin:0;font-size:21px;max-width:25em}
-.bahn{display:none}.lauf .bahn{display:block}
+.bahn,.tippe{display:none}.lauf .bahn{display:block}
+.wl.lauf .tippe{grid-area:h;display:flex;align-items:center;gap:12px;margin:26px 0 0;font:600 18px/1.3 Text;color:#f3cf85}
+.tippe::before{content:"";flex:none;width:12px;height:12px;margin:6px;border-radius:50%;background:#f0c874;animation:tippe 2s infinite ease-out}
+@keyframes tippe{0%{box-shadow:0 0 0 0 #f0c874b3}70%,100%{box-shadow:0 0 0 12px #f0c87400}}
 .wl.lauf{padding:92px 0 72px}.lauf .gr{font-size:clamp(42px,4.5vw,66px)}.wl.lauf .wtx p{margin:14px 0 0;max-width:34em}.wl.lauf .zs{margin-top:28px}
 .echt{position:relative;container-type:inline-size;width:min(100%,340px);aspect-ratio:390/740;margin:auto;border-radius:46px;overflow:hidden;background:#11193a;box-shadow:0 0 0 9px #0b1022,0 0 0 10.5px #59648c,0 34px 80px #0009}
 .echt img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.echt .da{opacity:1}
 .echt b{position:absolute;left:5.13cqw;top:calc(var(--y)/3.9*1cqw);font:600 7.7cqw/11cqw Titel;color:#f3cf7a;font-variant-numeric:tabular-nums}
 .wl .wz{font-size:18.5px;color:#e6e8f0}.wz strong{color:#f3cf85}.wl .kl a{color:inherit;font-size:16px}
-.lauf .w{grid-template-columns:1.5fr 1fr;grid-template-areas:"t k" "z k" "b k" "l k";row-gap:0}.lauf .wtx{grid-area:t}.lauf .echt{grid-area:k}.lauf .zs{grid-area:z;display:grid;align-self:start}.lauf .kl{grid-area:l}
+.lauf .w{grid-template-columns:1.5fr 1fr;grid-template-areas:"t k" "z k" "h k" "b k" "l k";row-gap:0}.lauf .wtx{grid-area:t}.lauf .echt{grid-area:k}.lauf .zs{grid-area:z;display:grid;align-self:start}.lauf .kl{grid-area:l}
 .lauf .zs>div{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .4s,transform .5s,visibility .4s}.lauf .zs>.da{opacity:1;visibility:visible;transform:none;transition-delay:.25s}
-.bahn{grid-area:b;position:relative;height:96px;margin:30px 50px 44px 30px}.bahn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bahn{grid-area:b;position:relative;height:96px;margin:26px 50px 44px 30px}.bahn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .bahn path{fill:none;stroke:#ffffff3d;stroke-width:3px;vector-effect:non-scaling-stroke}.bahn path+path{stroke:#f0c874;clip-path:inset(-10% calc(100% - var(--m,0)*100%) -10% -5%)}
 .bahn button{position:absolute;left:var(--x);top:var(--y);width:48px;height:48px;margin:-24px;padding:0;border:0;background:none;color:#d5d9e6;cursor:pointer;font:600 17px Text}
-.bahn button::before{content:"";position:absolute;inset:16px;border-radius:50%;background:#26304f;box-shadow:0 0 0 2.5px #8d95ad}.bahn .war::before{background:#f0c874;box-shadow:none}
+.bahn button::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#26304f;box-shadow:0 0 0 2.5px #d5d9e6;transition:transform .2s}.bahn button:hover::before{transform:scale(1.3)}.bahn button:hover{color:#fff}
+.bahn:not(.kennt) button:not([aria-pressed=true])::after{content:"";position:absolute;inset:14px;border-radius:50%;animation:tippe 2.6s infinite ease-out}.bahn .war::before{background:#f0c874;box-shadow:none}
 .bahn button span{position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap}.bahn [aria-pressed=true]{color:#f3cf85}
 .licht{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#fff3d6;box-shadow:0 0 0 6px #f0c87455,0 0 34px 12px #f0b45c99;pointer-events:none;z-index:1}
 @media(max-width:700px){.sos{grid-template-columns:1fr}.sbild{height:120px;background-size:cover;background-position:50% 45%}.stx{padding:20px 16px 20px}.stx h3{font-size:27px}.uhr12 b{font-size:46px}.uhr12{font-size:16px;gap:14px}.shilfe p{font-size:19px}.swahl{grid-template-columns:1fr}.swahl button{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}.swahl small{margin:0}
-.lauf .w{grid-template-areas:"t" "k" "z" "b" "l";grid-template-columns:1fr}.swahl button:first-child{grid-column:auto}.wl.lauf{padding:76px 0 60px}.lauf .echt{width:270px;margin:34px auto 6px;border-radius:38px}.lauf .zs{text-align:center}.wl .zs p{font-size:18.5px}.bahn{height:110px;margin:30px 16px 40px}.bahn button span{opacity:0;transition:opacity .3s}.bahn [aria-pressed=true] span{opacity:1}.bahn button:first-of-type span{left:0;transform:none}.bahn button:last-of-type span{left:auto;right:0;transform:none}.wl .kl{margin-top:16px;font-size:17px}}
+.lauf .w{grid-template-areas:"t" "k" "z" "h" "b" "l";grid-template-columns:1fr}.swahl button:first-child{grid-column:auto}.wl.lauf{padding:76px 0 60px}.lauf .echt{width:270px;margin:34px auto 6px;border-radius:38px}.lauf .zs{text-align:center}.wl .zs p{font-size:18.5px}.bahn{height:110px;margin:30px 16px 40px}.bahn button span{opacity:0;transition:opacity .3s}.bahn [aria-pressed=true] span{opacity:1}.bahn button:first-of-type span{left:0;transform:none}.bahn button:last-of-type span{left:auto;right:0;transform:none}.wl .kl{margin-top:16px;font-size:17px}.wl.lauf .tippe{justify-content:center;margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.tippe::before,.bahn button::after{animation:none!important}}
 @media(min-width:701px) and (max-width:1100px){.bahn button span{opacity:0;transition:opacity .3s}.bahn [aria-pressed=true] span{opacity:1}}
 
 /* Startseite: Das Haus entsteht beim Lesen. .an setzt start.js: Bühne bleibt stehen, jeder Schritt erhellt ein Teil */

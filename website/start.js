@@ -87,7 +87,7 @@
     bild12 = requestAnimationFrame(lauf12);
   };
   wl.classList.add('lauf');
-  punkt.forEach((b, i) => { b.onclick = () => gehe(i, false); });
+  punkt.forEach((b, i) => { b.onclick = () => { $('.bahn').classList.add('kennt'); gehe(i, false); }; });
   gehe(0, false);
   if (!ruhig) new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); gehe(0, true); } }, { threshold: .4 }).observe(echt);
 
