@@ -20,7 +20,7 @@ const GOOGLE_BESTAETIGUNG = 'OYx8Rst_upd07Iwu0IsloDFNU4KpWWyW-JwYz_i3rdU';
 // Säulen, Eltern und der Film werden nicht ausgeliefert, und Suchmaschinen sollen nichts aufnehmen. Online bleiben, was App und Vertrauenspersonen
 // brauchen: Begleiter samt alten Links, Hilfe, Anleitung, Rückmeldung, Datenschutz, Nutzungsbedingungen, Impressum.
 // Wieder einschalten: auf false setzen, mehr nicht. Ganze Website lokal ansehen: LUMEN_VORSCHAU=1 node website/bauen.js
-const BALD = true && !process.env.LUMEN_VORSCHAU;
+const BALD = false && !process.env.LUMEN_VORSCHAU;
 
 // Sprachen: Deutsch liegt oben, die anderen in Unterordnern (fr/, it/, en/) mit eigenen Seiten in src/<sprache>/.
 const SPRACHEN = ['de', 'fr', 'it', 'en'];
