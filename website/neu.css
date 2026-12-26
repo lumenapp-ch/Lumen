@@ -1003,6 +1003,7 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .brief h2.g{grid-column:1/-1;color:inherit;font-size:clamp(42px,5.4vw,78px);line-height:1.04}
 .brief p{font-size:22px;line-height:1.55}
 .brief p+p{margin-top:22px}
+@media(min-width:1001px){.wm:not(.wi) h2.g{position:sticky;top:110px;align-self:start}}
 .wm .erst.zum{margin-top:44px}
 .brief .w>.herz{grid-column:1/-1;margin-top:34px;padding-top:56px;border-top:1px solid #ffffff3d;font:500 clamp(28px,3.1vw,46px)/1.28 Titel;max-width:25em}
 .wunsch{margin-top:130px;min-height:min(86vh,760px);display:flex;align-items:flex-end;padding:120px 0 84px;color:#fff;background:linear-gradient(#17131c00 25%,#17131cc7) #26331f}
