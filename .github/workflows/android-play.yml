@@ -85,6 +85,11 @@ jobs:
           "$B/aapt2" dump xmltree --file res/xml/waechter.xml test-apk/lumen-test.apk > waechter.txt; cat waechter.txt
           muss "canRetrieveWindowContent.*=false" waechter.txt "Der Wächter könnte Bildschirminhalte lesen"
           exit $schlecht
+      - name: AAB in den Entwurf legen (nicht öffentlich, von dort bekommt es die Person)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          unzip -l aab/*.aab | grep "armeabi-v7a/libnode.so"
+          for i in 1 2 3; do gh release upload android-test aab/*.aab --clobber && break; sleep 10; done || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: play-aab, path: aab/, retention-days: 14 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
