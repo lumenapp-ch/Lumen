@@ -1019,6 +1019,10 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .offen dd{margin:14px 0 0;font-size:20px;line-height:1.55}
 .offen .nachsatz{border-top:1px solid #dccbad;padding-top:34px;font-size:20px}
 .offen .nachsatz a{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d99a4e}
+.wm blockquote.hervor p{font:inherit}
+.wm blockquote.hervor cite{display:block;margin-top:14px;font:600 18px Text}
+.offen dd a{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d99a4e}
+@media(min-width:1001px){#heute ol{grid-template-columns:1fr 1fr;gap:52px 90px}}
 .wm .erst.zum{margin-top:44px}
 .brief .w>.herz{grid-column:1/-1;margin-top:34px;padding-top:56px;border-top:1px solid #ffffff3d;font:500 clamp(28px,3.1vw,46px)/1.28 Titel;max-width:25em}
 .wunsch{margin-top:130px;min-height:min(86vh,760px);display:flex;align-items:flex-end;padding:120px 0 84px;color:#fff;background:linear-gradient(#17131c00 25%,#17131cc7) #26331f}
