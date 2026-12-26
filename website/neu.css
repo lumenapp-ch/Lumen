@@ -1035,6 +1035,13 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .brief.lang .w>.ideal{max-width:none;margin:120px auto 84px;text-align:center}
 .brief .ideal h3{font:600 clamp(46px,7.4vw,112px)/1.02 Titel;letter-spacing:-.02em;color:#f3cf85;text-wrap:balance}
 .brief .ideal h3 span{display:block;margin-bottom:.22em;font-size:.56em;font-weight:500;letter-spacing:-.01em;color:#ffffffa8}
+.brief.lang .w>.richtung{display:grid;grid-template-columns:1fr 1fr;max-width:1080px;margin:64px auto 0;border-radius:28px;overflow:hidden}
+.brief .richtung>div{padding:52px 52px 56px;background:#1b2340;color:#ffffffb0}
+.brief .richtung>div+div{background:#f7e6bd;color:#26304f}
+.brief .richtung svg{display:block;width:60px;height:60px;margin-bottom:26px}
+.brief .richtung h4{margin-bottom:24px;font:600 clamp(30px,3vw,42px)/1.1 Titel}
+.brief.lang .richtung p{font-size:21px;line-height:1.5}
+.brief.lang .richtung p+p{margin-top:18px}
 .brief.lang .w>.wofuer{max-width:980px;margin:52px auto;padding:0;list-style:none}
 .brief .wofuer li{padding:28px 0;border-top:1px solid #ffffff33;font:500 clamp(25px,2.7vw,38px)/1.28 Titel;text-wrap:balance}
 .brief .wofuer li:last-child{border-bottom:1px solid #ffffff33}
@@ -1061,7 +1068,7 @@ h2.g,h2.r,.kf h4,.bald h4,.bald summary{overflow-wrap:anywhere}
 .wi ul{grid-template-columns:1fr;gap:14px;margin-top:32px}
 .wi ol{grid-template-columns:1fr;gap:36px;margin-top:32px}.wi ol li{padding:22px 0 0;border-radius:0}
 .wi .gross{margin-top:52px}
-.brief{margin-top:84px;padding:76px 0 80px}.brief .w{grid-template-columns:1fr;gap:44px}.brief p{font-size:19px}.brief.lang h2.g{text-align:left;margin-bottom:28px}.brief.lang p{font-size:19px}.brief.lang .auf{font-size:25px;margin-bottom:28px}.brief.lang p+p{margin-top:20px}.brief.lang .ruf{margin:42px 0;font-size:28px;text-align:left}.brief .licht{margin-top:48px;padding-top:40px}.brief.lang .w>.ideal{margin:72px 0 44px;text-align:left}.brief.lang .w>.wofuer{margin:32px 0}.brief .wofuer li{padding:20px 0;font-size:23px}.brief .herz,.brief .licht .herz{font-size:27px;text-align:left}
+.brief{margin-top:84px;padding:76px 0 80px}.brief .w{grid-template-columns:1fr;gap:44px}.brief p{font-size:19px}.brief.lang h2.g{text-align:left;margin-bottom:28px}.brief.lang p{font-size:19px}.brief.lang .auf{font-size:25px;margin-bottom:28px}.brief.lang p+p{margin-top:20px}.brief.lang .ruf{margin:42px 0;font-size:28px;text-align:left}.brief .licht{margin-top:48px;padding-top:40px}.brief.lang .w>.ideal{margin:72px 0 44px;text-align:left}.brief.lang .w>.wofuer{margin:32px 0}.brief.lang .w>.richtung{grid-template-columns:1fr;margin-top:36px;border-radius:22px}.brief .richtung>div{padding:32px 26px 34px}.brief .richtung svg{width:46px;height:46px;margin-bottom:18px}.brief .richtung h4{margin-bottom:16px}.brief.lang .richtung p{font-size:18px}.brief.lang .richtung p+p{margin-top:14px}.brief .wofuer li{padding:20px 0;font-size:23px}.brief .herz,.brief .licht .herz{font-size:27px;text-align:left}
 .wunsch{margin-top:84px;min-height:560px;padding:90px 0 56px}.wunsch h2+p{font-size:20px}
 .wi li{padding:32px 26px 34px;border-radius:24px}
 .wi h3{font-size:28px}.wi li p{font-size:18.5px}
