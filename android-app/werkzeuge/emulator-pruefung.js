@@ -288,7 +288,7 @@ function statusleiste(aufgeraeumt) {
   const demo = x => sh(`am broadcast -a com.android.systemui.demo -e command ${x}`);
   if (!aufgeraeumt) return demo('exit');
   sh('settings put global sysui_demo_allowed 1'); demo('enter');
-  for (const x of ['clock -e hhmm ' + sh('date +%H%M').trim(), 'notifications -e visible false', 'battery -e level 100 -e plugged false', 'network -e wifi show -e level 4 -e fully true']) demo(x);
+  for (const x of ['clock -e hhmm ' + sh('date +%H%M').trim(), 'notifications -e visible false', 'battery -e level 100 -e plugged false', 'network -e wifi show -e level 4 -e fully true', 'network -e mobile hide']) demo(x);
 }
 async function ladenbilder() {
   statusleiste(true); oeffnen(); await warte(3000);
@@ -306,7 +306,9 @@ async function ladenbilder() {
 async function ladenbildStart() {
   const ab = Date.now(), echt = Number(sh('date +%s')) * 1000; sh('settings put global auto_time 0'); sh('su 0 date 012108102027.00');
   try {
-    statusleiste(true); await js(LEISTE, `window.lumen.ui('home')`); await warte(3000); await js('/start.html', 'location.reload()'); await warte(8000); foto('laden-start');
+    statusleiste(true); await js(LEISTE, `window.lumen.ui('home')`); await warte(3000); await js('/start.html', 'location.reload()'); await warte(8000);
+    // Nach Wochen fragt Lumen «Wie gut hilft dir Lumen?», auf dem Store-Bild soll die normale Startseite stehen
+    await js('/start.html', `(()=>{document.getElementById('zf').classList.add('hidden');document.body.classList.remove('mitfrage')})()`); await warte(1500); foto('laden-start');
   } finally {
     sh(`su 0 date @${Math.round((echt + Date.now() - ab) / 1000)}`); sh('settings put global auto_time 1');
   }
