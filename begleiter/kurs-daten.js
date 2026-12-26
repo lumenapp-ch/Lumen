@@ -31,7 +31,7 @@ window.LUMEN_KURS = {
       'Was ihr besprecht, bleibt unter euch. Ausnahme ist eine Gefahr für Leben: Wenn du von Suizidgedanken hörst, hol sofort Hilfe (in der Schweiz 143 oder 144). Auch wenn du auf Inhalte mit Kindern oder andere Straftaten stösst, oder wenn Traurigkeit und Kontrollverlust über Wochen bleiben, gehört das zu einer Fachstelle. Die Anlaufstellen in Lumen helfen weiter.',
       'Achte auch auf dich. Du darfst sagen, wenn es dir zu viel wird, und dir selbst Rat holen. Eine Begleitung, die dich überfordert, hilft niemandem.'
     ],
-    regeln: ['Zuhören, bevor du Rat gibst.', 'Für jede ehrliche Antwort danken.', 'Nie nach Einzelheiten oder Inhalten fragen.', 'Ruhig bleiben, auch wenn es schwer zu hören ist.', 'Vertraulich bleiben, ausser bei Gefahr für Leben.', 'Nachfragen, was letzte Woche vereinbart wurde.']
+    regeln: ['Zuhören, bevor du Rat gibst.', 'Für jede ehrliche Antwort danken.', 'Nie nach Einzelheiten oder Inhalten fragen.', 'Ruhig bleiben, auch wenn es schwer zu hören ist.', 'Vertraulich bleiben, ausser bei Gefahr für Leben.', 'Nachfragen, was letzte Woche vereinbart wurde.', 'Auch nach dem Ziel fragen, nicht nur nach den Rückfällen.']
   },
   lektionen: [
     {
@@ -43,7 +43,7 @@ window.LUMEN_KURS = {
         'Begleitung wirkt, weil sie die Entscheidung verändert: Wer weiss, dass er nächste Woche ehrlich erzählen wird, entscheidet schon heute anders. Darum gehören Begleiter und Gruppen zu fast allen Wegen aus einer Abhängigkeit.',
         'Deine Vertrauensperson ist kein Richter, kein Polizist und kein Therapeut. Sie muss nichts lösen. Sie hört zu, fragt nach und erinnert dich an dein Ziel. Was ihr besprecht, bleibt unter euch, ausser wenn Gefahr für Leben besteht. Auch sie darf sagen, wenn es ihr zu viel wird.',
         'Ein Hinweis: Wähle als Vertrauensperson nie deinen Ehepartner und nie deinen festen Freund oder deine feste Freundin. Er oder sie ist selbst betroffen und kann verletzt werden, und die Rolle als Aufpasser schadet eurer Beziehung. Gut ist eine Freundin oder ein Freund des gleichen Geschlechts. Die Partnerschaft hat in Lektion 10 ihren Platz.',
-        'Und dein Warum: Wofür willst du frei sein, nicht nur wovon? Für wen, für welches Leben? Wer ein eigenes Ziel vor Augen hat, hält länger durch als jemand, der nur etwas loswerden will.',
+        'Und dein Warum: Wofür willst du frei sein, nicht nur wovon? Für wen, für welches Leben? Wer nur etwas loswerden will, hat es ständig vor Augen. Wer ein Ziel hat, schaut nach vorn und hält länger durch. Sprecht darum heute zuerst über das Ziel und erst danach über das, was schwer ist.',
         'Ein Grundsatz für den ganzen Weg: Mit einer Versuchung verhandelt man nicht, man geht. Weggehen ist kein Zeichen von Schwäche, sondern von Klugheit. Wer flieht, solange es noch leicht ist, muss später nicht mit letzter Kraft kämpfen.'
       ],
       gl: 'Jesus sandte seine Jünger zu zweit aus (Lk 10,1). Niemand muss den Weg allein gehen. Worum es geht, sagt Paulus kurz: «Fliehet die Unzucht!» (1 Kor 6,18). Er meint es ernst, denn Pornografie ist eine schwere Sünde. Josef liess in Ägypten seinen Mantel zurück und floh (Gen 39,12). Betet darum bei jedem Treffen ein Vaterunser und ein Ave Maria füreinander. Kein Mensch kann den anderen retten. Christus kann es.',

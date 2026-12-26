@@ -357,7 +357,7 @@ final class Diary {
             if geht, !l.contains(n) { c["routine"] = l + [n]; neu = true }
             hilfe = geht
         case "warum":
-            let w = txt(h["k"], 600)
+            let w = txt(h["k"], 2200)
             if !w.isEmpty { c["why"] = w; c["warumBis"] = jetzt + 7 * 864e5; neu = true; hilfe = true }
         default: break
         }
@@ -382,7 +382,7 @@ final class Diary {
         var c = config, neu = true
         switch cmd {
         case "fertig": Navigation.shared.closePages(); return true
-        case "warum": c["why"] = String((arg as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(600))
+        case "warum": c["why"] = String((arg as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(2200))   // bis zu zehn Gründe, einer je Zeile (gruende.js)
         case "hilfe": if let a = arg as? String, ["ruf", "raus", "plan", "welle", "gebet"].contains(a) { c["ersteHilfe"] = a } else { neu = false }
         case "verzicht":
             let a = arg as? [String: Any] ?? [:]

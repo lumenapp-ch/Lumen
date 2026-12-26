@@ -56,3 +56,17 @@
 .hz-wahl .hz-zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;margin:0;padding:10px 16px;border:1.5px solid #e2d4b8;border-radius:12px;background:#fffdf9;color:var(--fg);text-align:left}
 .hz-wahl .hz-zeile b{font-weight:600;font-size:16px}.hz-wahl .hz-zeile small{font-size:14.5px;color:var(--mut);text-align:right}
 .hz-wahl .hz-zeile[aria-pressed=true]{border-color:#a8781f;box-shadow:inset 0 0 0 1px #a8781f}
+/* «Mein Warum»: Gründe schreiben (gruende.js) und wieder zeigen */
+.gruende .gr-lab{font-weight:600;font-size:15px;color:var(--fg);margin:14px 0 6px}
+.gr-wahl,.gr-plaetze{display:grid;gap:8px}
+.gr-wahl button{background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:12px;min-height:46px;padding:10px 14px;text-align:left;font-size:15px;font-weight:600;line-height:1.4}
+.gr-wahl button[aria-pressed=true]{background:#26304f;border-color:#26304f;color:#fff}
+.gr-platz{display:flex;align-items:center;gap:10px;background:#fffdf9;border:1px solid var(--bd);border-radius:12px;padding:2px 6px 2px 14px}.gr-platz:focus-within{border-color:#a8781f}
+.gr-platz i{font:600 19px LumenTitel,Georgia,serif;color:#a8781f}
+.gruende .gr-platz textarea:focus-visible{outline:0!important}.gruende .gr-platz textarea{flex:1;display:block;min-width:0;min-height:44px;margin:0;padding:10px 0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;color:var(--fg);font:inherit;font-size:16px;line-height:1.45;resize:none;overflow:hidden}
+.gr-platz .gr-weg{flex:none;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--mut);font-size:15px}
+.gr-plus{width:100%;min-height:46px;margin-top:8px;border:1.5px dashed #a8781f;border-radius:12px;background:transparent;color:#a8781f;font-weight:700;font-size:15px}
+.hz-ziel{border-block:1px solid rgba(255,255,255,.28);padding:12px 0;margin:4px 0 20px}#ovSos.tf-nacht .hz-ziel small{display:block;color:#f3cf7a;font-weight:600;font-size:14.5px}
+#ovSos .hz-ziel p{margin:8px 0 0;font:600 19px/1.35 LumenTitel,Georgia,serif;color:#fff}
+/* Am Handy knapper, damit die gewählte Hilfe ohne Scrollen sichtbar bleibt */
+@media (max-width:720px){.hz-ziel{padding:8px 0 10px;margin:0 0 14px}#ovSos .hz-ziel p{margin:5px 0 0;font-size:17px}#ovSos .hz-ziel:not(.hidden)~.hz-lead{display:none}}

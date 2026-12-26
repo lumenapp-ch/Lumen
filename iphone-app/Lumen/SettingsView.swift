@@ -554,7 +554,7 @@ struct ModusSection: View {
             Picker("Wofür Lumen da ist", selection: Binding(get: { store.settings.modus },
                                                          set: { v in store.updateSettings { $0.modus = v }; Navigation.shared.neuLaden() })) {
                 Text("Sicher surfen und im Glauben wachsen").tag("glaube")
-                Text("Kampf gegen Pornografie und Unreinheit").tag("kampf")
+                Text("Frei werden von Pornografie und Unreinheit").tag("kampf")
             }
             .pickerStyle(.inline)
             .labelsHidden()

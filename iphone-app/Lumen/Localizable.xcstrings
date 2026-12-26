@@ -6413,6 +6413,28 @@
         }
       }
     },
+    "Frei werden von Pornografie und Unreinheit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se libérer de la pornographie et de l’impureté"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liberarsi dalla pornografia e dall’impurità"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Becoming free from pornography and impurity"
+          }
+        }
+      }
+    },
     "Freigabe aus der Ferne": {
       "localizations": {
         "fr": {
@@ -8581,28 +8603,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calendar not found."
-          }
-        }
-      }
-    },
-    "Kampf gegen Pornografie und Unreinheit": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Combat contre la pornographie et l’impureté"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lotta contro la pornografia e l’impurità"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fight against pornography and impurity"
           }
         }
       }

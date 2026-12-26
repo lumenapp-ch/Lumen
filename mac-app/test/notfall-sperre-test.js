@@ -48,10 +48,12 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     await fenster.click('#waveBtn'); assert.match(await fenster.textContent('#waveText'), /Setz dich hin/); await foto('1d-welle');
     await fenster.click('#hzMehr >> text=Kurz beten'); assert.strictEqual(await offen(), 'gebet');
     // Vorher gewählt: Diese Hilfe steht zuoberst und ist offen
-    await app.evaluate(() => { const d = global.__lumenTest.tagebuch(); d.config = { ...d.config, ersteHilfe: 'plan', why: 'Ich will frei sein.', plaene: [{ wenn: 'ich müde bin', dann: 'gehe ich schlafen' }] }; });
+    await app.evaluate(() => { const d = global.__lumenTest.tagebuch(); d.config = { ...d.config, ersteHilfe: 'plan', why: 'Ich will frei sein.\nFür dich\nFür mich\nund ein vierter', plaene: [{ wenn: 'ich müde bin', dann: 'gehe ich schlafen' }] }; });
     await ui('sos'); await w(400);
     assert.strictEqual(await offen(), 'plan'); assert.strictEqual(await fenster.textContent('#hzKopf'), 'Das hast du dir vorgenommen');
-    assert.match(await fenster.textContent('[data-hilfe=plan]'), /gehe ich schlafen[\s\S]*Ich will frei sein/); await foto('1e-plan');
+    assert.match(await fenster.textContent('[data-hilfe=plan]'), /gehe ich schlafen/); assert.strictEqual(await fenster.isVisible('#sosOhneWarum'), false);
+    // Die eigenen Gründe stehen im schweren Moment ganz oben, höchstens drei
+    assert.ok(await fenster.isVisible('#sosZiel')); assert.deepStrictEqual(await fenster.locator('#sosWhy p').allTextContents(), ['Ich will frei sein.', 'Für dich', 'Für mich']); await foto('1e-plan');
     await ui('sosAnlauf'); await w(1500);
     s = await stand();
     assert.deepStrictEqual([s.overlay, s.inner, s.hilfe], ['sos', 'anlaufstellen', true], 'Anlaufstellen offen, Pause läuft weiter');

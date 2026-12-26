@@ -335,7 +335,7 @@ function showOverlay(d) {
     if (!$('sosMove').childElementCount) lumenMoveBox($('sosMove'), m => k.ui('move', m), 'notfall');
     window.sosChanged = sel => lumenPlans(d.plaene || [], sel); sosChanged(sosSel);
     lumenWave(a => k.ui('sosNote', a), () => sosSel.drang);
-    $('sosWhy').textContent = d.why || 'Du kannst es im Tagebuch unter ⚙︎ aufschreiben.';
+    const ziel = lumenGruende.liste(d.why).length > 0; lumenGruende.zeigen($('sosWhy'), d.why, 3); $('sosZiel').classList.toggle('hidden', !ziel); $('sosOhneWarum').classList.toggle('hidden', ziel);
     $('ovSos').classList.toggle('vonselbst', !!d.vonSelbst);
     clearInterval(tmr);
     const tick = () => {

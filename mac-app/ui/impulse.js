@@ -7,17 +7,20 @@
       ['Gott verlangt nicht Vollkommenheit, sondern dass du heute wieder anfängst.', 'Wem kann ich heute ehrlich sagen, wie es mir geht?'],
       ['Ein leerer Abend ist ein offenes Tor. Ein geplanter Abend ist ein geschlossenes.', 'Was mache ich heute Abend ab 21 Uhr konkret?']] },
     { bis: 14, liste: [
+      ['Ein Nein hält einen Abend. Ein grosses Ja trägt ein Leben.', 'Wozu sage ich heute Ja?'],
       ['Unruhe und Langeweile sind Zeichen, dass dein Gehirn umlernt. Sie gehen vorbei.', 'Wie will ich heute mit Langeweile umgehen, wenn sie kommt?'],
       ['Jeder Drang, dem du nicht nachgibst, wird schwächer. Du trainierst gerade Freiheit.', 'Welche Bewegung baue ich heute ein, um Druck abzubauen?'],
       ['Müdigkeit macht schwach. Schlaf ist Teil deines Kampfes.', 'Wann gehe ich heute schlafen, und wo liegt mein Gerät dann?'],
       ['Gefühle sind Botschaften. Hinter dem Drang steckt oft etwas anderes: Stress, Einsamkeit, Ärger.', 'Was fühle ich heute Morgen wirklich?'],
       ['Du bist nicht allein auf diesem Weg. Gemeinschaft trägt.', 'Mit wem verbringe ich heute bewusst Zeit?']] },
     { bis: 30, liste: [
+      ['Wohin du schaust, dorthin gehst du.', 'Worauf will ich heute meinen Blick richten?'],
       ['Wenn es leicht wird, wird es gefährlich. «Nur einmal» ist der älteste Trick.', 'Welcher Gedanke könnte mich heute in falsche Sicherheit wiegen?'],
       ['Routinen sind wie ein Geländer: Man merkt erst, wie wichtig sie sind, wenn man stolpert.', 'Welche Routine will ich heute bewusst halten, auch wenn sie unnötig scheint?'],
       ['Dein Warum ist dein Anker. Lies es heute, bevor der Tag dich mitnimmt.', 'Warum ist mir dieser Weg wichtig, in einem Satz?'],
       ['Wachsam sein heisst nicht ängstlich sein, sondern vorbereitet.', 'Was ist heute mein Wenn-Dann-Plan für den schwierigsten Moment?']] },
     { bis: 90, liste: [
+      ['Es geht nicht nur darum, was du heute lässt, sondern wer du dabei wirst.', 'Was würde der Mensch, der ich sein will, heute tun?'],
       ['Freiheit wächst im Alltag: in kleinen treuen Entscheidungen, die niemand sieht.', 'Welche kleine treue Entscheidung treffe ich heute?'],
       ['Stress und Erfolg sind beide Auslöser. Beide brauchen einen guten Ausgleich.', 'Was gibt mir heute echte Erholung?'],
       ['Echte Beziehungen füllen die Leere, die Bildschirme nur betäuben.', 'Wen rufe ich heute an oder treffe ich?'],

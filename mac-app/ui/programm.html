@@ -88,9 +88,14 @@ h1{font:600 28px LumenTitel,Georgia,serif;margin:0 0 4px}
 .sp-teil{border-top:1px solid var(--bd);padding:14px 0 4px}.sp-teil:first-of-type{border-top:0}
 .sp-teil h3{font:600 16px LumenTitel,Georgia,serif;margin:0 0 4px}.sp-teil .leer{color:var(--mut);font-size:14px;font-style:italic}
 .sp-teil .txt{white-space:pre-wrap;line-height:1.55;font-size:15px}
+.ziel{display:flex;gap:14px;align-items:center;background:#26304f;border-radius:14px;padding:14px 16px;margin-bottom:18px}.ziel div{flex:1;min-width:0}.ziel small{display:block;color:#f3d98b;font-size:14px;font-weight:600}
+.ziel b{font:600 20px/1.3 LumenTitel,Georgia,serif;color:#fff;overflow-wrap:anywhere}.ziel button{flex:none;background:transparent;border:1px solid #8d97b8;border-radius:99px;min-height:44px;padding:4px 16px;font-size:15px;color:#fff}.zielfeld{margin:-6px 0 20px}
+.ja{border-block:1px solid var(--bd);padding:12px 0;margin:0 0 18px;font:600 20px/1.35 LumenTitel,Georgia,serif;color:var(--fg)}.ja small{display:block;font:600 14px LumenText,sans-serif;color:#a8781f}
+.neugr p{font:600 18px/1.35 LumenTitel,Georgia,serif;color:var(--fg);margin:10px 0 0;padding-left:14px;border-left:3px solid #e2b553}
+@media (max-width:480px){.ziel{flex-wrap:wrap}.ziel div{flex:1 1 100%}}
 /* Kurse: Startseite und Karten */
 .khero{position:relative;border-radius:24px;overflow:hidden;min-height:320px;display:flex;align-items:center;background:#3a4670 center 55%/cover}
-.khero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,26,45,.82) 0%,rgba(20,26,45,.45) 60%,rgba(20,26,45,0) 90%)}
+.khero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,26,45,.82) 0%,rgba(20,26,45,.45) 60%,rgba(20,26,45,0) 90%)}@media (max-width:720px){.khero:before{background:rgba(20,26,45,.68)}}
 .khero .in{position:relative;padding:30px 34px;color:#fff;max-width:560px}.khero .lab{color:#f3d98b}
 .khero h1{font:600 40px/1.1 LumenTitel,Georgia,serif;margin:8px 0 12px;color:#fff}.khero p{color:#f4eee3;font-size:16.5px;line-height:1.6;margin:0}
 h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
@@ -150,8 +155,8 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
 </style></head><body><div class="wrap">
 <div class="tabs hidden" id="tabs"></div>
 <div id="kstart" class="hidden">
-  <div class="khero" style="background-image:url('bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg')"><div class="in"><div class="lab">Kurse</div><h1>Freiheit wächst Schritt für Schritt</h1>
-    <p>Kaum jemand ändert sein Leben mit einem grossen Vorsatz. Was wirklich trägt, sind kleine Schritte, jeden Tag, mit einem klaren Ziel und Menschen an deiner Seite. Genau dafür gibt es die Kurse in Lumen.</p>
+  <div class="khero" style="background-image:url('bilder/himmel-baum-am-weg-bei-sonnenaufgang.jpg')"><div class="in"><div class="lab">Kurse</div><h1>Wofür willst du frei sein?</h1>
+    <p>Ein Nein hält einen Abend. Ein grosses Ja trägt ein Leben. Die Kurse in Lumen helfen dir, dein Ja zu finden und ihm jeden Tag einen kleinen Schritt näher zu kommen, mit einem klaren Ziel und Menschen an deiner Seite.</p>
     <button class="kgo zuKursen">Kurse ansehen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></div></div>
   <button class="verst nur-kath nur-kampf" data-verst="1"><span class="vb" style="background-image:url('bilder/wald-fruehlingsweg-klein.jpg')"></span><span class="vt"><b>Zuerst verstehen</b><span>Was dahintersteckt, was wirklich hilft und wie dein Tag dich dabei trägt. Acht kurze Kapitel.</span><i>Jetzt lesen</i></span></button>
   <h2 class="ks">Warum ein Kurs hilft</h2><p class="small" style="margin:0 0 14px">Jeder Kurs in Lumen ist nach dem gebaut, was in der Forschung zu Gewohnheiten am besten belegt ist.</p>
@@ -226,7 +231,8 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <div class="card neu hidden" id="neu">
     <div class="lab">Neu anfangen</div>
     <h2>Du bist gestern gefallen. Heute stehst du auf.</h2>
-    <p style="line-height:1.65;margin:0" id="neuText">Ein Fall löscht deinen Weg nicht aus. Du musst nicht von vorne beginnen, du gehst einfach weiter. Scham will dich verstecken, aber du bist mehr als dein schwächster Moment. Nimm dir zwei Minuten dafür:</p>
+    <p style="line-height:1.65;margin:0" id="neuText"></p>
+    <div class="neugr hidden" id="neuGruende"></div>
     <div id="neuVor"></div>
     <p class="small" id="neuVorOk"></p>
     <div class="planfeld"><textarea id="neuTa" placeholder="Was ich daraus lerne und ab heute ändere …"></textarea></div>
@@ -234,10 +240,12 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
     <div class="knopfe" style="margin-top:14px"><button id="neuOk">Weiter mit dem heutigen Tag</button></div>
   </div>
   <div class="card heute" id="heute">
+    <div class="ziel hidden" id="hZiel"><div><small>Dafür gehst du diesen Weg</small><b id="hGrund"></b></div><button type="button" id="hZielAend">Ändern</button></div><div class="planfeld zielfeld hidden" id="hZielFeld"></div>
     <div class="band hidden" id="hBand"></div>
     <div class="lab" id="hAbschnitt"></div>
     <div class="wsaeule hidden" id="hSaeule"><i id="hSBild"></i><div><b id="hSName"></b><span id="hSSchritt"></span></div></div>
     <h2 id="hTitel"></h2>
+    <div class="ja hidden" id="hJa"><small>Dein Ja in dieser Woche</small><span id="hJaTxt"></span></div>
     <div class="vers"><q id="hVers"></q><cite id="hRef"></cite></div>
     <p class="imp" id="hImp"></p>
     <div class="zusatz hidden" id="hZusatz"></div>
@@ -293,4 +301,4 @@ h2.ks{font:600 24px LumenTitel,Georgia,serif;margin:30px 0 6px}
   <div class="knopfe" style="justify-content:center"><button id="uDruck">Urkunde drucken oder als PDF sichern</button><button class="sec" id="uNeu">Neuen Plan wählen</button></div>
 </div>
 </div>
-<script src="sichern.js"></script><script src="helfer.js"></script><script src="nachfall.js"></script><script src="erste-hilfe.js"></script><script src="saeulen.js"></script><script src="bereiche.js"></script><script src="programm.js"></script><script src="look.js"></script></body></html>
+<script src="sichern.js"></script><script src="gruende.js"></script><script src="helfer.js"></script><script src="nachfall.js"></script><script src="erste-hilfe.js"></script><script src="saeulen.js"></script><script src="bereiche.js"></script><script src="programm.js"></script><script src="look.js"></script></body></html>

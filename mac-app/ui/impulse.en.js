@@ -7,17 +7,20 @@
       ["God doesn’t ask for perfection, but that you start again today.", "Whom can I tell honestly today how I’m doing?"],
       ["An empty evening is an open door. A planned evening is a closed one.", "What exactly will I do this evening from 9 pm?"]] },
     { bis: 14, liste: [
+      ["A no lasts an evening. A great yes carries a lifetime.", "What am I saying yes to today?"],
       ["Restlessness and boredom are signs that your brain is relearning. They pass.", "How will I deal with boredom today if it comes?"],
       ["Every urge you don’t give in to gets weaker. You’re training freedom right now.", "What exercise will I build in today to release pressure?"],
       ["Tiredness makes you weak. Sleep is part of your fight.", "When will I go to sleep today, and where will my device be?"],
       ["Feelings are messages. Behind the urge there is often something else: stress, loneliness, anger.", "What do I really feel this morning?"],
       ["You are not alone on this path. Community carries you.", "Whom will I deliberately spend time with today?"]] },
     { bis: 30, liste: [
+      ["Where you look is where you go.", "What do I want to fix my eyes on today?"],
       ["When it gets easy, it gets dangerous. “Just once” is the oldest trick.", "Which thought could lull me into false security today?"],
       ["Routines are like a handrail: you only notice how important they are when you stumble.", "Which routine will I keep on purpose today, even if it seems unnecessary?"],
       ["Your why is your anchor. Read it today before the day carries you off.", "Why does this path matter to me, in one sentence?"],
       ["Being watchful doesn’t mean being anxious, but prepared.", "What is my if-then plan today for the hardest moment?"]] },
     { bis: 90, liste: [
+      ["It’s not only about what you leave behind today, but about who you are becoming.", "What would the person I want to be do today?"],
       ["Freedom grows in everyday life: in small faithful decisions no one sees.", "Which small faithful decision will I make today?"],
       ["Stress and success are both triggers. Both need a good balance.", "What gives me real rest today?"],
       ["Real relationships fill the emptiness that screens only numb.", "Whom will I call or meet today?"],

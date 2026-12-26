@@ -7,17 +7,20 @@
       ["Dio non chiede la perfezione, ma che tu ricominci oggi.", "A chi posso dire oggi onestamente come sto?"],
       ["Una serata vuota è una porta aperta. Una serata pianificata è una porta chiusa.", "Che cosa faccio concretamente stasera dalle 21?"]] },
     { bis: 14, liste: [
+      ["Un no regge una sera. Un grande sì sostiene una vita.", "A che cosa dico sì oggi?"],
       ["Inquietudine e noia sono segni che il tuo cervello sta reimparando. Passano.", "Come voglio affrontare la noia oggi, se arriva?"],
       ["Ogni impulso a cui non cedi si indebolisce. Stai allenando la libertà.", "Quale movimento inserisco oggi per scaricare la pressione?"],
       ["La stanchezza rende deboli. Il sonno fa parte della tua lotta.", "Quando vado a dormire oggi, e dove sarà il mio dispositivo?"],
       ["I sentimenti sono messaggi. Dietro l’impulso c’è spesso altro: stress, solitudine, rabbia.", "Che cosa sento davvero stamattina?"],
       ["Non sei solo su questo cammino. La comunità sostiene.", "Con chi passo oggi consapevolmente del tempo?"]] },
     { bis: 30, liste: [
+      ["Dove guardi, lì vai.", "Su che cosa voglio posare lo sguardo oggi?"],
       ["Quando diventa facile, diventa pericoloso. «Solo una volta» è il trucco più vecchio.", "Quale pensiero potrebbe cullarmi oggi in una falsa sicurezza?"],
       ["Le routine sono come un corrimano: ti accorgi di quanto sono importanti solo quando inciampi.", "Quale routine voglio mantenere oggi consapevolmente, anche se sembra inutile?"],
       ["Il tuo «perché» è la tua àncora. Leggilo oggi, prima che la giornata ti travolga.", "Perché questo cammino è importante per me, in una frase?"],
       ["Essere vigili non significa essere ansiosi, ma preparati.", "Qual è oggi il mio piano «se… allora» per il momento più difficile?"]] },
     { bis: 90, liste: [
+      ["Non si tratta solo di ciò che lasci oggi, ma di chi stai diventando.", "Che cosa farebbe oggi la persona che voglio essere?"],
       ["La libertà cresce nella vita quotidiana: in piccole decisioni fedeli che nessuno vede.", "Quale piccola decisione fedele prendo oggi?"],
       ["Stress e successo sono entrambi fattori scatenanti. Entrambi hanno bisogno di un buon equilibrio.", "Che cosa mi dà oggi un vero riposo?"],
       ["Le relazioni vere riempiono il vuoto che gli schermi si limitano a stordire.", "Chi chiamo o incontro oggi?"],

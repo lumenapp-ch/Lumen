@@ -192,7 +192,7 @@ struct SetupWizard: View {
                 .onChange(of: vorname) { _, v in _ = Look.handle("set", ["name": v], page: "wizard.html") }
             Text("Wofür ist Lumen da?").font(.headline).padding(.top, 6)
             modusWahl("glaube", "Sicher surfen und im Glauben wachsen", "Ohne Tageszähler, Notfall-Knopf, Meilensteine und Plan «Freiheit».")
-            modusWahl("kampf", "Kampf gegen Pornografie und Unreinheit", "Dazu Tageszähler, Notfall-Knopf, Meilensteine, Plan «Freiheit» und Frühwarnungen.")
+            modusWahl("kampf", "Frei werden von Pornografie und Unreinheit", "Dazu Tageszähler, Notfall-Knopf, Meilensteine, Plan «Freiheit» und Frühwarnungen.")
             Text("Wie streng?").font(.headline).padding(.top, 6)
             Text("Das lässt sich später mit dem Passwort ändern.").foregroundStyle(Theme.muted)
             Text("Dafür prüft Lumen, was auf einer Webseite sichtbar ist, direkt auf deinem iPhone. Nichts davon wird verschickt.").font(.footnote).foregroundStyle(Theme.muted)

@@ -3194,7 +3194,7 @@ function nachFall(arg) {
     const l = Array.isArray(c.routine) ? c.routine : DEFAULT_ROUTINE, n = txt(h.k, 80); hilfe = !!n && (l.includes(n) || l.length < 3);
     if (hilfe && !l.includes(n)) neu.routine = [...l, n];
   }
-  if (h.art === 'warum' && txt(h.k, 600)) { neu.why = txt(h.k, 600); neu.warumBis = jetzt + 7 * 864e5; hilfe = true; }
+  if (h.art === 'warum' && txt(h.k, 2200)) { neu.why = txt(h.k, 2200); neu.warumBis = jetzt + 7 * 864e5; hilfe = true; }
   if (Object.keys(neu).length) dd.config = { ...c, ...neu, _t: jetzt };
   diarySave(); broadcastDiary(); return { ok: true, schon, ...(hilfe === undefined ? {} : { hilfe }) };
 }
@@ -3783,7 +3783,7 @@ ipcMain.handle('haus', (e, cmd, arg) => {
   if (!(e.sender.getURL() || '').startsWith('lumen://app/haus.html')) return null;
   const dd = diaryLoad(), c = dd.config || {}, neu = {};
   if (cmd === 'fertig') { innerZurueck(); return true; }
-  if (cmd === 'warum' && typeof arg === 'string') neu.why = arg.trim().slice(0, 600);
+  if (cmd === 'warum' && typeof arg === 'string') neu.why = arg.trim().slice(0, 2200); // bis zu zehn Gründe, einer je Zeile (ui/gruende.js)
   if (cmd === 'hilfe' && ['ruf', 'raus', 'plan', 'welle', 'gebet'].includes(arg)) neu.ersteHilfe = arg;
   if (cmd === 'verzicht' && arg && typeof arg === 'object') neu.verzicht = dienste.verzichtSetzen(c.verzicht, String(arg.k), arg.an === true, Date.now());
   if (cmd === 'gewohnheiten' && Array.isArray(arg)) neu.routine = [...new Set(arg.map(t => String(t).trim().slice(0, 80)).filter(Boolean))].slice(0, 40);

@@ -388,8 +388,8 @@ function renderTrag() {
   }));
 }
 document.addEventListener('lumen-ausrichtung', () => { if (data) { renderTrag(); applyReadonly(); } });
-const PURE_YES = ['Danke, Herr, für diesen Tag. Morgen wieder, mit deiner Hilfe.', 'Ein weiterer Tag in Freiheit. Gott sei Dank!', 'Treu im Kleinen. Darauf lässt sich bauen.'];
-const PURE_YES_OHNE = ['Ein weiterer Tag in Freiheit. Gut gemacht!', 'Treu im Kleinen. Darauf lässt sich bauen.', 'Heute bestanden. Morgen wieder.'];
+const PURE_YES = ['Danke, Herr, für diesen Tag. Morgen wieder, mit deiner Hilfe.', 'Wieder ein Ja zu dem, was du wirklich willst. Gott sei Dank!', 'Treu im Kleinen. Darauf lässt sich bauen.'];
+const PURE_YES_OHNE = ['Wieder ein Ja zu dem, was du wirklich willst. Gut gemacht!', 'Treu im Kleinen. Darauf lässt sich bauen.', 'Heute bestanden. Morgen wieder.'];
 const PURE_NO = 'Fallen ist menschlich, liegen bleiben nicht. Gott wartet auf dich wie der Vater auf den verlorenen Sohn. Geh bald zur Beichte und fang morgen neu an. Du bist nicht allein.';
 // ---------- Tag abschliessen erst am Abend, vergangene Tage nur ansehen ----------
 const hmMin = hm => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + (m || 0); };
@@ -644,7 +644,7 @@ function autoMonth() {
 $('sos').onclick = () => L.diary('sos'); // öffnet die Notfall-Seite im Browser
 
 // ---------- Anpassen ----------
-let editPlans = [], ersteHilfe = '';
+let editPlans = [], ersteHilfe = '', editWarum = '';
 function renderPlanEditor() {
   const box = $('cPlans'); box.innerHTML = '';
   editPlans.forEach((p, i) => {
@@ -664,7 +664,7 @@ $('cfg').onclick = () => {
   editPlans = (c.plaene || []).map(p => ({ ...p })); if (!editPlans.length) editPlans = [{ wenn: 'Allein am Abend', dann: 'gehe ich zu den anderen oder rufe jemanden an' }, { wenn: 'müde', dann: 'lege ich das Gerät weg und gehe schlafen' }];
   $('wennList').innerHTML = ''; for (const w of [...FEELINGS, ...TRIGGERS]) { const o = document.createElement('option'); o.value = w; $('wennList').append(o); }
   renderPlanEditor();
-  $('cWhy').value = c.why || '';
+  editWarum = c.why || ''; lumenGruende.feld($('cWhy'), editWarum, x => { editWarum = x; });
   ersteHilfe = c.ersteHilfe || ''; lumenErsteHilfeWahl($('cErst'), ersteHilfe, k => { ersteHilfe = k; });
   lumenHelferFormular($('cHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
   $('cAbschluss').value = c.abschlussAb || '21:00';
@@ -682,7 +682,7 @@ $('cSave').onclick = async () => {
     areas: a.length === 3 ? a : DEFAULT_AREAS,
     plaene: editPlans.filter(p => p.wenn.trim() && p.dann.trim()).map(p => ({ wenn: p.wenn.trim(), dann: p.dann.trim().replace(/\.$/, '') })),
     alternativen: $('cAlt').value.split('\n').map(x => x.trim()).filter(Boolean),
-    why: $('cWhy').value.trim(), ersteHilfe,
+    why: editWarum.trim(), ersteHilfe,
     abschlussAb: clampAbschluss($('cAbschluss').value),
     goal: Math.max(1, parseInt($('cGoal').value, 10) || 30)
   };
