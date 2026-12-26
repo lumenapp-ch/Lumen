@@ -124,6 +124,14 @@ final class Diary {
         }
     }
 
+    #if DEBUG
+    /// Beispieleinträge für die Bilder im App Store (Vorschau in LumenApp.swift), ohne laufenden Notfall vom vorigen Bild
+    func vorschau(tage: [String: Any], config: [String: Any], meilensteine: [Int]) {
+        data = ["days": tage, "config": config.merging(["v19": true]) { $1 }, "milestones": meilensteine]
+        save(sync: false)
+    }
+    #endif
+
     var config: [String: Any] { data["config"] as? [String: Any] ?? [:] }
     var days: [String: Any] {
         get { data["days"] as? [String: Any] ?? [:] }
@@ -884,6 +892,9 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
     func stilSkript() {
         let ucc = webView.configuration.userContentController
         ucc.removeAllUserScripts()
+        #if DEBUG
+        if let u = Vorschau.uhrSkript { ucc.addUserScript(WKUserScript(source: u, injectionTime: .atDocumentStart, forMainFrameOnly: false)) }
+        #endif
         ucc.addUserScript(WKUserScript(source: "document.documentElement.classList.toggle('ios-nativ', \(Look.nativ));document.documentElement.classList.toggle('kind', \(Kinder.shared.aktiv));" + Self.textJS,
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }

@@ -16,7 +16,7 @@ on:
         description: 'Bildschirmfotos im Simulator machen (Liste von Seiten, z. B. "start mehr tagebuch")'
         default: ''
       sprache:
-        description: 'Sprache der Bildschirmfotos (de, fr, it, en)'
+        description: 'Sprache der Bildschirmfotos (de, fr, it, en), auch mehrere: "de en fr it" baut nur einmal und braucht nur einen Mac'
         default: 'de'
       gross:
         description: 'Bildschirmfotos in voller Grösse ins Protokoll (für den App Store), ja/nein'
@@ -46,7 +46,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ inputs.bilder != '' && 120 || 60 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Mac-Seiten übernehmen (Web/ aus mac-app/ui + WebEigen/, Versionsnummer)
@@ -85,7 +85,7 @@ jobs:
           exit $ok
       - name: Bildschirmfotos im Simulator
         if: ${{ inputs.bilder != '' }}
-        timeout-minutes: 40
+        timeout-minutes: 90
         run: |
           APP=$(find iphone-app/build -name Lumen.app -path '*iphonesimulator*' | head -1)
           echo "App: $APP"
@@ -118,13 +118,16 @@ jobs:
           xcrun simctl list devices | grep "$DEV" || true
           echo "Gerät: $DEV"
           [ -n "$DEV" ] || { echo "Kein iPhone-Simulator vorhanden"; exit 0; }
-          SP='${{ inputs.sprache || 'de' }}'
-          case "$SP" in de) LOC=de_CH;; fr) LOC=fr_CH;; it) LOC=it_CH;; *) LOC=en_US;; esac
           # Sprache des ganzen Simulators setzen (auch Systemtexte)
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false || true   # Tastatur am Bildschirm zeigen
           xcrun simctl boot "$DEV" || true
           for i in $(seq 1 60); do xcrun simctl list devices | grep "$DEV" | grep -q Booted && break; sleep 5; done
           sleep 20
+          mkdir -p bilder
+          SPRACHEN='${{ inputs.sprache || 'de' }}'
+          for SP in $SPRACHEN; do
+          V=''; [ "$SPRACHEN" = "$SP" ] || V="$SP-"   # bei mehreren Sprachen beginnt der Dateiname mit der Sprache
+          case "$SP" in de) LOC=de_CH;; fr) LOC=fr_CH;; it) LOC=it_CH;; *) LOC=en_US;; esac
           xcrun simctl spawn "$DEV" defaults write -g AppleLanguages -array "$SP" || true
           xcrun simctl spawn "$DEV" defaults write -g AppleLocale -string "$LOC" || true
           xcrun simctl shutdown "$DEV" || true; xcrun simctl boot "$DEV" || true
@@ -132,13 +135,14 @@ jobs:
           sleep 20
           [ -n '${{ inputs.schrift }}' ] && xcrun simctl ui "$DEV" content_size '${{ inputs.schrift }}' || true
           [ '${{ inputs.thema }}' = 'dunkel' ] && xcrun simctl ui "$DEV" appearance dark || true
-          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          UHR=9:41; case '${{ inputs.bilder }}' in *store-*) UHR=2026-11-17T19:41:00+00:00;; esac   # Bilder für den App Store: gewöhnlicher Abend, auch das Datum am iPad (Vorschau.abend)
+          xcrun simctl status_bar "$DEV" override --time "$UHR" || xcrun simctl status_bar "$DEV" override --time 9:41 || true
+          xcrun simctl status_bar "$DEV" override --batteryState charged --batteryLevel 100 --cellularBars 4 || true
           xcrun simctl install "$DEV" "$APP"
-          mkdir -p bilder
           # Erster Start dauert länger (WebKit, Filterregeln): einmal vorwärmen
           xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau start -LumenThema '${{ inputs.thema }}'; sleep 40
           for s in ${{ inputs.bilder }}; do
-            d=$(printf %s "$s" | tr -c 'A-Za-z0-9._-' '-')   # auch eine ganze Adresse ergibt einen Dateinamen
+            d="$V$(printf %s "$s" | tr -c 'A-Za-z0-9._-' '-')"   # auch eine ganze Adresse ergibt einen Dateinamen
             xcrun simctl terminate "$DEV" ch.lumenapp.lumen 2>/dev/null || true
             xcrun simctl launch "$DEV" ch.lumenapp.lumen -AppleLanguages "($SP)" -AppleLocale "$LOC" -LumenVorschau "$s" -LumenThema '${{ inputs.thema }}' -LumenQuer '${{ inputs.quer }}'
             sleep 18
@@ -147,6 +151,7 @@ jobs:
             xcrun simctl io "$DEV" screenshot "bilder/$d.png"
             # Noch das leere Startbild (langsamer Simulator): etwas warten und nochmals aufnehmen
             for n in 1 2 3 4 5 6; do [ "$(stat -f %z "bilder/$d.png")" -lt 160000 ] || break; sleep 12; xcrun simctl io "$DEV" screenshot "bilder/$d.png"; done
+          done
           done
           if [ '${{ inputs.messen }}' = 'ja' ]; then
             # Speicher (RSS in MB) und Prozessorlast: Startseite 60 s ruhig, dann Browser mit einer Bilderseite

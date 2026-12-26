@@ -18,7 +18,9 @@ const Z = {
   schild: '<path d="M12 3l7.500 2.800v5.700c0 4.600-3.100 7.900-7.500 9.500c-4.400-1.600-7.500-4.900-7.500-9.500V5.800z"/>',
   lupe: '<circle cx="10.800" cy="10.800" r="6.300"/><path d="M15.600 15.600L20.500 20.500"/>',
   ring: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.600"/><path d="M9.500 9.500L5.700 5.700M14.500 9.500l3.800-3.800M9.500 14.500l-3.800 3.800M14.500 14.500l3.800 3.800"/>',
-  pfeil: '<path d="M9 5l7 7-7 7"/>', zurueck: '<path d="M15 5l-7 7 7 7"/>', haken: '<path d="M4.500 12.500l5 5L19.500 7"/>'
+  pfeil: '<path d="M9 5l7 7-7 7"/>', zurueck: '<path d="M15 5l-7 7 7 7"/>', haken: '<path d="M4.500 12.500l5 5L19.500 7"/>',
+  pinsel: '<path d="M19.500 4.500c-4.500 2-8 5.500-9.500 8.500l1.800 1.800c3-1.500 6.200-5.500 7.700-10.300z"/><path d="M8.800 14c-2.500 0-3 2-4.800 4.800c3 .800 6.600.200 6.800-2.800z"/>',
+  kasten: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>', wind: '<path d="M3 9.500h10.500a2.700 2.700 0 1 0-2.500-3.800M3 13.500h15a2.700 2.700 0 1 1-2.500 3.800M3 17.500h7"/>'
 };
 const symbol = k => `<i class="sy ${/frei/.test((window.LUMEN_TON || {})[k]) ? 'frei' : ''}">${window.lumenSvg ? window.lumenSvg(k, 48) : ''}</i>`;
 const foto = n => `<img src="bilder/${n}-klein.jpg" alt="">`;
@@ -68,6 +70,23 @@ window.lumenEinfuehrung = function (o) {
     <div class="seite" data-o="bericht">${bild('bericht', 'Wochenbericht', 'top:52px')}</div>
     <div class="seite beg" data-o="link"><p class="kl">${t('Nachricht von Lukas')}</p><div class="bitte"><strong>${t('Magst du meine Vertrauensperson sein?')}</strong><button class="ja" type="button">${t('Ja, gern')}</button></div></div>
     <div class="seite beg" data-o="weg"><p class="kl">${t('Lumen entfernen')}</p><h2>${t('So schnell geht das nicht')}</h2><div class="bitte sch"><div class="ok">${svg(Z.haken, 2.4)}${t('Antrag gestellt')}</div><div>${svg(Z.uhr)}${t('24 Stunden Bedenkzeit')}</div><div>${svg(Z.schloss)}${t('Ja der Vertrauensperson')}</div></div></div>`);
+  // Home- und Sperrbildschirm mit den Widgets von Lumen (LumenWidgets/Ansichten.swift), nachgezeichnet
+  const wSuche = () => `<div class="wi breitw"><div class="wsu">${svg(Z.lupe, 2.4)}${t('Im Web suchen')}</div><div class="wsy">${['notizen', 'aufgaben', ausr() === 'ohne' ? 'wetter' : 'gebete', 'karte'].map(symbol).join('')}</div></div>`;
+  const wWort = () => ausr() === 'ohne' ? `<div class="wi"><b>${t('Aufgaben')}</b><p class="wa">${['Einkaufen', 'Aufräumen', 'Lesen'].map((x, i) => `<span class="${i ? '' : 'ok'}">${i ? '' : svg(Z.haken, 3)}</span>${t(x)}`).join('<br>')}</p></div>`
+    : `<div class="wi"><b>${t('Wort für heute')}</b><p>${t('Alles vermag ich in dem, der mich stark macht.')}</p><small>${t('Phil 4,13')}</small></div>`;
+  const wWetter = () => `<div class="wi"><b>${t('Wetter')}</b><p class="wg">7°</p><small>${t('Leicht bewölkt')}</small></div>`;
+  const kacheln = n => Array.from({ length: n }, (_, i) => `<i class="ka k${i % 6}"></i>`).join('') + '<i class="ka lu"><img src="icon-gross.png" alt=""></i>';
+  const heim = (o, davor, danach = '') => `<div class="heim seite" data-o="${o}">${davor}<div class="hg">${kacheln(o === 'heim' ? 7 : 11)}</div><div class="dock"><i class="ka k2"></i><i class="ka k0"></i><i class="ka k4"></i><i class="ka k5"></i></div>${danach}</div>`;
+  const WIDGETS = () => !ST.some(k => k.o === 'heim') ? '' : heim('heim', `<div class="ws">${wSuche()}${wWort()}${wWetter()}</div>`)
+    + heim('halten', '', '<span class="druck"></span>')
+    + heim('zufuegen', `<div class="men"><span class="pi">${svg(Z.pinsel, 1.7)}</span><div class="mz ziel">${svg(Z.kasten)}${t('Widget hinzufügen')}</div></div>`)
+    + heim('waehlen', '', `<div class="gale"><div class="wsu">${svg(Z.lupe, 2.4)}Lumen</div><h3>Lumen</h3>${wSuche()}<span class="pkt"><i></i><i></i><i></i><i></i></span><div class="hin ziel">${svg(Z.kasten)}${t('Widget hinzufügen')}</div></div>`)
+    + `<div class="heim sperrb seite" data-o="sperrb"><p>${t('Dienstag, 17. November')}</p><strong>9:41</strong><div class="sw">${ausr() === 'ohne' ? '' : `<div>${t('Alles vermag ich in dem, der mich stark macht.')}</div>`}<span>${svg(Z.lupe, 2.2)}</span>${kampf() ? `<span>${svg(Z.wind, 2)}</span>` : ''}</div></div>`;
+  // Bildschirmzeit-Code: Die Vertrauensperson legt ihn auf diesem iPhone fest (Schritte in Fern.swift, CodeSchritte)
+  const CODE = () => !ST.some(k => k.o === 'codet') ? '' : `<div class="seite cod" data-o="codew"><div class="frage"><img src="icon-gross.png" alt=""><strong>${t('Lumen löschen?')}</strong><p class="halt">${svg(Z.schloss, 2)}${t('Nur mit dem Code deiner Vertrauensperson')}</p></div></div>
+    <div class="seite cod" data-o="codet"><h2>${t('Bildschirmzeit-Code')}</h2><p>${t('Diesen Code tippt nur sie ein.')}</p><div class="pun"><i></i><i></i><i></i><i></i></div><div class="tas">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0].map(x => x === '' ? '<span class="leer"></span>' : `<span>${x}</span>`).join('')}</div></div>
+    <div class="seite cod" data-o="codea"><h2>${t('Apple Account')}</h2><div class="acc"><div class="ja1">${svg(Z.haken, 2.6)}<span><b>${t('Der Account deiner Vertrauensperson')}</b>${t('Nur sie kann den Code zurücksetzen.')}</span></div><div class="ne1">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 2.4)}<span><b>${t('Dein eigener Account')}</b>${t('Dann könntest du es selbst.')}</span></div></div></div>
+    <div class="seite cod" data-o="codes"><h2>${t('Apps sperren')}</h2><div class="acc"><div class="ziel zeile">${svg(Z.schild)}<span><b>${t('Lumen fest machen (Bildschirmzeit-Code)')}</b></span>${svg(Z.pfeil, 2.2)}</div></div></div>`;
   const TABS = () => [['Browser', Z.globus, 'web'], ['Heute', Z.sonne, 'heute'], ...(K.contains('kind') ? [] : [['Kurse', Z.hut, 'kurse']]), ['Mehr', Z.vier, 'mehr']];
   const ADR = 'herbstwandern.ch', titel = () => `<b class="t">${t('Die schönsten Wege im Herbst')}</b>`;
   function handy() {
@@ -79,7 +98,7 @@ window.lumenEinfuehrung = function (o) {
       <div class="seite" data-o="heute" style="background:linear-gradient(#c9c9d1 60px,#f3f2f7 60px)">${bild('heute', 'Heute', 'top:52px')}</div>
       ${K.contains('kind') ? '' : `<div class="seite" data-o="kurse">${bild('kurse', 'Kurse', 'top:52px')}</div>`}
       <div class="seite" data-o="mehr">${bild('mehr', 'Mehr', 'top:52px')}</div>
-      ${NOT()}<nav class="tabs">${TABS().map(([b, i, z]) => `<button type="button" data-tab="${z}">${svg(i, 1.8)}${t(b)}</button>`).join('')}${r && kampf() ? `<button type="button" class="notbtn">${svg(Z.ring, 1.8)}${t('Notfall')}</button>` : ''}</nav>`, r);
+      ${NOT()}${CODE()}${WIDGETS()}<nav class="tabs">${TABS().map(([b, i, z]) => `<button type="button" data-tab="${z}">${svg(i, 1.8)}${t(b)}</button>`).join('')}${r && kampf() ? `<button type="button" class="notbtn">${svg(Z.ring, 1.8)}${t('Notfall')}</button>` : ''}</nav>`, r);
   }
   const fenster = () => `<div class="fenster${WIN ? ' win' : ''}"><div class="kam">
     <div class="leisteo">${WIN ? `<div class="wink">${svg('<path d="M5 12h14"/>', 1.5)}${svg('<rect x="5.500" y="5.500" width="13" height="13"/>', 1.5)}${svg('<path d="M6 6l12 12M18 6L6 18"/>', 1.5)}</div>` : '<div class="ampel"><i></i><i></i><i></i></div>'}<div class="reiter">${t('Start')}</div><div class="adresse">${svg(Z.schild)}<span></span></div>${kampf() ? `<button class="notbtn" type="button">${svg(Z.ring)}${t('Notfall')}</button>` : ''}<div class="prof">L</div></div>
@@ -151,7 +170,7 @@ window.lumenEinfuehrung = function (o) {
     if (art) buehne.innerHTML = art === 'ende' ? liste() : '';
     else {
       if (!$(st.beg ? '.nurbeg' : MAC ? '.fenster' : '.tabs', buehne)) { buehne.innerHTML = st.beg ? begleiter() : MAC ? fenster() : handy(); const g = buehne.firstElementChild; g.classList.add('neu'); if (st.beg) g.classList.add('nurbeg'); }
-      $$('.ziel', buehne).forEach(x => x.classList.remove('ziel')); $('.fenster,.schirm', buehne).classList.remove('zu'); $$('.palette,.schleier,.palette .z', buehne).forEach(x => x.classList.remove('an'));
+      $$('.ziel:not(.zeile,.mz,.hin)', buehne).forEach(x => x.classList.remove('ziel')); $('.fenster,.schirm', buehne).classList.remove('zu'); $$('.palette,.schleier,.palette .z', buehne).forEach(x => x.classList.remove('an'));
       $$('.tabs [data-tab]', buehne).forEach(b => b.classList.toggle('ziel', b.dataset.tab === st.tab));
       if (st.o) ort(st.o);
       if (st.suche) spaeter(suche, 900);
@@ -166,7 +185,7 @@ window.lumenEinfuehrung = function (o) {
     const st = ST[n], x = st.pt[i]; pn = i; clearInterval(takt);
     $$('[data-p]').forEach(b => { const an = +b.dataset.p === i; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); b.classList.toggle('war', +b.dataset.p < i); });
     if (!quer()) { const p = $('.satz'); p.textContent = t(x.s); p.classList.remove('neu', 'b'); void p.offsetWidth; p.classList.add('neu'); }
-    $$('.ziel', buehne).forEach(b => b.classList.remove('ziel'));
+    $$('.ziel:not(.zeile,.mz,.hin)', buehne).forEach(b => b.classList.remove('ziel'));
     if (st.suche) suche(true);
     ort(x.o || st.o); $$('.ja', buehne).forEach(b => { const w = b.closest('[data-o]').dataset.o; b.classList.remove('ok'); b.textContent = t(w === 'link' ? 'Ja, gern' : 'Freigeben'); b.classList.toggle('ziel', w === x.o); });
     if (x.o === 'not') notfall();
@@ -177,7 +196,7 @@ window.lumenEinfuehrung = function (o) {
   }
   function ort(w) {
     $$('[data-o]', buehne).forEach(s => s.classList.toggle('an', s.dataset.o === w));
-    const tab = { browser: 'web', sperre: 'web', tagebuch: 'heute' }[w] || w; $$('.tabs [data-tab]', buehne).forEach(b => b.classList.toggle('an', b.dataset.tab === tab));
+    const tab = { browser: 'web', sperre: 'web', tagebuch: 'heute', codes: 'mehr' }[w] || w; $$('.tabs [data-tab]', buehne).forEach(b => b.classList.toggle('an', b.dataset.tab === tab));
     if ($('.reiter', buehne)) { $('.reiter', buehne).textContent = t(({ web: 'Herbstwandern', sperre: 'Gesperrt', tagebuch: 'Tagebuch' })[w] || 'Start'); $('.adresse span', buehne).textContent = w === 'web' ? ADR : t('Suchen oder Adresse eingeben'); }
   }
   const vor = () => n < ST.length - 1 ? zeige(n + 1) : o.lumen();

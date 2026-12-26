@@ -1465,6 +1465,25 @@ extension BrowserModel {
         let klein = UIGraphicsImageRenderer(size: CGSize(width: 16, height: 16), format: f).image { _ in img.draw(in: CGRect(x: 0, y: 0, width: 16, height: 16)) }
         return Array((klein.jpegData(compressionQuality: 0.5) ?? Data()).prefix(4096))
     }
+    /// Steckt hinter dem Treffer wirklich ein Bild? (25.12., wie bpBildDabei am Mac) Eindeutiges zählt immer. Bei «aufreizend» braucht es
+    /// ein Bild, und ist es im Ausschnitt nur klein, entscheidet das Bild allein, nach der strengen Schwelle.
+    private func bpBildDabei(_ teil: UIImage, _ r: [String: Any]) async -> Bool {
+        func werte(_ r: [String: Any]) -> (ex: Double, sexy: Double)? {
+            guard r["ok"] as? Bool == true, let sc = r["scores"] as? [String: Any] else { return nil }
+            func v(_ k: String) -> Double { (sc[k] as? NSNumber)?.doubleValue ?? 0 }
+            return (v("porn") + v("hentai"), v("sexy"))
+        }
+        guard let w = werte(r), w.ex < 0.6, let cg = teil.cgImage else { return true }
+        let f = await Task.detached(priority: .userInitiated) { Bildflaeche.suchen(cg) }.value
+        if f.anteil < Bildflaeche.ohneBild { return false }
+        if f.anteil >= Bildflaeche.wenigBild { return true }
+        for o in f.stellen {
+            guard let bild = cg.cropping(to: o), let jpg = Classifier.shrink(UIImage(cgImage: bild)) else { return true }
+            let e = await Classifier.shared.classify(src: "bildschirm", dataUrl: "data:image/jpeg;base64," + jpg.base64EncodedString())
+            guard let n = werte(e), n.ex < 0.3, n.sexy < 0.45 else { return true }   // nicht geprüft: im Zweifel verdecken
+        }
+        return false
+    }
     /// Nur Teile prüfen, die sich seit dem letzten Urteil geändert haben (22.12., Akku, wie am Mac). Ändert sich ein Viertel, wird auch
     /// das ganze Bild nochmals geprüft. Gemerkt wird nur, was wirklich geprüft und unauffällig war.
     private func bpKacheln(_ img: UIImage, alle: Bool = false) async -> Bool {
@@ -1480,7 +1499,7 @@ extension BrowserModel {
             sauber[i] = []
             guard let teil = stuecke[i], let jpg = Classifier.shrink(teil) else { continue }
             let r = await Classifier.shared.classify(src: "bildschirm", dataUrl: "data:image/jpeg;base64," + jpg.base64EncodedString())
-            if Self.bpUrteil(r, nurEindeutig: messengerOffen(url)) { return true }
+            if Self.bpUrteil(r, nurEindeutig: messengerOffen(url)), await bpBildDabei(teil, r) { return true }
             if r["ok"] as? Bool == true { sauber[i] = finger[i] }
         }
         if webView.url == url, !webView.isLoading { bpSig = sauber }
