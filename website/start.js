@@ -62,26 +62,26 @@
   hwahl.forEach((b, i) => { b.onclick = () => { hwahl.forEach(x => x.setAttribute('aria-pressed', x === b)); hilfen.forEach((p, k) => { p.hidden = k !== i; }); }; });
 
   // Zwölf Minuten im Zeitraffer: Ein Licht läuft über die Welle, und bei jedem Halt hilft ein Teil des Hauses
-  const wl = $('.wl'), kreis = $('.kreis'), kt = $('b', kreis), saetze = $$('.zs>div'), punkt = $$('.bahn button'), licht = $('.licht'), A = X.atem;
+  const wl = $('.wl'), echt = $('.echt'), kt = $('b', echt), seiten = $$('img', echt), SEITE = [0, 1, 0, 2, 3, 4], saetze = $$('.zs>div'), punkt = $$('.bahn button'), licht = $('.licht');
   const drang = m => { const x = (m + .6) / 2.6; return 100 - x * Math.exp(1 - x) * 92; }; // gleiche Kurve wie der Pfad im SVG
-  const halt12 = punkt.map(b => +b.dataset.min), WEG = 1500, BLEIBT = 6500, ATEM = 10000;
+  const halt12 = punkt.map(b => +b.dataset.min), WEG = 1500, BLEIBT = 6500;
   let wo = 0, minute = 0, bild12 = 0;
   const setze = m => {
     minute = m; licht.style.left = m / .12 + '%'; licht.style.top = drang(m) + '%';
-    wl.style.setProperty('--m', m / 12); kt.textContent = mmss(Math.round((12 - m) * 60));
+    wl.style.setProperty('--m', m / 12); kt.textContent = m < 12 ? mmss(Math.round((12 - m) * 60)) : '✓';
   };
   const gehe = (i, weiter) => {
-    cancelAnimationFrame(bild12); wo = i; kreis.className = 'kreis';
+    cancelAnimationFrame(bild12); wo = i;
+    seiten.forEach((e, k) => e.classList.toggle('da', k === SEITE[i]));
     saetze.forEach((e, k) => e.classList.toggle('da', k === i));
     punkt.forEach((b, k) => { b.classList.toggle('war', k <= i); b.setAttribute('aria-pressed', k === i); });
     if (ruhig) return setze(halt12[i]);
-    const von = minute, t0 = performance.now(), dauer = i === 1 ? ATEM : BLEIBT;
+    const von = minute, t0 = performance.now();
     const lauf12 = t => {
       const p = Math.min(1, Math.max(0, (t - t0) / WEG)), da = t - t0 - WEG;
       if (p < 1 || da < 50) setze(von + (halt12[i] - von) * p * p * (3 - 2 * p));
-      else if (i === 1) { const ein = da % ATEM < 4000; kreis.className = 'kreis ' + (ein ? 'ein' : 'aus'); kt.textContent = ein ? A.ein : A.aus; }
-      if (weiter && da > dauer) { if (i < 5) gehe(i + 1, true); return; }
-      if (weiter || p < 1 || i === 1) bild12 = requestAnimationFrame(lauf12);
+      if (weiter && da > BLEIBT) { if (i < 5) gehe(i + 1, true); return; }
+      if (weiter || p < 1) bild12 = requestAnimationFrame(lauf12);
       else setze(halt12[i]);
     };
     bild12 = requestAnimationFrame(lauf12);
@@ -89,7 +89,7 @@
   wl.classList.add('lauf');
   punkt.forEach((b, i) => { b.onclick = () => gehe(i, false); });
   gehe(0, false);
-  if (!ruhig) new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); gehe(0, true); } }, { threshold: .6 }).observe(kreis);
+  if (!ruhig) new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); gehe(0, true); } }, { threshold: .4 }).observe(echt);
 
   // 90 Tage: drei Tage als Kostprobe, der Regler rastet dort ein
   const D = X.tage, regler = $('#tagr'), st = $$('.balken i'), halte = $$('.halte button'), tag = n => X.tag.replace('#', n);
