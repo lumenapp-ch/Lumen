@@ -92,13 +92,13 @@
 
   // Abschnitte kommen beim Scrollen sanft herein
   if (!ruhig && 'IntersectionObserver' in window) {
-    const s = $('.h'); s.classList.add('warte');
+    const s = $('.h'); s?.classList.add('warte');
     const o = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       o.unobserve(e.target);
       if (e.target === s) { s.classList.remove('warte'); s.classList.add('da'); } else e.target.classList.add('auf1');
     }), { rootMargin: '0px 0px -12% 0px' });
-    o.observe(s);
+    if (s) o.observe(s);
     $$('.satz h2,h2.g,.vz .gr,.wl .gr,.ds .gr,.reihe img,.buehne,.fenster,.gem .f,.fam ol,.k3').forEach(e => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('auf0'); o.observe(e); } });
   }
 
