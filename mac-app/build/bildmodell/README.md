@@ -20,6 +20,19 @@ Ein Sehmodell mit eigener Entscheidungsstufe. Es gibt eine Zahl von 0 bis 1 aus:
 
 Die Werte gelten für das neue Modell allein. Zusammen mit NSFWJS kommen einzelne Treffer und Fehlalarme dazu. Ist NSFWJS bei Eindeutigem zu mindestens 97 % sicher, bleibt das Bild immer verdeckt (kostet 3 der 750 harmlosen Bilder; ab 90 % wären es 10, davon 5 von 49 Küssen und Hochzeiten). Ausserhalb der Kreuzprüfung: Unterwäsche aus einem Modekatalog 99 % von 110, Kleidung 0,5 % Fehlalarme von 200.
 
+## Collagen und lange Bildstreifen (26.12.2026)
+
+Beide Modelle sehen jedes Bild auf 224×224 Punkte verkleinert. In einer Collage ist ein einzelnes Foto dann winzig, in einem langen Streifen verzerrt. Ist das ganze Bild unauffällig, sucht `build/bildteile.mjs` darum die einzelnen Fotos darin (einfarbige Streifen dazwischen, gerade Kanten über die ganze Länge), und das neue Modell beurteilt jedes für sich. Ein Teil verdeckt das Bild nur, wenn das neue Modell sehr sicher ist (ab 0,95) oder beide zustimmen (ab 0,8 und NSFWJS ab 0,2). NSFWJS allein hätte in den Teilen harmloser Bilder achtmal so viele Fehlalarme ausgelöst.
+
+| 930 nachgebaute Collagen (Streifen hochkant und quer, Vierer, Neuner, gemischt, Text mit Bildern) | vorher | nachher |
+|---|---|---|
+| mit einem heiklen Foto, verdeckt | 94 von 480 | 425 von 480 |
+| nur harmlose Fotos, verdeckt | 3 von 450 | 10 von 450 |
+
+Rund 7 von 100 gewöhnlichen Fotos werden ebenfalls zerlegt (Fensterrahmen, Plakate); dadurch kommen 2 bis 4 Fehlalarme auf 2000 harmlose Fotos dazu. Die heiklen Fotos in den Collagen gehörten zu den Lernbildern des Modells: An neuen Fotos ist die Trefferquote eher tiefer.
+
+**Schwacher Verdacht:** Hält das neue Modell ein Bild für harmlos (unter 0,2) und hat NSFWJS nur einen schwachen Verdacht (unter 0,6), ist es seit dem 26.12. frei. Fehlalarme bei 2135 harmlosen Fotos vorher 38, nachher 26; von 370 heiklen blieben 368 verdeckt, wie vorher.
+
 ## Videos: mehrere Bilder zusammen (23.12.2026)
 
 Bei Videos zählt neben dem einzelnen Bild der Schnitt der letzten acht Stichproben, je zu einem Drittel das ganze Bild und zu zwei Dritteln ein näherer Ausschnitt («tendenz» in `chrome-erweiterung/src/content.js`). Das gilt nur, wo jemand in ganzer Figur zu sehen ist, wie bei Tanz. `figur.json` sagt das: 512 Gewichte, die den Vergleich mit Textbeschreibungen («full body shot of a person dancing» gegen «close-up of a face», «interview» …) nachbilden, angelernt auf Open Images, Kinetics-700 und OpenVid-1M (beide CC BY 4.0).

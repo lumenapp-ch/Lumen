@@ -82,7 +82,7 @@ final class Classifier: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             var worst: [String: Any]?
             var worstSum = -1.0
             for f in frames {
-                let r = await run(f, video: src == "video-frame")
+                let r = await run(f, video: src == "video-frame", typ: "image/jpeg;ganz") // Einzelbilder nicht in Teile zerlegen (wie am Mac)
                 guard r["ok"] as? Bool == true else { return r }
                 let sc = r["scores"] as? [String: Any] ?? [:]
                 func v(_ k: String) -> Double { (sc[k] as? NSNumber)?.doubleValue ?? 0 }
@@ -251,10 +251,12 @@ final class Classifier: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         return out.jpegData(compressionQuality: 0.85)
     }
 
-    /// Verkleinert auf höchstens 448 Pixel und behält das Seitenverhältnis.
+    /// Verkleinert auf höchstens 448 Pixel und behält das Seitenverhältnis. Lange Bildstreifen bleiben grösser (kurze Seite bis 256,
+    /// lange bis 1600 Pixel), damit die Bilderkennung die einzelnen Fotos darin noch erkennt (wie standbild() in content.js).
     nonisolated static func verkleinert(_ img: UIImage) -> Data? {
         guard img.size.width > 0, img.size.height > 0 else { return nil }
-        let m = min(1, 448 / max(img.size.width, img.size.height))
+        let kurz = min(img.size.width, img.size.height), lang = max(img.size.width, img.size.height)
+        let m = min(1, max(448 / lang, min(256 / kurz, 1600 / lang)))
         let ziel = CGSize(width: max(1, (img.size.width * m).rounded()), height: max(1, (img.size.height * m).rounded()))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

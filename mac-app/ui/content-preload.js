@@ -6968,7 +6968,7 @@ var require_content2 = __commonJS({
         return canvas.toDataURL("image/jpeg", 0.8);
       }
       function standbild(img) {
-        const w = img.naturalWidth, h = img.naturalHeight, m = Math.min(1, 448 / Math.max(w, h));
+        const w = img.naturalWidth, h = img.naturalHeight, lang = Math.max(w, h), m = Math.min(1, Math.max(448 / lang, Math.min(256 / Math.min(w, h), 1600 / lang)));
         const c = document.createElement("canvas");
         c.width = Math.max(1, Math.round(w * m));
         c.height = Math.max(1, Math.round(h * m));
@@ -7696,7 +7696,6 @@ var require_content2 = __commonJS({
         "casual dating",
         "erotische abenteuer",
         "diskrete abenteuer",
-        "diskrete treffen",
         "unverbindliche treffen",
         "aff\xE4re finden",
         "busenblitzer",
@@ -7707,15 +7706,10 @@ var require_content2 = __commonJS({
         "wardrobe malfunction",
         "thirst trap\\p{L}*",
         "oben ohne",
-        "moan(?:s|ed|ing)?",
         "liebesspiel\\p{L}*",
         "foreplay",
-        "quickie",
-        "wollust",
-        "lustvoll\\p{L}*",
         "tabulos\\p{L}*",
-        "zieht sich aus",
-        "zog sich aus",
+        "(?:zieht|zog) sich (?:nackt |ganz |komplett )?aus(?=\\s*(?:$|[.!?,:;]|und |f\xFCr |vor ))",
         "undress(?:es|ing)? (?:her|him|any|girls?|women|woman|people|photos?)",
         "entkleidet (?:sie|ihn|frauen|m\xE4dchen)",
         "perizoma",
@@ -7756,6 +7750,11 @@ var require_content2 = __commonJS({
       const EXPLICIT_CJK = /(エロ動画|エロ画像|アダルト動画|セックス|ポルノ|無修正|色情|做爱|黄片|成人视频|成人影片|裸照|야동|섹스|포르노)/gu;
       const SEXUAL = rx([
         "vorspiel",
+        "moan(?:s|ed|ing)?",
+        "quickies?",
+        "wollust\\p{L}*",
+        "lustvoll\\p{L}*",
+        "diskrete treffen",
         "st\xF6hnt\\p{L}*",
         "st\xF6hnen",
         "entkleid\\p{L}*",
@@ -8022,8 +8021,8 @@ var require_content2 = __commonJS({
       const hartZahl = (t) => (normText(t).match(HART) || []).length;
       const hartArten = (t) => new Set([...normText(t).matchAll(HART)].map((m) => m[1].toLowerCase())).size;
       const HELP = /(hilf\p{L}*|helfen|gegen|loskommen|los\s?werden|aufhören|aufhoeren|überwind\p{L}*|befrei\p{L}*|sucht\p{L}*|süchtig\p{L}*|abhängig\p{L}*|entzug\p{L}*|rückfall\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|therapie\p{L}*|beratung\p{L}*|keusch\p{L}*|reinheit|beichte|nofap|quit\p{L}*|stop(?:p(?:en)?)?|overcom\p{L}*|recover\p{L}*|addict\p{L}*|how to stop|break free|freedom from|aide|aiuto|arrêter|smettere|sortir de|uscire da|dépendance|dipendenza|help)/iu;
-      const WEAK = /^(vorspiel|stöhn\p{L}*|entkleid\p{L}*|undress\p{L}*|gémiss\p{L}*|gemit\p{L}*|déshabill\p{L}*|spogliat\p{L}*|affäre\p{L}*|geliebte\p{L}*|liebhaber\p{L}*|verführ\p{L}*|seduc\p{L}*|séduction|brüste|nag(?:ie|a|i|o)|nues|heiss\p{L}*|hot|lust|flirt\p{L}*|dating|im bett|nacht mit|intim\p{L}*|sinnlich\p{L}*|leidenschaftlich\p{L}*|bikini\p{L}*|unterwäsche|geil\p{L}*|chaude?s?|coquin\p{L}*|seins|amante|amants?|begehren|desire|désir|desiderio|curves|flaunt\p{L}*|sizzling|provocative|revealing|sheer|aufs bett|ins bett|into bed|onto the bed|on the bed|prickelnd\p{L}*|tanga\p{L}*|thong\p{L}*|bollent\p{L}*|provocant\p{L}*|excité\p{L}*|eccitat\p{L}*|ausgezogen|erregt\p{L}*)$/iu;
-      const HILFE_TITEL = new RegExp(B + "(hilf\\p{L}*|helfen|loskommen|los\\s?werden|aufh\xF6ren|aufhoeren|\xFCberwind\\p{L}*|befrei\\p{L}*|\\p{L}+sucht|sucht(?:hilfe|beratung|klinik|therapie|gefahr|pr\xE4vention)\\p{L}*|s\xFCchtig\\p{L}*|abh\xE4ngig\\p{L}*|entzug\\p{L}*|r\xFCckfall\\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|\\p{L}*therapie\\p{L}*|\\p{L}*beratung\\p{L}*|keusch\\p{L}*|reinheit|beichte|nofap|quit(?:ting|s)?|stop(?:p(?:en|t)?)?|gegen|overcom\\p{L}*|recover\\p{L}*|addict\\p{L}*|break free|freedom from|aide|aiuto|arr\xEAter|smettere|sortir de|uscire da|d\xE9pendance|dipendenza|help)" + E, "iu");
+      const WEAK = /^(vorspiel|moan(?:s|ed|ing)?|quickies?|lustvoll\p{L}*|diskrete treffen|stöhn\p{L}*|entkleid\p{L}*|undress\p{L}*|gémiss\p{L}*|gemit\p{L}*|déshabill\p{L}*|spogliat\p{L}*|affäre\p{L}*|geliebte\p{L}*|liebhaber\p{L}*|verführ\p{L}*|seduc\p{L}*|séduction|brüste|nag(?:ie|a|i|o)|nues|heiss\p{L}*|hot|lust|flirt\p{L}*|dating|im bett|nacht mit|intim\p{L}*|sinnlich\p{L}*|leidenschaftlich\p{L}*|bikini\p{L}*|unterwäsche|geil\p{L}*|chaude?s?|coquin\p{L}*|seins|amante|amants?|begehren|desire|désir|desiderio|curves|flaunt\p{L}*|sizzling|provocative|revealing|sheer|aufs bett|ins bett|into bed|onto the bed|on the bed|prickelnd\p{L}*|tanga\p{L}*|thong\p{L}*|bollent\p{L}*|provocant\p{L}*|excité\p{L}*|eccitat\p{L}*|ausgezogen|erregt\p{L}*)$/iu;
+      const HILFE_TITEL = new RegExp(B + "(hilf\\p{L}*|helfen|loskommen|los\\s?werden|aufh\xF6ren|aufhoeren|\xFCberwind\\p{L}*|befrei\\p{L}*|\\p{L}+(?<!be|ge|ver|unter|er)sucht|sucht(?:hilfe|beratung|klinik|therapie|gefahr|pr\xE4vention)\\p{L}*|s\xFCchtig\\p{L}*|abh\xE4ngig\\p{L}*|entzug\\p{L}*|r\xFCckfall\\p{L}*|ausstieg|ausweg|selbsthilfe|anonyme|\\p{L}*therapie\\p{L}*|\\p{L}*beratung\\p{L}*|keusch\\p{L}*|reinheit|beichte|nofap|quit(?:ting|s)?|stop(?:p(?:en|t)?)?|gegen|overcom\\p{L}*|recover\\p{L}*|addict\\p{L}*|break free|freedom from|aide|aiuto|arr\xEAter|smettere|sortir de|uscire da|d\xE9pendance|dipendenza|help)" + E, "iu");
       const SHOP_OK = /^(unterwäsche|dessous|lingerie|bikini\p{L}*)$/iu;
       const UNSICHTBAR = /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/g;
       const DOPPEL = { \u0430: "a", \u0432: "b", \u0435: "e", \u0451: "e", \u043A: "k", \u043C: "m", \u043D: "h", \u043E: "o", \u0440: "p", \u0441: "c", \u0442: "t", \u0443: "y", \u0445: "x", \u0456: "i", \u0458: "j", \u0455: "s", "\u0501": "d", "\u051B": "q", "\u051D": "w", \u03B1: "a", \u03B2: "b", \u03B5: "e", \u03B9: "i", \u03BA: "k", \u03BD: "v", \u03BF: "o", \u03C1: "p", \u03C4: "t", \u03C5: "u", \u03C7: "x" };
@@ -8041,21 +8040,70 @@ var require_content2 = __commonJS({
       }
       const HARMLOS = rx([
         "ford escort\\p{L}*",
-        "police escort\\p{L}*",
-        "escort (?:destroyers?|carriers?|fighters?|vessels?)",
         "(?:great|blue|coal|long-tailed|marsh|willow) tits?",
         "xxx\\.? (?:ol[iy]mp\\p{L}*|lutz|jeux olympiques|giochi olimpici)",
         "(?:au|ci|en|l\xE0|par)[- ]dessous",
         "dessous (?:de|du|des)(?! (?:dentelle|soie|femme|luxe))",
         "sexualdimorph\\p{L}*",
-        "sexual (?:dimorphism|selection)",
-        "sexuelle(?:r|n)? (?:bel\xE4stigung\\p{L}*|\xFCbergriff\\p{L}*)",
         "bikini-?atoll\\p{L}*",
         "warenfetisch\\p{L}*",
-        "fetisch der ware"
+        "fetisch der ware",
+        // Geschlecht
+        "sex[- ](?:ratios?|determination|chromosomes?|hormones?|linked|offenders?|crimes?|education|discrimination|trafficking|change|differences?|characteristics|assigned|reassignment)",
+        "(?:single|same|opposite|fair|either|both|other|biological|third|male|female)[- ]sex(?:es)?(?! (?:videos?|porn|scenes?|cams?|chat|part(?:y|ies)|stor(?:y|ies)|pics?))",
+        "(?:age|race|gender|by|of|on|or) (?:and |or |the )?sex(?= (?:of|and|in|or|composition|distribution|from))",
+        "sex of (?:the|a|an) (?:bab(?:y|ies)|child(?:ren)?|fetus|foetus|animals?|individuals?|offspring|embryos?|person|patients?)",
+        "sex[- ]ratio",
+        "(?:de|du|le|m\xEAme|autre|beau|deuxi\xE8me|troisi\xE8me|chaque|leur|un|au) sexe (?:masculin|f\xE9minin|oppos\xE9|biologique|assign\xE9|faible|fort|des? (?:b\xE9b\xE9|enfant|personne|animau)\\p{L}*|du b\xE9b\xE9|social)",
+        "sexes? (?:masculin|f\xE9minin|oppos\xE9|biologique|assign\xE9|faible)e?s?",
+        "(?:m\xEAme|autre|beau|deuxi\xE8me|troisi\xE8me|deux|leur) sexes?",
+        "(?:di|del|dell|il|lo|stesso|altro|entrambi i|proprio|gentil|terzo) sesso (?:femminile|maschile|opposto|debole|biologico|del (?:bambino|neonato|nascituro))",
+        "sesso (?:femminile|maschile|opposto|debole|biologico)",
+        "(?:stesso|altro|gentil|terzo|cambio di) sesso",
+        // Biologie, Recht, Gesundheit
+        "sexual(?:ly)? (?:dimorph\\p{L}*|selection|abus\\p{L}*|assault\\p{L}*|harass\\p{L}*|violen\\p{L}*|offen[cs]es?|offenders?|misconduct|orientations?|identit\\p{L}*|health|reproduct\\p{L}*|reproduc\\p{L}*|matur\\p{L}*|systems?|minorit\\p{L}*|revolution|exploit\\p{L}*|crimes?|predators?|education|characteristics|differences|discrimination|ethics|morality|transmi\\p{L}*|functional|organs?|slavery)",
+        "a?sexual(?:ly)? (?:and |or )(?:asexual|gender|reproductive|domestic|physical|racial|emotional) \\p{L}*",
+        "(?:physical|domestic|gender|child|mental|reproductive)(?:,| and| or) sexual(?:ly)? \\p{L}*",
+        "child sexual \\p{L}*",
+        "sexuell(?:e|en|er|es|em)? (?:gewalt\\p{L}*|bel\xE4stig\\p{L}*|\xFCbergriff\\p{L}*|missbr\\p{L}*|n\xF6tigung\\p{L}*|orientierung\\p{L}*|identit\xE4t\\p{L}*|gesundheit|fortpflanz\\p{L}*|vermehrung|selektion|selbstbestimm\\p{L}*|vielfalt|ausbeutung|minderheit\\p{L}*|bildung|aufkl\xE4rung|misshandl\\p{L}*|integrit\xE4t|straftat\\p{L}*|delikt\\p{L}*|gewalttat\\p{L}*|reproduktion|\xFCbertragbar\\p{L}*)",
+        "sexuell (?:missbrauch\\p{L}*|bel\xE4stig\\p{L}*|\xFCbertrag\\p{L}*|gen\xF6tigt\\p{L}*|misshandel\\p{L}*|orientier\\p{L}*)",
+        "sexual(?:straft\\p{L}*|delikt\\p{L}*|hormon\\p{L}*|verbrech\\p{L}*|pheromon\\p{L}*|p\xE4dagog\\p{L}*|mediz\\p{L}*|organ\\p{L}*|kunde\\p{L}*|strafrecht\\p{L}*|t\xE4ter\\p{L}*)",
+        "(?:abus|violences?|agressions?|harc\xE8lement|orientations?|identit\xE9s?|sant\xE9|\xE9ducation|reproduction|maturit\xE9|dimorphisme|s\xE9lection|minorit\xE9s?|crimin\\p{L}*|crimes?|d\xE9linquant\\p{L}*|exploitation|inconduites?|mutilations?|infractions?|r\xE9attribution|transmission|diff\xE9rences?|caract\xE8res?|lib\xE9ration|r\xE9volution|all\xE9gations d.inconduite) sexuel(?:le)?s?",
+        "(?:sexistes?|physiques?|conjugales?|morales?|psychologiques?) et sexuel(?:le)?s?",
+        "sexuellement transmissibles?",
+        "(?:abus[oi]|molesti[ae]|violenz[ae]|aggression[ei]|orientament[oi]|identit\xE0|salute|educazione|riproduzione|maturit\xE0|dimorfismo|selezione|minoranz[ae]|crimin[ei]|reat[oi]|sfruttamento|differenz[ae]|caratter[ie]|rivoluzione|organi|ormoni) sessual[ei]",
+        "(?:fisica|psicologica|domestica),? (?:e |o )?sessuale",
+        "sessualmente (?:trasmissibil\\p{L}*|matur\\p{L}*)",
+        // nackt ohne nackte Menschen
+        "naked (?:eyes?|mole|truth|city|chef|gun|lunch|juice|barley|singularit\\p{L}*|short\\p{L}*|apes?|feet|hands|flames?|dna|ambition|aggression)",
+        "(?:tympanum|stem|seeds?|skin) (?:is|are) naked",
+        "nude (?:colou?red|lipstick|shade|tone|heels|pumps|nails)",
+        "nackt(?:e|en|er|em|es)? (?:zahl\\p{L}*|tatsach\\p{L}*|existenz\\p{L}*|angst|panik|\xFCberleben|leben|gewalt|fels\\p{L}*|wand|w\xE4nde|beton|boden|erde|f\xFCss\\p{L}*|f\xFC\xDF\\p{L}*|h\xE4nd\\p{L}*|auge\\p{L}*|wahrheit|gier|wahnsinn|hass|text|metall|stein)",
+        "nackt(?:nase\\p{L}*|same\\p{L}*|mull\\p{L}*|schneck\\p{L}*|kiem\\p{L}*|hund\\p{L}*|katz\\p{L}*|hafer|gerste)",
+        "(?:\u0153il|oeil|pieds?|mains?|\xE9p\xE9e|montagne|roche|terre|t\xEAte|sol) nue?s?",
+        "nue[- ]propri\\p{L}*",
+        "nus?[- ]pieds",
+        "(?:occhi[oi]|pied[ie]|man[oi]|ricettacol[oi](?: \xE8| sono)?|roccia|terra|testa|spada) nud[oiae]",
+        "nuda (?:propriet\\p{L}*|terra|roccia|verit\xE0)",
+        "salopettes?",
+        "pornflakes",
+        "ficksburg",
+        "fickell?",
+        "pussy (?:riot|willow|cat|hat)s?",
+        "intimidat\\p{L}*",
+        "intimid(?:i\\p{L}*|a\xE7\xE3o|isch\\p{L}*)",
+        "geliebte[nrs]? (?:heimat|mutter|vater|kinder|familie|eltern|stadt|land|tochter|sohn|br\xFCder|schwestern)",
+        "heiss(?:e|t|en|est)? (?:wie|ich|du|er|sie|es|das|die|der|den|dies\\p{L}*|willkommen)",
+        "hot (?:dogs?|springs?|water|chocolate|topics?|100|air|spots?|sauce|wheels|chili|rods?|weather|summers?|days?|meals?|plates?|tubs?|swap\\p{L}*|spicy)"
       ]);
+      const HARMLOS_OA = new RegExp(ohneAkzente(HARMLOS.source), "giu");
+      const GELEIT = rx(["escort\\p{L}*"]);
+      const GELEIT_DA = new RegExp(B + "(destroyers?|carriers?|fighters?|cruisers?|convoys?|vessels?|ships?|fleets?|navy|naval|squadrons?|cavalry|infantry|troops|regiments?|brigades?|police|army|military|missions?|submarines?|guards?|prisoners?|bombers?|division|wing|security|motorcade|passengers?|staff|flotte|marine|kriegsschiff\\p{L}*|konvoi\\p{L}*|zerst\xF6rer\\p{L}*|polizei\\p{L}*|soldaten|navires?|convois?|destroyers?|croiseurs?|porte-avions|militaires?|soldats?|cavaliers?|cavalerie|gendarm\\p{L}*|sous-marins?|fr\xE9gates?|roi|empereur)" + E, "iu");
+      const GELEIT_NIE = new RegExp(B + "(girls?|lad(?:y|ies)|agenc(?:y|ies)|agentur\\p{L}*|damen?|models?|vip|incall|outcall|erotic\\p{L}*|erotik\\p{L}*|massage\\p{L}*|sexy|rates|honorar\\p{L}*|filles?|tarifs?|independent escorts?|escort service)" + E, "iu");
       function scoreText1(t) {
-        t = t.replace(HARMLOS, " ");
+        t = t.replace(HARMLOS, " ").replace(HARMLOS_OA, " ");
+        if (/escort/i.test(t) && GELEIT_DA.test(t) && !GELEIT_NIE.test(t)) t = t.replace(GELEIT, " ");
+        if (/\bMILF\b/.test(t) && /\bMoro|Mindanao|Philipp/i.test(t)) t = t.replace(/\bMILF\b/g, " ");
         const ex = count(EXPLICIT, t) + count(EXPLICIT_CJK, t);
         const all = [...t.matchAll(SEXUAL)].map((m) => m[1].toLowerCase()).filter((w) => !(shopPage && SHOP_OK.test(w)));
         const strong = all.filter((w) => !WEAK.test(w)).length;
@@ -8110,6 +8158,16 @@ var require_content2 = __commonJS({
         if (headHit && (h.ex >= 1 || b.ex + b.sex >= 2)) return true;
         if (density < (strict ? 6 : 10)) return false;
         return "abschnitte";
+      }
+      function abschnittSchlecht(roh, bericht, strict) {
+        const txt = bericht ? kiSauber(roh, bericht, 3) : kiSauber(roh, roh, 1);
+        const sc = scoreText(txt);
+        if (sc.ctx >= 2 && sc.ex <= 2) return false;
+        if (sc.ex <= 2 && HILFE_TITEL.test(txt) && (!sc.ex || !hartZahl(txt))) return false;
+        const woerter = txt.split(/\s+/).length;
+        if (sc.ex === 0 && sc.sex === 1 && woerter >= 40) return false;
+        if (sc.ex === 1 && sc.sex === 0 && woerter >= 80 && !hartZahl(txt)) return false;
+        return sc.ex >= 1 || sc.sex >= (strict ? 1 : 2);
       }
       let textChecks = 0;
       let kiBericht = "";
@@ -8174,10 +8232,7 @@ var require_content2 = __commonJS({
         }
         for (const el of hits) {
           const box = el.closest('article,li,[class*="teaser"],[class*="card"],[class*="story"]') || el;
-          const roh = (box.innerText || "").slice(0, 2e3), txt = kiBericht ? kiSauber(roh, kiBericht, 3) : kiSauber(roh, roh, 1);
-          const sc = scoreText(txt);
-          const helpful = (sc.ctx >= 2 || (sc.ex ? HILFE_TITEL.test(txt) && !hartZahl(txt) : HELP.test(txt))) && sc.ex <= 2;
-          const bad = helpful || sc.ctx >= 2 && sc.ex === 0 ? false : sc.ex >= 1 || sc.sex >= (strict ? 1 : 2);
+          const bad = abschnittSchlecht((box.innerText || "").slice(0, 2e3), kiBericht, strict);
           if (bad) {
             box.setAttribute("data-kf-text", "bad");
             box.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => {
