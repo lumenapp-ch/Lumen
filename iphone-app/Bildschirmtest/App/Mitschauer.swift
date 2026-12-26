@@ -111,7 +111,8 @@ final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserv
             let g = szene?.screen.nativeBounds.size ?? CGSize(width: 1206, height: 2622)
             k.width = 480
             k.height = Int(480 * g.height / g.width / 2) * 2
-            k.minimumFrameInterval = CMTime(value: 1, timescale: 2)
+            // Die Bildrate lässt sich auf iOS nicht begrenzen (minimumFrameInterval gibt es nur auf dem Mac).
+            // Geprüft wird trotzdem nur alle zwei Sekunden, immer das neuste Bild.
             let s = SCStream(filter: filter, configuration: k, delegate: self)
             try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: schlange)
             let neu = try Pruefer()

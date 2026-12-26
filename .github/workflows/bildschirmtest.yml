@@ -1,6 +1,4 @@
-name: Bildschirmtest bauen A
-# Vier gleiche Läufe A bis D, weil GitHub pro Lauf nur 50 Wiederholungen erlaubt. bildschirmtest-wiederholen.yml nimmt sie
-# der Reihe nach, immer nur einen gleichzeitig.
+name: Bildschirmtest bauen
 on:
   push:
     branches: ['claude/**']
