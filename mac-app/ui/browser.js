@@ -431,7 +431,7 @@ function tmZeigen() {
   const h = Math.floor(mm / 60), zeit = h ? `${h}:${String(mm % 60).padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
   b.textContent = '⏱ ' + zeit + (tmL.phase === 'pause' ? ' · ' + (window.t ? t('Pause') : 'Pause') : '');
   b.classList.toggle('pause', tmL.phase === 'pause');
-  b.title = (tmL.titel || 'Timer') + ' · ' + (window.t ? t('Timer öffnen') : 'Timer öffnen');
+  b.title = (tmL.titel || (window.t ? t('Wecker') : 'Wecker')) + ' · ' + (window.t ? t('Wecker öffnen') : 'Wecker öffnen');
   b.classList.remove('hidden');
 }
 function tmSetzen(st) { tmL = st && st.laeuft; tmDiff = st && st.jetzt ? st.jetzt - Date.now() : 0; tmZeigen(); if (tmL && !tmI) tmI = setInterval(tmZeigen, 1000); }
@@ -455,7 +455,7 @@ function timerKlang(d) {
     tmKlingelnAus();
     tmKlingelt = { klang: LumenKlaenge.spiele(ton, 0), max: setTimeout(tmKlingelnAus, 10 * 60000) };
     const b = $('tmBtn');
-    b.textContent = (art === 'wecker' ? '⏰ ' + (window.t ? t('Wecker') : 'Wecker') : '⏱ ' + (window.t ? t('Zeit ist um') : 'Zeit ist um')) + ' · ' + (window.t ? t('Ausschalten') : 'Ausschalten');
+    b.textContent = (art === 'wecker' ? '⏰ ' + (window.t ? t('Dein Wecker') : 'Dein Wecker') : '⏱ ' + (window.t ? t('Zeit ist um') : 'Zeit ist um')) + ' · ' + (window.t ? t('Ausschalten') : 'Ausschalten');
     b.title = window.t ? t('Ton ausschalten') : 'Ton ausschalten';
     b.classList.remove('hidden', 'pause'); b.classList.add('klingelt');
   } catch {}

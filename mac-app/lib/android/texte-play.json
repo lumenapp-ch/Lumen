@@ -71,12 +71,6 @@
   "fr": "Lumen a besoin de ces éléments sur Android. Tu peux les activer à tout moment et les désactiver dans les paramètres Android.",
   "it": "Lumen ha bisogno di queste parti su Android. Puoi attivarle in qualsiasi momento e disattivarle nelle impostazioni di Android."
  },
- "Entfernen geht nur mit ihrem Einverständnis und nach 24 Stunden Bedenkzeit.": {
-  "de": "Die Schutz-Einstellungen ändert man nur mit ihrem Passwort.",
-  "en": "The protection settings can only be changed with their password.",
-  "fr": "Les réglages de protection ne changent qu’avec son mot de passe.",
-  "it": "Le impostazioni di protezione si cambiano solo con la sua password."
- },
  "Lumen meldet dem Handy der Vertrauensperson sofort, wenn jemand Lumen umgehen will, wenn in kurzer Zeit mehrere Seiten gesperrt werden oder wenn du im Notfall um Hilfe bittest. Dazu einmal am Tag ein leises «Lumen läuft». In der Meldung stehen nur die Art und die Uhrzeit, nie eine Adresse. Sie geht verschlüsselt über den Mitteilungsdienst des Handys (Apple oder Google), ohne eigenen Server, und nur der Lumen Begleiter kann sie lesen.": {
   "de": "Bittest du im Notfall um Hilfe oder um eine Freigabe, bekommt es deine Vertrauensperson sofort aufs Handy. Lumen schickt nur etwas, wenn du selbst darauf tippst, nie von allein. Die Meldung geht verschlüsselt über den Mitteilungsdienst des Handys (Apple oder Google), ohne eigenen Server, und nur der Lumen Begleiter kann sie lesen.",
   "en": "When you ask for help in an emergency or for something to be allowed, your trusted person gets it on their phone straight away. Lumen only sends something when you tap it yourself, never on its own. The message is encrypted and goes through the phone’s notification service (Apple or Google), without a server of our own, and only the Lumen Companion can read it.",

@@ -233,7 +233,7 @@ enum Tasks {
     }
 }
 
-/// Timer und Wecker (wie Mac 1.27). Lernzeit mit Sperre wirkt wie eine Fokuszeit gegen Ablenkungen.
+/// Wecker, auf Zeit und zur festen Uhrzeit (wie Mac 1.27). Lernzeit mit Sperre wirkt wie eine Fokuszeit gegen Ablenkungen.
 @MainActor
 enum TimerTool {
     private static let file = lumenFile("timer.json")
@@ -272,7 +272,7 @@ enum TimerTool {
         check?.cancel()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["lumen.timer"])
         guard let l = t["laeuft"] as? [String: Any] else { return }
-        let ende = num(l["ende"]), titel = l["titel"] as? String ?? "Timer"
+        let ende = num(l["ende"]), titel = l["titel"] as? String ?? I18n.t("Wecker")
         let runde = Int(num(l["runde"])), runden = Int(num(l["runden"])), pause = num(l["pause"])
         let msg: (String, String)
         if pause > 0 && l["phase"] as? String == "arbeit" && runde < runden {
@@ -322,7 +322,7 @@ enum TimerTool {
                 for w in list where w["an"] as? Bool == true {
                     guard let z = hmOK(w["zeit"]) else { continue }
                     let p = z.split(separator: ":").compactMap { Int($0) }
-                    let titel = "⏰ " + ((w["titel"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? I18n.t("Wecker"))
+                    let titel = "⏰ " + ((w["titel"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? I18n.t("Dein Wecker"))
                     let tage = w["tage"] as? [Int] ?? []
                     let ton = w["ton"] as? String ?? "dreiklang"
                     if tage.isEmpty {
@@ -354,7 +354,7 @@ enum TimerTool {
             return stand()
         case "start":
             guard let a = arg as? [String: Any], num(a["arbeit"]) > 0 else { return nil }
-            var l: [String: Any] = ["titel": String((a["titel"] as? String ?? "Timer").prefix(60)), "arbeit": min(600, num(a["arbeit"])),
+            var l: [String: Any] = ["titel": String((a["titel"] as? String ?? I18n.t("Wecker")).prefix(60)), "arbeit": min(600, num(a["arbeit"])),
                                     "pause": min(120, max(0, num(a["pause"]))), "runden": min(12, max(1, num(a["runden"]).rounded())),
                                     "runde": 1, "phase": "arbeit", "sperre": a["sperre"] as? Bool ?? false]
             phase(&l)

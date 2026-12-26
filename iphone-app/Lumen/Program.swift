@@ -119,8 +119,9 @@ enum Program {
         if let A = ueberlagern("advent", wegeKatholisch["advent"], ar), t >= adv1, t <= datum(y, 12, 24) {
             let i = mo == 12 && day >= 17 ? 20 + day - 17 : min(19, tageZw(adv1, t))
             let tg = tage(A)
-            guard tg.indices.contains(i) else { return nil }
-            return Weg(id: "advent-\(y)", titel: A["titel"] ?? "", untertitel: A["untertitel"] ?? "", n: tageZw(adv1, t) + 1, len: tageZw(adv1, datum(y, 12, 24)) + 1, tag: tg[i])
+            let fest = (A["fest"] as? [String: Any])?["\(mo)-\(day)"] as? [String: Any]
+            guard let tag = fest ?? (tg.indices.contains(i) ? tg[i] : nil) else { return nil }
+            return Weg(id: "advent-\(y)", titel: A["titel"] ?? "", untertitel: A["untertitel"] ?? "", n: tageZw(adv1, t) + 1, len: tageZw(adv1, datum(y, 12, 24)) + 1, tag: tag)
         }
         if let F = ueberlagern("fasten", wegeKatholisch["fasten"], ar) {
             let a = y % 19, b = y / 100, c = y % 100, dd = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3

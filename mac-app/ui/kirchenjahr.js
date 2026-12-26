@@ -89,8 +89,8 @@
   // Ausrichtung «christlich» (ohne Heilige, ohne Bussfreitage) und «ohne Konfession» (nur grosse Feste und Jahreszeiten)
   window.lumenJahr = function (date, ar) {
     ar = ar || window.lumenAusrichtung || 'katholisch';
-    const k = window.lumenKirchenjahr(date);
-    if (ar === 'katholisch') return k;
+    if (ar === 'katholisch') return window.lumenKirchenjahr(date); // folgt der gewählten Messordnung (messe-1962.js)
+    const k = (window.lumenKirchenjahrNeu || window.lumenKirchenjahr)(date);
     const d = new Date(date.getFullYear(), date.getMonth(), date.getDate()), y = d.getFullYear(), E = easter(y), sun = d.getDay() === 0;
     const bisWeihnacht = Math.round((D(y, 12, 25) - d) / 864e5);
     const FE = { '1-1': 'Neujahr', '1-6': ar === 'ohne' ? 'Dreikönigstag' : 'Epiphanias (Erscheinung des Herrn)', '12-24': 'Heiliger Abend', '12-25': 'Weihnachten', '12-26': ar === 'ohne' ? 'Stephanstag' : 'Zweiter Weihnachtstag', '12-31': 'Silvester' };

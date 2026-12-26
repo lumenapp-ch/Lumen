@@ -58,7 +58,7 @@ function seiteM() {
   li.append(zeile('', 'Heute alles still', 'Morgen ist alles wieder normal.', schalter('still', 'Heute alles still', S.still, v => tun('still', { an: v }))),
     zeile('', 'Diskret anzeigen', 'Ohne Namen und Inhalt, falls jemand mitsieht.', schalter('diskret', 'Diskret anzeigen', S.diskret, v => tun('diskret', { an: v }))),
     zeile('sicherung', 'Hinweise zum Schutz', 'Darauf kann sich deine Vertrauensperson verlassen.', el('span', 'fest', 'Immer an')));
-  box.append(k, li, el('p', 'hin', 'Wecker und Timer klingeln immer.'));
+  box.append(k, li, el('p', 'hin', 'Wecker klingeln immer.'));
 }
 function verschieben(feld, um) {
   const [von, bis] = feld === 'ab' ? [1200, 1560] : [240, 660];

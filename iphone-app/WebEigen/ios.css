@@ -117,7 +117,8 @@ html.ios-nativ:not(.tf-n) body{font-family:-apple-system,BlinkMacSystemFont,syst
 html.ios-nativ:not(.tf-n) h1{font-weight:700!important;letter-spacing:-.02em}
 html.ios-nativ:not(.tf-n) :is(h2,h3,h4){font-weight:600!important;letter-spacing:-.01em}
 html.ios-nativ:not(.tf-n) *{box-shadow:none!important;text-shadow:none!important}
-html.ios-nativ:not(.tf-n) :is(button,.btn,a.btn):not(.sec){background-image:none!important}
+/* Nur Verläufe weg: Knöpfe mit einem Foto (Säulenkarten unter «Alle Kurse») behalten ihr Bild */
+html.ios-nativ:not(.tf-n) :is(button,.btn,a.btn):not(.sec):not(:where([style*="url("])){background-image:none!important}
 /* Knöpfe, die nur aus einem Verlauf bestehen, brauchen dann eine Farbe (sonst weisse Schrift auf Weiss) */
 html.ios-nativ:not(.tf-n) :is(button,.btn,a.btn):is(.go,.kgo){background-color:var(--acc)!important}
 html.ios-nativ:not(.tf-n) .card{border:0!important;border-radius:12px!important}
@@ -135,7 +136,7 @@ html.ios-nativ.th-dunkel:not(.tf-n) :is(input[type=text],input[type=search],inpu
 html.ios-nativ:not(.tf-n) .kopf h1{font-size:34px!important;letter-spacing:-.03em}
 html.ios-nativ:not(.tf-n) #q{height:36px;border:0!important;border-radius:10px!important;font-size:17px}
 html.ios-nativ:not(.tf-n) .grp{font-size:13px;font-weight:400;letter-spacing:0;margin:22px 32px 7px}
-html.ios-nativ:not(.tf-n) :is(.box,.fav){border:0!important;border-radius:12px!important}
+html.ios-nativ:not(.tf-n) :is(.box,.fav:not(.frei)){border:0!important;border-radius:12px!important}
 html.ios-nativ:not(.tf-n) .box .row{border-top:0!important;position:relative;padding:7px 16px;min-height:46px}
 html.ios-nativ:not(.tf-n) .box .row+.row::before{content:'';position:absolute;top:0;left:59px;right:0;border-top:.5px solid #c6c6c8}
 html.ios-nativ:not(.tf-n) .box .row b{font-weight:400;font-size:17px}
@@ -152,11 +153,11 @@ html.ios-nativ:not(.tf-n) .t.lila{background:#8e66b8!important;color:#fff!import
 html.ios-nativ:not(.tf-n) .t.navy{background:#44506f!important;color:#fff!important}
 html.ios-nativ:not(.tf-n) .t.terra{background:#d27136!important;color:#fff!important}
 html.ios-nativ:not(.tf-n) .av{background:#c7c7cc!important}
-html.ios-nativ:not(.th-dunkel):not(.tf-n) :is(.box,.fav){background:#fff!important}
+html.ios-nativ:not(.th-dunkel):not(.tf-n) :is(.box,.fav:not(.frei)){background:#fff!important}
 html.ios-nativ:not(.th-dunkel):not(.tf-n) #q{background:#e3e3e8!important}
 html.ios-nativ:not(.th-dunkel):not(.tf-n) .grp{color:#6d6d72!important}
 html.ios-nativ:not(.th-dunkel):not(.tf-n) .box .row:active{background:#e5e5ea!important}
-html.ios-nativ.th-dunkel:not(.tf-n) :is(.box,.fav){background:#1c1c1e!important}
+html.ios-nativ.th-dunkel:not(.tf-n) :is(.box,.fav:not(.frei)){background:#1c1c1e!important}
 html.ios-nativ.th-dunkel:not(.tf-n) #q{background:#1c1c1e!important}
 html.ios-nativ.th-dunkel:not(.tf-n) .grp{color:#8e8e93!important}
 html.ios-nativ.th-dunkel:not(.tf-n) .box .row+.row::before{border-top-color:#38383a}
@@ -206,20 +207,6 @@ html.ios-nativ.th-dunkel:not(.tf-n) body:has(#mini) :is(.seg,.nav,.heute-b){back
   body:has(#mitte) .links .knoepfe{flex-direction:row}
   body:has(#mitte) .links .knoepfe > *{flex:1}
   body:has(#mitte) .mitte{min-height:0}
-  /* Einführung (Hilfe): nur das aktuelle Kapitel beschriftet, Satz im Bild ganz sichtbar */
-  body:has(#tour) .kapitel button:not(.on){color:transparent!important}
-  body:has(#tour) .kapitel button.on{flex:4}
-  body:has(#tour) .buehne{grid-template-columns:minmax(0,1fr)!important}
-  body:has(#tour) .szene{width:100%!important}
-  body:has(#tour) .satz{font-size:18px!important;padding:0 14px;overflow-wrap:break-word}
-  /* Weiter/Zurück immer sichtbar: am echten iPhone lag der Knopf unter dem Blattrand (21.12.) */
-  #tour{padding:8px 12px 0!important;justify-content:flex-start!important}
-  body:has(#tour) .buehne{overflow:clip!important;min-height:0!important}
-  body:has(#tour) .bild{min-height:215px!important}
-  body:has(#tour) .text{padding:22px 20px 0!important}
-  body:has(#tour) .unten{flex-wrap:wrap;row-gap:10px!important}
-  body:has(#tour) .unten .probe:not(.hidden){order:-1;flex:1 1 100%;justify-content:center}
-  body:has(#tour) .unten{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:14px 20px calc(14px + env(safe-area-inset-bottom))!important;background:linear-gradient(rgba(255,253,249,0),#fffdf9 28%)}
   /* Übersetzer: Sprachen nebeneinander, Knopf darunter */
   .leiste:has(#tausch){flex-wrap:wrap}
   .leiste #von,.leiste #ziel{flex:1 1 30%;min-width:0}
@@ -234,7 +221,6 @@ html.ios-nativ.th-dunkel:not(.tf-n) body:has(#mini) :is(.seg,.nav,.heute-b){back
 #lex{display:none!important}                                   /* Nachschlagen: Lexikon von macOS */
 .upd:has(#updSuchen){display:none!important}                   /* Status: Updates kommen über den App Store */
 body:has(#g) .pin,body:has(#g) #anph{display:none!important}   /* Alle Werkzeuge: Nadel für die Mac-Seitenleiste */
-body:has(#tour) .kapitel{min-width:0}
 /* Akku: Kerzenflackern am Adventskranz nur kurz, nicht endlos (Startseite rechnete im Ruhezustand dauernd mit) */
 html.anim .lkFl{animation-iteration-count:3!important}
 
@@ -364,6 +350,9 @@ body:has(> .app #karte) .liste > .hinweis{display:none}
 .such > input:not(#q):not(.such){background:none!important;border:0!important}
 /* Darstellung und Rechner: volle Breite, Eingabe ohne Balken */
 .ios-nativ .grp:has(> .card){margin:14px 0 0!important;padding:0!important}
+/* Anlaufstellen: Dort sind .grp ganze Abschnitte, keine Überschriften von Listen */
+html.ios-nativ:not(.tf-n):not(.x) section.grp{margin:32px 0 0;font-size:inherit;color:var(--fg)!important}
+html.ios-nativ:not(.tf-n):not(.x):not(.y) :is(.fk,.tafel,.zubeichte,.finden .such,.leiste .thema:not(.an)){background:var(--ios-karte,var(--card))!important;border-color:transparent!important}
 .ios-nativ .anz > input:not(#q):not(.such):not(.x){background:none!important;border-radius:0!important;padding:0!important;min-height:0!important}
 /* Mein Profil: Titel steht in der Kopfleiste, leere Zustands-Kapseln nie zeigen */
 body:has(#ava) .gruss{display:none}
@@ -584,71 +573,7 @@ html.ipad .ov-page #ovSos.tf-nacht .hz-bild{height:calc(100vh + env(safe-area-in
   html.ipad .ov-page #ovSos.tf-nacht .hz-bild{position:relative;height:52vw;background-position:50% 85%}
   html.ipad .ov-page #ovSos.tf-nacht .hz-text{max-width:700px;margin:0 auto}}
 
-/* ---- Einführung «Wo ist was?» (hilfe-ios.js): kleine Bildschirme mit goldenen Zahlen ---- */
-body:has(#tour) .kapitel button{color:transparent!important;padding:0;height:5px;flex:1!important;border-radius:3px}
-body:has(#tour) .kapitel{padding:8px 0}
-html:has(#tour),body:has(#tour){overflow-x:clip} /* sonst klebt die Zeile mit «Weiter» nicht am unteren Rand */
-body:has(#tour) .handy{zoom:.82;margin:16px auto -40px}
-body:has(#tour) .kopf{margin-bottom:8px}
-body:has(#tour) .text h1{font-size:27px;margin-bottom:6px}
-body:has(#tour) .text .lead{font-size:15.5px;margin-bottom:14px;line-height:1.45}
-body:has(#tour) .nr{margin-bottom:5px;text-transform:none;letter-spacing:0;font-size:13.5px}
-body:has(#tour) .text{padding-top:16px!important}
-body:has(#tour) .unten{padding-top:12px!important}
-body:has(#tour) .punkte{gap:2px;margin:0 -8px}
-body:has(#tour) .punkte li{padding:5px 8px;border-radius:12px;align-items:center;transition:background .2s}
-body:has(#tour) .punkte li .pi{margin:0}
-body:has(#tour) .punkte li[data-reiter] span:last-child{font-size:14.5px}
-body:has(#tour) .punkte li b{display:block;font-size:16px;color:#26304f;line-height:1.25}
-body:has(#tour) .punkte li.an{background:#fbefd6}
-.punkte li .ws-zahl,.ws-pin{border:0;padding:0;border-radius:50%!important;background:#a8781f!important;color:#fff!important;font:700 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;display:grid;place-items:center}
-.punkte li .ws-zahl{width:26px!important;height:26px!important}
-.ws{position:relative;width:308px;max-width:100%;height:238px;margin:11px auto;border-radius:22px;background:#f2f2f7;border:1px solid #dccfae;overflow:hidden;display:flex;flex-direction:column;color:#26304f;font:600 13px LumenText,-apple-system,sans-serif}
-.ws-in{flex:1;min-height:0;padding:12px 14px;display:flex;flex-direction:column;gap:9px;position:relative}
-.ws-leiste{height:50px;flex:none;display:flex;background:#fffdf9;border-top:1px solid #e4dccb}
-.ws-leiste button{flex:1;border:0;background:none;padding:0;color:#6d6a66;font:600 11px LumenText,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.ws-leiste svg{width:21px;height:21px}
-.ws-leiste .an{color:#8a6115}
-#tour[data-art=reiter] .ws-leiste .an{background:#fbefd6}
-.ws-ort{position:relative;cursor:pointer}
-.ws-pin{position:absolute;width:24px;height:24px;top:50%;left:-9px;margin-top:-12px;outline:2px solid #fff;z-index:2;transition:transform .2s}
-.ws-ort.an>.ws-pin{transform:scale(1.25)}
-.ws-ort.an::after{content:'';position:absolute;inset:-4px;border:2.5px solid #a8781f;border-radius:14px;pointer-events:none}
-.ws-app{display:inline-grid;place-items:center;border-radius:9px;overflow:hidden}.ws-app svg{display:block;width:34px;height:34px}.ws-app{flex:none;width:34px;height:34px}.ws-app.klein,.ws-app.klein svg{width:23px;height:23px;border-radius:6px}
-.ws-plus{width:34px;height:34px;border-radius:9px;border:1.5px dashed #a8781f;color:#a8781f;display:inline-grid;place-items:center;font-size:20px;font-weight:400;box-sizing:border-box}
-.ws-browser{align-items:center;background:#faf6ee}
-.ws-oben{display:flex;gap:10px;align-self:flex-end;align-items:center;height:32px}
-.ws-punkte{display:flex;gap:4px;padding:12px 8px 12px 18px}.ws-punkte i{width:5px;height:5px;border-radius:50%;background:#a8781f}
-.ws-punkte .ws-pin{left:-10px}
-.ws-not{display:inline-flex;align-items:center;gap:5px;background:#f8e2e4;color:#8e2f3c;border-radius:16px;padding:0 12px 0 9px;height:32px;font-weight:700}.ws-not svg{width:16px;height:16px}
-.ws-logo{width:42px;height:42px;border-radius:11px}
-.ws-feld{flex:none;width:100%;box-sizing:border-box;height:40px;border-radius:13px;background:#fff;border:1px solid #d9bf87;display:flex;align-items:center;gap:8px;padding:0 20px;color:#857a6a}.ws-feld svg{width:16px;height:16px;color:#a8781f}
-.ws-apps{display:flex;gap:16px;padding:4px 22px}.ws-apps .ws-pin{left:-8px}
-.ws-heute{padding-top:0;gap:10px;background:#faf6ee}
-.ws-kopfbild{height:46px;flex:none;margin:0 -14px;background:url(bilder/berge-morgendaemmerung-klein.jpg) center/cover;color:#fff;display:flex;align-items:flex-end;padding:0 16px 7px;font-size:16px;text-shadow:0 1px 5px #0009}
-.ws-kacheln,.ws-saeulen{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;height:60px;flex:none}
-.ws-kacheln span,.ws-saeulen span{border-radius:12px;background:center/cover;position:relative;overflow:hidden;color:#fff;display:flex;align-items:flex-end;padding:7px 10px 7px 20px}
-.ws-kacheln span::before,.ws-saeulen span::before{content:'';position:absolute;inset:0;background:linear-gradient(#0f152a40,#0f152ab8)}.ws-kacheln b,.ws-saeulen b{position:relative}
-.ws-tag{flex:none;display:flex;justify-content:space-between;border-radius:18px;height:34px;padding:0 14px 0 24px;align-items:center;background:linear-gradient(90deg,#fbe3a3,#e6ddd2 45%,#8d8fb8 75%,#26304f)}
-.ws-tag i{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#26304f}.ws-tag i.an{background:#f0b429}.ws-tag svg{width:15px;height:15px}
-.ws-paar{display:flex;gap:16px;padding-left:22px}.ws-paar span:not(.ws-app){display:flex;gap:8px;align-items:center;flex:1}.ws-paar .ws-app{border-radius:6px}
-.ws-titel{font-size:21px;font-weight:700}
-.ws-kurs{background:#fff;border-radius:13px;padding:10px 14px 12px 24px}.ws-kurs small{color:#8a6115;display:block;font-size:12px}.ws-kurs b{font-size:16px}.ws-kurs u{display:block;height:6px;border-radius:3px;background:#eadfcd;margin-top:8px}.ws-kurs u i{display:block;height:6px;width:19%;border-radius:3px;background:#a8781f}
-.ws-saeulen{grid-template-columns:1fr 1fr;height:66px}
-.ws-mehr{gap:7px;padding-top:9px}.ws-mehr .ws-titel{font-size:19px;line-height:1.1}
-.ws-such{height:28px;border-radius:9px;background:#e0e0e6;display:flex;align-items:center;padding-left:24px;color:#6b6b72;font-weight:500}
-.ws-fav{display:flex;justify-content:space-between;background:#fff;border-radius:12px;padding:7px 14px 7px 26px}
-.ws-zeile{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:5px 12px 5px 24px;font-size:14px}.ws-zeile em{margin-left:auto;color:#b9b9be;font-style:normal;font-size:18px;line-height:1}.ws-zeile .ws-app{border-radius:6px}
-.ws-sos{display:flex;align-items:center;justify-content:center;gap:7px;background:#f8e2e4;color:#8e2f3c;border-radius:18px;height:36px;font-weight:700;padding-left:14px}.ws-sos svg{width:16px;height:16px;flex:none}
-.ws-zwei{padding:1px 0}.ws-zwei .ws{height:116px;margin:12px auto}.ws-zwei .ws-oben{align-self:stretch}.ws-oben em{font:700 18px LumenText,sans-serif;margin-right:auto}
-.ws-notort.an::after{border-radius:22px}.ws-notort .ws-pin{left:-13px}
-.ws-navy{background:#44506f;color:#fff}.ws-app.ws-navy svg{width:15px;height:15px}.ws-kopfbild{height:42px}.ws-browser{gap:7px}.ws-logo{width:38px;height:38px}.ws-mehr{gap:6px}.ws-such{flex:none}.ws-fav{flex:none;padding-top:5px;padding-bottom:5px}
-body:has(#tour) .punkte li[data-reiter]{padding:3px 8px}
-@media (max-height:600px){.ws,.ws-zwei .ws{zoom:.78}body:has(#tour) .logo-g,body:has(#tour) .logo-g img{width:104px;height:104px}body:has(#tour) .bild{min-height:180px!important}}
 /* iPad: Leiste links */
-.ws.ws-breit{flex-direction:row-reverse;width:370px;height:262px}.ws-breit .ws-leiste{width:78px;height:auto;flex-direction:column;border-top:0;border-right:1px solid #e4dccb;padding:8px 0}.ws-breit .ws-leiste button{flex:0 0 46px}
-.ws-breit .ws-in{min-width:0}.ws-breit .ws-leiste .ws-not{font-size:11px;padding:0 5px;gap:3px;height:28px;justify-content:center}.ws-breit .ws-leiste>.ws-not,.ws-breit .ws-notort{margin:auto 4px 0}.ws-breit .ws-notort .ws-not{display:flex}.ws-breit .ws-notort .ws-pin{left:50%;top:-14px;margin-left:-12px}
-@media (min-width:700px){.ws-zwei .ws{width:370px}}
 
 /* ---------- Eine ruhige Gestaltung für alle Seiten (24.12., Wunsch: «muss professionell sein», nicht zu voll, nicht zu leer) ----------
    Regeln für beide Stile: Beschriftungen in normaler Schrift statt goldener Grossbuchstaben, eine Fläche statt Kasten im Kasten,
@@ -909,3 +834,154 @@ html:not(.tf-n):not(.x):not(.y) :is(.held,.hero) .lab:not(.z){color:rgba(255,255
 .wbrest>summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;list-style-position:inside}
 /* «Meine Routinen»: Name der Tageszeit bündig mit den Schritten darunter */
 html body .ro>header{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+
+/* ---------- Weniger auf einmal (25.12., Wunsch: «wie viel auf einer Seite gezeigt wird … schön aufgeräumt und übersichtlich») ----------
+   Jede Seite zeigt eine Hauptsache. Volle Seiten haben oben Reiter, Kurse gehen Schritt für Schritt, Listen beginnen kurz. */
+.rtweg,.sweg{display:none!important}
+@media (max-width:700px){
+  .rt{display:flex;gap:2px;margin:6px 0 20px;padding:2px;border-radius:10px;background:var(--ruhe-feld);overflow-x:auto;scrollbar-width:none}
+  html:not(.tf-n):not(.x):not(.y) .rt>button{flex:1 0 auto;min-width:0;min-height:36px;padding:0 6px!important;border:0!important;border-radius:8px!important;background:none!important;color:var(--fg)!important;font:500 14.5px LumenText,-apple-system,sans-serif!important;white-space:nowrap;box-shadow:none!important}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y) .rt>button{font-family:-apple-system,system-ui,sans-serif!important}
+  html:not(.tf-n):not(.x):not(.y) .rt>button[aria-selected=true]{background:var(--ios-karte,var(--card,#fff))!important;font-weight:600!important;box-shadow:0 1px 4px rgba(0,0,0,.14)!important}
+  html.th-dunkel:not(.tf-n):not(.x):not(.y) .rt>button[aria-selected=true]{background:#636366!important}
+  html:not(.tf-n):not(.x):not(.y) :is(.mehrzeigen,.szur){display:block;border:0!important;background:none!important;color:var(--acc)!important;font:600 17px LumenText,-apple-system,sans-serif!important;min-height:48px;padding:0!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y) .mehrzeigen{margin:10px auto;width:100%;text-align:center}.mehrzeigen[hidden]{display:none!important}
+  html:not(.tf-n):not(.x):not(.y) .sweiter{display:block;width:100%;min-height:52px;margin:26px 0 0;border:0!important;border-radius:16px!important;background:var(--acc,#a8781f)!important;color:#fff!important;font:600 17px LumenText,-apple-system,sans-serif!important}.sweiter[hidden]{display:none!important}
+
+  /* Heute: Gruss, zwei Bilder, der nächste Schritt */
+  body.heuteneu .pfad.zu:has(.tf-dran) .pt:not(.tf-dran),body.heuteneu .pfad.tf-pfad.zu:has(.tf-dran)::before{display:none!important}
+  body.heuteneu .page .main .today:not(.ta){padding-top:20px!important}
+  body.heuteneu .page .links>.tf-saeule,body.heuteneu .page .links>.heute.tf-heute{min-height:176px!important;border-radius:20px!important}
+  body.heuteneu .page .wrap{padding-top:16px!important}body.heuteneu #hliste:empty{display:none}
+  body.heuteneu .page #sos{margin-top:18px}
+  body.heuteneu .page .band{padding:26px 0 20px!important}
+
+  /* Kurse */
+  .kurse:is(.kursheim,.kurstag):has(#aktiv:not(.hidden)) #tabs{display:none}
+  .kursheim #aktiv>:not(#kheim,.klappliste,#neu,#schwer),.kurstag #aktiv>:not(.skopf,.sbal,#heute,#neu){display:none!important}
+  .kursheim #neu{margin-top:18px}
+  #kheim h1{font:600 34px/1.15 LumenTitel,Georgia,serif;margin:10px 0 22px}.ios-nativ #kheim h1{font-family:-apple-system,system-ui,sans-serif;font-weight:700}
+  #kheim .kname{font-size:20px!important;margin:0 0 10px}
+  html:not(.tf-n):not(.x):not(.y) #kheim .kheute{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;width:100%;min-height:300px;padding:22px!important;border:0!important;border-radius:24px!important;background-color:#26304f;background-position:center;background-size:cover;color:#fff!important;text-align:left;position:relative;overflow:hidden;isolation:isolate}
+  #kheim .kheute::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(14,20,42,.05) 25%,rgba(14,20,42,.82))}
+  #kheim .kheute .kt1{font-size:16px;font-weight:500;color:#fff}#kheim .kheute b{font:600 30px/1.15 LumenTitel,Georgia,serif;margin:4px 0 18px;color:#fff}
+  #kheim .kheute i{--rot-w:#fff;--rot-d:#26304f;font:600 16px LumenText,-apple-system,sans-serif;background:var(--rot-w);color:var(--rot-d);border-radius:22px;padding:12px 22px}
+  #kheim .kbar{height:4px;border-radius:2px;background:var(--ruhe-feld);margin:16px 4px 0;overflow:hidden}#kheim .kbar i{display:block;height:100%;background:var(--acc);border-radius:2px}
+  html:not(.tf-n):not(.x):not(.y) #kheim .kandere{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin-top:24px;padding:0 16px!important;border:0!important;border-radius:14px!important;background:var(--ios-karte,var(--card))!important;color:var(--fg)!important;font-size:17px;text-align:left}
+  html:not(.ios-nativ):not(.tf-n):not(.x):not(.y) #kheim .kandere{border:1px solid var(--bd)!important}
+  #kheim .kandere b{flex:1;font-weight:600}#kheim .kandere small{color:var(--mut);font-size:15px}#kheim .kandere::after{content:'›';font-size:22px;opacity:.35}#kheim .kandere+.kandere{margin-top:10px}
+  .kfragen:has(>#fragen.hidden),.block:has(>.kfragen>#fragen.hidden){display:none}.kfragen #fragen{padding:0 0 16px!important}
+  .skopf{display:flex;align-items:center;justify-content:space-between}.skopf .swo{color:var(--mut);font-size:15px}
+  .sbal{display:flex;gap:6px;margin:2px 0 26px}.sbal i{flex:1;height:4px;border-radius:2px;background:var(--ruhe-feld)}.sbal i.an{background:var(--acc)}
+  .kurstag #heute h2#hTitel{font-size:30px;margin-top:0}.kurstag #heute .vers{background:none!important;padding:0!important;margin:14px 0 20px!important;box-shadow:none}
+  .kurstag #heute .imp{font-size:18px;line-height:1.6}.kurstag #hAbschnitt{display:none}
+  .kurstag #heute .box{margin:0 0 14px;padding:18px!important}.kurstag #heute .box .t{font-size:17px;line-height:1.5}
+
+  /* Tagesheiliger */
+  .tagruhig #sprung{display:none!important}.tagruhig #lesungen{margin:0}.tagruhig #note{margin-top:20px}
+  /* Haushalt */
+  .rt~.kpi.rtweg~.nurueb{display:none!important}
+  body:has(#add.add) .grid:not(:has(.c:not(.rtweg))){display:none}
+  /* Beichte: zuerst fragen, wo; die Orte als kurze Zeilen */
+  .beichteruhig #held p{display:none}.beichteruhig .hinweis{font-size:14px}
+  .beichteruhig:has(#liste .wo):not(.alleorte) :is(.teil,#filter,#von,.hinweis){display:none!important}
+  .beichteruhig:not(:has(#liste .wo)) .mehrzeigen:not(#liste *),.beichteruhig.alleorte .teil~.mehrzeigen,.beichteruhig.alleorte .mehrzeigen:has(+.teil){display:none!important}
+  .beichteruhig #liste .wo{display:none}
+  .beichteruhig #liste.liste{display:block;background:var(--ios-karte,var(--card));border-radius:14px;overflow:hidden}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .beichteruhig #liste>.k{margin:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none;padding:12px 16px!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .beichteruhig #liste>.k+.k{border-top:1px solid var(--ruhe-linie)!important}
+  .beichteruhig #liste>.k:not(.offen) :is(.kn,.art,.tag,.pill){display:none!important}
+
+  /* Anlaufstellen: in der Übersicht zuerst nur die Favoriten */
+  .hilferuhig #liste:has(>.favoriten)>:not(.favoriten){display:none!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) body:not(.hilferuhig) #liste+.mehrzeigen,html:not(.tf-n):not(.x):not(.y):not(.z) #liste:not(:has(>.favoriten))+.mehrzeigen{display:none!important}
+
+  /* Darstellung */
+  html:not(.tf-n):not(.x):not(.y) .dzeile{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0!important;border:0!important;background:none!important;color:var(--fg)!important;font:400 17px LumenText,-apple-system,sans-serif!important;text-align:left;box-shadow:none!important}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y) .dzeile{font-family:-apple-system,system-ui,sans-serif!important}
+  .dzeile::after{content:'›';font-size:22px;opacity:.35}.dzeile[aria-expanded=true]::after{transform:rotate(90deg)}
+  .card.dzu>:not(.dzeile){display:none!important}.card:has(>.dzeile) h2{display:none!important}
+  html:not(.tf-n):not(.x):not(.y) .grp>.card:has(>.dzeile){display:block;margin:0!important;border-radius:0;padding:0 16px!important;border:0!important;box-shadow:none}
+  html:not(.tf-n):not(.x):not(.y) .grp>.card:has(>.dzeile):not(.dzu){padding-bottom:18px!important}
+  html:not(.tf-n):not(.x):not(.y) .grp>.card:has(>.dzeile)+.card:has(>.dzeile){border-top:1px solid var(--ruhe-linie)!important}
+  .grp:has(>.card>.dzeile){border-radius:14px;overflow:hidden;background:var(--ios-karte,var(--card))}
+
+  /* Tagebuch */
+  .klappliste .card.word{padding:0!important;margin-bottom:14px;background:none!important;box-shadow:none}.klappliste .card.word .label:first-child{display:none}
+}
+@media (max-width:700px){
+  html:not(.tf-n):not(.x):not(.y):not(.z):not(.w) body.heuteneu .main .today{background:none!important}
+  html:not(.tf-n):not(.x):not(.y) .fav.frei{background:none!important;border:0!important;border-radius:0;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y) .themen .th{border:0!important;background:var(--ios-karte,var(--card))!important;color:var(--fg)!important}
+  html:not(.ios-nativ):not(.tf-n):not(.x):not(.y) .themen .th{border:1px solid var(--bd)!important}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y) :is(.mehrzeigen,.szur,.sweiter,.themen .th,#zurueck){font-family:-apple-system,system-ui,sans-serif!important}
+  .nurueb+*{margin-top:22px}.sweiter.nurueb{margin:18px 0 24px!important}
+}
+@media (max-width:700px){
+  html.ios-nativ:not(.tf-n):not(.x):not(.y):not(.z):not(.w):not(.v) body.heuteneu .page .main #today.c.today{background:none!important;box-shadow:none!important}
+  .grp>.card:has(>label>#illu),.grp>.card:has(#illu){display:none!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .kurse.kurstag #heute .vers{background:none!important}
+  #kheim .kheute{min-height:270px!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .fav .plus .t{background:none!important;border:1.5px dashed var(--ruhe-linie)!important;color:var(--mut)!important}
+}
+@media (max-width:700px){
+  .themen .th{min-height:96px;gap:12px}.themen{margin-top:20px}
+}
+@media (max-width:700px){
+  /* Sparziele: Betrag in eigener Zeile, die drei Knöpfe passen nebeneinander */
+  body .ziel .akt{flex-wrap:wrap}
+  body .ziel .akt input{flex:1 1 100%;width:auto;min-width:0}
+  body .ziel .akt button{flex:1 1 auto;white-space:nowrap}
+}
+@media (max-width:700px){
+  /* Wecker: eine grosse Zeit (25.12.) */
+  .weckerlaeuft .weckerruhig{display:none!important}
+  .weckerruhig{text-align:center;padding:26px 18px 6px!important}
+  .wtitel{font-size:17px;color:var(--mut)}.winfo{font-size:15px;color:var(--mut)}
+  .wzahl{display:flex;align-items:center;justify-content:center;gap:10px}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .wzahl input{flex:0 1 168px;width:168px;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0;height:112px;text-align:center;font:300 96px/1.1 LumenText,-apple-system,sans-serif!important;letter-spacing:-.03em;color:var(--fg)!important;appearance:textfield;-webkit-appearance:none}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y):not(.z) .wzahl input{font-family:-apple-system,system-ui,sans-serif!important}
+  .wzahl input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .wzahl button{flex:none;width:48px;height:48px;min-height:0;padding:0!important;border:0!important;border-radius:50%!important;background:var(--ruhe-feld)!important;color:var(--fg)!important;font:400 26px/1 LumenText,-apple-system,sans-serif!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y) .weckerruhig #eGo{display:block;width:100%;min-height:54px;margin:26px 0 18px;border:0!important;border-radius:16px!important;background:var(--acc,#a8781f)!important;color:#fff!important;font:600 18px LumenText,-apple-system,sans-serif!important}
+  .wchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .wchips button{min-height:44px;padding:0 16px!important;border:0!important;border-radius:22px!important;background:var(--ruhe-feld)!important;color:var(--fg)!important;font:500 15px LumenText,-apple-system,sans-serif!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .wchips button.an{box-shadow:inset 0 0 0 2px var(--acc)!important}
+  .weckerruhig .eigenauf{text-align:left}.weckerruhig .eigenauf>*:not(summary){margin-bottom:16px}.weckerruhig .eigenauf #zuFokus{display:block;font-size:15px!important}
+  /* Tagebuch: eine Frage nach der anderen */
+  .tbkopf{display:none}.tbweg .tbkopf{display:block}
+  .tbweg header,.tbweg main>:not(.tbpfad):not(.tbda):not(.tbkopf),.tbweg .tbpfad>:not(.tbpfad):not(.tbda){display:none!important}
+  .tbweg main.tbx,.tbweg main .tbpfad,.tbweg main :is(.klappbar.klappzu,.klappblock)>:is(.tbpfad,.tbda):not(.hidden),.tbweg main .tbda:not(.hidden){display:block!important}
+  html:not(.tf-n):not(.x) .tbweg .tbpfad{border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y) .tbweg .card.tbda{background:var(--ios-karte,var(--card))!important;border-radius:16px!important;padding:22px 18px!important}
+  body:not(.tbweg) .sweiter.tbkopf.tbkopf.tbkopf.tbkopf.tbkopf{display:none!important}
+  html .tbweg.meintag .tbfrage.tbfrage{font:700 28px/1.2 LumenTitel,Georgia,serif!important;margin:0 0 18px!important}.tbfrage:empty{display:none}
+  html.ios-nativ .tbweg.meintag .tbfrage.tbfrage{font-family:-apple-system,system-ui,sans-serif!important}
+  .tbweg .skopf .szur{width:auto}
+  html .meintag .card.tbstart.tbstart h2{margin:0!important;font-size:22px!important;color:var(--fg)!important}.tbstart p{margin:6px 0 0;color:var(--mut)}.tbstart .sweiter{margin-top:18px!important}
+  html:not(.tf-n):not(.x):not(.y) .meintag .card.tbstart{padding:20px 18px!important}
+  main.readonly .tbstart{display:none!important}
+  /* Beichte: Vorbereitung, dann die drei nächsten Orte */
+  .bvor{margin:24px 0 8px;background:var(--ios-karte,var(--card));border-radius:16px;padding:0 18px}html.ios-nativ .bvor{border:0}
+  .bvor.bvor ol.binhalt:not([hidden]){display:block;padding:0 0 8px}.bvor .bgebet.bgebet{padding:0 0 18px}
+  .beichteruhig:not(.alleorte):not(:has(#liste .wo)) :is(#filter,#karte,.hinweis,#liste>.k:nth-child(n+4),#liste>.mehr){display:none!important}
+  html .beichteruhig .bweitere.bweitere.bweitere{display:none!important}
+  html .beichteruhig:not(.alleorte):not(:has(#liste .wo)) .bweitere.bweitere.bweitere.bweitere{display:block!important}
+  .beichteruhig .teil{min-height:0!important;height:auto!important}.beichteruhig #liste.liste{max-height:none!important}
+  html .beichteruhig .bweitere{width:100%;text-align:center}
+  .beichteruhig #von{display:block!important;line-height:1.5}
+  /* Läuft er, steht die Uhr gross in der Mitte */
+  #lauf .uhr{display:block!important;text-align:center;padding:14px 0}#lauf .ring{margin:0 auto 18px}#lauf .kn{justify-content:center}
+  html:not(.ios-nativ) .beichteruhig #liste.liste{border:1px solid var(--bd)}.beichteruhig #held h1{text-wrap:balance}
+  /* Gewissenserforschung: ein Gebot nach dem anderen */
+  .gewissen .bgew{padding:14px 20px 40px}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .bvor .bgzeile{width:100%;min-height:54px;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--fg)!important;font:600 18px LumenText,-apple-system,sans-serif!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .bvor .bgzeile~.bgzeile{border-top:1px solid var(--ruhe-linie)!important}
+  html.ios-nativ:not(.tf-n):not(.x):not(.y):not(.z) :is(.bvor .bgzeile,.bfrage){font-family:-apple-system,system-ui,sans-serif!important}
+  html .bgew h2{font-weight:700}html.ios-nativ .bgew h2{font-family:-apple-system,system-ui,sans-serif}
+  .bfragen{background:var(--ios-karte,var(--card))}html.ios-nativ .bfragen{border:0}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .bfrage{padding:15px 52px 15px 18px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--fg)!important;font:400 17px/1.4 LumenText,-apple-system,sans-serif!important;box-shadow:none!important}
+  html:not(.tf-n):not(.x):not(.y):not(.z) .bfrage+.bfrage{border-top:1px solid var(--ruhe-linie)!important}
+  /* Haushaltsbuch: Namen der Kategorien ganz ausgeschrieben, unter dem Ring */
+  .donut{flex-direction:column;align-items:stretch;gap:12px}.donut svg{align-self:center;width:180px;height:180px}.donut .leg{font-size:16px}.donut .leg div{display:flex!important;min-height:38px;width:100%;box-sizing:border-box}.donut .leg span{flex:1 1 auto!important;white-space:normal!important}.donut .leg div>:last-child{flex:none!important;margin-left:auto;text-align:right}
+}

@@ -15,7 +15,7 @@ enum Web {
 final class LumenSchemeHandler: NSObject, WKURLSchemeHandler {
     static let types: [String: String] = [
         "html": "text/html", "js": "text/javascript", "css": "text/css", "json": "application/json",
-        "png": "image/png", "svg": "image/svg+xml", "txt": "text/plain", "woff2": "font/woff2", "jpg": "image/jpeg", "jpeg": "image/jpeg", "mjs": "text/javascript"
+        "png": "image/png", "svg": "image/svg+xml", "txt": "text/plain", "woff2": "font/woff2", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "mjs": "text/javascript"
     ]
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
@@ -123,6 +123,14 @@ final class Diary {
             if !days.isEmpty { save(sync: false) }
         }
     }
+
+    #if DEBUG
+    /// Beispieleinträge für die Bilder im App Store (Vorschau in LumenApp.swift), ohne laufenden Notfall vom vorigen Bild
+    func vorschau(tage: [String: Any], config: [String: Any], meilensteine: [Int]) {
+        data = ["days": tage, "config": config.merging(["v19": true]) { $1 }, "milestones": meilensteine]
+        save(sync: false)
+    }
+    #endif
 
     var config: [String: Any] { data["config"] as? [String: Any] ?? [:] }
     var days: [String: Any] {
@@ -884,6 +892,9 @@ final class PageModel: NSObject, ObservableObject, WKNavigationDelegate {
     func stilSkript() {
         let ucc = webView.configuration.userContentController
         ucc.removeAllUserScripts()
+        #if DEBUG
+        if let u = Vorschau.uhrSkript { ucc.addUserScript(WKUserScript(source: u, injectionTime: .atDocumentStart, forMainFrameOnly: false)) }
+        #endif
         ucc.addUserScript(WKUserScript(source: "document.documentElement.classList.toggle('ios-nativ', \(Look.nativ));document.documentElement.classList.toggle('kind', \(Kinder.shared.aktiv));" + Self.textJS,
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }

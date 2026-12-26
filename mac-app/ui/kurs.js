@@ -99,7 +99,7 @@ function lektion() {
   // Wissen
   const w = karte('wissen', 'buch', 'Gut zu wissen');
   for (const p of l.p) w.append(el('p', '', T(p)));
-  const zus = stand.ls && l.ls && l.ls[stand.ls];
+  const LS = { ...l.ls, ...(ar() === 'katholisch' ? null : l.lsc), ...(ohne() ? l.lso : null) }, zus = stand.ls && LS[stand.ls];
   if (zus) w.append(el('div', 'zusatz', T(zus)));
   box.append(w);
   // Glaube oder Gedanke, mit Bibelwort

@@ -120,17 +120,18 @@ enum Tagesablauf {
     }
 }
 
-/// Kleine Karte unter der Suche: eine Sache, die jetzt dran ist (nur, wenn «Mein Tagesablauf» eingeschaltet ist)
-struct TagesKarte: View {
+/// Kleine Karte unter den Web-Apps im Browser: nur, wenn «Mein Tagesablauf» gerade etwas ruhen lässt, damit man es kurz öffnen kann.
+/// Was jetzt dran ist, zeigt die Seite «Heute» (ui/start.js).
+struct TagesRuhe: View {
     @State private var tag: [String: Any] = [:]
     private let takt = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
-    private static let symbol = ["morgen": "sunrise", "arbeit": "briefcase", "abend": "moon", "ruhetag": "leaf"]
 
     private func laden() { tag = Tagesablauf.ansicht() }
 
     var body: some View {
+        let ruhe = tag["ruhe"] as? String ?? "", ausnahme = tag["ausnahme"] as? Bool == true
         VStack(spacing: 0) {   // kein Group: leer würde es nie «onAppear» bekommen
-            if let k = tag["karte"] as? [String: Any], let teil = k["teil"] as? String { karte(k, teil).padding(.top, 30) }
+            if !ruhe.isEmpty || ausnahme { karte(ruhe, ausnahme).padding(.top, 30) }
         }
         .onAppear(perform: laden)
         .onReceive(takt) { _ in laden() }
@@ -138,42 +139,20 @@ struct TagesKarte: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in laden() }
     }
 
-    private func karte(_ k: [String: Any], _ teil: String) -> some View {
-        let punkte = k["punkte"] as? [[String: Any]] ?? [], p = punkte.first { $0["jetzt"] as? Bool == true }
-        let eigen = p?["eigen"] as? Bool == true, titel = p?["t"] as? String ?? k["titel"] as? String ?? ""
-        let knopf = k["knopf"] as? [String: Any], ruhe = tag["ruhe"] as? String ?? "", ausnahme = tag["ausnahme"] as? Bool == true
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 7) {
-                Image(systemName: Self.symbol[teil] ?? "sun.max").accessibilityHidden(true)
-                Text(verbatim: I18n.satz(k["label"] as? String ?? "")).fontWeight(.bold)
-                Spacer(minLength: 8)
-                Text(verbatim: I18n.satz(k["bis"] as? String ?? "")).foregroundStyle(Theme.muted)
+    private func karte(_ ruhe: String, _ ausnahme: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(verbatim: I18n.satz(ruhe.isEmpty ? "Für jetzt geöffnet" : ruhe)).foregroundStyle(Theme.muted)
+            Spacer(minLength: 4)
+            Button { Tagesablauf.tun(ausnahme ? "zu" : "kurz") } label: {
+                Text(verbatim: I18n.t(ausnahme ? "Wieder ruhen lassen" : "Kurz öffnen")).fontWeight(.semibold).foregroundStyle(Theme.accent).padding(.vertical, 8).contentShape(Rectangle())
             }
-            .font(.footnote).foregroundStyle(Theme.accent)
-            Text(verbatim: eigen ? titel : I18n.satz(titel)).font(.system(.title3, design: .serif).weight(.semibold)).foregroundStyle(Theme.titel)
-                .lineLimit(2).padding(.top, 8).accessibilityAddTraits(.isHeader)
-            if let s = p?["s"] as? String, !s.isEmpty { Text(verbatim: I18n.satz(s)).font(.subheadline).foregroundStyle(Theme.muted).padding(.top, 2) }
-            if let knopf, let id = knopf["k"] as? String {
-                Button { Tagesablauf.tun("punkt", id) } label: { Text(verbatim: I18n.satz(knopf["t"] as? String ?? "")) }
-                    .buttonStyle(LumenButtonStyle()).padding(.top, 13)
-            }
-            if !ruhe.isEmpty || ausnahme {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(verbatim: I18n.satz(ruhe.isEmpty ? "Für jetzt geöffnet" : ruhe)).foregroundStyle(Theme.muted)
-                    Spacer(minLength: 4)
-                    Button { Tagesablauf.tun(ausnahme ? "zu" : "kurz") } label: {
-                        Text(verbatim: I18n.t(ausnahme ? "Wieder ruhen lassen" : "Kurz öffnen")).fontWeight(.semibold).foregroundStyle(Theme.accent).padding(.vertical, 8).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-                .font(.footnote).padding(.top, 6)
-            }
+            .buttonStyle(.plain)
         }
-        .padding(16)
+        .font(.footnote)
+        .padding(.horizontal, 16).padding(.vertical, 8)
         .frame(maxWidth: 460, alignment: .leading)
         .background(Theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.border.opacity(0.7)))
-        .shadow(color: Theme.shadow.opacity(0.08), radius: 11, y: 6)
     }
 }

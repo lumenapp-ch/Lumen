@@ -20,6 +20,7 @@ function rauschen(k) {
   if (/^[.#@[\w-][\w\s.#>:,\-()[\]="'*~+^$]*$/.test(t) && !WORT.test(t) && !/^\p{Lu}[\p{Ll}-]+( [\p{L}-]+)*[.!?:…]?$/u.test(t)) return true;
   if (/[;{}]/.test(t) && /[\w-]+:\s*[\w#.-]+/.test(t) && !/[.!?] \p{Lu}/u.test(t)) return true;
   if (/^[\p{Ll}\d_\-./#]+$/u.test(t)) return true; // ein Wort klein geschrieben: Kennung oder Teil eines Satzes
+  if (/^(?:(?:\d )?\p{Lu}\p{Ll}* \d[\d,.;\- ]*\/{0,2})+$/u.test(t)) return true; // nur Schriftstellen («Röm 13,11-14/Lk 21,25-33»), Lumen schreibt sie selbst um
   if (/^(if|try|for|return|const) ?[({]|^\/\/|^# /.test(t)) return true;
   return false;
 }
