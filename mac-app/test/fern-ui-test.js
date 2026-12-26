@@ -12,6 +12,7 @@ const BILDER = process.argv[2], SPRACHE = process.argv[3] || 'de';
       window.befehle = []; let st = { ok: true, stand: 'wartet', link, vp: '', geht: true, schuetzen: false, gemeldet: '' };
       window.lumen = new Proxy({ settings: async (k, a) => {
         if (k !== 'fern') return { ok: true };
+        if (a.nr) window.nr = a.nr;
         window.befehle.push(a.cmd + (a.an === undefined ? '' : ':' + a.an));
         if (a.cmd === 'pruefen') st = { ...st, stand: 'bestaetigt', vp: 'Paul', frage };
         if (a.cmd === 'meldungen') st = { ...st, frage: false, an: a.an };
@@ -29,9 +30,14 @@ const BILDER = process.argv[2], SPRACHE = process.argv[3] || 'de';
   await bild(p, '1-einladen'); await einfuegen(p); await p.waitForSelector('.fernliste');
   assert.match(await p.textContent('#fern h2'), /Paul/); assert.strictEqual(await p.locator('.fernliste li').count(), 5);
   assert.deepStrictEqual(await p.evaluate(() => window.befehle), ['stand', 'pruefen'], 'vor der Zustimmung geschieht nichts'); await bild(p, '2-zustimmen');
-  await p.click('.fernreihe .go'); await p.waitForFunction(() => window.befehle.includes('anwenden')); await p.waitForFunction(() => !document.querySelector('.fernreihe'));
+  // Eigene Handynummer: freiwillig, gefragt, bevor etwas hinausgeht
+  await p.click('.fernreihe .go'); await p.waitForSelector('#fern input[type=tel]'); assert.deepStrictEqual(await p.evaluate(() => window.befehle), ['stand', 'pruefen']); await bild(p, '2b-nummer');
+  await p.click('.fernreihe .go'); assert.ok(await p.textContent('.fernmsg')); await p.fill('#fern input[type=tel]', '079 123 45 67');
+  await p.click('.fernreihe .go'); await p.waitForFunction(() => window.befehle.includes('anwenden')); assert.strictEqual(await p.evaluate(() => window.nr), '079 123 45 67'); await p.waitForFunction(() => !document.querySelector('.fernreihe'));
   assert.deepStrictEqual(await p.evaluate(() => window.befehle), ['stand', 'pruefen', 'meldungen:true', 'anwenden']); assert.strictEqual(await p.locator('.fernklein').count(), 2); await bild(p, '3-verbunden'); assert.ok(!p.fehler, p.fehler);
   p = await offen(true); await einfuegen(p); await p.click('.fernzweit:has-text("Ohne")'); await p.waitForFunction(() => window.befehle.includes('anwenden')); assert.ok(await p.evaluate(() => window.befehle.includes('meldungen:false')));
+  p = await offen(true); await einfuegen(p); await p.click('.fernreihe .go'); await p.click('.fernreihe .fernzweit'); await p.waitForFunction(() => window.befehle.includes('anwenden')); // «Lieber nicht»
+  assert.ok(await p.evaluate(() => window.befehle.includes('meldungen:true') && window.nr === undefined));
   p = await offen(false); await einfuegen(p); await p.waitForFunction(() => window.befehle.includes('anwenden')); assert.ok(!await p.evaluate(() => window.befehle.some(b => b.startsWith('meldungen'))), 'ohne Handy keine Frage');
   await br.close(); console.log('fern-ui-test: ok');
 })().catch(e => { console.error(e); process.exit(1); });

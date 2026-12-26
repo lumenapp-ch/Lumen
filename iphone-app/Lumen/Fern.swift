@@ -26,6 +26,8 @@ final class Fern: ObservableObject {
 
     @Published private(set) var offen: Offen?
     @Published private(set) var zusage: Zusage?
+    /// Nach «Verbinden», bevor etwas hinausgeht: Frage nach der eigenen Handynummer (freiwillig)
+    @Published var nummerFrage = false
     @Published var schritt: Schritt?
     /// In diesem Programmlauf eben verbunden: Einrichtung und Blatt zeigen, wie es weitergeht
     var verbunden: Bool { schritt != nil }
@@ -48,7 +50,8 @@ final class Fern: ObservableObject {
         let paar = P256.KeyAgreement.PrivateKey(), pub = paar.publicKey.x963Representation
         schritt = ["verbunden": .frage, "code": .code, "spaeter": .spaeter, "gesetzt": .gesetzt][art]
         offen = verbunden ? nil : Offen(i: Self.kennung(pub), d: paar.rawRepresentation, p: pub)
-        zusage = art == "zusage" ? Zusage(i: "", key: Data(), pw: "", name: "Paul", abo: .init(id: "", e: "", p: "", a: "", vp: "", vd: "", g: "", seit: 0)) : nil
+        nummerFrage = art == "nummer"
+        zusage = art == "zusage" || art == "nummer" ? Zusage(i: "", key: Data(), pw: "", name: "Paul", abo: .init(id: "", e: "", p: "", a: "", vp: "", vd: "", g: "", seit: 0)) : nil
     }
     #endif
 
@@ -106,15 +109,24 @@ final class Fern: ObservableObject {
         }
         let name = String((a.n ?? "").filter { $0.isLetter || $0.isNumber || " .'’-".contains($0) }.prefix(30)).trimmingCharacters(in: .whitespaces)
         let z = Zusage(i: o.i, key: r.key, pw: r.pw, name: name, abo: t.s.flatMap { WebPush.aboAusLink($0, r.key) })
+        nummerFrage = false
         if z.abo != nil { zusage = z } else { await abschliessen(z, meldungen: false) }
     }
 
     /// «Verbinden» oder «Ohne Meldungen verbinden»
     func zustimmen(meldungen: Bool) async {
         guard !laeuft, let z = zusage else { return }
+        if meldungen, !nummerFrage, Diary.shared.meineNummer.isEmpty { nummerFrage = true; return }
         laeuft = true; defer { laeuft = false }
         fehler = ""
         await abschliessen(z, meldungen: meldungen)
+    }
+
+    /// Antwort auf die Frage nach der eigenen Nummer (leer = «Lieber nicht»). Zugestimmt wurde schon davor mit «Verbinden».
+    func nummerAntwort(_ t: String) async {
+        guard nummerFrage else { return }
+        if !t.isEmpty { Diary.shared.meineNummerSetzen(t) }
+        await zustimmen(meldungen: nummerFrage)
     }
 
     private func abschliessen(_ z: Zusage, meldungen: Bool) async {
@@ -124,6 +136,7 @@ final class Fern: ObservableObject {
         Self.vergessen()
         gemeldet = false
         if meldungen, let abo = z.abo { Meldung.ausAntwort(abo); gemeldet = true }
+        nummerFrage = false
         offen = nil; zusage = nil; codeOffen = true; schritt = .frage
     }
 
@@ -200,6 +213,7 @@ struct FernInhalt: View {
     let knopf: LocalizedStringKey
     let weiter: () -> Void
     @State private var kopiert = false
+    @State private var nummer = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -209,7 +223,7 @@ struct FernInhalt: View {
             case .spaeter: spaeter
             case .gesetzt: gesetzt
             case nil:
-                if let z = fern.zusage { zustimmung(z) } else if let link = fern.link { einladung(link) }
+                if let z = fern.zusage { if fern.nummerFrage { nummerFragen(z) } else { zustimmung(z) } } else if let link = fern.link { einladung(link) }
                 if !fern.fehler.isEmpty { Text(fern.fehler).font(.footnote).foregroundStyle(Theme.bad) }
             }
         }
@@ -276,6 +290,25 @@ struct FernInhalt: View {
             Button(fern.laeuft ? "Verbinde …" : "Verbinden") { Task { await fern.zustimmen(meldungen: true) } }
                 .buttonStyle(LumenButtonStyle())
             Button("Ohne Meldungen verbinden") { Task { await fern.zustimmen(meldungen: false) } }
+                .buttonStyle(LumenButtonStyle(secondary: true))
+        }
+        .disabled(fern.laeuft)
+    }
+    @ViewBuilder private func nummerFragen(_ z: Fern.Zusage) -> some View {
+        Group { if z.name.isEmpty { Text("Wie kann sie dich erreichen?") } else { Text("Wie kann \(z.name) dich erreichen?") } }
+            .font(.title.weight(.semibold))
+        Text("Bittest du um Hilfe, kann dich deine Vertrauensperson mit einem Tipp anrufen.").foregroundStyle(Theme.muted)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Deine Handynummer").font(.headline).accessibilityHidden(true)
+            TextField("079 …", text: $nummer).keyboardType(.phonePad).textContentType(.telephoneNumber).font(.title3)
+                .accessibilityLabel(Text("Deine Handynummer"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).card()
+        Text("Sie geht nur mit, wenn du um Hilfe bittest, und nur deine Vertrauensperson kann sie lesen.").font(.callout).foregroundStyle(Theme.muted)
+        VStack(spacing: 10) {
+            Button(fern.laeuft ? "Verbinde …" : "Weiter") { Task { await fern.nummerAntwort(nummer) } }
+                .buttonStyle(LumenButtonStyle()).disabled(Diary.nummerSauber(nummer).isEmpty)
+            Button("Lieber nicht") { Task { await fern.nummerAntwort("") } }
                 .buttonStyle(LumenButtonStyle(secondary: true))
         }
         .disabled(fern.laeuft)
