@@ -61,7 +61,9 @@ jobs:
         working-directory: android-app
         run: |
           V=$(node -p "require('../mac-app/package.json').version"); mkdir -p ../aab ../apk ../test-apk
-          gradle bundleRelease assembleRelease assembleDebug -Pplay -Pabis=arm64-v8a,x86_64 --no-daemon --stacktrace
+          # armeabi-v7a: günstige Handys mit 32-Bit-Android (z. B. Galaxy A20e). Im Emulator nicht prüfbar, Google liefert jedem Handy nur seinen Teil
+          gradle bundleRelease assembleRelease -Pplay -Pabis=arm64-v8a,armeabi-v7a,x86_64 --no-daemon --stacktrace
+          gradle assembleDebug -Pplay -Pabis=arm64-v8a,x86_64 --no-daemon --stacktrace
           cp app/build/outputs/bundle/release/app-release.aab "../aab/Lumen-Play-$V.aab"
           cp app/build/outputs/apk/release/app-release.apk "../apk/Lumen-Play-$V.apk"
           cp app/build/outputs/apk/debug/app-debug.apk ../test-apk/lumen-test.apk
@@ -100,8 +102,9 @@ jobs:
         with: { name: play-apk, path: apk }
       - name: Bibliotheken prüfen
         run: |
+          # 16 KB gibt es nur auf 64-Bit-Android
           mkdir so && unzip -q apk/*.apk 'lib/*' -d so
-          for f in $(find so -name '*.so'); do echo "$f $(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done | tee so.txt
+          for f in $(find so -name '*.so' -not -path '*/armeabi-v7a/*'); do echo "$f $(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done | tee so.txt
           test -s so.txt
           if grep -E " 0x(1000|2000) " so.txt; then echo "::error::Bibliothek nicht für Speicherseiten von 16 KB"; exit 1; fi
 

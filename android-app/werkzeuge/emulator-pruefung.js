@@ -293,7 +293,11 @@ function statusleiste(aufgeraeumt) {
 async function ladenbilder() {
   statusleiste(true); oeffnen(); await warte(3000);
   for (const [k, name] of [['home', 'start'], ['programm', 'plan'], ['heute'], ['anlaufstellen'], ['bibel'], ['gebete'], ['tagebuch'], ['beichte']]) {
-    await js(LEISTE, k === 'home' ? `window.lumen.ui('home')` : `window.lumen.ui('seite','${k}')`); await warte(7000); foto('laden-' + (name || k));
+    await js(LEISTE, k === 'home' ? `window.lumen.ui('home')` : `window.lumen.ui('seite','${k}')`); await warte(7000);
+    if (k === 'programm') { // begonnener Kurs statt der Kursliste
+      await js('programm.html', `P('beginnen',{id:'reinheit'}).then(()=>{location.hash='reinheit';location.reload()})`); await warte(6000);
+    }
+    foto('laden-' + (name || k));
   }
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`); await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000); await warte(3000); foto('laden-gesperrt');
   statusleiste(false); await js(LEISTE, `window.lumen.ui('home')`);
