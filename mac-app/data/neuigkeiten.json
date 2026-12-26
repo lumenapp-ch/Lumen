@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.51.0",
+    "schutz": false,
+    "punkte": [
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Wofür willst du frei sein? Du kannst jetzt mehrere Gründe aufschreiben. Lumen zeigt sie dir jeden Tag und im schweren Moment.",
+        "en": "What do you want to be free for? You can now write down several reasons. Lumen shows them to you every day and in difficult moments.",
+        "fr": "Pour quoi veux-tu être libre ? Tu peux maintenant noter plusieurs raisons. Lumen te les montre chaque jour et dans les moments difficiles.",
+        "it": "Per che cosa vuoi essere libero? Ora puoi scrivere più motivi. Lumen te li mostra ogni giorno e nei momenti difficili." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Der 90-Tage-Weg und die anderen Kurse schauen stärker auf das Ziel: nicht gegen Pornografie, sondern für die Freiheit.",
+        "en": "The 90-day path and the other courses focus more on the goal: not against pornography, but for freedom.",
+        "fr": "Le chemin de 90 jours et les autres cours regardent davantage vers le but : non pas contre la pornographie, mais pour la liberté.",
+        "it": "Il cammino di 90 giorni e gli altri corsi guardano di più alla meta: non contro la pornografia, ma per la libertà." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Bittest du um Hilfe, kann dich deine Vertrauensperson mit einem Tipp anrufen, wenn du deine Handynummer einträgst.",
+        "en": "When you ask for help, your trusted person can call you with one tap, if you enter your mobile number.",
+        "fr": "Quand tu demandes de l’aide, ta personne de confiance peut t’appeler d’un geste, si tu indiques ton numéro de portable.",
+        "it": "Quando chiedi aiuto, la tua persona di fiducia può chiamarti con un tocco, se inserisci il tuo numero di cellulare." },
+      { "geraete": ["mac", "win", "iphone"],
+        "de": "Hat deine Vertrauensperson im Begleiter eine PIN gesetzt, kommen Mitteilungen wieder mit deinem Namen an.",
+        "en": "If your trusted person has set a PIN in the Companion, notifications show your name again.",
+        "fr": "Si ta personne de confiance a défini un code PIN dans le Compagnon, les notifications affichent de nouveau ton nom.",
+        "it": "Se la tua persona di fiducia ha impostato un PIN nel Compagno, le notifiche mostrano di nuovo il tuo nome." }
+    ]
+  },
+  {
     "version": "2.50.0",
     "schutz": false,
     "punkte": [

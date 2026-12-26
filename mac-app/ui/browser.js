@@ -466,12 +466,14 @@ if (k.on) k.on('timerKlang', timerKlang);
 async function sosMeldenZeigen() {
   const b = $('sosMelden'); if (!b || !k.meldung) return;
   const m = await k.meldung('get').catch(() => null);
-  $('sosMeldenBox').classList.toggle('hidden', !(m && m.bereit && m.abos && m.abos.length));
+  const da = !!(m && m.bereit && m.abos && m.abos.length);
+  $('sosMeldenBox').classList.toggle('hidden', !da);
+  if (da) lumenMeineNummer($('sosNummer'), (cmd, arg) => k.ui('helfer', { cmd, arg }));
 }
 $('sosMelden')?.addEventListener('click', async () => {
   const b = $('sosMelden'); b.disabled = true; $('sosGemeldet').textContent = 'Einen Moment …';
   const r = await k.meldung('hilfe').catch(() => null);
-  $('sosGemeldet').textContent = r && r.ok ? (r.wartet ? 'Die Meldung ist unterwegs. Wenn es eilt, ruf sie direkt an.' : r.schon ? 'Deine Vertrauensperson wurde gerade benachrichtigt.' : 'Deine Vertrauensperson weiss jetzt Bescheid. Du bist nicht allein.') : ((r && r.error) || 'Das hat nicht geklappt. Ruf sie direkt an.');
+  $('sosGemeldet').textContent = r && r.ok ? (r.wartet ? 'Die Meldung ist unterwegs. Wenn es eilt, ruf sie direkt an.' : r.schon ? 'Deine Vertrauensperson wurde gerade benachrichtigt.' : r.nummer ? 'Deine Vertrauensperson weiss jetzt Bescheid und kann dich mit einem Tipp anrufen. Behalte das Handy bei dir.' : 'Deine Vertrauensperson weiss jetzt Bescheid. Du bist nicht allein.') : ((r && r.error) || 'Das hat nicht geklappt. Ruf sie direkt an.');
   b.disabled = false;
 });
 

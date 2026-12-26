@@ -667,6 +667,7 @@ $('cfg').onclick = () => {
   editWarum = c.why || ''; lumenGruende.feld($('cWhy'), editWarum, x => { editWarum = x; });
   ersteHilfe = c.ersteHilfe || ''; lumenErsteHilfeWahl($('cErst'), ersteHilfe, k => { ersteHilfe = k; });
   lumenHelferFormular($('cHelfer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
+  lumenMeineNummer($('cMeineNummer'), (cmd, arg) => L.diary('helfer', { cmd, arg }));
   $('cAbschluss').value = c.abschlussAb || '21:00';
   $('cGoal').value = c.goal || 30;
   $('bMsg').textContent = cfg().lastBackup ? 'Letzte Sicherung: ' + keyToDate(cfg().lastBackup).toLocaleDateString((window.LUMEN_LOCALE || 'de-CH')) : 'Noch keine Sicherung erstellt.';
