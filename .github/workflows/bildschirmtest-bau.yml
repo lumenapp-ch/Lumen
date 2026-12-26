@@ -10,6 +10,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Bilderkennung von Lumen umwandeln
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install coremltools==9.0 pillow
+          git fetch -q --depth 1 origin main
+          mkdir "$RUNNER_TEMP/main" && git archive FETCH_HEAD mac-app/ui/bild-modell.bin mac-app/build/bildmodell | tar x -C "$RUNNER_TEMP/main"
+          "$RUNNER_TEMP/v/bin/python" iphone-app/Bildschirmtest/Pruefung/massstab-umwandeln.py "$RUNNER_TEMP/main/mac-app"
       - name: Für das iPhone bauen (ohne Signatur, das SDK für den Simulator kennt die Aufnahme evtl. nicht)
         run: |
           xcodebuild -version
@@ -21,5 +27,4 @@ jobs:
       - name: Bilderkennung mit der von Lumen vergleichen
         if: always()
         run: |
-          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install coremltools==9.0 pillow
           "$RUNNER_TEMP/v/bin/python" iphone-app/Bildschirmtest/Pruefung/vergleichen.py

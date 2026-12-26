@@ -14,6 +14,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Bilderkennung von Lumen umwandeln
+        run: |
+          P=$(ls /usr/local/bin/python3.1[0-3] 2>/dev/null | tail -1); P=${P:-python3}
+          "$P" -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install coremltools==9.0 pillow
+          git fetch -q --depth 1 origin main
+          mkdir "$RUNNER_TEMP/main" && git archive FETCH_HEAD mac-app/ui/bild-modell.bin mac-app/build/bildmodell mac-app/lib/textfilter.js | tar x -C "$RUNNER_TEMP/main"
+          "$RUNNER_TEMP/v/bin/python" iphone-app/Bildschirmtest/Pruefung/massstab-umwandeln.py "$RUNNER_TEMP/main/mac-app" 2>&1 | tail -1
+          cmp iphone-app/Bildschirmtest/App/textfilter.txt "$RUNNER_TEMP/main/mac-app/lib/textfilter.js" || echo "::warning::Textfilter auf main ist neuer"
       - name: Swift-Code prüfen
         run: |
           xcodebuild -version
@@ -22,7 +30,7 @@ jobs:
           import Foundation
           public class SCContentFilter: NSObject {}
           public class SCStreamConfiguration: NSObject {
-            public var width = 0; public var height = 0; public var minimumFrameInterval = CMTime.zero
+            public var width = 0; public var height = 0
           }
           @objc public enum SCStreamOutputType: Int { case screen, audio, microphone }
           @objc public protocol SCStreamDelegate: NSObjectProtocol {
@@ -55,12 +63,10 @@ jobs:
           SDK=$(xcrun --sdk iphoneos --show-sdk-path); T=arm64-apple-ios26.0; cd "$RUNNER_TEMP"
           xcrun swiftc -swift-version 5 -sdk "$SDK" -target $T -emit-module -module-name ScreenCaptureKit -parse-as-library ScreenCaptureKit.swift
           xcrun swiftc -swift-version 5 -sdk "$SDK" -target $T -I . -typecheck -module-name Bildschirmtest "$GITHUB_WORKSPACE"/iphone-app/Bildschirmtest/App/*.swift
-          xcrun coremlcompiler compile "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/App/Bilderkennung.mlpackage" .
+          for m in Bilderkennung Massstab; do xcrun coremlcompiler compile "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/App/$m.mlpackage" .; done
           plutil -lint "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/Info.plist" "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/Bildschirmtest.xcodeproj/project.pbxproj"
           xcodebuild -list -project "$GITHUB_WORKSPACE/iphone-app/Bildschirmtest/Bildschirmtest.xcodeproj"
       - name: Bilderkennung mit der von Lumen vergleichen
         if: always()
         run: |
-          P=$(ls /usr/local/bin/python3.1[0-3] 2>/dev/null | tail -1); P=${P:-python3}
-          "$P" -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install coremltools==9.0 pillow
           "$RUNNER_TEMP/v/bin/python" iphone-app/Bildschirmtest/Pruefung/vergleichen.py

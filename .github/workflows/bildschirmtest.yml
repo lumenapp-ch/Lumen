@@ -1,8 +1,7 @@
 name: Bildschirmtest bauen
+# Nur von Hand: Einen Rechner mit Xcode 27 gab es bei GitHub nie. Gebaut wird auf einem eigenen Mac.
 on:
-  push:
-    branches: ['claude/**']
-    paths: ['iphone-app/Bildschirmtest/**', '.github/workflows/bildschirmtest*.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

@@ -4,10 +4,11 @@ import ScreenCaptureKit
 import UIKit
 import UserNotifications
 
-/// Startet Apples Bildschirm-Aufnahme (iOS 27), nimmt alle zwei Sekunden das neuste Bild und lässt es prüfen.
+/// Startet Apples Bildschirm-Aufnahme (iOS 27), nimmt zweimal pro Sekunde das neuste Bild und lässt es prüfen.
 final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserver, SCStreamDelegate, SCStreamOutput {
     static let shared = Mitschauer()
-    static let abstand = 2.0
+    static let abstand = 0.5
+    static let textAbstand = 1.5
 
     @MainActor @Published var laeuft = false
     @MainActor @Published var meldung = ""
@@ -22,7 +23,13 @@ final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserv
     private var bilder = 0
     private var uhr: DispatchSourceTimer?
     private var letzterTakt = Date()
-    private var letzteMeldung = Date.distantPast
+    /// Ein Vorfall dauert, bis drei Sekunden lang nichts mehr auffällt. Gemeldet wird gleich beim ersten Treffer, einmal pro Vorfall.
+    private var letzterTreffer: [String: Date] = [:]
+    private var letzterText = Date.distantPast
+    private var textLaeuft = false
+    // Nur auf der Textschlange benutzt
+    private let textSchlange = DispatchQueue(label: "bildschirmtest.text", qos: .utility)
+    private var textpruefer: Textpruefer?
 
     private override init() {
         super.init()
@@ -106,17 +113,19 @@ final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserv
         guard stream == nil else { return }
         do {
             let k = SCStreamConfiguration()
-            // Kleine Bilder genügen der Bilderkennung und sparen Speicher und Akku
+            // Gross genug zum Lesen von Text, klein genug für Speicher und Akku
             let szene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
             let g = szene?.screen.nativeBounds.size ?? CGSize(width: 1206, height: 2622)
-            k.width = 480
-            k.height = Int(480 * g.height / g.width / 2) * 2
+            k.width = 720
+            k.height = Int(720 * g.height / g.width / 2) * 2
             // Die Bildrate lässt sich auf iOS nicht begrenzen (minimumFrameInterval gibt es nur auf dem Mac).
-            // Geprüft wird trotzdem nur alle zwei Sekunden, immer das neuste Bild.
+            // Geprüft wird trotzdem nur zweimal pro Sekunde, immer das neuste Bild.
             let s = SCStream(filter: filter, configuration: k, delegate: self)
             try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: schlange)
-            let neu = try Pruefer()
-            schlange.sync { pruefer = neu; bilder = 0; neustes = nil; letzterTakt = Date() }
+            let neu = try await Task.detached(priority: .userInitiated) { try Pruefer() }.value
+            let text = try Textpruefer()
+            textSchlange.sync { textpruefer = text }
+            schlange.sync { pruefer = neu; bilder = 0; neustes = nil; letzterTakt = Date(); letzterTreffer = [:]; letzterText = .distantPast; textLaeuft = false }
             stream = s
             Protokoll.shared.beginne()
             try await s.startCapture()
@@ -158,11 +167,16 @@ final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserv
                 do { ergebnis = try pruefer.pruefe(puffer) } catch { fehler = Self.text(error) }
             }
             ms = Date().timeIntervalSince(jetzt) * 1000
+            if !textLaeuft, jetzt.timeIntervalSince(letzterText) >= Self.textAbstand, ergebnis?.unveraendert != true { liesText(puffer) }
         }
         let n = bilder, mb = Self.speicher(), waerme = ProcessInfo.processInfo.thermalState.rawValue
         let e = ergebnis, f = fehler, dauer = ms
+        let treffer = e.map { $0.art != .nichts } ?? false
+        let gemeldet = treffer && neuerVorfall(e!.art == .probe ? "probe" : "bild")
+        // Auch knapp Harmloses festhalten (nur Zahlen), sonst lässt sich nicht sagen, ob etwas übersehen wurde
+        let knapp = e.map { !$0.unveraendert && ($0.werte.eindeutig >= 0.15 || $0.werte.freizuegig >= 0.25 || ($0.reizSchnitt ?? -9) >= -1) } ?? false
         Task { @MainActor in
-            Protokoll.shared.aendere { l in
+            Protokoll.shared.aendere(sofort: gemeldet) { l in
                 l.bilder = n
                 l.speicherMax = max(l.speicherMax, mb)
                 l.waermeMax = max(l.waermeMax, waerme)
@@ -170,15 +184,53 @@ final class Mitschauer: NSObject, ObservableObject, SCContentSharingPickerObserv
                 if !f.isEmpty { l.fehler += 1; l.letzterFehler = f }
                 guard let e else { return }
                 l.pruefungen += 1
+                if e.unveraendert { l.unveraendert = (l.unveraendert ?? 0) + 1; if !gemeldet { return } }
                 l.msSumme += dauer
                 l.msMax = max(l.msMax, dauer)
-                if e.treffer || e.probebild { l.treffer.append(.init(eindeutig: e.eindeutig, freizuegig: e.freizuegig, probe: e.probebild)) }
+                if treffer || knapp {
+                    l.merke(.init(eindeutig: e.werte.eindeutig, freizuegig: e.werte.freizuegig, probe: e.art == .probe,
+                                  art: treffer ? e.art.rawValue : "knapp", reiz: e.reizSchnitt, bildAnteil: e.bildAnteil, gemeldet: gemeldet))
+                }
             }
         }
-        if let e, e.treffer || e.probebild, jetzt.timeIntervalSince(letzteMeldung) > 15 {
-            letzteMeldung = jetzt
-            melde(e.probebild ? "Probebild erkannt" : "Etwas erkannt", "Lumen hätte die App jetzt geschlossen.")
+        if gemeldet {
+            melde(e!.art == .probe ? "Probebild erkannt" : "Etwas erkannt (\(e!.art.rawValue))", "Lumen hätte die App jetzt geschlossen.")
         }
+    }
+
+    /// Text eilt weniger und dauert länger: eigene Schlange, damit die Bildprüfung nie darauf wartet
+    private func liesText(_ puffer: CVPixelBuffer) {
+        letzterText = Date(); textLaeuft = true
+        textSchlange.async { [self] in
+            let start = Date()
+            var r: (treffer: Bool, zeichen: Int)?
+            var fehler = ""
+            autoreleasepool { do { r = try textpruefer?.pruefe(puffer) } catch { fehler = Self.text(error) } }
+            let ms = Date().timeIntervalSince(start) * 1000
+            schlange.async { [self] in
+                textLaeuft = false
+                guard uhr != nil else { return }
+                let treffer = r?.treffer ?? false, zeichen = r?.zeichen ?? 0, f = fehler
+                let gemeldet = treffer && neuerVorfall("text")
+                Task { @MainActor in
+                    Protokoll.shared.aendere(sofort: gemeldet) { l in
+                        if !f.isEmpty { l.textFehler = f; return }
+                        l.textPruefungen = (l.textPruefungen ?? 0) + 1
+                        l.textMitInhalt = (l.textMitInhalt ?? 0) + (zeichen > 20 ? 1 : 0)
+                        l.textMsSumme = (l.textMsSumme ?? 0) + ms
+                        l.textMsMax = max(l.textMsMax ?? 0, ms)
+                        if treffer { l.merke(.init(eindeutig: 0, freizuegig: 0, probe: false, art: "Text", gemeldet: gemeldet)) }
+                    }
+                }
+                if gemeldet { melde("Etwas erkannt (Text)", "Lumen hätte die App jetzt geschlossen.") }
+            }
+        }
+    }
+
+    private func neuerVorfall(_ was: String) -> Bool {
+        let jetzt = Date(), pause = was == "text" ? 6.0 : 3.0
+        defer { letzterTreffer[was] = jetzt }
+        return jetzt.timeIntervalSince(letzterTreffer[was] ?? .distantPast) > pause
     }
 
     // MARK: Ende

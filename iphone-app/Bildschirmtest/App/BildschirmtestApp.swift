@@ -29,30 +29,33 @@ struct Hauptseite: View {
                         .font(.headline)
                     if !m.meldung.isEmpty { Text(m.meldung).foregroundStyle(.red) }
                 } footer: {
-                    Text("Nur ein Test: Es wird nichts gesperrt. Kein Bild wird gespeichert oder verschickt. Das Protokoll enthält nur Zeiten und Zahlen.")
+                    Text("Nur ein Test: Es wird nichts gesperrt. Kein Bild und kein Text wird gespeichert oder verschickt. Das Protokoll enthält nur Zeiten und Zahlen.")
                 }
                 Section {
                     Button("Probebild in Fotos sichern") { sichereProbebild() }
                     if !probe.isEmpty { Text(probe).foregroundStyle(.secondary) }
                 } footer: {
-                    Text("Ein rosa Bild ohne Inhalt. Öffne es bei laufendem Mitschauen in der Fotos-App: Nach wenigen Sekunden sollte eine Mitteilung kommen. Suche bitte nie echte Bilder zum Testen.")
+                    Text("Ein rosa Bild ohne Inhalt. Öffne es bei laufendem Mitschauen in der Fotos-App: Fast sofort sollte eine Mitteilung kommen. Suche bitte nie echte Bilder zum Testen.")
                 }
                 ForEach(p.laeufe) { l in
                     Section(l.beginn.formatted(date: .abbreviated, time: .shortened)) {
                         LabeledContent("Dauer", value: Duration.seconds((l.ende ?? l.zuletzt).timeIntervalSince(l.beginn)).formatted(.time(pattern: .hourMinuteSecond)))
                         LabeledContent("Akku", value: "\(Int(l.akkuBeginn)) % → \(Int(l.akkuZuletzt)) %")
                         LabeledContent("Prüfungen", value: "\(l.pruefungen)")
-                        LabeledContent("Treffer", value: "\(l.treffer.filter { !$0.probe }.count), Probebild \(l.treffer.filter(\.probe).count)")
+                        LabeledContent("Treffer", value: "\(l.treffer.filter(\.echt).count), Probebild \(l.treffer.filter(\.probe).count)")
+                        LabeledContent("Mitteilungen", value: "\(l.treffer.filter { $0.gemeldet == true }.count)")
+                        if let n = l.textPruefungen { LabeledContent("Text gelesen", value: "\(n)-mal") }
+                        if let f = l.textFehler { Text("Textlesen: \(f)").foregroundStyle(.red) }
                         if l.fehler > 0 { Text("\(l.fehler) Fehler: \(l.letzterFehler)").foregroundStyle(.red) }
                         Text(l.ende == nil ? "Läuft" : l.grund).foregroundStyle(.secondary)
                     }
                 }
                 if !p.laeufe.isEmpty {
+                    ShareLink("Protokoll teilen", item: p.alsText)
                     Button("Protokoll löschen", role: .destructive) { p.loesche() }
                 }
             }
-            .navigationTitle("Bildschirmtest")
-            .toolbar { ShareLink(item: p.alsText) { Label("Protokoll teilen", systemImage: "square.and.arrow.up") } }
+            .navigationTitle("Bildschirmtest 2")
         }
     }
 
