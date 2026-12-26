@@ -292,15 +292,24 @@ function statusleiste(aufgeraeumt) {
 }
 async function ladenbilder() {
   statusleiste(true); oeffnen(); await warte(3000);
-  for (const [k, name] of [['home', 'start'], ['programm', 'plan'], ['heute'], ['anlaufstellen'], ['bibel'], ['gebete'], ['tagebuch'], ['beichte']]) {
-    await js(LEISTE, k === 'home' ? `window.lumen.ui('home')` : `window.lumen.ui('seite','${k}')`); await warte(7000);
+  for (const [k, name] of [['programm', 'plan'], ['heute'], ['anlaufstellen'], ['bibel'], ['gebete'], ['tagebuch'], ['beichte']]) {
+    await js(LEISTE, `window.lumen.ui('seite','${k}')`); await warte(7000);
     if (k === 'programm') { // begonnener Kurs statt der Kursliste
       await js('programm.html', `P('beginnen',{id:'reinheit'}).then(()=>{location.hash='reinheit';location.reload()})`); await warte(6000);
     }
     foto('laden-' + (name || k));
   }
   sh(`am start -a android.intent.action.VIEW -d https://www.pornhub.com ${PKG}`); await bis(async () => (await seiten()).some(p => /blocked\.html/.test(p.url)), 45000, 2000); await warte(3000); foto('laden-gesperrt');
-  statusleiste(false); await js(LEISTE, `window.lumen.ui('home')`);
+  await ladenbildStart(); statusleiste(false); await js(LEISTE, `window.lumen.ui('home')`);
+}
+// Startseite an einem gewöhnlichen Morgen (21. Januar), damit im Store kein Festtagsgruss vom Tag der Prüfung steht. Danach gilt wieder die echte Uhr
+async function ladenbildStart() {
+  const ab = Date.now(), echt = Number(sh('date +%s')) * 1000; sh('settings put global auto_time 0'); sh('su 0 date 012108102027.00');
+  try {
+    statusleiste(true); await js(LEISTE, `window.lumen.ui('home')`); await warte(3000); await js('/start.html', 'location.reload()'); await warte(8000); foto('laden-start');
+  } finally {
+    sh(`su 0 date @${Math.round((echt + Date.now() - ab) / 1000)}`); sh('settings put global auto_time 1');
+  }
 }
 // Seiten für andere Geräte: Filter im WLAN-Router und das iPhone eines Kindes
 async function zuhauseUndKind() {
