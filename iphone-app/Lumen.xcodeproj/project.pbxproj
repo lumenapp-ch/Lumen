@@ -417,7 +417,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -458,7 +458,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -483,7 +483,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Sperrliste;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -509,7 +509,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Sperrliste;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -536,7 +536,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -564,7 +564,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.41.1;
+				MARKETING_VERSION = 2.50.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.lumenapp.lumen.Widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

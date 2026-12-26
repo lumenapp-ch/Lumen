@@ -75,7 +75,7 @@ enum QRTool {
             var gesperrt = TextFilter.bad(text)
             let st = AppStore.shared.settings
             if !gesperrt, st.enabled, url.hasPrefix("http"), let u = URL(string: url) {
-                gesperrt = DomainFilter.shared.check(u, st) == .block
+                gesperrt = DomainFilter.shared.check(u, st, geprueft: Nachpruefung.shared.offen) == .block
             }
             return ["gesperrt": gesperrt]
         case "seite":

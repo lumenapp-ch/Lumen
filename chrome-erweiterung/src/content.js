@@ -626,7 +626,7 @@
     '(?:abus[oi]|molesti[ae]|violenz[ae]|aggression[ei]|orientament[oi]|identità|salute|educazione|riproduzione|maturità|dimorfismo|selezione|minoranz[ae]|crimin[ei]|reat[oi]|sfruttamento|differenz[ae]|caratter[ie]|rivoluzione|organi|ormoni) sessual[ei]', '(?:fisica|psicologica|domestica),? (?:e |o )?sessuale', 'sessualmente (?:trasmissibil\\p{L}*|matur\\p{L}*)',
     // nackt ohne nackte Menschen
     'naked (?:eyes?|mole|truth|city|chef|gun|lunch|juice|barley|singularit\\p{L}*|short\\p{L}*|apes?|feet|hands|flames?|dna|ambition|aggression)', '(?:tympanum|stem|seeds?|skin) (?:is|are) naked', 'nude (?:colou?red|lipstick|shade|tone|heels|pumps|nails)', 'nackt(?:e|en|er|em|es)? (?:zahl\\p{L}*|tatsach\\p{L}*|existenz\\p{L}*|angst|panik|überleben|leben|gewalt|fels\\p{L}*|wand|wände|beton|boden|erde|füss\\p{L}*|füß\\p{L}*|händ\\p{L}*|auge\\p{L}*|wahrheit|gier|wahnsinn|hass|text|metall|stein)', 'nackt(?:nase\\p{L}*|same\\p{L}*|mull\\p{L}*|schneck\\p{L}*|kiem\\p{L}*|hund\\p{L}*|katz\\p{L}*|hafer|gerste)', '(?:œil|oeil|pieds?|mains?|épée|montagne|roche|terre|tête|sol) nue?s?', 'nue[- ]propri\\p{L}*', 'nus?[- ]pieds', '(?:occhi[oi]|pied[ie]|man[oi]|ricettacol[oi](?: è| sono)?|roccia|terra|testa|spada) nud[oiae]', 'nuda (?:propriet\\p{L}*|terra|roccia|verità)',
-    'salopettes?', 'pornflakes', 'ficksburg', 'fickell?', 'pussy (?:riot|willow|cat|hat)s?', 'intimidat\\p{L}*', 'intimid(?:i\\p{L}*|ação|isch\\p{L}*)', 'geliebte[nrs]? (?:heimat|mutter|vater|kinder|familie|eltern|stadt|land|tochter|sohn|brüder|schwestern)', 'heiss(?:e|t|en|est)? (?:wie|ich|du|er|sie|es|das|die|der|den|dies\\p{L}*|willkommen)', 'hot (?:dogs?|springs?|water|chocolate|topics?|100|air|spots?|sauce|wheels|chili|rods?|weather|summers?|days?|meals?|plates?|tubs?|swap\\p{L}*|spicy)']);
+    'salopettes?', 'pornflakes', 'porn(?:chai|pan|ping|thi[pv]|sak|nap|sawan|pim|prom)\\p{L}*', 'sex and the city', 'blood sugar sex magi[ck]', 'ficksburg', 'fickell?', 'pussy (?:riot|willow|cat|hat)s?', 'intimidat\\p{L}*', 'intimid(?:i\\p{L}*|ação|isch\\p{L}*)', 'geliebte[nrs]? (?:heimat|mutter|vater|kinder|familie|eltern|stadt|land|tochter|sohn|brüder|schwestern)', 'heiss(?:e|t|en|est)? (?:wie|ich|du|er|sie|es|das|die|der|den|dies\\p{L}*|willkommen)', 'hot (?:dogs?|springs?|water|chocolate|topics?|100|air|spots?|sauce|wheels|chili|rods?|weather|summers?|days?|meals?|plates?|tubs?|swap\\p{L}*|spicy)']);
   const HARMLOS_OA = new RegExp(ohneAkzente(HARMLOS.source), 'giu'); // für die Fassung des Textes ohne Akzente
   // «Escort» und «escorte» sind meist Geleitschutz (Marine, Polizei, Geschichte). Nur neben solchen Wörtern gelten sie als harmlos.
   const GELEIT = rx(['escort\\p{L}*']);
@@ -687,8 +687,35 @@
 
   // Urteil über eine ganze Seite aus Text (ohne DOM, damit es getestet werden kann): true sperren, false offen, 'abschnitte' einzeln prüfen
   // SEITENURTEIL-START
+  // 'sachlich' = die Wörter allein würden sperren, der ganze Text ist aber ein Bericht, Ratgeber oder etwas anderes Harmloses
   function seitenUrteil(head, body, q, strict) {
     if (kiDienst(head, body)) return true;
+    const u = wortUrteil(head, body, q, strict);
+    if (u === true) return inhaltHarmlos(head, body) ? 'sachlich' : true;
+    return inhaltWert(head, body) > SICHER_AB ? true : u;
+  }
+  // Früher sperrte ein einziges heikles Wort im Titel die ganze Seite. Seit 26.12. entscheidet danach der gesamte Inhalt.
+  const SACHLICH_BIS = -0.4; // tiefer = strenger. Gemessen an schwierigen Grenzfällen: rund zwei Drittel der harmlosen Seiten gehen auf, rund 9 % der unpassenden
+  const SICHER_AB = 4; // höher = vorsichtiger. Anzeigen und Geschichten ohne eindeutiges Wort im Titel; an 45 000 Seiten war darüber keine harmlose
+  // Wert des gelernten Modells (seitenmodell.js): negativ harmlos, positiv unpassend, 0 zu wenig Text
+  function inhaltWert(head, body) {
+    // Titel, Hauptüberschrift und Vorspann sagen oft dasselbe: jede Zeile nur einmal zählen
+    const zeilen = head.split('\n').map(z => z.trim()).filter(Boolean);
+    head = zeilen.filter((z, i) => !zeilen.some((y, j) => j !== i && y.includes(z) && (y.length > z.length || j < i))).join(' \n ');
+    const alles = head + ' ' + body, woerter = body.split(/\s+/).length;
+    if (woerter < 50) return 0; // wenige Worte belegen nichts
+    const h = scoreText(head), b = scoreText(body);
+    const verschiedene = new Set([EXPLICIT, SEXUAL].flatMap(r => [...normText(body).matchAll(r)].map(m => m[1].toLowerCase()))).size;
+    return require('./seitenmodell.js').seitenWert(alles, { harteArten: hartArten(alles), eindeutig: b.ex, imTitel: h.ex, verschiedene, woerter }) || 0;
+  }
+  function inhaltHarmlos(head, body) {
+    if (hartArten(head + ' ' + body) >= 3) return false;
+    const b = scoreText(body);
+    // Dicht an dicht heikle Wörter: Dann handelt der Text davon, auch wenn er sonst wie eine gewöhnliche Meldung klingt
+    if ((b.ex * 3 + b.sex) / body.split(/\s+/).length > 0.05) return false;
+    return inhaltWert(head, body) < SACHLICH_BIS;
+  }
+  function wortUrteil(head, body, q, strict) {
     const alles = head + ' ' + body;
     head = kiSauber(head, alles, 3); body = kiSauber(body, alles, 3);
     const words = Math.max(1, body.split(/\s+/).length);
@@ -713,9 +740,11 @@
     return 'abschnitte';
   }
   // Ein einzelner Abschnitt (Teaser, Absatz, Link): true = verdecken. bericht = Text der ganzen Seite, wenn sie über KI-Auszieh-Dienste berichtet
-  function abschnittSchlecht(roh, bericht, strict) {
+  // sachlich = die ganze Seite wurde als harmlos beurteilt: Dann reicht ein einzelnes Wort nicht mehr
+  function abschnittSchlecht(roh, bericht, strict, sachlich) {
     const txt = bericht ? kiSauber(roh, bericht, 3) : kiSauber(roh, roh, 1);
     const sc = scoreText(txt);
+    if (sachlich && hartArten(txt) < 2 && sc.ex < 3) return false;
     if (sc.ctx >= 2 && sc.ex <= 2) return false;
     if (sc.ex <= 2 && HILFE_TITEL.test(txt) && (!sc.ex || !hartZahl(txt))) return false;
     // Ein einziges Wort in einem langen Absatz ist eine Erwähnung, nicht der Inhalt
@@ -729,6 +758,7 @@
   // Ganze Seite prüfen: Titel, Beschreibung, Hauptüberschrift und Adresse zählen dreifach
   let textChecks = 0;
   let kiBericht = ''; // Seite ist ein Bericht über KI-Auszieh-Dienste oder KI-Partner: ihre Absätze im Zusammenhang der ganzen Seite beurteilen
+  let seiteSachlich = false; // Urteil über den ganzen Text: Bericht, Ratgeber oder anderes Harmloses mit heiklen Wörtern
   function erwachsenenSeite() {
     for (const m of document.querySelectorAll('meta[name="rating" i],meta[http-equiv="pics-label" i],meta[name="RATING"]')) {
       const c = (m.content || '').toLowerCase();
@@ -751,12 +781,18 @@
     let q = ''; try { q = new URLSearchParams(location.search).get('q') || new URLSearchParams(location.search).get('p') || ''; } catch {}
     const u = seitenUrteil(head, body, q, strict);
     kiBericht = !u && (count(KI_AUS, head) || count(KI_PARTNER, head) || count(KI_SACHWORT, head)) ? head + ' ' + body : '';
-    if (u !== 'abschnitte') return u;
+    seiteSachlich = u === 'sachlich';
+    if (u !== 'abschnitte') return u === true;
     // Liegen die Treffer nur in wenigen Abschnitten (z. B. ein Teaser auf einer Startseite),
     // werden nur diese Abschnitte ausgeblendet, nicht die ganze Seite.
     checkSections(document);
     const badLen = [...document.querySelectorAll('[data-kf-text="bad"]')].reduce((n, e) => n + (e.innerText || '').length, 0);
-    return badLen / Math.max(1, body.length) > 0.3;
+    if (badLen / Math.max(1, body.length) <= 0.3) return false;
+    // Viele heikle Abschnitte: Auch hier entscheidet der ganze Text, ob es ein sachlicher Artikel ist
+    if (!inhaltHarmlos(head, body)) return true;
+    seiteSachlich = true;
+    for (const e of document.querySelectorAll('[data-kf-text]')) if (e !== root) e.removeAttribute('data-kf-text');
+    return false;
   }
 
   // Einzelne Abschnitte (Teaser, Absätze, Links) ausblenden
@@ -779,11 +815,13 @@
     }
     for (const el of hits) {
       const box = el.closest('article,li,[class*="teaser"],[class*="card"],[class*="story"]') || el;
-      const bad = abschnittSchlecht((box.innerText || '').slice(0, 2000), kiBericht, strict);
+      const bad = abschnittSchlecht((box.innerText || '').slice(0, 2000), kiBericht, strict, seiteSachlich);
       if (bad) {
         box.setAttribute('data-kf-text', 'bad');
-        box.querySelectorAll('a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }, true));
-        if (box.tagName === 'A') box.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }, true);
+        // Nur solange der Abschnitt verdeckt ist: Er kann wieder aufgehen, wenn die ganze Seite als sachlich beurteilt wird
+        const halt = e => { if (box.getAttribute('data-kf-text') === 'bad') { e.preventDefault(); e.stopPropagation(); } };
+        box.querySelectorAll('a').forEach(a => a.addEventListener('click', halt, true));
+        if (box.tagName === 'A') box.addEventListener('click', halt, true);
       } else el.setAttribute('data-kf-text', 'ok');
     }
   }

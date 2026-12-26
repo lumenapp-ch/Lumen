@@ -201,6 +201,7 @@ function sprache(v) {
 }
 // Suchbegriff aus einer Adresse holen (Suchmaschinen und gängige Suchfelder)
 const PARAMS = ['q', 'query', 'search_query', 'search', 'searchterm', 'searchTerm', 'term', 'keyword', 'keywords', 'k', 'p', 's', 'text', 'wd', 'field-keywords', 'suche', 'suchbegriff', 'qs'];
+const BILDPLATTFORM = /(?:^|[.-])(?:instagram|tiktok|tumblr|pinterest|youtube|youtu|facebook|twitter|x|threads|reddit|redd|flickr|deviantart|imgur|vimeo|dailymotion|twitch|giphy|tenor|gfycat|9gag|unsplash|pexels|pixabay|shutterstock|istockphoto|gettyimages|alamy|dreamstime|depositphotos|freepik|adobe|artstation|behance|500px|vk|weheartit|snapchat|likee|kwai|bilibili|rumble|odysee|[a-z]*(?:gram|wallpapers?|gifs?|photos?|pics?|images?|videos?|tube)[a-z]*)\.[a-z.]+$/i;
 function queryOf(urlStr) {
   let u; try { u = new URL(urlStr); } catch { return ''; }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
@@ -208,7 +209,9 @@ function queryOf(urlStr) {
   if (/(^|\.)(googlevideo\.com|ytimg\.com|gstatic\.com|googleusercontent\.com)$/.test(u.hostname)) return ''; // Medien und Bilder, keine Suchen
   for (const k of PARAMS) { const v = u.searchParams.get(k); if (v && sprache(v)) out.push(v); }
   // Pfad-Suchen: /search/<begriff>, /suche/…, /tag(s)/…, /hashtag/…, /explore/tags/…
-  const m = /\/(?:search|suche|tags?|hashtag|topics?|keyword|results)\/([^/?#]{2,120})/i.exec(u.pathname);
+  // Schlagwort-Seiten gewöhnlicher Websites («blog.ch/tag/sexualitaet», «hitek.fr/tag/playboy») sind Artikel-Listen, keine Suchen:
+  // Darüber entscheidet ihr Inhalt. Bei Bild- und Videoplattformen zählt das Wort, weil dort fast nur Bilder stehen.
+  const m = (BILDPLATTFORM.test(u.hostname) ? /\/(?:search|suche|tags?|hashtag|topics?|keyword|results)\/([^/?#]{2,120})/i : /\/(?:search|suche|hashtag|results)\/([^/?#]{2,120})/i).exec(u.pathname);
   if (m) { try { out.push(decodeURIComponent(m[1]).replace(/[-_+]/g, ' ')); } catch {} }
   return out.join(' ');
 }

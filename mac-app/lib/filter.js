@@ -111,6 +111,23 @@ function oeffentlicheIp(host) {
   return false;
 }
 
+// Nur ein Verdacht (26.12.): Ein Wort im Namen («dbdsmumbai.org», «houseporn.ca» für Hausfotos) eine nackte IP-Nummer oder ein Eintrag in der erweiterten Liste,
+// die auch ganze Blog-Anbieter enthält, beweist noch nichts. Lumen schaut dann zuerst auf der Seite selbst nach (lib/nachpruefung.js).
+// Sicher bleiben die Namen bekannter Portale, die Hauptliste, bekannte Web-Proxys und KI-Auszieh-Dienste.
+const SICHERER_NAME = /xvideo|xhamster|redtube|youporn|livejasmin|chaturbate|stripchat|bongacams|onlyfans|fansly|camgirl|hentai|sexkontakt|sexdate|seitensprung/i;
+const nurVerdacht = host => !SICHERER_NAME.test(host) && !/\.(?:xxx|porn|sex|adult|sexy|cam)$/.test(host) && !inList(host, PROXY_HOSTS);
+// Gehören zwei Adressen zur selben Website? (bilder.beispiel.ch und beispiel.ch; bei beispiel.co.uk zählen drei Teile)
+const stamm = h => { const t = h.split('.'), n = t.length > 2 && t[t.length - 2].length <= 3 && t[t.length - 1].length === 2 ? 3 : 2; return t.slice(-n).join('.'); };
+// Geöffnet ist genau die geprüfte Adresse: «name.bloganbieter.fr» öffnet nicht alle Blogs. Ihre Bilder und Stile dürfen von
+// Nachbaradressen derselben Website kommen (s.geprueftTeil), sonst wäre die Seite kaputt; Bilder prüft Lumen wie immer.
+const nachgeprueft = (host, s) => !!s.geprueft && s.geprueft.some(g => g === host || (s.geprueftTeil && stamm(g) === stamm(host))) && nurVerdacht(host);
+// Name der Seite, wenn sie nur aus Verdacht gesperrt ist, sonst ''. s.geprueft = Seiten, die die Nachprüfung bestanden haben
+function verdacht(urlStr, s, dataDir) {
+  if (check(urlStr, s, dataDir) !== 'block') return '';
+  const host = sauberHost(new URL(urlStr).hostname);
+  return check(urlStr, { ...s, geprueft: [...(s.geprueft || []), host] }, dataDir) === 'block' ? '' : host;
+}
+
 // Rückgabe: 'allow' | 'block' | { redirect: url }
 function check(urlStr, s, dataDir, tiefe = 0) {
   let u;
@@ -120,11 +137,12 @@ function check(urlStr, s, dataDir, tiefe = 0) {
   if (!s.enabled) return 'allow';
   if (inList(host, s.allowlist)) return 'allow';
   if (inList(host, s.blocklist)) return 'block';
-  if (s.blockKeywords && stichwort(host)) return 'block';
+  const ok = nachgeprueft(host, s);
+  if (s.blockKeywords && !ok && stichwort(host)) return 'block';
   if (s.blockKeywords && kiAdresse(u)) return 'block';
-  if (s.blockDomains && oeffentlicheIp(host)) return 'block';
-  if (s.blockDomains && lists(dataDir, s.blockExtended).some(set => inSet(host, set))) return 'block';
-  if (s.blockDomains && proxyHost(host)) return 'block';
+  if (s.blockDomains && !ok && oeffentlicheIp(host)) return 'block';
+  if (s.blockDomains && lists(dataDir, s.blockExtended && !ok).some(set => inSet(host, set))) return 'block';
+  if (s.blockDomains && !ok && proxyHost(host)) return 'block';
   if (tiefe < 2) { const innen = eingebettet(u, host); if (innen && check(innen, { ...s, safeSearch: false }, dataDir, tiefe + 1) === 'block') return 'block'; }
   if (s.safeSearch) {
     if (ohneJugendschutz(u, host)) return 'block';
@@ -173,4 +191,4 @@ const hostOhneWww = u => sauberHost(u.hostname);
 function sucheSicher(urlStr) { let u; try { u = new URL(urlStr); } catch { return null; } const h = hostOhneWww(u); return ohneJugendschutz(u, h) ? 'block' : safeSearch(u, h); }
 function eingebetteteAdresse(urlStr) { let u; try { u = new URL(urlStr); } catch { return ''; } return eingebettet(u, hostOhneWww(u)); }
 
-module.exports = { check, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp, kiAdresse, stichwort, einheitlich };
+module.exports = { check, verdacht, nurVerdacht, stamm, needsYouTubeRestrict, eingebettet, proxyHost, sucheSicher, eingebetteteAdresse, oeffentlicheIp, kiAdresse, stichwort, einheitlich };

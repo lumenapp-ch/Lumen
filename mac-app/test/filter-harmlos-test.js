@@ -32,7 +32,7 @@ for (const q of zeilen(`
 
 // ---------- Textabschnitte in Seiten (chrome-erweiterung/src/content.js) ----------
 const src = fs.readFileSync(path.join(__dirname, '../../chrome-erweiterung/src/content.js'), 'utf8');
-const abschnitt = new Function('const shopPage = false;' + src.slice(src.indexOf('  const B = '), src.indexOf('// SEITENURTEIL-ENDE')) + '; return abschnittSchlecht')();
+const abschnitt = new Function('require', 'const shopPage = false;' + src.slice(src.indexOf('  const B = '), src.indexOf('// SEITENURTEIL-ENDE')) + '; return abschnittSchlecht')(() => require('../../chrome-erweiterung/src/seitenmodell.js'));
 for (const t of zeilen(`
   The district has a sex ratio of 1005 females for every 1000 males.
   Sexuelle Gewalt: Das neue Gesetz im Überblick

@@ -18,6 +18,7 @@ de-academic.com en-academic.com universalmusic.fr shoepalace.com letssingit.com 
 jackwhiteiii.com davidbowie.com queenonline.com justintimberlake.com nathancummings.org toonopedia.com taxi-link.com abingdonartsdepot.org athleticsreg.ca
 asiatischehornisse.ch frelonasiatique.ch grutli.ch remax.ch trashhero.ch riehener-jahrbuch.ch regionyonsport.ch seilsport.ch physitrack.ch microscooter.ch
 leerdammer.ch intersport-flo.ch lawandwomen.ch bateau-ecole-globe.ch flickr.ifi.ch musenalp.ch carnaval-de-broc.ch carzaniga-ueker.ch kellertheater-lindenhof.ch
+refinery29.com virginradio.fr blogs.icrc.org icrc.org loveshack.org
 `.trim().split(/\s+/);
 module.exports = { HARMLOS };
 if (require.main !== module) return;
@@ -32,3 +33,11 @@ for (const f of ['mac-app/data/domains.txt', 'mac-app/data/domains_extended.txt'
 const p = path.join(wurzel, 'iphone-app/WebEigen/domains_extended.deflate'), alt = zlib.inflateRawSync(fs.readFileSync(p)).toString(), neu = sauber(alt);
 if (neu !== alt) fs.writeFileSync(p, zlib.deflateRawSync(Buffer.from(neu), { level: 9 }));
 console.log('iphone-app/WebEigen/domains_extended.deflate', alt.split('\n').length - neu.split('\n').length, 'Adressen entfernt');
+
+// iPhone: die Regeln für eingebettete Inhalte und die für Safari entstehen aus derselben Liste. Nach einer Änderung in BrowserModel.updateRules
+// die Nummer der Kennung «lumen-sperrliste-…» erhöhen, sonst nimmt das iPhone die früher übersetzte Liste.
+const regeln = JSON.stringify(fs.readFileSync(path.join(wurzel, 'mac-app/data/domains.txt'), 'utf8').split('\n').map(z => z.trim()).filter(Boolean)
+  .map(d => ({ trigger: { 'url-filter': '^https?://([a-z0-9.-]+\\.)?' + d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[:/]' }, action: { type: 'block' } })));
+for (const f of ['iphone-app/WebEigen/sperrliste.json', 'iphone-app/LumenSperrliste/blockerList.json']) {
+  const p = path.join(wurzel, f); if (fs.readFileSync(p, 'utf8') !== regeln) fs.writeFileSync(p, regeln);
+}

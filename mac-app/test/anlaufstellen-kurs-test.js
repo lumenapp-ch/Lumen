@@ -84,7 +84,7 @@ for (const h of ['pornhub.com', 'freeporn.com', 'porno-frei-gratis.de', 'porno-f
 // Seitentext: Urteil aus der Chrome-Erweiterung (gleich wie im Lumen-Browser)
 const csrc = fs.readFileSync(path.join(__dirname, '../../chrome-erweiterung/src/content.js'), 'utf8');
 const teil = csrc.slice(csrc.indexOf('// ---------- Texte: Themen-Erkennung'), csrc.indexOf('// SEITENURTEIL-ENDE'));
-const seitenUrteil = new Function('let shopPage = false;\n' + teil + '\nreturn seitenUrteil;')();
+const seitenUrteil = new Function('require', 'let shopPage = false;\n' + teil + '\nreturn seitenUrteil;')(() => require('../../chrome-erweiterung/src/seitenmodell.js'));
 const fuell = n => Array(n).fill('Heute schreibe ich über den Alltag, die Familie, die Arbeit und kleine Schritte im Leben.').join(' ');
 const hilfe = [
   ['Endlich frei von Pornos – Free & Strong', 'Pornos Pornos Pornos Pornos Pornos Pornos Pornos Pornos Pornos Pornos Pornografie Porno Porno. Hilfe, Glaube und Gebet. ' + fuell(5)],

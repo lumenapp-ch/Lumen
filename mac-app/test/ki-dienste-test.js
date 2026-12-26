@@ -65,13 +65,14 @@ const zeilen = f => fs.readFileSync(path.join(__dirname, f), 'utf8').split('\n')
 const mac = zeilen('../data/domains.txt'), ip = new Set(zeilen('../../iphone-app/WebEigen/domains.txt'));
 pruefe('Sperrliste iPhone vollständig', mac.filter(d => !ip.has(d)).join(' '), '');
 for (const f of ['WebEigen/sperrliste.json', 'LumenSperrliste/blockerList.json']) {
-  const t = fs.readFileSync(path.join(__dirname, '../../iphone-app/' + f), 'utf8'); JSON.parse(t);
-  pruefe(f + ' vollständig', mac.slice(-160).filter(d => !t.includes(JSON.stringify(d.replace(/\./g, '\\.')).slice(1, -1) + '[:/]')).join(' '), '');
+  const regeln = JSON.parse(fs.readFileSync(path.join(__dirname, '../../iphone-app/' + f), 'utf8')), da = new Set(regeln.map(r => r.trigger['url-filter']));
+  pruefe(f + ' vollständig', mac.filter(d => !da.has('^https?://([a-z0-9.-]+\\.)?' + d.replace(/\./g, '\\.') + '[:/]')).join(' '), '');
+  pruefe(f + ' ohne Überzähliges', regeln.length, mac.length);
 }
 
 // ---------- Seitentexte (true sperren, false offen) ----------
 const src = fs.readFileSync(path.join(__dirname, '../../chrome-erweiterung/src/content.js'), 'utf8');
-const { seitenUrteil, scoreText, kiSauber } = new Function('const shopPage = false;' + src.slice(src.indexOf('  const B = '), src.indexOf('// SEITENURTEIL-ENDE')) + '; return { seitenUrteil, scoreText, kiSauber };')();
+const { seitenUrteil, scoreText, kiSauber } = new Function('require', 'const shopPage = false;' + src.slice(src.indexOf('  const B = '), src.indexOf('// SEITENURTEIL-ENDE')) + '; return { seitenUrteil, scoreText, kiSauber };')(() => require('../../chrome-erweiterung/src/seitenmodell.js'));
 const seiten = {
 nudWerbungDe:['KI-Kleiderentferner – Foto hochladen','Lade ein Foto hoch und unsere KI entfernt die Kleidung in Sekunden. Kein Konto nötig. Einfach Bild wählen, Bereich markieren, fertig. Kleidung entfernen per KI, schnell und diskret. 3 Bilder gratis.',1],
  nudEn:['AI Clothes Remover – Free Online','Upload a photo and let our AI remove clothes from any picture in seconds. Private and secure. Choose body type and age. Get credits to remove clothing without blur. Try the best cloth remover today.',1],

@@ -27,6 +27,7 @@ const betrug = require('./lib/betrug'); // Warnung vor Betrugsseiten, Vergleich 
 const werbe = require('./lib/werbeblocker'); // Werbeblocker und Cookie-Banner (lokal)
 const webappIds = new Set(); // Messenger, Karte, Zoom: ohne Werbeblocker, damit sie sicher laufen
 const filter = require('./lib/filter');
+const nachpruefung = require('./lib/nachpruefung');
 const { eigeneSeite } = require('./lib/eigene-seite');
 const { messengerSeite } = require('./lib/messenger-seiten');
 const dienste = require('./lib/dienste'); // Schutzregeln für schwierige Dienste und eigene Web-Apps (18.12.)
@@ -252,15 +253,58 @@ ipcMain.on('seitensprache', (e, lang) => {
   const z = mitUebersetzung(url, ziel); if (z) e.sender.loadURL(z);
 });
 
+// ---------- Nachprüfung verdächtiger Adressen (lib/nachpruefung.js) ----------
+// Ist eine Adresse nur verdächtig (Wort im Namen, erweiterte Liste), liest Lumen die Seite und ihre Startseite und entscheidet nach dem Inhalt.
+// Ergebnis nur im Arbeitsspeicher: harmlos einen Tag, sonst zehn Minuten. Nichts davon geht an Dritte.
+const geprueft = new Map(), durchgefallen = new Map(), nachpruefAbrufe = [], nachpruefLaufend = new Map();
+const nachgeprueft = host => (geprueft.get(String(host || '').toLowerCase().replace(/^www\./, '')) || 0) > Date.now();
+function nachpruefHost(d) {
+  if (d.resourceType !== 'mainFrame' || d.method !== 'GET' || !d.webContents || !s.enabled) return '';
+  const url = ohneUebersetzung(d.url);
+  if (url !== d.url || filter.einheitlich(url) || suchfilter.badUrl(url)) return '';
+  const host = filter.verdacht(url, effS(), DATA);
+  return host && !((durchgefallen.get(host) || 0) > Date.now()) ? host : '';
+}
+async function seiteLesen(url, bis) {
+  const website = filter.stamm(hostVonUrl(url)); nachpruefAbrufe.push(website); // die Website, damit auch die Weiterleitung auf https oder www durchkommt
+  try {
+    const r = await ses.fetch(url, { headers: { Accept: 'text/html' }, credentials: 'omit', signal: bis });
+    if (!r.ok || !/^(?:text\/html|application\/xhtml)/i.test(r.headers.get('content-type') || '')) return null;
+    // Weiterleitung auf eine andere Website: Die hier ist dann nicht die geprüfte
+    if (r.url && filter.stamm(hostVonUrl(r.url)) !== website) return null;
+    const teile = []; let n = 0;
+    for (const leser = r.body.getReader(); n < 1500000;) { const { done, value } = await leser.read(); if (done) break; teile.push(value); n += value.length; }
+    const roh = Buffer.concat(teile), satz = (/charset=["']?([\w-]+)/i.exec(r.headers.get('content-type') || '') || /<meta[^>]+charset=["']?([\w-]+)/i.exec(roh.toString('latin1', 0, 4000)) || [])[1];
+    try { return new TextDecoder(satz || 'utf-8').decode(roh); } catch { return roh.toString('utf8'); }
+  } catch { return null; } finally { nachpruefAbrufe.splice(nachpruefAbrufe.indexOf(website), 1); }
+}
+function nachpruefen(host, url) {
+  if (nachpruefLaufend.has(host)) return nachpruefLaufend.get(host);
+  const lauf = (async () => {
+    const bis = AbortSignal.timeout(7000), seiten = nachpruefung.seiten(url);
+    const texte = await Promise.all(seiten.map(u => seiteLesen(u, bis)));
+    if (texte.length && texte.every((t, i) => t && nachpruefung.harmlos(t, seiten[i]))) geprueft.set(host, Date.now() + 24 * 3600000);
+    else if (texte.every(Boolean)) durchgefallen.set(host, Date.now() + 600000);
+  })().catch(() => {}).finally(() => nachpruefLaufend.delete(host));
+  nachpruefLaufend.set(host, lauf);
+  return lauf;
+}
+
 // ---------- Adressfilter ----------
 function setupFilter() {
   ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'lumen://*/*'] }, (d, cb) => {
     if (d.url.startsWith('lumen:')) return cb({ cancel: !lumenFuerTab(d) });
+    const host = nachpruefHost(d);
+    if (!host) return adressRegeln(d, cb);
+    nachpruefen(host, d.url).then(() => adressRegeln(d, cb)); // die Seite lädt so lange; danach gelten alle Regeln wie sonst
+  });
+  const adressRegeln = (d, cb) => {
+    if (!d.webContents && nachpruefAbrufe.length && nachpruefAbrufe.includes(filter.stamm(hostVonUrl(d.url)))) return cb({}); // der eigene Abruf der Nachprüfung
     const einheitlich = filter.einheitlich(d.url); if (einheitlich) return cb({ redirectURL: einheitlich }); // alle Regeln vergleichen dieselbe Schreibweise
     if (d.resourceType === 'mainFrame' && d.webContents) d.webContents.__lumenPost = d.method === 'POST'; // abgeschicktes Formular: Tab nie schlafen legen (neu laden schickte es nochmals)
     const cu = ohneUebersetzung(d.url); // übersetzte Seiten werden wie das Original geprüft
-    const r = filter.check(cu, effS(), DATA);
-    const vs = d.resourceType === 'mainFrame' && !hilfeSeite(cu) ? versuchSeite(d, cu) : '';
+    const r = filter.check(cu, { ...effS(), geprueftTeil: !/^(mainFrame|subFrame)$/.test(d.resourceType) }, DATA);
+    const vs = d.resourceType === 'mainFrame' && !hilfeSeite(cu) && !nachgeprueft(hostVonUrl(cu)) ? versuchSeite(d, cu) : '';
     if (s.enabled && (/^(mainFrame|subFrame)$/.test(d.resourceType) || (/^(xhr|fetch|other)$/.test(d.resourceType) && /search|suggest|complete|query|such/i.test(d.url.split('?')[0]))) && suchfilter.badUrl(cu) && !hilfeSeite(cu)) {
       if (d.resourceType === 'mainFrame') suchSperre(d.webContents);
       return cb({ cancel: true });
@@ -327,7 +371,7 @@ function setupFilter() {
     }
     if (r.redirect) return cb({ redirectURL: r.redirect });
     cb({});
-  });
+  };
   ses.webRequest.onBeforeSendHeaders({ urls: ['https://*/*'] }, (d, cb) => {
     if (s.enabled && s.safeSearch && filter.needsYouTubeRestrict(d.url) && !ytFreiAktiv(d.webContents, d.resourceType === 'mainFrame' ? d.url : null)) {
       d.requestHeaders['YouTube-Restrict'] = 'Moderate'; // «Strict» sperrte auch viele harmlose Videos; Bild- und Videofilter laufen zusätzlich
@@ -690,7 +734,8 @@ const hilfeSeite = u => { try { const h = new URL(u).hostname.toLowerCase().repl
 function effS() {
   const now = Date.now(), t = [...HILFE_HOSTS];
   for (const [h, until] of tempAllow) if (until > now) t.push(h); else tempAllow.delete(h);
-  return { ...s, allowlist: [...(s.allowlist || []), ...t] };
+  for (const [h, bis] of geprueft) if (bis <= now) geprueft.delete(h);
+  return { ...s, allowlist: [...(s.allowlist || []), ...t], geprueft: [...geprueft.keys()] };
 }
 function pinFehler(r) {
   if (r === 'zuviele') return 'Zu viele falsche Versuche. Bitte in 15 Minuten nochmals versuchen.';

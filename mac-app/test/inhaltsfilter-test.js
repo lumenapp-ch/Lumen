@@ -37,7 +37,7 @@ for (const [h, soll] of [['www.youtube.com', true], ['player.vimeo.com', true], 
 // ---------- Seitentext (gleiche Funktion wie in den Webseiten, aus content.js) ----------
 const src = fs.readFileSync(path.join(__dirname, '../../chrome-erweiterung/src/content.js'), 'utf8');
 const code = src.slice(src.indexOf('  const B = '), src.indexOf('// SEITENURTEIL-ENDE')).replace(/\.filter\(w => !\(shopPage && SHOP_OK\.test\(w\)\)\)/, '');
-const seitenUrteil = new Function(code + '; return seitenUrteil;')();
+const seitenUrteil = new Function('require', code + '; return seitenUrteil;')(() => require('../../chrome-erweiterung/src/seitenmodell.js'));
 const seite = {
   medizin: ['Brustkrebs: Symptome und Vorsorge', 'Brustkrebs ist die häufigste Krebserkrankung bei Frauen. Die Brust sollte regelmässig abgetastet werden. Bei Knoten zum Arzt. Mammographie ab 50. Behandlung: Operation, Bestrahlung, Chemotherapie.', false],
   kunst: ['Die Geburt der Venus – Botticelli', 'Das Gemälde zeigt die nackte Göttin Venus, die auf einer Muschel an Land getragen wird. Die Darstellung des nackten Körpers war in der Renaissance ein Ideal der Schönheit. Das Bild hängt in den Uffizien. Kunsthistoriker deuten Venus als Sinnbild der himmlischen Liebe.', false],

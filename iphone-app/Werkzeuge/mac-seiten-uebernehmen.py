@@ -57,6 +57,7 @@ for _l, _w in _extra.items():
     _p.write_text(_j.dumps(_d, ensure_ascii=False, indent=0), encoding='utf-8')
 # Textfilter (für Dokumente, Nachschlagen, Übersetzer)
 shutil.copy2(src.parent / 'lib' / 'textfilter.js', dst / 'textfilter.js')
+shutil.copy2(src.parent / 'lib' / 'nachpruefung.js', dst / 'nachpruefung.js')  # Nachpruefung.swift
 # Lumen-Termine des Kalenders (lib/termine.js, läuft in JavaScriptCore)
 shutil.copy2(src.parent / 'lib' / 'termine.js', dst / 'termine.js')
 # Lesezeichen: Ordner, Übernahme aus anderen Browsern, Abgleich (lib/lesezeichen.js, läuft in JavaScriptCore)
