@@ -21,7 +21,7 @@ h1{font:500 36px/1.15 LumenTitel,Georgia,"Times New Roman",serif;margin:0 0 12px
 .links a{color:#a8781f;text-decoration:none;font-weight:700;font-size:14px;background:#fffdf9;border:1px solid #eadfcd;border-radius:99px;padding:7px 14px}
 .why{border-left:3px solid #e2b553;padding:2px 0 2px 18px;margin:0 0 20px}
 .why b,.plans b{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#a8781f;font-weight:700}
-.why p{margin:4px 0 0;font:italic 19px/1.45 LumenTitel,Georgia,serif;color:#26304f}
+.why p{margin:4px 0 0;white-space:pre-line;font:italic 19px/1.45 LumenTitel,Georgia,serif;color:#26304f}
 .plans{margin:0 0 26px}
 .plans p{position:relative;margin:7px 0 0;padding-left:18px;font-size:15px;line-height:1.5;color:#3b4462}
 .plans p::before{content:'';position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:#e2b553}
@@ -110,7 +110,7 @@ body.atem{grid-template-columns:1fr}body.atem .pic{display:none}
   <p class="lead" id="lead">Diese Seite hätte dir nicht gutgetan. Jetzt ist ein guter Moment, dich neu zu entscheiden. Atme einmal tief durch.</p>
   <div class="links hidden" id="abendLinks"><a href="lumen://app/tagebuch.html">Tagebuch</a><a href="lumen://app/bibel.html">Bibel</a><a href="https://www.vaticannews.va/de/tagesevangelium.html">Tagesevangelium</a></div>
   <div class="vorw hidden" id="vorw"><b>Beim nächsten Versuch macht Lumen 12 Minuten Pause.</b><span>Damit du Abstand gewinnst.</span><button id="vorwPause">Jetzt Pause machen</button></div>
-  <div class="why hidden" id="why"><b>Dein Warum</b><p id="whyTxt"></p></div>
+  <div class="why hidden" id="why"><b>Dein Warum</b><p id="whyTxt" translate="no"></p></div>
   <div class="plans hidden" id="plans"><b>Deine Pläne</b><div id="planList"></div></div>
   <div class="kindfrage hidden" id="kindFrage">
     <div id="kfFragen"><label for="kfGrund">Wofür brauchst du sie?</label>

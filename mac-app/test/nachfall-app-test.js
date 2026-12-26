@@ -68,8 +68,8 @@ assert.strictEqual(lib.reineTage(tage(27), L), 27);
     const hilfe = arg => t.evaluate(a => L.diary('nachFall', a), arg), plan = { wenn: 'a', dann: 'b' };
     assert.deepStrictEqual(await hilfe({ vor: 'leer', plan, hilfe: { art: 'gewohnheit', k: 'Zehn Minuten hinausgehen' } }), { ok: true, schon: 0, hilfe: true });
     assert.strictEqual((await hilfe({ vor: 'spaet', plan, hilfe: { art: 'schlaf' } })).hilfe, true); assert.strictEqual((await hilfe({ vor: 'spaet', hilfe: { art: 'schlaf' } })).hilfe, false, 'schon eingeschaltet');
-    await hilfe({ vor: 'warum', hilfe: { art: 'warum', k: 'Für meine Familie' } }); await hilfe({ vor: 'quatsch', hilfe: { art: 'verzicht', k: 'fremd' } });
-    d = await stand(); assert.deepStrictEqual(d.c.routine, ['Zehn Minuten hinausgehen']); assert.strictEqual(d.c.why, 'Für meine Familie'); assert.ok(d.c.warumBis > Date.now()); assert.strictEqual(d.c.plaene.length, 3); assert.strictEqual(d.nach[0].vor, ''); assert.deepStrictEqual(Object.keys(d.c.verzicht), ['instagram']);
+    await hilfe({ vor: 'warum', hilfe: { art: 'warum', k: 'Für meine Familie\nFür mich' } }); await hilfe({ vor: 'quatsch', hilfe: { art: 'verzicht', k: 'fremd' } });
+    d = await stand(); assert.deepStrictEqual(d.c.routine, ['Zehn Minuten hinausgehen']); assert.strictEqual(d.c.why, 'Für meine Familie\nFür mich'); assert.ok(d.c.warumBis > Date.now()); assert.strictEqual(d.c.plaene.length, 3); assert.strictEqual(d.nach[0].vor, ''); assert.deepStrictEqual(Object.keys(d.c.verzicht), ['instagram']);
     console.log('Nach einem Fall: Abend, Morgen, Hilfen und Plan in Ordnung');
   } finally { await app.close().catch(() => {}); fs.rmSync(home, { recursive: true, force: true }); }
 })().then(() => process.exit(0), e => { console.error(e); process.exit(1); });

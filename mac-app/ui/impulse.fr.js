@@ -7,17 +7,20 @@
       ["Dieu ne demande pas la perfection, mais que tu recommences aujourd’hui.", "À qui puis-je dire honnêtement aujourd’hui comment je vais ?"],
       ["Une soirée vide est une porte ouverte. Une soirée planifiée est une porte fermée.", "Que fais-je concrètement ce soir à partir de 21 h ?"]] },
     { bis: 14, liste: [
+      ["Un non tient un soir. Un grand oui porte toute une vie.", "À quoi est-ce que je dis oui aujourd’hui ?"],
       ["L’agitation et l’ennui sont des signes que ton cerveau réapprend. Ils passent.", "Comment veux-je faire face à l’ennui aujourd’hui s’il vient ?"],
       ["Chaque envie à laquelle tu ne cèdes pas s’affaiblit. Tu es en train d’entraîner la liberté.", "Quel mouvement j’intègre aujourd’hui pour faire baisser la pression ?"],
       ["La fatigue rend faible. Le sommeil fait partie de ton combat.", "Quand vais-je dormir aujourd’hui, et où sera alors mon appareil ?"],
       ["Les sentiments sont des messages. Derrière l’envie se cache souvent autre chose : stress, solitude, colère.", "Qu’est-ce que je ressens vraiment ce matin ?"],
       ["Tu n’es pas seul sur ce chemin. La communauté porte.", "Avec qui je passe consciemment du temps aujourd’hui ?"]] },
     { bis: 30, liste: [
+      ["Là où tu regardes, c’est là que tu vas.", "Sur quoi est-ce que je veux poser mon regard aujourd’hui ?"],
       ["Quand cela devient facile, cela devient dangereux. « Juste une fois » est le plus vieux piège.", "Quelle pensée pourrait me bercer aujourd’hui d’une fausse sécurité ?"],
       ["Les routines sont comme une rampe : on ne remarque leur importance que quand on trébuche.", "Quelle routine veux-je garder consciemment aujourd’hui, même si elle semble inutile ?"],
       ["Ton « pourquoi » est ton ancre. Lis-le aujourd’hui avant que la journée ne t’emporte.", "Pourquoi ce chemin est-il important pour moi, en une phrase ?"],
       ["Être vigilant ne veut pas dire être anxieux, mais préparé.", "Quel est aujourd’hui mon plan « si… alors » pour le moment le plus difficile ?"]] },
     { bis: 90, liste: [
+      ["Il ne s’agit pas seulement de ce que tu laisses aujourd’hui, mais de la personne que tu deviens.", "Que ferait aujourd’hui la personne que je veux être ?"],
       ["La liberté grandit au quotidien : dans de petites décisions fidèles que personne ne voit.", "Quelle petite décision fidèle je prends aujourd’hui ?"],
       ["Le stress et le succès sont tous deux des déclencheurs. Tous deux ont besoin d’un bon équilibre.", "Qu’est-ce qui me repose vraiment aujourd’hui ?"],
       ["Les vraies relations remplissent le vide que les écrans ne font qu’engourdir.", "Qui j’appelle ou je rencontre aujourd’hui ?"],

@@ -56,7 +56,7 @@
     box.textContent = ''; box.className = 'nachfall';
     const ohne = window.lumenAusrichtung === 'ohne';
     const x = mitBild(box);
-    x.append(el('h3', '', 'Danke, dass du ehrlich bist.'), el('p', '', 'Das war schwer. Es ändert nichts daran, was du wert bist, und deine guten Tage bleiben.'));
+    x.append(el('h3', '', 'Danke, dass du ehrlich bist.'), el('p', '', 'Das war schwer. Es ändert nichts daran, was du wert bist, und deine guten Tage bleiben. Auch dein Ziel ist noch da.'));
     if (o.tage) { const z = el('p', 'nf-tage'); z.append(el('b', '', o.tage), ' ', el('span', '', 'reine Tage in den letzten 30')); x.append(z); }
     x.append(el('p', '', ohne ? 'Steh auf. Heute musst du nichts mehr klären.' : 'Steh auf. Gott ist schon da. Heute musst du nichts mehr klären.'));
     if (!ohne) x.append(el('p', 'nf-gebet', 'Herr, ich komme wieder zu dir.'));
@@ -109,8 +109,8 @@
       if (G) return seite(kopf, el('p', '', t('«{0}» steht dann jeden Tag bei deinen Gewohnheiten.').replace('{0}', t(G))), el('p', '', mitSatz),
         reihe(knopf(f.knopf, 'nf-haupt', los(() => ({ art: 'gewohnheit', k: t(G) }), neu => neu ? t('«{0}» steht jetzt bei deinen Gewohnheiten.').replace('{0}', t(G)) : 'Du übst schon genug Gewohnheiten ein. Der Satz genügt für den Anfang.')), zurueck));
       if (k === 'warum') {
-        const ta = el('textarea'); ta.maxLength = 600; ta.rows = 3; ta.value = o.warum || ''; ta.placeholder = 'Zum Beispiel: Ich will für meine Familie wirklich da sein.'; ta.setAttribute('aria-label', 'Mein Warum');
-        return seite(kopf, el('p', '', 'Wofür willst du frei werden? Dein Satz steht dann eine Woche lang auf deiner Startseite.'), ta, reihe(knopf(f.knopf, 'nf-haupt', () => { if (!ta.value.trim()) return ta.focus(); return los(() => ({ art: 'warum', k: ta.value.trim() }), () => 'Dein Warum steht jetzt eine Woche lang auf deiner Startseite.')(); }), zurueck));
+        const g = el('div'); let wert = o.warum || ''; window.lumenGruende.feld(g, wert, x => { wert = x; });
+        return seite(kopf, el('p', '', 'Wofür willst du frei sein? Eine Woche lang steht dann jeden Tag einer deiner Gründe auf deiner Startseite.'), g, reihe(knopf(f.knopf, 'nf-haupt', () => { if (!wert.trim()) return g.querySelector('textarea').focus(); return los(() => ({ art: 'warum', k: wert }), () => 'Dein Warum steht jetzt eine Woche lang auf deiner Startseite.')(); }), zurueck));
       }
       return seite(kopf, el('p', '', 'Ein ehrlicher Satz an einen Menschen, dem du vertraust, nimmt dem Fall die Macht. Du siehst die Nachricht zuerst und schickst sie selbst ab.'), el('p', '', mitSatz), reihe(knopf('Weiter', 'nf-haupt', los(null, () => '')), zurueck));
     }

@@ -36,7 +36,7 @@
     <div class="card word">
       <div class="label">Wort für heute</div>
       <blockquote id="word"></blockquote>
-      <div class="why hidden" id="whyBox"><div class="label">Mein Warum</div><p id="whyTxt"></p></div>
+      <div class="why hidden" id="whyBox"><div class="label">Mein Warum</div><p id="whyTxt" translate="no"></p></div>
     </div>
   </section>
 
@@ -229,7 +229,7 @@
   <label class="f">Bereiche der Verantwortung (genau drei, durch Komma getrennt)</label>
   <input type="text" id="cAreas">
   <label class="f">Mein Warum (wird oben und in der Hilfe angezeigt)</label>
-  <textarea id="cWhy" rows="3" placeholder="Warum will ich frei und rein leben?"></textarea>
+  <div id="cWhy"></div>
   <label class="f">Was soll zuerst kommen, wenn es schwer wird?</label>
   <div id="cErst"></div>
   <label class="f">Meine Wenn-Dann-Pläne</label>
@@ -241,6 +241,8 @@
   <textarea id="cAlt" rows="4"></textarea>
   <label class="f">Meine Vertrauensperson im Notfall</label>
   <div id="cHelfer"></div>
+  <label class="f">Meine Handynummer für den Hilferuf (freiwillig)</label>
+  <div id="cMeineNummer"></div>
   <div class="grid3 tight">
     <div><label class="f">Erinnerungen</label><button type="button" class="sec" id="cMitteilungen">Mitteilungen und Zeiten</button></div>
     <div><label class="f">Tag abschliessen ab (18–23 Uhr)</label><input type="time" id="cAbschluss" min="18:00" max="23:30"></div>
@@ -263,5 +265,5 @@
   </div>
 </div></div>
 
-<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="helfer.js"></script><script src="erste-hilfe.js"></script><script src="sichern.js"></script><script src="nachfall.js"></script><script src="tagebuch.js"></script>
+<script src="verses.js"></script><script src="impulse.js"></script><script src="weg.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script><script src="helfer.js"></script><script src="gruende.js"></script><script src="erste-hilfe.js"></script><script src="sichern.js"></script><script src="nachfall.js"></script><script src="tagebuch.js"></script>
 <script src="diktat.js"></script><script src="look.js"></script></body></html>

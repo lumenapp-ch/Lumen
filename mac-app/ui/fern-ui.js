@@ -40,7 +40,7 @@ window.lumenFern = (box, o = {}) => {
       const l = el('ul', 'fernliste');
       for (const x of ['wenn du sie um Hilfe bittest', 'wenn kurz nacheinander mehrere Seiten gesperrt werden', 'wenn mehrmals ein falsches Passwort eingegeben wird', 'wenn jemand Lumen umgehen will', 'einmal am Tag, dass Lumen läuft']) l.append(el('li', '', x));
       const nie = el('p', 'fernklein'); nie.append(el('b', '', 'Nie eine Adresse oder ein Bild.'), ' ', el('span', '', 'Ausschalten geht später in den Einstellungen mit ihrem Passwort.'));
-      const reihe = el('div', 'fernreihe'), los = an => async () => { const n = await frage('meldungen', { an }); if (!n || !n.ok) return sage((n && n.error) || 'Das hat nicht geklappt.'); await weiter(n); };
+      const reihe = el('div', 'fernreihe'), los = an => async () => { if (an && !r.nummer) return nummer(r); const n = await frage('meldungen', { an }); if (!n || !n.ok) return sage((n && n.error) || 'Das hat nicht geklappt.'); await weiter(n); };
       reihe.append(knopf('Verbinden', 'go', los(true)), knopf('Ohne Meldungen verbinden', 'fernzweit', los(false)));
       box.append(l, nie, reihe, msg);
     } else if (r.stand === 'bestaetigt') {
@@ -59,6 +59,19 @@ window.lumenFern = (box, o = {}) => {
       leer('Deine Vertrauensperson ist nicht hier?', 'Verbinde ihr Handy mit einem Link.');
       box.append(knopf('Vertrauensperson einladen', 'go', async () => { const n = await frage('neu'); if (n && n.ok) zeigen(n); else sage((n && n.error) || 'Das hat nicht geklappt.'); }), msg);
     }
+  }
+  // Freiwillig, bevor etwas hinausgeht: Mit der Nummer genügt der Vertrauensperson beim Hilferuf ein Tipp zum Anrufen
+  function nummer(r) {
+    leer(r.vp ? 'Wie kann ' + r.vp + ' dich erreichen?' : 'Wie kann sie dich erreichen?', 'Bittest du um Hilfe, kann dich deine Vertrauensperson mit einem Tipp anrufen.');
+    const klein = el('p', 'fernklein', 'Sie geht nur mit, wenn du um Hilfe bittest, und nur deine Vertrauensperson kann sie lesen.'); klein.style.marginTop = '12px';
+    const lab = el('label', 'fernlabel', 'Deine Handynummer'), ein = el('input', 'feld'); ein.type = 'tel'; ein.maxLength = 30; ein.placeholder = '079 …'; ein.autocomplete = 'tel'; lab.append(ein);
+    const los = nr => async () => {
+      if (nr && ein.value.replace(/\D/g, '').length < 6) return sage('Bitte gib eine Telefonnummer ein.');
+      const n = await frage('meldungen', { an: true, ...(nr ? { nr: ein.value } : {}) }); if (!n || !n.ok) return sage((n && n.error) || 'Das hat nicht geklappt.'); await weiter(n);
+    };
+    ein.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); los(true)(); } });
+    const reihe = el('div', 'fernreihe'); reihe.append(knopf('Weiter', 'go', los(true)), knopf('Lieber nicht', 'fernzweit', los(false)));
+    box.append(lab, klein, reihe, msg); ein.focus();
   }
   function fertig(r) {
     leer('Ihr seid verbunden', 'Deine Vertrauensperson ist ab jetzt an deiner Seite.');

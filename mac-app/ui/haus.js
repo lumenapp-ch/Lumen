@@ -11,10 +11,10 @@ const wahl = (txt, an, tun, eigen) => { const b = el('button', 'w', txt); b.type
 // Nach dem Antippen neu zeichnen und auf demselben Knopf bleiben
 const neu = async (cmd, arg, i) => { await sende(cmd, arg); zeigen(); const l = $('inhalt').querySelectorAll('.w'); if (l[i]) l[i].focus({ preventScroll: true }); };
 
+let warumNeu = ''; const warumSichern = window.lumenVerzoegert(() => sende('warum', warumNeu), 600);
 const FRAGEN = {
-  warum: { s: 'Mein Warum', t: 'Wofür willst du frei werden?', l: 'Darauf steht dein ganzes Haus. Ein Satz genügt.', bau(box) {
-    const t = el('textarea'); t.maxLength = 600; t.value = d.warum; t.setAttribute('aria-label', 'Mein Warum'); t.placeholder = 'Zum Beispiel: Ich will für meine Familie wirklich da sein.';
-    t.onchange = () => sende('warum', t.value); box.append(t);
+  warum: { s: 'Mein Warum', t: 'Wofür willst du frei sein?', l: 'Darauf steht dein ganzes Haus. Ein Grund genügt für den Anfang.', bau(box) {
+    const f = el('div'); box.append(f); window.lumenGruende.feld(f, d.warum, x => { warumNeu = x; warumSichern.bald(); });
   } },
   verzicht: { s: 'Verzicht', t: 'Was lässt du eine Zeit lang weg?', l: 'Weniger Ablenkung macht dich stärker. Lumen öffnet dann diese Seiten nicht mehr.', bau(box) {
     const v = d.verzicht || {}, an = k => !!v[k] && (!v[k].bis || langBis(v[k]));
@@ -48,14 +48,14 @@ function zeigen() {
   $('titel').textContent = 'Dein Haus steht.'; $('lead').textContent = 'Lumen baut jeden Tag mit dir daran weiter. Du kannst hier jederzeit etwas ändern.'; $('weiter').textContent = 'Fertig';
   const w = DIENSTE.filter(([x]) => (d.verzicht || {})[x] && (!d.verzicht[x].bis || langBis(d.verzicht[x]))).map(x => x[1]).join(', '), u = el('ul', 'zeilen');
   for (const x of l) {
-    const wert = { warum: d.warum, verzicht: w, gewohnheit: d.gewohnheiten, hilfe: window.lumenErsteHilfeName(d.hilfe) }[x], li = el('li'), texte = [].concat(wert || []).filter(Boolean);
+    const wert = { warum: d.warum, verzicht: w, gewohnheit: d.gewohnheiten, hilfe: window.lumenErsteHilfeName(d.hilfe) }[x], li = el('li'), texte = [].concat((x === 'warum' ? window.lumenGruende.liste(wert) : wert) || []).filter(Boolean);
     li.append(el('b', '', FRAGEN[x].s)); (texte.length ? texte : ['Noch offen']).forEach(t => { const s = el('span', '', t); s.style.display = 'block'; if (x === 'warum' || x === 'verzicht' && texte.length) s.translate = false; li.append(s); });
     const b = el('button', '', 'Ändern'); b.type = 'button'; b.setAttribute('aria-describedby', 'z-' + x); li.firstChild.id = 'z-' + x; b.onclick = () => gehe(l.indexOf(x)); li.append(b); u.append(li);
   }
   box.append(u);
 }
 async function gehe(n) {
-  const t = $('inhalt').querySelector('textarea'); if (t && t.value !== d.warum) await sende('warum', t.value);
+  await warumSichern.sofort();
   const e = $('inhalt').querySelector('.eigen input'); if (e && e.value.trim() && d.gewohnheiten.length < 3) await sende('gewohnheiten', [...d.gewohnheiten, e.value.trim()]);
   if (nr === Infinity && n === nr) return window.lumen.haus('fertig');
   nr = Math.max(0, n); zeigen(); scrollTo(0, 0); $('titel').focus({ preventScroll: true });

@@ -85,6 +85,20 @@ final class LumenSchemeHandler: NSObject, WKURLSchemeHandler {
 final class Diary {
     static let shared = Diary()
     private(set) var data: [String: Any]
+    /// Eigene Handynummer (freiwillig). Sie geht nur mit einer Bitte um Hilfe an die Vertrauensperson (Meldung.swift).
+    static func nummerSauber(_ t: String) -> String {
+        let erlaubt = Set("0123456789+ ()/.-")
+        let n = String(t.filter { erlaubt.contains($0) }.trimmingCharacters(in: .whitespaces).prefix(30))
+        return n.filter(\.isNumber).count >= 6 ? n : ""
+    }
+    var meineNummer: String { Self.nummerSauber((data["config"] as? [String: Any])?["meineNummer"] as? String ?? "") }
+    func meineNummerSetzen(_ t: String) {
+        var c = data["config"] as? [String: Any] ?? [:]
+        c["meineNummer"] = Self.nummerSauber(t)
+        c["_t"] = Date().timeIntervalSince1970 * 1000
+        data["config"] = c
+        save()
+    }
     /// Namen und Nummern für den Notfall (Helfer.swift), nur in deinem Tagebuch auf dem Gerät
     func helferSetzen(_ liste: [[String: String]]) {
         var c = data["config"] as? [String: Any] ?? [:]
@@ -357,7 +371,7 @@ final class Diary {
             if geht, !l.contains(n) { c["routine"] = l + [n]; neu = true }
             hilfe = geht
         case "warum":
-            let w = txt(h["k"], 600)
+            let w = txt(h["k"], 2200)
             if !w.isEmpty { c["why"] = w; c["warumBis"] = jetzt + 7 * 864e5; neu = true; hilfe = true }
         default: break
         }
@@ -382,7 +396,7 @@ final class Diary {
         var c = config, neu = true
         switch cmd {
         case "fertig": Navigation.shared.closePages(); return true
-        case "warum": c["why"] = String((arg as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(600))
+        case "warum": c["why"] = String((arg as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(2200))   // bis zu zehn Gründe, einer je Zeile (gruende.js)
         case "hilfe": if let a = arg as? String, ["ruf", "raus", "plan", "welle", "gebet"].contains(a) { c["ersteHilfe"] = a } else { neu = false }
         case "verzicht":
             let a = arg as? [String: Any] ?? [:]
@@ -606,6 +620,7 @@ final class Diary {
             guard var c = arg as? [String: Any] else { return nil }
             // Die Nummern für den Notfall ändert nur Helfer.swift
             if let alt = data["config"] as? [String: Any], let h = alt["helfer"] { c["helfer"] = h; c["contact"] = alt["contact"] }
+            c["meineNummer"] = config["meineNummer"]
             c["routinen"] = config["routinen"]   // ändert nur Routinen.swift
             c["_t"] = Date().timeIntervalSince1970 * 1000
             data["config"] = c

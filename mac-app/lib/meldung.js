@@ -4,6 +4,7 @@
 // auf dem Handy der Vertrauensperson kann ihn lesen. Der Inhalt ist absichtlich klein: Art, Uhrzeit, Gerät,
 // nie eine Adresse oder ein Bild. Der Wochenbericht (nur mit Zustimmung) enthält dazu seine Zahlen. Ausnahme: Bittet die Person selbst um eine Freigabe (Download oder gesperrte Seite),
 // trägt die Meldung genau das, was sie sonst im Anfrage-Link schicken würde (Name der Datei oder Seite, Grund).
+// Bittet sie um Hilfe, trägt die Meldung ihre Handynummer, falls sie eine eingetragen hat (damit ein Tipp zum Anrufen genügt).
 //
 // Kopplung: Der Begleiter erzeugt auf dem Handy selbst ein Schlüsselpaar (VAPID) und ein Mitteilungs-Abo und schickt
 // beides als Link (#m=…) an Lumen. Der Link ist mit dem Freigabe-Schlüssel verschlüsselt und so auch beglaubigt:
@@ -95,6 +96,12 @@ function anfrageDaten(x) {
   if (!x || typeof x !== 'object' || !/^[0-9a-f]{16}$/.test(String(x.a)) || typeof x.z !== 'string' || !x.z) return null;
   const txt = (v, n) => String(v || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
   return { a: x.a, z: txt(x.z, 300), u: txt(x.u, 120), k: txt(x.k, 80), g: txt(x.g, 200), n: txt(x.n, 40), t: +x.t || 0 };
+}
+
+// Eigene Handynummer zur Bitte um Hilfe; nr wie eingetippt, l = Land für die Vorwahl
+function nummerDaten(x) {
+  const nr = String((x && x.nr) || '').replace(/[^\d+ ()/.-]/g, '').trim().slice(0, 30);
+  return nr.replace(/\D/g, '').length < 6 ? null : { nr, ...(/^[A-Z]{2}$/.test(x.l) ? { l: x.l } : {}) };
 }
 
 // Kennung einer begleiteten Person: der Begleiter rechnet sie aus demselben Freigabe-Schlüssel
@@ -201,7 +208,7 @@ function create(opts = {}) {
     const antwort = (e, mehr) => { if (/^[0-9a-f]{32}$/.test(id)) antworten(id, e, mehr); };
     switch (job.cmd) {
       case 'sperre': sperre(); return true;
-      case 'hilfe': { const ok = melden('hilfe'); antwort(st.abos.length ? (ok ? 'ok' : 'gerade') : 'keinAbo'); return true; }
+      case 'hilfe': { const ok = melden('hilfe', '', 0, nummerDaten(job)); antwort(st.abos.length ? (ok ? 'ok' : 'gerade') : 'keinAbo'); return true; }
       case 'meldung-abo': {
         const key = schluessel(); if (!key) { antwort('keinSchluessel'); return true; }
         const a = aboAusLink(job.blob, key); if (!a) { antwort('falsch'); return true; }

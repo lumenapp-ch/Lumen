@@ -296,7 +296,7 @@ function refresh() { if (L) L.today().then(t => {
   window._prgPunkt = pgs.some(pg => !pg.fertig && !pg.erledigt); if ($('prgDot')) $('prgDot').style.display = window._prgPunkt ? 'block' : 'none';
   // Nur der eigene Leitsatz und was noch offen ist; die Fragen für den Tag stehen im Tagebuch
   const fr = $('frage'), eigenes = txt => { const x = neu('span', '', txt); x.translate = false; return x; }; fr.textContent = '';
-  if (t.warum) fr.append(neu('span', '', 'Dein Warum:'), ' ', eigenes('„' + t.warum + '“')); // eine Woche lang nach einem Fall (nachfall.js)
+  if (t.warum) fr.append(neu('span', '', 'Dein Warum:'), ' ', eigenes('„' + lumenGruende.desTages(t.warum) + '“')); // eine Woche lang nach einem Fall (nachfall.js)
   else if (t.leitsatz) fr.append(eigenes('„' + t.leitsatz + '“'));
   if (!fr.firstChild) fr.append(neu('span', '', t.abend ? 'Schön. Du hast auf den Tag geschaut.' : $('pfad').querySelector('.on') ? 'Schön, du bist unterwegs.' : 'Fang mit etwas Kleinem an.'));
 }); }

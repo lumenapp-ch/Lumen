@@ -283,7 +283,7 @@ if (B && kind !== 'ruht') B.info().then(i => {
   if (i.mail === false) $('fragMail').classList.add('hidden');
   filmBitte(i);
   sperrfrage(i);
-  if (i.why) { $('why').classList.remove('hidden'); $('whyTxt').textContent = i.why; }
+  if (i.why) { $('why').classList.remove('hidden'); $('whyTxt').textContent = i.why.split('\n').filter(x => x.trim()).slice(0, 3).join('\n'); } // ein Grund je Zeile (gruende.js)
   const pl = (i.plaene || []).filter(p => p.wenn && p.dann).slice(0, 3);
   if (pl.length) {
     $('plans').classList.remove('hidden');

@@ -153,6 +153,40 @@ function saeuleDerWoche() {
   $('hSName').textContent = ws.name; $('hSSchritt').textContent = ws.schritt;
 }
 document.addEventListener('lumen-ausrichtung', saeuleDerWoche);
+// 90 Tage Freiheit: wozu man in dieser Woche Ja sagt (Woche 9 lautet «ohne Konfession» anders), und einer der eigenen Gründe, jeden Tag ein anderer
+const WOCHEN_JA = [
+  'Ja zu dem Menschen, der ich werden will.',
+  'Ja zum Aufstehen, jedes Mal.',
+  'Ja zu einem Leben, in dem ich nichts verstecken muss.',
+  'Ja zu ruhigen Abenden und klaren Morgen.',
+  'Ja zu einem wachen Blick auf mich selbst.',
+  'Ja zu dem, wonach ich mich wirklich sehne.',
+  'Ja zur Wahrheit über mich.',
+  'Ja zu einem Willen, der auch im Sturm hält.',
+  ['Ja zu Gott, aus dem ich lebe.', 'Ja zu dem, was mir Kraft gibt.'],
+  'Ja zu einer Liebe, die sich schenkt.',
+  'Ja zur Freude und zu den Menschen, die mich brauchen.',
+  'Ja zur Treue, auch wenn es gut läuft.',
+  'Ja zu einem Leben, das anderen Licht gibt.'
+];
+function jaDerWoche() {
+  const an = !!(stand && stand.id === 'reinheit' && stand.heute), j = an && WOCHEN_JA[Math.floor((stand.n - 1) / 7)];
+  $('hJa').classList.toggle('hidden', !j); if (j) $('hJaTxt').textContent = Array.isArray(j) ? j[window.lumenAusrichtung === 'ohne' ? 1 : 0] : j;
+}
+document.addEventListener('lumen-ausrichtung', jaDerWoche);
+async function zielDesTages() {
+  const an = !!(stand && stand.id === 'reinheit' && stand.heute && stand.n > 1); $('hZiel').classList.toggle('hidden', !an); if (!an) return $('hZielFeld').classList.add('hidden');
+  await schwerLaden(); zielZeigen();
+}
+function zielZeigen() {
+  const g = lumenGruende.desTages(schwerDaten.warum, stand.n), b = $('hGrund'); b.translate = !g; b.textContent = g || 'Wofür willst du frei sein?';
+  if ($('hZielFeld').classList.contains('hidden')) $('hZielAend').textContent = g ? 'Ändern' : 'Aufschreiben';
+}
+$('hZielAend').onclick = async () => {
+  const f = $('hZielFeld'), zu = f.classList.toggle('hidden');
+  if (zu) { if (f.sichern) await f.sichern(); return zielZeigen(); }
+  await schwerLaden(); $('hZielAend').textContent = 'Fertig'; feld('warum', f, zielZeigen, true); f.querySelector('textarea').focus();
+};
 async function laden() {
   const L = await P('plaene') || [];
   if (!L.find(p => p.id === sel)) sel = (L.find(p => !p.erledigt && !p.bald && !p.fertig) || L[0] || {}).id || null;
@@ -176,7 +210,7 @@ async function laden() {
   if (s.heute) {
     const h = variante(s.heute, s.profil), w = s.woche ? Math.floor((s.n - 1) / 7) + 1 : 0;
     $('hAbschnitt').textContent = w ? (window.t ? window.t('Woche {0} · {1}') : 'Woche {0} · {1}').replace('{0}', w).replace('{1}', s.woche) : 'Heute · Tag ' + s.n;
-    saeuleDerWoche();
+    saeuleDerWoche(); jaDerWoche(); zielDesTages();
     const band = MEILENSTEIN[s.n]; $('hBand').classList.toggle('hidden', !band || !s.fragen); $('hBand').textContent = band || '';
     $('hTitel').textContent = h.t; $('hVers').textContent = h.v[0]; $('hRef').textContent = h.v[1];
     $('hImp').textContent = h.i; $('hAuf').textContent = h.a; $('hGebet').textContent = h.g;
@@ -237,8 +271,13 @@ async function schwerLaden() { schwerDaten = await P('schwer'); return schwerDat
 async function speichern(key, text, hinweis) { await P('schwerSetzen', { key, text }); if (schwerDaten) { if (key === 'warum') schwerDaten.warum = text.trim(); else schwerDaten.t[key] = text; } if (hinweis) { hinweis.textContent = 'Gespeichert'; setTimeout(() => { hinweis.textContent = ''; }, 1500); } }
 
 // Ein Feld zum Schreiben: Text (mit verzögertem Speichern) oder Wenn-Dann-Liste
-function feld(key, box, nachher) {
+function feld(key, box, nachher, vorschlaege) {
   box.innerHTML = '';
+  if (key === 'warum') {
+    let wert = schwerDaten.warum || ''; const g = mk('span', 'gesp'), f = mk('div'), z = mk('div', 'small', 'Wird automatisch gespeichert.'); z.style.marginTop = '6px'; z.append(g);
+    const sp = lumenVerzoegert(() => speichern(key, wert, g).then(() => nachher && nachher()), 600);
+    box.append(f, z); lumenGruende.feld(f, wert, x => { wert = x; sp.bald(); }, { vorschlaege }); box.sichern = sp.sofort; return;
+  }
   if (key === 'appwahl') { appsLesen(); return appWahl(box, 'plan'); }
   if (key === 'erstehilfe') return lumenErsteHilfeWahl(box, schwerDaten.ersteHilfe, async k => { schwerDaten.ersteHilfe = k; await P('schwerSetzen', { key, text: k }); });
   if (key === 'wenndann') {
@@ -266,8 +305,8 @@ function feld(key, box, nachher) {
     };
     return zeichnen();
   }
-  const ta = document.createElement('textarea'); ta.value = key === 'warum' ? schwerDaten.warum || '' : schwerDaten.t[key] || '';
-  ta.placeholder = key === 'warum' ? 'Ich will frei sein, weil …' : 'Schreib hier auf, was du in der Übung gefunden hast …';
+  const ta = document.createElement('textarea'); ta.value = schwerDaten.t[key] || '';
+  ta.placeholder = 'Schreib hier auf, was du in der Übung gefunden hast …';
   const g = document.createElement('span'); g.className = 'gesp';
   const sp = lumenVerzoegert(() => speichern(key, ta.value, g).then(() => nachher && nachher()), 600);
   ta.oninput = sp.bald; box.sichern = sp.sofort;
@@ -278,7 +317,11 @@ function feld(key, box, nachher) {
 async function planFeld(key) {
   $('hPlan').classList.toggle('hidden', !key); $('hPlanFeld').classList.add('hidden');
   if (!key) return;
+  const alt = $('hPlanFeld').querySelector('.planfeld-in'); if (alt && alt.sichern) await alt.sichern();
   await schwerLaden();
+  // Die Gründe stehen gleich offen da, mit Vorschlägen zum Antippen
+  const offen = key === 'warum' && stand.id !== 'frauen'; $('hPlanBtn').classList.toggle('hidden', offen);
+  if (offen) { const f = mk('div', 'planfeld-in'); $('hPlanFeld').replaceChildren(f); $('hPlanFeld').classList.remove('hidden'); return feld(key, f, null, true); }
   const hat = key === 'warum' ? !!schwerDaten.warum : key === 'wenndann' ? !!(schwerDaten.wennDann || []).length : !!(schwerDaten.t[key] || '').trim();
   $('hPlanBtn').textContent = hat ? 'In meinem Plan ansehen und ergänzen' : 'In meinen Plan schreiben';
   $('hPlanBtn').onclick = () => { $('hPlanFeld').classList.toggle('hidden'); if (!$('hPlanFeld').classList.contains('hidden')) { const h = document.createElement('div'); h.className = 'lab'; h.style.margin = '12px 0 0'; h.textContent = planName(key); const f = document.createElement('div'); $('hPlanFeld').innerHTML = ''; $('hPlanFeld').append(h, f); feld(key, f); } };
@@ -292,7 +335,7 @@ async function schwerZeigen() {
     const d = document.createElement('div'); d.className = 'sp-teil';
     const h = document.createElement('h3'); h.textContent = name;
     const t = document.createElement('div'); t.className = v && v.trim() ? 'txt' : 'leer'; t.textContent = v && v.trim() ? v : key === 'erstehilfe' ? 'Noch nicht gewählt. Diese Hilfe steht im schweren Moment zuoberst.' : 'Noch leer. Die Übungen im Weg füllen diesen Teil.';
-    if (key === 'appwahl' && v.trim()) t.setAttribute('translate', 'no');
+    if ((key === 'appwahl' || key === 'warum') && v.trim()) t.setAttribute('translate', 'no');
     const b = document.createElement('button'); b.className = 'sec mini'; b.textContent = 'Bearbeiten'; b.style.marginTop = '6px';
     const f = document.createElement('div'); f.className = 'planfeld hidden';
     b.onclick = () => { const zu = f.classList.toggle('hidden'); b.textContent = zu ? 'Bearbeiten' : 'Fertig'; if (!zu) feld(key, f); else Promise.resolve(f.sichern && f.sichern()).then(schwerZeigen); };
@@ -304,12 +347,17 @@ $('spDruck').onclick = () => { document.body.classList.add('druckPlan'); window.
 
 // Dieselbe Frage wie am Morgen im Tagebuch (nachfall.js): einmal beantwortet, kommt sie an keinem der beiden Orte wieder
 let neuBeantwortet = false;
+const NEU_TEXT = 'Ein Fall löscht deinen Weg nicht aus. Du musst nicht von vorne beginnen, du gehst einfach weiter. Scham will dich verstecken, aber du bist mehr als dein schwächster Moment. Nimm dir zwei Minuten dafür:';
 function neuZeigen(an) {
   if (neuBeantwortet) return; // offen lassen, bis man «Weiter» tippt
   const war = !$('neu').classList.contains('hidden'); $('neu').classList.toggle('hidden', !an);
   if (!an || (war && $('neuVor').firstChild)) return;
 const zu = () => { neuBeantwortet = true; $('neuVor').replaceChildren(); $('neuVor').className = ''; };
-  schwerLaden().then(c => window.lumenNachFall.morgen($('neuVor'), { warum: c.warum, name: '', spaeter: true, sende: arg => { neuBeantwortet = true; return P('nachFall', arg); }, fertig: zu }));
+  schwerLaden().then(c => {
+    const g = lumenGruende.liste(c.warum).length; lumenGruende.zeigen($('neuGruende'), c.warum, 3); $('neuGruende').classList.toggle('hidden', !g);
+    $('neuText').textContent = g ? 'Ein Fall löscht deinen Weg nicht aus. Was du dir am Anfang gewünscht hast, gilt heute noch genauso, und du musst nicht von vorne beginnen. Scham will dich verstecken, aber du bist mehr als dein schwächster Moment. Lies deine Gründe, und dann nimm dir zwei Minuten:' : NEU_TEXT;
+    window.lumenNachFall.morgen($('neuVor'), { warum: c.warum, name: '', spaeter: true, sende: arg => { neuBeantwortet = true; return P('nachFall', arg); }, fertig: zu });
+  });
 }
 $('neuOk').onclick = async () => { neuBeantwortet = false; await P('neuGesehen', { id: sel }); $('neu').classList.add('hidden'); };
 // Was man nach einem Fall lernt, kommt mit Datum in den Abschnitt «Wenn ich falle»

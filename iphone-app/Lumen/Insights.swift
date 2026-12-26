@@ -117,8 +117,13 @@ enum Risk {
         return nil
     }
 
+    /// «Mein Warum» hält einen Grund je Zeile (gruende.js); in eine Mitteilung passt nur der erste.
+    private static func ersterGrund() -> String {
+        (Diary.shared.config["why"] as? String ?? "").split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
+    }
+
     private static func warningText(active: Bool) -> (String, String) {
-        let why = Diary.shared.config["why"] as? String ?? ""
+        let why = ersterGrund()
         return (active ? I18n.t("Jetzt ist oft eine schwierige Zeit") : I18n.t("Gleich beginnt oft eine schwierige Zeit"),
                 (why.isEmpty ? "" : I18n.t("Denk an dein Warum: {0}", why) + " ") + I18n.t("Lumen ist jetzt strenger. Plane etwas Gutes für diese Zeit."))
     }
@@ -133,7 +138,7 @@ enum Risk {
         warned.insert(key)
         var (title, body) = warningText(active: r.active)
         if r.slot.from == -1 {
-            let why = Diary.shared.config["why"] as? String ?? ""
+            let why = ersterGrund()
             title = I18n.t("Tag {0}: eine kritische Phase für dich", "\(cache.pat["day"] ?? "")")
             body = I18n.t("Bisher wurde es meist nach etwa {0} Tagen schwer. Lumen ist heute strenger.", "\(cache.pat["median"] ?? "")") + (why.isEmpty ? "" : " " + I18n.t("Dein Warum: {0}", why))
         }

@@ -38,6 +38,7 @@
   <div class="tf-nacht" id="ovSos">
     <div class="hz-bild" id="hzBild"></div>
     <div class="hz-text">
+      <div class="hz-ziel hidden" id="sosZiel"><small>Dafür gehst du diesen Weg</small><div id="sosWhy"></div></div>
       <h2 id="sosTitel">Jetzt nicht. Du schaffst das.</h2>
       <p class="hz-lead">Der Drang wird schwächer, wenn du ihm nicht nachgibst. Meistens dauert er nur ein paar Minuten.</p>
       <div class="timer"><b id="tmr">12:00</b><span id="tmrTxt">Der Browser bleibt gesperrt, bis die Zeit um ist.</span></div>
@@ -45,7 +46,7 @@
       <h3 id="hzKopf" tabindex="-1"></h3>
       <section data-hilfe="ruf">
         <div id="sosHelfer"></div>
-        <div class="sosmelden hidden" id="sosMeldenBox"><button class="sec" id="sosMelden">Vertrauensperson jetzt um Hilfe bitten</button> <span class="hint" id="sosGemeldet" role="status"></span></div>
+        <div class="sosmelden hidden" id="sosMeldenBox"><button class="sec" id="sosMelden">Vertrauensperson jetzt um Hilfe bitten</button> <span class="hint" id="sosGemeldet" role="status"></span><div id="sosNummer"></div></div>
       </section>
       <section data-hilfe="raus" hidden>
         <p>Geh in einen Raum mit anderen Menschen oder nach draussen. Zehn Minuten genügen.</p>
@@ -57,8 +58,8 @@
       <section data-hilfe="plan" hidden>
         <div class="plans"><div class="plans-h">Deine Wenn-Dann-Pläne</div><div id="sosPlans"></div></div>
         <p id="hzOhnePlan">Du hast noch keinen Plan aufgeschrieben. Mach das in einer ruhigen Stunde, im Tagebuch unter ⚙︎.</p>
-        <label class="q">Dein Warum</label>
-        <p class="hz-warum" id="sosWhy"></p>
+        <div id="sosOhneWarum"><label class="q">Dein Warum</label>
+        <p class="hz-warum">Du kannst es im Tagebuch unter ⚙︎ aufschreiben.</p></div>
       </section>
       <section data-hilfe="welle" hidden>
         <p>Vier Sekunden ein, sechs Sekunden aus. Der Drang steigt wie eine Welle und geht wieder zurück.</p>
@@ -101,6 +102,6 @@
     <div class="ovbtns"><button class="sec" id="fCont">Noch etwas Bestimmtes</button><span style="flex:1"></span><button id="fBack">Genug für heute</button></div>
   </div>
 </div>
-<script src="verses.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="erste-hilfe.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>
+<script src="verses.js"></script><script src="gruende.js"></script><script src="sos.js"></script><script src="helfer.js"></script><script src="erste-hilfe.js"></script><script src="bewegung.js"></script><script src="motivation.js"></script>
 <script src="klaenge.js"></script><script src="sichern.js"></script><script src="browser.js"></script>
 <script src="look.js"></script></body></html>

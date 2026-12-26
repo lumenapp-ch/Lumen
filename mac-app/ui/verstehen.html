@@ -51,6 +51,9 @@ details{margin-top:28px;border-top:1px solid var(--bd);padding-top:14px}summary{
 .kreis li::before{content:counter(k);flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 18px LumenTitel,Georgia,serif;background:#f0d594;color:#26304f;position:relative;z-index:1}
 .kreis li:nth-child(2)::before{background:#e6b477}.kreis li:nth-child(3)::before{background:#d48f5f;color:#fff}.kreis li:nth-child(4)::before{background:#a85c4e;color:#fff}.kreis li:nth-child(5)::before{background:#5a4a68;color:#fff}
 .kreis li:not(:last-child)::after{content:'';position:absolute;left:19px;top:50%;height:100%;width:2px;background:var(--bd)}
+.zweiwege{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}.zweiwege>div{border:1px solid var(--bd);border-radius:18px;background:var(--card);padding:20px}.zweiwege>div+div{background:#26304f;border-color:#26304f}
+.zweiwege svg{display:block;width:34px;fill:none;stroke:var(--mut);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.zweiwege>div+div svg{stroke:currentColor;color:#f3d98b}.zweiwege h3{font:600 21px/1.2 LumenTitel,Georgia,serif;color:var(--fg);margin:10px 0}.lesen .zweiwege p{font-size:16.5px;line-height:1.5;margin:0 0 10px}.zweiwege>div+div h3,.lesen .zweiwege>div+div p{color:#fff}
+.lesen .satz{font:600 25px/1.3 LumenTitel,Georgia,serif;color:var(--acc);text-align:center;margin:28px 0;text-wrap:balance}@media(max-width:600px){.zweiwege{grid-template-columns:1fr}}
 .welle{margin:22px 0}.welle svg{display:block;width:100%;height:auto}
 /* Dein Tag */
 .zeit{position:relative;padding:0 0 26px 44px}

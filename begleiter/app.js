@@ -63,10 +63,10 @@ const save = () => {
 };
 async function speicherText() {
   if (!(S.pin && S.pin.v === 2)) return JSON.stringify(S);
-  const kopie = { ...S, personen: S.personen.map(x => ({ ...x, key: '', ...(x.pw ? { pw: '' } : {}), ...(x.bc ? { bc: '' } : {}) })) };
+  const kopie = { ...S, personen: S.personen.map(x => ({ ...x, key: '', ...(x.pw ? { pw: '' } : {}), ...(x.bc ? { bc: '' } : {}), ...(x.nr ? { nr: '' } : {}) })) };
   if (pinSchluessel) { // entsperrt: Schlüssel neu verschlüsseln
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const klar = enc.encode(JSON.stringify(Object.fromEntries([...S.personen.filter(x => x.key).map(x => [x.id, x.key]), ...S.personen.filter(x => x.pw).map(x => ['pw:' + x.id, x.pw]), ...S.personen.filter(x => x.bc).map(x => ['bc:' + x.id, x.bc])])));
+    const klar = enc.encode(JSON.stringify(Object.fromEntries([...S.personen.filter(x => x.key).map(x => [x.id, x.key]), ...S.personen.filter(x => x.pw).map(x => ['pw:' + x.id, x.pw]), ...S.personen.filter(x => x.bc).map(x => ['bc:' + x.id, x.bc]), ...S.personen.filter(x => x.nr).map(x => ['nr:' + x.id, x.nr])])));
     kopie.schluessel = { iv: bytesToB64u(iv), d: bytesToB64u(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, pinSchluessel, klar))) };
   } else if (!S.schluessel) return null; // gesperrt und nichts Verschlüsseltes da: lieber nichts überschreiben
   return JSON.stringify(kopie);
@@ -82,7 +82,7 @@ async function pinOeffnen(pin) {
     try {
       const k = await pinAbleiten(pin, S.pin.salt), b = S.schluessel || {};
       const m = b.d ? JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uToBytes(b.iv) }, k, b64uToBytes(b.d)))) : {};
-      for (const x of S.personen) { if (m[x.id]) x.key = m[x.id]; if (m['pw:' + x.id]) x.pw = m['pw:' + x.id]; if (m['bc:' + x.id]) x.bc = m['bc:' + x.id]; }
+      for (const x of S.personen) { if (m[x.id]) x.key = m[x.id]; if (m['pw:' + x.id]) x.pw = m['pw:' + x.id]; if (m['bc:' + x.id]) x.bc = m['bc:' + x.id]; if (m['nr:' + x.id]) x.nr = m['nr:' + x.id]; }
       pinSchluessel = k; return true;
     } catch { return false; }
   }
@@ -99,7 +99,8 @@ async function pinSetzen(pin) {
 async function kennung(keyB32) { return bytesToB64u(await hmac('SHA-256', base32ToBytes(keyB32), enc.encode('lumen-person'))).slice(0, 11); }
 async function kennungenTeilen() {
   if (H || !window.LumenSpeicher || !crypto.subtle) return;
-  const m = {}; for (const x of S.personen) if (x.key) m[await kennung(x.key)] = { name: x.name || tr('Deine Person'), id: x.id };
+  if (S.pin && S.pin.v === 2 && !pinSchluessel) return; // noch gesperrt: Schlüssel fehlen, die Liste würde geleert (Mitteilungen ohne Namen)
+  const m = {}; for (const x of S.personen) if (x.key) m[await kennung(x.key)] = { name: x.name || tr('Deine Person'), id: x.id, ...(x.nr ? { nr: 1 } : {}) }; // nr: nur ob eine Nummer da ist
   await LumenSpeicher.schreiben('personen', m);
 }
 const personNachName = (n, b = 'person') => n && inB(b).find(x => x.name && x.name.toLowerCase() === String(n).toLowerCase());
@@ -182,12 +183,15 @@ const SVG = {
   personen: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6"/><path d="M15.5 5.3a3.5 3.5 0 010 6.4M17.5 14.4c2.3.8 3.7 2.7 4 5.6"/></svg>',
   kind: '<svg viewBox="0 0 24 24"><circle cx="8" cy="6.5" r="3.5"/><path d="M2 20c.2-5 2.2-8 6-8 2 0 3.5.8 4.5 2.3"/><circle cx="17" cy="13" r="2.5"/><path d="M12.5 20c.3-2.7 1.9-4 4.5-4s4.2 1.3 4.5 4"/></svg>',
   pfeil: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  hoerer: '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>',
   glocke: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>'
 };
 const kopf = (titel, unter) => `<div class="hd"><img src="${ICON}" alt=""><div><h1>${esc(titel)}</h1>${unter ? `<span>${esc(unter)}</span>` : ''}</div></div>`;
 
 // Umschalter zwischen den beiden Bereichen, auf jeder Hauptseite an derselben Stelle. Die Zahl zeigt offene Anfragen.
-const offene = x => x.anfragen.filter(a => !a.antwort && Date.now() - a.at < (x.kind ? 7 : 3) * 86400000).length + (offenerAntrag(x) ? 1 : 0);
+const offene = x => x.anfragen.filter(a => !a.antwort && Date.now() - a.at < (x.kind ? 7 : 3) * 86400000).length + (offenerAntrag(x) ? 1 : 0) + (offenerRuf(x) ? 1 : 0);
+// Bitte um Hilfe: steht zuoberst, bis man «Erledigt» tippt, höchstens eine Woche (so lange wartet auch die Mitteilung)
+const offenerRuf = x => x.hilferuf && !x.hilferuf.ok && Date.now() - x.hilferuf.z < 7 * 86400000 ? x.hilferuf : null;
 // Antrag zum Entfernen: bleibt bei der Person gespeichert und oben sichtbar, bis er verfällt oder ausgeblendet wird
 const ANTRAG_DAUER = 7 * 86400000; // gleich wie SENT_EXPIRES im Wächter (mac-app/lib/schutz.js)
 function offenerAntrag(x) { return x.antrag && !x.antrag.weg && Date.now() < x.antrag.t + ANTRAG_DAUER ? x.antrag : null; }
@@ -301,6 +305,24 @@ async function pushAntraegeHolen() {
   return neu;
 }
 
+// Bitte um Hilfe, die als Sofort-Meldung kam. Erst nach der PIN, sonst liesse sich die Nummer nicht verschlüsselt ablegen
+async function hilferufHolen() {
+  if (H || !window.LumenSpeicher || !entsperrt()) return false;
+  let liste = []; try { liste = await LumenSpeicher.lesen('hilferufEingang', []); } catch { return false; }
+  if (!liste.length) return false;
+  await LumenSpeicher.schreiben('hilferufEingang', []);
+  const karte = await LumenSpeicher.lesen('personen', {});
+  let neu = false;
+  for (const r of liste) {
+    const x = S.personen.find(y => y.id === (karte[r.p] && karte[r.p].id)); if (!x) continue;
+    if (r.nr) { x.nr = r.nr; x.nrLand = r.l || ''; }
+    if (!x.hilferuf || r.z > x.hilferuf.z) x.hilferuf = { z: r.z };
+    neu = true;
+  }
+  if (neu) save();
+  return neu;
+}
+
 // ---------- PIN-Sperre ----------
 async function pinHash(pin, salt) { return bytesToB64u(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(salt + '|' + pin)))); }
 // Eingebaut ohne Sperre der App (kein Touch ID/Windows Hello und kein eigener Code): PIN ist Pflicht
@@ -325,7 +347,7 @@ function sperrBild() {
   let fehl = 0;
   const go = async () => {
     $('pinOk').disabled = true; const ok = await pinOeffnen($('pinIn').value); $('pinOk').disabled = false;
-    if (ok) { sessionStorage.setItem('lbOffen', '1'); $('tab').classList.remove('hidden'); zeige(); }
+    if (ok) { sessionStorage.setItem('lbOffen', '1'); $('tab').classList.remove('hidden'); await kennungenTeilen().catch(() => {}); await hilferufHolen().catch(() => false); zeige(); }
     else { fehl++; $('pinErr').textContent = 'Die PIN stimmt nicht.'; $('pinIn').value = ''; if (fehl >= 5) { $('pinOk').disabled = true; setTimeout(() => { $('pinOk').disabled = false; fehl = 0; }, 30000); $('pinErr').textContent = 'Zu viele Versuche. Bitte 30 Sekunden warten.'; } }
   };
   $('pinOk').onclick = go; $('pinIn').onkeydown = e => { if (e.key === 'Enter') go(); }; $('pinIn').focus();
@@ -381,6 +403,7 @@ function heute() {
       : `<div class="li">${SVG.schild}<div><span class="dot"></span>Schutz lief die ganze Woche<em>laut Bericht vom ${datum(b.bis, { weekday: 'long', day: 'numeric', month: 'long' })}</em></div></div>`;
   }
   app.innerHTML = kopf(H ? 'Ich begleite' : 'Begleiter', tr('für {a}', name())) + bereichLeiste() + personenLeiste() +
+    inB('person').filter(offenerRuf).map(x => `<a class="card li antrag rufkarte" href="#hilferuf" data-antrag="${esc(x.id)}">${SVG.herz}<div><b>${tr('{a} hat dich um Hilfe gebeten', esc(x.name || tr('Deine Person')))}</b><em>${vorKurz(x.hilferuf.z)} · ${tr('Tippe hier, um dich zu melden')}</em></div>${SVG.pfeil}</a>`).join('') +
     inB('person').filter(offenerAntrag).map(x => `<a class="card li antrag" href="#entfernen" data-antrag="${esc(x.id)}">${SVG.warn}<div><b>${tr('{a} möchte Lumen entfernen', esc(x.name || tr('Deine Person')))}</b><em>${tr('Wartet auf deine Antwort, bis {a}', antragBis(x.antrag.t))}</em></div>${SVG.pfeil}</a>`).join('') +
     `<div class="card"><div class="lbl">Freigabe-Code</div><div class="code" id="c"></div><div class="bar"><i id="cb"></i></div><div class="small center" id="cr" style="margin-top:7px"></div>
       <p class="small center" style="margin:8px 0 0">Diesen Code nennst du ${esc(name())}, z. B. am Telefon, für eine Freigabe oder zum Entfernen von Lumen.</p></div>
@@ -753,7 +776,7 @@ async function meldungZeile() {
   const k = await kennung(P.key), leben = Object.values(await lebenLesen()).filter(x => x.p === k), l = (await meldungenLesen()).filter(x => x.p === k);
   const letzte = leben.reduce((m, x) => !m || x.z > m.z ? x : m, null), zuletzt = letzte ? letzte.z : 0, alt = letzte && zuLang(letzte);
   const frisch = x => Date.now() - x.an < 3 * 86400000;
-  const neu = l.find(x => !['leben', 'test', 'verbunden', 'antwort'].includes(x.t) && frisch(x));
+  const neu = l.find(x => !['leben', 'test', 'verbunden', 'antwort'].includes(x.t) && frisch(x) && !(x.t === 'hilfe' && P.hilferuf)); // Hilferuf: eigene Karte oben, danach erledigt
   const lieb = !alt && !neu && l.find(x => x.t === 'antwort' && frisch(x)); // «Danke» oder «Bete für mich»: keine Warnung
   if (lieb) { el.innerHTML = `<a class="li" href="#meldungen" style="text-decoration:none;color:inherit">${SVG.herz}<div>${esc(LumenSpeicher.text(lieb, name(), tr).titel)}<em>${vor(lieb.an)}, ${zeitVon(lieb.z)}</em></div>${SVG.pfeil}</a>`; return; }
   el.innerHTML = `<a class="li${alt || neu ? ' warn' : ''}" href="#meldungen" style="text-decoration:none;color:inherit">${alt || neu ? SVG.warn : SVG.glocke}<div>${alt ? `<span class="dot bad"></span>${tr('Seit {a} Tagen kein Lebenszeichen', Math.floor((Date.now() - zuletzt) / 86400000))}` : neu ? `<span class="dot bad"></span>${esc(LumenSpeicher.text(neu, name(), tr).text)}` : zuletzt ? `<span class="dot"></span>${letzte.h === 'i' ? 'Lumen geöffnet' : 'Lumen läuft'}` : 'Sofort-Meldungen an'}<em>${alt ? (letzte.h === 'i' ? 'Auf dem iPhone meldet sich Lumen nur, wenn es geöffnet wird. Frag am besten nach.' : 'Computer aus, in den Ferien oder Lumen gestoppt? Frag am besten nach.') : neu ? vor(neu.an) + ', ' + zeitVon(neu.z) : zuletzt ? tr('letztes Lebenszeichen {a}, {b}', vor(zuletzt), zeitVon(zuletzt)) : 'Noch keine Meldung angekommen'}</em></div>${SVG.pfeil}</a>`;
@@ -767,8 +790,66 @@ async function meldungen() {
     (leben.length ? `<div class="card"><div class="lbl">Geräte</div>${leben.map(x => { const alt = zuLang(x); return `<div class="li${alt ? ' warn' : ''}">${alt ? SVG.warn : SVG.schild}<div><span class="dot${alt ? ' bad' : ''}"></span>${esc(x.g || 'Computer')}<em>${tr('letztes Lebenszeichen {a}, {b}', vor(x.z), zeitVon(x.z))}${alt ? ' · ' + tr('bitte nachfragen') : ''}</em></div></div>`; }).join('')}</div>` : '') +
     (l.length ? `<div class="card list">${l.slice(0, 60).map(x => { const tx = LumenSpeicher.text(x, name(), tr); return `<div class="li${tx.warn ? ' warn' : ''}">${tx.warn ? SVG.warn : tx.herz ? SVG.herz : SVG.glocke}<div>${esc(tx.titel)}<em>${esc(tx.text)} · ${datum(new Date(x.z).toLocaleDateString('sv-SE'))}, ${zeitVon(x.z)}</em></div></div>`; }).join('')}</div>`
       : `<div class="card empty">Noch keine Meldung.${S.push ? '' : '<br><a href="#hilfe/meldungen">Sofort-Meldungen einschalten</a>'}</div>`) +
-    `<p class="small center">Meldungen enthalten nur die Art und die Uhrzeit, nie eine Adresse. Sie bleiben auf diesem Handy.</p>`;
+    `<p class="small center">Meldungen enthalten nur die Art und die Uhrzeit, nie eine Adresse. Bei einer Bitte um Hilfe kommt die Handynummer mit, falls eine eingetragen ist. Alles bleibt auf diesem Handy.</p>`;
 }
+// ---------- Hilferuf: öffnet sich, wenn man auf die Mitteilung «… bittet dich um Hilfe» tippt ----------
+// Anrufen steht zuoberst. Die Nummer kam verschlüsselt mit der Bitte oder wird hier einmal eingetragen (P.nr, hinter der PIN).
+// Der Begleiter ruft und schreibt nie von selbst: Er öffnet Telefon, WhatsApp oder SMS mit dem fertigen Satz.
+const RUF_SAETZE = ['Ich bin für dich da. Ich rufe dich gleich an.', 'Ich bin da. Schreib mir, wie es dir geht.', 'Ich bete gerade für dich. Halte durch.'];
+const vorKurz = t => { const m = Math.floor((Date.now() - t) / 60000), h = Math.floor(m / 60); return m < 2 ? tr('gerade eben') : h < 1 ? tr('vor {a} Minuten', m) : h === 1 ? tr('vor 1 Stunde') : h < 24 ? tr('vor {a} Stunden', h) : vor(t); };
+// Für WhatsApp braucht es die Landesvorwahl, ohne + (gleich wie international() in mac-app/ui/helfer.js, test/hilferuf-test.js prüft es)
+const VORWAHL = { CH: '41', LI: '423', DE: '49', AT: '43', FR: '33', IT: '39', LU: '352', BE: '32', NL: '31', GB: '44', IE: '353', US: '1', CA: '1', ES: '34', PT: '351', PL: '48', AU: '61', NZ: '64' };
+function international(t, land) {
+  const z = String(t || '').replace(/\D/g, ''), n = (/^\s*\+/.test(t) ? '+' : '') + z.slice(0, 15); if (!z) return '';
+  if (n[0] === '+') return n.slice(1);
+  if (n.startsWith('00')) return n.slice(2);
+  const v = VORWAHL[land]; if (!v) return '';
+  if (land === 'US' || land === 'CA') return n.length === 10 ? v + n : n.length === 11 && n[0] === '1' ? n : '';
+  if (n[0] === '0') return v + (land === 'IT' ? n : n.slice(1));
+  return land === 'IT' && n[0] === '3' ? v + n : ['ES', 'PT', 'PL', 'LU', 'LI'].includes(land) ? v + n : '';
+}
+const waehlbar = x => { const i = international(x.nr, x.nrLand); return i ? '+' + i : String(x.nr).replace(/[^\d+]/g, ''); };
+async function hilferuf(p) {
+  await hilferufHolen().catch(() => false);
+  if (p) { // aus der Mitteilung: Die Kennung sagt, um wen es geht
+    const karte = await LumenSpeicher.lesen('personen', {}).catch(() => ({})), k = karte[decodeURIComponent(p)], x = k && S.personen.find(y => y.id === k.id);
+    if (x) { waehle(x.id); save(); }
+  }
+  if (!/^#hilferuf/.test(location.hash)) return; // inzwischen weitergetippt
+  if (!P.hilferuf) { location.hash = 'heute'; return; }
+  hilferufBild();
+}
+function hilferufBild(form) {
+  const r = P.hilferuf, n = esc(name()), spaet = Date.now() - r.z > 3600000;
+  const oben = `<div class="hd"><img src="${ICON}" alt=""><div><b>${H ? 'Ich begleite' : 'Lumen Begleiter'}</b></div><span class="wann">${vorKurz(r.z)}</span></div>`;
+  if (r.tipp && !form) {
+    app.innerHTML = oben + `<h1 class="rufh">Schön, dass du da bist</h1><p class="rufp">${tr('Du hast dich bei {a} gemeldet. Frag morgen kurz nach, wie es geht, ohne Vorwurf.', n)}</p>
+      <button class="btn pri" id="hrOk">Erledigt</button><button class="btn" id="hrNoch">Nicht erreicht, nochmals versuchen</button>`;
+    $('hrOk').onclick = () => { r.ok = 1; delete r.tipp; save(); location.hash = 'heute'; };
+    $('hrNoch').onclick = () => { delete r.tipp; save(); hilferufBild(); };
+    return;
+  }
+  const an = P.nr ? international(P.nr, P.nrLand) : '';
+  app.innerHTML = oben + (spaet
+    ? `<h1 class="rufh">${tr('{a} hat dich um Hilfe gebeten', n)}</h1><p class="rufp">${tr('Um {a}.', zeitVon(r.z))} <b>Melde dich trotzdem.</b> <span>Es tut gut zu wissen, dass jemand daran denkt.</span></p>`
+    : `<h1 class="rufh">${tr('{a} braucht dich jetzt', n)}</h1><p class="rufp">Es ist gerade ein schwerer Moment. Deine Stimme hilft am meisten.</p>`) +
+    (P.nr && !form ? `<a class="btn ruf" data-getan href="tel:${waehlbar(P)}">${SVG.hoerer}<span>${tr('{a} anrufen', n)}<small translate="no">${esc(P.nr)}</small></span></a>`
+      : `<div class="card"><h2>${tr('Nummer von {a}', n)}</h2><p class="small">Einmal eintragen, dann genügt ab jetzt ein Tipp.</p><input type="tel" id="hrNr" maxlength="30" autocomplete="off" placeholder="079 …" value="${esc(P.nr)}" aria-label="${tr('Nummer von {a}', n)}"><div class="err" id="hrF" role="alert"></div><button class="btn pri" id="hrSpeichern">Speichern und anrufen</button></div>`) +
+    `<div class="tip rufp"><b>Du musst nichts lösen.</b> <span>Frag: «Wo bist du gerade?», und bleib dran, bis es leichter wird.</span></div>
+     <div class="card" style="margin-top:12px"><h2>Kannst du gerade nicht reden?</h2>${RUF_SAETZE.map((s, i) => { const t = encodeURIComponent(tr(s));
+      return `<details class="rufsatz" name="rufsatz"><summary>${tr(s)}</summary><div class="row"><a class="btn" data-getan href="https://wa.me/${an}?text=${t}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" data-getan href="sms:${P.nr ? waehlbar(P) : ''}?&body=${t}">SMS</a></div></details>`; }).join('')}</div>
+     ${P.nr && !form ? '<button class="btn still" id="hrAendern">Nummer ändern</button>' : ''}<a class="btn still" href="#heute">Später</a>`;
+  // Erst das Telefon oder die Nachricht öffnen lassen, dann steht beim Zurückkommen die nächste Seite da
+  const getan = () => { r.tipp = Date.now(); save(); setTimeout(() => { if (/^#hilferuf/.test(location.hash) && P.hilferuf === r) hilferufBild(); }, 700); };
+  app.querySelectorAll('[data-getan]').forEach(a => a.addEventListener('click', getan));
+  if ($('hrAendern')) $('hrAendern').onclick = () => { hilferufBild(true); $('hrNr').focus(); };
+  if ($('hrSpeichern')) $('hrSpeichern').onclick = () => {
+    const { nr } = LumenSpeicher.nummer({ nr: $('hrNr').value });
+    if (!nr) { $('hrF').textContent = 'Bitte gib eine Telefonnummer ein.'; return; }
+    P.nr = nr; P.nrLand = (/-([A-Z]{2})\b/.exec(navigator.language) || [])[1] || P.nrLand || ''; getan(); location.href = 'tel:' + waehlbar(P);
+  };
+}
+
 // Eigenes Schlüsselpaar (VAPID) und Abo auf diesem Handy, gilt für alle begleiteten Personen
 async function pushAbo() {
   const reg = await navigator.serviceWorker.ready;
@@ -1281,7 +1362,7 @@ function hilfe(scrollZu) {
       <details><summary>Warnzeichen im Bericht</summary><p>Rot markiert ist, wenn Lumen gelöscht wurde, der Wächter aus war oder der Schutz gelockert wurde. Das kann harmlose Gründe haben (z. B. ein Computer-Update). Frag einfach nach.</p></details>
       <details><summary>Antrag zum Entfernen</summary><p>Lumen lässt sich nur mit deiner Zustimmung entfernen. Nach 24 Stunden Bedenkzeit bekommst du eine Nachricht. Stimmst du zu, nennst du den Code am Telefon. Tust du nichts, bleibt Lumen.</p></details>
       <details><summary>Sofort-Meldungen</summary><p>Lumen meldet dir sofort, wenn jemand Lumen umgehen will (z. B. löschen, VPN, fremder Browser, falsches Passwort), wenn in kurzer Zeit mehrere Seiten gesperrt werden oder wenn ${esc(name())} im Notfall um Hilfe bittet. Einmal am Tag kommt ein leises «Lumen läuft». Bleibt es mehr als 2 Tage aus, ist der Computer vielleicht nur aus, oder Lumen läuft nicht mehr. Frag einfach nach, ohne Vorwurf. Das iPhone meldet nur, solange Lumen dort offen ist.</p></details>
-      <details><summary>Datenschutz</summary><p>Es gibt keinen Server und kein Konto. Anfragen, Berichte und Ermutigungen reisen nur in den Links, die ihr euch selbst schickt. Der Teil des Links, der die Daten trägt, wird nie an eine Webseite gesendet. ${H ? 'Alles bleibt verschlüsselt in Lumen auf diesem Gerät. Es geht weder in den Abgleich zwischen deinen Geräten noch in die Sicherung.' : 'Alles bleibt im Speicher dieses Browsers auf deinem Handy.'}</p><p>Sofort-Meldungen gehen von Lumen über den Mitteilungsdienst deines Handys (Apple, Google, Mozilla oder Microsoft) direkt hierher. Sie sind verschlüsselt, nur dieser Begleiter kann sie lesen, und sie enthalten nur die Art, die Uhrzeit und den Namen des Computers (beim iPhone nur «iPhone»). Bittet die Person dich selbst um eine Freigabe, steht in der Meldung zusätzlich, worum es geht (Name der Seite oder Datei) und ihr Grund. Der Wochenbericht kommt auf demselben Weg, wenn die Person zugestimmt hat. Er enthält Zahlen und für jeden Tag, ob er rein war, aber keine Texte aus dem Tagebuch.</p></details>
+      <details><summary>Datenschutz</summary><p>Es gibt keinen Server und kein Konto. Anfragen, Berichte und Ermutigungen reisen nur in den Links, die ihr euch selbst schickt. Der Teil des Links, der die Daten trägt, wird nie an eine Webseite gesendet. ${H ? 'Alles bleibt verschlüsselt in Lumen auf diesem Gerät. Es geht weder in den Abgleich zwischen deinen Geräten noch in die Sicherung.' : 'Alles bleibt im Speicher dieses Browsers auf deinem Handy.'}</p><p>Sofort-Meldungen gehen von Lumen über den Mitteilungsdienst deines Handys (Apple, Google, Mozilla oder Microsoft) direkt hierher. Sie sind verschlüsselt, nur dieser Begleiter kann sie lesen, und sie enthalten nur die Art, die Uhrzeit und den Namen des Computers (beim iPhone nur «iPhone»). Bittet die Person dich selbst um eine Freigabe, steht in der Meldung zusätzlich, worum es geht (Name der Seite oder Datei) und ihr Grund. Bittet sie um Hilfe, steht ihre Handynummer dabei, falls sie eine eingetragen hat. Der Wochenbericht kommt auf demselben Weg, wenn die Person zugestimmt hat. Er enthält Zahlen und für jeden Tag, ob er rein war, aber keine Texte aus dem Tagebuch.</p></details>
       <details${H ? ' hidden' : ''}><summary>Als App auf den Home-Bildschirm</summary><p>${ios ? 'In Safari unten auf «Teilen» tippen, dann «Zum Home-Bildschirm».' : 'Im Browser-Menü «Zum Startbildschirm hinzufügen» wählen.'} Öffne Links aus Nachrichten und E-Mails im selben Browser, dann landet alles hier.</p></details>
      </div>
      ${H ? `<div class="card" id="meldungenKarte"><div class="lbl">Sofort-Meldungen</div>
@@ -1334,7 +1415,7 @@ function hilfe(scrollZu) {
 }
 
 // ---------- Ablauf ----------
-const NUR_IN = { berichte: 'person', bericht: 'person', ermutigen: 'person', meldungen: 'person', entfernen: 'person', kurs: 'person', neu: 'person', fern: 'person', fernfertig: 'person', code: 'person', regeln: 'kind', kind: 'kind', kindqr: 'kind' };
+const NUR_IN = { berichte: 'person', bericht: 'person', ermutigen: 'person', meldungen: 'person', entfernen: 'person', hilferuf: 'person', kurs: 'person', neu: 'person', fern: 'person', fernfertig: 'person', code: 'person', regeln: 'kind', kind: 'kind', kindqr: 'kind' };
 // Untere Leiste: Vertrauensperson mit Berichten und Ermutigen, Eltern mit Regeln
 function tabLeiste() {
   const seite = (location.hash.slice(1) || 'heute').split('/')[0];
@@ -1350,9 +1431,9 @@ function zeige() {
   const [seite, arg] = r.split('/');
   const soll = NUR_IN[seite]; if (soll && soll !== B) bereich(soll); // z. B. Mitteilung geöffnet, während das Kind gewählt war
   if (!S.personen.includes(P) && inB(B).length && !['neu', 'einrichten', 'kind'].includes(seite)) bereich(B); // «Weitere Person» abgebrochen
-  $('tab').classList.toggle('hidden', ['fern', 'fernfertig', 'fernzurueck'].includes(seite)); tabLeiste(); // beim Verbinden nur ein Weg
+  $('tab').classList.toggle('hidden', ['fern', 'fernfertig', 'fernzurueck', 'hilferuf'].includes(seite)); tabLeiste(); // beim Verbinden nur ein Weg
   clearInterval(codeTimer); window.scrollTo(0, 0);
-  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, meldungen, mlink, freigabelink: freigabeLinkHier, neu: () => einrichtenLeer(), fern, fernfertig: fernFertig, fernzurueck: fernZurueck, code: () => { codeWahl = null; code(); }, kind: () => { kindForm = null; kind(arg); }, regeln, kindqr, kindcode, kurs: () => kurs(arg), filme: () => { filmAuf = null; filme(); }, geraete: () => { geraetAuf = null; geraete(); }, anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
+  ({ heute, berichte, ermutigen, hilfe: () => hilfe(arg), einrichten, fuerdich: fuerDich, entfernen, hilferuf: () => hilferuf(arg), meldungen, mlink, freigabelink: freigabeLinkHier, neu: () => einrichtenLeer(), fern, fernfertig: fernFertig, fernzurueck: fernZurueck, code: () => { codeWahl = null; code(); }, kind: () => { kindForm = null; kind(arg); }, regeln, kindqr, kindcode, kurs: () => kurs(arg), filme: () => { filmAuf = null; filme(); }, geraete: () => { geraetAuf = null; geraete(); }, anfrage: () => anfrage(arg), bericht: () => bericht(arg) }[seite] || heute)();
 }
 window.addEventListener('hashchange', () => { eingang(); zeige(); });
 eingang(); zeige();
@@ -1368,7 +1449,7 @@ if (H) {
   }
 }
 if (!H && window.LumenSpeicher) LumenSpeicher.schreiben('sprache', SPRACHE).catch(() => {}); // für Mitteilungen im Service Worker
-const pushHolen = async () => { const a = await pushAnfragenHolen().catch(() => false), b = await pushBerichteHolen().catch(() => false), c = await pushAntraegeHolen().catch(() => false); return a || b || c; };
+const pushHolen = async () => { const a = await pushAnfragenHolen().catch(() => false), b = await pushBerichteHolen().catch(() => false), c = await pushAntraegeHolen().catch(() => false), d = await hilferufHolen().catch(() => false); return a || b || c || d; };
 if (!H) pushHolen().then(neu => { if (neu || /^#anfrage\//.test(location.hash)) zeige(); });
 if (!H && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

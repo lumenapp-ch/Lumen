@@ -24,10 +24,10 @@
   "it": "921fc126d39ad216"
  },
  "mac-app/ui/impulse.js": {
-  "de": "cacdba34dd19d572",
-  "en": "0f439ddd03807481",
-  "fr": "640e10e56a3f6e50",
-  "it": "182f8694e8850689"
+  "de": "bf11c3e0733201db",
+  "en": "5e552e93dcbd44ad",
+  "fr": "f938c8c8d69c0041",
+  "it": "595f323de5f3d0fa"
  },
  "mac-app/ui/kirchenweg.json": {
   "de": "b67670fe4dba1897",
@@ -48,10 +48,10 @@
   "it": "e4f93119c5c70c16"
  },
  "mac-app/ui/programme.json": {
-  "de": "0afa0a253f452e75",
-  "en": "3a2a2af66afd8ddc",
-  "fr": "fee23a0245cb25de",
-  "it": "98566bdee3684a8b"
+  "de": "f6e384a119dc7588",
+  "en": "0213ac431228774f",
+  "fr": "59f627565451c6b0",
+  "it": "8a34ac4c407c1ef2"
  },
  "mac-app/ui/routinen-texte.js": {
   "de": "c57808a7e4f2e46e",
@@ -66,16 +66,16 @@
   "it": "d2915c0c0a658a43"
  },
  "mac-app/ui/verstehen.js": {
-  "de": "3c83e5db4f0bd6b6",
-  "en": "4a556c300d6d6010",
-  "fr": "ff70898cb438a26a",
-  "it": "65c863308270182b"
+  "de": "7697ae9cb839b81c",
+  "en": "bb417f528e77d6bd",
+  "fr": "af8fc8674381662c",
+  "it": "5faf87cb2f181bfd"
  },
  "mac-app/ui/wege-ausrichtung.json": {
-  "de": "611e0c086c149af6",
-  "en": "c7b8fafa6dc854ae",
-  "fr": "389d7323e1cb6916",
-  "it": "22d9ccffd6ac1cda"
+  "de": "548de9f0aa98ffad",
+  "en": "5268b008b72f8516",
+  "fr": "aeb03ba029969ec8",
+  "it": "c946fd4cf8b92f0e"
  },
  "website/src/anleitung.html": {
   "de": "93032deaee1a96f9",

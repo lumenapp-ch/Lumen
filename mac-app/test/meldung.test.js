@@ -120,6 +120,17 @@ test('Ohne Netz: Warteschlange, später nachgeschickt; 410 entfernt Abo', async 
   assert.strictEqual(u.m.zustand.abos.length, 0);
 });
 
+test('Bitte um Hilfe: eigene Nummer nur, wenn eine eingetragen ist, und nur in dieser Meldung', async () => {
+  const u = umgebung();
+  u.m.auftrag({ cmd: 'meldung-abo', id: id(), blob: abo(u.key).blob }, u.ant, () => 'ok'); await warte();
+  const letzte = () => u.m.zustand.schlange.at(-1); u.setStatus(0); // offline: bleibt lesbar in der Warteschlange
+  u.m.auftrag({ cmd: 'hilfe', id: id(), nr: ' 079 123 45 67<script>', l: 'CH', mehr: 'x' }, u.ant); await warte();
+  assert.deepStrictEqual(letzte().x, { nr: '079 123 45 67', l: 'CH' });
+  u.setT(u.t + 3 * 60000); u.m.auftrag({ cmd: 'hilfe', id: id() }, u.ant); await warte(); assert.ok(letzte().t === 'hilfe' && !('x' in letzte()));
+  u.setT(u.t + 3 * 60000); u.m.auftrag({ cmd: 'hilfe', id: id(), nr: '12', l: 'schweiz' }, u.ant); await warte(); assert.ok(!('x' in letzte()));
+  u.m.melden('umgehung', 'vpn'); await warte(); assert.ok(!('x' in letzte()));
+});
+
 test('Entfernen nur mit Passwort', async () => {
   const u = umgebung();
   u.m.auftrag({ cmd: 'meldung-abo', id: id(), blob: abo(u.key).blob }, u.ant, () => 'ok'); await warte();

@@ -11,7 +11,17 @@ window.LUMEN_VERSTEHEN = {
 <p>Diciamolo apertamente: la pornografia non fa bene a nessuno, né a te né alle persone nelle immagini. La Chiesa la chiama un peccato grave. Allo stesso tempo Dio non smette di amarti e non rinuncia a te. Entrambe le cose sono vere, ed entrambe vanno insieme.</p>
 <p>Se ti attira, non vuol dire che in te ci sia qualcosa di sbagliato. Dio ha messo il desiderio sessuale nell’essere umano, e in sé è una cosa buona. Diventa difficile quando si stacca dalla vita: quando fai qualcosa che in realtà non vuoi e te lo porti dentro senza parlarne con nessuno.</p>
 <h2>Non succede solo a te</h2>
-<p>In un’indagine su oltre 82 000 persone in 42 Paesi, da 3 a 17 persone su 100, a seconda del metodo di misura, mostravano segni di non avere più il pieno controllo. Riguarda più spesso gli uomini, ma anche le donne. Tra le persone fortemente colpite, al massimo una su dieci aveva mai cercato una cura.</p>`,
+<p>In un’indagine su oltre 82 000 persone in 42 Paesi, da 3 a 17 persone su 100, a seconda del metodo di misura, mostravano segni di non avere più il pieno controllo. Riguarda più spesso gli uomini, ma anche le donne. Tra le persone fortemente colpite, al massimo una su dieci aveva mai cercato una cura.</p>
+<h2>Non contro la pornografia, ma per la libertà</h2>
+<p>Forse finora tutto è ruotato intorno a ciò che deve sparire. Via le immagini, via la tentazione, via questa parte della tua vita. È così comprensibile. Eppure alla lunga rende stanchi e tristi, perché a un certo punto non si sa quasi più per che cosa si affronta tutto questo.</p>
+<p>Eppure in te c’è molto più di questa lotta. Forse ricordi un tempo in cui guardavi qualcuno negli occhi, e tra voi non c’era niente. Quella persona aspetta di poter respirare di nuovo. Per lei vale la pena lottare. Per te ne vale la pena.</p>
+<p>La stessa lotta si può combattere in due direzioni. Da fuori sembrano uguali: dici di no. Ma dentro di te è tutta un’altra cosa.</p>
+<div class="zweiwege"><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 10 10 38M10 18v20h20"/></svg><h3>Contro la pornografia</h3><p>Guardi ciò di cui vuoi liberarti, e proprio per questo ce l’hai sempre davanti agli occhi.</p><p>Ti chiedi: «Per quanto tempo riuscirò ancora a resistere?»</p><p>Quando cadi, tutto sembra perduto.</p></div><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 38 10M18 10h20v20"/></svg><h3>Per la libertà</h3><p>Guardi la persona che vuoi diventare, e il resto a poco a poco perde peso.</p><p>Ti chiedi: «Che cosa mi porta oggi un passo più vicino?»</p><p>Quando cadi, la tua meta è ancora lì. Ti rialzi e vai avanti.</p></div></div>
+<p class="satz">Dove guardi, lì vai.</p>
+<p>Tutte e due le direzioni costano forza, e in entrambe bisogna lottare. Ma una sola ti porta dove vuoi essere davvero.</p>
+<h2>E come ci si sente, in questa libertà?</h2>
+<p>Raramente arriva con un gran botto. Qualcuno prende in mano il tuo telefono, e il cuore non ti si ferma più. Ridi, ed è di nuovo la tua risata intera.</p>
+<p>E un giorno, forse, davanti a te siederà una persona che ami con tutto il cuore. Potrai donarti del tutto, perché apparterrai di nuovo a te stesso. Oppure Dio ti chiamerà su un’altra strada, e potrai rispondergli con cuore indiviso: Eccomi.</p>`,
       m: 'Non devi prima vergognarti per cambiare qualcosa. Basta guardare con onestà.',
       f: 'Che cosa ti ha portato a voler cambiare qualcosa proprio adesso?',
       b: ['… se il figliuolo vi libererà, sarete veramente liberi.', 'Gv 8,36', 'Sei una creatura amata da Dio. È certo, prima ancora di qualsiasi tuo risultato. Per questo il cammino è più di una rinuncia. Si tratta della libertà di amare.'],

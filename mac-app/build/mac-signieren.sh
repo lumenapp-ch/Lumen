@@ -48,7 +48,7 @@ if [ -n "${LUMEN_DEVID_P12:-}" ]; then
     "$RC" encode-app-store-connect-api-key -o "$T/api-key.json" "$APPSTORE_ISSUER_ID" "$APPSTORE_KEY_ID" "$T/api.p8"
     for APP in "$@"; do
       echo "Apple prüft $(basename "$(dirname "$APP")") …"
-      if ! "$RC" notary-submit --api-key-file "$T/api-key.json" --max-wait-seconds 1800 --staple "$APP"; then
+      if ! "$RC" notary-submit --api-key-file "$T/api-key.json" --max-wait-seconds 5400 --staple "$APP"; then
         # Im Release nicht blockieren: Updates kommen trotzdem an (der Wächter installiert ohne Gatekeeper-Prüfung),
         # nur neue Downloads brauchen dann wieder «Dennoch öffnen». Der Test-Ablauf setzt LUMEN_BEGLAUBIGUNG_STRENG=ja.
         if [ "${LUMEN_BEGLAUBIGUNG_STRENG:-}" = "ja" ]; then echo "Beglaubigung abgelehnt"; exit 1; fi

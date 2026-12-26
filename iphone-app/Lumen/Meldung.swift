@@ -4,13 +4,15 @@ import UIKit
 /// Sofort-Meldungen an die Vertrauensperson vom iPhone aus (Gegenstück zu mac-app/lib/meldung.js, Empfänger ist begleiter/sw.js).
 /// Kein eigener Server: Lumen schickt die Meldung direkt an den Mitteilungsdienst ihres Handys (Web-Push). Der Inhalt ist nach
 /// RFC 8291 verschlüsselt, nur ihr Begleiter kann ihn lesen. Er enthält Art, Zeit und «iPhone», nie eine Adresse oder ein Bild;
-/// der Wochenbericht (nur mit Zustimmung) dazu seine Zahlen.
+/// der Wochenbericht (nur mit Zustimmung) dazu seine Zahlen, die Bitte um Hilfe die eigene Handynummer, falls eine eingetragen ist.
 /// Grenze: iOS beendet Lumen im Hintergrund. Gemeldet wird nur, was geschieht, solange Lumen offen ist.
 @MainActor
 enum Meldung {
     typealias Abo = WebPush.Abo
     struct Siegel: Codable, Equatable { var p: String; var s: String }
-    struct Post: Codable, Equatable { var id: String; var t: String; var k: String; var d: Int; var z: Double; var an: [String]; var x: Siegel? }
+    struct Post: Codable, Equatable { var id: String; var t: String; var k: String; var d: Int; var z: Double; var an: [String]; var x: Siegel?; var ruf: Ruf? }
+    /// Eigene Handynummer zur Bitte um Hilfe (l = Land für die Vorwahl)
+    struct Ruf: Codable, Equatable { var nr: String; var l: String }
     struct Stand: Codable { var kennung = ""; var abos: [Abo] = []; var schlange: [Post] = []; var zuletzt: [String: Double] = [:]; var sperren: [Double] = []; var leben = ""; var schutzAus = false
         /// Ohne die ausgeschalteten: Die bleiben nur, bis ihre letzte Meldung draussen ist
         var da: [Abo] { abos.filter { $0.weg != true } }
@@ -61,13 +63,13 @@ enum Meldung {
     // MARK: Melden
 
     @discardableResult
-    static func melden(_ t: String, _ k: String = "", _ d: Int = 0, _ x: Siegel? = nil) -> Bool {
+    static func melden(_ t: String, _ k: String = "", _ d: Int = 0, _ x: Siegel? = nil, ruf: Ruf? = nil) -> Bool {
         guard var s = aktuell(), !s.da.isEmpty, let p = pause[t] else { return false }
         let art = t + ":" + k, z = jetzt
         if p > 0, let v = s.zuletzt[art], z >= v, z - v < p { return false }
         s.zuletzt[art] = z
         s.zuletzt = s.zuletzt.filter { z - $0.value < tag }
-        s.schlange.append(Post(id: UUID().uuidString, t: t, k: String(k.prefix(20)), d: d, z: z, an: s.da.map(\.id), x: x))
+        s.schlange.append(Post(id: UUID().uuidString, t: t, k: String(k.prefix(20)), d: d, z: z, an: s.da.map(\.id), x: x, ruf: ruf))
         s.schlange = Array(s.schlange.suffix(40))
         sichern(s)
         abschicken()
@@ -165,6 +167,7 @@ enum Meldung {
     private static func inhalt(_ m: Post, kennung: String) -> Data {
         var o: [String: Any] = ["v": 1, "t": m.t, "k": m.k, "d": m.d, "z": m.z, "g": UIDevice.current.model, "p": kennung, "h": "i"]
         if let x = m.x { o["x"] = ["p": x.p, "s": x.s] }
+        if let r = m.ruf { o["x"] = ["nr": r.nr, "l": r.l] }
         return (try? JSONSerialization.data(withJSONObject: o)) ?? Data()
     }
 
@@ -254,7 +257,8 @@ enum Meldung {
         case "get": return ["bereit": bereit, "abos": abos.map { ["id": $0.id, "g": $0.g] }] as [String: Any]
         case "hilfe":
             guard bereit else { return ["ok": false, "error": I18n.t("Die Vertrauensperson hat Sofort-Meldungen noch nicht eingeschaltet.")] as [String: Any] }
-            let neu = melden("hilfe")
+            let nr = Diary.shared.meineNummer
+            let neu = melden("hilfe", ruf: nr.isEmpty ? nil : Ruf(nr: nr, l: Locale.current.region?.identifier ?? ""))
             // Erst «weiss Bescheid» sagen, wenn der Mitteilungsdienst sie angenommen hat (höchstens 8 Sekunden warten)
             if !neu, hilfe() == .unterwegs { abschicken() }   // nochmals getippt: gleich nochmals versuchen
             for _ in 0..<16 {
@@ -262,7 +266,7 @@ enum Meldung {
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }
             switch hilfe() {
-            case .angenommen: return ["ok": true, "schon": !neu] as [String: Any]
+            case .angenommen: return ["ok": true, "schon": !neu, "nummer": !nr.isEmpty] as [String: Any]
             case .unterwegs: return ["ok": true, "wartet": true] as [String: Any]
             case .abgelehnt: return ["ok": false, "error": I18n.t("Das hat nicht geklappt. Ruf sie direkt an.")] as [String: Any]
             }
@@ -334,6 +338,27 @@ struct MeldungSection: View {
     }
 }
 
+/// Eigene Handynummer für den Hilferuf: freiwillig, jederzeit zu ändern oder zu löschen
+struct NummerSection: View {
+    @State private var nummer = Diary.shared.meineNummer
+    @State private var gesichert = Diary.shared.meineNummer
+    var body: some View {
+        Section {
+            TextField("079 …", text: $nummer).keyboardType(.phonePad).textContentType(.telephoneNumber)
+                .accessibilityLabel(Text("Deine Handynummer"))
+            if nummer != gesichert {
+                Button("Speichern") { sichern(nummer) }.disabled(!nummer.isEmpty && Diary.nummerSauber(nummer).isEmpty)
+            } else if !gesichert.isEmpty {
+                Button("Nummer entfernen", role: .destructive) { sichern("") }
+            }
+        } header: { Text("Deine Handynummer") } footer: {
+            Text("Freiwillig: Bittest du um Hilfe, kann dich deine Vertrauensperson mit einem Tipp anrufen. Die Nummer geht nur dann mit, und nur sie kann sie lesen.")
+        }
+        .listRowBackground(Theme.card)
+    }
+    private func sichern(_ t: String) { Diary.shared.meineNummerSetzen(t); gesichert = Diary.shared.meineNummer; nummer = gesichert }
+}
+
 /// Ausschalten mit Rückfrage, ohne Passwort. Die Vertrauensperson erfährt es.
 struct MeldungAusKnopf: View {
     var danach: () -> Void
@@ -374,6 +399,7 @@ struct MeldungSeite: View {
                 if an { Text("Die Meldung ist verschlüsselt und nennt nie eine Adresse, ein Bild oder dein Tagebuch. Das iPhone meldet nur, solange Lumen offen ist.") }
             }
             .listRowBackground(Theme.card)
+            if an { NummerSection() }
             if an { Section { MeldungAusKnopf { an = Meldung.bereit } }.listRowBackground(Theme.card) }
         }
         .scrollContentBackground(.hidden)

@@ -43,7 +43,8 @@ const LumenSpeicher = (() => {
       case 'umgehung': if (/^antrag/.test(m.k)) return { titel: ers('{n}: Antrag zum Entfernen'), text: ers(UMGEHUNG[m.k]), warn: true };
         return { titel: ers('{n}: Lumen wurde umgangen'), text: ers(UMGEHUNG[m.k] || 'Jemand wollte den Schutz umgehen.'), warn: true };
       case 'sperren': return { titel: ers('{n}: mehrere Sperren'), text: ers('In kurzer Zeit wurden {d} Seiten gesperrt.'), warn: true };
-      case 'hilfe': return { titel: ers('{n} bittet dich um Hilfe'), text: tr('Jetzt, im schwierigen Moment. Ruf am besten gleich an oder schreib kurz.'), warn: true };
+      // tipp: nur in der Mitteilung selbst, die beim Antippen die Seite «Hilferuf» öffnet ('ruf' = Nummer ist da)
+      case 'hilfe': return { titel: ers('{n} bittet dich um Hilfe'), text: tr(m.tipp === 'ruf' ? 'Jetzt, im schwierigen Moment. Tippe hier, um anzurufen.' : m.tipp ? 'Jetzt, im schwierigen Moment. Tippe hier, um dich zu melden.' : 'Jetzt, im schwierigen Moment. Ruf am besten gleich an oder schreib kurz.'), warn: true };
       case 'leben': if (m.h === 'i') return { titel: tr('Lumen geöffnet'), text: ers(+m.d ? '{n} hat Lumen heute auf dem {g} geöffnet.' : '{n} hat Lumen auf dem {g} geöffnet, aber der Filter ist aus.'), leise: true, warn: !+m.d };
         return { titel: tr('Lumen läuft'), text: ers(+m.d ? 'Alles in Ordnung bei {n} auf {g}.' : 'Lumen läuft bei {n}, aber der Filter ist aus.'), leise: true, warn: !+m.d };
       case 'zurueck': return { titel: ers('{n}: Computer wieder da'), text: ers('{g} war {d} Tage aus oder im Ruhezustand. Lumen läuft wieder.') };
@@ -58,6 +59,12 @@ const LumenSpeicher = (() => {
     }
     return { titel: 'Lumen', text: tr('Neue Meldung') };
   }
-  return { lesen, schreiben, text };
+  // Handynummer aus einer Bitte um Hilfe: { nr, l } (l = Land für die Vorwahl) oder nichts. Nur Zeichen, die in einer Nummer stehen
+  function nummer(x) {
+    const nr = String((x && typeof x === 'object' && x.nr) || '').replace(/[^\d+ ()/.-]/g, '').trim().slice(0, 30);
+    if (nr.replace(/\D/g, '').length < 6) return {};
+    return { nr, ...(/^[A-Z]{2}$/.test(x.l) ? { l: x.l } : {}) };
+  }
+  return { lesen, schreiben, text, nummer };
 })();
 if (typeof self !== 'undefined') self.LumenSpeicher = LumenSpeicher;
