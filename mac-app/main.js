@@ -1837,7 +1837,7 @@ const letzteEingabe = new Map(); // webContents-ID → Zeit der letzten Eingabe 
 app.on('web-contents-created', (e, wc) => {
   const id = wc.id;
   wc.on('input-event', (ev, i) => { if (i && /^(mouseDown|mouseUp|keyDown|rawKeyDown|char|gestureTap|gestureTapDown)$/.test(i.type)) letzteEingabe.set(id, Date.now()); });
-  wc.once('destroyed', () => { letzteEingabe.delete(id); appFrageZeit.delete(id); pkZuletztNein.delete(id); });
+  wc.once('destroyed', () => { letzteEingabe.delete(id); appFrageZeit.delete(id); pkZuletztNein.delete(id); pkWartet.delete(id); });
 });
 const appFrageZeit = new Map();
 async function appLinkOeffnen(wc, url) {
@@ -5776,21 +5776,31 @@ ipcMain.handle('pw', (e, cmd, arg) => { // aus Webseiten-Tabs (nur eigene Adress
 let pkStore = null, pkLauf = null; // pkLauf: die eine Anfrage, die gerade offen ist
 const pkS = () => pkStore || (pkStore = pkLib.create(app.getPath('userData'), safeStorage));
 const pkAn = () => (process.platform === 'darwin' || !!process.env.LUMEN_TEST) && pkS().available();
+const pkWartet = new Map(); // webContents-ID → Nummer der neusten wartenden Anfrage
 const pkZuletztNein = new Map(); // webContents-ID → Zeit der letzten Absage: danach erst nach neuem Klick wieder fragen
 const pkTab = e => { try { return istTabWc(e.sender) && e.senderFrame === e.sender.mainFrame; } catch { return false; } };
 ipcMain.on('passkeyDa', e => { let r = null; try { if (pkTab(e) && pkAn()) r = { an: true, bio: touchIdDa() }; } catch {} e.returnValue = r; });
 ipcMain.handle('passkey', async (e, art, o) => {
   if (!pkTab(e) || !pkAn() || !o || typeof o !== 'object') return { chromium: true };
   const wc = e.sender, id = wc.id;
-  if (art === 'abbruch') { if (pkLauf && pkLauf.id === id) pkLauf.weg = true; return null; }
+  if (art === 'abbruch') { pkWartet.set(id, (pkWartet.get(id) || 0) + 1); if (pkLauf && pkLauf.id === id) pkLauf.weg = true; return null; }
   let u; try { u = new URL(rahmenUrl(e)); } catch { return { chromium: true }; }
   if (u.protocol !== 'https:' || !['neu', 'holen'].includes(art)) return { chromium: true };
   const host = u.hostname, origin = u.origin, rpId = String(o.rpId || host).toLowerCase(), nein = { fehler: 'NotAllowedError' };
   if (!pkLib.rpErlaubt(host, rpId, require('./lib/psl-bundle').registrierbar)) return { fehler: 'SecurityError', text: 'The relying party ID is not a registrable domain suffix of, nor equal to the current domain.' };
   if (typeof o.challenge !== 'string' || o.challenge.length > 5000) return nein;
+  // Die Seite hat ihre letzte Anfrage selbst abgebrochen und fragt neu (viele Seiten tun das beim zweiten Klick): Das alte Fenster
+  // von Touch ID kann Lumen nicht schliessen, also warten, bis es weg ist, statt die neue Anfrage still abzulehnen (26.12.)
+  if (pkLauf && pkLauf.id === id && pkLauf.weg) {
+    const meine = (pkWartet.get(id) || 0) + 1; pkWartet.set(id, meine);
+    for (let i = 0; i < 300 && pkLauf && pkLauf.id === id && pkLauf.weg; i++) await new Promise(r => setTimeout(r, 200));
+    let da = false; try { da = pkWartet.get(id) === meine && !wc.isDestroyed() && new URL(wc.getURL()).origin === origin; } catch {}
+    if (!da) return nein; // inzwischen neuer gefragt, abgebrochen oder weitergegangen
+  }
   const klick = letzteEingabe.get(id) || 0;
   if (locked || overlay || pkLauf || Date.now() - klick > 60000 || klick <= (pkZuletztNein.get(id) || 0)) return nein;
   const lauf = pkLauf = { id, weg: false };
+  const neueSeite = () => { lauf.weg = true; }; wc.once('did-navigate', neueSeite); // andere Seite oder neu geladen: Anfrage gilt nicht mehr
   const w = BrowserWindow.fromWebContents(wc) || win;
   const ids = l => (Array.isArray(l) ? l : []).slice(0, 100).filter(x => x && typeof x.id === 'string');
   const kurz = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n || 60);
@@ -5809,7 +5819,7 @@ ipcMain.handle('passkey', async (e, art, o) => {
       if (typeof o.userId !== 'string' || !o.userId || o.userId.length > 100) return nein;
       const name = kurz(o.name || o.anzeige) || host;
       const ok = await zustimmen('einen Passkey für ' + rpId + ' in Lumen sichern', 'Passkey für ' + rpId + ' (' + name + ') in Lumen sichern?', 'Sichern');
-      if (!ok || !gilt()) return absage();
+      if (!ok) return absage(); if (!gilt()) return nein;
       if (st.fuer(rpId, ids(o.ohne).map(x => x.id)).length && ids(o.ohne).length) return { fehler: 'InvalidStateError', text: 'The authenticator already holds a credential for this account.' };
       return { ok: true, credProps: !!o.credProps, ...st.anlegen({ rpId, origin, challenge: o.challenge, userId: o.userId, name: o.name, anzeige: o.anzeige, uv: ok === 'uv' }) };
     }
@@ -5828,10 +5838,10 @@ ipcMain.handle('passkey', async (e, art, o) => {
       wahl = l[r.response];
     }
     const ok = await zustimmen('dich mit dem Passkey bei ' + rpId + ' anmelden', 'Mit dem Passkey bei ' + rpId + ' anmelden? (' + (kurz(wahl.name || wahl.anzeige) || rpId) + ')', 'Anmelden');
-    if (!ok || !gilt()) return absage();
+    if (!ok) return absage(); if (!gilt()) return nein;
     const r = st.unterschreiben(wahl.id, { rpId, origin, challenge: o.challenge, uv: ok === 'uv' });
     return r ? { ok: true, ...r } : nein;
-  } catch { return nein; } finally { if (pkLauf === lauf) pkLauf = null; }
+  } catch { return nein; } finally { if (pkLauf === lauf) pkLauf = null; try { wc.removeListener('did-navigate', neueSeite); } catch {} }
 });
 // Mein Profil: Adresse direkt, Zahlungsangaben nur nach Bestätigung (Touch ID oder Rückfrage)
 let pfStore = null;
